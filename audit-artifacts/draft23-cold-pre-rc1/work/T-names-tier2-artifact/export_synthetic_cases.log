@@ -1,0 +1,4 @@
+slice-t-T01-postbreak-0x0b-hc-below-reg                      text=('UNDETERMINED', 'TICKET_PROOF_INVALID (PROFILE:71) | ADMIT (SPEC-02:153)') clean-room(literal)=('REFUSE', 'TICKET_PROOF_INVALID')
+slice-t-T03-segwit-firstupdate-0x15-honest                   text=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') clean-room(literal)=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+slice-t-T03-segwit-firstupdate-0x15-witness-stripped         text=('REFUSE', 'TICKET_PROOF_INVALID (expected after fix; literal PROFILE:75 admits)') clean-room(literal)=('ADMIT', None)
+wrote 3 cases to synthetic_cases.json

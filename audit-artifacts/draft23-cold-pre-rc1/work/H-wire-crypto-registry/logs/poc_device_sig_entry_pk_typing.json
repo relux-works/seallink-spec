@@ -1,0 +1,29 @@
+{
+ "facts": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "hits": [
+  [
+   "d19-mc1-wire-sigset-offcurve-sig-entry-pk",
+   [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "bip340",
+   "ffffffffffffffff"
+  ]
+ ],
+ "outcomes": {
+  "R1 literal": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "R2 alg-typed": [
+   "REFUSE",
+   "WIRE_KEY"
+  ]
+ }
+}

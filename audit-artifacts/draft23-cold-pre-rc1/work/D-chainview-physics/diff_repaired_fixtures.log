@@ -1,0 +1,2499 @@
+### CHAIN_OBSERVATION_VOID
+  ! allow_malformed_chain: None -> True
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219966
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219966
+### GRANT_ROW_INVALID
+  ~ tx d57215d50aab: out[0] {"script_pubkey_hex": "0014bfa8c1810cce333e6a8a275d226157e2df4d5925", "spent_by_txid": "3f -> {"script_pubkey_hex": "0014bfa8c1810cce333e6a8a275d226157e2df4d5925"}
+### ORIGIN_STATUS_INCOMPLETE
+  - tx removed c0fa8cc2f07b
+  - tx removed f5615773965b
+  + tx added   0b6b50a2620a h=747977 ins=[]
+  + tx added   7a0daf87597b h=747977 ins=[]
+  + tx added   d3c3e531ee5f h=747977 ins=[]
+  ~ tx 2351c2a9d5d3: block_hash: "992d7aeeb7698ad17c4658e7ec55a38619e15d4846b1b5857ee68e3bf11 -> "32620f85c18facde32949ca1c85bdca56637712fad4228dede4c930925b | block_time: 1795218865 -> 1795217872 | confirmed_height: 748970 -> 747977
+  ~ tx 3be4cb071651: block_hash: "992d7aeeb7698ad17c4658e7ec55a38619e15d4846b1b5857ee68e3bf11 -> "32620f85c18facde32949ca1c85bdca56637712fad4228dede4c930925b | block_time: 1795218865 -> 1795217872 | confirmed_height: 748970 -> 747977
+  ~ tx 6745fb767d6c: inputs [] -> [('d3c3e531ee5f', 0)]
+  ~ tx 6d7884a2b75b: inputs [] -> [('0b6b50a2620a', 0)]
+  ~ tx 6d79fb51df05: block_hash: "992d7aeeb7698ad17c4658e7ec55a38619e15d4846b1b5857ee68e3bf11 -> "32620f85c18facde32949ca1c85bdca56637712fad4228dede4c930925b | block_time: 1795218865 -> 1795217872 | confirmed_height: 748970 -> 747977
+  ~ tx b95481e8fdb4: inputs [('f5615773965b', 0)] -> [('5ba988437a3c', 0)]
+  ~ tx c8d7ef84bcab: block_hash: "992d7aeeb7698ad17c4658e7ec55a38619e15d4846b1b5857ee68e3bf11 -> "32620f85c18facde32949ca1c85bdca56637712fad4228dede4c930925b | block_time: 1795218865 -> 1795217872 | confirmed_height: 748970 -> 747977
+  ~ tx e1639ff72104: block_hash: "992d7aeeb7698ad17c4658e7ec55a38619e15d4846b1b5857ee68e3bf11 -> "32620f85c18facde32949ca1c85bdca56637712fad4228dede4c930925b | block_time: 1795218865 -> 1795217872 | confirmed_height: 748970 -> 747977
+  ~ tx e23e60307af1: inputs [] -> [('7a0daf87597b', 0)]
+  ~ tx e4227d8283fd: block_hash: "992d7aeeb7698ad17c4658e7ec55a38619e15d4846b1b5857ee68e3bf11 -> "32620f85c18facde32949ca1c85bdca56637712fad4228dede4c930925b | block_time: 1795218865 -> 1795217872 | confirmed_height: 748970 -> 747977
+  ~ tx f86b3ac47477: block_hash: "992d7aeeb7698ad17c4658e7ec55a38619e15d4846b1b5857ee68e3bf11 -> "32620f85c18facde32949ca1c85bdca56637712fad4228dede4c930925b | block_time: 1795218865 -> 1795217872 | confirmed_height: 748970 -> 747977
+  ~ blocks: -1 +1 changed=0
+### bnd-chain-obs-bracket-tip-mismatch-refuse
+  ! allow_malformed_chain: None -> True
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219966
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219966
+### branch-ward-duplicate-guardian-registration
+  + tx added   1761df136503 h=748993 ins=[('6745fb767d6c', 0)]
+  + tx added   22b81e6f5cbf h=748000 ins=[('f56745683580', 0)]
+  + tx added   2b0033f0de90 h=747988 ins=[('6f2795804150', 0)]
+  + tx added   3aa0187aadf6 h=748000 ins=[('8d66f0bd91e9', 0)]
+  + tx added   4cb2b2db24bb h=748000 ins=[('2b0033f0de90', 0)]
+  + tx added   6745fb767d6c h=748992 ins=[]
+  + tx added   6d7884a2b75b h=747987 ins=[]
+  + tx added   6f2795804150 h=747987 ins=[]
+  + tx added   83a6273b4a16 h=749005 ins=[('1761df136503', 0)]
+  + tx added   8d66f0bd91e9 h=747988 ins=[('6d7884a2b75b', 0)]
+  + tx added   e23e60307af1 h=747987 ins=[]
+  + tx added   f56745683580 h=747988 ins=[('e23e60307af1', 0)]
+  ~ tx 07580b5d4c67: block_time: 1795219995 -> 1795218875
+  ~ tx 0afe608ed15c: block_time: 1795219995 -> 1795218995 | out[1] {"script_pubkey_hex": "6a05534c4e4b122201ab37ee7845d1cfaefd4606f54bb71cc22a645eba6f37b3c5d -> {"script_pubkey_hex": "6a05534c4e4b1222018292302f9d2baff7974f6d56e2589b2b91a4c677186671ee6
+  ~ tx 1286191cb64a: block_time: 1795219995 -> 1795218875
+  ~ tx 158a31c0fba6: block_time: 1795219995 -> 1795218895
+  ~ tx 306de9735e39: block_time: 1795219995 -> 1795218875
+  ~ tx 354bb06a96ad: block_time: 1795219995 -> 1795218895
+  ~ tx 3904fecf597b: block_time: 1795219995 -> 1795218875
+  ~ tx 4bc4f4968ded: block_time: 1795219995 -> 1795218875
+  ~ tx 5ba988437a3c: block_time: 1795219995 -> 1795218895
+  ~ tx 6f570ba01550: block_time: 1795219995 -> 1795218885
+  ~ tx 8de4ed012f8f: block_time: 1795219995 -> 1795218885
+  ~ tx 90ba9f98630b: block_time: 1795219995 -> 1795218915 | out[1] {"script_pubkey_hex": "6a05534c4e4b1222011b5cb6d446e098bc2b119ecc71d020f7331d9f82be59ed89a -> {"script_pubkey_hex": "6a05534c4e4b122201e0efb6670b09e7ff9d732f25e903a8a4582c00a1addc7c021
+  ~ tx 94ee77ecf765: block_time: 1795219995 -> 1795218885
+  ~ tx 959f7ad1a7e1: block_time: 1795219995 -> 1795218895
+  ~ tx 95d5df5fc681: block_time: 1795219995 -> 1795218875
+  ~ tx 9b8acc384e0a: block_time: 1795219995 -> 1795218895 | out[0] {"script_pubkey_hex": "6a05534c4e4b092201de06599cfadf1924bfc62f54a10a3ebf95a694d277a6848ad -> {"script_pubkey_hex": "6a05534c4e4b092201ecf89e31e7121dff6033f184a5a3b67ef52ee25a5b32dffaa
+  ~ tx 9f838fc84d30: block_time: 1795219995 -> 1795218885
+  ~ tx c66a4707c792: block_time: 1795219995 -> 1795218905 | out[0] {"script_pubkey_hex": "6a05534c4e4b0c4601845a685aaac362c23f5136d8899922f37c57923707cec1c61 -> {"script_pubkey_hex": "6a05534c4e4b0c4601a75deb16548df97cd32f4f5ae52a3abca710503e869739191
+  ~ tx d4ac778ba460: block_time: 1795219995 -> 1795218895
+  ~ tx d9f1f74e8595: block_time: 1795219995 -> 1795218875
+  ~ tx e01609437b0f: block_time: 1795219995 -> 1795218885
+  ~ tx e475111177cd: block_time: 1795219995 -> 1795218885
+  ~ tx fe822b68b10d: block_time: 1795219995 -> 1795218885
+  ~ tx ff494fdada28: block_time: 1795219995 -> 1795218895
+  ~ lineage id/parent-b: [('NAME_FIRSTUPDATE', '22b81e6f5cbfeb60c458c79c70d0bd122263c451ec3f783669880b1237cbebb0', 0, 748000, True, None, None), ('NAME_UPDATE', 'a7e93dca32c98382f0f84c78544ceea40ae62781dde45261bb90cfc5d8ca76e1', 0, 749000, None, '22b81e6f5cbfeb60c458c79c70d0bd122263c451ec3f783669880b1237cbebb0', 0)] -> [('NAME_FIRSTUPDATE', '4cb2b2db24bb4ea383591da437802e1e9db761b89c446b860805361786394d72', 0, 748000, True, None, None), ('NAME_UPDATE', 'a7e93dca32c98382f0f84c78544ceea40ae62781dde45261bb90cfc5d8ca76e1', 0, 749000, None, '4cb2b2db24bb4ea383591da437802e1e9db761b89c446b860805361786394d72', 0)]
+  ~ blocks: -0 +4 changed=0
+  ~ non-chain inputs changed: ['assent', 'contract', 'origin_bundle']
+### d10-l1-federation-ward-missing-origin-bundle-refuse
+  + tx added   1761df136503 h=748993 ins=[('6745fb767d6c', 0)]
+  + tx added   22b81e6f5cbf h=748000 ins=[('f56745683580', 0)]
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   3aa0187aadf6 h=748000 ins=[('8d66f0bd91e9', 0)]
+  + tx added   57c8dca372e1 h=748000 ins=[('7f60e5b9dd99', 0)]
+  + tx added   6745fb767d6c h=748992 ins=[]
+  + tx added   6d7884a2b75b h=747987 ins=[]
+  + tx added   7f60e5b9dd99 h=747988 ins=[('d0d3f9b7644e', 0)]
+  + tx added   83a6273b4a16 h=749005 ins=[('1761df136503', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   8d66f0bd91e9 h=747988 ins=[('6d7884a2b75b', 0)]
+  + tx added   d0d3f9b7644e h=747987 ins=[]
+  + tx added   e23e60307af1 h=747987 ins=[]
+  + tx added   f56745683580 h=747988 ins=[('e23e60307af1', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  ~ tx 07580b5d4c67: block_time: 1795219995 -> 1795218875
+  ~ tx 1286191cb64a: block_time: 1795219995 -> 1795218875
+  ~ tx 158a31c0fba6: block_time: 1795219995 -> 1795218895
+  ~ tx 2c374888947d: block_time: 1795219995 -> 1795219991
+  ~ tx 306de9735e39: block_time: 1795219995 -> 1795218875
+  ~ tx 354bb06a96ad: block_time: 1795219995 -> 1795218895
+  ~ tx 3904fecf597b: block_time: 1795219995 -> 1795218875
+  ~ tx 4bc4f4968ded: block_time: 1795219995 -> 1795218875
+  ~ tx 5ba988437a3c: block_time: 1795219995 -> 1795218895
+  ~ tx 6f570ba01550: block_time: 1795219995 -> 1795218885
+  ~ tx 7b12820da646: block_time: 1795219995 -> 1795218915
+  ~ tx 85ce163bafb6: block_time: 1795219995 -> 1795218875
+  ~ tx 881c962ff771: block_time: 1795219995 -> 1795218875
+  ~ tx 8de4ed012f8f: block_time: 1795219995 -> 1795218885
+  ~ tx 90ba9f98630b: block_time: 1795219995 -> 1795218915
+  ~ tx 94ee77ecf765: block_time: 1795219995 -> 1795218885
+  ~ tx 959f7ad1a7e1: block_time: 1795219995 -> 1795218895 | out[0] {"script_pubkey_hex": "002004abdaab14c92c1c3e7cc632758ea2e242f830b48bad2940313bbceabe182a9 -> {"script_pubkey_hex": "002004abdaab14c92c1c3e7cc632758ea2e242f830b48bad2940313bbceabe182a9
+  ~ tx 95d5df5fc681: block_time: 1795219995 -> 1795218875
+  ~ tx 97c8ad448578: block_time: 1795219995 -> 1795219990
+  ~ tx 9b8acc384e0a: block_time: 1795219995 -> 1795218895
+  ~ tx 9f838fc84d30: block_time: 1795219995 -> 1795218885
+  ~ tx c66a4707c792: block_time: 1795219995 -> 1795218905
+  ~ tx d4ac778ba460: block_time: 1795219995 -> 1795218895
+  ~ tx d9f1f74e8595: block_time: 1795219995 -> 1795218875
+  ~ tx e01609437b0f: block_time: 1795219995 -> 1795218885
+  ~ tx e475111177cd: block_time: 1795219995 -> 1795218885
+  ~ tx fe822b68b10d: block_time: 1795219995 -> 1795218885
+  ~ tx ff494fdada28: block_time: 1795219995 -> 1795218895
+  ~ blocks: -0 +4 changed=0
+### d11-0x13-assert-superseded-b1-refuse
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d11-0x13-awaiting-activation-refuse-binding-invalid
+  - tx removed 35192154b821
+  + tx added   09aa9a46ace5 h=748992 ins=[]
+  + tx added   2beea6239aa9 h=749388 ins=[('7831462b46e9', 0)]
+  + tx added   450202e06529 h=748993 ins=[('09aa9a46ace5', 0)]
+  + tx added   5e73feb54f5c h=748000 ins=[('a87d5461a0ca', 0)]
+  + tx added   7831462b46e9 h=749387 ins=[]
+  + tx added   91903f0abdcb h=747987 ins=[]
+  + tx added   a87d5461a0ca h=747988 ins=[('91903f0abdcb', 0)]
+  ~ tx 14de0421287f: block_time: 1795205000 -> 1795204590
+  ~ tx 205223e47096: inputs [('35192154b821', 0)] -> [('2beea6239aa9', 0)] | version: null -> 28928
+  ~ tx 29962cec0634: block_time: 1795205000 -> 1795204615
+  ~ tx 3507cc7264b7: block_time: 1795205000 -> 1795204590
+  ~ tx 502ae71ea4c5: block_time: 1795205000 -> 1795204600
+  ~ tx 5e7ff213c254: block_time: 1795205000 -> 1795204605 | inputs [] -> [('450202e06529', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311450eb33cfec9591119f481652d1f1a7140cde9ed -> {"script_pubkey_hex": "520b69642f616c6963652d76311450eb33cfec9591119f481652d1f1a7140cde9ed | version: null -> 28928
+  ~ tx 7a91877e94c3: block_time: 1795205000 -> 1795204590
+  ~ tx 9e8135c1d171: block_time: 1795205000 -> 1795204590
+  ~ tx a3623aad2728: block_time: 1795205000 -> 1795204600
+  ~ tx b602fd189275: block_time: 1795205000 -> 1795204590
+  ~ tx be78130de1fc: block_time: 1795205000 -> 1795204610
+  ~ tx cad44740c3a5: block_time: 1795205000 -> 1795204600
+  ~ tx e7a7b2d6f5d0: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d11-0x13-delay-window-exact-minus1-refuse
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d11-0x13-first-error-height-inside-window-incomplete
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d11-0x13-invalid-preimage-rejected-b1-survives
+  - tx removed 1133c5fb767b
+  + tx added   4f8bc123e13c h=748000 ins=[('7a699e414c33', 0)]
+  + tx added   7a699e414c33 h=747988 ins=[('acd3e0e7f3a6', 0)]
+  + tx added   7e710d09e566 h=749387 ins=[]
+  + tx added   85dd0316756a h=749388 ins=[('7e710d09e566', 0)]
+  + tx added   a0856d82c79d h=748993 ins=[('ad2181329790', 0)]
+  + tx added   acd3e0e7f3a6 h=747987 ins=[]
+  + tx added   ad2181329790 h=748992 ins=[]
+  ~ tx 50a5503c5497: block_time: 1795205000 -> 1795204590
+  ~ tx 9757007ffedb: inputs [('1133c5fb767b', 0)] -> [('85dd0316756a', 0)] | version: null -> 28928
+  ~ tx 9ad80a82ec97: block_time: 1795205000 -> 1795204600
+  ~ tx a31191aa55f1: block_time: 1795205000 -> 1795204590
+  ~ tx ac984b9c8197: block_time: 1795205000 -> 1795204610
+  ~ tx b0cc9962d50b: block_time: 1795205000 -> 1795204600
+  ~ tx b63f6291a886: block_time: 1795205000 -> 1795204590
+  ~ tx c4b7f2a1f8d9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('a0856d82c79d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e7046e780f17044bc387201348e04eda7ce2a44 -> {"script_pubkey_hex": "520b69642f616c6963652d763114e7046e780f17044bc387201348e04eda7ce2a44 | version: null -> 28928
+  ~ tx c98a4b9ebfd0: block_time: 1795205000 -> 1795204600
+  ~ tx cecbc3ae64c7: block_time: 1795205000 -> 1795204590
+  ~ tx d2d036473855: block_time: 1795205000 -> 1795204600
+  ~ tx e11a85a2e443: block_time: 1795205000 -> 1795204615
+  ~ tx f8884b8d8d51: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d11-0x13-phase3-0x10-cancel-assert-b2-refuse
+  - tx removed b050321cc17c
+  + tx added   2a3c6abf363c h=747987 ins=[]
+  + tx added   45068a4c502b h=748993 ins=[('869d1fa82892', 0)]
+  + tx added   70f2d0ed9e53 h=747988 ins=[('2a3c6abf363c', 0)]
+  + tx added   869d1fa82892 h=748992 ins=[]
+  + tx added   9b7b7d9cabe8 h=749388 ins=[('e29e9f00fae4', 0)]
+  + tx added   e29e9f00fae4 h=749387 ins=[]
+  + tx added   e97a559d6b46 h=748000 ins=[('70f2d0ed9e53', 0)]
+  ~ tx 02cd268d6893: block_time: 1795205000 -> 1795204590
+  ~ tx 3e162ad7c2a6: block_time: 1795205000 -> 1795204615
+  ~ tx 476324d56e0d: block_time: 1795205000 -> 1795204610
+  ~ tx 53efd6f51f09: block_time: 1795205000 -> 1795204590
+  ~ tx 569edccd5150: block_time: 1795205000 -> 1795204590
+  ~ tx 5b722b28cf7e: block_time: 1795205000 -> 1795204600
+  ~ tx 7d5b70db2944: block_time: 1795205000 -> 1795204605 | inputs [] -> [('45068a4c502b', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631149d8a4efb5c228ee9888c94b7ae77c534b3ed01c -> {"script_pubkey_hex": "520b69642f616c6963652d7631149d8a4efb5c228ee9888c94b7ae77c534b3ed01c | version: null -> 28928
+  ~ tx 9015091e98a0: block_time: 1795205000 -> 1795204600
+  ~ tx 9216cf296231: block_time: 1795205000 -> 1795204600
+  ~ tx a6449f0a7ddb: inputs [('b050321cc17c', 0)] -> [('9b7b7d9cabe8', 0)] | version: null -> 28928
+  ~ tx ab750ef903f7: block_time: 1795205000 -> 1795204590
+  ~ tx ce8b3afda760: block_time: 1795205000 -> 1795204600
+  ~ tx ebd9f9599728: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d11-0x13-preimage-withheld-incomplete
+  - tx removed 1bf1c4f8a920
+  + tx added   080285480edc h=749387 ins=[]
+  + tx added   0a6d8427ff51 h=748992 ins=[]
+  + tx added   241883315d0d h=748993 ins=[('0a6d8427ff51', 0)]
+  + tx added   38d5f1f2957b h=747987 ins=[]
+  + tx added   9bf8244d6d20 h=747988 ins=[('38d5f1f2957b', 0)]
+  + tx added   e69552f11982 h=748000 ins=[('9bf8244d6d20', 0)]
+  + tx added   f094eecc2ca4 h=749388 ins=[('080285480edc', 0)]
+  ~ tx 338dae87f6b5: block_time: 1795205000 -> 1795204600
+  ~ tx 37d9719c8de3: block_time: 1795205000 -> 1795204590
+  ~ tx 45685c0cccf3: block_time: 1795205000 -> 1795204615
+  ~ tx 47b5e4083528: block_time: 1795205000 -> 1795204600
+  ~ tx 5bbc73907833: block_time: 1795205000 -> 1795204605 | inputs [] -> [('241883315d0d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114598466c591b3fc60be798031699eba6028bbeaf -> {"script_pubkey_hex": "520b69642f616c6963652d763114598466c591b3fc60be798031699eba6028bbeaf | version: null -> 28928
+  ~ tx 7706b53110c8: block_time: 1795205000 -> 1795204590
+  ~ tx 935eb3bc8914: block_time: 1795205000 -> 1795204600
+  ~ tx 9d6954eec2c9: block_time: 1795205000 -> 1795204590
+  ~ tx aebc265069dc: block_time: 1795205000 -> 1795204590
+  ~ tx c6c245c87f2e: block_time: 1795205000 -> 1795204600
+  ~ tx d536e9d581ee: inputs [('1bf1c4f8a920', 0)] -> [('f094eecc2ca4', 0)] | version: null -> 28928
+  ~ tx f5cbe4bd22b8: block_time: 1795205000 -> 1795204590
+  ~ tx f6d969a371ee: block_time: 1795205000 -> 1795204610
+  ~ blocks: -0 +6 changed=0
+### d11-0x13-resolve-name-at-h13-without-origin-incomplete
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d11-bnd-0x13-at-exact-eval-h-pending-recovery-forbidden
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d11-bnd-b2-step3-exact-expiry-gap-refuse
+  - tx removed 04fb9329e4bb
+  + tx added   14cdcd5ff944 h=747988 ins=[('22da2e77428a', 0)]
+  + tx added   22da2e77428a h=747987 ins=[]
+  + tx added   345134831e71 h=748993 ins=[('a369c0d259f3', 0)]
+  + tx added   98b8a38b0226 h=749388 ins=[('b591b7df972d', 0)]
+  + tx added   a369c0d259f3 h=748992 ins=[]
+  + tx added   b591b7df972d h=749387 ins=[]
+  + tx added   c6815c0a602d h=748000 ins=[('14cdcd5ff944', 0)]
+  ~ tx 2b2e7eab15dd: block_time: 1795205000 -> 1795204605 | inputs [] -> [('345134831e71', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114c0022a270cb7a01672b00e85e02b77cc936d314 -> {"script_pubkey_hex": "520b69642f616c6963652d763114c0022a270cb7a01672b00e85e02b77cc936d314 | version: null -> 28928
+  ~ tx 2e6b5935a398: block_time: 1795205000 -> 1795204600
+  ~ tx 49fe22160e88: inputs [('04fb9329e4bb', 0)] -> [('98b8a38b0226', 0)] | version: null -> 28928
+  ~ tx 4dcbd987841a: block_time: 1795205000 -> 1795204615
+  ~ tx 616b0f1a0618: block_time: 1795205000 -> 1795204600
+  ~ tx 62eb7de846e3: block_time: 1795205000 -> 1795204610
+  ~ tx 6b8d326a92f4: block_time: 1795205000 -> 1795204590
+  ~ tx 6ef9a631deba: block_time: 1795205000 -> 1795204590
+  ~ tx 890f4333a9b7: block_time: 1795205000 -> 1795204600
+  ~ tx dde6bdb5c840: block_time: 1795205000 -> 1795204590
+  ~ tx fc84bb33a97d: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+  ~ block_times changed
+### d11-p01-verify-assent-superseded-b1-refuse-binding-invalid
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d12-h1-post-step3-b2-corrupted-refuse
+  - tx removed 46c199681f0f
+  + tx added   2bad2110f4bc h=748993 ins=[('a8e027501a67', 0)]
+  + tx added   480005ba3dbe h=748000 ins=[('bbb1e8c2f351', 0)]
+  + tx added   82bd6d470195 h=749387 ins=[]
+  + tx added   9f342629a72a h=747987 ins=[]
+  + tx added   a8e027501a67 h=748992 ins=[]
+  + tx added   b338d045f3b8 h=749388 ins=[('82bd6d470195', 0)]
+  + tx added   bbb1e8c2f351 h=747988 ins=[('9f342629a72a', 0)]
+  ~ tx 554d5d577bf9: block_time: 1795205000 -> 1795204600
+  ~ tx 5e44c3382a50: inputs [('46c199681f0f', 0)] -> [('b338d045f3b8', 0)] | version: null -> 28928
+  ~ tx 62dbfb389675: block_time: 1795205000 -> 1795204590
+  ~ tx 6cc59b77aaa5: block_time: 1795205000 -> 1795204615
+  ~ tx 8031a7417572: block_time: 1795205000 -> 1795204590
+  ~ tx 8cf42966ece7: block_time: 1795205000 -> 1795204605 | inputs [] -> [('2bad2110f4bc', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631147d589e76a3f923062936d0aa222ad373e35b5bc -> {"script_pubkey_hex": "520b69642f616c6963652d7631147d589e76a3f923062936d0aa222ad373e35b5bc | version: null -> 28928
+  ~ tx 9296e5a747de: block_time: 1795205000 -> 1795204610
+  ~ tx c86f7ed8f65f: block_time: 1795205000 -> 1795204600
+  ~ tx ceafd129e593: block_time: 1795205000 -> 1795204590
+  ~ tx d99ef1566535: block_time: 1795205000 -> 1795204590
+  ~ tx ea0fdcdf1b13: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d12-h5-assent-mempool-role-rotation-without-rbh-refuse
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d12-mut-0x13-automaton-step-cap-incomplete
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d12-mut-0x13-collect-malformed-slnk-frame-invalid
+  - tx removed 63787cbe9efd
+  + tx added   4fe12813ffd6 h=748000 ins=[('b36eced69376', 0)]
+  + tx added   546036fe8804 h=748992 ins=[]
+  + tx added   9190b143b68a h=747987 ins=[]
+  + tx added   b3608d06106b h=749388 ins=[('e1c8a3f3b186', 0)]
+  + tx added   b36eced69376 h=747988 ins=[('9190b143b68a', 0)]
+  + tx added   e1c8a3f3b186 h=749387 ins=[]
+  + tx added   e73fcbf8bcd4 h=748993 ins=[('546036fe8804', 0)]
+  ~ tx 008e16e963b5: block_time: 1795205000 -> 1795204590
+  ~ tx 231efbf03be8: block_time: 1795205000 -> 1795204610
+  ~ tx 25e9e14548d8: block_time: 1795205000 -> 1795204605 | inputs [] -> [('e73fcbf8bcd4', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114cdd4a6659e3db734172e6b22ce5b3e853d1b890 -> {"script_pubkey_hex": "520b69642f616c6963652d763114cdd4a6659e3db734172e6b22ce5b3e853d1b890 | version: null -> 28928
+  ~ tx 29eefdf2c3a6: block_time: 1795205000 -> 1795204615
+  ~ tx 4cc61227d2aa: block_time: 1795205000 -> 1795204590
+  ~ tx 6e820ea4e3da: block_time: 1795205000 -> 1795204600
+  ~ tx a4262510e122: inputs [('63787cbe9efd', 0)] -> [('b3608d06106b', 0)] | version: null -> 28928
+  ~ tx b7afbd6a7628: block_time: 1795205000 -> 1795204590
+  ~ tx bf2c05c44205: block_time: 1795205000 -> 1795204600
+  ~ tx ce5127ea8a58: block_time: 1795205000 -> 1795204600
+  ~ tx ecfc30007650: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d12-mut-0x13-unknown-preimage-past-35000-stalled-incomplete
+  - tx removed 5554cd0a0b2e
+  + tx added   2f7ee1fc751d h=747987 ins=[]
+  + tx added   3d55086bde1f h=749387 ins=[]
+  + tx added   5ff03ce6930e h=748993 ins=[('685fcb399877', 0)]
+  + tx added   62e31ea50425 h=749388 ins=[('3d55086bde1f', 0)]
+  + tx added   685fcb399877 h=748992 ins=[]
+  + tx added   9be97173de42 h=748000 ins=[('f10186368c8b', 0)]
+  + tx added   f10186368c8b h=747988 ins=[('2f7ee1fc751d', 0)]
+  ~ tx 21734b92b092: block_time: 1795205000 -> 1795204590
+  ~ tx 50020d4e40f5: block_time: 1795205000 -> 1795204600
+  ~ tx 598b7f25429b: block_time: 1795205000 -> 1795204610
+  ~ tx 5a9fcadee0f5: block_time: 1795205000 -> 1795204590
+  ~ tx 5f2ad58cf594: block_time: 1795205000 -> 1795204605 | inputs [] -> [('5ff03ce6930e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114111ec468e8a08a9d4df2916150e5640c0888963 -> {"script_pubkey_hex": "520b69642f616c6963652d763114111ec468e8a08a9d4df2916150e5640c0888963 | version: null -> 28928
+  ~ tx 70c5716ae91c: block_time: 1795205000 -> 1795204600
+  ~ tx 77477486c6e9: inputs [('5554cd0a0b2e', 0)] -> [('62e31ea50425', 0)] | version: null -> 28928
+  ~ tx 781bff2e7fca: block_time: 1795205000 -> 1795204590
+  ~ tx ba0c3b02985a: block_time: 1795205000 -> 1795204600
+  ~ tx cb30be391a4f: block_time: 1795205000 -> 1795204615
+  ~ tx f9ce63c79c65: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+  ~ block_times changed
+### d12-mut-active-binding-truncated-history-incomplete
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d12-mut-b2-step3-post-activation-exact-expiry-refuse
+  - tx removed 9dd4fe608109
+  + tx added   010a68301d3c h=748993 ins=[('176732b1955e', 0)]
+  + tx added   0edb39cb2764 h=747987 ins=[]
+  + tx added   176732b1955e h=748992 ins=[]
+  + tx added   36747051e8d2 h=749387 ins=[]
+  + tx added   3c7ac1af0b3e h=749388 ins=[('36747051e8d2', 0)]
+  + tx added   68877916894d h=748000 ins=[('784169de4e37', 0)]
+  + tx added   784169de4e37 h=747988 ins=[('0edb39cb2764', 0)]
+  ~ tx 3acda3e77605: block_time: 1795205000 -> 1795204600
+  ~ tx 3ea51a45babb: inputs [('9dd4fe608109', 0)] -> [('3c7ac1af0b3e', 0)] | version: null -> 28928
+  ~ tx 4c2f9e584a9b: block_time: 1795205000 -> 1795204600
+  ~ tx 58150d68d275: block_time: 1795205000 -> 1795204615
+  ~ tx 5c70d27c7c5f: block_time: 1795205000 -> 1795204610
+  ~ tx 6246d4a78537: block_time: 1795205000 -> 1795204590
+  ~ tx 94a1264e13fd: block_time: 1795205000 -> 1795204600
+  ~ tx aaaacaef8daf: block_time: 1795205000 -> 1795204590
+  ~ tx bbb67171ef00: block_time: 1795205000 -> 1795204605 | inputs [] -> [('010a68301d3c', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311446dd8c3665762bd866ab83dad23c97e7c6b0225 -> {"script_pubkey_hex": "520b69642f616c6963652d76311446dd8c3665762bd866ab83dad23c97e7c6b0225 | version: null -> 28928
+  ~ tx d091c08c114c: block_time: 1795205000 -> 1795204590
+  ~ tx e541183ff2fc: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+  ~ block_times changed
+### d12-mut-rebound-pin-superseded-b1-cred-refuse
+  - tx removed 8890aabce047
+  + tx added   00e4017cb96d h=748993 ins=[('24caaddf63f8', 0)]
+  + tx added   225c646cf8a3 h=747988 ins=[('f7061e0a231a', 0)]
+  + tx added   24caaddf63f8 h=748992 ins=[]
+  + tx added   31d4f1ff1e5b h=749388 ins=[('b78871a42824', 0)]
+  + tx added   47aa4d6025c2 h=747987 ins=[]
+  + tx added   483db2a7fd36 h=747988 ins=[('47aa4d6025c2', 0)]
+  + tx added   af8451d77d50 h=748000 ins=[('483db2a7fd36', 0)]
+  + tx added   b78871a42824 h=749387 ins=[]
+  + tx added   dbd98da55526 h=748000 ins=[('225c646cf8a3', 0)]
+  + tx added   f7061e0a231a h=747987 ins=[]
+  ~ tx 2e6cc7053eed: block_time: 1795205000 -> 1795204590
+  ~ tx 358d9e25e5f9: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00e4017cb96d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce -> {"script_pubkey_hex": "520b69642f616c6963652d763114e4678769260815062c057811e780f25ef6848ce | version: null -> 28928
+  ~ tx 45dd19e36173: block_time: 1795205000 -> 1795204600
+  ~ tx 5e28d4415fbb: block_time: 1795205000 -> 1795204590
+  ~ tx 65c0389eb620: block_time: 1795205000 -> 1795204610
+  ~ tx 68a7a3740523: block_time: 1795205000 -> 1795204590
+  ~ tx 7ce2e14cf3df: inputs [('8890aabce047', 0)] -> [('31d4f1ff1e5b', 0)] | version: null -> 28928
+  ~ tx 85c1b0aef8b8: block_time: 1795205000 -> 1795204590
+  ~ tx c89d02bea470: block_time: 1795205000 -> 1795204615
+  ~ tx d14d8605277b: block_time: 1795205000 -> 1795204600
+  ~ tx df0a3d3dfb6a: block_time: 1795205000 -> 1795204600
+  ~ tx eb394f032cc3: block_time: 1795205000 -> 1795204590
+  ~ tx f6214a249569: block_time: 1795205000 -> 1795204590
+  ~ tx fa4b955f28db: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d13-blk3-unknown-preimage-late-0x10-at-h13-plus-mind-incomplete
+  - tx removed 5e850972024c
+  + tx added   0508926b7abb h=747987 ins=[]
+  + tx added   6ddad012069f h=748993 ins=[('cc5c8fbae05e', 0)]
+  + tx added   6f0f211e4611 h=749387 ins=[]
+  + tx added   cc5c8fbae05e h=748992 ins=[]
+  + tx added   d612406dde83 h=749388 ins=[('6f0f211e4611', 0)]
+  + tx added   e5ad8ee64b13 h=747988 ins=[('0508926b7abb', 0)]
+  + tx added   f144b8efa448 h=748000 ins=[('e5ad8ee64b13', 0)]
+  ~ tx 45e8875c25a5: block_time: 1795205000 -> 1795204590
+  ~ tx 56a40d1516b3: block_time: 1795205000 -> 1795204590
+  ~ tx 6bc8694b889b: block_time: 1795205000 -> 1795204590
+  ~ tx 724fb87b6f7f: block_time: 1795205000 -> 1795204600
+  ~ tx 9d9829cec3aa: block_time: 1795205000 -> 1795204600
+  ~ tx 9ec706aa7d73: block_time: 1795205000 -> 1795204600
+  ~ tx a9d553902774: block_time: 1795205000 -> 1795204590
+  ~ tx caf5a4c9f1ce: block_time: 1795205000 -> 1795204615
+  ~ tx d4e07e82802b: block_time: 1795205000 -> 1795204590
+  ~ tx f7bbe1f3f025: block_time: 1795205000 -> 1795204610
+  ~ tx f8301aec294c: block_time: 1795205000 -> 1795204605 | inputs [] -> [('6ddad012069f', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311453612113059c88e1291654106bf54ee03fdffc4 -> {"script_pubkey_hex": "520b69642f616c6963652d76311453612113059c88e1291654106bf54ee03fdffc4 | version: null -> 28928
+  ~ tx fa3f3a300299: inputs [('5e850972024c', 0)] -> [('d612406dde83', 0)] | version: null -> 28928
+  ~ tx ff5fa55eed3d: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d13-h1c-b2-history-truncated-at-exact-deadline-incomplete
+  - tx removed 73c2ca34657d
+  + tx added   2b875ff2d32d h=748992 ins=[]
+  + tx added   908fbe4456aa h=748000 ins=[('a8fc29047243', 0)]
+  + tx added   a08f59d90fa2 h=749387 ins=[]
+  + tx added   a4231d7f971e h=748993 ins=[('2b875ff2d32d', 0)]
+  + tx added   a8fc29047243 h=747988 ins=[('e0af1f0a6e83', 0)]
+  + tx added   add00f02269d h=749388 ins=[('a08f59d90fa2', 0)]
+  + tx added   e0af1f0a6e83 h=747987 ins=[]
+  ~ tx 0ba17243d812: inputs [('73c2ca34657d', 0)] -> [('add00f02269d', 0)] | version: null -> 28928
+  ~ tx 32266f60fa18: block_time: 1795205000 -> 1795204600
+  ~ tx 45632d26b61f: block_time: 1795205000 -> 1795204590
+  ~ tx 4cae61a71214: block_time: 1795205000 -> 1795204610
+  ~ tx 73b31433ae20: block_time: 1795205000 -> 1795204590
+  ~ tx 8504a3ece711: block_time: 1795205000 -> 1795204590
+  ~ tx 99f36f8d1594: block_time: 1795205000 -> 1795204600
+  ~ tx 9c6cfdaf72bc: block_time: 1795205000 -> 1795204615
+  ~ tx b3383d7ba78b: block_time: 1795205000 -> 1795204600
+  ~ tx cd37a60d45ae: block_time: 1795205000 -> 1795204605 | inputs [] -> [('a4231d7f971e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114f417e36eb2e35917f640b26abc9441db136e15c -> {"script_pubkey_hex": "520b69642f616c6963652d763114f417e36eb2e35917f640b26abc9441db136e15c | version: null -> 28928
+  ~ tx d76ef38daffa: block_time: 1795205000 -> 1795204590
+  ~ tx eebd91eb1d18: block_time: 1795205000 -> 1795204600
+  ~ tx f6ce5074ae66: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d13-mk-b2-history-truncated-at-h13-incomplete
+  - tx removed 73c2ca34657d
+  + tx added   2b875ff2d32d h=748992 ins=[]
+  + tx added   908fbe4456aa h=748000 ins=[('a8fc29047243', 0)]
+  + tx added   a08f59d90fa2 h=749387 ins=[]
+  + tx added   a4231d7f971e h=748993 ins=[('2b875ff2d32d', 0)]
+  + tx added   a8fc29047243 h=747988 ins=[('e0af1f0a6e83', 0)]
+  + tx added   add00f02269d h=749388 ins=[('a08f59d90fa2', 0)]
+  + tx added   e0af1f0a6e83 h=747987 ins=[]
+  ~ tx 0ba17243d812: inputs [('73c2ca34657d', 0)] -> [('add00f02269d', 0)] | version: null -> 28928
+  ~ tx 32266f60fa18: block_time: 1795205000 -> 1795204600
+  ~ tx 45632d26b61f: block_time: 1795205000 -> 1795204590
+  ~ tx 4cae61a71214: block_time: 1795205000 -> 1795204610
+  ~ tx 73b31433ae20: block_time: 1795205000 -> 1795204590
+  ~ tx 8504a3ece711: block_time: 1795205000 -> 1795204590
+  ~ tx 99f36f8d1594: block_time: 1795205000 -> 1795204600
+  ~ tx 9c6cfdaf72bc: block_time: 1795205000 -> 1795204615
+  ~ tx b3383d7ba78b: block_time: 1795205000 -> 1795204600
+  ~ tx cd37a60d45ae: block_time: 1795205000 -> 1795204605 | inputs [] -> [('a4231d7f971e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114f417e36eb2e35917f640b26abc9441db136e15c -> {"script_pubkey_hex": "520b69642f616c6963652d763114f417e36eb2e35917f640b26abc9441db136e15c | version: null -> 28928
+  ~ tx d76ef38daffa: block_time: 1795205000 -> 1795204590
+  ~ tx eebd91eb1d18: block_time: 1795205000 -> 1795204600
+  ~ tx f6ce5074ae66: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d13-mk-rebound-pin-at-exact-h13-boundary-refuse
+  - tx removed 730bc83cc64c
+  + tx added   44d0a3d87960 h=749388 ins=[('f155082f3308', 0)]
+  + tx added   731c044fd05c h=748000 ins=[('f24ffe2c88ac', 0)]
+  + tx added   83395989598d h=747987 ins=[]
+  + tx added   bb5efe2cff3c h=748993 ins=[('e43f6eb4f5fe', 0)]
+  + tx added   c598f1a685bf h=748000 ins=[('d7ac9680d21e', 0)]
+  + tx added   d7ac9680d21e h=747988 ins=[('83395989598d', 0)]
+  + tx added   e43f6eb4f5fe h=748992 ins=[]
+  + tx added   ef58a16a2639 h=747987 ins=[]
+  + tx added   f155082f3308 h=749387 ins=[]
+  + tx added   f24ffe2c88ac h=747988 ins=[('ef58a16a2639', 0)]
+  ~ tx 0df9f73e3887: block_time: 1795205000 -> 1795204590
+  ~ tx 197a394b2aa8: block_time: 1795205000 -> 1795204600
+  ~ tx 30d7e53b808d: block_time: 1795205000 -> 1795204590
+  ~ tx 325cac1e5fad: block_time: 1795205000 -> 1795204600
+  ~ tx 5f2c39dae3c7: block_time: 1795205000 -> 1795204800
+  ~ tx 6332aaa246bd: block_time: 1795205000 -> 1795204600
+  ~ tx 701e7610a95e: block_time: 1795205000 -> 1795204600
+  ~ tx 781c934fbebd: block_time: 1795205000 -> 1795204590
+  ~ tx 8e194ca322b6: block_time: 1795205000 -> 1795204700
+  ~ tx 9521dc6fa127: block_time: 1795205000 -> 1795204590
+  ~ tx a98b8629dac2: block_time: 1795205000 -> 1795204610
+  ~ tx acd6d214a15d: inputs [('730bc83cc64c', 0)] -> [('44d0a3d87960', 0)] | version: null -> 28928
+  ~ tx b9607d7c3420: block_time: 1795205000 -> 1795204590
+  ~ tx bf142ac79c00: block_time: 1795205000 -> 1795204590
+  ~ tx bf296781d87a: block_time: 1795205000 -> 1795204615
+  ~ tx d119ad7bf9a5: block_time: 1795205000 -> 1795204590
+  ~ tx f10ba7ef57bc: block_time: 1795205000 -> 1795204605 | inputs [] -> [('bb5efe2cff3c', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631141ac6886b024350e1d4e4d2ae741d23f57255cbe -> {"script_pubkey_hex": "520b69642f616c6963652d7631141ac6886b024350e1d4e4d2ae741d23f57255cbe | version: null -> 28928
+  ~ tx ff663aa2caa7: block_time: 1795214900 -> 1795210680
+  ~ blocks: -0 +6 changed=0
+### d13-mk-termination-guardian-approvals-for-autonomous-origin-refuse
+  - tx removed 730bc83cc64c
+  + tx added   44d0a3d87960 h=749388 ins=[('f155082f3308', 0)]
+  + tx added   83395989598d h=747987 ins=[]
+  + tx added   bb5efe2cff3c h=748993 ins=[('e43f6eb4f5fe', 0)]
+  + tx added   c598f1a685bf h=748000 ins=[('d7ac9680d21e', 0)]
+  + tx added   d7ac9680d21e h=747988 ins=[('83395989598d', 0)]
+  + tx added   e43f6eb4f5fe h=748992 ins=[]
+  + tx added   f155082f3308 h=749387 ins=[]
+  ~ tx 0df9f73e3887: block_time: 1795205000 -> 1795204590
+  ~ tx 197a394b2aa8: block_time: 1795205000 -> 1795204600
+  ~ tx 325cac1e5fad: block_time: 1795205000 -> 1795204600
+  ~ tx 5f2c39dae3c7: block_time: 1795205000 -> 1795204800
+  ~ tx 6332aaa246bd: block_time: 1795205000 -> 1795204600
+  ~ tx 701e7610a95e: block_time: 1795205000 -> 1795204600
+  ~ tx 781c934fbebd: block_time: 1795205000 -> 1795204590
+  ~ tx 8e194ca322b6: block_time: 1795205000 -> 1795204700
+  ~ tx 9521dc6fa127: block_time: 1795205000 -> 1795204590
+  ~ tx a98b8629dac2: block_time: 1795205000 -> 1795204610
+  ~ tx acd6d214a15d: inputs [('730bc83cc64c', 0)] -> [('44d0a3d87960', 0)] | version: null -> 28928
+  ~ tx b9607d7c3420: block_time: 1795205000 -> 1795204590
+  ~ tx bf142ac79c00: block_time: 1795205000 -> 1795204590
+  ~ tx bf296781d87a: block_time: 1795205000 -> 1795204615
+  ~ tx d119ad7bf9a5: block_time: 1795205000 -> 1795204590
+  ~ tx f10ba7ef57bc: block_time: 1795205000 -> 1795204605 | inputs [] -> [('bb5efe2cff3c', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631141ac6886b024350e1d4e4d2ae741d23f57255cbe -> {"script_pubkey_hex": "520b69642f616c6963652d7631141ac6886b024350e1d4e4d2ae741d23f57255cbe | version: null -> 28928
+  ~ tx ff663aa2caa7: block_time: 1795214900 -> 1795210680
+  ~ blocks: -0 +6 changed=0
+### d13-mk-unknown-preimage-0x13-before-deadline-incomplete
+  - tx removed 03a4ea468ae5
+  + tx added   0a173879d472 h=747988 ins=[('8b30d279bb6d', 0)]
+  + tx added   13650f4f2d4d h=748993 ins=[('8ba9d5963682', 0)]
+  + tx added   52b8699057b2 h=749387 ins=[]
+  + tx added   8019dc8a5077 h=749388 ins=[('52b8699057b2', 0)]
+  + tx added   8b30d279bb6d h=747987 ins=[]
+  + tx added   8ba9d5963682 h=748992 ins=[]
+  + tx added   b244f9322350 h=748000 ins=[('0a173879d472', 0)]
+  ~ tx 1efc6aa6abbd: block_time: 1795205000 -> 1795204590
+  ~ tx 22d62d357ff6: block_time: 1795205000 -> 1795204590
+  ~ tx 361b5a612de7: block_time: 1795205000 -> 1795204610
+  ~ tx 3f88a5263b5f: block_time: 1795205000 -> 1795204600
+  ~ tx 3fdf287abb4f: inputs [('03a4ea468ae5', 0)] -> [('8019dc8a5077', 0)] | version: null -> 28928
+  ~ tx 74fa7078cc82: block_time: 1795205000 -> 1795204590
+  ~ tx 7958f26dfefb: block_time: 1795205000 -> 1795204590
+  ~ tx 8855de1bcae5: block_time: 1795205000 -> 1795204600
+  ~ tx 9c31520d152e: block_time: 1795205000 -> 1795204615
+  ~ tx b5680f421683: block_time: 1795205000 -> 1795204605 | inputs [] -> [('13650f4f2d4d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114ff9048b8bfa249e16bb84fc6262ea87908943ef -> {"script_pubkey_hex": "520b69642f616c6963652d763114ff9048b8bfa249e16bb84fc6262ea87908943ef | version: null -> 28928
+  ~ tx c271066c98f1: block_time: 1795205000 -> 1795204600
+  ~ tx def331b7109e: block_time: 1795205000 -> 1795204590
+  ~ tx fdbe516f0fe2: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+  ~ block_times changed
+### d14-b05-certset-head-issuer-mismatch-refuse
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   7e104be8875e h=747988 ins=[('f7960b4ff250', 0)]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   aa3a2b0bc07d h=748000 ins=[('7e104be8875e', 0)]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f7960b4ff250 h=747987 ins=[]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 0a19600d0ce6: block_time: 1795219995 -> 1795219885
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 2a0269177482: block_time: 1795219995 -> 1795219935
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219875
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 7a067fbddd67: block_time: 1795219995 -> 1795219885
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx 89b821e4a4bb: block_time: 1795219995 -> 1795219875
+  ~ tx 8c1cd5aff5f4: block_time: 1795219995 -> 1795219885
+  ~ tx cf16c3fa2de1: block_time: 1795219995 -> 1795219875
+  ~ tx d18190008316: block_time: 1795219995 -> 1795219875
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx eeb911bb08d6: block_time: 1795219995 -> 1795219940
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219875
+  ~ lineage id/bob: [('NAME_FIRSTUPDATE', '845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c', 0, 748000, True, None, None), ('NAME_UPDATE', '08ff73ba0ee6ea03a847345e54f1a8536813f3a3d79ee69bca31715fc025271f', 0, 749000, None, '845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c', 0)] -> [('NAME_FIRSTUPDATE', 'aa3a2b0bc07d8387066419532a8bd728ab061a5674aa5795c6f2b933ca41618b', 0, 748000, True, None, None), ('NAME_UPDATE', 'b6d65b895aebe1ef1fe3004ee3f2af435b7703479cd512f2a966ee4636504448', 0, 749000, None, 'aa3a2b0bc07d8387066419532a8bd728ab061a5674aa5795c6f2b933ca41618b', 0)]
+  ~ chain.manifests: {"015022566abaafad9f95ce0209a5b20dfc7458c5867e1ecb1a78aa03b040444f": {"network": -> {"2b3d446a3afbdfd1fe0f274997ac7367bc0c9a46ab1c70635cfb0ceca91a2e4e": {"network":
+  ~ blocks: -0 +2 changed=0
+  ~ non-chain inputs changed: ['cert_proof', 'owner_manifest', 'statement']
+### d14-b09-indexed-events-excludes-exact-first-error-height
+  - tx removed 165415512f63
+  + tx added   16d3e8abd172 h=748993 ins=[('7b890e017e97', 0)]
+  + tx added   40c53a80d6cc h=747988 ins=[('e777fc7a836b', 0)]
+  + tx added   595e6a9decf5 h=749387 ins=[]
+  + tx added   7a13decd0560 h=748000 ins=[('40c53a80d6cc', 0)]
+  + tx added   7b890e017e97 h=748992 ins=[]
+  + tx added   cad492dc3014 h=749388 ins=[('595e6a9decf5', 0)]
+  + tx added   e777fc7a836b h=747987 ins=[]
+  ~ tx 15b0cde972b3: inputs [('165415512f63', 0)] -> [('cad492dc3014', 0)] | version: null -> 28928
+  ~ tx 2eea25fe6303: block_time: 1795214900 -> 1795212881
+  ~ tx 4b45a6a5ccef: block_time: 1795205000 -> 1795204615
+  ~ tx 5233af34c9bb: block_time: 1795205000 -> 1795204590
+  ~ tx 60a951eb1530: block_time: 1795205000 -> 1795204590
+  ~ tx 72f2c26ff4a2: block_time: 1795205000 -> 1795204600
+  ~ tx 745b9a232522: block_time: 1795205000 -> 1795204605 | inputs [] -> [('16d3e8abd172', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114a025099293dfb44c9b3d9e2ab421c5f8a339727 -> {"script_pubkey_hex": "520b69642f616c6963652d763114a025099293dfb44c9b3d9e2ab421c5f8a339727 | version: null -> 28928
+  ~ tx 862af350723f: block_time: 1795205000 -> 1795204610
+  ~ tx b78f105e8169: block_time: 1795205000 -> 1795204600
+  ~ tx de2a07a68e28: block_time: 1795205000 -> 1795204600
+  ~ tx eaf5df8825a0: block_time: 1795205000 -> 1795204600
+  ~ tx ec8aa204e24e: block_time: 1795205000 -> 1795204590
+  ~ tx f989a84252d7: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d14-b09-second-0x13-during-unknown-preimage-stalls-immediately
+  - tx removed b9d055a16204
+  + tx added   2940f6d12107 h=749387 ins=[]
+  + tx added   4d3bd499bb94 h=747988 ins=[('d6cc61ef0068', 0)]
+  + tx added   5f777eae0deb h=748000 ins=[('4d3bd499bb94', 0)]
+  + tx added   65e73be14fee h=749388 ins=[('2940f6d12107', 0)]
+  + tx added   d6cc61ef0068 h=747987 ins=[]
+  + tx added   dff7bcbcf5f3 h=748993 ins=[('ebc3e1343847', 0)]
+  + tx added   ebc3e1343847 h=748992 ins=[]
+  ~ tx 05a9788a03b0: block_time: 1795219900 -> 1795211980
+  ~ tx 2f060a6eafb3: block_time: 1795205000 -> 1795204590
+  ~ tx 438647ea9ebb: block_time: 1795205000 -> 1795204590
+  ~ tx 44e46f8531c2: block_time: 1795205000 -> 1795204590
+  ~ tx 4c903e9987bc: block_time: 1795205000 -> 1795204590
+  ~ tx 6774db94b366: block_time: 1795205000 -> 1795204600
+  ~ tx 7125edd99774: block_time: 1795205000 -> 1795204590
+  ~ tx 75cedd7145b2: block_time: 1795205000 -> 1795204600
+  ~ tx 7fa0e8a0b92c: block_time: 1795205000 -> 1795204600
+  ~ tx 89b1eb035500: block_time: 1795205000 -> 1795204610
+  ~ tx abb2fde84d1b: inputs [('b9d055a16204', 0)] -> [('65e73be14fee', 0)] | version: null -> 28928
+  ~ tx cc87c214dc2e: block_time: 1795205000 -> 1795204600
+  ~ tx e3cdd988c11d: block_time: 1795205000 -> 1795204615
+  ~ tx f04d9f08b2b8: block_time: 1795205000 -> 1795204605 | inputs [] -> [('dff7bcbcf5f3', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631148353f0f7c35972e18d7930e7e088bedbe68c22b -> {"script_pubkey_hex": "520b69642f616c6963652d7631148353f0f7c35972e18d7930e7e088bedbe68c22b | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+  ~ block_times changed
+### d14-b10-0x0c-candidate-name-history-missing-incomplete
+  - tx removed 130aaea13004
+  + tx added   1a14f24978e6 h=747987 ins=[]
+  + tx added   2b34c5e1254f h=747988 ins=[('1a14f24978e6', 0)]
+  + tx added   37b4bf2ffc99 h=748993 ins=[('ada42bb260ed', 0)]
+  + tx added   ada42bb260ed h=748992 ins=[]
+  + tx added   efce32933e4c h=749388 ins=[('f91c9af7e7e1', 0)]
+  + tx added   f91c9af7e7e1 h=749387 ins=[]
+  + tx added   ff03d37e06d9 h=748000 ins=[('2b34c5e1254f', 0)]
+  ~ tx 0218a059c6af: block_time: 1795205000 -> 1795204610
+  ~ tx 0daee8c2173f: block_time: 1795214900 -> 1795210012
+  ~ tx 2a4354cabc2f: inputs [('130aaea13004', 0)] -> [('efce32933e4c', 0)] | version: null -> 28928
+  ~ tx 2f6df15f20f4: block_time: 1795205000 -> 1795204615
+  ~ tx 3190297fdc42: block_time: 1795205000 -> 1795204605 | inputs [] -> [('37b4bf2ffc99', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114ba6221656d23e8f60a173be470839031722acef -> {"script_pubkey_hex": "520b69642f616c6963652d763114ba6221656d23e8f60a173be470839031722acef | version: null -> 28928
+  ~ tx 3efc04908ff7: block_time: 1795205000 -> 1795204600
+  ~ tx 452c05a31aa5: block_time: 1795205000 -> 1795204600
+  ~ tx 74ecc57ba526: block_time: 1795205000 -> 1795204590
+  ~ tx 8b053969e4e6: block_time: 1795205000 -> 1795204590
+  ~ tx a046227c545b: block_time: 1795205000 -> 1795204590
+  ~ tx b98b620994e9: block_time: 1795205000 -> 1795204590
+  ~ tx c52e67fe9edc: block_time: 1795205000 -> 1795204600
+  ~ tx cbea5c2b394b: block_time: 1795214900 -> 1795209647
+  ~ tx d1e807a4be51: block_time: 1795205000 -> 1795204590
+  ~ tx d1f5bcd3d279: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d14-b10-assent-origin-party-name-mismatch-refuse
+  - tx removed fa41499848ce
+  + tx added   04a537fff009 h=749387 ins=[]
+  + tx added   5d76a619e363 h=748000 ins=[('7fd63d91f2ea', 0)]
+  + tx added   7fd63d91f2ea h=747988 ins=[('ed75917b3b13', 0)]
+  + tx added   c1182afdaf34 h=749388 ins=[('04a537fff009', 0)]
+  + tx added   d54c5a0e2409 h=748992 ins=[]
+  + tx added   e4d8057a43e2 h=748993 ins=[('d54c5a0e2409', 0)]
+  + tx added   ed75917b3b13 h=747987 ins=[]
+  ~ tx 1011fed7e1c4: block_time: 1795205000 -> 1795204590
+  ~ tx 151a6c881553: block_time: 1795205000 -> 1795204590
+  ~ tx 53759235c762: block_time: 1795205000 -> 1795204615
+  ~ tx 581677574315: block_time: 1795205000 -> 1795204600
+  ~ tx 7a1c82b05a3e: block_time: 1795205000 -> 1795204610
+  ~ tx 94eec8a4612b: block_time: 1795205000 -> 1795204600
+  ~ tx 961e77bc1086: block_time: 1795205000 -> 1795204590
+  ~ tx a27524072012: inputs [('fa41499848ce', 0)] -> [('c1182afdaf34', 0)] | version: null -> 28928
+  ~ tx bb225bbe5780: block_time: 1795205000 -> 1795204590
+  ~ tx ce2791319cf0: block_time: 1795205000 -> 1795204600
+  ~ tx ec8051c6aa47: block_time: 1795205000 -> 1795204605 | inputs [] -> [('e4d8057a43e2', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114dca70f62808655ae3e08bdb53859c61f0807784 -> {"script_pubkey_hex": "520b69642f616c6963652d763114dca70f62808655ae3e08bdb53859c61f0807784 | version: null -> 28928
+  ~ tx ef927f859359: block_time: 1795205000 -> 1795204600
+  ~ tx f5d5618dee59: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d14-b12-0x14-opreturn-at-vout1-refuse
+  + tx added   0cc6f114ad89 h=748987 ins=[]
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f10c5383249d h=748988 ins=[('0cc6f114ad89', 0)]
+  + tx added   f13bc3e0e00b h=749000 ins=[('f10c5383249d', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 2049d23f4b9e: block_time: 1795219995 -> 1795219185 | out[0] {"script_pubkey_hex": "6a05534c4e4b142201247648e04854a9a518f6a488bc919b13808b017b582825ae9 -> {"script_pubkey_hex": "0014d01d723f2c9d26622eae4afec72bf00dca2f6f72", "value_sat": 10000} | out[1] {"script_pubkey_hex": "0014d01d723f2c9d26622eae4afec72bf00dca2f6f72"} -> {"script_pubkey_hex": "6a05534c4e4b142201247648e04854a9a518f6a488bc919b13808b017b582825ae9
+  ~ tx 324c4493b67d: block_time: 1795219995 -> 1795219135
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219125
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 497ce7ed631d: block_time: 1795219995 -> 1795219125
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219125
+  ~ blocks: -0 +4 changed=0
+### d14-m05-unknown-preimage-delay-exact-35000-stalls
+  - tx removed f9891e1b427f
+  + tx added   07180f5e546f h=749388 ins=[('b814ce8bd178', 0)]
+  + tx added   0ef5e62db4d9 h=748992 ins=[]
+  + tx added   381e47297afb h=748993 ins=[('0ef5e62db4d9', 0)]
+  + tx added   4355f470b71c h=747988 ins=[('65677507f4b5', 0)]
+  + tx added   65677507f4b5 h=747987 ins=[]
+  + tx added   b814ce8bd178 h=749387 ins=[]
+  + tx added   dd529cfe4dfe h=748000 ins=[('4355f470b71c', 0)]
+  ~ tx 0507a33bc5e8: block_time: 1795205000 -> 1795204590
+  ~ tx 160e8f7002cc: inputs [('f9891e1b427f', 0)] -> [('07180f5e546f', 0)] | version: null -> 28928
+  ~ tx 17f164e1448f: block_time: 1795205000 -> 1795204610
+  ~ tx 1e9a60aaf57e: block_time: 1795205000 -> 1795204590
+  ~ tx 29d5419c1d54: block_time: 1795205000 -> 1795204605 | inputs [] -> [('381e47297afb', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311415cc9b94c6a65472a746d6411bdd6f11521a6be -> {"script_pubkey_hex": "520b69642f616c6963652d76311415cc9b94c6a65472a746d6411bdd6f11521a6be | version: null -> 28928
+  ~ tx 420172d97bb6: block_time: 1795205000 -> 1795204615
+  ~ tx 5839eff1f5db: block_time: 1795205000 -> 1795204600
+  ~ tx bfd9c64a6026: block_time: 1795205000 -> 1795204600
+  ~ tx ca58eeae0c02: block_time: 1795205000 -> 1795204590
+  ~ tx cbd62f15b9e5: block_time: 1795205000 -> 1795204600
+  ~ tx d3ec491f291d: block_time: 1795205000 -> 1795204590
+  ~ tx db8c4599a22a: block_time: 1795205000 -> 1795204600
+  ~ tx ef150910fdaa: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+  ~ block_times changed
+### d17-dec2-0x13-forged-b2-hidden-refuses-no-rollback
+  - tx removed 47e6b192de6c
+  + tx added   569a5399a0d9 h=749388 ins=[('b126f1ffe5f6', 0)]
+  + tx added   b126f1ffe5f6 h=749387 ins=[]
+  + tx added   b314caad13c1 h=748993 ins=[('d9392a84fb87', 0)]
+  + tx added   b59cef1f0506 h=748000 ins=[('f9cf5e3e1f7c', 0)]
+  + tx added   cdaed803b228 h=747987 ins=[]
+  + tx added   d9392a84fb87 h=748992 ins=[]
+  + tx added   f9cf5e3e1f7c h=747988 ins=[('cdaed803b228', 0)]
+  ~ tx 1c52e6afe2ab: block_time: 1795205000 -> 1795204600
+  ~ tx 286f509ac4e5: block_time: 1795205000 -> 1795204600
+  ~ tx 2a4e30b203d6: block_time: 1795205000 -> 1795204590
+  ~ tx 4304ed2ff19f: block_time: 1795205000 -> 1795204600
+  ~ tx 4ba170891600: block_time: 1795205000 -> 1795204590
+  ~ tx 50707d39566c: block_time: 1795205000 -> 1795204590
+  ~ tx 5c2c8c2a88ae: block_time: 1795205000 -> 1795204610
+  ~ tx 90058bf0b055: block_time: 1795205000 -> 1795204590
+  ~ tx 906a7ffbea08: block_time: 1795205000 -> 1795204600
+  ~ tx af42bb7ec342: block_time: 1795205000 -> 1795204615
+  ~ tx b532ce0a61ae: block_time: 1795205000 -> 1795204590
+  ~ tx d139932236bc: inputs [('47e6b192de6c', 0)] -> [('569a5399a0d9', 0)] | version: null -> 28928
+  ~ tx f19b0b5f3d1d: block_time: 1795205000 -> 1795204605 | inputs [] -> [('b314caad13c1', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311439117a7f217e3c61df88f64f5f030d16e5d4563 -> {"script_pubkey_hex": "520b69642f616c6963652d76311439117a7f217e3c61df88f64f5f030d16e5d4563 | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+### d17-dec2-0x13-forged-b2-shown-refuses-no-rollback
+  - tx removed 47e6b192de6c
+  + tx added   569a5399a0d9 h=749388 ins=[('b126f1ffe5f6', 0)]
+  + tx added   b126f1ffe5f6 h=749387 ins=[]
+  + tx added   b314caad13c1 h=748993 ins=[('d9392a84fb87', 0)]
+  + tx added   b59cef1f0506 h=748000 ins=[('f9cf5e3e1f7c', 0)]
+  + tx added   cdaed803b228 h=747987 ins=[]
+  + tx added   d9392a84fb87 h=748992 ins=[]
+  + tx added   f9cf5e3e1f7c h=747988 ins=[('cdaed803b228', 0)]
+  ~ tx 1c52e6afe2ab: block_time: 1795205000 -> 1795204600
+  ~ tx 286f509ac4e5: block_time: 1795205000 -> 1795204600
+  ~ tx 2a4e30b203d6: block_time: 1795205000 -> 1795204590
+  ~ tx 4304ed2ff19f: block_time: 1795205000 -> 1795204600
+  ~ tx 4ba170891600: block_time: 1795205000 -> 1795204590
+  ~ tx 50707d39566c: block_time: 1795205000 -> 1795204590
+  ~ tx 5c2c8c2a88ae: block_time: 1795205000 -> 1795204610
+  ~ tx 90058bf0b055: block_time: 1795205000 -> 1795204590
+  ~ tx 906a7ffbea08: block_time: 1795205000 -> 1795204600
+  ~ tx af42bb7ec342: block_time: 1795205000 -> 1795204615
+  ~ tx b532ce0a61ae: block_time: 1795205000 -> 1795204590
+  ~ tx d139932236bc: inputs [('47e6b192de6c', 0)] -> [('569a5399a0d9', 0)] | version: null -> 28928
+  ~ tx f19b0b5f3d1d: block_time: 1795205000 -> 1795204605 | inputs [] -> [('b314caad13c1', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311439117a7f217e3c61df88f64f5f030d16e5d4563 -> {"script_pubkey_hex": "520b69642f616c6963652d76311439117a7f217e3c61df88f64f5f030d16e5d4563 | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+### d17-mut-0x10-cancel-rebind-rec-spent-before-b1
+  - tx removed e497a85517de
+  + tx added   1174fa46161f h=748993 ins=[('5cdacdf1bfa5', 0)]
+  + tx added   43c0fd43cebc h=747988 ins=[('cb3bc97a5b0e', 0)]
+  + tx added   5cdacdf1bfa5 h=748992 ins=[]
+  + tx added   7a2e8628c0f9 h=749387 ins=[]
+  + tx added   94cf483765dd h=748000 ins=[('43c0fd43cebc', 0)]
+  + tx added   a5b051679605 h=749388 ins=[('7a2e8628c0f9', 0)]
+  + tx added   cb3bc97a5b0e h=747987 ins=[]
+  ~ tx 07396daebe1d: block_time: 1795205000 -> 1795204590
+  ~ tx 0ad7aa1f4a56: block_time: 1795205000 -> 1795204590
+  ~ tx 12299ad43882: block_time: 1795205000 -> 1795204610
+  ~ tx 172347cb5ae2: block_time: 1795205000 -> 1795204609
+  ~ tx 3466e7aa5d49: block_time: 1795205000 -> 1795204600
+  ~ tx 354fd29a917a: block_time: 1795205000 -> 1795204600
+  ~ tx 41fe2fc4d018: block_time: 1795205000 -> 1795204590
+  ~ tx 66141b11f428: block_time: 1795205000 -> 1795204590
+  ~ tx 6ad8c432a851: block_time: 1795205000 -> 1795204605 | inputs [] -> [('1174fa46161f', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114a2676c157ae4807489a7a3e48f0b91e3acfdaa7 -> {"script_pubkey_hex": "520b69642f616c6963652d763114a2676c157ae4807489a7a3e48f0b91e3acfdaa7 | version: null -> 28928
+  ~ tx 899440711429: block_time: 1795205000 -> 1795204600
+  ~ tx b290047289df: block_time: 1795205000 -> 1795204615
+  ~ tx c0b85300a736: block_time: 1795205000 -> 1795204600
+  ~ tx d2d4ebebee9a: inputs [('e497a85517de', 0)] -> [('a5b051679605', 0)] | version: null -> 28928
+  ~ tx d732432198be: block_time: 1795205000 -> 1795204590
+  ~ tx fed9cea8339e: block_time: 1795214900 -> 1795209647
+  ~ blocks: -0 +6 changed=0
+### d17-mut-automaton-steps-exhausted-refuse
+  - tx removed 964c71b70230
+  + tx added   1fbec25e3978 h=748992 ins=[]
+  + tx added   338142993316 h=748000 ins=[('c946a4b2466e', 0)]
+  + tx added   6857ad61ce52 h=748993 ins=[('1fbec25e3978', 0)]
+  + tx added   8c2e10d955ad h=749387 ins=[]
+  + tx added   aef502531511 h=749388 ins=[('8c2e10d955ad', 0)]
+  + tx added   c946a4b2466e h=747988 ins=[('eeec6f16203a', 0)]
+  + tx added   eeec6f16203a h=747987 ins=[]
+  ~ tx 09954efc0cbc: block_time: 1795205000 -> 1795204600
+  ~ tx 0b4b7670a60a: block_time: 1795205000 -> 1795204600
+  ~ tx 140b33a45d34: block_time: 1795205000 -> 1795204600
+  ~ tx 20636ebef5b3: block_time: 1795205000 -> 1795204610
+  ~ tx 2d6bd0cb1eec: block_time: 1795205000 -> 1795204590
+  ~ tx 37e49180edbf: block_time: 1795205000 -> 1795204615
+  ~ tx 4a0711edd4da: block_time: 1795205000 -> 1795204590
+  ~ tx 4c69d53ff559: inputs [('964c71b70230', 0)] -> [('aef502531511', 0)] | version: null -> 28928
+  ~ tx 607cc87b8eed: block_time: 1795205000 -> 1795204590
+  ~ tx 7438356870a0: block_time: 1795205000 -> 1795204605 | inputs [] -> [('6857ad61ce52', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114c8732586c646cfbe6ab2c45cac90a1b75de7337 -> {"script_pubkey_hex": "520b69642f616c6963652d763114c8732586c646cfbe6ab2c45cac90a1b75de7337 | version: null -> 28928
+  ~ tx 8ac883e2bfc9: block_time: 1795205000 -> 1795204590
+  ~ tx b7be1546cc00: block_time: 1795205000 -> 1795204600
+  ~ tx fcd22305c0bf: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d17-mut-b2-unknown-spk-incomplete-refuse
+  - tx removed f624a07e9ef4
+  + tx added   04e2b8a14829 h=748993 ins=[('8dbfea4c3c53', 0)]
+  + tx added   34b47ae618cc h=747987 ins=[]
+  + tx added   58936f640f7f h=748000 ins=[('9c353dfe5e4b', 0)]
+  + tx added   6027c2d3105e h=749387 ins=[]
+  + tx added   8dbfea4c3c53 h=748992 ins=[]
+  + tx added   9b5bc7e241a9 h=749388 ins=[('6027c2d3105e', 0)]
+  + tx added   9c353dfe5e4b h=747988 ins=[('34b47ae618cc', 0)]
+  ~ tx 0d91c1532b29: block_time: 1795205000 -> 1795204615
+  ~ tx 166c27e24240: block_time: 1795205000 -> 1795204600
+  ~ tx 20c5842b43b5: block_time: 1795205000 -> 1795204610
+  ~ tx 2249fc160387: inputs [('f624a07e9ef4', 0)] -> [('9b5bc7e241a9', 0)] | version: null -> 28928
+  ~ tx 226d38e17e66: block_time: 1795205000 -> 1795204590
+  ~ tx 2eb7dff31a16: block_time: 1795205000 -> 1795204590
+  ~ tx 3bc6ab9041e3: block_time: 1795205000 -> 1795204600
+  ~ tx 51eddb9e8dda: block_time: 1795205000 -> 1795204600
+  ~ tx a13ce0be927b: block_time: 1795205000 -> 1795204590
+  ~ tx a7d2a5a8750c: block_time: 1795205000 -> 1795204590
+  ~ tx d864e2589c21: block_time: 1795205000 -> 1795204590
+  ~ tx e83afeaf39b8: block_time: 1795205000 -> 1795204605 | inputs [] -> [('04e2b8a14829', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114c9d80f8c3a5db99986687a46afb26ce8e20a642 -> {"script_pubkey_hex": "520b69642f616c6963652d763114c9d80f8c3a5db99986687a46afb26ce8e20a642 | version: null -> 28928
+  ~ tx f5e1c6e3fb96: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d17-mut-witness-w-bad-der-0x30-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d17-mut-witness-w-empty-inputs-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d17-mut-witness-w-missing-prev-spk-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d17-mut-witness-w-no-sig-in-wit-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d17-mut-witness-w-non-segwit-v0-spk-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d17-mut-witness-w-p2wsh-sha256-mismatch-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d17-mut-witness-w-short-witness-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d18-dec2-0x13-withheld-b2-matured-blocks-b2-to-b3
+  - tx removed 37e001a9ff80
+  + tx added   07f7da92bc00 h=748992 ins=[]
+  + tx added   17bfcb5a0bcc h=747988 ins=[('7e104a25cc19', 0)]
+  + tx added   46fd093a9d60 h=748000 ins=[('17bfcb5a0bcc', 0)]
+  + tx added   4e5d076f77c6 h=749387 ins=[]
+  + tx added   5308b4723d1b h=749388 ins=[('4e5d076f77c6', 0)]
+  + tx added   7e104a25cc19 h=747987 ins=[]
+  + tx added   8e62a02e9a5e h=748993 ins=[('07f7da92bc00', 0)]
+  ~ tx 0cb596a2ca12: block_time: 1795219900 -> 1795215686
+  ~ tx 0e7acb248608: block_time: 1795205000 -> 1795204590
+  ~ tx 135c839e7224: block_time: 1795205000 -> 1795204600
+  ~ tx 188aa92e822d: block_time: 1795205000 -> 1795204590
+  ~ tx 1d378e42b224: block_time: 1795205000 -> 1795204590
+  ~ tx 3ffbb92ebd74: inputs [('37e001a9ff80', 0)] -> [('5308b4723d1b', 0)] | version: null -> 28928
+  ~ tx 5084fea18923: block_time: 1795205000 -> 1795204600
+  ~ tx 64aee9a54fa8: block_time: 1795205000 -> 1795204590
+  ~ tx 69acdc39d279: block_time: 1795205000 -> 1795204605 | inputs [] -> [('8e62a02e9a5e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311461f8c7f72511a10c97f9797bf1597f7b172eb43 -> {"script_pubkey_hex": "520b69642f616c6963652d76311461f8c7f72511a10c97f9797bf1597f7b172eb43 | version: null -> 28928
+  ~ tx 904c7a8de679: block_time: 1795205000 -> 1795204615
+  ~ tx 9c785633176f: block_time: 1795205000 -> 1795204600
+  ~ tx a44dfa3fdabb: block_time: 1795205000 -> 1795204600
+  ~ tx e95db1edaef8: block_time: 1795205000 -> 1795204590
+  ~ tx f54ac1deb555: block_time: 1795205000 -> 1795204610
+  ~ blocks: -0 +6 changed=0
+### d18-dec4-missing-funding-prevout-height-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d18-dec7b-historical-assent-over-block-time-slack-refuse
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 1734e19d536f: block_time: 1795218980 -> 1795218975
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795218980 -> 1795218975
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 4ae961536609: block_time: 1795218980 -> 1795218965
+  ~ tx 5335ac9ec3e4: block_time: 1795219995 -> 1795219975 | out[0] {"script_pubkey_hex": "6a05534c4e4b0122014a2cf0a7c77b10fc199dc3d7eb3d2c4df88253eb534b1c35e -> {"script_pubkey_hex": "6a05534c4e4b0122014a4bb818bea115b8e0a221cb9068ac1722bbe4d4eadc004e7
+  ~ tx 5966309e91af: block_time: 1795218980 -> 1795218985
+  ~ tx 696cd219a35a: block_time: 1795218980 -> 1795218965
+  ~ tx 70a1fd5bbdeb: block_time: 1795218980 -> 1795218965
+  ~ tx 73d2e450f06e: block_time: 1795218980 -> 1795218975
+  ~ tx 76a07d389f04: block_time: 1795218980 -> 1795218965
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx 953e53f4b57b: block_time: 1795219995 -> 1795219975 | out[0] {"script_pubkey_hex": "6a05534c4e4b01220181374bfa0bd9bb16cc753dc5427c19dac50ecce5d045ce8d9 -> {"script_pubkey_hex": "6a05534c4e4b0122010b04395c8e6f1c924a3b08149a75039e95b0ddc67dccee77c
+  ~ tx a91956eee963: block_time: 1795218980 -> 1795218975
+  ~ tx b0c1de87b46c: block_time: 1795218980 -> 1795218965
+  ~ tx b746d2307391: block_time: 1795218980 -> 1795218965
+  ~ tx ea460963d205: block_time: 1795218980 -> 1795218965
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795218980 -> 1795218975
+  ~ blocks: -0 +2 changed=0
+  ~ non-chain inputs changed: ['anchor_time', 'assent']
+### d18-dec7b-historical-assent-within-block-time-slack-admit
+  ~ tx 1734e19d536f: block_time: 1795218980 -> 1795218975
+  ~ tx 30fbc917135c: block_time: 1795217978 -> 1795217973
+  ~ tx 386b6d272a21: block_time: 1795218980 -> 1795218975
+  ~ tx 4ae961536609: block_time: 1795218970 -> 1795218965
+  ~ tx 5335ac9ec3e4: out[0] {"script_pubkey_hex": "6a05534c4e4b0122014a2cf0a7c77b10fc199dc3d7eb3d2c4df88253eb534b1c35e -> {"script_pubkey_hex": "6a05534c4e4b0122014a4bb818bea115b8e0a221cb9068ac1722bbe4d4eadc004e7
+  ~ tx 5966309e91af: block_time: 1795218989 -> 1795218985
+  ~ tx 696cd219a35a: block_time: 1795218970 -> 1795218965
+  ~ tx 6ab562d834f6: block_time: 1795217977 -> 1795217972
+  ~ tx 70a1fd5bbdeb: block_time: 1795218970 -> 1795218965
+  ~ tx 73d2e450f06e: block_time: 1795218980 -> 1795218975
+  ~ tx 76a07d389f04: block_time: 1795218970 -> 1795218965
+  ~ tx 845ebd8c0fd0: block_time: 1795217990 -> 1795217985
+  ~ tx 894d1a15ea8d: block_time: 1795217977 -> 1795217972
+  ~ tx 89be37498c04: block_time: 1795217977 -> 1795217972
+  ~ tx 953e53f4b57b: out[0] {"script_pubkey_hex": "6a05534c4e4b01220181374bfa0bd9bb16cc753dc5427c19dac50ecce5d045ce8d9 -> {"script_pubkey_hex": "6a05534c4e4b0122010b04395c8e6f1c924a3b08149a75039e95b0ddc67dccee77c
+  ~ tx 983d44c274dc: block_time: 1795218989 -> 1795218985
+  ~ tx a91956eee963: block_time: 1795218980 -> 1795218975
+  ~ tx b0c1de87b46c: block_time: 1795218970 -> 1795218965
+  ~ tx b746d2307391: block_time: 1795218970 -> 1795218965
+  ~ tx d2ae99288747: block_time: 1795218989 -> 1795218985
+  ~ tx d64a8e1b13e9: block_time: 1795218989 -> 1795218985
+  ~ tx e58ef7e916b7: block_time: 1795217978 -> 1795217973
+  ~ tx ea460963d205: block_time: 1795218970 -> 1795218965
+  ~ tx ef7fe8897370: block_time: 1795218980 -> 1795218975
+  ~ tx f9e15711eaf0: block_time: 1795217990 -> 1795217985
+  ~ tx fb47e4cac8a0: block_time: 1795217990 -> 1795217985
+  ~ tx fee718e20cf6: block_time: 1795217978 -> 1795217973
+  ~ non-chain inputs changed: ['anchor_time', 'assent']
+### d19-mc1-recovery-burns-unsettled-single-use
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 124af03e4bb6: block_time: 1795219995 -> 1795219987
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980 | out[1] {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783", "spent_by_txid": "33 -> {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"}
+  ~ tx 330377625979: block_time: 1795219995 -> 1795219956
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219956
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx b23f7bb0cd92: block_time: 1795219995 -> 1795219980
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219956
+  ~ blocks: -0 +2 changed=0
+### d19-mc2-bracket-rebracket-hash-mismatch
+  ! allow_malformed_chain: None -> True
+  (chain unchanged)
+### d19-mc2-issuer-custody-unavail
+  + tx added   17e0e05cbb98 h=750000 ins=[('addbe2c68bb1', 0)]
+  + tx added   addbe2c68bb1 h=749988 ins=[('bde88beefdce', 0)]
+  + tx added   bde88beefdce h=749987 ins=[]
+  ~ lineage id/ccunavail: [('NAME_FIRSTUPDATE', '17e0e05cbb98eae9864ac61abba2429a7f7a331259a046ea3dba0294761c2b28', 0, 750000, True, None, None), ('NAME_UPDATE', '21c74a16e84a9b79b46d4fb73fdbcc4eb6b64a0e2958f746db579e5f31d5c88e', 0, 750005, None, '17e0e05cbb98eae9864ac61abba2429a7f7a331259a046ea3dba0294761c2b28', 0), ('NAME_UPDATE', '3c6447b1ddead03f6362bf4543a99cd66996b3ce616a678cbef8e23ff7cb750a', 0, 750002, None, '21c74a16e84a9b79b46d4fb73fdbcc4eb6b64a0e2958f746db579e5f31d5c88e', 0)] -> [('NAME_FIRSTUPDATE', '17e0e05cbb98eae9864ac61abba2429a7f7a331259a046ea3dba0294761c2b28', 0, 750000, True, None, None), ('NAME_UPDATE', '21c74a16e84a9b79b46d4fb73fdbcc4eb6b64a0e2958f746db579e5f31d5c88e', 0, 750002, None, '17e0e05cbb98eae9864ac61abba2429a7f7a331259a046ea3dba0294761c2b28', 0), ('NAME_UPDATE', '3c6447b1ddead03f6362bf4543a99cd66996b3ce616a678cbef8e23ff7cb750a', 0, 750005, None, '21c74a16e84a9b79b46d4fb73fdbcc4eb6b64a0e2958f746db579e5f31d5c88e', 0)]
+  ~ blocks: -0 +2 changed=0
+  ~ non-chain inputs changed: ['anchor_height']
+### d19-mc2-su-recovery-boundary-eq
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980 | out[1] {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783", "spent_by_txid": "33 -> {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"}
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 337ccb53ffe3: block_time: 1795219995 -> 1795219956
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219956
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx a03b06ea25f7: block_time: 1795219995 -> 1795219980
+  ~ tx b6a8049edf36: block_time: 1795219995 -> 1795219990
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219956
+  ~ blocks: -0 +2 changed=0
+### d19-mc3-0x13-blocked-by-same-height-fwd-0x15-incomplete
+  - tx removed a685317f77db
+  + tx added   1eb873ea2f34 h=749388 ins=[('88a2cc3e86ff', 0)]
+  + tx added   3d599cd9d2ff h=747988 ins=[('6a6670243e82', 0)]
+  + tx added   6a6670243e82 h=747987 ins=[]
+  + tx added   7d9339430a60 h=748993 ins=[('fdb3b1021527', 0)]
+  + tx added   7ffb6fecb6fc h=748000 ins=[('3d599cd9d2ff', 0)]
+  + tx added   88a2cc3e86ff h=749387 ins=[]
+  + tx added   fdb3b1021527 h=748992 ins=[]
+  ~ tx 02c8803dacac: block_time: 1795205000 -> 1795204590
+  ~ tx 0c93c5238bf2: block_time: 1795205000 -> 1795204590
+  ~ tx 15d48522c81f: block_time: 1795205000 -> 1795204600
+  ~ tx 30c84f95efe2: block_time: 1795205000 -> 1795204590
+  ~ tx 547d43c1fa58: block_time: 1795205000 -> 1795204590
+  ~ tx 5c4f758074a7: inputs [('a685317f77db', 0)] -> [('1eb873ea2f34', 0)] | version: null -> 28928
+  ~ tx 79213c0d3793: block_time: 1795205000 -> 1795204600
+  ~ tx 7f0f30272890: block_time: 1795205000 -> 1795204600
+  ~ tx 9580456e41e3: block_time: 1795205000 -> 1795204615
+  ~ tx a08971b89fe7: block_time: 1795205000 -> 1795204600
+  ~ tx a73e72054317: block_time: 1795205000 -> 1795204590
+  ~ tx ec7563b285b1: block_time: 1795205000 -> 1795204605 | inputs [] -> [('7d9339430a60', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e46cfd8b951cde307c7deeec4127d281506014d -> {"script_pubkey_hex": "520b69642f616c6963652d763114e46cfd8b951cde307c7deeec4127d281506014d | version: null -> 28928
+  ~ tx f765890c479b: block_time: 1795205000 -> 1795204610
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-apply-0x10-reb-b1-incomplete-refuse
+  - tx removed 452f02ea982e
+  + tx added   3e0f04c14e44 h=748000 ins=[('eaf59bbbfd70', 0)]
+  + tx added   4748cfef37fe h=748992 ins=[]
+  + tx added   575a5dbbdfa6 h=749388 ins=[('e7418b769d05', 0)]
+  + tx added   6fb1c78da404 h=747987 ins=[]
+  + tx added   d67097286563 h=748993 ins=[('4748cfef37fe', 0)]
+  + tx added   e7418b769d05 h=749387 ins=[]
+  + tx added   eaf59bbbfd70 h=747988 ins=[('6fb1c78da404', 0)]
+  ~ tx 14d96544f76a: block_time: 1795205000 -> 1795204600
+  ~ tx 21e981acf389: block_time: 1795205000 -> 1795204600
+  ~ tx 2ff8a58f56cd: block_time: 1795205000 -> 1795204590
+  ~ tx 50edb9102d65: inputs [('452f02ea982e', 0)] -> [('575a5dbbdfa6', 0)] | version: null -> 28928
+  ~ tx 515dbd09876a: block_time: 1795205000 -> 1795204590
+  ~ tx 52605b62132c: block_time: 1795205000 -> 1795204590
+  ~ tx 70142a707024: block_time: 1795205000 -> 1795204590
+  ~ tx 73e078c28e1b: block_time: 1795205000 -> 1795204600
+  ~ tx 8922837b42f2: block_time: 1795205000 -> 1795204605 | inputs [] -> [('d67097286563', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311425e72dd0d94a246d4df92ac64ae100569332f43 -> {"script_pubkey_hex": "520b69642f616c6963652d76311425e72dd0d94a246d4df92ac64ae100569332f43 | version: null -> 28928
+  ~ tx 96d4792986a5: block_time: 1795205000 -> 1795204615
+  ~ tx b67e89b259bd: block_time: 1795205000 -> 1795204610
+  ~ tx f0d06c5bbe92: block_time: 1795205000 -> 1795204590
+  ~ tx f3e34671befd: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-apply-0x10-rec-incomplete-refuse
+  - tx removed d5c8d4036dfc
+  + tx added   0b694055dbcc h=749005 ins=[('5f65a7310ac0', 0)]
+  + tx added   1d2a93b5ccf3 h=749567 ins=[]
+  + tx added   467122c91dff h=747988 ins=[('5967f5e6f72f', 0)]
+  + tx added   4e96972b342f h=749580 ins=[('60560771b060', 0)]
+  + tx added   5967f5e6f72f h=747987 ins=[]
+  + tx added   5f65a7310ac0 h=748993 ins=[('fa6f13610f27', 0)]
+  + tx added   60560771b060 h=749568 ins=[('1d2a93b5ccf3', 0)]
+  + tx added   757dbb78e29c h=748000 ins=[('467122c91dff', 0)]
+  + tx added   77d45e628f0e h=749388 ins=[('a8d43b625c17', 0)]
+  + tx added   a8d43b625c17 h=749387 ins=[]
+  + tx added   fa6f13610f27 h=748992 ins=[]
+  ~ tx 115068d85358: block_time: 1795205000 -> 1795204600
+  ~ tx 22066660d83f: block_time: 1795214900 -> 1795212881
+  ~ tx 2f28d4270e40: block_time: 1795205000 -> 1795204590
+  ~ tx 36e0f6bfe4ed: block_time: 1795205000 -> 1795204600
+  ~ tx 3e2a395b5e3a: block_time: 1795205000 -> 1795204590
+  ~ tx 46af575d502a: block_time: 1795205000 -> 1795204615
+  ~ tx 5deee91e6722: block_time: 1795205000 -> 1795204610
+  ~ tx 631d5ec261e8: block_time: 1795205000 -> 1795204590
+  ~ tx 8ec95d1a2829: block_time: 1795205000 -> 1795204590
+  ~ tx c686edecd221: block_time: 1795205000 -> 1795204600
+  ~ tx dea1598c8ae2: block_time: 1795214900 -> 1795212881
+  ~ tx e104a5ca76a3: inputs [('d5c8d4036dfc', 0)] -> [('77d45e628f0e', 0)] | version: null -> 28928
+  ~ tx ece0a3029b6a: block_time: 1795214900 -> 1795212881
+  ~ tx f9e117ca14f7: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-awaiting-activation-unresolved-in-automaton-refuse
+  - tx removed 8fb3051a6176
+  + tx added   01faeaca46ae h=749387 ins=[]
+  + tx added   07a8f1fc2718 h=748000 ins=[('1b3cf3b37daa', 0)]
+  + tx added   1a08c66077ba h=748992 ins=[]
+  + tx added   1b3cf3b37daa h=747988 ins=[('eae39686ef1a', 0)]
+  + tx added   228cdab0be9e h=748993 ins=[('1a08c66077ba', 0)]
+  + tx added   cf7f3f5e927d h=749388 ins=[('01faeaca46ae', 0)]
+  + tx added   eae39686ef1a h=747987 ins=[]
+  ~ tx 30f36f72cc8e: block_time: 1795205000 -> 1795204590
+  ~ tx 4449e581e0f4: block_time: 1795205000 -> 1795204600
+  ~ tx 48e2ae2b220b: block_time: 1795205000 -> 1795204600
+  ~ tx 4aa5d98d9fcd: block_time: 1795205000 -> 1795204605 | inputs [] -> [('228cdab0be9e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631144004252c7ebaa42356da1bda23a351e2cc37002 -> {"script_pubkey_hex": "520b69642f616c6963652d7631144004252c7ebaa42356da1bda23a351e2cc37002 | version: null -> 28928
+  ~ tx 4b507be77f8b: block_time: 1795205000 -> 1795204590
+  ~ tx 625d7c921945: block_time: 1795205000 -> 1795204590
+  ~ tx 8340cb16a85c: block_time: 1795205000 -> 1795204600
+  ~ tx 8fad13bca0bd: block_time: 1795205000 -> 1795204590
+  ~ tx 9dc35d34be9a: inputs [('8fb3051a6176', 0)] -> [('cf7f3f5e927d', 0)] | version: null -> 28928
+  ~ tx aae2bdb3c080: block_time: 1795205000 -> 1795204610
+  ~ tx aede1631a394: block_time: 1795205000 -> 1795204590
+  ~ tx bfe0680ab2fe: block_time: 1795205000 -> 1795204600
+  ~ tx f338c90899fd: block_time: 1795205000 -> 1795204615
+  ~ lineage id/alice-v2: [('NAME_FIRSTUPDATE', '9dc35d34be9ac20f692c99bb3c89685d7df4029a5f1f2b5e1ef3370d502a972a', 0, 749400, True, None, None), ('NAME_UPDATE', 'a655afcff63bf6370cd5edf284e098bcf6b2507e0312d26242847d87401adcaa', 0, 749450, None, '9dc35d34be9ac20f692c99bb3c89685d7df4029a5f1f2b5e1ef3370d502a972a', 0), ('NAME_UPDATE', '54e2e517eea0ab5964d58aff561f71ad7f11f96fc379bdc41ec2036875ec2d3c', 0, 749645, None, 'a655afcff63bf6370cd5edf284e098bcf6b2507e0312d26242847d87401adcaa', 0), ('NAME_UPDATE', '9654561b588465a4a023b5a82c7d444ad528fdec9f65906d175cd455ce2e115e', 0, 749645, None, '54e2e517eea0ab5964d58aff561f71ad7f11f96fc379bdc41ec2036875ec2d3c', 0), ('NAME_UPDATE', '82ec587895271b4c1c525d3efb78492b767265c05682128f32b63a794a089564', 0, 749650, None, '9654561b588465a4a023b5a82c7d444ad528fdec9f65906d175cd455ce2e115e', 0)] -> [('NAME_FIRSTUPDATE', '9dc35d34be9ac20f692c99bb3c89685d7df4029a5f1f2b5e1ef3370d502a972a', 0, 749400, True, None, None), ('NAME_UPDATE', 'a655afcff63bf6370cd5edf284e098bcf6b2507e0312d26242847d87401adcaa', 0, 749450, None, '9dc35d34be9ac20f692c99bb3c89685d7df4029a5f1f2b5e1ef3370d502a972a', 0), ('NAME_UPDATE', '54e2e517eea0ab5964d58aff561f71ad7f11f96fc379bdc41ec2036875ec2d3c', 0, 749645, None, 'a655afcff63bf6370cd5edf284e098bcf6b2507e0312d26242847d87401adcaa', 0), ('NAME_UPDATE', '82ec587895271b4c1c525d3efb78492b767265c05682128f32b63a794a089564', 0, 749650, None, '54e2e517eea0ab5964d58aff561f71ad7f11f96fc379bdc41ec2036875ec2d3c', 0)]
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-b2inv-idx0-expiry-guard-incomplete
+  - tx removed 1eebc637ac24
+  + tx added   4380f0a204e9 h=749388 ins=[('a17a997e6d36', 0)]
+  + tx added   88980368498e h=748000 ins=[('e939fb9e1b5a', 0)]
+  + tx added   a17a997e6d36 h=749387 ins=[]
+  + tx added   a7091424b16f h=747987 ins=[]
+  + tx added   cc6799aea762 h=748993 ins=[('e401a0f4e0bf', 0)]
+  + tx added   e401a0f4e0bf h=748992 ins=[]
+  + tx added   e939fb9e1b5a h=747988 ins=[('a7091424b16f', 0)]
+  ~ tx 03107b39423e: block_time: 1795205000 -> 1795204590
+  ~ tx 28355d51a185: block_time: 1795205000 -> 1795204605 | inputs [] -> [('cc6799aea762', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311433beada90bf719dbabf1c300859f352cd4f3b8f -> {"script_pubkey_hex": "520b69642f616c6963652d76311433beada90bf719dbabf1c300859f352cd4f3b8f | version: null -> 28928
+  ~ tx 4042a42ed29c: block_time: 1795205000 -> 1795204600
+  ~ tx 4aba5375e608: inputs [('1eebc637ac24', 0)] -> [('4380f0a204e9', 0)] | version: null -> 28928
+  ~ tx 4eaec96f6942: block_time: 1795205000 -> 1795204590
+  ~ tx 593dd3520315: block_time: 1795205000 -> 1795204590
+  ~ tx 70156ffc5517: block_time: 1795205000 -> 1795204600
+  ~ tx 8d4cef85221d: block_time: 1795205000 -> 1795204590
+  ~ tx a4764ab4c05b: block_time: 1795205000 -> 1795204610
+  ~ tx aada9e79cab6: block_time: 1795205000 -> 1795204590
+  ~ tx c113d5073e6d: block_time: 1795205000 -> 1795204600
+  ~ tx c7c2f36fff3b: block_time: 1795205000 -> 1795204600
+  ~ tx f6e77a2e466a: block_time: 1795205000 -> 1795204615
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-consent-refuse
+  - tx removed cfee52cec0e9
+  + tx added   1ad7a330c225 h=749388 ins=[('2343c4775a51', 0)]
+  + tx added   1c52a9fff78f h=748992 ins=[]
+  + tx added   2343c4775a51 h=749387 ins=[]
+  + tx added   3524920cd148 h=748993 ins=[('1c52a9fff78f', 0)]
+  + tx added   513a62248c2c h=748000 ins=[('deb255e1926c', 0)]
+  + tx added   5203309ab56f h=747987 ins=[]
+  + tx added   deb255e1926c h=747988 ins=[('5203309ab56f', 0)]
+  ~ tx 15efc671d0ec: block_time: 1795205000 -> 1795204590
+  ~ tx 19225648e98f: block_time: 1795205000 -> 1795204610
+  ~ tx 3f31288e4f9f: block_time: 1795205000 -> 1795204600
+  ~ tx 4710bb33e516: block_time: 1795205000 -> 1795204605 | inputs [] -> [('3524920cd148', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114d81c4bb2149e1b8de5be535680f6a4989c23db6 -> {"script_pubkey_hex": "520b69642f616c6963652d763114d81c4bb2149e1b8de5be535680f6a4989c23db6 | version: null -> 28928
+  ~ tx 6b0b45c609b4: block_time: 1795205000 -> 1795204615
+  ~ tx 73444f8b542f: block_time: 1795205000 -> 1795204600
+  ~ tx 7bd6e1e6115c: block_time: 1795205000 -> 1795204590
+  ~ tx 9ab666049ab5: block_time: 1795205000 -> 1795204590
+  ~ tx b684ff4d5a09: block_time: 1795205000 -> 1795204600
+  ~ tx be54f50ae370: block_time: 1795205000 -> 1795204600
+  ~ tx e07a3eb6b043: block_time: 1795205000 -> 1795204590
+  ~ tx eb7333cf61e7: inputs [('cfee52cec0e9', 0)] -> [('1ad7a330c225', 0)] | version: null -> 28928
+  ~ tx f5c72952f025: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-delay-refuse
+  - tx removed f004d74f5395
+  + tx added   0eed0c8821cb h=748993 ins=[('ad27170b7f47', 0)]
+  + tx added   3767e64285f7 h=749388 ins=[('3f3570ef9d78', 0)]
+  + tx added   3f3570ef9d78 h=749387 ins=[]
+  + tx added   66b90759b716 h=747988 ins=[('b5edb3616b4a', 0)]
+  + tx added   99a6cacd166f h=748000 ins=[('66b90759b716', 0)]
+  + tx added   ad27170b7f47 h=748992 ins=[]
+  + tx added   b5edb3616b4a h=747987 ins=[]
+  ~ tx 01c6e9c4037b: block_time: 1795205000 -> 1795204610
+  ~ tx 0c52192a4c9e: block_time: 1795205000 -> 1795204590
+  ~ tx 0d39775f1aed: block_time: 1795205000 -> 1795204615
+  ~ tx 526feac3939c: block_time: 1795205000 -> 1795204590
+  ~ tx 5b3f8c57b2f2: block_time: 1795205000 -> 1795204600
+  ~ tx 6f7d59bb596f: block_time: 1795205000 -> 1795204590
+  ~ tx bd7c4f674895: block_time: 1795205000 -> 1795204590
+  ~ tx be64c93b20eb: block_time: 1795205000 -> 1795204590
+  ~ tx c7647e2cf5ee: block_time: 1795205000 -> 1795204605 | inputs [] -> [('0eed0c8821cb', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631148d6513751a69fc5b01539f94eb3c11069e836f6 -> {"script_pubkey_hex": "520b69642f616c6963652d7631148d6513751a69fc5b01539f94eb3c11069e836f6 | version: null -> 28928
+  ~ tx d1097d65fa08: inputs [('f004d74f5395', 0)] -> [('3767e64285f7', 0)] | version: null -> 28928
+  ~ tx d89ad6bd456d: block_time: 1795205000 -> 1795204600
+  ~ tx e67922bb4363: block_time: 1795205000 -> 1795204600
+  ~ tx f2fdba266f9e: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-genesis-refuse
+  - tx removed 03857dc589a3
+  + tx added   37e171867c02 h=748993 ins=[('fc1de3680978', 0)]
+  + tx added   6de17d96e9dc h=748000 ins=[('b99bebc454ce', 0)]
+  + tx added   85acff6d2bdb h=749388 ins=[('85df90e14d0a', 0)]
+  + tx added   85df90e14d0a h=749387 ins=[]
+  + tx added   b22af15fc55c h=747987 ins=[]
+  + tx added   b99bebc454ce h=747988 ins=[('b22af15fc55c', 0)]
+  + tx added   fc1de3680978 h=748992 ins=[]
+  ~ tx 14d7a9420037: block_time: 1795205000 -> 1795204605 | inputs [] -> [('37e171867c02', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631148088c23399d782c8cedd5c9f8a9139168591d69 -> {"script_pubkey_hex": "520b69642f616c6963652d7631148088c23399d782c8cedd5c9f8a9139168591d69 | version: null -> 28928
+  ~ tx 2211beea8549: block_time: 1795205000 -> 1795204600
+  ~ tx 22535dac0f8c: block_time: 1795205000 -> 1795204590
+  ~ tx 2ad4718b977e: block_time: 1795205000 -> 1795204590
+  ~ tx 45b702a056ef: block_time: 1795205000 -> 1795204590
+  ~ tx 840107de7419: block_time: 1795205000 -> 1795204600
+  ~ tx a141052477c8: block_time: 1795205000 -> 1795204615
+  ~ tx b7dcb665953b: inputs [('03857dc589a3', 0)] -> [('85acff6d2bdb', 0)] | version: null -> 28928
+  ~ tx b82082bad016: block_time: 1795205000 -> 1795204590
+  ~ tx cc4ad47c443f: block_time: 1795205000 -> 1795204600
+  ~ tx d1162598d840: block_time: 1795205000 -> 1795204600
+  ~ tx ef2caac657f6: block_time: 1795205000 -> 1795204590
+  ~ tx fd40aac2f048: block_time: 1795205000 -> 1795204610
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-name-refuse
+  - tx removed 4ad66d9f31b5
+  + tx added   0b4d227c91a0 h=748000 ins=[('3c01c003ed31', 0)]
+  + tx added   0f40bca2dc8d h=747987 ins=[]
+  + tx added   221ffffad286 h=749388 ins=[('54f434c1d959', 0)]
+  + tx added   3c01c003ed31 h=747988 ins=[('0f40bca2dc8d', 0)]
+  + tx added   54f434c1d959 h=749387 ins=[]
+  + tx added   7d88b832cb3b h=748992 ins=[]
+  + tx added   b0984f37a3be h=748993 ins=[('7d88b832cb3b', 0)]
+  ~ tx 1fea6a13746f: block_time: 1795205000 -> 1795204600
+  ~ tx 23292205e603: block_time: 1795205000 -> 1795204600
+  ~ tx 29942e58cf48: block_time: 1795205000 -> 1795204590
+  ~ tx 3c089741e729: inputs [('4ad66d9f31b5', 0)] -> [('221ffffad286', 0)] | version: null -> 28928
+  ~ tx 533c585018b6: block_time: 1795205000 -> 1795204590
+  ~ tx 617e610c6651: block_time: 1795205000 -> 1795204590
+  ~ tx 774ecf057e00: block_time: 1795205000 -> 1795204605 | inputs [] -> [('b0984f37a3be', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311435a36fa7ec7c948261ba7371553c363cdc1bd85 -> {"script_pubkey_hex": "520b69642f616c6963652d76311435a36fa7ec7c948261ba7371553c363cdc1bd85 | version: null -> 28928
+  ~ tx af8e8abc350f: block_time: 1795205000 -> 1795204590
+  ~ tx b8443f7b3b9d: block_time: 1795205000 -> 1795204610
+  ~ tx bf42551385bf: block_time: 1795205000 -> 1795204600
+  ~ tx e6b8fb1fc54c: block_time: 1795205000 -> 1795204600
+  ~ tx f77769ed669f: block_time: 1795205000 -> 1795204590
+  ~ tx fc7908ecd39b: block_time: 1795205000 -> 1795204615
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-network-refuse
+  - tx removed bddf73d33411
+  + tx added   00a228efc246 h=747987 ins=[]
+  + tx added   0b961dd6a7bc h=749388 ins=[('33d073cf82cb', 0)]
+  + tx added   228018ed543c h=747988 ins=[('00a228efc246', 0)]
+  + tx added   33d073cf82cb h=749387 ins=[]
+  + tx added   6204b2a22cf2 h=748000 ins=[('228018ed543c', 0)]
+  + tx added   b4b4f58eebec h=748993 ins=[('f8173fab5606', 0)]
+  + tx added   f8173fab5606 h=748992 ins=[]
+  ~ tx 0d945e65213a: block_time: 1795205000 -> 1795204590
+  ~ tx 1f15b70b0a13: block_time: 1795205000 -> 1795204590
+  ~ tx 352ba3f347f2: block_time: 1795205000 -> 1795204600
+  ~ tx 406a4853b546: block_time: 1795205000 -> 1795204600
+  ~ tx 406e44c32be0: block_time: 1795205000 -> 1795204590
+  ~ tx 44a48f088a1a: block_time: 1795205000 -> 1795204605 | inputs [] -> [('b4b4f58eebec', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114fd8bd9ccb9e97a7af84909d513049f4f60c8f44 -> {"script_pubkey_hex": "520b69642f616c6963652d763114fd8bd9ccb9e97a7af84909d513049f4f60c8f44 | version: null -> 28928
+  ~ tx 6cf6d23ed22c: block_time: 1795205000 -> 1795204610
+  ~ tx 76054082008e: block_time: 1795205000 -> 1795204590
+  ~ tx 77d32f406cb7: block_time: 1795205000 -> 1795204590
+  ~ tx 8c2006fbd42e: block_time: 1795205000 -> 1795204600
+  ~ tx 9c17af4e5168: block_time: 1795205000 -> 1795204600
+  ~ tx aeb6ea1e3fdb: block_time: 1795205000 -> 1795204615
+  ~ tx f20ebdf64619: inputs [('bddf73d33411', 0)] -> [('0b961dd6a7bc', 0)] | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-origin-id-refuse
+  - tx removed 66bc2cf0403d
+  + tx added   2587ced4b52d h=748993 ins=[('eef95b448be5', 0)]
+  + tx added   84d9abed9913 h=748000 ins=[('8a5603ec3785', 0)]
+  + tx added   8a5603ec3785 h=747988 ins=[('f91a580674f1', 0)]
+  + tx added   a4292e953751 h=749388 ins=[('b8b2304b51db', 0)]
+  + tx added   b8b2304b51db h=749387 ins=[]
+  + tx added   eef95b448be5 h=748992 ins=[]
+  + tx added   f91a580674f1 h=747987 ins=[]
+  ~ tx 03d79348231f: block_time: 1795205000 -> 1795204600
+  ~ tx 2579ad5031dc: block_time: 1795205000 -> 1795204590
+  ~ tx 3c2fc00b5118: block_time: 1795205000 -> 1795204605 | inputs [] -> [('2587ced4b52d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311423f350b65478416cedae2915d6da91c65ade7e1 -> {"script_pubkey_hex": "520b69642f616c6963652d76311423f350b65478416cedae2915d6da91c65ade7e1 | version: null -> 28928
+  ~ tx 4272ec9ff574: block_time: 1795205000 -> 1795204590
+  ~ tx 5798d00aad62: block_time: 1795205000 -> 1795204600
+  ~ tx 6a9d80f2eb20: block_time: 1795205000 -> 1795204590
+  ~ tx 7a5cf443056c: block_time: 1795205000 -> 1795204590
+  ~ tx 916f49d95179: block_time: 1795205000 -> 1795204590
+  ~ tx b7f4b9ef12c0: block_time: 1795205000 -> 1795204610
+  ~ tx c44aa1e2d5e1: inputs [('66bc2cf0403d', 0)] -> [('a4292e953751', 0)] | version: null -> 28928
+  ~ tx c692bec36de3: block_time: 1795205000 -> 1795204615
+  ~ tx dffa24425168: block_time: 1795205000 -> 1795204600
+  ~ tx e72d136c5d3a: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-owner-policy-refuse
+  - tx removed 5364939b8503
+  + tx added   012725d383e2 h=748993 ins=[('41f421e5b189', 0)]
+  + tx added   0791abdaee3b h=747988 ins=[('5cd67ff40e1a', 0)]
+  + tx added   41f421e5b189 h=748992 ins=[]
+  + tx added   5cd67ff40e1a h=747987 ins=[]
+  + tx added   61085827798f h=749437 ins=[]
+  + tx added   ef1e86aae30c h=749438 ins=[('61085827798f', 0)]
+  + tx added   f5c1443c52ad h=748000 ins=[('0791abdaee3b', 0)]
+  ~ tx 2a0680bfa641: block_time: 1795210000 -> 1795209500
+  ~ tx 3b148c4472dc: block_time: 1795210000 -> 1795209500
+  ~ tx 41e84ef79f0d: block_time: 1795210000 -> 1795209490
+  ~ tx 7353c5e3b2ea: block_time: 1795210000 -> 1795209490
+  ~ tx 83b80aba91b5: block_time: 1795210000 -> 1795209950 | inputs [('5364939b8503', 0)] -> [('ef1e86aae30c', 0)]
+  ~ tx 8a3f9ca20d3a: block_time: 1795210000 -> 1795209505 | inputs [] -> [('012725d383e2', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631144cb7d421ff8893a977e21e23d949595fdda2835 -> {"script_pubkey_hex": "520b69642f616c6963652d7631144cb7d421ff8893a977e21e23d949595fdda2835 | version: null -> 28928
+  ~ tx 94953f0818bc: block_time: 1795210000 -> 1795209500
+  ~ tx b11ac4f048a9: block_time: 1795210000 -> 1795209510
+  ~ tx b13513a157ed: block_time: 1795210000 -> 1795209490
+  ~ tx dca4f9fa136a: block_time: 1795210000 -> 1795209490
+  ~ tx dcdc31df468f: block_time: 1795210000 -> 1795209490
+  ~ tx e27851bc9314: block_time: 1795210000 -> 1795209515
+  ~ tx e8602a8e7fbd: block_time: 1795210000 -> 1795209500
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-registration-refuse
+  - tx removed 615bb2873bf4
+  + tx added   1d69d896f5ab h=749388 ins=[('878904b8ccee', 0)]
+  + tx added   474454d46c3e h=747988 ins=[('b3783d019252', 0)]
+  + tx added   607ae2aa9205 h=748992 ins=[]
+  + tx added   63edace57e1e h=748000 ins=[('474454d46c3e', 0)]
+  + tx added   7a5e3a0441ee h=749400 ins=[('1d69d896f5ab', 0)]
+  + tx added   878904b8ccee h=749387 ins=[]
+  + tx added   b3783d019252 h=747987 ins=[]
+  + tx added   b9748e0aecb2 h=748993 ins=[('607ae2aa9205', 0)]
+  + tx added   c427ba511d28 h=749387 ins=[]
+  + tx added   ed1c9e21e013 h=749388 ins=[('c427ba511d28', 0)]
+  ~ tx 00d482d5aec9: block_time: 1795205000 -> 1795204600
+  ~ tx 0d1a84982b7a: block_time: 1795205000 -> 1795204605 | inputs [] -> [('b9748e0aecb2', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114f7f43ada1d05cf5b9ffb39a04a1a2482c88da63 -> {"script_pubkey_hex": "520b69642f616c6963652d763114f7f43ada1d05cf5b9ffb39a04a1a2482c88da63 | version: null -> 28928
+  ~ tx 2620ddb50a74: block_time: 1795205000 -> 1795204610
+  ~ tx 2a72faf7bfdc: block_time: 1795205000 -> 1795204590
+  ~ tx 30c59a7f2c5d: block_time: 1795205000 -> 1795204590
+  ~ tx 56baee2b8323: block_time: 1795205000 -> 1795204600
+  ~ tx 5a89db718694: block_time: 1795205000 -> 1795204615
+  ~ tx 93ae0018395b: inputs [('615bb2873bf4', 0)] -> [('ed1c9e21e013', 0)] | version: null -> 28928
+  ~ tx a6824ae96bb9: block_time: 1795205000 -> 1795204590
+  ~ tx d3a699e11103: block_time: 1795205000 -> 1795204590
+  ~ tx da7697e6f471: block_time: 1795205000 -> 1795204590
+  ~ tx de7db274b121: block_time: 1795205000 -> 1795204600
+  ~ tx f535599e4a70: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-seq-refuse
+  - tx removed 217bf377436f
+  + tx added   0ac57ce272a5 h=747988 ins=[('47cb393afb7e', 0)]
+  + tx added   12f714b63300 h=749388 ins=[('26cbd72515a8', 0)]
+  + tx added   25c2aa9e916a h=748992 ins=[]
+  + tx added   26cbd72515a8 h=749387 ins=[]
+  + tx added   47cb393afb7e h=747987 ins=[]
+  + tx added   5a7fa9886ee8 h=748000 ins=[('0ac57ce272a5', 0)]
+  + tx added   8377408dda8d h=748993 ins=[('25c2aa9e916a', 0)]
+  ~ tx 1c78c809abbb: block_time: 1795205000 -> 1795204590
+  ~ tx 20e782d59eba: block_time: 1795205000 -> 1795204590
+  ~ tx 27fbb911a91a: block_time: 1795205000 -> 1795204615
+  ~ tx 31ef93d6957c: block_time: 1795205000 -> 1795204600
+  ~ tx 4da1a63751f6: block_time: 1795205000 -> 1795204605 | inputs [] -> [('8377408dda8d', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114ad58cc030593790c023d1404e0fe0d957ceb7b7 -> {"script_pubkey_hex": "520b69642f616c6963652d763114ad58cc030593790c023d1404e0fe0d957ceb7b7 | version: null -> 28928
+  ~ tx 54db0ddf5c24: block_time: 1795205000 -> 1795204600
+  ~ tx 55034d22c23c: inputs [('217bf377436f', 0)] -> [('12f714b63300', 0)] | version: null -> 28928
+  ~ tx 7415192a24ed: block_time: 1795205000 -> 1795204590
+  ~ tx 9e2ebad1699a: block_time: 1795205000 -> 1795204600
+  ~ tx a6e2a227b80c: block_time: 1795205000 -> 1795204610
+  ~ tx be749cb1d288: block_time: 1795205000 -> 1795204590
+  ~ tx e8a598f84fa4: block_time: 1795205000 -> 1795204600
+  ~ tx fc6eb5d151f8: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-cand-fin-bad-supersedes-refuse
+  - tx removed 6a2d035f91ec
+  + tx added   0ad5ab7be327 h=747988 ins=[('15227c9b0f85', 0)]
+  + tx added   15227c9b0f85 h=747987 ins=[]
+  + tx added   712640f9d69f h=749387 ins=[]
+  + tx added   82553f2130c1 h=749388 ins=[('712640f9d69f', 0)]
+  + tx added   a3978665c9bf h=748000 ins=[('0ad5ab7be327', 0)]
+  + tx added   aa31a1bfa652 h=748993 ins=[('dd0859f2fe8b', 0)]
+  + tx added   dd0859f2fe8b h=748992 ins=[]
+  ~ tx 045ae0a5b4f3: block_time: 1795205000 -> 1795204610
+  ~ tx 1c83e5bd07ed: block_time: 1795205000 -> 1795204590
+  ~ tx 5bf2a4ce6f20: block_time: 1795205000 -> 1795204590
+  ~ tx 636f1a6bdacf: block_time: 1795205000 -> 1795204590
+  ~ tx 6e9b99b0ddb6: inputs [('6a2d035f91ec', 0)] -> [('82553f2130c1', 0)] | version: null -> 28928
+  ~ tx 777ba0b78189: block_time: 1795205000 -> 1795204590
+  ~ tx 791e4d9f49c0: block_time: 1795205000 -> 1795204590
+  ~ tx 7ec4b972e3b1: block_time: 1795205000 -> 1795204605 | inputs [] -> [('aa31a1bfa652', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631149e4183279bad3573845031a1fc491d8295826e7 -> {"script_pubkey_hex": "520b69642f616c6963652d7631149e4183279bad3573845031a1fc491d8295826e7 | version: null -> 28928
+  ~ tx 913fc58c6232: block_time: 1795205000 -> 1795204600
+  ~ tx af3335db6f3d: block_time: 1795205000 -> 1795204600
+  ~ tx b5150d34a994: block_time: 1795205000 -> 1795204600
+  ~ tx c1f42f801a8b: block_time: 1795205000 -> 1795204615
+  ~ tx f6b794e834e0: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-em-state3-lockout-uncompilable-latest-owner
+  ! allow_malformed_chain: None -> True
+  + tx added   1761df136503 h=748993 ins=[('6745fb767d6c', 0)]
+  + tx added   22b81e6f5cbf h=748000 ins=[('f56745683580', 0)]
+  + tx added   3aa0187aadf6 h=748000 ins=[('8d66f0bd91e9', 0)]
+  + tx added   6745fb767d6c h=748992 ins=[]
+  + tx added   6d7884a2b75b h=747987 ins=[]
+  + tx added   83a6273b4a16 h=749005 ins=[('1761df136503', 0)]
+  + tx added   8d66f0bd91e9 h=747988 ins=[('6d7884a2b75b', 0)]
+  + tx added   aff99ac15332 h=749043 ins=[('cd1cb77e73c4', 0)]
+  + tx added   b17b50166446 h=749055 ins=[('aff99ac15332', 0)]
+  + tx added   cd1cb77e73c4 h=749042 ins=[]
+  + tx added   e23e60307af1 h=747987 ins=[]
+  + tx added   f56745683580 h=747988 ins=[('e23e60307af1', 0)]
+  ~ tx 04c0cf2e3aeb: block_time: 1795219995 -> 1795218948
+  ~ tx 07580b5d4c67: block_time: 1795219995 -> 1795218875
+  ~ tx 1286191cb64a: block_time: 1795219995 -> 1795218875
+  ~ tx 1547b23e9af7: block_time: 1795219995 -> 1795218940
+  ~ tx 158a31c0fba6: block_time: 1795219995 -> 1795218895
+  ~ tx 306de9735e39: block_time: 1795219995 -> 1795218875
+  ~ tx 354bb06a96ad: block_time: 1795219995 -> 1795218895
+  ~ tx 3904fecf597b: block_time: 1795219995 -> 1795218875
+  ~ tx 4bc4f4968ded: block_time: 1795219995 -> 1795218875
+  ~ tx 5ba988437a3c: block_time: 1795219995 -> 1795218895
+  ~ tx 65b78ab0e54b: block_time: 1795219995 -> 1795218910
+  ~ tx 6f570ba01550: block_time: 1795219995 -> 1795218885
+  ~ tx 8de4ed012f8f: block_time: 1795219995 -> 1795218885
+  ~ tx 90ba9f98630b: block_time: 1795219995 -> 1795218915
+  ~ tx 94ee77ecf765: block_time: 1795219995 -> 1795218885
+  ~ tx 959f7ad1a7e1: block_time: 1795219995 -> 1795218895
+  ~ tx 95d5df5fc681: block_time: 1795219995 -> 1795218875
+  ~ tx 9b8acc384e0a: block_time: 1795219995 -> 1795218895
+  ~ tx 9f838fc84d30: block_time: 1795219995 -> 1795218885
+  ~ tx c66a4707c792: block_time: 1795219995 -> 1795218905
+  ~ tx d4ac778ba460: block_time: 1795219995 -> 1795218895
+  ~ tx d9f1f74e8595: block_time: 1795219995 -> 1795218875
+  ~ tx dfcc26781ee8: block_time: 1795219995 -> 1795218982
+  ~ tx e01609437b0f: block_time: 1795219995 -> 1795218885
+  ~ tx e475111177cd: block_time: 1795219995 -> 1795218885
+  ~ tx fe822b68b10d: block_time: 1795219995 -> 1795218885
+  ~ tx ff494fdada28: block_time: 1795219995 -> 1795218895
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-idx-active-fwd-0x15-incomplete
+  - tx removed 9f40fdf0449e
+  + tx added   02e6f2a02e95 h=748000 ins=[('cb53ff74f886', 0)]
+  + tx added   04eba5e2d8db h=749005 ins=[('a43b1f37034c', 0)]
+  + tx added   2e480b31f665 h=749388 ins=[('e21f70e14982', 0)]
+  + tx added   324b8520aa77 h=747987 ins=[]
+  + tx added   a43b1f37034c h=748993 ins=[('bf2173307272', 0)]
+  + tx added   bf2173307272 h=748992 ins=[]
+  + tx added   cb53ff74f886 h=747988 ins=[('324b8520aa77', 0)]
+  + tx added   e21f70e14982 h=749387 ins=[]
+  ~ tx 0668b3630d28: block_time: 1795205000 -> 1795204590
+  ~ tx 110fe8aacd38: block_time: 1795205000 -> 1795204600
+  ~ tx 2a1cfec54e6c: block_time: 1795205000 -> 1795204600
+  ~ tx 2eb3d684c0ee: block_time: 1795205000 -> 1795204610
+  ~ tx 4d990d7980f6: inputs [('9f40fdf0449e', 0)] -> [('2e480b31f665', 0)] | version: null -> 28928
+  ~ tx 5bacbb220f5c: block_time: 1795205000 -> 1795204590
+  ~ tx 68e5293e214a: block_time: 1795205000 -> 1795204600
+  ~ tx 73e8e94b529d: block_time: 1795205000 -> 1795204615
+  ~ tx 8f99899f8b8c: block_time: 1795214900 -> 1795208293
+  ~ tx a8dc8be43179: block_time: 1795205000 -> 1795204590
+  ~ tx bd78f2030615: block_time: 1795205000 -> 1795204590
+  ~ tx d7a89a413edf: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-loop-unavail-exact-curh-and-nexth-incomplete
+  - tx removed 2f1f8d27e7f6
+  + tx added   443172780cdc h=747987 ins=[]
+  + tx added   4f94000f7259 h=749388 ins=[('bcdebbc54ed5', 0)]
+  + tx added   764089b17903 h=748993 ins=[('b7a7626278b3', 0)]
+  + tx added   78b5cb83d7f1 h=748000 ins=[('d161caef65dc', 0)]
+  + tx added   b7a7626278b3 h=748992 ins=[]
+  + tx added   bcdebbc54ed5 h=749387 ins=[]
+  + tx added   d161caef65dc h=747988 ins=[('443172780cdc', 0)]
+  ~ tx 0818569fb34e: block_time: 1795205000 -> 1795204605 | inputs [] -> [('764089b17903', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114563979e26c416c6da931e1b545f97ca0e2d48bb -> {"script_pubkey_hex": "520b69642f616c6963652d763114563979e26c416c6da931e1b545f97ca0e2d48bb | version: null -> 28928
+  ~ tx 18265dfccd8e: block_time: 1795205000 -> 1795204615
+  ~ tx 232e0076ba6f: inputs [('2f1f8d27e7f6', 0)] -> [('4f94000f7259', 0)] | version: null -> 28928
+  ~ tx 2ec8a577206e: block_time: 1795205000 -> 1795204590
+  ~ tx 2f1deb16b18e: block_time: 1795214900 -> 1795214865
+  ~ tx 3adb8f56870e: block_time: 1795205000 -> 1795204590
+  ~ tx 3c4abbedeaea: block_time: 1795205000 -> 1795204590
+  ~ tx 47bbe975424a: block_time: 1795205000 -> 1795204600
+  ~ tx 971938a2b405: block_time: 1795205000 -> 1795204610
+  ~ tx a28b0d86ecc1: block_time: 1795205000 -> 1795204600
+  ~ tx b4fea6b71ac3: block_time: 1795205000 -> 1795204600
+  ~ tx bd9c61d7e15e: block_time: 1795214900 -> 1795214831
+  ~ tx c999a70835e0: block_time: 1795205000 -> 1795204600
+  ~ tx d1dbfd3a4ba0: block_time: 1795205000 -> 1795204590
+  ~ tx d991a80607ba: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-origin-anchor-bad-witness-w-refuse
+  ~ tx 158a31c0fba6: block_time: 1795219995 -> 1795218895
+  ~ tx 354bb06a96ad: block_time: 1795219995 -> 1795218895
+  ~ tx 5ba988437a3c: block_time: 1795219995 -> 1795218895
+  ~ tx 6f570ba01550: block_time: 1795219995 -> 1795218885
+  ~ tx 8de4ed012f8f: block_time: 1795219995 -> 1795218885
+  ~ tx 90ba9f98630b: block_time: 1795219995 -> 1795218915
+  ~ tx 94ee77ecf765: block_time: 1795219995 -> 1795218885
+  ~ tx 959f7ad1a7e1: block_time: 1795219995 -> 1795218895
+  ~ tx 9b8acc384e0a: block_time: 1795219995 -> 1795218895
+  ~ tx 9f838fc84d30: block_time: 1795219995 -> 1795218885 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "9b -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+  ~ tx c66a4707c792: block_time: 1795219995 -> 1795218905
+  ~ tx d4ac778ba460: block_time: 1795219995 -> 1795218895
+  ~ tx e01609437b0f: block_time: 1795219995 -> 1795218885
+  ~ tx e475111177cd: block_time: 1795219995 -> 1795218885
+  ~ tx fe822b68b10d: block_time: 1795219995 -> 1795218885
+  ~ tx ff494fdada28: block_time: 1795219995 -> 1795218895
+### d19-mc3-pending-rec-b1-truncated-at-win-end-incomplete
+  - tx removed ac136d2834c6
+  + tx added   1f13d9682ced h=748993 ins=[('79fc2aecfae9', 0)]
+  + tx added   53bf4cc57c98 h=749567 ins=[]
+  + tx added   66d3c811130c h=748000 ins=[('d6d21e53b691', 0)]
+  + tx added   6a67a65e1d5f h=749580 ins=[('c30fcba1e59c', 0)]
+  + tx added   79fc2aecfae9 h=748992 ins=[]
+  + tx added   9be63a7a3a6a h=747987 ins=[]
+  + tx added   c30fcba1e59c h=749568 ins=[('53bf4cc57c98', 0)]
+  + tx added   d6d21e53b691 h=747988 ins=[('9be63a7a3a6a', 0)]
+  + tx added   d87759a570ad h=749388 ins=[('f5b9b393b185', 0)]
+  + tx added   f5b9b393b185 h=749387 ins=[]
+  ~ tx 242f501468fa: block_time: 1795205000 -> 1795204600
+  ~ tx 28a25b02635e: block_time: 1795205000 -> 1795204600
+  ~ tx 2d6977457b80: block_time: 1795205000 -> 1795204590
+  ~ tx 3a84494563d4: block_time: 1795205000 -> 1795204600
+  ~ tx 5d5f11baae28: block_time: 1795219900 -> 1795215017
+  ~ tx 5f785bbfc7c6: inputs [('ac136d2834c6', 0)] -> [('d87759a570ad', 0)] | version: null -> 28928
+  ~ tx 7ea6147b4d4c: block_time: 1795205000 -> 1795204600
+  ~ tx 8fc89069aae0: block_time: 1795205000 -> 1795204590
+  ~ tx b94c7c84cb94: block_time: 1795205000 -> 1795204590
+  ~ tx d6ed9418f38f: block_time: 1795214900 -> 1795212881
+  ~ tx e0865245a8c7: block_time: 1795205000 -> 1795204605 | inputs [] -> [('1f13d9682ced', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311403d364c50fd7583bcbbd5190cf6bf773a10f06f -> {"script_pubkey_hex": "520b69642f616c6963652d76311403d364c50fd7583bcbbd5190cf6bf773a10f06f | version: null -> 28928
+  ~ tx e498002ba1d3: block_time: 1795205000 -> 1795204610
+  ~ tx ffbf5cb22aaa: block_time: 1795205000 -> 1795204615
+  ~ tx ffedbe850aea: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-pending-rec-unavail-exact-win-end-incomplete
+  - tx removed 075293f2bdd1
+  + tx added   085c1439afeb h=749388 ins=[('ffd014f2af27', 0)]
+  + tx added   1b3e8196a1dc h=749580 ins=[('7d977c67ea21', 0)]
+  + tx added   3ca7a3b925aa h=749567 ins=[]
+  + tx added   7d977c67ea21 h=749568 ins=[('3ca7a3b925aa', 0)]
+  + tx added   9767abac9cf2 h=748992 ins=[]
+  + tx added   a450bcbb0b7b h=747987 ins=[]
+  + tx added   c09a94571cda h=748000 ins=[('db5f5bb74c1b', 0)]
+  + tx added   db5f5bb74c1b h=747988 ins=[('a450bcbb0b7b', 0)]
+  + tx added   fcea8ce745b1 h=748993 ins=[('9767abac9cf2', 0)]
+  + tx added   ffd014f2af27 h=749387 ins=[]
+  ~ tx 07ef6e4e2712: block_time: 1795219900 -> 1795215017
+  ~ tx 08735c6e69e9: block_time: 1795205000 -> 1795204610
+  ~ tx 291acca71002: block_time: 1795205000 -> 1795204590
+  ~ tx 2997960bd10d: block_time: 1795205000 -> 1795204615
+  ~ tx 2aba9a174d65: block_time: 1795214900 -> 1795212881
+  ~ tx 3a0c86240d7a: block_time: 1795205000 -> 1795204590
+  ~ tx 514289c544c2: block_time: 1795205000 -> 1795204600
+  ~ tx 5e86c29305c8: block_time: 1795205000 -> 1795204600
+  ~ tx 607ae8332c0f: block_time: 1795205000 -> 1795204600
+  ~ tx 62cac385e15e: inputs [('075293f2bdd1', 0)] -> [('085c1439afeb', 0)] | version: null -> 28928
+  ~ tx 647d7674df83: block_time: 1795205000 -> 1795204590
+  ~ tx 8ff22e02f146: block_time: 1795205000 -> 1795204590
+  ~ tx 901bafb851d3: block_time: 1795205000 -> 1795204605 | inputs [] -> [('fcea8ce745b1', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114be66ebd8fdae7ac6d78075afe4ac6d1eb597c4c -> {"script_pubkey_hex": "520b69642f616c6963652d763114be66ebd8fdae7ac6d78075afe4ac6d1eb597c4c | version: null -> 28928
+  ~ tx d33b747afb95: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-promote-rec-bad-genesis-refuse
+  - tx removed f946571392b0
+  + tx added   13b875b8fb03 h=749567 ins=[]
+  + tx added   2374cb55217a h=749388 ins=[('f7a5137609d2', 0)]
+  + tx added   2fbd20b498a7 h=748000 ins=[('d119645604ea', 0)]
+  + tx added   4e0649630cfe h=749580 ins=[('5850e213ad46', 0)]
+  + tx added   4f7be3cf1327 h=748993 ins=[('9eca7023c20c', 0)]
+  + tx added   5850e213ad46 h=749568 ins=[('13b875b8fb03', 0)]
+  + tx added   9eca7023c20c h=748992 ins=[]
+  + tx added   cd2750cffa24 h=747987 ins=[]
+  + tx added   d119645604ea h=747988 ins=[('cd2750cffa24', 0)]
+  + tx added   f7a5137609d2 h=749387 ins=[]
+  ~ tx 17800781c85a: inputs [('f946571392b0', 0)] -> [('2374cb55217a', 0)] | version: null -> 28928
+  ~ tx 1964a38e524d: block_time: 1795205000 -> 1795204600
+  ~ tx 2aae36608d05: block_time: 1795205000 -> 1795204590
+  ~ tx 34e5434ee3fe: block_time: 1795205000 -> 1795204590
+  ~ tx 5dd65821fe70: block_time: 1795205000 -> 1795204590
+  ~ tx 6d3d9d4d9412: block_time: 1795205000 -> 1795204600
+  ~ tx 9559eb91db51: block_time: 1795205000 -> 1795204590
+  ~ tx 9a1dd430ae38: block_time: 1795205000 -> 1795204600
+  ~ tx a6bb850e26d1: block_time: 1795205000 -> 1795204610
+  ~ tx addb253d3b15: block_time: 1795214900 -> 1795208293
+  ~ tx b7fb4e775f5c: block_time: 1795205000 -> 1795204605 | inputs [] -> [('4f7be3cf1327', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631146152fbe1f38655ddd84109502e07a9427cd4f55 -> {"script_pubkey_hex": "520b69642f616c6963652d7631146152fbe1f38655ddd84109502e07a9427cd4f55 | version: null -> 28928
+  ~ tx bd24a720c1a5: block_time: 1795205000 -> 1795204590
+  ~ tx c27a24156655: block_time: 1795205000 -> 1795204615
+  ~ tx d0c938796dd2: block_time: 1795205000 -> 1795204600
+  ~ tx d343b8a1c21f: block_time: 1795214900 -> 1795212881
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-promote-rec-bad-network-refuse
+  - tx removed a654859580e2
+  + tx added   1113563badac h=747988 ins=[('be9fbe082b75', 0)]
+  + tx added   33b08f2b24d4 h=749568 ins=[('9eb9219adddc', 0)]
+  + tx added   4d8527040ea9 h=748993 ins=[('ed56d878ef9d', 0)]
+  + tx added   84a41b84b5c7 h=749580 ins=[('33b08f2b24d4', 0)]
+  + tx added   9eb9219adddc h=749567 ins=[]
+  + tx added   b719c4bdd88f h=749387 ins=[]
+  + tx added   be9fbe082b75 h=747987 ins=[]
+  + tx added   cdb28dcebadd h=749388 ins=[('b719c4bdd88f', 0)]
+  + tx added   ed56d878ef9d h=748992 ins=[]
+  + tx added   fed2b12fc2b9 h=748000 ins=[('1113563badac', 0)]
+  ~ tx 20f5d661ed82: block_time: 1795205000 -> 1795204610
+  ~ tx 236bd7379bd9: block_time: 1795205000 -> 1795204590
+  ~ tx 2b1d2b3f90a9: block_time: 1795205000 -> 1795204600
+  ~ tx 3b359e3a5ecf: block_time: 1795205000 -> 1795204600
+  ~ tx 407214dbfd12: block_time: 1795205000 -> 1795204605 | inputs [] -> [('4d8527040ea9', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114f51606db021f01433a630697852fcaf27984280 -> {"script_pubkey_hex": "520b69642f616c6963652d763114f51606db021f01433a630697852fcaf27984280 | version: null -> 28928
+  ~ tx 4f734f05fa46: block_time: 1795205000 -> 1795204590
+  ~ tx 5d83de60f144: inputs [('a654859580e2', 0)] -> [('cdb28dcebadd', 0)] | version: null -> 28928
+  ~ tx 7487387f02a2: block_time: 1795205000 -> 1795204615
+  ~ tx b620246bc57e: block_time: 1795205000 -> 1795204590
+  ~ tx c43bdfbc4b04: block_time: 1795205000 -> 1795204590
+  ~ tx cf67482cd96a: block_time: 1795205000 -> 1795204600
+  ~ tx da5accb2bdc9: block_time: 1795214900 -> 1795212881
+  ~ tx e91a02fd4a26: block_time: 1795214900 -> 1795208293
+  ~ tx ef6387a1b760: block_time: 1795205000 -> 1795204600
+  ~ tx ff5c69aba954: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-promote-rec-bad-next-pol-refuse
+  - tx removed be28449e7484
+  + tx added   04a78b1573c2 h=747987 ins=[]
+  + tx added   0ea271cee603 h=749568 ins=[('beda3ecc815c', 0)]
+  + tx added   347a3e05ba77 h=749387 ins=[]
+  + tx added   59d61f824752 h=748993 ins=[('c5c12428d3a5', 0)]
+  + tx added   afda2f680694 h=748000 ins=[('e726d6dbe5da', 0)]
+  + tx added   beda3ecc815c h=749567 ins=[]
+  + tx added   c5c12428d3a5 h=748992 ins=[]
+  + tx added   ccb95b55ff63 h=749580 ins=[('0ea271cee603', 0)]
+  + tx added   e726d6dbe5da h=747988 ins=[('04a78b1573c2', 0)]
+  + tx added   f0cefb0205b8 h=749388 ins=[('347a3e05ba77', 0)]
+  ~ tx 05213776c6b8: block_time: 1795205000 -> 1795204600
+  ~ tx 1dbe203006c1: block_time: 1795205000 -> 1795204590
+  ~ tx 3cb6c6ce7b5e: block_time: 1795205000 -> 1795204590
+  ~ tx 40f3ddac2350: block_time: 1795214900 -> 1795208293
+  ~ tx 526915544e2f: block_time: 1795214900 -> 1795212881
+  ~ tx 561c709ef0b8: block_time: 1795205000 -> 1795204600
+  ~ tx 681c8eae3dd9: block_time: 1795205000 -> 1795204600
+  ~ tx 6c0dc2cec3dd: block_time: 1795205000 -> 1795204610
+  ~ tx b6bcf5ead9ee: block_time: 1795205000 -> 1795204590
+  ~ tx b6f664b23246: inputs [('be28449e7484', 0)] -> [('f0cefb0205b8', 0)] | version: null -> 28928
+  ~ tx c770d380e73b: block_time: 1795205000 -> 1795204605 | inputs [] -> [('59d61f824752', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114d96e0238ff91fe3d47ae82843a89c8bf53210ac -> {"script_pubkey_hex": "520b69642f616c6963652d763114d96e0238ff91fe3d47ae82843a89c8bf53210ac | version: null -> 28928
+  ~ tx c87c402ebfe4: block_time: 1795205000 -> 1795204590
+  ~ tx cfa23a4e9627: block_time: 1795205000 -> 1795204600
+  ~ tx f6a34998435f: block_time: 1795205000 -> 1795204590
+  ~ tx fa1ad7550830: block_time: 1795205000 -> 1795204615
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-promote-rec-bad-next-vout-refuse
+  - tx removed e311f866f5cd
+  + tx added   1b63729c9932 h=748000 ins=[('94029fea4562', 0)]
+  + tx added   2f1c57ec45e4 h=749580 ins=[('8ed99841e419', 0)]
+  + tx added   5b7e81f20ada h=747987 ins=[]
+  + tx added   63937f50d0c2 h=748993 ins=[('7be7817587bc', 0)]
+  + tx added   6457690d259b h=749567 ins=[]
+  + tx added   7be7817587bc h=748992 ins=[]
+  + tx added   8ed99841e419 h=749568 ins=[('6457690d259b', 0)]
+  + tx added   94029fea4562 h=747988 ins=[('5b7e81f20ada', 0)]
+  + tx added   bb02bc1c975b h=749387 ins=[]
+  + tx added   cda88961db1e h=749388 ins=[('bb02bc1c975b', 0)]
+  ~ tx 0ca5dca02392: block_time: 1795205000 -> 1795204590
+  ~ tx 1276d82b6980: block_time: 1795205000 -> 1795204590
+  ~ tx 1729e13575c8: block_time: 1795205000 -> 1795204600
+  ~ tx 1a17b418eef6: block_time: 1795205000 -> 1795204590
+  ~ tx 413054114561: block_time: 1795205000 -> 1795204605 | inputs [] -> [('63937f50d0c2', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114e5c8037799b3c43bcd0c70ea288c80cf5725a21 -> {"script_pubkey_hex": "520b69642f616c6963652d763114e5c8037799b3c43bcd0c70ea288c80cf5725a21 | version: null -> 28928
+  ~ tx 42184979babd: inputs [('e311f866f5cd', 0)] -> [('cda88961db1e', 0)] | version: null -> 28928
+  ~ tx 6426bd6dde1b: block_time: 1795205000 -> 1795204590
+  ~ tx 65d5e1bc99d3: block_time: 1795205000 -> 1795204600
+  ~ tx 89ada609d23d: block_time: 1795205000 -> 1795204590
+  ~ tx b2bd539b988a: block_time: 1795205000 -> 1795204610
+  ~ tx bf5a929f05b8: block_time: 1795214900 -> 1795208293
+  ~ tx c539e49d55ec: block_time: 1795205000 -> 1795204600
+  ~ tx cfefd589cabe: block_time: 1795205000 -> 1795204615
+  ~ tx ec950e5d5911: block_time: 1795214900 -> 1795212881
+  ~ tx f713dd776416: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-promote-rec-bad-origin-id-refuse
+  - tx removed 69bd766564ca
+  + tx added   00d35faf8f3f h=748993 ins=[('904e1906279a', 0)]
+  + tx added   0465bc380258 h=749580 ins=[('bb29c54d5b83', 0)]
+  + tx added   4b2bb1607179 h=748000 ins=[('cdb4ae33c51a', 0)]
+  + tx added   728d8bb782c8 h=749567 ins=[]
+  + tx added   904e1906279a h=748992 ins=[]
+  + tx added   b658b85bfdd2 h=747987 ins=[]
+  + tx added   bb29c54d5b83 h=749568 ins=[('728d8bb782c8', 0)]
+  + tx added   cdb4ae33c51a h=747988 ins=[('b658b85bfdd2', 0)]
+  + tx added   dfbdf5d83780 h=749387 ins=[]
+  + tx added   eb55a3d3462e h=749388 ins=[('dfbdf5d83780', 0)]
+  ~ tx 262bf1f601dc: block_time: 1795205000 -> 1795204600
+  ~ tx 2b1e22a03934: block_time: 1795205000 -> 1795204600
+  ~ tx 5999689b8ef8: block_time: 1795205000 -> 1795204590
+  ~ tx 62c454b58531: block_time: 1795214900 -> 1795212881
+  ~ tx 7f6484eeb0a2: inputs [('69bd766564ca', 0)] -> [('eb55a3d3462e', 0)] | version: null -> 28928
+  ~ tx 9f1ab2b1420b: block_time: 1795205000 -> 1795204590
+  ~ tx a15ff58ca2cc: block_time: 1795205000 -> 1795204605 | inputs [] -> [('00d35faf8f3f', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114b8a5e03ee4ab37abbc04eba8f381a5a55b10d40 -> {"script_pubkey_hex": "520b69642f616c6963652d763114b8a5e03ee4ab37abbc04eba8f381a5a55b10d40 | version: null -> 28928
+  ~ tx a30eec88ffbd: block_time: 1795205000 -> 1795204600
+  ~ tx a573c2276242: block_time: 1795205000 -> 1795204590
+  ~ tx a63e9471c0ec: block_time: 1795205000 -> 1795204615
+  ~ tx ac146aede6e0: block_time: 1795205000 -> 1795204610
+  ~ tx b85d1ce9729b: block_time: 1795205000 -> 1795204590
+  ~ tx c3bc977820d6: block_time: 1795214900 -> 1795208293
+  ~ tx d5eecb34ac01: block_time: 1795205000 -> 1795204590
+  ~ tx e7da626a8985: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-promote-rec-bad-supersedes-refuse
+  - tx removed ca374065d046
+  + tx added   31d8d3b82f51 h=748000 ins=[('d31b6f577767', 0)]
+  + tx added   3488b82d4f5e h=749387 ins=[]
+  + tx added   36c5987d72d9 h=749568 ins=[('8386acd0d1ff', 0)]
+  + tx added   4257819f39a6 h=749388 ins=[('3488b82d4f5e', 0)]
+  + tx added   4b201afbb854 h=747987 ins=[]
+  + tx added   5121ac15c219 h=748992 ins=[]
+  + tx added   825caaefed83 h=749580 ins=[('36c5987d72d9', 0)]
+  + tx added   8386acd0d1ff h=749567 ins=[]
+  + tx added   d31b6f577767 h=747988 ins=[('4b201afbb854', 0)]
+  + tx added   db35bf918aa4 h=748993 ins=[('5121ac15c219', 0)]
+  ~ tx 0410a4e0f1c9: block_time: 1795214900 -> 1795208293
+  ~ tx 04b93cd03611: block_time: 1795205000 -> 1795204600
+  ~ tx 07379d4115ba: block_time: 1795205000 -> 1795204600
+  ~ tx 1a738e983651: block_time: 1795205000 -> 1795204605 | inputs [] -> [('db35bf918aa4', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631143e954121b81fc911d6e0e82cbb2ef6bd74c267e -> {"script_pubkey_hex": "520b69642f616c6963652d7631143e954121b81fc911d6e0e82cbb2ef6bd74c267e | version: null -> 28928
+  ~ tx 330c2610156f: inputs [('ca374065d046', 0)] -> [('4257819f39a6', 0)] | version: null -> 28928
+  ~ tx 393811bb1b3d: block_time: 1795205000 -> 1795204590
+  ~ tx 5068d98ffce2: block_time: 1795205000 -> 1795204615
+  ~ tx 52236be46599: block_time: 1795205000 -> 1795204590
+  ~ tx 648e930011dc: block_time: 1795205000 -> 1795204590
+  ~ tx 67f0f32d85c4: block_time: 1795205000 -> 1795204610
+  ~ tx 76aa2c898f03: block_time: 1795205000 -> 1795204590
+  ~ tx 7d2538f8f27d: block_time: 1795205000 -> 1795204590
+  ~ tx 8e0512336ef4: block_time: 1795214900 -> 1795212881
+  ~ tx b6194744d8e5: block_time: 1795205000 -> 1795204600
+  ~ tx ea4901078f9c: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +8 changed=0
+### d19-mc3-promote-rec-missing-name-incomplete
+  - tx removed 276eb6422eb0
+  + tx added   28dcf8caa9cb h=748000 ins=[('52fef021fb11', 0)]
+  + tx added   3c6aff2e1945 h=749388 ins=[('c247fd076df8', 0)]
+  + tx added   449c66a5c6f9 h=747987 ins=[]
+  + tx added   52fef021fb11 h=747988 ins=[('449c66a5c6f9', 0)]
+  + tx added   8425ff6774ed h=748992 ins=[]
+  + tx added   c247fd076df8 h=749387 ins=[]
+  + tx added   c8bbd768ce85 h=748993 ins=[('8425ff6774ed', 0)]
+  ~ tx 16b550e5e461: block_time: 1795205000 -> 1795204600
+  ~ tx 2f6ff2a2b9cb: block_time: 1795205000 -> 1795204600
+  ~ tx 64744ba7eed0: block_time: 1795214900 -> 1795208293
+  ~ tx 7799509d811e: inputs [('276eb6422eb0', 0)] -> [('3c6aff2e1945', 0)] | version: null -> 28928
+  ~ tx 81208d78905c: block_time: 1795205000 -> 1795204615
+  ~ tx 8b4de2ced905: block_time: 1795205000 -> 1795204590
+  ~ tx 924805952af2: block_time: 1795205000 -> 1795204590
+  ~ tx 94a8a0ab7ca0: block_time: 1795205000 -> 1795204600
+  ~ tx 97918bd1e406: block_time: 1795205000 -> 1795204610
+  ~ tx a10a04b68ddc: block_time: 1795205000 -> 1795204590
+  ~ tx a799658628d0: block_time: 1795205000 -> 1795204590
+  ~ tx c0f04ff017c4: block_time: 1795214900 -> 1795212881
+  ~ tx d9fd6f6b3ff4: block_time: 1795205000 -> 1795204600
+  ~ tx f524340a53dc: block_time: 1795205000 -> 1795204590
+  ~ tx fcc5cb4ae06d: block_time: 1795205000 -> 1795204605 | inputs [] -> [('c8bbd768ce85', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631141c94a10e02b1a6fd3803affd48f4a711af25824 -> {"script_pubkey_hex": "520b69642f616c6963652d7631141c94a10e02b1a6fd3803affd48f4a711af25824 | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-s3-non-owner-authored-activation-refuse
+  - tx removed 6f3e19a3bfb2
+  + tx added   00a45e6f2830 h=749388 ins=[('39a738b50fb2', 0)]
+  + tx added   2d4d0e622396 h=748992 ins=[]
+  + tx added   39a738b50fb2 h=749387 ins=[]
+  + tx added   56ce36974947 h=747988 ins=[('662ca96da186', 0)]
+  + tx added   662ca96da186 h=747987 ins=[]
+  + tx added   6784311f6b6a h=748000 ins=[('56ce36974947', 0)]
+  + tx added   a9b48e22107c h=748993 ins=[('2d4d0e622396', 0)]
+  ~ tx 079402a5c7e4: block_time: 1795205000 -> 1795204615
+  ~ tx 188bca3a9159: block_time: 1795205000 -> 1795204590
+  ~ tx 1e365e8270ba: block_time: 1795205000 -> 1795204600
+  ~ tx 2362c9318aab: inputs [('6f3e19a3bfb2', 0)] -> [('00a45e6f2830', 0)] | version: null -> 28928
+  ~ tx 28a3d1d56390: block_time: 1795205000 -> 1795204605 | inputs [] -> [('a9b48e22107c', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114f1c04b7f46fdc299696160427f1d1015e12eca4 -> {"script_pubkey_hex": "520b69642f616c6963652d763114f1c04b7f46fdc299696160427f1d1015e12eca4 | version: null -> 28928
+  ~ tx 41619808387b: block_time: 1795205000 -> 1795204600
+  ~ tx 460165604825: block_time: 1795205000 -> 1795204590
+  ~ tx 6574479a65b5: block_time: 1795205000 -> 1795204590
+  ~ tx 700e58f97909: block_time: 1795205000 -> 1795204600
+  ~ tx 822422ed1f46: block_time: 1795205000 -> 1795204610
+  ~ tx a446d6f40057: block_time: 1795205000 -> 1795204600
+  ~ tx d277731fee36: block_time: 1795205000 -> 1795204590
+  ~ tx ee6b91bdaf03: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-s3-post-mat-custody-broken-refuse
+  - tx removed 092b12c01bc8
+  + tx added   0ac247ab202b h=748993 ins=[('0e33a7a2211f', 0)]
+  + tx added   0e33a7a2211f h=748992 ins=[]
+  + tx added   63772ada15f7 h=749388 ins=[('6d3ae6527158', 0)]
+  + tx added   6d3ae6527158 h=749387 ins=[]
+  + tx added   91382c6e5c68 h=747987 ins=[]
+  + tx added   ba1d01e586a3 h=748000 ins=[('f7ee3eec7a58', 0)]
+  + tx added   f7ee3eec7a58 h=747988 ins=[('91382c6e5c68', 0)]
+  ~ tx 2b8321f69c09: block_time: 1795205000 -> 1795204600
+  ~ tx 2c54dc35ab76: block_time: 1795205000 -> 1795204590
+  ~ tx 40e3931dd839: block_time: 1795205000 -> 1795204590
+  ~ tx 45dc14e7c659: block_time: 1795205000 -> 1795204600
+  ~ tx 558b2b8da1d2: block_time: 1795205000 -> 1795204615
+  ~ tx 57badec013a2: block_time: 1795205000 -> 1795204590
+  ~ tx 75812d4c8661: block_time: 1795205000 -> 1795204590
+  ~ tx a449ffdd0f1d: block_time: 1795205000 -> 1795204600
+  ~ tx b1d6e6e8dcb8: block_time: 1795205000 -> 1795204605 | inputs [] -> [('0ac247ab202b', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311458debbd24a7271ee0b5da68a2dbd6e53145c012 -> {"script_pubkey_hex": "520b69642f616c6963652d76311458debbd24a7271ee0b5da68a2dbd6e53145c012 | version: null -> 28928
+  ~ tx b989639a79a0: block_time: 1795205000 -> 1795204610
+  ~ tx cba5dfcc8356: block_time: 1795205000 -> 1795204590
+  ~ tx f8539ac4e708: block_time: 1795205000 -> 1795204600
+  ~ tx fd5400bcb522: inputs [('092b12c01bc8', 0)] -> [('63772ada15f7', 0)] | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-s3-post-mat-expired-gap-refuse
+  - tx removed 46cf7933c932
+  + tx added   2dd93ad506de h=748993 ins=[('a208566f4a04', 0)]
+  + tx added   5057420dcf0f h=748000 ins=[('b8e1289463ea', 0)]
+  + tx added   8f3118c0d48d h=749388 ins=[('c92be04c7ddf', 0)]
+  + tx added   a208566f4a04 h=748992 ins=[]
+  + tx added   b8e1289463ea h=747988 ins=[('e16092540b8c', 0)]
+  + tx added   c92be04c7ddf h=749387 ins=[]
+  + tx added   e16092540b8c h=747987 ins=[]
+  ~ tx 03ab471804f3: block_time: 1795205000 -> 1795204610
+  ~ tx 0727ee311eb4: block_time: 1795205000 -> 1795204600
+  ~ tx 1b2d5b40909f: block_time: 1795205000 -> 1795204615
+  ~ tx 2bc45e6fe2dc: block_time: 1795205000 -> 1795204590
+  ~ tx 2de0665acddb: block_time: 1795205000 -> 1795204590
+  ~ tx 4b261cf311c5: block_time: 1795205000 -> 1795204600
+  ~ tx 53490c4045bf: block_time: 1795205000 -> 1795204590
+  ~ tx 60902296844c: block_time: 1795205000 -> 1795204590
+  ~ tx 73a4efced006: block_time: 1795205000 -> 1795204605 | inputs [] -> [('2dd93ad506de', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d76311464f2d4959d2dd1c4b835b0820f1f8c5e5c751f0 -> {"script_pubkey_hex": "520b69642f616c6963652d76311464f2d4959d2dd1c4b835b0820f1f8c5e5c751f0 | version: null -> 28928
+  ~ tx 8ced208f7ce3: block_time: 1795205000 -> 1795204600
+  ~ tx 9040a1c69cea: block_time: 1795205000 -> 1795204600
+  ~ tx 94e5cc504441: block_time: 1795205000 -> 1795204590
+  ~ tx de345fb9afb6: inputs [('46cf7933c932', 0)] -> [('8f3118c0d48d', 0)] | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+  ~ block_times changed
+### d19-mc3-s3-truncated-at-act-height-step-budget
+  - tx removed 7ab6d2641501
+  + tx added   001ba6ea4b2d h=749388 ins=[('d1708c5be7c4', 0)]
+  + tx added   549e07648ac4 h=748000 ins=[('fa6c654c8911', 0)]
+  + tx added   77086f23e049 h=748993 ins=[('dcbcac2d7e64', 0)]
+  + tx added   abeebfa87cd9 h=747987 ins=[]
+  + tx added   d1708c5be7c4 h=749387 ins=[]
+  + tx added   dcbcac2d7e64 h=748992 ins=[]
+  + tx added   fa6c654c8911 h=747988 ins=[('abeebfa87cd9', 0)]
+  ~ tx 15ca32f4f5f8: block_time: 1795205000 -> 1795204590
+  ~ tx 4d8285208b3c: block_time: 1795205000 -> 1795204590
+  ~ tx 529b058de8fa: block_time: 1795205000 -> 1795204600
+  ~ tx 6397123b6bc3: block_time: 1795205000 -> 1795204590
+  ~ tx 835df9861251: block_time: 1795205000 -> 1795204600
+  ~ tx 847330b71ccb: block_time: 1795205000 -> 1795204600
+  ~ tx 87b3fb71a743: block_time: 1795205000 -> 1795204600
+  ~ tx a0d35449772f: block_time: 1795205000 -> 1795204590
+  ~ tx a87f3e46ca21: block_time: 1795205000 -> 1795204590
+  ~ tx aebd7ce0734a: block_time: 1795205000 -> 1795204615
+  ~ tx afe52237cef2: inputs [('7ab6d2641501', 0)] -> [('001ba6ea4b2d', 0)] | version: null -> 28928
+  ~ tx f38eafcccadd: block_time: 1795205000 -> 1795204610
+  ~ tx f9ac9b763c1f: block_time: 1795205000 -> 1795204605 | inputs [] -> [('77086f23e049', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114658ed4216073a9ee8392b8d631a00e744637fba -> {"script_pubkey_hex": "520b69642f616c6963652d763114658ed4216073a9ee8392b8d631a00e744637fba | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-v13-b1-custody-broken-rejected
+  - tx removed 7a37c9b11855
+  + tx added   0d4553f7fe23 h=748993 ins=[('28a2758b38a8', 0)]
+  + tx added   28a2758b38a8 h=748992 ins=[]
+  + tx added   350df28179a0 h=748000 ins=[('943cb8a7e298', 0)]
+  + tx added   943cb8a7e298 h=747988 ins=[('acc5363bb2a6', 0)]
+  + tx added   acc5363bb2a6 h=747987 ins=[]
+  + tx added   b354a3724e7f h=749387 ins=[]
+  + tx added   f48a6e9e26eb h=749388 ins=[('b354a3724e7f', 0)]
+  ~ tx 0b502374d4f0: block_time: 1795201000 -> 1795200810
+  ~ tx 2764bfbebeac: block_time: 1795201000 -> 1795200800
+  ~ tx 482d68326c00: block_time: 1795201000 -> 1795200790
+  ~ tx 6903ea9bc89c: block_time: 1795201000 -> 1795200790
+  ~ tx 6b2978a9c711: inputs [('7a37c9b11855', 0)] -> [('f48a6e9e26eb', 0)] | version: null -> 28928
+  ~ tx 780545a43263: block_time: 1795201000 -> 1795200800
+  ~ tx 79e674419718: block_time: 1795201000 -> 1795200815
+  ~ tx 89ddd863a6d2: block_time: 1795201000 -> 1795200800
+  ~ tx baf0606bbb0c: block_time: 1795201000 -> 1795200800
+  ~ tx eaae6e876687: block_time: 1795201000 -> 1795200790
+  ~ tx f026bdd2cd9b: block_time: 1795201000 -> 1795200790
+  ~ tx fa6580ee251b: block_time: 1795201000 -> 1795200790
+  ~ tx fc7e6c431651: block_time: 1795201000 -> 1795200805 | inputs [] -> [('0d4553f7fe23', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631143d37a062265f9ab730f858b33115ace0ce460cf -> {"script_pubkey_hex": "520b69642f616c6963652d7631143d37a062265f9ab730f858b33115ace0ce460cf | version: null -> 28928
+  ~ blocks: -0 +6 changed=0
+### d19-mc3-v13-seen-binding-regs-exact-cap-rejected
+  - tx removed 5897b9be16bf
+  - tx removed 96750c6b2e9b
+  + tx added   4231da8a2e6e h=749387 ins=[]
+  + tx added   5a5c254110f8 h=749388 ins=[('4231da8a2e6e', 0)]
+  + tx added   ae785fcb87b5 h=748000 ins=[('ba9840ba5f67', 0)]
+  + tx added   b2afec36a69a h=748992 ins=[]
+  + tx added   ba9840ba5f67 h=747988 ins=[('d39ed690e60e', 0)]
+  + tx added   c456a4a202b2 h=749637 ins=[]
+  + tx added   c98d580dccf9 h=749638 ins=[('c456a4a202b2', 0)]
+  + tx added   d39ed690e60e h=747987 ins=[]
+  + tx added   e9a1c7e38403 h=748993 ins=[('b2afec36a69a', 0)]
+  ~ tx 1400ce89022d: block_time: 1795205000 -> 1795204600
+  ~ tx 2319fc82cee7: block_time: 1795205000 -> 1795204600
+  ~ tx 27977d088efc: block_time: 1795205000 -> 1795204600
+  ~ tx 3a475ae598d6: inputs [('96750c6b2e9b', 0)] -> [('5a5c254110f8', 0)] | version: null -> 28928
+  ~ tx 3cf7ac306a95: block_time: 1795205000 -> 1795204610
+  ~ tx 45eb118ab548: block_time: 1795205000 -> 1795204605 | inputs [] -> [('e9a1c7e38403', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114f53ac752d8369baeeb4da274af80d37ea895eaa -> {"script_pubkey_hex": "520b69642f616c6963652d763114f53ac752d8369baeeb4da274af80d37ea895eaa | version: null -> 28928
+  ~ tx 6dacf4b9463d: block_time: 1795219900 -> 1795215161
+  ~ tx 6f49c54851dc: block_time: 1795205000 -> 1795204615
+  ~ tx 7b35e9372516: block_time: 1795219900 -> 1795214998 | inputs [('5897b9be16bf', 0)] -> [('c98d580dccf9', 0)] | version: null -> 28928
+  ~ tx a296d8e1b0bf: block_time: 1795205000 -> 1795204590
+  ~ tx b144bf775166: block_time: 1795205000 -> 1795204590
+  ~ tx b6d803765903: block_time: 1795205000 -> 1795204590
+  ~ tx b9b09d2817af: block_time: 1795205000 -> 1795204590
+  ~ tx bc8e82c84981: block_time: 1795205000 -> 1795204590
+  ~ tx ce4e43b8ee55: block_time: 1795219900 -> 1795215815
+  ~ tx f27404a6b720: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +8 changed=0
+### d19-mc5-pred-hop-eol-no-handover-pol-refuse
+  + tx added   05407ff643b4 h=748000 ins=[('72e7caf1c47e', 0)]
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   72e7caf1c47e h=747988 ins=[('cdec69a06c34', 0)]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   cdec69a06c34 h=747987 ins=[]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 23e6d99c8f44: block_time: 1795219995 -> 1795219075
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219075
+  ~ tx 38c8846818ee: block_time: 1795219995 -> 1795219075
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 4d2324cb2b04: block_time: 1795219995 -> 1795219205
+  ~ tx 5306c8b13e42: block_time: 1795219995 -> 1795219185
+  ~ tx 5edfbd08e3f4: block_time: 1795219995 -> 1795219095
+  ~ tx 6db394aa1b1c: block_time: 1795219995 -> 1795219085
+  ~ tx 83308a957fc1: block_time: 1795219995 -> 1795219200
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx 8be079cb2cc7: block_time: 1795219995 -> 1795219075
+  ~ tx b82d074610ef: block_time: 1795219995 -> 1795219975
+  ~ tx dfda98a8908f: block_time: 1795219995 -> 1795219975
+  ~ tx e29f1d2e2a9d: block_time: 1795219995 -> 1795219195 | out[1] {"script_pubkey_hex": "51024e73", "spent_by_txid": "4d2324cb2b04226c6288be377f85a46821436c -> {"script_pubkey_hex": "51024e73"}
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219075
+  ~ blocks: -0 +2 changed=0
+### d19-mc6-ial-seal-funding-same-height-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219980
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 81c65c024ec9: block_time: 1795219995 -> 1795219980
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "13 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+### d19-mc6-term-0x08-input-not-spending-seal-refuse
+  ! allow_malformed_chain: None -> True
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 1734e19d536f: block_time: 1795218980 -> 1795218975
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795218980 -> 1795218975
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 4ae961536609: block_time: 1795218980 -> 1795218975
+  ~ tx 4ee12eadfc52: block_time: 1795218980 -> 1795218975
+  ~ tx 696cd219a35a: block_time: 1795218980 -> 1795218975
+  ~ tx 73d2e450f06e: block_time: 1795218980 -> 1795218975
+  ~ tx 76a07d389f04: block_time: 1795218980 -> 1795218975
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx a91956eee963: block_time: 1795218980 -> 1795218975
+  ~ tx b746d2307391: block_time: 1795218980 -> 1795218975
+  ~ tx ea460963d205: block_time: 1795218980 -> 1795218975
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795218980 -> 1795218975
+### d19-mc6-term-0x08-seal-tx-bad-witness-w-refuse
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 1734e19d536f: block_time: 1795218980 -> 1795218975
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795218980 -> 1795218975
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 5966309e91af: block_time: 1795218980 -> 1795218985
+  ~ tx 73d2e450f06e: block_time: 1795218980 -> 1795218975 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "59 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+  ~ tx 83251d039589: block_time: 1795219995 -> 1795219994
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx 9b61a089214f: block_hash: "51c57c9665d104efac0dc09383fdf7ad64a26ec69aca4279e06b917d513 -> "97145b357390ec354812ac4a3d4e7f5851f1a7e8252561651e10f0aea17 | block_time: 1795219485 -> 1795218885 | confirmed_height: 749400 -> 748900
+  ~ tx a91956eee963: block_time: 1795218980 -> 1795218975
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795218980 -> 1795218975
+  ~ blocks: -1 +1 changed=0
+### d20-fix05-0x10-denied-while-awaiting-activation-refuse
+  - tx removed 7c744836b22d
+  + tx added   1f7260af1a56 h=747987 ins=[]
+  + tx added   45eb30031508 h=748000 ins=[('af2cc926c789', 0)]
+  + tx added   7b28a75edb65 h=749387 ins=[]
+  + tx added   876e3d9f7c2f h=748992 ins=[]
+  + tx added   af2cc926c789 h=747988 ins=[('1f7260af1a56', 0)]
+  + tx added   d16fd997fd77 h=748993 ins=[('876e3d9f7c2f', 0)]
+  + tx added   f2bb377ab11e h=749388 ins=[('7b28a75edb65', 0)]
+  ~ tx 074f5842235e: block_time: 1795205000 -> 1795204610
+  ~ tx 14fea761a9ea: block_time: 1795205000 -> 1795204600
+  ~ tx 2e7547dd603f: block_time: 1795219900 -> 1795215435
+  ~ tx 5c7a54cb8b5d: block_time: 1795205000 -> 1795204590
+  ~ tx 6175d4a5a410: block_time: 1795205000 -> 1795204590
+  ~ tx 806239bd4e8b: inputs [('7c744836b22d', 0)] -> [('f2bb377ab11e', 0)] | version: null -> 28928
+  ~ tx 8e3fc7e7db1e: block_time: 1795205000 -> 1795204600
+  ~ tx 92052dd77e8c: block_time: 1795205000 -> 1795204600
+  ~ tx 9777c2393dfd: block_time: 1795205000 -> 1795204590
+  ~ tx 9aaacb73c5cb: block_time: 1795205000 -> 1795204590
+  ~ tx d5d4bea9e82a: block_time: 1795205000 -> 1795204615
+  ~ tx db08722eadba: block_time: 1795205000 -> 1795204590
+  ~ tx f2df4422753d: block_time: 1795205000 -> 1795204605 | inputs [] -> [('d16fd997fd77', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114b6305ebc62510e6b726e5ad9e21fc30527c61ee -> {"script_pubkey_hex": "520b69642f616c6963652d763114b6305ebc62510e6b726e5ad9e21fc30527c61ee | version: null -> 28928
+  ~ tx f2f0d72c0a46: block_time: 1795205000 -> 1795204600
+  ~ blocks: -0 +6 changed=0
+### d21-fix14-awaiting-activation-b2-grant-origin-gate-refuse
+  - tx removed 3dc38a1240e3
+  + tx added   0300a85a98cb h=748000 ins=[('4141d1e75522', 0)]
+  + tx added   1912d2a50a5f h=748993 ins=[('29f02acf3f98', 0)]
+  + tx added   29f02acf3f98 h=748992 ins=[]
+  + tx added   4141d1e75522 h=747988 ins=[('9564fc8bc145', 0)]
+  + tx added   7067254a23f1 h=749387 ins=[]
+  + tx added   79482d19d1be h=749388 ins=[('7067254a23f1', 0)]
+  + tx added   9564fc8bc145 h=747987 ins=[]
+  ~ tx 14805342986c: block_time: 1795205000 -> 1795204590
+  ~ tx 1ac2c3eecae8: block_time: 1795205000 -> 1795204590
+  ~ tx 42f1a3d9cf0e: block_time: 1795205000 -> 1795204590
+  ~ tx 47bbac412fed: block_time: 1795205000 -> 1795204600
+  ~ tx 6f2fe2def261: block_time: 1795205000 -> 1795204600
+  ~ tx 895206769147: block_time: 1795205000 -> 1795204600
+  ~ tx 8d4e92e4b0e3: block_time: 1795205000 -> 1795204615
+  ~ tx 9f02735a2316: inputs [('3dc38a1240e3', 0)] -> [('79482d19d1be', 0)] | version: null -> 28928
+  ~ tx a1471ccecd79: block_time: 1795205000 -> 1795204600
+  ~ tx a3207324e0c6: block_time: 1795219900 -> 1795217221
+  ~ tx a7f1ac07954a: block_time: 1795205000 -> 1795204590
+  ~ tx b111265a2669: block_time: 1795205000 -> 1795204590
+  ~ tx c7fe129f2133: block_time: 1795205000 -> 1795204605 | inputs [] -> [('1912d2a50a5f', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d7631147fdc89d468d6bdf261714d66b71018075b6675b -> {"script_pubkey_hex": "520b69642f616c6963652d7631147fdc89d468d6bdf261714d66b71018075b6675b | version: null -> 28928
+  ~ tx ed9022d5c1b9: block_time: 1795205000 -> 1795204610
+  ~ tx ee23b0870ca4: block_time: 1795219900 -> 1795216775
+  ~ tx fc6c9817f795: block_time: 1795205000 -> 1795204590
+  ~ blocks: -0 +6 changed=0
+### d21-fix28-bnd-orig-auto-exact-expiry-gap-refuse
+  - tx removed 0180b180f3d7
+  - tx removed 4a2ad38407d0
+  - tx removed bdea3ae81367
+  - tx removed d5c8cf48f181
+  + tx added   147bc4ea988e h=748993 ins=[('c723aa1e25c9', 0)]
+  + tx added   2f04e7a39c19 h=749388 ins=[('5cc199657d2d', 0)]
+  + tx added   32b2ade10e78 h=748000 ins=[('94ee42ac4bdc', 0)]
+  + tx added   5cc199657d2d h=749387 ins=[]
+  + tx added   94ee42ac4bdc h=747988 ins=[('bd57a00080fb', 0)]
+  + tx added   bd57a00080fb h=747987 ins=[]
+  + tx added   c723aa1e25c9 h=748992 ins=[]
+  ~ tx 02226fa42e40: block_time: 1795205000 -> 1795204590
+  ~ tx 223f4561e397: block_time: 1795205000 -> 1795204590
+  ~ tx 23d5aabc444a: inputs [('4a2ad38407d0', 0)] -> [('2f04e7a39c19', 0)] | version: null -> 28928
+  ~ tx 2c403180401b: block_time: 1795205000 -> 1795204600
+  ~ tx 68a013b8ad5a: block_time: 1795205000 -> 1795204600
+  ~ tx 68df4943ae12: block_time: 1795205000 -> 1795204605 | inputs [] -> [('147bc4ea988e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 -> {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 | version: null -> 28928
+  ~ tx 87bfd29fef23: block_time: 1795205000 -> 1795204600
+  ~ tx 974e607df373: block_time: 1795205000 -> 1795204590
+  ~ tx 9d69262c6294: block_time: 1795205000 -> 1795204590
+  ~ tx d34561d97f87: block_time: 1795205000 -> 1795204600
+  ~ tx f5a9dca7e257: block_time: 1795205000 -> 1795204610
+  ~ blocks: -1 +6 changed=0
+  ~ block_times changed
+### d21-fix28-bnd-orig-auto-exact-expiry-tip-refuse
+  - tx removed 0180b180f3d7
+  - tx removed 4a2ad38407d0
+  - tx removed bdea3ae81367
+  - tx removed d5c8cf48f181
+  + tx added   147bc4ea988e h=748993 ins=[('c723aa1e25c9', 0)]
+  + tx added   2f04e7a39c19 h=749388 ins=[('5cc199657d2d', 0)]
+  + tx added   32b2ade10e78 h=748000 ins=[('94ee42ac4bdc', 0)]
+  + tx added   5cc199657d2d h=749387 ins=[]
+  + tx added   94ee42ac4bdc h=747988 ins=[('bd57a00080fb', 0)]
+  + tx added   bd57a00080fb h=747987 ins=[]
+  + tx added   c723aa1e25c9 h=748992 ins=[]
+  ~ tx 02226fa42e40: block_time: 1795205000 -> 1795204590
+  ~ tx 223f4561e397: block_time: 1795205000 -> 1795204590
+  ~ tx 23d5aabc444a: inputs [('4a2ad38407d0', 0)] -> [('2f04e7a39c19', 0)] | version: null -> 28928
+  ~ tx 2c403180401b: block_time: 1795205000 -> 1795204600
+  ~ tx 68a013b8ad5a: block_time: 1795205000 -> 1795204600
+  ~ tx 68df4943ae12: block_time: 1795205000 -> 1795204605 | inputs [] -> [('147bc4ea988e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 -> {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 | version: null -> 28928
+  ~ tx 87bfd29fef23: block_time: 1795205000 -> 1795204600
+  ~ tx 974e607df373: block_time: 1795205000 -> 1795204590
+  ~ tx 9d69262c6294: block_time: 1795205000 -> 1795204590
+  ~ tx d34561d97f87: block_time: 1795205000 -> 1795204600
+  ~ tx f5a9dca7e257: block_time: 1795205000 -> 1795204610
+  ~ blocks: -1 +6 changed=0
+  ~ block_times changed
+### d21-fix28-orig-anchor-non-w-refuse
+  ~ tx 158a31c0fba6: block_time: 1795219995 -> 1795218895
+  ~ tx 354bb06a96ad: block_time: 1795219995 -> 1795218895
+  ~ tx 5ba988437a3c: block_time: 1795219995 -> 1795218895
+  ~ tx 6f570ba01550: block_time: 1795219995 -> 1795218885
+  ~ tx 8de4ed012f8f: block_time: 1795219995 -> 1795218885
+  ~ tx 90ba9f98630b: block_time: 1795219995 -> 1795218915
+  ~ tx 94ee77ecf765: block_time: 1795219995 -> 1795218885
+  ~ tx 959f7ad1a7e1: block_time: 1795219995 -> 1795218895
+  ~ tx 9b8acc384e0a: block_time: 1795219995 -> 1795218895
+  ~ tx 9f838fc84d30: block_time: 1795219995 -> 1795218885 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "9b -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+  ~ tx c66a4707c792: block_time: 1795219995 -> 1795218905
+  ~ tx d4ac778ba460: block_time: 1795219995 -> 1795218895
+  ~ tx e01609437b0f: block_time: 1795219995 -> 1795218885
+  ~ tx e475111177cd: block_time: 1795219995 -> 1795218885
+  ~ tx fe822b68b10d: block_time: 1795219995 -> 1795218885
+  ~ tx ff494fdada28: block_time: 1795219995 -> 1795218895
+### d21-fix28-orig-auto-conflicting-link-origin-refuse
+  - tx removed 0180b180f3d7
+  - tx removed 4a2ad38407d0
+  - tx removed bdea3ae81367
+  - tx removed d5c8cf48f181
+  + tx added   147bc4ea988e h=748993 ins=[('c723aa1e25c9', 0)]
+  + tx added   2f04e7a39c19 h=749388 ins=[('5cc199657d2d', 0)]
+  + tx added   32b2ade10e78 h=748000 ins=[('94ee42ac4bdc', 0)]
+  + tx added   5cc199657d2d h=749387 ins=[]
+  + tx added   94ee42ac4bdc h=747988 ins=[('bd57a00080fb', 0)]
+  + tx added   bd57a00080fb h=747987 ins=[]
+  + tx added   c723aa1e25c9 h=748992 ins=[]
+  ~ tx 02226fa42e40: block_time: 1795205000 -> 1795204590
+  ~ tx 223f4561e397: block_time: 1795205000 -> 1795204590
+  ~ tx 23d5aabc444a: inputs [('4a2ad38407d0', 0)] -> [('2f04e7a39c19', 0)] | version: null -> 28928
+  ~ tx 2c403180401b: block_time: 1795205000 -> 1795204600
+  ~ tx 68a013b8ad5a: block_time: 1795205000 -> 1795204600
+  ~ tx 68df4943ae12: block_time: 1795205000 -> 1795204605 | inputs [] -> [('147bc4ea988e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 -> {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 | version: null -> 28928
+  ~ tx 87bfd29fef23: block_time: 1795205000 -> 1795204600
+  ~ tx 974e607df373: block_time: 1795205000 -> 1795204590
+  ~ tx 9d69262c6294: block_time: 1795205000 -> 1795204590
+  ~ tx d34561d97f87: block_time: 1795205000 -> 1795204600
+  ~ tx f5a9dca7e257: block_time: 1795205000 -> 1795204610
+  ~ blocks: -1 +6 changed=0
+### d21-fix28-orig-auto-history-truncated-refuse
+  - tx removed 0180b180f3d7
+  - tx removed 4a2ad38407d0
+  - tx removed bdea3ae81367
+  - tx removed d5c8cf48f181
+  + tx added   147bc4ea988e h=748993 ins=[('c723aa1e25c9', 0)]
+  + tx added   2f04e7a39c19 h=749388 ins=[('5cc199657d2d', 0)]
+  + tx added   32b2ade10e78 h=748000 ins=[('94ee42ac4bdc', 0)]
+  + tx added   5cc199657d2d h=749387 ins=[]
+  + tx added   94ee42ac4bdc h=747988 ins=[('bd57a00080fb', 0)]
+  + tx added   bd57a00080fb h=747987 ins=[]
+  + tx added   c723aa1e25c9 h=748992 ins=[]
+  ~ tx 02226fa42e40: block_time: 1795205000 -> 1795204590
+  ~ tx 223f4561e397: block_time: 1795205000 -> 1795204590
+  ~ tx 23d5aabc444a: inputs [('4a2ad38407d0', 0)] -> [('2f04e7a39c19', 0)] | version: null -> 28928
+  ~ tx 2c403180401b: block_time: 1795205000 -> 1795204600
+  ~ tx 68a013b8ad5a: block_time: 1795205000 -> 1795204600
+  ~ tx 68df4943ae12: block_time: 1795205000 -> 1795204605 | inputs [] -> [('147bc4ea988e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 -> {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 | version: null -> 28928
+  ~ tx 87bfd29fef23: block_time: 1795205000 -> 1795204600
+  ~ tx 974e607df373: block_time: 1795205000 -> 1795204590
+  ~ tx 9d69262c6294: block_time: 1795205000 -> 1795204590
+  ~ tx d34561d97f87: block_time: 1795205000 -> 1795204600
+  ~ tx f5a9dca7e257: block_time: 1795205000 -> 1795204610
+  ~ blocks: -1 +6 changed=0
+### d21-fix28-orig-auto-non-owner-last-upd-refuse
+  - tx removed 0180b180f3d7
+  - tx removed 4a2ad38407d0
+  - tx removed bdea3ae81367
+  - tx removed d5c8cf48f181
+  + tx added   147bc4ea988e h=748993 ins=[('c723aa1e25c9', 0)]
+  + tx added   2f04e7a39c19 h=749388 ins=[('5cc199657d2d', 0)]
+  + tx added   32b2ade10e78 h=748000 ins=[('94ee42ac4bdc', 0)]
+  + tx added   5cc199657d2d h=749387 ins=[]
+  + tx added   94ee42ac4bdc h=747988 ins=[('bd57a00080fb', 0)]
+  + tx added   bd57a00080fb h=747987 ins=[]
+  + tx added   c723aa1e25c9 h=748992 ins=[]
+  ~ tx 02226fa42e40: block_time: 1795205000 -> 1795204590
+  ~ tx 223f4561e397: block_time: 1795205000 -> 1795204590
+  ~ tx 23d5aabc444a: inputs [('4a2ad38407d0', 0)] -> [('2f04e7a39c19', 0)] | version: null -> 28928
+  ~ tx 2c403180401b: block_time: 1795205000 -> 1795204600
+  ~ tx 68a013b8ad5a: block_time: 1795205000 -> 1795204600
+  ~ tx 68df4943ae12: block_time: 1795205000 -> 1795204605 | inputs [] -> [('147bc4ea988e', 0)] | out[0] {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 -> {"script_pubkey_hex": "520b69642f616c6963652d763114c4e0fc6d06feca457bac5768a875365a66a8339 | version: null -> 28928
+  ~ tx 87bfd29fef23: block_time: 1795205000 -> 1795204600
+  ~ tx 974e607df373: block_time: 1795205000 -> 1795204590
+  ~ tx 9d69262c6294: block_time: 1795205000 -> 1795204590
+  ~ tx d34561d97f87: block_time: 1795205000 -> 1795204600
+  ~ tx f5a9dca7e257: block_time: 1795205000 -> 1795204610
+  ~ blocks: -1 +6 changed=0
+### d21-fix28-orig-bseal-tx-non-w-refuse
+  ~ tx 158a31c0fba6: block_time: 1795219995 -> 1795218895
+  ~ tx 354bb06a96ad: block_time: 1795219995 -> 1795218895
+  ~ tx 5ba988437a3c: block_time: 1795219995 -> 1795218895
+  ~ tx 6f570ba01550: block_time: 1795219995 -> 1795218885
+  ~ tx 8de4ed012f8f: block_time: 1795219995 -> 1795218885
+  ~ tx 90ba9f98630b: block_time: 1795219995 -> 1795218915
+  ~ tx 94ee77ecf765: block_time: 1795219995 -> 1795218885
+  ~ tx 959f7ad1a7e1: block_time: 1795219995 -> 1795218895
+  ~ tx 9b8acc384e0a: block_time: 1795219995 -> 1795218895
+  ~ tx 9f838fc84d30: block_time: 1795219995 -> 1795218885
+  ~ tx c66a4707c792: block_time: 1795219995 -> 1795218905
+  ~ tx d4ac778ba460: block_time: 1795219995 -> 1795218895
+  ~ tx e01609437b0f: block_time: 1795219995 -> 1795218885
+  ~ tx e475111177cd: block_time: 1795219995 -> 1795218885 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "15 -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+  ~ tx fe822b68b10d: block_time: 1795219995 -> 1795218885
+  ~ tx ff494fdada28: block_time: 1795219995 -> 1795218895
+### d21-fix28-orig-hist-anchor-non-w-refuse
+  ~ tx 158a31c0fba6: block_time: 1795219995 -> 1795218895
+  ~ tx 354bb06a96ad: block_time: 1795219995 -> 1795218895
+  ~ tx 5ba988437a3c: block_time: 1795219995 -> 1795218895
+  ~ tx 6f570ba01550: block_time: 1795219995 -> 1795218885
+  ~ tx 8de4ed012f8f: block_time: 1795219995 -> 1795218885
+  ~ tx 90ba9f98630b: block_time: 1795219995 -> 1795218915
+  ~ tx 94ee77ecf765: block_time: 1795219995 -> 1795218885
+  ~ tx 959f7ad1a7e1: block_time: 1795219995 -> 1795218895
+  ~ tx 9b8acc384e0a: block_time: 1795219995 -> 1795218895
+  ~ tx 9f838fc84d30: block_time: 1795219995 -> 1795218885 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "9b -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+  ~ tx c66a4707c792: block_time: 1795219995 -> 1795218905
+  ~ tx d4ac778ba460: block_time: 1795219995 -> 1795218895
+  ~ tx e01609437b0f: block_time: 1795219995 -> 1795218885
+  ~ tx e475111177cd: block_time: 1795219995 -> 1795218885
+  ~ tx fe822b68b10d: block_time: 1795219995 -> 1795218885
+  ~ tx ff494fdada28: block_time: 1795219995 -> 1795218895
+### d21-fix28-orig-sseal-non-w-refuse
+  + tx added   1761df136503 h=748993 ins=[('6745fb767d6c', 0)]
+  + tx added   22b81e6f5cbf h=748000 ins=[('f56745683580', 0)]
+  + tx added   3aa0187aadf6 h=748000 ins=[('8d66f0bd91e9', 0)]
+  + tx added   6745fb767d6c h=748992 ins=[]
+  + tx added   6d7884a2b75b h=747987 ins=[]
+  + tx added   83a6273b4a16 h=749005 ins=[('1761df136503', 0)]
+  + tx added   8d66f0bd91e9 h=747988 ins=[('6d7884a2b75b', 0)]
+  + tx added   e23e60307af1 h=747987 ins=[]
+  + tx added   f56745683580 h=747988 ins=[('e23e60307af1', 0)]
+  ~ tx 07580b5d4c67: block_time: 1795219995 -> 1795218875
+  ~ tx 1286191cb64a: block_time: 1795219995 -> 1795218875
+  ~ tx 158a31c0fba6: block_time: 1795219995 -> 1795218895
+  ~ tx 306de9735e39: block_time: 1795219995 -> 1795218875
+  ~ tx 354bb06a96ad: block_time: 1795219995 -> 1795218895
+  ~ tx 3904fecf597b: block_time: 1795219995 -> 1795218875
+  ~ tx 4bc4f4968ded: block_time: 1795219995 -> 1795218875
+  ~ tx 5ba988437a3c: block_time: 1795219995 -> 1795218895
+  ~ tx 6f570ba01550: block_time: 1795219995 -> 1795218885
+  ~ tx 8de4ed012f8f: block_time: 1795219995 -> 1795218885
+  ~ tx 90ba9f98630b: block_time: 1795219995 -> 1795218915
+  ~ tx 94ee77ecf765: block_time: 1795219995 -> 1795218885
+  ~ tx 959f7ad1a7e1: block_time: 1795219995 -> 1795218895
+  ~ tx 95d5df5fc681: block_time: 1795219995 -> 1795218875
+  ~ tx 9b8acc384e0a: block_time: 1795219995 -> 1795218895
+  ~ tx 9f838fc84d30: block_time: 1795219995 -> 1795218885
+  ~ tx c66a4707c792: block_time: 1795219995 -> 1795218905
+  ~ tx d4ac778ba460: block_time: 1795219995 -> 1795218895
+  ~ tx d9f1f74e8595: block_time: 1795219995 -> 1795218875
+  ~ tx e01609437b0f: block_time: 1795219995 -> 1795218885 | out[0] {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "spent_by_txid": "5b -> {"script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3", "value_sat": 1000000
+  ~ tx e475111177cd: block_time: 1795219995 -> 1795218885
+  ~ tx fe822b68b10d: block_time: 1795219995 -> 1795218885
+  ~ tx ff494fdada28: block_time: 1795219995 -> 1795218895
+  ~ blocks: -0 +4 changed=0
+### d7-r1b-bracket-void-precedes-peer-disagreement-refuse
+  ! allow_malformed_chain: None -> True
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219966
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219966
+### d8-mk-credential-persisted-closure
+  + tx added   28c7e8494356 h=747988 ins=[('5e285785ac78', 0)]
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   5e285785ac78 h=747987 ins=[]
+  + tx added   686d87a6330a h=747988 ins=[('ea19dc34931b', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   d7efdce4508a h=748000 ins=[('686d87a6330a', 0)]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   ea19dc34931b h=747987 ins=[]
+  + tx added   f6840e67503e h=748000 ins=[('28c7e8494356', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219075
+  ~ tx 42a802abc8f0: block_time: 1795219995 -> 1795219085
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 4b99b45edd34: block_time: 1795219995 -> 1795219075
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx af81abbb5d56: block_time: 1795219995 -> 1795219085 | out[0] {"script_pubkey_hex": "6a05534c4e4b0422015bef7d1e9f06a58a25885d3d1f4a960798a457cb3a8589f17 -> {"script_pubkey_hex": "6a05534c4e4b042201d1fc40b94e805d7e520d7f5dbdabac929e1e6a39eed10f8c3
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219075
+  ~ tx f4b043334f36: block_time: 1795219995 -> 1795219075
+  ~ lineage id/notary-mk: [('NAME_FIRSTUPDATE', 'f6840e67503e2cd4fc738d6ee73c38b2ee525dd35480d21deeb0d8e16f317404', 0, 748000, True, None, None), ('NAME_UPDATE', '51022c53eaf5a393f38b29f0fcf29ef28b1c4ecba19639df9f4bd45e4bdad752', 0, 748500, None, 'f6840e67503e2cd4fc738d6ee73c38b2ee525dd35480d21deeb0d8e16f317404', 0)] -> [('NAME_FIRSTUPDATE', 'd7efdce4508a05a30e4c65bbc285d8fc9d2b0ea9d3fa29400c99925a8be782c5', 0, 748000, True, None, None), ('NAME_UPDATE', 'a63b0cb1a7db3d3bd7b67af9692fbf1e2bc4786b46eb729d6df6371bb7923083', 0, 748500, None, 'd7efdce4508a05a30e4c65bbc285d8fc9d2b0ea9d3fa29400c99925a8be782c5', 0)]
+  ~ blocks: -0 +2 changed=0
+### d8-mk-notary-persisted-closure
+  + tx added   28c7e8494356 h=747988 ins=[('5e285785ac78', 0)]
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   5e285785ac78 h=747987 ins=[]
+  + tx added   686d87a6330a h=747988 ins=[('ea19dc34931b', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   d7efdce4508a h=748000 ins=[('686d87a6330a', 0)]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   ea19dc34931b h=747987 ins=[]
+  + tx added   f6840e67503e h=748000 ins=[('28c7e8494356', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219075
+  ~ tx 42a802abc8f0: block_time: 1795219995 -> 1795219085
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 4b99b45edd34: block_time: 1795219995 -> 1795219075
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx af81abbb5d56: block_time: 1795219995 -> 1795219085 | out[0] {"script_pubkey_hex": "6a05534c4e4b0422015bef7d1e9f06a58a25885d3d1f4a960798a457cb3a8589f17 -> {"script_pubkey_hex": "6a05534c4e4b042201d1fc40b94e805d7e520d7f5dbdabac929e1e6a39eed10f8c3
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219075
+  ~ tx f4b043334f36: block_time: 1795219995 -> 1795219075
+  ~ lineage id/notary-mk: [('NAME_FIRSTUPDATE', 'f6840e67503e2cd4fc738d6ee73c38b2ee525dd35480d21deeb0d8e16f317404', 0, 748000, True, None, None), ('NAME_UPDATE', '51022c53eaf5a393f38b29f0fcf29ef28b1c4ecba19639df9f4bd45e4bdad752', 0, 748500, None, 'f6840e67503e2cd4fc738d6ee73c38b2ee525dd35480d21deeb0d8e16f317404', 0)] -> [('NAME_FIRSTUPDATE', 'd7efdce4508a05a30e4c65bbc285d8fc9d2b0ea9d3fa29400c99925a8be782c5', 0, 748000, True, None, None), ('NAME_UPDATE', 'a63b0cb1a7db3d3bd7b67af9692fbf1e2bc4786b46eb729d6df6371bb7923083', 0, 748500, None, 'd7efdce4508a05a30e4c65bbc285d8fc9d2b0ea9d3fa29400c99925a8be782c5', 0)]
+  ~ blocks: -0 +2 changed=0
+  ~ non-chain inputs changed: ['journal', 'notary']
+### d9-m1-canonical-observation-bracket-start-end-mismatch-refuse
+  ! allow_malformed_chain: None -> True
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219966
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219966
+### d9-m1-canonical-observation-bracket-tip-mismatch-refuse
+  ! allow_malformed_chain: None -> True
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219966
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219966
+### d9-m3-commit-action-mismatch-from-reservation-refuse
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980 | out[1] {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783", "spent_by_txid": "33 -> {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"}
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219956
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 6610725cb747: block_time: 1795219995 -> 1795219956
+  ~ tx 7249eee332b9: block_time: 1795219995 -> 1795219987
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx b4810d8d6e8c: block_time: 1795219995 -> 1795219980
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219956
+  ~ blocks: -0 +2 changed=0
+### d9-m3-single-use-auto-derived-use-txid-admit
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980 | out[1] {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783", "spent_by_txid": "33 -> {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"}
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219956
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 6610725cb747: block_time: 1795219995 -> 1795219956
+  ~ tx 7249eee332b9: block_time: 1795219995 -> 1795219987
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx b4810d8d6e8c: block_time: 1795219995 -> 1795219980
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219956
+  ~ blocks: -0 +2 changed=0
+### d9-m3-single-use-self-contained-restart-commit-admit
+  + tx added   30fbc917135c h=747988 ins=[('894d1a15ea8d', 0)]
+  + tx added   6ab562d834f6 h=747987 ins=[]
+  + tx added   845ebd8c0fd0 h=748000 ins=[('e58ef7e916b7', 0)]
+  + tx added   894d1a15ea8d h=747987 ins=[]
+  + tx added   89be37498c04 h=747987 ins=[]
+  + tx added   e58ef7e916b7 h=747988 ins=[('89be37498c04', 0)]
+  + tx added   f9e15711eaf0 h=748000 ins=[('fee718e20cf6', 0)]
+  + tx added   fb47e4cac8a0 h=748000 ins=[('30fbc917135c', 0)]
+  + tx added   fee718e20cf6 h=747988 ins=[('6ab562d834f6', 0)]
+  ~ tx 13ba8c1099dc: block_time: 1795219995 -> 1795219980 | out[1] {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783", "spent_by_txid": "33 -> {"script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"}
+  ~ tx 33425504179e: block_time: 1795219995 -> 1795219983
+  ~ tx 386b6d272a21: block_time: 1795219995 -> 1795219956
+  ~ tx 47e42d9669fc: block_time: 1795219995 -> 1795219976
+  ~ tx 6610725cb747: block_time: 1795219995 -> 1795219956
+  ~ tx 7249eee332b9: block_time: 1795219995 -> 1795219987
+  ~ tx 87ec2916c5a4: block_time: 1795219995 -> 1795219966
+  ~ tx b4810d8d6e8c: block_time: 1795219995 -> 1795219980
+  ~ tx ee28aaff80dc: block_time: 1795219995 -> 1795219966
+  ~ tx ef7fe8897370: block_time: 1795219995 -> 1795219956
+  ~ blocks: -0 +2 changed=0

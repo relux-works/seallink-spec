@@ -1,0 +1,68 @@
+{
+ "release": {
+  "immutable": true,
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-06T21:32:09Z",
+  "assets": [
+   {
+    "name": "seallink-spec-v1.0.0-draft.23.html",
+    "size": 2226390,
+    "digest": "sha256:83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361",
+    "download_sha256": "83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.23.html.sha256",
+    "size": 101,
+    "digest": "sha256:1cbd7320612aa529e5246481d900cbbdf7179905a38cc9be6642df1bb16b5b21",
+    "download_sha256": "1cbd7320612aa529e5246481d900cbbdf7179905a38cc9be6642df1bb16b5b21",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.23.md",
+    "size": 1628898,
+    "digest": "sha256:bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34",
+    "download_sha256": "bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.23.md.sha256",
+    "size": 99,
+    "digest": "sha256:c4219dce8d9dccca8614985bd08749502c9a5b4b55af0d20e6e1fd306e67c8cf",
+    "download_sha256": "c4219dce8d9dccca8614985bd08749502c9a5b4b55af0d20e6e1fd306e67c8cf",
+    "download_matches_api_digest": true
+   }
+  ],
+  "local_build_md_sha256": "bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34",
+  "local_build_md_bytes": 1628898
+ }
+}
+v1.0.0-draft.1     md:404 parity=False | html:404 parity=None | release=True immutable=False
+v1.0.0-draft.2     md:200 parity=True | html:200 parity=None | release=True immutable=False
+v1.0.0-draft.3     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.4     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.5     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.6     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.7     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.8     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.9     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.10    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.11    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.12    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.13    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.14    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.15    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.16    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.17    md:200 parity=None | html:200 parity=None | release=False immutable=None
+v1.0.0-draft.18    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.19    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.20    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.21    md:200 parity=True | html:200 parity=True | release=True immutable=True
+v1.0.0-draft.22    md:200 parity=True | html:200 parity=True | release=True immutable=True
+schemas: 17 / 17 | registry: 10 / 10 | decisions ADR pages: 38
+injection hits: []
+UA: [('curl(default)', 200), ('Chrome/131', 200), ('python-requests/2.32.3', 200), ('Go-http-client/1.1', 200), ('reqwest/0.12', 200), ('Python-urllib (stdlib, platform-layer note)', 403)]
+requests: 153
+PROBLEM: archive v1.0.0-draft.1 .md: live 404 10fd30f48103 != release 4017e9af71f4
+RESULT: CONFIRMED 1 live parity/availability problems

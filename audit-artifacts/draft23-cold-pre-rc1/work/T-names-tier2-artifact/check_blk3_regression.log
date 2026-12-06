@@ -1,0 +1,6 @@
+PROFILE:68 reset rule present: True | PROFILE:71 transfer reset present: True
+draft.23 row: page.next_cursor.tip_value_validated = False | text-derived: ADMIT None computed tvv = False trace owner_authored = [False]
+draft.22 row: page.next_cursor.tip_value_validated = True | custody_broken present: False | expected ADMIT (draft.22 cursor lacks the now-mandatory custody_broken)
+draft.23 row with the draft.22 tip_value_validated value: REFUSE TICKET_PROOF_INVALID next_cursor mismatch: ['tip_value_validated']
+canonical draft.23 NDJSON: {'id': 'd13-blk8-tier2-p2wsh-cold-rotation-page1-ends-on-transfer-admit', 'ok': True, 'refusal_code': '', 'suite': 'security-conformance.json', 'verdict': 'ADMIT'}
+RESULT: CONFIRMED BLK-3 fixed in the text direction: vector now carries tip_value_validated=false (draft.22: true), text-derived ADMIT; the draft.22 cursor is refused TICKET_PROOF_INVALID

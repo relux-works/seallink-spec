@@ -1,0 +1,7 @@
+/home/agent/seallink-spec-d23-cold-cc2b6a85/audit-artifacts/draft23-cold-pre-rc1/work/B-runner-contract/b_validate_vectors.py:60: DeprecationWarning: Accessing jsonschema.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for jsonschema's version.
+  out = {"jsonschema_version": jsonschema.__version__ if hasattr(jsonschema, "__version__") else "?"}
+{"elapsed_s": 92.8, "jsonschema": "4.23.0", "matrix_case_errors": 0, "matrix_cases": 90, "matrix_code_ne_expected": 0, "matrix_dup_codes": 0, "matrix_root_errors": 0, "metaschema_failures": 0, "negative_chainview_fixtures": {"count": 17, "no_doc": 0, "unexpectedly_valid": 0}, "negative_schema_fixtures": {"count": 10, "errors": 0, "unexpectedly_valid": 0}, "referencing": "0.35.1", "refs_total": 2048, "refs_unresolved": 0, "schema_files": 17, "security_case_errors": 0, "security_cases": 2813, "security_duplicate_ids": 0, "security_envelope_errors": 0, "security_rejected_by_matrix_branch": true, "security_total_cases_field": 2813, "trace_states": {"chain": {"count": 6, "invalid": 0}, "executor_cfg": {"count": 4, "invalid": 0}, "issuer_pins": {"count": 2, "invalid": 0}, "journal": {"count": 2, "invalid": 0}, "patched_chain": {"count": 5, "invalid": 0}}}
+
+real	1m33.206s
+user	0m40.080s
+sys	0m0.505s

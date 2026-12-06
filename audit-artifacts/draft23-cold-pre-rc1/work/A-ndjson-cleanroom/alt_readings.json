@@ -1,0 +1,47 @@
+[
+ [
+  "V0 clean-room derivation (canonical)",
+  0,
+  "214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2"
+ ],
+ [
+  "V1 RUNNERS:277 '*_bad_sig negatives' synthesized as 5 extra rows",
+  5,
+  "d4b3218821492dcadf6537d468df7f66707928550b2123f8f1bd8977926172fd"
+ ],
+ [
+  "V2 :395 dict rule on merkle_batch_0x02 (overridden by :304 'exact fixed order')",
+  6,
+  "99a666d680a25fcd4c752a8a570b3f60583063fea203b1a8c1fa44b01c75d42d"
+ ],
+ [
+  "V3 :308 'reg_txid/reg_vout on 0x13' asserted literally (vector uses b2_reg_*)",
+  2,
+  "6fea992325581d535700f32ed18b4ec0ed0926360adcb11b0e41327308b3cbf9"
+ ],
+ [
+  "V4 :307 expected_action/expected_criticality/expected_loc_type asserted literally (absent)",
+  7,
+  "22769a43c7035119e6971422a0c38608689cfca1ec547c2b988d2b3f2d0d1ef0"
+ ],
+ [
+  "V5 namecoin_prefix_scripts.negative[] parsed as consensus CNameScript (RUNNERS:17 + SPEC-02 rule 3)",
+  3,
+  "d2f0d5744a35f0985d5ebbe832e1f2538844fac8826d0e9e1b680ac4eba35752"
+ ],
+ [
+  "V6 SPEC-05:195 'shifting right while fn & 1' shifts fn only (not sn)",
+  2,
+  "19b5dc82b03f2fdb805a16c0c3e3037137620d5680a040c4fdaef1f818a12cdf"
+ ],
+ [
+  "V7 draft.22 SPEC-05:195 wording (prior H-1) for reference",
+  4,
+  "c41710d7875aa1bcc07ac096aee073fe4977cfbee22ee81d3e5925a268974448"
+ ],
+ [
+  "V8 ed25519_speccheck identity-pk coded WIRE_KEY (SPEC-01:63) -- now excluded by RUNNERS:278",
+  1,
+  "c12e86e84e3191e8757cd0544e6eaa23311554ba0a460b9ca2d2240d24152619"
+ ]
+]

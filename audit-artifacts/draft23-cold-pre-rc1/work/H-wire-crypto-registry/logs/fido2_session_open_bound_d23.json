@@ -1,0 +1,163 @@
+{
+ "cap": 16384,
+ "rows": {
+  "454": [
+   {
+    "alg": "fido2-eddsa",
+    "bytes_at_max": 16384,
+    "bytes_at_max_plus_1": 16993,
+    "client_data": "bare",
+    "client_data_json_bytes": 104,
+    "entry_bytes": 541,
+    "marginal_bytes_per_signer": 609,
+    "max_signers": 26,
+    "rp_id": "a.b"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 15875,
+    "bytes_at_max_plus_1": 16488,
+    "client_data": "bare",
+    "client_data_json_bytes": 104,
+    "entry_bytes": 543,
+    "marginal_bytes_per_signer": 613,
+    "max_signers": 25,
+    "rp_id": "a.b"
+   },
+   {
+    "alg": "fido2-eddsa",
+    "bytes_at_max": 16183,
+    "bytes_at_max_plus_1": 16808,
+    "client_data": "bare",
+    "client_data_json_bytes": 112,
+    "entry_bytes": 557,
+    "marginal_bytes_per_signer": 625,
+    "max_signers": 25,
+    "rp_id": "example.com"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 15945,
+    "bytes_at_max_plus_1": 16614,
+    "client_data": "xo",
+    "client_data_json_bytes": 132,
+    "entry_bytes": 599,
+    "marginal_bytes_per_signer": 669,
+    "max_signers": 23,
+    "rp_id": "example.com"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 15906,
+    "bytes_at_max_plus_1": 16603,
+    "client_data": "xo",
+    "client_data_json_bytes": 146,
+    "entry_bytes": 627,
+    "marginal_bytes_per_signer": 697,
+    "max_signers": 22,
+    "rp_id": "accounts.example-bank.com"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 15637,
+    "bytes_at_max_plus_1": 16524,
+    "client_data": "chrome+",
+    "client_data_json_bytes": 241,
+    "entry_bytes": 817,
+    "marginal_bytes_per_signer": 887,
+    "max_signers": 17,
+    "rp_id": "example.com"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 16127,
+    "bytes_at_max_plus_1": 17042,
+    "client_data": "chrome+",
+    "client_data_json_bytes": 255,
+    "entry_bytes": 845,
+    "marginal_bytes_per_signer": 915,
+    "max_signers": 17,
+    "rp_id": "accounts.example-bank.com"
+   }
+  ],
+  "680": [
+   {
+    "alg": "fido2-eddsa",
+    "bytes_at_max": 16001,
+    "bytes_at_max_plus_1": 16610,
+    "client_data": "bare",
+    "client_data_json_bytes": 104,
+    "entry_bytes": 541,
+    "marginal_bytes_per_signer": 609,
+    "max_signers": 25,
+    "rp_id": "a.b"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 16101,
+    "bytes_at_max_plus_1": 16714,
+    "client_data": "bare",
+    "client_data_json_bytes": 104,
+    "entry_bytes": 543,
+    "marginal_bytes_per_signer": 613,
+    "max_signers": 25,
+    "rp_id": "a.b"
+   },
+   {
+    "alg": "fido2-eddsa",
+    "bytes_at_max": 15784,
+    "bytes_at_max_plus_1": 16409,
+    "client_data": "bare",
+    "client_data_json_bytes": 112,
+    "entry_bytes": 557,
+    "marginal_bytes_per_signer": 625,
+    "max_signers": 24,
+    "rp_id": "example.com"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 16171,
+    "bytes_at_max_plus_1": 16840,
+    "client_data": "xo",
+    "client_data_json_bytes": 132,
+    "entry_bytes": 599,
+    "marginal_bytes_per_signer": 669,
+    "max_signers": 23,
+    "rp_id": "example.com"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 16132,
+    "bytes_at_max_plus_1": 16829,
+    "client_data": "xo",
+    "client_data_json_bytes": 146,
+    "entry_bytes": 627,
+    "marginal_bytes_per_signer": 697,
+    "max_signers": 22,
+    "rp_id": "accounts.example-bank.com"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 15863,
+    "bytes_at_max_plus_1": 16750,
+    "client_data": "chrome+",
+    "client_data_json_bytes": 241,
+    "entry_bytes": 817,
+    "marginal_bytes_per_signer": 887,
+    "max_signers": 17,
+    "rp_id": "example.com"
+   },
+   {
+    "alg": "fido2-es256",
+    "bytes_at_max": 16353,
+    "bytes_at_max_plus_1": 17268,
+    "client_data": "chrome+",
+    "client_data_json_bytes": 255,
+    "entry_bytes": 845,
+    "marginal_bytes_per_signer": 915,
+    "max_signers": 17,
+    "rp_id": "accounts.example-bank.com"
+   }
+  ]
+ }
+}

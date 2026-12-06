@@ -1,0 +1,10 @@
+log-head JournalEntry body closed (additionalProperties false): True; lineage fields available: ['predecessor_log_id', 'root_log_id']
+d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse (expected REFUSE CRED_ISSUER_CLOSED)
+   COLD + vector TEA                    -> REFUSE CRED_ISSUER_CLOSED  (0x0b(log_seal) pre-walk: frame@749950 h_c=749800 post_break=False h_se)
+   WARM persisted L4 terminal head      -> ADMIT (lineage known to verifier: ['035a8b44', '5834db17', '68151335', 'd62f5c0e'])
+   LogHeadSeed schema errors: none; interior ancestors not knowable from the journal: ['1d255e7d', 'dff882c3']
+d22-fix04-tea-interior-l1-closure-behind-tea-refuse (expected REFUSE LOG_COMPROMISED)
+   COLD + vector TEA                    -> REFUSE LOG_COMPROMISED  (durable LOG_COMPROMISED closure on lineage ['dff882c3'])
+   WARM persisted L4 terminal head      -> ADMIT (lineage known to verifier: ['035a8b44', '5834db17', '68151335', 'd62f5c0e'])
+   LogHeadSeed schema errors: none; interior ancestors not knowable from the journal: ['1d255e7d', 'dff882c3']
+RESULT: CONFIRMED -- the same L5 checkpoint is REFUSED cold (TEA) but ADMITTED on the warm O(1) handover: interior-ancestor 0x0b(log_seal)/LOG_COMPROMISED are invisible to stateful verifiers

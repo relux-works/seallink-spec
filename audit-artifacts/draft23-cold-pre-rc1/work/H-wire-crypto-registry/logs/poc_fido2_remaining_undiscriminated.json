@@ -1,0 +1,122 @@
+{
+ "rows": [
+  {
+   "counterexample_mutant": [
+    "fido",
+    "expected-hosts-port"
+   ],
+   "counterexample_spec": [
+    "valid",
+    ""
+   ],
+   "must": "expected_hosts default-port equivalence (':443' == omitted)  [D23-FIX-07e]",
+   "rule": "eh-default-port",
+   "vectors_flipped": 0
+  },
+  {
+   "counterexample_mutant": [
+    "valid",
+    ""
+   ],
+   "counterexample_spec": [
+    "fido",
+    "expected-hosts-scheme"
+   ],
+   "must": "expected_hosts exact scheme when the entry carries one          [D23-FIX-07e]",
+   "rule": "expected-hosts-scheme",
+   "vectors_flipped": 0
+  },
+  {
+   "counterexample_mutant": [
+    "valid",
+    ""
+   ],
+   "counterexample_spec": [
+    "fido",
+    "origin-scheme"
+   ],
+   "must": "web/dangerous schemes inside allowed_origins MUST be rejected",
+   "rule": "origin-native-filter",
+   "vectors_flipped": 0
+  },
+  {
+   "counterexample_mutant": [
+    "valid",
+    ""
+   ],
+   "counterexample_spec": [
+    "fido",
+    "challenge"
+   ],
+   "must": "challenge is the EXACT 43-char unpadded base64url string",
+   "rule": "challenge-exact-encoding",
+   "vectors_flipped": 0
+  },
+  {
+   "counterexample_mutant": [
+    "valid",
+    ""
+   ],
+   "counterexample_spec": [
+    "fido",
+    "origin-fragment"
+   ],
+   "must": "origin: no fragment '#'",
+   "rule": "origin-fragment",
+   "vectors_flipped": 0
+  },
+  {
+   "counterexample_mutant": [
+    "valid",
+    ""
+   ],
+   "counterexample_spec": [
+    "fido",
+    "origin-port"
+   ],
+   "must": "origin: port 1..65535 without leading zero",
+   "rule": "origin-port",
+   "vectors_flipped": 0
+  },
+  {
+   "counterexample_mutant": [
+    "valid",
+    ""
+   ],
+   "counterexample_spec": [
+    "fido",
+    "origin-scheme"
+   ],
+   "must": "origin: strict lowercase (SPEC-01 names 'HTTPS://...')",
+   "rule": "origin-case",
+   "vectors_flipped": 0
+  },
+  {
+   "counterexample_mutant": [
+    "valid",
+    ""
+   ],
+   "counterexample_spec": [
+    "fido",
+    "origin-rp"
+   ],
+   "must": "origin host == rp_id or *.rp_id (isolated from expected_hosts)",
+   "rule": "origin-rp",
+   "vectors_flipped": 0
+  }
+ ],
+ "rp_ids": [
+  "auth.example.org",
+  "com",
+  "evil.org",
+  "example.com",
+  "example.org",
+  "localhost",
+  "mail.example.org",
+  "other.example.org",
+  "seallink.local",
+  "sso.example.org",
+  "station.example.org",
+  "svc.example.org"
+ ]
+}

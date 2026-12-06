@@ -1,0 +1,4 @@
+script_policies_negative#either-of-2-2of2-branch-a-forbidden: a=2-of-2 object b=single key; canonical_JCS(a) < canonical_JCS(b): False; full checker -> pair order a < b; checker WITHOUT the 2-of-2 rule -> pair order a < b
+either_of_2 policies across all 9 vector files: 1688; with a 2-of-2 BranchKeySpec on a AND canonical order satisfied: 0
+isolating counter-example: canonical order holds: True; full checker -> either_of_2 with 2-of-2 BranchKeySpec on branch a; without 2-of-2 rule -> None
+RESULT: CONFIRMED the sole either_of_2 2-of-2-on-a negative is also refused by the canonical pair-order rule (a verifier without the 2-of-2 rule emits the same REFUSE/CHAIN_SCRIPT_UNSUPPORTED row); 0 of 1688 either_of_2 policies in the vectors isolate the rule, although an isolating policy is constructible

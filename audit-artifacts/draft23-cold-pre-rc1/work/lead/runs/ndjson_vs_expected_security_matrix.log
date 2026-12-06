@@ -1,0 +1,2 @@
+matrix rows 90 matrix cases 90 sample ids ['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED', 'AUTH_CHALLENGE_EXPIRED']
+checked 2903 security+matrix cases; rows contradicting expected outcome: 0; all rows ok=true: True

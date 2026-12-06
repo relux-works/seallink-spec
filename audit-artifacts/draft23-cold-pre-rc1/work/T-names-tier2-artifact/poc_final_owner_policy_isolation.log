@@ -1,0 +1,7 @@
+omitted case: note = D19-DEC-9A: Terminal page ending on trailing rotation without final_owner_policy fails final_owner_policy == expected_owner_policy check -> TICKET_PRO
+  expected_owner_policy == cursor policy P1: True | page has final_owner_policy: False
+  published -> text-derived: ('REFUSE', 'TICKET_PROOF_INVALID')
+  same page, expected_owner_policy=P2 (no final_owner_policy) -> text-derived: ('ADMIT', None)
+exact-2 sibling: page has final_owner_policy: False | expected: ADMIT | text-derived: ('ADMIT', None)
+expected_cursor inputs in unreachable (wv=false, tvv=true, entries_seen=1) state: 4 ['d13-blk8-tier2-p2wsh-cold-rotation-page1-admit', 'd13-blk8-tier2-p2wsh-cold-rotation-page1-ends-on-transfer-admit', 'd13-blk8-tier2-header-future-2h-plus1-refuse', 'd13-blk8-tier2-header-future-2h-exact-admit']
+RESULT: CONFIRMED the 'omitted-final-policy' vector refuses only because expected_owner_policy is the pre-rotation policy; omission itself is ADMIT-compatible (sibling exact-2 row), so the omission rule is neither stated nor isolated

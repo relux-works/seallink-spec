@@ -1,0 +1,74 @@
+OK   d13-blk5-handover-log-id-omitting-predecessor-refuse               exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  log_id recomputation (cur)
+OK   d13-mk-handover-closed-predecessor-log-refuse                      exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      durable LOG_COMPROMISED closure on lineage ['c5078566']
+OK   d13-mk-handover-malformed-predecessor-item-refuse                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  predecessor_chain[0] wire/schema invalid
+OK   d13-mk-handover-non-terminal-predecessor-refuse                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  predecessor entry mismatch / not handover-terminal
+OK   d14-b07-log-handover-2hop-iterative-admit                          exp=ADMIT                       got=ADMIT                       admit; lineage=['07a81f', '403362', '76ee18']
+OK   d14-b07-pred-chain-257-hops-refuse                                 exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  predecessor_chain maxItems 64 (:162)
+OK   d14-b07-pred-chain-wire-invalid-refuse                             exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  predecessor_chain[0] wire/schema invalid
+OK   d14-b07-handover-from-non-terminal-checkpoint-refuse               exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  predecessor entry mismatch / not handover-terminal
+DIFF d14-b07-predecessor-insufficient-depth-refuse                      exp=REFUSE CHAIN_FRAME_INVALID  got=ADMIT                       admit; lineage=['07a81f', '403362', '76ee18']
+OK   d14-b07-handover-seq1-empty-pred-denials-root-wipe-refuse          exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  ptdr mismatch (:186)
+OK   d14-b07-handover-2hop-intermediate-seq1-wipe-refuse                exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  log_id recomputation (entry)
+OK   d16-b06-trailing-unused-predecessor-chain-refuse                   exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  trailing unused predecessor entries (strict stop-at-TEA :157 / :162)
+OK   d16-mut-log-checkpoint-genesis-unexpected-pred-chain-refuse        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  trailing unused predecessor entries (strict stop-at-TEA :157 / :162)
+OK   d19-dec1a-trusted-epoch-anchor-admit                               exp=ADMIT                       got=ADMIT                       same-log anchor reached
+OK   d19-dec1a-trusted-epoch-anchor-mismatch-refuse                     exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA predecessor_* iff log_id != root_log_id (:155)
+OK   d19-mc4-tea-issuer-reg-mismatch-handover-refuse                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA issuer (name, registration) != checkpoint issuer (:169)
+OK   d19-mc5-pred-tea-txid-mismatch-refuse                              exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  predecessor entry on anchor log is not a later terminal checkpoint (:158/:159)
+OK   d19-mc5-pred-tea-log-id-mismatch-refuse                            exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-role-mismatch-refuse                              exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-terminal-mismatch-refuse                          exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-sid-mismatch-refuse                               exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-denials-root-mismatch-refuse                      exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-issuer-mismatch-refuse                            exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-hop-wrong-log-id-refuse                               exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  predecessor entry mismatch / not handover-terminal
+DIFF d19-mc5-pred-hop-wrong-role-refuse                                 exp=REFUSE CHAIN_FRAME_INVALID  got=ADMIT                       admit; lineage=['30188a', '8b032e']
+OK   d19-mc5-pred-hop-eol-no-handover-pol-refuse                        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  seq-1 checkpoint does not spend genesis_seal_outpoint
+OK   d19-mc5-pred-hop-child-gen-op-mismatch-refuse                      exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  handover gso mismatch
+OK   d19-mc5-pred-cycle-refuse                                          exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  0x14 commitment mismatch at 5306c8b1
+OK   d19-mc5-pred-tea-child-gen-op-mismatch-refuse                      exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  successor gso != anchor handover outpoint (:174)
+OK   d19-mc5-pred-tea-anc-tx-no-0x14-refuse                             exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  anchor.checkpoint_txid is not a confirmed active-chain 0x14 tx (:171/:177)
+OK   d19-mc5-pred-first-denials-root-mismatch-refuse                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  ptdr mismatch (:186)
+OK   d20-dec2-tea-nonterminal-handover-l1-to-l2-admit                   exp=ADMIT                       got=ADMIT                       admit; lineage=['6b4f00', '8e2427']
+OK   d20-dec2-tea-terminal-handover-direct-l2-admit                     exp=ADMIT                       got=ADMIT                       admit; lineage=['6b4f00', '8e2427']
+OK   d20-dec2-tea-seq-alignment-mismatch-refuse                         exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  non-exact checkpoint on anchor.log_id with seq <= anchor.seq (:158)
+OK   d20-dec2-tea-unrelated-lineage-no-fallback-refuse                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA issuer (name, registration) != checkpoint issuer (:169)
+OK   d20-dec2-tea-permanent-eol-exact-match-admit                       exp=ADMIT                       got=ADMIT                       exact anchor match
+OK   d20-fix11-0x0b-log-seal-propagates-across-handover-l1-to-l2-refuse exp=REFUSE CRED_ISSUER_CLOSED   got=REFUSE CRED_ISSUER_CLOSED   0x0b(log_seal) pre-walk: frame@749990 h_c=749975 post_break=False h_seg=749000
+OK   d21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse          exp=REFUSE CRED_ISSUER_CLOSED   got=REFUSE CRED_ISSUER_CLOSED   0x0b(log_seal) pre-walk: frame@750002 h_c=749990 post_break=False h_seg=749000
+OK   d21-fix04-tea-walk-must-encounter-anchor-refuse                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  reached seq == anchor.seq without encountering anchor.checkpoint_txid (:157)
+OK   d21-fix28-tea-root-equals-log-with-predecessor-refuse              exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA predecessor_* iff log_id != root_log_id (:155)
+OK   d21-fix28-tea-mismatched-log-id-refuse                             exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA never encountered (:157)
+OK   d21-fix28-bnd-tea-seq-eq-cp-refuse                                 exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  non-exact checkpoint on anchor.log_id with seq <= anchor.seq (:158)
+OK   d22-fix04-tea-6epoch-ancestors-expected-l1-admit                   exp=ADMIT                       got=ADMIT                       admit; lineage=['035a8b', '1d255e', '5834db', '681513', 'd62f5c', 'dff882']
+OK   d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse                exp=REFUSE CRED_ISSUER_CLOSED   got=REFUSE CRED_ISSUER_CLOSED   0x0b(log_seal) pre-walk: frame@749950 h_c=749800 post_break=False h_seg=748000
+OK   d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-refuse        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids MANDATORY when predecessor_log_id != root_log_id (:155/:156)
+OK   d22-fix04-tea-6epoch-no-ancestors-compact-suffix-l1-refuse         exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids MANDATORY when predecessor_log_id != root_log_id (:155/:156)
+OK   d22-fix04-tea-ancestors-bad-last-refuse                            exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids endpoint/exclusion (:155/:156)
+OK   d22-fix04-tea-ancestors-len1-seq1-admit                            exp=ADMIT                       got=ADMIT                       admit; lineage=['035a8b', '1d255e', 'dff882']
+OK   d22-fix04-tea-full-prefix-wrong-root-refuse                        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids MANDATORY when predecessor_log_id != root_log_id (:155/:156)
+OK   d22-fix04-tea-unrelated-not-in-seen-lids-refuse                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA never encountered (:157)
+OK   d22-fix04-tea-handover-policy-mismatch-with-pred-refuse            exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d22-fix04-tea-vout1-spk-mismatch-with-pred-refuse                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  anchor vout 1 spk != compile(handover_next_policy) (:174)
+OK   d22-fix04-tea-cold-no-pred-missing-hnp-refuse                      exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  cold handover from TEA without handover_next_* (:155)
+OK   d22-fix04-tea-cold-no-pred-vout1-mismatch-refuse                   exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  anchor vout 1 spk != compile(handover_next_policy) (:174)
+OK   d22-fix04-tea-no-pred-root-ne-lid-refuse                           exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA predecessor_* iff log_id != root_log_id (:155)
+OK   d22-fix04-tea-interior-l1-closure-behind-tea-refuse                exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      durable LOG_COMPROMISED closure on lineage ['dff882c3']
+OK   d22-fix04-tea-same-log-seq-eq-mismatch-refuse                      exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  non-exact checkpoint on anchor.log_id with seq <= anchor.seq (:158)
+OK   d22-fix04-tea-term-same-log-higher-seq-refuse                      exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  same-log continuation past a terminal anchor (:158)
+OK   d23-fix05-tea-multihop-no-ancestors-0x0b-l1-refuse                 exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids MANDATORY when predecessor_log_id != root_log_id (:155/:156)
+OK   d23-fix05-tea-multihop-no-ancestors-compromised-l1-refuse          exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids MANDATORY when predecessor_log_id != root_log_id (:155/:156)
+OK   d23-fix05-tea-trailing-pred-below-tea-refuse                       exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  trailing unused predecessor entries (strict stop-at-TEA :157 / :162)
+OK   d23-fix05-tea-ancestors-bad-last-refuse                            exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids endpoint/exclusion (:155/:156)
+OK   d23-fix05-tea-ancestors-contains-self-refuse                       exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids endpoint/exclusion (:155/:156)
+OK   d23-fix05-tea-ancestors-bad-first-refuse                           exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids endpoint/exclusion (:155/:156)
+OK   d23-fix05-tea-nonterminal-forged-prev-cp-id-compromised            exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      direct continuation prev_checkpoint_id/checkpoints_root != anchor csid (:158)
+OK   d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit      exp=ADMIT                       got=ADMIT                       admit; lineage=['6c149c']
+OK   d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse exp=REFUSE CRED_ISSUER_CLOSED   got=REFUSE CRED_ISSUER_CLOSED   0x0b(log_seal) pre-walk: frame@749202 h_c=749150 post_break=True h_seg=749150
+OK   d23-fix07b-durable-log-seal-min-root-height-below-admit            exp=ADMIT                       got=ADMIT                       admit; lineage=['6c149c']
+OK   d23-fix07b-durable-log-seal-min-root-height-exact-refuse           exp=REFUSE CRED_ISSUER_CLOSED   got=REFUSE CRED_ISSUER_CLOSED   durable log_seal closure pre-walk cutoff=749150 mlrh=749150
+OK   d23-fix05-tea-multihop-seq1-valid-ancestors-admit                  exp=ADMIT                       got=ADMIT                       admit; lineage=['2ecdb3', '418528', '58da3b', '70b5cc', '7cf8a5', '885a08']
+OK   d23-fix05-tea-1hop-seq4096-max-boundary-admit                      exp=ADMIT                       got=ADMIT                       admit; lineage=['70b5cc', '7cf8a5', '885a08']
+OK   d23-fix05-tea-nonterminal-cp-seq-eq-tea-seq-refuse                 exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  non-exact checkpoint on anchor.log_id with seq <= anchor.seq (:158)
+OK   d23-fix05-pred-chain-ancestor-0x0b-exact-height-freeze-refuse      exp=REFUSE CRED_ISSUER_CLOSED   got=REFUSE CRED_ISSUER_CLOSED   0x0b(log_seal) pre-walk: frame@749999 h_c=749810 post_break=False h_seg=748000
+SUMMARY(root_reading=gso_tx): 71/73 cold TEA/predecessor/07b log_checkpoint vectors derived from draft.23 text match

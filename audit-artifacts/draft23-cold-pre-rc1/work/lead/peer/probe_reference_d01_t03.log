@@ -1,0 +1,10 @@
+== D-01: lineage prev_input.sighash_bytes vs materialized witness ==
+d12-h1-non-sighash-all-0x13-inert-admit: expected ADMIT_AUTONOMOUS None | published -> ('ADMIT_AUTONOMOUS', None) | lineage sighash_bytes:=[1] on [('id/alice-v1', '67c8641c', [129])] -> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+d19-mc3-v13-t-offer-non-owner-authored-rejected: expected ADMIT_AUTONOMOUS None | published -> ('ADMIT_AUTONOMOUS', None) | lineage sighash_bytes:=[1] on [('id/alice-v2', 'ed4014d7', [2])] -> ('REFUSE', 'REBIND_OUTCOME_MISMATCH:promoted')
+== T-01 / T-03: slice T synthetic Tier-2 pages through the reference ==
+slice-t-T01-postbreak-0x0b-hc-below-reg: note-expected UNDETERMINED TICKET_PROOF_INVALID (PROFILE:71) | ADMIT (SPEC-02:153) | reference -> ('REFUSE', 'TICKET_PROOF_INVALID')
+slice-t-T03-segwit-firstupdate-0x15-honest: note-expected REFUSE ORIGIN_STATUS_INCOMPLETE | reference -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+slice-t-T03-segwit-firstupdate-0x15-witness-stripped: note-expected REFUSE TICKET_PROOF_INVALID (expected after fix; literal PROFILE:75 admits) | reference -> ('REFUSE', 'TICKET_PROOF_INVALID')
+D-01 reference outcome driven by lineage metadata (flip changes verdict): True
+T-03 reference admits the witness-stripped page while refusing the honest one: False
+RESULT: CONFIRMED (D-01=True, T-03=False)

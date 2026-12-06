@@ -1,0 +1,13 @@
+top-level keys ['cases', 'description', 'suite', 'total_cases', 'version']
+total cases 2813 selected 522
+  runner log_checkpoint 198
+  runner log_fraud 174
+  runner artifact_ticket 73
+  runner notary_act 48
+  runner release 8
+  runner credential 8
+  runner journal_entry_wire 5
+  runner multi_step_journal 4
+  runner name_resolve 2
+  runner raw_wire 1
+  runner invocation 1

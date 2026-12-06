@@ -1,0 +1,40 @@
+OK       D23-FIX-01  profiles/PROFILE-artifact-v1.md: 'longest-prefix' now=2 draft22=2
+OK       D23-FIX-01  profiles/PROFILE-artifact-v1.md: 'D23-FIX-01' now=1 draft22=0  (new in draft.23)
+OK       D23-FIX-01  profiles/PROFILE-artifact-v1.md: 'ARTIFACT_POLICY_DENIED' now=12 draft22=11
+OK       D23-FIX-04  spec/SPEC-02-ledger-and-names.md: 'OP_NOP' now=13 draft22=11
+OK       D23-FIX-04  spec/SPEC-02-ledger-and-names.md: 'mainnet-standard `OP_NOP`-only separators' now=1 draft22=0  (new in draft.23)
+OK       D23-FIX-05  spec/SPEC-05-contracts-and-credentials.md: 'ancestor_log_ids` is MANDATORY' now=1 draft22=0  (new in draft.23)
+OK       D23-FIX-05  spec/SPEC-05-contracts-and-credentials.md: 'D23-FIX-05' now=3 draft22=0  (new in draft.23)
+OK       D23-FIX-05  schemas/log.schema.json: 'ancestor_log_ids' now=2 draft22=2
+OK       D23-FIX-07a schemas/profile-artifact.schema.json: 'custody_broken' now=5 draft22=2
+OK       D23-FIX-07a profiles/PROFILE-artifact-v1.md: 'custody_broken' now=17 draft22=1
+OK       D23-FIX-07a profiles/PROFILE-artifact-v1.md: 'D23-FIX-07a' now=1 draft22=0  (new in draft.23)
+OK       D23-FIX-07b spec/SPEC-02-ledger-and-names.md: 'h_seg' now=4 draft22=0  (new in draft.23)
+OK       D23-FIX-07b spec/SPEC-02-ledger-and-names.md: 'D23-FIX-07b' now=1 draft22=0  (new in draft.23)
+OK       D23-FIX-07b spec/SPEC-05-contracts-and-credentials.md: 'h_seg' now=6 draft22=0  (new in draft.23)
+OK       D23-FIX-07b spec/SPEC-05-contracts-and-credentials.md: 'min_log_root_height' now=1 draft22=0  (new in draft.23)
+OK       D23-FIX-07b schemas/invocation.schema.json: 'min_log_root_height' now=2 draft22=0  (new in draft.23)
+OK       D23-FIX-07c spec/SPEC-06-grants-and-delegation.md: 'superseded' now=6 draft22=3
+OK       D23-FIX-07c spec/SPEC-06-grants-and-delegation.md: 'extend' now=15 draft22=14
+OK       D23-FIX-07d spec/SPEC-07-services-and-portability.md: 'wallet.dat' now=2 draft22=2
+OK       D23-FIX-07d spec/SPEC-07-services-and-portability.md: 'id_rsa' now=1 draft22=1
+OK       D23-FIX-07d spec/SPEC-07-services-and-portability.md: 'id_ed25519' now=1 draft22=1
+OK       D23-FIX-07d spec/SPEC-07-services-and-portability.md: 'id_ecdsa' now=1 draft22=1
+OK       D23-FIX-07d spec/SPEC-07-services-and-portability.md: '2045' now=1 draft22=0  (new in draft.23)
+OK       D23-FIX-07e spec/SPEC-01-wire-and-crypto.md: 'trailing' now=10 draft22=8
+OK       D23-FIX-07e spec/SPEC-01-wire-and-crypto.md: 'effective_port' now=4 draft22=2
+OK       D23-FIX-07e registry/locator-schemes.json: 'trailing' now=3 draft22=0  (new in draft.23)
+OK       D23-FIX-07f spec/SPEC-03-identity-and-custody.md: 'started_height' now=5 draft22=3
+OK       D23-FIX-07f spec/SPEC-03-identity-and-custody.md: 'state: "pending"' now=1 draft22=1
+OK       D23-FIX-08  spec/SPEC-05-contracts-and-credentials.md: '2.1.4.2' now=3 draft22=3
+OK       D23-FIX-08  spec/SPEC-06-grants-and-delegation.md: 'exempt from the `exp <= decision_now + 3600`' now=2 draft22=2
+OK       D23-FIX-11  vectors/RUNNERS.md: 'trusted_origin_issuer_pins' now=26 draft22=22
+OK       D23-FIX-11  vectors/RUNNERS.md: 'trusted_epoch_anchor' now=10 draft22=10
+OK       D23-FIX-11  schemas/runner-contract.schema.json: 'trusted_origin_issuer_pins' now=34 draft22=29
+OK       D23-FIX-11  schemas/runner-contract.schema.json: 'trusted_epoch_anchor' now=12 draft22=12
+OK       D23-FIX-12  spec/SPEC-04-origin-and-guardianship.md: 'D23-FIX-12' now=2 draft22=0  (new in draft.23)
+OK       D23-FIX-12  spec/SPEC-04-origin-and-guardianship.md: 'ORIGIN_BINDING_INVALID' now=15 draft22=13
+OK       D23-FIX-17  CONFORMANCE.md: 'rel:sha256' now=1 draft22=0  (new in draft.23)
+OK       D23-FIX-17  CONFORMANCE.md: 'RELEASE_VERSION' now=4 draft22=0  (new in draft.23)
+OK       D23-FIX-17  CONFORMANCE.md: '34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a' now=1 draft22=0  (new in draft.23)
+RESULT: NOT-CONFIRMED all 39 claimed draft.23 text items are present in the named files

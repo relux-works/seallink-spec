@@ -1,0 +1,3 @@
+total cases 2813 webauthn-fido2 tagged 91 other-module cases with FIDO2 constructs 7
+tagged runners Counter({'auth_challenge': 50, 'invocation': 15, 'statement': 9, 'auth_upgrade': 8, 'owner_command': 7, 'raw_wire': 2})
+other-module FIDO2 cases: Counter({('bearer-sessions', 'session_lifecycle', 'ADMIT', None): 2, ('core', 'auth_challenge', 'REFUSE', 'ACTION_UNSUPPORTED'): 1, ('core', 'auth_upgrade', 'REFUSE', 'ACTION_UNSUPPORTED'): 1, ('core', 'raw_wire', 'REFUSE', 'WIRE_MEMBER'): 1, ('core', 'invocation', 'REFUSE', 'ACTION_UNSUPPORTED'): 1, ('core', 'raw_wire', 'REFUSE', 'ACTION_UNSUPPORTED'): 1})

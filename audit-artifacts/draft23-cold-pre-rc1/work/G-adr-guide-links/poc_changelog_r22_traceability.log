@@ -1,0 +1,34 @@
+R22-5 report IDs parsed: 70/70 (missing titles: [])
+D23-FIX bullets: 19; distinct R22-5 IDs cited: 53/70
+R22-5 IDs cited by NO D23-FIX bullet (17): ['H-5', 'H-6', 'H-7', 'H-10', 'M-6', 'M-9', 'M-10', 'M-13', 'M-22', 'M-24', 'OPS-1', 'OPS-2', 'OPS-3', 'OPS-4', 'OPS-5', 'OPS-6', 'OPS-7']
+   H-5: Attended-recovery fence clearing: SPEC-06 §6(4)(3) and §6(5) give conflicting rules and no text reading reproduces the vectors
+   H-6: Three `replay_journal_tamper` rows cannot be derived: a replayed entry missing `type`/`journal_id` expects `JOURNAL_LOST` (text: wire validation → `WI
+   H-7: Contract-seal state → code mapping contradicts itself; two canonical rows pin `CONTRACT_SEAL_MISSING` where the owning text gives retryable `SEAL_UNAV
+   H-10: Nine rows pin refusal codes for schema-admitted, wrongly-typed harness inputs whose handling no file defines, and the same malformation maps to differ
+   M-6: The 1 MiB ticket/fraud "explicit operational bounds" (D22-FIX-09) are examples, not bounds: "≤ 24 typical 32-of-32 notaries" measures 12–25 depending 
+   M-9: draft.21 M-6 re-worded, not fixed: the negative-only `allow_malformed_chain` flag sits on a positive (`d19-mc3-v13-u13-version2-rejected`), and 7 unfl
+   M-10: OP_RETURN authority: RUNNERS makes `outputs` authoritative for script extraction, SPEC-02/schema make `opreturns[]` win; `d14-b12-0x14-opreturn-at-vou
+   M-13: `pending_override` has no defined shape; two root-cancel rows need an unstated `effective_height = started_height + 1008` default
+   M-22: Outcome-bearing harness grammars are undefined: quota `scope` strings, `manifest_heads.reg_key`, the closure-key grammar (prose `|` vs data `:`), `act
+   M-24: D22-FIX-12 "synchronized all contradicting ADR *Decision* lines" is false: 7 Decision-section contradictions in 6 ADRs (ADR-005, -023, -026, -027, -03
+   OPS-1: **The draft.22 deploy failed and seallink.org still serves draft.21.** Release run `47582875345` concluded `failure`: lint, all 16 mutation jobs, the 
+   OPS-2: Ruleset "Protect main" (active, `~DEFAULT_BRANCH`): deletion/non-FF blocked, signed commits, PR with **0** approvals, required checks only `Spec Lint,
+   OPS-3: Ruleset "Protect immutable release tags" (`refs/tags/v*`): creation/update/deletion restricted, non-FF blocked, signatures and linear history required
+   OPS-4: Environment `production`: only a custom `v*` tag policy; no required reviewers, no wait timer, `can_admins_bypass: true`
+   OPS-5: Releases: draft.21 and **draft.22 are `immutable: true`**; draft.1–draft.20 `immutable: false`; draft.17 has no Release
+   OPS-6: Cloudflare edge: stdlib `Python-urllib` gets `403` `error code: 1010` (`server: cloudflare`, platform-level browser-signature rule); curl, Chrome/131,
+   OPS-7: All five draft.22 commits (`f62a920`…`20750ef`) are signed by `SHA256:63rp3DJz29F8BZCMoD8HbG+fgPaIat2wBRse0vRp34E` (GitHub-verified bot key), which is
+-- BLK-3 cited by D23-FIX-16: True; R22-5 title: 'Tier-2 cursor: the profile resets `tip_value_validated` on an ownership transfer; the reference and the canoni'
+   D23-FIX-16 text: 'Hardened `tools/verify_rc1_gate.py` & `conformance/schemas/independent-verification.schema.json` with exact pinned 41-file normative corpus (`schemas/card.schema.json` verified live in `--self-test`),'
+   subject keywords ['tip_value_validated', 'Tier-2', 'cursor'] present in D23-FIX-16: []; present in other bullets: ['D23-FIX-07']
+-- BLK-4 cited by D23-FIX-17: True; R22-5 title: '`JournalSeed` with an omitted `chain_scope`: RUNNERS says "bound", SPEC-06 says "fails closed", the reference '
+   D23-FIX-17 text: 'Specified exact 41-file & 9-suite `rel:sha256\\n` tree-digest framing, metadata normalization rules, worked mini-golden, 11-field JCS attestation payload, and non-release OpenSSH golden in `CONFORMANCE'
+   subject keywords ['JournalSeed', 'chain_scope'] present in D23-FIX-17: []; present in other bullets: []
+-- BLK-5 cited by D23-FIX-11: True; R22-5 title: 'A same-block *inert* update vetoes a qualifying Step-3 `0x13` activation in the reference; the canonical code '
+   D23-FIX-11 text: 'Synchronized `vectors/RUNNERS.md` and `schemas/runner-contract.schema.json` (`trusted_origin_issuer_pins` on `log_fraud` & `member_entry_proof`, `ExecutorCfg.trusted_epoch_anchor` typo fixed at `seall'
+   subject keywords ['Step-3', 'same-block', '0x13'] present in D23-FIX-11: []; present in other bullets: ['D23-FIX-02', 'D23-FIX-12']
+-- H-4 cited by D23-FIX-16: True; R22-5 title: 'Seven `webauthn-fido2` MUSTs — including the **challenge-to-digest binding** — have no discriminating vector; '
+   D23-FIX-16 text: 'Hardened `tools/verify_rc1_gate.py` & `conformance/schemas/independent-verification.schema.json` with exact pinned 41-file normative corpus (`schemas/card.schema.json` verified live in `--self-test`),'
+   subject keywords ['fido2', 'webauthn', 'challenge'] present in D23-FIX-16: []; present in other bullets: ['D23-FIX-07', 'D23-FIX-08']
+fork numbers traced in D23 bullets: ['1', '2', '3', '4', '5']; headline claims 6 forks #1-#6
+RESULT: CONFIRMED CHANGELOG draft.23 traceability is not 1-to-1: 17 R22-5 IDs uncited (incl. M-24=True), 4 citations on unrelated bullets (BLK-3->D23-FIX-16, BLK-4->D23-FIX-17, BLK-5->D23-FIX-11, H-4->D23-FIX-16), fork #6 untraced=True

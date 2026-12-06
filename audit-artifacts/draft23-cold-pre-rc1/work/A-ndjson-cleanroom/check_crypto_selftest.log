@@ -1,0 +1,14 @@
+INFO sigset-ed25519-tampered-sig (draft.22 vector) refuses at R decoding, not at the equation: ['R invalid/small-order'] (the raw-ed25519 equation is exercised by ed25519_speccheck#ed25519-wrong-msg instead)
+OK   BIP-340 vector 0 valid
+OK   BIP-340 vector 1 valid
+OK   BIP-340 vector 6 invalid (odd R.y)
+OK   RFC 8032 test 1
+OK   RFC 8032 test 2
+OK   RFC 6979 A.2.5 P-256 'sample' r
+OK   P-256 low-S verifies, high-S rejected
+OK   sigset-p256-high-s: s > n/2 and the signature is otherwise valid (only low-S rule refuses)
+OK   sigset-p256-tampered-sig: well-formed (1<=r<n, 1<=s<=n/2, valid pk) and fails only the equation
+OK   sigset-ssh-ed25519-tampered-sig: fails only the cofactorless equation
+OK   sigset-fido2-es256-tampered-sig: authData/clientData/origin pass, fails only the signature
+OK   sigset-fido2-eddsa-tampered-sig: authData/clientData/origin pass, fails only the signature
+crypto self-test + negative discrimination: 12/12

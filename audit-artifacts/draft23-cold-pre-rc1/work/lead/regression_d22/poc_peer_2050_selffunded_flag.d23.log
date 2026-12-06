@@ -1,0 +1,6 @@
+F1 flag firstupdate_self_funded=True on 83b80aba91b56d94… h=749450
+F2 materialized inputs prevout scripts=['5114dd4bb433ea4f43456c1f7d7fbf3fb2c1f129e13b6d0014ea09e80c8fc561104e00341c506e5460fdfcf4b8'] (P2WPKH, no OP_NAME_NEW)
+F3 expected=REFUSE ORIGIN_BINDING_INVALID allow_malformed_chain=False
+F4 reference published=('REFUSE', 'ORIGIN_BINDING_INVALID'); with flag=false (what the tx says) -> ('ADMIT_AUTONOMOUS', None)
+F5 tools/speclint.py:2533: 'if is_positive:'
+RESULT: NOT-CONFIRMED canonical row depends on a self-funded flag contradicted by the fixture's own tx data (flag=false -> ('ADMIT_AUTONOMOUS', None))

@@ -1,0 +1,72 @@
+d11-fraud-mode4-seq1-bad-checkpoints-root-admit                          ADMIT                       nonterm  seq_next=1     vout1_legal=True
+d11-fraud-mode4-seq1-honest-not-fraud-refuse                             REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=1     vout1_legal=True
+d11-fraud-mode4-seq4-peaks-bad-append-admit                              ADMIT                       eol      seq_next=4     vout1_legal=True
+d11-fraud-mode4-seq4-honest-not-fraud-refuse                             REFUSE CHAIN_FRAME_INVALID  eol      seq_next=4     vout1_legal=True
+d11-mut-fraud-chain-seq2-missing-prev-frame-invalid                      REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=2     vout1_legal=True
+d11-mut-fraud-chain-seq2-honest-frame-invalid                            REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=2     vout1_legal=True
+d14-b13-fraud-mode-3d-history-unavailable-zero-closures                  REFUSE NAME_HISTORY_UNAVAILABLE nonterm  seq_next=2     vout1_legal=True
+d17-mut-fraud-mode3d-wrong-prev-outpoint-refuse                          REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=3     vout1_legal=True
+d19-dec1b-mode4-cp-next-raw-hex-wire-dup-admit                           ADMIT                       raw      seq_next=None  vout1_legal=?
+d19-dec1b-mode4-post-terminal-zombie-admit                               ADMIT                       eol      seq_next=5     vout1_legal=True
+d19-mc5-fraud-m4c-bad-prev-sid-admit                                     ADMIT                       nonterm  seq_next=2     vout1_legal=True
+d19-mc5-fraud-network-mismatch-refuse                                    REFUSE CHAIN_MISMATCH       nonterm  seq_next=2     vout1_legal=True
+d19-mc5-fraud-pred-no-target-cp-refuse                                   REFUSE WIRE_MEMBER          raw      seq_next=None  vout1_legal=?
+d19-mc5-fraud-authcp-network-mismatch-refuse                             REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=2     vout1_legal=True
+d19-mc5-fraud-authcp-forged-lid-refuse                                   REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=2     vout1_legal=True
+d19-mc5-fraud-m4b-seq4096-to-4097-admit                                  ADMIT                       eol      seq_next=4097  vout1_legal=True
+d19-mc5-fraud-m4b-honest-seq4095-to-4096-refuse                          REFUSE CHAIN_FRAME_INVALID  handover seq_next=4096  vout1_legal=True
+d19-mc5-fraud-authcp-logseal-exact-hc-refuse                             REFUSE CRED_ISSUER_CLOSED   nonterm  seq_next=2     vout1_legal=True
+d19-mc5-fraud-authcp-seq1-gen-bad-witness-refuse                         REFUSE CHAIN_TX_CONSTRUCTION nonterm  seq_next=1     vout1_legal=True
+d19-mc5-fraud-authcp-exf-eq-seq-admit                                    ADMIT                       nonterm  seq_next=3     vout1_legal=True
+d19-mc5-fraud-anc-same-txid-refuse                                       REFUSE CHAIN_FRAME_INVALID  eol      seq_next=4     vout1_legal=True
+d19-mc5-fraud-anc-non-descendant-refuse                                  REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=3     vout1_legal=True
+d19-mc5-fraud-m4raw-logseal-exact-hc-refuse                              REFUSE CRED_ISSUER_CLOSED   raw      seq_next=None  vout1_legal=?
+d19-mc5-fraud-m4raw-unlinked-refuse                                      REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d19-mc5-fraud-m4raw-gen-bad-witness-refuse                               REFUSE WIRE_MEMBER          raw      seq_next=None  vout1_legal=?
+d19-mc5-fraud-anc-exact-budget-zero-refuse                               REFUSE CHAIN_FRAME_INVALID  eol      seq_next=97    vout1_legal=True
+d19-mc5-fraud-inv-chain-pred-cp-prev-refuse                              REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=1     vout1_legal=True
+d19-mc5-fraud-inv-chain-raw-hex-valid-cp-refuse                          REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d20-dec1-mode4-bare-genesis-cp-next-raw-hex-refuse                       REFUSE WIRE_MEMBER          raw      seq_next=None  vout1_legal=?
+d20-dec1-mode4-nonterminal-cp-prev-raw-hex-closes-l1-admit               ADMIT                       raw      seq_next=None  vout1_legal=?
+d20-dec1-mode4-terminal-handover-raw-hex-cannot-close-l1-refuse          REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d20-dec1-mode4-terminal-handover-raw-hex-closes-l2-admit                 ADMIT                       raw      seq_next=None  vout1_legal=?
+d20-fix11-0x0b-log-seal-survives-name-expired-refuse                     REFUSE CRED_ISSUER_CLOSED   raw      seq_next=None  vout1_legal=?
+d21-fix03-mode4-schema-valid-forged-sig-convicts-admit                   ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix03-mode4-schema-valid-lawful-successor-refuse                     REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d21-fix07-mode4b-non-terminal-seq4096-convicts-admit                     ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-seq-gap                                                  ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-prev-sid                                                 ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-cum-count                                                ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-ho-pred-lid                                              ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-ho-pred-dr                                               ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-ho-dr                                                    ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-ho-cr                                                    ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-ho-cum                                                   ADMIT                       raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-zombie-forged-sig                                        REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-zombie-l1-payload                                        REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-zombie-perm-eol                                          REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-missing-cp-prev-txid-refuse                              REFUSE CRED_ANCHOR_MISSING  raw      seq_next=None  vout1_legal=?
+d21-fix28-m4raw-bad-prev-vout1-spk-refuse                                REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d21-fix28-m4struct-s1-batchroot                                          ADMIT                       nonterm  seq_next=1     vout1_legal=True
+d21-fix28-m4struct-s2-seq-gap                                            ADMIT                       nonterm  seq_next=3     vout1_legal=True
+d21-fix28-m4struct-s2-seq-4097                                           ADMIT                       nonterm  seq_next=4097  vout1_legal=True
+d21-fix28-m4struct-s2-seq-4096-nt                                        ADMIT                       nonterm  seq_next=4096  vout1_legal=True
+d21-fix28-m4struct-s2-batchroot                                          ADMIT                       nonterm  seq_next=2     vout1_legal=True
+d22-fix02-mode4-origin-unverified-non-convicting-refuse                  REFUSE ORIGIN_UNVERIFIED    raw      seq_next=None  vout1_legal=?
+d22-fix02-mode4-handover-seq1-forged-sig-convicts-admit                  ADMIT                       raw      seq_next=None  vout1_legal=?
+d22-fix02-mode4-eol-non-p2a-vout1-convicts-admit                         ADMIT                       raw      seq_next=None  vout1_legal=?
+d22-fix02-mode4-eol-p2a-plus-change-honest-refuse                        REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d22-fix02-mode4-handover-seq1-denials-root-mismatch-admit                ADMIT                       nonterm  seq_next=1     vout1_legal=True
+d23-fix03-mode4-ob-fake-0x09-wire-signature-nonconvicting-refuse         REFUSE ORIGIN_UNVERIFIED    raw      seq_next=None  vout1_legal=?
+d23-fix03-mode4-ob-wrong-oid-nonconvicting-refuse                        REFUSE ORIGIN_UNVERIFIED    raw      seq_next=None  vout1_legal=?
+d23-fix03-mode4-ob-malformed-wire-nonconvicting-refuse                   REFUSE ORIGIN_UNVERIFIED    raw      seq_next=None  vout1_legal=?
+d23-fix03-mode4-ob-upstream-ca-0x0b-nonconvicting-refuse                 REFUSE CRED_ISSUER_CLOSED   raw      seq_next=None  vout1_legal=?
+d23-fix14-m8-mode4-nonterminal-wrong-vout1-admit                         ADMIT                       nonterm  seq_next=2     vout1_legal=False
+d23-fix14-m8-mode4-handover-wrong-vout1-admit                            ADMIT                       handover seq_next=2     vout1_legal=False
+d23-fix14-m8-mode4-eol-non-p2a-vout1-admit                               ADMIT                       eol      seq_next=2     vout1_legal=False
+d23-fix14-m8-mode4-eol-extra-vout3-admit                                 ADMIT                       eol      seq_next=2     vout1_legal=True
+d23-fix05-fraud-on-tea-trailing-pred-chain-refuse                        REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d23-fix05-fraud-invalid-tea-refuse                                       REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=3     vout1_legal=True
+d23-fix05-fraud-unrelated-tea-refuse                                     REFUSE CHAIN_FRAME_INVALID  nonterm  seq_next=3     vout1_legal=True
+d23-fix05-fraud-mode4-handover-wrong-l2-logid-refuse                     REFUSE CHAIN_FRAME_INVALID  raw      seq_next=None  vout1_legal=?
+d23-fix05-fraud-tea-nonterminal-cp-prev-eq-tea-seq-admit                 ADMIT                       nonterm  seq_next=3     vout1_legal=True

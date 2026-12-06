@@ -1,0 +1,93 @@
+cases with 0x13 frames: 160 ; cases where readings S/N/D disagree: 2
+same d17-dec2-0x13-forged-b2-shown-refuses-no-rollback REFUSE ORIGIN_BINDING_INVALID {}
+       {'t13': '7a2112af', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': '50707d39:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '519a81fb:2', 'ver': 28928, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+same d17-dec2-0x13-forged-b2-hidden-refuses-no-rollback REFUSE ORIGIN_STATUS_INCOMPLETE {}
+       {'t13': '7a2112af', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': '50707d39:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '519a81fb:2', 'ver': 28928, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+same d17-dec2-0x13-forged-b2-rescued-by-0x0c-shown-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/d17-sb-b3'}
+       {'t13': '7a2112af', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': '50707d39:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '519a81fb:2', 'ver': 28928, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+same d17-dec2-0x13-forged-b2-rescued-by-0x0c-hidden-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/d17-sb-b3'}
+       {'t13': '7a2112af', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': '50707d39:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '519a81fb:2', 'ver': 28928, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+DIFF d17-dec2-0x13-unregistered-b2-reg-inert-b1-survives ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1', 'expect_rebind_outcome': 'rejected'}
+       {'t13': '2ebf4ab0', 'h13': 749500, 'b2lin': None, 'b2lin_trunc': None, 'b2tx': None, 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': 'e461d73e:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'f909ba85:2', 'ver': 28928, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': False, 'sig': ['01']}
+same d18-dec2-0x13-unconsented-t-offer-rejected ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1', 'expect_rebind_outcome': 'rejected'}
+       {'t13': '944a70c6', 'h13': 749600, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': '33a18bdf:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+same d18-dec2-0x13-same-height-phase2b-activation-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v2', 'expect_rebind_outcome': 'promoted'}
+       {'t13': '2af02bda', 'h13': 749600, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': 'dbfa8176:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'a05c09e5:2', 'ver': 28928, 'ph': 749500, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+same d18-dec2-0x13-withheld-b2-matured-blocks-b2-to-b3 REFUSE ORIGIN_STATUS_INCOMPLETE {}
+       {'t13': '3ff89b4e', 'h13': 749600, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': '1d378e42:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '3d0f85f9:2', 'ver': 28928, 'ph': 749500, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+       {'t13': '0cb596a2', 'h13': 749800, 'b2lin': None, 'b2lin_trunc': None, 'b2tx': None, 'b1': 'id/alice-v2', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+same d19-dec2b-self-sufficient-b3-omitting-b2-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v3'}
+       {'t13': '67ea352c', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': 'a6b4a615:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '42cccc11:2', 'ver': 28928, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+       {'t13': 'c46238c8', 'h13': 749700, 'b2lin': 'id/alice-v3', 'b2lin_trunc': None, 'b2tx': 'id/alice-v3', 'b1': 'id/alice-v2', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': '8d4a051b:1', 'ver': 28928, 'ph': 749660, 'names': ['id/alice-v3'], 'in_b2lin': True, 'sig': ['01']}
+same d19-dec2c-post-maturity-b2-key-rotation-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v2'}
+       {'t13': '8893aae5', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': 'fd5b97a5:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'a82c3764:2', 'ver': 28928, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+DIFF d19-dec2c-missing-b2-reg-no-absent-evidence-incomplete REFUSE ORIGIN_STATUS_INCOMPLETE {}
+       {'t13': '8b30f0fc', 'h13': 749500, 'b2lin': None, 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+          cand {'prev': 'aefb67ab:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'dec4bd2b:2', 'ver': 28928, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': False, 'sig': ['01']}
+same d19-mc3-v13-missing-b2nrec-same-height-fu-incomplete ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': 'c88237d2', 'h13': 749500, 'b2lin': None, 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': '87d50d69:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '8ae586a0:2', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+same d22-fix03-unconsented-0x13-fee-utxo-truncated-b2-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': '889678c8', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': True, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': 'd2419971:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '37fcc37f:0', 'ver': 2, 'ph': 749400, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+same d22-fix03-0x13-ptx-at-exact-h13-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': '27d271c6', 'h13': 749500, 'b2lin': None, 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': '2449b529:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '5cfa2ae2:1', 'ver': 28928, 'ph': 749500, 'names': ['id/d22-13e-a'], 'in_b2lin': False, 'sig': ['01']}
+same d22-fix03-0x13-ptx-diff-trailing-spk-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': '54cc8b3c', 'h13': 749500, 'b2lin': None, 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': 'b23771ce:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'cb982760:1', 'ver': 28928, 'ph': 749450, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+same d22-fix03-0x13-ptx-no-vout0-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': '35f55501', 'h13': 749500, 'b2lin': None, 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': '392ea501:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'bbce9ec0:2', 'ver': 28928, 'ph': 749450, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+same d22-fix03-0x13-uoffer-at-exact-h13-rejected-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1', 'expect_rebind_outcome': 'rejected'}
+       {'t13': '40e3b62e', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': 'd752f057:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'ea315d5e:1', 'ver': 28928, 'ph': 749450, 'names': ['id/d22-13e-a'], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'be758aa8:1', 'ver': 28928, 'ph': 749500, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+same d22-fix03-0x13-uoffer-non-name-version-rejected-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1', 'expect_rebind_outcome': 'rejected'}
+       {'t13': 'e489f0b7', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': '609c55ba:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': 'bbc40f6a:1', 'ver': 28928, 'ph': 749450, 'names': ['id/d22-13e-a'], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '86ba46c1:1', 'ver': 2, 'ph': 749450, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}
+same d23-fix02-0x13-b1-self-change-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': '066f70e5', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': True, 'b2tx': None, 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': 'b66e3f52:1', 'ver': 28928, 'ph': 749400, 'names': ['id/alice-v1'], 'in_b2lin': False, 'sig': ['01']}
+same d23-fix02-0x13-thief-decoy-other-name-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': '066f70e5', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': True, 'b2tx': 'id/victim-b2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': 'b66e3f52:1', 'ver': 28928, 'ph': 749400, 'names': ['id/decoy-other'], 'in_b2lin': False, 'sig': ['01']}
+same d23-fix02-0x13-b2-tx-not-firstupdate-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': '066f70e5', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': True, 'b2tx': None, 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': 'b66e3f52:1', 'ver': 28928, 'ph': 749400, 'names': ['id/decoy-other'], 'in_b2lin': False, 'sig': ['01']}
+same d23-fix02-0x13-decoy-prevout-exact-h13-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': '066f70e5', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': True, 'b2tx': None, 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': 'e22592fb:1', 'ver': 28928, 'ph': 749500, 'names': ['id/other-eq'], 'in_b2lin': False, 'sig': ['01']}
+same d23-fix02-0x13-offer-exact-h13-inert-admit ADMIT_AUTONOMOUS None {'expect_active_name': 'id/alice-v1'}
+       {'t13': 'c5b88f0d', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 0, 'qN': 0, 'qD': 0, 'missing_ptx': []}
+          cand {'prev': '819b41bd:0', 'ver': None, 'ph': 748990, 'names': [], 'in_b2lin': False, 'sig': ['01']}
+          cand {'prev': '1a199b30:2', 'ver': 28928, 'ph': 749500, 'names': ['id/alice-v2'], 'in_b2lin': True, 'sig': ['01']}

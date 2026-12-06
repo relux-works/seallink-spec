@@ -1,0 +1,59 @@
+### survey_chainviews.py
+exit=0
+### prims_golden_check.py
+exit=0
+### physical_checker.py
+exit=0
+### timeline_checker.py
+exit=0
+### global_consistency.py
+exit=0
+### tier2_txid_check.py
+exit=0
+### sighash_lineage_vs_witness.py
+exit=0
+### scan_0x13_b2reg_presence.py
+exit=0
+### coverage_stats.py
+exit=0
+### run_r22_7_checker.py
+exit=0
+### checker_selftest.py
+RESULT: NOT-CONFIRMED checker detects every injected defect and the baseline is clean (self-test passed)
+exit=1
+### poc_lineage_sighash_vs_witness.py
+RESULT: CONFIRMED 2 positive vectors (d12-h1-non-sighash-all-0x13-inert-admit, d19-mc3-v13-t-offer-non-owner-authored-rejected) expect a non-SIGHASH_ALL outcome that exists only in lineage prev_input.sighash_bytes; the materialized witness (which RUNNERS.md:124 says MUST be parsed) is SIGHASH_ALL and every other SPEC-04:244 condition passes, so the text-derived outcome promotes B_2 instead
+exit=0
+### poc_positive_consensus_impossible_name_txs.py
+RESULT: CONFIRMED 12 positive fixtures (4 added by D23-FIX-02) contain name transactions no Namecoin chain can hold; the version-2 positive merely lost its allow_malformed_chain flag (chain unchanged=True)
+exit=0
+### poc_unflagged_malformed_negatives.py
+RESULT: CONFIRMED 2 defect classes appear both with and without allow_malformed_chain among negatives; 5 unflagged negatives (= the Go peer's 5) intentionally violate SPEC-02:68 adapter MUSTs while d17-bs4-orphan-issuance-block-hash-refuse (same class) is flagged
+exit=0
+### poc_step_timeline_rewrite_d23.py
+RESULT: CONFIRMED 19 unflagged step-array cases (34 transitions) still rewrite observed history under the draft.22 rules, 28 cases (44 transitions) incl. same-tip header/MTP/first_sight rewrites
+exit=0
+### poc_d23_fix10_claim_scope.py
+RESULT: CONFIRMED D23-FIX-10 wording overstates: 8 positive fixtures lack complete materialized name histories, 17 non-exempt negatives violate the MTP floor((b-a)/6) spacing CHANGELOG.md:77 says is enforced, and block MTPs are harmonized only within (not across) snapshots
+exit=0
+### poc_cnamescript_dropform_direct_vs_runner.py
+RESULT: CONFIRMED the same alternative-drop-form bytes are PASS (consensus_raw_positive) and REFUSE CHAIN_SCRIPT_UNSUPPORTED (negative), a runner vector ADMITs that class per SPEC-02:138, and RUNNERS.md §5.2 never says which rule negative[] applies
+exit=0
+### poc_regress_d04_cnamescript_nop_only.py
+RESULT: NOT-CONFIRMED draft.22 D-04 is fixed in text: SPEC-02:127 now matches nc28.0 (OP_NOP-only accepted, P2A/P2TR/multisig excluded, 0 divergences); runner-level vector coverage of OP_NOP-only scripts = 2
+exit=1
+### regress_d22_poc_coherence_claim_false.py
+RESULT: NOT-CONFIRMED no in-scope violation found (or claim anchors absent)
+exit=1
+### regress_d22_poc_fix03_vector_isolation.py
+RESULT: CONFIRMED 3/6 D22-FIX-03 vectors are inert for a textual reason other than the boundary they claim to pin (1 pins a non-textual vout-0 rule)
+exit=0
+### regress_d22_poc_opreturns_vs_outputs_authority.py
+RESULT: NOT-CONFIRMED
+exit=1
+### regress_d22_poc_malformed_flag_positive_misuse.py
+RESULT: NOT-CONFIRMED
+exit=1
+### regress_d22_poc_fix06_minimal_push_runner_coverage.py
+RESULT: NOT-CONFIRMED
+exit=1

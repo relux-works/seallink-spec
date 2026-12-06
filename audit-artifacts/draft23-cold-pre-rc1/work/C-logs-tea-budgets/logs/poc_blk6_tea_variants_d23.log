@@ -1,0 +1,15 @@
+d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse (expected REFUSE CRED_ISSUER_CLOSED)
+   V0 vector TEA                            schema_valid=True  -> REFUSE CRED_ISSUER_CLOSED   0x0b(log_seal) pre-walk: frame@749950 h_c=749800 post_break=False h_seg=748000
+   V1 compact (no ancestor_log_ids)         schema_valid=True  -> REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids MANDATORY when predecessor_log_id != root_log_id (:155/:156
+   V2 incomplete [L0,L3]                    schema_valid=True  -> ADMIT                       admit; lineage=['035a8b', '5834db', '681513', 'd62f5c']
+   V3 reordered [L0,L2,L1,L3]               schema_valid=True  -> REFUSE CRED_ISSUER_CLOSED   0x0b(log_seal) pre-walk: frame@749950 h_c=749800 post_break=False h_seg=748000
+   V4 false 1-hop (root:=pred, no list)     schema_valid=True  -> ADMIT                       admit; lineage=['5834db', '681513', 'd62f5c']
+   V5 unrelated-lineage TEA                 schema_valid=True  -> REFUSE CHAIN_FRAME_INVALID  TEA issuer (name, registration) != checkpoint issuer (:169)
+d22-fix04-tea-interior-l1-closure-behind-tea-refuse (expected REFUSE LOG_COMPROMISED)
+   V0 vector TEA                            schema_valid=True  -> REFUSE LOG_COMPROMISED      durable LOG_COMPROMISED closure on lineage ['dff882c3']
+   V1 compact (no ancestor_log_ids)         schema_valid=True  -> REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids MANDATORY when predecessor_log_id != root_log_id (:155/:156
+   V2 incomplete [L0,L3]                    schema_valid=True  -> ADMIT                       admit; lineage=['035a8b', '5834db', '681513', 'd62f5c']
+   V3 reordered [L0,L2,L1,L3]               schema_valid=True  -> REFUSE LOG_COMPROMISED      durable LOG_COMPROMISED closure on lineage ['dff882c3']
+   V4 false 1-hop (root:=pred, no list)     schema_valid=True  -> ADMIT                       admit; lineage=['5834db', '681513', 'd62f5c']
+   V5 unrelated-lineage TEA                 schema_valid=True  -> REFUSE CHAIN_FRAME_INVALID  TEA issuer (name, registration) != checkpoint issuer (:169)
+RESULT: CONFIRMED -- BLK-6 (compact TEA) now refuses CHAIN_FRAME_INVALID per SPEC-05:155/:156; residual: a schema-valid TEA that under-states its lineage (V2 incomplete list, V4 false 1-hop root claim) still ADMITs

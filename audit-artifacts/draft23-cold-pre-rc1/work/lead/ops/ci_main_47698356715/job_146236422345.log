@@ -1,0 +1,239 @@
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	﻿2026-12-06T20:33:22.3529885Z Current runner version: '2.338.2'
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3556971Z ##[group]Runner Image Provisioner
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3557915Z Hosted Compute Agent
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3558501Z Version: 20261111.635
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3559533Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3560331Z Build Date: 2026-11-11T01:49:01Z
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3561081Z Worker ID: {2429555d-02e6-4f07-8c55-2fa51641c8cf}
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3561869Z Region: westus
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3562899Z Cloud: Azure
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3563468Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3565061Z ##[group]Operating System
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3565758Z Ubuntu
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3566323Z 26.04.1
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3566898Z LTS
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3567434Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3567973Z ##[group]Runner Image
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3568656Z Image: ubuntu-26.04
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3569734Z Version: 20261129.15.1
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3571098Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3572687Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3573776Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3574867Z ##[group]GITHUB_TOKEN Permissions
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3577134Z Contents: read
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3577766Z Metadata: read
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3578411Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3581191Z Secret source: Actions
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3582309Z Cache mode: write
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3583261Z Prepare workflow directory
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.3992597Z Prepare all required actions
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4064226Z Getting action download info
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.7331707Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.8226463Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.8829835Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.0910342Z Complete job name: Honest Vectors-Only Mutation Audit (verifier / boundary)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1812418Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1813486Z with:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1813937Z   persist-credentials: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1814496Z   repository: relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1818451Z   token: ***
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1818891Z   ssh-strict: true
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1819493Z   ssh-user: git
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1819917Z   clean: true
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1820380Z   sparse-checkout-cone-mode: true
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1820910Z   fetch-depth: 1
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1821340Z   fetch-tags: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1821785Z   show-progress: true
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1822229Z   lfs: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1822642Z   submodules: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1823093Z   set-safe-directory: true
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1823623Z   allow-unsafe-pr-checkout: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.1824409Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4510246Z Syncing repository: relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4513509Z ##[group]Getting Git version info
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4514464Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4516242Z [command]/usr/bin/git version
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4572710Z git version 2.56.1
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4606722Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4627558Z Temporarily overriding HOME='/home/runner/work/_temp/3affb839-8267-4516-940b-a5fef7e60b5f' before making global git config changes
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4630950Z Adding repository directory to the temporary git global config as a safe directory
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4636814Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4718321Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4723794Z ##[group]Initializing the repository
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4753146Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4895058Z hint: Using 'master' as the name for the initial branch. This default branch name
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4896529Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4898026Z hint: to use in all of your new repositories, which will suppress this warning,
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4899557Z hint: call:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4900245Z hint:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4900948Z hint: 	git config --global init.defaultBranch <name>
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4901789Z hint:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4902573Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4903820Z hint: 'development'. The just-created branch can be renamed via this command:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4904810Z hint:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4905432Z hint: 	git branch -m <name>
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4906101Z hint:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4907005Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4911332Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4925323Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4981519Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4982453Z ##[group]Disabling automatic garbage collection
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.4986230Z [command]/usr/bin/git config --local gc.auto 0
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.5031783Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.5033519Z ##[group]Setting up auth
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.5040728Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.5091155Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.5608326Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.5658201Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.5957056Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.5994974Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.6269618Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.6311949Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.6313131Z ##[group]Fetching the repository
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:23.6321843Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +945e99c2f0dc4c0b10bc331a743aeabff2cf267f:refs/remotes/origin/main
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7081197Z From https://github.com/relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7084701Z  * [new ref]         945e99c2f0dc4c0b10bc331a743aeabff2cf267f -> origin/main
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7090310Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7091781Z ##[group]Determining the checkout info
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7093570Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7094992Z [command]/usr/bin/git sparse-checkout disable
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7148749Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7183623Z ##[group]Checking out the ref
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.7186763Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.9988911Z Switched to a new branch 'main'
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:26.9994415Z branch 'main' set up to track 'origin/main'.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0007518Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0063638Z [command]/usr/bin/git log -1 --format=%H
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0091550Z 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0102227Z ##[group]Removing auth
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0106759Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0143231Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0441944Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0470221Z http.https://github.com/.extraheader
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0480166Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0516435Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0806409Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.0844853Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1127962Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1491515Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1492157Z with:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1492437Z   python-version: 3.12
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1492731Z   check-latest: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1496079Z   token: ***
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1496387Z   update-environment: true
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1496752Z   allow-prereleases: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1497051Z   freethreaded: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.1497327Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.2955238Z ##[group]Installed versions
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3070054Z (node:2501) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3071508Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3072329Z Successfully set up CPython (3.12.16)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3073125Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3345657Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3346884Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3421307Z shell: /usr/bin/bash -e {0}
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3421628Z env:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3421921Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3422730Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3423771Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3424669Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3425615Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3426536Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:27.3427138Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9626122Z ##[group]Run python3 -I tools/mutation_audit.py --target "verifier" --mode "boundary" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-boundary.json"
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9627428Z ^[[36;1mpython3 -I tools/mutation_audit.py --target "verifier" --mode "boundary" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-boundary.json"^[[0m
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9664818Z shell: /usr/bin/bash -e {0}
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9665091Z env:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9665383Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9665857Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9666315Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9666721Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9667125Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9667572Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:33:28.9668116Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0770660Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 662.4s (4 workers): 388/423 killed (91.7%) | semantic_fail=388, exception=0, timeout=0, not_killed=35.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0772531Z 
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0772803Z Surviving / unkilled sites:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0774218Z   [verifier|boundary      |survived     ] L  192 [_compile_spk_safe] >=->>                        | if isinstance(sh, str) and len(sh) >= 2 and len(sh) % 2 == 0:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0776778Z   [verifier|boundary      |survived     ] L 1302 [append] <-><=                        | if self.recovery_fenced_at is not None and int(body["fenced_at"]) < self.recovery_fenced_at:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0778518Z   [verifier|boundary      |survived     ] L 1337 [append] <-><=                        | int(body["seq"]) < int(prev_sh_chk["seq"])
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0780277Z   [verifier|boundary      |survived     ] L 1399 [append] <-><=                        | if ex_hc_ls is not None and (nw_hc_ls is None or int(nw_hc_ls) < int(ex_hc_ls)):
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0781771Z   [verifier|boundary      |survived     ] L 1415 [append] <-><=                        | if ex_hc_r is not None and (nw_hc_r is None or int(nw_hc_r) < int(ex_hc_r)):
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0783216Z   [verifier|boundary      |survived     ] L 1420 [append] >->>=                        | if ex_rbh_r is not None and (nw_rbh_r is None or int(nw_rbh_r) > int(ex_rbh_r)):
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0784503Z   [verifier|boundary      |survived     ] L 1960 [__init__] <=-><                        | and 0 <= reg_p["vout"] <= 0xFFFFFFFF
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0785642Z   [verifier|boundary      |survived     ] L 3015 [_classify_name_update_authorship] >->>=                        | "custody_broken": (idx > 0),
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0786875Z   [verifier|boundary      |survived     ] L 3441 [resolve_role_policy] >->>=                        | if has_baseline and uh > recent_block_height:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0788215Z   [verifier|boundary      |survived     ] L 3667 [_policy_compromised_cutoff] >->>=                        | if inc_h is not None and int(inc_h) > max_break_inclusion_height:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0789708Z   [verifier|boundary      |survived     ] L 3790 [_log_seal_freeze_cutoff] <=-><                        | if min_hc is None or brk["h_c"] <= min_hc:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0790879Z   [verifier|boundary      |survived     ] L 3798 [_log_seal_freeze_cutoff] <-><=                        | if min_hc is None or brk["h_c"] < min_hc:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0792150Z   [verifier|boundary      |survived     ] L 5341 [_name_updates_active_chain_ok] <=-><                        | if ch_u is not None and (max_h is None or int(ch_u) <= max_h):
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0793634Z   [verifier|boundary      |survived     ] L 5493 [_is_0x0e_guardian_csv_branch] <=-><                        | if isinstance(ver, bool) or not isinstance(ver, int) or not (2 <= ver <= 0xFFFFFFFF):
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0795208Z   [verifier|boundary      |survived     ] L 5582 [_check_b2_onchain_invariant] >=->>                        | if uh >= prev_h_b2 + self._name_expiry_blocks(chain):
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0796079Z   [verifier|boundary      |survived     ] L 5960 [_tx_bt] >->>=                        | if len(b1_upds_at_bind) > 1:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0796725Z   [verifier|boundary      |survived     ] L 6164 [_tx_bt] <-><=                        | or mtp < 0
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0797404Z   [verifier|boundary      |survived     ] L 6624 [_abort_rec_invalid] >->>=                        | if h_rtx_chk > h_r:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0798313Z   [verifier|boundary      |survived     ] L 6659 [_abort_rec_invalid] <=-><                        | if u.get("confirmed_height") is not None and int(u["confirmed_height"]) <= h_promo
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0799409Z   [verifier|boundary      |survived     ] L 6724 [_abort_rec_invalid] >->>=                        | elif len(cand_upds_promo) > 1:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0800449Z   [verifier|boundary      |survived     ] L 6736 [_abort_rec_invalid] >=->>                        | if not cand_upds_promo or h_promo >= int(cand_upds_promo[-1]["confirmed_height"]) + self._name_expiry_blocks(c
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0801887Z   [verifier|boundary      |survived     ] L 6833 [_validate_0x13_onchain] >=->>                        | if len(seen_binding_regs) >= 257:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0802679Z   [verifier|boundary      |survived     ] L 6950 [_validate_0x13_onchain] >=->>                        | if ptx_h >= h_13:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0803435Z   [verifier|boundary      |survived     ] L 7080 [_validate_0x13_onchain] >=->>                        | if h_offer >= h_13:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0804347Z   [verifier|boundary      |survived     ] L 7105 [_validate_0x13_onchain] >=->>                        | if offer_idx >= 1 and offer_tx.get("inputs") and not self._tx_spends_outpoint(
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0805436Z   [verifier|boundary      |survived     ] L 7326 [_add_cand] >=->>                        | maj_at_h = (opened_majority is not None and bt_h is not None and bt_h >= opened_majority) or (
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0806385Z   [verifier|boundary      |survived     ] L 7558 [_add_cand] >->>=                        | and (em_order_idx is None or idx13 > em_order_idx)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0807216Z   [verifier|boundary      |survived     ] L 9513 [_validate_trusted_epoch_anchor] <=-><                        | or not (1 <= len(anc_ids_v) <= 4096)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0808249Z   [verifier|boundary      |survived     ] L10117 [_authenticate_predecessor_chain] >=->>                        | if anc_f_hc is not None and any(ah >= anc_f_hc for ah in anc_confirmed_heights):
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0809410Z   [verifier|boundary      |survived     ] L10579 [_memoize_stack] >->>=                        | ex_head["max_seq"] > anc_stop_seq
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0810325Z   [verifier|boundary      |survived     ] L10933 [verify_log_checkpoint] <=-><                        | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0811228Z   [verifier|boundary      |survived     ] L11731 [_auth_cp] >->>=                        | and cp_p["seq"] > trusted_epoch_anchor["seq"]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0812173Z   [verifier|boundary      |survived     ] L12156 [_check_fraud_ancestry] >=->>                        | over_jump_inc = delta_inc is not None and delta_inc >= 0 and rbp["state_seq"] > rap["state_seq"] + delta_inc
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0813125Z   [verifier|boundary      |survived     ] L12321 [_cp_vout1_lawful] <=-><                        | and np_r["seq"] <= self._MAX_0X14_SEQ
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:04.0813844Z   [verifier|boundary      |survived     ] L14871 [verify_statement] <-><=                        | or h_start_ov < 0
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5447439Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5447892Z with:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5448106Z   name: vo-mut-verifier-boundary
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5448501Z   path: /home/runner/work/_temp/vo-verifier-boundary.json
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5448838Z   retention-days: 1
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5449271Z   if-no-files-found: warn
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5449508Z   compression-level: 6
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5449724Z   overwrite: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5449940Z   include-hidden-files: false
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5450186Z env:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5450439Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5450877Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5451319Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5451708Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5452154Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5452562Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.5452893Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.7290264Z (node:3237) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.7323589Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.7350523Z With the provided path, there will be 1 file uploaded
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.7359653Z Artifact name is valid!
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:05.7382564Z Root directory input is valid!
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.1518072Z Beginning upload of artifact content to blob storage
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.1812800Z (node:3237) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.5396023Z Uploaded bytes 28389
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.6201416Z Finished uploading artifact content to blob storage!
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.6202847Z SHA256 digest of uploaded artifact zip is bfe43774745d5af18da97487fe487d3e53001fa737977a66b5ade630e9eac437
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.6204111Z Finalizing artifact upload
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.9935956Z Artifact vo-mut-verifier-boundary.zip successfully finalized. Artifact ID 16009066244
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.9938384Z Artifact vo-mut-verifier-boundary has been successfully uploaded! Final size is 28389 bytes. Artifact ID is 16009066244
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:06.9946581Z Artifact download URL: https://github.com/relux-works/seallink-spec/actions/runs/47698356715/artifacts/16009066244
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.0193904Z Post job cleanup.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.1546101Z (node:3249) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.1547772Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.1793856Z Post job cleanup.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.2780900Z [command]/usr/bin/git version
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.2834060Z git version 2.56.1
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.2882288Z Temporarily overriding HOME='/home/runner/work/_temp/dbeecaa1-688d-4e95-ad1e-85b0f27bb8dc' before making global git config changes
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.2884000Z Adding repository directory to the temporary git global config as a safe directory
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.2888703Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.2942104Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.2989731Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.3332006Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.3401905Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.3890886Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.3955321Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.4480064Z Cleaning up orphan processes
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-06T20:48:07.4884448Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

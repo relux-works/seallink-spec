@@ -1,0 +1,7 @@
+RUNNERS.md:338  ...`opened_majority_unix = majority_disclosure.majority_unix`, `majority_salt_hex = majority_disclosure.salt_hex`...
+SPEC-04:40  ...withheld disclosure refuses **`ORIGIN_STATUS_INCOMPLETE`**...
+trace-02 majority_disclosure members: ['commitment_hex', 'majority_obj', 'salt_hex']; majority_obj members: ['majority_unix']
+origin.claims.majority_commitment present: True (== majority_disclosure.commitment_hex: True); origin_class=person, guardian_policy present: True
+literal path majority_disclosure.majority_unix -> strict: KeyError('majority_unix'); lenient: None
+canonical rows that admit a guardian action and therefore need the opening: [('trace-02#step-3', 'ADMIT (active successor guardian approval)'), ('trace-02#step-5', 'ADMIT_WARD'), ('trace-02#step-7', 'ADMIT_WARD')]
+RESULT: CONFIRMED RUNNERS §6.2 path majority_disclosure.majority_unix does not exist (data: majority_obj.majority_unix); literal runner fails trace-02 or withholds the opening -> ORIGIN_STATUS_INCOMPLETE on >= 3 admit rows

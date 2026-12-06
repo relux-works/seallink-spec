@@ -1,0 +1,10 @@
+D23-FIX-11 cites: `R22-5 BLK-5`, `R22-6 F-02..F-05`
+D23-FIX-12 cites: FORK #5d Option A
+D23-FIX-14 cites: `R22-5 M-5/M-8/M-15/M-21/M-23/L-3`
+D23-FIX-17 cites: `R22-5 BLK-4`
+R22-5 BLK-4 = '`JournalSeed` with an omitted `chain_scope`: RUNNERS says "bound", SPEC-06 says "fails closed", the reference ' ; cited by: ['D23-FIX-17']
+R22-5 BLK-5 = 'A same-block *inert* update vetoes a qualifying Step-3 `0x13` activation in the reference; the canonical code ' ; cited by: ['D23-FIX-11']
+R22-5 H-10 = 'Nine rows pin refusal codes for schema-admitted, wrongly-typed harness inputs whose handling no file defines, ' ; cited by: []
+R22-5 M-22 = 'Outcome-bearing harness grammars are undefined: quota `scope` strings, `manifest_heads.reg_key`, the closure-k' ; cited by: []
+RUNNERS cites H-10 under D23-FIX-14: True; D23-FIX-14 CHANGELOG entry lists H-10: False
+RESULT: CONFIRMED CHANGELOG maps R22-5 BLK-4 -> D23-FIX-17 and BLK-5 -> D23-FIX-11 (both unrelated), and cites H-10/M-22 nowhere

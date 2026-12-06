@@ -1,0 +1,7 @@
+anchors PROFILE:75 legacy rules present: True | PROFILE:71 frames only when owner_authored: True
+S1 0x15 critical frame on FIRSTUPDATE      honest=REFUSE ORIGIN_STATUS_INCOMPLETE   | stripped(txid same)=ADMIT None wv=True tvv=True
+S2 0x13 rebind frame on FIRSTUPDATE        honest=REFUSE ORIGIN_STATUS_INCOMPLETE   | stripped(txid same)=ADMIT None wv=True tvv=True
+S3 malformed SLNK on FIRSTUPDATE           honest=REFUSE TICKET_PROOF_INVALID       | stripped(txid same)=ADMIT None wv=True tvv=True
+S4 schema-invalid owner value, FU only     honest=REFUSE TICKET_PROOF_INVALID       | stripped(txid same)=ADMIT None wv=False tvv=False
+S5 non-JCS superseded FU value + update    honest=REFUSE TICKET_PROOF_INVALID       | stripped(txid same)=ADMIT None wv=True tvv=True
+RESULT: CONFIRMED stripping the witness of an owner-authored SegWit FIRSTUPDATE turns 5/5 fail-closed refusals (0x15, 0x13, malformed SLNK, invalid tip value, non-JCS superseded value) into ADMIT under PROFILE:75 as written

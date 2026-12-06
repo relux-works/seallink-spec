@@ -1,0 +1,22 @@
+guardian-record freshness status x expected verdict:
+   ('STALE', 'REFUSE') 2
+   ('fresh', 'ADMIT') 46
+   ('fresh', 'ADMIT_AUTONOMOUS') 35
+   ('fresh', 'ADMIT_WARD') 82
+   ('fresh', 'REFUSE') 304
+   ('missing-block_time', 'REFUSE') 2
+   ('no-activation-tx', 'ADMIT_WARD') 2
+   ('no-activation-tx', 'REFUSE') 1
+   ('no-assent', 'ADMIT_WARD') 3
+   ('no-assent', 'REFUSE') 391
+== ('STALE', 'REFUSE') 2
+     assent d17-mut-ga-expired-at-act-refuse GUARDIAN_INACTIVE {'bundle': 'origin_bundle', 'slot': 1, 'mode': 'appointed', 'guardian': 'id/parent-a', 'act_tx': 'e5c2acf0', 'h': 749956, 'bt': 1795219851, 'assent': [(1795219000, 1795219851)], 'status': 'STALE:ref_time >= expires_at'}
+     assent d17-mut-ga-ttl-259201-refuse GUARDIAN_INACTIVE {'bundle': 'origin_bundle', 'slot': 1, 'mode': 'appointed', 'guardian': 'id/parent-a', 'act_tx': '76ee0d27', 'h': 749956, 'bt': 1795219851, 'assent': [(1795219000, 1795478201)], 'status': 'STALE:ttl>259200'}
+== ('missing-block_time', 'REFUSE') 2
+     assent d17-mut-ga-expires-eq-issued-refuse GUARDIAN_INACTIVE {'bundle': 'origin_bundle', 'slot': 1, 'mode': 'appointed', 'guardian': 'id/parent-a', 'act_tx': 'bf02de22', 'h': 749956, 'bt': None, 'assent': [(1795219000, 1795219000)], 'status': 'missing-block_time'}
+     assent d23-fix07f-f08-missing-anchor-blocktime-zero-authority-refuse GUARDIAN_INACTIVE {'bundle': 'origin_bundle', 'slot': 1, 'mode': 'initial', 'guardian': 'id/parent-a', 'act_tx': '90ba9f98', 'h': 749020, 'bt': None, 'assent': [(1700000000, 1700000100)], 'status': 'missing-block_time'}
+== ('no-activation-tx', 'ADMIT_WARD') 2
+     origin_status d19-mc3-slot-0x12-bad-prev-outpoint-burned None {'bundle': 'origin_bundle', 'slot': 1, 'mode': 'initial', 'guardian': 'id/parent-a', 'act_tx': '', 'h': None, 'bt': None, 'assent': [(1795220000, 1795400000)], 'status': 'no-activation-tx'}
+     origin_status d19-mc3-slot-0x0d-bad-prev-outpoint-burned None {'bundle': 'origin_bundle', 'slot': 1, 'mode': 'appointed', 'guardian': 'id/parent-a', 'act_tx': '', 'h': None, 'bt': None, 'assent': [(1795220000, 1795400000)], 'status': 'no-activation-tx'}
+== ('no-activation-tx', 'REFUSE') 1
+     log_fraud d23-fix03-mode4-ob-wrong-oid-nonconvicting-refuse ORIGIN_UNVERIFIED {'bundle': 'origin_bundle', 'slot': 1, 'mode': 'initial', 'guardian': 'id/parent-a', 'act_tx': '', 'h': None, 'bt': None, 'assent': [(1795220000, 1795400000)], 'status': 'no-activation-tx'}

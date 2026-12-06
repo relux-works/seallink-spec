@@ -1,0 +1,69 @@
+site                              head_inclusio head_consiste rp_checkpoint rp_checkpoint rp_checkpoint rp_consistenc 
+AbsentNotaryProof                 7             6             0             0             0             0             
+ArtifactTicket.release_*          7             6             0             0             0             0             
+LogCtx                            3             2             0             0             0             0             
+NotarizationTicketEntry           9             6             0             0             0             0             
+PredecessorTerminalCheckpoint     3             2             0             0             0             0             
+step:log_checkpoint               1             1             1             1             1             0             
+top:log_checkpoint                9             7             14            14            14            1             
+
+AbsentNotaryProof              head_consistency_proof     d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                             ADMIT 
+AbsentNotaryProof              head_consistency_proof     d22-fix19-cons-site3-ticket-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_consistency_proof     d22-fix19-cons-site3-ticket-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_consistency_proof     d22-fix19-cons-site4-absent-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_consistency_proof     d22-fix19-cons-site5-ticket-release-missing-refuse                          REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_consistency_proof     d22-fix19-cons-site5-ticket-release-forged-refuse                           REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_inclusion_proof       d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                             ADMIT 
+AbsentNotaryProof              head_inclusion_proof       d22-fix19-cons-site3-ticket-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_inclusion_proof       d22-fix19-cons-site3-ticket-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_inclusion_proof       d22-fix19-cons-site4-absent-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_inclusion_proof       d22-fix19-cons-site4-absent-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_inclusion_proof       d22-fix19-cons-site5-ticket-release-missing-refuse                          REFUSE TICKET_PROOF_INVALID
+AbsentNotaryProof              head_inclusion_proof       d22-fix19-cons-site5-ticket-release-forged-refuse                           REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_consistency_proof     d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                             ADMIT 
+ArtifactTicket.release_*       head_consistency_proof     d22-fix19-cons-site3-ticket-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_consistency_proof     d22-fix19-cons-site3-ticket-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_consistency_proof     d22-fix19-cons-site4-absent-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_consistency_proof     d22-fix19-cons-site4-absent-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_consistency_proof     d22-fix19-cons-site5-ticket-release-forged-refuse                           REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_inclusion_proof       d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                             ADMIT 
+ArtifactTicket.release_*       head_inclusion_proof       d22-fix19-cons-site3-ticket-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_inclusion_proof       d22-fix19-cons-site3-ticket-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_inclusion_proof       d22-fix19-cons-site4-absent-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_inclusion_proof       d22-fix19-cons-site4-absent-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_inclusion_proof       d22-fix19-cons-site5-ticket-release-missing-refuse                          REFUSE TICKET_PROOF_INVALID
+ArtifactTicket.release_*       head_inclusion_proof       d22-fix19-cons-site5-ticket-release-forged-refuse                           REFUSE TICKET_PROOF_INVALID
+LogCtx                         head_consistency_proof     d22-fix19-cons-site1-logctx-jump-admit                                      ADMIT 
+LogCtx                         head_consistency_proof     d22-fix19-cons-site1-logctx-forged-refuse                                   REFUSE CHAIN_FRAME_INVALID
+LogCtx                         head_inclusion_proof       d22-fix19-cons-site1-logctx-jump-admit                                      ADMIT 
+LogCtx                         head_inclusion_proof       d22-fix19-cons-site1-logctx-missing-refuse                                  REFUSE CHAIN_FRAME_INVALID
+LogCtx                         head_inclusion_proof       d22-fix19-cons-site1-logctx-forged-refuse                                   REFUSE CHAIN_FRAME_INVALID
+NotarizationTicketEntry        head_consistency_proof     d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                             ADMIT 
+NotarizationTicketEntry        head_consistency_proof     d22-fix19-cons-site3-ticket-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_consistency_proof     d22-fix19-cons-site4-absent-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_consistency_proof     d22-fix19-cons-site4-absent-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_consistency_proof     d22-fix19-cons-site5-ticket-release-missing-refuse                          REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_consistency_proof     d22-fix19-cons-site5-ticket-release-forged-refuse                           REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_inclusion_proof       d20-fix15-gatekeeper-gossip-superseded-and-4site-catchup-admit              ADMIT 
+NotarizationTicketEntry        head_inclusion_proof       d20-fix15-gatekeeper-gossip-equal-seq-not-superseded-refuse                 REFUSE ARTIFACT_POLICY_DENIED
+NotarizationTicketEntry        head_inclusion_proof       d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                             ADMIT 
+NotarizationTicketEntry        head_inclusion_proof       d22-fix19-cons-site3-ticket-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_inclusion_proof       d22-fix19-cons-site3-ticket-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_inclusion_proof       d22-fix19-cons-site4-absent-notary-missing-refuse                           REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_inclusion_proof       d22-fix19-cons-site4-absent-notary-forged-refuse                            REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_inclusion_proof       d22-fix19-cons-site5-ticket-release-missing-refuse                          REFUSE TICKET_PROOF_INVALID
+NotarizationTicketEntry        head_inclusion_proof       d22-fix19-cons-site5-ticket-release-forged-refuse                           REFUSE TICKET_PROOF_INVALID
+PredecessorTerminalCheckpoint  head_consistency_proof     d22-fix19-cons-site2-pred-terminal-jump-admit                               ADMIT 
+PredecessorTerminalCheckpoint  head_consistency_proof     d22-fix19-cons-site2-pred-terminal-forged-refuse                            REFUSE CHAIN_FRAME_INVALID
+PredecessorTerminalCheckpoint  head_inclusion_proof       d22-fix19-cons-site2-pred-terminal-jump-admit                               ADMIT 
+PredecessorTerminalCheckpoint  head_inclusion_proof       d22-fix19-cons-site2-pred-terminal-missing-refuse                           REFUSE CHAIN_FRAME_INVALID
+PredecessorTerminalCheckpoint  head_inclusion_proof       d22-fix19-cons-site2-pred-terminal-forged-refuse                            REFUSE CHAIN_FRAME_INVALID
+step:log_checkpoint            head_consistency_proof     d22-fix19-reorg-prev-diff-seq-nonclosing-refuse                             ADMIT 
+top:log_checkpoint             head_consistency_proof     d21-fix02-log-jump-with-consistency-proof-admit                             ADMIT 
+top:log_checkpoint             head_consistency_proof     d21-fix02-log-jump-bad-consistency-proof-refuse                             REFUSE CHAIN_FRAME_INVALID
+top:log_checkpoint             head_consistency_proof     d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit            ADMIT 
+top:log_checkpoint             head_consistency_proof     d21-fix28-log-consistency-first-mismatch-refuse                             REFUSE CHAIN_FRAME_INVALID
+top:log_checkpoint             head_consistency_proof     d21-fix28-log-consistency-second-mismatch-refuse                            REFUSE CHAIN_FRAME_INVALID
+top:log_checkpoint             head_consistency_proof     d23-fix14-m5-consistency-first-size-mismatch-refuse                         REFUSE CHAIN_FRAME_INVALID
+top:log_checkpoint             head_consistency_proof     d23-fix14-m5-consistency-second-size-mismatch-refuse                        REFUSE CHAIN_FRAME_INVALID
+top:log_checkpoint             reorg_prev_consistency_proof d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit                 ADMIT 

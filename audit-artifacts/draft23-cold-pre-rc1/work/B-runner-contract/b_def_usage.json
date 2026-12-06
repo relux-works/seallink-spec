@@ -1,0 +1,4330 @@
+{
+ "chainview.schema.json#ChainViewComparisonPeer": {
+  "keys": {
+   "hash_at_tip": 2638,
+   "healthy": 2638,
+   "height": 2638,
+   "id": 2638
+  },
+  "n_paths": 10,
+  "occurrences": 2638,
+  "paths": {
+   "inputs.chain.comparison_peers.[]": 2354,
+   "inputs.post_restart_steps.[].chain.comparison_peers.[]": 7,
+   "inputs.pre_restart_steps.[].chain.comparison_peers.[]": 4,
+   "inputs.steps.[].chain.comparison_peers.[]": 267,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.comparison_peers.[]": 1,
+   "trace-02-guardian-succession-assent.json.chain_state.comparison_peers.[]": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.comparison_peers.[]": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.comparison_peers.[]": 1,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.comparison_peers.[]": 1,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.comparison_peers.[]": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 2,
+   "m:assent": 3,
+   "m:auth_challenge": 3,
+   "m:bearer_session": 2,
+   "m:credential": 4,
+   "m:federation": 1,
+   "m:invocation": 49,
+   "m:log_checkpoint": 1,
+   "m:migration": 1,
+   "m:notary_act": 1,
+   "m:origin_status": 7,
+   "m:owner_command": 1,
+   "s:artifact_ticket": 73,
+   "s:assent": 122,
+   "s:auth_challenge": 80,
+   "s:auth_upgrade": 26,
+   "s:bearer_session": 34,
+   "s:cert_entry_proof": 15,
+   "s:chain_obs": 34,
+   "s:commit_edge": 28,
+   "s:contract_assents": 13,
+   "s:credential": 60,
+   "s:federation": 95,
+   "s:historical_rereg": 1,
+   "s:invocation": 302,
+   "s:issuer_role": 8,
+   "s:log_checkpoint": 198,
+   "s:log_fraud": 174,
+   "s:member_entry_proof": 11,
+   "s:migration": 106,
+   "s:multi_step_journal": 74,
+   "s:name_resolve": 106,
+   "s:notary_act": 80,
+   "s:origin_status": 426,
+   "s:owner_command": 46,
+   "s:release": 18,
+   "s:restart_recovery": 11,
+   "s:seal": 32,
+   "s:session_lifecycle": 193,
+   "s:set_entry": 19,
+   "s:sibling_rows_replay": 2,
+   "s:single_use_anti_dos": 1,
+   "s:single_use_seal": 16,
+   "s:statement": 89,
+   "s:termination": 39,
+   "s:two_phase_commit": 11,
+   "s:verdict": 14,
+   "t:trace-01-mail-offline-revoke.json": 1,
+   "t:trace-02-guardian-succession-assent.json": 3,
+   "t:trace-03-delegation-pool-single-use.json": 1,
+   "t:trace-04-agent-guardian-intake.json": 1
+  },
+  "types": {
+   "object": 2638
+  }
+ },
+ "chainview.schema.json#ChainViewConfirmedNameUpdate": {
+  "keys": {
+   "block_hash": 19027,
+   "block_time": 19026,
+   "confirmed_height": 19027,
+   "firstupdate_self_funded": 9274,
+   "op": 19027,
+   "opreturn_hex": 335,
+   "opreturns": 6,
+   "output_script_hex": 19027,
+   "owner_policy": 19027,
+   "prev_input": 9743,
+   "txid": 19027,
+   "version": 364,
+   "vout": 19027
+  },
+  "n_paths": 11,
+  "occurrences": 19027,
+  "paths": {
+   "inputs.chain.name_registrations.*.[].updates.[]": 8,
+   "inputs.chain.names.*.updates.[]": 17156,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[]": 44,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[]": 26,
+   "inputs.steps.[].chain.names.*.updates.[]": 1745,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.names.*.updates.[]": 6,
+   "trace-02-guardian-succession-assent.json.chain_state.names.*.updates.[]": 8,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.names.*.updates.[]": 11,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*.updates.[]": 13,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.names.*.updates.[]": 2,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.names.*.updates.[]": 8
+  },
+  "runners": {
+   "m:artifact_ticket": 16,
+   "m:assent": 18,
+   "m:auth_challenge": 18,
+   "m:bearer_session": 12,
+   "m:credential": 9,
+   "m:federation": 8,
+   "m:invocation": 298,
+   "m:log_checkpoint": 8,
+   "m:migration": 8,
+   "m:notary_act": 8,
+   "m:origin_status": 45,
+   "m:owner_command": 6,
+   "s:artifact_ticket": 897,
+   "s:assent": 806,
+   "s:auth_challenge": 465,
+   "s:auth_upgrade": 144,
+   "s:bearer_session": 211,
+   "s:cert_entry_proof": 92,
+   "s:chain_obs": 198,
+   "s:commit_edge": 168,
+   "s:contract_assents": 85,
+   "s:credential": 455,
+   "s:federation": 718,
+   "s:historical_rereg": 6,
+   "s:invocation": 1936,
+   "s:issuer_role": 52,
+   "s:log_checkpoint": 1610,
+   "s:log_fraud": 1406,
+   "s:member_entry_proof": 68,
+   "s:migration": 958,
+   "s:multi_step_journal": 526,
+   "s:name_resolve": 626,
+   "s:notary_act": 709,
+   "s:origin_status": 3507,
+   "s:owner_command": 273,
+   "s:release": 181,
+   "s:restart_recovery": 70,
+   "s:seal": 24,
+   "s:session_lifecycle": 1219,
+   "s:set_entry": 101,
+   "s:sibling_rows_replay": 8,
+   "s:single_use_anti_dos": 6,
+   "s:single_use_seal": 42,
+   "s:statement": 559,
+   "s:termination": 249,
+   "s:two_phase_commit": 66,
+   "s:verdict": 84,
+   "t:trace-01-mail-offline-revoke.json": 6,
+   "t:trace-02-guardian-succession-assent.json": 32,
+   "t:trace-03-delegation-pool-single-use.json": 2,
+   "t:trace-04-agent-guardian-intake.json": 8
+  },
+  "types": {
+   "object": 19027
+  }
+ },
+ "chainview.schema.json#ChainViewInput": {
+  "keys": {
+   "prev_txid": 49661,
+   "prev_vout": 49661,
+   "prevout_script_pubkey_hex": 49617,
+   "script_sig_hex": 49661,
+   "sequence": 62,
+   "witness": 49661
+  },
+  "n_paths": 10,
+  "occurrences": 49661,
+  "paths": {
+   "inputs.chain.txs.*.inputs.[]": 45117,
+   "inputs.post_restart_steps.[].chain.txs.*.inputs.[]": 124,
+   "inputs.pre_restart_steps.[].chain.txs.*.inputs.[]": 79,
+   "inputs.steps.[].chain.txs.*.inputs.[]": 4157,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.txs.*.inputs.[]": 12,
+   "trace-02-guardian-succession-assent.json.chain_state.txs.*.inputs.[]": 26,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.txs.*.inputs.[]": 43,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.txs.*.inputs.[]": 60,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.txs.*.inputs.[]": 18,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.txs.*.inputs.[]": 25
+  },
+  "runners": {
+   "m:artifact_ticket": 38,
+   "m:assent": 75,
+   "m:auth_challenge": 42,
+   "m:bearer_session": 28,
+   "m:credential": 22,
+   "m:federation": 18,
+   "m:invocation": 743,
+   "m:log_checkpoint": 19,
+   "m:migration": 17,
+   "m:notary_act": 20,
+   "m:origin_status": 202,
+   "m:owner_command": 14,
+   "s:artifact_ticket": 3090,
+   "s:assent": 2738,
+   "s:auth_challenge": 1032,
+   "s:auth_upgrade": 333,
+   "s:bearer_session": 520,
+   "s:cert_entry_proof": 195,
+   "s:chain_obs": 282,
+   "s:commit_edge": 399,
+   "s:contract_assents": 274,
+   "s:credential": 1048,
+   "s:federation": 1481,
+   "s:historical_rereg": 8,
+   "s:invocation": 4604,
+   "s:issuer_role": 82,
+   "s:log_checkpoint": 3808,
+   "s:log_fraud": 3951,
+   "s:member_entry_proof": 157,
+   "s:migration": 1692,
+   "s:multi_step_journal": 1269,
+   "s:name_resolve": 1110,
+   "s:notary_act": 1468,
+   "s:origin_status": 11442,
+   "s:owner_command": 594,
+   "s:release": 488,
+   "s:restart_recovery": 203,
+   "s:seal": 78,
+   "s:session_lifecycle": 2888,
+   "s:set_entry": 250,
+   "s:sibling_rows_replay": 27,
+   "s:single_use_anti_dos": 15,
+   "s:single_use_seal": 125,
+   "s:statement": 1337,
+   "s:termination": 839,
+   "s:two_phase_commit": 137,
+   "s:verdict": 275,
+   "t:trace-01-mail-offline-revoke.json": 12,
+   "t:trace-02-guardian-succession-assent.json": 129,
+   "t:trace-03-delegation-pool-single-use.json": 18,
+   "t:trace-04-agent-guardian-intake.json": 25
+  },
+  "types": {
+   "object": 49661
+  }
+ },
+ "chainview.schema.json#ChainViewLineage": {
+  "keys": {
+   "expired": 2,
+   "expires_at_height": 1,
+   "first_error_height": 22,
+   "history_truncated": 35,
+   "mempool_updates": 15,
+   "registration": 9289,
+   "updates": 9289
+  },
+  "n_paths": 11,
+  "occurrences": 9289,
+  "paths": {
+   "inputs.chain.name_registrations.*.[]": 5,
+   "inputs.chain.names.*": 8385,
+   "inputs.post_restart_steps.[].chain.names.*": 22,
+   "inputs.pre_restart_steps.[].chain.names.*": 13,
+   "inputs.steps.[].chain.names.*": 841,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.names.*": 3,
+   "trace-02-guardian-succession-assent.json.chain_state.names.*": 4,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.names.*": 5,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*": 6,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.names.*": 1,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.names.*": 4
+  },
+  "runners": {
+   "m:artifact_ticket": 8,
+   "m:assent": 9,
+   "m:auth_challenge": 9,
+   "m:bearer_session": 6,
+   "m:credential": 4,
+   "m:federation": 4,
+   "m:invocation": 149,
+   "m:log_checkpoint": 4,
+   "m:migration": 4,
+   "m:notary_act": 4,
+   "m:origin_status": 22,
+   "m:owner_command": 3,
+   "s:artifact_ticket": 448,
+   "s:assent": 387,
+   "s:auth_challenge": 232,
+   "s:auth_upgrade": 73,
+   "s:bearer_session": 105,
+   "s:cert_entry_proof": 46,
+   "s:chain_obs": 99,
+   "s:commit_edge": 84,
+   "s:contract_assents": 42,
+   "s:credential": 210,
+   "s:federation": 355,
+   "s:historical_rereg": 3,
+   "s:invocation": 956,
+   "s:issuer_role": 22,
+   "s:log_checkpoint": 797,
+   "s:log_fraud": 694,
+   "s:member_entry_proof": 33,
+   "s:migration": 475,
+   "s:multi_step_journal": 237,
+   "s:name_resolve": 299,
+   "s:notary_act": 349,
+   "s:origin_status": 1666,
+   "s:owner_command": 137,
+   "s:release": 90,
+   "s:restart_recovery": 35,
+   "s:seal": 12,
+   "s:session_lifecycle": 604,
+   "s:set_entry": 51,
+   "s:sibling_rows_replay": 4,
+   "s:single_use_anti_dos": 3,
+   "s:single_use_seal": 21,
+   "s:statement": 275,
+   "s:termination": 121,
+   "s:two_phase_commit": 33,
+   "s:verdict": 42,
+   "t:trace-01-mail-offline-revoke.json": 3,
+   "t:trace-02-guardian-succession-assent.json": 15,
+   "t:trace-03-delegation-pool-single-use.json": 1,
+   "t:trace-04-agent-guardian-intake.json": 4
+  },
+  "types": {
+   "object": 9289
+  }
+ },
+ "chainview.schema.json#ChainViewMempoolUpdate": {
+  "keys": {
+   "op": 11,
+   "output_script_hex": 11,
+   "owner_policy": 11,
+   "prev_input": 11,
+   "txid": 12,
+   "unparseable": 2,
+   "vout": 11
+  },
+  "n_paths": 2,
+  "occurrences": 13,
+  "paths": {
+   "inputs.chain.names.*.mempool_updates.[]": 11,
+   "inputs.steps.[].chain.names.*.mempool_updates.[]": 2
+  },
+  "runners": {
+   "s:assent": 1,
+   "s:invocation": 1,
+   "s:multi_step_journal": 2,
+   "s:name_resolve": 9
+  },
+  "types": {
+   "object": 13
+  }
+ },
+ "chainview.schema.json#ChainViewNameUpdate": {
+  "keys": {
+   "op": 11,
+   "output_script_hex": 11,
+   "owner_policy": 11,
+   "prev_input": 11,
+   "txid": 11,
+   "vout": 11
+  },
+  "n_paths": 2,
+  "occurrences": 11,
+  "paths": {
+   "inputs.chain.names.*.mempool_updates.[]": 9,
+   "inputs.steps.[].chain.names.*.mempool_updates.[]": 2
+  },
+  "runners": {
+   "s:assent": 1,
+   "s:invocation": 1,
+   "s:multi_step_journal": 2,
+   "s:name_resolve": 7
+  },
+  "types": {
+   "object": 11
+  }
+ },
+ "chainview.schema.json#ChainViewOpReturn": {
+  "keys": {
+   "script_pubkey_hex": 12,
+   "value_sat": 12,
+   "vout": 7
+  },
+  "n_paths": 2,
+  "occurrences": 12,
+  "paths": {
+   "inputs.chain.names.*.updates.[].opreturns.[]": 9,
+   "inputs.chain.txs.*.opreturns.[]": 3
+  },
+  "runners": {
+   "s:credential": 4,
+   "s:invocation": 2,
+   "s:log_checkpoint": 2,
+   "s:name_resolve": 4
+  },
+  "types": {
+   "object": 12
+  }
+ },
+ "chainview.schema.json#ChainViewOutput": {
+  "keys": {
+   "absent_from_utxo": 4,
+   "script_pubkey_hex": 75667,
+   "spent_by_txid": 49257,
+   "value_sat": 59236
+  },
+  "n_paths": 10,
+  "occurrences": 75667,
+  "paths": {
+   "inputs.chain.txs.*.outputs.*": 68938,
+   "inputs.post_restart_steps.[].chain.txs.*.outputs.*": 185,
+   "inputs.pre_restart_steps.[].chain.txs.*.outputs.*": 116,
+   "inputs.steps.[].chain.txs.*.outputs.*": 6156,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.txs.*.outputs.*": 18,
+   "trace-02-guardian-succession-assent.json.chain_state.txs.*.outputs.*": 42,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.txs.*.outputs.*": 62,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.txs.*.outputs.*": 81,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.txs.*.outputs.*": 28,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.txs.*.outputs.*": 41
+  },
+  "runners": {
+   "m:artifact_ticket": 56,
+   "m:assent": 108,
+   "m:auth_challenge": 60,
+   "m:bearer_session": 40,
+   "m:credential": 35,
+   "m:federation": 26,
+   "m:invocation": 1060,
+   "m:log_checkpoint": 28,
+   "m:migration": 24,
+   "m:notary_act": 31,
+   "m:origin_status": 282,
+   "m:owner_command": 20,
+   "s:artifact_ticket": 4976,
+   "s:assent": 4196,
+   "s:auth_challenge": 1588,
+   "s:auth_upgrade": 512,
+   "s:bearer_session": 782,
+   "s:cert_entry_proof": 304,
+   "s:chain_obs": 420,
+   "s:commit_edge": 599,
+   "s:contract_assents": 419,
+   "s:credential": 1621,
+   "s:federation": 2276,
+   "s:historical_rereg": 12,
+   "s:invocation": 7010,
+   "s:issuer_role": 130,
+   "s:log_checkpoint": 6216,
+   "s:log_fraud": 5658,
+   "s:member_entry_proof": 248,
+   "s:migration": 2513,
+   "s:multi_step_journal": 1892,
+   "s:name_resolve": 1680,
+   "s:notary_act": 2368,
+   "s:origin_status": 17285,
+   "s:owner_command": 920,
+   "s:release": 787,
+   "s:restart_recovery": 301,
+   "s:seal": 128,
+   "s:session_lifecycle": 4264,
+   "s:set_entry": 385,
+   "s:sibling_rows_replay": 41,
+   "s:single_use_anti_dos": 21,
+   "s:single_use_seal": 192,
+   "s:statement": 2030,
+   "s:termination": 1244,
+   "s:two_phase_commit": 203,
+   "s:verdict": 404,
+   "t:trace-01-mail-offline-revoke.json": 18,
+   "t:trace-02-guardian-succession-assent.json": 185,
+   "t:trace-03-delegation-pool-single-use.json": 28,
+   "t:trace-04-agent-guardian-intake.json": 41
+  },
+  "types": {
+   "object": 75667
+  }
+ },
+ "chainview.schema.json#ChainViewOwnerPolicy": {
+  "keys": {
+   "kind": 28792,
+   "m": 1552,
+   "pk": 27193,
+   "pks": 1552,
+   "spk_hex": 43
+  },
+  "n_paths": 26,
+  "occurrences": 28792,
+  "paths": {
+   "inputs.chain.name_registrations.*.[].updates.[].owner_policy": 8,
+   "inputs.chain.name_registrations.*.[].updates.[].prev_input.witness_policy": 4,
+   "inputs.chain.names.*.mempool_updates.[].owner_policy": 9,
+   "inputs.chain.names.*.mempool_updates.[].prev_input.witness_policy": 9,
+   "inputs.chain.names.*.updates.[].owner_policy": 17156,
+   "inputs.chain.names.*.updates.[].prev_input.witness_policy": 8775,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].owner_policy": 44,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].prev_input.witness_policy": 22,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].owner_policy": 26,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].prev_input.witness_policy": 13,
+   "inputs.steps.[].chain.names.*.mempool_updates.[].owner_policy": 2,
+   "inputs.steps.[].chain.names.*.mempool_updates.[].prev_input.witness_policy": 2,
+   "inputs.steps.[].chain.names.*.updates.[].owner_policy": 1745,
+   "inputs.steps.[].chain.names.*.updates.[].prev_input.witness_policy": 904,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.names.*.updates.[].owner_policy": 6,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.names.*.updates.[].prev_input.witness_policy": 3,
+   "trace-02-guardian-succession-assent.json.chain_state.names.*.updates.[].owner_policy": 8,
+   "trace-02-guardian-succession-assent.json.chain_state.names.*.updates.[].prev_input.witness_policy": 4,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.names.*.updates.[].owner_policy": 11,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.names.*.updates.[].prev_input.witness_policy": 6,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*.updates.[].owner_policy": 13,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*.updates.[].prev_input.witness_policy": 7,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.names.*.updates.[].owner_policy": 2,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.names.*.updates.[].prev_input.witness_policy": 1,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.names.*.updates.[].owner_policy": 8,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.names.*.updates.[].prev_input.witness_policy": 4
+  },
+  "runners": {
+   "m:artifact_ticket": 24,
+   "m:assent": 27,
+   "m:auth_challenge": 27,
+   "m:bearer_session": 18,
+   "m:credential": 14,
+   "m:federation": 12,
+   "m:invocation": 447,
+   "m:log_checkpoint": 12,
+   "m:migration": 12,
+   "m:notary_act": 12,
+   "m:origin_status": 68,
+   "m:owner_command": 9,
+   "s:artifact_ticket": 1346,
+   "s:assent": 1227,
+   "s:auth_challenge": 698,
+   "s:auth_upgrade": 215,
+   "s:bearer_session": 317,
+   "s:cert_entry_proof": 138,
+   "s:chain_obs": 297,
+   "s:commit_edge": 252,
+   "s:contract_assents": 128,
+   "s:credential": 700,
+   "s:federation": 1081,
+   "s:historical_rereg": 9,
+   "s:invocation": 2918,
+   "s:issuer_role": 82,
+   "s:log_checkpoint": 2423,
+   "s:log_fraud": 2119,
+   "s:member_entry_proof": 103,
+   "s:migration": 1441,
+   "s:multi_step_journal": 819,
+   "s:name_resolve": 969,
+   "s:notary_act": 1069,
+   "s:origin_status": 5350,
+   "s:owner_command": 409,
+   "s:release": 272,
+   "s:restart_recovery": 105,
+   "s:seal": 36,
+   "s:session_lifecycle": 1834,
+   "s:set_entry": 151,
+   "s:sibling_rows_replay": 12,
+   "s:single_use_anti_dos": 9,
+   "s:single_use_seal": 63,
+   "s:statement": 843,
+   "s:termination": 377,
+   "s:two_phase_commit": 99,
+   "s:verdict": 126,
+   "t:trace-01-mail-offline-revoke.json": 9,
+   "t:trace-02-guardian-succession-assent.json": 49,
+   "t:trace-03-delegation-pool-single-use.json": 3,
+   "t:trace-04-agent-guardian-intake.json": 12
+  },
+  "types": {
+   "object": 28792
+  }
+ },
+ "chainview.schema.json#ChainViewPrevInput": {
+  "keys": {
+   "sighash_bytes": 9754,
+   "txid": 9754,
+   "vout": 9754,
+   "witness_policy": 9754
+  },
+  "n_paths": 13,
+  "occurrences": 9754,
+  "paths": {
+   "inputs.chain.name_registrations.*.[].updates.[].prev_input": 4,
+   "inputs.chain.names.*.mempool_updates.[].prev_input": 9,
+   "inputs.chain.names.*.updates.[].prev_input": 8775,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].prev_input": 22,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].prev_input": 13,
+   "inputs.steps.[].chain.names.*.mempool_updates.[].prev_input": 2,
+   "inputs.steps.[].chain.names.*.updates.[].prev_input": 904,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.names.*.updates.[].prev_input": 3,
+   "trace-02-guardian-succession-assent.json.chain_state.names.*.updates.[].prev_input": 4,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.names.*.updates.[].prev_input": 6,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*.updates.[].prev_input": 7,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.names.*.updates.[].prev_input": 1,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.names.*.updates.[].prev_input": 4
+  },
+  "runners": {
+   "m:artifact_ticket": 8,
+   "m:assent": 9,
+   "m:auth_challenge": 9,
+   "m:bearer_session": 6,
+   "m:credential": 5,
+   "m:federation": 4,
+   "m:invocation": 149,
+   "m:log_checkpoint": 4,
+   "m:migration": 4,
+   "m:notary_act": 4,
+   "m:origin_status": 23,
+   "m:owner_command": 3,
+   "s:artifact_ticket": 449,
+   "s:assent": 420,
+   "s:auth_challenge": 233,
+   "s:auth_upgrade": 71,
+   "s:bearer_session": 106,
+   "s:cert_entry_proof": 46,
+   "s:chain_obs": 99,
+   "s:commit_edge": 84,
+   "s:contract_assents": 43,
+   "s:credential": 245,
+   "s:federation": 363,
+   "s:historical_rereg": 3,
+   "s:invocation": 981,
+   "s:issuer_role": 30,
+   "s:log_checkpoint": 813,
+   "s:log_fraud": 713,
+   "s:member_entry_proof": 35,
+   "s:migration": 483,
+   "s:multi_step_journal": 291,
+   "s:name_resolve": 336,
+   "s:notary_act": 360,
+   "s:origin_status": 1843,
+   "s:owner_command": 136,
+   "s:release": 91,
+   "s:restart_recovery": 35,
+   "s:seal": 12,
+   "s:session_lifecycle": 615,
+   "s:set_entry": 50,
+   "s:sibling_rows_replay": 4,
+   "s:single_use_anti_dos": 3,
+   "s:single_use_seal": 21,
+   "s:statement": 284,
+   "s:termination": 128,
+   "s:two_phase_commit": 33,
+   "s:verdict": 42,
+   "t:trace-01-mail-offline-revoke.json": 3,
+   "t:trace-02-guardian-succession-assent.json": 17,
+   "t:trace-03-delegation-pool-single-use.json": 1,
+   "t:trace-04-agent-guardian-intake.json": 4
+  },
+  "types": {
+   "object": 9754
+  }
+ },
+ "chainview.schema.json#ChainViewSnapshot": {
+  "keys": {
+   "absent_txids": 4,
+   "best_header_height": 2639,
+   "block_times": 195,
+   "blocks": 2639,
+   "clock_source": 1,
+   "clock_watermark": 2639,
+   "comparison_peers": 2639,
+   "credible_utc_interval": 619,
+   "genesis": 2639,
+   "in_ibd": 2639,
+   "manifests": 1938,
+   "name_registrations": 4,
+   "names": 2639,
+   "network": 2639,
+   "node_reachable": 2639,
+   "now": 2639,
+   "observation_bracket": 2639,
+   "rebracket_tip": 15,
+   "tip_first_sight": 2639,
+   "tip_hash": 2639,
+   "tip_header_time": 2639,
+   "tip_height": 2639,
+   "tip_median_time_past": 2638,
+   "txindex": 2639,
+   "txs": 2639
+  },
+  "n_paths": 10,
+  "occurrences": 2639,
+  "paths": {
+   "inputs.chain": 2355,
+   "inputs.post_restart_steps.[].chain": 7,
+   "inputs.pre_restart_steps.[].chain": 4,
+   "inputs.steps.[].chain": 267,
+   "trace-01-mail-offline-revoke.json.initial_chain_state": 1,
+   "trace-02-guardian-succession-assent.json.chain_state": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state": 1,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state": 1,
+   "trace-04-agent-guardian-intake.json.initial_chain_state": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 2,
+   "m:assent": 3,
+   "m:auth_challenge": 3,
+   "m:bearer_session": 2,
+   "m:credential": 4,
+   "m:federation": 1,
+   "m:invocation": 49,
+   "m:log_checkpoint": 1,
+   "m:migration": 1,
+   "m:notary_act": 1,
+   "m:origin_status": 7,
+   "m:owner_command": 1,
+   "s:artifact_ticket": 73,
+   "s:assent": 122,
+   "s:auth_challenge": 80,
+   "s:auth_upgrade": 26,
+   "s:bearer_session": 34,
+   "s:cert_entry_proof": 15,
+   "s:chain_obs": 34,
+   "s:commit_edge": 28,
+   "s:contract_assents": 13,
+   "s:credential": 60,
+   "s:federation": 95,
+   "s:historical_rereg": 1,
+   "s:invocation": 303,
+   "s:issuer_role": 8,
+   "s:log_checkpoint": 198,
+   "s:log_fraud": 174,
+   "s:member_entry_proof": 11,
+   "s:migration": 106,
+   "s:multi_step_journal": 74,
+   "s:name_resolve": 106,
+   "s:notary_act": 80,
+   "s:origin_status": 426,
+   "s:owner_command": 46,
+   "s:release": 18,
+   "s:restart_recovery": 11,
+   "s:seal": 32,
+   "s:session_lifecycle": 193,
+   "s:set_entry": 19,
+   "s:sibling_rows_replay": 2,
+   "s:single_use_anti_dos": 1,
+   "s:single_use_seal": 16,
+   "s:statement": 89,
+   "s:termination": 39,
+   "s:two_phase_commit": 11,
+   "s:verdict": 14,
+   "t:trace-01-mail-offline-revoke.json": 1,
+   "t:trace-02-guardian-succession-assent.json": 3,
+   "t:trace-03-delegation-pool-single-use.json": 1,
+   "t:trace-04-agent-guardian-intake.json": 1
+  },
+  "types": {
+   "object": 2639
+  }
+ },
+ "chainview.schema.json#ChainViewTipRef": {
+  "keys": {
+   "hash": 5278,
+   "height": 5278
+  },
+  "n_paths": 20,
+  "occurrences": 5278,
+  "paths": {
+   "inputs.chain.observation_bracket.end": 2355,
+   "inputs.chain.observation_bracket.start": 2355,
+   "inputs.post_restart_steps.[].chain.observation_bracket.end": 7,
+   "inputs.post_restart_steps.[].chain.observation_bracket.start": 7,
+   "inputs.pre_restart_steps.[].chain.observation_bracket.end": 4,
+   "inputs.pre_restart_steps.[].chain.observation_bracket.start": 4,
+   "inputs.steps.[].chain.observation_bracket.end": 267,
+   "inputs.steps.[].chain.observation_bracket.start": 267,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.observation_bracket.end": 1,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.observation_bracket.start": 1,
+   "trace-02-guardian-succession-assent.json.chain_state.observation_bracket.end": 1,
+   "trace-02-guardian-succession-assent.json.chain_state.observation_bracket.start": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.observation_bracket.end": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.observation_bracket.start": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.observation_bracket.end": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.observation_bracket.start": 1,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.observation_bracket.end": 1,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.observation_bracket.start": 1,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.observation_bracket.end": 1,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.observation_bracket.start": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 4,
+   "m:assent": 6,
+   "m:auth_challenge": 6,
+   "m:bearer_session": 4,
+   "m:credential": 8,
+   "m:federation": 2,
+   "m:invocation": 98,
+   "m:log_checkpoint": 2,
+   "m:migration": 2,
+   "m:notary_act": 2,
+   "m:origin_status": 14,
+   "m:owner_command": 2,
+   "s:artifact_ticket": 146,
+   "s:assent": 244,
+   "s:auth_challenge": 160,
+   "s:auth_upgrade": 52,
+   "s:bearer_session": 68,
+   "s:cert_entry_proof": 30,
+   "s:chain_obs": 68,
+   "s:commit_edge": 56,
+   "s:contract_assents": 26,
+   "s:credential": 120,
+   "s:federation": 190,
+   "s:historical_rereg": 2,
+   "s:invocation": 606,
+   "s:issuer_role": 16,
+   "s:log_checkpoint": 396,
+   "s:log_fraud": 348,
+   "s:member_entry_proof": 22,
+   "s:migration": 212,
+   "s:multi_step_journal": 148,
+   "s:name_resolve": 212,
+   "s:notary_act": 160,
+   "s:origin_status": 852,
+   "s:owner_command": 92,
+   "s:release": 36,
+   "s:restart_recovery": 22,
+   "s:seal": 64,
+   "s:session_lifecycle": 386,
+   "s:set_entry": 38,
+   "s:sibling_rows_replay": 4,
+   "s:single_use_anti_dos": 2,
+   "s:single_use_seal": 32,
+   "s:statement": 178,
+   "s:termination": 78,
+   "s:two_phase_commit": 22,
+   "s:verdict": 28,
+   "t:trace-01-mail-offline-revoke.json": 2,
+   "t:trace-02-guardian-succession-assent.json": 6,
+   "t:trace-03-delegation-pool-single-use.json": 2,
+   "t:trace-04-agent-guardian-intake.json": 2
+  },
+  "types": {
+   "object": 5278
+  }
+ },
+ "chainview.schema.json#ChainViewTx": {
+  "keys": {
+   "block_hash": 68750,
+   "block_time": 68745,
+   "confirmed_height": 68750,
+   "in_mempool": 4,
+   "inputs": 48801,
+   "mempool": 3,
+   "opreturn_hex": 2,
+   "opreturns": 2,
+   "outputs": 68757,
+   "version": 21439
+  },
+  "n_paths": 10,
+  "occurrences": 68759,
+  "paths": {
+   "inputs.chain.txs.*": 62402,
+   "inputs.post_restart_steps.[].chain.txs.*": 171,
+   "inputs.pre_restart_steps.[].chain.txs.*": 108,
+   "inputs.steps.[].chain.txs.*": 5833,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.txs.*": 17,
+   "trace-02-guardian-succession-assent.json.chain_state.txs.*": 38,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.txs.*": 56,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.txs.*": 74,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.txs.*": 22,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.txs.*": 38
+  },
+  "runners": {
+   "m:artifact_ticket": 52,
+   "m:assent": 105,
+   "m:auth_challenge": 57,
+   "m:bearer_session": 38,
+   "m:credential": 34,
+   "m:federation": 25,
+   "m:invocation": 1002,
+   "m:log_checkpoint": 26,
+   "m:migration": 23,
+   "m:notary_act": 28,
+   "m:origin_status": 273,
+   "m:owner_command": 19,
+   "s:artifact_ticket": 4302,
+   "s:assent": 3909,
+   "s:auth_challenge": 1523,
+   "s:auth_upgrade": 496,
+   "s:bearer_session": 731,
+   "s:cert_entry_proof": 291,
+   "s:chain_obs": 387,
+   "s:commit_edge": 551,
+   "s:contract_assents": 403,
+   "s:credential": 1511,
+   "s:federation": 2170,
+   "s:historical_rereg": 12,
+   "s:invocation": 6513,
+   "s:issuer_role": 119,
+   "s:log_checkpoint": 5216,
+   "s:log_fraud": 4775,
+   "s:member_entry_proof": 238,
+   "s:migration": 2423,
+   "s:multi_step_journal": 1798,
+   "s:name_resolve": 1580,
+   "s:notary_act": 2092,
+   "s:origin_status": 15500,
+   "s:owner_command": 883,
+   "s:release": 683,
+   "s:restart_recovery": 279,
+   "s:seal": 124,
+   "s:session_lifecycle": 4035,
+   "s:set_entry": 370,
+   "s:sibling_rows_replay": 32,
+   "s:single_use_anti_dos": 20,
+   "s:single_use_seal": 163,
+   "s:statement": 1940,
+   "s:termination": 1181,
+   "s:two_phase_commit": 192,
+   "s:verdict": 390,
+   "t:trace-01-mail-offline-revoke.json": 17,
+   "t:trace-02-guardian-succession-assent.json": 168,
+   "t:trace-03-delegation-pool-single-use.json": 22,
+   "t:trace-04-agent-guardian-intake.json": 38
+  },
+  "types": {
+   "object": 68759
+  }
+ },
+ "common.schema.json#ActionStr": {
+  "keys": {},
+  "n_paths": 7,
+  "occurrences": 5812,
+  "paths": {
+   "inputs.chain.manifests.*.service.actions.[]": 5008,
+   "inputs.journal.initial_entries.[].body.action": 5,
+   "inputs.journal.receipt_store.*.payload.action": 1,
+   "inputs.post_restart_steps.[].chain.manifests.*.service.actions.[]": 18,
+   "inputs.pre_restart_steps.[].chain.manifests.*.service.actions.[]": 9,
+   "inputs.steps.[].chain.manifests.*.service.actions.[]": 768,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.service.actions.[]": 3
+  },
+  "runners": {
+   "m:artifact_ticket": 6,
+   "m:auth_challenge": 9,
+   "m:bearer_session": 6,
+   "m:federation": 3,
+   "m:invocation": 142,
+   "m:log_checkpoint": 3,
+   "m:migration": 6,
+   "m:notary_act": 3,
+   "m:owner_command": 3,
+   "s:artifact_ticket": 219,
+   "s:assent": 84,
+   "s:auth_challenge": 228,
+   "s:auth_upgrade": 66,
+   "s:bearer_session": 102,
+   "s:cert_entry_proof": 45,
+   "s:chain_obs": 99,
+   "s:commit_edge": 84,
+   "s:contract_assents": 27,
+   "s:credential": 114,
+   "s:federation": 276,
+   "s:invocation": 854,
+   "s:issuer_role": 18,
+   "s:log_checkpoint": 594,
+   "s:log_fraud": 510,
+   "s:member_entry_proof": 30,
+   "s:migration": 325,
+   "s:multi_step_journal": 189,
+   "s:name_resolve": 267,
+   "s:notary_act": 237,
+   "s:owner_command": 126,
+   "s:release": 54,
+   "s:restart_recovery": 27,
+   "s:seal": 15,
+   "s:session_lifecycle": 579,
+   "s:set_entry": 39,
+   "s:sibling_rows_replay": 3,
+   "s:single_use_anti_dos": 3,
+   "s:single_use_seal": 18,
+   "s:statement": 231,
+   "s:termination": 90,
+   "s:two_phase_commit": 33,
+   "s:verdict": 42,
+   "t:trace-01-mail-offline-revoke.json": 3
+  },
+  "types": {
+   "string": 5812
+  }
+ },
+ "common.schema.json#ActorRegistrationPin": {
+  "keys": {
+   "name": 3,
+   "registration": 3
+  },
+  "n_paths": 1,
+  "occurrences": 3,
+  "paths": {
+   "inputs.executor_cfg.mailbox_bindings.*": 3
+  },
+  "runners": {
+   "s:invocation": 2,
+   "s:session_lifecycle": 1
+  },
+  "types": {
+   "object": 3
+  }
+ },
+ "common.schema.json#BranchKeySpec": {
+  "keys": {},
+  "n_paths": 2,
+  "occurrences": 2,
+  "paths": {
+   "inputs.expected_cursor.owner_policy.keys.a": 1,
+   "inputs.expected_cursor.owner_policy.keys.b": 1
+  },
+  "runners": {
+   "s:tier2_name_history": 2
+  },
+  "types": {
+   "string": 2
+  }
+ },
+ "common.schema.json#CompressedPubkey66": {
+  "keys": {},
+  "n_paths": 102,
+  "occurrences": 35760,
+  "paths": {
+   "inputs.chain.manifests.*.providers.[].provider.owner_policy.pk": 1676,
+   "inputs.chain.names.*.mempool_updates.[].owner_policy.pk": 9,
+   "inputs.chain.names.*.updates.[].owner_policy.pk": 16194,
+   "inputs.chain.names.*.updates.[].owner_policy.pks.[]": 2824,
+   "inputs.chain.names.*.updates.[].prev_input.witness_policy.pk": 8214,
+   "inputs.chain.names.*.updates.[].prev_input.witness_policy.pks.[]": 1600,
+   "inputs.executor_cfg.mailbox_bindings.*.owner_policy.pk": 478,
+   "inputs.executor_cfg.mailbox_bindings.*.owner_policy.pks.[]": 12,
+   "inputs.executor_cfg.pin.owner_policy.pk": 416,
+   "inputs.executor_cfg.station_slot_bindings.*.[].owner_policy.pk": 143,
+   "inputs.expected_cursor.owner_policy.pk": 40,
+   "inputs.journal.initial_entries.[].body.handover_next_policy.pk": 74,
+   "inputs.journal.initial_entries.[].body.next_log_policy.pk": 62,
+   "inputs.journal.log_heads.*.next_log_policy.pk": 24,
+   "inputs.local_executor_pin.owner_policy.pk": 102,
+   "inputs.log_ctx.checkpoint.payload.issuer.owner_policy.pk": 62,
+   "inputs.log_ctx.checkpoint.payload.next_log_policy.pk": 58,
+   "inputs.log_ctx.head_checkpoint.payload.issuer.owner_policy.pk": 53,
+   "inputs.log_ctx.head_checkpoint.payload.next_log_policy.pk": 41,
+   "inputs.log_ctx.state_record.payload.issuer.owner_policy.pk": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.issuer.owner_policy.pk": 12,
+   "inputs.member_pin.owner_policy.pk": 11,
+   "inputs.policy.trust_root_pin.owner_policy.pk": 82,
+   "inputs.policy.trust_root_pin.owner_policy.pks.[]": 12,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].owner_policy.pk": 42,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].prev_input.witness_policy.pk": 21,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].owner_policy.pk": 24,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].prev_input.witness_policy.pk": 12,
+   "inputs.steps.[].chain.manifests.*.providers.[].provider.owner_policy.pk": 258,
+   "inputs.steps.[].chain.names.*.updates.[].owner_policy.pk": 1716,
+   "inputs.steps.[].chain.names.*.updates.[].owner_policy.pks.[]": 87,
+   "inputs.steps.[].chain.names.*.updates.[].prev_input.witness_policy.pk": 889,
+   "inputs.steps.[].chain.names.*.updates.[].prev_input.witness_policy.pks.[]": 45,
+   "inputs.steps.[].executor_cfg.mailbox_bindings.*.owner_policy.pk": 29,
+   "inputs.steps.[].executor_cfg.pin.owner_policy.pk": 29,
+   "inputs.trust_root_pin.owner_policy.pk": 74,
+   "inputs.trusted_epoch_anchor.handover_next_policy.pk": 40,
+   "inputs.trusted_epoch_anchor.next_log_policy.pk": 18,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.names.*.updates.[].owner_policy.pks.[]": 15,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*.updates.[].owner_policy.pks.[]": 15
+  },
+  "runners": {
+   "m:artifact_ticket": 26,
+   "m:assent": 45,
+   "m:auth_challenge": 30,
+   "m:bearer_session": 20,
+   "m:credential": 14,
+   "m:federation": 15,
+   "m:invocation": 597,
+   "m:log_checkpoint": 13,
+   "m:migration": 14,
+   "m:notary_act": 18,
+   "m:origin_status": 120,
+   "m:owner_command": 10,
+   "s:artifact_ticket": 1441,
+   "s:assent": 1797,
+   "s:auth_challenge": 788,
+   "s:auth_upgrade": 251,
+   "s:bearer_session": 427,
+   "s:cert_entry_proof": 153,
+   "s:chain_obs": 330,
+   "s:commit_edge": 344,
+   "s:contract_assents": 183,
+   "s:credential": 849,
+   "s:federation": 1301,
+   "s:historical_rereg": 11,
+   "s:invocation": 3970,
+   "s:issuer_role": 94,
+   "s:log_checkpoint": 2795,
+   "s:log_fraud": 2300,
+   "s:member_entry_proof": 138,
+   "s:migration": 1693,
+   "s:multi_step_journal": 1002,
+   "s:name_resolve": 1030,
+   "s:notary_act": 1366,
+   "s:origin_status": 7104,
+   "s:owner_command": 519,
+   "s:release": 318,
+   "s:restart_recovery": 130,
+   "s:seal": 41,
+   "s:session_lifecycle": 2232,
+   "s:set_entry": 192,
+   "s:sibling_rows_replay": 16,
+   "s:single_use_anti_dos": 12,
+   "s:single_use_seal": 69,
+   "s:statement": 1037,
+   "s:termination": 465,
+   "s:tier2_name_history": 53,
+   "s:two_phase_commit": 132,
+   "s:verdict": 140,
+   "t:trace-01-mail-offline-revoke.json": 10,
+   "t:trace-02-guardian-succession-assent.json": 87,
+   "t:trace-03-delegation-pool-single-use.json": 3,
+   "t:trace-04-agent-guardian-intake.json": 15
+  },
+  "types": {
+   "string": 35760
+  }
+ },
+ "common.schema.json#Hex64": {
+  "keys": {},
+  "n_paths": 456,
+  "occurrences": 255837,
+  "paths": {
+   "inputs.chain.comparison_peers.[].hash_at_tip": 2354,
+   "inputs.chain.genesis": 2355,
+   "inputs.chain.manifests.*.providers.[].provider.registration.txid": 1678,
+   "inputs.chain.manifests.*.service.tls_spki_sha256": 1664,
+   "inputs.chain.manifests.*.sets.auth.sha256": 1855,
+   "inputs.chain.names.*.registration.txid": 8385,
+   "inputs.chain.names.*.updates.[].block_hash": 17156,
+   "inputs.chain.names.*.updates.[].prev_input.txid": 8775,
+   "inputs.chain.names.*.updates.[].txid": 17156,
+   "inputs.chain.observation_bracket.end.hash": 2355,
+   "inputs.chain.observation_bracket.start.hash": 2355,
+   "inputs.chain.tip_hash": 2355,
+   "inputs.chain.txs.*.block_hash": 62396,
+   "inputs.chain.txs.*.inputs.[].prev_txid": 45117,
+   "inputs.chain.txs.*.outputs.*.spent_by_txid": 44707,
+   "inputs.checkpoint_txid": 199,
+   "inputs.executor_cfg.key": 501,
+   "inputs.executor_cfg.mailbox_bindings.*.registration.txid": 485,
+   "inputs.executor_cfg.pin.registration.txid": 418,
+   "inputs.journal.initial_entries.[].journal_id": 194,
+   "inputs.journal.journal_id": 1068,
+   "inputs.origin_bundle.majority_salt_hex": 380,
+   "inputs.origin_bundle.name_binding_txid": 571,
+   "inputs.origin_bundle.origin_anchor_txid": 573,
+   "inputs.steps.[].chain.comparison_peers.[].hash_at_tip": 267,
+   "inputs.steps.[].chain.genesis": 267,
+   "inputs.steps.[].chain.manifests.*.providers.[].provider.registration.txid": 258,
+   "inputs.steps.[].chain.manifests.*.service.tls_spki_sha256": 256,
+   "inputs.steps.[].chain.manifests.*.sets.auth.sha256": 290,
+   "inputs.steps.[].chain.names.*.registration.txid": 841,
+   "inputs.steps.[].chain.names.*.updates.[].block_hash": 1745,
+   "inputs.steps.[].chain.names.*.updates.[].prev_input.txid": 904,
+   "inputs.steps.[].chain.names.*.updates.[].txid": 1745,
+   "inputs.steps.[].chain.observation_bracket.end.hash": 267,
+   "inputs.steps.[].chain.observation_bracket.start.hash": 267,
+   "inputs.steps.[].chain.tip_hash": 267,
+   "inputs.steps.[].chain.txs.*.block_hash": 5832,
+   "inputs.steps.[].chain.txs.*.inputs.[].prev_txid": 4157,
+   "inputs.steps.[].chain.txs.*.outputs.*.spent_by_txid": 4163,
+   "inputs.trusted_origin_issuer_pins.[].registration.txid": 633
+  },
+  "runners": {
+   "m:artifact_ticket": 192,
+   "m:assent": 336,
+   "m:auth_challenge": 222,
+   "m:bearer_session": 149,
+   "m:credential": 128,
+   "m:federation": 100,
+   "m:invocation": 3981,
+   "m:log_checkpoint": 99,
+   "m:migration": 92,
+   "m:notary_act": 127,
+   "m:origin_status": 876,
+   "m:owner_command": 73,
+   "s:artifact_ticket": 14093,
+   "s:assent": 12917,
+   "s:auth_challenge": 5812,
+   "s:auth_upgrade": 1866,
+   "s:bearer_session": 2907,
+   "s:cert_entry_proof": 1116,
+   "s:chain_obs": 1822,
+   "s:commit_edge": 2204,
+   "s:continuity": 36,
+   "s:contract_assents": 1321,
+   "s:credential": 5682,
+   "s:federation": 8452,
+   "s:historical_rereg": 56,
+   "s:init_verifier": 7,
+   "s:invocation": 25417,
+   "s:issuer_role": 505,
+   "s:journal_cas_fence": 68,
+   "s:journal_entry_wire": 9,
+   "s:log_checkpoint": 21867,
+   "s:log_fraud": 18119,
+   "s:member_entry_proof": 887,
+   "s:migration": 9812,
+   "s:multi_step_journal": 6719,
+   "s:name_resolve": 6526,
+   "s:notary_act": 9302,
+   "s:origin_status": 52631,
+   "s:owner_command": 3414,
+   "s:release": 2539,
+   "s:replay_journal_tamper": 14,
+   "s:restart_recovery": 1001,
+   "s:seal": 527,
+   "s:session_lifecycle": 15400,
+   "s:set_entry": 1376,
+   "s:sibling_rows_replay": 130,
+   "s:single_use_anti_dos": 82,
+   "s:single_use_seal": 664,
+   "s:statement": 7146,
+   "s:termination": 3952,
+   "s:tier2_name_history": 169,
+   "s:two_phase_commit": 799,
+   "s:verdict": 1306,
+   "t:trace-01-mail-offline-revoke.json": 68,
+   "t:trace-02-guardian-succession-assent.json": 537,
+   "t:trace-03-delegation-pool-single-use.json": 67,
+   "t:trace-04-agent-guardian-intake.json": 118
+  },
+  "types": {
+   "string": 255835
+  }
+ },
+ "common.schema.json#HttpsUri": {
+  "keys": {},
+  "n_paths": 5,
+  "occurrences": 1944,
+  "paths": {
+   "inputs.chain.manifests.*.service.endpoint": 1678,
+   "inputs.post_restart_steps.[].chain.manifests.*.service.endpoint": 6,
+   "inputs.pre_restart_steps.[].chain.manifests.*.service.endpoint": 3,
+   "inputs.steps.[].chain.manifests.*.service.endpoint": 256,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.service.endpoint": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 2,
+   "m:auth_challenge": 3,
+   "m:bearer_session": 2,
+   "m:federation": 1,
+   "m:invocation": 47,
+   "m:log_checkpoint": 1,
+   "m:migration": 2,
+   "m:notary_act": 1,
+   "m:owner_command": 1,
+   "s:artifact_ticket": 73,
+   "s:assent": 28,
+   "s:auth_challenge": 76,
+   "s:auth_upgrade": 22,
+   "s:bearer_session": 34,
+   "s:cert_entry_proof": 15,
+   "s:chain_obs": 33,
+   "s:commit_edge": 28,
+   "s:contract_assents": 9,
+   "s:credential": 38,
+   "s:federation": 92,
+   "s:invocation": 283,
+   "s:issuer_role": 6,
+   "s:log_checkpoint": 198,
+   "s:log_fraud": 170,
+   "s:member_entry_proof": 10,
+   "s:migration": 117,
+   "s:multi_step_journal": 63,
+   "s:name_resolve": 89,
+   "s:notary_act": 79,
+   "s:owner_command": 42,
+   "s:release": 18,
+   "s:restart_recovery": 9,
+   "s:seal": 5,
+   "s:session_lifecycle": 193,
+   "s:set_entry": 13,
+   "s:sibling_rows_replay": 1,
+   "s:single_use_anti_dos": 1,
+   "s:single_use_seal": 6,
+   "s:statement": 77,
+   "s:termination": 30,
+   "s:two_phase_commit": 11,
+   "s:verdict": 14,
+   "t:trace-01-mail-offline-revoke.json": 1
+  },
+  "types": {
+   "string": 1944
+  }
+ },
+ "common.schema.json#NamePin": {
+  "keys": {
+   "name": 3332,
+   "owner_policy": 3332,
+   "registration": 3332
+  },
+  "n_paths": 18,
+  "occurrences": 3332,
+  "paths": {
+   "inputs.allowed_notaries.[]": 1,
+   "inputs.chain.manifests.*.providers.[].provider": 1678,
+   "inputs.executor_cfg.mailbox_bindings.*": 482,
+   "inputs.executor_cfg.pin": 418,
+   "inputs.executor_cfg.station_slot_bindings.*.[]": 143,
+   "inputs.local_executor_pin": 103,
+   "inputs.member_pin": 11,
+   "inputs.policy.trust_root_pin": 86,
+   "inputs.post_restart_steps.[].chain.manifests.*.providers.[].provider": 6,
+   "inputs.pre_restart_steps.[].chain.manifests.*.providers.[].provider": 3,
+   "inputs.steps.[].chain.manifests.*.providers.[].provider": 258,
+   "inputs.steps.[].executor_cfg.mailbox_bindings.*": 29,
+   "inputs.steps.[].executor_cfg.pin": 29,
+   "inputs.steps.[].local_executor_pin": 2,
+   "inputs.steps.[].policy.trust_root_pin": 2,
+   "inputs.steps.[].trust_root_pin": 5,
+   "inputs.trust_root_pin": 75,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.providers.[].provider": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 2,
+   "m:auth_challenge": 3,
+   "m:bearer_session": 2,
+   "m:federation": 3,
+   "m:invocation": 150,
+   "m:log_checkpoint": 1,
+   "m:migration": 2,
+   "m:notary_act": 1,
+   "m:owner_command": 1,
+   "s:artifact_ticket": 73,
+   "s:assent": 28,
+   "s:auth_challenge": 76,
+   "s:auth_upgrade": 22,
+   "s:bearer_session": 94,
+   "s:cert_entry_proof": 15,
+   "s:chain_obs": 33,
+   "s:commit_edge": 92,
+   "s:contract_assents": 9,
+   "s:credential": 38,
+   "s:federation": 178,
+   "s:invocation": 909,
+   "s:issuer_role": 6,
+   "s:log_checkpoint": 198,
+   "s:log_fraud": 170,
+   "s:member_entry_proof": 21,
+   "s:migration": 208,
+   "s:multi_step_journal": 116,
+   "s:name_resolve": 89,
+   "s:notary_act": 80,
+   "s:owner_command": 90,
+   "s:release": 18,
+   "s:restart_recovery": 13,
+   "s:seal": 5,
+   "s:session_lifecycle": 374,
+   "s:set_entry": 13,
+   "s:sibling_rows_replay": 4,
+   "s:single_use_anti_dos": 3,
+   "s:single_use_seal": 6,
+   "s:statement": 108,
+   "s:termination": 30,
+   "s:two_phase_commit": 33,
+   "s:verdict": 14,
+   "t:trace-01-mail-offline-revoke.json": 1
+  },
+  "types": {
+   "object": 3332
+  }
+ },
+ "common.schema.json#NameStr": {
+  "keys": {},
+  "n_paths": 53,
+  "occurrences": 11173,
+  "paths": {
+   "inputs.chain.manifests.*.owner": 5310,
+   "inputs.chain.manifests.*.providers.[].provider.name": 1678,
+   "inputs.executor_cfg.mailbox_bindings.*.name": 485,
+   "inputs.executor_cfg.name": 501,
+   "inputs.executor_cfg.pin.name": 418,
+   "inputs.executor_cfg.station_slot_bindings.*.[].name": 143,
+   "inputs.expected_cursor.name": 42,
+   "inputs.issuer_pin.name": 8,
+   "inputs.journal.closures.*.subject.name": 8,
+   "inputs.journal.initial_entries.[].body.holder_name": 10,
+   "inputs.journal.initial_entries.[].body.issuer_name": 141,
+   "inputs.journal.initial_entries.[].body.source_name": 10,
+   "inputs.journal.initial_entries.[].body.subject.name": 9,
+   "inputs.journal.log_heads.*.issuer_name": 38,
+   "inputs.journal.manifest_heads.[].name": 6,
+   "inputs.local_executor_pin.name": 103,
+   "inputs.log_ctx.checkpoint.payload.issuer.name": 62,
+   "inputs.log_ctx.head_checkpoint.payload.issuer.name": 53,
+   "inputs.log_ctx.state_record.payload.issuer.name": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.issuer.name": 12,
+   "inputs.member_pin.name": 11,
+   "inputs.operator_name": 11,
+   "inputs.owner_name": 19,
+   "inputs.policy.expected_target_executor": 2,
+   "inputs.policy.local_executor.name": 5,
+   "inputs.policy.trust_root_pin.name": 86,
+   "inputs.post_restart_steps.[].chain.manifests.*.owner": 18,
+   "inputs.post_restart_steps.[].chain.manifests.*.providers.[].provider.name": 6,
+   "inputs.pre_restart_steps.[].chain.manifests.*.owner": 9,
+   "inputs.pre_restart_steps.[].chain.manifests.*.providers.[].provider.name": 3,
+   "inputs.steps.[].chain.manifests.*.owner": 804,
+   "inputs.steps.[].chain.manifests.*.providers.[].provider.name": 258,
+   "inputs.steps.[].executor_cfg.mailbox_bindings.*.name": 29,
+   "inputs.steps.[].executor_cfg.name": 29,
+   "inputs.steps.[].executor_cfg.pin.name": 29,
+   "inputs.steps.[].trust_root_pin.name": 5,
+   "inputs.trust_root_pin.name": 75,
+   "inputs.trusted_epoch_anchor.issuer_name": 61,
+   "inputs.trusted_origin_issuer_pins.[].name": 633,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.owner": 3
+  },
+  "runners": {
+   "m:artifact_ticket": 8,
+   "m:assent": 3,
+   "m:auth_challenge": 12,
+   "m:bearer_session": 8,
+   "m:federation": 8,
+   "m:invocation": 342,
+   "m:log_checkpoint": 4,
+   "m:migration": 6,
+   "m:notary_act": 7,
+   "m:origin_status": 7,
+   "m:owner_command": 4,
+   "s:artifact_ticket": 314,
+   "s:assent": 212,
+   "s:auth_challenge": 367,
+   "s:auth_upgrade": 112,
+   "s:bearer_session": 225,
+   "s:cert_entry_proof": 84,
+   "s:chain_obs": 132,
+   "s:commit_edge": 204,
+   "s:contract_assents": 40,
+   "s:credential": 186,
+   "s:federation": 474,
+   "s:historical_rereg": 1,
+   "s:invocation": 2111,
+   "s:issuer_role": 32,
+   "s:log_checkpoint": 983,
+   "s:log_fraud": 699,
+   "s:member_entry_proof": 82,
+   "s:migration": 565,
+   "s:multi_step_journal": 351,
+   "s:name_resolve": 360,
+   "s:notary_act": 448,
+   "s:origin_status": 443,
+   "s:owner_command": 266,
+   "s:release": 88,
+   "s:restart_recovery": 44,
+   "s:seal": 20,
+   "s:session_lifecycle": 1060,
+   "s:set_entry": 99,
+   "s:sibling_rows_replay": 9,
+   "s:single_use_anti_dos": 7,
+   "s:single_use_seal": 24,
+   "s:statement": 411,
+   "s:termination": 131,
+   "s:tier2_name_history": 43,
+   "s:two_phase_commit": 77,
+   "s:verdict": 56,
+   "t:trace-01-mail-offline-revoke.json": 4
+  },
+  "types": {
+   "string": 11173
+  }
+ },
+ "common.schema.json#Network": {
+  "keys": {},
+  "n_paths": 26,
+  "occurrences": 9039,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.payload.network": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.payload.network": 1,
+   "inputs.chain.manifests.*.network": 5310,
+   "inputs.chain.network": 2355,
+   "inputs.chain_scope.0": 3,
+   "inputs.journal.chain_scope.0": 93,
+   "inputs.journal.receipt_store.*.payload.network": 1,
+   "inputs.log_ctx.checkpoint.payload.network": 62,
+   "inputs.log_ctx.head_checkpoint.payload.network": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.payload.network": 1,
+   "inputs.log_ctx.state_record.payload.network": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.network": 12,
+   "inputs.pinned_network": 4,
+   "inputs.post_restart_steps.[].chain.manifests.*.network": 18,
+   "inputs.post_restart_steps.[].chain.network": 7,
+   "inputs.pre_restart_steps.[].chain.manifests.*.network": 9,
+   "inputs.pre_restart_steps.[].chain.network": 4,
+   "inputs.steps.[].chain.manifests.*.network": 804,
+   "inputs.steps.[].chain.network": 267,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.network": 3,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.network": 1,
+   "trace-02-guardian-succession-assent.json.chain_state.network": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.network": 1,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.network": 1,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.network": 1,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.network": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 8,
+   "m:assent": 3,
+   "m:auth_challenge": 12,
+   "m:bearer_session": 8,
+   "m:credential": 4,
+   "m:federation": 5,
+   "m:invocation": 191,
+   "m:log_checkpoint": 4,
+   "m:migration": 5,
+   "m:notary_act": 7,
+   "m:origin_status": 7,
+   "m:owner_command": 4,
+   "s:artifact_ticket": 299,
+   "s:assent": 208,
+   "s:auth_challenge": 370,
+   "s:auth_upgrade": 115,
+   "s:bearer_session": 139,
+   "s:cert_entry_proof": 84,
+   "s:chain_obs": 133,
+   "s:commit_edge": 112,
+   "s:contract_assents": 40,
+   "s:credential": 195,
+   "s:federation": 377,
+   "s:historical_rereg": 2,
+   "s:invocation": 1185,
+   "s:issuer_role": 26,
+   "s:journal_cas_fence": 2,
+   "s:log_checkpoint": 840,
+   "s:log_fraud": 688,
+   "s:member_entry_proof": 60,
+   "s:migration": 440,
+   "s:multi_step_journal": 288,
+   "s:name_resolve": 377,
+   "s:notary_act": 441,
+   "s:origin_status": 427,
+   "s:owner_command": 221,
+   "s:release": 88,
+   "s:replay_journal_tamper": 1,
+   "s:restart_recovery": 38,
+   "s:seal": 48,
+   "s:session_lifecycle": 791,
+   "s:set_entry": 84,
+   "s:sibling_rows_replay": 5,
+   "s:single_use_anti_dos": 4,
+   "s:single_use_seal": 34,
+   "s:statement": 379,
+   "s:termination": 131,
+   "s:two_phase_commit": 44,
+   "s:verdict": 56,
+   "t:trace-01-mail-offline-revoke.json": 4,
+   "t:trace-02-guardian-succession-assent.json": 3,
+   "t:trace-03-delegation-pool-single-use.json": 1,
+   "t:trace-04-agent-guardian-intake.json": 1
+  },
+  "types": {
+   "string": 9039
+  }
+ },
+ "common.schema.json#Outpoint": {
+  "keys": {
+   "txid": 14247,
+   "vout": 14247
+  },
+  "n_paths": 72,
+  "occurrences": 14247,
+  "paths": {
+   "inputs.chain.manifests.*.providers.[].provider.registration": 1678,
+   "inputs.chain.names.*.registration": 8385,
+   "inputs.executor_cfg.mailbox_bindings.*.registration": 485,
+   "inputs.executor_cfg.pin.registration": 418,
+   "inputs.executor_cfg.station_slot_bindings.*.[].registration": 143,
+   "inputs.expected_cursor.registration": 42,
+   "inputs.expected_registration": 16,
+   "inputs.issuer_pin.registration": 8,
+   "inputs.journal.closures.*.subject.registration": 8,
+   "inputs.journal.initial_entries.[].body.handover_next_outpoint": 74,
+   "inputs.journal.initial_entries.[].body.issuer_registration": 141,
+   "inputs.journal.initial_entries.[].body.next_log_outpoint": 62,
+   "inputs.journal.initial_entries.[].body.subject.registration": 9,
+   "inputs.journal.log_heads.*.handover_next_outpoint": 7,
+   "inputs.journal.log_heads.*.issuer_registration": 38,
+   "inputs.journal.log_heads.*.next_log_outpoint": 24,
+   "inputs.local_executor_pin.registration": 103,
+   "inputs.log_ctx.checkpoint.payload.genesis_seal_outpoint": 62,
+   "inputs.log_ctx.checkpoint.payload.issuer.registration": 62,
+   "inputs.log_ctx.checkpoint.payload.prev_log_outpoint": 62,
+   "inputs.log_ctx.head_checkpoint.payload.genesis_seal_outpoint": 53,
+   "inputs.log_ctx.head_checkpoint.payload.issuer.registration": 53,
+   "inputs.log_ctx.head_checkpoint.payload.prev_log_outpoint": 53,
+   "inputs.log_ctx.state_record.payload.issuer.registration": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.genesis_seal_outpoint": 12,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.issuer.registration": 12,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.prev_log_outpoint": 12,
+   "inputs.member_pin.registration": 11,
+   "inputs.policy.trust_root_pin.registration": 86,
+   "inputs.post_restart_steps.[].chain.names.*.registration": 22,
+   "inputs.pre_restart_steps.[].chain.names.*.registration": 13,
+   "inputs.steps.[].chain.manifests.*.providers.[].provider.registration": 258,
+   "inputs.steps.[].chain.names.*.registration": 841,
+   "inputs.steps.[].executor_cfg.mailbox_bindings.*.registration": 29,
+   "inputs.steps.[].executor_cfg.pin.registration": 29,
+   "inputs.steps.[].expected_registration": 10,
+   "inputs.trust_root_pin.registration": 75,
+   "inputs.trusted_epoch_anchor.genesis_seal_outpoint": 61,
+   "inputs.trusted_epoch_anchor.issuer_registration": 61,
+   "inputs.trusted_origin_issuer_pins.[].registration": 633
+  },
+  "runners": {
+   "m:artifact_ticket": 10,
+   "m:assent": 12,
+   "m:auth_challenge": 12,
+   "m:bearer_session": 8,
+   "m:credential": 4,
+   "m:federation": 7,
+   "m:invocation": 299,
+   "m:log_checkpoint": 5,
+   "m:migration": 6,
+   "m:notary_act": 12,
+   "m:origin_status": 29,
+   "m:owner_command": 4,
+   "s:artifact_ticket": 565,
+   "s:assent": 516,
+   "s:auth_challenge": 309,
+   "s:auth_upgrade": 96,
+   "s:bearer_session": 201,
+   "s:cert_entry_proof": 61,
+   "s:chain_obs": 132,
+   "s:commit_edge": 176,
+   "s:contract_assents": 55,
+   "s:credential": 307,
+   "s:federation": 543,
+   "s:historical_rereg": 5,
+   "s:invocation": 1894,
+   "s:issuer_role": 36,
+   "s:log_checkpoint": 1363,
+   "s:log_fraud": 898,
+   "s:member_entry_proof": 56,
+   "s:migration": 691,
+   "s:multi_step_journal": 370,
+   "s:name_resolve": 402,
+   "s:notary_act": 769,
+   "s:origin_status": 2110,
+   "s:owner_command": 228,
+   "s:release": 152,
+   "s:restart_recovery": 49,
+   "s:seal": 17,
+   "s:session_lifecycle": 982,
+   "s:set_entry": 66,
+   "s:sibling_rows_replay": 8,
+   "s:single_use_anti_dos": 6,
+   "s:single_use_seal": 27,
+   "s:statement": 397,
+   "s:termination": 161,
+   "s:tier2_name_history": 45,
+   "s:two_phase_commit": 66,
+   "s:verdict": 56,
+   "t:trace-01-mail-offline-revoke.json": 4,
+   "t:trace-02-guardian-succession-assent.json": 15,
+   "t:trace-03-delegation-pool-single-use.json": 1,
+   "t:trace-04-agent-guardian-intake.json": 4
+  },
+  "types": {
+   "object": 14247
+  }
+ },
+ "common.schema.json#OwnerScriptPolicy": {
+  "keys": {
+   "keys": 1,
+   "kind": 3548,
+   "m": 17,
+   "pk": 3530,
+   "pks": 17,
+   "template": 1
+  },
+  "n_paths": 33,
+  "occurrences": 3548,
+  "paths": {
+   "inputs.allowed_notaries.[].owner_policy": 1,
+   "inputs.bundle.notary_log_ctx.checkpoint.payload.issuer.owner_policy": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.payload.issuer.owner_policy": 1,
+   "inputs.chain.manifests.*.providers.[].provider.owner_policy": 1678,
+   "inputs.executor_cfg.mailbox_bindings.*.owner_policy": 482,
+   "inputs.executor_cfg.pin.owner_policy": 418,
+   "inputs.executor_cfg.station_slot_bindings.*.[].owner_policy": 143,
+   "inputs.expect_final_owner_policy": 3,
+   "inputs.expect_next_cursor.owner_policy": 1,
+   "inputs.expect_next_cursor_owner_policy": 3,
+   "inputs.expected_cursor.owner_policy": 42,
+   "inputs.issuer_pin.owner_policy": 8,
+   "inputs.journal.sessions.*.opener_auth_seal.script_policy": 2,
+   "inputs.local_executor_pin.owner_policy": 103,
+   "inputs.log_ctx.checkpoint.payload.issuer.owner_policy": 62,
+   "inputs.log_ctx.head_checkpoint.payload.issuer.owner_policy": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.payload.issuer.owner_policy": 1,
+   "inputs.log_ctx.state_record.payload.issuer.owner_policy": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.issuer.owner_policy": 12,
+   "inputs.member_pin.owner_policy": 11,
+   "inputs.new_owner_policy": 1,
+   "inputs.old_owner_policy": 1,
+   "inputs.policy.trust_root_pin.owner_policy": 86,
+   "inputs.post_restart_steps.[].chain.manifests.*.providers.[].provider.owner_policy": 6,
+   "inputs.pre_restart_steps.[].chain.manifests.*.providers.[].provider.owner_policy": 3,
+   "inputs.steps.[].chain.manifests.*.providers.[].provider.owner_policy": 258,
+   "inputs.steps.[].executor_cfg.mailbox_bindings.*.owner_policy": 29,
+   "inputs.steps.[].executor_cfg.pin.owner_policy": 29,
+   "inputs.steps.[].local_executor_pin.owner_policy": 2,
+   "inputs.steps.[].policy.trust_root_pin.owner_policy": 2,
+   "inputs.steps.[].trust_root_pin.owner_policy": 5,
+   "inputs.trust_root_pin.owner_policy": 75,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.providers.[].provider.owner_policy": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 2,
+   "m:auth_challenge": 3,
+   "m:bearer_session": 2,
+   "m:federation": 3,
+   "m:invocation": 150,
+   "m:log_checkpoint": 1,
+   "m:migration": 2,
+   "m:notary_act": 4,
+   "m:owner_command": 1,
+   "s:artifact_ticket": 73,
+   "s:assent": 28,
+   "s:auth_challenge": 76,
+   "s:auth_upgrade": 22,
+   "s:bearer_session": 96,
+   "s:cert_entry_proof": 15,
+   "s:chain_obs": 33,
+   "s:commit_edge": 92,
+   "s:contract_assents": 9,
+   "s:credential": 55,
+   "s:federation": 178,
+   "s:historical_rereg": 2,
+   "s:invocation": 911,
+   "s:issuer_role": 14,
+   "s:log_checkpoint": 198,
+   "s:log_fraud": 170,
+   "s:member_entry_proof": 21,
+   "s:migration": 208,
+   "s:multi_step_journal": 116,
+   "s:name_resolve": 89,
+   "s:notary_act": 197,
+   "s:owner_command": 90,
+   "s:release": 34,
+   "s:restart_recovery": 13,
+   "s:seal": 5,
+   "s:session_lifecycle": 374,
+   "s:set_entry": 13,
+   "s:sibling_rows_replay": 4,
+   "s:single_use_anti_dos": 3,
+   "s:single_use_seal": 6,
+   "s:statement": 108,
+   "s:termination": 30,
+   "s:tier2_name_history": 49,
+   "s:two_phase_commit": 33,
+   "s:verdict": 14,
+   "t:trace-01-mail-offline-revoke.json": 1
+  },
+  "types": {
+   "object": 3548
+  }
+ },
+ "common.schema.json#P2wpkhScriptPolicy": {
+  "keys": {
+   "kind": 31064,
+   "pk": 31064
+  },
+  "n_paths": 74,
+  "occurrences": 31064,
+  "paths": {
+   "inputs.chain.manifests.*.providers.[].provider.owner_policy": 1676,
+   "inputs.chain.name_registrations.*.[].updates.[].owner_policy": 6,
+   "inputs.chain.names.*.mempool_updates.[].owner_policy": 9,
+   "inputs.chain.names.*.mempool_updates.[].prev_input.witness_policy": 8,
+   "inputs.chain.names.*.updates.[].owner_policy": 16194,
+   "inputs.chain.names.*.updates.[].prev_input.witness_policy": 8214,
+   "inputs.executor_cfg.mailbox_bindings.*.owner_policy": 478,
+   "inputs.executor_cfg.pin.owner_policy": 416,
+   "inputs.executor_cfg.station_slot_bindings.*.[].owner_policy": 143,
+   "inputs.expected_cursor.owner_policy": 40,
+   "inputs.issuer_pin.owner_policy": 8,
+   "inputs.journal.initial_entries.[].body.handover_next_policy": 74,
+   "inputs.journal.initial_entries.[].body.next_log_policy": 62,
+   "inputs.journal.log_heads.*.handover_next_policy": 7,
+   "inputs.journal.log_heads.*.next_log_policy": 24,
+   "inputs.local_executor_pin.owner_policy": 102,
+   "inputs.log_ctx.checkpoint.payload.issuer.owner_policy": 62,
+   "inputs.log_ctx.checkpoint.payload.next_log_policy": 58,
+   "inputs.log_ctx.head_checkpoint.payload.issuer.owner_policy": 53,
+   "inputs.log_ctx.head_checkpoint.payload.next_log_policy": 41,
+   "inputs.log_ctx.state_record.payload.issuer.owner_policy": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.issuer.owner_policy": 12,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.next_log_policy": 6,
+   "inputs.member_pin.owner_policy": 11,
+   "inputs.policy.trust_root_pin.owner_policy": 82,
+   "inputs.post_restart_steps.[].chain.manifests.*.providers.[].provider.owner_policy": 6,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].owner_policy": 42,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].prev_input.witness_policy": 21,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].owner_policy": 24,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].prev_input.witness_policy": 12,
+   "inputs.steps.[].chain.manifests.*.providers.[].provider.owner_policy": 258,
+   "inputs.steps.[].chain.names.*.updates.[].owner_policy": 1716,
+   "inputs.steps.[].chain.names.*.updates.[].prev_input.witness_policy": 889,
+   "inputs.steps.[].executor_cfg.mailbox_bindings.*.owner_policy": 29,
+   "inputs.steps.[].executor_cfg.pin.owner_policy": 29,
+   "inputs.trust_root_pin.owner_policy": 74,
+   "inputs.trusted_epoch_anchor.handover_next_policy": 40,
+   "inputs.trusted_epoch_anchor.next_log_policy": 18,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.names.*.updates.[].owner_policy": 6,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*.updates.[].owner_policy": 8
+  },
+  "runners": {
+   "m:artifact_ticket": 26,
+   "m:assent": 18,
+   "m:auth_challenge": 30,
+   "m:bearer_session": 20,
+   "m:credential": 14,
+   "m:federation": 15,
+   "m:invocation": 597,
+   "m:log_checkpoint": 13,
+   "m:migration": 14,
+   "m:notary_act": 18,
+   "m:origin_status": 42,
+   "m:owner_command": 10,
+   "s:artifact_ticket": 1441,
+   "s:assent": 984,
+   "s:auth_challenge": 767,
+   "s:auth_upgrade": 230,
+   "s:bearer_session": 406,
+   "s:cert_entry_proof": 153,
+   "s:chain_obs": 330,
+   "s:commit_edge": 344,
+   "s:contract_assents": 114,
+   "s:credential": 726,
+   "s:federation": 1238,
+   "s:historical_rereg": 11,
+   "s:invocation": 3763,
+   "s:issuer_role": 94,
+   "s:log_checkpoint": 2795,
+   "s:log_fraud": 2300,
+   "s:member_entry_proof": 117,
+   "s:migration": 1627,
+   "s:multi_step_journal": 903,
+   "s:name_resolve": 1030,
+   "s:notary_act": 1366,
+   "s:origin_status": 4450,
+   "s:owner_command": 489,
+   "s:release": 318,
+   "s:restart_recovery": 112,
+   "s:seal": 41,
+   "s:session_lifecycle": 2196,
+   "s:set_entry": 150,
+   "s:sibling_rows_replay": 16,
+   "s:single_use_anti_dos": 12,
+   "s:single_use_seal": 69,
+   "s:statement": 908,
+   "s:termination": 378,
+   "s:tier2_name_history": 45,
+   "s:two_phase_commit": 132,
+   "s:verdict": 140,
+   "t:trace-01-mail-offline-revoke.json": 10,
+   "t:trace-02-guardian-succession-assent.json": 30,
+   "t:trace-03-delegation-pool-single-use.json": 3,
+   "t:trace-04-agent-guardian-intake.json": 9
+  },
+  "types": {
+   "object": 31064
+  }
+ },
+ "common.schema.json#PositiveUint53": {
+  "keys": {},
+  "n_paths": 54,
+  "occurrences": 9279,
+  "paths": {
+   "inputs.chain.manifests.*.seq": 5310,
+   "inputs.chain.manifests.*.sets.auth.seq": 1855,
+   "inputs.chain.manifests.*.sets.certs.seq": 27,
+   "inputs.chain.manifests.*.sets.devices.seq": 184,
+   "inputs.chain.manifests.*.sets.members.seq": 21,
+   "inputs.head_consistency_proof.first": 7,
+   "inputs.head_consistency_proof.second": 7,
+   "inputs.head_inclusion_proof.tree_size": 9,
+   "inputs.heartbeat_max_blocks": 3,
+   "inputs.initial_entries.[].body.block_height": 2,
+   "inputs.initial_entries.[].body.new_write_token": 5,
+   "inputs.journal.initial_entries.[].body.confirmed_height": 141,
+   "inputs.journal.initial_entries.[].body.new_write_token": 11,
+   "inputs.journal.initial_entries.[].pos": 194,
+   "inputs.journal.log_heads.*.max_seq": 39,
+   "inputs.journal.manifest_heads.[].removed_sets.*": 2,
+   "inputs.journal.manifest_heads.[].seq": 6,
+   "inputs.log_ctx.checkpoint.payload.seq": 62,
+   "inputs.log_ctx.checkpoints_proof.tree_size": 46,
+   "inputs.log_ctx.head_checkpoint.payload.seq": 53,
+   "inputs.log_ctx.head_consistency_proof.first": 2,
+   "inputs.log_ctx.head_consistency_proof.second": 2,
+   "inputs.log_ctx.head_inclusion_proof.tree_size": 3,
+   "inputs.log_ctx.state_record.payload.state_seq": 3,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.seq": 12,
+   "inputs.log_ctx.state_record_inclusion.checkpoints_proof.tree_size": 3,
+   "inputs.max_automaton_steps": 11,
+   "inputs.max_bytes": 1,
+   "inputs.operator_min_depth": 40,
+   "inputs.post_restart_steps.[].chain.manifests.*.seq": 18,
+   "inputs.post_restart_steps.[].chain.manifests.*.sets.auth.seq": 6,
+   "inputs.pre_restart_steps.[].chain.manifests.*.seq": 9,
+   "inputs.pre_restart_steps.[].chain.manifests.*.sets.auth.seq": 3,
+   "inputs.replica_b_advance.new_write_token": 3,
+   "inputs.required_depth": 39,
+   "inputs.steps.[].chain.manifests.*.seq": 804,
+   "inputs.steps.[].chain.manifests.*.sets.auth.seq": 290,
+   "inputs.steps.[].chain.manifests.*.sets.devices.seq": 17,
+   "inputs.write_token": 12,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.seq": 3
+  },
+  "runners": {
+   "m:artifact_ticket": 8,
+   "m:auth_challenge": 12,
+   "m:bearer_session": 8,
+   "m:federation": 6,
+   "m:invocation": 191,
+   "m:log_checkpoint": 4,
+   "m:migration": 5,
+   "m:notary_act": 7,
+   "m:owner_command": 4,
+   "m:wire_raw": 1,
+   "s:artifact_ticket": 339,
+   "s:assent": 122,
+   "s:auth_challenge": 467,
+   "s:auth_upgrade": 146,
+   "s:bearer_session": 140,
+   "s:cert_entry_proof": 123,
+   "s:chain_obs": 132,
+   "s:commit_edge": 112,
+   "s:continuity": 4,
+   "s:contract_assents": 36,
+   "s:credential": 182,
+   "s:federation": 384,
+   "s:invocation": 1207,
+   "s:issuer_role": 24,
+   "s:journal_cas_fence": 13,
+   "s:log_checkpoint": 1076,
+   "s:log_fraud": 691,
+   "s:member_entry_proof": 88,
+   "s:migration": 448,
+   "s:multi_step_journal": 311,
+   "s:name_resolve": 365,
+   "s:notary_act": 478,
+   "s:origin_status": 24,
+   "s:owner_command": 278,
+   "s:raw_wire": 1,
+   "s:release": 98,
+   "s:restart_recovery": 36,
+   "s:seal": 49,
+   "s:session_lifecycle": 810,
+   "s:set_entry": 138,
+   "s:sibling_rows_replay": 4,
+   "s:single_use_anti_dos": 4,
+   "s:single_use_seal": 31,
+   "s:statement": 446,
+   "s:termination": 122,
+   "s:two_phase_commit": 44,
+   "s:verdict": 56,
+   "t:trace-01-mail-offline-revoke.json": 4
+  },
+  "types": {
+   "integer": 9279
+  }
+ },
+ "common.schema.json#ProofPathEntry": {
+  "keys": {
+   "grant_id": 14,
+   "issuance_txid": 14
+  },
+  "n_paths": 2,
+  "occurrences": 14,
+  "paths": {
+   "inputs.journal.initial_entries.[].body.proof_path.[]": 2,
+   "inputs.journal.sessions.*.proof_path.[]": 12
+  },
+  "runners": {
+   "s:bearer_session": 13,
+   "s:owner_command": 1
+  },
+  "types": {
+   "object": 14
+  }
+ },
+ "common.schema.json#Quota": {
+  "keys": {
+   "kind": 13,
+   "max": 13,
+   "resource": 13,
+   "unit": 13,
+   "window": 13
+  },
+  "n_paths": 1,
+  "occurrences": 13,
+  "paths": {
+   "inputs.journal.sessions.*.quotas.[]": 13
+  },
+  "runners": {
+   "s:bearer_session": 13
+  },
+  "types": {
+   "object": 13
+  }
+ },
+ "common.schema.json#QuotaKindStr": {
+  "keys": {},
+  "n_paths": 4,
+  "occurrences": 18,
+  "paths": {
+   "inputs.journal.initial_entries.[].body.reservations.[].quota_kind": 3,
+   "inputs.journal.initial_entries.[].body.settlements.[].quota_kind": 1,
+   "inputs.journal.receipt_store.*.payload.settlements.[].kind": 1,
+   "inputs.journal.sessions.*.quotas.[].kind": 13
+  },
+  "runners": {
+   "s:bearer_session": 13,
+   "s:invocation": 5
+  },
+  "types": {
+   "string": 18
+  }
+ },
+ "common.schema.json#RevocableSeal": {
+  "keys": {
+   "script_policy": 2,
+   "txid": 2,
+   "vout": 2
+  },
+  "n_paths": 1,
+  "occurrences": 2,
+  "paths": {
+   "inputs.journal.sessions.*.opener_auth_seal": 2
+  },
+  "runners": {
+   "s:bearer_session": 2
+  },
+  "types": {
+   "object": 2
+  }
+ },
+ "common.schema.json#RoleIssuerPin": {
+  "keys": {
+   "name": 163,
+   "owner_policy": 163,
+   "registration": 163,
+   "role_policy": 163
+  },
+  "n_paths": 8,
+  "occurrences": 163,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.payload.issuer": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.payload.issuer": 1,
+   "inputs.issuer_pin": 8,
+   "inputs.log_ctx.checkpoint.payload.issuer": 62,
+   "inputs.log_ctx.head_checkpoint.payload.issuer": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.payload.issuer": 1,
+   "inputs.log_ctx.state_record.payload.issuer": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.issuer": 12
+  },
+  "runners": {
+   "m:notary_act": 3,
+   "s:credential": 17,
+   "s:invocation": 2,
+   "s:issuer_role": 8,
+   "s:notary_act": 117,
+   "s:release": 16
+  },
+  "types": {
+   "object": 163
+  }
+ },
+ "common.schema.json#ScriptPolicy": {
+  "keys": {
+   "kind": 29086,
+   "m": 1552,
+   "pk": 27534,
+   "pks": 1552
+  },
+  "n_paths": 41,
+  "occurrences": 29086,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.payload.next_log_policy": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.payload.next_log_policy": 1,
+   "inputs.chain.name_registrations.*.[].updates.[].owner_policy": 8,
+   "inputs.chain.name_registrations.*.[].updates.[].prev_input.witness_policy": 4,
+   "inputs.chain.names.*.mempool_updates.[].owner_policy": 9,
+   "inputs.chain.names.*.mempool_updates.[].prev_input.witness_policy": 8,
+   "inputs.chain.names.*.updates.[].owner_policy": 17137,
+   "inputs.chain.names.*.updates.[].prev_input.witness_policy": 8748,
+   "inputs.executor_cfg.trusted_epoch_anchor.next_log_policy": 1,
+   "inputs.journal.initial_entries.[].body.handover_next_policy": 74,
+   "inputs.journal.initial_entries.[].body.next_log_policy": 62,
+   "inputs.journal.log_heads.*.handover_next_policy": 7,
+   "inputs.journal.log_heads.*.next_log_policy": 24,
+   "inputs.log_ctx.checkpoint.payload.handover_next_policy": 4,
+   "inputs.log_ctx.checkpoint.payload.next_log_policy": 58,
+   "inputs.log_ctx.head_checkpoint.payload.next_log_policy": 41,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.payload.handover_next_policy": 1,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.handover_next_policy": 3,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.next_log_policy": 6,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].owner_policy": 44,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].prev_input.witness_policy": 22,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].owner_policy": 26,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].prev_input.witness_policy": 13,
+   "inputs.steps.[].chain.names.*.mempool_updates.[].owner_policy": 2,
+   "inputs.steps.[].chain.names.*.mempool_updates.[].prev_input.witness_policy": 2,
+   "inputs.steps.[].chain.names.*.updates.[].owner_policy": 1745,
+   "inputs.steps.[].chain.names.*.updates.[].prev_input.witness_policy": 904,
+   "inputs.trusted_epoch_anchor.handover_next_policy": 40,
+   "inputs.trusted_epoch_anchor.next_log_policy": 18,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.names.*.updates.[].owner_policy": 6,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.names.*.updates.[].prev_input.witness_policy": 3,
+   "trace-02-guardian-succession-assent.json.chain_state.names.*.updates.[].owner_policy": 8,
+   "trace-02-guardian-succession-assent.json.chain_state.names.*.updates.[].prev_input.witness_policy": 4,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.names.*.updates.[].owner_policy": 11,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state.names.*.updates.[].prev_input.witness_policy": 6,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*.updates.[].owner_policy": 13,
+   "trace-02-guardian-succession-assent.json.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state.names.*.updates.[].prev_input.witness_policy": 7,
+   "trace-03-delegation-pool-single-use.json.initial_chain_state.names.*.updates.[].owner_policy": 2,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.names.*.updates.[].owner_policy": 8,
+   "trace-04-agent-guardian-intake.json.initial_chain_state.names.*.updates.[].prev_input.witness_policy": 4
+  },
+  "runners": {
+   "m:artifact_ticket": 24,
+   "m:assent": 27,
+   "m:auth_challenge": 27,
+   "m:bearer_session": 18,
+   "m:credential": 14,
+   "m:federation": 12,
+   "m:invocation": 447,
+   "m:log_checkpoint": 12,
+   "m:migration": 12,
+   "m:notary_act": 14,
+   "m:origin_status": 68,
+   "m:owner_command": 9,
+   "s:artifact_ticket": 1368,
+   "s:assent": 1227,
+   "s:auth_challenge": 698,
+   "s:auth_upgrade": 215,
+   "s:bearer_session": 317,
+   "s:cert_entry_proof": 138,
+   "s:chain_obs": 297,
+   "s:commit_edge": 252,
+   "s:contract_assents": 128,
+   "s:credential": 712,
+   "s:federation": 1081,
+   "s:historical_rereg": 9,
+   "s:invocation": 2921,
+   "s:issuer_role": 80,
+   "s:log_checkpoint": 2597,
+   "s:log_fraud": 2130,
+   "s:member_entry_proof": 103,
+   "s:migration": 1441,
+   "s:multi_step_journal": 820,
+   "s:name_resolve": 941,
+   "s:notary_act": 1169,
+   "s:origin_status": 5337,
+   "s:owner_command": 409,
+   "s:release": 284,
+   "s:restart_recovery": 105,
+   "s:seal": 36,
+   "s:session_lifecycle": 1834,
+   "s:set_entry": 151,
+   "s:sibling_rows_replay": 12,
+   "s:single_use_anti_dos": 9,
+   "s:single_use_seal": 63,
+   "s:statement": 843,
+   "s:termination": 377,
+   "s:two_phase_commit": 99,
+   "s:verdict": 126,
+   "t:trace-01-mail-offline-revoke.json": 9,
+   "t:trace-02-guardian-succession-assent.json": 49,
+   "t:trace-03-delegation-pool-single-use.json": 3,
+   "t:trace-04-agent-guardian-intake.json": 12
+  },
+  "types": {
+   "object": 29086
+  }
+ },
+ "common.schema.json#ServiceTypeStr": {
+  "keys": {},
+  "n_paths": 13,
+  "occurrences": 3906,
+  "paths": {
+   "inputs.chain.manifests.*.providers.[].service_type": 1678,
+   "inputs.chain.manifests.*.service.service_type": 1678,
+   "inputs.executor_cfg.service_type": 2,
+   "inputs.journal.initial_entries.[].body.service_type": 10,
+   "inputs.post_restart_steps.[].chain.manifests.*.providers.[].service_type": 6,
+   "inputs.post_restart_steps.[].chain.manifests.*.service.service_type": 6,
+   "inputs.pre_restart_steps.[].chain.manifests.*.providers.[].service_type": 3,
+   "inputs.pre_restart_steps.[].chain.manifests.*.service.service_type": 3,
+   "inputs.steps.[].chain.manifests.*.providers.[].service_type": 258,
+   "inputs.steps.[].chain.manifests.*.service.service_type": 256,
+   "inputs.steps.[].executor_cfg.service_type": 4,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.providers.[].service_type": 1,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.service.service_type": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 4,
+   "m:auth_challenge": 6,
+   "m:bearer_session": 4,
+   "m:federation": 3,
+   "m:invocation": 94,
+   "m:log_checkpoint": 2,
+   "m:migration": 3,
+   "m:notary_act": 2,
+   "m:owner_command": 2,
+   "s:artifact_ticket": 146,
+   "s:assent": 56,
+   "s:auth_challenge": 152,
+   "s:auth_upgrade": 44,
+   "s:bearer_session": 69,
+   "s:cert_entry_proof": 30,
+   "s:chain_obs": 66,
+   "s:commit_edge": 56,
+   "s:contract_assents": 18,
+   "s:credential": 76,
+   "s:federation": 185,
+   "s:invocation": 572,
+   "s:issuer_role": 12,
+   "s:log_checkpoint": 396,
+   "s:log_fraud": 340,
+   "s:member_entry_proof": 20,
+   "s:migration": 233,
+   "s:multi_step_journal": 128,
+   "s:name_resolve": 178,
+   "s:notary_act": 158,
+   "s:owner_command": 88,
+   "s:release": 36,
+   "s:restart_recovery": 18,
+   "s:seal": 10,
+   "s:session_lifecycle": 391,
+   "s:set_entry": 26,
+   "s:sibling_rows_replay": 2,
+   "s:single_use_anti_dos": 2,
+   "s:single_use_seal": 12,
+   "s:statement": 154,
+   "s:termination": 60,
+   "s:two_phase_commit": 22,
+   "s:verdict": 28,
+   "t:trace-01-mail-offline-revoke.json": 2
+  },
+  "types": {
+   "string": 3906
+  }
+ },
+ "common.schema.json#SetPin": {
+  "keys": {
+   "seq": 2404,
+   "sha256": 2404
+  },
+  "n_paths": 9,
+  "occurrences": 2404,
+  "paths": {
+   "inputs.chain.manifests.*.sets.auth": 1855,
+   "inputs.chain.manifests.*.sets.certs": 27,
+   "inputs.chain.manifests.*.sets.devices": 184,
+   "inputs.chain.manifests.*.sets.members": 21,
+   "inputs.post_restart_steps.[].chain.manifests.*.sets.auth": 6,
+   "inputs.pre_restart_steps.[].chain.manifests.*.sets.auth": 3,
+   "inputs.steps.[].chain.manifests.*.sets.auth": 290,
+   "inputs.steps.[].chain.manifests.*.sets.devices": 17,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.sets.auth": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 2,
+   "m:auth_challenge": 3,
+   "m:bearer_session": 2,
+   "m:federation": 2,
+   "m:invocation": 47,
+   "m:log_checkpoint": 1,
+   "m:migration": 1,
+   "m:notary_act": 1,
+   "m:owner_command": 1,
+   "s:artifact_ticket": 73,
+   "s:assent": 28,
+   "s:auth_challenge": 177,
+   "s:auth_upgrade": 56,
+   "s:bearer_session": 34,
+   "s:cert_entry_proof": 54,
+   "s:chain_obs": 33,
+   "s:commit_edge": 28,
+   "s:contract_assents": 9,
+   "s:credential": 40,
+   "s:federation": 97,
+   "s:invocation": 300,
+   "s:issuer_role": 6,
+   "s:log_checkpoint": 198,
+   "s:log_fraud": 170,
+   "s:member_entry_proof": 39,
+   "s:migration": 103,
+   "s:multi_step_journal": 97,
+   "s:name_resolve": 91,
+   "s:notary_act": 79,
+   "s:owner_command": 98,
+   "s:release": 18,
+   "s:restart_recovery": 9,
+   "s:seal": 5,
+   "s:session_lifecycle": 210,
+   "s:set_entry": 73,
+   "s:sibling_rows_replay": 1,
+   "s:single_use_anti_dos": 1,
+   "s:single_use_seal": 6,
+   "s:statement": 155,
+   "s:termination": 30,
+   "s:two_phase_commit": 11,
+   "s:verdict": 14,
+   "t:trace-01-mail-offline-revoke.json": 1
+  },
+  "types": {
+   "object": 2404
+  }
+ },
+ "common.schema.json#Sig128": {
+  "keys": {},
+  "n_paths": 8,
+  "occurrences": 156,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.signatures.sigs.[].sig": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.signatures.sigs.[].sig": 1,
+   "inputs.journal.receipt_store.*.signatures.sigs.[].sig": 1,
+   "inputs.log_ctx.checkpoint.signatures.sigs.[].sig": 62,
+   "inputs.log_ctx.head_checkpoint.signatures.sigs.[].sig": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.signatures.sigs.[].sig": 1,
+   "inputs.log_ctx.state_record.signatures.sigs.[].sig": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.signatures.sigs.[].sig": 12
+  },
+  "runners": {
+   "m:notary_act": 3,
+   "s:credential": 17,
+   "s:invocation": 3,
+   "s:notary_act": 117,
+   "s:release": 16
+  },
+  "types": {
+   "string": 156
+  }
+ },
+ "common.schema.json#SignatureEntry": {
+  "keys": {
+   "pk": 156,
+   "sig": 156
+  },
+  "n_paths": 8,
+  "occurrences": 156,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.signatures.sigs.[]": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.signatures.sigs.[]": 1,
+   "inputs.journal.receipt_store.*.signatures.sigs.[]": 1,
+   "inputs.log_ctx.checkpoint.signatures.sigs.[]": 62,
+   "inputs.log_ctx.head_checkpoint.signatures.sigs.[]": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.signatures.sigs.[]": 1,
+   "inputs.log_ctx.state_record.signatures.sigs.[]": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.signatures.sigs.[]": 12
+  },
+  "runners": {
+   "m:notary_act": 3,
+   "s:credential": 17,
+   "s:invocation": 3,
+   "s:notary_act": 117,
+   "s:release": 16
+  },
+  "types": {
+   "object": 156
+  }
+ },
+ "common.schema.json#SignatureSet": {
+  "keys": {
+   "policy": 156,
+   "sigs": 156
+  },
+  "n_paths": 8,
+  "occurrences": 156,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.signatures": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.signatures": 1,
+   "inputs.journal.receipt_store.*.signatures": 1,
+   "inputs.log_ctx.checkpoint.signatures": 62,
+   "inputs.log_ctx.head_checkpoint.signatures": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.signatures": 1,
+   "inputs.log_ctx.state_record.signatures": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.signatures": 12
+  },
+  "runners": {
+   "m:notary_act": 3,
+   "s:credential": 17,
+   "s:invocation": 3,
+   "s:notary_act": 117,
+   "s:release": 16
+  },
+  "types": {
+   "object": 156
+  }
+ },
+ "common.schema.json#ThresholdPolicy": {
+  "keys": {
+   "m": 319,
+   "pks": 319
+  },
+  "n_paths": 16,
+  "occurrences": 319,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.payload.issuer.role_policy": 1,
+   "inputs.bundle.notary_log_ctx.checkpoint.signatures.policy": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.payload.issuer.role_policy": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.signatures.policy": 1,
+   "inputs.issuer_pin.role_policy": 8,
+   "inputs.journal.receipt_store.*.signatures.policy": 1,
+   "inputs.log_ctx.checkpoint.payload.issuer.role_policy": 62,
+   "inputs.log_ctx.checkpoint.signatures.policy": 62,
+   "inputs.log_ctx.head_checkpoint.payload.issuer.role_policy": 53,
+   "inputs.log_ctx.head_checkpoint.signatures.policy": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.payload.issuer.role_policy": 1,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.signatures.policy": 1,
+   "inputs.log_ctx.state_record.payload.issuer.role_policy": 25,
+   "inputs.log_ctx.state_record.signatures.policy": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.issuer.role_policy": 12,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.signatures.policy": 12
+  },
+  "runners": {
+   "m:notary_act": 6,
+   "s:credential": 34,
+   "s:invocation": 5,
+   "s:issuer_role": 8,
+   "s:notary_act": 234,
+   "s:release": 32
+  },
+  "types": {
+   "object": 319
+  }
+ },
+ "common.schema.json#Uint53": {
+  "keys": {},
+  "n_paths": 285,
+  "occurrences": 303809,
+  "paths": {
+   "inputs.chain.best_header_height": 2355,
+   "inputs.chain.block_times.*": 462,
+   "inputs.chain.blocks.*": 35175,
+   "inputs.chain.clock_watermark": 2355,
+   "inputs.chain.comparison_peers.[].height": 2354,
+   "inputs.chain.credible_utc_interval.[]": 1192,
+   "inputs.chain.names.*.updates.[].block_time": 17155,
+   "inputs.chain.names.*.updates.[].confirmed_height": 17156,
+   "inputs.chain.now": 2355,
+   "inputs.chain.observation_bracket.end.height": 2355,
+   "inputs.chain.observation_bracket.start.height": 2355,
+   "inputs.chain.tip_first_sight": 2355,
+   "inputs.chain.tip_header_time": 2355,
+   "inputs.chain.tip_height": 2355,
+   "inputs.chain.tip_median_time_past": 2354,
+   "inputs.chain.txs.*.block_time": 62391,
+   "inputs.chain.txs.*.confirmed_height": 62396,
+   "inputs.chain.txs.*.outputs.*.value_sat": 53751,
+   "inputs.journal.initial_entries.[].body.cumulative_entries_count": 141,
+   "inputs.origin_bundle.opened_majority_unix": 379,
+   "inputs.post_restart_steps.[].chain.txs.*.block_time": 171,
+   "inputs.post_restart_steps.[].chain.txs.*.confirmed_height": 171,
+   "inputs.post_restart_steps.[].chain.txs.*.outputs.*.value_sat": 147,
+   "inputs.steps.[].chain.best_header_height": 267,
+   "inputs.steps.[].chain.blocks.*": 3324,
+   "inputs.steps.[].chain.clock_watermark": 267,
+   "inputs.steps.[].chain.comparison_peers.[].height": 267,
+   "inputs.steps.[].chain.names.*.updates.[].block_time": 1745,
+   "inputs.steps.[].chain.names.*.updates.[].confirmed_height": 1745,
+   "inputs.steps.[].chain.now": 267,
+   "inputs.steps.[].chain.observation_bracket.end.height": 267,
+   "inputs.steps.[].chain.observation_bracket.start.height": 267,
+   "inputs.steps.[].chain.tip_first_sight": 267,
+   "inputs.steps.[].chain.tip_header_time": 267,
+   "inputs.steps.[].chain.tip_height": 267,
+   "inputs.steps.[].chain.tip_median_time_past": 267,
+   "inputs.steps.[].chain.txs.*.block_time": 5832,
+   "inputs.steps.[].chain.txs.*.confirmed_height": 5832,
+   "inputs.steps.[].chain.txs.*.outputs.*.value_sat": 5039,
+   "inputs.trusted_checkpoint.recent_11_times.[]": 218
+  },
+  "runners": {
+   "m:artifact_ticket": 234,
+   "m:assent": 417,
+   "m:auth_challenge": 270,
+   "m:bearer_session": 177,
+   "m:credential": 191,
+   "m:federation": 109,
+   "m:invocation": 4544,
+   "m:log_checkpoint": 118,
+   "m:migration": 104,
+   "m:notary_act": 127,
+   "m:origin_status": 1074,
+   "m:owner_command": 88,
+   "s:artifact_ticket": 16111,
+   "s:assent": 16165,
+   "s:auth_challenge": 7121,
+   "s:auth_upgrade": 2301,
+   "s:bearer_session": 3364,
+   "s:cert_entry_proof": 1332,
+   "s:chain_obs": 2177,
+   "s:commit_edge": 2543,
+   "s:continuity": 15,
+   "s:contract_assents": 1637,
+   "s:credential": 6815,
+   "s:federation": 9821,
+   "s:historical_rereg": 70,
+   "s:init_verifier": 24,
+   "s:invocation": 29399,
+   "s:issuer_role": 630,
+   "s:journal_cas_fence": 47,
+   "s:log_checkpoint": 24135,
+   "s:log_fraud": 21442,
+   "s:member_entry_proof": 1054,
+   "s:migration": 11268,
+   "s:multi_step_journal": 8061,
+   "s:name_resolve": 8050,
+   "s:notary_act": 9648,
+   "s:origin_status": 65765,
+   "s:owner_command": 4034,
+   "s:release": 2830,
+   "s:replay_journal_tamper": 5,
+   "s:restart_recovery": 1205,
+   "s:seal": 863,
+   "s:session_lifecycle": 18269,
+   "s:set_entry": 1654,
+   "s:sibling_rows_replay": 153,
+   "s:single_use_anti_dos": 92,
+   "s:single_use_seal": 836,
+   "s:statement": 8643,
+   "s:termination": 4870,
+   "s:tier2_name_history": 398,
+   "s:two_phase_commit": 918,
+   "s:verdict": 1621,
+   "t:trace-01-mail-offline-revoke.json": 80,
+   "t:trace-02-guardian-succession-assent.json": 660,
+   "t:trace-03-delegation-pool-single-use.json": 81,
+   "t:trace-04-agent-guardian-intake.json": 149
+  },
+  "types": {
+   "integer": 303809
+  }
+ },
+ "common.schema.json#Uint64Str": {
+  "keys": {},
+  "n_paths": 7,
+  "occurrences": 21,
+  "paths": {
+   "inputs.journal.initial_entries.[].body.reservations.[].amount": 3,
+   "inputs.journal.initial_entries.[].body.settlements.[].released": 1,
+   "inputs.journal.initial_entries.[].body.settlements.[].settled": 1,
+   "inputs.journal.receipt_store.*.payload.settlements.[].released": 1,
+   "inputs.journal.receipt_store.*.payload.settlements.[].reserved": 1,
+   "inputs.journal.receipt_store.*.payload.settlements.[].settled": 1,
+   "inputs.journal.sessions.*.quotas.[].max": 13
+  },
+  "runners": {
+   "s:bearer_session": 13,
+   "s:invocation": 8
+  },
+  "types": {
+   "string": 21
+  }
+ },
+ "common.schema.json#Vout": {
+  "keys": {},
+  "n_paths": 103,
+  "occurrences": 43091,
+  "paths": {
+   "inputs.chain.manifests.*.providers.[].provider.registration.vout": 1678,
+   "inputs.chain.names.*.registration.vout": 8385,
+   "inputs.chain.names.*.updates.[].prev_input.vout": 8775,
+   "inputs.chain.names.*.updates.[].vout": 17156,
+   "inputs.executor_cfg.mailbox_bindings.*.registration.vout": 485,
+   "inputs.executor_cfg.pin.registration.vout": 418,
+   "inputs.executor_cfg.station_slot_bindings.*.[].registration.vout": 143,
+   "inputs.expected_cursor.registration.vout": 42,
+   "inputs.expected_cursor.vout": 42,
+   "inputs.expected_registration.vout": 16,
+   "inputs.journal.initial_entries.[].body.handover_next_outpoint.vout": 74,
+   "inputs.journal.initial_entries.[].body.issuer_registration.vout": 141,
+   "inputs.journal.initial_entries.[].body.next_log_outpoint.vout": 62,
+   "inputs.journal.log_heads.*.issuer_registration.vout": 38,
+   "inputs.journal.log_heads.*.next_log_outpoint.vout": 24,
+   "inputs.local_executor_pin.registration.vout": 103,
+   "inputs.log_ctx.checkpoint.payload.genesis_seal_outpoint.vout": 62,
+   "inputs.log_ctx.checkpoint.payload.issuer.registration.vout": 62,
+   "inputs.log_ctx.checkpoint.payload.prev_log_outpoint.vout": 62,
+   "inputs.log_ctx.head_checkpoint.payload.genesis_seal_outpoint.vout": 53,
+   "inputs.log_ctx.head_checkpoint.payload.issuer.registration.vout": 53,
+   "inputs.log_ctx.head_checkpoint.payload.prev_log_outpoint.vout": 53,
+   "inputs.log_ctx.state_record.payload.issuer.registration.vout": 25,
+   "inputs.policy.trust_root_pin.registration.vout": 86,
+   "inputs.post_restart_steps.[].chain.names.*.registration.vout": 22,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].prev_input.vout": 22,
+   "inputs.post_restart_steps.[].chain.names.*.updates.[].vout": 44,
+   "inputs.pre_restart_steps.[].chain.names.*.registration.vout": 13,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].prev_input.vout": 13,
+   "inputs.pre_restart_steps.[].chain.names.*.updates.[].vout": 26,
+   "inputs.steps.[].chain.manifests.*.providers.[].provider.registration.vout": 258,
+   "inputs.steps.[].chain.names.*.registration.vout": 841,
+   "inputs.steps.[].chain.names.*.updates.[].prev_input.vout": 904,
+   "inputs.steps.[].chain.names.*.updates.[].vout": 1745,
+   "inputs.steps.[].executor_cfg.mailbox_bindings.*.registration.vout": 29,
+   "inputs.steps.[].executor_cfg.pin.registration.vout": 29,
+   "inputs.trust_root_pin.registration.vout": 75,
+   "inputs.trusted_epoch_anchor.genesis_seal_outpoint.vout": 61,
+   "inputs.trusted_epoch_anchor.issuer_registration.vout": 61,
+   "inputs.trusted_origin_issuer_pins.[].registration.vout": 633
+  },
+  "runners": {
+   "m:artifact_ticket": 34,
+   "m:assent": 39,
+   "m:auth_challenge": 39,
+   "m:bearer_session": 26,
+   "m:credential": 18,
+   "m:federation": 19,
+   "m:invocation": 746,
+   "m:log_checkpoint": 17,
+   "m:migration": 18,
+   "m:notary_act": 24,
+   "m:origin_status": 97,
+   "m:owner_command": 13,
+   "s:artifact_ticket": 1911,
+   "s:assent": 1743,
+   "s:auth_challenge": 1007,
+   "s:auth_upgrade": 311,
+   "s:bearer_session": 520,
+   "s:cert_entry_proof": 199,
+   "s:chain_obs": 429,
+   "s:commit_edge": 428,
+   "s:contract_assents": 183,
+   "s:credential": 1011,
+   "s:federation": 1624,
+   "s:historical_rereg": 14,
+   "s:invocation": 4814,
+   "s:issuer_role": 118,
+   "s:log_checkpoint": 3787,
+   "s:log_fraud": 3017,
+   "s:member_entry_proof": 159,
+   "s:migration": 2132,
+   "s:multi_step_journal": 1189,
+   "s:name_resolve": 1371,
+   "s:notary_act": 1838,
+   "s:origin_status": 7460,
+   "s:owner_command": 637,
+   "s:release": 424,
+   "s:restart_recovery": 154,
+   "s:seal": 53,
+   "s:session_lifecycle": 2816,
+   "s:set_entry": 217,
+   "s:sibling_rows_replay": 20,
+   "s:single_use_anti_dos": 15,
+   "s:single_use_seal": 90,
+   "s:statement": 1240,
+   "s:termination": 538,
+   "s:tier2_name_history": 88,
+   "s:two_phase_commit": 165,
+   "s:verdict": 182,
+   "t:trace-01-mail-offline-revoke.json": 13,
+   "t:trace-02-guardian-succession-assent.json": 64,
+   "t:trace-03-delegation-pool-single-use.json": 4,
+   "t:trace-04-agent-guardian-intake.json": 16
+  },
+  "types": {
+   "integer": 43091
+  }
+ },
+ "common.schema.json#XOnlyPubkey64": {
+  "keys": {},
+  "n_paths": 29,
+  "occurrences": 2419,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.payload.issuer.role_policy.pks.[]": 1,
+   "inputs.bundle.notary_log_ctx.checkpoint.signatures.policy.pks.[]": 1,
+   "inputs.bundle.notary_log_ctx.checkpoint.signatures.sigs.[].pk": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.payload.issuer.role_policy.pks.[]": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.signatures.policy.pks.[]": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.signatures.sigs.[].pk": 1,
+   "inputs.chain.manifests.*.service.receipt_key": 1678,
+   "inputs.issuer_pin.role_policy.pks.[]": 8,
+   "inputs.journal.receipt_store.*.signatures.policy.pks.[]": 1,
+   "inputs.journal.receipt_store.*.signatures.sigs.[].pk": 1,
+   "inputs.log_ctx.checkpoint.payload.issuer.role_policy.pks.[]": 62,
+   "inputs.log_ctx.checkpoint.signatures.policy.pks.[]": 62,
+   "inputs.log_ctx.checkpoint.signatures.sigs.[].pk": 62,
+   "inputs.log_ctx.head_checkpoint.payload.issuer.role_policy.pks.[]": 53,
+   "inputs.log_ctx.head_checkpoint.signatures.policy.pks.[]": 53,
+   "inputs.log_ctx.head_checkpoint.signatures.sigs.[].pk": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.payload.issuer.role_policy.pks.[]": 1,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.signatures.policy.pks.[]": 1,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.signatures.sigs.[].pk": 1,
+   "inputs.log_ctx.state_record.payload.issuer.role_policy.pks.[]": 25,
+   "inputs.log_ctx.state_record.signatures.policy.pks.[]": 25,
+   "inputs.log_ctx.state_record.signatures.sigs.[].pk": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.issuer.role_policy.pks.[]": 12,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.signatures.policy.pks.[]": 12,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.signatures.sigs.[].pk": 12,
+   "inputs.post_restart_steps.[].chain.manifests.*.service.receipt_key": 6,
+   "inputs.pre_restart_steps.[].chain.manifests.*.service.receipt_key": 3,
+   "inputs.steps.[].chain.manifests.*.service.receipt_key": 256,
+   "trace-01-mail-offline-revoke.json.initial_chain_state.manifests.*.service.receipt_key": 1
+  },
+  "runners": {
+   "m:artifact_ticket": 2,
+   "m:auth_challenge": 3,
+   "m:bearer_session": 2,
+   "m:federation": 1,
+   "m:invocation": 47,
+   "m:log_checkpoint": 1,
+   "m:migration": 2,
+   "m:notary_act": 10,
+   "m:owner_command": 1,
+   "s:artifact_ticket": 73,
+   "s:assent": 28,
+   "s:auth_challenge": 76,
+   "s:auth_upgrade": 22,
+   "s:bearer_session": 34,
+   "s:cert_entry_proof": 15,
+   "s:chain_obs": 33,
+   "s:commit_edge": 28,
+   "s:contract_assents": 9,
+   "s:credential": 89,
+   "s:federation": 92,
+   "s:invocation": 291,
+   "s:issuer_role": 14,
+   "s:log_checkpoint": 198,
+   "s:log_fraud": 170,
+   "s:member_entry_proof": 10,
+   "s:migration": 117,
+   "s:multi_step_journal": 63,
+   "s:name_resolve": 89,
+   "s:notary_act": 430,
+   "s:owner_command": 42,
+   "s:release": 66,
+   "s:restart_recovery": 9,
+   "s:seal": 5,
+   "s:session_lifecycle": 193,
+   "s:set_entry": 13,
+   "s:sibling_rows_replay": 1,
+   "s:single_use_anti_dos": 1,
+   "s:single_use_seal": 6,
+   "s:statement": 77,
+   "s:termination": 30,
+   "s:two_phase_commit": 11,
+   "s:verdict": 14,
+   "t:trace-01-mail-offline-revoke.json": 1
+  },
+  "types": {
+   "string": 2419
+  }
+ },
+ "invocation.schema.json#BucketIdStr": {
+  "keys": {},
+  "n_paths": 2,
+  "occurrences": 4,
+  "paths": {
+   "inputs.journal.initial_entries.[].body.reservations.[].bucket_id": 3,
+   "inputs.journal.initial_entries.[].body.settlements.[].bucket_id": 1
+  },
+  "runners": {
+   "s:invocation": 4
+  },
+  "types": {
+   "string": 4
+  }
+ },
+ "invocation.schema.json#ClosureCause": {
+  "keys": {},
+  "n_paths": 2,
+  "occurrences": 21,
+  "paths": {
+   "inputs.initial_entries.[].body.cause": 1,
+   "inputs.journal.initial_entries.[].body.cause": 20
+  },
+  "runners": {
+   "s:artifact_ticket": 3,
+   "s:assent": 1,
+   "s:bearer_session": 1,
+   "s:federation": 6,
+   "s:journal_cas_fence": 1,
+   "s:log_checkpoint": 4,
+   "s:migration": 1,
+   "s:release": 1,
+   "s:statement": 2,
+   "s:termination": 1
+  },
+  "types": {
+   "string": 21
+  }
+ },
+ "invocation.schema.json#ClosureSubject": {
+  "keys": {
+   "cutoff_height": 13,
+   "log_id": 12,
+   "min_log_root_height": 2,
+   "name": 17,
+   "origin_id": 4,
+   "outpoint": 7,
+   "policy_sha256": 15,
+   "registration": 17,
+   "retired_before_height": 4,
+   "role": 25,
+   "slot": 2,
+   "subject_id": 10,
+   "subject_kind": 44
+  },
+  "n_paths": 3,
+  "occurrences": 44,
+  "paths": {
+   "inputs.initial_entries.[].body.subject": 1,
+   "inputs.journal.closures.*.subject": 23,
+   "inputs.journal.initial_entries.[].body.subject": 20
+  },
+  "runners": {
+   "m:log_checkpoint": 1,
+   "s:artifact_ticket": 3,
+   "s:assent": 7,
+   "s:bearer_session": 1,
+   "s:credential": 2,
+   "s:federation": 7,
+   "s:invocation": 3,
+   "s:journal_cas_fence": 1,
+   "s:log_checkpoint": 8,
+   "s:member_entry_proof": 1,
+   "s:migration": 1,
+   "s:notary_act": 1,
+   "s:origin_status": 3,
+   "s:release": 1,
+   "s:session_lifecycle": 1,
+   "s:statement": 2,
+   "s:termination": 1
+  },
+  "types": {
+   "object": 44
+  }
+ },
+ "invocation.schema.json#JournalEntry": {
+  "keys": {
+   "body": 194,
+   "journal_id": 194,
+   "kind": 194,
+   "pos": 194,
+   "prev_commitment": 194,
+   "type": 194
+  },
+  "n_paths": 1,
+  "occurrences": 194,
+  "paths": {
+   "inputs.journal.initial_entries.[]": 194
+  },
+  "runners": {
+   "s:artifact_ticket": 25,
+   "s:assent": 1,
+   "s:bearer_session": 2,
+   "s:continuity": 3,
+   "s:federation": 6,
+   "s:invocation": 13,
+   "s:log_checkpoint": 111,
+   "s:log_fraud": 4,
+   "s:migration": 12,
+   "s:multi_step_journal": 1,
+   "s:notary_act": 7,
+   "s:owner_command": 3,
+   "s:release": 1,
+   "s:session_lifecycle": 2,
+   "s:statement": 2,
+   "s:termination": 1
+  },
+  "types": {
+   "object": 194
+  }
+ },
+ "invocation.schema.json#JournalReservationLine": {
+  "keys": {
+   "account": 3,
+   "amount": 3,
+   "bucket_id": 3,
+   "grant_id": 3,
+   "quota_kind": 3,
+   "resource": 3,
+   "unit": 3,
+   "window": 3
+  },
+  "n_paths": 1,
+  "occurrences": 3,
+  "paths": {
+   "inputs.journal.initial_entries.[].body.reservations.[]": 3
+  },
+  "runners": {
+   "s:invocation": 3
+  },
+  "types": {
+   "object": 3
+  }
+ },
+ "invocation.schema.json#JournalSettlementLine": {
+  "keys": {
+   "account": 1,
+   "bucket_id": 1,
+   "grant_id": 1,
+   "quota_kind": 1,
+   "released": 1,
+   "resource": 1,
+   "settled": 1,
+   "unit": 1,
+   "window": 1
+  },
+  "n_paths": 1,
+  "occurrences": 1,
+  "paths": {
+   "inputs.journal.initial_entries.[].body.settlements.[]": 1
+  },
+  "runners": {
+   "s:invocation": 1
+  },
+  "types": {
+   "object": 1
+  }
+ },
+ "invocation.schema.json#Receipt": {
+  "keys": {
+   "payload": 1,
+   "signatures": 1
+  },
+  "n_paths": 1,
+  "occurrences": 1,
+  "paths": {
+   "inputs.journal.receipt_store.*": 1
+  },
+  "runners": {
+   "s:invocation": 1
+  },
+  "types": {
+   "object": 1
+  }
+ },
+ "log.schema.json#BatchMerkleProof": {
+  "keys": {
+   "leaf_digest": 74,
+   "root": 74,
+   "steps": 74
+  },
+  "n_paths": 3,
+  "occurrences": 74,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.batch_proof": 1,
+   "inputs.log_ctx.batch_proof": 61,
+   "inputs.log_ctx.state_record_inclusion.batch_proof": 12
+  },
+  "runners": {
+   "m:notary_act": 1,
+   "s:credential": 7,
+   "s:invocation": 1,
+   "s:notary_act": 58,
+   "s:release": 7
+  },
+  "types": {
+   "object": 74
+  }
+ },
+ "log.schema.json#CheckpointsInclusionProof": {
+  "keys": {
+   "hashes": 62,
+   "leaf_index": 62,
+   "tree_size": 62
+  },
+  "n_paths": 5,
+  "occurrences": 62,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoints_proof": 1,
+   "inputs.head_inclusion_proof": 9,
+   "inputs.log_ctx.checkpoints_proof": 46,
+   "inputs.log_ctx.head_inclusion_proof": 3,
+   "inputs.log_ctx.state_record_inclusion.checkpoints_proof": 3
+  },
+  "runners": {
+   "s:credential": 7,
+   "s:invocation": 1,
+   "s:log_checkpoint": 9,
+   "s:notary_act": 38,
+   "s:release": 7
+  },
+  "types": {
+   "object": 62
+  }
+ },
+ "log.schema.json#DenialKeyStr": {
+  "keys": {},
+  "n_paths": 3,
+  "occurrences": 87,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.smt_proof.key_str": 1,
+   "inputs.log_ctx.smt_proof.key_str": 61,
+   "inputs.log_ctx.state_record.payload.denial_key": 25
+  },
+  "runners": {
+   "m:notary_act": 2,
+   "s:credential": 10,
+   "s:invocation": 1,
+   "s:notary_act": 65,
+   "s:release": 9
+  },
+  "types": {
+   "string": 87
+  }
+ },
+ "log.schema.json#LogCheckpoint": {
+  "keys": {
+   "payload": 130,
+   "signatures": 130
+  },
+  "n_paths": 6,
+  "occurrences": 130,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint": 1,
+   "inputs.log_ctx.checkpoint": 62,
+   "inputs.log_ctx.head_checkpoint": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint": 1,
+   "inputs.log_ctx.state_record_inclusion.checkpoint": 12
+  },
+  "runners": {
+   "m:notary_act": 2,
+   "s:credential": 14,
+   "s:invocation": 2,
+   "s:notary_act": 98,
+   "s:release": 14
+  },
+  "types": {
+   "object": 130
+  }
+ },
+ "log.schema.json#LogReinstatement": {
+  "keys": {
+   "payload": 22,
+   "signatures": 22
+  },
+  "n_paths": 1,
+  "occurrences": 22,
+  "paths": {
+   "inputs.log_ctx.state_record": 22
+  },
+  "runners": {
+   "s:credential": 2,
+   "s:notary_act": 18,
+   "s:release": 2
+  },
+  "types": {
+   "object": 22
+  }
+ },
+ "log.schema.json#LogRevocation": {
+  "keys": {
+   "payload": 3,
+   "signatures": 3
+  },
+  "n_paths": 1,
+  "occurrences": 3,
+  "paths": {
+   "inputs.log_ctx.state_record": 3
+  },
+  "runners": {
+   "m:notary_act": 1,
+   "s:credential": 1,
+   "s:notary_act": 1
+  },
+  "types": {
+   "object": 3
+  }
+ },
+ "log.schema.json#LogRole": {
+  "keys": {},
+  "n_paths": 8,
+  "occurrences": 194,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.checkpoint.payload.role": 1,
+   "inputs.bundle.notary_log_ctx.head_checkpoint.payload.role": 1,
+   "inputs.journal.log_heads.*.role": 39,
+   "inputs.log_ctx.checkpoint.payload.role": 62,
+   "inputs.log_ctx.head_checkpoint.payload.role": 53,
+   "inputs.log_ctx.predecessor_chain.[].checkpoint.payload.role": 1,
+   "inputs.log_ctx.state_record.payload.role": 25,
+   "inputs.log_ctx.state_record_inclusion.checkpoint.payload.role": 12
+  },
+  "runners": {
+   "m:notary_act": 3,
+   "s:credential": 17,
+   "s:invocation": 2,
+   "s:log_checkpoint": 34,
+   "s:log_fraud": 1,
+   "s:notary_act": 121,
+   "s:release": 16
+  },
+  "types": {
+   "string": 194
+  }
+ },
+ "log.schema.json#LogStateRecord": {
+  "keys": {
+   "payload": 25,
+   "signatures": 25
+  },
+  "n_paths": 1,
+  "occurrences": 25,
+  "paths": {
+   "inputs.log_ctx.state_record": 25
+  },
+  "runners": {
+   "m:notary_act": 1,
+   "s:credential": 3,
+   "s:notary_act": 19,
+   "s:release": 2
+  },
+  "types": {
+   "object": 25
+  }
+ },
+ "log.schema.json#PredecessorTerminalCheckpoint": {
+  "keys": {
+   "checkpoint": 1,
+   "checkpoint_txid": 1
+  },
+  "n_paths": 1,
+  "occurrences": 1,
+  "paths": {
+   "inputs.log_ctx.predecessor_chain.[]": 1
+  },
+  "runners": {
+   "s:notary_act": 1
+  },
+  "types": {
+   "object": 1
+  }
+ },
+ "log.schema.json#Rfc9162ConsistencyProof": {
+  "keys": {
+   "first": 11,
+   "hashes": 11,
+   "second": 11
+  },
+  "n_paths": 4,
+  "occurrences": 11,
+  "paths": {
+   "inputs.head_consistency_proof": 7,
+   "inputs.log_ctx.head_consistency_proof": 2,
+   "inputs.reorg_prev_consistency_proof": 1,
+   "inputs.steps.[].head_consistency_proof": 1
+  },
+  "runners": {
+   "s:log_checkpoint": 8,
+   "s:multi_step_journal": 1,
+   "s:notary_act": 2
+  },
+  "types": {
+   "object": 11
+  }
+ },
+ "log.schema.json#SmtProof": {
+  "keys": {
+   "bitmap_hex": 62,
+   "key_str": 62,
+   "root": 62,
+   "siblings": 62,
+   "state": 62,
+   "value": 26
+  },
+  "n_paths": 2,
+  "occurrences": 62,
+  "paths": {
+   "inputs.bundle.notary_log_ctx.smt_proof": 1,
+   "inputs.log_ctx.smt_proof": 61
+  },
+  "runners": {
+   "m:notary_act": 1,
+   "s:credential": 7,
+   "s:invocation": 1,
+   "s:notary_act": 46,
+   "s:release": 7
+  },
+  "types": {
+   "object": 62
+  }
+ },
+ "log.schema.json#StateRecordInclusion": {
+  "keys": {
+   "batch_proof": 12,
+   "checkpoint": 12,
+   "checkpoint_txid": 12,
+   "checkpoints_proof": 3
+  },
+  "n_paths": 1,
+  "occurrences": 12,
+  "paths": {
+   "inputs.log_ctx.state_record_inclusion": 12
+  },
+  "runners": {
+   "s:notary_act": 12
+  },
+  "types": {
+   "object": 12
+  }
+ },
+ "log.schema.json#TrustedEpochAnchor": {
+  "keys": {
+   "ancestor_log_ids": 16,
+   "checkpoint_state_id": 62,
+   "checkpoint_txid": 62,
+   "denials_root": 62,
+   "genesis_seal_outpoint": 62,
+   "handover_next_policy": 40,
+   "handover_next_vout": 40,
+   "issuer_name": 62,
+   "issuer_registration": 62,
+   "log_id": 62,
+   "next_log_policy": 19,
+   "next_log_vout": 19,
+   "predecessor_log_id": 23,
+   "predecessor_terminal_denials_root": 23,
+   "root_log_id": 62,
+   "seq": 62,
+   "terminal": 62
+  },
+  "n_paths": 2,
+  "occurrences": 62,
+  "paths": {
+   "inputs.executor_cfg.trusted_epoch_anchor": 1,
+   "inputs.trusted_epoch_anchor": 61
+  },
+  "runners": {
+   "s:invocation": 1,
+   "s:log_checkpoint": 49,
+   "s:log_fraud": 10,
+   "s:notary_act": 2
+  },
+  "types": {
+   "object": 62
+  }
+ },
+ "profile-artifact.schema.json#NameHistoryCursor": {
+  "keys": {
+   "custody_broken": 43,
+   "entries_seen": 43,
+   "height": 43,
+   "name": 43,
+   "owner_policy": 43,
+   "registration": 43,
+   "registration_height": 43,
+   "tip_value_validated": 43,
+   "txid": 43,
+   "vout": 43,
+   "writer_verified": 43
+  },
+  "n_paths": 2,
+  "occurrences": 43,
+  "paths": {
+   "inputs.expect_next_cursor": 1,
+   "inputs.expected_cursor": 42
+  },
+  "runners": {
+   "s:tier2_name_history": 43
+  },
+  "types": {
+   "object": 43
+  }
+ },
+ "profile-artifact.schema.json#TrustedHeaderCheckpoint": {
+  "keys": {
+   "block_hash": 34,
+   "epoch_start_time": 34,
+   "height": 34,
+   "nbits_hex": 34,
+   "recent_11_times": 34
+  },
+  "n_paths": 2,
+  "occurrences": 34,
+  "paths": {
+   "inputs.expect_next_header_checkpoint": 1,
+   "inputs.trusted_checkpoint": 33
+  },
+  "runners": {
+   "s:tier2_name_history": 34
+  },
+  "types": {
+   "object": 34
+  }
+ },
+ "runner-contract.schema.json#ActionProfileOverride": {
+  "keys": {
+   "action": 1,
+   "allowed_where_predicates": 1,
+   "allows_bearer_session": 4,
+   "allows_executor_ref": 2,
+   "args_schema": 2,
+   "discloses_data": 2,
+   "external_mutation": 2,
+   "guardian_event_class": 1,
+   "mechanical": 3,
+   "profile": 1,
+   "quota_consuming": 2,
+   "require_seal": 2,
+   "required_quotas": 1,
+   "requires_contract": 4,
+   "result_schema": 1,
+   "risk_class": 2,
+   "service_type": 1,
+   "target_authority": 4,
+   "target_pattern": 1,
+   "target_regex": 1
+  },
+  "n_paths": 1,
+  "occurrences": 4,
+  "paths": {
+   "inputs.executor_cfg.action_profiles.*": 4
+  },
+  "runners": {
+   "s:invocation": 1,
+   "s:session_lifecycle": 3
+  },
+  "types": {
+   "object": 4
+  }
+ },
+ "runner-contract.schema.json#AuthNonceSeed": {
+  "keys": {
+   "audience": 23,
+   "channel_binding": 9,
+   "expires_at": 107,
+   "issued_at": 107,
+   "purpose": 106,
+   "service_id": 107,
+   "used": 101
+  },
+  "n_paths": 1,
+  "occurrences": 107,
+  "paths": {
+   "inputs.journal.auth_nonces.*": 107
+  },
+  "runners": {
+   "m:auth_challenge": 3,
+   "s:auth_challenge": 79,
+   "s:auth_upgrade": 23,
+   "s:multi_step_journal": 2
+  },
+  "types": {
+   "object": 107
+  }
+ },
+ "runner-contract.schema.json#BalanceAssertion": {
+  "keys": {
+   "bucket_id": 11,
+   "expected": 11,
+   "qkey": 11,
+   "scope": 11
+  },
+  "n_paths": 3,
+  "occurrences": 11,
+  "paths": {
+   "inputs.check_balances.[]": 4,
+   "inputs.extra_commits.[].check_balances.[]": 3,
+   "inputs.steps.[].check_balances.[]": 4
+  },
+  "runners": {
+   "s:commit_edge": 3,
+   "s:session_lifecycle": 4,
+   "s:sibling_rows_replay": 4
+  },
+  "types": {
+   "object": 11
+  }
+ },
+ "runner-contract.schema.json#Bundle": {
+  "keys": {
+   "assent_anchors": 69,
+   "contract": 69,
+   "contract_anchor_txid": 4,
+   "contract_assents": 69,
+   "disclosed_clauses": 63,
+   "framework_anchor_txid": 2,
+   "framework_assent_anchors": 18,
+   "framework_assents": 18,
+   "framework_contract": 19,
+   "framework_disclosed_clauses": 8,
+   "grants": 536,
+   "manifests": 488,
+   "member_proofs": 4,
+   "notary_act": 6,
+   "notary_anchor_txid": 3,
+   "notary_log_ctx": 1,
+   "origin_bundle": 22,
+   "origin_bundles_by_oid": 3,
+   "recipient_auth_proof": 481,
+   "recipient_manifest": 481
+  },
+  "n_paths": 4,
+  "occurrences": 536,
+  "paths": {
+   "inputs.bundle": 391,
+   "inputs.post_restart_steps.[].bundle": 7,
+   "inputs.pre_restart_steps.[].bundle": 4,
+   "inputs.steps.[].bundle": 134
+  },
+  "runners": {
+   "m:invocation": 49,
+   "s:commit_edge": 27,
+   "s:invocation": 303,
+   "s:multi_step_journal": 21,
+   "s:restart_recovery": 11,
+   "s:session_lifecycle": 107,
+   "s:sibling_rows_replay": 6,
+   "s:single_use_anti_dos": 1,
+   "s:two_phase_commit": 11
+  },
+  "types": {
+   "object": 536
+  }
+ },
+ "runner-contract.schema.json#ChainScope": {
+  "keys": {},
+  "n_paths": 2,
+  "occurrences": 101,
+  "paths": {
+   "inputs.chain_scope": 4,
+   "inputs.journal.chain_scope": 97
+  },
+  "runners": {
+   "s:artifact_ticket": 7,
+   "s:assent": 1,
+   "s:bearer_session": 1,
+   "s:federation": 1,
+   "s:invocation": 8,
+   "s:journal_cas_fence": 3,
+   "s:log_checkpoint": 48,
+   "s:log_fraud": 4,
+   "s:migration": 6,
+   "s:multi_step_journal": 6,
+   "s:name_resolve": 4,
+   "s:notary_act": 7,
+   "s:replay_journal_tamper": 1,
+   "s:session_lifecycle": 2,
+   "s:statement": 1,
+   "s:termination": 1
+  },
+  "types": {
+   "array": 96,
+   "null": 5
+  }
+ },
+ "runner-contract.schema.json#ClosureSeed": {
+  "keys": {
+   "cause": 26,
+   "observed_at": 21,
+   "observed_height": 19,
+   "reason": 2,
+   "subject": 23,
+   "subject_id": 1,
+   "subject_kind": 1
+  },
+  "n_paths": 1,
+  "occurrences": 28,
+  "paths": {
+   "inputs.journal.closures.*": 28
+  },
+  "runners": {
+   "m:invocation": 1,
+   "m:log_checkpoint": 1,
+   "s:assent": 6,
+   "s:bearer_session": 1,
+   "s:credential": 2,
+   "s:federation": 1,
+   "s:invocation": 5,
+   "s:log_checkpoint": 4,
+   "s:member_entry_proof": 1,
+   "s:notary_act": 1,
+   "s:origin_status": 3,
+   "s:session_lifecycle": 2
+  },
+  "types": {
+   "object": 28
+  }
+ },
+ "runner-contract.schema.json#CorruptLogHeadFaultSeed": {
+  "keys": {
+   "block_hash": 1,
+   "checkpoint_id": 1,
+   "checkpoint_object_id": 1,
+   "checkpoint_state_id": 1,
+   "checkpoint_txid": 1,
+   "checkpoints_peaks": 2,
+   "checkpoints_root": 1,
+   "confirmed_height": 1,
+   "cumulative_entries_count": 1,
+   "denials_root": 1,
+   "issuer_name": 1,
+   "issuer_registration": 1,
+   "log_id": 1,
+   "max_seq": 2,
+   "next_log_outpoint": 1,
+   "next_log_policy": 1,
+   "role": 1,
+   "root_log_id": 1,
+   "terminal": 1
+  },
+  "n_paths": 1,
+  "occurrences": 3,
+  "paths": {
+   "inputs.journal.log_heads.*": 3
+  },
+  "runners": {
+   "s:log_checkpoint": 1,
+   "s:name_resolve": 2
+  },
+  "types": {
+   "object": 2,
+   "string": 1
+  }
+ },
+ "runner-contract.schema.json#ExecutorCfg": {
+  "keys": {
+   "action_profiles": 4,
+   "actions": 528,
+   "allowed_fido2_origins": 8,
+   "expected_hosts": 3,
+   "expected_rp_id": 14,
+   "key": 530,
+   "mailbox_bindings": 509,
+   "name": 530,
+   "pin": 447,
+   "pinned_ward_origin_id": 8,
+   "runtime_config_sha256": 64,
+   "self_hosted": 2,
+   "service_type": 6,
+   "station_slot_bindings": 143,
+   "trusted_epoch_anchor": 1
+  },
+  "n_paths": 2,
+  "occurrences": 530,
+  "paths": {
+   "inputs.executor_cfg": 501,
+   "inputs.steps.[].executor_cfg": 29
+  },
+  "runners": {
+   "m:invocation": 49,
+   "s:bearer_session": 26,
+   "s:commit_edge": 28,
+   "s:invocation": 303,
+   "s:multi_step_journal": 21,
+   "s:restart_recovery": 3,
+   "s:session_lifecycle": 86,
+   "s:sibling_rows_replay": 2,
+   "s:single_use_anti_dos": 1,
+   "s:two_phase_commit": 11
+  },
+  "types": {
+   "object": 530
+  }
+ },
+ "runner-contract.schema.json#ExternalWitness": {
+  "keys": {
+   "active_write_token": 23,
+   "commitment": 23,
+   "genesis": 16,
+   "journal_id": 23,
+   "network": 16,
+   "pos": 23
+  },
+  "n_paths": 2,
+  "occurrences": 23,
+  "paths": {
+   "inputs.external_witness": 19,
+   "inputs.journal.external_witness": 4
+  },
+  "runners": {
+   "s:continuity": 2,
+   "s:invocation": 11,
+   "s:journal_cas_fence": 10
+  },
+  "types": {
+   "object": 23
+  }
+ },
+ "runner-contract.schema.json#ExtraCommitSpec": {
+  "keys": {
+   "check_balances": 2,
+   "expect_pos": 3,
+   "expect_zero_writes": 2,
+   "label": 5,
+   "receipt_env": 5,
+   "restart_before": 2,
+   "want_refusal": 5,
+   "want_verdict": 5
+  },
+  "n_paths": 1,
+  "occurrences": 5,
+  "paths": {
+   "inputs.extra_commits.[]": 5
+  },
+  "runners": {
+   "s:commit_edge": 5
+  },
+  "types": {
+   "object": 5
+  }
+ },
+ "runner-contract.schema.json#FederationPeerCtx": {
+  "keys": {
+   "approval_command": 38,
+   "assent_anchors": 7,
+   "contract": 10,
+   "contract_assents": 7,
+   "device_proof": 29,
+   "disclosed_clauses": 1,
+   "disclosure_fields": 5,
+   "fields_sha256": 29,
+   "framework_assent_anchors": 4,
+   "framework_assents": 4,
+   "framework_contract": 6,
+   "issuance_txid": 86,
+   "issuer_origin_bundle": 2,
+   "manifests": 26,
+   "origin_bundle": 3,
+   "origin_bundles_by_oid": 1,
+   "peer_id": 83,
+   "phase": 99,
+   "route_hops": 43
+  },
+  "n_paths": 2,
+  "occurrences": 99,
+  "paths": {
+   "inputs.peer_ctx": 97,
+   "inputs.steps.[].peer_ctx": 2
+  },
+  "runners": {
+   "m:federation": 1,
+   "s:federation": 96,
+   "s:multi_step_journal": 2
+  },
+  "types": {
+   "object": 99
+  }
+ },
+ "runner-contract.schema.json#FederationPolicy": {
+  "keys": {
+   "disclosure_fields": 37,
+   "expected_target_executor": 2,
+   "local_executor": 5,
+   "local_executor_name": 70,
+   "runtime_config_sha256": 1,
+   "trust_root_pin": 88,
+   "trusted_peer_keys": 22,
+   "trusted_peers": 97
+  },
+  "n_paths": 2,
+  "occurrences": 98,
+  "paths": {
+   "inputs.policy": 96,
+   "inputs.steps.[].policy": 2
+  },
+  "runners": {
+   "m:federation": 1,
+   "s:federation": 95,
+   "s:multi_step_journal": 2
+  },
+  "types": {
+   "object": 98
+  }
+ },
+ "runner-contract.schema.json#JournalCasFenceReplicaOp": {
+  "keys": {
+   "append_body": 3,
+   "append_kind": 3,
+   "new_write_token": 3
+  },
+  "n_paths": 1,
+  "occurrences": 3,
+  "paths": {
+   "inputs.replica_b_advance": 3
+  },
+  "runners": {
+   "s:journal_cas_fence": 3
+  },
+  "types": {
+   "object": 3
+  }
+ },
+ "runner-contract.schema.json#JournalEntryShorthand": {
+  "keys": {
+   "body": 13,
+   "kind": 13
+  },
+  "n_paths": 2,
+  "occurrences": 13,
+  "paths": {
+   "inputs.initial_entries.[]": 12,
+   "inputs.journal.initial_entries.[]": 1
+  },
+  "runners": {
+   "m:invocation": 1,
+   "s:journal_cas_fence": 12
+  },
+  "types": {
+   "object": 13
+  }
+ },
+ "runner-contract.schema.json#JournalSeed": {
+  "keys": {
+   "auth_nonces": 107,
+   "chain_scope": 97,
+   "closures": 28,
+   "external_witness": 4,
+   "genesis": 34,
+   "initial_entries": 108,
+   "journal_id": 1070,
+   "log_heads": 35,
+   "manifest_heads": 6,
+   "migrations_applied": 10,
+   "network": 34,
+   "nonces": 1,
+   "pos": 1,
+   "quota_watermarks": 1,
+   "quotas_used": 3,
+   "receipt_store": 1,
+   "sessions": 32,
+   "statement_heads": 1,
+   "witness_commitment": 5,
+   "witness_journal_id": 2,
+   "witness_pos": 7,
+   "witness_readable": 3,
+   "write_token_active": 2
+  },
+  "n_paths": 1,
+  "occurrences": 1070,
+  "paths": {
+   "inputs.journal": 1068
+  },
+  "runners": {
+   "m:auth_challenge": 3,
+   "m:bearer_session": 2,
+   "m:federation": 1,
+   "m:invocation": 49,
+   "m:log_checkpoint": 1,
+   "m:migration": 1,
+   "s:artifact_ticket": 13,
+   "s:assent": 8,
+   "s:auth_challenge": 79,
+   "s:auth_upgrade": 25,
+   "s:bearer_session": 34,
+   "s:continuity": 9,
+   "s:contract_assents": 1,
+   "s:credential": 5,
+   "s:federation": 94,
+   "s:invocation": 303,
+   "s:log_checkpoint": 80,
+   "s:log_fraud": 65,
+   "s:member_entry_proof": 1,
+   "s:migration": 107,
+   "s:multi_step_journal": 34,
+   "s:name_resolve": 7,
+   "s:notary_act": 15,
+   "s:origin_status": 3,
+   "s:owner_command": 43,
+   "s:release": 1,
+   "s:session_lifecycle": 75,
+   "s:set_entry": 1,
+   "s:sibling_rows_replay": 2,
+   "s:statement": 4,
+   "s:termination": 2,
+   "t:trace-01-mail-offline-revoke.json": 1,
+   "t:trace-04-agent-guardian-intake.json": 1
+  },
+  "types": {
+   "object": 1068
+  }
+ },
+ "runner-contract.schema.json#LedgerBindingProfileCfg": {
+  "keys": {
+   "block_time_lag_slack_seconds": 1,
+   "is_regtest": 7,
+   "max_name_history_entries": 2,
+   "name_expiry_blocks": 7,
+   "network": 7,
+   "recency_window_blocks": 7,
+   "supports_namecoin_tier2_spv": 4,
+   "voluntary_rebind_max_delay_blocks": 7
+  },
+  "n_paths": 1,
+  "occurrences": 7,
+  "paths": {
+   "inputs.binding_profile": 7
+  },
+  "runners": {
+   "s:init_verifier": 7
+  },
+  "types": {
+   "object": 7
+  }
+ },
+ "runner-contract.schema.json#LogCtx": {
+  "keys": {
+   "batch_proof": 62,
+   "checkpoint": 63,
+   "checkpoint_txid": 62,
+   "checkpoints_proof": 47,
+   "head_checkpoint": 54,
+   "head_checkpoint_txid": 54,
+   "head_consistency_proof": 2,
+   "head_inclusion_proof": 3,
+   "predecessor_chain": 1,
+   "smt_proof": 62,
+   "state_record": 25,
+   "state_record_inclusion": 13
+  },
+  "n_paths": 2,
+  "occurrences": 63,
+  "paths": {
+   "inputs.bundle.notary_log_ctx": 1,
+   "inputs.log_ctx": 62
+  },
+  "runners": {
+   "m:notary_act": 1,
+   "s:credential": 7,
+   "s:invocation": 1,
+   "s:notary_act": 47,
+   "s:release": 7
+  },
+  "types": {
+   "object": 63
+  }
+ },
+ "runner-contract.schema.json#LogHeadSeed": {
+  "keys": {
+   "block_hash": 38,
+   "checkpoint_id": 30,
+   "checkpoint_object_id": 38,
+   "checkpoint_state_id": 38,
+   "checkpoint_txid": 38,
+   "checkpoints_peaks": 38,
+   "checkpoints_root": 38,
+   "confirmed_height": 38,
+   "cumulative_entries_count": 38,
+   "denials_root": 38,
+   "handover_next_outpoint": 7,
+   "handover_next_policy": 7,
+   "issuer_name": 37,
+   "issuer_registration": 37,
+   "log_id": 30,
+   "max_seq": 38,
+   "next_log_outpoint": 23,
+   "next_log_policy": 23,
+   "predecessor_log_id": 4,
+   "role": 38,
+   "root_log_id": 29,
+   "terminal": 38
+  },
+  "n_paths": 1,
+  "occurrences": 38,
+  "paths": {
+   "inputs.journal.log_heads.*": 38
+  },
+  "runners": {
+   "s:log_checkpoint": 33,
+   "s:log_fraud": 1,
+   "s:notary_act": 4
+  },
+  "types": {
+   "object": 38
+  }
+ },
+ "runner-contract.schema.json#ManifestHeadSeed": {
+  "keys": {
+   "anchoring_txid": 5,
+   "anchoring_txid_active": 3,
+   "name": 6,
+   "reg_key": 6,
+   "removed_sets": 3,
+   "seq": 6,
+   "sets": 2,
+   "sha256": 6
+  },
+  "n_paths": 1,
+  "occurrences": 6,
+  "paths": {
+   "inputs.journal.manifest_heads.[]": 6
+  },
+  "runners": {
+   "m:invocation": 1,
+   "s:invocation": 1,
+   "s:migration": 1,
+   "s:name_resolve": 3
+  },
+  "types": {
+   "object": 6
+  }
+ },
+ "runner-contract.schema.json#ModuleTag": {
+  "keys": {},
+  "n_paths": 1,
+  "occurrences": 38,
+  "paths": {
+   "inputs.enabled_modules.[]": 38
+  },
+  "runners": {
+   "m:bearer_session": 1,
+   "s:artifact_ticket": 1,
+   "s:assent": 1,
+   "s:auth_challenge": 15,
+   "s:auth_upgrade": 1,
+   "s:bearer_session": 1,
+   "s:federation": 1,
+   "s:invocation": 1,
+   "s:migration": 1,
+   "s:owner_command": 1,
+   "s:raw_wire": 4,
+   "s:session_lifecycle": 7,
+   "s:statement": 2,
+   "s:tier2_name_history": 1
+  },
+  "types": {
+   "string": 38
+  }
+ },
+ "runner-contract.schema.json#MultiStepJournalStep": {
+  "keys": {
+   "actual_message_meta": 21,
+   "anchor_txid": 3,
+   "auth_proof": 3,
+   "bundle": 21,
+   "cause": 6,
+   "chain": 74,
+   "challenge": 1,
+   "checkpoint": 7,
+   "checkpoint_txid": 7,
+   "command": 4,
+   "credential": 3,
+   "dest_accept_stmt": 2,
+   "device_proof": 5,
+   "executor_cfg": 21,
+   "expect_closures_delta": 27,
+   "expect_entries_delta": 31,
+   "expect_slot_states": 5,
+   "expected_account_id": 2,
+   "expected_audience": 2,
+   "expected_channel_binding": 2,
+   "expected_owner_policy": 10,
+   "expected_provisional_auth_pubkey": 2,
+   "expected_registration": 10,
+   "expected_service_id": 2,
+   "expected_target_executor": 4,
+   "export_bundle": 2,
+   "grant": 2,
+   "head_consistency_proof": 1,
+   "head_inclusion_proof": 1,
+   "holder_assent": 2,
+   "invocation": 21,
+   "is_foreign_service": 4,
+   "kind": 92,
+   "label": 92,
+   "local_executor_pin": 2,
+   "manifests": 20,
+   "migration": 2,
+   "mode": 2,
+   "name": 14,
+   "observed_at": 6,
+   "observed_height": 6,
+   "origin_bundle": 11,
+   "owner_manifest": 6,
+   "peer_ctx": 2,
+   "policy": 2,
+   "reorg_prev_checkpoint": 1,
+   "reorg_prev_checkpoint_txid": 1,
+   "reorg_prev_checkpoints_proof": 1,
+   "service_id": 1,
+   "statement": 10,
+   "subject": 6,
+   "trust_root_pin": 5,
+   "upgrade": 2,
+   "want_refusal": 70,
+   "want_verdict": 74
+  },
+  "n_paths": 1,
+  "occurrences": 92,
+  "paths": {
+   "inputs.steps.[]": 92
+  },
+  "runners": {
+   "s:multi_step_journal": 92
+  },
+  "types": {
+   "object": 92
+  }
+ },
+ "runner-contract.schema.json#OriginBundle": {
+  "keys": {
+   "capacity_record": 58,
+   "card": 3,
+   "end_record": 13,
+   "guardian_assents": 448,
+   "guardian_records": 448,
+   "initial_guardian_disclosures": 448,
+   "majority_salt_hex": 431,
+   "name_binding": 642,
+   "name_binding_txid": 643,
+   "opened_majority_unix": 430,
+   "origin": 645,
+   "origin_anchor_txid": 645,
+   "recovery_bindings": 237,
+   "roster_records": 447,
+   "voluntary_rebind_bindings": 168
+  },
+  "n_paths": 11,
+  "occurrences": 648,
+  "paths": {
+   "inputs.bundle.origin_bundle": 17,
+   "inputs.bundle.origin_bundles_by_oid.*": 3,
+   "inputs.origin_bundle": 575,
+   "inputs.origin_bundles_by_oid.*": 31,
+   "inputs.peer_ctx.issuer_origin_bundle": 2,
+   "inputs.peer_ctx.origin_bundle": 3,
+   "inputs.peer_ctx.origin_bundles_by_oid.*": 1,
+   "inputs.post_restart_steps.[].bundle.origin_bundle": 1,
+   "inputs.pre_restart_steps.[].bundle.origin_bundle": 1,
+   "inputs.steps.[].bundle.origin_bundle": 3,
+   "inputs.steps.[].origin_bundle": 11
+  },
+  "runners": {
+   "m:assent": 3,
+   "m:origin_status": 7,
+   "s:assent": 94,
+   "s:auth_challenge": 1,
+   "s:auth_upgrade": 1,
+   "s:bearer_session": 1,
+   "s:contract_assents": 6,
+   "s:credential": 14,
+   "s:federation": 6,
+   "s:invocation": 20,
+   "s:log_fraud": 4,
+   "s:member_entry_proof": 1,
+   "s:migration": 5,
+   "s:multi_step_journal": 11,
+   "s:notary_act": 1,
+   "s:origin_status": 445,
+   "s:owner_command": 1,
+   "s:restart_recovery": 2,
+   "s:session_lifecycle": 3,
+   "s:set_entry": 2,
+   "s:statement": 10,
+   "s:termination": 10
+  },
+  "types": {
+   "object": 648
+  }
+ },
+ "runner-contract.schema.json#PendingOverride": {
+  "keys": {
+   "effective_height": 8,
+   "host_id": 13,
+   "override_id": 13,
+   "started_height": 13,
+   "state": 5
+  },
+  "n_paths": 1,
+  "occurrences": 13,
+  "paths": {
+   "inputs.pending_override": 13
+  },
+  "runners": {
+   "s:statement": 13
+  },
+  "types": {
+   "object": 13
+  }
+ },
+ "runner-contract.schema.json#QuotaUsedEntry": {
+  "keys": {
+   "bucket_id": 3,
+   "quota_key": 3,
+   "scope": 3,
+   "used": 3
+  },
+  "n_paths": 1,
+  "occurrences": 3,
+  "paths": {
+   "inputs.journal.quotas_used.[]": 3
+  },
+  "runners": {
+   "m:invocation": 1,
+   "s:invocation": 2
+  },
+  "types": {
+   "object": 3
+  }
+ },
+ "runner-contract.schema.json#QuotaWatermarkEntry": {
+  "keys": {
+   "qkey": 1,
+   "watermark": 1
+  },
+  "n_paths": 1,
+  "occurrences": 1,
+  "paths": {
+   "inputs.journal.quota_watermarks.[]": 1
+  },
+  "runners": {
+   "m:invocation": 1
+  },
+  "types": {
+   "object": 1
+  }
+ },
+ "runner-contract.schema.json#RefusalCodeStr": {
+  "keys": {},
+  "n_paths": 6,
+  "occurrences": 180,
+  "paths": {
+   "inputs.extra_commits.[].want_refusal": 1,
+   "inputs.journal.closures.*.cause": 26,
+   "inputs.journal.closures.*.reason": 2,
+   "inputs.post_restart_steps.[].want_refusal": 2,
+   "inputs.steps.[].cause": 6,
+   "inputs.steps.[].want_refusal": 143
+  },
+  "runners": {
+   "m:invocation": 1,
+   "m:log_checkpoint": 1,
+   "s:assent": 6,
+   "s:bearer_session": 1,
+   "s:commit_edge": 1,
+   "s:credential": 2,
+   "s:federation": 1,
+   "s:invocation": 5,
+   "s:log_checkpoint": 4,
+   "s:member_entry_proof": 1,
+   "s:multi_step_journal": 43,
+   "s:notary_act": 1,
+   "s:origin_status": 3,
+   "s:restart_recovery": 2,
+   "s:session_lifecycle": 106,
+   "s:sibling_rows_replay": 2
+  },
+  "types": {
+   "string": 180
+  }
+ },
+ "runner-contract.schema.json#RestartStep": {
+  "keys": {
+   "actual_message_meta": 2,
+   "actual_quota_usage": 1,
+   "bundle": 11,
+   "chain": 11,
+   "expect_cached_receipt_ca": 3,
+   "expect_zero_writes": 5,
+   "invocation": 11,
+   "label": 11,
+   "raw_message_hex": 2,
+   "receipt_env": 4,
+   "use_txid": 3,
+   "want_refusal": 11,
+   "want_verdict": 11
+  },
+  "n_paths": 2,
+  "occurrences": 11,
+  "paths": {
+   "inputs.post_restart_steps.[]": 7,
+   "inputs.pre_restart_steps.[]": 4
+  },
+  "runners": {
+   "s:restart_recovery": 11
+  },
+  "types": {
+   "object": 11
+  }
+ },
+ "runner-contract.schema.json#SessionLifecycleStep": {
+  "keys": {
+   "action": 85,
+   "actual_message_meta": 49,
+   "arguments": 85,
+   "bearer_token": 40,
+   "bundle": 107,
+   "chain": 193,
+   "check_balances": 1,
+   "contract_env": 8,
+   "disclosed_clauses": 7,
+   "executed_resource_path": 8,
+   "executor_cfg": 10,
+   "expect_bearer_token": 10,
+   "expect_debit_count": 3,
+   "expect_zero_writes": 22,
+   "grant_env": 85,
+   "kind": 196,
+   "label": 196,
+   "manifests": 24,
+   "parent_grant_env": 8,
+   "raw_brief_hex": 1,
+   "raw_input_hex": 9,
+   "session_open": 107,
+   "slot_binding": 86,
+   "target": 84,
+   "token": 86,
+   "want_refusal": 165,
+   "want_verdict": 193
+  },
+  "n_paths": 1,
+  "occurrences": 196,
+  "paths": {
+   "inputs.steps.[]": 196
+  },
+  "runners": {
+   "s:session_lifecycle": 196
+  },
+  "types": {
+   "object": 196
+  }
+ },
+ "runner-contract.schema.json#SessionSeed": {
+  "keys": {
+   "actions": 1,
+   "closed": 32,
+   "exp": 32,
+   "grant_id": 32,
+   "opener_auth_seal": 2,
+   "proof_path": 11,
+   "quotas": 24,
+   "recorded_at": 20,
+   "root_recent_height": 22,
+   "session_id": 27,
+   "slot_binding": 32,
+   "token_sha256": 5
+  },
+  "n_paths": 1,
+  "occurrences": 32,
+  "paths": {
+   "inputs.journal.sessions.*": 32
+  },
+  "runners": {
+   "m:bearer_session": 1,
+   "s:bearer_session": 31
+  },
+  "types": {
+   "object": 32
+  }
+ },
+ "runner-contract.schema.json#SiblingRowStep": {
+  "keys": {
+   "actual_message_meta": 2,
+   "bundle": 6,
+   "executed_resource_path": 4,
+   "invocation": 6,
+   "label": 6,
+   "raw_input_hex": 4,
+   "want_refusal": 6,
+   "want_verdict": 6
+  },
+  "n_paths": 1,
+  "occurrences": 6,
+  "paths": {
+   "inputs.steps.[]": 6
+  },
+  "runners": {
+   "s:sibling_rows_replay": 6
+  },
+  "types": {
+   "object": 6
+  }
+ },
+ "runner-contract.schema.json#StatementHeadSeed": {
+  "keys": {
+   "issuer_name": 1,
+   "issuer_registration": 1,
+   "scope_key": 1,
+   "seq": 1,
+   "statement_id": 1,
+   "statement_kind": 1
+  },
+  "n_paths": 1,
+  "occurrences": 1,
+  "paths": {
+   "inputs.journal.statement_heads.[]": 1
+  },
+  "runners": {
+   "s:migration": 1
+  },
+  "types": {
+   "object": 1
+  }
+ },
+ "runner-contract.schema.json#TrustedOriginIssuerPin": {
+  "keys": {
+   "name": 633,
+   "registration": 633,
+   "valid_from_height": 20
+  },
+  "n_paths": 1,
+  "occurrences": 633,
+  "paths": {
+   "inputs.trusted_origin_issuer_pins.[]": 633
+  },
+  "runners": {
+   "m:assent": 3,
+   "m:origin_status": 7,
+   "s:assent": 94,
+   "s:auth_challenge": 1,
+   "s:auth_upgrade": 1,
+   "s:bearer_session": 1,
+   "s:contract_assents": 4,
+   "s:credential": 14,
+   "s:federation": 5,
+   "s:invocation": 18,
+   "s:log_fraud": 4,
+   "s:member_entry_proof": 1,
+   "s:migration": 5,
+   "s:multi_step_journal": 5,
+   "s:notary_act": 1,
+   "s:origin_status": 442,
+   "s:owner_command": 1,
+   "s:restart_recovery": 1,
+   "s:session_lifecycle": 2,
+   "s:set_entry": 2,
+   "s:statement": 12,
+   "s:termination": 9
+  },
+  "types": {
+   "object": 633
+  }
+ }
+}

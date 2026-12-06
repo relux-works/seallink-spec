@@ -1,0 +1,46 @@
+OK   spec/SPEC-00-architecture.md: Version `1.0.0-draft.23`
+OK   spec/SPEC-01-wire-and-crypto.md: Version `1.0.0-draft.23`
+OK   spec/SPEC-02-ledger-and-names.md: Version `1.0.0-draft.23`
+OK   spec/SPEC-03-identity-and-custody.md: Version `1.0.0-draft.23`
+OK   spec/SPEC-04-origin-and-guardianship.md: Version `1.0.0-draft.23`
+OK   spec/SPEC-05-contracts-and-credentials.md: Version `1.0.0-draft.23`
+OK   spec/SPEC-06-grants-and-delegation.md: Version `1.0.0-draft.23`
+OK   spec/SPEC-07-services-and-portability.md: Version `1.0.0-draft.23`
+OK   profiles/PROFILE-agent-v1.md: Version `1.0.0-draft.23`
+OK   profiles/PROFILE-artifact-v1.md: Version `1.0.0-draft.23`
+OK   profiles/PROFILE-mail-v1.md: Version `1.0.0-draft.23`
+OK   CONFORMANCE.md: Version `1.0.0-draft.23`
+OK   OPEN-QUESTIONS.md: Version `1.0.0-draft.23`
+OK   vectors/RUNNERS.md: Version `1.0.0-draft.23`
+OK   vectors/RUNNERS.md:1 tag
+OK   registry/actions.json: version 1.0.0-draft.23
+OK   registry/artifact-schemes.json: version 1.0.0-draft.23
+OK   registry/constraints.json: version 1.0.0-draft.23
+OK   registry/crypto-algorithms.json: version 1.0.0-draft.23
+OK   registry/key-roles.json: version 1.0.0-draft.23
+OK   registry/locator-schemes.json: version 1.0.0-draft.23
+OK   registry/object-types.json: version 1.0.0-draft.23
+OK   registry/opreturn-actions.json: version 1.0.0-draft.23
+OK   registry/refusal-codes.json: version 1.0.0-draft.23
+OK   registry/service-types.json: version 1.0.0-draft.23
+OK   schemas/card.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/card.schema.json
+OK   schemas/common.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/common.schema.json
+OK   schemas/contract.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/contract.schema.json
+OK   schemas/credential.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/credential.schema.json
+OK   schemas/grant.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/grant.schema.json
+OK   schemas/guardian.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/guardian.schema.json
+OK   schemas/invocation.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/invocation.schema.json
+OK   schemas/log.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/log.schema.json
+OK   schemas/manifest.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/manifest.schema.json
+OK   schemas/name-value.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/name-value.schema.json
+OK   schemas/origin.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/origin.schema.json
+OK   schemas/profile-agent.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/profile-agent.schema.json
+OK   schemas/profile-artifact.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/profile-artifact.schema.json
+OK   schemas/profile-mail.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/profile-mail.schema.json
+OK   schemas/runner-contract.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/schemas/runner-contract.schema.json
+OK   conformance/schemas/chainview.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/conformance/schemas/chainview.schema.json
+OK   conformance/schemas/independent-verification.schema.json: $id https://seallink.org/releases/v1.0.0-draft.23/conformance/schemas/independent-verification.schema.json
+OK   2048 $ref resolved offline across 17 schemas; styles={'schemas/card.schema.json': {'relative': 9, 'local': 2}, 'schemas/common.schema.json': {'local': 106}, 'schemas/contract.schema.json': {'relative': 55, 'local': 5}, 'schemas/credential.schema.json': {'relative': 46}, 'schemas/grant.schema.json': {'local': 4, 'relative': 59}, 'schemas/guardian.schema.json': {'relative': 81, 'local': 2}, 'schemas/invocation.schema.json': {'relative': 279, 'local': 8}, 'schemas/log.schema.json': {'relative': 94, 'local': 42}, 'schemas/manifest.schema.json': {'relative': 143, 'local': 20}, 'schemas/name-value.schema.json': {'local': 4, 'relative': 9}, 'schemas/origin.schema.json': {'relative': 25}, 'schemas/profile-agent.schema.json': {'relative': 31, 'local': 1}, 'schemas/profile-artifact.schema.json': {'relative': 99, 'local': 8}, 'schemas/profile-mail.schema.json': {'local': 5, 'relative': 15}, 'schemas/runner-contract.schema.json': {'local': 255, 'relative': 534}, 'conformance/schemas/chainview.schema.json': {'local': 26, 'absolute': 56}, 'conformance/schemas/independent-verification.schema.json': {'local': 10, 'absolute': 15}}
+OK   104 vectors schema pointers resolved (excluding security-conformance.json)
+stale draft.N (N != current) mentions in the 41 files: 9 (historical references; see logs/versions_ids_refs.json)
+RESULT: NOT-CONFIRMED -- 41/41 labels, 17/17 $id, 2048/2048 $ref offline-resolvable

@@ -1,0 +1,17 @@
+derive_ndjson.py                         exit=0 (expected 0)   2.7s  written: /home/agent/seallink-spec-d23-cold-cc2b6a85/audit-artifacts/draft23-cold-pre-rc1/work/A-ndjson-cleanroom/derived.ndjson
+diff_vs_reference.py                     exit=0 (expected 0)   0.2s  byte-identical: True
+check_row_schema.py                      exit=0 (expected 0)   2.3s  PROSE-ONLY / NOT ENFORCED (7): id containing CR (not Restricted-JCS-representable); id containing TAB (not Restricted-JCS-representable); id containing NUL (not Restricted-JCS-representable); id/suite mismatch (trace id 
+check_jcs_samples.py                     exit=0 (expected 0)   0.0s  rows containing <>&, backslash or non-printable/non-ASCII: 0 (the NO-HTML-escaping rule is not exercised by any row)
+check_rfc9162_d23fix08.py                exit=1 (expected 1)   1.9s  RESULT: NOT-CONFIRMED literal SPEC-05:195 rules (i)-(v) reproduce all 17 standalone/tree goldens, agree with RFC 9162 on all 31 embedded vector proofs and 8064 generated proofs (prior H-1 fixed by D23-FIX-08)
+derive_wire_goldens.py                   exit=0 (expected 0)   0.4s  wire suite: 165/165 rows reproduced from SPEC/registry text (2-of-3 invariance note holds: True)
+derive_ledger_goldens.py                 exit=0 (expected 0)   0.1s  namecoin_prefix_scripts consensus_raw_positive under strict reading S: 5 row(s) flip: ['namecoin_prefix_scripts.consensus_raw_positive#cnamescript-noncanonical-drop-seq', 'namecoin_prefix_scripts.consensus_raw_positive#c
+derive_constraints_goldens.py            exit=0 (expected 0)   0.5s  constraints suite: 68/68 rows reproduced from SPEC/registry/schema text
+check_sshsig_ssh_keygen.py               exit=0 (expected 0)   0.0s  CHECK PASS: stock OpenSSH verifies the SSHSIG golden over the raw 32-byte digest under namespace seallink-v1 and rejects seallink-v2
+check_crypto_selftest.py                 exit=0 (expected 0)   0.2s  crypto self-test + negative discrimination: 12/12
+alt_readings.py                          exit=0 (expected 0)   0.9s  V8 ed25519_speccheck identity-pk coded WIRE_KEY (SPEC-01:63) -- now excluded by RUNNERS:278                  1  c12e86e84e3191e8757cd0544e6eaa23311554ba0a460b9ca2d2240d24152619
+check_prior_regressions.py               exit=0 (expected 0)   7.2s  note 7: OPEN-QUESTIONS corpus/digests                FIXED      OPEN-QUESTIONS now names the 41-file corpus and both normative digests
+poc_namecoin_prefix_parse_mode.py        exit=0 (expected 0)   2.1s  RESULT: CONFIRMED RUNNERS:306 states no parse mode for namecoin_prefix_scripts.negative[]; 3 of 4 REFUSE goldens ['nc-bad-firstupdate-cleanup', 'nc-noncanonical-drop-drop', 'nc-name-new-19b-hash'] are consensus-valid min
+poc_either_of_2_rule_not_isolated.py     exit=0 (expected 0)   3.3s  RESULT: CONFIRMED the sole either_of_2 2-of-2-on-a negative is also refused by the canonical pair-order rule (a verifier without the 2-of-2 rule emits the same REFUSE/CHAIN_SCRIPT_UNSUPPORTED row); 0 of 1688 either_of_2 
+poc_runners_section_vocab_drift.py       exit=0 (expected 0)   0.4s  RESULT: CONFIRMED RUNNERS §5 names members/assertion fields absent from the vectors: *_bad_sig (:277, 0 members), expected_action/expected_criticality/expected_loc_type (:307, 0 of 7 items), reg_txid/reg_vout on 0x13 (:3
+poc_step11c_citation.py                  exit=0 (expected 0)   0.0s  RESULT: CONFIRMED RUNNERS.md:18,319 cite 'Step 11c' for the terms_text ban, which SPEC-06:168 defines as Step 11b (11c at :169 is target authority -> GRANT_TARGET_UNAUTHORIZED)
+ALL AS EXPECTED: True

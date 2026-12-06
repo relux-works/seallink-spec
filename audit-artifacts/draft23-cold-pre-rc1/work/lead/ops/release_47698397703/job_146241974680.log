@@ -1,0 +1,187 @@
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	﻿2026-12-06T20:50:25.7496860Z Current runner version: '2.338.2'
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7517967Z ##[group]Runner Image Provisioner
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7519053Z Hosted Compute Agent
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7519849Z Version: 20261111.635
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7520505Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7521253Z Build Date: 2026-11-11T01:49:01Z
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7521888Z Worker ID: {6b7adc80-60e2-43f3-ab81-1d71371f234b}
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7522551Z Region: eastus2
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7523080Z Cloud: Azure
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7523676Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7525030Z ##[group]Operating System
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7525614Z Ubuntu
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7526087Z 26.04.1
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7526605Z LTS
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7527118Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7527697Z ##[group]Runner Image
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7528280Z Image: ubuntu-26.04
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7529023Z Version: 20261129.15.1
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7530305Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7532102Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7533055Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7534122Z ##[group]GITHUB_TOKEN Permissions
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7536364Z Contents: read
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7536932Z Metadata: read
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7537494Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7539830Z Secret source: Actions
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7540776Z Cache mode: write
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7541631Z Prepare workflow directory
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.7927682Z Prepare all required actions
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.8026703Z Getting action download info
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:25.9708060Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.0520436Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2124729Z Complete job name: Mutation Audit (adapter / refusal-return)
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2876082Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2877174Z with:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2877724Z   ref: 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2878414Z   persist-credentials: false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2879218Z   repository: relux-works/seallink-spec
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2883329Z   token: ***
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2883911Z   ssh-strict: true
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2884410Z   ssh-user: git
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2884897Z   clean: true
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2885414Z   sparse-checkout-cone-mode: true
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2885983Z   fetch-depth: 1
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2886516Z   fetch-tags: false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2887020Z   show-progress: true
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2887558Z   lfs: false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2888040Z   submodules: false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2888566Z   set-safe-directory: true
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2889671Z   allow-unsafe-pr-checkout: false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.2890550Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5414329Z Syncing repository: relux-works/seallink-spec
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5417325Z ##[group]Getting Git version info
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5419278Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5422614Z [command]/usr/bin/git version
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5438162Z git version 2.56.1
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5459135Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5473400Z Temporarily overriding HOME='/home/runner/work/_temp/ec7b7bc8-7416-4590-b294-0941d69b9f09' before making global git config changes
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5477120Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5480867Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5543723Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5550185Z ##[group]Initializing the repository
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5554633Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5647046Z hint: Using 'master' as the name for the initial branch. This default branch name
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5649660Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5651891Z hint: to use in all of your new repositories, which will suppress this warning,
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5653717Z hint: call:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5654722Z hint:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5655979Z hint: 	git config --global init.defaultBranch <name>
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5659061Z hint:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5661301Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5665049Z hint: 'development'. The just-created branch can be renamed via this command:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5667968Z hint:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5670002Z hint: 	git branch -m <name>
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5671804Z hint:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5673950Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5677833Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5682603Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5731454Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5734384Z ##[group]Disabling automatic garbage collection
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5737021Z [command]/usr/bin/git config --local gc.auto 0
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5802066Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5804667Z ##[group]Setting up auth
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5806867Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.5877991Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.7651812Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.7687768Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.7922894Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.7951585Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.8174252Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.8213836Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.8215699Z ##[group]Fetching the repository
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:26.8223944Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8007471Z From https://github.com/relux-works/seallink-spec
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8009713Z  * branch            945e99c2f0dc4c0b10bc331a743aeabff2cf267f -> FETCH_HEAD
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8013067Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8014392Z ##[group]Determining the checkout info
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8015711Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8022021Z [command]/usr/bin/git sparse-checkout disable
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8076097Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8105179Z ##[group]Checking out the ref
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:29.8110112Z [command]/usr/bin/git checkout --progress --force 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0865776Z Note: switching to '945e99c2f0dc4c0b10bc331a743aeabff2cf267f'.
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0866576Z 
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0867204Z You are in 'detached HEAD' state. You can look around, make experimental
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0868224Z changes and commit them, and you can discard any commits you make in this
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0869396Z state without impacting any branches by switching back to a branch.
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0870017Z 
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0870572Z If you want to create a new branch to retain commits you create, you may
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0871808Z do so (now or later) by using -c with the switch command. Example:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0872302Z 
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0872508Z   git switch -c <new-branch-name>
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0872866Z 
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0873141Z Or undo this operation with:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0873435Z 
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0873672Z   git switch -
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0873959Z 
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0874401Z Turn off this advice by setting config variable advice.detachedHead to false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0874928Z 
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0875374Z HEAD is now at 945e99c SealLink v1.0.0-draft.23: Final Pre-v1.0.0-rc1 Surgical Patch (D23-FIX-01..20)
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0881526Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0933350Z [command]/usr/bin/git log -1 --format=%H
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0957607Z 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0965418Z ##[group]Removing auth
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0968668Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.0994692Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1215856Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1236165Z http.https://github.com/.extraheader
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1242610Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1277721Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1487263Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1511013Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1708832Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1956099Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1956625Z with:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1956940Z   python-version: 3.12
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1957240Z   check-latest: false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1960273Z   token: ***
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1960593Z   update-environment: true
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1960975Z   allow-prereleases: false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1961289Z   freethreaded: false
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.1961570Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3261372Z ##[group]Installed versions
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3388354Z (node:2474) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3389919Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3390628Z Successfully set up CPython (3.12.16)
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3391516Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3561119Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3561994Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3604871Z shell: /usr/bin/bash -e {0}
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3605369Z env:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3605743Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3606299Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3606806Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3607268Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3607776Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3608227Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:30.3608657Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2148259Z ##[group]Run python3 -I tools/mutation_audit.py --target "adapter" --mode "refusal-return" --strict-semantic --min-kill-pct 100
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2149725Z ^[[36;1mpython3 -I tools/mutation_audit.py --target "adapter" --mode "refusal-return" --strict-semantic --min-kill-pct 100^[[0m
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2173076Z shell: /usr/bin/bash -e {0}
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2173424Z env:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2173856Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2174388Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2174886Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2175353Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2175818Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2176300Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:33.2176722Z ##[endgroup]
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.2688176Z Mutation audit [target=adapter, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 13.6s (4 workers): 39/39 killed (100.0%) | semantic_fail=39, exception=0, timeout=0, not_killed=0.
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.2997576Z Post job cleanup.
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.4144169Z (node:2562) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.4145483Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.4308939Z Post job cleanup.
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5173368Z [command]/usr/bin/git version
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5211557Z git version 2.56.1
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5245116Z Temporarily overriding HOME='/home/runner/work/_temp/2a11b900-b8b3-4df1-829a-7aff7a0ec2c6' before making global git config changes
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5246365Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5251098Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5289888Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5331709Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5566110Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5597068Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5884437Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.5920146Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.6396168Z Cleaning up orphan processes
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-06T20:50:48.6736205Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

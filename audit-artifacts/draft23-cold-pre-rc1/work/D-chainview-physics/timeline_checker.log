@@ -1,0 +1,121 @@
+timelines with >=2 chain snapshots: 78
+  R1 security-conformance.json: 15 transitions
+  R2 security-conformance.json: 8 transitions
+  R4 security-conformance.json: 8 transitions
+  R5 security-conformance.json: 11 transitions
+  R6 security-conformance.json: 3 transitions
+  R7 security-conformance.json: 28 transitions
+  R8 security-conformance.json: 16 transitions
+  R9 security-conformance.json: 7 transitions
+cases with draft.22-rule rewrite (R1-R5): 19; transitions: 34
+cases with any hard rewrite (R1-R5,R7-R9): 28; transitions: 44
+- security- d10-b2-bearer-0x0b-exact-hc-live-and-persisted-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R1 block ad031c77e07c height 750010 -> 750004
+- security- d10-b2-bearer-after-grant-rotation-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R1 block ad031c77e07c height 750010 -> 750004
+- security- d10-b2-bearer-depth2-stop-coin-spent-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[1]->steps[2]               R1 block ad031c77e07c height 750010 -> 750005
+- security- d10-h10-bearer-missing-contract-and-expired-window-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[2]->steps[3]               R1 block ad031c77e07c height 750002 -> 750010
+     steps[2]->steps[3]               R8 same tip ad031c77e07c: tip_header_time 1795220000 -> 1795220450
+     steps[2]->steps[3]               R9 same tip ad031c77e07c: tip_first_sight 1795220005 -> 1795220450
+- security- d10-h9-bearer-args-schema-and-seconds-clock-regression-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[3]->steps[4]               R6 now regressed 1795220010 -> 1795220009
+     steps[3]->steps[4]               R7 MTP(749995) [1795219980] -> [1795219948] at unchanged tip
+     steps[3]->steps[4]               R7 MTP(749998) [1795219983] -> [1795219948] at unchanged tip
+     steps[3]->steps[4]               R7 MTP(749971) [1795219956] -> [1795219944] at unchanged tip
+     steps[3]->steps[4]               R7 MTP(749991) [1795219976] -> [1795219947] at unchanged tip
+     steps[3]->steps[4]               R7 MTP(749981) [1795219966] -> [1795219946] at unchanged tip
+     steps[3]->steps[4]               R8 same tip ad031c77e07c: tip_header_time 1795220000 -> 1795219949
+     steps[3]->steps[4]               R9 same tip ad031c77e07c: tip_first_sight 1795220005 -> 1795219949
+- security- d10-l1-aba-rotation-epoch-and-cause-keyed-role-closures (case verdict ADMIT, allow_malformed_chain=False)
+     steps[2]->steps[4]               R4 id/alice update 5c80248a9a19@750006 retroactively added (A.tip 750010) at unchanged tip
+- security- d10-l1-bearer-0x02-batch-anchor-recheck (case verdict ADMIT, allow_malformed_chain=False)
+     steps[1]->steps[2]               R5 output 33425504179e:0 script changed
+     steps[2]->steps[3]               R5 output 33425504179e:0 script changed
+- security- d10-l1-bearer-anchor-exact-boundaries (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R2 tx 13ba8c1099dc moved 749995->749985 at unchanged tip
+     steps[0]->steps[1]               R2 tx 33425504179e moved 749998->749990 at unchanged tip
+     steps[1]->steps[2]               R1 block ad031c77e07c height 750010 -> 750427
+     steps[2]->steps[3]               R1 block ad031c77e07c height 750427 -> 750000
+- security- d10-l1-bearer-reorged-anchor-and-missing-target-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[2]               R7 MTP(749995) [1795219980] -> [1795215995] at unchanged tip
+     steps[0]->steps[2]               R7 MTP(747988) [1795217973] -> [1795213988] at unchanged tip
+     steps[0]->steps[2]               R7 MTP(749998) [1795219983] -> [1795215998] at unchanged tip
+     steps[0]->steps[2]               R7 MTP(749971) [1795219956] -> [1795215971] at unchanged tip
+     steps[0]->steps[2]               R7 MTP(749991) [1795219976] -> [1795215991] at unchanged tip
+     steps[0]->steps[2]               R7 MTP(747987) [1795217972] -> [1795213987] at unchanged tip
+     steps[0]->steps[2]               R7 MTP(748000) [1795217985] -> [1795214000] at unchanged tip
+     steps[0]->steps[2]               R7 MTP(749981) [1795219966] -> [1795215981] at unchanged tip
+     ... +14
+- security- d10-m1-two-anchor-cred-cutoff-scoped-and-idempotent-closure (case verdict ADMIT, allow_malformed_chain=False)
+     steps[1]->steps[2]               R4 id/civil-registry update d96cbdfaf2f8@749505 retroactively added (A.tip 750100) at unchanged tip
+- security- d12-h5-bearer-session-recent-block-reorg-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R1 block 543a756ce9ea height 749990 -> 749989
+- security- d14-b11-manifest-per-set-rollback-and-removed-sets-replay (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[2]               R4 id/alice update 00df1705eff9@749002 retroactively added (A.tip 750010) at unchanged tip
+     steps[2]->steps[3]               R4 id/alice update 8ac5dab32a88@749003 retroactively added (A.tip 750010) at unchanged tip
+     steps[3]->steps[4]               R4 id/alice update b0002e5c0646@749003 retroactively added (A.tip 750010) at unchanged tip
+     steps[4]->steps[5]               R4 id/alice update 541c8d11f1a6@749003 retroactively added (A.tip 750010) at unchanged tip
+     steps[5]->steps[7]               R4 id/alice update 259d7b86aecb@749004 retroactively added (A.tip 750010) at unchanged tip
+     steps[7]->steps[8]               R4 id/alice update 36f6773d7c5f@749004 retroactively added (A.tip 750010) at unchanged tip
+- security- d16-bnd-session-contract-not-after-unix-exact-eq-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R8 same tip ad031c77e07c: tip_header_time 1795220000 -> 1795220050
+     steps[0]->steps[1]               R9 same tip ad031c77e07c: tip_first_sight 1795220005 -> 1795220050
+- security- d16-bnd-session-grant-not-after-unix-exact-eq-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R8 same tip ad031c77e07c: tip_header_time 1795220000 -> 1795220050
+     steps[0]->steps[1]               R9 same tip ad031c77e07c: tip_first_sight 1795220005 -> 1795220050
+- security- d16-bnd-session-issuance-anchor-live-exact-boundaries (case verdict ADMIT, allow_malformed_chain=False)
+     steps[1]->steps[2]               R2 tx c86bd8498678 moved 749997->749998 at unchanged tip
+     steps[2]->steps[3]               R1 block 543a756ce9ea height 749990 -> 749998
+     steps[2]->steps[3]               R2 tx 13ba8c1099dc moved 749998->749998 at unchanged tip
+     steps[2]->steps[3]               R2 tx 33425504179e moved 749998->749998 at unchanged tip
+     steps[2]->steps[3]               R2 tx c86bd8498678 moved 749998->749997 at unchanged tip
+- security- d16-mut-session-executor-ref-all-refusal-paths (case verdict ADMIT, allow_malformed_chain=False)
+     steps[6]->steps[7]               R5 output 845ebd8c0fd0:0 script changed
+- security- d17-dec3-record-head-default-catches-manifest-rollback (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[2]               R5 output 845ebd8c0fd0:0 script changed
+- security- d17-mut-bearer-session-contract-env-boundaries (case verdict ADMIT, allow_malformed_chain=False)
+     steps[1]->steps[2]               R7 MTP(749998) [1795219983] -> [1795220081] at unchanged tip
+     steps[1]->steps[2]               R8 same tip ad031c77e07c: tip_header_time 1795220000 -> 1795220609
+     steps[1]->steps[2]               R8 same tip ad031c77e07c: tip_median_time_past 1795219995 -> 1795220489
+- security- d17-mut-session-extend-exp-exact-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R8 same tip ad031c77e07c: tip_header_time 1795220000 -> 1795220310
+     steps[0]->steps[1]               R8 same tip ad031c77e07c: tip_median_time_past 1795219995 -> 1795220190
+- security- d17-mut-session-extend-exp-minus1-admit (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R8 same tip ad031c77e07c: tip_header_time 1795220000 -> 1795220309
+     steps[0]->steps[1]               R8 same tip ad031c77e07c: tip_median_time_past 1795219995 -> 1795220189
+- security- d18-b09-manifest-removed-sets-reorg-monotonic-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R5 output 845ebd8c0fd0:0 script changed
+     steps[0]->steps[1]               R2 tx d64a8e1b13e9 moved 749000->749010 at unchanged tip
+     steps[0]->steps[1]               R5 output d64a8e1b13e9:0 script changed
+     steps[1]->steps[2]               R5 output 845ebd8c0fd0:0 script changed
+     steps[1]->steps[2]               R2 tx d64a8e1b13e9 moved 749010->749020 at unchanged tip
+     steps[1]->steps[2]               R5 output d64a8e1b13e9:0 script changed
+     steps[2]->steps[3]               R5 output 845ebd8c0fd0:0 script changed
+- security- d19-dec4-guardian-durable-halted-eviction-and-confirmed-vacant (case verdict ADMIT, allow_malformed_chain=False)
+     steps[1]->steps[2]               R1 block e492fb4332f3 height 750100 -> 750110
+- security- d19-mc2-frc-baseline-update-2step (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R5 output 33425504179e:0 script changed
+- security- d19-mc2-frc-non-owner-inert-2step (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R5 output 33425504179e:0 script changed
+- security- d21-fix24-session-extend-revoked-opener-seal-before-grant-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R7 MTP(748990) [1795218975] -> [1795218150]
+     steps[0]->steps[1]               R7 MTP(749995) [1795219980] -> [1795218319]
+     steps[0]->steps[1]               R7 MTP(749000) [1795218985] -> [1795218152]
+     steps[0]->steps[1]               R7 MTP(749998) [1795219983] -> [1795218319]
+     steps[0]->steps[1]               R7 MTP(749991) [1795219976] -> [1795218318]
+     steps[0]->steps[1]               R7 MTP(749981) [1795219966] -> [1795218316]
+- security- d21-fix28-bnd-session-extend-at-exact-exp-and-closure-refuse (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R8 same tip ad031c77e07c: tip_header_time 1795220000 -> 1795220280
+     steps[0]->steps[1]               R8 same tip ad031c77e07c: tip_median_time_past 1795219995 -> 1795220250
+     steps[0]->steps[1]               R9 same tip ad031c77e07c: tip_first_sight 1795220005 -> 1795220300
+- security- d7-bnd-6b-session-open-and-bearer-all-boundaries-admit (case verdict ADMIT, allow_malformed_chain=False)
+     steps[3]->steps[4]               R1 block ad031c77e07c height 750000 -> 760000
+     steps[4]->steps[5]               R1 block ad031c77e07c height 760000 -> 750000
+     steps[7]->steps[8]               R1 block ad031c77e07c height 750000 -> 759999
+     steps[9]->steps[10]              R1 block ad031c77e07c height 759999 -> 760000
+- security- d8-mk-2a-bearer-session-depth2-parent-boundaries (case verdict ADMIT, allow_malformed_chain=False)
+     steps[0]->steps[1]               R1 block ad031c77e07c height 750010 -> 750000
+     steps[1]->steps[2]               R1 block ad031c77e07c height 750000 -> 760000
+cases with now regression (R6, info): 3

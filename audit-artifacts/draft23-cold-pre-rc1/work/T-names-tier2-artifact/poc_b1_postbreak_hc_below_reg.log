@@ -1,0 +1,15 @@
+anchor spec/SPEC-02-ledger-and-names.md:153 OK     `h_c < h_seg` is **strictly inert**
+anchor spec/SPEC-02-ledger-and-names.md:153 OK     NEVER refusing `CHAIN_FRAME_INVALID`
+anchor spec/SPEC-02-ledger-and-names.md:153 OK     or `reg_h` when no custody break occurred
+anchor spec/SPEC-02-ledger-and-names.md:268 OK     **`reg_h <= h_c <= confirmed_height`** for `0x0b`
+anchor spec/SPEC-02-ledger-and-names.md:268 OK     any violation refuses **`CHAIN_FRAME_INVALID`**
+anchor spec/SPEC-02-ledger-and-names.md:145 OK     Tier-2 SPV verifiers (`PROFILE-artifact-v1.md §3`) — MUST enforce ONE unified authorship a
+anchor profiles/PROFILE-artifact-v1.md:71 OK     `0x0b` requires **`registration_height <= h_c <= block_height`** on **EVERY** page (`TICKE
+anchor spec/SPEC-05-contracts-and-credentials.md:105 OK     `h_c < h_seg` is strictly inert [never clamped and never raising `CHAIN_FRAME_INVALID`]
+vector coverage of the intersection: Tier-1 lineage frames=0, Tier-2 page frames=0 (of 9279 lineages scanned, 22 with a custody break)
+synthetic page: reg_h=1 heights=[1, 2, 3, 4] break at 3 (SIGHASH_NONE transfer), frame 0x0b(h_c=0) at 4
+  PROFILE:71 literal (decode/range first)  -> REFUSE TICKET_PROOF_INVALID | 0x0b h_c range
+  SPEC-02:153 post-break inert precedence  -> ADMIT None | custody_broken = True
+  control (no frame):            literal ('ADMIT', None) | 153-precedence ('ADMIT', None)
+  control (pre-break h_c<reg_h): literal ('REFUSE', 'TICKET_PROOF_INVALID') | 153-precedence ('REFUSE', 'TICKET_PROOF_INVALID') (pins d18-dec5-tier2-0x0b-below-registration-height-refuse)
+RESULT: CONFIRMED post-break 0x0b with h_c < reg_h: PROFILE:71/SPEC-02:268 give REFUSE (TICKET_PROOF_INVALID/CHAIN_FRAME_INVALID) while SPEC-02:153/SPEC-05:105 give inert (ADMIT); 0 vectors pin the intersection

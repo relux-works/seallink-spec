@@ -1,0 +1,12 @@
+derived   : audit-artifacts/draft23-cold-pre-rc1/work/A-ndjson-cleanroom/derived.ndjson  486575 bytes  sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2
+reference : audit-artifacts/draft23-cold-pre-rc1/work/lead/runs/canonical_full_seed1.ndjson.gz  486575 bytes  sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2
+derived   framing: OK (LF-terminated, no CR/BOM, every line == Restricted-JCS of its object)
+reference framing: OK (LF-terminated, no CR/BOM, every line == Restricted-JCS of its object)
+rows: derived 3261, reference 3261
+missing (in reference, not derived): 0 []
+extra   (in derived, not reference): 0 []
+value diffs: 0 []
+order diffs among common keys: 0
+reference member sets: [('id', 'ok', 'refusal_code', 'suite', 'verdict')]
+reference rows with ok != true: 0
+byte-identical: True

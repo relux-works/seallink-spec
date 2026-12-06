@@ -1,0 +1,18 @@
+implementer-signers line 2 = '# rust signer: pending review (see PR 42)<SEP>rust-cleanroom@seallink.invalid namespaces="seallink-rc-attestation-v1" <hidden key>'
+[VT 0x0b] gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f
+[VT 0x0b] ssh-keygen -Y verify on the SAME file, rust principal: exit=255 :: Could not verify signature.  (LF-delimited lines: 2; gate lines: 3)
+[FF 0x0c] gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f
+[FF 0x0c] ssh-keygen -Y verify on the SAME file, rust principal: exit=255 :: Could not verify signature.  (LF-delimited lines: 2; gate lines: 3)
+[FS 0x1c] gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f
+[FS 0x1c] ssh-keygen -Y verify on the SAME file, rust principal: exit=255 :: Could not verify signature.  (LF-delimited lines: 2; gate lines: 3)
+[GS 0x1d] gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f
+[GS 0x1d] ssh-keygen -Y verify on the SAME file, rust principal: exit=255 :: Could not verify signature.  (LF-delimited lines: 2; gate lines: 3)
+[RS 0x1e] gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f
+[RS 0x1e] ssh-keygen -Y verify on the SAME file, rust principal: exit=255 :: Could not verify signature.  (LF-delimited lines: 2; gate lines: 3)
+[CR 0x0d] gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f
+[CR 0x0d] ssh-keygen -Y verify on the SAME file, rust principal: exit=255 :: Could not verify signature.  (LF-delimited lines: 2; gate lines: 3)
+[control US 0x1f, not a splitlines separator] gate exit=1 :: ERROR: Forbidden control character in conformance/implementer-signers at line 2
+[control visible line] ssh-keygen exit=0 :: Good "seallink-rc-attestation-v1" signature for rust-cleanroom@seallink.invalid with ED25519 key SHA
+[ALLOWED_SIGNERS hidden line holding the go key] gate exit=1 :: ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS  (fail-closed direction only)
+[observation: CRLF file] gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative
+RESULT: CONFIRMED -- for each of VT/FF/FS/GS/RS/CR the gate accepts a signer file whose '#'-comment line hides 'rust principal -> key' and PASSES a rust attestation signed by that key, while ssh-keygen -Y verify on the same file finds no such principal; non-separator control 0x1f is rejected

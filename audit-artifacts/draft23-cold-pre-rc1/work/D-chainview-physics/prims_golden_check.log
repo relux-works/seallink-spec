@@ -1,0 +1,5 @@
+negative nc-bad-firstupdate-cleanup expected CHAIN_SCRIPT_UNSUPPORTED -> CNameScript parse: ('NAME_FIRSTUPDATE', '6d75', '0020ccce1ec292451193')
+negative nc-legacy-p2pkh-tail expected CHAIN_SCRIPT_UNSUPPORTED -> CNameScript parse: ('NAME_UPDATE', '6d75', '76a91411111111111111')
+negative nc-noncanonical-drop-drop expected CHAIN_SCRIPT_UNSUPPORTED -> CNameScript parse: ('NAME_UPDATE', '7575', '0014b01b238efd0b3b79')
+negative nc-name-new-19b-hash expected CHAIN_SCRIPT_UNSUPPORTED -> CNameScript parse: ('NAME_NEW', '6d', '0014b01b238efd0b3b79')
+goldens matched 21, mismatched 0

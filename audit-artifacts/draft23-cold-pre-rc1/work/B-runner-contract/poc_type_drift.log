@@ -1,0 +1,22 @@
+(1) same-named inputs with >1 schema across branches (selected, 15 of 27 names with drift overall):
+   anchor_txid                  {"oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/Hex64 <- ['S:credential', 'S:notary_act', 'S:release'] | {"$ref": "common.schema.json#/$defs/Hex64"} <- ['S:verdict']
+   assent_batch_proof           {"type": "object"} <- ['S:assent'] | {"$ref": "common.schema.json#/$defs/MerkleProof"} <- ['M:assent']
+   executed_resource_path       {"maxLength": 512, "minLength": 1, "not": {"pattern": "\n"}, "type": " <- ['S:bearer_session', 'S:invocation', 'M:bearer_session'] | {"minLength": 1, "type": "string"} <- ['S:commit_edge', 'S:two_phase_commit']
+   expected_owner_policy        {"$ref": "common.schema.json#/$defs/OwnerScriptPolicy"} <- ['S:member_entry_proof', 'S:set_entry'] | {"type": "object"} <- ['S:name_resolve', 'S:tier2_name_history']
+   manifests                    {"additionalProperties": {"oneOf": [{"type": "object"}, {"type": "stri <- ['S:auth_challenge', 'S:auth_upgrade', 'S:bearer_session'] | {"type": "object"} <- ['M:federation']
+   max_history_steps            {"$ref": "common.schema.json#/$defs/PositiveUint53"} <- ['S:name_resolve'] | {"maximum": 16384, "minimum": 1, "type": "integer"} <- ['S:tier2_name_history']
+   mode                         {"minLength": 1, "type": "string"} <- ['S:migration'] | {"enum": ["stage", "activate"], "type": "string"} <- ['M:migration']
+   name                         {"$ref": "common.schema.json#/$defs/NameStr"} <- ['S:historical_rereg'] | {"type": "string"} <- ['S:name_resolve']
+   pinned_network               {"$ref": "common.schema.json#/$defs/Network"} <- ['S:credential', 'S:historical_rereg', 'S:name_resolve'] | {"type": "string"} <- ['S:init_verifier', 'S:tier2_name_history']
+   raw_input_hex                {"not": {"pattern": "\n"}, "pattern": "^([0-9a-f]{2})*$", "type": "str <- ['S:bearer_session', 'S:invocation', 'M:bearer_session'] | {"pattern": "^([0-9a-f]{2})*$", "type": "string"} <- ['S:commit_edge', 'S:two_phase_commit']
+   reorg_prev_checkpoint        {"type": "object"} <- ['S:log_checkpoint'] | {"$ref": "log.schema.json#/$defs/LogCheckpoint"} <- ['M:log_checkpoint']
+   reorg_prev_checkpoints_proof {"type": "object"} <- ['S:log_checkpoint'] | {"$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"} <- ['M:log_checkpoint']
+   trust_root_pin               {"type": "object"} <- ['S:cert_entry_proof'] | {"$ref": "common.schema.json#/$defs/NamePin"} <- ['S:owner_command', 'S:statement', 'M:owner_command']
+   witness_commitment           {"type": "string"} <- ['S:journal_cas_fence'] | {"$ref": "common.schema.json#/$defs/Hex64"} <- ['S:replay_journal_tamper']
+   witness_pos                  {"type": "integer"} <- ['S:journal_cas_fence'] | {"$ref": "common.schema.json#/$defs/Uint53"} <- ['S:replay_journal_tamper']
+(2) log_checkpoint.predecessor_chain: {"SecurityCase": {"type": "array", "items": {"type": "object"}}, "MatrixCase": {"type": "array", "items": {"type": "object"}}} (rows: 59) vs LogCtx.predecessor_chain: {"type": "array", "maxItems": 64, "items": {"$ref": "log.schema.json#/$defs/PredecessorTerminalCheckpoint"}} (rows: 1)
+(3) StatementHeadSeed.reg_key ^[0-9a-f]{64}:[0-9]+$ vs ManifestHeadSeed.reg_key ^[0-9a-f]{64}:(0|[1-9][0-9]*)$
+(4) OriginBundle.initial_guardian_disclosures = {"type": "object"}
+(5) ActionProfileOverride.target_regex: prose/registry mentions=[]; rows using it=['d16-mut-quota-non-integer-arg-fail-closed-refuse']
+(6) ChainViewTx has mempool=True in_mempool=True; prose mentions of `mempool`: []
+RESULT: CONFIRMED 15 same-named inputs typed inconsistently; predecessor_chain untyped/uncapped at top level; target_regex undefined but used; initial_guardian_disclosures open; ChainViewTx.mempool undefined

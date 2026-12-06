@@ -1,0 +1,335 @@
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	﻿2026-12-06T20:50:26.7179251Z Current runner version: '2.338.2'
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7206189Z ##[group]Runner Image Provisioner
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7207178Z Hosted Compute Agent
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7207859Z Version: 20261111.635
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7208697Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7209441Z Build Date: 2026-11-11T01:49:01Z
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7210221Z Worker ID: {9a6277b8-53fa-4aa2-9eaa-ba6155d4dd0c}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7210969Z Region: westus
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7211554Z Cloud: Azure
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7212145Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7213632Z ##[group]Operating System
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7214379Z Ubuntu
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7214950Z 26.04.1
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7215497Z LTS
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7216021Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7216570Z ##[group]Runner Image
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7217205Z Image: ubuntu-26.04
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7217806Z Version: 20261129.15.1
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7219920Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7221537Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7222627Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7223721Z ##[group]GITHUB_TOKEN Permissions
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7225953Z Contents: read
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7226567Z Metadata: read
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7227200Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7229853Z Secret source: Actions
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7230910Z Cache mode: write
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7231646Z Prepare workflow directory
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7634832Z Prepare all required actions
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:26.7716223Z Getting action download info
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.1153347Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.2216760Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.2815579Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.4807670Z Complete job name: Honest Vectors-Only Mutation Audit (verifier / wrong-code)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5657684Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5658992Z with:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5659499Z   ref: 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5660117Z   persist-credentials: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5660661Z   repository: relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5664686Z   token: ***
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5665133Z   ssh-strict: true
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5665579Z   ssh-user: git
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5666009Z   clean: true
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5666457Z   sparse-checkout-cone-mode: true
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5666987Z   fetch-depth: 1
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5667425Z   fetch-tags: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5667877Z   show-progress: true
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5668336Z   lfs: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5668919Z   submodules: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5669381Z   set-safe-directory: true
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5669905Z   allow-unsafe-pr-checkout: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.5670686Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8877810Z Syncing repository: relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8880008Z ##[group]Getting Git version info
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8880815Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8882104Z [command]/usr/bin/git version
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8902719Z git version 2.56.1
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8924886Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8960393Z Temporarily overriding HOME='/home/runner/work/_temp/355122f7-7e8c-4f46-b37d-38858c6732a0' before making global git config changes
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8969828Z Adding repository directory to the temporary git global config as a safe directory
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.8980355Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9019644Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9023801Z ##[group]Initializing the repository
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9030165Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9155335Z hint: Using 'master' as the name for the initial branch. This default branch name
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9157320Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9159315Z hint: to use in all of your new repositories, which will suppress this warning,
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9160811Z hint: call:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9161868Z hint:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9163130Z hint: 	git config --global init.defaultBranch <name>
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9164204Z hint:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9165209Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9166801Z hint: 'development'. The just-created branch can be renamed via this command:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9168071Z hint:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9168987Z hint: 	git branch -m <name>
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9169852Z hint:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9170923Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9172793Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9182708Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9300915Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9301707Z ##[group]Disabling automatic garbage collection
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9309999Z [command]/usr/bin/git config --local gc.auto 0
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9343427Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9344682Z ##[group]Setting up auth
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9360491Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9407198Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9938694Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:27.9976186Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:28.0264774Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:28.0303481Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:28.0596453Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:28.0640530Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:28.0641588Z ##[group]Fetching the repository
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:28.0650850Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6243179Z From https://github.com/relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6245537Z  * branch            945e99c2f0dc4c0b10bc331a743aeabff2cf267f -> FETCH_HEAD
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6249032Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6250273Z ##[group]Determining the checkout info
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6251605Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6252380Z [command]/usr/bin/git sparse-checkout disable
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6303585Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6336336Z ##[group]Checking out the ref
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.6348946Z [command]/usr/bin/git checkout --progress --force 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9064994Z Note: switching to '945e99c2f0dc4c0b10bc331a743aeabff2cf267f'.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9065882Z 
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9066377Z You are in 'detached HEAD' state. You can look around, make experimental
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9067401Z changes and commit them, and you can discard any commits you make in this
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9068942Z state without impacting any branches by switching back to a branch.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9069488Z 
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9069934Z If you want to create a new branch to retain commits you create, you may
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9070817Z do so (now or later) by using -c with the switch command. Example:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9071291Z 
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9071521Z   git switch -c <new-branch-name>
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9071853Z 
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9072092Z Or undo this operation with:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9072438Z 
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9072715Z   git switch -
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9073020Z 
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9073435Z Turn off this advice by setting config variable advice.detachedHead to false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9074011Z 
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9074556Z HEAD is now at 945e99c SealLink v1.0.0-draft.23: Final Pre-v1.0.0-rc1 Surgical Patch (D23-FIX-01..20)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9084607Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9140735Z [command]/usr/bin/git log -1 --format=%H
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9168859Z 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9178972Z ##[group]Removing auth
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9182866Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9217278Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9503941Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9529932Z http.https://github.com/.extraheader
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9537437Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9570977Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9843298Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:30.9876364Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0159110Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0571652Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0572525Z with:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0572952Z   python-version: 3.12
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0573453Z   check-latest: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0579618Z   token: ***
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0580130Z   update-environment: true
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0580622Z   allow-prereleases: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0580939Z   freethreaded: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.0581228Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.1985833Z ##[group]Installed versions
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2121587Z (node:2514) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2122473Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2123239Z Successfully set up CPython (3.12.16)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2124134Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2326220Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2327508Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2392810Z shell: /usr/bin/bash -e {0}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2393357Z env:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2393904Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2394723Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2395532Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2396259Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2396989Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2397723Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:31.2398896Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9325512Z ##[group]Run python3 -I tools/mutation_audit.py --target "verifier" --mode "wrong-code" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-wrong-code.json"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9326824Z ^[[36;1mpython3 -I tools/mutation_audit.py --target "verifier" --mode "wrong-code" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-wrong-code.json"^[[0m
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9363872Z shell: /usr/bin/bash -e {0}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9364148Z env:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9364435Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9364911Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9365371Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9365773Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9366172Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9366625Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T20:50:32.9366966Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1737574Z Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=True] complete in 456.7s (4 workers): 784/898 killed (87.3%) | semantic_fail=784, exception=0, timeout=0, not_killed=114.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1739195Z 
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1739401Z Surviving / unkilled sites:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1740310Z   [verifier|wrong-code    |survived     ] L  737 [_normalize_qkey] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1741737Z   [verifier|wrong-code    |survived     ] L  887 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1743157Z   [verifier|wrong-code    |survived     ] L  903 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1744638Z   [verifier|wrong-code    |survived     ] L  906 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1746051Z   [verifier|wrong-code    |survived     ] L  910 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1747445Z   [verifier|wrong-code    |survived     ] L  912 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1749094Z   [verifier|wrong-code    |survived     ] L  914 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1750536Z   [verifier|wrong-code    |survived     ] L  917 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1751971Z   [verifier|wrong-code    |survived     ] L  921 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1753402Z   [verifier|wrong-code    |survived     ] L  926 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1754830Z   [verifier|wrong-code    |survived     ] L  929 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1756250Z   [verifier|wrong-code    |survived     ] L  932 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1757595Z   [verifier|wrong-code    |survived     ] L 1171 [check_continuity] JOURNAL_LOST->WIRE_JSON      | return "JOURNAL_LOST"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1759032Z   [verifier|wrong-code    |survived     ] L 1303 [append] WIRE_INTEGER->WIRE_JSON      | raise ValueError("WIRE_INTEGER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1760320Z   [verifier|wrong-code    |survived     ] L 1310 [append] SESSION_INVALID->WIRE_JSON   | raise ValueError("SESSION_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1761651Z   [verifier|wrong-code    |survived     ] L 1312 [append] SESSION_INVALID->WIRE_JSON   | raise ValueError("SESSION_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1764060Z   [verifier|wrong-code    |survived     ] L 1319 [append] SESSION_INVALID->WIRE_JSON   | raise ValueError("SESSION_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1765422Z   [verifier|wrong-code    |survived     ] L 1327 [append] SESSION_INVALID->WIRE_JSON   | raise ValueError("SESSION_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1766752Z   [verifier|wrong-code    |survived     ] L 1340 [append] MANIFEST_ROLLBACK->WIRE_JSON | raise ValueError("MANIFEST_ROLLBACK")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1770006Z   [verifier|wrong-code    |survived     ] L 1698 [_record_closure_checked] WIRE_SIZE->WIRE_JSON         | return None, code_v if code_v in REGISTERED_REFUSAL_CODES else "WIRE_SIZE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1771620Z   [verifier|wrong-code    |survived     ] L 2198 [_check_wire_semantics_step8_member] WIRE_MEMBER->WIRE_JSON       | return "WIRE_MEMBER"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1773011Z   [verifier|wrong-code    |survived     ] L 2522 [check_chain_observation] CHAIN_UNHEALTHY->WIRE_JSON   | return "CHAIN_UNHEALTHY"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1774404Z   [verifier|wrong-code    |survived     ] L 2540 [check_chain_observation] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1775719Z   [verifier|wrong-code    |survived     ] L 2567 [check_rebracket] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1777064Z   [verifier|wrong-code    |survived     ] L 2569 [check_rebracket] CHAIN_OBSERVATION_VOID->WIRE_JSON | return "CHAIN_OBSERVATION_VOID"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1778733Z   [verifier|wrong-code    |survived     ] L 2847 [evaluate_single_use_seal] SEAL_UNAVAILABLE->WIRE_JSON  | return "unavailable", "SEAL_UNAVAILABLE", None
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1780474Z   [verifier|wrong-code    |survived     ] L 3122 [_parse_update_value_jcs_only] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1782071Z   [verifier|wrong-code    |survived     ] L 3186 [resolve_name] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return None, "NAME_HISTORY_UNAVAILABLE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1783565Z   [verifier|wrong-code    |survived     ] L 3207 [resolve_name] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return None, "NAME_HISTORY_UNAVAILABLE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1785025Z   [verifier|wrong-code    |survived     ] L 3263 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1786485Z   [verifier|wrong-code    |survived     ] L 3265 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1788001Z   [verifier|wrong-code    |survived     ] L 3440 [resolve_role_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1789757Z   [verifier|wrong-code    |survived     ] L 3509 [resolve_role_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1791362Z   [verifier|wrong-code    |survived     ] L 3702 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1792980Z   [verifier|wrong-code    |survived     ] L 3706 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1794582Z   [verifier|wrong-code    |survived     ] L 3709 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1796177Z   [verifier|wrong-code    |survived     ] L 3722 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1797768Z   [verifier|wrong-code    |survived     ] L 3951 [verify_issuer_role_at_height] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return "NAME_HISTORY_UNAVAILABLE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1799439Z   [verifier|wrong-code    |survived     ] L 4489 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1800873Z   [verifier|wrong-code    |survived     ] L 4500 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1802818Z   [verifier|wrong-code    |survived     ] L 4910 [verify_auth_upgrade] SEAL_SPENT->WIRE_JSON        | return VerifierResult("REFUSE", "SEAL_SPENT")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1804454Z   [verifier|wrong-code    |survived     ] L 5685 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1806274Z   [verifier|wrong-code    |survived     ] L 5687 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1808114Z   [verifier|wrong-code    |survived     ] L 5690 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1810096Z   [verifier|wrong-code    |survived     ] L 5692 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1811889Z   [verifier|wrong-code    |survived     ] L 5701 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1813662Z   [verifier|wrong-code    |survived     ] L 5710 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1815439Z   [verifier|wrong-code    |survived     ] L 5718 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1817070Z   [verifier|wrong-code    |survived     ] L 5820 [verify_origin_and_status] ORIGIN_UNVERIFIED->WIRE_JSON | return None, "ORIGIN_UNVERIFIED"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1818649Z   [verifier|wrong-code    |survived     ] L 5872 [_tx_bt] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return None, "CHAIN_TX_CONSTRUCTION"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1819993Z   [verifier|wrong-code    |survived     ] L 5886 [_tx_bt] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return None, "CHAIN_TX_CONSTRUCTION"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1821693Z   [verifier|wrong-code    |survived     ] L 6072 [_tx_bt] CRED_ISSUER_CLOSED->WIRE_JSON | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1823675Z   [verifier|wrong-code    |survived     ] L 6072 [_tx_bt] JOURNAL_FENCED->WIRE_JSON    | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1825648Z   [verifier|wrong-code    |survived     ] L 6072 [_tx_bt] JOURNAL_LOST->WIRE_JSON      | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1827600Z   [verifier|wrong-code    |survived     ] L 6111 [_tx_bt] CRED_ISSUER_CLOSED->WIRE_JSON | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1829825Z   [verifier|wrong-code    |survived     ] L 6111 [_tx_bt] JOURNAL_FENCED->WIRE_JSON    | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1831788Z   [verifier|wrong-code    |survived     ] L 6111 [_tx_bt] JOURNAL_LOST->WIRE_JSON      | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1833626Z   [verifier|wrong-code    |survived     ] L 6299 [_inspect_active_rec_seal] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, None, None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1835239Z   [verifier|wrong-code    |survived     ] L 6663 [_abort_rec_invalid] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1836885Z   [verifier|wrong-code    |survived     ] L 7199 [_apply_0x10_cancel_reb] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return False, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1838799Z   [verifier|wrong-code    |survived     ] L 7409 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1840471Z   [verifier|wrong-code    |survived     ] L 7597 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1841912Z   [verifier|wrong-code    |survived     ] L 7624 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1843364Z   [verifier|wrong-code    |survived     ] L 7658 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1844865Z   [verifier|wrong-code    |survived     ] L 8345 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1846302Z   [verifier|wrong-code    |survived     ] L 8350 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1848061Z   [verifier|wrong-code    |survived     ] L 8393 [trace_slot] CRED_ISSUER_CLOSED->WIRE_JSON | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1850329Z   [verifier|wrong-code    |survived     ] L 8393 [trace_slot] JOURNAL_FENCED->WIRE_JSON    | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1852370Z   [verifier|wrong-code    |survived     ] L 8393 [trace_slot] JOURNAL_LOST->WIRE_JSON      | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1854474Z   [verifier|wrong-code    |survived     ] L 8393 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1856316Z   [verifier|wrong-code    |survived     ] L 8564 [verify_ward_approvals] GUARDIAN_INACTIVE->WIRE_JSON | return False, "GUARDIAN_INACTIVE", {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1857821Z   [verifier|wrong-code    |survived     ] L 8655 [verify_ward_approvals] GUARDIAN_INACTIVE->WIRE_JSON | return False, "GUARDIAN_INACTIVE", {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1859697Z   [verifier|wrong-code    |survived     ] L 9734 [_verify_0x14_tx_layout_and_spend] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1861618Z   [verifier|wrong-code    |survived     ] L 9740 [_verify_0x14_tx_layout_and_spend] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1863561Z   [verifier|wrong-code    |survived     ] L 9800 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1865496Z   [verifier|wrong-code    |survived     ] L 9845 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1867330Z   [verifier|wrong-code    |survived     ] L10800 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1869223Z   [verifier|wrong-code    |survived     ] L10879 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1870974Z   [verifier|wrong-code    |survived     ] L10936 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1872710Z   [verifier|wrong-code    |survived     ] L11157 [_valid_consistency_proof] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1874387Z   [verifier|wrong-code    |survived     ] L11482 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1876216Z   [verifier|wrong-code    |survived     ] L11485 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1878031Z   [verifier|wrong-code    |survived     ] L11510 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1879853Z   [verifier|wrong-code    |survived     ] L12192 [_cp_vout1_lawful] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1881487Z   [verifier|wrong-code    |survived     ] L12196 [_cp_vout1_lawful] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1883009Z   [verifier|wrong-code    |survived     ] L12471 [_verify_log_tracked_item] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER", {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1884583Z   [verifier|wrong-code    |survived     ] L13682 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1886313Z   [verifier|wrong-code    |survived     ] L13688 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1888023Z   [verifier|wrong-code    |survived     ] L13785 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1889901Z   [verifier|wrong-code    |survived     ] L13788 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1891599Z   [verifier|wrong-code    |survived     ] L13791 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1893283Z   [verifier|wrong-code    |survived     ] L13793 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1894973Z   [verifier|wrong-code    |survived     ] L13887 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1896661Z   [verifier|wrong-code    |survived     ] L13897 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1898315Z   [verifier|wrong-code    |survived     ] L14659 [verify_statement] DEVICE_UNAUTHORIZED->WIRE_JSON | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1900084Z   [verifier|wrong-code    |survived     ] L14726 [verify_statement] SEAL_SPENT->WIRE_JSON        | return VerifierResult("REFUSE", "SEAL_SPENT")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1901706Z   [verifier|wrong-code    |survived     ] L15546 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1903470Z   [verifier|wrong-code    |survived     ] L15549 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1905341Z   [verifier|wrong-code    |survived     ] L16048 [_resolve_child_0x07_anchor] CONTRACT_CONFIG_MISMATCH->WIRE_JSON | return False, VerifierResult("REFUSE", "CONTRACT_CONFIG_MISMATCH"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1907177Z   [verifier|wrong-code    |survived     ] L16153 [_verify_backing_grant_chain] WIRE_MEMBER->WIRE_JSON       | return False, VerifierResult("REFUSE", "WIRE_MEMBER"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1909154Z   [verifier|wrong-code    |survived     ] L16259 [_verify_backing_grant_chain] ORIGIN_BINDING_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "ORIGIN_BINDING_INVALID"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1911091Z   [verifier|wrong-code    |survived     ] L16261 [_verify_backing_grant_chain] GUARDIAN_QUORUM_UNMET->WIRE_JSON | return False, VerifierResult("REFUSE", "GUARDIAN_QUORUM_UNMET"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1912926Z   [verifier|wrong-code    |survived     ] L16323 [_verify_backing_grant_chain] WIRE_SIGNATURE->WIRE_JSON    | return False, VerifierResult("REFUSE", "WIRE_SIGNATURE"), {}
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.1914921Z   [verifier|wrong-code    |survived     ] L16891 [commit_result] WIRE_MEMBER->WIRE_JSON       | return VerifierResult("REFUSE", "WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2044722Z   [verifier|wrong-code    |survived     ] L16893 [commit_result] WIRE_MEMBER->WIRE_JSON       | return VerifierResult("REFUSE", "WIRE_MEMBER")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2046353Z   [verifier|wrong-code    |survived     ] L17557 [_verify_issuance_anchor_live] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return "CHAIN_TX_CONSTRUCTION"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2048251Z   [verifier|wrong-code    |survived     ] L18506 [_is_mig_propagate_err] CRED_ISSUER_CLOSED->WIRE_JSON | return isinstance(rc, str) and ( rc.startswith("JOURNAL_") or rc.startswith("CHAIN_") or rc in ("MANIFEST_ROLL
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2050725Z   [verifier|wrong-code    |survived     ] L18506 [_is_mig_propagate_err] SUBJECT_ENDED->WIRE_JSON     | return isinstance(rc, str) and ( rc.startswith("JOURNAL_") or rc.startswith("CHAIN_") or rc in ("MANIFEST_ROLL
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2052795Z   [verifier|wrong-code    |survived     ] L18902 [verify_federation_disclosure] ORIGIN_BINDING_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "ORIGIN_BINDING_INVALID")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2054633Z   [verifier|wrong-code    |survived     ] L18904 [verify_federation_disclosure] GUARDIAN_QUORUM_UNMET->WIRE_JSON | return VerifierResult("REFUSE", "GUARDIAN_QUORUM_UNMET")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2056383Z   [verifier|wrong-code    |survived     ] L18949 [verify_federation_disclosure] WIRE_SIGNATURE->WIRE_JSON    | return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2058031Z   [verifier|wrong-code    |survived     ] L18958 [verify_federation_disclosure] WIRE_SIGNATURE->WIRE_JSON    | return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2059964Z   [verifier|wrong-code    |survived     ] L18965 [verify_federation_disclosure] WARD_AUTONOMOUS_FORBIDDEN->WIRE_JSON | return VerifierResult("REFUSE", "WARD_AUTONOMOUS_FORBIDDEN")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:45.2061867Z   [verifier|wrong-code    |survived     ] L19131 [verify_federation_disclosure] FEDERATION_POLICY_DENIED->WIRE_JSON | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5331247Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5331698Z with:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5331914Z   name: vo-mut-verifier-wrong-code
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5332253Z   path: /home/runner/work/_temp/vo-verifier-wrong-code.json
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5332585Z   retention-days: 1
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5332802Z   if-no-files-found: warn
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5333034Z   compression-level: 6
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5333253Z   overwrite: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5333468Z   include-hidden-files: false
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5333701Z env:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5333950Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5334376Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5334798Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5335206Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5335620Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5336021Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.5336351Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.7121215Z (node:3528) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.7122451Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.7175436Z With the provided path, there will be 1 file uploaded
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.7215753Z Artifact name is valid!
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:46.7229925Z Root directory input is valid!
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:47.1452699Z Beginning upload of artifact content to blob storage
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:47.1799979Z (node:3528) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:47.6051518Z Uploaded bytes 51777
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:47.6862112Z Finished uploading artifact content to blob storage!
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:47.6863870Z SHA256 digest of uploaded artifact zip is da29dd7b305765093c3aa1e1496bcc16b7a35702979038e6dcf1dd613eab6161
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:47.6865369Z Finalizing artifact upload
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.1045496Z Artifact vo-mut-verifier-wrong-code.zip successfully finalized. Artifact ID 16008763784
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.1047152Z Artifact vo-mut-verifier-wrong-code has been successfully uploaded! Final size is 51777 bytes. Artifact ID is 16008763784
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.1055201Z Artifact download URL: https://github.com/relux-works/seallink-spec/actions/runs/47698397703/artifacts/16008763784
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.1278948Z Post job cleanup.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.2521723Z (node:3541) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.2523074Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.2728440Z Post job cleanup.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.3704521Z [command]/usr/bin/git version
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.3758345Z git version 2.56.1
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.3803943Z Temporarily overriding HOME='/home/runner/work/_temp/3c7f366a-613f-4990-ac0d-c96f389a4727' before making global git config changes
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.3805737Z Adding repository directory to the temporary git global config as a safe directory
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.3810317Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.3855492Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.3898167Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.4247631Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.4291467Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.4642149Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.4694979Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.5145871Z Cleaning up orphan processes
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-06T21:01:48.5565537Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,17 @@
+URIs scanned: 2904 (82 distinct); non-canonical/SSRF hosts by reason: {'userinfo': 1, 'port': 14, 'dns-pattern': 10, 'bad-ipv6': 1, 'blocked-cidr': 10, 'nonpublic-dns': 6, 'trailing-dot': 1, 'noncanonical-ipv4': 2}
+(a) non-canonical hosts inside non-REFUSE cases/rows: 9
+      ('security-conformance.json', 'd19-mc1-fido2-origin-bad-rp-host', 'ADMIT', 'https://bad..example.org', 'dns-pattern')
+      ('security-conformance.json', 'd19-mc2-ac-fido2-sub-localhost-admit', 'ADMIT', 'https://sub.localhost', 'nonpublic-dns')
+      ('security-conformance.json', 'd19-mc2-au-fido2-sub-localhost-admit', 'ADMIT', 'https://sub.localhost', 'nonpublic-dns')
+(b) REFUSE vectors whose URI violates each Step 9b.2 public-host sub-rule (case, expected code, uri):
+   trailing-dot       1 case(s): [('d23-fix07e-ssrf-locator-trailing-dot-refuse', 'WIRE_STRING', 'https://cdn.example.org./artifact.bin')]
+   noncanonical-ipv4  2 case(s): [('d23-fix07e-ssrf-locator-integer-ipv4-refuse', 'WIRE_STRING', 'https://2130706433/artifact.bin'), ('d23-fix07e-ssrf-locator-octal-ipv4-refuse', 'WIRE_STRING', 'https://0177.0.0.1/artifact.bin')]
+   uppercase          0 case(s): []
+   dns>253            0 case(s): []
+   dns-pattern        5 case(s): [('d17-mut-uri-https-empty-host-port', 'WIRE_STRING', 'https://:80/x'), ('d17-mut-uri-https-localhost', 'WIRE_STRING', 'https://localhost/x'), ('d17-mut-uri-https-single-label', 'WIRE_STRING', 'https://intranet/x'), ('d17-mut-uri-https-stray-bracket', 'WIRE_STRING', 'https://foo]bar/x'), ('d18-h01-fido2-evil-localhost-refuse', 'WIRE_SIGNATURE', 'https://localhost')]
+   nonpublic-dns      0 case(s): []
+   blocked-cidr       8 case(s): [('d17-mut-fido2-ip-rp-id-refuse', 'WIRE_MEMBER', 'https://127.0.0.1'), ('d17-mut-uri-https-ipv4-loopback', 'WIRE_STRING', 'https://127.0.0.1/x'), ('d17-mut-uri-https-ipv4-mapped-v6-loopback', 'WIRE_STRING', 'https://[::ffff:127.0.0.1]/x'), ('d17-mut-uri-https-ipv6-blocked', 'WIRE_STRING', 'https://[2001:db8::1]/x'), ('d18-h07-locator-siit-ipv6-ssrf-refuse', 'WIRE_STRING', 'https://[::ffff:0:127.0.0.1]/blob'), ('d19-mc1-wire-card-private-relay', 'WIRE_STRING', 'wss://127.0.0.1/ws'), ('d19-mc1-wire-manifest-private-endpoint', 'WIRE_STRING', 'https://127.0.0.1/api'), ('d19-mc1-wire-manifest-private-mirror', 'WIRE_STRING', 'https://127.0.0.1/mirror')]
+   bad-ipv6           1 case(s): [('d17-mut-uri-https-bad-ipv6', 'WIRE_STRING', 'https://[zzzz]/x')]
+   port               6 case(s): [('d16-bnd-locator-blossom-port-65536-wire-string', 'WIRE_STRING', 'blossom://example.org:65536/1121027dd41ae5fd2a2bfab4b41d9920bfa956e3cbca6678bce0ce7e1f7af4b2'), ('d16-bnd-rpid-service-port-65536-refuse', 'AUTH_CHALLENGE_INVALID', 'https://sso.example.org:65536'), ('d17-mut-uri-https-port-overflow', 'WIRE_STRING', 'https://example.org:99999/x'), ('d19-mc1-svc-origin-leading-zero-port', 'AUTH_CHALLENGE_INVALID', 'https://svc.example.org:0443'), ('d19-mc1-svc-origin-non-ascii-digit-port', 'AUTH_CHALLENGE_INVALID', 'https://svc.example.org:٨٠'), ('d19-mc1-svc-origin-port-over-65535', 'AUTH_CHALLENGE_INVALID', 'https://svc.example.org:65536')]
+   userinfo           1 case(s): [('d13-c2-card-locator-userinfo-forbidden-refuse', 'WIRE_MEMBER', 'https://user:pass@evil.example/a.png')]
+registry public_dns_hostname_pattern accepts a 259-char host: True; SPEC-01 Step 9b.2 says '<= 253 chars': True

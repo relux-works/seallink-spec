@@ -1,0 +1,11 @@
+MATCH invocation branch-fw-contract-missing-seal REFUSE CONTRACT_SEAL_MISSING [('bundle.contract', 'unspent'), ('bundle.framework', 'omitted->CONTRACT_SEAL_MISSING')] 
+MATCH invocation branch-fw-contract-spent-seal REFUSE SEAL_SPENT [('bundle.contract', 'unspent'), ('bundle.framework', 'spent(confirmed)->SEAL_SPENT')] 
+MATCH invocation branch-inv-contract-seal-spent REFUSE SEAL_SPENT [('bundle.contract', 'spent(confirmed)->SEAL_SPENT')] 
+NO-CONTRACT-SEAL-DEFECT(other seal/closure) invocation d8-g7-06-persisted-contract-closure-blocks-invocation REFUSE SEAL_SPENT [('bundle.contract', 'unspent')] 
+NO-CONTRACT-SEAL-DEFECT(other seal/closure) invocation d8-mk-framework-persisted-closure REFUSE SEAL_SPENT [('bundle.contract', 'unspent')] 
+NO-CONTRACT-SEAL-DEFECT(other seal/closure) invocation d16-q5-name-recipient-spent-auth-seal-refuse REFUSE SEAL_SPENT [('bundle.contract', 'unspent')] 
+MATCH invocation d17-mut-contract-seal-depth-insufficient-unavailable-refuse REFUSE SEAL_UNAVAILABLE [('bundle.contract', 'shallow->SEAL_UNAVAILABLE')] 
+MATCH invocation d17-mut-contract-seal-missing-tx-refuse REFUSE CONTRACT_SEAL_MISSING [('bundle.contract', 'tx-absent->CONTRACT_SEAL_MISSING')] 
+MATCH termination d19-mc6-term-0x08-seal-missing-refuse REFUSE CONTRACT_SEAL_MISSING [('contract', 'unconfirmed->CONTRACT_SEAL_MISSING')] 
+TALLY (rows whose expected code is a seal code): {'MATCH': 6, 'NO-CONTRACT-SEAL-DEFECT(other seal/closure)': 3}
+rows with a non-unspent contract seal but an unrelated expected code (not compared): {'assent': 103, 'contract_assents': 7, 'termination': 25, 'invocation': 2}

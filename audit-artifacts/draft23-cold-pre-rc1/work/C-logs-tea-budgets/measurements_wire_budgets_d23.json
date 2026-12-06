@@ -1,0 +1,80 @@
+[
+ {
+  "label": "ticket: 24 notaries, 0 hops,  1-key role policy, SMT16, act in current head",
+  "bytes": 178779,
+  "fits": true,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 24 notaries, 0 hops,  1-key role policy, SMT32, separate head",
+  "bytes": 293739,
+  "fits": true,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 24 notaries, 0 hops,  1-key role policy, SMT256, separate head",
+  "bytes": 1014123,
+  "fits": true,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 24 notaries, 0 hops, 16-key role policy, SMT16, act in current head",
+  "bytes": 427275,
+  "fits": true,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 24 notaries, 0 hops, 16-key role policy, SMT32, separate head",
+  "bytes": 666483,
+  "fits": true,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 24 notaries, 0 hops, 16-key role policy, SMT256, separate head",
+  "bytes": 1386867,
+  "fits": false,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 24 notaries, 0 hops, 32-key role policy, SMT16, act in current head",
+  "bytes": 692235,
+  "fits": true,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 24 notaries, 0 hops, 32-key role policy, SMT32, separate head",
+  "bytes": 1063923,
+  "fits": false,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 24 notaries, 0 hops, 32-key role policy, SMT256, separate head",
+  "bytes": 1784307,
+  "fits": false,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 1 notary, 64-hop 32-of-32 P2WPKH lineage (TYP)",
+  "bytes": 848280,
+  "fits": true,
+  "schema_errors": 0
+ },
+ {
+  "label": "fraud Mode 2a: 64-hop 32-of-32 P2WPKH lineage (TYP)",
+  "bytes": 845664,
+  "fits": true,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: 32 notaries, 0 hops, 32-key role (TYP)",
+  "bytes": 1418451,
+  "fits": false,
+  "schema_errors": 0
+ },
+ {
+  "label": "ticket: release + 1 notary, both 64-hop P2WPKH lineages (TYP)",
+  "bytes": 1693667,
+  "fits": false,
+  "schema_errors": 0
+ }
+]

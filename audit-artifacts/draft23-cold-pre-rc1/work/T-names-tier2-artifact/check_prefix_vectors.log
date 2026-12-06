@@ -1,0 +1,8 @@
+product_id pattern: ^[a-z0-9._-]+/[a-z0-9._-]+(/[a-z0-9._-]+)*$ | prefix pattern: ^[a-z0-9._-]+(/[a-z0-9._-]+)*/$
+schema facts (prefix ends '/', product_id cannot end '/', lowercase only): True
+  d11-mut-ticket-release-untrusted-prefix                      prefix=DENY (no prefix matches) expected=('REFUSE', 'ARTIFACT_POLICY_DENIED')
+  d23-fix01-gatekeeper-longest-prefix-specific-issuer-admit    prefix=PASS (unique issuer at best_len=21) expected=('ADMIT', None)
+  d23-fix01-gatekeeper-broad-prefix-hijack-refuse              prefix=DENY (more specific prefix belongs to a different issuer_pin) expected=('REFUSE', 'ARTIFACT_POLICY_DENIED')
+  d23-fix01-gatekeeper-equal-length-tie-refuse                 prefix=DENY (equal-length tie between 2 distinct issuer_pins) expected=('REFUSE', 'ARTIFACT_POLICY_DENIED')
+ticket rows with release + trusted_release_issuers: 48, inconsistent: 0
+RESULT: CONFIRMED all 48 release-bearing ticket rows are consistent with the text-derived global longest-prefix rule

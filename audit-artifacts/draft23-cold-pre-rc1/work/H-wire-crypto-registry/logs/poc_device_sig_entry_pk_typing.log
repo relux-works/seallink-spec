@@ -1,0 +1,5 @@
+DeviceSignatureEntry.pk untyped pattern: True; SignatureEntry.pk -> XOnlyPubkey64: True; Invocation.signatures -> DeviceSignatureSet: True; SPEC-01 9b.3 'schema-path-driven ... schema-defined path': True
+vector expects REFUSE/WIRE_KEY (rules tag ['SL-WIRE-005']); R1 -> ('REFUSE', 'WIRE_SIGNATURE'); R2 -> ('REFUSE', 'WIRE_KEY')
+sig entries with an invalid-for-alg pk that is absent from policy.pks, across all security cases: 1
+    ('d19-mc1-wire-sigset-offcurve-sig-entry-pk', ('REFUSE', 'WIRE_KEY'), 'bip340', 'ffffffffffffffff')
+RESULT: CONFIRMED -- literal Step 9b.3 reading gives ('REFUSE', 'WIRE_SIGNATURE'), vector needs ('REFUSE', 'WIRE_KEY'), reachable only by typing DeviceSignatureEntry.pk by policy.alg (stated nowhere)

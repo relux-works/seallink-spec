@@ -1,0 +1,2315 @@
+{
+ "rows": [
+  {
+   "id": "jcs_positive#jcs-utf16-key-order",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_positive#jcs-multiline-lf-allowed",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_positive#jcs-typed-card-role-lf-allowed",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_positive#jcs-max-integers",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_positive#jcs-depth-16-allowed",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-depth-17",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIZE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIZE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-depth-1000-iterative",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIZE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIZE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-utf8-bom",
+   "derived": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-trailing-space",
+   "derived": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-array-root",
+   "derived": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-duplicate-key",
+   "derived": [
+    "REFUSE",
+    "WIRE_DUPLICATE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_DUPLICATE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-null-value",
+   "derived": [
+    "REFUSE",
+    "WIRE_VALUE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_VALUE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-null-precedes-control-string",
+   "derived": [
+    "REFUSE",
+    "WIRE_VALUE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_VALUE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-float-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-trailing-dot-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-leading-dot-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-neg-leading-dot-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-plus-prefix-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-incomplete-exp-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-leading-zero-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-negative-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-uint53-overflow",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-huge-5000-digit-int",
+   "derived": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NUMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-nan-constant",
+   "derived": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-infinity-constant",
+   "derived": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-arabic-digit-number",
+   "derived": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_JSON"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-del-char",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-c1-control",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-lf-in-non-multiline",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-lf-in-untyped-terms-text",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-unsorted-keys",
+   "derived": [
+    "REFUSE",
+    "WIRE_NOT_CANONICAL"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NOT_CANONICAL"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-pretty-whitespace",
+   "derived": [
+    "REFUSE",
+    "WIRE_NOT_CANONICAL"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_NOT_CANONICAL"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-nonchar-ufdd0",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-nonchar-ufdef",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-nonchar-ufffe",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-nonchar-uffff",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-nonchar-u1fffe",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_negative#neg-nonchar-u10ffff",
+   "derived": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_STRING"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-5 strict parse",
+   "note": ""
+  },
+  {
+   "id": "jcs_html_escaping_goldens#jcs-no-html-escape-and-nfc",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SL-WIRE-006 (literal & < >), SL-WIRE-011 unsigned object_id == content_addr",
+   "note": ""
+  },
+  {
+   "id": "clause_commitment#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01:141 commit(salt, obj)",
+   "note": ""
+  },
+  {
+   "id": "claim_obj_golden#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01:148 ClaimObject + SL-WIRE-011",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#eq-size-3-empty-pass",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#pow2-2-in-5-pass",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#non-pow2-3-in-5-pass",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#non-pow2-5-in-7-pass",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#non-pow2-6-in-9-pass",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#m-zero-non-empty-root-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#m-zero-non-empty-hashes-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#m-zero-second-zero-wrong-root-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#m-gt-n-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#m-eq-n-wrong-root-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#m-eq-n-nonempty-proof-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#nonempty-missing-hashes-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#trailing-hash-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#len-gt-64-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#tampered-hash-5-in-7-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "rfc9162_consistency_proofs#first-zero-refuse",
+   "derived": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "match": true,
+   "basis": "SPEC-05:195 rules (i)-(v) literal",
+   "note": ""
+  },
+  {
+   "id": "three_hashes_and_signatureset#2of3_ab",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SL-WIRE-011 three hashes + SPEC-01 \u00a77 pipeline (BIP-340 2-of-3)",
+   "note": ""
+  },
+  {
+   "id": "three_hashes_and_signatureset#2of3_ac",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SL-WIRE-011 three hashes + SPEC-01 \u00a77 pipeline (BIP-340 2-of-3)",
+   "note": ""
+  },
+  {
+   "id": "negative_signaturesets#sigset-5-of-2",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "policy bounds"
+  },
+  {
+   "id": "negative_signaturesets#sigset-duplicate-pk",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "sigs not strictly ascending by pk"
+  },
+  {
+   "id": "negative_signaturesets#sigset-unsorted-sigs",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "sigs not strictly ascending by pk"
+  },
+  {
+   "id": "negative_signaturesets#sigset-explicit-bip340-alg",
+   "derived": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "schema: {'payload': {'capabilities': [{'action': 'mail/read', 'target': 'mailbox:id/alice:work', 'where': {'folder': {'eq': 'Inv at []"
+  },
+  {
+   "id": "negative_signaturesets#sigset-tampered-sig",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "signature does not verify (bip340)"
+  },
+  {
+   "id": "negative_signaturesets#sigset-p256-high-s",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "signature does not verify (p256)"
+  },
+  {
+   "id": "negative_signaturesets#sigset-ed25519-small-order-pk",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "policy key 0100000000.. (ed25519)"
+  },
+  {
+   "id": "negative_signaturesets#sigset-ed25519-forbidden-on-grant",
+   "derived": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "schema: {'payload': {'capabilities': [{'action': 'mail/read', 'target': 'mailbox:id/alice:work', 'where': {'folder': {'eq': 'Inv at []"
+  },
+  {
+   "id": "negative_signaturesets#sigset-p256-forbidden-on-grant",
+   "derived": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "schema: {'payload': {'capabilities': [{'action': 'mail/read', 'target': 'mailbox:id/alice:work', 'where': {'folder': {'eq': 'Inv at []"
+  },
+  {
+   "id": "negative_signaturesets#sigset-ed25519-tampered-sig",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "signature does not verify (ed25519)"
+  },
+  {
+   "id": "negative_signaturesets#sigset-short-sigs",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "threshold 1 < m=2"
+  },
+  {
+   "id": "negative_signaturesets#sigset-unsorted-policy-pks",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "policy pks not strictly ascending"
+  },
+  {
+   "id": "negative_signaturesets#sigset-pk-not-in-policy",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "sig pk not in policy"
+  },
+  {
+   "id": "negative_signaturesets#sigset-p256-tampered-sig",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "signature does not verify (p256)"
+  },
+  {
+   "id": "negative_signaturesets#sigset-ssh-ed25519-tampered-sig",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "signature does not verify (ssh-ed25519)"
+  },
+  {
+   "id": "negative_signaturesets#sigset-ssh-ed25519-wrong-namespace",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module core)",
+   "note": "signature does not verify (ssh-ed25519)"
+  },
+  {
+   "id": "negative_signaturesets#sigset-fido2-es256-tampered-sig",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module webauthn-fido2)",
+   "note": "fido2: signature; signature does not verify (fido2-es256)"
+  },
+  {
+   "id": "negative_signaturesets#sigset-fido2-eddsa-tampered-sig",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a77 Steps 1-9b (module webauthn-fido2)",
+   "note": "fido2: signature; signature does not verify (fido2-eddsa)"
+  },
+  {
+   "id": "device_signature_algorithms#owner_command_ed25519",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SL-WIRE-011/012/013 + SPEC-01 \u00a77 (alg ed25519)",
+   "note": ""
+  },
+  {
+   "id": "device_signature_algorithms#owner_command_fido2_eddsa",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SL-WIRE-011/012/013 + SPEC-01 \u00a77 (alg fido2-eddsa)",
+   "note": ""
+  },
+  {
+   "id": "device_signature_algorithms#owner_command_fido2_es256",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SL-WIRE-011/012/013 + SPEC-01 \u00a77 (alg fido2-es256)",
+   "note": ""
+  },
+  {
+   "id": "device_signature_algorithms#owner_command_p256_low_s",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SL-WIRE-011/012/013 + SPEC-01 \u00a77 (alg p256)",
+   "note": ""
+  },
+  {
+   "id": "device_signature_algorithms#owner_command_ssh_ed25519",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SL-WIRE-011/012/013 + SPEC-01 \u00a77 (alg ssh-ed25519)",
+   "note": ""
+  },
+  {
+   "id": "ed25519_speccheck#ed25519-valid",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01:63 strict cofactorless + RUNNERS:278 code",
+   "note": ""
+  },
+  {
+   "id": "ed25519_speccheck#ed25519-small-order-identity-pk",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01:63 strict cofactorless + RUNNERS:278 code",
+   "note": "A invalid/small-order"
+  },
+  {
+   "id": "ed25519_speccheck#ed25519-small-order-R-identity",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01:63 strict cofactorless + RUNNERS:278 code",
+   "note": "R invalid/small-order"
+  },
+  {
+   "id": "ed25519_speccheck#ed25519-small-order-R-order8",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01:63 strict cofactorless + RUNNERS:278 code",
+   "note": "R invalid/small-order"
+  },
+  {
+   "id": "ed25519_speccheck#ed25519-noncanonical-s-eq-L",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01:63 strict cofactorless + RUNNERS:278 code",
+   "note": "S >= L"
+  },
+  {
+   "id": "ed25519_speccheck#ed25519-wrong-msg",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01:63 strict cofactorless + RUNNERS:278 code",
+   "note": "equation"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-depth-16-admit",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "ok"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-depth-17-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: depth > 16"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-tag-plus-container-depth-16-admit",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "ok"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-tag-plus-container-depth-17-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: depth > 16"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-indefinite-bytes-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: indefinite length"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-indefinite-array-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: indefinite length"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-indefinite-map-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: indefinite length"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-noncanonical-int-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: non-shortest argument"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-ai27-truncated-7b-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: truncated argument"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-noncanonical-float-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: non-canonical float (shorter form exists)"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-unsorted-map-keys-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: map keys not in bytewise lexicographic order / duplicate"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-canonical-map-admit",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "ok"
+  },
+  {
+   "id": "fido2_wire_checks#cbor-tag2-bignum-noncanonical-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 CBOR: bignum fits major type 0/1 (non-preferred)"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-valid-admit",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "ok"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-depth-16-admit",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "ok"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-depth-17-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 clientDataJSON: depth > 16"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-unsafe-int-2p53-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 clientDataJSON: integer outside I-JSON safe range"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-unpaired-surrogate-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 clientDataJSON: unpaired surrogate"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-duplicate-key-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 clientDataJSON: duplicate member"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-cross-origin-true-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 crossOrigin"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-top-origin-present-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 topOrigin"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-bom-prefix-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 clientDataJSON: BOM"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-wrong-challenge-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 challenge"
+  },
+  {
+   "id": "fido2_wire_checks#authdata-wrong-rpid-hash-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule2 rpIdHash"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-wrong-type-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 type"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-nonfinite-number-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 clientDataJSON: non-finite number"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-unicode-nonchar-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 clientDataJSON: noncharacter"
+  },
+  {
+   "id": "fido2_wire_checks#clientdata-non-object-root-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 clientDataJSON: non-object root"
+  },
+  {
+   "id": "fido2_wire_checks#expected-hosts-port-mismatch-refuse",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "rule3 origin: expected_hosts mismatch"
+  },
+  {
+   "id": "fido2_wire_checks#expected-hosts-explicit-port-admit",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01 \u00a74.1 webauthn-fido2 rules 1-3",
+   "note": "ok"
+  },
+  {
+   "id": "journal_commit_vectors#init",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "RUNNERS:91 c(0)",
+   "note": ""
+  },
+  {
+   "id": "journal_commit_vectors#step-1-closure",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "RUNNERS:91 c(n) + entry wire validity",
+   "note": ""
+  },
+  {
+   "id": "journal_commit_vectors#step-2-nonce",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "RUNNERS:91 c(n) + entry wire validity",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.artifact_target_ids#target-id-sha256",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:234 / PROFILE-artifact SL-ARTF-002",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.artifact_target_ids#target-id-fsverity-empty",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:234 / PROFILE-artifact SL-ARTF-002",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz1-n0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact \u00a73.2 item 3 LCG",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz2-n0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact \u00a73.2 item 3 LCG",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz8-n0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact \u00a73.2 item 3 LCG",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz16-n12345",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact \u00a73.2 item 3 LCG",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz32-nmax",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact \u00a73.2 item 3 LCG",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz64-cid9",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact \u00a73.2 item 3 LCG",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.auxpow_parent_is_auxpow_reject#0",
+   "derived": [
+    "REFUSE",
+    "TICKET_PROOF_INVALID"
+   ],
+   "expected": [
+    "REFUSE",
+    "TICKET_PROOF_INVALID"
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact \u00a73.1 AuxPoW parent rule",
+   "note": "parent_header.nVersion & 0x100 != 0 (recursive AuxPoW); nVersion=0x00010104 (auxpow bit True, chain_id 1), parent nVersion=0x20000100 (auxpow bit True)"
+  },
+  {
+   "id": "artifact_and_log_primitives.ed25519_mixed_order_R_reject#0",
+   "derived": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "match": true,
+   "basis": "SPEC-01:63 strict cofactorless equation",
+   "note": "R mixed-order=True; equation"
+  },
+  {
+   "id": "artifact_and_log_primitives.fsverity_sha256_linux#fsverity-empty",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact SL-ARTF-002 / SPEC-05:234 fsverity descriptor",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.fsverity_sha256_linux#fsverity-13b",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact SL-ARTF-002 / SPEC-05:234 fsverity descriptor",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.fsverity_sha256_linux#fsverity-4196b-2blocks",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact SL-ARTF-002 / SPEC-05:234 fsverity descriptor",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.fsverity_sha256_linux#fsverity-524289b-3levels",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "PROFILE-artifact SL-ARTF-002 / SPEC-05:234 fsverity descriptor",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.loc_type_frames#loc-0x00-none",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-02 \u00a75.2 framing + registry allowed_locators",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.loc_type_frames#loc-0x01-content_sha256",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-02 \u00a75.2 framing + registry allowed_locators",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.loc_type_frames#loc-0x02-bt_v2",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-02 \u00a75.2 framing + registry allowed_locators",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.loc_type_frames#loc-0x03-ipfs_cidv1_dag_pb",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-02 \u00a75.2 framing + registry allowed_locators",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.loc_type_frames#loc-0x04-bt_v2_private",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-02 \u00a75.2 framing + registry allowed_locators",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.loc_type_frames#loc-0x05-nostr_event_id",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-02 \u00a75.2 framing + registry allowed_locators",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.log_entry_digests#entry_0x01",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:179 d_i",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.log_entry_digests#entry_0x02",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:179 d_i",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.log_entry_digests#entry_0x03",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:179 d_i",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.log_id_golden#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:153 log_id",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.log_id_with_predecessor#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:153 log_id",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.pii_disclosure_golden#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-07 \u00a73 fields_sha256",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.rfc9162_checkpoints_tree#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:185 C_i/M/empty + RFC 9162 MTH/inclusion/consistency",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d16-empty",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-03 \u00a73.1 sparse masked salted Merkle",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d16-auth",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-03 \u00a73.1 sparse masked salted Merkle",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d16-slot-collision-tiebreak",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-03 \u00a73.1 sparse masked salted Merkle",
+   "note": "ctr-0 collision resolved by leaf_digest order"
+  },
+  {
+   "id": "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d20-certs",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-03 \u00a73.1 sparse masked salted Merkle",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d34-members-gt-2pow32",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-03 \u00a73.1 sparse masked salted Merkle",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.smt256_fixed_depth#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:201-202 SMT256",
+   "note": "2 proofs"
+  },
+  {
+   "id": "artifact_and_log_primitives.smt256_multi_leaf#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-05:201-202 SMT256",
+   "note": "3 proofs"
+  },
+  {
+   "id": "artifact_and_log_primitives.sshsig_real_keygen#0",
+   "derived": [
+    "PASS",
+    ""
+   ],
+   "expected": [
+    "PASS",
+    ""
+   ],
+   "match": true,
+   "basis": "SPEC-01:64 103-byte SSHSIG preimage + armor",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#0",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#1",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#2",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#3",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#4",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#5",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#6",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#7",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  },
+  {
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#8",
+   "derived": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "match": true,
+   "basis": "SPEC-01:68 x25519 canonical/low-order",
+   "note": ""
+  }
+ ],
+ "two_subset_invariance_note_holds": true
+}

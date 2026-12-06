@@ -1,0 +1,19 @@
+payload 454 B (cap 16384 B):
+   alg          rp_id                       clientData cdJSON  entry max n  B@max B@max+1
+   fido2-eddsa  a.b                         bare        104    541    26  16384   16993
+   fido2-es256  a.b                         bare        104    543    25  15875   16488
+   fido2-eddsa  example.com                 bare        112    557    25  16183   16808
+   fido2-es256  example.com                 xo          132    599    23  15945   16614
+   fido2-es256  accounts.example-bank.com   xo          146    627    22  15906   16603
+   fido2-es256  example.com                 chrome+     241    817    17  15637   16524
+   fido2-es256  accounts.example-bank.com   chrome+     255    845    17  16127   17042
+payload 680 B (cap 16384 B):
+   alg          rp_id                       clientData cdJSON  entry max n  B@max B@max+1
+   fido2-eddsa  a.b                         bare        104    541    25  16001   16610
+   fido2-es256  a.b                         bare        104    543    25  16101   16714
+   fido2-eddsa  example.com                 bare        112    557    24  15784   16409
+   fido2-es256  example.com                 xo          132    599    23  16171   16840
+   fido2-es256  accounts.example-bank.com   xo          146    627    22  16132   16829
+   fido2-es256  example.com                 chrome+     241    817    17  15863   16750
+   fido2-es256  accounts.example-bank.com   chrome+     255    845    17  16353   17268
+RESULT: NOT-CONFIRMED -- draft.23 FIDO2 session-open figures (25-26 / 23 / 17 on a ~680 B payload) match the measured maxima

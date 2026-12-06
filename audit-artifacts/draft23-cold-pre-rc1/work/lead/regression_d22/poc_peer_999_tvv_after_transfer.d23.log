@@ -1,0 +1,4 @@
+expect_owner_authored: [False] | cursor policy key -> multisig
+next_cursor writer_verified/tip_value_validated: False False | expected: ADMIT None
+reference published: ('ADMIT', None) | with next_cursor.tip_value_validated=false (text-derived): ('ADMIT', None)
+RESULT: NOT-CONFIRMED reference keeps tip_value_validated=true across an ownership transfer (PROFILE:71 says reset to false); text-derived cursor -> ('ADMIT', None)

@@ -1,0 +1,7 @@
+/home/agent/seallink-spec-d23-cold-cc2b6a85/audit-artifacts/draft23-cold-pre-rc1/work/R-rc1-gate/poc_rc_selection_mixed_spelling.py:3: SyntaxWarning: invalid escape sequence '\.'
+  RC_TAG=$(git -c versionsort.suffix=- tag --list "${TAG}-rc*" --sort=-v:refname | grep -E "^${TAG//./\\.}-rc\.?[0-9]+$" | head -n 1)
+tags ['v1.0.0-rc1', 'v1.0.0-rc.2']: workflow selects 'v1.0.0-rc1' (highest RC number: 'v1.0.0-rc.2')
+tags ['v1.0.0-rc9', 'v1.0.0-rc.10']: workflow selects 'v1.0.0-rc9' (highest RC number: 'v1.0.0-rc.10')
+final-from-latest-rc.2       release.yml gate: exit=1 :: ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-02-ledger-and-names.md']
+final-from-superseded-rc1    release.yml gate: exit=0 :: Preparing worktree (detached HEAD e15ece9)
+RESULT: CONFIRMED -- with tags v1.0.0-rc1 and v1.0.0-rc.2 the workflow promotes from rc1: a v1.0.0 that is a label bump of the superseded rc1 passes, the label bump of the latest rc.2 fails (also rc9 outranks rc.10)

@@ -1,0 +1,7 @@
+RUNNERS.md:307 - `opreturn_criticality[]`: (`id = "opreturn_criticality#<item.id>"`, `PASS`; asserts `expected_action`, `expected_criticality`, `expected_loc_type`).
+RUNNERS.md:308 - `opreturn_frames[]`: (`id = "opreturn_frames#<item.id>"`, `PASS`; asserts `decoded` fields matching `action`, `commitment`, `loc_type`, `pointer` [when `loc_type != "0x00"`], `h_c` [on `0x0b`], `reg_txid`/`reg_vout` [on `0x0c`/`0x13`], `delay_blocks` [on `0x
+(a) opreturn_criticality: 7 items; items lacking all of ['expected_action', 'expected_criticality', 'expected_loc_type']: 7; decoded vocabulary: {'action': 7, 'critical_scope': 5, 'advisory': 2, 'commitment': 2, 'loc_type': 2, 'version': 2}
+(b) opreturn_frames 0x0c/0x13 items without decoded.reg_txid/reg_vout: [('VOLUNTARY_REBIND', '0x13', ['b2_reg_txid', 'b2_reg_vout']), ('VOLUNTARY_REBIND_VOUT_GT_65535', '0x13', ['b2_reg_txid', 'b2_reg_vout'])]
+    decoded vocabulary over 25 frames: {'action': 25, 'commitment': 25, 'loc_type': 25, 'version': 25, 'pointer': 4, 'h_c': 1, 'reg_txid': 2, 'reg_vout': 2, 'b2_reg_txid': 2, 'b2_reg_vout': 2, 'delay_blocks': 2} (RUNNERS lists action, commitment, loc_type, pointer, h_c, reg_txid/reg_vout, delay_blocks; not 'version')
+    SPEC-02 field names: target_reg_txid x4, b2_reg_txid x4
+RESULT: CONFIRMED 7/7 opreturn_criticality rows lack the asserted expected_* fields and 2/2 0x13 opreturn_frames rows use b2_reg_* instead of RUNNERS' reg_*; a literal runner fails to execute 9 rows

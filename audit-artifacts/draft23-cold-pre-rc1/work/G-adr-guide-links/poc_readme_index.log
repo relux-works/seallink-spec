@@ -1,0 +1,50 @@
+README rows: 38; ADR files: 38; rows in order 001..038: True
+ADRs changed in draft.23 (git diff 20750ef..945e99c): 17; ADR History lines ending at draft.23: 1
+  changed-without-d23-history: decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md
+  changed-without-d23-history: decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md
+  changed-without-d23-history: decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.md
+  changed-without-d23-history: decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md
+  changed-without-d23-history: decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md
+  changed-without-d23-history: decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md
+  changed-without-d23-history: decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md
+  changed-without-d23-history: decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md
+  changed-without-d23-history: decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md
+  changed-without-d23-history: decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md
+  changed-without-d23-history: decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md
+  changed-without-d23-history: decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md
+  changed-without-d23-history: decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md
+  changed-without-d23-history: decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md
+  changed-without-d23-history: decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md
+  changed-without-d23-history: decisions/README.md
+  NO-D23-HISTORY decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.21
+  NO-D23-HISTORY decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.21
+  NO-D23-HISTORY decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  NO-D23-HISTORY decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:5 changed in draft.23 (git diff 20750ef..945e99c) but History ends at draft.22
+  ISSUE README:69 ADR-019 badge `Hold the Line` (or legend equivalent) appears nowhere in decisions/ADR-019-guardianship-in-core-and-one-way-capacity.md (Status line: '- **Status:** `Accepted (v1.0)` *(Reversible adult conservatorship: `Deferred to v2 / SLIP`)*')
+  STALE decisions/README.md:41 ADR-005 timeline ends draft.23; decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md:5 History ends draft.22
+  STALE decisions/README.md:43 ADR-007 timeline ends draft.23; decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:5 History ends draft.22
+  STALE decisions/README.md:57 ADR-014 timeline ends draft.23; decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.md:5 History ends draft.22
+  STALE decisions/README.md:67 ADR-017 timeline ends draft.23; decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md:5 History ends draft.22
+  STALE decisions/README.md:68 ADR-018 timeline ends draft.23; decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md:5 History ends draft.22
+  STALE decisions/README.md:71 ADR-021 timeline ends draft.23; decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md:5 History ends draft.21
+  STALE decisions/README.md:81 ADR-024 timeline ends draft.23; decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md:5 History ends draft.21
+  STALE decisions/README.md:83 ADR-026 timeline ends draft.23; decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:5 History ends draft.22
+  STALE decisions/README.md:84 ADR-027 timeline ends draft.23; decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:5 History ends draft.22
+  STALE decisions/README.md:94 ADR-030 timeline ends draft.23; decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md:5 History ends draft.22
+  STALE decisions/README.md:96 ADR-032 timeline ends draft.23; decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md:5 History ends draft.22
+  STALE decisions/README.md:97 ADR-033 timeline ends draft.23; decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md:5 History ends draft.22
+  STALE decisions/README.md:105 ADR-034 timeline ends draft.23; decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md:5 History ends draft.22
+  STALE decisions/README.md:106 ADR-035 timeline ends draft.23; decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md:5 History ends draft.22
+  STALE decisions/README.md:109 ADR-038 timeline ends draft.23; decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:5 History ends draft.22
+RESULT: CONFIRMED 15/38 README Timeline cells disagree with the ADR's own History line (15 ADRs edited in draft.23 without a draft.23 History entry) and 1 badge mismatch(es)

@@ -1,0 +1,14 @@
+    2637  snapshots
+   68830  txs
+   38811  blocks_entries
+   68811  confirmed_txs
+   49284  tx_inputs(spend edges)
+   75608  outputs
+   49283  spent_by_txid markers
+    9121  OP_RETURN outputs
+       0  txs with opreturn_hex
+       2  txs with opreturns[]
+    9272  lineage records
+   18995  lineage updates (name-history prevout edges)
+    9729  lineage prev_input
+    2637  observation brackets

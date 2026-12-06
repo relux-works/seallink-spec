@@ -1,0 +1,10 @@
+catch-up proofs inside REFUSE vectors (all sites): 51
+  cons unbound     verifier caught by 1 proof(s) ['d23-fix14-m5-consistency-second-size-mismatch-refuse']
+  cons second-only verifier caught by 0 proof(s) []
+  cons first-only  verifier caught by 1 proof(s) ['d23-fix14-m5-consistency-second-size-mismatch-refuse']
+  incl unbound     verifier caught by 0 proof(s) []
+  incl second-only verifier caught by 0 proof(s) []
+  incl first-only  verifier caught by 0 proof(s) []
+reorg_prev_* occurrences per site: {'LogCtx': 0, 'PredecessorTerminalCheckpoint': 0, 'NotarizationTicketEntry': 0, 'AbsentNotaryProof': 0, 'ArtifactTicket.release_*': 0, 'top:log_checkpoint': 14, 'step:log_checkpoint': 1}
+rewrite attack (prev_head max_seq=4, peaks=[], cp.seq=5): inclusion(bound) valid=True; second-only verifier accepts consistency {'first': 2, 'second': 4, 'hashes': ['1c72cb2189f125ba0456de401eefeb3a7bbf1d0997b52830b09fb7d3e0cc75ed']} = True; fully bound (3,4) = False
+RESULT: CONFIRMED -- the new d23 vectors pin only the consistency `second` field (top-level runner); a verifier binding `second` but not `first`, and an unbound inclusion verifier, pass every REFUSE vector; reorg_prev_* has 0 vectors at the 5 wire sites

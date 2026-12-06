@@ -1,0 +1,65 @@
+d19-dec1a-trusted-epoch-anchor-admit                                   ADMIT                         TEA@top(83359f45 seq=2 term=False) no-logctx
+d19-dec1a-trusted-epoch-anchor-mismatch-refuse                         REFUSE CHAIN_FRAME_INVALID    TEA@top(bd3c49d6 seq=2 term=False) no-logctx
+d19-mc4-tea-issuer-reg-mismatch-handover-refuse                        REFUSE CHAIN_FRAME_INVALID    TEA@top(e2381672 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-txid-mismatch-refuse                                  REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-log-id-mismatch-refuse                                REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-role-mismatch-refuse                                  REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-terminal-mismatch-refuse                              REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-sid-mismatch-refuse                                   REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-denials-root-mismatch-refuse                          REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-issuer-mismatch-refuse                                REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-sri-cross-handover-tea-admit                                   ADMIT                         TEA@top(bf2a5460 seq=1 term=True) log_ctx inc=SAME:seq1<=A head=other:c10f17:seq1
+d19-mc5-sri-tea-sid-mismatch-refuse                                    REFUSE CHAIN_FRAME_INVALID    TEA@top(d51dffdc seq=2 term=True) log_ctx inc=other:f7a26c:seq1 head=other:f7a26c:seq2
+d19-mc5-fraud-target-sid-tea-mismatch-refuse                           REFUSE CHAIN_FRAME_INVALID    TEA@top(584ace51 seq=2 term=True) no-logctx
+d19-mc5-fraud-anc-cpr-on-epoch-anchor-refuse                           REFUSE CHAIN_FRAME_INVALID    TEA@top(584ace51 seq=2 term=True) no-logctx
+d19-mc5-fraud-m3g-has-predecessor-refuse                               REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-child-gen-op-mismatch-refuse                          REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d19-mc5-pred-tea-anc-tx-no-0x14-refuse                                 REFUSE CHAIN_FRAME_INVALID    TEA@top(6246d313 seq=1 term=True) no-logctx
+d20-dec2-tea-nonterminal-handover-l1-to-l2-admit                       ADMIT                         TEA@top(8e242769 seq=1 term=False) no-logctx
+d20-dec2-tea-terminal-handover-direct-l2-admit                         ADMIT                         TEA@top(8e242769 seq=2 term=True) no-logctx
+d20-dec2-tea-seq-alignment-mismatch-refuse                             REFUSE CHAIN_FRAME_INVALID    TEA@top(8e242769 seq=5 term=False) no-logctx
+d20-dec2-tea-unrelated-lineage-no-fallback-refuse                      REFUSE CHAIN_FRAME_INVALID    TEA@top(8e242769 seq=1 term=False) no-logctx
+d20-dec2-tea-permanent-eol-exact-match-admit                           ADMIT                         TEA@top(5a1d4221 seq=1 term=True) no-logctx
+d20-fix11-0x0b-log-seal-propagates-across-handover-l1-to-l2-refuse     REFUSE CRED_ISSUER_CLOSED     TEA@top(8e242769 seq=1 term=False) no-logctx
+d21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse              REFUSE CRED_ISSUER_CLOSED     TEA@top(3760e791 seq=1 term=True) no-logctx
+d21-fix04-tea-walk-must-encounter-anchor-refuse                        REFUSE CHAIN_FRAME_INVALID    TEA@top(91eda8ab seq=1 term=False) no-logctx
+d21-fix07-mode4b-non-terminal-seq4096-convicts-admit                   ADMIT                         TEA@top(4a254e25 seq=4095 term=False) no-logctx
+d21-fix28-tea-root-equals-log-with-predecessor-refuse                  REFUSE CHAIN_FRAME_INVALID    TEA@top(3760e791 seq=1 term=True) no-logctx
+d21-fix28-tea-mismatched-log-id-refuse                                 REFUSE CHAIN_FRAME_INVALID    TEA@top(170851c3 seq=1 term=False) no-logctx
+d21-fix28-bnd-tea-seq-eq-cp-refuse                                     REFUSE CHAIN_FRAME_INVALID    TEA@top(91eda8ab seq=2 term=False) no-logctx
+d21-fix28-bnd-fraud-tea-seq-eq-cp-a-admit                              ADMIT                         TEA@top(87b755c8 seq=1 term=False) no-logctx
+d22-fix04-tea-6epoch-ancestors-expected-l1-admit                       ADMIT                         TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse                    REFUSE CRED_ISSUER_CLOSED     TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-refuse            REFUSE CHAIN_FRAME_INVALID    TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-6epoch-no-ancestors-compact-suffix-l1-refuse             REFUSE CHAIN_FRAME_INVALID    TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-ancestors-bad-last-refuse                                REFUSE CHAIN_FRAME_INVALID    TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-ancestors-len1-seq1-admit                                ADMIT                         TEA@top(dff882c3 seq=1 term=True) no-logctx
+d22-fix04-tea-full-prefix-wrong-root-refuse                            REFUSE CHAIN_FRAME_INVALID    TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-unrelated-not-in-seen-lids-refuse                        REFUSE CHAIN_FRAME_INVALID    TEA@top(ba40684e seq=1 term=True) no-logctx
+d22-fix04-tea-handover-policy-mismatch-with-pred-refuse                REFUSE CHAIN_FRAME_INVALID    TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-vout1-spk-mismatch-with-pred-refuse                      REFUSE CHAIN_FRAME_INVALID    TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-cold-no-pred-missing-hnp-refuse                          REFUSE CHAIN_FRAME_INVALID    TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-cold-no-pred-vout1-mismatch-refuse                       REFUSE CHAIN_FRAME_INVALID    TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-no-pred-root-ne-lid-refuse                               REFUSE CHAIN_FRAME_INVALID    TEA@top(ba40684e seq=1 term=True) no-logctx
+d22-fix04-tea-interior-l1-closure-behind-tea-refuse                    REFUSE LOG_COMPROMISED        TEA@top(5834db17 seq=1 term=True) no-logctx
+d22-fix04-tea-same-log-seq-eq-mismatch-refuse                          REFUSE CHAIN_FRAME_INVALID    TEA@top(ca8cfaee seq=2 term=False) no-logctx
+d22-fix04-tea-mode3-cp-a-at-exact-tea-seq-admit                        ADMIT                         TEA@top(7da571bf seq=3 term=False) no-logctx
+d22-fix04-tea-term-same-log-higher-seq-refuse                          REFUSE CHAIN_FRAME_INVALID    TEA@top(ca8cfaee seq=2 term=True) no-logctx
+d23-fix05-tea-multihop-no-ancestors-0x0b-l1-refuse                     REFUSE CHAIN_FRAME_INVALID    TEA@top(418528bd seq=1 term=True) no-logctx
+d23-fix05-tea-multihop-no-ancestors-compromised-l1-refuse              REFUSE CHAIN_FRAME_INVALID    TEA@top(418528bd seq=1 term=True) no-logctx
+d23-fix05-tea-trailing-pred-below-tea-refuse                           REFUSE CHAIN_FRAME_INVALID    TEA@top(418528bd seq=1 term=True) no-logctx
+d23-fix05-tea-ancestors-bad-last-refuse                                REFUSE CHAIN_FRAME_INVALID    TEA@top(418528bd seq=1 term=True) no-logctx
+d23-fix05-tea-ancestors-contains-self-refuse                           REFUSE CHAIN_FRAME_INVALID    TEA@top(418528bd seq=1 term=True) no-logctx
+d23-fix05-tea-ancestors-bad-first-refuse                               REFUSE CHAIN_FRAME_INVALID    TEA@top(418528bd seq=1 term=True) no-logctx
+d23-fix05-tea-nonterminal-forged-prev-cp-id-compromised                REFUSE LOG_COMPROMISED        TEA@top(3d9dbc1b seq=2 term=False) no-logctx
+d23-fix05-gatekeeper-tea-multihop-missing-ancestors-refuse             REFUSE TICKET_PROOF_INVALID   TEA@policy.trusted_notaries(d5330f66 seq=1 term=True) ticket.notarizations[0] inc=other:3c5cf5:seq1 head=other:3c5cf5:seq4
+d23-fix05-gatekeeper-tea-multihop-missing-ancestors-refuse             REFUSE TICKET_PROOF_INVALID   TEA@policy.trusted_notaries(d5330f66 seq=1 term=True) ticket.release_* inc=other:a21ee1:seq1 head=other:a21ee1:seq4
+d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit              ADMIT                         TEA@executor_cfg(ae201425 seq=2 term=False) bundle.notary_log_ctx inc=SAME:seq1<=A head=SAME:seq4>A
+d23-fix05-tea-multihop-seq1-valid-ancestors-admit                      ADMIT                         TEA@top(418528bd seq=1 term=True) no-logctx
+d23-fix05-tea-1hop-seq4096-max-boundary-admit                          ADMIT                         TEA@top(885a0834 seq=4096 term=True) no-logctx
+d23-fix05-tea-nonterminal-cp-seq-eq-tea-seq-refuse                     REFUSE CHAIN_FRAME_INVALID    TEA@top(3d9dbc1b seq=2 term=False) no-logctx
+d23-fix05-fraud-on-tea-trailing-pred-chain-refuse                      REFUSE CHAIN_FRAME_INVALID    TEA@top(418528bd seq=1 term=True) no-logctx
+d23-fix05-fraud-invalid-tea-refuse                                     REFUSE CHAIN_FRAME_INVALID    TEA@top(7a0c041c seq=2 term=False) no-logctx
+d23-fix05-fraud-unrelated-tea-refuse                                   REFUSE CHAIN_FRAME_INVALID    TEA@top(b23c3139 seq=2 term=False) no-logctx
+d23-fix05-fraud-tea-nonterminal-cp-prev-eq-tea-seq-admit               ADMIT                         TEA@top(3d9dbc1b seq=2 term=False) no-logctx
+rows 5

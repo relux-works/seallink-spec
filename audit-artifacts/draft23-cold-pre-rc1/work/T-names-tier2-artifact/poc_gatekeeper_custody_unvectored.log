@@ -1,0 +1,4 @@
+anchors present: True
+rows scanned: {'artifact_ticket': 73, 'release': 18, 'notary_act': 80} lineages: 887 lineages with a custody break: 0
+Tier-1 analogue d17-mut-issuer-role-custody-chain-bad-sighash-refuse expects: ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+RESULT: CONFIRMED Gatekeeper custody_broken==false on notary/release-issuer pins has 0 vectors (171 ticket/release/notary rows, 887 lineages) and 3 candidate outcomes in the text

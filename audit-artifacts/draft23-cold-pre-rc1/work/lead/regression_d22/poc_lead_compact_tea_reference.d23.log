@@ -1,0 +1,4 @@
+d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse: expected REFUSE CRED_ISSUER_CLOSED | reference published ('REFUSE', 'CRED_ISSUER_CLOSED') | compact TEA (no ancestor_log_ids) ('REFUSE', 'CHAIN_FRAME_INVALID')
+d22-fix04-tea-interior-l1-closure-behind-tea-refuse: expected REFUSE LOG_COMPROMISED | reference published ('REFUSE', 'LOG_COMPROMISED') | compact TEA (no ancestor_log_ids) ('REFUSE', 'CHAIN_FRAME_INVALID')
+control ADMIT vector: ('ADMIT', None)
+RESULT: NOT-CONFIRMED reference still refuses the frozen/closed descendant under a compact TEA ({'d22-fix04-tea-6epoch-interior-l1-0x0b-fr': ('REFUSE', 'CHAIN_FRAME_INVALID'), 'd22-fix04-tea-interior-l1-closure-behind': ('REFUSE', 'CHAIN_FRAME_INVALID')})

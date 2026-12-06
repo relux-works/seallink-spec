@@ -1,0 +1,25 @@
+suite order source: vectors/RUNNERS.md:383-392
+  constraints-and-schemas.json                     68 rows
+  ledger-scripts-and-opreturn.json                100 rows
+  refusal-coverage-matrix.json                     90 rows
+  security-conformance.json                      2813 rows
+  trace-01-mail-offline-revoke.json                 4 rows
+  trace-02-guardian-succession-assent.json          8 rows
+  trace-03-delegation-pool-single-use.json          9 rows
+  trace-04-agent-guardian-intake.json               4 rows
+  wire-jcs-and-hashes.json                        165 rows
+section bookkeeping: {"constraints-and-schemas.json": {"top_undocumented": []}, "ledger-scripts-and-opreturn.json": {"nested_undocumented": [], "top_undocumented": []}, "wire-jcs-and-hashes.json": {"alp_documented_absent": [], "alp_unlisted_no_row": [], "dsa_bad_sig_members_present": [], "top_undocumented": []}}
+assumptions (non-row): 0 []
+row provenance classes: {'runners-literal': 178, 'vector': 3063, 'vector-unnamed': 20}
+rows with an interpretive note: 29
+     5 x PASS inferred from absence of the *_bad_sig suffix (no vector expected field)
+     1 x RUNNERS names child_2_issuer_revocation.first_invocation; the vector's code field is first_observation_refusal
+     1 x RUNNERS names child_2_issuer_revocation.subsequent_invocation; the vector's code field is subsequent_request_refusal
+    18 x RUNNERS:276 gives the verdict only; code taken from vector expected_refusal via §7.1 :375
+     2 x RUNNERS:319 lists the step/code families but no per-row code rule; code from vector expected_refusal
+     1 x literal id; maps to vector member envelope_2of3_subset_ab by name similarity
+     1 x literal id; maps to vector member envelope_2of3_subset_ac by name similarity
+anchors verified: all 64 rule anchors contain their literal needle
+derived rows: 3261
+derived sha256: 214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2
+written: /home/agent/seallink-spec-d23-cold-cc2b6a85/audit-artifacts/draft23-cold-pre-rc1/work/A-ndjson-cleanroom/derived.ndjson

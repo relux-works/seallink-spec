@@ -1,0 +1,4 @@
+signing_policy  1 keys: 32-party payload =   4644 B (cap 65536, schema_errors on payload=0); max parties that fit = 32
+signing_policy 16 keys: 32-party payload =  36836 B (cap 65536, schema_errors on payload=0); max parties that fit = 32
+signing_policy 32 keys: 32-party payload =  71140 B (cap 65536, schema_errors on payload=0); max parties that fit = 29
+RESULT: CONFIRMED -- 32 parties x 32-key policies = 71140 B > 65536 B (max 29 parties fit)

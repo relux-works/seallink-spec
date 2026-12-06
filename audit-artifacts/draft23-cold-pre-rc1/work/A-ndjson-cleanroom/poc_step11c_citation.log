@@ -1,0 +1,2 @@
+RUNNERS lines citing Step 11c for GRANT_TEXT_FORBIDDEN: [18, 319]; SPEC-06 11b (text ban): [168]; SPEC-06 11c (target authority): [169]
+RESULT: CONFIRMED RUNNERS.md:18,319 cite 'Step 11c' for the terms_text ban, which SPEC-06:168 defines as Step 11b (11c at :169 is target authority -> GRANT_TARGET_UNAUTHORIZED)

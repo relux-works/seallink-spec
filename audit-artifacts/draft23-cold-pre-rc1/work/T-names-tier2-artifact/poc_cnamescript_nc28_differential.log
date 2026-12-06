@@ -1,0 +1,10 @@
+nc28.0 names.cpp sha256: d1cecf079473c4d3 | pc-- present: True | NOP in run: True
+scripts: 400010  accepted(name ops): 33966  empty-tail (documented): 3615
+A acceptance divergences: 0 []
+B op/args divergences: 0 []
+C P2A/P2TR/P2WPKH/P2WSH/bare-multisig accepted by either parser: 0 []
+D1 spec=unsupported_script but nc28 getAddress()=P2WPKH/P2WSH: 5153 e.g. ['530869642f616c696365027b7d61145555555555555555555555555555555555555500149999999999999999999999999999999999999999']
+D2 spec=supported template but nc28 address differs: 0
+minimal example: 530869642f616c696365027b7d61145555555555555555555555555555555555555500149999999999999999999999999999999999999999
+   spec tail (42 B) -> unsupported ; nc28 getAddress() (22 B) = 00149999999999999999999999999999999999999999 -> p2wpkh
+RESULT: CONFIRMED acceptance/op/args parity with nc28.0 holds (M-11 fixed); 5153 accepted scripts have an nc28.0 getAddress() P2WPKH/P2WSH owner that SPEC-02 §3.2 classifies unsupported_script (pc-- quirk, undocumented, conservative)

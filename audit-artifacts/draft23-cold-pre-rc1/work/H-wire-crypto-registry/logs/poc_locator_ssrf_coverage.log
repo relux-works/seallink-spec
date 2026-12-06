@@ -1,0 +1,9 @@
+baseline clean-room pipeline: 187/188 raw_wire/wire_raw rows reproduce the vectors
+control statement with a public locator (re-signed): ('PASS', 'seallink-statement/1')
+NO VECTOR  nonpublic-dns: mutant changes 0 of 188 rows; 6/6 probes diverge, e.g. 'https://metadata.internal/latest': spec ('REFUSE', 'WIRE_STRING') vs mutant ('PASS', 'seallink-statement/1')
+NO VECTOR  forbidden-subset: mutant changes 0 of 188 rows; 10/10 probes diverge, e.g. 'ftp://files.example.org/x': spec ('REFUSE', 'WIRE_STRING') vs mutant ('PASS', 'seallink-statement/1')
+NO VECTOR  uppercase-host: mutant changes 0 of 188 rows; 1/1 probes diverge, e.g. 'https://CDN.Example.org/x': spec ('REFUSE', 'WIRE_STRING') vs mutant ('PASS', 'seallink-statement/1')
+NO VECTOR  dns-253: mutant changes 0 of 188 rows; 1/1 probes diverge, e.g. 'https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org/x': spec ('REFUSE', 'WIRE_STRING') vs mutant ('PASS', 'seallink-statement/1')
+NO VECTOR  hex-shorthand-ipv4: mutant changes 0 of 188 rows; 2/2 probes diverge, e.g. 'https://0x7f.0.0.1/x': spec ('REFUSE', 'WIRE_STRING') vs mutant ('PASS', 'seallink-statement/1')
+registry public_dns_hostname_pattern matches a 259-char host: True; SPEC-01 Step 9b.2 '<= 253 chars': True
+RESULT: CONFIRMED -- 5 Step-9b.2 rule(s) with no discriminating vector: ['nonpublic-dns', 'forbidden-subset', 'uppercase-host', 'dns-253', 'hex-shorthand-ipv4']; registry pattern unbounded: True

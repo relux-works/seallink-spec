@@ -1,0 +1,252 @@
+Bundle & Publish Release	Set up job	﻿2026-12-06T21:31:57.6735770Z Current runner version: '2.338.2'
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6759126Z ##[group]Runner Image Provisioner
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6759918Z Hosted Compute Agent
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6760390Z Version: 20261111.635
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6760973Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6761611Z Build Date: 2026-11-11T01:49:01Z
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6762193Z Worker ID: {58ebcaea-ae00-43e5-87eb-165ec8abbf51}
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6762783Z Region: westus2
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6763229Z Cloud: Azure
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6764065Z ##[endgroup]
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6765216Z ##[group]Operating System
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6765808Z Ubuntu
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6766289Z 26.04.1
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6766725Z LTS
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6767196Z ##[endgroup]
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6767680Z ##[group]Runner Image
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6768469Z Image: ubuntu-26.04
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6769108Z Version: 20261129.15.1
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6769967Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6771451Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6772223Z ##[endgroup]
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6773225Z ##[group]GITHUB_TOKEN Permissions
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6774744Z Contents: write
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6775370Z Metadata: read
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6775835Z ##[endgroup]
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6778107Z Secret source: Actions
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6778966Z Cache mode: write
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.6779616Z Prepare workflow directory
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.7048849Z Prepare all required actions
+Bundle & Publish Release	Set up job	2026-12-06T21:31:57.7108373Z Getting action download info
+Bundle & Publish Release	Set up job	2026-12-06T21:31:58.0503691Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Bundle & Publish Release	Set up job	2026-12-06T21:31:58.1310006Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Bundle & Publish Release	Set up job	2026-12-06T21:31:58.3194707Z Complete job name: Bundle & Publish Release
+Bundle & Publish Release	Checkout verified tag commit	﻿2026-12-06T21:31:58.3995578Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.3996511Z with:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.3996944Z   ref: 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.3997494Z   persist-credentials: false
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.3998195Z   repository: relux-works/seallink-spec
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4001444Z   token: ***
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4001829Z   ssh-strict: true
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4002227Z   ssh-user: git
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4002602Z   clean: true
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4003003Z   sparse-checkout-cone-mode: true
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4003463Z   fetch-depth: 1
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4003839Z   fetch-tags: false
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4004242Z   show-progress: true
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4004627Z   lfs: false
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4004986Z   submodules: false
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4005381Z   set-safe-directory: true
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4005823Z   allow-unsafe-pr-checkout: false
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.4006508Z ##[endgroup]
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6582283Z Syncing repository: relux-works/seallink-spec
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6585096Z ##[group]Getting Git version info
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6587126Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6590602Z [command]/usr/bin/git version
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6652641Z git version 2.56.1
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6669047Z ##[endgroup]
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6682715Z Temporarily overriding HOME='/home/runner/work/_temp/5f016f63-36d4-45db-bb2a-b08d1bcd1a73' before making global git config changes
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6687976Z Adding repository directory to the temporary git global config as a safe directory
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6692483Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6775966Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6783108Z ##[group]Initializing the repository
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6790750Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6992127Z hint: Using 'master' as the name for the initial branch. This default branch name
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6994567Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6997063Z hint: to use in all of your new repositories, which will suppress this warning,
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.6999616Z hint: call:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7000983Z hint:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7002614Z hint: 	git config --global init.defaultBranch <name>
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7004538Z hint:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7006367Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7010013Z hint: 'development'. The just-created branch can be renamed via this command:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7012235Z hint:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7013595Z hint: 	git branch -m <name>
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7015138Z hint:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7017042Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7019945Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7023631Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7084043Z ##[endgroup]
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7085588Z ##[group]Disabling automatic garbage collection
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7090486Z [command]/usr/bin/git config --local gc.auto 0
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7126123Z ##[endgroup]
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7128214Z ##[group]Setting up auth
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7134078Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7164086Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7619497Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7651716Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7910223Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.7942772Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.8175689Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.8210021Z ##[endgroup]
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.8211472Z ##[group]Fetching the repository
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:31:58.8217627Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.2860638Z From https://github.com/relux-works/seallink-spec
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.2862209Z  * branch            945e99c2f0dc4c0b10bc331a743aeabff2cf267f -> FETCH_HEAD
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.2865031Z ##[endgroup]
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.2865666Z ##[group]Determining the checkout info
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.2866635Z ##[endgroup]
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.2871748Z [command]/usr/bin/git sparse-checkout disable
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.3043159Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.3071043Z ##[group]Checking out the ref
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.3074923Z [command]/usr/bin/git checkout --progress --force 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5398465Z Note: switching to '945e99c2f0dc4c0b10bc331a743aeabff2cf267f'.
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5398923Z 
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5399181Z You are in 'detached HEAD' state. You can look around, make experimental
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5399683Z changes and commit them, and you can discard any commits you make in this
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5400172Z state without impacting any branches by switching back to a branch.
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5400476Z 
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5400741Z If you want to create a new branch to retain commits you create, you may
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5401648Z do so (now or later) by using -c with the switch command. Example:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5401906Z 
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5402063Z   git switch -c <new-branch-name>
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5402246Z 
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5402410Z Or undo this operation with:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5402582Z 
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5402726Z   git switch -
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5402882Z 
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5403186Z Turn off this advice by setting config variable advice.detachedHead to false
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5403503Z 
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5403806Z HEAD is now at 945e99c SealLink v1.0.0-draft.23: Final Pre-v1.0.0-rc1 Surgical Patch (D23-FIX-01..20)
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5525094Z ##[endgroup]
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5569347Z [command]/usr/bin/git log -1 --format=%H
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5590743Z 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5599184Z ##[group]Removing auth
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5602385Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5628161Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5860549Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5880806Z http.https://github.com/.extraheader
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5886507Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.5914760Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.6153165Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.6181860Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Bundle & Publish Release	Checkout verified tag commit	2026-12-06T21:32:02.6423163Z ##[endgroup]
+Bundle & Publish Release	Set up Python	﻿2026-12-06T21:32:02.6665588Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.6666034Z with:
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.6666284Z   python-version: 3.12
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.6666565Z   check-latest: false
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.6668856Z   token: ***
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.6669129Z   update-environment: true
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.6669411Z   allow-prereleases: false
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.6669692Z   freethreaded: false
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.6669947Z ##[endgroup]
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.7771207Z ##[group]Installed versions
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.7849291Z (node:2279) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.7850059Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.7850665Z Successfully set up CPython (3.12.16)
+Bundle & Publish Release	Set up Python	2026-12-06T21:32:02.7851383Z ##[endgroup]
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	﻿2026-12-06T21:32:02.8111498Z ##[group]Run python3 -I tools/build_bundle.py \
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8112289Z ^[[36;1mpython3 -I tools/build_bundle.py \^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8112850Z ^[[36;1m  --version "${TAG}" \^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8113387Z ^[[36;1m  --out "dist/seallink-spec-${TAG}.md" \^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8114035Z ^[[36;1m  --sha256-out "dist/seallink-spec-${TAG}.md.sha256"^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8114881Z ^[[36;1mpython3 -I tools/build_site.py --version "${TAG}" --archive-tags none --out site^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8115868Z ^[[36;1mcp "site/releases/${TAG}/seallink-spec-${TAG}.html" "dist/seallink-spec-${TAG}.html"^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8116911Z ^[[36;1mcp "site/releases/${TAG}/seallink-spec-${TAG}.html.sha256" "dist/seallink-spec-${TAG}.html.sha256"^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8117703Z ^[[36;1mls -lh dist/^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8118366Z ^[[36;1mcat "dist/seallink-spec-${TAG}.md.sha256"^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8118963Z ^[[36;1mcat "dist/seallink-spec-${TAG}.html.sha256"^[[0m
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8263046Z shell: /usr/bin/bash -e {0}
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8263739Z env:
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8264085Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8264580Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8265053Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8265487Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8265918Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8266357Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8266733Z   TAG: v1.0.0-draft.23
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:02.8267020Z ##[endgroup]
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:04.7070467Z Wrote dist/seallink-spec-v1.0.0-draft.23.md (1628898 bytes, sha256=bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34)
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:07.1608652Z Built seallink.org static site (146 files, version=v1.0.0-draft.23, archived=0, header_rules=41, externalized_vectors=1, max_file=3,848,955 B [releases/v1.0.0-draft.23/vectors/refusal-coverage-matrix.json], bundle_sha256=bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34) -> site
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:07.1778804Z total 3.7M
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:07.1779314Z -rw-r--r-- 1 runner runner 2.2M Dec  6 21:32 seallink-spec-v1.0.0-draft.23.html
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:07.1779902Z -rw-r--r-- 1 runner runner  101 Dec  6 21:32 seallink-spec-v1.0.0-draft.23.html.sha256
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:07.1780350Z -rw-r--r-- 1 runner runner 1.6M Dec  6 21:32 seallink-spec-v1.0.0-draft.23.md
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:07.1780748Z -rw-r--r-- 1 runner runner   99 Dec  6 21:32 seallink-spec-v1.0.0-draft.23.md.sha256
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:07.1804077Z bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34  seallink-spec-v1.0.0-draft.23.md
+Bundle & Publish Release	Build single-file Markdown and standalone HTML/Print-PDF release bundles	2026-12-06T21:32:07.1826899Z 83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361  seallink-spec-v1.0.0-draft.23.html
+Bundle & Publish Release	Determine prerelease flag	﻿2026-12-06T21:32:07.1865024Z ##[group]Run if [[ "${TAG}" == *-* ]]; then
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1865318Z ^[[36;1mif [[ "${TAG}" == *-* ]]; then^[[0m
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1865599Z ^[[36;1m  echo "prerelease=true" >> "$GITHUB_OUTPUT"^[[0m
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1865845Z ^[[36;1melse^[[0m
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1866053Z ^[[36;1m  echo "prerelease=false" >> "$GITHUB_OUTPUT"^[[0m
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1866312Z ^[[36;1mfi^[[0m
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1895719Z shell: /usr/bin/bash -e {0}
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1895935Z env:
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1896162Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1896516Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1896865Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1897168Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1897468Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1897770Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1898243Z   TAG: v1.0.0-draft.23
+Bundle & Publish Release	Determine prerelease flag	2026-12-06T21:32:07.1898433Z ##[endgroup]
+Bundle & Publish Release	Publish GitHub Release	﻿2026-12-06T21:32:07.2007303Z ##[group]Run SHA_MD=$(awk '{print $1}' "dist/seallink-spec-${TAG}.md.sha256")
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2007804Z ^[[36;1mSHA_MD=$(awk '{print $1}' "dist/seallink-spec-${TAG}.md.sha256")^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2008435Z ^[[36;1mSHA_HTML=$(awk '{print $1}' "dist/seallink-spec-${TAG}.html.sha256")^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2008909Z ^[[36;1mFLAGS=(--title "SealLink Specification ${TAG}" --target "945e99c2f0dc4c0b10bc331a743aeabff2cf267f")^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2009313Z ^[[36;1mif [[ "${PRERELEASE}" == "true" ]]; then^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2009559Z ^[[36;1m  FLAGS+=(--prerelease)^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2009762Z ^[[36;1mfi^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2009941Z ^[[36;1mgh release create "${TAG}" \^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2010178Z ^[[36;1m  "dist/seallink-spec-${TAG}.md" \^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2010435Z ^[[36;1m  "dist/seallink-spec-${TAG}.md.sha256" \^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2010703Z ^[[36;1m  "dist/seallink-spec-${TAG}.html" \^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2010981Z ^[[36;1m  "dist/seallink-spec-${TAG}.html.sha256" \^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2011411Z ^[[36;1m  "${FLAGS[@]}" \^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2011618Z ^[[36;1m  --notes "$(cat <<EOF^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2011867Z ^[[36;1m## SealLink Protocol Specification \`${TAG}\`^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2012115Z ^[[36;1m^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2013094Z ^[[36;1mCompiled single-file Markdown and standalone Print-to-PDF HTML editions (also published live with canonical \`\$id\` JSON Schemas at [seallink.org](https://seallink.org/); for byte-exact SHA-256 verification of the standalone HTML bundle, verify the GitHub Release asset below, as CDN edge proxies may inject telemetry/optimization tags on HTML responses):^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2014253Z ^[[36;1m- Normative Core Specifications (\`SPEC-00\` through \`SPEC-07\`, including \`## Why SealLink\`)^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2014936Z ^[[36;1m- Standard Decided Profiles (\`PROFILE-mail-v1\`, \`PROFILE-agent-v1\`, \`PROFILE-artifact-v1\`) + 12 Non-Normative Exploratory Draft Profiles (\`profiles/drafts/\`)^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2015678Z ^[[36;1m- Conformance Requirements (5 Optional Modules incl. \`webauthn-fido2\`), Open Questions (\`OQ-005\` closed), and SLIP Template^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2016448Z ^[[36;1m- Machine-Readable Registries (\`registry/*.json\`: exact 10 normative SSOT registries + exploratory \`profiles/drafts/registry/payment-schemes.json\`)^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2017727Z ^[[36;1m- Formal Draft 2020-12 Wire JSON Schemas (\`schemas/*.schema.json\`: 14 closed wire schemas + companion conformance harness \`runner-contract.schema.json\`, plus \`conformance/schemas/{chainview,independent-verification}.schema.json\` — 17 schemas across 41 normative files) — live at \`https://seallink.org/releases/${TAG}/schemas/\`^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2024229Z ^[[36;1m- Informative Guides (\`GUIDE-01\`), Clean-Room Conformance Runner Contract (\`vectors/RUNNERS.md\`), Complete 123-Rule Inventory (mechanically checked against \`registry/refusal-codes.json\`), and Conformance Vector Manifest (9 deterministic suites verified byte-identical across real \`PYTHONHASHSEED=1\` vs \`42\` under \`python3 -P -s\` with global \`ChainView\` Physical-Coherence Gate [\`0\` non-opt-out diffs], canonical \`--emit-ndjson\` parity with zero contradictory \`ok=true\` rows & sorted \`device_signature_algorithms\` [\`3261\` rows], exact 10 normative SSOT registries, all 6 unanimously ratified \`draft.23\` Governance Forks [#1–#6 Option A] + CAA-1 Traps #1–#4 & 20 traceable fixes [\`D23-FIX-01\`–\`D23-FIX-20\`] closing 100% of all 7 \`draft.22\` audit & clean-room tracks [\`R22-1\`–\`R22-7\`], isolated zero-tag-exec \`rc1_gate\` + canonical ASCII signer grammar + binary \`PROTOCOL.sshsig\` key extraction + automatic \`--promoted-from\` RC verification, 432 standalone crypto/logic checks, 2930 live verifier checks across 2813 module-tagged \`security-conformance.json\` cases [\`core\`: 2158, \`artifact-notarization\`: 246, \`bearer-sessions\`: 113, \`service-migration\`: 109, \`federated-screening\`: 96, \`webauthn-fido2\`: 91] and 90/90 module-tagged \`refusal-coverage-matrix.json\` cases, 18968 Draft 2020-12 schema checks, 39/39 exercised object types, hardened cold-observer RPC adapter \`tools/nc_rpc_adapter.py\`, full 4-mode strict-semantic AST mutation audits via \`tools/mutation_audit.py --target all --mode all --strict-semantic --min-kill-pct 100\`: \`seallink_verifier.py\` \`1410/1410\` \`refusal-return\` + \`898/898\` \`wrong-code\` + \`423/423\` \`boundary\` + \`1050/1050\` \`logic\` = \`3781/3781\` [100.0%], \`seallink_ref.py\` \`504/504\` \`refusal-return\` + \`186/186\` \`wrong-code\` + \`322/322\` \`boundary\` + \`249/249\` \`logic\` = \`1261/1261\` [100.0%], and \`nc_rpc_adapter.py\` \`39/39\` \`refusal-return\` + \`63/63\` \`boundary\` + \`76/76\` \`logic\` = \`178/178\` [100.0%] — \`5220/5220\` total, \`0\` exceptions, \`0\` survivors, \`0\` timeouts, PLUS honest unmodified-baseline-verified portable \`--vectors-only\` 4-mode strict-semantic audits: \`seallink_verifier.py\` \`3149/3781\` [83.3%, \`0\` exceptions, \`0\` timeouts, aggregate \`>= 83.0%\` enforced in CI] & \`seallink_ref.py\` \`328/1261\` [26.0%, \`0\` timeouts, aggregate \`>= 25.5%\` enforced in CI])^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2033643Z ^[[36;1m- Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`conformance/p2a-regtest/\`, untouched) and live **9-trace** cold-observer end-to-end proof (\`conformance/traces-regtest/\`: **111 live cold-observed \`Tier1Verifier\` verdicts** + **4 cleanly separated \`offline_supplementary_checks\`**, **19/19 non-reserved v1.0 \`OP_RETURN\` action bytes [\`0x01\`–\`0x14\` excl. \`0x06\`, 78 raw txs dynamically decoded from Node B with full \`live_opreturn_provenance\`]**, exact **\`240 sat\` P2A dust floor** with live \`239 sat\` \`dust\` rejection, \`final_tip_height: 1375\`, \`1436.12 s\`, Traces 01–09 covering all \`draft.23\` upgrades incl. Trace 09 §9.6 live mainnet-standard \`OP_NOP\`-only \`CNameScript\` accepted under \`-acceptnonstdtxn=0\` and observed cold without truncation, Trace 07 mandatory RFC 9162 \`head_consistency_proof\` on \`seq=2->4\` skip-catchup + \`NameHistoryCursor.tip_value_validated\`, Trace 09 live consensus non-canonical \`OP_DROP*3\` + non-UTF-8 \`SIGHASH_NONE\` inert update, and live 100% unspent self-funded P2WSH 2-of-2 \`B_1\` & unspent self-funded \`0x0c\` \`B_2\` deriving concrete \`owner_policy\` from \`NAME_NEW\` spend witness, with \`SHA256SUMS\` and dual 21-file \`artifact_sha256\` & \`artifact_content_sha256\` verified)^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2036893Z ^[[36;1m^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2037119Z ^[[36;1m**SHA-256 (\`seallink-spec-${TAG}.md\`):** \`${SHA_MD}\`  ^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2037449Z ^[[36;1m**SHA-256 (\`seallink-spec-${TAG}.html\`):** \`${SHA_HTML}\`^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2037715Z ^[[36;1mEOF^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2038040Z ^[[36;1m)"^[[0m
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2065480Z shell: /usr/bin/bash -e {0}
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2065711Z env:
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2065938Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2066299Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2066659Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2066966Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2067269Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2067576Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2070122Z   GH_TOKEN: ***
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2070407Z   TAG: v1.0.0-draft.23
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2070601Z   PRERELEASE: true
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:07.2070776Z ##[endgroup]
+Bundle & Publish Release	Publish GitHub Release	2026-12-06T21:32:09.8135047Z https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23
+Bundle & Publish Release	Post Set up Python	﻿2026-12-06T21:32:09.8243971Z Post job cleanup.
+Bundle & Publish Release	Post Set up Python	2026-12-06T21:32:09.9238468Z (node:2313) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Bundle & Publish Release	Post Set up Python	2026-12-06T21:32:09.9239061Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Bundle & Publish Release	Post Checkout verified tag commit	﻿2026-12-06T21:32:09.9452816Z Post job cleanup.
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0208513Z [command]/usr/bin/git version
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0236474Z git version 2.56.1
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0271771Z Temporarily overriding HOME='/home/runner/work/_temp/6888ac1b-6436-4f24-b392-c371826bd93c' before making global git config changes
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0272555Z Adding repository directory to the temporary git global config as a safe directory
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0276322Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0318404Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0351329Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0626797Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0672898Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.0968115Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Bundle & Publish Release	Post Checkout verified tag commit	2026-12-06T21:32:10.1023628Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Bundle & Publish Release	Complete job	﻿2026-12-06T21:32:10.1454925Z Cleaning up orphan processes
+Bundle & Publish Release	Complete job	2026-12-06T21:32:10.1792878Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

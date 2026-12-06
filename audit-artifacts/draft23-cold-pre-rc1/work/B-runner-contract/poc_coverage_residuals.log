@@ -1,0 +1,6 @@
+(1) policy-apply rows with paired_statement: 8; rows whose ONLY defect is statement_id != object_id(payload): 0
+(2) rows with executor_cfg.trusted_epoch_anchor: [('d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit', 'ADMIT')]
+(3) chain patches with a nested null: 0
+(4) never-used members: {'LogCtx': "10/22 ['act_smt_proof', 'act_state_inclusion', 'act_state_record', 'reorg_prev_checkpoint', 'reorg_prev_checkpoint_txid', 'reorg_prev_checkpoints_proof', 'reorg_prev_consistency_proof', 'target_smt_proof', 'target_state_inclusion', 'target_state_record']", 'JournalSeed': "4/27 ['commitment', 'recovery_epoch_cutoff', 'store_readable', 'write_token']", 'ExecutorCfg': "4/19 ['allow_window_only', 'operator_min_depth', 'owner_policy', 'registration']", 'Bundle': "2/22 ['member_proof', 'runtime_config_sha256']"}
+(5) step defs (members, described): {'MultiStepJournalStep': (93, 0), 'SessionLifecycleStep': (32, 0), 'RestartStep': (15, 0), 'SiblingRowStep': (9, 0), 'ExtraCommitSpec': (11, 0)}
+RESULT: CONFIRMED (3b) unvectored; executor TEA only in 1 ADMIT row; RFC 7396 nested-null untested; 160/160 step members undescribed

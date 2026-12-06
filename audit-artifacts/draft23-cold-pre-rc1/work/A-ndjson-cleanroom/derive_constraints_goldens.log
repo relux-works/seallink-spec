@@ -1,0 +1,71 @@
+jsonschema 4.23.0
+OK   negative_chainview_schema_fixtures#chainview-missing-txindex                     derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'txindex' is a required property @ []
+OK   negative_chainview_schema_fixtures#chainview-missing-in-ibd                      derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'in_ibd' is a required property @ []
+OK   negative_chainview_schema_fixtures#chainview-missing-node-reachable              derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'node_reachable' is a required property @ []
+OK   negative_chainview_schema_fixtures#chainview-missing-best-header-height          derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'best_header_height' is a required property @ []
+OK   negative_chainview_schema_fixtures#chainview-missing-clock-watermark             derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'clock_watermark' is a required property @ []
+OK   negative_chainview_schema_fixtures#chainview-missing-observation-bracket         derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'observation_bracket' is a required property @ []
+OK   negative_chainview_schema_fixtures#chainview-invalid-network-testnet             derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'testnet' does not match '^(main|regtest|[a-z][a-z0-9-]{1,30}:[a-z0-9][a-z0-9._-]{0,31})$' @ ['network']
+OK   negative_chainview_schema_fixtures#chainview-nonhex-output-spk                   derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       '6azz' does not match '^([0-9a-f]{2})*$' @ ['txs', '44cf1939116c90306bed5532d23f104204e7fdd3417335da901
+OK   negative_chainview_schema_fixtures#chainview-nondict-observation-bracket         derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'invalid' is not of type 'object' @ ['observation_bracket']
+OK   negative_chainview_schema_fixtures#chainview-nondict-rebracket-tip               derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'bad' is not of type 'object' @ ['rebracket_tip']
+OK   negative_chainview_schema_fixtures#chainview-healthy-peer-missing-hash-at-tip    derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       {'healthy': True, 'height': 750010, 'id': 'observer-bad'} is not valid under any of the given schemas @ ['comparison_peers', 0]
+OK   negative_chainview_schema_fixtures#chainview-confirmed-tx-missing-block-hash     derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'block_hash' is a required property @ ['txs', 'f7683ce56c5c471398e044f575709a38b1a5a7c0c2c5888ef2e
+OK   negative_chainview_schema_fixtures#chainview-name-update-nonhex-output-script    derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'zzzz' does not match '^([0-9a-f]{2})+$' @ ['names', 'id/bad', 'updates', 0, 'output_script_hex']
+OK   negative_chainview_schema_fixtures#chainview-tx-nonlist-inputs                   derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'bad' is not of type 'array' @ ['txs', 'ac166a694b04217208d17764c49badcab39bfbfdc2a6b6bd3c0
+OK   negative_chainview_schema_fixtures#chainview-tx-bad-sequence-str                 derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'notint' is not of type 'integer' @ ['txs', 'c21b62a22b97f794a98f6024f7dd5eab36446646137ca6948d9
+OK   negative_chainview_schema_fixtures#chainview-tx-odd-witness-hex                  derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'abc' does not match '^([0-9a-f]{2})*$' @ ['txs', '65dee20541b52c77bc40aca6e0ba9a2e10cec8ef2de85e5dfb2
+OK   negative_chainview_schema_fixtures#chainview-tx-nonhex-prevout-spk               derived=REFUSE/CHAIN_UNHEALTHY       expected=REFUSE/CHAIN_UNHEALTHY       'zz' does not match '^([0-9a-f]{2})*$' @ ['txs', 'e79f43fc85e27b54fc791aae08a54e19fe41f86d314e5f0da29
+OK   negative_guardian_consistency_fixtures#orig-quorum-num-gt-den                    derived=REFUSE/WIRE_INTEGER          expected=REFUSE/WIRE_INTEGER          quorum num/den
+OK   negative_guardian_consistency_fixtures#orig-quorum-min-gt-revision-size          derived=REFUSE/WIRE_INTEGER          expected=REFUSE/WIRE_INTEGER          quorum min
+OK   negative_guardian_consistency_fixtures#orig-quorum-non-monotonic                 derived=REFUSE/WIRE_INTEGER          expected=REFUSE/WIRE_INTEGER          quorum monotonicity
+OK   negative_guardian_consistency_fixtures#orig-duplicate-slot-number                derived=REFUSE/WIRE_INTEGER          expected=REFUSE/WIRE_INTEGER          slot numbers
+OK   negative_guardian_consistency_fixtures#orig-slots-length-mismatch                derived=REFUSE/WIRE_INTEGER          expected=REFUSE/WIRE_INTEGER          len(slots) != revision_size
+OK   negative_guardian_consistency_fixtures#orig-disposer-equals-arbiter              derived=REFUSE/ORIGIN_UNVERIFIED     expected=REFUSE/ORIGIN_UNVERIFIED     disposer == arbiter x-coordinate
+OK   negative_guardian_consistency_fixtures#orig-duplicate-vacant-utxo                derived=REFUSE/ORIGIN_UNVERIFIED     expected=REFUSE/ORIGIN_UNVERIFIED     duplicate outpoints
+OK   negative_guardian_consistency_fixtures#orig-disposer-rotation-forbids-retain-act derived=REFUSE/CHAIN_SCRIPT_UNSUPPORTED expected=REFUSE/CHAIN_SCRIPT_UNSUPPORTED retain_* after disposer/arbiter rotation
+OK   negative_schema_fixtures#grant-neither-issuer-nor-parent                         derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           {'payload': {'capabilities': [{'action': 'mail/read', 'target': 'mailbox:id/alice:work'}], 'executor': {'key': @ []
+OK   negative_schema_fixtures#grant-both-issuer-and-parent                            derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           {'payload': {'capabilities': [{'action': 'mail/read', 'target': 'mailbox:id/alice:work'}], 'executor': {'key': @ []
+OK   negative_schema_fixtures#grant-executor-ref-with-quota                           derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           {'payload': {'capabilities': [{'action': 'mail/read', 'quotas': [{'kind': 'seallink/count', 'max': '5', 'resou @ []
+OK   negative_schema_fixtures#grant-populated-extensions                              derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           {'payload': {'capabilities': [{'action': 'mail/read', 'extensions': {'future': True}, 'target': 'mailbox:id/al @ []
+OK   negative_schema_fixtures#log-fraud-bare-cp-next-raw-hex-without-cp-prev          derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           {'cp_next_raw_hex': 'deadbeef', 'cp_next_txid': 'd2bda919d10bae3827acc2c71a6fc52501b452b965ca79f95a69e0b43ef55 @ []
+OK   negative_schema_fixtures#tea-missing-seq-terminal-root-log-id                    derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           'root_log_id' is a required property @ []
+OK   negative_schema_fixtures#trusted-origin-issuer-pin-extra-owner-policy            derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           Additional properties are not allowed ('owner_policy' was unexpected) @ []
+OK   negative_schema_fixtures#log-ctx-smuggled-trusted-epoch-anchor                   derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           Additional properties are not allowed ('trusted_epoch_anchor' was unexpected) @ []
+OK   negative_schema_fixtures#actor-registration-pin-extra-owner-policy               derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           Additional properties are not allowed ('owner_policy' was unexpected) @ []
+OK   negative_schema_fixtures#name-history-cursor-missing-entries-seen                derived=REFUSE/WIRE_MEMBER           expected=REFUSE/WIRE_MEMBER           'entries_seen' is a required property @ []
+OK   negative_semantic_fixtures#grant-window-only-exceeds-12-blocks                   derived=REFUSE/WIRE_INTEGER          expected=REFUSE/WIRE_INTEGER          window_only > 12
+OK   negative_semantic_fixtures#grant-unsorted-in-predicate                           derived=REFUSE/WIRE_CONSTRAINT       expected=REFUSE/WIRE_CONSTRAINT       unsorted in operand
+OK   negative_semantic_fixtures#grant-terms-text-on-mechanical-mail                   derived=REFUSE/GRANT_TEXT_FORBIDDEN  expected=REFUSE/GRANT_TEXT_FORBIDDEN  SPEC-06 §1.5 / §4 Step 11b: terms_text on mechanical ['mail/read']
+OK   predicate_matches#eq-str-ok                                                      derived=PASS/                        expected=PASS/                        
+OK   predicate_matches#eq-str-fail                                                    derived=FAIL/                        expected=FAIL/                        
+OK   predicate_matches#in-ok                                                          derived=PASS/                        expected=PASS/                        
+OK   predicate_matches#in-fail                                                        derived=FAIL/                        expected=FAIL/                        
+OK   predicate_matches#not-in-ok                                                      derived=PASS/                        expected=PASS/                        
+OK   predicate_matches#not-in-fail                                                    derived=FAIL/                        expected=FAIL/                        
+OK   predicate_matches#prefix-ok                                                      derived=PASS/                        expected=PASS/                        
+OK   predicate_matches#prefix-fail                                                    derived=FAIL/                        expected=FAIL/                        
+OK   predicate_matches#suffix-ok                                                      derived=PASS/                        expected=PASS/                        
+OK   predicate_matches#suffix-fail                                                    derived=FAIL/                        expected=FAIL/                        
+OK   predicate_matches#range-ok                                                       derived=PASS/                        expected=PASS/                        
+OK   predicate_matches#range-fail                                                     derived=FAIL/                        expected=FAIL/                        
+OK   predicate_matches#hash-eq-ok                                                     derived=PASS/                        expected=PASS/                        
+OK   predicate_matches#hash-eq-literal-hex-fail                                       derived=FAIL/                        expected=FAIL/                        
+OK   predicate_matches#hash-eq-fail                                                   derived=FAIL/                        expected=FAIL/                        
+OK   predicate_narrowing#in-to-eq-ok                                                  derived=PASS/                        expected=PASS/                        
+OK   predicate_narrowing#eq-to-singleton-in-conservative-fail                         derived=REFUSE/GRANT_CHILD_WIDER     expected=REFUSE/GRANT_CHILD_WIDER     
+OK   predicate_narrowing#not-in-to-superset-ok                                        derived=PASS/                        expected=PASS/                        
+OK   predicate_narrowing#not-in-to-disjoint-in-ok                                     derived=PASS/                        expected=PASS/                        
+OK   predicate_narrowing#not-in-to-overlapping-in-fail                                derived=REFUSE/GRANT_CHILD_WIDER     expected=REFUSE/GRANT_CHILD_WIDER     
+OK   predicate_narrowing#prefix-narrow-ok                                             derived=PASS/                        expected=PASS/                        
+OK   predicate_narrowing#prefix-widen-fail                                            derived=REFUSE/GRANT_CHILD_WIDER     expected=REFUSE/GRANT_CHILD_WIDER     
+OK   predicate_narrowing#suffix-narrow-ok                                             derived=PASS/                        expected=PASS/                        
+OK   predicate_narrowing#range-narrow-ok                                              derived=PASS/                        expected=PASS/                        
+OK   predicate_narrowing#range-widen-fail                                             derived=REFUSE/GRANT_CHILD_WIDER     expected=REFUSE/GRANT_CHILD_WIDER     
+OK   predicate_narrowing#hash-eq-same-ok                                              derived=PASS/                        expected=PASS/                        
+OK   predicate_narrowing#hash-eq-diff-fail                                            derived=REFUSE/GRANT_CHILD_WIDER     expected=REFUSE/GRANT_CHILD_WIDER     
+OK   predicate_narrowing#eq-diff-value-fail                                           derived=REFUSE/GRANT_CHILD_WIDER     expected=REFUSE/GRANT_CHILD_WIDER     
+OK   predicate_narrowing#eq-int-vs-bool-type-fail                                     derived=REFUSE/GRANT_CHILD_WIDER     expected=REFUSE/GRANT_CHILD_WIDER     
+OK   predicate_narrowing#prefix-cannot-narrow-eq-fail                                 derived=REFUSE/GRANT_CHILD_WIDER     expected=REFUSE/GRANT_CHILD_WIDER     
+
+constraints suite: 68/68 rows reproduced from SPEC/registry/schema text

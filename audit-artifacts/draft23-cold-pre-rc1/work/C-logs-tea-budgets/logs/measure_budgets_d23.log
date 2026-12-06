@@ -1,0 +1,13 @@
+ticket: 24 notaries, 0 hops,  1-key role policy, SMT16, act in current head       178779 B  fits  schema_errors=0
+ticket: 24 notaries, 0 hops,  1-key role policy, SMT32, separate head             293739 B  fits  schema_errors=0
+ticket: 24 notaries, 0 hops,  1-key role policy, SMT256, separate head           1014123 B  fits  schema_errors=0
+ticket: 24 notaries, 0 hops, 16-key role policy, SMT16, act in current head       427275 B  fits  schema_errors=0
+ticket: 24 notaries, 0 hops, 16-key role policy, SMT32, separate head             666483 B  fits  schema_errors=0
+ticket: 24 notaries, 0 hops, 16-key role policy, SMT256, separate head           1386867 B  OVER  schema_errors=0
+ticket: 24 notaries, 0 hops, 32-key role policy, SMT16, act in current head       692235 B  fits  schema_errors=0
+ticket: 24 notaries, 0 hops, 32-key role policy, SMT32, separate head            1063923 B  OVER  schema_errors=0
+ticket: 24 notaries, 0 hops, 32-key role policy, SMT256, separate head           1784307 B  OVER  schema_errors=0
+ticket: 1 notary, 64-hop 32-of-32 P2WPKH lineage (TYP)                            848280 B  fits  schema_errors=0
+fraud Mode 2a: 64-hop 32-of-32 P2WPKH lineage (TYP)                               845664 B  fits  schema_errors=0
+ticket: 32 notaries, 0 hops, 32-key role (TYP)                                   1418451 B  OVER  schema_errors=0
+ticket: release + 1 notary, both 64-hop P2WPKH lineages (TYP)                    1693667 B  OVER  schema_errors=0

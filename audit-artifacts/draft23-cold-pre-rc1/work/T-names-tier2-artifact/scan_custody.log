@@ -1,0 +1,11 @@
+frames_pre_break                              77
+lineages                                      9279
+lineages_with_break                           22
+post_break_hc_ge_hseg                         4
+post_break_regh_le_hc_lt_first_break          2
+post_break_regh_le_hc_lt_first_break d23-fix07b-post-theft-0x0b-cred-before-hseg-inert-admit id/d23-hseg reg_h 748000 breaks [749600] frame 749610 h_c 749000
+post_break_hc_ge_hseg d23-fix07b-post-theft-0x0b-cred-before-hseg-inert-admit id/d23-hseg reg_h 748000 breaks [749600] frame 749670 h_c 749650
+post_break_regh_le_hc_lt_first_break d23-fix07b-post-theft-0x0b-cred-after-hseg-active-refuse id/d23-hseg reg_h 748000 breaks [749600] frame 749610 h_c 749000
+post_break_hc_ge_hseg d23-fix07b-post-theft-0x0b-cred-after-hseg-active-refuse id/d23-hseg reg_h 748000 breaks [749600] frame 749670 h_c 749650
+post_break_hc_ge_hseg d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit id/d23-hs-log-op reg_h 749000 breaks [749205] frame 749207 h_c 749205
+post_break_hc_ge_hseg d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse id/d23-hs-log-op reg_h 749000 breaks [749150] frame 749202 h_c 749150

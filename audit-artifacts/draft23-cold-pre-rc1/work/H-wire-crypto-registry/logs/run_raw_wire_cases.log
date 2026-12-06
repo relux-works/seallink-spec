@@ -1,0 +1,2 @@
+raw_wire security cases: 175, wire_raw matrix cases: 13; derived == expected: 187/188
+  MISMATCH security d19-mc1-wire-sigset-offcurve-sig-entry-pk: expected ('REFUSE', 'WIRE_KEY') got ('REFUSE', 'WIRE_SIGNATURE') :: pk not in policy

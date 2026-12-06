@@ -1,0 +1,12 @@
+H-1 / A-01 RFC 9162 rule (v) inverted                FIXED      SPEC-05:195 new wording present, draft.22 wording absent: True; empirical: check_rfc9162_d23fix08.log
+M-3 / A-02 identity-point Ed25519 key code           FIXED      RUNNERS:278 scopes ed25519_speccheck to raw ed25519_verify (WIRE_SIGNATURE) and keeps Step 9b.3 WIRE_KEY for envelopes (SPEC-01:63 unchanged, negative_signaturesets#sigset-ed25519-small-order-pk = WIRE_KEY)
+L-1 / A-03 CanonicalNdjsonRow 6th member             FIXED      properties=['id', 'ok', 'refusal_code', 'suite', 'verdict'] additionalProperties=False (check_row_schema.log: allow_malformed_chain row rejected)
+L-13 vector notes citing implementation line numbers FIXED      draft.23: 0 'L\d{3,5}' tokens, 0 '.py:N'/tool-name references in vectors/*.json (draft.22 git grep: 20750ef:vectors/security-conformance.json:614 lines); vectors-only speclint now prints 'verifier meta-mutations skipped (--vectors-only)': True
+A-04 (L-2) §5.1 artifact_and_log_primitives drift    FIXED      phantom alp.rfc9162_consistency_proofs bullet lines: none; 'rules' skip at RUNNERS:281
+A-05 (L-2) merkle_batch_0x02 row order               FIXED      RUNNERS:304 pins root, proof-i, negative (the :395 dict rule would reorder 6 rows, alt_readings V2)
+A-06a (L-2) undefined `decoded` keys                 PARTLY     RUNNERS:308 now defines reg_txid/reg_vout but labels them for 0x13 (vector: b2_reg_*); :307 names absent expected_* fields; critical_scope/advisory still undefined -> finding A-03
+A-06b (L-2) guardian fixture prev_roster             FIXED      RUNNERS:317 documents prev_roster; derive_constraints_goldens reproduces 8/8 with SL-ORIG-016 #3 / SL-ORIG-015 #3 mechanical checks (no Step-8 schema applies to the fixture's partial roster object)
+note 3: ok=false row content                         UNCHANGED  RUNNERS:375 still does not say whether an ok=false row carries observed or expected verdict/code
+note 4: floor.json cited by §7                       UNCHANGED  RUNNERS:[380, 383] cite the non-normative conformance/floor.json (its list equals §7.2)
+note 8: x25519 '5 points' vs 9 vectors               UNCHANGED  RUNNERS:16; vector has 9 entries
+note 7: OPEN-QUESTIONS corpus/digests                FIXED      OPEN-QUESTIONS now names the 41-file corpus and both normative digests

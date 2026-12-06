@@ -1,0 +1,2 @@
+{"can_admins_bypass":true,"deployment_branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"production","protection_rules":[{"id":75325546,"node_id":"GA_kwDOV3GNu84EfWBq","type":"branch_policy"}]}
+{"name":"v*","type":"tag"}

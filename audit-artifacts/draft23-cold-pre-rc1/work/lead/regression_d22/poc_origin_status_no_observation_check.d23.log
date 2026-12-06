@@ -1,0 +1,4 @@
+verify_origin_and_status at tools/seallink_verifier.py:5746-8497; calls check_chain_observation: True
+  (calls _check_chain_binding: True, _check_journal: True)
+origin_status cases: 433; observation check non-None: 1; rows whose canonical outcome differs: 0
+RESULT: NOT-CONFIRMED reference skips check_chain_observation in verify_origin_and_status; 0 canonical origin_status row(s) contradict RUNNERS:167 ordering

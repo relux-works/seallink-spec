@@ -1,0 +1,5 @@
+T-09 registry description: Current name value was not authored by pinned ScriptPolicy with SIGHASH_ALL on all required signatures.
+     PROFILE lines using it for require_custody_chain: [52, 68, 70] | vectors: ['d23-fix07a-t2-page2-propagates-custody-broken-refuse', 'd23-fix07a-t2-single-page-custody-break-require-chain-refuse'] -> True
+T-10 SPEC-02:38 'NOT an operator-configurable constructor knob': True | RUNNERS per-runner override: True
+     tier2 rows using max_history_steps: [('d21-fix28-t2-max-history-steps-exact-admit', 2, None), ('d21-fix28-t2-max-history-steps-exceeded-refuse', 1, 'NAME_HISTORY_UNAVAILABLE')] -> True
+RESULT: CONFIRMED registry NAME_WRITER_UNVERIFIED omits the custody-chain use; the 16384 'non-configurable' consensus bound is only tested through a harness override

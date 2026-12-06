@@ -1,0 +1,3 @@
+d19-mc1-inv-unbound-journal-ew-wrong-net: published chain_scope=None -> ('REFUSE', 'CHAIN_MISMATCH') | omitted -> ('REFUSE', 'JOURNAL_LOST') | explicit verifier scope (RUNNERS:91 default) -> ('REFUSE', 'JOURNAL_LOST') | expected REFUSE CHAIN_MISMATCH
+d19-mc1-inv-unbound-journal-ew-wrong-gen: published chain_scope=None -> ('REFUSE', 'CHAIN_MISMATCH') | omitted -> ('REFUSE', 'JOURNAL_LOST') | explicit verifier scope (RUNNERS:91 default) -> ('REFUSE', 'JOURNAL_LOST') | expected REFUSE CHAIN_MISMATCH
+RESULT: NOT-CONFIRMED omitted chain_scope behaves exactly like the documented default (bound to verifier scope)

@@ -1,0 +1,104 @@
+OK   bip68_csv_golden#bip68-csv-16                                               derived=PASS/                            expected=PASS/                            
+OK   bip68_csv_golden#bip68-csv-17                                               derived=PASS/                            expected=PASS/                            
+OK   bip68_csv_golden#bip68-csv-127                                              derived=PASS/                            expected=PASS/                            
+OK   bip68_csv_golden#bip68-csv-128                                              derived=PASS/                            expected=PASS/                            
+OK   bip68_csv_golden#bip68-csv-32767                                            derived=PASS/                            expected=PASS/                            
+OK   bip68_csv_golden#bip68-csv-32768                                            derived=PASS/                            expected=PASS/                            
+OK   bip68_csv_golden#bip68-csv-65535                                            derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#empty-false                                             derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#zero-byte-false                                         derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#two-zero-bytes-false                                    derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#neg-zero-80-false                                       derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#zero-then-neg-zero-0080-false                           derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#one-01-true                                             derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#two-02-true                                             derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#neg-one-81-true                                         derived=PASS/                            expected=PASS/                            
+OK   cast_to_bool_checks#nonmin-nonzero-0001-true                                derived=PASS/                            expected=PASS/                            
+OK   merkle_batch_0x02#root                                                      derived=PASS/                            expected=PASS/                            
+OK   merkle_batch_0x02#proof-0                                                   derived=PASS/                            expected=PASS/                            
+OK   merkle_batch_0x02#proof-1                                                   derived=PASS/                            expected=PASS/                            
+OK   merkle_batch_0x02#proof-2                                                   derived=PASS/                            expected=PASS/                            
+OK   merkle_batch_0x02#proof-3                                                   derived=PASS/                            expected=PASS/                            
+OK   merkle_batch_0x02#proof-4                                                   derived=PASS/                            expected=PASS/                            
+OK   merkle_batch_0x02#negative_tampered_proof                                   derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       
+OK   namecoin_consensus_retargets#24192                                          derived=PASS/                            expected=PASS/                            
+OK   namecoin_consensus_retargets#30240                                          derived=PASS/                            expected=PASS/                            
+OK   namecoin_consensus_retargets#733824                                         derived=PASS/                            expected=PASS/                            
+OK   namecoin_prefix_scripts.positive#nc-name-new-p2wpkh                         derived=PASS/                            expected=PASS/                             | alt {"C": ["PASS", ""], "C_note": "consensus-valid; rule 3: alternative drop forms with minimal pushes + SegWit tail remain valid"}
+OK   namecoin_prefix_scripts.positive#nc-name-firstupdate-p2wsh                  derived=PASS/                            expected=PASS/                             | alt {"C": ["PASS", ""], "C_note": "consensus-valid; rule 3: alternative drop forms with minimal pushes + SegWit tail remain valid"}
+OK   namecoin_prefix_scripts.positive#nc-name-update-p2wsh                       derived=PASS/                            expected=PASS/                             | alt {"C": ["PASS", ""], "C_note": "consensus-valid; rule 3: alternative drop forms with minimal pushes + SegWit tail remain valid"}
+OK   namecoin_prefix_scripts.positive#nc-name-update-op0-empty-value             derived=PASS/                            expected=PASS/                             | alt {"C": ["PASS", ""], "C_note": "consensus-valid; rule 3: alternative drop forms with minimal pushes + SegWit tail remain valid"}
+OK   namecoin_prefix_scripts.negative#nc-bad-firstupdate-cleanup                 derived=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  expected=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  non-standard drop form 6d75 | alt {"C": ["PASS", ""], "C_note": "consensus-valid; rule 3: alternative drop forms with minimal pushes + SegWit tail remain valid"}
+OK   namecoin_prefix_scripts.negative#nc-legacy-p2pkh-tail                       derived=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  expected=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  trailing scriptPubKey not native SegWit v0 P2WPKH/P2WSH | alt {"C": ["REFUSE", "CHAIN_SCRIPT_UNSUPPORTED"], "C_note": "unsupported_script tail (live resolution refuses CHAIN_SCRIPT_UNSUPPORTED)"}
+OK   namecoin_prefix_scripts.negative#nc-noncanonical-drop-drop                  derived=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  expected=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  non-standard drop form 7575 | alt {"C": ["PASS", ""], "C_note": "consensus-valid; rule 3: alternative drop forms with minimal pushes + SegWit tail remain valid"}
+OK   namecoin_prefix_scripts.negative#nc-name-new-19b-hash                       derived=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  expected=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  NAME_NEW hash not 20 bytes | alt {"C": ["PASS", ""], "C_note": "consensus-valid; rule 3: alternative drop forms with minimal pushes + SegWit tail remain valid"}
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-noncanonical-dro derived=PASS/                            expected=PASS/                             | alt {"S": ["REFUSE", "CHAIN_SCRIPT_UNSUPPORTED"], "S_note": "non-standard drop form 7575"}
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-nonminimal-pushd derived=PASS/                            expected=PASS/                             | alt {"S": ["REFUSE", "CHAIN_SCRIPT_UNSUPPORTED"], "S_note": "non-minimal push"}
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-non-utf8-raw-val derived=PASS/                            expected=PASS/                             | alt {"S": ["PASS", ""], "S_note": ""}
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-empty-tail       derived=PASS/                            expected=PASS/                             | alt {"S": ["REFUSE", "CHAIN_SCRIPT_UNSUPPORTED"], "S_note": "trailing scriptPubKey not native SegWit v0 P2WPKH/P2WSH"}
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-op-nop-interleav derived=PASS/                            expected=PASS/                             | alt {"S": ["REFUSE", "CHAIN_SCRIPT_UNSUPPORTED"], "S_note": "non-standard drop form 756175"}
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-nonminimal-pushd derived=PASS/                            expected=PASS/                             | alt {"S": ["REFUSE", "CHAIN_SCRIPT_UNSUPPORTED"], "S_note": "non-minimal push"}
+OK   opreturn_criticality#future-0x15-forward_only                               derived=PASS/                            expected=PASS/                            decoded keys asserted by the vector: ['action', 'critical_scope']
+OK   opreturn_criticality#future-0x1a-forward_only                               derived=PASS/                            expected=PASS/                            decoded keys asserted by the vector: ['action', 'critical_scope']
+OK   opreturn_criticality#future-0x1b-forward_only                               derived=PASS/                            expected=PASS/                            decoded keys asserted by the vector: ['action', 'critical_scope']
+OK   opreturn_criticality#future-0x1c-forward_only                               derived=PASS/                            expected=PASS/                            decoded keys asserted by the vector: ['action', 'critical_scope']
+OK   opreturn_criticality#future-0x1f-forward_only                               derived=PASS/                            expected=PASS/                            decoded keys asserted by the vector: ['action', 'critical_scope']
+OK   opreturn_criticality#future-0x20-advisory                                   derived=PASS/                            expected=PASS/                            decoded keys asserted by the vector: ['action', 'advisory', 'commitment', 'loc_type', 'version']
+OK   opreturn_criticality#future-0x2f-advisory                                   derived=PASS/                            expected=PASS/                            decoded keys asserted by the vector: ['action', 'advisory', 'commitment', 'loc_type', 'version']
+OK   opreturn_frames#GRANT_ISSUANCE_private                                      derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#GRANT_ISSUANCE_blossom                                      derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#BATCH_ANCHOR_merkle5                                        derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#GRANT_VIOLATION_TERMINATION                                 derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#NOTARY_ACT                                                  derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#NOTARY_ACT_blossom                                          derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#NOTARY_ACT_ipfs_cidv1_dag_pb                                derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#NOTARY_ACT_bt_v2_private                                    derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#NOTARY_WITHDRAWAL_FOR_CAUSE                                 derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#CONTRACT_ANCHOR                                             derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#CONTRACT_TERMINATION                                        derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#ORIGIN_OR_CRED_ANCHOR                                       derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#CREDENTIAL_WITHDRAWAL_FOR_CAUSE                             derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#KEY_COMPROMISE_BREAK                                        derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#NAME_BINDING                                                derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#GUARDIAN_APPOINTMENT                                        derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#GUARDIAN_ACTIVATION                                         derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#GUARDIAN_ROSTER_TRANSITION                                  derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#RECOVERY_CANCEL                                             derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#SINGLE_USE_CONSUMPTION                                      derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#GUARDIAN_INITIAL_ACTIVATION                                 derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#VOLUNTARY_REBIND                                            derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#LOG_CHECKPOINT                                              derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#NAME_BINDING_VOUT_GT_65535                                  derived=PASS/                            expected=PASS/                            
+OK   opreturn_frames#VOLUNTARY_REBIND_VOUT_GT_65535                              derived=PASS/                            expected=PASS/                            
+OK   opreturn_ignored#sibling-prefix-SLSC-ignored-by-SLNK-parser                 derived=PASS/                            expected=PASS/                            
+OK   opreturn_negative#reserved-action-0x06                                      derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       reserved/unknown action 0x06
+OK   opreturn_negative#forbidden-locator-0x01-on-0x10                            derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       loc_type 0x01 not allowed for action 0x10
+OK   opreturn_negative#non-minimal-op-pushdata1                                  derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       length prefix 0x4c not a direct push 0x01..0x4b
+OK   opreturn_negative#op5-instead-of-direct-len-prefix                          derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       total length 8 outside 9..83
+OK   opreturn_negative#over-83-bytes-opreturn                                    derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       total length 84 outside 9..83
+OK   opreturn_negative#unallocated-action-0x30                                   derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       reserved/unknown action 0x30
+OK   opreturn_negative#legacy-42b-0c-missing-target-reg                          derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       0x0c length
+OK   opreturn_negative#legacy-80b-0x13-uint16-vout                               derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       0x13 length
+OK   opreturn_negative#bad-version-0x02                                          derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       version != 0x01
+OK   opreturn_negative#bad-0x0b-short-payload                                    derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       0x0b length
+OK   opreturn_negative#bad-0x0b-forbidden-loc                                    derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       0x0b length
+OK   opreturn_negative#bad-0x11-invalid-branch                                   derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       standard frame length 43
+OK   opreturn_negative#bad-0x0c-79b-trailing                                     derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       push length mismatch / not reaching end of script
+OK   opreturn_negative#bad-0x13-nonzero-loc                                      derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       loc_type 0x01 not allowed for action 0x13
+OK   opreturn_negative#bad-0x14-batch-only-loc-0x02                              derived=REFUSE/CHAIN_FRAME_INVALID       expected=REFUSE/CHAIN_FRAME_INVALID       loc_type 0x02 not allowed for action 0x14
+OK   script_policies#p2wpkh-key                                                  derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-multisig-2of3                                         derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-either-of-2                                           derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-both-of-2                                             derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-arbiter-or-both                                       derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-single-use                                            derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-guardian-pending                                      derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-either-of-2-branch-mofn                               derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-both-of-2-branch-mofn                                 derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-arbiter-or-both-branch-mofn                           derived=PASS/                            expected=PASS/                            
+OK   script_policies#p2wsh-guardian-pending-branch-mofn                          derived=PASS/                            expected=PASS/                            
+OK   script_policies_negative#either-of-2-2of2-branch-a-forbidden                derived=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  expected=REFUSE/CHAIN_SCRIPT_UNSUPPORTED  pair order a < b
+
+ledger suite: 100/100 rows reproduced from SPEC/registry text (primary readings); cpfp_anchor constants match SPEC-02: True
+namecoin_prefix_scripts positive/negative under consensus reading C (RUNNERS §1 + SPEC-02 rule 3): 3 row(s) flip: ['namecoin_prefix_scripts.negative#nc-bad-firstupdate-cleanup', 'namecoin_prefix_scripts.negative#nc-noncanonical-drop-drop', 'namecoin_prefix_scripts.negative#nc-name-new-19b-hash']
+namecoin_prefix_scripts consensus_raw_positive under strict reading S: 5 row(s) flip: ['namecoin_prefix_scripts.consensus_raw_positive#cnamescript-noncanonical-drop-seq', 'namecoin_prefix_scripts.consensus_raw_positive#cnamescript-nonminimal-pushdata1', 'namecoin_prefix_scripts.consensus_raw_positive#cnamescript-empty-tail', 'namecoin_prefix_scripts.consensus_raw_positive#cnamescript-op-nop-interleaved', 'namecoin_prefix_scripts.consensus_raw_positive#cnamescript-nonminimal-pushdata2']

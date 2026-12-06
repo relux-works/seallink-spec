@@ -1,0 +1,6 @@
+current evidence: live verdicts 111, tip 1375, elapsed 1436.12, NDJSON rows 3261, mutation sites 5220, security cases 2813
+== DECISION-SECTION stale figures: 1
+  decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:31 [Decision] `110` (live cold-observed regtest verdicts; current 111) :: …e/traces-regtest/run_traces_regtest.py` executes live 2-node `nc28.0` **Traces 01–09** (**110** live cold-observed `Tier1Verifier` verdicts + 4 offline checks, **19/19 (100%)** v1.0 `…
+== other sections (History = historical narrative): 1
+  decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:5 [History] `110` (live cold-observed regtest verdicts; current 111) :: …9` expanded with 108 live `draft.20` verdicts) -> `draft.21` (`Traces 01–09` refreshed to 110 live verdicts / 78 Node B raw txs) -> `draft.22` (`D22-FIX-12`/`D22-FIX-14` `vectors_tree…
+RESULT: CONFIRMED 1 stale pre-draft.23 evidence figure(s) in Decision sections of 1 ADR(s): ADR-037:31 `110` (live cold-observed regtest verdicts, now 111)

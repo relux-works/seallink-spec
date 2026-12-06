@@ -1,0 +1,7 @@
+VT: gate authorizes rust-impl=True (['go-impl', 'rust-impl']) | OpenSSH find-principals(KEY2) -> 'No principal matched.'
+FF: gate authorizes rust-impl=True (['go-impl', 'rust-impl']) | OpenSSH find-principals(KEY2) -> 'No principal matched.'
+FS: gate authorizes rust-impl=True (['go-impl', 'rust-impl']) | OpenSSH find-principals(KEY2) -> 'No principal matched.'
+GS: gate authorizes rust-impl=True (['go-impl', 'rust-impl']) | OpenSSH find-principals(KEY2) -> 'No principal matched.'
+RS: gate authorizes rust-impl=True (['go-impl', 'rust-impl']) | OpenSSH find-principals(KEY2) -> 'No principal matched.'
+CR: gate authorizes rust-impl=True (['go-impl', 'rust-impl']) | OpenSSH find-principals(KEY2) -> 'No principal matched.'
+RESULT: CONFIRMED - 6/6 control-character separators let the gate authorize a key that OpenSSH treats as a comment (grammar forbids control chars)

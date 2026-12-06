@@ -1,0 +1,32 @@
+A. §4.1 item 1: 41 files (sorted=True, unique=True); item 2: 9 files (sorted=True)
+B. mini-golden: schema 667bcef1c970fd63.. md 0895f8d5024b2c9d.. tree 34687cd653dd705a.. stated ['667bcef1c970fd63', '0895f8d5024b2c9d', '34687cd653dd705a']
+C. count==1 label rule holds for 40/41 files byte-literally at tag v1.0.0-draft.23; literal-token misses (keep-backticks repair applied): ['vectors/RUNNERS.md']
+D. normative_tree_sha256=67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5
+   normative_content_sha256=ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b
+   vectors_tree_sha256=602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d
+   live_traces_sha256=2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4 (SHA256SUMS match: True)
+E. observed-traces spec_version='1.0.0-draft.23'; non-.py artifacts 17: raw sha256 match 17/17, §4.1-normalized sha256 match 17/17; .py artifacts 4 (not hashed, clean-room)
+F. promoted v1.0.0: normative_content_sha256 unchanged=True; normative_tree_sha256 changed=True
+   frozen in promoted v1.0.0: CONFORMANCE.md:4: - **Status:** `draft`
+   frozen in promoted v1.0.0: OPEN-QUESTIONS.md:16: OQ-006 status `open` blocks `v1.0.0` (`chain-tested`)
+   frozen in promoted v1.0.0: profiles/PROFILE-agent-v1.md:6: - **Evidence / Maturity:** `vectors` (`vectors/trace-03-delegation-poo
+   frozen in promoted v1.0.0: profiles/PROFILE-artifact-v1.md:5: - **Evidence / Maturity:** `vectors` (`vectors/security-conformance.js
+   frozen in promoted v1.0.0: profiles/PROFILE-mail-v1.md:6: - **Evidence / Maturity:** `vectors` (`vectors/trace-01-mail-offline-r
+   frozen in promoted v1.0.0: spec/SPEC-00-architecture.md:4: - **Status:** `draft` (normative rules tagged `decided` or `open`; ope
+   frozen in promoted v1.0.0: spec/SPEC-00-architecture.md:5: - **Evidence / Maturity:** `prose`
+   frozen in promoted v1.0.0: spec/SPEC-01-wire-and-crypto.md:4: - **Status:** `draft` (normative rules `decided`; 4-algorithm `mti_v1`
+   frozen in promoted v1.0.0: spec/SPEC-01-wire-and-crypto.md:5: - **Evidence / Maturity:** `vectors` (`vectors/wire-jcs-and-hashes.jso
+   frozen in promoted v1.0.0: spec/SPEC-02-ledger-and-names.md:4: - **Status:** `draft` (normative rules `decided`; general Tier 2 profi
+   frozen in promoted v1.0.0: spec/SPEC-02-ledger-and-names.md:5: - **Evidence / Maturity:** `vectors` (`vectors/ledger-scripts-and-opre
+   frozen in promoted v1.0.0: spec/SPEC-03-identity-and-custody.md:4: - **Status:** `draft` (normative rules `decided`; domain-binding verif
+   frozen in promoted v1.0.0: spec/SPEC-03-identity-and-custody.md:5: - **Evidence / Maturity:** `vectors` (`vectors/trace-01-mail-offline-r
+   frozen in promoted v1.0.0: spec/SPEC-04-origin-and-guardianship.md:4: - **Status:** `draft` (core model and acyclic transitions `decided`; t
+   frozen in promoted v1.0.0: spec/SPEC-04-origin-and-guardianship.md:5: - **Evidence / Maturity:** `vectors` (`vectors/trace-02-guardian-succe
+   frozen in promoted v1.0.0: spec/SPEC-05-contracts-and-credentials.md:4: - **Status:** `draft` (normative rules `decided`)
+   frozen in promoted v1.0.0: spec/SPEC-05-contracts-and-credentials.md:5: - **Evidence / Maturity:** `vectors` (`vectors/wire-jcs-and-hashes.jso
+   frozen in promoted v1.0.0: spec/SPEC-06-grants-and-delegation.md:4: - **Status:** `draft` (normative rules `decided`; external CAS witness
+   frozen in promoted v1.0.0: spec/SPEC-06-grants-and-delegation.md:5: - **Evidence / Maturity:** `vectors` (`vectors/trace-01-mail-offline-r
+   frozen in promoted v1.0.0: spec/SPEC-07-services-and-portability.md:4: - **Status:** `draft` (normative rules `decided`; unprofiled standard 
+   frozen in promoted v1.0.0: spec/SPEC-07-services-and-portability.md:5: - **Evidence / Maturity:** `vectors` (`vectors/trace-01-mail-offline-r
+   editing SPEC-02 `Status: draft` -> `final` changes normative_content_sha256: True
+RESULT: CONFIRMED label-only rcN->v1.0.0 promotion (CONFORMANCE §4/§4.1, SPEC-00 §5.1(5)) must ship 9 normative docs still declaring `Status: draft`, 11 `Evidence / Maturity` headers frozen at pre-dual-impl values, and OQ-006 `open`/Blocks `v1.0.0`; changing any of them alters normative_content_sha256 => rc(N+1)

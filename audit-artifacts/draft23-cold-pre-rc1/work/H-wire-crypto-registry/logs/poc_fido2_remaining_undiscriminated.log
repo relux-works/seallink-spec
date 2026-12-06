@@ -1,0 +1,11 @@
+FIDO2 contexts: 30 wire primitives, 8 full-pipeline envelopes, 93 security entries
+NO VECTOR  expected_hosts default-port equivalence (':443' == omitted)  [D23-FIX-07e]: mutant changes 0 vector outcome(s); counterexample spec -> valid (), mutant -> fido
+NO VECTOR  expected_hosts exact scheme when the entry carries one          [D23-FIX-07e]: mutant changes 0 vector outcome(s); counterexample spec -> fido (expected-hosts-scheme), mutant -> valid
+NO VECTOR  web/dangerous schemes inside allowed_origins MUST be rejected: mutant changes 0 vector outcome(s); counterexample spec -> fido (origin-scheme), mutant -> valid
+NO VECTOR  challenge is the EXACT 43-char unpadded base64url string: mutant changes 0 vector outcome(s); counterexample spec -> fido (challenge), mutant -> valid
+NO VECTOR  origin: no fragment '#': mutant changes 0 vector outcome(s); counterexample spec -> fido (origin-fragment), mutant -> valid
+NO VECTOR  origin: port 1..65535 without leading zero: mutant changes 0 vector outcome(s); counterexample spec -> fido (origin-port), mutant -> valid
+NO VECTOR  origin: strict lowercase (SPEC-01 names 'HTTPS://...'): mutant changes 0 vector outcome(s); counterexample spec -> fido (origin-scheme), mutant -> valid
+NO VECTOR  origin host == rp_id or *.rp_id (isolated from expected_hosts): mutant changes 0 vector outcome(s); counterexample spec -> fido (origin-rp), mutant -> valid
+rp_id values used by FIDO2 vectors: ['auth.example.org', 'com', 'evil.org', 'example.com', 'example.org', 'localhost', 'mail.example.org', 'other.example.org', 'seallink.local', 'sso.example.org', 'station.example.org', 'svc.example.org']; trailing-dot / numeric (IPv4-like) rp_ids: [] (D23-FIX-07e forms 'x.', '0177.0.0.1', '0x7f.0.0.1', '127.1', '2130706433' never appear as rp_id)
+RESULT: CONFIRMED -- 8 webauthn-fido2 MUST(s) with no discriminating vector: ['eh-default-port', 'expected-hosts-scheme', 'origin-native-filter', 'challenge-exact-encoding', 'origin-fragment', 'origin-port', 'origin-case', 'origin-rp']

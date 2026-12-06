@@ -1,0 +1,5 @@
+ssh-keygen -Y verify: rc=0 Good "seallink-rc-attestation-v1" signature for example-go@test.invalid with ED25519 key SHA256:IWZiVf0dwnkNzlgDcWWGEN2jI3ftwvqJrnRuqarAHV0
+stated fields 11; template fields 11 (sorted=True); golden payload fields 11 (sorted=True, compact=True)
+golden SHA-256(payload+LF) 4dda6b712715e737680d9a0ecb08c3ac8eea88f7554ec05796adad97d817c3b6 == stated 4dda6b712715e737680d9a0ecb08c3ac8eea88f7554ec05796adad97d817c3b6: True; signature verifies: True
+CHANGELOG D23-FIX-17 says 11-field
+RESULT: NOT-CONFIRMED CONFORMANCE §4.1 golden is internally consistent and CHANGELOG field count matches

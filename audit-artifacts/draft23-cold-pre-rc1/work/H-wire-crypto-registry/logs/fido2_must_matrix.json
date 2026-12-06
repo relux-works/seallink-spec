@@ -1,0 +1,1827 @@
+{
+ "entry_rows": [
+  {
+   "allowed": [],
+   "case": "d15-hw-auth-challenge-fido2-es256-uv-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-auth-challenge-fido2-uv-unmet-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "UV"
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-auth-challenge-fido2-rpid-service-mismatch-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "expected-hosts-host"
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-auth-challenge-fido2-entry-rpid-mismatch-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "AUTH_KEY_UNPINNED"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-auth-challenge-fido2-eddsa-up-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "up",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-auth-upgrade-fido2-es256-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/upgrade",
+   "presence": "uv",
+   "runner": "auth_upgrade",
+   "status": "valid",
+   "type": "seallink-auth-upgrade/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-auth-upgrade-fido2-bad-rpid-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/upgrade",
+   "presence": "uv",
+   "runner": "auth_upgrade",
+   "status": "fido",
+   "type": "seallink-auth-upgrade/1",
+   "why": "expected-hosts-host"
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-auth-upgrade-fido2-uv-unmet-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/upgrade",
+   "presence": "uv",
+   "runner": "auth_upgrade",
+   "status": "fido",
+   "type": "seallink-auth-upgrade/1",
+   "why": "UV"
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-owner-command-fido2-uv-admit",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/command",
+   "presence": "uv",
+   "runner": "owner_command",
+   "status": "valid",
+   "type": "seallink-owner-command/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-owner-command-fido2-uv-unmet-refuse",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/command",
+   "presence": "uv",
+   "runner": "owner_command",
+   "status": "fido",
+   "type": "seallink-owner-command/1",
+   "why": "UV"
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-statement-fido2-up-admit",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/statement",
+   "presence": "up",
+   "runner": "statement",
+   "status": "valid",
+   "type": "seallink-statement/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-statement-fido2-up-unmet-refuse",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/statement",
+   "presence": "up",
+   "runner": "statement",
+   "status": "fido",
+   "type": "seallink-statement/1",
+   "why": "UP"
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-grant-recipient-fido2-uv-invocation-admit",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d15-hw-grant-recipient-fido2-uv-unmet-refuse",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "fido",
+   "type": "seallink-invocation/1",
+   "why": "UV"
+  },
+  {
+   "allowed": [],
+   "case": "d16-q1-fido2-disabled-auth-challenge-action-unsupported",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "ACTION_UNSUPPORTED"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-q1-fido2-disabled-auth-upgrade-action-unsupported",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "ACTION_UNSUPPORTED"
+   ],
+   "path": "/upgrade",
+   "presence": "uv",
+   "runner": "auth_upgrade",
+   "status": "valid",
+   "type": "seallink-auth-upgrade/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-ed1-valid-cbor-map-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-authdata-at1-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "AT"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-authdata-ed0-trailing-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "ED0-len"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-authdata-ed1-nonmap-cbor-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-root-map"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-authdata-ed1-trailing-garbage-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-trailing"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-crossorigin-true-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "crossOrigin"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-toporigin-present-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "topOrigin"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-dup-key-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "ij-dup"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-utf8-bom-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "ij-bom"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-origin-http-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "origin-scheme"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-origin-userinfo-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "origin-userinfo"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-origin-path-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "origin-path"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-origin-query-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "origin-query"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-clientdata-origin-backslash-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "origin-backslash"
+  },
+  {
+   "allowed": [],
+   "case": "d16-b02-fido2-native-origin-without-allowlist-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "origin-scheme"
+  },
+  {
+   "allowed": [
+    "android:apk-key-hash:d16-native-app"
+   ],
+   "case": "d16-b02-fido2-native-origin-with-allowlist-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-b04-fido2-expected-rp-id-mismatch-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-b04-fido2-expected-provisional-rp-id-mismatch-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "AUTH_KEY_UNPINNED"
+   ],
+   "path": "/upgrade",
+   "presence": "uv",
+   "runner": "auth_upgrade",
+   "status": "valid",
+   "type": "seallink-auth-upgrade/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-q5-contract-bound-name-recipient-fido2-uv-admit",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-q5-name-recipient-missing-auth-proof-refuse",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "AUTH_KEY_UNPINNED"
+   ],
+   "path": "/invocation",
+   "presence": null,
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-q5-name-recipient-spent-auth-seal-refuse",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "SEAL_SPENT"
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-q8-child-min-presence-wider-than-parent-refuse",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "GRANT_CHILD_WIDER"
+   ],
+   "path": "/invocation",
+   "presence": "up",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-bnd-rpid-service-port-65535-admit",
+   "eh": [
+    "https://sso.example.org:65535"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-bnd-rpid-service-port-65536-refuse",
+   "eh": [
+    "https://sso.example.org:65536"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "expected-hosts-port"
+  },
+  {
+   "allowed": [],
+   "case": "d16-mut-wire-fido2-payload-vs-policy-rpid-mismatch-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/object",
+   "presence": null,
+   "runner": "raw_wire",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d16-mut-statement-fido2-device-uv-missing-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/statement",
+   "presence": "uv",
+   "runner": "statement",
+   "status": "fido",
+   "type": "seallink-statement/1",
+   "why": "UV"
+  },
+  {
+   "allowed": [],
+   "case": "d16-bnd-d2-exact-name-min-presence-equal-up-admit",
+   "eh": [
+    "seallink.local"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/invocation",
+   "presence": "up",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-bs3-fido2-namepin-service-id-expected-rp-id-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-bs3-fido2-subdomain-origin-phish-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "expected-hosts-host"
+  },
+  {
+   "allowed": [],
+   "case": "d17-bs3-cross-purpose-nonce-reuse-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-h12-fido2-cbor-depth-16-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-h12-fido2-cbor-empty-depth-16-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-h12-fido2-cbor-depth-17-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-depth"
+  },
+  {
+   "allowed": [],
+   "case": "d17-h12-fido2-cbor-empty-depth-17-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-depth"
+  },
+  {
+   "allowed": [],
+   "case": "d17-h12-fido2-cbor-noncanonical-int-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-shortest"
+  },
+  {
+   "allowed": [],
+   "case": "d17-h12-fido2-cbor-duplicate-map-key-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-dupkey"
+  },
+  {
+   "allowed": [],
+   "case": "d17-h12-fido2-cbor-int-float-zero-dup-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-dupkey"
+  },
+  {
+   "allowed": [],
+   "case": "d17-h12-fido2-cbor-negint-float-dup-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-dupkey"
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-fido2-service-host-port-1-admit",
+   "eh": [
+    "https://sso.example.org:1"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-fido2-service-host-port-65535-admit",
+   "eh": [
+    "https://sso.example.org:65535"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-fido2-ip-rp-id-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "challenge"
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-auth-challenge-clock-regression-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "CHAIN_CLOCK_ERROR"
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-auth-challenge-clock-eq-watermark-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "uv",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-auth-upgrade-clock-regression-refuse",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "CHAIN_CLOCK_ERROR"
+   ],
+   "path": "/upgrade",
+   "presence": "uv",
+   "runner": "auth_upgrade",
+   "status": "valid",
+   "type": "seallink-auth-upgrade/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-auth-upgrade-clock-eq-watermark-admit",
+   "eh": [
+    "sso.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/upgrade",
+   "presence": "uv",
+   "runner": "auth_upgrade",
+   "status": "valid",
+   "type": "seallink-auth-upgrade/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-owner-cmd-no-journal-refuse",
+   "eh": [
+    "station.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "JOURNAL_LOST"
+   ],
+   "path": "/command",
+   "presence": "uv",
+   "runner": "owner_command",
+   "status": "valid",
+   "type": "seallink-owner-command/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-owner-cmd-wrong-trust-root-name-refuse",
+   "eh": [
+    "station.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "NAME_OWNER_MISMATCH"
+   ],
+   "path": "/command",
+   "presence": "uv",
+   "runner": "owner_command",
+   "status": "valid",
+   "type": "seallink-owner-command/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-owner-cmd-fido2-no-expected-rp-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/command",
+   "presence": "uv",
+   "runner": "owner_command",
+   "status": "valid",
+   "type": "seallink-owner-command/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-owner-cmd-fido2-rp-mismatch-refuse",
+   "eh": [
+    "other.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/command",
+   "presence": "uv",
+   "runner": "owner_command",
+   "status": "fido",
+   "type": "seallink-owner-command/1",
+   "why": "expected-hosts-host"
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-owner-cmd-fido2-uv-missing-refuse",
+   "eh": [
+    "station.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/command",
+   "presence": "uv",
+   "runner": "owner_command",
+   "status": "fido",
+   "type": "seallink-owner-command/1",
+   "why": "UV"
+  },
+  {
+   "allowed": [
+    "https://station.example.org"
+   ],
+   "case": "d17-mut-stmt-fido2-exppol-no-rp-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/statement",
+   "presence": null,
+   "runner": "statement",
+   "status": "valid",
+   "type": "seallink-statement/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d17-mut-stmt-fido2-dev-no-rp-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/statement",
+   "presence": "uv",
+   "runner": "statement",
+   "status": "valid",
+   "type": "seallink-statement/1",
+   "why": ""
+  },
+  {
+   "allowed": [
+    "https://mail.example.org"
+   ],
+   "case": "d17-mut-admit-fido2-key-recipient-no-rp-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [
+    "https://mail.example.org"
+   ],
+   "case": "d17-mut-admit-fido2-name-recipient-no-rp-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [
+    "https://mail.example.org"
+   ],
+   "case": "d17-logic-delegation-member-class-weak-presence-refuse",
+   "eh": [
+    "mail.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "GRANT_CHILD_WIDER"
+   ],
+   "path": "/invocation",
+   "presence": "up",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d18-h01-fido2-evil-localhost-refuse",
+   "eh": [
+    "https://localhost"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "origin-localhost-exact"
+  },
+  {
+   "allowed": [],
+   "case": "d18-h01-fido2-port-mismatch-refuse",
+   "eh": [
+    "https://sso.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "expected-hosts-port"
+  },
+  {
+   "allowed": [],
+   "case": "d18-m01-cbor-tag2-bignum-noncanonical-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/object",
+   "presence": null,
+   "runner": "raw_wire",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "cbor-bignum"
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc1-svc-origin-http-localhost-disallowed",
+   "eh": [
+    "http://localhost:8080"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "expected-hosts-scheme"
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc1-svc-origin-leading-zero-port",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc1-svc-origin-non-ascii-digit-port",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc1-svc-origin-port-over-65535",
+   "eh": [
+    "https://svc.example.org:65536"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "expected-hosts-port"
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc1-svc-origin-port-65535-exact-admit",
+   "eh": [
+    "https://svc.example.org:65535"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc1-fido2-origin-bad-rp-host",
+   "eh": [
+    "example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc1-fido2-origin-http-nonlocal",
+   "eh": [
+    "http://example.com"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "REFUSE",
+    "AUTH_CHALLENGE_INVALID"
+   ],
+   "path": "/challenge",
+   "presence": null,
+   "runner": "auth_challenge",
+   "status": "fido",
+   "type": "seallink-auth-challenge/1",
+   "why": "expected-hosts-port"
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc2-ac-fido2-sub-localhost-admit",
+   "eh": [
+    "localhost"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/challenge",
+   "presence": "up",
+   "runner": "auth_challenge",
+   "status": "valid",
+   "type": "seallink-auth-challenge/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc2-au-fido2-sub-example-admit",
+   "eh": [
+    "https://sub.example.org"
+   ],
+   "eh_src": "derived:service_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/upgrade",
+   "presence": "up",
+   "runner": "auth_upgrade",
+   "status": "valid",
+   "type": "seallink-auth-upgrade/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d19-mc2-au-fido2-sub-localhost-admit",
+   "eh": [
+    "localhost"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/upgrade",
+   "presence": "up",
+   "runner": "auth_upgrade",
+   "status": "valid",
+   "type": "seallink-auth-upgrade/1",
+   "why": ""
+  },
+  {
+   "allowed": [
+    "https://example.org"
+   ],
+   "case": "d19-mc6-stmt-expected-pol-fido2-rpid-mismatch-refuse",
+   "eh": [
+    "example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/statement",
+   "presence": null,
+   "runner": "statement",
+   "status": "valid",
+   "type": "seallink-statement/1",
+   "why": ""
+  },
+  {
+   "allowed": [
+    "https://mail.example.org"
+   ],
+   "case": "d19-mc6-named-rcpt-fido2-rpid-mismatch-refuse",
+   "eh": [
+    "mail.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [
+    "https://mail.example.org"
+   ],
+   "case": "d19-mc6-named-rcpt-fido2-uv-missing-refuse",
+   "eh": [
+    "mail.example.org"
+   ],
+   "eh_src": "derived:expected_rp_id",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "fido",
+   "type": "seallink-invocation/1",
+   "why": "UV"
+  },
+  {
+   "allowed": [
+    "https://mail.example.org"
+   ],
+   "case": "d19-mc6-admit-fido2-key-rpid-mismatch-refuse",
+   "eh": [
+    "mail.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/invocation",
+   "presence": "uv",
+   "runner": "invocation",
+   "status": "valid",
+   "type": "seallink-invocation/1",
+   "why": ""
+  },
+  {
+   "allowed": [
+    "https://mail.example.org"
+   ],
+   "case": "d19-mc6-so-fido2-key-no-rpid-refuse",
+   "eh": null,
+   "eh_src": "none",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/steps/0/session_open",
+   "presence": "uv",
+   "runner": "session_lifecycle",
+   "status": "valid",
+   "type": "seallink-session-open/1",
+   "why": ""
+  },
+  {
+   "allowed": [
+    "https://mail.example.org"
+   ],
+   "case": "d19-mc6-so-fido2-key-rpid-mismatch-refuse",
+   "eh": [
+    "mail.example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/steps/0/session_open",
+   "presence": "uv",
+   "runner": "session_lifecycle",
+   "status": "valid",
+   "type": "seallink-session-open/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d21-fix28-fido2-cbor-ext-tstr-exact",
+   "eh": [
+    "example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/statement",
+   "presence": "up",
+   "runner": "statement",
+   "status": "valid",
+   "type": "seallink-statement/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d21-fix28-fido2-cbor-ext-bstr-exact",
+   "eh": [
+    "example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "ADMIT",
+    null
+   ],
+   "path": "/statement",
+   "presence": "up",
+   "runner": "statement",
+   "status": "valid",
+   "type": "seallink-statement/1",
+   "why": ""
+  },
+  {
+   "allowed": [],
+   "case": "d21-fix28-fido2-cbor-ext-tstr-trunc",
+   "eh": [
+    "example.org"
+   ],
+   "eh_src": "explicit",
+   "exp": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "path": "/statement",
+   "presence": "up",
+   "runner": "statement",
+   "status": "fido",
+   "type": "seallink-statement/1",
+   "why": "cbor-wellformed"
+  }
+ ],
+ "hits": {
+  "AT": [
+   "security d16-b02-fido2-authdata-at1-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)"
+  ],
+  "ED0-len": [
+   "security d16-b02-fido2-authdata-ed0-trailing-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)"
+  ],
+  "UP": [
+   "security d15-hw-statement-fido2-up-unmet-refuse (statement, entry /statement, expected_hosts derived:expected_rp_id)"
+  ],
+  "UV": [
+   "security d15-hw-auth-challenge-fido2-uv-unmet-refuse (auth_challenge, entry /challenge, expected_hosts explicit)",
+   "security d15-hw-auth-upgrade-fido2-uv-unmet-refuse (auth_upgrade, entry /upgrade, expected_hosts explicit)",
+   "security d15-hw-grant-recipient-fido2-uv-unmet-refuse (invocation, entry /invocation, expected_hosts derived:expected_rp_id)",
+   "security d15-hw-owner-command-fido2-uv-unmet-refuse (owner_command, entry /command, expected_hosts derived:expected_rp_id)",
+   "security d16-mut-statement-fido2-device-uv-missing-refuse (statement, entry /statement, expected_hosts none)",
+   "security d17-mut-owner-cmd-fido2-uv-missing-refuse (owner_command, entry /command, expected_hosts derived:expected_rp_id)",
+   "security d19-mc6-named-rcpt-fido2-uv-missing-refuse (invocation, entry /invocation, expected_hosts derived:expected_rp_id)"
+  ],
+  "cbor-bignum": [
+   "wire-jcs fido2_wire_checks#cbor-tag2-bignum-noncanonical-refuse"
+  ],
+  "cbor-depth": [
+   "security d17-h12-fido2-cbor-depth-17-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)",
+   "security d17-h12-fido2-cbor-empty-depth-17-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)",
+   "wire-jcs fido2_wire_checks#cbor-depth-17-refuse",
+   "wire-jcs fido2_wire_checks#cbor-tag-plus-container-depth-17-refuse"
+  ],
+  "cbor-dupkey": [
+   "security d17-h12-fido2-cbor-duplicate-map-key-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)",
+   "security d17-h12-fido2-cbor-int-float-zero-dup-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)",
+   "security d17-h12-fido2-cbor-negint-float-dup-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)"
+  ],
+  "cbor-float": [
+   "wire-jcs fido2_wire_checks#cbor-noncanonical-float-refuse"
+  ],
+  "cbor-indef": [
+   "wire-jcs fido2_wire_checks#cbor-indefinite-array-refuse",
+   "wire-jcs fido2_wire_checks#cbor-indefinite-bytes-refuse",
+   "wire-jcs fido2_wire_checks#cbor-indefinite-map-refuse"
+  ],
+  "cbor-root-map": [
+   "security d16-b02-fido2-authdata-ed1-nonmap-cbor-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)"
+  ],
+  "cbor-shortest": [
+   "security d17-h12-fido2-cbor-noncanonical-int-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)",
+   "wire-jcs fido2_wire_checks#cbor-noncanonical-int-refuse"
+  ],
+  "cbor-sort": [
+   "wire-jcs fido2_wire_checks#cbor-unsorted-map-keys-refuse"
+  ],
+  "cbor-trailing": [
+   "security d16-b02-fido2-authdata-ed1-trailing-garbage-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)"
+  ],
+  "challenge": [
+   "wire-jcs fido2_wire_checks#clientdata-wrong-challenge-refuse"
+  ],
+  "challenge-exact-encoding": [],
+  "crossOrigin": [
+   "security d16-b02-fido2-clientdata-crossorigin-true-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)",
+   "wire-jcs fido2_wire_checks#clientdata-cross-origin-true-refuse"
+  ],
+  "eh-default-port": [],
+  "expected-hosts-host": [
+   "security d17-bs3-fido2-subdomain-origin-phish-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)",
+   "security d17-mut-owner-cmd-fido2-rp-mismatch-refuse (owner_command, entry /command, expected_hosts derived:expected_rp_id)"
+  ],
+  "expected-hosts-port": [
+   "security d18-h01-fido2-port-mismatch-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)",
+   "wire-jcs fido2_wire_checks#expected-hosts-port-mismatch-refuse"
+  ],
+  "expected-hosts-scheme": [],
+  "ij-bom": [
+   "security d16-b02-fido2-clientdata-utf8-bom-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)",
+   "wire-jcs fido2_wire_checks#clientdata-bom-prefix-refuse"
+  ],
+  "ij-depth": [
+   "wire-jcs fido2_wire_checks#clientdata-depth-17-refuse"
+  ],
+  "ij-dup": [
+   "security d16-b02-fido2-clientdata-dup-key-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)",
+   "wire-jcs fido2_wire_checks#clientdata-duplicate-key-refuse"
+  ],
+  "ij-nonchar": [
+   "wire-jcs fido2_wire_checks#clientdata-unicode-nonchar-refuse"
+  ],
+  "ij-nonfinite": [
+   "wire-jcs fido2_wire_checks#clientdata-nonfinite-number-refuse"
+  ],
+  "ij-root": [],
+  "ij-surrogate": [
+   "wire-jcs fido2_wire_checks#clientdata-unpaired-surrogate-refuse"
+  ],
+  "ij-unsafe-int": [
+   "wire-jcs fido2_wire_checks#clientdata-unsafe-int-2p53-refuse"
+  ],
+  "math": [
+   "wire-jcs negative_signaturesets#sigset-fido2-eddsa-tampered-sig (full pipeline)",
+   "wire-jcs negative_signaturesets#sigset-fido2-es256-tampered-sig (full pipeline)"
+  ],
+  "origin-backslash": [],
+  "origin-case": [],
+  "origin-fragment": [],
+  "origin-iphost": [],
+  "origin-localhost-exact": [],
+  "origin-native": [
+   "security d16-b02-fido2-native-origin-with-allowlist-admit (auth_challenge, ADMIT, entry /challenge)"
+  ],
+  "origin-native-filter": [],
+  "origin-path": [
+   "security d16-b02-fido2-clientdata-origin-path-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)"
+  ],
+  "origin-port": [],
+  "origin-query": [
+   "security d16-b02-fido2-clientdata-origin-query-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)"
+  ],
+  "origin-rp": [],
+  "origin-scheme": [
+   "security d16-b02-fido2-clientdata-origin-http-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)"
+  ],
+  "origin-userinfo": [
+   "security d16-b02-fido2-clientdata-origin-userinfo-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)"
+  ],
+  "rpIdHash": [
+   "wire-jcs fido2_wire_checks#authdata-wrong-rpid-hash-refuse"
+  ],
+  "rp_id": [],
+  "topOrigin": [
+   "security d16-b02-fido2-clientdata-toporigin-present-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)",
+   "wire-jcs fido2_wire_checks#clientdata-top-origin-present-refuse"
+  ],
+  "type": [
+   "wire-jcs fido2_wire_checks#clientdata-wrong-type-refuse"
+  ]
+ },
+ "mismatch": [],
+ "none": [
+  "rp_id syntax: is_valid_rp_id (schema RpIdStr) incl. trailing-dot / non-canonical IPv4 (D23-FIX-07e)",
+  "clientDataJSON: object root",
+  "challenge: EXACT 43-char unpadded base64url string (no lenient decode)",
+  "origin: no fragment",
+  "origin: no backslash",
+  "origin: port 1..65535, no leading zero",
+  "origin: strict lowercase",
+  "origin: IP-literal host forbidden",
+  "origin host == rp_id or *.rp_id",
+  "rp_id 'localhost' => host exactly 'localhost'",
+  "web/dangerous schemes inside allowed_origins rejected",
+  "expected_hosts: default-port equivalence (':443' == omitted) (D23-FIX-07e)",
+  "expected_hosts: exact scheme when the entry carries one (D23-FIX-07e)"
+ ]
+}

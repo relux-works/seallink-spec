@@ -1,0 +1,6 @@
+anchor SPEC-05:105 present: True | bare `log_root_height` occurrences in corpus: 1
+SPEC-05 §6 log_seal freeze sites: [160, 176, 199, 221, 224, 225] | of which mention h_seg/min_log_root_height: [] | :160 'freeze on ANY ancestor freezes all descendants': True | CHANGELOG claims §6 updated: True
+d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit        root=749150 h_seg=749205 h_c=749205 h_cp=749200 expected=('ADMIT', None) without-rule=('ADMIT', None) with-rule=('ADMIT', None)
+d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse   root=749150 h_seg=749150 h_c=749150 h_cp=749200 expected=('REFUSE', 'CRED_ISSUER_CLOSED') without-rule=('REFUSE', 'CRED_ISSUER_CLOSED') with-rule=('REFUSE', 'CRED_ISSUER_CLOSED')
+discriminating condition needed: root < h_seg <= h_c <= h_cp ; present in vectors: False
+RESULT: CONFIRMED a verifier that omits the post-break log_root_height exemption reproduces both cold-path log_seal vectors; `log_root_height` is defined nowhere else and no SPEC-05 §6 freeze site carries the h_seg scoping

@@ -1,0 +1,56 @@
+=== hcrypto_selftest
+exit=0 :: SELFTEST: PASS
+=== run_wire_vectors
+exit=0 :: canonical rows in these 2 suites: 233; derived here: 200; verdict/code diffs vs canonical: 0; canonical rows not derived here: 33
+=== run_wire_primitives_extra
+exit=0 :: 25/25 derived rows match the vectors
+=== run_raw_wire_cases
+exit=0 ::   MISMATCH security d19-mc1-wire-sigset-offcurve-sig-entry-pk: expected ('REFUSE', 'WIRE_KEY') got ('REFUSE', 'WIRE_SIGNATURE') :: pk not in policy
+=== sig_inventory
+exit=0 :: primitive classifications disagreeing with the vector's expected_valid: []
+=== verify_isolated_negatives
+exit=0 :: ALL ISOLATED
+=== fido2_must_matrix
+exit=0 ::    - expected_hosts: exact scheme when the entry carries one (D23-FIX-07e)
+=== check_registries
+exit=1 :: RESULT: NOT-CONFIRMED -- 123 registry parity checks hold
+=== check_refusal_codes
+exit=1 :: RESULT: NOT-CONFIRMED -- 90/90 registered codes cited in the 41 files and present in vectors; 0 unregistered vector codes
+=== check_wire_order
+exit=0 :: RESULT: CONSISTENT
+=== check_object_types
+exit=1 :: RESULT: NOT-CONFIRMED -- 39/39 types: schema const, signed shape, sig-kind, ward allow-list, module, caps consistent
+=== check_wire_text_invariants
+exit=1 :: RESULT: NOT-CONFIRMED -- SL-WIRE-005 allow-lf, regex dialect, domain separation, 9a/9b.3 lists consistent
+=== check_versions_ids_refs
+exit=1 :: RESULT: NOT-CONFIRMED -- 41/41 labels, 17/17 $id, 2048/2048 $ref offline-resolvable
+=== check_cap_citations
+exit=1 :: RESULT: NOT-CONFIRMED -- 61/61 type->byte claims agree with registry max_bytes (2 non-claims excluded)
+=== check_regex_engines
+exit=1 :: RESULT: NOT-CONFIRMED -- 0 compile failures in Python/Go RE2/ECMA-262(u); 0 non-LF divergences in schemas/registry (SPEC-01 claim scope); conformance-only non-LF divergences: 0 (PrincipalStr \s)
+=== check_public_host_vectors
+exit=0 :: registry public_dns_hostname_pattern accepts a 259-char host: True; SPEC-01 Step 9b.2 says '<= 253 chars': True
+=== check_attestation_framing
+exit=0 :: 5. language enum: ['go', 'rust'] | contains go/rust: ['go', 'rust'] | PrincipalStr: ^[A-Za-z0-9._@+-]+$ | 'py_total' in CONFORMANCE: False
+=== extract_sc_fido2
+exit=0 :: other-module FIDO2 cases: Counter({('bearer-sessions', 'session_lifecycle', 'ADMIT', None): 2, ('core', 'auth_challenge', 'REFUSE', 'ACTION_UNSUPPORTED'): 1, ('core', 'auth_upgrade', 'REFUSE', 'ACTION
+=== poc_fido2_remaining_undiscriminated
+exit=0 :: RESULT: CONFIRMED -- 8 webauthn-fido2 MUST(s) with no discriminating vector: ['eh-default-port', 'expected-hosts-scheme', 'origin-native-filter', 'challenge-exact-encoding', 'origin-fragment', 'origin
+=== poc_locator_ssrf_coverage
+exit=0 :: RESULT: CONFIRMED -- 5 Step-9b.2 rule(s) with no discriminating vector: ['nonpublic-dns', 'forbidden-subset', 'uppercase-host', 'dns-253', 'hex-shorthand-ipv4']; registry pattern unbounded: True
+=== poc_device_sig_entry_pk_typing
+exit=0 :: RESULT: CONFIRMED -- literal Step 9b.3 reading gives ('REFUSE', 'WIRE_SIGNATURE'), vector needs ('REFUSE', 'WIRE_KEY'), reachable only by typing DeviceSignatureEntry.pk by policy.alg (stated nowhere)
+=== poc_runners_wire_section_drift
+exit=0 :: RESULT: CONFIRMED -- RUNNERS §5.1 phantom device_signature_algorithms '*_bad_sig' members; undocumented module tag on negative_signaturesets FIDO2 entries; undocumented fido2_wire_checks.expected_host
+=== poc_wire_prose_registry_drift
+exit=0 :: RESULT: CONFIRMED -- AvatarRef.bytes uint53 vs SL-WIRE-008 byte sizes; SL-WIRE-011 anchor list omits 0x01/0x02 assent
+=== poc_step2_trailing_depth_ambiguity
+exit=0 :: RESULT: CONFIRMED -- 2 probe(s) where Step 2a/2b readings disagree (WIRE_JSON vs WIRE_SIZE)
+=== poc_d23_wire_traceability
+exit=0 :: RESULT: CONFIRMED -- D23-FIX-07e vectors cite a non-existent SPEC-01 §6.4 and the uint53 rule SL-WIRE-007; CHANGELOG 07e describes an is_valid_rp_id change that the normative text does not contain
+=== poc_fido2_session_open_bound
+exit=1 :: RESULT: NOT-CONFIRMED -- draft.23 FIDO2 session-open figures (25-26 / 23 / 17 on a ~680 B payload) match the measured maxima
+
+real	6m12.023s
+user	2m27.754s
+sys	0m2.658s

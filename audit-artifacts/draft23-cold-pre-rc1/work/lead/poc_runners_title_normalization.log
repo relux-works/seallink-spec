@@ -1,0 +1,8 @@
+CONFORMANCE.md:88 code spans: ['vectors/RUNNERS.md', '(v<bare>)', '(<RELEASE_TAG>)', '- **Version:** \\`<bare>\\`']
+vectors/RUNNERS.md:1 = '# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.23`)'
+literal token '(v1.0.0-draft.23)' -> '(<RELEASE_TAG>)': occurrences on line 1 = 0 (rule requires count == 1)
+clean-room reading keep-backticks : normative_content_sha256 = ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b
+clean-room reading drop-backticks : normative_content_sha256 = d2bb0a871c5af7515561039f5ff13f2fa4c1cd4802505f0f147a57a9ff3fead4
+clean-room reading literal        : FAILS CLOSED (token absent)
+tools/verify_rc1_gate.py           : normative_content_sha256 = ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b  (matches: ['keep-backticks'])
+RESULT: CONFIRMED - §4.1 RUNNERS line-1 rule is byte-literally unsatisfiable; the two repairs give ccd82c0e.. vs d2bb0a87..; the gate silently uses keep-backticks

@@ -1,0 +1,124 @@
+OK   constraints: 7 predicates ['eq', 'in', 'not_in', 'prefix', 'suffix', 'range', 'hash_eq']
+OK   ConstraintPredicate oneOf has the 7 ops
+OK   SPEC-01 §6.2 table lists the 7 ops in registry order
+OK   quota_windows == Quota.window alternatives
+OK   quota kind seallink/count matches QuotaKindStr
+OK   quota kind seallink/bytes matches QuotaKindStr
+OK   quota kind seallink/duration matches QuotaKindStr
+OK   quota kind seallink/coins matches QuotaKindStr
+OK   quota kind seallink/cost matches QuotaKindStr
+OK   quota kind seallink/tokens matches QuotaKindStr
+OK   Capability.extensions fail-closed (not:{})
+OK   Capability where<=32 keys, quotas<=32 (SPEC-01 §6.1)
+OK   in: nonempty, <=256, uniqueItems (SPEC-01 §6.2)
+OK   not_in: nonempty, <=256, uniqueItems (SPEC-01 §6.2)
+OK   grant capabilities maxItems ['64', '64'] == 64
+OK   action mail/list matches ActionStr
+OK   mail/list.args_schema resolves
+OK   mail/list.result_schema resolves
+OK   mail/list service_type registered
+OK   mail/list profile exists
+OK   mail/list guardian_event_class valid
+OK   mail/list risk_class 2
+OK   action mail/read matches ActionStr
+OK   mail/read.args_schema resolves
+OK   mail/read.result_schema resolves
+OK   mail/read service_type registered
+OK   mail/read profile exists
+OK   mail/read guardian_event_class valid
+OK   mail/read risk_class 2
+OK   action mail/send matches ActionStr
+OK   mail/send.args_schema resolves
+OK   mail/send.result_schema resolves
+OK   mail/send service_type registered
+OK   mail/send profile exists
+OK   mail/send guardian_event_class valid
+OK   mail/send required quota seallink/count/messages registered
+OK   mail/send risk_class 1
+OK   action agent/brief matches ActionStr
+OK   agent/brief.args_schema resolves
+OK   agent/brief.result_schema resolves
+OK   agent/brief service_type registered
+OK   agent/brief profile exists
+OK   agent/brief guardian_event_class valid
+OK   agent/brief required quota seallink/count/starts registered
+OK   agent/brief risk_class 2
+OK   action agent/tool matches ActionStr
+OK   agent/tool.args_schema resolves
+OK   agent/tool.result_schema resolves
+OK   agent/tool service_type registered
+OK   agent/tool profile exists
+OK   agent/tool guardian_event_class valid
+OK   agent/tool required quota seallink/count/calls registered
+OK   agent/tool risk_class 1
+OK   action agent/session matches ActionStr
+OK   agent/session.args_schema resolves
+OK   agent/session.result_schema resolves
+OK   agent/session service_type registered
+OK   agent/session profile exists
+OK   agent/session guardian_event_class valid
+OK   agent/session required quota seallink/count/starts registered
+OK   agent/session risk_class 1
+OK   action agent/guardian-message matches ActionStr
+OK   agent/guardian-message.args_schema resolves
+OK   agent/guardian-message.result_schema resolves
+OK   agent/guardian-message service_type registered
+OK   agent/guardian-message profile exists
+OK   agent/guardian-message guardian_event_class valid
+OK   agent/guardian-message risk_class 1
+OK   actions: 
+OK   SPEC-00 §5.1(6) mti_v1 list == registry (10)
+OK   optional_module = fido2-es256/fido2-eddsa under webauthn-fido2
+OK   reserved_optional_module == SPEC-00/SPEC-01 5 slots
+OK   DeviceThresholdPolicy.alg enum + implicit bip340 == registry signature algs
+OK   DeviceKeyCore.alg enum == DeviceThresholdPolicy.alg enum
+OK   bip340 pubkey_bytes 32 == XOnlyPubkey64
+OK   p256 pubkey_bytes 33 == P256Pubkey66
+OK   ed25519 pubkey_bytes 32 == Ed25519Pubkey64
+OK   ssh-ed25519 pubkey_bytes 32 == Ed25519Pubkey64
+OK   fido2-es256 pubkey_bytes 33 == P256Pubkey66
+OK   fido2-eddsa pubkey_bytes 32 == Ed25519Pubkey64
+OK   x25519 pubkey_bytes 32 == X25519Pubkey64
+OK   bip340 sig_bytes 64 (Sig128)
+OK   p256 sig_bytes 64 (Sig128)
+OK   ed25519 sig_bytes 64 (Sig128)
+OK   ssh-ed25519 sig_bytes 64 (Sig128)
+OK   fido2-es256 sig_bytes 64 (Sig128)
+OK   fido2-eddsa sig_bytes 64 (Sig128)
+OK   forbidden_schemes == SPEC-01 9b.2 list (12)
+OK   allowed_schemes ['blossom', 'https', 'ipfs', 'magnet', 'nostr', 'seallink', 'sftp']
+OK   every CIDR cited in SPEC-01 9b.2 (23) is in the registry (38)
+OK   max_uri_length 512 == LocatorUri/HttpsUri/RelayUri maxLength
+OK   DNS suffixes ['.localhost', '.internal', '.local', '.home.arpa', '.corp', '.lan'] == SPEC-01
+OK   opreturn actions 0x01..0x14 contiguous (20)
+OK   magic SLNK
+OK   SLSC sibling prefix hex
+OK   0x06 reserved, no locators
+OK   reserved ranges 0x15..0x1f / 0x20..0x2f match SPEC-02
+OK   loc 0x00: N=34, script 42
+OK   loc 0x01: N=66, script 74
+OK   loc 0x02: N=66, script 74
+OK   loc 0x03: N=66, script 74
+OK   loc 0x04: N=66, script 74
+OK   loc 0x05: N=66, script 74
+OK   0x0b KEY_COMPROMISE_BREAK: payload 42 B (push 0x2a) script 50 B
+OK   SPEC-02 §5.2 0x0b: script 50 N 42 push 0x2a agree
+OK   0x0c NAME_BINDING: payload 70 B (push 0x46) script 78 B
+OK   SPEC-02 §5.2 0x0c: script 78 N 70 push 0x46 agree
+OK   0x13 VOLUNTARY_REBIND: payload 74 B (push 0x4a) script 82 B
+OK   SPEC-02 §5.2 0x13: script 82 N 74 push 0x4a agree
+OK   max relay 83
+OK   SL-WIRE-011 content_addr anchors ['0x04', '0x09', '0x0d', '0x0f', '0x11', '0x12', '0x14']; registry content_addr commitments ['0x04', '0x09', '0x0d', '0x0f', '0x11', '0x12', '0x14']; actions also committing content_addr(seallink-assent/1) per description: ['0x01', '0x02']
+OK   SL-WIRE-011 list == registry content_addr commitments
+OK   artifact schemes ['apple-cdhash-sha256', 'fsverity-sha256', 'git-tree-sha256', 'oci-digest-sha256', 'sha256'] == registry
+OK   custom_scheme_regex == schema pattern
+OK   fsverity fixed_params {'version': 1, 'hash_alg': 'sha256', 'block_size': 4096, 'salt_hex': ''} == schema consts
+OK   target_id_domain reserved
+OK   ServiceTypeStr enumerates ['mail', 'agent-session', 'xmpp', 'blob', 'wallet', 'names', 'compute', 'rental', 'sso']
+OK   custom_namespace_regex == ServiceTypeStr tail
+OK   mail profile exists
+OK   agent-session profile exists
+OK   sso profile exists
+OK   key-roles unique (25)
+OK   Uint64Str regex == [0, 2^64-1] canonical decimal on 5633 samples
+RESULT: NOT-CONFIRMED -- 123 registry parity checks hold

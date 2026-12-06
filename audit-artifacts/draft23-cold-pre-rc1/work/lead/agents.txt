@@ -1,0 +1,11 @@
+# Slice auditor -> agent id (lead bookkeeping; launched 2026-12-06 ~22:15Z)
+A-ndjson-cleanroom        a1e38e84bbf02bb80
+B-runner-contract         a3823591c43488c32
+C-logs-tea-budgets        a4d7977eb486ff38a
+D-chainview-physics       ad447cf0451c43d61
+E-grants-sessions-journal aba5a7c30a6f195ec
+F-identity-origin-contracts adea1929aa2424dc0
+T-names-tier2-artifact    acc4225c5a1bcb430
+G-adr-guide-links         a9df2dd78d4ad0f6e
+H-wire-crypto-registry    a25349004a1ed923e
+R-rc1-gate                a941761ef587687b5

@@ -1,0 +1,12 @@
+G-A1 vector d23-fix12-s3-inert-non-sighash-all-same-block-admit: activation h=749645 (SIGHASH_ALL, link.origin); later clean SIGHASH_ALL '{}' updates at h=[749650]; expected ADMIT_AUTONOMOUS
+G-A1 ADR-021:33 quote present=True; SPEC-04:256 'MAY omit'=True; SPEC-04:62 never-unbinds=True; draft.22 SPEC-04 had 'MUST maintain consistent'=True; ADR line 33 edited in draft.23=False; vector supports=True
+G-A2 ADR-037:31 claims 110 live verdicts; observed-traces.json has 111; README.md:66 says 111: True
+G-A3 ADR-037:30 quote=True; SPEC-02:68 d23 fail-closed>256=True; draft.22 SPEC-02:68 '>255 -> absent_from_utxo'=True; still in d23=False; ADR-037 edited in draft.23=False
+G-D01 decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md:31: new text present=True; old contradicting text present=False -> FIXED
+G-D02 decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:31: new text present=True; old contradicting text present=False -> FIXED
+G-D03 decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md:33: new text present=True; old contradicting text present=False -> FIXED
+G-D04 decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md:32: new text present=True; old contradicting text present=False -> FIXED
+G-D05 decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:35: new text present=True; old contradicting text present=False -> FIXED
+G-D06 decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md:34: new text present=True; old contradicting text present=False -> FIXED
+G-D07 decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md:32: new text present=True; old contradicting text present=False -> FIXED
+RESULT: CONFIRMED 3 current ADR Decision-section contradiction(s): ADR-021:33 link.origin==origin_id on post-activation B_2 updates vs SPEC-04:256 'MAY omit' (D23-FIX-12) + vector d23-fix12-s3 | ADR-037:31 '110 live verdicts' vs evidence 111 | ADR-037:30 absent_from_utxo >255-block reporting vs SPEC-02:68 (d23) CHAIN_UNHEALTHY beyond 256 blocks; draft.22 G-D01..G-D07: 7/7 fixed

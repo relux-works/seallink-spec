@@ -1,0 +1,89 @@
+{
+ "order_9b": [
+  "WIRE_INTEGER",
+  "WIRE_STRING",
+  "WIRE_KEY",
+  "WIRE_SIGNATURE",
+  "WIRE_CONSTRAINT",
+  "CHAIN_SCRIPT_UNSUPPORTED"
+ ],
+ "problems": [],
+ "steps": {
+  "1": [
+   "WIRE_SIZE"
+  ],
+  "10": [
+   "ORIGIN_UNVERIFIED",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "2": [
+   "WIRE_JSON",
+   "WIRE_SIZE",
+   "WIRE_DUPLICATE",
+   "WIRE_VALUE",
+   "WIRE_NUMBER",
+   "WIRE_STRING"
+  ],
+  "3": [
+   "WIRE_DUPLICATE"
+  ],
+  "4": [
+   "WIRE_SIZE",
+   "WIRE_VALUE",
+   "WIRE_NUMBER",
+   "WIRE_STRING"
+  ],
+  "5": [
+   "WIRE_NOT_CANONICAL"
+  ],
+  "6": [
+   "WIRE_MEMBER",
+   "WIRE_TYPE"
+  ],
+  "7": [
+   "WIRE_SIZE"
+  ],
+  "7b": [
+   "ACTION_UNSUPPORTED"
+  ],
+  "8": [
+   "WIRE_MEMBER"
+  ],
+  "9a": [
+   "ACTION_UNSUPPORTED"
+  ],
+  "9b": [
+   "AUTH_CHALLENGE_EXPIRED",
+   "INVOKE_TIME_INVALID",
+   "SESSION_INVALID",
+   "CONTRACT_ASSENT_INVALID",
+   "ORIGIN_UNVERIFIED",
+   "CHAIN_FRAME_INVALID",
+   "TICKET_PROOF_INVALID",
+   "WIRE_STRING",
+   "WIRE_MEMBER",
+   "WIRE_KEY",
+   "WIRE_SIGNATURE",
+   "WIRE_CONSTRAINT",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "9b.1": [
+   "WIRE_INTEGER"
+  ],
+  "9b.2": [
+   "WIRE_STRING"
+  ],
+  "9b.3": [
+   "WIRE_KEY"
+  ],
+  "9b.4": [
+   "WIRE_SIGNATURE"
+  ],
+  "9b.5": [
+   "WIRE_CONSTRAINT"
+  ],
+  "9b.6": [
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ]
+ }
+}

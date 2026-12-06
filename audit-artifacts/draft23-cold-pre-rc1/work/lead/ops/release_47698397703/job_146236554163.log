@@ -1,0 +1,416 @@
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	﻿2026-12-06T20:33:46.2481932Z Current runner version: '2.338.2'
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2508499Z ##[group]Runner Image Provisioner
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2509403Z Hosted Compute Agent
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2510081Z Version: 20261111.635
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2510797Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2511625Z Build Date: 2026-11-11T01:49:01Z
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2512476Z Worker ID: {dda18088-be04-40f3-b9be-4dcab9e21074}
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2513222Z Region: westus2
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2513758Z Cloud: Azure
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2514668Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2516178Z ##[group]Operating System
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2517369Z Ubuntu
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2517934Z 26.04.1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2518444Z LTS
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2519029Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2519598Z ##[group]Runner Image
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2520293Z Image: ubuntu-26.04
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2520897Z Version: 20261129.15.1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2522193Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2523752Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2525090Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2526280Z ##[group]GITHUB_TOKEN Permissions
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2528315Z Contents: read
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2529104Z Metadata: read
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2529712Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2532284Z Secret source: Actions
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2533282Z Cache mode: write
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2534574Z Prepare workflow directory
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2877937Z Prepare all required actions
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.2948941Z Getting action download info
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.6179912Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.7266976Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.8987190Z Complete job name: Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9950442Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9951521Z with:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9951964Z   fetch-depth: 0
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9952451Z   persist-credentials: false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9952991Z   repository: relux-works/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9957326Z   token: ***
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9957789Z   ssh-strict: true
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9958233Z   ssh-user: git
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9958668Z   clean: true
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9959136Z   sparse-checkout-cone-mode: true
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9959679Z   fetch-tags: false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9960129Z   show-progress: true
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9960582Z   lfs: false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9961007Z   submodules: false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9961467Z   set-safe-directory: true
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9961989Z   allow-unsafe-pr-checkout: false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:46.9962827Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3301227Z Syncing repository: relux-works/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3304463Z ##[group]Getting Git version info
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3305724Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3307725Z [command]/usr/bin/git version
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3365078Z git version 2.56.1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3388552Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3407811Z Temporarily overriding HOME='/home/runner/work/_temp/7ec13715-b622-4cd5-8546-0917ee00af57' before making global git config changes
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3410594Z Adding repository directory to the temporary git global config as a safe directory
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3415171Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3511873Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3518363Z ##[group]Initializing the repository
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3527388Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3765776Z hint: Using 'master' as the name for the initial branch. This default branch name
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3767648Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3768661Z hint: to use in all of your new repositories, which will suppress this warning,
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3769441Z hint: call:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3769862Z hint:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3770404Z hint: 	git config --global init.defaultBranch <name>
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3771290Z hint:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3771926Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3772861Z hint: 'development'. The just-created branch can be renamed via this command:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3773627Z hint:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3774383Z hint: 	git branch -m <name>
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3775108Z hint:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3775788Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3782219Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3796380Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3865007Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3866559Z ##[group]Disabling automatic garbage collection
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3869582Z [command]/usr/bin/git config --local gc.auto 0
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3922457Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3923632Z ##[group]Setting up auth
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3927393Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.3980436Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.4523297Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.4561479Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.4840902Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.4880996Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.5155486Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.5195234Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.5196710Z ##[group]Fetching the repository
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:47.5207064Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5022432Z From https://github.com/relux-works/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5024620Z  * [new branch]      audit/draft16-cleanroom-go -> origin/audit/draft16-cleanroom-go
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5027746Z  * [new branch]      audit/draft16-cleanroom-go-claude -> origin/audit/draft16-cleanroom-go-claude
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5030759Z  * [new branch]      audit/draft16-cleanroom-go-codex -> origin/audit/draft16-cleanroom-go-codex
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5034090Z  * [new branch]      audit/draft16-cleanroom-rust -> origin/audit/draft16-cleanroom-rust
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5037411Z  * [new branch]      audit/draft16-cleanroom-rust-agy -> origin/audit/draft16-cleanroom-rust-agy
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5041460Z  * [new branch]      audit/draft16-cleanroom-rust-claude -> origin/audit/draft16-cleanroom-rust-claude
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5045562Z  * [new branch]      audit/draft16-cleanroom-rust-claude2 -> origin/audit/draft16-cleanroom-rust-claude2
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5048961Z  * [new branch]      audit/draft16-cold-generalist -> origin/audit/draft16-cold-generalist
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5051949Z  * [new branch]      audit/draft16-deep-end2end -> origin/audit/draft16-deep-end2end
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5054304Z  * [new branch]      audit/draft16-spec1-crypto -> origin/audit/draft16-spec1-crypto
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5056963Z  * [new branch]      audit/draft16-spec1-crypto-gemini -> origin/audit/draft16-spec1-crypto-gemini
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5060417Z  * [new branch]      audit/draft16-spec2-logs -> origin/audit/draft16-spec2-logs
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5062901Z  * [new branch]      audit/draft16-spec2-logs-gemini -> origin/audit/draft16-spec2-logs-gemini
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5065870Z  * [new branch]      audit/draft16-spec3-auth -> origin/audit/draft16-spec3-auth
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5068492Z  * [new branch]      audit/draft16-spec3-auth-claude -> origin/audit/draft16-spec3-auth-claude
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5071101Z  * [new branch]      audit/draft16-spec4-ledger -> origin/audit/draft16-spec4-ledger
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5073761Z  * [new branch]      audit/draft16-spec4-ledger-claude -> origin/audit/draft16-spec4-ledger-claude
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5076859Z  * [new branch]      audit/draft16-standards-review -> origin/audit/draft16-standards-review
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5079540Z  * [new branch]      audit/draft17-cleanroom-go -> origin/audit/draft17-cleanroom-go
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5081977Z  * [new branch]      audit/draft17-cleanroom-rust -> origin/audit/draft17-cleanroom-rust
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5084766Z  * [new branch]      audit/draft17-cold-generalist -> origin/audit/draft17-cold-generalist
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5087760Z  * [new branch]      audit/draft17-cold-generalist-neon -> origin/audit/draft17-cold-generalist-neon
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5090775Z  * [new branch]      audit/draft17-standards-review -> origin/audit/draft17-standards-review
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5093442Z  * [new branch]      audit/draft18-cleanroom-go -> origin/audit/draft18-cleanroom-go
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5096474Z  * [new branch]      audit/draft18-cleanroom-rust -> origin/audit/draft18-cleanroom-rust
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5099423Z  * [new branch]      audit/draft18-cold-generalist -> origin/audit/draft18-cold-generalist
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5102732Z  * [new branch]      audit/draft18-cold-generalist-92317455 -> origin/audit/draft18-cold-generalist-92317455
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5107762Z  * [new branch]      audit/draft18-cold-generalist-C198E345-BC43-4094-98D9-D4C1AD5EBBB6 -> origin/audit/draft18-cold-generalist-C198E345-BC43-4094-98D9-D4C1AD5EBBB6
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5114163Z  * [new branch]      audit/draft18-cold-generalist-b02be819 -> origin/audit/draft18-cold-generalist-b02be819
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5119607Z  * [new branch]      audit/draft18-targeted-security -> origin/audit/draft18-targeted-security
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5125184Z  * [new branch]      audit/draft18-targeted-security-agy -> origin/audit/draft18-targeted-security-agy
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5129686Z  * [new branch]      audit/draft19-cleanroom-go -> origin/audit/draft19-cleanroom-go
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5133498Z  * [new branch]      audit/draft19-cleanroom-rust -> origin/audit/draft19-cleanroom-rust
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5136535Z  * [new branch]      audit/draft19-cold-generalist -> origin/audit/draft19-cold-generalist
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5140545Z  * [new branch]      audit/draft19-cold-generalist-4ada8464 -> origin/audit/draft19-cold-generalist-4ada8464
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5144616Z  * [new branch]      audit/draft19-cold-generalist-astra-3ca12pdn -> origin/audit/draft19-cold-generalist-astra-3ca12pdn
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5148368Z  * [new branch]      audit/draft19-cold-generalist-neon -> origin/audit/draft19-cold-generalist-neon
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5152910Z  * [new branch]      audit/draft19-targeted-security -> origin/audit/draft19-targeted-security
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5158384Z  * [new branch]      audit/draft19-targeted-security-agy -> origin/audit/draft19-targeted-security-agy
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5164281Z  * [new branch]      audit/draft19-targeted-security-recheck -> origin/audit/draft19-targeted-security-recheck
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5169132Z  * [new branch]      audit/draft20-cleanroom-go -> origin/audit/draft20-cleanroom-go
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5173170Z  * [new branch]      audit/draft20-cleanroom-rust -> origin/audit/draft20-cleanroom-rust
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5177678Z  * [new branch]      audit/draft20-cold-pre-rc1 -> origin/audit/draft20-cold-pre-rc1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5181657Z  * [new branch]      audit/draft20-cold-pre-rc1-4ada8464 -> origin/audit/draft20-cold-pre-rc1-4ada8464
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5184917Z  * [new branch]      audit/draft20-standards-review -> origin/audit/draft20-standards-review
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5188609Z  * [new branch]      audit/draft20-targeted-security -> origin/audit/draft20-targeted-security
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5191756Z  * [new branch]      audit/draft21-cleanroom-go -> origin/audit/draft21-cleanroom-go
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5194639Z  * [new branch]      audit/draft21-cleanroom-rust -> origin/audit/draft21-cleanroom-rust
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5197176Z  * [new branch]      audit/draft21-cold-pre-rc1 -> origin/audit/draft21-cold-pre-rc1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5199818Z  * [new branch]      audit/draft21-cold-pre-rc1-c86688 -> origin/audit/draft21-cold-pre-rc1-c86688
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5202648Z  * [new branch]      audit/draft21-targeted-security -> origin/audit/draft21-targeted-security
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5205534Z  * [new branch]      audit/draft22-cleanroom-go -> origin/audit/draft22-cleanroom-go
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5208005Z  * [new branch]      audit/draft22-cleanroom-rust -> origin/audit/draft22-cleanroom-rust
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5210464Z  * [new branch]      audit/draft22-cold-pre-rc1 -> origin/audit/draft22-cold-pre-rc1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5213144Z  * [new branch]      audit/draft22-cold-pre-rc1-850ae70a -> origin/audit/draft22-cold-pre-rc1-850ae70a
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5216279Z  * [new branch]      audit/draft22-cold-pre-rc1-astra -> origin/audit/draft22-cold-pre-rc1-astra
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5218923Z  * [new branch]      audit/draft22-cold-redteam -> origin/audit/draft22-cold-redteam
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5221510Z  * [new branch]      audit/draft22-targeted-security -> origin/audit/draft22-targeted-security
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5224783Z  * [new branch]      claude/draft6-blocker-candidate-vectors -> origin/claude/draft6-blocker-candidate-vectors
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5228362Z  * [new branch]      claude/draft7-blocker-candidate-vectors -> origin/claude/draft7-blocker-candidate-vectors
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5231155Z  * [new branch]      draft16-audit-unsigned -> origin/draft16-audit-unsigned
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5233200Z  * [new branch]      draft22/pre-rc1        -> origin/draft22/pre-rc1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5235343Z  * [new branch]      draft23/pre-rc1        -> origin/draft23/pre-rc1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5237105Z  * [new branch]      main                   -> origin/main
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5238703Z  * [new tag]         v1.0.0-draft.1         -> v1.0.0-draft.1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5240352Z  * [new tag]         v1.0.0-draft.10        -> v1.0.0-draft.10
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5241970Z  * [new tag]         v1.0.0-draft.11        -> v1.0.0-draft.11
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5243589Z  * [new tag]         v1.0.0-draft.12        -> v1.0.0-draft.12
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5245407Z  * [new tag]         v1.0.0-draft.13        -> v1.0.0-draft.13
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5247054Z  * [new tag]         v1.0.0-draft.14        -> v1.0.0-draft.14
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5248817Z  * [new tag]         v1.0.0-draft.15        -> v1.0.0-draft.15
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5250564Z  * [new tag]         v1.0.0-draft.16        -> v1.0.0-draft.16
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5252197Z  * [new tag]         v1.0.0-draft.17        -> v1.0.0-draft.17
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5254141Z  * [new tag]         v1.0.0-draft.18        -> v1.0.0-draft.18
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5255811Z  * [new tag]         v1.0.0-draft.19        -> v1.0.0-draft.19
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5257529Z  * [new tag]         v1.0.0-draft.2         -> v1.0.0-draft.2
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5260106Z  * [new tag]         v1.0.0-draft.20        -> v1.0.0-draft.20
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5262540Z  * [new tag]         v1.0.0-draft.21        -> v1.0.0-draft.21
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5265594Z  * [new tag]         v1.0.0-draft.22        -> v1.0.0-draft.22
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5268394Z  * [new tag]         v1.0.0-draft.23        -> v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5271420Z  * [new tag]         v1.0.0-draft.3         -> v1.0.0-draft.3
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5274393Z  * [new tag]         v1.0.0-draft.4         -> v1.0.0-draft.4
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5277032Z  * [new tag]         v1.0.0-draft.5         -> v1.0.0-draft.5
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5279555Z  * [new tag]         v1.0.0-draft.6         -> v1.0.0-draft.6
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5281987Z  * [new tag]         v1.0.0-draft.7         -> v1.0.0-draft.7
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5283613Z  * [new tag]         v1.0.0-draft.8         -> v1.0.0-draft.8
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5285472Z  * [new tag]         v1.0.0-draft.9         -> v1.0.0-draft.9
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5289679Z [command]/usr/bin/git tag --list v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5291125Z v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5293522Z [command]/usr/bin/git rev-parse refs/tags/v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5295320Z d750960bd4acf0d7b05a84d4cec09d95024faff6
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5299919Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +945e99c2f0dc4c0b10bc331a743aeabff2cf267f:refs/tags/v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5303371Z From https://github.com/relux-works/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5305739Z  t [tag update]      945e99c2f0dc4c0b10bc331a743aeabff2cf267f -> v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5309222Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5311179Z ##[group]Determining the checkout info
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5313061Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5314950Z [command]/usr/bin/git sparse-checkout disable
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5323055Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5353618Z ##[group]Checking out the ref
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.5356551Z [command]/usr/bin/git checkout --progress --force refs/tags/v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8134348Z Note: switching to 'refs/tags/v1.0.0-draft.23'.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8135811Z 
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8136369Z You are in 'detached HEAD' state. You can look around, make experimental
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8137416Z changes and commit them, and you can discard any commits you make in this
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8138805Z state without impacting any branches by switching back to a branch.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8139390Z 
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8139789Z If you want to create a new branch to retain commits you create, you may
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8140708Z do so (now or later) by using -c with the switch command. Example:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8141082Z 
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8141240Z   git switch -c <new-branch-name>
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8141473Z 
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8141640Z Or undo this operation with:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8141847Z 
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8141969Z   git switch -
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8142149Z 
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8142453Z Turn off this advice by setting config variable advice.detachedHead to false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8142814Z 
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8143166Z HEAD is now at 945e99c SealLink v1.0.0-draft.23: Final Pre-v1.0.0-rc1 Surgical Patch (D23-FIX-01..20)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8156753Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8214576Z [command]/usr/bin/git log -1 --format=%H
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8241914Z 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8252179Z ##[group]Removing auth
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8256753Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8287796Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8563297Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8589198Z http.https://github.com/.extraheader
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8598002Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8633321Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8905113Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.8935739Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9195528Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9502288Z ##[group]Run git fetch --no-tags origin main
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9502826Z ^[[36;1mgit fetch --no-tags origin main^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9503246Z ^[[36;1mmkdir -p "${RUNNER_TEMP}/trusted/tools"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9504592Z ^[[36;1mfor f in speclint.py verify_rc1_gate.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9505512Z ^[[36;1m  git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9505979Z ^[[36;1mdone^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9506423Z ^[[36;1mgit show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9507151Z ^[[36;1mgit show origin/main:tools/requirements-ci.txt > "${RUNNER_TEMP}/requirements-ci.txt"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9544775Z shell: /usr/bin/bash -e {0}
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:53.9545140Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1524967Z From https://github.com/relux-works/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1525853Z  * branch            main       -> FETCH_HEAD
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1923647Z ##[group]Run if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]]; then
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1924455Z ^[[36;1mif [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]]; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1924952Z ^[[36;1m  echo "ERROR: invalid release tag name '${TAG}'" >&2^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1925354Z ^[[36;1m  exit 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1925618Z ^[[36;1mfi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1926031Z ^[[36;1mgit fetch --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}" --force^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1926690Z ^[[36;1mgit -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${TAG}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1927504Z ^[[36;1m# D19-FIX-19 (R184 H-1): Block tag-name replay spoof by asserting signed tag object's embedded `tag` header == TAG!^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1928289Z ^[[36;1mEMBEDDED_TAG=$(git cat-file tag "refs/tags/${TAG}" | sed -n 's/^tag //p' | head -n 1)^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1928842Z ^[[36;1mif [[ "${EMBEDDED_TAG}" != "${TAG}" ]]; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1929416Z ^[[36;1m  echo "ERROR: tag-name replay mismatch (embedded='${EMBEDDED_TAG}', ref='${TAG}')" >&2^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1929917Z ^[[36;1m  exit 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1930171Z ^[[36;1mfi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1930538Z ^[[36;1mTAG_COMMIT=$(git rev-parse --verify "refs/tags/${TAG}^{commit}")^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1931254Z ^[[36;1m# D23-FIX-18 (R22-5 H-11 / CAA-1 Trap #4): Enforce tagged commit ancestry on origin/main BEFORE executing any code!^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1931973Z ^[[36;1mif ! git merge-base --is-ancestor "${TAG_COMMIT}" origin/main; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1932609Z ^[[36;1m  echo "ERROR: tagged commit ${TAG_COMMIT} (${TAG}) is not an ancestor of origin/main" >&2^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1933125Z ^[[36;1m  exit 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1933380Z ^[[36;1mfi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1933667Z ^[[36;1mgit checkout --detach "${TAG_COMMIT}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1934253Z ^[[36;1mif [[ "$(git rev-parse HEAD)" != "${TAG_COMMIT}" ]]; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1934784Z ^[[36;1m  echo "ERROR: HEAD does not match verified tag commit ${TAG_COMMIT}" >&2^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1935232Z ^[[36;1m  exit 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1935485Z ^[[36;1mfi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1936114Z ^[[36;1m# Link read-only data directories (never tools/) alongside origin/main trusted scripts so Path(__file__).parent.parent resolves tagged data^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1936944Z ^[[36;1mfor d in registry schemas conformance vectors spec profiles; do^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1937449Z ^[[36;1m  ln -sfn "$PWD/${d}" "${RUNNER_TEMP}/trusted/${d}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1937824Z ^[[36;1mdone^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1938451Z ^[[36;1m# D19-FIX-19 + D22-FIX-14: Enforce Tag <-> Protocol-Version <-> all schemas/*.schema.json & conformance/schemas/*.schema.json $id URL equality!^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1939360Z ^[[36;1mBARE_VER="${TAG#v}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1939709Z ^[[36;1mpython3 -I - "${TAG}" "${BARE_VER}" <<'PY'^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1940091Z ^[[36;1mimport json, pathlib, re, sys^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1940467Z ^[[36;1mtag, bare = sys.argv[1], sys.argv[2]^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1940903Z ^[[36;1mfor sf in sorted(pathlib.Path("spec").glob("SPEC-*.md")):^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1941484Z ^[[36;1m    m = re.search(r"^- \*\*Version:\*\*\s*`([^`]+)`", sf.read_text(encoding="utf-8"), re.MULTILINE)^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1941998Z ^[[36;1m    if not m or m.group(1) != bare:^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1942522Z ^[[36;1m        raise SystemExit(f"ERROR: {sf} Version={m.group(1) if m else None!r} != tag {bare!r}")^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1943032Z ^[[36;1mtotal_sch = 0^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1943429Z ^[[36;1mfor sch in sorted(pathlib.Path("schemas").glob("*.schema.json")):^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1944069Z ^[[36;1m    doc = json.loads(sch.read_text(encoding="utf-8"))^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1944609Z ^[[36;1m    exp = f"https://seallink.org/releases/{tag}/schemas/{sch.name}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1945059Z ^[[36;1m    if doc.get("$id") != exp:^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1945501Z ^[[36;1m        raise SystemExit(f"ERROR: {sch} $id={doc.get('$id')!r} != {exp!r}")^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1946124Z ^[[36;1m    total_sch += 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1946612Z ^[[36;1mfor csch in sorted(pathlib.Path("conformance/schemas").glob("*.schema.json")):^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1947190Z ^[[36;1m    cdoc = json.loads(csch.read_text(encoding="utf-8"))^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1947758Z ^[[36;1m    exp_c = f"https://seallink.org/releases/{tag}/conformance/schemas/{csch.name}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1948269Z ^[[36;1m    if cdoc.get("$id") != exp_c:^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1948726Z ^[[36;1m        raise SystemExit(f"ERROR: {csch} $id={cdoc.get('$id')!r} != {exp_c!r}")^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1949185Z ^[[36;1m    total_sch += 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1949614Z ^[[36;1mprint(f"OK: Tag {tag} matches all specs and {total_sch} schema $id URLs.")^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1950073Z ^[[36;1mPY^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1950406Z ^[[36;1mecho "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1986299Z shell: /usr/bin/bash -e {0}
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1986783Z env:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1987206Z   TAG: v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.1987683Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3771667Z From https://github.com/relux-works/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3772840Z  t [tag update]      v1.0.0-draft.23 -> v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3907181Z Good "git" signature for ivan@relux.works with ED25519 key SHA256:3swSgS2fvB5Powqco8FjJRIlfqDoMyhPjcQXU5FFxjs
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3908836Z object 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3909432Z type commit
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3909767Z tag v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3910295Z tagger Ivan Oparin <ivan@relux.works> 1796589211 +0400
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3910714Z 
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.3911323Z SealLink Protocol Specification v1.0.0-draft.23 (Final Pre-v1.0.0-rc1 Surgical Patch: D23-FIX-01..20)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.6903623Z HEAD is now at 945e99c SealLink v1.0.0-draft.23: Final Pre-v1.0.0-rc1 Surgical Patch (D23-FIX-01..20)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7366031Z OK: Tag v1.0.0-draft.23 matches all specs and 17 schema $id URLs.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7527244Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7527678Z with:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7527898Z   python-version: 3.12
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7528142Z   check-latest: false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7530667Z   token: ***
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7530895Z   update-environment: true
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7531140Z   allow-prereleases: false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7531370Z   freethreaded: false
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.7531588Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.8939882Z ##[group]Installed versions
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9079074Z (node:2990) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9080759Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9081533Z Successfully set up CPython (3.12.16)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9082336Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9201694Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9202607Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9255404Z shell: /usr/bin/bash -e {0}
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9255666Z env:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9255942Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9256422Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9256869Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9257268Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9257676Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9258088Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:54.9258416Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0971355Z ##[group]Run SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0972602Z ^[[36;1mSEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0973732Z ^[[36;1mSEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --vectors-only --emit-ndjson "${RUNNER_TEMP}/sl-rel-vo.ndjson"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0974935Z ^[[36;1mcmp -s "${RUNNER_TEMP}/sl-rel-py.ndjson" "${RUNNER_TEMP}/sl-rel-vo.ndjson"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0975396Z ^[[36;1mrm -f "${RUNNER_TEMP}/sl-rel-vo.ndjson"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0975774Z ^[[36;1mif [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$ ]]; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0976370Z ^[[36;1m  git show origin/main:conformance/implementer-signers > "${RUNNER_TEMP}/implementer-signers"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0976854Z ^[[36;1m  PROMO_ARGS=()^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0977134Z ^[[36;1m  if [[ "${TAG}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0977538Z ^[[36;1m    git fetch --no-tags origin 'refs/tags/*:refs/tags/*' --force^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0978209Z ^[[36;1m    RC_TAG=$(git -c versionsort.suffix=- tag --list "${TAG}-rc*" --sort=-v:refname | grep -E "^${TAG//./\\.}-rc\.?[0-9]+$" | head -n 1 || true)^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0978796Z ^[[36;1m    if [[ -z "${RC_TAG}" ]]; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0979367Z ^[[36;1m      echo "ERROR: final release ${TAG} requires a prior SSH-signed ${TAG}-rc* tag for promotion verification (D23-FIX-18)." >&2^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0979961Z ^[[36;1m      exit 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0980177Z ^[[36;1m    fi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0980584Z ^[[36;1m    git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${RC_TAG}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0981234Z ^[[36;1m    RC_EMBEDDED=$(git cat-file tag "refs/tags/${RC_TAG}" | sed -n 's/^tag //p' | head -n 1)^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0981716Z ^[[36;1m    if [[ "${RC_EMBEDDED}" != "${RC_TAG}" ]]; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0982209Z ^[[36;1m      echo "ERROR: RC tag-name replay mismatch (embedded='${RC_EMBEDDED}', ref='${RC_TAG}')" >&2^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0982660Z ^[[36;1m      exit 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0982873Z ^[[36;1m    fi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0983180Z ^[[36;1m    RC_COMMIT=$(git rev-parse --verify "refs/tags/${RC_TAG}^{commit}")^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0983654Z ^[[36;1m    if ! git merge-base --is-ancestor "${RC_COMMIT}" origin/main; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0984391Z ^[[36;1m      echo "ERROR: promoted RC commit ${RC_COMMIT} (${RC_TAG}) is not an ancestor of origin/main" >&2^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0984850Z ^[[36;1m      exit 1^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0985058Z ^[[36;1m    fi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0985281Z ^[[36;1m    rm -rf "${RUNNER_TEMP}/promoted_rc"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0985886Z ^[[36;1m    git worktree add --detach "${RUNNER_TEMP}/promoted_rc" "${RC_COMMIT}"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0986471Z ^[[36;1m    PROMO_ARGS=(--promoted-from "${RUNNER_TEMP}/promoted_rc" --promoted-from-tag "${RC_TAG}")^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0986914Z ^[[36;1m  fi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0987209Z ^[[36;1m  python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0987571Z ^[[36;1m    --tag "${TAG}" \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0987859Z ^[[36;1m    --ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson" \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0988169Z ^[[36;1m    --root . \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0988493Z ^[[36;1m    --implementer-signers "${RUNNER_TEMP}/implementer-signers" \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0988927Z ^[[36;1m    --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS" \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0989286Z ^[[36;1m    --require-explicit-signers \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0989583Z ^[[36;1m    ${PROMO_ARGS[@]+"${PROMO_ARGS[@]}"}^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0989903Z ^[[36;1m  if [[ -d "${RUNNER_TEMP}/promoted_rc" ]]; then^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0990446Z ^[[36;1m    git worktree remove --force "${RUNNER_TEMP}/promoted_rc"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0990790Z ^[[36;1m  fi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0990974Z ^[[36;1melse^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0991255Z ^[[36;1m  python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0991614Z ^[[36;1m    --skip-if-draft \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0991878Z ^[[36;1m    --tag "${TAG}" \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0992161Z ^[[36;1m    --ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson" \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0992463Z ^[[36;1m    --root . \^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0992746Z ^[[36;1m    --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0993060Z ^[[36;1mfi^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.0993288Z ^[[36;1mrm -f "${RUNNER_TEMP}/sl-rel-py.ndjson"^[[0m
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1026887Z shell: /usr/bin/bash -e {0}
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1027142Z env:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1027415Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1027875Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1028325Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1028708Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1029092Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1029479Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1029810Z   TAG: v1.0.0-draft.23
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:33:57.1030028Z ##[endgroup]
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:38:11.4856577Z seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:38:11.4858892Z seallink_verifier self_test PASS (27 Wave-2/4/6/D22/D23 regression & mutation-audit suites: D18 + D19 + D20 + D21 + D22 + D23-FIX-01..12)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:38:11.4861824Z SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, 10/10 verifier mutations killed, 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> /home/runner/work/_temp/sl-rel-py.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:38:11.4864379Z PASS: 0 errors.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.5382771Z SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, verifier meta-mutations skipped (--vectors-only), 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> /home/runner/work/_temp/sl-rel-vo.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.5385756Z PASS: 0 errors.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.6261408Z Draft tag v1.0.0-draft.23: non-draft RC/Final dual-implementation gate skipped (--skip-if-draft).
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.6461126Z Post job cleanup.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.7680930Z (node:3268) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.7681785Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.7850773Z Post job cleanup.
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.8784309Z [command]/usr/bin/git version
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.8831241Z git version 2.56.1
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.8875805Z Temporarily overriding HOME='/home/runner/work/_temp/ea66c6ba-2ddc-4f3e-be6f-01765328d745' before making global git config changes
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.8877182Z Adding repository directory to the temporary git global config as a safe directory
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.8881318Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.8923275Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.8985138Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.9304517Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.9335889Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.9814991Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:40.9832731Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:41.0315988Z Evaluate and set job outputs
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:41.0321675Z Set output 'tag_commit'
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:41.0323504Z Cleaning up orphan processes
+Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate	UNKNOWN STEP	2026-12-06T20:41:41.0791438Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

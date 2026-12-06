@@ -1,0 +1,10 @@
+C0-honest                    exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go-cleanroom@seallink.invalid, rust=r
+C1-plain-one-key             exit=1 :: ERROR: Go and Rust clean-room attestations MUST be signed by distinct SSH public keys (D23-FIX-16)
+C2-plain-release-key         exit=1 :: ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS
+A1-ed25519+sk-alias          exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go-cleanroom@seallink.invalid, rust=r
+A2-two-sk-aliases            exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go-cleanroom@seallink.invalid, rust=r
+A3-release-key-sk-alias      exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go-cleanroom@seallink.invalid, rust=r
+ssh-keygen -Y verify (sk alias, flags=0x01): exit=0 :: Good "seallink-rc-attestation-v1" signature for rust-cleanroom@seallink.invalid with ED25519-SK key SHA256:IzqTph8gs8sEqrcsRL0wEnaZBEYgw1x71DJf95dxD5M
+same Ed25519 point: ssh-ed25519 SHA256:gx1VmDbx6y4ffnun7SQR7gZDQK2/iNMkftmIWlrgPjw / sk SHA256:IzqTph8gs8sEqrcsRL0wEnaZBEYgw1x71DJf95dxD5M
+RESULT: CONFIRMED -- gate exits 0 when ONE Ed25519 private key signs go+rust as ssh-ed25519 + sk-ssh-ed25519 (or two sk application strings) and when the release key signs rust via its sk encoding; plain-key controls fail closed
+exit=0

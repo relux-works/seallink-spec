@@ -1,0 +1,170 @@
+Mutation Audit (ref / boundary)	UNKNOWN STEP	﻿2026-12-06T20:33:21.5108981Z Current runner version: '2.338.2'
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5137248Z ##[group]Runner Image Provisioner
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5138632Z Hosted Compute Agent
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5139331Z Version: 20261111.635
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5140257Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5141215Z Build Date: 2026-11-11T01:49:01Z
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5142207Z Worker ID: {c9a0a660-179a-4456-8521-1059dcb77b41}
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5143085Z Region: eastus
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5143745Z Cloud: Azure
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5144528Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5147103Z ##[group]Operating System
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5148780Z Ubuntu
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5149711Z 26.04.1
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5150628Z LTS
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5151617Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5152554Z ##[group]Runner Image
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5153794Z Image: ubuntu-26.04
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5154796Z Version: 20261129.15.1
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5157271Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5158874Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5160084Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5161187Z ##[group]GITHUB_TOKEN Permissions
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5163462Z Contents: read
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5164073Z Metadata: read
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5164652Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5167176Z Secret source: Actions
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5168120Z Cache mode: write
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5169163Z Prepare workflow directory
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5641962Z Prepare all required actions
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.5750448Z Getting action download info
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.7461635Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:21.8458638Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.0569804Z Complete job name: Mutation Audit (ref / boundary)
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1447763Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1448831Z with:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1449278Z   persist-credentials: false
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1449826Z   repository: relux-works/seallink-spec
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1453638Z   token: ***
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1454081Z   ssh-strict: true
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1454519Z   ssh-user: git
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1454944Z   clean: true
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1455390Z   sparse-checkout-cone-mode: true
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1456080Z   fetch-depth: 1
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1456520Z   fetch-tags: false
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1456970Z   show-progress: true
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1457418Z   lfs: false
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1457836Z   submodules: false
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1458289Z   set-safe-directory: true
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1458793Z   allow-unsafe-pr-checkout: false
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.1459834Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4553336Z Syncing repository: relux-works/seallink-spec
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4556573Z ##[group]Getting Git version info
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4558153Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4560622Z [command]/usr/bin/git version
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4561984Z git version 2.56.1
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4578197Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4592917Z Temporarily overriding HOME='/home/runner/work/_temp/923bed76-3a94-427a-b836-24d3983d9061' before making global git config changes
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4594608Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4598104Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4687363Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4688979Z ##[group]Initializing the repository
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4707314Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4822816Z hint: Using 'master' as the name for the initial branch. This default branch name
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4825389Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4827274Z hint: to use in all of your new repositories, which will suppress this warning,
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4828131Z hint: call:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4828581Z hint:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4829155Z hint: 	git config --global init.defaultBranch <name>
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4829825Z hint:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4830455Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4831487Z hint: 'development'. The just-created branch can be renamed via this command:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4832269Z hint:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4832733Z hint: 	git branch -m <name>
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4833250Z hint:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4834301Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4855808Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4878844Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4979725Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.4981816Z ##[group]Disabling automatic garbage collection
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.5004234Z [command]/usr/bin/git config --local gc.auto 0
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.5058163Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.5060056Z ##[group]Setting up auth
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.5066733Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.5109355Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.5810017Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.5847441Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.6138285Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.6180390Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.6469514Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.6509964Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.6511740Z ##[group]Fetching the repository
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:22.6522209Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +945e99c2f0dc4c0b10bc331a743aeabff2cf267f:refs/remotes/origin/main
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2614245Z From https://github.com/relux-works/seallink-spec
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2618114Z  * [new ref]         945e99c2f0dc4c0b10bc331a743aeabff2cf267f -> origin/main
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2623806Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2626513Z ##[group]Determining the checkout info
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2629114Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2630733Z [command]/usr/bin/git sparse-checkout disable
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2687306Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2724717Z ##[group]Checking out the ref
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.2728042Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5512112Z Switched to a new branch 'main'
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5519063Z branch 'main' set up to track 'origin/main'.
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5530304Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5585367Z [command]/usr/bin/git log -1 --format=%H
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5614191Z 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5628794Z ##[group]Removing auth
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5629346Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5664902Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5948130Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5971589Z http.https://github.com/.extraheader
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.5979885Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6010997Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6283286Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6317295Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6586946Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6873049Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6873514Z with:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6873728Z   python-version: 3.12
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6873966Z   check-latest: false
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6876737Z   token: ***
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6876982Z   update-environment: true
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6877264Z   allow-prereleases: false
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6877494Z   freethreaded: false
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.6877709Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.8261762Z ##[group]Installed versions
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9027022Z (node:2504) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9028274Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9029667Z Successfully set up CPython (3.12.16)
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9030744Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9362893Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9364072Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9512756Z shell: /usr/bin/bash -e {0}
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9513187Z env:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9513624Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9514365Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9515090Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9515715Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9516523Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9517068Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:25.9517473Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3337763Z ##[group]Run python3 -I tools/mutation_audit.py --target "ref" --mode "boundary" --strict-semantic --min-kill-pct 100
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3338633Z ^[[36;1mpython3 -I tools/mutation_audit.py --target "ref" --mode "boundary" --strict-semantic --min-kill-pct 100^[[0m
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3373843Z shell: /usr/bin/bash -e {0}
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3374094Z env:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3374361Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3374805Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3375251Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3375635Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3376283Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3376700Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:33:30.3377036Z ##[endgroup]
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:42.1937661Z Mutation audit [target=ref, mode=boundary, strict_semantic=True, vectors_only=False] complete in 598.1s (4 workers): 322/322 killed (100.0%) | semantic_fail=322, exception=0, timeout=0, not_killed=0.
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.0484897Z Post job cleanup.
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.1689741Z (node:3135) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.1690625Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.1877975Z Post job cleanup.
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.2808924Z [command]/usr/bin/git version
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.2854346Z git version 2.56.1
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.2897780Z Temporarily overriding HOME='/home/runner/work/_temp/c99a1101-2475-415f-9e8e-a0082667b7b5' before making global git config changes
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.2899200Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.2904029Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.2947036Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.2986416Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.3329423Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.3372445Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.3717495Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.3781369Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.4242593Z Cleaning up orphan processes
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-06T20:47:43.4645099Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

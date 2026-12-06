@@ -1,0 +1,2861 @@
+{
+ "cited_counts": {
+  "ACTION_UNSUPPORTED": 26,
+  "ARTIFACT_POLICY_DENIED": 17,
+  "AUTH_CHALLENGE_EXPIRED": 6,
+  "AUTH_CHALLENGE_INVALID": 15,
+  "AUTH_KEY_UNPINNED": 9,
+  "CHAIN_CLOCK_ERROR": 19,
+  "CHAIN_DEPTH_INSUFFICIENT": 15,
+  "CHAIN_FRAME_INVALID": 60,
+  "CHAIN_MISMATCH": 41,
+  "CHAIN_NODE_DISAGREEMENT": 14,
+  "CHAIN_OBSERVATION_VOID": 15,
+  "CHAIN_RECENCY_INVALID": 9,
+  "CHAIN_SCRIPT_UNSUPPORTED": 26,
+  "CHAIN_TIP_STALE": 15,
+  "CHAIN_TX_CONSTRUCTION": 21,
+  "CHAIN_UNHEALTHY": 24,
+  "CONTRACT_ASSENT_INVALID": 12,
+  "CONTRACT_CONFIG_MISMATCH": 12,
+  "CONTRACT_ID_MISMATCH": 6,
+  "CONTRACT_NOT_PRESENTED": 6,
+  "CONTRACT_SEAL_MISSING": 7,
+  "CONTRACT_TERMS_MISMATCH": 13,
+  "CRED_ANCHOR_MISSING": 8,
+  "CRED_ISSUER_CLOSED": 47,
+  "CRED_REVOKED_FOR_CAUSE": 12,
+  "CRED_WINDOW_CLOSED": 5,
+  "DEVICE_UNAUTHORIZED": 43,
+  "FEDERATION_POLICY_DENIED": 16,
+  "GRANT_CHILD_WIDER": 14,
+  "GRANT_CLOSED": 12,
+  "GRANT_CONTRACT_REQUIRED": 7,
+  "GRANT_EXECUTOR_MISMATCH": 11,
+  "GRANT_EXECUTOR_REF_FORBIDDEN": 5,
+  "GRANT_NOT_DELEGABLE": 6,
+  "GRANT_ROW_INVALID": 5,
+  "GRANT_ROW_STOPPED": 9,
+  "GRANT_SEAL_REQUIRED": 6,
+  "GRANT_TARGET_UNAUTHORIZED": 14,
+  "GRANT_TEXT_FORBIDDEN": 14,
+  "GRANT_WINDOW_CLOSED": 17,
+  "GUARDIAN_INACTIVE": 23,
+  "GUARDIAN_QUORUM_UNMET": 19,
+  "GUARDIAN_TIME_BOUNDARY": 8,
+  "GUARDIAN_TRANSFER_PENDING": 9,
+  "INVOKE_ACTION_DENIED": 6,
+  "INVOKE_CONSTRAINT_FAILED": 14,
+  "INVOKE_REPLAY": 30,
+  "INVOKE_TIME_INVALID": 13,
+  "JOURNAL_FENCED": 21,
+  "JOURNAL_LOST": 36,
+  "LOG_COMPROMISED": 51,
+  "LOG_ENTRY_REVOKED": 17,
+  "MANIFEST_MISMATCH": 20,
+  "MANIFEST_ROLLBACK": 14,
+  "MANIFEST_UNAVAILABLE": 12,
+  "NAME_EXPIRED": 11,
+  "NAME_HISTORY_UNAVAILABLE": 16,
+  "NAME_NOT_FOUND": 9,
+  "NAME_OWNER_MISMATCH": 23,
+  "NAME_ROLE_CHANGED": 19,
+  "NAME_VALUE_INVALID": 13,
+  "NAME_WRITER_UNVERIFIED": 9,
+  "NOTARY_REQUIRED": 6,
+  "ORIGIN_BINDING_INVALID": 20,
+  "ORIGIN_STATUS_INCOMPLETE": 56,
+  "ORIGIN_UNVERIFIED": 43,
+  "QUOTA_CLOCK_REGRESSION": 7,
+  "QUOTA_EXCEEDED": 30,
+  "RECOVERY_FORBIDDEN": 9,
+  "SEAL_SPENT": 71,
+  "SEAL_UNAVAILABLE": 17,
+  "SERVICE_MIGRATION_INVALID": 15,
+  "SERVICE_PROVIDER_UNBOUND": 12,
+  "SESSION_INVALID": 29,
+  "SUBJECT_ENDED": 26,
+  "TICKET_PROOF_INVALID": 46,
+  "WARD_AUTONOMOUS_FORBIDDEN": 26,
+  "WIRE_CONSTRAINT": 15,
+  "WIRE_DUPLICATE": 12,
+  "WIRE_INTEGER": 20,
+  "WIRE_JSON": 7,
+  "WIRE_KEY": 15,
+  "WIRE_MEMBER": 75,
+  "WIRE_NOT_CANONICAL": 6,
+  "WIRE_NUMBER": 9,
+  "WIRE_SIGNATURE": 73,
+  "WIRE_SIZE": 12,
+  "WIRE_STRING": 26,
+  "WIRE_TYPE": 15,
+  "WIRE_VALUE": 7
+ },
+ "never_cited": [],
+ "registered": [
+  "WIRE_SIZE",
+  "WIRE_JSON",
+  "WIRE_DUPLICATE",
+  "WIRE_VALUE",
+  "WIRE_NUMBER",
+  "WIRE_INTEGER",
+  "WIRE_STRING",
+  "WIRE_NOT_CANONICAL",
+  "WIRE_TYPE",
+  "WIRE_MEMBER",
+  "WIRE_KEY",
+  "WIRE_SIGNATURE",
+  "WIRE_CONSTRAINT",
+  "CHAIN_MISMATCH",
+  "CHAIN_UNHEALTHY",
+  "CHAIN_NODE_DISAGREEMENT",
+  "CHAIN_CLOCK_ERROR",
+  "CHAIN_TIP_STALE",
+  "CHAIN_OBSERVATION_VOID",
+  "CHAIN_SCRIPT_UNSUPPORTED",
+  "CHAIN_TX_CONSTRUCTION",
+  "CHAIN_FRAME_INVALID",
+  "CHAIN_DEPTH_INSUFFICIENT",
+  "CHAIN_RECENCY_INVALID",
+  "SEAL_UNAVAILABLE",
+  "SEAL_SPENT",
+  "NAME_NOT_FOUND",
+  "NAME_EXPIRED",
+  "NAME_OWNER_MISMATCH",
+  "NAME_WRITER_UNVERIFIED",
+  "NAME_HISTORY_UNAVAILABLE",
+  "NAME_VALUE_INVALID",
+  "NAME_ROLE_CHANGED",
+  "MANIFEST_UNAVAILABLE",
+  "MANIFEST_MISMATCH",
+  "MANIFEST_ROLLBACK",
+  "AUTH_CHALLENGE_EXPIRED",
+  "AUTH_CHALLENGE_INVALID",
+  "AUTH_KEY_UNPINNED",
+  "DEVICE_UNAUTHORIZED",
+  "ORIGIN_UNVERIFIED",
+  "ORIGIN_BINDING_INVALID",
+  "ORIGIN_STATUS_INCOMPLETE",
+  "WARD_AUTONOMOUS_FORBIDDEN",
+  "GUARDIAN_INACTIVE",
+  "GUARDIAN_QUORUM_UNMET",
+  "GUARDIAN_TRANSFER_PENDING",
+  "GUARDIAN_TIME_BOUNDARY",
+  "SUBJECT_ENDED",
+  "RECOVERY_FORBIDDEN",
+  "CONTRACT_NOT_PRESENTED",
+  "CONTRACT_ID_MISMATCH",
+  "CONTRACT_ASSENT_INVALID",
+  "CONTRACT_SEAL_MISSING",
+  "CONTRACT_TERMS_MISMATCH",
+  "CONTRACT_CONFIG_MISMATCH",
+  "CRED_ANCHOR_MISSING",
+  "CRED_ISSUER_CLOSED",
+  "CRED_WINDOW_CLOSED",
+  "CRED_REVOKED_FOR_CAUSE",
+  "LOG_ENTRY_REVOKED",
+  "NOTARY_REQUIRED",
+  "LOG_COMPROMISED",
+  "TICKET_PROOF_INVALID",
+  "ARTIFACT_POLICY_DENIED",
+  "GRANT_CLOSED",
+  "GRANT_WINDOW_CLOSED",
+  "GRANT_SEAL_REQUIRED",
+  "GRANT_EXECUTOR_MISMATCH",
+  "GRANT_EXECUTOR_REF_FORBIDDEN",
+  "GRANT_TARGET_UNAUTHORIZED",
+  "GRANT_CONTRACT_REQUIRED",
+  "GRANT_TEXT_FORBIDDEN",
+  "GRANT_NOT_DELEGABLE",
+  "GRANT_CHILD_WIDER",
+  "GRANT_ROW_INVALID",
+  "GRANT_ROW_STOPPED",
+  "INVOKE_ACTION_DENIED",
+  "ACTION_UNSUPPORTED",
+  "INVOKE_CONSTRAINT_FAILED",
+  "INVOKE_TIME_INVALID",
+  "INVOKE_REPLAY",
+  "QUOTA_EXCEEDED",
+  "QUOTA_CLOCK_REGRESSION",
+  "SESSION_INVALID",
+  "JOURNAL_LOST",
+  "JOURNAL_FENCED",
+  "SERVICE_PROVIDER_UNBOUND",
+  "SERVICE_MIGRATION_INVALID",
+  "FEDERATION_POLICY_DENIED"
+ ],
+ "registered_not_in_vectors": [],
+ "schema_annotations": [],
+ "suspicious": {
+  "ADMIT_WARD": [
+   {
+    "ctx": "ype\": \"string\",           \"enum\": [             \"ADMIT\",             \"ADMIT_WARD\",             \"ADMIT_AUTONOMO",
+    "loc": "schemas/runner-contract.schema.json:1415",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ype\": \"string\",           \"enum\": [             \"ADMIT\",             \"ADMIT_WARD\",             \"ADMIT_AUTONOMO",
+    "loc": "schemas/runner-contract.schema.json:3360",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "        \"PASS\",             \"FAIL\",             \"ADMIT\",             \"ADMIT_WARD\",             \"ADMIT_AUTONOMO",
+    "loc": "schemas/runner-contract.schema.json:7178",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "              \"enum\": [                   \"ADMIT\",                   \"ADMIT_WARD\",                   \"ADMIT_AU",
+    "loc": "schemas/runner-contract.schema.json:7334",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "cted_verdict, expected_refusal)` where `expected_verdict ∈ {\"ADMIT\", \"ADMIT_WARD\", \"ADMIT_AUTONOMOUS\", \"REFUSE",
+    "loc": "vectors/RUNNERS.md:184",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "authority` failed-assent tenures, and sticky adult State 4); returns `ADMIT_WARD` or `ADMIT_AUTONOMOUS` (or `R",
+    "loc": "vectors/RUNNERS.md:225",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "}, ChainView(branch_a.chain_state))` (asserting `expected_verdict` [`\"ADMIT_WARD\"`], `expected_active_binding_",
+    "loc": "vectors/RUNNERS.md:342",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "}, ChainView(branch_b.chain_state))` (asserting `expected_verdict` [`\"ADMIT_WARD\"`], `expected_active_binding_",
+    "loc": "vectors/RUNNERS.md:344",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "`) and sequential traces (`trace-01`..`trace-04`): **`\"ADMIT\"`**, **`\"ADMIT_WARD\"`**, **`\"ADMIT_AUTONOMOUS\"`**",
+    "loc": "vectors/RUNNERS.md:378",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "`\"\"` for EVERY non-`REFUSE` verdict (`\"PASS\"`, `\"FAIL\"`, `\"ADMIT\"`, `\"ADMIT_WARD\"`, `\"ADMIT_AUTONOMOUS\"`, `\"UN",
+    "loc": "vectors/RUNNERS.md:379",
+    "refusal_ctx": false
+   }
+  ],
+  "B_1": [
+   {
+    "ctx": "`, `recovery_burned` on 257-hop cap, `0x0c` anti-bricking vs hostile `B_1`) & 100% chain-only custody a",
+    "loc": "spec/SPEC-00-architecture.md:102",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "itial_guardian_disclosures?}` (`vectors/RUNNERS.md`; `name_binding` [`B_1`] JSON is required strictly w",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:35",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "4B) || loc_type(0x00)`) committing `id(seallink-name-binding/1)` and `B_1`'s exact `registration` outpo",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:61",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "inding/1)` and `B_1`'s exact `registration` outpoint. Verifiers read `B_1.registration` directly from t",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:61",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "tly from the confirmed 78-byte `0x0c` frame and verify on-chain that `B_1.registration` exists on the a",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:61",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ended_owner_policy`); once the origin has moved to `active_seq > 1`, `B_1` JSON MAY be omitted cleanly ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:61",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ed with **`ORIGIN_STATUS_INCOMPLETE`** (closing `ADMIT B_2` vs `ADMIT B_1` split-brain with no uncondit",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:177",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "aborted_rec_invalid`, `recovery_burned`, & anti-bricking vs. hostile `B_1` (`D20-DEC-8`):**      - On-c",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:207",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "dates with `confirmed_height <= h_promo`** (and likewise for initial `B_1` binding at `h_bind`, NEVER i",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:209",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " refuse `ORIGIN_BINDING_INVALID`.      - **Anti-bricking vs. hostile `B_1` (`D20-DEC-5`):** A `first_er",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:213",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "PKH / non-template `P2WSH(OP_TRUE)`) on **complete (non-truncated)** `B_1` history blocks live admissio",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:213",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "complete (non-truncated)** `B_1` history blocks live admission under `B_1`, but MUST **NEVER** block ma",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:213",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "untarily migrate its active `origin_id` binding from current binding `B_1` to a clean new registration ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:234",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "y_rebind_max_delay_blocks = 35000` on Namecoin Binding Profile v1 so `B_1` cannot expire before its can",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:236",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ompiled script without hardcoded `vin`/`vout` indices) spending both `B_1`'s previous name UTXO (under ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:239",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " before `T_rebind`, allowing routine cold `owner_policy` rotation on `B_1` prior to `T_rebind`) and **E",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:239",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "cting `> 1` qualifying `T_offer` inputs cleanly as inert!), updating `B_1` to exact canonical `value = ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:239",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "lation and post-rebind `0x0b` compromise breaks remain executable on `B_1`), and carrying one zero-valu",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:239",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "D20-FIX-01`, `D20-FIX-02`, `D21-FIX-12`):* Verifiers MUST evaluate **`B_1`-only checks**, the **delay-r",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:241",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": " `0x13` with out-of-range delay, non-UTF-8 target name, or malformed `B_1` tx — is **ALWAYS inert** and",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:241",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ory MUST **fail closed `ORIGIN_STATUS_INCOMPLETE`**):         - *(i) `B_1`-only structural/authorship/s",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:242",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "lock `h_offer == h_13`, is **ALWAYS inert on chain**, never bricking `B_1` or failing closed on `b2_reg",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:244",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "en `b2_reg` is missing from `names[]`, prevout name outputs carrying `B_1`'s own `active_name` — self-c",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:244",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ed (ensuring post-cancel `B_2` corruption or truncation NEVER bricks `B_1`!). When a `0x13` frame passe",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:247",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "When a `0x13` frame passes the on-chain inertness filter and neither `B_1` nor `b2_reg` confirms an own",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:247",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "en custody under the unified custody-break rule identical to initial `B_1`, wrote **no alien `link.orig",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:247",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "rior to maturity) -> abort (**`aborted_b2_invalid`**) and **preserve `B_1` active** (preventing acciden",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:248",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": ".0x1f` heights for `b2_reg` (`D20-FIX-08`), and **NEVER roll back to `B_1`**, regardless of whether off",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:249",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "historical actions under the active binding `B_k` (e.g., `B_3` after `B_1 -> B_2 -> B_3`) requires **ON",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:252",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "istration`, `delay_blocks`, `consent_outpoint`, etc.) — BOTH initial `B_1` JSON (when `active_seq > 1`)",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:252",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "` prior to maturity/activation!)*      3. Malformed `SLNK` frames on `B_1` are scoped strictly forward-",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:254",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "al log (`SPEC-05 §6`) MUST terminate (`terminal = true`) that log on `B_1` before executing `0x13`, bec",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:254",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "+ D)` & two cancellation channels:** During `[h_13, h_13 + D)`, both `B_1` and `b2_reg` **ALWAYS refuse",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:255",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "nder all modes, an owner-authored (`SIGHASH_ALL`) `0x10(cand_id)` on `B_1` (under `eff_pol_1` or any cu",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:255",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " `D20-FIX-01`) OR on `b2_reg` immediately aborts `0x13` and restores `B_1`.    - **Step 3 (`awaiting_ac",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:255",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "tive_seq = k + 1, active_reg = b2_reg, awaiting_activation = true)` (`B_1` permanently refuses `ORIGIN_",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:256",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "X-12`) and unify custody-break / expiry rules identically to initial `B_1` (`D20-FIX-23`). To admit liv",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:256",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "offer, h_13 + D_13]`; if violated -> `aborted_b2_invalid` preserving `B_1`; if satisfied -> uncondition",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:259",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ward-only `0x15..0x1f` heights immediately and never rolling back to `B_1`).    - **Phase 2b:** Apply s",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:259",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "§2.2`), and `first_error_height` bounds history walks for superseded `B_1` at `H > cutoff` (`cutoff = h",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:264",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "utoff` (`cutoff = h_13 + D` or `h_rec + D_rec`, requiring superseded `B_1` to be complete strictly `< c",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:264",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ails closed `ORIGIN_STATUS_INCOMPLETE`) so post-rebind corruption of `B_1` NEVER poisons completed `B_2",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:264",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "` boundary:** `0x0b KEY_COMPROMISE_BREAK` for role keys published on `B_1` remains authenticated strict",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:265",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "` for role keys published on `B_1` remains authenticated strictly on `B_1.registration` (`eff_pol_1`); ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:265",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " authenticated strictly on `B_1.registration` (`eff_pol_1`); keeping `B_1` renewed during any audit win",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:265",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "itted in a single nVersion=0x7100 PSBT (T_rebind) spending autonomous B_1's name UTXO (writing value='{",
+    "loc": "registry/opreturn-actions.json:258",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "onomous B_1's name UTXO (writing value='{}' or OP_0 '' and preserving B_1's effective owner_policy) tog",
+    "loc": "registry/opreturn-actions.json:258",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "INCOMPLETE`) + 82-byte `0x13` voluntary-rebind automaton (evaluating `B_1`-only checks incl. `nVersion ",
+    "loc": "vectors/RUNNERS.md:173",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "[max(144, nr.delay_blocks), max_vol_d]`, `T_offer` consent excluding `B_1` self-change / foreign-name d",
+    "loc": "vectors/RUNNERS.md:173",
+    "refusal_ctx": false
+   }
+  ],
+  "B_3": [
+   {
+    "ctx": "1`), OR `awaiting_activation == true` (forbidding any chained `B_2 -> B_3` `0x13` before Step-3 activat",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:242",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "ing live or historical actions under the active binding `B_k` (e.g., `B_3` after `B_1 -> B_2 -> B_3`) r",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:252",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ions under the active binding `B_k` (e.g., `B_3` after `B_1 -> B_2 -> B_3`) requires **ONLY `origin/1` ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:252",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "g` is **strictly denied** (`D20-FIX-05`), and any new `0x13` (`B_2 -> B_3`) is **strictly forbidden (in",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:256",
+    "refusal_ctx": true
+   }
+  ],
+  "L_0": [
+   {
+    "ctx": "tree-duplication second-preimage malleability.)* If `N == 1`, `root = L_0`. 5. **Proof verification (`M",
+    "loc": "spec/SPEC-02-ledger-and-names.md:280",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "persisted `log-head` additionally records **`root_log_id`** (genesis `L_0`) so verifying `expected_log_",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:162",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": ".schema.json#/$defs/Hex64\",                   \"description\": \"Genesis L_0 log_id of this handover linea",
+    "loc": "schemas/invocation.schema.json:938",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": ".schema.json#/$defs/Hex64\",                   \"description\": \"Genesis L_0 log_id of this handover linea",
+    "loc": "schemas/runner-contract.schema.json:8521",
+    "refusal_ctx": false
+   }
+  ],
+  "OP_DROP": [
+   {
+    "ctx": "atching Namecoin Core `nc28.0` `CNameScript` (`<OP_NAME_*> <push>{N} (OP_DROP \\| OP_2DROP \\| OP_NOP)+ <trai",
+    "loc": "spec/SPEC-02-ledger-and-names.md:69",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "OP_ELSE OP_IF <clause(challenger)> OP_ELSE <D> OP_CHECKSEQUENCEVERIFY OP_DROP <guardian> OP_CHECKSIG OP_END",
+    "loc": "spec/SPEC-02-ledger-and-names.md:101",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "rammar (`src/script/names.cpp`):    ```text    <OP_NAME_*> <push>{N} (OP_DROP | OP_2DROP | OP_NOP)+ <traili",
+    "loc": "spec/SPEC-02-ledger-and-names.md:125",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ATA2` `0x4d`, `OP_PUSHDATA4` `0x4e`, including non-minimal pushes), `(OP_DROP | OP_2DROP | OP_NOP)+` accept",
+    "loc": "spec/SPEC-02-ledger-and-names.md:127",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "_2DROP | OP_NOP)+` accepts any non-empty sequence (`>= 1` opcode) of `OP_DROP` (`0x75`), `OP_2DROP` (`0x6d`",
+    "loc": "spec/SPEC-02-ledger-and-names.md:127",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "`51024e73`, `P2TR` `5120<32B>`, and bare multisigs which carry zero `(OP_DROP | OP_2DROP | OP_NOP)` separat",
+    "loc": "spec/SPEC-02-ledger-and-names.md:127",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "| `0x51` (`OP_NAME_NEW`) | `1` (`<hash20>`) | `OP_NAME_NEW <push>{1} (OP_DROP \\| OP_2DROP \\| OP_NOP)+ <trai",
+    "loc": "spec/SPEC-02-ledger-and-names.md:131",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "E`) | `3` (`<name> <rand> <value>`) | `OP_NAME_FIRSTUPDATE <push>{3} (OP_DROP \\| OP_2DROP \\| OP_NOP)+ <trai",
+    "loc": "spec/SPEC-02-ledger-and-names.md:132",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "P_NAME_UPDATE`) | `2` (`<name> <value>`) | `OP_NAME_UPDATE <push>{2} (OP_DROP \\| OP_2DROP \\| OP_NOP)+ <trai",
+    "loc": "spec/SPEC-02-ledger-and-names.md:133",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " OP_2DROP \\| OP_NOP)+ <trailing_script_pubkey>` *(standard: `OP_2DROP OP_DROP`)* |     - **Normative consen",
+    "loc": "spec/SPEC-02-ledger-and-names.md:133",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ng the `CNameScript` consensus grammar above (including alternative `(OP_DROP | OP_2DROP | OP_NOP)+` sequen",
+    "loc": "spec/SPEC-02-ledger-and-names.md:136",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "or pushes `> 1023` bytes; alternative consensus drop forms matching `(OP_DROP | OP_2DROP | OP_NOP)+` with m",
+    "loc": "spec/SPEC-02-ledger-and-names.md:138",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ent output (single zero-value output per anchor tx) | | `OP_2DROP` / `OP_DROP` / `OP_NOP` | `0x6d` / `0x75`",
+    "loc": "spec/SPEC-02-ledger-and-names.md:163",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ecting ALL arbitrary or dead opcodes such as `OP_0 OP_IF ... OP_ENDIF OP_DROP OP_1`) — AND `witness[:-1]` M",
+    "loc": "spec/SPEC-02-ledger-and-names.md:205",
+    "refusal_ctx": false
+   }
+  ],
+  "OP_NAME_FIRSTUPDATE": [
+   {
+    "ctx": "ing salted `HASH160(rand || name)`, followed `>= 12` blocks later by `OP_NAME_FIRSTUPDATE` revealing name and initial v",
+    "loc": "spec/SPEC-02-ledger-and-names.md:51",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "t_pubkey>` *(standard: `OP_2DROP`)* | | `NAME_FIRSTUPDATE` | `0x52` (`OP_NAME_FIRSTUPDATE`) | `3` (`<name> <rand> <valu",
+    "loc": "spec/SPEC-02-ledger-and-names.md:132",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "` | `0x52` (`OP_NAME_FIRSTUPDATE`) | `3` (`<name> <rand> <value>`) | `OP_NAME_FIRSTUPDATE <push>{3} (OP_DROP \\| OP_2DRO",
+    "loc": "spec/SPEC-02-ledger-and-names.md:132",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " An update `u` is **owner-authored** by `owner_policy` iff:    - For `OP_NAME_FIRSTUPDATE` (`updates[0]`): it spent a n",
+    "loc": "spec/SPEC-02-ledger-and-names.md:149",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": ")` with strict `SIGHASH_ALL` (`firstupdate_self_funded == true`). If `OP_NAME_FIRSTUPDATE` was funded by a distinct reg",
+    "loc": "spec/SPEC-02-ledger-and-names.md:149",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "13` — carried on ANY **non-owner-authored** update (registrar-funded `OP_NAME_FIRSTUPDATE`, ownership transfers `new_sp",
+    "loc": "spec/SPEC-02-ledger-and-names.md:151",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "byte display-order hex bytes `bytes.fromhex(txid_hex)` of the target `OP_NAME_FIRSTUPDATE` transaction, and `target_reg",
+    "loc": "spec/SPEC-02-ledger-and-names.md:238",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "splay-order hex bytes `bytes.fromhex(txid_hex)` of candidate `B_2`'s `OP_NAME_FIRSTUPDATE` transaction (matching `commi",
+    "loc": "spec/SPEC-02-ledger-and-names.md:246",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ry (`resolve_name`, covering EVERY confirmed entry from `updates[0]` `OP_NAME_FIRSTUPDATE` through the tip), EVERY conf",
+    "loc": "spec/SPEC-02-ledger-and-names.md:266",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "** for `0x0b`, forbidding backdating prior to the registration's own `OP_NAME_FIRSTUPDATE` height `reg_h`!); any violat",
+    "loc": "spec/SPEC-02-ledger-and-names.md:268",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "nt so the client broadcasts `OP_NAME_NEW` and (`>= 12` blocks later) `OP_NAME_FIRSTUPDATE` (sponsor never owns the name",
+    "loc": "spec/SPEC-03-identity-and-custody.md:181",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "cks later) `OP_NAME_FIRSTUPDATE` (sponsor never owns the name). Once `OP_NAME_FIRSTUPDATE` confirms at `>= operator_min",
+    "loc": "spec/SPEC-03-identity-and-custody.md:181",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "le-use `binding_seal` matching its compiled `ScriptPolicy`. 2. After `OP_NAME_FIRSTUPDATE` for `registration` confirms ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:61",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "me name spelling. 3. **Mandatory self-funded `link.origin` on `0x0c` `OP_NAME_FIRSTUPDATE`, Anti-Registrar-Taint Guard,",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:62",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " write `link.origin` only at Step 3 activation `h_act >= h_13 + D`), `OP_NAME_FIRSTUPDATE` (`updates[0]`) **MUST** be s",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:62",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "previously seen in `seen_binding_regs`, positively present confirmed `OP_NAME_FIRSTUPDATE` at `h_firstupdate <= h_rec`,",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:209",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "returns `ORIGIN_STATUS_INCOMPLETE`). An **unspent self-funded SegWit `OP_NAME_FIRSTUPDATE`** whose `owner_policy` is de",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:209",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " `W` owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` (or self-funded `OP_NAME_FIRSTUPDATE`) (`nVersion = 0x7100`) on `B",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:238",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " Witness Profile `W` owner-authored `OP_NAME_UPDATE` (or self-funded `OP_NAME_FIRSTUPDATE`) on `b2_reg` confirmed stric",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:244",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ne`, eliminating RPC `-5` split-brain!), confirmed and proven not an `OP_NAME_FIRSTUPDATE` at `h_fu <= h_13`, already e",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:246",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "promo` first-update validation preserving unspent self-funded SegWit `OP_NAME_FIRSTUPDATE` targets, `T_offer`, delay, s",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:252",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "h_anchor` (a grant anchor confirmed before the issuer registration's `OP_NAME_FIRSTUPDATE` height `h_firstupdate` MUST ",
+    "loc": "spec/SPEC-06-grants-and-delegation.md:37",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ariant registration identity pin binding an actor's Namecoin name and OP_NAME_FIRSTUPDATE outpoint without freezing own",
+    "loc": "schemas/common.schema.json:507",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "description\": \"Consensus-exact Tier-2 SPV proof for a SegWit Namecoin OP_NAME_FIRSTUPDATE or OP_NAME_UPDATE with owner_",
+    "loc": "schemas/profile-artifact.schema.json:63",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " Tier-2 SPV proof for a witnessless, non-authorizing legacy registrar OP_NAME_FIRSTUPDATE mined in an all-legacy block ",
+    "loc": "schemas/profile-artifact.schema.json:106",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "tration outpoint, latest verified name outpoint, active owner_policy, OP_NAME_FIRSTUPDATE registration_height, cumulati",
+    "loc": "schemas/profile-artifact.schema.json:134",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "name UTXO ScriptPolicy\",       \"allowed_operations\": [\"OP_NAME_NEW\", \"OP_NAME_FIRSTUPDATE\", \"OP_NAME_UPDATE\", \"KEY_COMP",
+    "loc": "registry/key-roles.json:15",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ptional LegacyFirstUpdateProof (witnessless non-authorizing registrar OP_NAME_FIRSTUPDATE) with NameHistoryCursor entri",
+    "loc": "registry/object-types.json:454",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ans `36000` blocks and a `trusted_checkpoint` may precede the name's `OP_NAME_FIRSTUPDATE`, header-only pages (`updates",
+    "loc": "profiles/PROFILE-artifact-v1.md:59",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ckpoint` and keep `expected_cursor = null` until the page containing `OP_NAME_FIRSTUPDATE` arrives.     2. *Post-regist",
+    "loc": "profiles/PROFILE-artifact-v1.md:60",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " 2` independent header/RPC providers.  - **Unbroken name-UTXO chain (`OP_NAME_FIRSTUPDATE` + `OP_NAME_UPDATE`), verifie",
+    "loc": "profiles/PROFILE-artifact-v1.md:65",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ates) >= 1`), `updates[0]` MUST strictly be the registration's own **`OP_NAME_FIRSTUPDATE`** (carrying either a `SegWit",
+    "loc": "profiles/PROFILE-artifact-v1.md:67",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "rstUpdateProof`** for a witnessless non-self-funded legacy registrar `OP_NAME_FIRSTUPDATE`, `txid == registration.txid`",
+    "loc": "profiles/PROFILE-artifact-v1.md:67",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "LNK` parity (`D20-DEC-5`, `D22-FIX-07`):** On Page 1 (`updates[0]` = `OP_NAME_FIRSTUPDATE`), derive the registration-ti",
+    "loc": "profiles/PROFILE-artifact-v1.md:71",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "OF_INVALID`**), while a witnessless non-self-funded legacy registrar `OP_NAME_FIRSTUPDATE` on Page 1 (`updates[0]`) MAY",
+    "loc": "profiles/PROFILE-artifact-v1.md:73",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "hash20`), MUST create a valid native SegWit v0 (`P2WPKH` or `P2WSH`) `OP_NAME_FIRSTUPDATE` output matching the derived ",
+    "loc": "profiles/PROFILE-artifact-v1.md:75",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " `51024e73`!). `prevout_tx` matches the spent name input:    - For **`OP_NAME_FIRSTUPDATE`**: `prev_output` MUST be `OP",
+    "loc": "profiles/PROFILE-artifact-v1.md:81",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "NAME_UPDATE`** (`SegWitNameUpdateProof` only): `prev_output` MUST be `OP_NAME_FIRSTUPDATE`/`OP_NAME_UPDATE` for `expect",
+    "loc": "profiles/PROFILE-artifact-v1.md:82",
+    "refusal_ctx": false
+   }
+  ],
+  "OP_NAME_UPDATE": [
+   {
+    "ctx": "es.cpp` (including mainnet-standard `OP_NOP`-only separators such as `OP_NAME_UPDATE <name> <val> OP_NOP <P2WPKH>`",
+    "loc": "spec/SPEC-02-ledger-and-names.md:127",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "bkey>` *(standard: `OP_2DROP OP_2DROP`)* | | `NAME_UPDATE` | `0x53` (`OP_NAME_UPDATE`) | `2` (`<name> <value>`) | ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:133",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "`NAME_UPDATE` | `0x53` (`OP_NAME_UPDATE`) | `2` (`<name> <value>`) | `OP_NAME_UPDATE <push>{2} (OP_DROP \\| OP_2DRO",
+    "loc": "spec/SPEC-02-ledger-and-names.md:133",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "as `aborted_rec_invalid` as a `0x0c` target (`D22-FIX-06`);    - For `OP_NAME_UPDATE` (`updates[i]`, `i >= 1`): th",
+    "loc": "spec/SPEC-02-ledger-and-names.md:150",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "es remain governed exclusively by `SPEC-04 §6`. 6. **Chained mempool `OP_NAME_UPDATE` acceleration:** Tier 1 verif",
+    "loc": "spec/SPEC-02-ledger-and-names.md:154",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "v_upd` continuity). Any valid owner-authored (`SIGHASH_ALL`) mempool `OP_NAME_UPDATE` that changes or removes `lin",
+    "loc": "spec/SPEC-02-ledger-and-names.md:154",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "AG`), comparison peers, all relevant name outputs (including mempool `OP_NAME_UPDATE`), and all active seals (incl",
+    "loc": "spec/SPEC-02-ledger-and-names.md:193",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "irst signed presentation). **Do NOT rotate `owner_policy` on routine `OP_NAME_UPDATE` renewals:** active `NamePin`",
+    "loc": "spec/SPEC-03-identity-and-custody.md:38",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " the name's cold `owner_policy` (via an owner-authored `SIGHASH_ALL` `OP_NAME_UPDATE`) MAY cancel the override.  -",
+    "loc": "spec/SPEC-03-identity-and-custody.md:196",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "nk.origin` in a subsequent owner-authored `SIGHASH_ALL` non-transfer `OP_NAME_UPDATE`, preventing registrar `link.",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:62",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "hed on a self-funded `FIRSTUPDATE` or an owner-authored non-transfer `OP_NAME_UPDATE`, omitting `link.origin` in a",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:62",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "subject_new_owner_policy` + confirmed subject-authored `SIGHASH_ALL` `OP_NAME_UPDATE` under `subject_new_owner_pol",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:193",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "e in `SPEC-02 §3.3`) MAY broadcast an owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` containing `OP_RETURN 0x10` ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:217",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "| | `pending_recovery(H, target_reg)` | Owner-authored `SIGHASH_ALL` `OP_NAME_UPDATE` in confirmed history of `act",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:227",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "casts a confirmed Witness Profile `W` owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` (or self-funded `OP_NAME_FIR",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:238",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " a confirmed `nVersion == 0x7100` Witness Profile `W` owner-authored `OP_NAME_UPDATE` (or self-funded `OP_NAME_FIR",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:244",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "**ONLY** by a confirmed owner-authored (`SIGHASH_ALL`, non-transfer) `OP_NAME_UPDATE` on `b2_reg` at `h_act >= h_1",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:251",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "rs strictly on-chain upon a confirmed owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` on `b2_reg` at `h_act >= h_1",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:256",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "tivation` whenever `b2_reg` confirms an owner-authored `SIGHASH_ALL` `OP_NAME_UPDATE` at `H` writing `link.origin ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:260",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "me_owner` `ScriptPolicy` broadcasts an **owner-authored non-transfer `OP_NAME_UPDATE` (`new_spk == prev_spk`, `SIG",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:104",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " rotation operational rule (`D20-DEC-5`):** Because `SLNK` frames on `OP_NAME_UPDATE` are evaluated strictly on ow",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:104",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "s-exact Tier-2 SPV proof for a SegWit Namecoin OP_NAME_FIRSTUPDATE or OP_NAME_UPDATE with owner_policy.kind in {ke",
+    "loc": "schemas/profile-artifact.schema.json:63",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": ",       \"allowed_operations\": [\"OP_NAME_NEW\", \"OP_NAME_FIRSTUPDATE\", \"OP_NAME_UPDATE\", \"KEY_COMPROMISE_BREAK (0x0b",
+    "loc": "registry/key-roles.json:15",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "     \"description\": \"Committed inside an owner-authored (SIGHASH_ALL) OP_NAME_UPDATE of the live existing name (or",
+    "loc": "registry/opreturn-actions.json:226",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "PC providers.  - **Unbroken name-UTXO chain (`OP_NAME_FIRSTUPDATE` + `OP_NAME_UPDATE`), verifier-carried `expected",
+    "loc": "profiles/PROFILE-artifact-v1.md:65",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "output whose `hash20 == HASH160(rand || name)`; Page 1 starting with `OP_NAME_UPDATE` MUST refuse `TICKET_PROOF_IN",
+    "loc": "profiles/PROFILE-artifact-v1.md:67",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "every entry on a continuation page MUST be a `SegWitNameUpdateProof` `OP_NAME_UPDATE` (never `LegacyFirstUpdatePro",
+    "loc": "profiles/PROFILE-artifact-v1.md:68",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": ". For every `i >= 1`: `updates[i]` MUST be a `SegWitNameUpdateProof` `OP_NAME_UPDATE` spending exact `(updates[i -",
+    "loc": "profiles/PROFILE-artifact-v1.md:69",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " and `tip_value_validated = false` until a subsequent owner-authored `OP_NAME_UPDATE` restores `writer_verified = ",
+    "loc": "profiles/PROFILE-artifact-v1.md:71",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "`owner_authored = false`** — 100% Tier-1/Tier-2 parity!).    - For **`OP_NAME_UPDATE`** (`SegWitNameUpdateProof` o",
+    "loc": "profiles/PROFILE-artifact-v1.md:82",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "tNameUpdateProof` only): `prev_output` MUST be `OP_NAME_FIRSTUPDATE`/`OP_NAME_UPDATE` for `expected_name` with **`",
+    "loc": "profiles/PROFILE-artifact-v1.md:82",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "history, and fails closed if any healthy source proves a newer valid `OP_NAME_UPDATE` extending beyond a stale pre",
+    "loc": "profiles/PROFILE-artifact-v1.md:102",
+    "refusal_ctx": false
+   }
+  ],
+  "OP_RETURN": [
+   {
+    "ctx": "`CastToBool` selectors + signature-position `sighash_bytes`), `SLNK` `OP_RETURN` (incl. `0x03`/`0x04` locator",
+    "loc": "spec/SPEC-00-architecture.md:100",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ines, and guardian slots. 6. **Compact arbitrary data commitments** (`OP_RETURN` or equivalent) anchored to b",
+    "loc": "spec/SPEC-02-ledger-and-names.md:20",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "h_1 < h_2`, `MTP(h) <= tip_median_time_past` for `h <= tip_height`). `OP_RETURN` extraction precedence on `Ch",
+    "loc": "spec/SPEC-02-ledger-and-names.md:68",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "`arbiter_or_both`, `single_use_1_of_2`, `guardian_slot_pending`) | | `OP_RETURN` | `0x6a` | Framed `SLNK` com",
+    "loc": "spec/SPEC-02-ledger-and-names.md:162",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "l read-modify-write merge.  ---  ## 5. Witness Profile (`W`), `SLNK` `OP_RETURN` Framing, and Merkle Batching",
+    "loc": "spec/SPEC-02-ledger-and-names.md:199",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "Wit construction `\"L\"` is removed from v1.0 schemas.  ### 5.2 Framed `OP_RETURN` Format (`SLNK`) (`SL-LDGR-01",
+    "loc": "spec/SPEC-02-ledger-and-names.md:212",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ain commitment uses **exactly one** zero-value (`value == 0`) `SLNK` `OP_RETURN` output per anchoring transac",
+    "loc": "spec/SPEC-02-ledger-and-names.md:214",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ive `allowed_locators` in `registry/opreturn-actions.json`):  ```text OP_RETURN (0x6a)  PUSH5 (0x05)  \"SLNK\" ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:217",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " ID (e.g., kind `30079` addressable mirror). |  - **Reserved sibling `OP_RETURN` prefix `SLSC` (`534c5343`):*",
+    "loc": "spec/SPEC-02-ledger-and-names.md:264",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "or a sibling protocol namespace. Every `SLNK` parser **MUST ignore** `OP_RETURN` outputs carrying `SLSC` (nei",
+    "loc": "spec/SPEC-02-ledger-and-names.md:264",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "Core `nc28.0` standard relay policy permits at most one data-carrier `OP_RETURN` output per transaction, `SLS",
+    "loc": "spec/SPEC-02-ledger-and-names.md:264",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "STUPDATE` through the tip), EVERY confirmed entry carrying an `SLNK` `OP_RETURN` output MUST be validated in ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:266",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " check (always FIRST -> `CHAIN_FRAME_INVALID`):** At most ONE `SLNK` `OP_RETURN` output per transaction, stri",
+    "loc": "spec/SPEC-02-ledger-and-names.md:267",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "6` distinct 32-byte item commitments (`item_digest_32B`) in a single `OP_RETURN` frame:  1. **Ordering:** Ded",
+    "loc": "spec/SPEC-02-ledger-and-names.md:275",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "n-closing)* | | Spent via branch `0` (`grantee`, `SIGHASH_ALL`) with `OP_RETURN 0x11` committing `content_add",
+    "loc": "spec/SPEC-02-ledger-and-names.md:309",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "0x0c` frame!) verified entirely against confirmed on-chain seals and `OP_RETURN` anchors (never trusted on it",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:35",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "N`** if Profile `W` fails!) in a confirmed **78-byte self-describing `OP_RETURN 0x0c`** transaction (`>= requ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:61",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " `active_vout`, and anchoring `content_addr(seallink-guardian/1)` in `OP_RETURN 0x12` (`GUARDIAN_INITIAL_ACTI",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:117",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "`pending_vout`, and anchoring `content_addr(seallink-guardian/1)` in `OP_RETURN 0x0d`. If `prev_outpoint` ori",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:122",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": ")`) at output `vout = 0`, and anchoring `id(seallink-guardian/1)` in `OP_RETURN 0x0e`.    - Once confirmed at",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:125",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " indices, and anchors `content_addr(seallink-guardian-roster/1)` via `OP_RETURN 0x0f`. Each slot entry in `sl",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:156",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "` spending the live `recovery_seal` with a **78-byte self-describing `OP_RETURN 0x0c`** (`version(0x01) || bi",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:207",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " (1) Witness Profile `W` failure, (2) missing/invalid 78-byte `0x0c` `OP_RETURN` frame, (3) count of `both_of",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:208",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "adcast an owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` containing `OP_RETURN 0x10` (`RECOVERY_CANCEL`) com",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:217",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "herefore disables `0x13` on that chain profile). The on-chain `0x13` `OP_RETURN` carries the exact **74-byte*",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:236",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ck time. 2. **Contract anchor (`0x07`):** A contract is anchored via `OP_RETURN` action `0x07` committing `co",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:58",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "tographically bound on chain at or before `h_anchor` via a confirmed `OP_RETURN` **`0x01`/`0x02`** anchor com",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:59",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ntract` / `framework` closure. The spending transaction SHOULD carry `OP_RETURN` action `0x08` committing `ty",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:70",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "t || plaintext_bytes)`. 3. A grant-seal revocation spend MAY include `OP_RETURN` action `0x03` committing `ty",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:87",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "able` credential MUST be anchored via a presenter-supplied confirmed `OP_RETURN` action `0x09` transaction (`",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:98",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "SING`). Every `log_tracked` credential is batched inside a confirmed `OP_RETURN 0x14` transparency/denial log",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:98",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "pending the seal closes the credential (`SEAL_SPENT`); spending with `OP_RETURN 0x0a` (`typed_digest(seallink",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:101",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "out:**      - `vout 0`: ALWAYS zero-value `SLNK 0x14 LOG_CHECKPOINT` `OP_RETURN` committing **`content_addr(s",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:172",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "EOL, no `handover_next_policy`):** EITHER `len(vout) == 1` (`vout 0` `OP_RETURN` only) OR `vout 0` `OP_RETURN",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:175",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "):** EITHER `len(vout) == 1` (`vout 0` `OP_RETURN` only) OR `vout 0` `OP_RETURN` + `vout 1 = P2A (51024e73)` ",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:175",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "BIDDEN** (`WIRE_MEMBER`, `D21-FIX-16`). Root grants are anchored via `OP_RETURN 0x01` OR Merkle batch `0x02` ",
+    "loc": "spec/SPEC-06-grants-and-delegation.md:45",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "height`, `SPEC-02 §5.1`); **depth-2 child grants MUST use individual `OP_RETURN 0x01` (never `0x02`)** (`CHAI",
+    "loc": "spec/SPEC-06-grants-and-delegation.md:45",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ngle_use_1_of_2` seal via branch `0` (`grantee`, `SIGHASH_ALL`) with `OP_RETURN 0x11` (`SINGLE_USE_CONSUMPTIO",
+    "loc": "spec/SPEC-06-grants-and-delegation.md:63",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "t_content_addr\"],       \"description\": \"Unique canonical preimage for OP_RETURN 0x01 (and 0x02 root batch lea",
+    "loc": "schemas/grant.schema.json:486",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "tion\": \"Optional raw preimage hex bytes whose SHA-256 equals the 0x14 OP_RETURN commitment on cp_next_txid wh",
+    "loc": "schemas/log.schema.json:591",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "escription\": \"Canonical issuance preparation committed in action 0x01 OP_RETURN (or 0x02 root batch leaf), bi",
+    "loc": "registry/object-types.json:322",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "d denial log checkpoint for notary, release, or cred logs anchored by OP_RETURN 0x14 committing 3 verifiable ",
+    "loc": "registry/object-types.json:399",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "{   \"$comment\": \"SealLink v1.0 OP_RETURN Commitment Framing Registry (",
+    "loc": "registry/opreturn-actions.json:2",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "magic_hex\": \"534c5343\",       \"purpose\": \"Officially reserved sibling OP_RETURN prefix for application-layer ",
+    "loc": "registry/opreturn-actions.json:11",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " Core nc28.0 standard relay policy limits transactions to at most one OP_RETURN output, wallets MUST place SL",
+    "loc": "registry/opreturn-actions.json:11",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ames.\"     }   ],   \"max_relay_script_bytes\": 83,   \"header_format\": \"OP_RETURN(0x6a) PUSH5(0x05) magic(4B='S",
+    "loc": "registry/opreturn-actions.json:15",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "wning_spec\": \"SPEC-04\",       \"description\": \"Self-describing 78-byte OP_RETURN (70-byte payload <= 75B direc",
+    "loc": "registry/opreturn-actions.json:186",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "wning_spec\": \"SPEC-04\",       \"description\": \"Self-describing 82-byte OP_RETURN (74-byte payload <= 75B direc",
+    "loc": "registry/opreturn-actions.json:258",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "e complete byte-level trace (signed JCS objects, BIP-340 signatures, `OP_RETURN` hex, `result_sha256`, journa",
+    "loc": "profiles/PROFILE-mail-v1.md:103",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "thoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN). Extraction precedence for O",
+    "loc": "conformance/schemas/chainview.schema.json:220",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "s map (e.g., '0' for zero-value OP_RETURN). Extraction precedence for OP_RETURN frames is strictly opreturns[",
+    "loc": "conformance/schemas/chainview.schema.json:220",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\"not\": { \"pattern\": \"\\n\" },           \"description\": \"Deprecated bare OP_RETURN field retained strictly for m",
+    "loc": "conformance/schemas/chainview.schema.json:227",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "f\": \"#/$defs/ChainViewOpReturn\" },           \"description\": \"Explicit OP_RETURN output list (highest extracti",
+    "loc": "conformance/schemas/chainview.schema.json:233",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "`CScriptNum` (`16/17/127/128/32767/32768/65535`), `P2A` CPFP, `SLNK` `OP_RETURN` (`0x01`–`0x14` incl. 78-byte",
+    "loc": "vectors/RUNNERS.md:17",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ty (`D21-FIX-17`, `D22-FIX-10`, `M-10`):** Following `SPEC-02 §2.2`, `OP_RETURN` extraction precedence on `Ch",
+    "loc": "vectors/RUNNERS.md:123",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "or ALL monetary values (`value_sat == 0` for `SLNK` outputs) and non-`OP_RETURN` transaction `script_pubkey_h",
+    "loc": "vectors/RUNNERS.md:123",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "y valid, `UNCERTAIN`, or prerequisite transaction carrying an `SLNK` `OP_RETURN` MUST materialize its real ze",
+    "loc": "vectors/RUNNERS.md:123",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " competing confirmed spends, valid `spent_by_txid`, zero `vout` name+`OP_RETURN` collisions, parent `confirme",
+    "loc": "vectors/RUNNERS.md:128",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " *(Matrix)* or `script_pubkey_hex` *(Security)* | — | Decodes `SLNK` `OP_RETURN` script (`SPEC-02 §5.2`); dec",
+    "loc": "vectors/RUNNERS.md:196",
+    "refusal_ctx": true
+   }
+  ],
+  "SIGHASH_ALL": [
+   {
+    "ctx": "x`, `02`/`03` + 32B X): valid secp256k1 point. | DER ECDSA + `0x01` (`SIGHASH_ALL`) inside SegWit v0 witness. |",
+    "loc": "spec/SPEC-01-wire-and-crypto.md:67",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " empty byte vector `\"\"` (`OP_0` dummy) immediately below the `m` DER+`SIGHASH_ALL` signatures (`sigs_of(spec)` ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:105",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "`key` (`P2WPKH`) | `[sig, pk]` | `sig` is strict ASN.1 DER + `0x01` (`SIGHASH_ALL`) | | `multisig` (`P2WSH`) | ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:109",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "rywhere (both Tier-1 and Tier-2). 2. **Owner-authored qualification (`SIGHASH_ALL` + previous script match):** ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:148",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "e trailing `scriptPubKey` equals `compile(owner_policy)` with strict `SIGHASH_ALL` (`firstupdate_self_funded ==",
+    "loc": "spec/SPEC-02-ledger-and-names.md:149",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " is valid strict BIP-66 ASN.1 DER ending with sighash byte **`0x01` (`SIGHASH_ALL`, without `ANYONECANPAY`)**, ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:150",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "NAME_FIRSTUPDATE`, ownership transfers `new_spk != prev_spk`, or non-`SIGHASH_ALL` updates) are **completely in",
+    "loc": "spec/SPEC-02-ledger-and-names.md:151",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ry suspension vs. recovery of `writer_verified`:** A same-policy non-`SIGHASH_ALL` update (`new_spk == prev_spk",
+    "loc": "spec/SPEC-02-ledger-and-names.md:152",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "spk`) suspends `writer_verified = false` **only until the next clean `SIGHASH_ALL` self-update** of the same `o",
+    "loc": "spec/SPEC-02-ledger-and-names.md:152",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "olicy` (never retroactively trusting values or frames inside the non-`SIGHASH_ALL` interval, and NEVER permanen",
+    "loc": "spec/SPEC-02-ledger-and-names.md:152",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "the incoming owner until the incoming owner signs a subsequent clean `SIGHASH_ALL` self-update (`new_spk == pre",
+    "loc": "spec/SPEC-02-ledger-and-names.md:152",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "promise break MUST use two transactions: `tx1` rotates `old -> new` (`SIGHASH_ALL`), and `tx2` performs a `new ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:152",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "hored change of `owner_policy` (a transfer whose `prev_input` failed `SIGHASH_ALL` or witness validation, or a ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:153",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": " validation, or a prior `unsupported_script` hop). An owner-authored `SIGHASH_ALL` transfer (`P1 -> P2`) preser",
+    "loc": "spec/SPEC-02-ledger-and-names.md:153",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "rotations (`SL-CONT-009`, `SL-CONT-012`), while requiring `P2`'s own `SIGHASH_ALL` self-update before `P2` beco",
+    "loc": "spec/SPEC-02-ledger-and-names.md:153",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "RAME_INVALID`), so a post-theft hijacker who gained a name via a non-`SIGHASH_ALL` transfer can NEVER retroacti",
+    "loc": "spec/SPEC-02-ledger-and-names.md:153",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "taining sequential `prev_upd` continuity). Any valid owner-authored (`SIGHASH_ALL`) mempool `OP_NAME_UPDATE` th",
+    "loc": "spec/SPEC-02-ledger-and-names.md:154",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "/ `0x53` | Namecoin name prefix opcodes (`src/script/names.cpp`) | | `SIGHASH_ALL` | `0x01` | Required final by",
+    "loc": "spec/SPEC-02-ledger-and-names.md:168",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "]`) is a strict BIP-66 ASN.1 DER ECDSA signature ending with `0x01` (`SIGHASH_ALL`).   - **`P2WSH` (`00 20 <32B",
+    "loc": "spec/SPEC-02-ledger-and-names.md:204",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "e as a strict BIP-66 ASN.1 DER ECDSA signature ending with **`0x01` (`SIGHASH_ALL`, without `ANYONECANPAY`)** (",
+    "loc": "spec/SPEC-02-ledger-and-names.md:205",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "orward-only reserved range `0x15`–`0x1f` — require an owner-authored `SIGHASH_ALL` update (`SL-LDGR-007`): any ",
+    "loc": "spec/SPEC-02-ledger-and-names.md:266",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "SH_ALL` update (`SL-LDGR-007`): any `SLNK` frame placed inside a non-`SIGHASH_ALL` or non-owner-authored transa",
+    "loc": "spec/SPEC-02-ledger-and-names.md:266",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ation refuses **`CHAIN_FRAME_INVALID`**. Confirmed **owner-authored (`SIGHASH_ALL`, non-transfer `new_spk == pr",
+    "loc": "spec/SPEC-02-ledger-and-names.md:268",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " | `SEAL_SPENT` *(non-closing)* | | Spent via branch `0` (`grantee`, `SIGHASH_ALL`) with `OP_RETURN 0x11` commi",
+    "loc": "spec/SPEC-02-ledger-and-names.md:309",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ST** use `nVersion = 3` (TRUC topology rules, [BIP-431]) signed with `SIGHASH_ALL` spending the seal UTXO and c",
+    "loc": "spec/SPEC-02-ledger-and-names.md:320",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "es the canonical policy hash of `link.<role>` via an owner-authored (`SIGHASH_ALL`) ledger update, triggering t",
+    "loc": "spec/SPEC-03-identity-and-custody.md:39",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ed `FIRSTUPDATE`, ownership transfers `new_spk != prev_spk`, and non-`SIGHASH_ALL` updates — are inert regardle",
+    "loc": "spec/SPEC-03-identity-and-custody.md:44",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "target update (`NAME_VALUE_INVALID` on corruption). An owner-signed (`SIGHASH_ALL`) change or removal of `link.",
+    "loc": "spec/SPEC-03-identity-and-custody.md:44",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ve_height`) OR the name's cold `owner_policy` (via an owner-authored `SIGHASH_ALL` `OP_NAME_UPDATE`) MAY cancel",
+    "loc": "spec/SPEC-03-identity-and-custody.md:196",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "_policy`, the registrar spends `binding_seal` (Witness Profile `W` / `SIGHASH_ALL`, failing closed **`CHAIN_TX_",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:61",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ative SegWit `OP_NAME_NEW` with identical trailing script and strict `SIGHASH_ALL`) AND **MUST** commit `{\"link",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:62",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "policy` preserved/wrote `link.origin` in a subsequent owner-authored `SIGHASH_ALL` non-transfer `OP_NAME_UPDATE",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:62",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ds `(T_app, pending_vout)` via the CSV-unlocked `<guardian>` branch (`SIGHASH_ALL`, BIP-68 input `sequence` wit",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:125",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "e binding to `subject_new_owner_policy` + confirmed subject-authored `SIGHASH_ALL` `OP_NAME_UPDATE` under `subj",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:193",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "gin_id` to a fresh subject registration + confirmed subject-authored `SIGHASH_ALL` self-update (which MAY occur",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:193",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": ", both `disposer_pk` and `arbiter_pk` co-sign a Witness Profile `W` (`SIGHASH_ALL`) transaction `T_rec` spendin",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:207",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " authorship rule in `SPEC-02 §3.3`) MAY broadcast an owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` containing",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:217",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ay_blocks)`). | | `pending_recovery(H, target_reg)` | Owner-authored `SIGHASH_ALL` `OP_NAME_UPDATE` in confirme",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:227",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "_policy`) broadcasts a confirmed Witness Profile `W` owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` (or self-f",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:238",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "in executable on `B_1`), and carrying one zero-value owner-authored (`SIGHASH_ALL`, non-transfer) `SLNK 0x13 VO",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:239",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "canonical value `!= \"{}\"` (with `OP_0` normalized to `\"{}\"`), is non-`SIGHASH_ALL`, fails Witness Profile `W`, ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:242",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "XACTLY ONE** qualifying non-name `consent_utxo` (under Profile `W` / `SIGHASH_ALL`) created by a confirmed `nVe",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:244",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "on `0x13` promotion, cleared **ONLY** by a confirmed owner-authored (`SIGHASH_ALL`, non-transfer) `OP_NAME_UPDA",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:251",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "d enters `pending_recovery`; (b) under all modes, an owner-authored (`SIGHASH_ALL`) `0x10(cand_id)` on `B_1` (u",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:255",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ctivation` clears strictly on-chain upon a confirmed owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` on `b2_reg",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:256",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "_policy` rotated after `h_13 + D`; a subsequent same-block inert non-`SIGHASH_ALL` update NEVER vetoes or re-ar",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:256",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "n `awaiting_activation` whenever `b2_reg` confirms an owner-authored `SIGHASH_ALL` `OP_NAME_UPDATE` at `H` writ",
+    "loc": "spec/SPEC-04-origin-and-guardianship.md:260",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "RN` action `0x08` committing `typed_digest(seallink-termination/1)` (`SIGHASH_ALL`), whose allowed signing poli",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:70",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "owner-authored non-transfer `OP_NAME_UPDATE` (`new_spk == prev_spk`, `SIGHASH_ALL`)** containing the 50-byte `0",
+    "loc": "spec/SPEC-05-contracts-and-credentials.md:104",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "se` spending the `single_use_1_of_2` seal via branch `0` (`grantee`, `SIGHASH_ALL`) with `OP_RETURN 0x11` (`SIN",
+    "loc": "spec/SPEC-06-grants-and-delegation.md:63",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "E_EXPIRED`), history walk availability (`NAME_HISTORY_UNAVAILABLE`), `SIGHASH_ALL` writer check (`NAME_WRITER_U",
+    "loc": "spec/SPEC-06-grants-and-delegation.md:154",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "e prefix, strict BIP-66 DER accepting high-S; owner_authored requires SIGHASH_ALL and unchanged owner_policy).\"",
+    "loc": "schemas/profile-artifact.schema.json:63",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ing (name, registration) with custody_broken==false; survives planned SIGHASH_ALL owner_policy rotations (SPEC-",
+    "loc": "schemas/profile-artifact.schema.json:384",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ing (name, registration) with custody_broken==false; survives planned SIGHASH_ALL owner_policy rotations (SPEC-",
+    "loc": "schemas/profile-artifact.schema.json:409",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH / P2WSH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:10",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "_reserve\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:21",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH / P2WSH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:142",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH / P2WSH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:153",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "row_coin\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:164",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "top_coin\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:175",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH / P2WSH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:186",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH / P2WSH SIGHASH_ALL; single compressed key or nat",
+    "loc": "registry/key-roles.json:197",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "oke_seal\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH SIGHASH_ALL + P2A CPFP anchor output)\",  ",
+    "loc": "registry/key-roles.json:208",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH / P2WSH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:252",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH / P2WSH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:263",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "\"funding\",       \"curve\": \"secp256k1\",       \"scheme\": \"ECDSA (P2WPKH SIGHASH_ALL)\",       \"pubkey_encoding\": \"",
+    "loc": "registry/key-roles.json:274",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": " \"SPEC-04\",       \"description\": \"Committed inside an owner-authored (SIGHASH_ALL) OP_NAME_UPDATE of the live e",
+    "loc": "registry/opreturn-actions.json:226",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "tee spends a single_use_1_of_2 grant seal via branch 0 (grantee) with SIGHASH_ALL to authorize at-most-once exe",
+    "loc": "registry/opreturn-actions.json:236",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "lly** whenever an ownership transfer (`owner_rotated == true`) fails `SIGHASH_ALL` (`prev_owner_sighash_all == ",
+    "loc": "profiles/PROFILE-artifact-v1.md:68",
+    "refusal_ctx": true
+   },
+   {
+    "ctx": "funded == false`, ownership transfer `owner_rotated == true`, or non-`SIGHASH_ALL`) render values and `SLNK` fr",
+    "loc": "profiles/PROFILE-artifact-v1.md:71",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "ed strictly when `owner_authored == true` (`new_spk == prev_spk` and `SIGHASH_ALL`) identically to Tier-1 (`D20",
+    "loc": "profiles/PROFILE-artifact-v1.md:71",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "s (`script_sig == b\"\"`) and initialize `owner_authored = true` (when `SIGHASH_ALL`); otherwise (non-self-funded",
+    "loc": "profiles/PROFILE-artifact-v1.md:81",
+    "refusal_ctx": false
+   },
+   {
+    "ctx": "66 DER + BIP-143 sighash handling (accepting high-S & historical non-`SIGHASH_ALL`) (`SL-LDGR-007`):** Every EC",
+    "loc": "profiles/PROFILE-artifact-v1.md:84",
+    "refusal_ctx": false
+   }
+  ],
+  "TIP_STALE": [
+   {
+    "ctx": "servation (`VOID -> MISMATCH -> UNHEALTHY -> DISAGREEMENT -> CLOCK -> TIP_STALE`) -> `5` Journal continuity -",
+    "loc": "vectors/RUNNERS.md:169",
+    "refusal_ctx": true
+   }
+  ]
+ },
+ "unregistered_tokens": {
+  "ADMIT_AUTONOMOUS": [
+   "schemas/runner-contract.schema.json:1416",
+   "schemas/runner-contract.schema.json:3361",
+   "schemas/runner-contract.schema.json:7179",
+   "schemas/runner-contract.schema.json:7335",
+   "vectors/RUNNERS.md:184",
+   "vectors/RUNNERS.md:225",
+   "vectors/RUNNERS.md:378",
+   "vectors/RUNNERS.md:379"
+  ],
+  "ADMIT_WARD": [
+   "schemas/runner-contract.schema.json:1415",
+   "schemas/runner-contract.schema.json:3360",
+   "schemas/runner-contract.schema.json:7178",
+   "schemas/runner-contract.schema.json:7334",
+   "vectors/RUNNERS.md:184",
+   "vectors/RUNNERS.md:225",
+   "vectors/RUNNERS.md:342",
+   "vectors/RUNNERS.md:344",
+   "vectors/RUNNERS.md:378",
+   "vectors/RUNNERS.md:379"
+  ],
+  "ALLOWED_SIGNERS": [
+   "CONFORMANCE.md:68",
+   "CONFORMANCE.md:68",
+   "CONFORMANCE.md:105"
+  ],
+  "BATCH_ANCHOR": [
+   "spec/SPEC-02-ledger-and-names.md:259",
+   "spec/SPEC-02-ledger-and-names.md:275",
+   "registry/opreturn-actions.json:76"
+  ],
+  "B_1": [
+   "spec/SPEC-00-architecture.md:102",
+   "spec/SPEC-04-origin-and-guardianship.md:35",
+   "spec/SPEC-04-origin-and-guardianship.md:61",
+   "spec/SPEC-04-origin-and-guardianship.md:61",
+   "spec/SPEC-04-origin-and-guardianship.md:61",
+   "spec/SPEC-04-origin-and-guardianship.md:61",
+   "spec/SPEC-04-origin-and-guardianship.md:177",
+   "spec/SPEC-04-origin-and-guardianship.md:207",
+   "spec/SPEC-04-origin-and-guardianship.md:209",
+   "spec/SPEC-04-origin-and-guardianship.md:213",
+   "spec/SPEC-04-origin-and-guardianship.md:213",
+   "spec/SPEC-04-origin-and-guardianship.md:213",
+   "spec/SPEC-04-origin-and-guardianship.md:234",
+   "spec/SPEC-04-origin-and-guardianship.md:236",
+   "spec/SPEC-04-origin-and-guardianship.md:239",
+   "spec/SPEC-04-origin-and-guardianship.md:239",
+   "spec/SPEC-04-origin-and-guardianship.md:239",
+   "spec/SPEC-04-origin-and-guardianship.md:239",
+   "spec/SPEC-04-origin-and-guardianship.md:241",
+   "spec/SPEC-04-origin-and-guardianship.md:241",
+   "spec/SPEC-04-origin-and-guardianship.md:242",
+   "spec/SPEC-04-origin-and-guardianship.md:244",
+   "spec/SPEC-04-origin-and-guardianship.md:244",
+   "spec/SPEC-04-origin-and-guardianship.md:247",
+   "spec/SPEC-04-origin-and-guardianship.md:247",
+   "spec/SPEC-04-origin-and-guardianship.md:247",
+   "spec/SPEC-04-origin-and-guardianship.md:248",
+   "spec/SPEC-04-origin-and-guardianship.md:249",
+   "spec/SPEC-04-origin-and-guardianship.md:252",
+   "spec/SPEC-04-origin-and-guardianship.md:252",
+   "spec/SPEC-04-origin-and-guardianship.md:254",
+   "spec/SPEC-04-origin-and-guardianship.md:254",
+   "spec/SPEC-04-origin-and-guardianship.md:255",
+   "spec/SPEC-04-origin-and-guardianship.md:255",
+   "spec/SPEC-04-origin-and-guardianship.md:255",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:259",
+   "spec/SPEC-04-origin-and-guardianship.md:259",
+   "spec/SPEC-04-origin-and-guardianship.md:264",
+   "spec/SPEC-04-origin-and-guardianship.md:264",
+   "spec/SPEC-04-origin-and-guardianship.md:264",
+   "spec/SPEC-04-origin-and-guardianship.md:265",
+   "spec/SPEC-04-origin-and-guardianship.md:265",
+   "spec/SPEC-04-origin-and-guardianship.md:265",
+   "registry/opreturn-actions.json:258",
+   "registry/opreturn-actions.json:258",
+   "vectors/RUNNERS.md:173",
+   "vectors/RUNNERS.md:173"
+  ],
+  "B_2": [
+   "spec/SPEC-00-architecture.md:102",
+   "spec/SPEC-02-ledger-and-names.md:246",
+   "spec/SPEC-02-ledger-and-names.md:246",
+   "spec/SPEC-02-ledger-and-names.md:246",
+   "spec/SPEC-02-ledger-and-names.md:266",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:177",
+   "spec/SPEC-04-origin-and-guardianship.md:213",
+   "spec/SPEC-04-origin-and-guardianship.md:234",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:239",
+   "spec/SPEC-04-origin-and-guardianship.md:242",
+   "spec/SPEC-04-origin-and-guardianship.md:247",
+   "spec/SPEC-04-origin-and-guardianship.md:247",
+   "spec/SPEC-04-origin-and-guardianship.md:247",
+   "spec/SPEC-04-origin-and-guardianship.md:248",
+   "spec/SPEC-04-origin-and-guardianship.md:248",
+   "spec/SPEC-04-origin-and-guardianship.md:249",
+   "spec/SPEC-04-origin-and-guardianship.md:249",
+   "spec/SPEC-04-origin-and-guardianship.md:251",
+   "spec/SPEC-04-origin-and-guardianship.md:252",
+   "spec/SPEC-04-origin-and-guardianship.md:252",
+   "spec/SPEC-04-origin-and-guardianship.md:253",
+   "spec/SPEC-04-origin-and-guardianship.md:254",
+   "spec/SPEC-04-origin-and-guardianship.md:255",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:258",
+   "spec/SPEC-04-origin-and-guardianship.md:259",
+   "spec/SPEC-04-origin-and-guardianship.md:260",
+   "spec/SPEC-04-origin-and-guardianship.md:264",
+   "schemas/guardian.schema.json:63",
+   "schemas/guardian.schema.json:63",
+   "registry/opreturn-actions.json:226",
+   "registry/opreturn-actions.json:258",
+   "registry/opreturn-actions.json:258"
+  ],
+  "B_3": [
+   "spec/SPEC-04-origin-and-guardianship.md:242",
+   "spec/SPEC-04-origin-and-guardianship.md:252",
+   "spec/SPEC-04-origin-and-guardianship.md:252",
+   "spec/SPEC-04-origin-and-guardianship.md:256"
+  ],
+  "CONTRACT_ANCHOR": [
+   "registry/opreturn-actions.json:126"
+  ],
+  "CONTRACT_TERMINATION": [
+   "registry/opreturn-actions.json:136"
+  ],
+  "CREDENTIAL_OR_ORIGIN_ANCHOR": [
+   "registry/opreturn-actions.json:146"
+  ],
+  "CREDENTIAL_WITHDRAWAL_FOR_CAUSE": [
+   "registry/opreturn-actions.json:156"
+  ],
+  "C_0": [
+   "spec/SPEC-05-contracts-and-credentials.md:185"
+  ],
+  "C_N": [
+   "spec/SPEC-05-contracts-and-credentials.md:185",
+   "spec/SPEC-05-contracts-and-credentials.md:185",
+   "spec/SPEC-05-contracts-and-credentials.md:185"
+  ],
+  "DIRECT_SUITES": [
+   "vectors/RUNNERS.md:394"
+  ],
+  "D_13": [
+   "spec/SPEC-04-origin-and-guardianship.md:259",
+   "spec/SPEC-04-origin-and-guardianship.md:259",
+   "spec/SPEC-04-origin-and-guardianship.md:260"
+  ],
+  "FS_IOC_MEASURE_VERITY": [
+   "spec/SPEC-05-contracts-and-credentials.md:234",
+   "registry/artifact-schemes.json:26",
+   "profiles/PROFILE-artifact-v1.md:17",
+   "CONFORMANCE.md:33"
+  ],
+  "GRANT_ISSUANCE": [
+   "registry/opreturn-actions.json:66"
+  ],
+  "GRANT_VIOLATION_TERMINATION": [
+   "registry/opreturn-actions.json:86"
+  ],
+  "GUARDIAN_ACTIVATION": [
+   "registry/opreturn-actions.json:200"
+  ],
+  "GUARDIAN_APPOINTMENT": [
+   "registry/opreturn-actions.json:190"
+  ],
+  "GUARDIAN_INITIAL_ACTIVATION": [
+   "spec/SPEC-04-origin-and-guardianship.md:117",
+   "registry/opreturn-actions.json:240"
+  ],
+  "GUARDIAN_ROSTER_TRANSITION": [
+   "registry/opreturn-actions.json:210"
+  ],
+  "KEY_COMPROMISE_BREAK": [
+   "spec/SPEC-02-ledger-and-names.md:153",
+   "spec/SPEC-02-ledger-and-names.md:226",
+   "spec/SPEC-04-origin-and-guardianship.md:265",
+   "registry/key-roles.json:15",
+   "registry/opreturn-actions.json:166"
+  ],
+  "LOG_CHECKPOINT": [
+   "spec/SPEC-02-ledger-and-names.md:268",
+   "spec/SPEC-05-contracts-and-credentials.md:148",
+   "spec/SPEC-05-contracts-and-credentials.md:172",
+   "registry/key-roles.json:257",
+   "registry/opreturn-actions.json:262",
+   "profiles/PROFILE-artifact-v1.md:14"
+  ],
+  "L_0": [
+   "spec/SPEC-02-ledger-and-names.md:280",
+   "spec/SPEC-05-contracts-and-credentials.md:162",
+   "schemas/invocation.schema.json:938",
+   "schemas/runner-contract.schema.json:8521"
+  ],
+  "L_2": [
+   "spec/SPEC-05-contracts-and-credentials.md:227"
+  ],
+  "MAX_AUTOMATON_STEPS": [
+   "spec/SPEC-04-origin-and-guardianship.md:215",
+   "spec/SPEC-04-origin-and-guardianship.md:241",
+   "spec/SPEC-04-origin-and-guardianship.md:257"
+  ],
+  "MAX_OP_RETURN_RELAY": [
+   "registry/opreturn-actions.json:2"
+  ],
+  "MAX_SCRIPT_ELEMENT_SIZE": [
+   "spec/SPEC-02-ledger-and-names.md:50"
+  ],
+  "MAX_VALUE_LENGTH": [
+   "spec/SPEC-02-ledger-and-names.md:50"
+  ],
+  "MAX_VALUE_LENGTH_UI": [
+   "spec/SPEC-02-ledger-and-names.md:50"
+  ],
+  "NAMECOIN_TX_VERSION": [
+   "spec/SPEC-02-ledger-and-names.md:51"
+  ],
+  "NAME_BINDING": [
+   "spec/SPEC-02-ledger-and-names.md:232",
+   "registry/opreturn-actions.json:178"
+  ],
+  "NAME_FIRSTUPDATE": [
+   "spec/SPEC-00-architecture.md:100",
+   "spec/SPEC-02-ledger-and-names.md:132",
+   "conformance/schemas/chainview.schema.json:98",
+   "conformance/schemas/chainview.schema.json:121"
+  ],
+  "NAME_NEW": [
+   "spec/SPEC-00-architecture.md:100",
+   "spec/SPEC-02-ledger-and-names.md:131",
+   "vectors/RUNNERS.md:128"
+  ],
+  "NAME_UPDATE": [
+   "spec/SPEC-00-architecture.md:100",
+   "spec/SPEC-02-ledger-and-names.md:133",
+   "spec/SPEC-04-origin-and-guardianship.md:193",
+   "conformance/schemas/chainview.schema.json:98",
+   "conformance/schemas/chainview.schema.json:121"
+  ],
+  "NOTARY_ACT": [
+   "registry/opreturn-actions.json:96"
+  ],
+  "NOTARY_WITHDRAWAL_FOR_CAUSE": [
+   "registry/key-roles.json:268",
+   "registry/opreturn-actions.json:106"
+  ],
+  "OP_0": [
+   "spec/SPEC-00-architecture.md:102",
+   "spec/SPEC-02-ledger-and-names.md:50",
+   "spec/SPEC-02-ledger-and-names.md:50",
+   "spec/SPEC-02-ledger-and-names.md:95",
+   "spec/SPEC-02-ledger-and-names.md:96",
+   "spec/SPEC-02-ledger-and-names.md:105",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:140",
+   "spec/SPEC-02-ledger-and-names.md:147",
+   "spec/SPEC-02-ledger-and-names.md:147",
+   "spec/SPEC-02-ledger-and-names.md:160",
+   "spec/SPEC-02-ledger-and-names.md:205",
+   "spec/SPEC-02-ledger-and-names.md:267",
+   "spec/SPEC-03-identity-and-custody.md:44",
+   "spec/SPEC-04-origin-and-guardianship.md:239",
+   "spec/SPEC-04-origin-and-guardianship.md:242",
+   "registry/opreturn-actions.json:258",
+   "profiles/PROFILE-artifact-v1.md:71"
+  ],
+  "OP_1": [
+   "spec/SPEC-02-ledger-and-names.md:86",
+   "spec/SPEC-02-ledger-and-names.md:97",
+   "spec/SPEC-02-ledger-and-names.md:111",
+   "spec/SPEC-02-ledger-and-names.md:139",
+   "spec/SPEC-02-ledger-and-names.md:139",
+   "spec/SPEC-02-ledger-and-names.md:160",
+   "spec/SPEC-02-ledger-and-names.md:205",
+   "spec/SPEC-02-ledger-and-names.md:267",
+   "spec/SPEC-02-ledger-and-names.md:320",
+   "profiles/PROFILE-artifact-v1.md:80"
+  ],
+  "OP_16": [
+   "spec/SPEC-02-ledger-and-names.md:86",
+   "spec/SPEC-02-ledger-and-names.md:160"
+  ],
+  "OP_2": [
+   "spec/SPEC-02-ledger-and-names.md:97",
+   "spec/SPEC-02-ledger-and-names.md:98",
+   "spec/SPEC-02-ledger-and-names.md:98",
+   "spec/SPEC-02-ledger-and-names.md:99",
+   "spec/SPEC-02-ledger-and-names.md:99",
+   "spec/SPEC-02-ledger-and-names.md:111"
+  ],
+  "OP_2DROP": [
+   "spec/SPEC-02-ledger-and-names.md:69",
+   "spec/SPEC-02-ledger-and-names.md:125",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:131",
+   "spec/SPEC-02-ledger-and-names.md:131",
+   "spec/SPEC-02-ledger-and-names.md:132",
+   "spec/SPEC-02-ledger-and-names.md:132",
+   "spec/SPEC-02-ledger-and-names.md:132",
+   "spec/SPEC-02-ledger-and-names.md:133",
+   "spec/SPEC-02-ledger-and-names.md:133",
+   "spec/SPEC-02-ledger-and-names.md:136",
+   "spec/SPEC-02-ledger-and-names.md:138",
+   "spec/SPEC-02-ledger-and-names.md:163"
+  ],
+  "OP_3": [
+   "spec/SPEC-02-ledger-and-names.md:139",
+   "profiles/PROFILE-artifact-v1.md:80"
+  ],
+  "OP_CHECKMULTISIG": [
+   "spec/SPEC-02-ledger-and-names.md:84",
+   "spec/SPEC-02-ledger-and-names.md:91",
+   "spec/SPEC-02-ledger-and-names.md:96",
+   "spec/SPEC-02-ledger-and-names.md:97",
+   "spec/SPEC-02-ledger-and-names.md:98",
+   "spec/SPEC-02-ledger-and-names.md:99",
+   "spec/SPEC-02-ledger-and-names.md:105",
+   "spec/SPEC-02-ledger-and-names.md:111",
+   "spec/SPEC-02-ledger-and-names.md:139",
+   "spec/SPEC-02-ledger-and-names.md:165",
+   "spec/SPEC-02-ledger-and-names.md:205",
+   "spec/SPEC-02-ledger-and-names.md:205"
+  ],
+  "OP_CHECKMULTISIGVERIFY": [
+   "spec/SPEC-02-ledger-and-names.md:91",
+   "spec/SPEC-02-ledger-and-names.md:105",
+   "spec/SPEC-02-ledger-and-names.md:165",
+   "spec/SPEC-02-ledger-and-names.md:205"
+  ],
+  "OP_CHECKSEQUENCEVERIFY": [
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:163",
+   "spec/SPEC-02-ledger-and-names.md:166"
+  ],
+  "OP_CHECKSIG": [
+   "spec/SPEC-02-ledger-and-names.md:90",
+   "spec/SPEC-02-ledger-and-names.md:100",
+   "spec/SPEC-02-ledger-and-names.md:100",
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:164",
+   "spec/SPEC-02-ledger-and-names.md:205"
+  ],
+  "OP_CHECKSIGVERIFY": [
+   "spec/SPEC-02-ledger-and-names.md:90",
+   "spec/SPEC-02-ledger-and-names.md:164"
+  ],
+  "OP_CTV": [
+   "spec/SPEC-02-ledger-and-names.md:141"
+  ],
+  "OP_DROP": [
+   "spec/SPEC-02-ledger-and-names.md:69",
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:125",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:131",
+   "spec/SPEC-02-ledger-and-names.md:132",
+   "spec/SPEC-02-ledger-and-names.md:133",
+   "spec/SPEC-02-ledger-and-names.md:133",
+   "spec/SPEC-02-ledger-and-names.md:136",
+   "spec/SPEC-02-ledger-and-names.md:138",
+   "spec/SPEC-02-ledger-and-names.md:163",
+   "spec/SPEC-02-ledger-and-names.md:205"
+  ],
+  "OP_ELSE": [
+   "spec/SPEC-02-ledger-and-names.md:97",
+   "spec/SPEC-02-ledger-and-names.md:99",
+   "spec/SPEC-02-ledger-and-names.md:100",
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:161"
+  ],
+  "OP_ENDIF": [
+   "spec/SPEC-02-ledger-and-names.md:97",
+   "spec/SPEC-02-ledger-and-names.md:99",
+   "spec/SPEC-02-ledger-and-names.md:100",
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:161",
+   "spec/SPEC-02-ledger-and-names.md:205"
+  ],
+  "OP_IF": [
+   "spec/SPEC-02-ledger-and-names.md:97",
+   "spec/SPEC-02-ledger-and-names.md:99",
+   "spec/SPEC-02-ledger-and-names.md:100",
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:101",
+   "spec/SPEC-02-ledger-and-names.md:161",
+   "spec/SPEC-02-ledger-and-names.md:205",
+   "spec/SPEC-02-ledger-and-names.md:205",
+   "spec/SPEC-02-ledger-and-names.md:205",
+   "spec/SPEC-04-origin-and-guardianship.md:125"
+  ],
+  "OP_N": [
+   "spec/SPEC-02-ledger-and-names.md:139"
+  ],
+  "OP_NAME_FIRSTUPDATE": [
+   "spec/SPEC-02-ledger-and-names.md:51",
+   "spec/SPEC-02-ledger-and-names.md:132",
+   "spec/SPEC-02-ledger-and-names.md:132",
+   "spec/SPEC-02-ledger-and-names.md:149",
+   "spec/SPEC-02-ledger-and-names.md:149",
+   "spec/SPEC-02-ledger-and-names.md:151",
+   "spec/SPEC-02-ledger-and-names.md:238",
+   "spec/SPEC-02-ledger-and-names.md:246",
+   "spec/SPEC-02-ledger-and-names.md:266",
+   "spec/SPEC-02-ledger-and-names.md:268",
+   "spec/SPEC-03-identity-and-custody.md:181",
+   "spec/SPEC-03-identity-and-custody.md:181",
+   "spec/SPEC-04-origin-and-guardianship.md:61",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:209",
+   "spec/SPEC-04-origin-and-guardianship.md:209",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:244",
+   "spec/SPEC-04-origin-and-guardianship.md:246",
+   "spec/SPEC-04-origin-and-guardianship.md:252",
+   "spec/SPEC-06-grants-and-delegation.md:37",
+   "schemas/common.schema.json:507",
+   "schemas/profile-artifact.schema.json:63",
+   "schemas/profile-artifact.schema.json:106",
+   "schemas/profile-artifact.schema.json:134",
+   "registry/key-roles.json:15",
+   "registry/object-types.json:454",
+   "profiles/PROFILE-artifact-v1.md:59",
+   "profiles/PROFILE-artifact-v1.md:60",
+   "profiles/PROFILE-artifact-v1.md:65",
+   "profiles/PROFILE-artifact-v1.md:67",
+   "profiles/PROFILE-artifact-v1.md:67",
+   "profiles/PROFILE-artifact-v1.md:71",
+   "profiles/PROFILE-artifact-v1.md:73",
+   "profiles/PROFILE-artifact-v1.md:75",
+   "profiles/PROFILE-artifact-v1.md:81",
+   "profiles/PROFILE-artifact-v1.md:82"
+  ],
+  "OP_NAME_NEW": [
+   "spec/SPEC-02-ledger-and-names.md:51",
+   "spec/SPEC-02-ledger-and-names.md:131",
+   "spec/SPEC-02-ledger-and-names.md:131",
+   "spec/SPEC-02-ledger-and-names.md:139",
+   "spec/SPEC-02-ledger-and-names.md:149",
+   "spec/SPEC-02-ledger-and-names.md:167",
+   "spec/SPEC-03-identity-and-custody.md:181",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:209",
+   "schemas/profile-artifact.schema.json:106",
+   "registry/crypto-algorithms.json:100",
+   "registry/key-roles.json:15",
+   "profiles/PROFILE-artifact-v1.md:67",
+   "profiles/PROFILE-artifact-v1.md:75",
+   "profiles/PROFILE-artifact-v1.md:81",
+   "profiles/PROFILE-artifact-v1.md:81",
+   "CONFORMANCE.md:33",
+   "vectors/RUNNERS.md:242"
+  ],
+  "OP_NAME_UPDATE": [
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:133",
+   "spec/SPEC-02-ledger-and-names.md:133",
+   "spec/SPEC-02-ledger-and-names.md:150",
+   "spec/SPEC-02-ledger-and-names.md:154",
+   "spec/SPEC-02-ledger-and-names.md:154",
+   "spec/SPEC-02-ledger-and-names.md:193",
+   "spec/SPEC-03-identity-and-custody.md:38",
+   "spec/SPEC-03-identity-and-custody.md:196",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:193",
+   "spec/SPEC-04-origin-and-guardianship.md:217",
+   "spec/SPEC-04-origin-and-guardianship.md:227",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:244",
+   "spec/SPEC-04-origin-and-guardianship.md:251",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:260",
+   "spec/SPEC-05-contracts-and-credentials.md:104",
+   "spec/SPEC-05-contracts-and-credentials.md:104",
+   "schemas/profile-artifact.schema.json:63",
+   "registry/key-roles.json:15",
+   "registry/opreturn-actions.json:226",
+   "profiles/PROFILE-artifact-v1.md:65",
+   "profiles/PROFILE-artifact-v1.md:67",
+   "profiles/PROFILE-artifact-v1.md:68",
+   "profiles/PROFILE-artifact-v1.md:69",
+   "profiles/PROFILE-artifact-v1.md:71",
+   "profiles/PROFILE-artifact-v1.md:82",
+   "profiles/PROFILE-artifact-v1.md:82",
+   "profiles/PROFILE-artifact-v1.md:102"
+  ],
+  "OP_NOP": [
+   "spec/SPEC-02-ledger-and-names.md:69",
+   "spec/SPEC-02-ledger-and-names.md:125",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:131",
+   "spec/SPEC-02-ledger-and-names.md:132",
+   "spec/SPEC-02-ledger-and-names.md:133",
+   "spec/SPEC-02-ledger-and-names.md:136",
+   "spec/SPEC-02-ledger-and-names.md:138",
+   "spec/SPEC-02-ledger-and-names.md:163"
+  ],
+  "OP_PUSHDATA1": [
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:267"
+  ],
+  "OP_PUSHDATA2": [
+   "spec/SPEC-02-ledger-and-names.md:127",
+   "spec/SPEC-02-ledger-and-names.md:267"
+  ],
+  "OP_PUSHDATA4": [
+   "spec/SPEC-02-ledger-and-names.md:127"
+  ],
+  "OP_RETURN": [
+   "spec/SPEC-00-architecture.md:100",
+   "spec/SPEC-02-ledger-and-names.md:20",
+   "spec/SPEC-02-ledger-and-names.md:68",
+   "spec/SPEC-02-ledger-and-names.md:162",
+   "spec/SPEC-02-ledger-and-names.md:199",
+   "spec/SPEC-02-ledger-and-names.md:212",
+   "spec/SPEC-02-ledger-and-names.md:214",
+   "spec/SPEC-02-ledger-and-names.md:217",
+   "spec/SPEC-02-ledger-and-names.md:264",
+   "spec/SPEC-02-ledger-and-names.md:264",
+   "spec/SPEC-02-ledger-and-names.md:264",
+   "spec/SPEC-02-ledger-and-names.md:266",
+   "spec/SPEC-02-ledger-and-names.md:267",
+   "spec/SPEC-02-ledger-and-names.md:275",
+   "spec/SPEC-02-ledger-and-names.md:309",
+   "spec/SPEC-04-origin-and-guardianship.md:35",
+   "spec/SPEC-04-origin-and-guardianship.md:61",
+   "spec/SPEC-04-origin-and-guardianship.md:117",
+   "spec/SPEC-04-origin-and-guardianship.md:122",
+   "spec/SPEC-04-origin-and-guardianship.md:125",
+   "spec/SPEC-04-origin-and-guardianship.md:156",
+   "spec/SPEC-04-origin-and-guardianship.md:207",
+   "spec/SPEC-04-origin-and-guardianship.md:208",
+   "spec/SPEC-04-origin-and-guardianship.md:217",
+   "spec/SPEC-04-origin-and-guardianship.md:236",
+   "spec/SPEC-05-contracts-and-credentials.md:58",
+   "spec/SPEC-05-contracts-and-credentials.md:59",
+   "spec/SPEC-05-contracts-and-credentials.md:70",
+   "spec/SPEC-05-contracts-and-credentials.md:87",
+   "spec/SPEC-05-contracts-and-credentials.md:98",
+   "spec/SPEC-05-contracts-and-credentials.md:98",
+   "spec/SPEC-05-contracts-and-credentials.md:101",
+   "spec/SPEC-05-contracts-and-credentials.md:172",
+   "spec/SPEC-05-contracts-and-credentials.md:175",
+   "spec/SPEC-05-contracts-and-credentials.md:175",
+   "spec/SPEC-06-grants-and-delegation.md:45",
+   "spec/SPEC-06-grants-and-delegation.md:45",
+   "spec/SPEC-06-grants-and-delegation.md:63",
+   "schemas/grant.schema.json:486",
+   "schemas/log.schema.json:591",
+   "registry/object-types.json:322",
+   "registry/object-types.json:399",
+   "registry/opreturn-actions.json:2",
+   "registry/opreturn-actions.json:11",
+   "registry/opreturn-actions.json:11",
+   "registry/opreturn-actions.json:15",
+   "registry/opreturn-actions.json:186",
+   "registry/opreturn-actions.json:258",
+   "profiles/PROFILE-mail-v1.md:103",
+   "conformance/schemas/chainview.schema.json:220",
+   "conformance/schemas/chainview.schema.json:220",
+   "conformance/schemas/chainview.schema.json:227",
+   "conformance/schemas/chainview.schema.json:233",
+   "vectors/RUNNERS.md:17",
+   "vectors/RUNNERS.md:123",
+   "vectors/RUNNERS.md:123",
+   "vectors/RUNNERS.md:123",
+   "vectors/RUNNERS.md:128",
+   "vectors/RUNNERS.md:196"
+  ],
+  "OP_TRUE": [
+   "spec/SPEC-02-ledger-and-names.md:320",
+   "spec/SPEC-04-origin-and-guardianship.md:213"
+  ],
+  "PUSH_N": [
+   "spec/SPEC-02-ledger-and-names.md:217",
+   "registry/opreturn-actions.json:15"
+  ],
+  "P_1": [
+   "spec/SPEC-04-origin-and-guardianship.md:253"
+  ],
+  "RECOVERY_CANCEL": [
+   "spec/SPEC-04-origin-and-guardianship.md:217",
+   "registry/key-roles.json:15",
+   "registry/opreturn-actions.json:220"
+  ],
+  "RELEASE_TAG": [
+   "CONFORMANCE.md:88",
+   "CONFORMANCE.md:90",
+   "CONFORMANCE.md:91",
+   "CONFORMANCE.md:93"
+  ],
+  "RELEASE_VERSION": [
+   "CONFORMANCE.md:87",
+   "CONFORMANCE.md:88",
+   "CONFORMANCE.md:89",
+   "CONFORMANCE.md:94"
+  ],
+  "ROW_STOPPED": [
+   "vectors/RUNNERS.md:169"
+  ],
+  "SCRIPT_ERR_PUSH_SIZE": [
+   "spec/SPEC-02-ledger-and-names.md:50"
+  ],
+  "SIGHASH_ALL": [
+   "spec/SPEC-01-wire-and-crypto.md:67",
+   "spec/SPEC-02-ledger-and-names.md:105",
+   "spec/SPEC-02-ledger-and-names.md:109",
+   "spec/SPEC-02-ledger-and-names.md:148",
+   "spec/SPEC-02-ledger-and-names.md:149",
+   "spec/SPEC-02-ledger-and-names.md:150",
+   "spec/SPEC-02-ledger-and-names.md:151",
+   "spec/SPEC-02-ledger-and-names.md:152",
+   "spec/SPEC-02-ledger-and-names.md:152",
+   "spec/SPEC-02-ledger-and-names.md:152",
+   "spec/SPEC-02-ledger-and-names.md:152",
+   "spec/SPEC-02-ledger-and-names.md:152",
+   "spec/SPEC-02-ledger-and-names.md:153",
+   "spec/SPEC-02-ledger-and-names.md:153",
+   "spec/SPEC-02-ledger-and-names.md:153",
+   "spec/SPEC-02-ledger-and-names.md:153",
+   "spec/SPEC-02-ledger-and-names.md:154",
+   "spec/SPEC-02-ledger-and-names.md:168",
+   "spec/SPEC-02-ledger-and-names.md:204",
+   "spec/SPEC-02-ledger-and-names.md:205",
+   "spec/SPEC-02-ledger-and-names.md:266",
+   "spec/SPEC-02-ledger-and-names.md:266",
+   "spec/SPEC-02-ledger-and-names.md:268",
+   "spec/SPEC-02-ledger-and-names.md:309",
+   "spec/SPEC-02-ledger-and-names.md:320",
+   "spec/SPEC-03-identity-and-custody.md:39",
+   "spec/SPEC-03-identity-and-custody.md:44",
+   "spec/SPEC-03-identity-and-custody.md:44",
+   "spec/SPEC-03-identity-and-custody.md:196",
+   "spec/SPEC-04-origin-and-guardianship.md:61",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:125",
+   "spec/SPEC-04-origin-and-guardianship.md:193",
+   "spec/SPEC-04-origin-and-guardianship.md:193",
+   "spec/SPEC-04-origin-and-guardianship.md:207",
+   "spec/SPEC-04-origin-and-guardianship.md:217",
+   "spec/SPEC-04-origin-and-guardianship.md:227",
+   "spec/SPEC-04-origin-and-guardianship.md:238",
+   "spec/SPEC-04-origin-and-guardianship.md:239",
+   "spec/SPEC-04-origin-and-guardianship.md:242",
+   "spec/SPEC-04-origin-and-guardianship.md:244",
+   "spec/SPEC-04-origin-and-guardianship.md:251",
+   "spec/SPEC-04-origin-and-guardianship.md:255",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:256",
+   "spec/SPEC-04-origin-and-guardianship.md:260",
+   "spec/SPEC-05-contracts-and-credentials.md:70",
+   "spec/SPEC-05-contracts-and-credentials.md:104",
+   "spec/SPEC-06-grants-and-delegation.md:63",
+   "spec/SPEC-06-grants-and-delegation.md:154",
+   "schemas/profile-artifact.schema.json:63",
+   "schemas/profile-artifact.schema.json:384",
+   "schemas/profile-artifact.schema.json:409",
+   "registry/key-roles.json:10",
+   "registry/key-roles.json:21",
+   "registry/key-roles.json:142",
+   "registry/key-roles.json:153",
+   "registry/key-roles.json:164",
+   "registry/key-roles.json:175",
+   "registry/key-roles.json:186",
+   "registry/key-roles.json:197",
+   "registry/key-roles.json:208",
+   "registry/key-roles.json:252",
+   "registry/key-roles.json:263",
+   "registry/key-roles.json:274",
+   "registry/opreturn-actions.json:226",
+   "registry/opreturn-actions.json:236",
+   "profiles/PROFILE-artifact-v1.md:68",
+   "profiles/PROFILE-artifact-v1.md:71",
+   "profiles/PROFILE-artifact-v1.md:71",
+   "profiles/PROFILE-artifact-v1.md:81",
+   "profiles/PROFILE-artifact-v1.md:84"
+  ],
+  "SINGLE_USE_CONSUMED": [
+   "spec/SPEC-06-grants-and-delegation.md:149",
+   "spec/SPEC-06-grants-and-delegation.md:212",
+   "spec/SPEC-06-grants-and-delegation.md:212",
+   "schemas/invocation.schema.json:559"
+  ],
+  "SINGLE_USE_CONSUMPTION": [
+   "spec/SPEC-06-grants-and-delegation.md:63",
+   "registry/opreturn-actions.json:230"
+  ],
+  "SMT_EMPTY_ROOT": [
+   "spec/SPEC-05-contracts-and-credentials.md:211"
+  ],
+  "SPENDER_SCAN_LIMIT_EXCEEDED": [
+   "spec/SPEC-02-ledger-and-names.md:68"
+  ],
+  "TIP_STALE": [
+   "vectors/RUNNERS.md:169"
+  ],
+  "VOLUNTARY_REBIND": [
+   "spec/SPEC-02-ledger-and-names.md:38",
+   "spec/SPEC-02-ledger-and-names.md:240",
+   "spec/SPEC-02-ledger-and-names.md:268",
+   "spec/SPEC-02-ledger-and-names.md:330",
+   "spec/SPEC-04-origin-and-guardianship.md:62",
+   "spec/SPEC-04-origin-and-guardianship.md:206",
+   "spec/SPEC-04-origin-and-guardianship.md:206",
+   "spec/SPEC-04-origin-and-guardianship.md:232",
+   "spec/SPEC-04-origin-and-guardianship.md:239",
+   "registry/key-roles.json:15",
+   "registry/opreturn-actions.json:250"
+  ],
+  "WITNESS_V0_SCRIPTHASH": [
+   "spec/SPEC-02-ledger-and-names.md:119"
+  ]
+ },
+ "vector_codes": {
+  "ACTION_UNSUPPORTED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "ARTIFACT_POLICY_DENIED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "AUTH_CHALLENGE_EXPIRED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "AUTH_CHALLENGE_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "AUTH_KEY_UNPINNED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_CLOCK_ERROR": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_DEPTH_INSUFFICIENT": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-03-delegation-pool-single-use.json:expected_refusal"
+  ],
+  "CHAIN_FRAME_INVALID": [
+   "vectors/ledger-scripts-and-opreturn.json:expected_refusal",
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "CHAIN_MISMATCH": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_NODE_DISAGREEMENT": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_OBSERVATION_VOID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_RECENCY_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_SCRIPT_UNSUPPORTED": [
+   "vectors/constraints-and-schemas.json:expected_refusal",
+   "vectors/ledger-scripts-and-opreturn.json:expected_refusal",
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_TIP_STALE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_TX_CONSTRUCTION": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CHAIN_UNHEALTHY": [
+   "vectors/constraints-and-schemas.json:expected_refusal",
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CONTRACT_ASSENT_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CONTRACT_CONFIG_MISMATCH": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CONTRACT_ID_MISMATCH": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CONTRACT_NOT_PRESENTED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CONTRACT_SEAL_MISSING": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CONTRACT_TERMS_MISMATCH": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CRED_ANCHOR_MISSING": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CRED_ISSUER_CLOSED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CRED_REVOKED_FOR_CAUSE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "CRED_WINDOW_CLOSED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "DEVICE_UNAUTHORIZED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "FEDERATION_POLICY_DENIED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GRANT_CHILD_WIDER": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-03-delegation-pool-single-use.json:expected_refusal"
+  ],
+  "GRANT_CLOSED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-01-mail-offline-revoke.json:expected_refusal",
+   "vectors/trace-01-mail-offline-revoke.json:refusal_code"
+  ],
+  "GRANT_CONTRACT_REQUIRED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal"
+  ],
+  "GRANT_EXECUTOR_MISMATCH": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GRANT_EXECUTOR_REF_FORBIDDEN": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GRANT_NOT_DELEGABLE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GRANT_ROW_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-03-delegation-pool-single-use.json:expected_refusal"
+  ],
+  "GRANT_ROW_STOPPED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GRANT_SEAL_REQUIRED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GRANT_TARGET_UNAUTHORIZED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GRANT_TEXT_FORBIDDEN": [
+   "vectors/constraints-and-schemas.json:expected_refusal",
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GRANT_WINDOW_CLOSED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GUARDIAN_INACTIVE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-02-guardian-succession-assent.json:expected_refusal",
+   "vectors/trace-04-agent-guardian-intake.json:expected_refusal"
+  ],
+  "GUARDIAN_QUORUM_UNMET": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-04-agent-guardian-intake.json:expected_refusal"
+  ],
+  "GUARDIAN_TIME_BOUNDARY": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "GUARDIAN_TRANSFER_PENDING": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "INVOKE_ACTION_DENIED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "INVOKE_CONSTRAINT_FAILED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-01-mail-offline-revoke.json:expected_refusal",
+   "vectors/trace-01-mail-offline-revoke.json:refusal_code"
+  ],
+  "INVOKE_REPLAY": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-03-delegation-pool-single-use.json:expected_refusal"
+  ],
+  "INVOKE_TIME_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "JOURNAL_FENCED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "JOURNAL_LOST": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "LOG_COMPROMISED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "LOG_ENTRY_REVOKED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "MANIFEST_MISMATCH": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "MANIFEST_ROLLBACK": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "MANIFEST_UNAVAILABLE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "NAME_EXPIRED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "NAME_HISTORY_UNAVAILABLE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "NAME_NOT_FOUND": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "NAME_OWNER_MISMATCH": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "NAME_ROLE_CHANGED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "NAME_VALUE_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "NAME_WRITER_UNVERIFIED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "NOTARY_REQUIRED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "ORIGIN_BINDING_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "ORIGIN_STATUS_INCOMPLETE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "ORIGIN_UNVERIFIED": [
+   "vectors/constraints-and-schemas.json:expected_refusal",
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "QUOTA_CLOCK_REGRESSION": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal"
+  ],
+  "QUOTA_EXCEEDED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-03-delegation-pool-single-use.json:expected_refusal"
+  ],
+  "RECOVERY_FORBIDDEN": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "SEAL_SPENT": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "SEAL_UNAVAILABLE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "SERVICE_MIGRATION_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "SERVICE_PROVIDER_UNBOUND": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "SESSION_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "SUBJECT_ENDED": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "TICKET_PROOF_INVALID": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "WARD_AUTONOMOUS_FORBIDDEN": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-02-guardian-succession-assent.json:expected_refusal"
+  ],
+  "WIRE_CONSTRAINT": [
+   "vectors/constraints-and-schemas.json:expected_refusal",
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "WIRE_DUPLICATE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_INTEGER": [
+   "vectors/constraints-and-schemas.json:expected_refusal",
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "WIRE_JSON": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_KEY": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_MEMBER": [
+   "vectors/constraints-and-schemas.json:expected_refusal",
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_NOT_CANONICAL": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_NUMBER": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_SIGNATURE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/trace-03-delegation-pool-single-use.json:expected_refusal",
+   "vectors/trace-04-agent-guardian-intake.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_SIZE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_STRING": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ],
+  "WIRE_TYPE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal"
+  ],
+  "WIRE_VALUE": [
+   "vectors/refusal-coverage-matrix.json:code",
+   "vectors/refusal-coverage-matrix.json:expected_refusal",
+   "vectors/security-conformance.json:expected_refusal",
+   "vectors/wire-jcs-and-hashes.json:expected_refusal"
+  ]
+ },
+ "vector_unregistered": {}
+}

@@ -1,0 +1,8 @@
+origin_status cases: 426
+tip_age bins: {'<=3600': 425, '>3600': 1}
+cases with tip_age > 3600 (Class 1 bound): 1
+    ('d23-fix09-origin-status-stale-tip-refuse', 5000, ('REFUSE', 'CHAIN_TIP_STALE'))
+obs passes & non-chain expected: 417
+obs fails & expected == first chain code: 1
+object-level (bundle) network/genesis CHAIN_MISMATCH rows (SPEC-02 §1.2(3), not observation): 8 ['branch-origin-chain-mismatch', 'd7-end-record-chain-mismatch-refuse', 'd7-capacity-record-chain-mismatch-refuse', 'd7-binding-chain-mismatch-refuse', 'd17-mut-origin-status-end-foreign-net-refuse', 'd17-mut-origin-status-cap-foreign-net-refuse', 'd19-mc3-promote-rec-bad-network-refuse', 'd19-mc3-promote-rec-bad-genesis-refuse']
+CONTRADICTIONS: 0

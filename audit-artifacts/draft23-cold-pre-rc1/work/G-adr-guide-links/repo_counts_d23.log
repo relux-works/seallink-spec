@@ -1,0 +1,98 @@
+== Slice G repo_counts_d23: published claims vs repository (v1.0.0-draft.23) ==
+OK        ADR count  @ README.md:24  claimed=38  observed=38
+OK        ADR rows in index  @ decisions/README.md:23  claimed=38  observed=38
+OK        registries  @ README.md:5  claimed=10  observed=10
+OK        schemas/ count  @ README.md:5  claimed=15  observed=15
+OK        total schemas  @ CHANGELOG.md:7  claimed=17  observed=17
+OK        normative files  @ CHANGELOG.md:7  claimed=41  observed=41
+OK        14 core wire schemas named  @ README.md:78  claimed=['card', 'common', 'contract', 'credential', 'grant', 'guardian', 'invocation', 'log', 'manifest', 'name-value', 'origin', 'profile-agent', 'profile-artifact', 'profile-mail']  observed=['card', 'common', 'contract', 'credential', 'grant', 'guardian', 'invocation', 'log', 'manifest', 'name-value', 'origin', 'profile-agent', 'profile-artifact', 'profile-mail']
+OK        Markdown normative files carrying Version header (CONFORMANCE §4.1: 13 + RUNNERS)  @ CONFORMANCE.md:87  claimed=14  observed=14
+OK        vector suites  @ CONFORMANCE.md:64  claimed=9  observed=9
+OK        exploratory draft profiles  @ decisions/README.md:105  claimed=12  observed=12
+OK        object types  @ README.md:68  claimed=39  observed=39
+OK        object-type byte limits  @ README.md:68  claimed={'seallink-tier2-name-history/1': 4194304, 'seallink-log-fraud/1': 1048576, 'seallink-ticket/1': 1048576, 'seallink-end/1': 16384, 'seallink-log-revocation/1': 16384, 'seallink-log-reinstatement/1': 16384, 'seallink-auth-challenge/1': 16384, 'seallink-auth-upgrade/1': 16384, 'seallink-member-entry/1': 8192}  observed={'seallink-tier2-name-history/1': 4194304, 'seallink-log-fraud/1': 1048576, 'seallink-ticket/1': 1048576, 'seallink-end/1': 16384, 'seallink-log-revocation/1': 16384, 'seallink-log-reinstatement/1': 16384, 'seallink-auth-challenge/1': 16384, 'seallink-auth-upgrade/1': 16384, 'seallink-member-entry/1': 8192}
+OK        refusal codes  @ README.md:69  claimed=90  observed=90
+OK        refusal codes (CHANGELOG)  @ CHANGELOG.md:7  claimed=90  observed=90
+OK        profile actions  @ README.md:70  claimed=7  observed=7
+OK        artifact schemes  @ README.md:71  claimed=5  observed=5
+OK        artifact target_id_inputs  @ README.md:71  claimed=['digest', 'scheme']  observed=['digest', 'scheme']
+OK        key roles  @ README.md:73  claimed=25  observed=25
+OK        service types  @ README.md:74  claimed=9  observed=9
+OK        constraint predicates  @ README.md:75  claimed=7  observed=7
+OK        allowed locator schemes  @ README.md:76  claimed=['blossom', 'https', 'ipfs', 'magnet', 'nostr', 'seallink', 'sftp']  observed=['blossom', 'https', 'ipfs', 'magnet', 'nostr', 'seallink', 'sftp']
+OK        forbidden locator schemes  @ README.md:76  claimed=12  observed=12
+OK        reserved_optional_module slots  @ README.md:77  claimed=['bip340+ml-dsa-65', 'brainpoolp256r1', 'gost-r-34.10-2012-256', 'ml-dsa-65', 'sm2']  observed=['bip340+ml-dsa-65', 'brainpoolp256r1', 'gost-r-34.10-2012-256', 'ml-dsa-65', 'sm2']
+MISMATCH  README mti_v1 list (4 sig + 5 supporting) vs registry mti_v1 ids  @ README.md:77  claimed=['bip340', 'ecdsa-secp256k1-bip66', 'ed25519', 'p256', 'sha256', 'sha256-fingerprint', 'sha256-spki', 'ssh-ed25519', 'x25519']  observed=['bip340', 'ecdsa-secp256k1-bip66', 'ed25519', 'hash160', 'p256', 'sha256', 'sha256-fingerprint', 'sha256-spki', 'ssh-ed25519', 'x25519']
+OK        SPEC-00 §5.1(6) mti_v1 list (10) vs registry  @ spec/SPEC-00-architecture.md:125  claimed=['bip340', 'ecdsa-secp256k1-bip66', 'ed25519', 'hash160', 'p256', 'sha256', 'sha256-fingerprint', 'sha256-spki', 'ssh-ed25519', 'x25519']  observed=['bip340', 'ecdsa-secp256k1-bip66', 'ed25519', 'hash160', 'p256', 'sha256', 'sha256-fingerprint', 'sha256-spki', 'ssh-ed25519', 'x25519']
+OK        webauthn-fido2 module algorithms  @ README.md:77  claimed=['fido2-eddsa', 'fido2-es256']  observed=['fido2-eddsa', 'fido2-es256']
+OK        0x0c frame bytes  @ README.md:66  claimed=78  observed=78
+OK        0x13 frame bytes  @ README.md:72  claimed=82  observed=82
+OK        SL-* rules  @ CHANGELOG.md:7  claimed=123  observed=123
+OK        rule inventory  @ README.md:92  claimed=123  observed=123
+OK        matrix cases  @ vectors/RUNNERS.md:23  claimed=90  observed=90
+OK        matrix modules  @ README.md:87  claimed={'core': 85, 'artifact-notarization': 2, 'bearer-sessions': 1, 'service-migration': 1, 'federated-screening': 1}  observed={'core': 85, 'artifact-notarization': 2, 'federated-screening': 1, 'service-migration': 1, 'bearer-sessions': 1}
+OK        matrix runners  @ vectors/RUNNERS.md:23  claimed=15  observed=15
+OK        matrix codes covered  @ README.md:87  claimed=90  observed=90
+OK        security cases  @ CHANGELOG.md:7  claimed=2813  observed=2813
+OK        security cases by module  @ CHANGELOG.md:7  claimed={'core': 2158, 'artifact-notarization': 246, 'bearer-sessions': 113, 'service-migration': 109, 'federated-screening': 96, 'webauthn-fido2': 91}  observed={'core': 2158, 'service-migration': 109, 'federated-screening': 96, 'bearer-sessions': 113, 'artifact-notarization': 246, 'webauthn-fido2': 91}
+OK        security total_cases field  @ conformance/floor.json:20  claimed=2813  observed=2813
+OK        security runners  @ vectors/RUNNERS.md:24  claimed=43  observed=43
+OK        security REFUSE cases >= floor  @ conformance/floor.json:21  claimed='>=2001'  observed=2001
+OK        D23-FIX-14 new portable vectors (ids starting d23)  @ CHANGELOG.md:27  claimed=98  observed=98
+OK        security-conformance.json size MiB  @ CHANGELOG.md:7  claimed='90.43'  observed='90.43'
+INFO      security-conformance.json physical lines (compact 1-line-per-case => ~cases+k)  @ vectors/security-conformance.json  claimed='-'  observed=2821
+OK        D23-FIX-13 Python L\d{3,5} artifacts in vectors/*.json  @ CHANGELOG.md:26  claimed=0  observed=0
+OK        D23-FIX-13 '.py:NNN' style code refs in vectors/*.json  @ CHANGELOG.md:26  claimed=0  observed=0
+OK        vectors/*.json version labels all 1.0.0-draft.23  @ CHANGELOG.md:32  claimed={'1.0.0-draft.23'}  observed={'1.0.0-draft.23'}
+OK        NDJSON rows  @ CHANGELOG.md:7  claimed=3261  observed=3261
+OK        NDJSON sha256  @ CHANGELOG.md:7  claimed='214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2'  observed='214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2'
+OK        NDJSON 0 contradictory ok=true rows (all ok)  @ CHANGELOG.md:7  claimed=0  observed=0
+OK        NDJSON suites (README: all 9 deterministic suites)  @ README.md:5  claimed=9  observed=9
+INFO      NDJSON verdicts  @ audit-artifacts/draft23-cold-pre-rc1/work/lead/runs/canonical_full_seed1.ndjson.gz  claimed='-'  observed={'REFUSE': 2276, 'PASS': 156, 'FAIL': 8, 'ADMIT_WARD': 79, 'ADMIT_AUTONOMOUS': 127, 'ADMIT': 613, 'UNCERTAIN': 2}
+INFO      NDJSON suites  @ audit-artifacts/draft23-cold-pre-rc1/work/lead/runs/canonical_full_seed1.ndjson.gz  claimed='-'  observed={'constraints-and-schemas.json': 68, 'ledger-scripts-and-opreturn.json': 100, 'refusal-coverage-matrix.json': 90, 'security-conformance.json': 2813, 'trace-01-mail-offline-revoke.json': 4, 'trace-02-guardian-succession-assent.json': 8, 'trace-03-delegation-pool-single-use.json': 9, 'trace-04-agent-guardian-intake.json': 4, 'wire-jcs-and-hashes.json': 165}
+OK        NDJSON security rows == security cases  @ CHANGELOG.md:7  claimed=2813  observed=2813
+OK        live verdicts  @ CHANGELOG.md:7  claimed=111  observed=111
+OK        offline checks  @ CHANGELOG.md:7  claimed=4  observed=4
+OK        traces  @ CHANGELOG.md:7  claimed=9  observed=9
+OK        live action bytes covered  @ CHANGELOG.md:7  claimed=19  observed=19
+OK        live raw txs decoded  @ CHANGELOG.md:7  claimed=78  observed=78
+OK        final_tip_height  @ CHANGELOG.md:7  claimed=1375  observed=1375
+OK        elapsed seconds  @ CHANGELOG.md:7  claimed=1436.12  observed=1436.12
+OK        rpcwhitelist methods  @ README.md:66  claimed=9  observed=9
+OK        artifact_sha256 files  @ CHANGELOG.md:7  claimed=21  observed=21
+OK        artifact_content_sha256 files  @ CHANGELOG.md:7  claimed=21  observed=21
+OK        observed-traces spec_version  @ CHANGELOG.md:32  claimed='1.0.0-draft.23'  observed='1.0.0-draft.23'
+MISMATCH  ADR-037 Decision live verdicts (claimed in ADR) vs observed-traces.json  @ decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:31  claimed=110  observed=111
+OK        ADR-037 Decision decoded txs (claimed in ADR) vs observed-traces.json  @ decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:31  claimed=78  observed=78
+OK        floor verifier sites == CHANGELOG 1410/898/423/1050  @ CHANGELOG.md:7  claimed={'refusal-return': 1410, 'wrong-code': 898, 'boundary': 423, 'logic': 1050}  observed={'refusal-return': 1410, 'wrong-code': 898, 'boundary': 423, 'logic': 1050}
+OK        floor ref sites == CHANGELOG 504/186/322/249  @ CHANGELOG.md:7  claimed={'refusal-return': 504, 'wrong-code': 186, 'boundary': 322, 'logic': 249}  observed={'refusal-return': 504, 'wrong-code': 186, 'boundary': 322, 'logic': 249}
+OK        floor adapter sites == CHANGELOG 39/63/76 (3 modes)  @ CHANGELOG.md:7  claimed={'refusal-return': 39, 'boundary': 63, 'logic': 76}  observed={'refusal-return': 39, 'boundary': 63, 'logic': 76}
+OK        CHANGELOG total 5,220 = sum of sites  @ CHANGELOG.md:7  claimed=5220  observed=5220
+OK        README 'ref >= 25.5% enforced in CI' == floor  @ README.md:5  claimed=25.5  observed=25.5
+OK        README 'verifier >= 83.0% enforced in CI' == floor  @ README.md:5  claimed=83.0  observed=83.0
+OK        floor min_vector_checks == CHANGELOG 432  @ CHANGELOG.md:7  claimed=432  observed=432
+OK        floor min_exec_checks == CHANGELOG 2,930  @ CHANGELOG.md:7  claimed=2930  observed=2930
+OK        floor min_schema_checks == CHANGELOG 18,968  @ CHANGELOG.md:7  claimed=18968  observed=18968
+ARITH     CHANGELOG vo verifier all 3149/3781 = 83.3%  @ CHANGELOG.md:7  claimed=83.3  observed=83.3
+ARITH     CHANGELOG vo verifier boundary 388/423 = 91.7%  @ CHANGELOG.md:7  claimed=91.7  observed=91.7
+ARITH     CHANGELOG vo verifier logic 895/1050 = 85.2%  @ CHANGELOG.md:7  claimed=85.2  observed=85.2
+ARITH     CHANGELOG vo verifier wrong-code 784/898 = 87.3%  @ CHANGELOG.md:7  claimed=87.3  observed=87.3
+ARITH     CHANGELOG vo verifier refusal-return 1082/1410 = 76.7%  @ CHANGELOG.md:7  claimed=76.7  observed=76.7
+ARITH     CHANGELOG vo ref all 328/1261 = 26.0%  @ CHANGELOG.md:7  claimed=26.0  observed=26.0
+ARITH     CHANGELOG vo ref boundary 100/322 = 31.1%  @ CHANGELOG.md:7  claimed=31.1  observed=31.1
+ARITH     CHANGELOG vo ref logic 75/249 = 30.1%  @ CHANGELOG.md:7  claimed=30.1  observed=30.1
+ARITH     CHANGELOG vo ref refusal-return 113/504 = 22.4%  @ CHANGELOG.md:7  claimed=22.4  observed=22.4
+ARITH     CHANGELOG vo ref wrong-code 40/186 = 21.5%  @ CHANGELOG.md:7  claimed=21.5  observed=21.5
+ARITH     claimed vo verifier/boundary 91.73% >= floor 91.0  @ conformance/floor.json  claimed=91.0  observed=91.73
+ARITH     claimed vo verifier/logic 85.24% >= floor 85.2  @ conformance/floor.json  claimed=85.2  observed=85.24
+ARITH     claimed vo verifier/wrong-code 87.31% >= floor 87.0  @ conformance/floor.json  claimed=87.0  observed=87.31
+ARITH     claimed vo verifier/refusal-return 76.74% >= floor 76.2  @ conformance/floor.json  claimed=76.2  observed=76.74
+ARITH     claimed vo verifier/all 83.28% >= floor 83.0  @ conformance/floor.json  claimed=83.0  observed=83.28
+ARITH     claimed vo ref/boundary 31.06% >= floor 30.5  @ conformance/floor.json  claimed=30.5  observed=31.06
+ARITH     claimed vo ref/logic 30.12% >= floor 29.0  @ conformance/floor.json  claimed=29.0  observed=30.12
+ARITH     claimed vo ref/wrong-code 21.51% >= floor 21.0  @ conformance/floor.json  claimed=21.0  observed=21.51
+ARITH     claimed vo ref/refusal-return 22.42% >= floor 22.0  @ conformance/floor.json  claimed=22.0  observed=22.42
+ARITH     claimed vo ref/all 26.01% >= floor 25.5  @ conformance/floor.json  claimed=25.5  observed=26.01
+OK        CHANGELOG D23-FIX-17 '11-field' attestation vs CONFORMANCE template  @ CHANGELOG.md:30  claimed=11  observed=11
+OK        version labels (GUIDE-01, README, decisions/README, 12 drafts + draft registry) are draft.23  @ CHANGELOG.md:32  claimed={}  observed={}
+RESULT: CONFIRMED 2 of 93 published claims mismatch/not found: README mti_v1 list (4 sig + 5 supporting) vs registry mti_v1 ids @ README.md:77; ADR-037 Decision live verdicts (claimed in ADR) vs observed-traces.json @ decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:31

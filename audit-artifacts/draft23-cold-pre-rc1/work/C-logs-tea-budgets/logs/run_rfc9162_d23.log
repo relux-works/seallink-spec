@@ -1,0 +1,25 @@
+rfc9162_consistency_proofs: 16 rows
+id                                       exp   D23-LITERAL   RFC9162       D22-INVERTED  RFC6962-m0   
+eq-size-3-empty-pass                     True  ok T          ok T          ok T          ok T         
+pow2-2-in-5-pass                         True  ok T          ok T          XX F          ok T         
+non-pow2-3-in-5-pass                     True  ok T          ok T          XX F          ok T         
+non-pow2-5-in-7-pass                     True  ok T          ok T          XX F          ok T         
+non-pow2-6-in-9-pass                     True  ok T          ok T          XX F          ok T         
+m-zero-non-empty-root-refuse             False ok F          ok F          ok F          XX T         
+m-zero-non-empty-hashes-refuse           False ok F          ok F          ok F          ok F         
+m-zero-second-zero-wrong-root-refuse     False ok F          ok F          ok F          ok F         
+m-gt-n-refuse                            False ok F          ok F          ok F          ok F         
+m-eq-n-wrong-root-refuse                 False ok F          ok F          ok F          ok F         
+m-eq-n-nonempty-proof-refuse             False ok F          ok F          ok F          ok F         
+nonempty-missing-hashes-refuse           False ok F          ok F          ok F          ok F         
+trailing-hash-refuse                     False ok F          ok F          ok F          ok F         
+len-gt-64-refuse                         False ok F          ok F          ok F          ok F         
+tampered-hash-5-in-7-refuse              False ok F          ok F          ok F          ok F         
+first-zero-refuse                        False ok F          ok F          ok F          XX T         
+AGREE D23-LITERAL   16/16
+AGREE RFC9162       16/16
+AGREE D22-INVERTED  12/16
+AGREE RFC6962-m0    14/16
+inherent: proof(1,3)=[l1,l2] also verifies as (1,4) against MTH3: True
+self-test D23-LITERAL: 780/780 honest proofs (0<m<n<=40) verify; 2301/2301 mutated proofs rejected
+SUMMARY: D23-LITERAL 16/16 rows, 780/780 honest, 2301/2301 mutated rejected -> CLEAN

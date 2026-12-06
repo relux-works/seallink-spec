@@ -1,0 +1,15 @@
+ISOLATED fido2_wire_checks#clientdata-wrong-challenge-refuse: full=('fido', 'challenge') without-challenge=('valid', '') signature over authData||SHA256(cdj) verifies=True challenge='910prBbSnNy7LRiAXyAm9_xxI6QSv7InjOzxEmF7H8k' vs b64url(digest)='pbbseL9Rmrkdfn78pkI4VxFnng4ZfQABAfWA5yUyRco'
+ISOLATED fido2_wire_checks#authdata-wrong-rpid-hash-refuse: full=('fido', 'rpIdHash') without-rpIdHash=('valid', '') signature over authData||SHA256(cdj) verifies=True
+ISOLATED fido2_wire_checks#clientdata-wrong-type-refuse: full=('fido', 'type') without-type=('valid', '') signature over authData||SHA256(cdj) verifies=True
+ISOLATED fido2_wire_checks#clientdata-nonfinite-number-refuse: full=('fido', 'ij-nonfinite') without-ij-nonfinite=('valid', '') signature over authData||SHA256(cdj) verifies=True
+ISOLATED fido2_wire_checks#clientdata-unicode-nonchar-refuse: full=('fido', 'ij-nonchar') without-ij-nonchar=('valid', '') signature over authData||SHA256(cdj) verifies=True
+ISOLATED fido2_wire_checks#cbor-tag2-bignum-noncanonical-refuse: full=('fido', 'cbor-bignum') without-cbor-bignum=('valid', '') signature over authData||SHA256(cdj) verifies=True
+ISOLATED fido2_wire_checks#cbor-indefinite-map-refuse: full=('fido', 'cbor-indef') without-cbor-indef=('valid', '') signature over authData||SHA256(cdj) verifies=True
+ISOLATED negative_signaturesets#sigset-tampered-sig [bip340]: [('66e1b5c2', ('math', 'BIP-340 equation'), ('valid', 'math skipped')), ('9fc04f5e', ('valid', ''), ('valid', 'math skipped'))]
+ISOLATED negative_signaturesets#sigset-p256-tampered-sig [p256]: [('02f3e694', ('math', 'R.x != r'), ('valid', 'math skipped'))]
+ISOLATED negative_signaturesets#sigset-ssh-ed25519-tampered-sig [ssh-ed25519]: [('b9b6bc5f', ('math', '[S]B != R + [k]A'), ('valid', 'math skipped'))]
+ISOLATED negative_signaturesets#sigset-ssh-ed25519-wrong-namespace [ssh-ed25519]: [('b9b6bc5f', ('math', '[S]B != R + [k]A'), ('valid', 'math skipped'))] (verifies over the SSHSIG preimage with namespace 'wrong-ns')
+ISOLATED negative_signaturesets#sigset-fido2-es256-tampered-sig [fido2-es256]: [('02f3e694', ('math', 'R.x != r'), ('valid', 'math skipped'))]
+ISOLATED negative_signaturesets#sigset-fido2-eddsa-tampered-sig [fido2-eddsa]: [('b9b6bc5f', ('math', '[S]B != R + [k]A'), ('valid', 'math skipped'))]
+ISOLATED ed25519_speccheck#ed25519-wrong-msg [ed25519 primitive]: ('math', '[S]B != R + [k]A') / without equation ('valid', 'math skipped')
+ALL ISOLATED

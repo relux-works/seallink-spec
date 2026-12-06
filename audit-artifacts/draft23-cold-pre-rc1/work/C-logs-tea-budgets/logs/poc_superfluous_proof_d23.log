@@ -1,0 +1,6 @@
+text: :195 note (max_seq == 1 only)=True, code "Step 8 / proof verification"=True; :196 required-only=True; :197 reorg verified-if-supplied=True
+base d18-dec3-stateful-peaks-advance-admit: prev_head.max_seq=2 tracked_peaks=True cp.seq=3 (no proof required by :193/:194); superfluous {'first': 1, 'second': 2, 'hashes': ['0000000000000000000000000000000000000000000000000000000000000000']} verifies=False
+  reading A (:196 checks required proofs only)            -> ADMIT
+  reading B (verify whatever is presented, as :197/:195-note) -> REFUSE CHAIN_FRAME_INVALID
+vectors presenting a head_consistency_proof that is not required (incl. max_seq == 1 jumps): []
+RESULT: CONFIRMED -- draft.23 pins only the max_seq == 1 case (code ambiguous between Step-8 WIRE_MEMBER and proof-verification refusals); other superfluous head proofs remain verify-or-ignore; 0 vectors

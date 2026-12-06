@@ -1,0 +1,21 @@
+RUNNERS.md:91  ...only an explicit `"chain_scope": null` creates an unbound journal tested under `SPEC-06 §6(4)(1)`...
+SPEC-06:204  ...whereas an explicit empty unbound `chain_scope = null` binds per rule (4)(1) below...
+SPEC-06:215  ...if `chain_scope` is unbound (`null`), binding succeeds ONLY when `pos == 0`, `witness_pos == 0`, no explicit `witness_commitment` is set, and any `external_witness.{network, genesis}` matches `(network, genesis)` -> else **`CHAIN_MISMATCH`**...
+SPEC-06:213  ...Every `append` MUST execute `check_continuity()` unconditionally...
+
+Part A - every vector with an explicit chain_scope: null
+  d19-mc1-cas-null-chain-scope-lost                journal_cas_fence  expected=REFUSE/JOURNAL_LOST  R1 text(4)(1)-> continuity OK -> append/admission proceeds | R2 ew.commitment as witness_commitment-> REFUSE CHAIN_MISMATCH | R3 null as 'lacking'-> JOURNAL_LOST
+  d19-mc1-inv-unbound-journal-ew-wrong-net         invocation         expected=REFUSE/CHAIN_MISMATCH  R1 text(4)(1)-> REFUSE CHAIN_MISMATCH | R2 ew.commitment as witness_commitment-> REFUSE CHAIN_MISMATCH | R3 null as 'lacking'-> JOURNAL_LOST
+  d19-mc1-inv-unbound-journal-ew-wrong-gen         invocation         expected=REFUSE/CHAIN_MISMATCH  R1 text(4)(1)-> REFUSE CHAIN_MISMATCH | R2 ew.commitment as witness_commitment-> REFUSE CHAIN_MISMATCH | R3 null as 'lacking'-> JOURNAL_LOST
+  d19-mc1-bind-chain-wpos-nonzero                  name_resolve       expected=REFUSE/CHAIN_MISMATCH  R1 text(4)(1)-> REFUSE CHAIN_MISMATCH | R2 ew.commitment as witness_commitment-> REFUSE CHAIN_MISMATCH | R3 null as 'lacking'-> JOURNAL_LOST
+  d19-mc1-bind-chain-explicit-wc                   name_resolve       expected=REFUSE/CHAIN_MISMATCH  R1 text(4)(1)-> REFUSE CHAIN_MISMATCH | R2 ew.commitment as witness_commitment-> REFUSE CHAIN_MISMATCH | R3 null as 'lacking'-> JOURNAL_LOST
+
+  rows mispredicted per reading: {'R1': ['d19-mc1-cas-null-chain-scope-lost'], 'R2': ['d19-mc1-cas-null-chain-scope-lost'], 'R3': ['d19-mc1-inv-unbound-journal-ew-wrong-net', 'd19-mc1-inv-unbound-journal-ew-wrong-gen', 'd19-mc1-bind-chain-wpos-nonzero', 'd19-mc1-bind-chain-explicit-wc']}
+
+  target row: d19-mc1-cas-null-chain-scope-lost  note='FencedJournal.append with chain_scope=None MUST refuse JOURNAL_LOST.'
+  ew.commitment == c(0)(main, pinned genesis, journal_id): True; ew has network/genesis: False
+  identical (append_kind, append_body) ADMITs elsewhere: ['d19-mc1-cas-rec-boundary-7201-cleared-admit', 'd19-mc1-cas-bnd-entry-7201-cleared-admit']
+
+Part B - prior BLK-4 regression: 55 seeds depend on the omitted-scope reading; RUNNERS 'bound' mispredicts 0 []; 'unbound' mispredicts 24
+  of which journal_cas_fence rows (top-level chain_scope is NOT a JournalSeed member; default stated only for JournalSeed): 12 ['d19-mc1-cas-ew-wrong-net', 'd19-mc1-cas-ew-wrong-gen', 'd19-mc1-cas-rec-boundary-7200-still-fenced', 'd19-mc1-cas-rec-boundary-7201-cleared-admit', 'd19-mc1-cas-bnd-entry-7200-still-fenced', 'd19-mc1-cas-bnd-entry-7201-cleared-admit', 'd19-mc1-cas-record-closure-idempotent-admit', 'd19-mc1-jcf-noew-recovery-fenced', 'd19-mc1-jcf-noew-lag-one-admit', 'd19-mc1-jcf-noew-lag-bad-comm', 'd19-mc1-jcf-noew-pos-mismatch', 'd19-mc1-jcf-noew-same-pos-bad-comm']
+RESULT: CONFIRMED d19-mc1-cas-null-chain-scope-lost expects JOURNAL_LOST but SPEC-06 §6(1)/(4)(1) give continuity OK (append -> ADMIT) [R2: CHAIN_MISMATCH]; the only JOURNAL_LOST reading (R3) breaks ['d19-mc1-inv-unbound-journal-ew-wrong-net', 'd19-mc1-inv-unbound-journal-ew-wrong-gen', 'd19-mc1-bind-chain-wpos-nonzero', 'd19-mc1-bind-chain-explicit-wc']; all 55 omitted-scope rows derive

@@ -1,0 +1,18 @@
+{
+ "live_traces_sha256": "2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4",
+ "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b",
+ "normative_tree_sha256": "67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5",
+ "tag": "v1.0.0-draft.23",
+ "vector_suite_sha256": {
+  "vectors/constraints-and-schemas.json": "59b7b2c6710bc3c20899ab654c06df6f971d4cba0aa879591b897c0773bb2a86",
+  "vectors/ledger-scripts-and-opreturn.json": "6a83bf3345b0bcbb2583529ac5876fc74b4ca71d117ee05492828080524f490f",
+  "vectors/refusal-coverage-matrix.json": "d0cdf1959ff0c0676ed32217e8bc6f6aa6b8ddba431a04dbd52eb1cbe2457d11",
+  "vectors/security-conformance.json": "49ff58253d303b495ab6d90db4281887497ff0b3e89a4b58bed84532dc56949d",
+  "vectors/trace-01-mail-offline-revoke.json": "2d7faf0ab3ffeef9575851dc36f5223b86977c1b4e49912d41791d84ecf44fdb",
+  "vectors/trace-02-guardian-succession-assent.json": "53b223b79823df5eb6479b2adcc9b9699889dcc0d0cafa73240b3275b2089c3f",
+  "vectors/trace-03-delegation-pool-single-use.json": "1ebf4385b94dc7c453637fee60e625021ef93febea331bf892fb0c10b5378061",
+  "vectors/trace-04-agent-guardian-intake.json": "04e50ecd5182bdfb3198a548ceea4241900e98a0fbdb1549109bcad03849355a",
+  "vectors/wire-jcs-and-hashes.json": "3f3c5134fe898f424fd948ad8f8b0097a88e7c4d07fb618a050c9d178c5eb82c"
+ },
+ "vectors_tree_sha256": "602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d"
+}

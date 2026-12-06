@@ -1,0 +1,12 @@
+security cases scanned: 2813
+   ('contract', '<') 139
+   ('contract', '==') 2
+   ('contract', 'no-seal') 5
+   ('contract', 'seal-tx-missing') 121
+   ('contract', 'seal-unconfirmed') 1
+   ('framework', '<') 62
+   ('framework', 'no-seal') 1
+   ('framework', 'seal-tx-missing') 1
+pairs with seal_mtp >= assent.issued_at:
+   ('d17-mut-contract-seal-depth-insufficient-unavailable-refuse', 'invocation', 'REFUSE', 'SEAL_UNAVAILABLE', 'contract', 'seal_mtp=1795219990', 'issued_at=1795219990', '==')
+   ('d17-mut-contract-seal-depth-insufficient-unavailable-refuse', 'invocation', 'REFUSE', 'SEAL_UNAVAILABLE', 'contract', 'seal_mtp=1795219990', 'issued_at=1795219990', '==')

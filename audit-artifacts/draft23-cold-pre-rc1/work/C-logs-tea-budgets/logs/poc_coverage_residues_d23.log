@@ -1,0 +1,6 @@
+(a) artifact_ticket ADMIT vectors with a Gatekeeper TEA: 0; Gatekeeper TEA binding-mismatch entries: 1; Gatekeeper TEA negatives isolating a single rule: 0; credential/release vectors with a TEA: 0
+(b) structured Mode 4 seq == 1 (cp_prev omitted) vectors with an unlawful vout 1: 0
+(c) Mode 4 vectors whose LOG issuer has a non-log_seal 0x0b frame: []
+(d) d23-fix05-fraud-on-tea-trailing-pred-chain-refuse: cp_prev terminal=True, raw successor parses=False, fraud.log_id == L2=False -> also CHAIN_FRAME_INVALID by :225: True
+(e) vectors whose verdict needs the post-walk re-check: []; constructed full-chain + L1 freeze: text derivation -> REFUSE CRED_ISSUER_CLOSED ; closures-before-walk -> ADMIT 
+RESULT: CONFIRMED -- (a)-(c) have 0 discriminating vectors, (d) does not isolate the strict stop, and (e) deep-ancestor freezes are unexercised (a closures-before-walk verifier passes every vector)

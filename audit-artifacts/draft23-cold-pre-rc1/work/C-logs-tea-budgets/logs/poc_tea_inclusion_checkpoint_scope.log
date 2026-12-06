@@ -1,0 +1,13 @@
+  fact: TEA closed schema + invariants                                                               True
+  fact: inclusion (seq 1) and head (seq 4) 0x14-anchored + link.notary-signed                        True
+  fact: head spine walk meets anchor.checkpoint_txid at rem == anchor.seq (:157/:158/:177)           True
+  fact: inclusion checkpoint spends genesis_seal_outpoint (0-hop seal walk)                          True
+  fact: checkpoints_proof C(seq1) in head.checkpoints_root (leaf 0, size 3)                          True
+  fact: sibling C_1 == leaf(2, TEA.checkpoint_state_id) (head tree consistent with anchor)           True
+  fact: batch_proof leaf == H(0x01 || content_addr(act)), root == inclusion.batch_root               True
+  fact: act:<id>|* SMT absent proof valid against head.denials_root                                  True
+R1 (TEA governs head/handover walk only):            log_ctx part -> ADMIT
+R2 (TEA governs every checkpoint walk in the call):  log_ctx part -> REFUSE CHAIN_FRAME_INVALID (inclusion seq 1 on anchor.log_id, non-exact, <= anchor.seq 2: :158; walk to genesis never meets TEA: :157)
+expected (vector / canonical NDJSON): ADMIT 
+TEA x inclusion-checkpoint pairs in corpus: 5; pairs where R2's extra rule fires: ['d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit']
+RESULT: CONFIRMED -- the corpus admits both readings; only this vector discriminates them; R2 (literal :157/:158) yields CHAIN_FRAME_INVALID vs expected ADMIT

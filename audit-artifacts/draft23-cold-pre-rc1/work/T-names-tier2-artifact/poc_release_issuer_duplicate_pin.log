@@ -1,0 +1,13 @@
+anchor PROFILE-artifact-v1.md:29 OK `trusted_notaries[]` MUST NOT contain duplicate `(name, registration)` entries (`ARTIFACT_
+anchor PROFILE-artifact-v1.md:31 OK accepting `release.issuer` ONLY when it matches the unique `issuer_pin` pinned at `best_le
+anchor PROFILE-artifact-v1.md:31 OK **when a policy entry pins `log_id`, it authorizes ONLY `log_tracked` releases anchored in
+anchor PROFILE-artifact-v1.md:31 OK Release issuers without a pinned `log_id` authorize `eternal` `0x09` releases only
+text forbids duplicate release issuer pins: False | schema uniqueItems on trusted_release_issuers: False
+ticket vectors with duplicate release issuer pins: 0
+  crit-first  R1 -> ARTIFACT_POLICY_DENIED
+  crit-first  R2 -> ARTIFACT_POLICY_DENIED
+  crit-first  R3 -> ADMIT
+  broad-first R1 -> ARTIFACT_POLICY_DENIED
+  broad-first R2 -> ADMIT
+  broad-first R3 -> ADMIT
+RESULT: CONFIRMED duplicate release issuer pins are allowed and unvectored; an ETERNAL release under a log_id-pinned sub-prefix is ADMIT or ARTIFACT_POLICY_DENIED depending on entry order/reading (lifecycle-downgrade guard)

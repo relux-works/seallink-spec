@@ -1,0 +1,11 @@
+RUNNERS §2/§2.0 defaults mention host-payload keys: {'raw_input_hex': False, 'executed_resource_path': False, 'raw_body_hex': False, 'raw_brief_hex': False, 'raw_message_hex': False}
+SPEC-06:194 contains 'mandatory raw-payload digest/size bindings' ... 'agent/tool raw_input_bytes vs input_sha256 and executed_resource_path vs arguments.resource_path -> INVOKE_CONSTRAINT_FAILED'
+PROFILE-agent-v1:50: 'before executing agent/tool, the host MUST verify that supplied raw tool input bytes satisfy SHA256(raw_input_bytes) == arguments.input_sha256 AND that the actual executed canonical path equals arguments.resource_path'
+invocation ADMIT agent/tool cases: 7; supply raw_input_hex: 6; omit: ['d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit']
+[ref] d10-b2-bearer-depth2-stop-coin-spent-refuse as published -> ('ADMIT', None)
+[ref] d10-b2-bearer-depth2-stop-coin-spent-refuse + steps[1].raw_input_hex='01' (any supplied bytes; corpus has no preimage of 55a6866357b754ba..) -> ('REFUSE', "SESSION_STEP_MISMATCH:unspent-stop-admit:('REFUSE', 'INVOKE_CONSTRAINT_FAILED')")
+[ref] d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit as published -> ('ADMIT', None)
+preimage from security-conformance.json (other case) sha256 = 26f9a6d63db7a3365a6980777566882d5d0026bd0b7be75fb3b84c92bcc3125b ; invocation input_sha256 = 26f9a6d63db7a3365a6980777566882d5d0026bd0b7be75fb3b84c92bcc3125b
+[ref] d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit + raw_input_hex='01' -> ('REFUSE', 'INVOKE_CONSTRAINT_FAILED'); + correct preimage & path -> ('ADMIT', None); + correct preimage & wrong path -> ('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+tools/seallink_verifier.py: 'if raw_input_bytes is not None:' guards = 2 (binding skipped when bytes omitted)
+RESULT: CONFIRMED - canonical ADMIT for NDJSON 883/3051 depends on an unstated 'skip host payload binding when raw bytes are omitted' default; supplying any bytes flips the reference to INVOKE_CONSTRAINT_FAILED

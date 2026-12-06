@@ -1,0 +1,219 @@
+{
+ "closure_key_undocumented_form": [
+  [
+   "d17-mut-ga-journal-closure-eq-hc-refuse",
+   "role-pa-1",
+   "CRED_ISSUER_CLOSED",
+   "role"
+  ],
+  [
+   "d17-mut-ga-journal-closure-gt-hc-admit",
+   "role-pa-1",
+   "CRED_ISSUER_CLOSED",
+   "role"
+  ]
+ ],
+ "counts": {
+  "closure_canonical_contract": 2,
+  "closure_canonical_credential": 3,
+  "closure_canonical_grant": 1,
+  "closure_canonical_guardian_slot": 4,
+  "closure_canonical_log": 3,
+  "closure_canonical_log_seal": 2,
+  "closure_canonical_origin": 1,
+  "closure_canonical_role": 4,
+  "closure_canonical_seal": 1,
+  "closure_keys": 28,
+  "closure_short_grant": 3,
+  "closure_short_pair": 2,
+  "nonce_keys": 1,
+  "quotas_used": 3,
+  "seeds": 1068,
+  "sessions": 32,
+  "statement_heads": 1
+ },
+ "quota_key_values": [
+  [
+   "QUOTA_EXCEEDED",
+   "own",
+   [
+    "seallink/count",
+    "mailbox:id/alice:work",
+    "reads",
+    "term"
+   ],
+   "term"
+  ],
+  [
+   "d7-b08-agent-session-checkpoint-zero-debit-admit",
+   "own",
+   [
+    "seallink/count",
+    "station:id/station-a:slot1",
+    "starts",
+    "term"
+   ],
+   "term"
+  ],
+  [
+   "d19-mc1-agent-session-start-debits-starts-quota",
+   "own",
+   [
+    "seallink/count",
+    "station:id/station-a:slot1",
+    "starts",
+    "term"
+   ],
+   "term"
+  ]
+ ],
+ "reason_only": [
+  [
+   "d7-6b-session-open-closed-grant-refuse",
+   "6a165d3b751bdef775cf9d44e404e7c399145fc5",
+   "SEAL_SPENT"
+  ],
+  [
+   "d8-g7-06-persisted-contract-closure-blocks-invocation",
+   "contract:5507c40d52ae035d52597a17e998854",
+   "SEAL_SPENT"
+  ]
+ ],
+ "slot_binding_values": [
+  [
+   "SESSION_INVALID",
+   "slot-1"
+  ],
+  [
+   "branch-bearer-session-grant-closed",
+   "slot:1"
+  ],
+  [
+   "bnd-bearer-session-now-eq-exp-refuse",
+   "slot:1"
+  ],
+  [
+   "bnd-bearer-session-closed-only-refuse",
+   "slot:1"
+  ],
+  [
+   "bnd-bearer-session-wrong-slot-only-refuse",
+   "slot:1"
+  ],
+  [
+   "d8-mk-2a-bearer-session-parent-na-exact-boundary",
+   "tls-pna"
+  ],
+  [
+   "d10-h10-bearer-contract-exact-not-after-height-refuse",
+   "slot-ct"
+  ],
+  [
+   "d10-m16-bearer-preseeded-uppercase-token-still-refuse",
+   "slot-d10"
+  ],
+  [
+   "d13-mk-bearer-session-executor-mismatch-refuse",
+   "slot-mk-bs"
+  ],
+  [
+   "d13-mk-bearer-session-missing-required-quota-refuse",
+   "slot-mk-bs"
+  ],
+  [
+   "d15-bearer-session-parent-not-after-unix-exact-boundary",
+   "tls-pnau"
+  ],
+  [
+   "d17-mut-bearer-session-contract-nau-exact-refuse",
+   "slot:cbs"
+  ],
+  [
+   "d17-mut-bearer-session-nbh-eq-recent-admit",
+   "slot:bs-eq"
+  ],
+  [
+   "d17-mut-bearer-session-mechanical-terms-text-refuse",
+   "slot:bs-tt"
+  ],
+  [
+   "d17-mut-bearer-session-depth2-parent-missing-req-quota-refuse",
+   "slot:pq-bs"
+  ],
+  [
+   "d19-mc6-bs-contract-network-mismatch-refuse",
+   "slot:cbs-net"
+  ],
+  [
+   "d19-mc6-bs-contract-genesis-mismatch-refuse",
+   "slot:cbs-gen"
+  ],
+  [
+   "d19-mc6-bs-contract-id-mismatch-refuse",
+   "slot:cbs-cid"
+  ],
+  [
+   "d19-mc6-bs-contract-nah-exact-eq-refuse",
+   "slot:cbs-nah"
+  ],
+  [
+   "d19-mc6-bs-grant-id-mismatch-refuse",
+   "slot:gid-mis"
+  ],
+  [
+   "d19-mc6-bs-parent-grant-id-mismatch-refuse",
+   "slot:pgid"
+  ],
+  [
+   "d19-mc6-bs-parent-genesis-mismatch-refuse",
+   "slot:pgen"
+  ],
+  [
+   "d19-mc6-bs-parent-nah-exact-eq-refuse",
+   "slot:pnah"
+  ],
+  [
+   "d19-mc6-bs-malformed-token-refuse",
+   "slot:btok"
+  ],
+  [
+   "d19-mc6-bs-opener-auth-seal-closed-in-journal-refuse",
+   "slot:oac"
+  ],
+  [
+   "d19-mc6-bs-action-not-enabled-on-executor-refuse",
+   "slot:act"
+  ],
+  [
+   "d19-mc6-bs-eref-provider-label-mismatch-refuse",
+   "slot:ebs"
+  ],
+  [
+   "d19-mc6-bs-missing-required-session-quota-refuse",
+   "slot:bsq"
+  ],
+  [
+   "d19-mc6-bs-depth1-r85-pool-exceeds-cap-refuse",
+   "slot:br85-1"
+  ],
+  [
+   "d19-mc6-bs-depth2-parent-r85-pool-exceeds-cap-refuse",
+   "slot:br85-2"
+  ],
+  [
+   "d20-ward-forbid-12-bearer-session-actor-refuse",
+   "slot:w12"
+  ],
+  [
+   "d21-fix24-bearer-raw-body-digest-mismatch-refuse",
+   "slot:d21"
+  ]
+ ],
+ "statement_head_scope_keys": [
+  [
+   "d22-fix19-migration-fence-propagate-manifest-rollback-refuse",
+   "migration-fence",
+   "01031f086580ca0bc30e9fbfe8d1d87182bb5a0a2c6baf3be68a8817e4e271e6"
+  ]
+ ]
+}

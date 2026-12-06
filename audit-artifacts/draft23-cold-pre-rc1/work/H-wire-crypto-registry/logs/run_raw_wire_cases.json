@@ -1,0 +1,2634 @@
+[
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "accept-receipt-max-32-quotas-64-settlements-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "accept-receipt-65-settlements-refused",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "accept-receipt-row-missing-ordinal-refused",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "accept-receipt-own-unexpected-ordinal-refused",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "accept-receipt-missing-window-refused",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "branch-wire-payload-not-dict",
+  "ok": true,
+  "suite": "security",
+  "why": "payload non-object"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "id": "branch-wire-missing-type-with-signatures",
+  "ok": true,
+  "suite": "security",
+  "why": "None"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "id": "branch-wire-exceeds-type-max-bytes",
+  "ok": true,
+  "suite": "security",
+  "why": "step 7"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "id": "branch-wire-non-dict-object",
+  "ok": true,
+  "suite": "security",
+  "why": "first byte"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "id": "branch-wire-expected-type-mismatch",
+  "ok": true,
+  "suite": "security",
+  "why": "'seallink-card/1'"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "branch-wire-grant-nb-ge-na",
+  "ok": true,
+  "suite": "security",
+  "why": "grant window"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "branch-wire-grant-cap-extensions",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "branch-wire-grant-quota-max-overflow",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "branch-wire-delegate-template-extensions",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "branch-wire-delegate-template-bad-pred",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "branch-wire-contract-dup-party-id",
+  "ok": true,
+  "suite": "security",
+  "why": "party_id"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "id": "branch-wire-bare-signatures-no-payload",
+  "ok": true,
+  "suite": "security",
+  "why": "None"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "bnd-wire-exact-type-max-bytes-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "bnd-quota-exact-max-uint64-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d7-b11-min-depth-1441-refuses-wire-integer",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d7-b11-off-curve-recipient-key-refuses-wire-key",
+  "ok": true,
+  "suite": "security",
+  "why": "XOnlyPubkey64 at ['payload', 'recipient', 'key']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d7-r3b6-ed25519-small-order-point-refuses-wire-key",
+  "ok": true,
+  "suite": "security",
+  "why": "Ed25519Pubkey64 at ['key']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d7-d2-guardian-policy-forbids-recovery-mode-none",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d7-obj-card-valid-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d7-obj-credential-break-valid-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d7-bnd-wire-exact-max-bytes-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "id": "d7-wire-branch-key-spec-invalid-m-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "multisig"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d7-wire-quota-max-overflow-uint64-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "ORIGIN_UNVERIFIED"
+  ],
+  "got": [
+   "REFUSE",
+   "ORIGIN_UNVERIFIED"
+  ],
+  "id": "d7-g09-origin-duplicate-seal-outpoint-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "named seal outpoints not pairwise distinct"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "id": "d7-g09-origin-recovery-seal-script-mismatch-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "recovery_seal policy != both_of_2(disposer, arbiter)"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "d7-bnd-contract-machine-clause-index-eq-len-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "machine_clause_indices"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d7-bnd-contract-machine-clause-index-last-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d8-1b-agent-majority-commitment-forbidden-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "id": "d8-r3-b4-unsorted-both-of-2-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "pair ordering a<b"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "id": "d8-r3-b4-shared-xcoord-across-roles-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "duplicate x-coordinate"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "id": "d8-r3-h2-disallowed-where-op-for-standard-action-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "op suffix not allowed for mail/read.folder"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "id": "d8-w13-duplicate-capability-quota-tuple-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "duplicate quota tuple"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "id": "d8-s7-embedded-threshold-policy-m-gt-n-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "policy bounds/order at ['parties', 0, 'signing_policy']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "d8-s13-receipt-reserved-ne-settled-plus-released-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "settlement"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "id": "d8-mk-session-open-dup-quota-wire-constraint",
+  "ok": true,
+  "suite": "security",
+  "why": "duplicate session quota tuple"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d8-mk-receipt-unregistered-refusal-code-wire-member",
+  "ok": true,
+  "suite": "security",
+  "why": "receipt refusal_code"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d8-mk-wire-type-mismatch-in-constraint",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d8-mk-wire-type-mismatch-on-uint53",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d9-b1-credential-break-role-grant-schema-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "id": "d10-h13-core-only-wire-bytes-session-open-action-unsupported",
+  "ok": true,
+  "suite": "security",
+  "why": "step 7b bearer-sessions"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "id": "d10-h13-core-only-wire-bytes-migration-action-unsupported",
+  "ok": true,
+  "suite": "security",
+  "why": "step 7b service-migration"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "id": "d10-l1-wire-size-before-action-unsupported-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 7"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d11-0x13-voluntary-delay-below-144-wire-integer",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d12-m6-0x13-delay-above-35000-wire-integer",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d12-b6-denial-key-cap-suffix-wire-member",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d13-blk4-manifest-notary-release-valid-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d13-blk4-manifest-legacy-notary-log-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d13-m5-role-scoped-denial-key-notary-rel-prefix-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d13-m5-role-scoped-denial-key-release-act-prefix-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d13-c2-auth-challenge-invalid-p256-curve-point-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "P256Pubkey66 at ['payload', 'auth_pubkey']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d13-c2-auth-entry-small-order-ed25519-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "Ed25519Pubkey64 at ['key']"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d13-c2-member-entry-roles-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d13-c2-member-entry-invalid-role-tag-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d13-c2-card-avatar-and-links-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d13-c2-card-avatar-svg-forbidden-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d13-c2-card-link-javascript-forbidden-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri forbidden-scheme at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d13-c2-card-locator-userinfo-forbidden-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d13-c2-manifest-service-type-sso-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d13-c2-stmt-identity-link-roles-on-same-controller-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d13-c2-stmt-profile-section-http-locator-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri forbidden-scheme at ['payload', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "id": "d14-b03-jcs-reject-nan",
+  "ok": true,
+  "suite": "security",
+  "why": "unexpected char 'N' at 5"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "id": "d14-b03-jcs-reject-inf",
+  "ok": true,
+  "suite": "security",
+  "why": "unexpected char 'I' at 5"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "id": "d14-b03-jcs-reject-neginf",
+  "ok": true,
+  "suite": "security",
+  "why": "numeric token without digit at 5"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "id": "d14-b03-jcs-reject-arabic-indic-digit",
+  "ok": true,
+  "suite": "security",
+  "why": "expected , or } at 8"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d14-b03-origin-off-curve-disposer-pk-wire-key",
+  "ok": true,
+  "suite": "security",
+  "why": "CompressedPubkey66 at ['payload', 'guardian_policy', 'disposer_pk']"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d14-h06-locator-uri-unknown-future-scheme-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d14-h06-locator-uri-forbidden-http-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri forbidden-scheme at ['avatar', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d14-h06-locator-uri-magnet-http-tracker-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri magnet-ssrf-param at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d14-h06-manifest-sso-empty-actions-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d14-h03-x25519-low-order-transport-binding-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "X25519Pubkey64 at ['payload', 'subject', 'key_hex']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d14-b05-private-statement-with-locators-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d15-hw-grant-recipient-off-curve-p256-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "P256Pubkey66 at ['payload', 'recipient', 'key']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d15-cred-log-wrong-denial-key-prefix-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d15-manifest-cred-log-hb-525600-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d15-manifest-cred-log-hb-525601-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d15-origin-identity-commitments-and-ceilings-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d15-origin-name-recovery-525601-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d15-origin-appointment-delay-65536-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d15-multichain-network-qualified-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d15-multichain-network-invalid-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d15-grant-min-depth-1440-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d16-b02-rpid-bare-tld-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d16-q2-retired-mode1-equivocation-wire-member",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d16-h12-voluntary-rebind-delay-35001-raw-wire-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d16-bnd-locator-blossom-port-65535-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d16-bnd-locator-blossom-port-65536-wire-string",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri port at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d16-mut-raw-wire-journal-uncertain-settlement-released-nonzero-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "id": "d16-mut-wire-fido2-payload-vs-policy-rpid-mismatch-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "rp_id binding"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d16-mut-wire-manifest-duplicate-provider-key-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "providers"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "d16-bnd-wire-contract-window-eq-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "contract window"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "d16-bnd-wire-contract-mci-dup-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "machine_clause_indices"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "d16-bnd-wire-notary-ruling-dci-dup-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "disclosed_clause_indices"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "d16-bnd-wire-credential-window-eq-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "credential window"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "id": "d16-mut-wire-tier2-final-owner-branch-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "tier2 owner policy kind"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "id": "d16-mut-wire-tier2-next-cursor-branch-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "tier2 owner policy kind"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-b105-card-nostr-bad-bech32-checksum-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri nostr-bech32 at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_VALUE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_VALUE"
+  ],
+  "id": "d17-wire07-malformed-number-null-precedence-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 3/4"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_DUPLICATE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_DUPLICATE"
+  ],
+  "id": "d17-wire07-malformed-number-duplicate-precedence-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 3/4"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-empty-host-port",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri empty-host at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-bad-ipv6",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri bad-ipv6 at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-ipv6-blocked",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri blocked-cidr at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-ipv4-mapped-v6-loopback",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri blocked-cidr(v4-mapped) at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-stray-bracket",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri authority-syntax at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-localhost",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri dns-pattern at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-ipv4-loopback",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri blocked-cidr at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-single-label",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri dns-pattern at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-no-slashes",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri authority-missing at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-https-port-overflow",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri port at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d17-mut-uri-https-port-1-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d17-mut-uri-https-port-65535-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d17-mut-uri-https-ascii-0x21-0x7e-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-seallink-no-slashes",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri authority-missing at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-seallink-query-forbidden",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri seallink-char at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-seallink-single-seg",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri seallink-segments at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d17-mut-uri-seallink-valid-2seg-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-blossom-bad-path",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri blossom-path at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d17-mut-uri-blossom-port-1-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d17-mut-uri-blossom-port-65535-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-ipfs-no-slashes",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri authority-missing at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-ipfs-query-forbidden",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri ipfs-forbidden-char at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-ipfs-cidv0-qm",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri ipfs-cid at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-ipfs-bad-path-char",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri ipfs-path at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-ipfs-dotdot-subpath",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri ipfs-path at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-magnet-no-qmark",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri magnet-syntax at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-magnet-semicolon",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri magnet-syntax at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-magnet-bare-param",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri magnet-param at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-magnet-pct-key",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri magnet-key at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d17-mut-uri-nostr-bad-format",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri nostr-prefix at ['links', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d17-mut-wire-uncertain-settlement-nonzero-released-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "id": "d17-mut-wire-duplicate-delegate-pool-key-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "duplicate pool tuple"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "id": "d18-m01-cbor-tag2-bignum-noncanonical-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "bad signature"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d18-h07-locator-nostr-nip19-relay-ssrf-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri nostr-relay:blocked-cidr at ['avatar', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d18-h07-locator-siit-ipv6-ssrf-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri blocked-cidr at ['avatar', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d18-h07-locator-magnet-mt-param-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri magnet-ssrf-param at ['avatar', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d18-h07-locator-sftp-empty-path-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri sftp-path at ['avatar', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d19-dec7a-ward-max-slots-8-raw-wire-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d19-dec7a-ward-slots-9-wire-member",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d19-dec7a-grant-exact-131072b-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "id": "d19-dec7a-grant-131073b-wire-size",
+  "ok": true,
+  "suite": "security",
+  "why": "step 7"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d19-dec7e-revocation-construction-L-wire-member",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d19-mc1-wire-card-private-relay",
+  "ok": true,
+  "suite": "security",
+  "why": "RelayUri blocked-cidr at ['relays', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d19-mc1-wire-obj-nonchar-jcs-encode",
+  "ok": true,
+  "suite": "security",
+  "why": "step 3/4"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d19-mc1-wire-cred-offcurve-sig-key",
+  "ok": true,
+  "suite": "security",
+  "why": "XOnlyPubkey64 at ['signatures', 'policy', 'pks', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d19-mc1-wire-inv-offcurve-sig-key",
+  "ok": true,
+  "suite": "security",
+  "why": "XOnlyPubkey64 at ['signatures', 'policy', 'pks', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "id": "d19-mc1-wire-sigset-offcurve-sig-entry-pk",
+  "ok": false,
+  "suite": "security",
+  "why": "pk not in policy"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "got": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "id": "d19-mc1-wire-auth-challenge-fido2-core-only",
+  "ok": true,
+  "suite": "security",
+  "why": "step 9a"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d19-mc1-wire-auth-challenge-offcurve-ed",
+  "ok": true,
+  "suite": "security",
+  "why": "Ed25519Pubkey64 at ['payload', 'auth_pubkey']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d19-mc1-wire-auth-entry-offcurve-ed",
+  "ok": true,
+  "suite": "security",
+  "why": "Ed25519Pubkey64 at ['key']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d19-mc1-wire-stmt-tb-offcurve-key-hex",
+  "ok": true,
+  "suite": "security",
+  "why": "Ed25519Pubkey64 at ['payload', 'subject', 'key_hex']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d19-mc1-wire-stmt-profile-section-bad-loc",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri forbidden-scheme at ['payload', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d19-mc1-wire-stmt-tb-valid-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d19-mc1-wire-manifest-offcurve-receipt-key",
+  "ok": true,
+  "suite": "security",
+  "why": "XOnlyPubkey64 at ['service', 'receipt_key']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d19-mc1-wire-manifest-private-endpoint",
+  "ok": true,
+  "suite": "security",
+  "why": "HttpsUri blocked-cidr at ['service', 'endpoint']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d19-mc1-wire-manifest-private-mirror",
+  "ok": true,
+  "suite": "security",
+  "why": "HttpsUri blocked-cidr at ['cred', 'mirror_endpoints', 0, 'url']"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "d19-mc1-wire-notary-cr-dup-indices",
+  "ok": true,
+  "suite": "security",
+  "why": "disclosed_clause_indices"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "d19-mc1-raw-wire-bytes-step9-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "disclosed_clause_indices"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "d19-mc1-wire-cred-bad-subject-key",
+  "ok": true,
+  "suite": "security",
+  "why": "XOnlyPubkey64 at ['payload', 'subject', 'key']"
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d20-dec9-32of32-16kb-end-wire-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d20-dec9-32of32-16kb-log-revocation-wire-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "PASS",
+   null
+  ],
+  "got": [
+   "PASS",
+   null
+  ],
+  "id": "d20-dec9-32of32-16kb-log-reinstatement-wire-admit",
+  "ok": true,
+  "suite": "security",
+  "why": ""
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d20-dec9-grant-stop-coin-in-notary-mode-none-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d21-fix16-grant-single-use-with-delegate-wire-member",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "id": "d21-fix31-wire-missing-payload-type-wire-type",
+  "ok": true,
+  "suite": "security",
+  "why": "None"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "id": "d21-fix31-wire-numeric-dot-e5-wire-number",
+  "ok": true,
+  "suite": "security",
+  "why": "step 3/4"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "id": "d21-fix31-wire-numeric-plus-e5-wire-number",
+  "ok": true,
+  "suite": "security",
+  "why": "step 3/4"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d21-fix31-wire-uri-fragment-wire-member",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "d21-fix31-wire-step7b-before-step10-first-refusal-order",
+  "ok": true,
+  "suite": "security",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d23-fix07e-ssrf-locator-trailing-dot-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri dns-pattern at ['payload', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d23-fix07e-ssrf-locator-octal-ipv4-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri dns-pattern at ['payload', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "d23-fix07e-ssrf-locator-integer-ipv4-refuse",
+  "ok": true,
+  "suite": "security",
+  "why": "LocatorUri dns-pattern at ['payload', 'locators', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_CONSTRAINT"
+  ],
+  "id": "WIRE_CONSTRAINT",
+  "ok": true,
+  "suite": "matrix",
+  "why": "unsorted in/not_in"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_DUPLICATE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_DUPLICATE"
+  ],
+  "id": "WIRE_DUPLICATE",
+  "ok": true,
+  "suite": "matrix",
+  "why": "step 3/4"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "id": "WIRE_INTEGER",
+  "ok": true,
+  "suite": "matrix",
+  "why": "window_only > 12"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "id": "WIRE_JSON",
+  "ok": true,
+  "suite": "matrix",
+  "why": "BOM"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_KEY"
+  ],
+  "id": "WIRE_KEY",
+  "ok": true,
+  "suite": "matrix",
+  "why": "XOnlyPubkey64 at ['signatures', 'policy', 'pks', 0]"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "id": "WIRE_MEMBER",
+  "ok": true,
+  "suite": "matrix",
+  "why": "step 8 schema"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_NOT_CANONICAL"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_NOT_CANONICAL"
+  ],
+  "id": "WIRE_NOT_CANONICAL",
+  "ok": true,
+  "suite": "matrix",
+  "why": "step 5"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "id": "WIRE_NUMBER",
+  "ok": true,
+  "suite": "matrix",
+  "why": "step 3/4"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "id": "WIRE_SIGNATURE",
+  "ok": true,
+  "suite": "matrix",
+  "why": "bad signature"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "id": "WIRE_SIZE",
+  "ok": true,
+  "suite": "matrix",
+  "why": "max_bytes"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "id": "WIRE_STRING",
+  "ok": true,
+  "suite": "matrix",
+  "why": "step 3/4"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_TYPE"
+  ],
+  "id": "WIRE_TYPE",
+  "ok": true,
+  "suite": "matrix",
+  "why": "'seallink-unknown/99'"
+ },
+ {
+  "expected": [
+   "REFUSE",
+   "WIRE_VALUE"
+  ],
+  "got": [
+   "REFUSE",
+   "WIRE_VALUE"
+  ],
+  "id": "WIRE_VALUE",
+  "ok": true,
+  "suite": "matrix",
+  "why": "step 3/4"
+ }
+]

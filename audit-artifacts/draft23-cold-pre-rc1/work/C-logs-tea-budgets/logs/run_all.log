@@ -1,0 +1,18 @@
+extract_log_cases.py                         exit=0    5s  
+run_rfc9162_d23.py                           exit=0    0s  SUMMARY: D23-LITERAL 16/16 rows, 780/780 honest, 2301/2301 mutated rejected -> CLEAN
+derive_tea_cases_d23.py                      exit=1   11s  SUMMARY(root_reading=gso_tx): 71/73 cold TEA/predecessor/07b log_checkpoint vectors derived from draft.23 text match
+eval_catchup_proofs.py                       exit=0    1s  SUMMARY: 70 proofs evaluated; 51 inside REFUSE vectors (9 fail cryptographically under their own declared sizes); binding-discriminating REFUSE proofs
+inventory_catchup_sites.py                   exit=0    3s  
+inventory_tea_logctx.py                      exit=0    0s  
+inventory_tea_coverage_d23.py                exit=0    1s  
+inventory_mode4_vout1.py                     exit=0    3s  
+measure_budgets_d23.py                       exit=0    9s  
+poc_tea_inclusion_checkpoint_scope.py        exit=0    1s  RESULT: CONFIRMED -- the corpus admits both readings; only this vector discriminates them; R2 (literal :157/:158) yields CHAIN_FRAME_INVALID vs expect
+poc_warm_interior_ancestor_bypass.py         exit=0    2s  RESULT: CONFIRMED -- the same L5 checkpoint is REFUSED cold (TEA) but ADMITTED on the warm O(1) handover: interior-ancestor 0x0b(log_seal)/LOG_COMPROM
+poc_log_root_height_07b.py                   exit=0    5s  RESULT: CONFIRMED -- log_root_height is undefined (durable vector flips with the reading), the on-chain pre-hseg vector does not exercise the rule, an
+poc_blk6_tea_variants_d23.py                 exit=0    2s  RESULT: CONFIRMED -- BLK-6 (compact TEA) now refuses CHAIN_FRAME_INVALID per SPEC-05:155/:156; residual: a schema-valid TEA that under-states its line
+poc_catchup_binding_d23.py                   exit=0    1s  RESULT: CONFIRMED -- the new d23 vectors pin only the consistency `second` field (top-level runner); a verifier binding `second` but not `first`, and 
+poc_coverage_residues_d23.py                 exit=0   23s  RESULT: CONFIRMED -- (a)-(c) have 0 discriminating vectors, (d) does not isolate the strict stop, and (e) deep-ancestor freezes are unexercised (a clo
+poc_superfluous_proof_d23.py                 exit=0    2s  RESULT: CONFIRMED -- draft.23 pins only the max_seq == 1 case (code ambiguous between Step-8 WIRE_MEMBER and proof-verification refusals); other super
+poc_editorial_d23.py                         exit=0    4s  RESULT: CONFIRMED -- implementation identifiers define a normative check; an ADMIT vector relies on a member the closed normative type forbids
+poc_contract_32party_cap_d23.py              exit=0    1s  RESULT: CONFIRMED -- 32 parties x 32-key policies = 71140 B > 65536 B (max 29 parties fit)

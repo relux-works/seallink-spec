@@ -1,0 +1,16 @@
+PASS  §4 top-level key parity (58 branches, both suites)             totals={'phantom_documented_unused_in_suite': 248}
+PASS  runner-name sets (43 security / 15 matrix)                     sec=43 mat=15
+PASS  Draft 2020-12 validation of all runner cases + traces + fixtures schemas=17 refs=2048 matrix=90 security=2813 (total_cases=2813) trace-states={'chain': 6, 'executor_cfg': 4, 'issuer_pins': 2, 'journal': 2, 'patched_chain': 5} ncv=17 nsf=10
+PASS  JournalSeed closed (no open object placeholders)               open=[]
+PASS  LogCtx closed (no open object placeholders)                    open=[]
+PASS  ChainView schema closed (all object defs)                      open=[]
+PASS  NameHistoryCursor closed + custody_broken mandatory boolean (D23-FIX-07a) required=11 members
+PASS  NameHistoryCursor prose lists custody_broken (PROFILE-artifact §2) 
+PASS  CanonicalNdjsonRow 5 closed members (prior L-1)                ['id', 'ok', 'refusal_code', 'suite', 'verdict']
+PASS  ExternalWitness required {journal_id,pos,active_write_token}, 6 members (prior B-07 D3) 
+PASS  D23-FIX-11 trusted_origin_issuer_pins on log_fraud & member_entry_proof (RUNNERS/schema/vectors) vectors: log_fraud 4/174, member_entry_proof 1/11
+PASS  D23-FIX-11 ExecutorCfg.trusted_epoch_anchor naming (RUNNERS/schema/vectors) vector uses: 1
+PASS  H-10 table: 9 documented malformed-input mappings match the 9 prior rows 9/9
+PASS  M-20 init_verifier: every refusal is ORIGIN_UNVERIFIED as RUNNERS §4.2 now states 16 rows
+PASS  prior B-05/M-23: 7 fail-closed paths now vectored              6 named + contract_assents ['d23-fix14-m23-ward-autonomous-contract-assents-refuse']
+SUMMARY: 15/15 PASS

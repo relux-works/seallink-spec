@@ -1,0 +1,170 @@
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	﻿2026-12-06T20:33:22.0513237Z Current runner version: '2.338.2'
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0538672Z ##[group]Runner Image Provisioner
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0539525Z Hosted Compute Agent
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0540088Z Version: 20261111.635
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0540819Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0541617Z Build Date: 2026-11-11T01:49:01Z
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0542357Z Worker ID: {ab7f88d6-347f-4359-a99c-f73f74d84744}
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0543066Z Region: westus
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0543597Z Cloud: Azure
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0544191Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0545601Z ##[group]Operating System
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0546655Z Ubuntu
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0547584Z 26.04.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0548121Z LTS
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0548687Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0549235Z ##[group]Runner Image
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0549850Z Image: ubuntu-26.04
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0550471Z Version: 20261129.15.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0551687Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0553293Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0554278Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0555454Z ##[group]GITHUB_TOKEN Permissions
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0557816Z Contents: read
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0558558Z Metadata: read
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0559141Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0561246Z Secret source: Actions
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0562151Z Cache mode: write
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0563115Z Prepare workflow directory
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.0947638Z Prepare all required actions
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.1014249Z Getting action download info
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.3995563Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.7782825Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:22.9852260Z Complete job name: Mutation Audit (ref / wrong-code)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0743428Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0744599Z with:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0745114Z   persist-credentials: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0745719Z   repository: relux-works/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0750267Z   token: ***
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0750760Z   ssh-strict: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0751249Z   ssh-user: git
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0751715Z   clean: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0752214Z   sparse-checkout-cone-mode: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0752797Z   fetch-depth: 1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0753274Z   fetch-tags: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0753767Z   show-progress: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0754263Z   lfs: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0754723Z   submodules: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0755209Z   set-safe-directory: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0755754Z   allow-unsafe-pr-checkout: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:23.0756596Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1645681Z Syncing repository: relux-works/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1647629Z ##[group]Getting Git version info
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1648182Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1649005Z [command]/usr/bin/git version
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1738492Z git version 2.56.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1759956Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1774252Z Temporarily overriding HOME='/home/runner/work/_temp/122bd911-b156-4b2f-9ecf-85a52dc87471' before making global git config changes
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1775250Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.1780088Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2186963Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2189239Z ##[group]Initializing the repository
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2190480Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2520938Z hint: Using 'master' as the name for the initial branch. This default branch name
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2522569Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2523241Z hint: to use in all of your new repositories, which will suppress this warning,
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2523760Z hint: call:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2524005Z hint:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2524364Z hint: 	git config --global init.defaultBranch <name>
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2524754Z hint:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2525139Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2525739Z hint: 'development'. The just-created branch can be renamed via this command:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2526256Z hint:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2526514Z hint: 	git branch -m <name>
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2526817Z hint:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2527473Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2655607Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2684516Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2922659Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2923294Z ##[group]Disabling automatic garbage collection
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2927266Z [command]/usr/bin/git config --local gc.auto 0
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2960360Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2960822Z ##[group]Setting up auth
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2967197Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.2999421Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.4899006Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.4936753Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.5218357Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.5255343Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.5536913Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.5581868Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.5582826Z ##[group]Fetching the repository
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:25.5593084Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +945e99c2f0dc4c0b10bc331a743aeabff2cf267f:refs/remotes/origin/main
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7407493Z From https://github.com/relux-works/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7408925Z  * [new ref]         945e99c2f0dc4c0b10bc331a743aeabff2cf267f -> origin/main
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7413882Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7414368Z ##[group]Determining the checkout info
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7417562Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7426333Z [command]/usr/bin/git sparse-checkout disable
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7600432Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7632598Z ##[group]Checking out the ref
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:26.7647356Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0433542Z Switched to a new branch 'main'
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0476597Z branch 'main' set up to track 'origin/main'.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0536081Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0540356Z [command]/usr/bin/git log -1 --format=%H
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0567229Z 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0578963Z ##[group]Removing auth
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0583231Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0620415Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0898983Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0921494Z http.https://github.com/.extraheader
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0930205Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.0962286Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1223477Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1253462Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1509288Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1805957Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1806409Z with:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1806643Z   python-version: 3.12
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1806870Z   check-latest: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1809937Z   token: ***
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1810156Z   update-environment: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1810405Z   allow-prereleases: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1810631Z   freethreaded: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.1810842Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.3293657Z ##[group]Installed versions
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.4733369Z (node:2496) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.4734726Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.4735545Z Successfully set up CPython (3.12.16)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.4736283Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.4996002Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.4996761Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5139469Z shell: /usr/bin/bash -e {0}
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5139911Z env:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5140365Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5140925Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5141380Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5141780Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5142175Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5142562Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:27.5142887Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0581501Z ##[group]Run python3 -I tools/mutation_audit.py --target "ref" --mode "wrong-code" --strict-semantic --min-kill-pct 100
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0582384Z ^[[36;1mpython3 -I tools/mutation_audit.py --target "ref" --mode "wrong-code" --strict-semantic --min-kill-pct 100^[[0m
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0615717Z shell: /usr/bin/bash -e {0}
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0615959Z env:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0616223Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0616669Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0617384Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0617784Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0618164Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0618553Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:33:31.0618873Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:54.6979130Z Mutation audit [target=ref, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 193.8s (4 workers): 186/186 killed (100.0%) | semantic_fail=186, exception=0, timeout=0, not_killed=0.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.6087463Z Post job cleanup.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.7327962Z (node:2919) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.7328870Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.7489015Z Post job cleanup.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.8490756Z [command]/usr/bin/git version
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.8572061Z git version 2.56.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.8613844Z Temporarily overriding HOME='/home/runner/work/_temp/eb20d71c-5e92-4809-90f8-9d4c73fa9816' before making global git config changes
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.8615290Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.8621172Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.8672085Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.8716453Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.9067722Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.9138610Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.9512839Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:55.9556457Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:56.0023130Z Cleaning up orphan processes
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-06T20:40:56.0454723Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

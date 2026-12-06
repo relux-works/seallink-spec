@@ -1,0 +1,12 @@
+(1) RUNNERS.md line 1 = '# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.23`)'
+    literal         ERROR: vectors/RUNNERS.md: line-1 heading tag (v<bare>): count=0 (text requires count == 1)
+    text-output     a02c40af001fd2be0cdd09410d5022453bd7ab157e490d261d7e62d19ee4f9db
+    keep-backticks  30f14f5e02e503bbbbf81d20f9a90044e48ad4f3036f54ebd403a9f97254e0e9
+    tool            30f14f5e02e503bbbbf81d20f9a90044e48ad4f3036f54ebd403a9f97254e0e9
+    normative_content_sha256: tool=ccd82c0ef3f98c92… text-output-reading=d2bb0a871c5af751… keep-backticks=ccd82c0ef3f98c92…
+(2) literal schema rule "$id": "https://seallink.org/releases/v0… occurs 0x in the §4.1 mini-golden input (tool output still == golden: True)
+(3a) chainview schema + "$comment": "https://seallink.org/releases/v1.0.0-draft.23/sc…": text=4d967f2b0501cba9… tool=17404a189287b4c4… (both succeed, differ: True)
+(3b) md with '- **Version:**  `x`' header + mid-line mention: text=bdea4fa617a557a320da9292 tool=ERROR Un-normalized bare  (draft tag: tool rejects leftover bare)
+(3b') same at v1.0.0: text=1eefd0ed92cbe193… tool=63983dbe4c93c11e… (both succeed, differ: True)
+(4) registry at v1.0.0 with another '1.0.0' string: text normalizes (737d30b57834e8b1…), tool: ERROR Un-normalized version/release label remains in registry/actions.json
+RESULT: CONFIRMED -- §4.1 text rule for RUNNERS.md line 1 matches 0 times on the real file (text-output reading yields a different normative_content_sha256); the schema rule literal misses its own golden; legal inputs exist where text and tool both succeed with different digests, and where only the tool rejects

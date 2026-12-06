@@ -1,0 +1,2 @@
+63 type->byte citations checked in 82 texts (43 in the 41 files); excluded as non-claims: [('spec/SPEC-01-wire-and-crypto.md', 17), ('decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md', 13)]
+RESULT: NOT-CONFIRMED -- 61/61 type->byte claims agree with registry max_bytes (2 non-claims excluded)

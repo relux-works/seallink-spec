@@ -1,0 +1,1540 @@
+{
+ "assent.origin_bundle=null": [
+  {
+   "id": "branch-assent-ward-missing-origin-bundle",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "assent",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "bnd-assent-exact-72h-ttl-admit",
+   "refusal": null,
+   "runner": "assent",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "bnd-assent-exp-eq-iat-refuse",
+   "refusal": "CONTRACT_ASSENT_INVALID",
+   "runner": "assent",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "bnd-assent-now-eq-exp-refuse",
+   "refusal": "CONTRACT_ASSENT_INVALID",
+   "runner": "assent",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "auth_challenge.journal=null": [
+  {
+   "id": "d19-mc2-auth-challenge-journal-none-refuse",
+   "refusal": "JOURNAL_LOST",
+   "runner": "auth_challenge",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "auth_upgrade.journal=null": [
+  {
+   "id": "d19-mc2-auth-upgrade-journal-none-refuse",
+   "refusal": "JOURNAL_LOST",
+   "runner": "auth_upgrade",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "credential.anchor_txid=null": [
+  {
+   "id": "CRED_ANCHOR_MISSING",
+   "refusal": "CRED_ANCHOR_MISSING",
+   "runner": "credential",
+   "suite": "matrix",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "federation.chain=null": [
+  {
+   "id": "d19-mc6-fed-missing-chain-refuse",
+   "refusal": "CHAIN_UNHEALTHY",
+   "runner": "federation",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "federation.peer_ctx.manifests=string": [
+  {
+   "id": "d17-mut-fed-pii-nondict-manifests-refuse",
+   "refusal": "FEDERATION_POLICY_DENIED",
+   "runner": "federation",
+   "suite": "security",
+   "type": "string",
+   "value": "not-a-dict",
+   "verdict": "REFUSE"
+  }
+ ],
+ "federation.policy=string": [
+  {
+   "id": "d17-mut-fed-nondict-policy-refuse",
+   "refusal": "FEDERATION_POLICY_DENIED",
+   "runner": "federation",
+   "suite": "security",
+   "type": "string",
+   "value": "bad",
+   "verdict": "REFUSE"
+  }
+ ],
+ "init_verifier.enabled_modules(any)": [
+  {
+   "id": "d19-mc1-init-main-exact-bounds-admit",
+   "refusal": null,
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-mc1-init-regtest-delay-gt-expiry-admit",
+   "refusal": null,
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-mc1-init-bp-delay-over-max",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-missing-name",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-extra-key",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-bad-namestr",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-vfh-neg",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-vfh-over",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-bad-reg-schema",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-mods-missing-core",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-bp-max-hist-zero",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pins-not-list",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-bad-str",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-mods-dict",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "object",
+   "value": "<object:1>",
+   "verdict": "REFUSE"
+  }
+ ],
+ "init_verifier.trusted_origin_issuer_pins(any)": [
+  {
+   "id": "d10-l1-init-bad-origin-issuer-pin-refuse",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-main-exact-bounds-admit",
+   "refusal": null,
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:2>",
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-mc1-init-pin-missing-name",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-extra-key",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-bad-namestr",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-vfh-neg",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-vfh-over",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-bad-reg-schema",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pins-not-list",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "object",
+   "value": "<object:0>",
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-init-pin-bad-str",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "init_verifier",
+   "suite": "security",
+   "type": "array",
+   "value": "<array:1>",
+   "verdict": "REFUSE"
+  }
+ ],
+ "invocation.bundle.manifests=string": [
+  {
+   "id": "d17-mut-admit-bundle-manifests-nondict-refuse",
+   "refusal": "WIRE_JSON",
+   "runner": "invocation",
+   "suite": "security",
+   "type": "string",
+   "value": "not-a-dict",
+   "verdict": "REFUSE"
+  }
+ ],
+ "invocation.bundle.notary_act=string": [
+  {
+   "id": "d7-b04-required-act-string-refuse",
+   "refusal": "NOTARY_REQUIRED",
+   "runner": "invocation",
+   "suite": "security",
+   "type": "string",
+   "value": "not-an-object",
+   "verdict": "REFUSE"
+  }
+ ],
+ "journal_cas_fence.chain_scope=null": [
+  {
+   "id": "d19-mc1-cas-null-chain-scope-lost",
+   "refusal": "JOURNAL_LOST",
+   "runner": "journal_cas_fence",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "journal_cas_fence.external_witness=null": [
+  {
+   "id": "d19-mc1-jcf-noew-token-inactive",
+   "refusal": "JOURNAL_FENCED",
+   "runner": "journal_cas_fence",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-jcf-noew-recovery-fenced",
+   "refusal": "JOURNAL_FENCED",
+   "runner": "journal_cas_fence",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-jcf-noew-lag-one-admit",
+   "refusal": null,
+   "runner": "journal_cas_fence",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-mc1-jcf-noew-lag-bad-comm",
+   "refusal": "JOURNAL_LOST",
+   "runner": "journal_cas_fence",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-jcf-noew-pos-mismatch",
+   "refusal": "JOURNAL_LOST",
+   "runner": "journal_cas_fence",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  },
+  {
+   "id": "d19-mc1-jcf-noew-same-pos-bad-comm",
+   "refusal": "JOURNAL_LOST",
+   "runner": "journal_cas_fence",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "migration.chain=null": [
+  {
+   "id": "branch-mig-no-chain",
+   "refusal": "SERVICE_MIGRATION_INVALID",
+   "runner": "migration",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "migration.dest_accept_stmt=null": [
+  {
+   "id": "d17-mut-mig-missing-dest-accept-refuse",
+   "refusal": "SERVICE_MIGRATION_INVALID",
+   "runner": "migration",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "migration.mode=non-enum": [
+  {
+   "id": "d8-mk-2a-migration-unknown-mode-refuse",
+   "refusal": "SERVICE_MIGRATION_INVALID",
+   "runner": "migration",
+   "suite": "security",
+   "type": "string",
+   "value": "bogus",
+   "verdict": "REFUSE"
+  }
+ ],
+ "multi_step_journal.steps[].want_refusal=null": [
+  {
+   "id": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-m1-two-anchor-cred-cutoff-scoped-and-idempotent-closure",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-h8-window-blk-and-sec-golden-bucket-commitments",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-aba-rotation-epoch-and-cause-keyed-role-closures",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-federation-pii-nonce-replay-refuse",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-aba-same-block-restore-exact-rbh-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-b11-manifest-per-set-rollback-and-removed-sets-replay",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-b11-manifest-per-set-rollback-and-removed-sets-replay",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-b11-manifest-per-set-rollback-and-removed-sets-replay",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-b11-manifest-per-set-rollback-and-removed-sets-replay",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-b11-auth-upgrade-firstupdate-exact-depth-and-nonce-replay",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-b11-owner-command-durable-nonce-replay-across-restart",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-h05-journaled-guardian-slot-reappointment-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-h05-journaled-guardian-slot-reappointment-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d14-h05-journaled-guardian-slot-reappointment-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d17-dec1-0x14-3step-parent-swap-rbf-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d17-dec1-0x14-3step-parent-swap-rbf-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d17-dec1-0x14-3step-parent-swap-rbf-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d17-dec1-0x14-reorg-mutated-batch-root-compromised",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d17-dec3-record-head-default-catches-manifest-rollback",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d17-dec4-migration-stage-zero-journal-writes-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d18-b09-manifest-removed-sets-reorg-monotonic-refuse",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d18-b09-manifest-removed-sets-reorg-monotonic-refuse",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d18-b09-manifest-removed-sets-reorg-monotonic-refuse",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-dec4-guardian-durable-halted-eviction-and-confirmed-vacant",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-dec4-guardian-durable-halted-eviction-and-confirmed-vacant",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-dec4-guardian-durable-halted-eviction-and-confirmed-vacant",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-fix16-statement-head-rollback-refuse",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-mc3-slot-0x12-appointed-mode-no-closure-burned",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-mc3-slot-0x0d-initial-mode-no-closure-burned",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d20-dec9-statement-head-signer-class-device-cannot-dos-role-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d20-dec9-statement-head-signer-class-device-cannot-dos-role-admit",
+   "refusal": null,
+   "runner": "multi_step_journal",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  }
+ ],
+ "notary_act.anchor_txid=null": [
+  {
+   "id": "d7-na-missing-anchor-refuse",
+   "refusal": "CRED_ANCHOR_MISSING",
+   "runner": "notary_act",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "REFUSE"
+  }
+ ],
+ "origin_status.origin_bundle.card=string": [
+  {
+   "id": "d8-mk-origin-card-non-dict",
+   "refusal": "ORIGIN_UNVERIFIED",
+   "runner": "origin_status",
+   "suite": "security",
+   "type": "string",
+   "value": "not-a-dict",
+   "verdict": "REFUSE"
+  }
+ ],
+ "origin_status.origin_bundle.recovery_bindings=string": [
+  {
+   "id": "d8-mk-origin-recovery-bindings-non-list",
+   "refusal": "ORIGIN_STATUS_INCOMPLETE",
+   "runner": "origin_status",
+   "suite": "security",
+   "type": "string",
+   "value": "bad",
+   "verdict": "REFUSE"
+  }
+ ],
+ "origin_status.origin_bundle.roster_records=string": [
+  {
+   "id": "d8-mk-origin-roster-records-non-list",
+   "refusal": "ORIGIN_STATUS_INCOMPLETE",
+   "runner": "origin_status",
+   "suite": "security",
+   "type": "string",
+   "value": "bad",
+   "verdict": "REFUSE"
+  }
+ ],
+ "restart_recovery.post_restart_steps[].want_refusal=null": [
+  {
+   "id": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "bnd-quota-settle-zero-releases-full-reservation-admit",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "accept-restart-recovery-quota-free-guardian-message-receipt",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  }
+ ],
+ "restart_recovery.pre_restart_steps[].want_refusal=null": [
+  {
+   "id": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "bnd-quota-settle-zero-releases-full-reservation-admit",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "accept-restart-recovery-quota-free-guardian-message-receipt",
+   "refusal": null,
+   "runner": "restart_recovery",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  }
+ ],
+ "session_lifecycle.executor_cfg.action_profiles.*.args_schema=string": [
+  {
+   "id": "d8-mk-2a-bearer-session-depth2-parent-boundaries",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "string",
+   "value": "schemas/profile-agent.schema.json#/$defs/AgentToolArgs",
+   "verdict": "ADMIT"
+  }
+ ],
+ "session_lifecycle.executor_cfg.action_profiles.*.result_schema=string": [
+  {
+   "id": "d8-mk-2a-bearer-session-depth2-parent-boundaries",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "string",
+   "value": "schemas/profile-agent.schema.json#/$defs/AgentToolResult",
+   "verdict": "ADMIT"
+  }
+ ],
+ "session_lifecycle.steps[].contract_env=null": [
+  {
+   "id": "d17-mut-bearer-session-contract-env-boundaries",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  }
+ ],
+ "session_lifecycle.steps[].executor_cfg=null": [
+  {
+   "id": "d16-mut-session-executor-ref-all-refusal-paths",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d17-mut-bearer-session-missing-executor-cfg-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  }
+ ],
+ "session_lifecycle.steps[].grant_env=null": [
+  {
+   "id": "d8-2a-session-use-durable-restart-and-non-widening-extend",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  }
+ ],
+ "session_lifecycle.steps[].want_refusal=null": [
+  {
+   "id": "d7-obj-session-open-full-lifecycle-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d7-obj-session-open-full-lifecycle-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d7-obj-session-open-full-lifecycle-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d7-obj-session-open-full-lifecycle-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d7-bnd-6b-session-open-and-bearer-all-boundaries-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d7-bnd-6b-session-open-and-bearer-all-boundaries-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d7-bnd-6b-session-open-and-bearer-all-boundaries-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d8-2a-session-use-durable-restart-and-non-widening-extend",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d8-2a-session-use-durable-restart-and-non-widening-extend",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d8-2a-session-use-durable-restart-and-non-widening-extend",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d8-mk-2a-bearer-session-boundaries-and-clock",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d8-mk-2a-bearer-session-boundaries-and-clock",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d8-mk-2a-bearer-session-boundaries-and-clock",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d8-mk-2a-bearer-session-depth2-parent-boundaries",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d8-mk-2a-bearer-session-depth2-parent-boundaries",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-b4-session-use-32-quotas-96-debits-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-b4-session-use-32-quotas-96-debits-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-b4-session-use-32-quotas-96-debits-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-m7-bearer-session-close-by-issuer-and-auto-token-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-m7-bearer-session-close-by-issuer-and-auto-token-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-m7-bearer-session-close-by-issuer-and-auto-token-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-m7-bearer-session-depth2-missing-parent-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-m7-bearer-session-contract-seal-live-then-spent",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d9-m7-bearer-session-contract-seal-live-then-spent",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-m10-bearer-multi-cap-debits-only-matched-cap-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-m10-bearer-multi-cap-debits-only-matched-cap-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-h9-bearer-mail-read-missing-and-bad-meta-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-b2-bearer-after-grant-rotation-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-b2-bearer-0x0b-exact-hc-live-and-persisted-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-b2-bearer-depth2-stop-coin-spent-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-b2-bearer-depth2-stop-coin-spent-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-h10-bearer-missing-contract-and-expired-window-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-h10-bearer-missing-contract-and-expired-window-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-h9-bearer-args-schema-and-seconds-clock-regression-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-h9-bearer-args-schema-and-seconds-clock-regression-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-reorged-anchor-and-missing-target-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-reorged-anchor-and-missing-target-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-0x02-batch-anchor-recheck",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-0x02-batch-anchor-recheck",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-same-block-aba-exact-rbh-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-same-block-aba-exact-rbh-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-anchor-exact-boundaries",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-anchor-exact-boundaries",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d10-l1-bearer-anchor-exact-boundaries",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d12-h5-bearer-session-recent-block-reorg-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d15-hw-session-open-ed25519-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d15-session-use-leaf-not-after-unix-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d15-session-use-parent-not-after-unix-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d15-session-use-parent-not-after-unix-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d17-mut-session-extend-exp-minus1-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-mc6-so-recovery-cutoff-eq-admit",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d19-mc6-so-ward-issuer-close-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d20-fix13-session-extend-revoked-opener-auth-seal-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d21-fix24-session-extend-revoked-opener-seal-before-grant-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d21-fix24-session-extend-rotated-token-superseded-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d21-fix24-session-extend-rotated-token-superseded-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d21-fix24-session-extend-rotated-token-superseded-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d21-fix28-bnd-session-extend-at-exact-exp-and-closure-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d21-fix28-session-extend-journal-closure-opener-seal-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+   "refusal": null,
+   "runner": "session_lifecycle",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  }
+ ],
+ "sibling_rows_replay.steps[].want_refusal=null": [
+  {
+   "id": "accept-sibling-rows-isolated-accounting-and-replay",
+   "refusal": null,
+   "runner": "sibling_rows_replay",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "accept-sibling-rows-isolated-accounting-and-replay",
+   "refusal": null,
+   "runner": "sibling_rows_replay",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "accept-sibling-rows-isolated-accounting-and-replay",
+   "refusal": null,
+   "runner": "sibling_rows_replay",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  },
+  {
+   "id": "d7-b07-nonce-reuse-on-quota-path-refuse",
+   "refusal": null,
+   "runner": "sibling_rows_replay",
+   "suite": "security",
+   "type": "null",
+   "value": null,
+   "verdict": "ADMIT"
+  }
+ ],
+ "tier2_name_history.trusted_checkpoint=string": [
+  {
+   "id": "d17-mut-t2-nondict-checkpoint-refuse",
+   "refusal": "TICKET_PROOF_INVALID",
+   "runner": "tier2_name_history",
+   "suite": "security",
+   "type": "string",
+   "value": "not-a-dict",
+   "verdict": "REFUSE"
+  }
+ ]
+}

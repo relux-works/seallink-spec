@@ -1,0 +1,12 @@
+anchor spec/SPEC-02-ledger-and-names.md:153 OK the confirmed height of the latest update at which `custody_broken` became `true
+anchor spec/SPEC-02-ledger-and-names.md:153 OK (`had_custody_break == true`) whose `h_c < h_seg` is **strictly inert**
+anchor spec/SPEC-02-ledger-and-names.md:153 OK can NEVER retroactively kill pre-theft historical credentials
+anchor profiles/PROFILE-artifact-v1.md:68 OK latches **`custody_broken = true` monotonically**
+anchor spec/SPEC-05-contracts-and-credentials.md:105 OK if a non-owner-authored transfer broke custody at height `h_seg`
+anchor spec/SPEC-05-contracts-and-credentials.md:111 OK Multiple breaks matching the same policy (or `log_seal`) narrow by `min(h_c)`
+vectors: 9279 lineages scanned, 22 with a custody break, 0 with >= 2 breaks
+reading A: h_seg(B1 frame)=200 h_seg(T2 frame)=200 active=['B1', 'T2'] cutoff=210 -> {'X(B1 legit, anchored 220)': 'REFUSE CRED_ISSUER_CLOSED', 'Y(forged w/ stolen key, anchored 260)': 'REFUSE CRED_ISSUER_CLOSED'}
+reading B: h_seg(B1 frame)=300 h_seg(T2 frame)=300 active=[] cutoff=None -> {'X(B1 legit, anchored 220)': 'ADMIT', 'Y(forged w/ stolen key, anchored 260)': 'ADMIT'}
+reading C: h_seg(B1 frame)=200 h_seg(T2 frame)=300 active=['B1'] cutoff=250 -> {'X(B1 legit, anchored 220)': 'ADMIT', 'Y(forged w/ stolen key, anchored 260)': 'REFUSE CRED_ISSUER_CLOSED'}
+goal violations: {'A': ['X(B1 legit, anchored 220)'], 'B': ['Y(forged w/ stolen key, anchored 260)'], 'C': []}
+RESULT: CONFIRMED h_seg with >=2 custody breaks is unpinned (0 vectors); reading A lets a 2nd thief kill pre-theft credential X, reading B admits forged credential Y; only the non-literal walk-order reading C meets both stated goals

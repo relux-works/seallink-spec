@@ -1,0 +1,127 @@
+FIDO2 contexts: 30 wire primitives, 8 full-pipeline envelopes/cases, 97 security cases with 93 FIDO2 signature entries
+classifier vs vector mismatches: []
+NONE  rp_id syntax: is_valid_rp_id (schema RpIdStr) incl. trailing-dot / non-canonical IPv4 (D23-FIX-07e): 0 discriminating vector(s)
+ok    authenticatorData[0:32] == SHA256(rp_id) (rpIdHash): 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#authdata-wrong-rpid-hash-refuse
+ok    UP = 1 unconditionally: 1 discriminating vector(s)
+           security d15-hw-statement-fido2-up-unmet-refuse (statement, entry /statement, expected_hosts derived:expected_rp_id)
+ok    UV = 1 when presence 'uv': 7 discriminating vector(s)
+           security d15-hw-auth-challenge-fido2-uv-unmet-refuse (auth_challenge, entry /challenge, expected_hosts explicit)
+           security d15-hw-auth-upgrade-fido2-uv-unmet-refuse (auth_upgrade, entry /upgrade, expected_hosts explicit)
+           security d15-hw-grant-recipient-fido2-uv-unmet-refuse (invocation, entry /invocation, expected_hosts derived:expected_rp_id)
+           security d15-hw-owner-command-fido2-uv-unmet-refuse (owner_command, entry /command, expected_hosts derived:expected_rp_id)
+           security d16-mut-statement-fido2-device-uv-missing-refuse (statement, entry /statement, expected_hosts none)
+           security d17-mut-owner-cmd-fido2-uv-missing-refuse (owner_command, entry /command, expected_hosts derived:expected_rp_id)
+           ... 1 more
+ok    AT = 0: 1 discriminating vector(s)
+           security d16-b02-fido2-authdata-at1-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+ok    ED = 0 => exactly 37 B: 1 discriminating vector(s)
+           security d16-b02-fido2-authdata-ed0-trailing-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+ok    ED = 1 => exactly one CBOR map, no trailing bytes: 2 discriminating vector(s)
+           security d16-b02-fido2-authdata-ed1-nonmap-cbor-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+           security d16-b02-fido2-authdata-ed1-trailing-garbage-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+ok    CBOR depth <= 16 (arrays, maps AND tags): 4 discriminating vector(s)
+           security d17-h12-fido2-cbor-depth-17-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)
+           security d17-h12-fido2-cbor-empty-depth-17-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)
+           wire-jcs fido2_wire_checks#cbor-depth-17-refuse
+           wire-jcs fido2_wire_checks#cbor-tag-plus-container-depth-17-refuse
+ok    CBOR indefinite-length forbidden: 3 discriminating vector(s)
+           wire-jcs fido2_wire_checks#cbor-indefinite-array-refuse
+           wire-jcs fido2_wire_checks#cbor-indefinite-bytes-refuse
+           wire-jcs fido2_wire_checks#cbor-indefinite-map-refuse
+ok    CBOR shortest-form arguments: 2 discriminating vector(s)
+           security d17-h12-fido2-cbor-noncanonical-int-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)
+           wire-jcs fido2_wire_checks#cbor-noncanonical-int-refuse
+ok    CBOR canonical (shortest) floats: 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#cbor-noncanonical-float-refuse
+ok    CBOR duplicate map keys (incl. int/float numeric duplicates): 3 discriminating vector(s)
+           security d17-h12-fido2-cbor-duplicate-map-key-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)
+           security d17-h12-fido2-cbor-int-float-zero-dup-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)
+           security d17-h12-fido2-cbor-negint-float-dup-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)
+ok    CBOR deterministic key order (RFC 8949 §4.2.1): 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#cbor-unsorted-map-keys-refuse
+ok    CBOR preferred bignum serialization (§4.2.1 -> §3.4.3): 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#cbor-tag2-bignum-noncanonical-refuse
+ok    clientDataJSON: no BOM: 2 discriminating vector(s)
+           security d16-b02-fido2-clientdata-utf8-bom-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+           wire-jcs fido2_wire_checks#clientdata-bom-prefix-refuse
+ok    clientDataJSON: depth <= 16: 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#clientdata-depth-17-refuse
+ok    clientDataJSON: no duplicate member names: 2 discriminating vector(s)
+           security d16-b02-fido2-clientdata-dup-key-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+           wire-jcs fido2_wire_checks#clientdata-duplicate-key-refuse
+ok    clientDataJSON: no NaN/Infinity/overflowed exponent: 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#clientdata-nonfinite-number-refuse
+ok    clientDataJSON: integers within +-(2^53-1): 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#clientdata-unsafe-int-2p53-refuse
+ok    clientDataJSON: no unpaired surrogates: 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#clientdata-unpaired-surrogate-refuse
+ok    clientDataJSON: no Unicode noncharacters: 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#clientdata-unicode-nonchar-refuse
+NONE  clientDataJSON: object root: 0 discriminating vector(s)
+ok    type == 'webauthn.get': 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#clientdata-wrong-type-refuse
+ok    challenge == base64url_nopad(digest) (challenge-to-digest binding): 1 discriminating vector(s)
+           wire-jcs fido2_wire_checks#clientdata-wrong-challenge-refuse
+NONE  challenge: EXACT 43-char unpadded base64url string (no lenient decode): 0 discriminating vector(s)
+ok    crossOrigin != true: 2 discriminating vector(s)
+           security d16-b02-fido2-clientdata-crossorigin-true-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+           wire-jcs fido2_wire_checks#clientdata-cross-origin-true-refuse
+ok    no topOrigin: 2 discriminating vector(s)
+           security d16-b02-fido2-clientdata-toporigin-present-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+           wire-jcs fido2_wire_checks#clientdata-top-origin-present-refuse
+ok    origin: https:// only (http only for localhost local-dev): 1 discriminating vector(s)
+           security d16-b02-fido2-clientdata-origin-http-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+ok    origin: no path: 1 discriminating vector(s)
+           security d16-b02-fido2-clientdata-origin-path-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+ok    origin: no query: 1 discriminating vector(s)
+           security d16-b02-fido2-clientdata-origin-query-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+NONE  origin: no fragment: 0 discriminating vector(s)
+NONE  origin: no backslash: 0 discriminating vector(s)
+ok    origin: no userinfo: 1 discriminating vector(s)
+           security d16-b02-fido2-clientdata-origin-userinfo-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+NONE  origin: port 1..65535, no leading zero: 0 discriminating vector(s)
+NONE  origin: strict lowercase: 0 discriminating vector(s)
+NONE  origin: IP-literal host forbidden: 0 discriminating vector(s)
+NONE  origin host == rp_id or *.rp_id: 0 discriminating vector(s)
+NONE  rp_id 'localhost' => host exactly 'localhost': 0 discriminating vector(s)
+ok    native allowlist entry honoured: 1 discriminating vector(s)
+           security d16-b02-fido2-native-origin-with-allowlist-admit (auth_challenge, ADMIT, entry /challenge)
+NONE  web/dangerous schemes inside allowed_origins rejected: 0 discriminating vector(s)
+ok    expected_hosts: exact host: 2 discriminating vector(s)
+           security d17-bs3-fido2-subdomain-origin-phish-refuse (auth_challenge, entry /challenge, expected_hosts derived:expected_rp_id)
+           security d17-mut-owner-cmd-fido2-rp-mismatch-refuse (owner_command, entry /command, expected_hosts derived:expected_rp_id)
+ok    expected_hosts: exact effective port (8443 != default 443): 2 discriminating vector(s)
+           security d18-h01-fido2-port-mismatch-refuse (auth_challenge, entry /challenge, expected_hosts derived:service_id)
+           wire-jcs fido2_wire_checks#expected-hosts-port-mismatch-refuse
+NONE  expected_hosts: default-port equivalence (':443' == omitted) (D23-FIX-07e): 0 discriminating vector(s)
+NONE  expected_hosts: exact scheme when the entry carries one (D23-FIX-07e): 0 discriminating vector(s)
+ok    signature equation (fido2-es256 / fido2-eddsa): 2 discriminating vector(s)
+           wire-jcs negative_signaturesets#sigset-fido2-eddsa-tampered-sig (full pipeline)
+           wire-jcs negative_signaturesets#sigset-fido2-es256-tampered-sig (full pipeline)
+
+FIDO2 entries valid at entry level inside REFUSE cases (refusal comes from domain rules: eff_rp/presence/expected_hosts derivation/policy binding/...):
+   ACTION_UNSUPPORTED: ['d16-q1-fido2-disabled-auth-challenge-action-unsupported', 'd16-q1-fido2-disabled-auth-upgrade-action-unsupported']
+   AUTH_CHALLENGE_INVALID: ['d16-b04-fido2-expected-rp-id-mismatch-refuse', 'd17-bs3-cross-purpose-nonce-reuse-refuse', 'd19-mc1-svc-origin-leading-zero-port', 'd19-mc1-svc-origin-non-ascii-digit-port']
+   AUTH_KEY_UNPINNED: ['d15-hw-auth-challenge-fido2-entry-rpid-mismatch-refuse', 'd16-b04-fido2-expected-provisional-rp-id-mismatch-refuse', 'd16-q5-name-recipient-missing-auth-proof-refuse']
+   CHAIN_CLOCK_ERROR: ['d17-mut-auth-challenge-clock-regression-refuse', 'd17-mut-auth-upgrade-clock-regression-refuse']
+   GRANT_CHILD_WIDER: ['d16-q8-child-min-presence-wider-than-parent-refuse', 'd17-logic-delegation-member-class-weak-presence-refuse']
+   JOURNAL_LOST: ['d17-mut-owner-cmd-no-journal-refuse']
+   NAME_OWNER_MISMATCH: ['d17-mut-owner-cmd-wrong-trust-root-name-refuse']
+   SEAL_SPENT: ['d16-q5-name-recipient-spent-auth-seal-refuse']
+   WIRE_SIGNATURE: ['d16-mut-wire-fido2-payload-vs-policy-rpid-mismatch-refuse', 'd17-mut-admit-fido2-key-recipient-no-rp-refuse', 'd17-mut-admit-fido2-name-recipient-no-rp-refuse', 'd17-mut-owner-cmd-fido2-no-expected-rp-refuse', 'd17-mut-stmt-fido2-dev-no-rp-refuse', 'd17-mut-stmt-fido2-exppol-no-rp-refuse', 'd19-mc6-admit-fido2-key-rpid-mismatch-refuse', 'd19-mc6-named-rcpt-fido2-rpid-mismatch-refuse', 'd19-mc6-stmt-expected-pol-fido2-rpid-mismatch-refuse']
+
+MUSTs with NO discriminating vector: 13
+   - rp_id syntax: is_valid_rp_id (schema RpIdStr) incl. trailing-dot / non-canonical IPv4 (D23-FIX-07e)
+   - clientDataJSON: object root
+   - challenge: EXACT 43-char unpadded base64url string (no lenient decode)
+   - origin: no fragment
+   - origin: no backslash
+   - origin: port 1..65535, no leading zero
+   - origin: strict lowercase
+   - origin: IP-literal host forbidden
+   - origin host == rp_id or *.rp_id
+   - rp_id 'localhost' => host exactly 'localhost'
+   - web/dangerous schemes inside allowed_origins rejected
+   - expected_hosts: default-port equivalence (':443' == omitted) (D23-FIX-07e)
+   - expected_hosts: exact scheme when the entry carries one (D23-FIX-07e)

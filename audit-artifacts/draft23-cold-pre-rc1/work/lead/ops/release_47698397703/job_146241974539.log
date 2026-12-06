@@ -1,0 +1,376 @@
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	﻿2026-12-06T20:50:26.7098300Z Current runner version: '2.338.2'
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7126685Z ##[group]Runner Image Provisioner
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7127886Z Hosted Compute Agent
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7128647Z Version: 20261111.635
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7129408Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7130437Z Build Date: 2026-11-11T01:49:01Z
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7131333Z Worker ID: {6d5b5c06-858c-4242-9bce-276cb54e6e02}
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7132181Z Region: eastus
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7132894Z Cloud: Azure
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7133567Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7135785Z ##[group]Operating System
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7136532Z Ubuntu
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7137409Z 26.04.1
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7138049Z LTS
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7138640Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7139448Z ##[group]Runner Image
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7140166Z Image: ubuntu-26.04
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7140909Z Version: 20261129.15.1
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7142419Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7144467Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7145761Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7147295Z ##[group]GITHUB_TOKEN Permissions
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7149721Z Contents: read
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7150455Z Metadata: read
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7151189Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7153579Z Secret source: Actions
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7154772Z Cache mode: write
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7155866Z Prepare workflow directory
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7420974Z Prepare all required actions
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.7477419Z Getting action download info
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:26.8880303Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.0545937Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.1279016Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3307626Z Complete job name: Honest Vectors-Only Mutation Audit (verifier / logic)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3967840Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3968693Z with:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3969086Z   ref: 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3969579Z   persist-credentials: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3970019Z   repository: relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3973327Z   token: ***
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3973680Z   ssh-strict: true
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3974039Z   ssh-user: git
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3974387Z   clean: true
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3974751Z   sparse-checkout-cone-mode: true
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3975201Z   fetch-depth: 1
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3975559Z   fetch-tags: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3975919Z   show-progress: true
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3976325Z   lfs: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3976693Z   submodules: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3977178Z   set-safe-directory: true
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3977606Z   allow-unsafe-pr-checkout: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.3978193Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5858864Z Syncing repository: relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5861954Z ##[group]Getting Git version info
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5863120Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5864838Z [command]/usr/bin/git version
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5866746Z git version 2.56.1
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5886204Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5899102Z Temporarily overriding HOME='/home/runner/work/_temp/ec27be6a-abf3-49c8-9475-c1f8ad611f96' before making global git config changes
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5901236Z Adding repository directory to the temporary git global config as a safe directory
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5904323Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5966404Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5971381Z ##[group]Initializing the repository
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.5975458Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6094545Z hint: Using 'master' as the name for the initial branch. This default branch name
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6096038Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6097536Z hint: to use in all of your new repositories, which will suppress this warning,
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6098913Z hint: call:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6099570Z hint:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6100290Z hint: 	git config --global init.defaultBranch <name>
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6101146Z hint:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6101972Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6103263Z hint: 'development'. The just-created branch can be renamed via this command:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6104292Z hint:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6104870Z hint: 	git branch -m <name>
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6105557Z hint:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6106448Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6108214Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6118892Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6213456Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6214961Z ##[group]Disabling automatic garbage collection
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6217581Z [command]/usr/bin/git config --local gc.auto 0
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6255402Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6256410Z ##[group]Setting up auth
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6260725Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6289565Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6672358Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6701681Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6948141Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.6978440Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.7229358Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.7270940Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.7272146Z ##[group]Fetching the repository
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:27.7279093Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7107074Z From https://github.com/relux-works/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7108775Z  * branch            945e99c2f0dc4c0b10bc331a743aeabff2cf267f -> FETCH_HEAD
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7112059Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7113293Z ##[group]Determining the checkout info
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7114727Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7116429Z [command]/usr/bin/git sparse-checkout disable
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7188081Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7216139Z ##[group]Checking out the ref
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.7220033Z [command]/usr/bin/git checkout --progress --force 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9565638Z Note: switching to '945e99c2f0dc4c0b10bc331a743aeabff2cf267f'.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9566122Z 
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9566474Z You are in 'detached HEAD' state. You can look around, make experimental
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9567360Z changes and commit them, and you can discard any commits you make in this
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9568306Z state without impacting any branches by switching back to a branch.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9568569Z 
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9568803Z If you want to create a new branch to retain commits you create, you may
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9569194Z do so (now or later) by using -c with the switch command. Example:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9569417Z 
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9569533Z   git switch -c <new-branch-name>
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9569698Z 
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9569814Z Or undo this operation with:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9569967Z 
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9570068Z   git switch -
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9570218Z 
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9570403Z Turn off this advice by setting config variable advice.detachedHead to false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9570699Z 
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9570950Z HEAD is now at 945e99c SealLink v1.0.0-draft.23: Final Pre-v1.0.0-rc1 Surgical Patch (D23-FIX-01..20)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9579133Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9624498Z [command]/usr/bin/git log -1 --format=%H
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9646468Z 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9654371Z ##[group]Removing auth
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9657402Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9683170Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9913635Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9933963Z http.https://github.com/.extraheader
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9940456Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:29.9968286Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0205479Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0233486Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0465757Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0756130Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0756505Z with:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0756741Z   python-version: 3.12
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0757164Z   check-latest: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0759348Z   token: ***
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0759574Z   update-environment: true
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0759821Z   allow-prereleases: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0760060Z   freethreaded: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.0760290Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.1871784Z ##[group]Installed versions
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.1953753Z (node:2274) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.1954737Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.1955367Z Successfully set up CPython (3.12.16)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.1956037Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2145337Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2146161Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2202595Z shell: /usr/bin/bash -e {0}
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2203014Z env:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2203346Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2203922Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2204335Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2204676Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2205025Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2205369Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:30.2205911Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1084398Z ##[group]Run python3 -I tools/mutation_audit.py --target "verifier" --mode "logic" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-logic.json"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1085277Z ^[[36;1mpython3 -I tools/mutation_audit.py --target "verifier" --mode "logic" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-logic.json"^[[0m
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1116650Z shell: /usr/bin/bash -e {0}
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1117011Z env:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1117235Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1117582Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1117907Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1118199Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1118490Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1118832Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T20:50:32.1119091Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7809716Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 915.2s (4 workers): 895/1050 killed (85.2%) | semantic_fail=895, exception=0, timeout=0, not_killed=155.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7810570Z 
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7810705Z Surviving / unkilled sites:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7811281Z   [verifier|logic         |survived     ] L  211 [_name_pin_equal] and->or                      | return sa is not None and sb is not None and sa == sb
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7812262Z   [verifier|logic         |survived     ] L  384 [_is_opaque_user_map] and->or                      | if key == "params" and parent_key == "artifact_identity":
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7812929Z   [verifier|logic         |survived     ] L  386 [_is_opaque_user_map] and->or                      | if root_type == "seallink-card/1" and key == "avatars":
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7813696Z   [verifier|logic         |survived     ] L  726 [_normalize_qkey] and->or                      | if isinstance(qk, (tuple, list)) and len(qk) == 4 and all(isinstance(p, str) and p for p in qk):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7814375Z   [verifier|logic         |survived     ] L  730 [_normalize_qkey] and->or                      | if all(isinstance(p, str) and p for p in vals):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7814933Z   [verifier|logic         |survived     ] L  735 [_normalize_qkey] and->or                      | if len(parts) == 4 and all(parts):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7815521Z   [verifier|logic         |survived     ] L  911 [_validate_entry_fallback] and->or                      | if ln["account"] == "row" and "row_ordinal" not in ln:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7816149Z   [verifier|logic         |survived     ] L  913 [_validate_entry_fallback] and->or                      | if body["outcome"] == "uncertain" and ln["released"] != "0":
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7817084Z   [verifier|logic         |survived     ] L  923 [_validate_entry_fallback] or->and                      | if ("sets" in body and (not isinstance(body["sets"], dict) or not body["sets"])) or (
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7818019Z   [verifier|logic         |survived     ] L  923 [_validate_entry_fallback] or->and                      | if ("sets" in body and (not isinstance(body["sets"], dict) or not body["sets"])) or (
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7818802Z   [verifier|logic         |survived     ] L  924 [_validate_entry_fallback] or->and                      | "removed_sets" in body and (not isinstance(body["removed_sets"], dict) or not body["removed_sets"])
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7819565Z   [verifier|logic         |survived     ] L  943 [bind_chain] and->or                      | if (ew_net is not None and ew_net != network) or (ew_gen is not None and ew_gen != genesis):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7820251Z   [verifier|logic         |survived     ] L  943 [bind_chain] and->or                      | if (ew_net is not None and ew_net != network) or (ew_gen is not None and ew_gen != genesis):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7821683Z   [verifier|logic         |survived     ] L 1141 [replay_persisted_entries] and->or                      | j.write_token_active = (external_witness.get("active_write_token") == j.write_token) and write_token_active
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7822541Z   [verifier|logic         |survived     ] L 1177 [check_continuity] and->or                      | self.write_token_active = (ew.get("active_write_token") == self.write_token) and self.write_token_active
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7823295Z   [verifier|logic         |survived     ] L 1190 [check_continuity] and->or                      | if self.pos == self.witness_pos and self.commitment == self.witness_commitment:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7824023Z   [verifier|logic         |survived     ] L 1338 [append] or->and                      | or (int(body["seq"]) == int(prev_sh_chk["seq"]) and body["statement_id"] != prev_sh_chk["statement_id"])
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7824736Z   [verifier|logic         |survived     ] L 1338 [append] and->or                      | or (int(body["seq"]) == int(prev_sh_chk["seq"]) and body["statement_id"] != prev_sh_chk["statement_id"])
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7825547Z   [verifier|logic         |survived     ] L 2362 [_check_wire_semantics_post_key] or->and                      | or not sl.branch_key_spec_xcoords(nr.get("disposer_pk")).isdisjoint(sl.branch_key_spec_xcoords(nr.get("arbiter
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7826389Z   [verifier|logic         |survived     ] L 3264 [resolve_name] or->and                      | if (parsed_no or {}).get("name_bytes") != name.encode("utf-8") or (parsed_no or {}).get("trailing_script_pubke
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7828427Z   [verifier|logic         |survived     ] L 3441 [resolve_role_policy] and->or                      | if has_baseline and uh > recent_block_height:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7829037Z   [verifier|logic         |survived     ] L 3476 [resolve_role_policy] and->or                      | if mempool_list and not has_baseline:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7829637Z   [verifier|logic         |survived     ] L 3698 [_scan_confirmed_0x0b_breaks] or->and                      | or updates[0].get("op") != "NAME_FIRSTUPDATE"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7830266Z   [verifier|logic         |survived     ] L 3721 [_scan_confirmed_0x0b_breaks] or->and                      | if slnk_u is not None or bad_u:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7830854Z   [verifier|logic         |survived     ] L 3738 [_scan_confirmed_0x0b_breaks] or->and                      | if dec["h_c"] > int(uh_conf) or dec["h_c"] < h_seg:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7831473Z   [verifier|logic         |survived     ] L 4208 [verify_set_entry] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7832126Z   [verifier|logic         |survived     ] L 4333 [_commit_manifest_head] or->and                      | or not prev_active
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7832673Z   [verifier|logic         |survived     ] L 4467 [_resolve_fido2_expected_rp_id] and->or                      | if isinstance(ex_rp, str) and ex_rp:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7833239Z   [verifier|logic         |survived     ] L 4556 [verify_auth_challenge] or->and                      | or nonce in journal.nonces
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7833893Z   [verifier|logic         |survived     ] L 4570 [verify_auth_challenge] or->and                      | if account_upgraded or (rec.get("account_id") in up_set) or (p["auth_pubkey"] in up_set):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7834600Z   [verifier|logic         |survived     ] L 4632 [verify_auth_challenge] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7835187Z   [verifier|logic         |survived     ] L 4787 [verify_auth_upgrade] or->and                      | or p["account_id"] != eff_acc_id
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7835727Z   [verifier|logic         |survived     ] L 4788 [verify_auth_upgrade] or->and                      | or ("auth", nonce) in journal.nonces
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7836256Z   [verifier|logic         |survived     ] L 4789 [verify_auth_upgrade] or->and                      | or nonce in journal.nonces
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7837403Z   [verifier|logic         |survived     ] L 4851 [verify_auth_upgrade] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7838090Z   [verifier|logic         |survived     ] L 5022 [verify_owner_command] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7838756Z   [verifier|logic         |survived     ] L 5149 [verify_owner_command] or->and                      | or ps_res.details.get("statement_id") != args_pa.get("statement_id")
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7839384Z   [verifier|logic         |survived     ] L 6032 [_tx_bt] and->or                      | if at_height is not None and self._is_genuine_mempool_tx(stx):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7840054Z   [verifier|logic         |survived     ] L 6041 [_tx_bt] or->and                      | if (stx.get("inputs") and not self._tx_spends_outpoint(stx, cur_status_seal)) or not self._tx_satisfies_witnes
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7840738Z   [verifier|logic         |survived     ] L 6046 [_tx_bt] and->or                      | if end_caddr is not None and end_caddr == dec_s["commitment"]:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7841345Z   [verifier|logic         |survived     ] L 6287 [_inspect_active_rec_seal] or->and                      | or (rout or {}).get("script_pubkey_hex") != exp_rec_spk.hex()
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7841966Z   [verifier|logic         |survived     ] L 6288 [_inspect_active_rec_seal] or->and                      | or not self._tx_satisfies_witness_w(r_tx_cre, chain)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7842631Z   [verifier|logic         |survived     ] L 6303 [_inspect_active_rec_seal] and->or                      | if at_height is not None and self._is_genuine_mempool_tx(rtx):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7843258Z   [verifier|logic         |survived     ] L 6423 [_get_name_index] and->or                      | if prev_em_spk is not None and cur_em_spk != prev_em_spk:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7843811Z   [verifier|logic         |survived     ] L 6437 [_get_name_index] or->and                      | if slnk_u0 is not None or bad_u0:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7844362Z   [verifier|logic         |survived     ] L 6679 [_abort_rec_invalid] or->and                      | or cfu0.get("firstupdate_self_funded") is not True
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7844967Z   [verifier|logic         |survived     ] L 6697 [_abort_rec_invalid] or->and                      | or (p_cfu_u or {}).get("trailing_script_pubkey") != cfu_spk_b.hex()
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7845562Z   [verifier|logic         |survived     ] L 6698 [_abort_rec_invalid] or->and                      | or not (p_cfu_u or {}).get("minimal_pushes", False)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7846136Z   [verifier|logic         |survived     ] L 6813 [_abort_rec_invalid] and->or                      | if maj_reached_here and not cap_reached_here:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7846778Z   [verifier|logic         |survived     ] L 6836 [_validate_0x13_onchain] or->and                      | if u13.get("op") != "NAME_UPDATE" or ("version" in u13 and u13["version"] != 0x7100):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7847676Z   [verifier|logic         |survived     ] L 6878 [_validate_0x13_onchain] or->and                      | or ("version" in tx13 and tx13["version"] != 0x7100)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7848265Z   [verifier|logic         |survived     ] L 6978 [_validate_0x13_onchain] and->or                      | and _op_nb != active_name_bytes
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7848872Z   [verifier|logic         |survived     ] L 6979 [_validate_0x13_onchain] and->or                      | and (b2_name_bytes_opt is None or _op_nb == b2_name_bytes_opt)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7849489Z   [verifier|logic         |survived     ] L 7005 [_validate_0x13_onchain] and->or                      | if not in_name_updates and "0" in ptx_outs:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7850139Z   [verifier|logic         |survived     ] L 7101 [_validate_0x13_onchain] or->and                      | if h_off_tx != h_offer or ("version" in offer_tx and offer_tx["version"] != 0x7100):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7850940Z   [verifier|logic         |survived     ] L 7198 [_apply_0x10_cancel_reb] or->and                      | if c_b1 == "INCOMPLETE" or c_b2 == "INCOMPLETE":
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7851743Z   [verifier|logic         |survived     ] L 7205 [_apply_0x10_cancel_reb] and->or                      | if assert_binding_id is not None and assert_binding_id == pending_reb["cand_id"]:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7852358Z   [verifier|logic         |survived     ] L 7327 [_add_cand] and->or                      | majority_cutoff_reached and H == eval_h
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7852851Z   [verifier|logic         |survived     ] L 7355 [_add_cand] and->or                      | if maj_at_h and not cap_at_h:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7853394Z   [verifier|logic         |survived     ] L 7451 [_add_cand] and->or                      | if assert_binding_id is not None and assert_binding_id == prev_id_rb:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7853953Z   [verifier|logic         |survived     ] L 7648 [_add_cand] or->and                      | or binding_fin.get("name") != active_name
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7854466Z   [verifier|logic         |survived     ] L 7649 [_add_cand] or->and                      | or binding_fin.get("registration") != active_reg
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7854956Z   [verifier|logic         |survived     ] L 7650 [_add_cand] or->and                      | or not bnd_fin_spk_ok
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7855470Z   [verifier|logic         |survived     ] L 7672 [_add_cand] or->and                      | or cand_fin["registration"] != active_reg
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7856163Z   [verifier|logic         |survived     ] L 7919 [trace_slot] or->and                      | or (cur["state"] == "initial_vacant" and (uout or {}).get("script_pubkey_hex") != exp_vac_spk.hex())
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7857088Z   [verifier|logic         |survived     ] L 7922 [trace_slot] or->and                      | if not uout or uout.get("script_pubkey_hex") != exp_vac_spk.hex() or not self._tx_satisfies_witness_w(u_tx, ch
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7858146Z   [verifier|logic         |survived     ] L 8196 [trace_slot] and->or                      | and (not stx.get("inputs") or self._tx_spends_outpoint(stx, pop))
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7858967Z   [verifier|logic         |survived     ] L 8197 [trace_slot] and->or                      | and self._tx_satisfies_witness_w(stx, chain)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7859637Z   [verifier|logic         |survived     ] L 8233 [trace_slot] and->or                      | and self._tx_spends_outpoint(stx, aop)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7860155Z   [verifier|logic         |survived     ] L 8234 [trace_slot] and->or                      | and self._tx_satisfies_witness_w(stx, chain)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7860698Z   [verifier|logic         |survived     ] L 8331 [trace_slot] or->and                      | or (rout or {}).get("script_pubkey_hex") != exp_r_spk.hex()
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7861249Z   [verifier|logic         |survived     ] L 8332 [trace_slot] or->and                      | or not self._tx_satisfies_witness_w(r_cre_tx, chain)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7861782Z   [verifier|logic         |survived     ] L 8357 [trace_slot] or->and                      | or not self._tx_satisfies_witness_w(rtx, chain)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7862364Z   [verifier|logic         |survived     ] L 8802 [_check_anchored_assent] and->or                      | and assent_batch_proof.get("leaf_digest") == acaddr
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7862958Z   [verifier|logic         |survived     ] L 8804 [_check_anchored_assent] and->or                      | and sl.verify_merkle_proof(assent_batch_proof)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7863512Z   [verifier|logic         |survived     ] L 9214 [verify_credential] and->or                      | if seal_h is not None and out:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7864023Z   [verifier|logic         |survived     ] L 9376 [verify_notary_act] and->or                      | if seal_h is not None and out:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7864539Z   [verifier|logic         |survived     ] L 9389 [verify_notary_act] or->and                      | or wd_res.get("credential_id") != act_id
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7865095Z   [verifier|logic         |survived     ] L 9390 [verify_notary_act] or->and                      | or wd_res.get("genesis") != self.pinned_genesis
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7865948Z   [verifier|logic         |survived     ] L 9473 [_validate_trusted_epoch_anchor] or->and                      | if not isinstance(iss_n_v, str) or not iss_n_v:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7866718Z   [verifier|logic         |survived     ] L 9526 [_validate_trusted_epoch_anchor] or->and                      | if term_v is True or isinstance(anchor["next_log_vout"], bool) or anchor["next_log_vout"] != 1 or not isinstan
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7867785Z   [verifier|logic         |survived     ] L 9537 [_validate_trusted_epoch_anchor] or->and                      | if term_v is False or isinstance(anchor["handover_next_vout"], bool) or anchor["handover_next_vout"] != 1 or n
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7868653Z   [verifier|logic         |survived     ] L 9752 [_verify_0x14_tx_layout_and_spend] or->and                      | and ((prev_out.get("spent_by_txid") == cp_txid) or self._tx_spends_outpoint(cp_tx, prev_op))
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7869384Z   [verifier|logic         |survived     ] L 9837 [_authenticate_predecessor_chain] or->and                      | or pta_res["payload"]["terminal"] is not True
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7870026Z   [verifier|logic         |survived     ] L 9906 [_authenticate_predecessor_chain] or->and                      | or "handover_next_policy" not in pt_p
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7870795Z   [verifier|logic         |survived     ] L10173 [_authenticate_predecessor_chain] or->and                      | if first_pred_dr is None or (expected_first_denials_root is not None and first_pred_dr != expected_first_denia
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7871590Z   [verifier|logic         |survived     ] L10294 [_verify_state_record_inclusion_height] or->and                      | or not _same_actor_reg(icp["issuer"], issuer_pin)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7872335Z   [verifier|logic         |survived     ] L10432 [_is_0x14_seal_chain_ancestor] or->and                      | if not isinstance(anc_txid, str) or not isinstance(desc_txid, str) or anc_txid == desc_txid:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7873115Z   [verifier|logic         |survived     ] L10571 [_memoize_stack] or->and                      | if ex_head is not None and (rem == ex_head["max_seq"] or tid == ex_head["checkpoint_txid"]):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7873824Z   [verifier|logic         |survived     ] L10580 [_memoize_stack] or->and                      | or (ex_head["max_seq"] == anc_stop_seq and ex_head["checkpoint_txid"] == anc_stop_txid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7874516Z   [verifier|logic         |survived     ] L10580 [_memoize_stack] and->or                      | or (ex_head["max_seq"] == anc_stop_seq and ex_head["checkpoint_txid"] == anc_stop_txid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7875112Z   [verifier|logic         |survived     ] L10618 [_memoize_stack] and->or                      | and rem == anc_stop_seq
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7875704Z   [verifier|logic         |survived     ] L10619 [_memoize_stack] and->or                      | and (not _enforce_prev_sid_on_anc or exp_sid is None or exp_sid == anc_stop_sid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7876387Z   [verifier|logic         |survived     ] L10620 [_memoize_stack] and->or                      | and (anc_next_spk is None or v1_out.get("script_pubkey_hex") == anc_next_spk)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7877325Z   [verifier|logic         |survived     ] L10933 [verify_log_checkpoint] or->and                      | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7878048Z   [verifier|logic         |survived     ] L10961 [verify_log_checkpoint] and->or                      | and cp_state_id == ex_state_id_chk
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7878688Z   [verifier|logic         |survived     ] L11902 [_check_fraud_ancestry] and->or                      | if allow_same_seq and a_seq == b_seq and a_sid == sl.checkpoint_state_id(b_p):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7879368Z   [verifier|logic         |survived     ] L11942 [_check_fraud_ancestry] and->or                      | smt_omitted = "rec_b" not in f_res and "rec_b_raw_hex" not in f_res
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7880097Z   [verifier|logic         |survived     ] L11951 [_check_fraud_ancestry] and->or                      | and rbp["genesis"] == self.pinned_genesis
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7880753Z   [verifier|logic         |survived     ] L11952 [_check_fraud_ancestry] and->or                      | and rbp["role"] == role
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7881285Z   [verifier|logic         |survived     ] L11953 [_check_fraud_ancestry] and->or                      | and rbp["log_id"] in valid_lids
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7881835Z   [verifier|logic         |survived     ] L11954 [_check_fraud_ancestry] and->or                      | and rbp["denial_key"] == rp["denial_key"]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7882406Z   [verifier|logic         |survived     ] L11955 [_check_fraud_ancestry] and->or                      | and _same_actor_reg(rbp["issuer"], rp["issuer"])
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7882987Z   [verifier|logic         |survived     ] L12021 [_check_fraud_ancestry] or->and                      | or rbp["type"] != "seallink-log-revocation/1"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7883634Z   [verifier|logic         |survived     ] L12097 [_check_fraud_ancestry] or->and                      | and (rbp["type"] != "seallink-log-revocation/1" or rbp["state_seq"] != 1)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7884297Z   [verifier|logic         |survived     ] L12129 [_check_fraud_ancestry] and->or                      | rev_ok = "rec_b" not in f_res and "rec_b_raw_hex" not in f_res
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7903557Z   [verifier|logic         |survived     ] L12158 [_check_fraud_ancestry] or->and                      | if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7904681Z   [verifier|logic         |survived     ] L12158 [_check_fraud_ancestry] or->and                      | if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7905601Z   [verifier|logic         |survived     ] L12403 [_cp_vout1_lawful] or->and                      | or (k == self._MAX_0X14_SEQ and np_c["terminal"] is not True)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7906260Z   [verifier|logic         |survived     ] L12493 [_verify_log_tracked_item] and->or                      | is_cp_head = head_cp is cp and head_cp_txid == cp_txid
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7907279Z   [verifier|logic         |survived     ] L12671 [_verify_log_tracked_item] or->and                      | is_eol_final = (hp_final["terminal"] and "handover_next_policy" not in hp_final) or head_frozen_by_log_seal
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7908111Z   [verifier|logic         |survived     ] L12929 [_pick_ob_for_actor] and->or                      | and any(_same_actor_reg(prp["issuer"], tr["issuer_pin"]) for tr in trusted_rel_issuers)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7908854Z   [verifier|logic         |survived     ] L13020 [_eff_log_id_for_pin] or->and                      | lineage_hit = 1 if ((tr_lid_v in rel_cand_lids) or (tr_tea_lid in rel_cand_lids)) else 0
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7909514Z   [verifier|logic         |survived     ] L13033 [_eff_log_id_for_pin] or->and                      | or (rel_p["lifecycle"] != "log_tracked" and tr_has_log_pin)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7910257Z   [verifier|logic         |survived     ] L13363 [_eff_log_id_for_pin] or->and                      | is_eol_abs = (hp_a["terminal"] and "handover_next_policy" not in hp_a) or bool(h_res.details.get("frozen_by_lo
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7910997Z   [verifier|logic         |survived     ] L13478 [verify_tier2_name_history_page] or->and                      | or pp["network"] != self.pinned_network
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7911707Z   [verifier|logic         |survived     ] L13767 [_compile_t2_owner_spk] and->or                      | is_final_terminal_upd = (not pp.get("has_more")) and (idx == len(pp["updates"]) - 1)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7912359Z   [verifier|logic         |survived     ] L13893 [_compile_t2_owner_spk] or->and                      | or nc["height"] != prev_h_u
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7912908Z   [verifier|logic         |survived     ] L13894 [_compile_t2_owner_spk] or->and                      | or nc["txid"] != expected_prev[0]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7913728Z   [verifier|logic         |survived     ] L13895 [_compile_t2_owner_spk] or->and                      | or nc["vout"] != expected_prev[1]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7914430Z   [verifier|logic         |survived     ] L13925 [_compile_t2_owner_spk] or->and                      | if final_owner_pol is None or final_owner_spk != init_owner_spk:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7915052Z   [verifier|logic         |survived     ] L13929 [_compile_t2_owner_spk] and->or                      | if require_custody_chain and custody_broken:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7915617Z   [verifier|logic         |survived     ] L14532 [verify_statement] or->and                      | or "guardian_approvals" in stmt_env
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7916166Z   [verifier|logic         |survived     ] L14533 [verify_statement] or->and                      | or skind in self._PRIVILEGED_STATEMENT_KINDS
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7916817Z   [verifier|logic         |survived     ] L14534 [verify_statement] or->and                      | or (expected_policy is not None and expected_policy.get("alg") not in sl.FIDO2_ALGS)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7917711Z   [verifier|logic         |survived     ] L14539 [verify_statement] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7918351Z   [verifier|logic         |survived     ] L14565 [verify_statement] or->and                      | if gc["ward_name"] != iss["name"] or not _name_pin_equal(wb, iss):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7919101Z   [verifier|logic         |survived     ] L14627 [verify_statement] and->or                      | if ("alg" not in expected_policy or expected_policy.get("alg") == "bip340") and skind not in ("migration-accep
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7919844Z   [verifier|logic         |survived     ] L14658 [verify_statement] or->and                      | if is_foreign_service or skind in self._PRIVILEGED_STATEMENT_KINDS:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7920606Z   [verifier|logic         |survived     ] L15281 [admit_and_reserve] or->and                      | if self.binding_profile is None or inv_p["network"] != self.pinned_network or inv_p["genesis"] != self.pinned_
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7921391Z   [verifier|logic         |survived     ] L15446 [admit_and_reserve] or->and                      | or (inv_p["nonce"] in journal.nonces and journal.nonces[inv_p["nonce"]] != inv_id)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7922167Z   [verifier|logic         |survived     ] L15548 [admit_and_reserve] or->and                      | if not isinstance(executed_resource_path, str) or executed_resource_path != args_at.get("resource_path"):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7922950Z   [verifier|logic         |survived     ] L15817 [_evaluate_contract_seal] or->and                      | if not tx or conf_h is None or (out or {}).get("script_pubkey_hex") != exp_spk.hex():
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7923740Z   [verifier|logic         |survived     ] L16152 [_verify_backing_grant_chain] or->and                      | if gp_wo["revocation"]["mode"] == "window_only" and ("issuance_txid" in pe_wo or "batch_proof" in pe_wo):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7924455Z   [verifier|logic         |survived     ] L16279 [_verify_backing_grant_chain] and->or                      | and sl.verify_signature_set(
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7925076Z   [verifier|logic         |survived     ] L16308 [_verify_backing_grant_chain] or->and                      | root_sig_authentic = sig_matched_live or sig_matched_hist or (
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7925745Z   [verifier|logic         |survived     ] L16308 [_verify_backing_grant_chain] or->and                      | root_sig_authentic = sig_matched_live or sig_matched_hist or (
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7926393Z   [verifier|logic         |survived     ] L16322 [_verify_backing_grant_chain] and->or                      | if not root_sig_authentic and oerr == "SUBJECT_ENDED":
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7927217Z   [verifier|logic         |survived     ] L16527 [_verify_backing_grant_chain] or->and                      | if n_rc.startswith("CHAIN_") or n_rc.startswith("JOURNAL_") or n_rc in (
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7928117Z   [verifier|logic         |survived     ] L17233 [verify_session_open] or->and                      | if ex_serr.startswith("JOURNAL_") or ex_serr in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE_DISAGREEMENT"):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7928884Z   [verifier|logic         |survived     ] L17299 [verify_session_open] and->or                      | and q.get("unit") == rq["unit"]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7929450Z   [verifier|logic         |survived     ] L17300 [verify_session_open] and->or                      | and (exp_res is None or q.get("resource") == exp_res)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7930195Z   [verifier|logic         |survived     ] L17478 [_validate_session_contract_env] or->and                      | hard_c = c_serr if (c_serr.startswith("JOURNAL_") or c_serr in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE_DISAGREE
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7930928Z   [verifier|logic         |survived     ] L17578 [_verify_issuance_anchor_live] or->and                      | or rev.get("construction") != "W"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7931547Z   [verifier|logic         |survived     ] L17582 [_verify_issuance_anchor_live] or->and                      | or (seal_obj["txid"], seal_obj["vout"]) in itx_in_ops
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.7932275Z   [verifier|logic         |survived     ] L17625 [_sess_hard] or->and                      | if isinstance(err_v, str) and (err_v.startswith("JOURNAL_") or err_v in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8089621Z   [verifier|logic         |survived     ] L17967 [verify_bearer_session] or->and                      | if oa_serr.startswith("JOURNAL_") or oa_serr in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE_DISAGREEMENT"):
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8090638Z   [verifier|logic         |survived     ] L18343 [verify_migration] or->and                      | if self.binding_profile is None or mp["network"] != self.pinned_network or mp["genesis"] != self.pinned_genesi
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8091495Z   [verifier|logic         |survived     ] L18374 [verify_migration] or->and                      | has_ob_any = origin_bundle is not None or bool(origin_bundles_by_oid)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8092200Z   [verifier|logic         |survived     ] L18505 [_is_mig_propagate_err] or->and                      | or rc.startswith("CHAIN_")
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8092776Z   [verifier|logic         |survived     ] L18534 [_is_mig_propagate_err] or->and                      | or fsp.get("statement_kind") != "migration-fence"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8093502Z   [verifier|logic         |survived     ] L18823 [verify_federation_disclosure] or->and                      | if not isinstance(le_name_p2, str) or not le_name_p2:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8094216Z   [verifier|logic         |survived     ] L18930 [verify_federation_disclosure] and->or                      | and sl.verify_signature_set(
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8094944Z   [verifier|logic         |survived     ] L18957 [verify_federation_disclosure] and->or                      | if not fed_sig_authentic and woerr_f == "SUBJECT_ENDED":
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:10.8095819Z   [verifier|logic         |survived     ] L19107 [verify_federation_disclosure] or->and                      | or peer_id_p2 != rcpt_f["name"]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3280779Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3281097Z with:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3281288Z   name: vo-mut-verifier-logic
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3281532Z   path: /home/runner/work/_temp/vo-verifier-logic.json
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3281779Z   retention-days: 1
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3281956Z   if-no-files-found: warn
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3282145Z   compression-level: 6
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3282328Z   overwrite: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3282503Z   include-hidden-files: false
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3282696Z env:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3282909Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3283239Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3283564Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3283856Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3284184Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3284653Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.3284904Z ##[endgroup]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.4655306Z (node:3568) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.4655999Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.4712244Z With the provided path, there will be 1 file uploaded
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.4717653Z Artifact name is valid!
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.4717929Z Root directory input is valid!
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.6909883Z Beginning upload of artifact content to blob storage
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.7166835Z (node:3568) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.7826823Z Uploaded bytes 57360
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.7997596Z Finished uploading artifact content to blob storage!
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.7998311Z SHA256 digest of uploaded artifact zip is 4a67f2e5c7a5706a4d4cb41827bb3ddef217456d3ad5d831a2d9ded07a852941
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:12.7999195Z Finalizing artifact upload
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.1149094Z Artifact vo-mut-verifier-logic.zip successfully finalized. Artifact ID 16008254923
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.1149871Z Artifact vo-mut-verifier-logic has been successfully uploaded! Final size is 57360 bytes. Artifact ID is 16008254923
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.1155592Z Artifact download URL: https://github.com/relux-works/seallink-spec/actions/runs/47698397703/artifacts/16008254923
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.1344872Z Post job cleanup.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.2314007Z (node:3581) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.2314886Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.2479822Z Post job cleanup.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3244588Z [command]/usr/bin/git version
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3282077Z git version 2.56.1
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3315777Z Temporarily overriding HOME='/home/runner/work/_temp/4f6d3538-7b93-43f4-bf31-ed6986167f2e' before making global git config changes
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3316983Z Adding repository directory to the temporary git global config as a safe directory
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3320443Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3356700Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3387888Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3657395Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3690471Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.3989642Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.4030237Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.4415734Z Cleaning up orphan processes
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-06T21:08:13.4747581Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

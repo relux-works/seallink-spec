@@ -1,0 +1,4 @@
+ssh-keygen -Y verify -n seallink-v1 -> exit 0 ['Good "seallink-v1" signature for slice-a with ED25519 key SHA256:irW3dq/jSLtQNZpJyqCYLg7NBWOhjF3OVZB/Y033DLM']
+ssh-keygen -Y verify -n seallink-v2 -> exit 255 ["Couldn't verify signature: namespace does not match"]
+OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026
+CHECK PASS: stock OpenSSH verifies the SSHSIG golden over the raw 32-byte digest under namespace seallink-v1 and rejects seallink-v2

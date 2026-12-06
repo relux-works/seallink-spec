@@ -1,0 +1,19 @@
+artifact_ticket  policy         TEA                REFUSE    1  d23-fix05-gatekeeper-tea-multihop-missing-ancestors-refuse
+artifact_ticket  policy         missing-ancestors  REFUSE    1  d23-fix05-gatekeeper-tea-multihop-missing-ancestors-refuse
+credential       -              expected_log_id    REFUSE    1  d16-h03-expected-log-id-mismatch-credential-refuse
+invocation       executor_cfg   TEA                ADMIT     1  d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit
+log_checkpoint   -              expected_log_id    ADMIT     1  d22-fix04-tea-6epoch-ancestors-expected-l1-admit
+log_checkpoint   -              expected_log_id    REFUSE    3  d17-mut-log-cp-expected-log-id-mismatch-refuse, d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-refuse
+log_checkpoint   top            TEA                ADMIT     8  d19-dec1a-trusted-epoch-anchor-admit, d20-dec2-tea-nonterminal-handover-l1-to-l2-admit
+log_checkpoint   top            TEA                REFUSE   41  d19-dec1a-trusted-epoch-anchor-mismatch-refuse, d19-mc4-tea-issuer-reg-mismatch-handover-refuse
+log_checkpoint   top            ancestor_log_ids   ADMIT     4  
+log_checkpoint   top            ancestor_log_ids   REFUSE   11  
+log_checkpoint   top            missing-ancestors  REFUSE    6  d21-fix28-tea-root-equals-log-with-predecessor-refuse, d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-refuse
+log_fraud        top            TEA                ADMIT     4  d21-fix07-mode4b-non-terminal-seq4096-convicts-admit, d21-fix28-bnd-fraud-tea-seq-eq-cp-a-admit
+log_fraud        top            TEA                REFUSE    6  d19-mc5-fraud-target-sid-tea-mismatch-refuse, d19-mc5-fraud-anc-cpr-on-epoch-anchor-refuse
+log_fraud        top            ancestor_log_ids   REFUSE    1  
+notary_act       -              expected_log_id    REFUSE    1  d23-fix05-notary-act-expected-log-id-mismatch-refuse
+notary_act       top            TEA                ADMIT     1  d19-mc5-sri-cross-handover-tea-admit
+notary_act       top            TEA                REFUSE    1  d19-mc5-sri-tea-sid-mismatch-refuse
+release          -              expected_log_id    REFUSE    1  d23-fix05-release-expected-log-id-mismatch-refuse
+ancestor_log_ids invariant violations present in vectors: {'missing-when-pred!=root': 7, 'last!=pred': 2, 'contains-self': 1, 'first!=root': 1}

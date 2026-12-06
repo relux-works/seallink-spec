@@ -1,0 +1,23 @@
+canonical: 214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2 rows=3261
+
+go @ 21e0bb1: sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2 rows=3261 same (suite,id) order=True differing rows=0
+  status: pass
+  toolchain: go1.25.14 darwin/arm64
+  normative_tree_sha256: 67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5
+  normative_content_sha256: ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b
+  vectors_tree_sha256: 602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d
+  live_traces_sha256: 2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4
+  canonical_ndjson_sha256: 214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2
+  total_cases: 3261
+
+rust @ b4a67f4: sha256=88c4ad043ea0d00625479b9d39902dcc97471315e74a199a49490ea63d91f080 rows=3261 same (suite,id) order=True differing rows=2
+  status: fail
+  toolchain: rustc 1.91.0 (f8297e351 2025-10-28) aarch64-apple-darwin
+  normative_tree_sha256: 67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5
+  normative_content_sha256: ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b
+  vectors_tree_sha256: 602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d
+  live_traces_sha256: 2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4
+  canonical_ndjson_sha256: 88c4ad043ea0d00625479b9d39902dcc97471315e74a199a49490ea63d91f080
+  total_cases: 3261
+  NDJSON line 883: security-conformance.json d10-b2-bearer-depth2-stop-coin-spent-refuse: canonical ADMIT - | rust REFUSE INVOKE_CONSTRAINT_FAILED ok=False
+  NDJSON line 3051: security-conformance.json d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit: canonical ADMIT - | rust REFUSE CHAIN_FRAME_INVALID ok=False

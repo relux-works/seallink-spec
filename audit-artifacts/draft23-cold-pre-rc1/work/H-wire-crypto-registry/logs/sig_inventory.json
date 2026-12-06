@@ -1,0 +1,1429 @@
+{
+ "flips": {
+  "bip340": [
+   "wire-jcs negative_signaturesets#sigset-tampered-sig"
+  ],
+  "fido2-eddsa": [
+   "wire-jcs negative_signaturesets#sigset-fido2-eddsa-tampered-sig"
+  ],
+  "fido2-es256": [
+   "wire-jcs negative_signaturesets#sigset-fido2-es256-tampered-sig"
+  ],
+  "p256": [
+   "wire-jcs negative_signaturesets#sigset-p256-tampered-sig"
+  ],
+  "ssh-ed25519": [
+   "wire-jcs negative_signaturesets#sigset-ssh-ed25519-tampered-sig",
+   "wire-jcs negative_signaturesets#sigset-ssh-ed25519-wrong-namespace"
+  ]
+ },
+ "prim_flips": {
+  "ed25519": [
+   "ed25519_speccheck#ed25519-wrong-msg",
+   "artifact_and_log_primitives.ed25519_mixed_order_R_reject#0"
+  ]
+ },
+ "prims": [
+  {
+   "agrees_with_vector": true,
+   "alg": "ed25519",
+   "case": "ed25519_speccheck#ed25519-valid",
+   "exp_valid": true,
+   "msg": "5365616c4c696e6b2d456432353531392d53706563436865636b2d7631",
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "sig": "5585b9fc61adc8fbdad5d4f9f473764875f66a6b8bc912f5b5bc8574175742902758b7058bf17482dadbb48060115109dd353787be52ccf767800e711f34200d",
+   "status": "valid",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": ""
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "ed25519",
+   "case": "ed25519_speccheck#ed25519-small-order-identity-pk",
+   "exp_valid": false,
+   "msg": "5365616c4c696e6b2d456432353531392d53706563436865636b2d7631",
+   "pk": "0100000000000000000000000000000000000000000000000000000000000000",
+   "sig": "5585b9fc61adc8fbdad5d4f9f473764875f66a6b8bc912f5b5bc8574175742902758b7058bf17482dadbb48060115109dd353787be52ccf767800e711f34200d",
+   "status": "key",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ed25519 pk invalid/small-order"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "ed25519",
+   "case": "ed25519_speccheck#ed25519-small-order-R-identity",
+   "exp_valid": false,
+   "msg": "5365616c4c696e6b2d456432353531392d53706563436865636b2d7631",
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "sig": "01000000000000000000000000000000000000000000000000000000000000005728a327863e64ad86c4e75b13ffa0a8445a50234a7beb8b641ca841df841c0b",
+   "status": "encoding",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "R small-order"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "ed25519",
+   "case": "ed25519_speccheck#ed25519-small-order-R-order8",
+   "exp_valid": false,
+   "msg": "5365616c4c696e6b2d456432353531392d53706563436865636b2d7631",
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "sig": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a01c949a5365094c19439196584e8026392ec26ee75182b4b2b83a4d167ef9d05",
+   "status": "encoding",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "R small-order"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "ed25519",
+   "case": "ed25519_speccheck#ed25519-noncanonical-s-eq-L",
+   "exp_valid": false,
+   "msg": "5365616c4c696e6b2d456432353531392d53706563436865636b2d7631",
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "sig": "5585b9fc61adc8fbdad5d4f9f473764875f66a6b8bc912f5b5bc857417574290edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010",
+   "status": "encoding",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "S >= L"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "ed25519",
+   "case": "ed25519_speccheck#ed25519-wrong-msg",
+   "exp_valid": false,
+   "msg": "77726f6e672d6d7367",
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "sig": "5585b9fc61adc8fbdad5d4f9f473764875f66a6b8bc912f5b5bc8574175742902758b7058bf17482dadbb48060115109dd353787be52ccf767800e711f34200d",
+   "status": "math",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "[S]B != R + [k]A"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "ed25519",
+   "case": "artifact_and_log_primitives.ed25519_mixed_order_R_reject#0",
+   "exp_valid": false,
+   "msg": "5365616c4c696e6b2d456432353531392d4d697865644f72646572522d7631",
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "sig": "f1682c5a2470a1678de379ce39c3084834aec34460aafd45671827cd39f41c7278010cf99c9b3948937b2d81768ae265884f7f72d640a9827f21c59a1cd7a604",
+   "status": "math",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "[S]B != R + [k]A"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "ssh-ed25519",
+   "case": "artifact_and_log_primitives.sshsig_real_keygen#0",
+   "digest": "8ad0f7d1644355647c36b07813c55c92ad8d4b212cf430ad3ebfa89af61a6fee",
+   "exp_valid": true,
+   "pk": "496edff1649fb9df18829d54802f7fb1f76eb95ef11767ead2ffe60a717ad032",
+   "sig": "d0d206305784e551e8d74819c7ad34c74e91064ec4b51f5f4ff96136a7a9a893ee4a373e4aa944d19c1e46605cfdddad98d5ea56fdd296d24cbcdb3ed0acc90e",
+   "status": "valid",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": ""
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-depth-16-admit",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": true,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "526b06a6fabec607f702c0993325be5e1703e9966e9276713b8b094535457c4b793db39003ad23c7d9bd6f7b41e04bd16511bf8da75c94212fc08cf86c9df40e",
+   "status": "valid",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": ""
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-depth-17-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "ead3d857a160cda5f615e99d3b927965d901aaf410422ab45dad375e5ed55aa4d061c117efa3b79b8afaa77446034ce441053741759b5e1e485f4941591fb20f",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-depth"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-tag-plus-container-depth-16-admit",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": true,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "658da7c4281a57ba9d7066e6e79f965f20b2a04c21a82315488e87b5304142ddeb851e99acb6e8e9619744a75deed7a41922b9a3d54077ea9b4ca31399279a01",
+   "status": "valid",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": ""
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-tag-plus-container-depth-17-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "7750178a2fd070e180b6db569d8351e12d26262656f2b1803ba74c24b736823d053d0bdb903c47e62a8e00ad75c83477844e7967b506d15dd1fa2774ef1b4806",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-depth"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-indefinite-bytes-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "1272cbd13434eca3ff5cdfc3e593fe6435968accd9ac943be481d309a06370dff690961c6adf66a10c55a8b30990190a448e5b4747e43734f00eadb44db9f803",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-indef"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-indefinite-array-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "cead3fbd03e28277fb731816b6fd32c7086ff41c7660b3892d5efe0e32ce1c1132396496c4f02152b801cc2120a3f32287fea8ed67341231f0b7f61621eb500a",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-indef"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-indefinite-map-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "279dd7b228f63355995ae7ef5ce129cf1207d6605580a7a9cad0ee50c01a97f1310e272a7d2ecce7f4a21db8644ae9d3ee06b5e47a118c6563fdca4ed322140f",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-indef"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-noncanonical-int-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "e8ccad5cbdb69a1516c6a5932f39e9ddb11f73ac511cce004abc37775b6113fc0abb83bee6756739b90699ebbafef498a092043d847a9bcb0dfefe83b1c95407",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-shortest"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-ai27-truncated-7b-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "f1ffa5090a87b7874cf8a9bc3b75b1a2701c605fa2f7639abeb5552df04b79657866f49115cf1934c95a9eaa636a9c3dc7b2b57280ab94f862a2ed4440ab4b08",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-wellformed"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-noncanonical-float-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "ab2c21edbb4cfea8b1c898ad239711bea07b64f5837c3dc1d7559483e7edbbca073a8402a46d2eea6b21429d5402f42d48e54045d4d9127d922f937e9cc1ad06",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-float"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-unsorted-map-keys-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "5a47100dc909d85e5f3a41fbd562c3cdd7b2ae5055f1211c60c38ba92ac0e53d28dc7af76abc6eab391931a75656488996031b5a8056ea832c6afccb5f090807",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-sort"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-canonical-map-admit",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": true,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "e694d21ba1348bff917690cad52f2c5d23008a6ac6e7de83dba74677598bc5b541376354ed628e1b4c271d0fa4f34e009e747722bca69c917fe37dab947b030b",
+   "status": "valid",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": ""
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#cbor-tag2-bignum-noncanonical-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "b1dfd8628f6466610b13b3af41fc22aede44464502d9e9790d37654396246536e89be37495da004329d8652cbdeddd447e8a2792536ec30e89879666edc3790b",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "cbor-bignum"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-valid-admit",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": true,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "ad3a79d1ac26b9f7ad0b2011e4a08d75a691da639d111c0984550b4327a26cbb71fa6f799aeb0917c72036fbcfcd69b9389350a79cfef6d18ffd1906594f8a03",
+   "status": "valid",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": ""
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-depth-16-admit",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": true,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "48cc86423ee8a2cb3a89f7701bd3531833826fa2dfa473d5edc43f426c0d9d105819484bb55c23065fa69f3f7941a384e39f5f448fb5f61325d52fa8f0336b01",
+   "status": "valid",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": ""
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-depth-17-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "5a0b7ef96a1107bf23bff13a636e5ccf01d413c07b97adc91972ac108e327c9963f8426c61a426410a27eab723db2ccc9b01896d8a88b49544c55412f6591406",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ij-depth"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-unsafe-int-2p53-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "44af73be008a8e01ff7337a5acb97f7368042009a98e24d768454bf036cbcc9b987674c86fd855b1ae5eff0f57fc5e51908461fda93f4df4bdb3c2df4d015606",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ij-unsafe-int"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-unpaired-surrogate-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "376c8f89cef7a24f6afa949d73a123a15bde1efd29d8b2dc24817e6a3d6d46d26029fb152d60c61fbb7438271552f6ec9503dca8570ae17bab8b08ba21474307",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ij-surrogate"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-duplicate-key-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "27d6c25ad9086a7694d9a75fdcc783dd895122d6572c462a38c986af8d2bfa08818b2e7b930abaa0886262ed11e8c9b949feb3b55b64cbc66c8dc89843c1e502",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ij-dup"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-cross-origin-true-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "6ba6ae7a715d484ec2d613f4059bcbae664048805d0909a80cff45d05af77454f3023ccd362284194b08b68f212b360cbd55d56205340601702afd12685d6200",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "crossOrigin"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-top-origin-present-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "e2d11578fd1573f33abd3afcd2d436369be6e92d39691e772de0dedd6a36c14f71d8e16e6506ebb8beddd97a815bfb08dfb5a2e51b773c8aef474aaa778d9e00",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "topOrigin"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-bom-prefix-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "770f8b1123cb68877114a496ee5335083faf06e06c477c7775382b9e1675f1076b9bbf248c947cb6be07ba9d96f6fae4fb4ea7bb899d503234fa1bc6469ca101",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ij-bom"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-wrong-challenge-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "715a02da4b071a3d26f403ac1618e0ad6ded2f8acf12e00e146377838e74f253040817db725a24e40363667b9cda1dc1d46478b4dcff0b54d3609fa91a350304",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "challenge"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#authdata-wrong-rpid-hash-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "027dfc9da01d1045446b0b78d509f2b9779bc1396978c19389a03b149bd26cd1882bce0587af7bb0074cef730a79b8d8d6d3c2a8be82e052a5ca444a8c265200",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "rpIdHash"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-wrong-type-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "cd63daeacf19514caf1d638527466aea1e2c09768a82270ab52414c9be8c2e1924fbfecec36540339f7fb839698a6c8444e6778d9b4abfa5042991a064531306",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "type"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-nonfinite-number-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "fe68a48d19740c2e1eb7c7252bb8bbac2e774434185879b767fe710f136729da0b554f09bcc03df1005e19b7fb31a549f22edb8c2cc700941bbcaefdbf01080f",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ij-nonfinite"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-unicode-nonchar-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "e4ec129bae42a76e94cf8661f812c903c20b63116f593efcb49a5c69805f5aede428d318e760010372b6ed121e7e1fa88951d85653fbc11931700d38431df005",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ij-nonchar"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#clientdata-non-object-root-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": null,
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "53f19e6d0dc53db4cf2fd1f902e57e31e435a0f6e697b176c09a5002feaf8c0649979411754dd254aab0932733235599858c73fa21a5e81f45a3cb58fe24e40d",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "ij-root"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#expected-hosts-port-mismatch-refuse",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": false,
+   "expected_hosts": [
+    "auth.example.org"
+   ],
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "4c2e59c5459f8c10a5c940352fc45c6fd72595d6f44e99287821cb0f505fbde88b141c73fc54bbe3db4d60609cd3e840a366ae9927c3ae37c97f1e092db74509",
+   "status": "fido",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": "expected-hosts-port"
+  },
+  {
+   "agrees_with_vector": true,
+   "alg": "fido2-eddsa",
+   "case": "fido2_wire_checks#expected-hosts-explicit-port-admit",
+   "digest": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+   "exp_valid": true,
+   "expected_hosts": [
+    "auth.example.org:8443"
+   ],
+   "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+   "rp_id": "auth.example.org",
+   "sig": "4c2e59c5459f8c10a5c940352fc45c6fd72595d6f44e99287821cb0f505fbde88b141c73fc54bbe3db4d60609cd3e840a366ae9927c3ae37c97f1e092db74509",
+   "status": "valid",
+   "suite": "wire-jcs-and-hashes.json",
+   "why": ""
+  }
+ ],
+ "table": {
+  "bip340": {
+   "distinct": 3298,
+   "distinct_by_status": {
+    "key": 2,
+    "math": 19,
+    "valid": 3277
+   },
+   "distinct_encoding_or_rule_reasons": {
+    "x-only pk invalid": 2
+   },
+   "entries_total": 6661,
+   "math_only_entries": [
+    [
+     "refusal-coverage-matrix.json",
+     "WIRE_SIGNATURE",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/raw_hex/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d8-mk-wire-type-mismatch-in-constraint",
+     [
+      "REFUSE",
+      "WIRE_MEMBER"
+     ],
+     "/object/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d8-mk-wire-type-mismatch-on-uint53",
+     [
+      "REFUSE",
+      "WIRE_MEMBER"
+     ],
+     "/object/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d14-b03-origin-off-curve-disposer-pk-wire-key",
+     [
+      "REFUSE",
+      "WIRE_KEY"
+     ],
+     "/object/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d19-mc3-ward-approval-bad-guardian-sig-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/assent/guardian_approvals/0"
+    ],
+    [
+     "security-conformance.json",
+     "d21-fix24-preauth-statement-zero-journal-writes-refuse",
+     [
+      "ADMIT",
+      null
+     ],
+     "/steps/0/statement/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d21-fix31-wire-step7b-before-step10-first-refusal-order",
+     [
+      "REFUSE",
+      "WIRE_MEMBER"
+     ],
+     "/object/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d21-fix28-fed-forged-grant-sig-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/grant/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d22-fix05-preauth-log-checkpoint-forged-sig-zero-writes-refuse",
+     [
+      "ADMIT",
+      null
+     ],
+     "/steps/0/checkpoint/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix03-mode4-ob-fake-0x09-wire-signature-nonconvicting-refuse",
+     [
+      "REFUSE",
+      "ORIGIN_UNVERIFIED"
+     ],
+     "/origin_bundle/origin/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix06-preauth-assent-zero-writes-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/assent/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix06-preauth-contract-assents-zero-writes-refuse",
+     [
+      "REFUSE",
+      "CONTRACT_ASSENT_INVALID"
+     ],
+     "/assents/0/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix06-preauth-termination-zero-writes-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/termination/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix06-preauth-auth-upgrade-zero-writes-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/upgrade/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix06-preauth-owner-command-zero-writes-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/command/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix06-preauth-statement-zero-writes-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/statement/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix06-preauth-credential-zero-writes-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/credential/signatures"
+    ],
+    [
+     "security-conformance.json",
+     "d23-fix06-preauth-notary-act-zero-writes-refuse",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/notary/signatures"
+    ],
+    [
+     "wire-jcs-and-hashes.json",
+     "negative_signaturesets#sigset-tampered-sig",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/signatures"
+    ],
+    [
+     "wire-jcs-and-hashes.json",
+     "negative_signaturesets#sigset-pk-not-in-policy",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/signatures"
+    ]
+   ],
+   "primitives": []
+  },
+  "ed25519": {
+   "distinct": 12,
+   "distinct_by_status": {
+    "encoding": 1,
+    "key": 1,
+    "valid": 10
+   },
+   "distinct_encoding_or_rule_reasons": {
+    "R not canonical/decodable": 1,
+    "ed25519 pk invalid/small-order": 1
+   },
+   "entries_total": 13,
+   "math_only_entries": [],
+   "primitives": [
+    [
+     "ed25519_speccheck#ed25519-valid",
+     true,
+     "valid",
+     ""
+    ],
+    [
+     "ed25519_speccheck#ed25519-small-order-identity-pk",
+     false,
+     "key",
+     "ed25519 pk invalid/small-order"
+    ],
+    [
+     "ed25519_speccheck#ed25519-small-order-R-identity",
+     false,
+     "encoding",
+     "R small-order"
+    ],
+    [
+     "ed25519_speccheck#ed25519-small-order-R-order8",
+     false,
+     "encoding",
+     "R small-order"
+    ],
+    [
+     "ed25519_speccheck#ed25519-noncanonical-s-eq-L",
+     false,
+     "encoding",
+     "S >= L"
+    ],
+    [
+     "ed25519_speccheck#ed25519-wrong-msg",
+     false,
+     "math",
+     "[S]B != R + [k]A"
+    ],
+    [
+     "artifact_and_log_primitives.ed25519_mixed_order_R_reject#0",
+     false,
+     "math",
+     "[S]B != R + [k]A"
+    ]
+   ]
+  },
+  "fido2-eddsa": {
+   "distinct": 13,
+   "distinct_by_status": {
+    "fido": 1,
+    "math": 1,
+    "valid": 11
+   },
+   "distinct_encoding_or_rule_reasons": {
+    "UP": 1
+   },
+   "entries_total": 13,
+   "math_only_entries": [
+    [
+     "wire-jcs-and-hashes.json",
+     "negative_signaturesets#sigset-fido2-eddsa-tampered-sig",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/signatures"
+    ]
+   ],
+   "primitives": [
+    [
+     "fido2_wire_checks#cbor-depth-16-admit",
+     true,
+     "valid",
+     ""
+    ],
+    [
+     "fido2_wire_checks#cbor-depth-17-refuse",
+     false,
+     "fido",
+     "cbor-depth"
+    ],
+    [
+     "fido2_wire_checks#cbor-tag-plus-container-depth-16-admit",
+     true,
+     "valid",
+     ""
+    ],
+    [
+     "fido2_wire_checks#cbor-tag-plus-container-depth-17-refuse",
+     false,
+     "fido",
+     "cbor-depth"
+    ],
+    [
+     "fido2_wire_checks#cbor-indefinite-bytes-refuse",
+     false,
+     "fido",
+     "cbor-indef"
+    ],
+    [
+     "fido2_wire_checks#cbor-indefinite-array-refuse",
+     false,
+     "fido",
+     "cbor-indef"
+    ],
+    [
+     "fido2_wire_checks#cbor-indefinite-map-refuse",
+     false,
+     "fido",
+     "cbor-indef"
+    ],
+    [
+     "fido2_wire_checks#cbor-noncanonical-int-refuse",
+     false,
+     "fido",
+     "cbor-shortest"
+    ],
+    [
+     "fido2_wire_checks#cbor-ai27-truncated-7b-refuse",
+     false,
+     "fido",
+     "cbor-wellformed"
+    ],
+    [
+     "fido2_wire_checks#cbor-noncanonical-float-refuse",
+     false,
+     "fido",
+     "cbor-float"
+    ],
+    [
+     "fido2_wire_checks#cbor-unsorted-map-keys-refuse",
+     false,
+     "fido",
+     "cbor-sort"
+    ],
+    [
+     "fido2_wire_checks#cbor-canonical-map-admit",
+     true,
+     "valid",
+     ""
+    ],
+    [
+     "fido2_wire_checks#cbor-tag2-bignum-noncanonical-refuse",
+     false,
+     "fido",
+     "cbor-bignum"
+    ],
+    [
+     "fido2_wire_checks#clientdata-valid-admit",
+     true,
+     "valid",
+     ""
+    ],
+    [
+     "fido2_wire_checks#clientdata-depth-16-admit",
+     true,
+     "valid",
+     ""
+    ],
+    [
+     "fido2_wire_checks#clientdata-depth-17-refuse",
+     false,
+     "fido",
+     "ij-depth"
+    ],
+    [
+     "fido2_wire_checks#clientdata-unsafe-int-2p53-refuse",
+     false,
+     "fido",
+     "ij-unsafe-int"
+    ],
+    [
+     "fido2_wire_checks#clientdata-unpaired-surrogate-refuse",
+     false,
+     "fido",
+     "ij-surrogate"
+    ],
+    [
+     "fido2_wire_checks#clientdata-duplicate-key-refuse",
+     false,
+     "fido",
+     "ij-dup"
+    ],
+    [
+     "fido2_wire_checks#clientdata-cross-origin-true-refuse",
+     false,
+     "fido",
+     "crossOrigin"
+    ],
+    [
+     "fido2_wire_checks#clientdata-top-origin-present-refuse",
+     false,
+     "fido",
+     "topOrigin"
+    ],
+    [
+     "fido2_wire_checks#clientdata-bom-prefix-refuse",
+     false,
+     "fido",
+     "ij-bom"
+    ],
+    [
+     "fido2_wire_checks#clientdata-wrong-challenge-refuse",
+     false,
+     "fido",
+     "challenge"
+    ],
+    [
+     "fido2_wire_checks#authdata-wrong-rpid-hash-refuse",
+     false,
+     "fido",
+     "rpIdHash"
+    ],
+    [
+     "fido2_wire_checks#clientdata-wrong-type-refuse",
+     false,
+     "fido",
+     "type"
+    ],
+    [
+     "fido2_wire_checks#clientdata-nonfinite-number-refuse",
+     false,
+     "fido",
+     "ij-nonfinite"
+    ],
+    [
+     "fido2_wire_checks#clientdata-unicode-nonchar-refuse",
+     false,
+     "fido",
+     "ij-nonchar"
+    ],
+    [
+     "fido2_wire_checks#clientdata-non-object-root-refuse",
+     false,
+     "fido",
+     "ij-root"
+    ],
+    [
+     "fido2_wire_checks#expected-hosts-port-mismatch-refuse",
+     false,
+     "fido",
+     "expected-hosts-port"
+    ],
+    [
+     "fido2_wire_checks#expected-hosts-explicit-port-admit",
+     true,
+     "valid",
+     ""
+    ]
+   ]
+  },
+  "fido2-es256": {
+   "distinct": 72,
+   "distinct_by_status": {
+    "fido": 24,
+    "math": 1,
+    "valid": 47
+   },
+   "distinct_encoding_or_rule_reasons": {
+    "AT": 1,
+    "ED0-len": 1,
+    "cbor-bignum": 1,
+    "cbor-depth": 2,
+    "cbor-dupkey": 3,
+    "cbor-root-map": 1,
+    "cbor-shortest": 1,
+    "cbor-trailing": 1,
+    "cbor-wellformed": 1,
+    "challenge": 1,
+    "crossOrigin": 1,
+    "ij-bom": 1,
+    "ij-dup": 1,
+    "origin-backslash": 1,
+    "origin-localhost-exact": 1,
+    "origin-path": 1,
+    "origin-query": 1,
+    "origin-scheme": 2,
+    "origin-userinfo": 1,
+    "topOrigin": 1
+   },
+   "entries_total": 84,
+   "math_only_entries": [
+    [
+     "wire-jcs-and-hashes.json",
+     "negative_signaturesets#sigset-fido2-es256-tampered-sig",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/signatures"
+    ]
+   ],
+   "primitives": []
+  },
+  "p256": {
+   "distinct": 24,
+   "distinct_by_status": {
+    "encoding": 2,
+    "math": 2,
+    "valid": 20
+   },
+   "distinct_encoding_or_rule_reasons": {
+    "high-S": 2
+   },
+   "entries_total": 42,
+   "math_only_entries": [
+    [
+     "security-conformance.json",
+     "d13-c2-auth-challenge-invalid-p256-curve-point-refuse",
+     [
+      "REFUSE",
+      "WIRE_KEY"
+     ],
+     "/object/signatures"
+    ],
+    [
+     "wire-jcs-and-hashes.json",
+     "negative_signaturesets#sigset-p256-tampered-sig",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/signatures"
+    ]
+   ],
+   "primitives": []
+  },
+  "ssh-ed25519": {
+   "distinct": 9,
+   "distinct_by_status": {
+    "math": 2,
+    "valid": 7
+   },
+   "distinct_encoding_or_rule_reasons": {},
+   "entries_total": 10,
+   "math_only_entries": [
+    [
+     "wire-jcs-and-hashes.json",
+     "negative_signaturesets#sigset-ssh-ed25519-tampered-sig",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/signatures"
+    ],
+    [
+     "wire-jcs-and-hashes.json",
+     "negative_signaturesets#sigset-ssh-ed25519-wrong-namespace",
+     [
+      "REFUSE",
+      "WIRE_SIGNATURE"
+     ],
+     "/signatures"
+    ]
+   ],
+   "primitives": [
+    [
+     "artifact_and_log_primitives.sshsig_real_keygen#0",
+     true,
+     "valid",
+     ""
+    ]
+   ]
+  }
+ },
+ "wire_rows": [
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-5-of-2",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-duplicate-pk",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-unsorted-sigs",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-explicit-bip340-alg",
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-tampered-sig",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {
+    "bip340": [
+     "PASS",
+     "seallink-grant/1"
+    ]
+   }
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-p256-high-s",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-ed25519-small-order-pk",
+   "expected": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_KEY"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-ed25519-forbidden-on-grant",
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-p256-forbidden-on-grant",
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-ed25519-tampered-sig",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-short-sigs",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-unsorted-policy-pks",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-pk-not-in-policy",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-p256-tampered-sig",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {
+    "p256": [
+     "PASS",
+     "seallink-owner-command/1"
+    ]
+   }
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-ssh-ed25519-tampered-sig",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {
+    "ssh-ed25519": [
+     "PASS",
+     "seallink-owner-command/1"
+    ]
+   }
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-ssh-ed25519-wrong-namespace",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {
+    "ssh-ed25519": [
+     "PASS",
+     "seallink-owner-command/1"
+    ]
+   }
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-fido2-es256-tampered-sig",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {
+    "fido2-es256": [
+     "PASS",
+     "seallink-owner-command/1"
+    ]
+   }
+  },
+  {
+   "case": "wire-jcs negative_signaturesets#sigset-fido2-eddsa-tampered-sig",
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutants": {
+    "fido2-eddsa": [
+     "PASS",
+     "seallink-owner-command/1"
+    ]
+   }
+  },
+  {
+   "case": "wire-jcs device_signature_algorithms#owner_command_ed25519",
+   "expected": [
+    "PASS",
+    null
+   ],
+   "full": [
+    "PASS",
+    "seallink-owner-command/1"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs device_signature_algorithms#owner_command_fido2_eddsa",
+   "expected": [
+    "PASS",
+    null
+   ],
+   "full": [
+    "PASS",
+    "seallink-owner-command/1"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs device_signature_algorithms#owner_command_fido2_es256",
+   "expected": [
+    "PASS",
+    null
+   ],
+   "full": [
+    "PASS",
+    "seallink-owner-command/1"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs device_signature_algorithms#owner_command_p256_low_s",
+   "expected": [
+    "PASS",
+    null
+   ],
+   "full": [
+    "PASS",
+    "seallink-owner-command/1"
+   ],
+   "mutants": {}
+  },
+  {
+   "case": "wire-jcs device_signature_algorithms#owner_command_ssh_ed25519",
+   "expected": [
+    "PASS",
+    null
+   ],
+   "full": [
+    "PASS",
+    "seallink-owner-command/1"
+   ],
+   "mutants": {}
+  }
+ ]
+}

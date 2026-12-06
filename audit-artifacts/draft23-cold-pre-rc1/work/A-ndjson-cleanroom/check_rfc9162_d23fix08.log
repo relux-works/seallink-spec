@@ -1,0 +1,60 @@
+anchor spec/SPEC-05-contracts-and-credentials.md:195 rule (v): 'if `m` is a power of two, prepend `first_root` to `proof` — equivalently, initialize `fr = sr = first_root` and fold `pr...'
+
+standalone vector                                                m   n exp   LIT   RFC   LIT-fn1  d22txt
+eq-size-3-empty-pass                                             3   3 True  True  True  True     True  
+pow2-2-in-5-pass                                                 2   5 True  True  True  False    False 
+non-pow2-3-in-5-pass                                             3   5 True  True  True  True     False 
+non-pow2-5-in-7-pass                                             5   7 True  True  True  True     False 
+non-pow2-6-in-9-pass                                             6   9 True  True  True  False    False 
+m-zero-non-empty-root-refuse                                     0   2 False False False False    False 
+m-zero-non-empty-hashes-refuse                                   0   2 False False False False    False 
+m-zero-second-zero-wrong-root-refuse                             0   0 False False False False    False 
+m-gt-n-refuse                                                    4   3 False False False False    False 
+m-eq-n-wrong-root-refuse                                         3   3 False False False False    False 
+m-eq-n-nonempty-proof-refuse                                     3   3 False False False False    False 
+nonempty-missing-hashes-refuse                                   3   5 False False False False    False 
+trailing-hash-refuse                                             3   5 False False False False    False 
+len-gt-64-refuse                                                 2   4 False False False False    False 
+tampered-hash-5-in-7-refuse                                      5   7 False False False False    False 
+first-zero-refuse                                                0   4 False False False False    False 
+artifact_and_log_primitives.rfc9162_checkpoints_tree.consistency_3_in_5   3   5 True  True  True  True     False 
+
+embedded proofs found: 31
+case                                                           runner       exp  m,n   bind    LIT   RFC   d22txt site
+d21-fix02-log-jump-with-consistency-proof-admit                log_checkpoint ADMI 1,3   True    True  True  False  head_consistency_proof
+d21-fix02-log-jump-bad-consistency-proof-refuse                log_checkpoint REFU 1,3   True    False False False  head_consistency_proof
+d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-adm log_checkpoint ADMI 3,4   True    True  True  False  head_consistency_proof
+d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit    log_checkpoint ADMI 1,3   True    True  True  False  reorg_prev_consistency_proof
+d21-fix28-log-consistency-first-mismatch-refuse                log_checkpoint REFU 2,4   False   False False False  head_consistency_proof
+d21-fix28-log-consistency-second-mismatch-refuse               log_checkpoint REFU 3,5   False   False False False  head_consistency_proof
+d22-fix19-cons-site1-logctx-jump-admit                         notary_act   ADMI 1,3   True    True  True  False  log_ctx.head_consistency_proof
+d22-fix19-cons-site1-logctx-forged-refuse                      notary_act   REFU 1,3   True    False False False  log_ctx.head_consistency_proof
+d22-fix19-cons-site2-pred-terminal-jump-admit                  log_checkpoint ADMI 1,3   True    True  True  False  predecessor_chain[0].head_consistency_proof
+d22-fix19-cons-site2-pred-terminal-forged-refuse               log_checkpoint REFU 1,3   True    False False False  predecessor_chain[0].head_consistency_proof
+d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                artifact_ticket ADMI 1,3   True    True  True  False  ticket.absent_notary_proofs[0].head_consistency_proof
+d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                artifact_ticket ADMI 1,3   True    True  True  False  ticket.notarizations[0].head_consistency_proof
+d22-fix19-cons-site3-4-5-ticket-all-jumps-admit                artifact_ticket ADMI 1,3   True    True  True  False  ticket.release_head_consistency_proof
+d22-fix19-cons-site3-ticket-notary-missing-refuse              artifact_ticket REFU 1,3   True    True  True  False  ticket.absent_notary_proofs[0].head_consistency_proof
+d22-fix19-cons-site3-ticket-notary-missing-refuse              artifact_ticket REFU 1,3   True    True  True  False  ticket.release_head_consistency_proof
+d22-fix19-cons-site3-ticket-notary-forged-refuse               artifact_ticket REFU 1,3   True    True  True  False  ticket.absent_notary_proofs[0].head_consistency_proof
+d22-fix19-cons-site3-ticket-notary-forged-refuse               artifact_ticket REFU 1,3   True    False False False  ticket.notarizations[0].head_consistency_proof
+d22-fix19-cons-site3-ticket-notary-forged-refuse               artifact_ticket REFU 1,3   True    True  True  False  ticket.release_head_consistency_proof
+d22-fix19-cons-site4-absent-notary-missing-refuse              artifact_ticket REFU 1,3   True    True  True  False  ticket.notarizations[0].head_consistency_proof
+d22-fix19-cons-site4-absent-notary-missing-refuse              artifact_ticket REFU 1,3   True    True  True  False  ticket.release_head_consistency_proof
+d22-fix19-cons-site4-absent-notary-forged-refuse               artifact_ticket REFU 1,3   True    False False False  ticket.absent_notary_proofs[0].head_consistency_proof
+d22-fix19-cons-site4-absent-notary-forged-refuse               artifact_ticket REFU 1,3   True    True  True  False  ticket.notarizations[0].head_consistency_proof
+d22-fix19-cons-site4-absent-notary-forged-refuse               artifact_ticket REFU 1,3   True    True  True  False  ticket.release_head_consistency_proof
+d22-fix19-cons-site5-ticket-release-missing-refuse             artifact_ticket REFU 1,3   True    True  True  False  ticket.absent_notary_proofs[0].head_consistency_proof
+d22-fix19-cons-site5-ticket-release-missing-refuse             artifact_ticket REFU 1,3   True    True  True  False  ticket.notarizations[0].head_consistency_proof
+d22-fix19-cons-site5-ticket-release-forged-refuse              artifact_ticket REFU 1,3   True    True  True  False  ticket.absent_notary_proofs[0].head_consistency_proof
+d22-fix19-cons-site5-ticket-release-forged-refuse              artifact_ticket REFU 1,3   True    True  True  False  ticket.notarizations[0].head_consistency_proof
+d22-fix19-cons-site5-ticket-release-forged-refuse              artifact_ticket REFU 1,3   True    False False False  ticket.release_head_consistency_proof
+d22-fix19-reorg-prev-diff-seq-nonclosing-refuse                multi_step_journal ADMI 1,3   True    True  True  False  steps[0].head_consistency_proof
+d23-fix14-m5-consistency-first-size-mismatch-refuse            log_checkpoint REFU 2,3   False   False False False  head_consistency_proof
+d23-fix14-m5-consistency-second-size-mismatch-refuse           log_checkpoint REFU 1,4   False   True  True  False  head_consistency_proof
+
+summary:
+  standalone + tree golden: literal SPEC-05:195 reproduces 17/17 (draft.22 text: 12/17; fn-only-shift reading: 15/17)
+  embedded proofs: 31 total (9 in ADMIT cases); literal == RFC on 31/31; ADMIT proofs verified+bound by literal: 9/9; draft.22 text would reject 9 ADMIT proofs
+  generated: 8064 proofs (2016 honest, 0<m<n<=64, + flip/append/drop mutants): literal == RFC on 8064/8064; honest accepted 2016/2016
+RESULT: NOT-CONFIRMED literal SPEC-05:195 rules (i)-(v) reproduce all 17 standalone/tree goldens, agree with RFC 9162 on all 31 embedded vector proofs and 8064 generated proofs (prior H-1 fixed by D23-FIX-08)

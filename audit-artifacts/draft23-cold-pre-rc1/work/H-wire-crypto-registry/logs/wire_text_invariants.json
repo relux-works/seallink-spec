@@ -1,0 +1,107 @@
+{
+ "clean": [
+  "x-seallink-allow-lf at schemas/card.schema.json:properties/role keys=['maxLength', 'type', 'x-seallink-allow-lf']",
+  "x-seallink-allow-lf at schemas/contract.schema.json:$defs/ClauseObject/properties/text keys=['maxLength', 'minLength', 'type', 'x-seallink-allow-lf']",
+  "x-seallink-allow-lf at schemas/contract.schema.json:$defs/TerminationPayload/properties/reason keys=['maxLength', 'minLength', 'type', 'x-seallink-allow-lf']",
+  "x-seallink-allow-lf at schemas/grant.schema.json:$defs/GrantPayload/properties/terms_text keys=['maxLength', 'minLength', 'type', 'x-seallink-allow-lf']",
+  "354 regexes scanned (schemas + registries); lookaround/backref-free; all compile in Python re",
+  "39 `$`-anchored patterns without the `not: {pattern: \"\\n\"}` guard (see log)",
+  "H_tag tags quoted in the 41 files: 24; reserved domains never quoted with H_tag(...): []",
+  "Step 9a / 9b.3 opaque-map skip lists identical (7 maps)"
+ ],
+ "defects": [],
+ "tags": {
+  "seallink-artifact-id/1": [
+   "profiles/PROFILE-artifact-v1.md",
+   "registry/artifact-schemes.json",
+   "schemas/log.schema.json",
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-auth-entry/1": [
+   "schemas/manifest.schema.json",
+   "spec/SPEC-03-identity-and-custody.md"
+  ],
+  "seallink-batch-empty/1": [
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-cert-entry/1": [
+   "schemas/manifest.schema.json"
+  ],
+  "seallink-clause/1": [
+   "schemas/common.schema.json",
+   "schemas/contract.schema.json",
+   "schemas/credential.schema.json",
+   "schemas/manifest.schema.json",
+   "schemas/origin.schema.json",
+   "spec/SPEC-01-wire-and-crypto.md",
+   "spec/SPEC-03-identity-and-custody.md",
+   "spec/SPEC-04-origin-and-guardianship.md",
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-device-entry/1": [
+   "schemas/manifest.schema.json"
+  ],
+  "seallink-guardian-approval/1": [
+   "schemas/common.schema.json",
+   "spec/SPEC-01-wire-and-crypto.md",
+   "spec/SPEC-04-origin-and-guardianship.md"
+  ],
+  "seallink-issuance/1": [
+   "spec/SPEC-06-grants-and-delegation.md"
+  ],
+  "seallink-journal-init/1": [
+   "spec/SPEC-06-grants-and-delegation.md",
+   "vectors/RUNNERS.md"
+  ],
+  "seallink-journal-step/1": [
+   "spec/SPEC-06-grants-and-delegation.md",
+   "vectors/RUNNERS.md"
+  ],
+  "seallink-log-ckpt-empty/1": [
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-log-ckpt-leaf/1": [
+   "schemas/log.schema.json",
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-log-ckpt-node/1": [
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-log-entry/1": [
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-log-id/1": [
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-member-entry/1": [
+   "schemas/manifest.schema.json"
+  ],
+  "seallink-merkle-leaf/1": [
+   "spec/SPEC-02-ledger-and-names.md",
+   "spec/SPEC-03-identity-and-custody.md",
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-merkle-node/1": [
+   "spec/SPEC-02-ledger-and-names.md",
+   "spec/SPEC-03-identity-and-custody.md"
+  ],
+  "seallink-pii-disclosure/1": [
+   "spec/SPEC-07-services-and-portability.md"
+  ],
+  "seallink-set-mask/1": [
+   "spec/SPEC-03-identity-and-custody.md"
+  ],
+  "seallink-set-slot/1": [
+   "spec/SPEC-03-identity-and-custody.md"
+  ],
+  "seallink-smt-empty/1": [
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-smt-leaf/1": [
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ],
+  "seallink-smt-node/1": [
+   "spec/SPEC-05-contracts-and-credentials.md"
+  ]
+ }
+}

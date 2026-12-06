@@ -1,0 +1,2 @@
+published releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.html: 109 B, equals injected asset: True
+RESULT: CONFIRMED -- build_site stages a Release-downloaded archived HTML/MD verbatim when it matches the .sha256 from the same Release; no comparison with the signed tag's content

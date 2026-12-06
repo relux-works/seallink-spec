@@ -1,0 +1,3 @@
+§7.3 sample lines present verbatim: 4/4
+suite blocks in order: 9 (sorted & contiguous: True)
+rows containing <>&, backslash or non-printable/non-ASCII: 0 (the NO-HTML-escaping rule is not exercised by any row)

@@ -1,0 +1,56 @@
+{
+ "a": true,
+ "b": true,
+ "byte_size_fields": [
+  [
+   "card.schema.json",
+   "$defs/AvatarRef/bytes",
+   "integer"
+  ],
+  [
+   "invocation.schema.json",
+   "$defs/MigrationInventory/properties/items/items/size_bytes",
+   "common.schema.json#/$defs/Uint64Str"
+  ],
+  [
+   "profile-agent.schema.json",
+   "$defs/AgentToolArgs/max_output_bytes",
+   "common.schema.json#/$defs/Uint64Str"
+  ],
+  [
+   "profile-agent.schema.json",
+   "$defs/AgentToolResult/output_bytes",
+   "common.schema.json#/$defs/Uint64Str"
+  ],
+  [
+   "profile-mail.schema.json",
+   "$defs/MailListArgs/max_bytes",
+   "common.schema.json#/$defs/Uint64Str"
+  ],
+  [
+   "profile-mail.schema.json",
+   "$defs/MailListResult/properties/messages/items/size_bytes",
+   "common.schema.json#/$defs/Uint64Str"
+  ],
+  [
+   "profile-mail.schema.json",
+   "$defs/MailReadArgs/max_bytes",
+   "common.schema.json#/$defs/Uint64Str"
+  ],
+  [
+   "profile-mail.schema.json",
+   "$defs/MailReadResult/size_bytes",
+   "common.schema.json#/$defs/Uint64Str"
+  ],
+  [
+   "profile-mail.schema.json",
+   "$defs/MailSendArgs/size_bytes",
+   "common.schema.json#/$defs/Uint64Str"
+  ],
+  [
+   "chainview.schema.json",
+   "$defs/ChainViewPrevInput/sighash_bytes",
+   "array"
+  ]
+ ]
+}

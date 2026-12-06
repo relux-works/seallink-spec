@@ -1,0 +1,4 @@
+d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse: expected REFUSE CRED_ISSUER_CLOSED | cold+TEA (published) -> ('REFUSE', 'CRED_ISSUER_CLOSED') | WARM (only L4 terminal head persisted, no TEA) -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+d22-fix04-tea-interior-l1-closure-behind-tea-refuse: expected REFUSE LOG_COMPROMISED | cold+TEA (published) -> ('REFUSE', 'LOG_COMPROMISED') | WARM (only L4 terminal head persisted, no TEA) -> ('REFUSE', 'CHAIN_FRAME_INVALID') | WARM control without L1 closure -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+persisted L4 head: log_id=5834db17 root=035a8b44 pred=68151335 terminal=True
+RESULT: NOT-CONFIRMED reference still refuses on the warm path (text gap only, if any)

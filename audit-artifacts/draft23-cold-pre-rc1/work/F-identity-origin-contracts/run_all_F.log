@@ -1,0 +1,57 @@
+===== poc_alien_link_origin_b1_code
+RESULT: CONFIRMED row d21-fix28-orig-auto-conflicting-link-origin-refuse pins ORIGIN_BINDING_INVALID for an owner-authored alien link.origin on an initial B_1 lineage (no 0x13); SPEC-04:62 (D23-FIX-12 wording) gives ORIGIN_UNVERIFIED
+exit=0
+===== poc_policy_apply_kind_host_order
+RESULT: CONFIRMED canonical REFUSE/MANIFEST_MISMATCH is not uniquely derivable: the paired profile-section fails both (2) host_id [absent] and (3) kind; the text's numbered/listed order yields DEVICE_UNAUTHORIZED, only an unstated kind-first rule yields MANIFEST_MISMATCH
+exit=0
+===== poc_f09_evicted_halt_contested_burned
+RESULT: CONFIRMED the at-eff-h row asserts contested_burned for slot 1 (outpoint 90ba9f98:0 unspent on chain, closure observed at eff_h=749744 only); SPEC-04:130/:146 give halted, only the contrast clause at :157 implies contested_burned
+exit=0
+===== poc_contract_assents_coverage_order
+RESULT: CONFIRMED two rows with a missing party pin the per-assent code (WARD_AUTONOMOUS_FORBIDDEN, CHAIN_FRAME_INVALID); a coverage-before-semantics implementation (consistent with SPEC-05:43, which orders only wire validation) returns CONTRACT_ASSENT_INVALID
+exit=0
+===== poc_preauth_zero_write_vacuous
+RESULT: CONFIRMED 5 of 8 zero-write vectors carry no pre-auth write trigger (verify_assent/verify_contract_assents/verify_termination among them) and verify_issuer_role_at_height has no zero-write vector, so D23-FIX-06 is unasserted for those entrypoints
+exit=0
+===== poc_spec04_negative_coverage
+RESULT: CONFIRMED 0 vectors for all 6 SPEC-04 §6/§6.1 MUST branches (0x0c target wrong/missing link.origin, non-minimal push, positively-absent/mempool target, duplicate seen_binding_regs; 0x13 max(144, nr.delay_blocks) lower bound, non-UTF-8 b2_reg name)
+exit=0
+===== poc_d23fix07f_discrimination
+RESULT: CONFIRMED 2/2 missing-block_time vectors also carry an assent stale at every admissible block time (rule not isolated); no started_height == tip+1 vector (closest future offset +2)
+exit=0
+===== poc_d23fix02_vectors
+RESULT: CONFIRMED 0/5 d23-fix02 vectors meet the SPEC-04:244 precondition; all 5 are inert under every reading; 4 use NAME_UPDATE txs with no name input; 1 carry a lineage/registration name mismatch; no self_change_coinbase vector
+exit=0
+===== check_regressions_F
+CLEAN: 13/13 checks hold
+exit=0
+===== scan_chain_obs (full output in scan_chain_obs.log)
+exit=0
+origin_status cases: 426
+tip_age bins: {'<=3600': 425, '>3600': 1}
+cases with tip_age > 3600 (Class 1 bound): 1
+===== scan_0x13_consent (full output in scan_0x13_consent.log)
+exit=0
+cases with 0x13 frames: 160 ; cases where readings S/N/D disagree: 2
+same d17-dec2-0x13-forged-b2-shown-refuses-no-rollback REFUSE ORIGIN_BINDING_INVALID {}
+       {'t13': '7a2112af', 'h13': 749500, 'b2lin': 'id/alice-v2', 'b2lin_trunc': None, 'b2tx': 'id/alice-v2', 'b1': 'id/alice-v1', 'qS': 1, 'qN': 1, 'qD': 1, 'missing_ptx': []}
+===== scan_step3_activation (full output in scan_step3_activation.log)
+exit=0
+{'promoted-expected/OK': 23, 'OBI/awaiting': 6, 'OBI/activated': 17, 'OBI/alien': 1}
+('OBI', 'd11-0x13-awaiting-activation-refuse-binding-invalid', ('REFUSE', 'ORIGIN_BINDING_INVALID'), None, None, {'b1': 'id/alice-v1', 'b2': 'id/alice-v2', 'h13': 749600, 'H': 749744, 'act': None, 'alien': None, 'state': 'awaiting', 'tip': 749800, 'at': None})
+('OBI', 'd11-0x13-assert-superseded-b1-refuse', ('REFUSE', 'ORIGIN_BINDING_INVALID'), None, None, {'b1': 'id/alice-v1', 'b2': 'id/alice-v2', 'h13': 749600, 'H': 749744, 'act': 749744, 'alien': None, 'state': 'activated', 'tip': 749800, 'at': None})
+===== scan_guardian_assent_freshness (full output in scan_guardian_assent_freshness.log)
+exit=0
+guardian-record freshness status x expected verdict:
+   ('STALE', 'REFUSE') 2
+   ('fresh', 'ADMIT') 46
+===== scan_contract_seal_codes (full output in scan_contract_seal_codes.log)
+exit=0
+MATCH invocation branch-fw-contract-missing-seal REFUSE CONTRACT_SEAL_MISSING [('bundle.contract', 'unspent'), ('bundle.framework', 'omitted->CONTRACT_SEAL_MISSING')] 
+MATCH invocation branch-fw-contract-spent-seal REFUSE SEAL_SPENT [('bundle.contract', 'unspent'), ('bundle.framework', 'spent(confirmed)->SEAL_SPENT')] 
+MATCH invocation branch-inv-contract-seal-spent REFUSE SEAL_SPENT [('bundle.contract', 'spent(confirmed)->SEAL_SPENT')] 
+===== scan_seal_mtp_vs_assent (full output in scan_seal_mtp_vs_assent.log)
+exit=0
+security cases scanned: 2813
+   ('contract', '<') 139
+   ('contract', '==') 2

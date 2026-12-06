@@ -1,0 +1,48 @@
+SPEC-01 §7 step -> codes:
+   1     ['WIRE_SIZE']
+   2     ['WIRE_JSON', 'WIRE_SIZE', 'WIRE_DUPLICATE', 'WIRE_VALUE', 'WIRE_NUMBER', 'WIRE_STRING']
+   3     ['WIRE_DUPLICATE']
+   4     ['WIRE_SIZE', 'WIRE_VALUE', 'WIRE_NUMBER', 'WIRE_STRING']
+   5     ['WIRE_NOT_CANONICAL']
+   6     ['WIRE_MEMBER', 'WIRE_TYPE']
+   7     ['WIRE_SIZE']
+   7b    ['ACTION_UNSUPPORTED']
+   8     ['WIRE_MEMBER']
+   9a    ['ACTION_UNSUPPORTED']
+   9b    ['AUTH_CHALLENGE_EXPIRED', 'INVOKE_TIME_INVALID', 'SESSION_INVALID', 'CONTRACT_ASSENT_INVALID', 'ORIGIN_UNVERIFIED', 'CHAIN_FRAME_INVALID', 'TICKET_PROOF_INVALID', 'WIRE_STRING', 'WIRE_MEMBER', 'WIRE_KEY', 'WIRE_SIGNATURE', 'WIRE_CONSTRAINT', 'CHAIN_SCRIPT_UNSUPPORTED']
+   9b.1  ['WIRE_INTEGER']
+   9b.2  ['WIRE_STRING']
+   9b.3  ['WIRE_KEY']
+   9b.4  ['WIRE_SIGNATURE']
+   9b.5  ['WIRE_CONSTRAINT']
+   9b.6  ['CHAIN_SCRIPT_UNSUPPORTED']
+   10    ['ORIGIN_UNVERIFIED', 'CHAIN_SCRIPT_UNSUPPORTED']
+SPEC-01 §7 Step 9b pass order: ['WIRE_INTEGER', 'WIRE_STRING', 'WIRE_KEY', 'WIRE_SIGNATURE', 'WIRE_CONSTRAINT', 'CHAIN_SCRIPT_UNSUPPORTED']
+CONFORMANCE §2 item 1 order: ['WIRE_INTEGER', 'WIRE_STRING', 'WIRE_KEY', 'WIRE_SIGNATURE', 'WIRE_CONSTRAINT', 'CHAIN_SCRIPT_UNSUPPORTED']
+RUNNERS §3.3 wire-ingress order: ['WIRE_INTEGER', 'WIRE_STRING', 'WIRE_KEY', 'WIRE_SIGNATURE', 'WIRE_CONSTRAINT', 'CHAIN_SCRIPT_UNSUPPORTED']
+codes SPEC-01 §7 can emit: ['ACTION_UNSUPPORTED', 'AUTH_CHALLENGE_EXPIRED', 'CHAIN_FRAME_INVALID', 'CHAIN_SCRIPT_UNSUPPORTED', 'CONTRACT_ASSENT_INVALID', 'INVOKE_TIME_INVALID', 'ORIGIN_UNVERIFIED', 'SESSION_INVALID', 'TICKET_PROOF_INVALID', 'WIRE_CONSTRAINT', 'WIRE_DUPLICATE', 'WIRE_INTEGER', 'WIRE_JSON', 'WIRE_KEY', 'WIRE_MEMBER', 'WIRE_NOT_CANONICAL', 'WIRE_NUMBER', 'WIRE_SIGNATURE', 'WIRE_SIZE', 'WIRE_STRING', 'WIRE_TYPE', 'WIRE_VALUE']
+   ACTION_UNSUPPORTED         category=invocation owning_spec=CONFORMANCE  Recognized optional-declaration v1.0 module operation, object type, or algorithm (webauthn-fido2) is disabled 
+   AUTH_CHALLENGE_EXPIRED     category=identity   owning_spec=SPEC-03      Auth challenge TTL > 120s or now >= expires_at.
+   CHAIN_FRAME_INVALID        category=ledger     owning_spec=SPEC-02      Missing, duplicate, reserved, or malformed SLNK OP_RETURN commitment frame or invalid Merkle inclusion proof.
+   CHAIN_SCRIPT_UNSUPPORTED   category=ledger     owning_spec=SPEC-02      Output script or ScriptPolicy violates semantic script rules (m > n, unsorted/duplicate pks, a >= b, duplicate
+   CONTRACT_ASSENT_INVALID    category=contract   owning_spec=SPEC-05      Missing, expired, replayed, or invalid party seallink-assent/1.
+   INVOKE_TIME_INVALID        category=invocation owning_spec=SPEC-06      Wall-clock now outside invocation half-open [iat, exp) window.
+   ORIGIN_UNVERIFIED          category=origin     owning_spec=SPEC-04      Origin certificate missing, untrusted issuer policy, class mismatch, mismatched majority_commitment opening, o
+   SESSION_INVALID            category=invocation owning_spec=SPEC-06      Unknown, expired, closed, or slot-mismatched bearer session token.
+   TICKET_PROOF_INVALID       category=credential owning_spec=PROFILE-artifact-v1 Artifact ticket, Fixed-Depth-256 SMT proof, RFC 9162 checkpoints_root proof, Namecoin AuxPoW/header retarget p
+   WIRE_CONSTRAINT            category=wire       owning_spec=SPEC-01      Semantic Constraint Algebra violation in Step 9b (unsorted in/not_in, range min > max, disallowed where operat
+   WIRE_DUPLICATE             category=wire       owning_spec=SPEC-01      Duplicate object member name (after escape resolution) or Unicode fold alias in name value.
+   WIRE_INTEGER               category=wire       owning_spec=SPEC-01      Integer semantic bound violation in Step 9b (inverted window, window_only > 12, unsorted/out-of-bounds indices
+   WIRE_JSON                  category=wire       owning_spec=SPEC-01      Invalid UTF-8, BOM present, trailing bytes, or malformed RFC 8259 JSON object.
+   WIRE_KEY                   category=wire       owning_spec=SPEC-01      Invalid curve point, non-canonical/small-order Ed25519 key, or low-order/non-canonical-bit-255 X25519 key (Ste
+   WIRE_MEMBER                category=wire       owning_spec=SPEC-01      Closed Draft 2020-12 JSON Schema validation failure (Step 8): missing required member, unknown/forbidden membe
+   WIRE_NOT_CANONICAL         category=wire       owning_spec=SPEC-01      Re-encoded Restricted RFC 8785 JCS bytes differ from input octets.
+   WIRE_NUMBER                category=wire       owning_spec=SPEC-01      JSON number has sign, fraction, exponent, leading zero, or exceeds 2^53 - 1.
+   WIRE_SIGNATURE             category=wire       owning_spec=SPEC-01      Malformed signature encoding, failed cryptographic verification (including SSHSIG or FIDO2 UP/UV/origin/client
+   WIRE_SIZE                  category=wire       owning_spec=SPEC-01      Document exceeds type max_bytes or nesting depth > 16.
+   WIRE_STRING                category=wire       owning_spec=SPEC-01      String contains forbidden control character (< U+0020 except U+000A in multiline prose fields, U+007F DEL, C1 
+   WIRE_TYPE                  category=wire       owning_spec=SPEC-01      Unregistered, unsupported, or unexpected object type string.
+   WIRE_VALUE                 category=wire       owning_spec=SPEC-01      Forbidden JSON value (e.g., null).
+raw_wire/wire_raw expected codes: ['ACTION_UNSUPPORTED', 'CHAIN_SCRIPT_UNSUPPORTED', 'ORIGIN_UNVERIFIED', 'WIRE_CONSTRAINT', 'WIRE_DUPLICATE', 'WIRE_INTEGER', 'WIRE_JSON', 'WIRE_KEY', 'WIRE_MEMBER', 'WIRE_NOT_CANONICAL', 'WIRE_NUMBER', 'WIRE_SIGNATURE', 'WIRE_SIZE', 'WIRE_STRING', 'WIRE_TYPE', 'WIRE_VALUE'] -> not emit-able by SPEC-01 §7: []
+registered codes: 90
+RESULT: CONSISTENT

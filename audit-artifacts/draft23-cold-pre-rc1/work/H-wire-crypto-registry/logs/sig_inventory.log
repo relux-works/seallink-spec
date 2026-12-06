@@ -1,0 +1,111 @@
+signature entries collected in envelopes: 6823; standalone primitive signature vectors: 38
+alg          entries distinct  valid  key  enc  fido  MATH | wire-pipeline equation-skip flips | primitive math-only
+bip340          6661     3298   3277    2    0     0    19 | ['wire-jcs negative_signaturesets#sigset-tampered-sig'] | []
+p256              42       24     20    0    2     0     2 | ['wire-jcs negative_signaturesets#sigset-p256-tampered-sig'] | []
+ed25519           13       12     10    1    1     0     0 | [] | ['ed25519_speccheck#ed25519-wrong-msg', 'artifact_and_log_primitives.ed25519_mixed_order_R_reject#0']
+ssh-ed25519       10        9      7    0    0     0     2 | ['wire-jcs negative_signaturesets#sigset-ssh-ed25519-tampered-sig', 'wire-jcs negative_signaturesets#sigset-ssh-ed25519-wrong-namespace'] | []
+fido2-es256       84       72     47    0    0    24     1 | ['wire-jcs negative_signaturesets#sigset-fido2-es256-tampered-sig'] | []
+fido2-eddsa       13       13     11    0    0     1     1 | ['wire-jcs negative_signaturesets#sigset-fido2-eddsa-tampered-sig'] | []
+
+== bip340: math-only entries (suite, case, expected):
+     refusal-coverage-matrix.json WIRE_SIGNATURE ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d8-mk-wire-type-mismatch-in-constraint ('REFUSE', 'WIRE_MEMBER')
+     security-conformance.json d8-mk-wire-type-mismatch-on-uint53 ('REFUSE', 'WIRE_MEMBER')
+     security-conformance.json d14-b03-origin-off-curve-disposer-pk-wire-key ('REFUSE', 'WIRE_KEY')
+     security-conformance.json d19-mc3-ward-approval-bad-guardian-sig-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d21-fix24-preauth-statement-zero-journal-writes-refuse ('ADMIT', None)
+     security-conformance.json d21-fix31-wire-step7b-before-step10-first-refusal-order ('REFUSE', 'WIRE_MEMBER')
+     security-conformance.json d21-fix28-fed-forged-grant-sig-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d22-fix05-preauth-log-checkpoint-forged-sig-zero-writes-refuse ('ADMIT', None)
+     security-conformance.json d23-fix03-mode4-ob-fake-0x09-wire-signature-nonconvicting-refuse ('REFUSE', 'ORIGIN_UNVERIFIED')
+     security-conformance.json d23-fix06-preauth-assent-zero-writes-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d23-fix06-preauth-contract-assents-zero-writes-refuse ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+     security-conformance.json d23-fix06-preauth-termination-zero-writes-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d23-fix06-preauth-auth-upgrade-zero-writes-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d23-fix06-preauth-owner-command-zero-writes-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d23-fix06-preauth-statement-zero-writes-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d23-fix06-preauth-credential-zero-writes-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     security-conformance.json d23-fix06-preauth-notary-act-zero-writes-refuse ('REFUSE', 'WIRE_SIGNATURE')
+     wire-jcs-and-hashes.json negative_signaturesets#sigset-tampered-sig ('REFUSE', 'WIRE_SIGNATURE')
+     wire-jcs-and-hashes.json negative_signaturesets#sigset-pk-not-in-policy ('REFUSE', 'WIRE_SIGNATURE')
+   encoding/rule reasons (distinct entries): {'x-only pk invalid': 2}
+== p256: math-only entries (suite, case, expected):
+     security-conformance.json d13-c2-auth-challenge-invalid-p256-curve-point-refuse ('REFUSE', 'WIRE_KEY')
+     wire-jcs-and-hashes.json negative_signaturesets#sigset-p256-tampered-sig ('REFUSE', 'WIRE_SIGNATURE')
+   encoding/rule reasons (distinct entries): {'high-S': 2}
+== ed25519: math-only entries (suite, case, expected):
+   encoding/rule reasons (distinct entries): {'ed25519 pk invalid/small-order': 1, 'R not canonical/decodable': 1}
+   primitive ed25519_speccheck#ed25519-valid: expected_valid=True -> valid 
+   primitive ed25519_speccheck#ed25519-small-order-identity-pk: expected_valid=False -> key ed25519 pk invalid/small-order
+   primitive ed25519_speccheck#ed25519-small-order-R-identity: expected_valid=False -> encoding R small-order
+   primitive ed25519_speccheck#ed25519-small-order-R-order8: expected_valid=False -> encoding R small-order
+   primitive ed25519_speccheck#ed25519-noncanonical-s-eq-L: expected_valid=False -> encoding S >= L
+   primitive ed25519_speccheck#ed25519-wrong-msg: expected_valid=False -> math [S]B != R + [k]A
+   primitive artifact_and_log_primitives.ed25519_mixed_order_R_reject#0: expected_valid=False -> math [S]B != R + [k]A
+== ssh-ed25519: math-only entries (suite, case, expected):
+     wire-jcs-and-hashes.json negative_signaturesets#sigset-ssh-ed25519-tampered-sig ('REFUSE', 'WIRE_SIGNATURE')
+     wire-jcs-and-hashes.json negative_signaturesets#sigset-ssh-ed25519-wrong-namespace ('REFUSE', 'WIRE_SIGNATURE')
+   encoding/rule reasons (distinct entries): {}
+   primitive artifact_and_log_primitives.sshsig_real_keygen#0: expected_valid=True -> valid 
+== fido2-es256: math-only entries (suite, case, expected):
+     wire-jcs-and-hashes.json negative_signaturesets#sigset-fido2-es256-tampered-sig ('REFUSE', 'WIRE_SIGNATURE')
+   encoding/rule reasons (distinct entries): {'AT': 1, 'ED0-len': 1, 'cbor-root-map': 1, 'cbor-trailing': 1, 'crossOrigin': 1, 'topOrigin': 1, 'ij-dup': 1, 'ij-bom': 1, 'origin-scheme': 2, 'origin-userinfo': 1, 'origin-path': 1, 'origin-query': 1, 'origin-backslash': 1, 'cbor-depth': 2, 'cbor-shortest': 1, 'cbor-dupkey': 3, 'challenge': 1, 'origin-localhost-exact': 1, 'cbor-bignum': 1, 'cbor-wellformed': 1}
+== fido2-eddsa: math-only entries (suite, case, expected):
+     wire-jcs-and-hashes.json negative_signaturesets#sigset-fido2-eddsa-tampered-sig ('REFUSE', 'WIRE_SIGNATURE')
+   encoding/rule reasons (distinct entries): {'UP': 1}
+   primitive fido2_wire_checks#cbor-depth-16-admit: expected_valid=True -> valid 
+   primitive fido2_wire_checks#cbor-depth-17-refuse: expected_valid=False -> fido cbor-depth
+   primitive fido2_wire_checks#cbor-tag-plus-container-depth-16-admit: expected_valid=True -> valid 
+   primitive fido2_wire_checks#cbor-tag-plus-container-depth-17-refuse: expected_valid=False -> fido cbor-depth
+   primitive fido2_wire_checks#cbor-indefinite-bytes-refuse: expected_valid=False -> fido cbor-indef
+   primitive fido2_wire_checks#cbor-indefinite-array-refuse: expected_valid=False -> fido cbor-indef
+   primitive fido2_wire_checks#cbor-indefinite-map-refuse: expected_valid=False -> fido cbor-indef
+   primitive fido2_wire_checks#cbor-noncanonical-int-refuse: expected_valid=False -> fido cbor-shortest
+   primitive fido2_wire_checks#cbor-ai27-truncated-7b-refuse: expected_valid=False -> fido cbor-wellformed
+   primitive fido2_wire_checks#cbor-noncanonical-float-refuse: expected_valid=False -> fido cbor-float
+   primitive fido2_wire_checks#cbor-unsorted-map-keys-refuse: expected_valid=False -> fido cbor-sort
+   primitive fido2_wire_checks#cbor-canonical-map-admit: expected_valid=True -> valid 
+   primitive fido2_wire_checks#cbor-tag2-bignum-noncanonical-refuse: expected_valid=False -> fido cbor-bignum
+   primitive fido2_wire_checks#clientdata-valid-admit: expected_valid=True -> valid 
+   primitive fido2_wire_checks#clientdata-depth-16-admit: expected_valid=True -> valid 
+   primitive fido2_wire_checks#clientdata-depth-17-refuse: expected_valid=False -> fido ij-depth
+   primitive fido2_wire_checks#clientdata-unsafe-int-2p53-refuse: expected_valid=False -> fido ij-unsafe-int
+   primitive fido2_wire_checks#clientdata-unpaired-surrogate-refuse: expected_valid=False -> fido ij-surrogate
+   primitive fido2_wire_checks#clientdata-duplicate-key-refuse: expected_valid=False -> fido ij-dup
+   primitive fido2_wire_checks#clientdata-cross-origin-true-refuse: expected_valid=False -> fido crossOrigin
+   primitive fido2_wire_checks#clientdata-top-origin-present-refuse: expected_valid=False -> fido topOrigin
+   primitive fido2_wire_checks#clientdata-bom-prefix-refuse: expected_valid=False -> fido ij-bom
+   primitive fido2_wire_checks#clientdata-wrong-challenge-refuse: expected_valid=False -> fido challenge
+   primitive fido2_wire_checks#authdata-wrong-rpid-hash-refuse: expected_valid=False -> fido rpIdHash
+   primitive fido2_wire_checks#clientdata-wrong-type-refuse: expected_valid=False -> fido type
+   primitive fido2_wire_checks#clientdata-nonfinite-number-refuse: expected_valid=False -> fido ij-nonfinite
+   primitive fido2_wire_checks#clientdata-unicode-nonchar-refuse: expected_valid=False -> fido ij-nonchar
+   primitive fido2_wire_checks#clientdata-non-object-root-refuse: expected_valid=False -> fido ij-root
+   primitive fido2_wire_checks#expected-hosts-port-mismatch-refuse: expected_valid=False -> fido expected-hosts-port
+   primitive fido2_wire_checks#expected-hosts-explicit-port-admit: expected_valid=True -> valid 
+
+full-pipeline rows (wire-jcs signature sections):
+   ok  wire-jcs negative_signaturesets#sigset-5-of-2: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-duplicate-pk: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-unsorted-sigs: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-explicit-bip340-alg: expected ('REFUSE', 'WIRE_MEMBER') full ('REFUSE', 'WIRE_MEMBER') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-tampered-sig: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {'bip340': ('PASS', 'seallink-grant/1')}
+   ok  wire-jcs negative_signaturesets#sigset-p256-high-s: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-ed25519-small-order-pk: expected ('REFUSE', 'WIRE_KEY') full ('REFUSE', 'WIRE_KEY') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-ed25519-forbidden-on-grant: expected ('REFUSE', 'WIRE_MEMBER') full ('REFUSE', 'WIRE_MEMBER') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-p256-forbidden-on-grant: expected ('REFUSE', 'WIRE_MEMBER') full ('REFUSE', 'WIRE_MEMBER') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-ed25519-tampered-sig: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-short-sigs: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-unsorted-policy-pks: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-pk-not-in-policy: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {}
+   ok  wire-jcs negative_signaturesets#sigset-p256-tampered-sig: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {'p256': ('PASS', 'seallink-owner-command/1')}
+   ok  wire-jcs negative_signaturesets#sigset-ssh-ed25519-tampered-sig: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {'ssh-ed25519': ('PASS', 'seallink-owner-command/1')}
+   ok  wire-jcs negative_signaturesets#sigset-ssh-ed25519-wrong-namespace: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {'ssh-ed25519': ('PASS', 'seallink-owner-command/1')}
+   ok  wire-jcs negative_signaturesets#sigset-fido2-es256-tampered-sig: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {'fido2-es256': ('PASS', 'seallink-owner-command/1')}
+   ok  wire-jcs negative_signaturesets#sigset-fido2-eddsa-tampered-sig: expected ('REFUSE', 'WIRE_SIGNATURE') full ('REFUSE', 'WIRE_SIGNATURE') equation-skip flips {'fido2-eddsa': ('PASS', 'seallink-owner-command/1')}
+   ok  wire-jcs device_signature_algorithms#owner_command_ed25519: expected ('PASS', None) full ('PASS', 'seallink-owner-command/1') equation-skip flips {}
+   ok  wire-jcs device_signature_algorithms#owner_command_fido2_eddsa: expected ('PASS', None) full ('PASS', 'seallink-owner-command/1') equation-skip flips {}
+   ok  wire-jcs device_signature_algorithms#owner_command_fido2_es256: expected ('PASS', None) full ('PASS', 'seallink-owner-command/1') equation-skip flips {}
+   ok  wire-jcs device_signature_algorithms#owner_command_p256_low_s: expected ('PASS', None) full ('PASS', 'seallink-owner-command/1') equation-skip flips {}
+   ok  wire-jcs device_signature_algorithms#owner_command_ssh_ed25519: expected ('PASS', None) full ('PASS', 'seallink-owner-command/1') equation-skip flips {}
+primitive classifications disagreeing with the vector's expected_valid: []

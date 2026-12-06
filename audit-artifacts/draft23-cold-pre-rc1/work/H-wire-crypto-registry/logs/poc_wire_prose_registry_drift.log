@@ -1,0 +1,13 @@
+a. AvatarRef.bytes as uint64_str '1234' valid=False; as uint53 1234 valid=True
+   byte-size field card.schema.json:$defs/AvatarRef/bytes -> integer
+   byte-size field invocation.schema.json:$defs/MigrationInventory/properties/items/items/size_bytes -> common.schema.json#/$defs/Uint64Str
+   byte-size field profile-agent.schema.json:$defs/AgentToolArgs/max_output_bytes -> common.schema.json#/$defs/Uint64Str
+   byte-size field profile-agent.schema.json:$defs/AgentToolResult/output_bytes -> common.schema.json#/$defs/Uint64Str
+   byte-size field profile-mail.schema.json:$defs/MailListArgs/max_bytes -> common.schema.json#/$defs/Uint64Str
+   byte-size field profile-mail.schema.json:$defs/MailListResult/properties/messages/items/size_bytes -> common.schema.json#/$defs/Uint64Str
+   byte-size field profile-mail.schema.json:$defs/MailReadArgs/max_bytes -> common.schema.json#/$defs/Uint64Str
+   byte-size field profile-mail.schema.json:$defs/MailReadResult/size_bytes -> common.schema.json#/$defs/Uint64Str
+   byte-size field profile-mail.schema.json:$defs/MailSendArgs/size_bytes -> common.schema.json#/$defs/Uint64Str
+   byte-size field chainview.schema.json:$defs/ChainViewPrevInput/sighash_bytes -> array
+b. SL-WIRE-011 content_addr anchors ['0x04', '0x09', '0x0d', '0x0f', '0x11', '0x12', '0x14']; registry descriptions also commit content_addr(assent) on ['0x01', '0x02']; SPEC-05 states 0x01/0x02 commit content_addr(assent/1): True; machine `commitment` fields: {'0x01': 'typed_digest(seallink-issuance/1)', '0x02': 'seallink_merkle_root_sha256'}
+RESULT: CONFIRMED -- AvatarRef.bytes uint53 vs SL-WIRE-008 byte sizes; SL-WIRE-011 anchor list omits 0x01/0x02 assent

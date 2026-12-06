@@ -1,0 +1,5 @@
+alt_drop/non-owner                   5  e.g. ['d22-fix06-cnamescript-empty-tail-non-truncation-admit', 'd22-fix06-cnamescript-hist-1023b-boundary-refuse', 'd22-fix06-cnamescript-hist-1024b-boundary-refuse']
+alt_drop/owner                       2  e.g. ['d23-fix04-cnamescript-alt-drop-3x-admit', 'd23-fix04-cnamescript-op-nop-only-admit']
+empty_tail/non-owner                 5  e.g. ['d22-fix06-cnamescript-empty-tail-non-truncation-admit', 'd22-fix06-cnamescript-hist-1023b-boundary-refuse', 'd22-fix06-cnamescript-hist-1024b-boundary-refuse']
+nonminimal_push/owner                1  e.g. ['d23-fix04-cnamescript-nonminimal-push-refuse']
+op_nop_only/owner                    1  e.g. ['d23-fix04-cnamescript-op-nop-only-admit']

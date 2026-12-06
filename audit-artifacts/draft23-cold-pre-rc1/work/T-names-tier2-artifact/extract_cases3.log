@@ -1,0 +1,16 @@
+artifact_ticket artifact-notarization d23-fix01-gatekeeper-longest-prefix-specific-issuer-admit ADMIT None
+artifact_ticket artifact-notarization d23-fix01-gatekeeper-broad-prefix-hijack-refuse REFUSE ARTIFACT_POLICY_DENIED
+artifact_ticket artifact-notarization d23-fix01-gatekeeper-equal-length-tie-refuse REFUSE ARTIFACT_POLICY_DENIED
+name_resolve core d23-fix04-cnamescript-op-nop-only-admit ADMIT None
+name_resolve core d23-fix04-cnamescript-alt-drop-3x-admit ADMIT None
+name_resolve core d23-fix04-cnamescript-nonminimal-push-refuse REFUSE CHAIN_SCRIPT_UNSUPPORTED
+tier2_name_history artifact-notarization d23-fix07a-t2-page1-custody-break-true-admit ADMIT None
+tier2_name_history artifact-notarization d23-fix07a-t2-page1-spoof-custody-broken-false-refuse REFUSE TICKET_PROOF_INVALID
+tier2_name_history artifact-notarization d23-fix07a-t2-page2-propagates-custody-broken-refuse REFUSE NAME_WRITER_UNVERIFIED
+tier2_name_history artifact-notarization d23-fix07a-t2-single-page-custody-break-require-chain-refuse REFUSE NAME_WRITER_UNVERIFIED
+credential core d23-fix07b-post-theft-0x0b-cred-before-hseg-inert-admit ADMIT None
+credential core d23-fix07b-post-theft-0x0b-cred-after-hseg-active-refuse REFUSE CRED_ISSUER_CLOSED
+log_checkpoint core d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit ADMIT None
+log_checkpoint core d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse REFUSE CRED_ISSUER_CLOSED
+log_checkpoint core d23-fix07b-durable-log-seal-min-root-height-below-admit ADMIT None
+log_checkpoint core d23-fix07b-durable-log-seal-min-root-height-exact-refuse REFUSE CRED_ISSUER_CLOSED

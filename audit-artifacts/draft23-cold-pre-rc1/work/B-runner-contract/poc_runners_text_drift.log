@@ -1,0 +1,5 @@
+(a) RUNNERS.md:126 '(D = 36000 on Namecoin)' vs SPEC-02:49 regtest D = 30; regtest lineages: [('accept-historical-eternal-credential-survives-expiry-and-reregistration', 'id/school-hist', 3), ('d19-mc1-tx-confirmed-height-zero-admit', 'id/h0-genesis', 10)]; in 30<=age<36000 band: 0
+(b) RUNNERS.md:336 uses 'journal=jr' (shorthand defined nowhere)
+(c) RUNNERS.md:48 'FORBIDDEN in allowed_fido2_origins and silently ignored/rejected as non-native'
+(d) SPEC-03 stage (4) lists 'non-FIDO2 `expected_policy`': True; RUNNERS.md:172 stage (4) mentions expected_policy device_proof rejection: False
+RESULT: CONFIRMED 4 RUNNERS text drifts (regtest D omitted, 'jr', 'ignored/rejected', stage-4 omission); no canonical row depends on them

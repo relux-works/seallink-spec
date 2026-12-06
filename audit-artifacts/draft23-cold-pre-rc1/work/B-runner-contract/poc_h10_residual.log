@@ -1,0 +1,22 @@
+RUNNERS.md:110 - **Fault-injection & malformed harness-input code mapping (`H-10`, `D23-FIX-14`):** Where `schemas/runner-contract.schema.json` explicitly admits an alternate fault-injection type on a runner input (for testing fail-closed domain handling), clean-room runners MUST map each malformed harness input t
+schema FederationPeerCtx.manifests = {"oneOf": [{"type": "object", "additionalProperties": {"oneOf": [{"type": "object"}, {"type": "string"}]}}, {"type": "string"}]}
+schema tier2_name_history.trusted_checkpoint = {"anyOf": [{"$ref": "profile-artifact.schema.json#/$defs/TrustedHeaderCheckpoint"}, {"type": "object"}, {"type": "string"}]}
+
+schema-admitted alternate types used by canonical rows but absent from the table:
+   ('d12-mut-tier2-bad-trusted-checkpoint-refuse', "trusted_checkpoint=['block_hash', 'epoch_start_time', 'height', 'nbits_hex']", 'TICKET_PROOF_INVALID', 'in table: False', '')
+   ('d13-mk-tier2-bad-trusted-checkpoint-schema-refuse', "trusted_checkpoint=['height']", 'TICKET_PROOF_INVALID', 'in table: False', '')
+   ('d17-mut-t2-nondict-checkpoint-refuse', "trusted_checkpoint='not-a-dict'", 'TICKET_PROOF_INVALID', 'in table: False', '')
+   ('d17-mut-fed-pii-nondict-manifests-refuse', "peer_ctx.manifests='not-a-dict'", 'FEDERATION_POLICY_DENIED', 'in table: False', "other Phase-2 defects in same row: ['policy.disclosure_fields omitted', 'peer_ctx.peer_id omitted']")
+
+explicit null inputs whose behaviour no §2.0 'Explicit null' cell states (10):
+   ('branch-assent-ward-missing-origin-bundle', 'assent', 'origin_bundle', 'REFUSE/ORIGIN_UNVERIFIED')  (§2.0 mentions key: False)
+   ('bnd-assent-exact-72h-ttl-admit', 'assent', 'origin_bundle', 'ADMIT/None')  (§2.0 mentions key: False)
+   ('bnd-assent-exp-eq-iat-refuse', 'assent', 'origin_bundle', 'REFUSE/CONTRACT_ASSENT_INVALID')  (§2.0 mentions key: False)
+   ('bnd-assent-now-eq-exp-refuse', 'assent', 'origin_bundle', 'REFUSE/CONTRACT_ASSENT_INVALID')  (§2.0 mentions key: False)
+   ('d7-na-missing-anchor-refuse', 'notary_act', 'anchor_txid', 'REFUSE/CRED_ANCHOR_MISSING')  (§2.0 mentions key: False)
+   ('d8-2a-session-use-durable-restart-and-non-widening-extend', 'session_lifecycle.steps[]', 'grant_env', 'ADMIT/None')  (§2.0 mentions key: False)
+   ('d16-mut-session-executor-ref-all-refusal-paths', 'session_lifecycle.steps[]', 'executor_cfg', 'ADMIT/None')  (§2.0 mentions key: True)
+   ('d17-mut-bearer-session-missing-executor-cfg-refuse', 'session_lifecycle.steps[]', 'executor_cfg', 'ADMIT/None')  (§2.0 mentions key: True)
+   ('d17-mut-bearer-session-contract-env-boundaries', 'session_lifecycle.steps[]', 'contract_env', 'ADMIT/None')  (§2.0 mentions key: False)
+   ('d17-mut-mig-missing-dest-accept-refuse', 'migration', 'dest_accept_stmt', 'REFUSE/SERVICE_MIGRATION_INVALID')  (§2.0 mentions key: False)
+RESULT: CONFIRMED 4 canonical rows use schema-admitted alternate input types missing from the 'exhaustive' H-10 table (+10 explicit-null inputs without stated behaviour); bundle.manifests->WIRE_JSON analogy mispredicts the federation row

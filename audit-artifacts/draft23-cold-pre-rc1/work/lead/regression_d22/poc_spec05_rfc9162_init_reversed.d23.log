@@ -1,0 +1,19 @@
+eq-size-3-empty-pass                     m=3 n=3 pow2(m)=False expected=True
+pow2-2-in-5-pass                         m=2 n=5 pow2(m)=True expected=True
+non-pow2-3-in-5-pass                     m=3 n=5 pow2(m)=False expected=True
+non-pow2-5-in-7-pass                     m=5 n=7 pow2(m)=False expected=True
+non-pow2-6-in-9-pass                     m=6 n=9 pow2(m)=False expected=True
+m-zero-non-empty-root-refuse             m=0 n=2 pow2(m)=False expected=False
+m-zero-non-empty-hashes-refuse           m=0 n=2 pow2(m)=False expected=False
+m-zero-second-zero-wrong-root-refuse     m=0 n=0 pow2(m)=False expected=False
+m-gt-n-refuse                            m=4 n=3 pow2(m)=True expected=False
+m-eq-n-wrong-root-refuse                 m=3 n=3 pow2(m)=False expected=False
+m-eq-n-nonempty-proof-refuse             m=3 n=3 pow2(m)=False expected=False
+nonempty-missing-hashes-refuse           m=3 n=5 pow2(m)=False expected=False
+trailing-hash-refuse                     m=3 n=5 pow2(m)=False expected=False
+len-gt-64-refuse                         m=2 n=4 pow2(m)=True expected=False
+tampered-hash-5-in-7-refuse              m=5 n=7 pow2(m)=False expected=False
+first-zero-refuse                        m=0 n=4 pow2(m)=False expected=False
+RFC 9162 reading: 16/16 match; mismatches=[]
+SPEC-05:195 literal reading: 12/16 match; mismatches=[('pow2-2-in-5-pass', True, False), ('non-pow2-3-in-5-pass', True, False), ('non-pow2-5-in-7-pass', True, False), ('non-pow2-6-in-9-pass', True, False)]
+RESULT: CONFIRMED SPEC-05:195 (v) initializer is reversed vs RFC 9162 and the published vectors (4 vector(s) flip under the literal text)

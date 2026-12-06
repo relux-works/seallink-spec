@@ -1,0 +1,101 @@
+defs used: 96 elapsed 45.5s
+chainview.schema.json#ChainViewComparisonPeer                  occ=  2638 keys=4 types={'object': 2638}
+chainview.schema.json#ChainViewConfirmedNameUpdate             occ= 19027 keys=13 types={'object': 19027}
+chainview.schema.json#ChainViewInput                           occ= 49661 keys=6 types={'object': 49661}
+chainview.schema.json#ChainViewLineage                         occ=  9289 keys=7 types={'object': 9289}
+chainview.schema.json#ChainViewMempoolUpdate                   occ=    13 keys=7 types={'object': 13}
+chainview.schema.json#ChainViewNameUpdate                      occ=    11 keys=6 types={'object': 11}
+chainview.schema.json#ChainViewOpReturn                        occ=    12 keys=3 types={'object': 12}
+chainview.schema.json#ChainViewOutput                          occ= 75667 keys=4 types={'object': 75667}
+chainview.schema.json#ChainViewOwnerPolicy                     occ= 28792 keys=5 types={'object': 28792}
+chainview.schema.json#ChainViewPrevInput                       occ=  9754 keys=4 types={'object': 9754}
+chainview.schema.json#ChainViewSnapshot                        occ=  2639 keys=25 types={'object': 2639}
+chainview.schema.json#ChainViewTipRef                          occ=  5278 keys=2 types={'object': 5278}
+chainview.schema.json#ChainViewTx                              occ= 68759 keys=10 types={'object': 68759}
+common.schema.json#ActionStr                                   occ=  5812 keys=0 types={'string': 5812}
+common.schema.json#ActorRegistrationPin                        occ=     3 keys=2 types={'object': 3}
+common.schema.json#BranchKeySpec                               occ=     2 keys=0 types={'string': 2}
+common.schema.json#CompressedPubkey66                          occ= 35760 keys=0 types={'string': 35760}
+common.schema.json#Hex64                                       occ=255837 keys=0 types={'string': 255835}
+common.schema.json#HttpsUri                                    occ=  1944 keys=0 types={'string': 1944}
+common.schema.json#NamePin                                     occ=  3332 keys=3 types={'object': 3332}
+common.schema.json#NameStr                                     occ= 11173 keys=0 types={'string': 11173}
+common.schema.json#Network                                     occ=  9039 keys=0 types={'string': 9039}
+common.schema.json#Outpoint                                    occ= 14247 keys=2 types={'object': 14247}
+common.schema.json#OwnerScriptPolicy                           occ=  3548 keys=6 types={'object': 3548}
+common.schema.json#P2wpkhScriptPolicy                          occ= 31064 keys=2 types={'object': 31064}
+common.schema.json#PositiveUint53                              occ=  9279 keys=0 types={'integer': 9279}
+common.schema.json#ProofPathEntry                              occ=    14 keys=2 types={'object': 14}
+common.schema.json#Quota                                       occ=    13 keys=5 types={'object': 13}
+common.schema.json#QuotaKindStr                                occ=    18 keys=0 types={'string': 18}
+common.schema.json#RevocableSeal                               occ=     2 keys=3 types={'object': 2}
+common.schema.json#RoleIssuerPin                               occ=   163 keys=4 types={'object': 163}
+common.schema.json#ScriptPolicy                                occ= 29086 keys=4 types={'object': 29086}
+common.schema.json#ServiceTypeStr                              occ=  3906 keys=0 types={'string': 3906}
+common.schema.json#SetPin                                      occ=  2404 keys=2 types={'object': 2404}
+common.schema.json#Sig128                                      occ=   156 keys=0 types={'string': 156}
+common.schema.json#SignatureEntry                              occ=   156 keys=2 types={'object': 156}
+common.schema.json#SignatureSet                                occ=   156 keys=2 types={'object': 156}
+common.schema.json#ThresholdPolicy                             occ=   319 keys=2 types={'object': 319}
+common.schema.json#Uint53                                      occ=303809 keys=0 types={'integer': 303809}
+common.schema.json#Uint64Str                                   occ=    21 keys=0 types={'string': 21}
+common.schema.json#Vout                                        occ= 43091 keys=0 types={'integer': 43091}
+common.schema.json#XOnlyPubkey64                               occ=  2419 keys=0 types={'string': 2419}
+invocation.schema.json#BucketIdStr                             occ=     4 keys=0 types={'string': 4}
+invocation.schema.json#ClosureCause                            occ=    21 keys=0 types={'string': 21}
+invocation.schema.json#ClosureSubject                          occ=    44 keys=13 types={'object': 44}
+invocation.schema.json#JournalEntry                            occ=   194 keys=6 types={'object': 194}
+invocation.schema.json#JournalReservationLine                  occ=     3 keys=8 types={'object': 3}
+invocation.schema.json#JournalSettlementLine                   occ=     1 keys=9 types={'object': 1}
+invocation.schema.json#Receipt                                 occ=     1 keys=2 types={'object': 1}
+log.schema.json#BatchMerkleProof                               occ=    74 keys=3 types={'object': 74}
+log.schema.json#CheckpointsInclusionProof                      occ=    62 keys=3 types={'object': 62}
+log.schema.json#DenialKeyStr                                   occ=    87 keys=0 types={'string': 87}
+log.schema.json#LogCheckpoint                                  occ=   130 keys=2 types={'object': 130}
+log.schema.json#LogReinstatement                               occ=    22 keys=2 types={'object': 22}
+log.schema.json#LogRevocation                                  occ=     3 keys=2 types={'object': 3}
+log.schema.json#LogRole                                        occ=   194 keys=0 types={'string': 194}
+log.schema.json#LogStateRecord                                 occ=    25 keys=2 types={'object': 25}
+log.schema.json#PredecessorTerminalCheckpoint                  occ=     1 keys=2 types={'object': 1}
+log.schema.json#Rfc9162ConsistencyProof                        occ=    11 keys=3 types={'object': 11}
+log.schema.json#SmtProof                                       occ=    62 keys=6 types={'object': 62}
+log.schema.json#StateRecordInclusion                           occ=    12 keys=4 types={'object': 12}
+log.schema.json#TrustedEpochAnchor                             occ=    62 keys=17 types={'object': 62}
+profile-artifact.schema.json#NameHistoryCursor                 occ=    43 keys=11 types={'object': 43}
+profile-artifact.schema.json#TrustedHeaderCheckpoint           occ=    34 keys=5 types={'object': 34}
+runner-contract.schema.json#ActionProfileOverride              occ=     4 keys=20 types={'object': 4}
+runner-contract.schema.json#AuthNonceSeed                      occ=   107 keys=7 types={'object': 107}
+runner-contract.schema.json#BalanceAssertion                   occ=    11 keys=4 types={'object': 11}
+runner-contract.schema.json#Bundle                             occ=   536 keys=20 types={'object': 536}
+runner-contract.schema.json#ChainScope                         occ=   101 keys=0 types={'array': 96, 'null': 5}
+runner-contract.schema.json#ClosureSeed                        occ=    28 keys=7 types={'object': 28}
+runner-contract.schema.json#CorruptLogHeadFaultSeed            occ=     3 keys=19 types={'string': 1, 'object': 2}
+runner-contract.schema.json#ExecutorCfg                        occ=   530 keys=15 types={'object': 530}
+runner-contract.schema.json#ExternalWitness                    occ=    23 keys=6 types={'object': 23}
+runner-contract.schema.json#ExtraCommitSpec                    occ=     5 keys=8 types={'object': 5}
+runner-contract.schema.json#FederationPeerCtx                  occ=    99 keys=19 types={'object': 99}
+runner-contract.schema.json#FederationPolicy                   occ=    98 keys=8 types={'object': 98}
+runner-contract.schema.json#JournalCasFenceReplicaOp           occ=     3 keys=3 types={'object': 3}
+runner-contract.schema.json#JournalEntryShorthand              occ=    13 keys=2 types={'object': 13}
+runner-contract.schema.json#JournalSeed                        occ=  1070 keys=23 types={'object': 1068}
+runner-contract.schema.json#LedgerBindingProfileCfg            occ=     7 keys=8 types={'object': 7}
+runner-contract.schema.json#LogCtx                             occ=    63 keys=12 types={'object': 63}
+runner-contract.schema.json#LogHeadSeed                        occ=    38 keys=22 types={'object': 38}
+runner-contract.schema.json#ManifestHeadSeed                   occ=     6 keys=8 types={'object': 6}
+runner-contract.schema.json#ModuleTag                          occ=    38 keys=0 types={'string': 38}
+runner-contract.schema.json#MultiStepJournalStep               occ=    92 keys=55 types={'object': 92}
+runner-contract.schema.json#OriginBundle                       occ=   648 keys=15 types={'object': 648}
+runner-contract.schema.json#PendingOverride                    occ=    13 keys=5 types={'object': 13}
+runner-contract.schema.json#QuotaUsedEntry                     occ=     3 keys=4 types={'object': 3}
+runner-contract.schema.json#QuotaWatermarkEntry                occ=     1 keys=2 types={'object': 1}
+runner-contract.schema.json#RefusalCodeStr                     occ=   180 keys=0 types={'string': 180}
+runner-contract.schema.json#RestartStep                        occ=    11 keys=13 types={'object': 11}
+runner-contract.schema.json#SessionLifecycleStep               occ=   196 keys=27 types={'object': 196}
+runner-contract.schema.json#SessionSeed                        occ=    32 keys=12 types={'object': 32}
+runner-contract.schema.json#SiblingRowStep                     occ=     6 keys=8 types={'object': 6}
+runner-contract.schema.json#StatementHeadSeed                  occ=     1 keys=6 types={'object': 1}
+runner-contract.schema.json#TrustedOriginIssuerPin             occ=   633 keys=3 types={'object': 633}
+
+real	0m45.656s
+user	0m20.799s
+sys	0m0.297s

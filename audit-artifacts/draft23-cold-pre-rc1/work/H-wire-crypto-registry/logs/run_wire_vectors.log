@@ -1,0 +1,19 @@
+derived 202 rows; vector-expectation mismatches: 0
+RFC 9162 readings (A = RFC 9162 as published = draft.23 SPEC-05 §6 (v) text; B = the inverted draft.22 paraphrase):
+  eq-size-3-empty-pass                         expected=True  A=True  B=True 
+  pow2-2-in-5-pass                             expected=True  A=True  B=False
+  non-pow2-3-in-5-pass                         expected=True  A=True  B=False
+  non-pow2-5-in-7-pass                         expected=True  A=True  B=False
+  non-pow2-6-in-9-pass                         expected=True  A=True  B=False
+  m-zero-non-empty-root-refuse                 expected=False A=False B=False
+  m-zero-non-empty-hashes-refuse               expected=False A=False B=False
+  m-zero-second-zero-wrong-root-refuse         expected=False A=False B=False
+  m-gt-n-refuse                                expected=False A=False B=False
+  m-eq-n-wrong-root-refuse                     expected=False A=False B=False
+  m-eq-n-nonempty-proof-refuse                 expected=False A=False B=False
+  nonempty-missing-hashes-refuse               expected=False A=False B=False
+  trailing-hash-refuse                         expected=False A=False B=False
+  len-gt-64-refuse                             expected=False A=False B=False
+  tampered-hash-5-in-7-refuse                  expected=False A=False B=False
+  first-zero-refuse                            expected=False A=False B=False
+canonical rows in these 2 suites: 233; derived here: 200; verdict/code diffs vs canonical: 0; canonical rows not derived here: 33

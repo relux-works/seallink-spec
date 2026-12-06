@@ -1,0 +1,12 @@
+(1) d23-fix07b vectors: reading gso_tx vs root_cp1
+   d23-fix07b-durable-log-seal-min-root-height-below-admit                exp=ADMIT                      gso_tx=ADMIT                      root_cp1=REFUSE CRED_ISSUER_CLOSED
+   d23-fix07b-durable-log-seal-min-root-height-exact-refuse               exp=REFUSE CRED_ISSUER_CLOSED  gso_tx=REFUSE CRED_ISSUER_CLOSED  root_cp1=REFUSE CRED_ISSUER_CLOSED
+   d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse     exp=REFUSE CRED_ISSUER_CLOSED  gso_tx=REFUSE CRED_ISSUER_CLOSED  root_cp1=REFUSE CRED_ISSUER_CLOSED
+   d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit          exp=ADMIT                      gso_tx=ADMIT                      root_cp1=ADMIT
+(2) on-chain post-break vector with the root-height rule removed (treat every root as >= h_seg):
+   frames (incl_h, h_c, ..., post_break, h_seg): [(749207, 749205, True, 749205)]; h_cp=749200 -> with rule ADMIT, without rule ADMIT
+(3) cold vs TEA on the d22 6-epoch fixture with an injected custody break + post-break unscoped 0x0b(log_seal)
+   A pre-theft root (h_seg 749835)    cold(walk to genesis)=ADMIT                      TEA[freeze]=REFUSE CRED_ISSUER_CLOSED TEA[admit]=ADMIT TEA[anchor]=REFUSE CRED_ISSUER_CLOSED
+   B post-break root (h_seg 749795)   cold(walk to genesis)=REFUSE CRED_ISSUER_CLOSED  TEA[freeze]=REFUSE CRED_ISSUER_CLOSED TEA[admit]=ADMIT TEA[anchor]=REFUSE CRED_ISSUER_CLOSED
+   TEA behaviours that disagree with cold in A or B: {'freeze': True, 'admit': True, 'anchor': True}
+RESULT: CONFIRMED -- log_root_height is undefined (durable vector flips with the reading), the on-chain pre-hseg vector does not exercise the rule, and no TEA-path behaviour matches the cold verdict in both scenarios (the TEA/log-head carry no root height)

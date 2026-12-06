@@ -1,0 +1,28 @@
+ok   BIP-340 vector 0 pubkey
+ok   BIP-340 vector 0 signature
+ok   BIP-340 vector 0 verifies
+ok   BIP-340 wrong msg rejected
+ok   Ed25519 RFC 8032 TEST 1 pubkey
+ok   Ed25519 RFC 8032 TEST 1 signature
+ok   Ed25519 RFC 8032 TEST 1 verifies
+ok   Ed25519 RFC 8032 TEST 1 wrong msg rejected
+ok   Ed25519 RFC 8032 TEST 1 flipped S rejected
+ok   Ed25519 RFC 8032 TEST 2 pubkey
+ok   Ed25519 RFC 8032 TEST 2 signature
+ok   Ed25519 RFC 8032 TEST 2 verifies
+ok   Ed25519 RFC 8032 TEST 2 wrong msg rejected
+ok   Ed25519 RFC 8032 TEST 2 flipped S rejected
+ok   Ed25519 identity pk rejected
+ok   P-256 RFC 6979 A.2.5 Ux
+ok   P-256 RFC 6979 A.2.5 Uy
+ok   P-256 RFC 6979 A.2.5 r
+ok   P-256 RFC 6979 A.2.5 s
+ok   P-256 low-S normalised signature verifies (pre-hashed e)
+ok   P-256 high-S signature rejected by strict low-S profile
+ok   P-256 high-S signature is mathematically valid when low-S is waived
+ok   P-256 wrong digest rejected
+ok   SSHSIG preimage length 103
+ok   SSHSIG ssh-keygen -n seallink-v1 verifies under seallink-v1 preimage (hash sha512)
+ok   SSHSIG preimage length 103
+ok   SSHSIG ssh-keygen -n other-ns rejected under seallink-v1 preimage (hash sha512)
+SELFTEST: PASS

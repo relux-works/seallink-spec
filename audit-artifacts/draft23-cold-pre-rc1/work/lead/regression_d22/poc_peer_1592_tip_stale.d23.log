@@ -1,0 +1,6 @@
+now=2000000200 tip_header_time=2000000200 tip_first_sight=2000000200 clock_watermark=1795219000 -> tip_age=0s (cutoff Class1 3600s)
+expected: REFUSE ORIGIN_STATUS_INCOMPLETE
+reference on published case: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+reference with tip_first_sight=now: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+reference with header_time = now-3601 (header-based staleness): ('REFUSE', 'CHAIN_TIP_STALE')
+RESULT: NOT-CONFIRMED text-derived first refusal=None vs row expectation ORIGIN_STATUS_INCOMPLETE; reference ignores first_sight here: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')

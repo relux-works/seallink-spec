@@ -1,0 +1,145 @@
+{
+ "stats": {
+  "lineages": 9279,
+  "frames_pre_break": 77,
+  "lineages_with_break": 22,
+  "post_break_regh_le_hc_lt_first_break": 2,
+  "post_break_hc_ge_hseg": 4
+ },
+ "rows": [
+  {
+   "case": "d23-fix07b-post-theft-0x0b-cred-before-hseg-inert-admit",
+   "file": "vectors/security-conformance.json",
+   "name": "id/d23-hseg",
+   "kind": "post_break_regh_le_hc_lt_first_break",
+   "frame_h": 749610,
+   "h_c": 749000,
+   "reg_h": 748000,
+   "breaks": [
+    749600
+   ],
+   "frames": [
+    [
+     749610,
+     749000,
+     1
+    ],
+    [
+     749670,
+     749650,
+     1
+    ]
+   ]
+  },
+  {
+   "case": "d23-fix07b-post-theft-0x0b-cred-before-hseg-inert-admit",
+   "file": "vectors/security-conformance.json",
+   "name": "id/d23-hseg",
+   "kind": "post_break_hc_ge_hseg",
+   "frame_h": 749670,
+   "h_c": 749650,
+   "reg_h": 748000,
+   "breaks": [
+    749600
+   ],
+   "frames": [
+    [
+     749610,
+     749000,
+     1
+    ],
+    [
+     749670,
+     749650,
+     1
+    ]
+   ]
+  },
+  {
+   "case": "d23-fix07b-post-theft-0x0b-cred-after-hseg-active-refuse",
+   "file": "vectors/security-conformance.json",
+   "name": "id/d23-hseg",
+   "kind": "post_break_regh_le_hc_lt_first_break",
+   "frame_h": 749610,
+   "h_c": 749000,
+   "reg_h": 748000,
+   "breaks": [
+    749600
+   ],
+   "frames": [
+    [
+     749610,
+     749000,
+     1
+    ],
+    [
+     749670,
+     749650,
+     1
+    ]
+   ]
+  },
+  {
+   "case": "d23-fix07b-post-theft-0x0b-cred-after-hseg-active-refuse",
+   "file": "vectors/security-conformance.json",
+   "name": "id/d23-hseg",
+   "kind": "post_break_hc_ge_hseg",
+   "frame_h": 749670,
+   "h_c": 749650,
+   "reg_h": 748000,
+   "breaks": [
+    749600
+   ],
+   "frames": [
+    [
+     749610,
+     749000,
+     1
+    ],
+    [
+     749670,
+     749650,
+     1
+    ]
+   ]
+  },
+  {
+   "case": "d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit",
+   "file": "vectors/security-conformance.json",
+   "name": "id/d23-hs-log-op",
+   "kind": "post_break_hc_ge_hseg",
+   "frame_h": 749207,
+   "h_c": 749205,
+   "reg_h": 749000,
+   "breaks": [
+    749205
+   ],
+   "frames": [
+    [
+     749207,
+     749205,
+     1
+    ]
+   ]
+  },
+  {
+   "case": "d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse",
+   "file": "vectors/security-conformance.json",
+   "name": "id/d23-hs-log-op",
+   "kind": "post_break_hc_ge_hseg",
+   "frame_h": 749202,
+   "h_c": 749150,
+   "reg_h": 749000,
+   "breaks": [
+    749150
+   ],
+   "frames": [
+    [
+     749202,
+     749150,
+     1
+    ]
+   ]
+  }
+ ]
+}

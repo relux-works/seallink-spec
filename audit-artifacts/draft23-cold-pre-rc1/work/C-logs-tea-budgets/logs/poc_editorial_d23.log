@@ -1,0 +1,3 @@
+(i) corpus files scanned: 41; occurrences: {'_verify_rebound_pin': ['spec/SPEC-05-contracts-and-credentials.md:226'], 'ignore_role_break': ['spec/SPEC-05-contracts-and-credentials.md:226']}
+(ii) d20-dec2-tea-nonterminal-handover-l1-to-l2-admit expected ADMIT; predecessor_chain[0] vs closed PredecessorTerminalCheckpoint: ["Additional properties are not allowed ('log_id' was unexpected)"]; runner-contract loose item typing present: True
+RESULT: CONFIRMED -- implementation identifiers define a normative check; an ADMIT vector relies on a member the closed normative type forbids

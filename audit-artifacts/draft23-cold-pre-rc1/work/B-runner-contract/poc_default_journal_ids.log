@@ -1,0 +1,4 @@
+RUNNERS.md:70  SHA256(UTF8('au-j')) stated prefix 75d8b218, actual 5cf112c069b3fced97f6aab20af5910dde422a0655a4280859966b66c99c13be
+RUNNERS.md:71  SHA256(UTF8('sl-j')) stated prefix 022d29a1, actual f7ae9a835067740671feabe7b96f8cff0c0be3ebc696cb6ef1ba6f5d950bbcf2
+rows that use the default journal (journal omitted): 3 ['d13-h3-session-open-mail-send-missing-required-quota-refuse', 'd13-h3-bearer-session-config-sha256-mismatch-refuse', 'd13-mk-session-open-agent-session-missing-config-sha256-refuse']
+RESULT: CONFIRMED 2 documented default journal_id digests disagree with their own formula: [(70, 'au-j', '75d8b218', '5cf112c0'), (71, 'sl-j', '022d29a1', 'f7ae9a83')]
