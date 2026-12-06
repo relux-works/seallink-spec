@@ -1,0 +1,455 @@
+package seallink
+
+import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
+	"path"
+	"reflect"
+	"slices"
+	"strings"
+)
+
+const badMigration = "SERVICE_MIGRATION_INVALID"
+const policyDenied = "FEDERATION_POLICY_DENIED"
+
+func moduleWire(v any, typ string, modules []string, root string) string {
+	b, e := Canonical(v)
+	if e != nil {
+		return "WIRE_NUMBER"
+	}
+	return ValidateWire(root, b, typ, modules)
+}
+func moduleInputs(in M) M {
+	copy := M{}
+	for k, v := range in {
+		copy[k] = v
+	}
+	return copy
+}
+
+type moduleView struct {
+	initialPos    int64
+	inputs, chain M
+	modules       []string
+	root          string
+	journal       *FencedJournal
+	scope         ChainScope
+}
+
+func (v *moduleView) journalCheck() string {
+	scope := journalRunnerScope(v.inputs)
+	if v.journal != nil {
+		return v.journal.Check(scope)
+	}
+	j, r := JournalFromSeed(Obj(v.inputs["journal"]), scope, v.root)
+	if r != "" {
+		return r
+	}
+	v.scope = scope
+	v.journal = j
+	v.initialPos = j.Coordinate().Pos
+	return j.Check(scope)
+}
+func (v *moduleView) participant(pin M, manifest, principal, allowWard bool) (M, M, Result) {
+	in := moduleInputs(v.inputs)
+	name := Str(pin["name"])
+	in["name"] = name
+	in["expected_owner_policy"] = pin["owner_policy"]
+	in["expected_registration"] = pin["registration"]
+	in["check_manifest"] = manifest
+	in["record_head"] = false
+	if !principal {
+		in = actorOriginOptions(in)
+	}
+	bundle := Obj(in["origin_bundle"])
+	if bundle == nil {
+		for _, k := range orderedKeys(Obj(in["origin_bundles_by_oid"])) {
+			b := Obj(Obj(in["origin_bundles_by_oid"])[k])
+			if bundleReferences(v.chain, b, originPoint(pin["registration"]), Int(v.chain["tip_height"])) {
+				if bundle != nil || k != contentID(docPayload(Obj(b["origin"]))) {
+					return nil, nil, refused("ORIGIN_UNVERIFIED")
+				}
+				bundle = b
+			}
+		}
+	}
+	if r := resolvePresentedBinding(in, pin, bundle, v.modules, v.root, v.journal); r.Verdict != "ADMIT" {
+		return nil, nil, r
+	}
+	hist := Obj(Obj(v.chain["names"])[name])
+	if !samePoint(Obj(hist["registration"]), Obj(pin["registration"])) {
+		return nil, nil, refused("NAME_OWNER_MISMATCH")
+	}
+	var last M
+	var prev *historyEntry
+	for _, x := range Arr(hist["updates"]) {
+		u := Obj(x)
+		if Int(u["confirmed_height"]) > Int(v.chain["tip_height"]) {
+			break
+		}
+		e, r := readHistoryEntry(name, u, prev, false, v.root)
+		if r != "" {
+			return nil, nil, refused(r)
+		}
+		prev = &e
+		last = e.value
+	}
+	if r := originGate(in, name, allowWard, v.modules, v.root, v.journal); r.Verdict != "ADMIT" {
+		return nil, nil, r
+	}
+	var m M
+	if manifest {
+		ms := Obj(in["manifests"])
+		if ms == nil {
+			ms = Obj(v.chain["manifests"])
+		}
+		m = Obj(ms[Str(Obj(last["m"])["h"])])
+		if m == nil {
+			m = Obj(ms[name])
+		}
+	}
+	return last, m, Result{}
+}
+func receiptPolicy(manifest M) M {
+	key := Str(Obj(manifest["service"])["receipt_key"])
+	if key == "" {
+		return nil
+	}
+	return M{"m": 1, "pks": []any{key}}
+}
+func safeInventoryItem(m M) bool {
+	switch strings.ToLower(Str(m["media_type"])) {
+	case "application/x-pem-file", "application/pkcs8", "application/x-pkcs12", "application/x-x509-key", "application/vnd.seallink.secret":
+		return false
+	}
+	cleaned := path.Clean(strings.ReplaceAll(strings.ToLower(Str(m["path"])), "\\", "/"))
+	parts := strings.Split(cleaned, "/")
+	for i := range parts {
+		parts[i] = strings.TrimSpace(strings.TrimRight(parts[i], ". \t"))
+		if i < len(parts)-1 {
+			switch parts[i] {
+			case ".seallink", "seallink-secrets", "secrets", "keys":
+				return false
+			}
+		}
+	}
+	file := parts[len(parts)-1]
+	if file == ".env" || strings.HasPrefix(file, ".env.") {
+		return false
+	}
+	switch path.Ext(file) {
+	case ".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".seed", ".mnemonic", ".env":
+		return false
+	}
+	return true
+}
+func (v *moduleView) migration() Result {
+	in, ch := v.inputs, v.chain
+	env := Obj(in["migration"])
+	p := Obj(env["payload"])
+	if mode, exists := in["mode"]; exists && mode != "stage" && mode != "activate" {
+		return refused(badMigration)
+	}
+	if ch == nil {
+		return refused(badMigration)
+	}
+	stage := in["mode"] == "stage"
+	if r := moduleWire(env, "seallink-migration/1", v.modules, v.root); r != "" {
+		return refused(r)
+	}
+	source, dest, holder := Obj(p["source_executor"]), Obj(p["dest_executor"]), Obj(p["holder"])
+	if !stage || in["local_executor_pin"] != nil {
+		if !reflect.DeepEqual(dest, Obj(in["local_executor_pin"])) {
+			return refused("GRANT_EXECUTOR_MISMATCH")
+		}
+	}
+	if p["network"] != ch["network"] || p["genesis"] != ch["genesis"] {
+		return refused("CHAIN_MISMATCH")
+	}
+	if r := ObserveChain(ch, in); r != "" {
+		return refused(r)
+	}
+	if r := v.journalCheck(); r != "" {
+		return refused(r)
+	}
+	export := Obj(in["export_bundle"])
+	if ValidateSchema(v.root, "schemas/invocation.schema.json#/$defs/MigrationExportBundle", export) != "" {
+		return refused(badMigration)
+	}
+	sourceInput := moduleInputs(in)
+	sourceValue, sm, r := v.participant(source, true, false, false)
+	if r.Verdict != "" {
+		return r
+	}
+	sp := receiptPolicy(sm)
+	if sp == nil {
+		return refused(badMigration)
+	}
+	if c := CryptoEnvelope(env, CryptoOptions{ExpectedPolicy: sp}); c != "" {
+		return refused(c)
+	}
+	destValue, _, r := v.participant(dest, false, false, false)
+	if r.Verdict != "" {
+		return r
+	}
+	// A single origin bundle may authenticate either service. Once bound to a
+	// service, it is no longer a candidate for an independent holder's assent.
+	if presented := Obj(in["origin_bundle"]); presented != nil {
+		id := objectSHA(docPayload(Obj(presented["origin"])))
+		for _, actor := range []struct{ pin, value M }{{source, sourceValue}, {dest, destValue}} {
+			if actor.pin["name"] != holder["name"] && Obj(actor.value["link"])["origin"] == id {
+				in = actorOriginOptions(in)
+				v.inputs = in
+				break
+			}
+		}
+	}
+	inv := Obj(export["inventory"])
+	if inv["migration_id"] != p["migration_id"] || inv["holder_name"] != holder["name"] || inv["service_type"] != p["service_type"] || inv["label"] != p["label"] || objectSHA(inv) != p["inventory_sha256"] || p["journal_pos"] != export["source_journal_pos"] || p["journal_commitment"] != export["source_journal_commitment"] {
+		return refused(badMigration)
+	}
+	for _, x := range Arr(inv["items"]) {
+		if !safeInventoryItem(Obj(x)) {
+			return refused(badMigration)
+		}
+	}
+	body := M{"migration_id": p["migration_id"], "holder_name": holder["name"], "source_name": source["name"], "service_type": p["service_type"], "label": p["label"], "source_journal_pos": export["source_journal_pos"], "inventory_sha256": p["inventory_sha256"], "recorded_at": ch["now"]}
+	if stage {
+		return Result{Verdict: "ADMIT"}
+	}
+	now := Int(ch["now"])
+	stmt := func(env M, kind string, who, policy M) M {
+		q := Obj(env["payload"])
+		if policy == nil || q["statement_kind"] != kind || !reflect.DeepEqual(q["issuer"], who) || q["network"] != ch["network"] || q["genesis"] != ch["genesis"] || now < Int(q["not_before"]) || now >= Int(q["not_after"]) || moduleWire(env, "seallink-statement/1", v.modules, v.root) != "" || CryptoEnvelope(env, CryptoOptions{ExpectedPolicy: policy}) != "" {
+			return nil
+		}
+		sub := Obj(q["subject"])
+		if !reflect.DeepEqual(sub["holder"], holder) || sub["inventory_sha256"] != p["inventory_sha256"] || sub["migration_id"] != p["migration_id"] {
+			return nil
+		}
+		return sub
+	}
+	fence := stmt(Obj(export["fencing_statement"]), "migration-fence", source, sp)
+	if fence == nil || !reflect.DeepEqual(fence["dest_executor"], dest) || fence["source_journal_pos"] != p["journal_pos"] || fence["source_journal_commitment"] != p["journal_commitment"] {
+		return refused(badMigration)
+	}
+	for _, x := range Arr(fence["predecessor_grant_seals"]) {
+		s := Obj(x)
+		si := moduleInputs(in)
+		si["seal"] = s
+		if c := sealCode(si, false); c != "SEAL_SPENT" {
+			return refused(badMigration)
+		}
+		txs := Obj(ch["txs"])
+		tx := Obj(txs[Str(s["txid"])])
+		out := lOut(tx, s["vout"])
+		spend := Obj(txs[Str(out["spent_by_txid"])])
+		if !activeRecord(ch, spend) || Int(ch["tip_height"])-Int(spend["confirmed_height"])+1 < max(int64(1), Int(in["operator_min_depth"])) {
+			return refused(badMigration)
+		}
+		if c := CheckWitness(ch, spend); c != "" {
+			return refused(c)
+		}
+	}
+	assent := Obj(in["holder_assent"])
+	a := Obj(assent["payload"])
+	if a != nil && (a["network"] != p["network"] || a["genesis"] != p["genesis"]) {
+		return refused("CHAIN_MISMATCH")
+	}
+	if moduleWire(assent, "seallink-assent/1", v.modules, v.root) != "" || a["target_type"] != p["type"] || a["target_id"] != objectSHA(p) || a["party_name"] != holder["name"] || a["network"] != p["network"] || a["genesis"] != p["genesis"] || now < Int(a["issued_at"]) || now >= Int(a["expires_at"]) || Int(a["expires_at"])-Int(a["issued_at"]) > 259200 || now-Int(a["issued_at"]) > 259200 {
+		return refused(badMigration)
+	}
+	ward := assent["guardian_approvals"] != nil
+	if ward && Obj(a["guardian_context"])["event_class"] != "custody_change" {
+		return refused(badMigration)
+	}
+
+	if _, _, r := v.participant(holder, false, true, ward); r.Verdict != "" {
+		return r
+	}
+	check := contractCheck{scope: v.scope, chain: ch, in: in, height: Int(ch["tip_height"]), clock: now, modules: v.modules, root: v.root, journal: v.journal}
+	party := M{"name_pin": holder, "signing_policy": Obj(assent["signatures"])["policy"]}
+	if ward {
+		party["ward_origin_id"] = Obj(a["guardian_context"])["origin_id"]
+	}
+	if rr := check.verifyParty(assent, party, ward); rr.Verdict != "ADMIT" {
+		if rr.Refusal == invalidAssent || rr.Refusal == "WIRE_SIGNATURE" {
+			return refused(badMigration)
+		}
+		return rr
+	}
+	_, hm, r := v.participant(holder, true, true, ward)
+	if r.Verdict != "" {
+		return r
+	}
+	found := false
+	for _, x := range Arr(hm["providers"]) {
+		m := Obj(x)
+		if m["service_type"] == p["service_type"] && m["label"] == p["label"] && reflect.DeepEqual(m["provider"], dest) {
+			found = true
+		}
+	}
+	if !found {
+		return refused("SERVICE_PROVIDER_UNBOUND")
+	}
+	_, dm, r := v.participant(dest, true, false, false)
+	if r.Refusal == "MANIFEST_UNAVAILABLE" {
+		return refused(badMigration)
+	}
+	if r.Verdict != "" {
+		return r
+	}
+	accept := stmt(Obj(in["dest_accept_stmt"]), "migration-accept", dest, receiptPolicy(dm))
+	if accept == nil || !reflect.DeepEqual(accept["source_executor"], source) {
+		return refused(badMigration)
+	}
+	// Authenticate each statement and preflight its journal watermark before
+	// writing any migration evidence. Cached statements are idempotent.
+	verified := []struct{ env, policy, request, value M }{
+		{Obj(export["fencing_statement"]), sp, sourceInput, sourceValue},
+		{Obj(in["dest_accept_stmt"]), receiptPolicy(dm), in, destValue},
+	}
+	for _, item := range verified {
+		request := moduleInputs(item.request)
+		request["statement"] = item.env
+		request["expected_policy"] = item.policy
+		if presented := Obj(request["origin_bundle"]); presented != nil && Obj(item.value["link"])["origin"] != contentID(docPayload(Obj(presented["origin"]))) {
+			request = actorOriginOptions(request)
+		}
+		if r := identityEnvelopeCheckOnly("statement", request, v.modules, v.root, v.journal); r.Verdict != "ADMIT" {
+			return r
+		}
+	}
+	j := v.journal
+	j.mu.Lock()
+	duplicate := j.migrationConflicts(body)
+	j.mu.Unlock()
+	if duplicate {
+		return refused(badMigration)
+	}
+	for _, actor := range []struct{ pin, manifest M }{{source, sm}, {holder, hm}, {dest, dm}} {
+		if r := postAuthManifest(in, Str(actor.pin["name"]), actor.manifest, v.modules, v.root, j); r.Verdict != "ADMIT" {
+			return r
+		}
+	}
+	for _, item := range verified {
+		if c := j.recordStatementHead(v.scope, statementBody(item.env), v.root); c != "" {
+			return refused(c)
+		}
+	}
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.migrationConflicts(body) {
+		return refused(badMigration)
+	}
+
+	if c := j.appendLocked(v.scope, "migration-applied", body, v.root); c != "" {
+		return refused(c)
+	}
+	return Result{Verdict: "ADMIT"}
+}
+func (v *moduleView) bearer() Result {
+	in := v.inputs
+	token := Str(in["token"])
+	if len(strictHex(token, 32)) != 32 || Obj(in["executor_cfg"]) == nil || Str(in["action"]) == "" || Str(in["target"]) == "" || Obj(in["arguments"]) == nil {
+		return refused("SESSION_INVALID")
+	}
+	w, e := loadWire(v.root)
+	if e != nil {
+		return incomplete(e.Error())
+	}
+	action := sessionAction(w, Obj(in["executor_cfg"]), Str(in["action"]))
+	opts := moduleInputs(in)
+	opts["risk_class"] = action["risk_class"]
+	v.inputs = opts // Nested name and role checks use the matched action's freshness class.
+	if c := ObserveChain(v.chain, opts); c != "" {
+		return refused(c)
+	}
+	if c := v.journalCheck(); c != "" {
+		return refused(c)
+	}
+	digest := sha256.Sum256([]byte(token))
+	key := hex.EncodeToString(digest[:])
+	var session M
+	invalidToken := false
+	v.journal.mu.Lock()
+	for k, record := range v.journal.sessions {
+		for _, old := range Arr(record["superseded_token_sha256s"]) {
+			if subtle.ConstantTimeCompare([]byte(Str(old)), []byte(key)) == 1 {
+				invalidToken = true
+			}
+		}
+		if h, ok := record["token_sha256"].(string); ok {
+			k = h
+		}
+		if subtle.ConstantTimeCompare([]byte(k), []byte(key)) == 1 {
+			if session != nil {
+				invalidToken = true
+			}
+			session = journalClone(record)
+		}
+	}
+	v.journal.mu.Unlock()
+	if invalidToken || session == nil || session["op"] == "close" || session["closed"] == true || session["state"] == "closed" || session["slot_binding"] != in["slot_binding"] || sessionExpiry(session) <= sessionNow(v.chain) {
+		return refused("SESSION_INVALID")
+	}
+	if r := v.checkSessionSeals(session); r.Verdict != "ADMIT" {
+		return r
+	}
+	env := Obj(in["grant_env"])
+	grant := Obj(env["payload"])
+	if env == nil || moduleWire(env, "seallink-grant/1", v.modules, v.root) != "" || objectSHA(grant) != session["grant_id"] {
+		return refused("SESSION_INVALID")
+	}
+	if grant["network"] != v.chain["network"] || grant["genesis"] != v.chain["genesis"] {
+		return refused("CHAIN_MISMATCH")
+	}
+	h := Int(v.chain["tip_height"])
+	if h < Int(grant["not_before_height"]) || h >= Int(grant["not_after_height"]) {
+		return refused("SESSION_INVALID")
+	}
+	if until, ok := grant["not_after_unix"]; ok && Int(v.chain["now"]) >= Int(until) {
+		return refused("SESSION_INVALID")
+	}
+	if grant["contract_id"] != nil && in["contract_env"] == nil {
+		return refused("SESSION_INVALID")
+	}
+	return v.sessionUse(session, env, action)
+}
+func ModuleRun(runner string, in M, modules []string, root string) (Result, bool) {
+	var needed string
+	switch runner {
+	case "migration":
+		needed = "service-migration"
+	case "federation":
+		needed = "federated-screening"
+	case "bearer_session", "session_lifecycle":
+		needed = "bearer-sessions"
+	default:
+		return Result{}, false
+	}
+	if runner != "session_lifecycle" && !slices.Contains(modules, needed) {
+		return refused("ACTION_UNSUPPORTED"), true
+	}
+	v := moduleView{inputs: in, chain: Obj(in["chain"]), modules: modules, root: root}
+	var r Result
+	switch runner {
+	case "migration":
+		r = v.migration()
+	case "federation":
+		r = v.federation()
+	case "bearer_session":
+		r = v.bearer()
+	default:
+		return v.lifecycle(), true
+	}
+	if in["expect_zero_writes"] == true && v.journal != nil && v.journal.Coordinate().Pos != v.initialPos {
+		return assertFailed(r, "unexpected module journal write"), true
+	}
+	if v.journal != nil {
+		head := v.journal.Coordinate()
+		r.Evidence = M{"journal_commitment": head.Commitment, "journal_pos": head.Pos}
+	}
+	return r, true
+}
