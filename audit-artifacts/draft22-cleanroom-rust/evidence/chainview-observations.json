@@ -1,0 +1,1825 @@
+{
+  "checks": [
+    "block height ceiling and uniqueness",
+    "bracket start/end equality to tip",
+    "confirmed block membership",
+    "competing confirmed spends",
+    "parent/spender height order",
+    "reverse spent_by_txid linkage",
+    "indexed name/opreturn output collisions",
+    "bare confirmed opreturn_hex",
+    "self-funded FIRSTUPDATE name tails with all prevout scripts materialized",
+    "materialized contract seal MTP and explicitly paired assent times"
+  ],
+  "nonexempt_full_snapshots": {
+    "refusal-coverage-matrix": 75,
+    "security-conformance": 2446,
+    "trace-01-mail-offline-revoke": 1,
+    "trace-02-guardian-succession-assent": 3,
+    "trace-03-delegation-pool-single-use": 1,
+    "trace-04-agent-guardian-intake": 1
+  },
+  "observations": [
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "520acafcb0b4b451ada3d6801b0d14655b63c7cbe88bdb5c108a32e666bd5d33:2",
+        "spender": "478d643a37d542a9522ec59eb8b2f10774c57238aa0d08aa7dfe8826e49bd464"
+      },
+      "id": "branch-su-seal-missing-tx",
+      "line": 61,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "8de4ed012f8f767fd0ccb5454ad3260d677724877d970d2450815722b13861cf:0",
+        "spender": "d4ac778ba4605c427d610077bc2c2ed06e06d738138b0075911c3e5f24e4b649"
+      },
+      "id": "branch-recovery-missing-outpoint",
+      "line": 102,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "e01609437b0ff2e5c080cf735d796ae36d726dd22d30fe41c411cee3e2a32b92:0",
+        "spender": "5ba988437a3cec55395dbc134cdc3a41be7b6f3ae933639457bae3cbcb33ddca"
+      },
+      "id": "branch-status-missing-seal-out",
+      "line": 107,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "fe822b68b10d51da16544250272281e7eafe34bd6f0846842ced681f5ace1e1b:0",
+        "spender": "354bb06a96ad3ec6e835abf78875f08788344b8a762ddbae24caaa4510a3da4b"
+      },
+      "id": "branch-roster-missing-outpoint",
+      "line": 115,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "branch-issuance-missing-tx",
+      "line": 166,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "observed": {
+          "hash": "93ec7d5428e144147463971f4cb8333dbf887dde52ea8c84ac170b5aa884ef2c",
+          "height": 750011
+        },
+        "tip": [
+          750010,
+          "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823"
+        ]
+      },
+      "id": "bnd-chain-obs-bracket-tip-mismatch-refuse",
+      "line": 263,
+      "observation": "bracket-end-differs-from-tip",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "3b74f50f017b33fee7aa0dff6f9708992303417aec663a321de59608fa37aaa3:0",
+        "spender": "d57215d50aab63c9fb581eb7e31aa4af7c47f01b3521a9a5f2390b25cf443bf1"
+      },
+      "id": "d7-bnd-delegation-row-created-after-recent-block-refuse",
+      "line": 422,
+      "observation": "marked-spender-omits-inputs",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "6b629401fd3a0600a512fbd3bdff021b43c8cfcd7f790262ac54865f0fd57ea0:0",
+        "spender": "e25ce5c5e9a0dd5a51ef4dc4c043f9cff5c06331e37cb3430b7a8da3f5430b6a"
+      },
+      "id": "d8-m3-missing-stop-coin-tx-fails-closed-refuse",
+      "line": 485,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "observed": {
+          "hash": "717d9c760dc95b604a9500f01c47ab93f4ed5c63bd3b132b3b8cb730657b8086",
+          "height": 750011
+        },
+        "tip": [
+          750010,
+          "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823"
+        ]
+      },
+      "id": "d9-m1-canonical-observation-bracket-start-end-mismatch-refuse",
+      "line": 604,
+      "observation": "bracket-end-differs-from-tip",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "observed": {
+          "hash": "c44f8e0207b150e6d621eefb5d5247c43b2e152434b0c5bcffde1d6f0f42ab3e",
+          "height": 750010
+        },
+        "tip": [
+          750010,
+          "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823"
+        ]
+      },
+      "id": "d9-m1-canonical-observation-bracket-tip-mismatch-refuse",
+      "line": 605,
+      "observation": "bracket-start-differs-from-tip",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "observed": {
+          "hash": "c44f8e0207b150e6d621eefb5d5247c43b2e152434b0c5bcffde1d6f0f42ab3e",
+          "height": 750010
+        },
+        "tip": [
+          750010,
+          "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823"
+        ]
+      },
+      "id": "d9-m1-canonical-observation-bracket-tip-mismatch-refuse",
+      "line": 605,
+      "observation": "bracket-end-differs-from-tip",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d9-m3-single-use-self-contained-restart-commit-admit",
+      "line": 606,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d9-m3-commit-action-mismatch-from-reservation-refuse",
+      "line": 607,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d9-m3-single-use-auto-derived-use-txid-admit",
+      "line": 608,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+      "line": 653,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/steps/0/chain",
+      "suite": "security-conformance",
+      "verdict": "ADMIT"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+      "line": 653,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/steps/1/chain",
+      "suite": "security-conformance",
+      "verdict": "ADMIT"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+      "line": 653,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/steps/2/chain",
+      "suite": "security-conformance",
+      "verdict": "ADMIT"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+      "line": 653,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/steps/3/chain",
+      "suite": "security-conformance",
+      "verdict": "ADMIT"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+      "line": 653,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/steps/5/chain",
+      "suite": "security-conformance",
+      "verdict": "ADMIT"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d10-l1-bearer-reorged-anchor-and-missing-target-refuse",
+      "line": 719,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/steps/3/chain",
+      "suite": "security-conformance",
+      "verdict": "ADMIT"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "959f7ad1a7e118ad1d6b7ea78723846e8e060fb83f76a276f6d8d2efbc24a824:0",
+        "spender": "7b12820da6467bbad788794b6100aa6fb163b7338a7a90278848bc09d687baf5"
+      },
+      "id": "d10-l1-federation-ward-missing-origin-bundle-refuse",
+      "line": 737,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d11-0x13-delay-window-exact-minus1-refuse",
+      "line": 749,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "205223e4709635df05472d0aed1a01c5cb309b289c7b3b4fddc07bf32196bf87"
+      },
+      "id": "d11-0x13-awaiting-activation-refuse-binding-invalid",
+      "line": 750,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d11-0x13-assert-superseded-b1-refuse",
+      "line": 751,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "a6449f0a7ddbcdc48817775c80e0c8219fcb36821da069c81fa20732e492b376"
+      },
+      "id": "d11-0x13-phase3-0x10-cancel-assert-b2-refuse",
+      "line": 754,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "d536e9d581ee4059e5f10c7a90a285280e3e0efa6444d4039c5e075043e1aaba"
+      },
+      "id": "d11-0x13-preimage-withheld-incomplete",
+      "line": 766,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "9757007ffedb41de1b7c8f4451fad12eec65ee02c9b14c43c677ed8f8ce57c52"
+      },
+      "id": "d11-0x13-invalid-preimage-rejected-b1-survives",
+      "line": 767,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d11-0x13-first-error-height-inside-window-incomplete",
+      "line": 771,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d11-0x13-resolve-name-at-h13-without-origin-incomplete",
+      "line": 773,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d11-p01-verify-assent-superseded-b1-refuse-binding-invalid",
+      "line": 774,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "49fe22160e88af3cde4184be18e97de5ff316f3e53e5ce2a44876355d54cd3d4"
+      },
+      "id": "d11-bnd-b2-step3-exact-expiry-gap-refuse",
+      "line": 889,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d11-bnd-0x13-at-exact-eval-h-pending-recovery-forbidden",
+      "line": 890,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "5e44c3382a50f86e3308fa3e4ea0636411fbf85b07968ea522934f0a6d6e7483"
+      },
+      "id": "d12-h1-post-step3-b2-corrupted-refuse",
+      "line": 931,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d12-h5-assent-mempool-role-rotation-without-rbh-refuse",
+      "line": 940,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d12-mut-rebound-pin-superseded-b1-cred-refuse",
+      "line": 943,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "a4262510e12215d434e6bace496435d8accc483feb66a7e376846a8663c5285f"
+      },
+      "id": "d12-mut-0x13-collect-malformed-slnk-frame-invalid",
+      "line": 944,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d12-mut-0x13-automaton-step-cap-incomplete",
+      "line": 945,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "77477486c6e95588e7c003c258b64c2967652cb8177ac43411c841e86ba5c151"
+      },
+      "id": "d12-mut-0x13-unknown-preimage-past-35000-stalled-incomplete",
+      "line": 946,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7ce2e14cf3df28456a37de58a7ae7b6709dcb6d1e1e4e0cb4ea15fdd432e451d"
+      },
+      "id": "d12-mut-active-binding-truncated-history-incomplete",
+      "line": 947,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "3ea51a45babb9cd7a1f3dda6491a1daa3db8d4e51893bc89060d42ab1373bf43"
+      },
+      "id": "d12-mut-b2-step3-post-activation-exact-expiry-refuse",
+      "line": 948,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "fa3f3a30029956b397e98e24226d129370f1e41dd1789eb6751d6cb9981f18cf"
+      },
+      "id": "d13-blk3-unknown-preimage-late-0x10-at-h13-plus-mind-incomplete",
+      "line": 988,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "0ba17243d81247b03be8f93eddc3adb0a54dddd9cda5e2863dd01318d91d4012"
+      },
+      "id": "d13-h1c-b2-history-truncated-at-exact-deadline-incomplete",
+      "line": 1011,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "0ba17243d81247b03be8f93eddc3adb0a54dddd9cda5e2863dd01318d91d4012"
+      },
+      "id": "d13-mk-b2-history-truncated-at-h13-incomplete",
+      "line": 1012,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "520acafcb0b4b451ada3d6801b0d14655b63c7cbe88bdb5c108a32e666bd5d33:0",
+        "spender": "3fe31dd9e18418ed5efc4724a1f040b1414566ba92cdef25a3aae8f089b307de"
+      },
+      "id": "d13-h8-delegation-missing-row-cre-tx-fail-closed",
+      "line": 1021,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "acd6d214a15d97a53f1e704c0f03b1fa87c0a3b36c03f38948d112bc9f7e6c10"
+      },
+      "id": "d13-mk-rebound-pin-at-exact-h13-boundary-refuse",
+      "line": 1037,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "3fdf287abb4f96d45953f7da45db9726a48305fb63aaf11ee17d31726db869b7"
+      },
+      "id": "d13-mk-unknown-preimage-0x13-before-deadline-incomplete",
+      "line": 1041,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "acd6d214a15d97a53f1e704c0f03b1fa87c0a3b36c03f38948d112bc9f7e6c10"
+      },
+      "id": "d13-mk-termination-guardian-approvals-for-autonomous-origin-refuse",
+      "line": 1058,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "2a4354cabc2feead8da6490cf7e14ad4105b755d320558717066173026becdba"
+      },
+      "id": "d14-b10-0x0c-candidate-name-history-missing-incomplete",
+      "line": 1146,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "15b0cde972b38de3de6d35e804f3a57e2f240d8c12074e98760e03216e05ecf7"
+      },
+      "id": "d14-b09-indexed-events-excludes-exact-first-error-height",
+      "line": 1149,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "abb2fde84d1b7e59b9c703c21e8d908eb824cce0f0d026a7862d68dbce625f55"
+      },
+      "id": "d14-b09-second-0x13-during-unknown-preimage-stalls-immediately",
+      "line": 1150,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "160e8f7002cc6d399b8c3d94589e7a6b691767108c0f5655680c3012e3bd14cf"
+      },
+      "id": "d14-m05-unknown-preimage-delay-exact-35000-stalls",
+      "line": 1152,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "a2752407201208d550f3a8d873e459998bfdd6da9391b55576555d749f2c8ddd"
+      },
+      "id": "d14-b10-assent-origin-party-name-mismatch-refuse",
+      "line": 1156,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "d139932236bca292c2168b5a30e6c3fb3b6c28eeb806bc8f8630942807fea099"
+      },
+      "id": "d17-dec2-0x13-forged-b2-shown-refuses-no-rollback",
+      "line": 1394,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "d139932236bca292c2168b5a30e6c3fb3b6c28eeb806bc8f8630942807fea099"
+      },
+      "id": "d17-dec2-0x13-forged-b2-hidden-refuses-no-rollback",
+      "line": 1395,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d17-mut-witness-w-empty-inputs-refuse",
+      "line": 1487,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d17-mut-witness-w-short-witness-refuse",
+      "line": 1488,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d17-mut-witness-w-missing-prev-spk-refuse",
+      "line": 1489,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d17-mut-witness-w-non-segwit-v0-spk-refuse",
+      "line": 1490,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d17-mut-witness-w-p2wsh-sha256-mismatch-refuse",
+      "line": 1491,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d17-mut-witness-w-bad-der-0x30-refuse",
+      "line": 1492,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d17-mut-witness-w-no-sig-in-wit-refuse",
+      "line": 1493,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "2249fc16038775969a35075aedea42755972bcab3018b3bc2d833ab84985949f"
+      },
+      "id": "d17-mut-b2-unknown-spk-incomplete-refuse",
+      "line": 1552,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "4c69d53ff559c103ab8fbc1c0ecd651f0ac53574e34ea2db126cddbd61b8d675"
+      },
+      "id": "d17-mut-automaton-steps-exhausted-refuse",
+      "line": 1558,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "d2d4ebebee9a6b19187aecef5196da4abed96470e65265954d0d4ddf07eb9274"
+      },
+      "id": "d17-mut-0x10-cancel-rebind-rec-spent-before-b1",
+      "line": 1560,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "73d2e450f06e0fa21bcb6bc91c523fd7a934bcfbfd4c1b9453b89cc85e095e5d:0",
+        "spender": "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5"
+      },
+      "id": "d17-mut-contract-seal-missing-tx-refuse",
+      "line": 1654,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "block_time": 1795218989,
+        "contract_field": "contract",
+        "issued_at": 1795217200,
+        "seal_txid": "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5"
+      },
+      "id": "d18-dec7b-historical-assent-within-block-time-slack-admit",
+      "line": 1721,
+      "observation": "contract-seal-mtp-after-assent-issued-at",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "ADMIT"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "block_time": 1795218980,
+        "contract_field": "contract",
+        "issued_at": 1795217201,
+        "seal_txid": "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5"
+      },
+      "id": "d18-dec7b-historical-assent-over-block-time-slack-refuse",
+      "line": 1722,
+      "observation": "contract-seal-mtp-after-assent-issued-at",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "3ffbb92ebd7452a1b80e78942831a4bc7216eac9920844c4ef9f1ef946ca728a"
+      },
+      "id": "d18-dec2-0x13-withheld-b2-matured-blocks-b2-to-b3",
+      "line": 1728,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d18-dec4-missing-funding-prevout-height-refuse",
+      "line": 1739,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d19-mc1-recovery-burns-unsettled-single-use",
+      "line": 1858,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "representation",
+      "details": {
+        "txid": "5c2297b0a22c0c7f3bd4612e28be995c7176e99305a6748fc46e5948c4ae0f50"
+      },
+      "id": "d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse",
+      "line": 1887,
+      "observation": "bare-opreturn-on-confirmed-tx",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1",
+        "spender": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+      },
+      "id": "d19-mc2-su-recovery-boundary-eq",
+      "line": 1923,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "4aba5375e6083184690e987ba3ddbed541406685842980eda68307543f065fa2"
+      },
+      "id": "d19-mc3-b2inv-idx0-expiry-guard-incomplete",
+      "line": 1988,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "fd5400bcb522c8b022f18cf19a279d98a7b269188220a2e9d7df117179be7c0e"
+      },
+      "id": "d19-mc3-s3-post-mat-custody-broken-refuse",
+      "line": 1992,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "2362c9318aab90002b9201865c538409ff40c60493a09b155e97041441f49c44"
+      },
+      "id": "d19-mc3-s3-non-owner-authored-activation-refuse",
+      "line": 1993,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "afe52237cef26e4128893bdf2e624775505933962eb0a0cf1824ceee9a08af75"
+      },
+      "id": "d19-mc3-s3-truncated-at-act-height-step-budget",
+      "line": 1994,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "de345fb9afb6fe3ce643e60e566aa114980d7a57ea339927b9ffe4be03ff4d07"
+      },
+      "id": "d19-mc3-s3-post-mat-expired-gap-refuse",
+      "line": 1995,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "9f838fc84d3033ee6c4e0849b168844dc00dcd8a00d08ef342de4a80fa231278:0",
+        "spender": "9b8acc384e0a6913f62bdcff7902d3632c543d0b81d7c6a9a800a5439e67d578"
+      },
+      "id": "d19-mc3-origin-anchor-bad-witness-w-refuse",
+      "line": 1996,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7f6484eeb0a25173e86b756987b91dd0acc2863b0aaca97348398dc497721ad9"
+      },
+      "id": "d19-mc3-promote-rec-bad-origin-id-refuse",
+      "line": 2006,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "5d83de60f1445b3084285617e613c953e52dfaf10a285633f50c4445f96b3686"
+      },
+      "id": "d19-mc3-promote-rec-bad-network-refuse",
+      "line": 2007,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "17800781c85a29b7b5201c45e0a6407bd23addc670df7397a5bece5f68283bfb"
+      },
+      "id": "d19-mc3-promote-rec-bad-genesis-refuse",
+      "line": 2008,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "330c2610156f04e1d0cd35a03afcfade017339896977dab48bbd4e0cd1237afa"
+      },
+      "id": "d19-mc3-promote-rec-bad-supersedes-refuse",
+      "line": 2009,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "42184979babd99dc049295ef4c9416d3b9de35cf212f9c3d1186745d72742574"
+      },
+      "id": "d19-mc3-promote-rec-bad-next-vout-refuse",
+      "line": 2010,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "b6f664b23246cf4c8812188574cb52d558440d5a665a15d0abf8bbbea7058386"
+      },
+      "id": "d19-mc3-promote-rec-bad-next-pol-refuse",
+      "line": 2011,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7799509d811e76c231c75b66dc3f9253b3306c3c65326927a0de81c26a33450f"
+      },
+      "id": "d19-mc3-promote-rec-missing-name-incomplete",
+      "line": 2012,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "85f8b2819d2f9bc762b72f75b0bf9c9a8045aecee6dea26e8d428d54b2c3cf28:2",
+        "spender": "f5db47c8ebb89135ef7087e1aa47446e90a2b3f40d3df885a889d1dc807faec6"
+      },
+      "id": "d19-mc3-idx-active-fwd-0x15-incomplete",
+      "line": 2015,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "4d990d7980f6cd64a15ebd45093b3d86fabc078f8e0c2721fe27c7027b3e700f"
+      },
+      "id": "d19-mc3-idx-active-fwd-0x15-incomplete",
+      "line": 2015,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "3a475ae598d6316a41da48d09f98fdad030ff72f80ebf10c66e55a3612aa12f9"
+      },
+      "id": "d19-mc3-v13-seen-binding-regs-exact-cap-rejected",
+      "line": 2017,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "7b35e937251607115f2d832988eae088f3ca07b06856c516f7e26fd8445bec9d"
+      },
+      "id": "d19-mc3-v13-seen-binding-regs-exact-cap-rejected",
+      "line": 2017,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "scope",
+      "details": {},
+      "id": "d19-mc3-v13-u13-version2-rejected",
+      "line": 2022,
+      "observation": "malformed-chain-optout-on-positive-case",
+      "path": "",
+      "suite": "security-conformance",
+      "verdict": "ADMIT_AUTONOMOUS"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "6b2978a9c7111ef6383b3d689c4343fd50d99efba3f21dfd952dda9b2c528b02"
+      },
+      "id": "d19-mc3-v13-b1-custody-broken-rejected",
+      "line": 2023,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "44b9f8da3454c206b25a8db787b9f8259e5782ae73ab28967aa4163e9e163121:2",
+        "spender": "5ceb009cf57307e2e758184bc00f1656102de99fdf60124925b2ecfd15d07aec"
+      },
+      "id": "d19-mc3-apply-0x10-rec-incomplete-refuse",
+      "line": 2027,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "e104a5ca76a31ab972fd5a174bbb81ae1aaa48c14f231a358e668f9cacb46cc8"
+      },
+      "id": "d19-mc3-apply-0x10-rec-incomplete-refuse",
+      "line": 2027,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "50edb9102d6505f9d030f65ef45b5be500b85a0f5751f4929f255e3a7e0bf8dd"
+      },
+      "id": "d19-mc3-apply-0x10-reb-b1-incomplete-refuse",
+      "line": 2029,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "e9f0147787fdbf53165e3c4dcade36cd9a1c540468016c5df299b8ae7aea0a1b:2",
+        "spender": "42259445251a3b53bb5952cb0ab5e6b31858f0902a1bc12c83d1f62763da5a51"
+      },
+      "id": "d19-mc3-pending-rec-b1-truncated-at-win-end-incomplete",
+      "line": 2034,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "5f785bbfc7c6374105232206b5a71926a9aded24a210e436b8d41d4384d42bdc"
+      },
+      "id": "d19-mc3-pending-rec-b1-truncated-at-win-end-incomplete",
+      "line": 2034,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "760e312612fa0f4e950c84954b83a84cb07872588b399b107c61020ffd788b3e:2",
+        "spender": "7f20c740de2a9df13ad2bd70adf1e2851f9f56e4acd4341ecbbf6d72296fb7b9"
+      },
+      "id": "d19-mc3-pending-rec-unavail-exact-win-end-incomplete",
+      "line": 2035,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "62cac385e15e6a8bf0a8c1799d437e2e4e301386b5fd8b8186d3a1c5d803fd9b"
+      },
+      "id": "d19-mc3-pending-rec-unavail-exact-win-end-incomplete",
+      "line": 2035,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "232e0076ba6fc8c52c356a3de019937d79715f12903022a4222b875bc5d09013"
+      },
+      "id": "d19-mc3-loop-unavail-exact-curh-and-nexth-incomplete",
+      "line": 2039,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "5c4f758074a7272869087c1b226c65226a38f34526fc04475b996409b0ed4709"
+      },
+      "id": "d19-mc3-0x13-blocked-by-same-height-fwd-0x15-incomplete",
+      "line": 2040,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "c44aa1e2d5e101cbc89b0295ca9cc40b53aa0a6b1a61d3a31fa0e7cfc9b18f48"
+      },
+      "id": "d19-mc3-cand-fin-bad-origin-id-refuse",
+      "line": 2041,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "f20ebdf646196c7cd67bb62b34e66ee3e1bae3b95f5d76512f3343d8b2a9d9f2"
+      },
+      "id": "d19-mc3-cand-fin-bad-network-refuse",
+      "line": 2042,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "b7dcb665953b3b049526d66dfe1d2cbbe943201525ee3547760e9e3a9907c657"
+      },
+      "id": "d19-mc3-cand-fin-bad-genesis-refuse",
+      "line": 2043,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "6e9b99b0ddb648a85c78d9d6ecf5009938476da2f2033715e47ebc95816a42ce"
+      },
+      "id": "d19-mc3-cand-fin-bad-supersedes-refuse",
+      "line": 2044,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "55034d22c23c2e27d64062052ad44a2064727341c525a8e5c217b0bce4c585c5"
+      },
+      "id": "d19-mc3-cand-fin-bad-seq-refuse",
+      "line": 2045,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "3c089741e7294f068252fa572790ba9eefac238b21cca00d086732c655277d5b"
+      },
+      "id": "d19-mc3-cand-fin-bad-name-refuse",
+      "line": 2046,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "93ae0018395b6833cdb18c62d117e8072722aa7a1e1509a95c59e78b341bfbe3"
+      },
+      "id": "d19-mc3-cand-fin-bad-registration-refuse",
+      "line": 2047,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "d1097d65fa083090a38318d9303fc6f84fc383eecf48403d910c1f2eb5f7ab2f"
+      },
+      "id": "d19-mc3-cand-fin-bad-delay-refuse",
+      "line": 2048,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "eb7333cf61e77b24c8e037deceb39314d255e4cda06e840efd66d617b770c10f"
+      },
+      "id": "d19-mc3-cand-fin-bad-consent-refuse",
+      "line": 2049,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "83b80aba91b56d948037449930c332940dd4dbc223b92cf27675fb70cec20239:0",
+        "spender": "743c3f5deb6b2d85f8f4e1301f1b49146ec725cee560b23023724bc3b886cd54"
+      },
+      "id": "d19-mc3-cand-fin-bad-owner-policy-refuse",
+      "line": 2050,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "83b80aba91b56d948037449930c332940dd4dbc223b92cf27675fb70cec20239"
+      },
+      "id": "d19-mc3-cand-fin-bad-owner-policy-refuse",
+      "line": 2050,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "9dc35d34be9ac20f692c99bb3c89685d7df4029a5f1f2b5e1ef3370d502a972a"
+      },
+      "id": "d19-mc3-awaiting-activation-unresolved-in-automaton-refuse",
+      "line": 2051,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "e29f1d2e2a9d721d54bebbc195f4d7cd63fdb73cfc9da0d01cf51b94d6cea534:1",
+        "spender": "4d2324cb2b04226c6288be377f85a46821436cab8fab3b128b94a3892b64af1c"
+      },
+      "id": "d19-mc5-pred-hop-eol-no-handover-pol-refuse",
+      "line": 2169,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "heights": [
+          749400,
+          749000
+        ],
+        "parent": "9b61a089214fdb5ed079b65731aafafc91664148652d20cb66d2da214121a8f3",
+        "spender": "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5"
+      },
+      "id": "d19-mc6-term-0x08-seal-tx-bad-witness-w-refuse",
+      "line": 2274,
+      "observation": "spender-before-parent",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "reverse-link",
+      "details": {
+        "marker": null,
+        "outpoint": "9b61a089214fdb5ed079b65731aafafc91664148652d20cb66d2da214121a8f3:0",
+        "spender": "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5"
+      },
+      "id": "d19-mc6-term-0x08-seal-tx-bad-witness-w-refuse",
+      "line": 2274,
+      "observation": "confirmed-spend-missing-or-wrong-output-marker",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "73d2e450f06e0fa21bcb6bc91c523fd7a934bcfbfd4c1b9453b89cc85e095e5d:0",
+        "spender": "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5"
+      },
+      "id": "d19-mc6-term-0x08-seal-tx-bad-witness-w-refuse",
+      "line": 2274,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5:0",
+        "spender": "99bb22c117edd99040f3d8456d123f89f942749091ab40f56da5b1c614025d14"
+      },
+      "id": "d19-mc6-term-0x08-input-not-spending-seal-refuse",
+      "line": 2277,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "reverse-link",
+      "details": {
+        "marker": null,
+        "outpoint": "360fed78de2878dd463617ea8508740fe8b253e46c35f5e48700727bc2531387:0",
+        "spender": "b98513803c0f37d0204bcfdc68e1e1a638d425970fa91d907c464a3fe107ffa3"
+      },
+      "id": "d19-mc6-cfw-fw-anchor-bad-witness-w-refuse",
+      "line": 2305,
+      "observation": "confirmed-spend-missing-or-wrong-output-marker",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "reverse-link",
+      "details": {
+        "marker": null,
+        "outpoint": "c93a81ba353270b62161fe266413c3775c0d7677ac7994e8dc2df8c7b2ffaa8c:0",
+        "spender": "0eee30d5c01a9af81e1ba7b95ee1996033849e8fb3fd41616a4f3aec9bf712ec"
+      },
+      "id": "d19-mc6-cfw-contract-anchor-bad-witness-w-refuse",
+      "line": 2308,
+      "observation": "confirmed-spend-missing-or-wrong-output-marker",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d19-mc6-ial-seal-tx-absent-refuse",
+      "line": 2338,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0",
+        "spender": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf"
+      },
+      "id": "d19-mc6-ial-seal-funding-same-height-refuse",
+      "line": 2339,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "806239bd4e8b6a4342e4357b3edda1217b76fda099ee98ece674f1417c6687c2"
+      },
+      "id": "d20-fix05-0x10-denied-while-awaiting-activation-refuse",
+      "line": 2410,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "height": 749900,
+        "txid": "b5ba1a49210a39ace7bf4d5ff1c391e748effd0fffabc21d4d6946e4ef830e98"
+      },
+      "id": "d20-fix32-missing-blocks-hash-on-status-seal-spend-refuse",
+      "line": 2421,
+      "observation": "confirmed-height-not-in-active-map",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "9f02735a2316eb8f08ef0fa7eff6a38d0438ffb790bf604f6336afc74f7463a9"
+      },
+      "id": "d21-fix14-awaiting-activation-b2-grant-origin-gate-refuse",
+      "line": 2503,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "incomplete-evidence",
+      "details": {
+        "outpoint": "94ee77ecf76524d62560c2173380566713da7104d77a38c7c02db12ccafff9bd:0",
+        "spender": "959f7ad1a7e118ad1d6b7ea78723846e8e060fb83f76a276f6d8d2efbc24a824"
+      },
+      "id": "d21-fix22-guardianship-missing-vacant-utxo-incomplete-refuse",
+      "line": 2507,
+      "observation": "marked-spender-not-in-tx-table",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "9f838fc84d3033ee6c4e0849b168844dc00dcd8a00d08ef342de4a80fa231278:0",
+        "spender": "9b8acc384e0a6913f62bdcff7902d3632c543d0b81d7c6a9a800a5439e67d578"
+      },
+      "id": "d21-fix28-orig-anchor-non-w-refuse",
+      "line": 2597,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "9f838fc84d3033ee6c4e0849b168844dc00dcd8a00d08ef342de4a80fa231278:0",
+        "spender": "9b8acc384e0a6913f62bdcff7902d3632c543d0b81d7c6a9a800a5439e67d578"
+      },
+      "id": "d21-fix28-orig-hist-anchor-non-w-refuse",
+      "line": 2598,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "e475111177cd0611134857edcb4677add44f179b70522eaa9baf2a131ed2af25:0",
+        "spender": "158a31c0fba643431c67563eba292c5a095ac4a02f7cfc8bf5676a8d05bfb086"
+      },
+      "id": "d21-fix28-orig-bseal-tx-non-w-refuse",
+      "line": 2601,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "e01609437b0ff2e5c080cf735d796ae36d726dd22d30fe41c411cee3e2a32b92:0",
+        "spender": "5ba988437a3cec55395dbc134cdc3a41be7b6f3ae933639457bae3cbcb33ddca"
+      },
+      "id": "d21-fix28-orig-sseal-non-w-refuse",
+      "line": 2606,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "23d5aabc444aaccad2164e9239f57cd79688faedfe089753860a6bfb10697cc9"
+      },
+      "id": "d21-fix28-bnd-orig-auto-exact-expiry-gap-refuse",
+      "line": 2640,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "23d5aabc444aaccad2164e9239f57cd79688faedfe089753860a6bfb10697cc9"
+      },
+      "id": "d21-fix28-bnd-orig-auto-exact-expiry-tip-refuse",
+      "line": 2641,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "23d5aabc444aaccad2164e9239f57cd79688faedfe089753860a6bfb10697cc9"
+      },
+      "id": "d21-fix28-orig-auto-history-truncated-refuse",
+      "line": 2642,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "23d5aabc444aaccad2164e9239f57cd79688faedfe089753860a6bfb10697cc9"
+      },
+      "id": "d21-fix28-orig-auto-conflicting-link-origin-refuse",
+      "line": 2643,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "input_count": 1,
+        "registration": "23d5aabc444aaccad2164e9239f57cd79688faedfe089753860a6bfb10697cc9"
+      },
+      "id": "d21-fix28-orig-auto-non-owner-last-upd-refuse",
+      "line": 2644,
+      "observation": "self-funded-without-matching-name-new",
+      "path": "/chain",
+      "suite": "security-conformance",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "d57215d50aab63c9fb581eb7e31aa4af7c47f01b3521a9a5f2390b25cf443bf1:0",
+        "spender": "3fc65c4ae7c9919c275f51f490ba9c66f0135473309ba925a5993a5d910fcb47"
+      },
+      "id": "GRANT_ROW_INVALID",
+      "line": 29528,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "refusal-coverage-matrix",
+      "verdict": "REFUSE"
+    },
+    {
+      "classification": "contradiction",
+      "details": {
+        "outpoint": "5ba988437a3cec55395dbc134cdc3a41be7b6f3ae933639457bae3cbcb33ddca:0",
+        "spender": "b95481e8fdb46d3447ce114c5ab7a8be8113b2d5493518eec498b8c6872d6454"
+      },
+      "id": "ORIGIN_STATUS_INCOMPLETE",
+      "line": 62012,
+      "observation": "marked-spender-input-list-does-not-spend-output",
+      "path": "/chain",
+      "suite": "refusal-coverage-matrix",
+      "verdict": "REFUSE"
+    }
+  ],
+  "optouts": 10,
+  "scope": "Stored full snapshots in case inputs and traces. Each appearance counts, including nested journal steps. Bare opreturn_hex is disallowed on positives. A missing tx or input list in a sparse view is separately classified from contradictory listed inputs. This scan does not replay patches, reconstruct transaction scripts from serialized transactions, check private evidence, or verify signatures. MTP/assent checks use supplied times and explicit pairings."
+}
