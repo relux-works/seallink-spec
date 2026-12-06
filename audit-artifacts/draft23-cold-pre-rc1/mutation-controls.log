@@ -1,0 +1,50 @@
+Enumerated 5220 mutation sites [target=all, mode=all]:
+  * tools/nc_rpc_adapter.py      | boundary       : 63
+  * tools/nc_rpc_adapter.py      | logic          : 76
+  * tools/nc_rpc_adapter.py      | refusal-return : 39
+  * tools/seallink_ref.py        | boundary       : 322
+  * tools/seallink_ref.py        | logic          : 249
+  * tools/seallink_ref.py        | refusal-return : 504
+  * tools/seallink_ref.py        | wrong-code     : 186
+  * tools/seallink_verifier.py   | boundary       : 423
+  * tools/seallink_verifier.py   | logic          : 1050
+  * tools/seallink_verifier.py   | refusal-return : 1410
+  * tools/seallink_verifier.py   | wrong-code     : 898
+ERROR: conformance/floor.json: unknown top-level keys ['audit_unknown_top']
+ERROR: conformance/floor.json: unknown top-level keys ['audit_unknown_top']
+FAILED with 1 error(s).
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, verifier meta-mutations skipped (--vectors-only), 18968 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ERROR: conformance/floor.json: top-level must be a JSON object
+[
+  {
+    "entrypoint": "execute_traces_and_matrix",
+    "errors": [],
+    "ret": [
+      27,
+      5,
+      0
+    ],
+    "calls": {
+      "check_disjoint_ranges_r86": 5,
+      "check_whole_parent_budget_r85": 5
+    }
+  },
+  {
+    "entrypoint": "verify_all_vectors",
+    "errors": [],
+    "ret": [
+      85,
+      27,
+      5,
+      0
+    ],
+    "calls": {
+      "check_disjoint_ranges_r86": 7,
+      "check_whole_parent_budget_r85": 7,
+      "verify_envelope_record": 42,
+      "verify_unsigned_record": 25,
+      "walk_records": 9012
+    }
+  }
+]

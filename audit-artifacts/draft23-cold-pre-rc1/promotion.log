@@ -1,0 +1,80 @@
+v1.0.0-draft.23 default workflow draft policy | exit 0 | Draft tag v1.0.0-draft.23: non-draft RC/Final dual-implementation gate skipped (--skip-if-draft).
+v1.0.0-draft.23 checked supplied reference | 3261 rows | 214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2
+v1.0.0-draft.23 {"live_traces_sha256": "2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4", "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b", "normative_tree_sha256": "67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5", "vectors_tree_sha256": "602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d"}
+v1.0.0-draft.23 full dual-signature gate | exit 0 | OK: Non-draft RC/Final gate passed for v1.0.0-draft.23 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=dry-go@audit.invalid, rust=dry-rust@audit.invalid)
+v1.0.0-rc1 {"live_traces_sha256": "84179c3dec38c40e0fead9807fd3701531baf09ed0231342475a4b5d3d03a76e", "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b", "normative_tree_sha256": "0b81ae14bac42d2c8b3575df1d29600275ed255eddaf76a4c025ad46abec3444", "vectors_tree_sha256": "ffa6934ffdf44fffe702425a929aeacbeedc826e5ed6760f055104a447cd4ff5"}
+v1.0.0-rc1 signed local Git tag | exit 0 | Good "git" signature for dry-release@audit.invalid with ED25519 key SHA256:6Y3higgvRtZLbMlUV5aZeHgRfXjPfxuh5ZS6KcNlgEc
+v1.0.0-rc1 strict schema lint | exit 0 | PASS: 0 errors.
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, 10/10 verifier mutations killed, 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> $PROMOTION_TMP/rc.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2)
+PASS: 0 errors.
+v1.0.0-rc1 3261 rows 214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2
+v1.0.0-rc1 trace self-check | exit 0 | run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+v1.0.0-rc1 full dual-signature gate | exit 0 | OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=dry-go@audit.invalid, rust=dry-rust@audit.invalid)
+v1.0.0-rc.1 {"live_traces_sha256": "ce4d6149be0771f3554518bf3c623ae410194b402399db4f56882e0d5faa3c26", "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b", "normative_tree_sha256": "bcf5747407ed831c5c6cd18abeea2f72cefd182cb75834d947f60b43ea24f173", "vectors_tree_sha256": "e3b0c443e1291223d64a8b4113d3c7bcaa440ded3d505f136b5818704ea91b96"}
+v1.0.0-rc.1 signed local Git tag | exit 0 | Good "git" signature for dry-release@audit.invalid with ED25519 key SHA256:6Y3higgvRtZLbMlUV5aZeHgRfXjPfxuh5ZS6KcNlgEc
+v1.0.0-rc.1 full dual-signature gate | exit 0 | OK: Non-draft RC/Final gate passed for v1.0.0-rc.1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=dry-go@audit.invalid, rust=dry-rust@audit.invalid)
+v1.0.0 {"live_traces_sha256": "84179c3dec38c40e0fead9807fd3701531baf09ed0231342475a4b5d3d03a76e", "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b", "normative_tree_sha256": "83b3824470c3f5ecf9483f00e7e57d0122011d728c2dfe1826c5bda53197b844", "vectors_tree_sha256": "ffa6934ffdf44fffe702425a929aeacbeedc826e5ed6760f055104a447cd4ff5"}
+v1.0.0 signed local Git tag | exit 0 | Good "git" signature for dry-release@audit.invalid with ED25519 key SHA256:6Y3higgvRtZLbMlUV5aZeHgRfXjPfxuh5ZS6KcNlgEc
+v1.0.0 strict schema lint | exit 0 | PASS: 0 errors.
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, 10/10 verifier mutations killed, 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> $PROMOTION_TMP/final.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2)
+PASS: 0 errors.
+v1.0.0 3261 rows 214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2
+v1.0.0 trace self-check | exit 0 | run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+v1.0.0 full dual-signature gate | exit 0 | OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=dry-go@audit.invalid, rust=dry-rust@audit.invalid)
+RC=final | conformance/traces-regtest/SHA256SUMS | cc765dae50d87f27705ab23abad1fc24e91d23ad4ba67b7c3922d9042e8157ab
+RC=final | conformance/traces-regtest/observed-traces.json | 84179c3dec38c40e0fead9807fd3701531baf09ed0231342475a4b5d3d03a76e
+RC=final | vectors/constraints-and-schemas.json | 2553eb4b2ec33faa61b323f453967a756d4468f8f8d78844fa3b647bb6bf08e6
+RC=final | vectors/ledger-scripts-and-opreturn.json | fc5055cc61beeb0bcbfb71b8647530336ee403b1c8e46a88739affa0e07d7b20
+RC=final | vectors/refusal-coverage-matrix.json | 54af365fcbbd54c16ccc16ab79a740392854cb412b2d82ffe41912d2ceaee49a
+RC=final | vectors/security-conformance.json | 34d8b0379d9435c64deca4a2c037daaaf60d6e78fdfea54aa249b9f22a478393
+RC=final | vectors/trace-01-mail-offline-revoke.json | 0ce97f28c24efe88c4810167c42cd5aef35799817a56250616ad7157d1281ccb
+RC=final | vectors/trace-02-guardian-succession-assent.json | c448bdbbc14852d9bef0262ee1f30127b372e9f1e089074852b65b3072478326
+RC=final | vectors/trace-03-delegation-pool-single-use.json | 793f544fba091a2bcde65819fb2b60c995b4a09cf43bbbbfe05ee0d4288269a7
+RC=final | vectors/trace-04-agent-guardian-intake.json | ebe4a424ab58a611ee5eefea2258d5dbb228ba7ac1e943ca9fd2aa887b0985f6
+RC=final | vectors/wire-jcs-and-hashes.json | 4148a32c86dcef1a016e650cffa074f778d27e9baaa602de5e1de528e9470943
+one byte CONFORMANCE.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['CONFORMANCE.md']
+one byte OPEN-QUESTIONS.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['OPEN-QUESTIONS.md']
+one byte conformance/schemas/chainview.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['conformance/schemas/chainview.schema.json']
+one byte conformance/schemas/independent-verification.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['conformance/schemas/independent-verification.schema.json']
+one byte profiles/PROFILE-agent-v1.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-agent-v1.md']
+one byte profiles/PROFILE-artifact-v1.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-artifact-v1.md']
+one byte profiles/PROFILE-mail-v1.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-mail-v1.md']
+one byte registry/actions.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/actions.json']
+one byte registry/artifact-schemes.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/artifact-schemes.json']
+one byte registry/constraints.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/constraints.json']
+one byte registry/crypto-algorithms.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/crypto-algorithms.json']
+one byte registry/key-roles.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/key-roles.json']
+one byte registry/locator-schemes.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/locator-schemes.json']
+one byte registry/object-types.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/object-types.json']
+one byte registry/opreturn-actions.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/opreturn-actions.json']
+one byte registry/refusal-codes.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/refusal-codes.json']
+one byte registry/service-types.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/service-types.json']
+one byte schemas/card.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/card.schema.json']
+one byte schemas/common.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/common.schema.json']
+one byte schemas/contract.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/contract.schema.json']
+one byte schemas/credential.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/credential.schema.json']
+one byte schemas/grant.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/grant.schema.json']
+one byte schemas/guardian.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/guardian.schema.json']
+one byte schemas/invocation.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/invocation.schema.json']
+one byte schemas/log.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/log.schema.json']
+one byte schemas/manifest.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/manifest.schema.json']
+one byte schemas/name-value.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/name-value.schema.json']
+one byte schemas/origin.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/origin.schema.json']
+one byte schemas/profile-agent.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-agent.schema.json']
+one byte schemas/profile-artifact.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-artifact.schema.json']
+one byte schemas/profile-mail.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-mail.schema.json']
+one byte schemas/runner-contract.schema.json | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/runner-contract.schema.json']
+one byte spec/SPEC-00-architecture.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-00-architecture.md']
+one byte spec/SPEC-01-wire-and-crypto.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-01-wire-and-crypto.md']
+one byte spec/SPEC-02-ledger-and-names.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-02-ledger-and-names.md']
+one byte spec/SPEC-03-identity-and-custody.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-03-identity-and-custody.md']
+one byte spec/SPEC-04-origin-and-guardianship.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-04-origin-and-guardianship.md']
+one byte spec/SPEC-05-contracts-and-credentials.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-05-contracts-and-credentials.md']
+one byte spec/SPEC-06-grants-and-delegation.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-06-grants-and-delegation.md']
+one byte spec/SPEC-07-services-and-portability.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-07-services-and-portability.md']
+one byte vectors/RUNNERS.md | exit 1 | ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['vectors/RUNNERS.md']
+one byte conformance/traces-regtest/run_traces_regtest.py | exit 1 | AssertionError: RC->Final promotion forbids Python script changes in observed-traces.json: ['conformance/traces-regtest/run_traces_regtest.py']
+one byte tools/nc_rpc_adapter.py | exit 1 | AssertionError: RC->Final promotion forbids Python script changes in observed-traces.json: ['tools/nc_rpc_adapter.py']
+one byte tools/seallink_ref.py | exit 1 | AssertionError: RC->Final promotion forbids Python script changes in observed-traces.json: ['tools/seallink_ref.py']
+one byte tools/seallink_verifier.py | exit 1 | AssertionError: RC->Final promotion forbids Python script changes in observed-traces.json: ['tools/seallink_verifier.py']
+PASS: signed gates; RC1-to-final triple check; 11 byte-identical files; 41/41 normative and 4/4 Python negative controls.

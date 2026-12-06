@@ -1,0 +1,141 @@
+case	gate_exit	assertion	gate_diagnostic
+valid_distinct_keys	0	PASS	OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go@example.invalid, rust=rust@example.invalid)
+jsonschema_unavailable	1	PASS	ERROR: jsonschema/referencing packages are mandatory for independent-verification schema validation: No module named 'jsonschema'
+same_principal	1	PASS	ERROR: Go and Rust clean-room attestations MUST use distinct principals (both used 'go@example.invalid', D22-FIX-15)
+same_actual_key	1	PASS	ERROR: Go and Rust clean-room attestations MUST be signed by distinct SSH public keys (D23-FIX-16)
+go_signs_with_release_key	1	PASS	ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS
+overlapping_authorized_key_sets	1	PASS	ERROR: Go ('go@example.invalid') and Rust ('rust@example.invalid') implementer principals share an SSH public key in implementer-signers (D22-FIX-15)
+unused_release_key_in_implementer_policy	1	PASS	ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS
+asterisk	1	PASS	ERROR: OpenSSH wildcard/pattern character forbidden in conformance/implementer-signers at line 3
+question_mark	1	PASS	ERROR: OpenSSH wildcard/pattern character forbidden in conformance/implementer-signers at line 3
+negated_principal	1	PASS	ERROR: OpenSSH wildcard/pattern character forbidden in conformance/implementer-signers at line 3
+principal_list	1	PASS	ERROR: Invalid principal in conformance/implementer-signers at line 3: 'go@example.invalid,rust@example.invalid'
+cert_authority	1	PASS	ERROR: cert-authority forbidden in conformance/implementer-signers at line 3
+quoted_option	1	PASS	ERROR: Non-canonical entry in conformance/implementer-signers at line 3: expected 3 or 4 tokens (<principal> [namespaces="<ns>"] <keytype> <base64>), got 6
+non_ascii_space	1	PASS	ERROR: Non-ASCII byte forbidden in conformance/implementer-signers: 'ascii' codec can't decode byte 0xc2 in position 300: ordinal not in range(128)
+control_character	1	PASS	ERROR: Forbidden control character in conformance/implementer-signers at line 3
+trailing_comment	1	PASS	ERROR: Forbidden or malformed option token in conformance/implementer-signers at line 3: 'ssh-ed25519'
+missing:CONFORMANCE.md	1	PASS	ERROR: Expected regular file in normative corpus: CONFORMANCE.md
+symlink:CONFORMANCE.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: CONFORMANCE.md
+index100755:CONFORMANCE.md	1	PASS	ERROR: Pinned normative corpus entry 'CONFORMANCE.md' must have git mode 100644 (got '100755')
+missing:OPEN-QUESTIONS.md	1	PASS	ERROR: Expected regular file in normative corpus: OPEN-QUESTIONS.md
+symlink:OPEN-QUESTIONS.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: OPEN-QUESTIONS.md
+index100755:OPEN-QUESTIONS.md	1	PASS	ERROR: Pinned normative corpus entry 'OPEN-QUESTIONS.md' must have git mode 100644 (got '100755')
+missing:conformance/schemas/chainview.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: conformance/schemas/chainview.schema.json
+symlink:conformance/schemas/chainview.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: conformance/schemas/chainview.schema.json
+index100755:conformance/schemas/chainview.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'conformance/schemas/chainview.schema.json' must have git mode 100644 (got '100755')
+missing:conformance/schemas/independent-verification.schema.json	1	PASS	ERROR: Missing required schema file: /private<tmp>/sample/conformance/schemas/independent-verification.schema.json
+symlink:conformance/schemas/independent-verification.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: conformance/schemas/independent-verification.schema.json
+index100755:conformance/schemas/independent-verification.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'conformance/schemas/independent-verification.schema.json' must have git mode 100644 (got '100755')
+missing:profiles/PROFILE-agent-v1.md	1	PASS	ERROR: Expected regular file in normative corpus: profiles/PROFILE-agent-v1.md
+symlink:profiles/PROFILE-agent-v1.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: profiles/PROFILE-agent-v1.md
+index100755:profiles/PROFILE-agent-v1.md	1	PASS	ERROR: Pinned normative corpus entry 'profiles/PROFILE-agent-v1.md' must have git mode 100644 (got '100755')
+missing:profiles/PROFILE-artifact-v1.md	1	PASS	ERROR: Expected regular file in normative corpus: profiles/PROFILE-artifact-v1.md
+symlink:profiles/PROFILE-artifact-v1.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: profiles/PROFILE-artifact-v1.md
+index100755:profiles/PROFILE-artifact-v1.md	1	PASS	ERROR: Pinned normative corpus entry 'profiles/PROFILE-artifact-v1.md' must have git mode 100644 (got '100755')
+missing:profiles/PROFILE-mail-v1.md	1	PASS	ERROR: Expected regular file in normative corpus: profiles/PROFILE-mail-v1.md
+symlink:profiles/PROFILE-mail-v1.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: profiles/PROFILE-mail-v1.md
+index100755:profiles/PROFILE-mail-v1.md	1	PASS	ERROR: Pinned normative corpus entry 'profiles/PROFILE-mail-v1.md' must have git mode 100644 (got '100755')
+missing:registry/actions.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/actions.json
+symlink:registry/actions.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/actions.json
+index100755:registry/actions.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/actions.json' must have git mode 100644 (got '100755')
+missing:registry/artifact-schemes.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/artifact-schemes.json
+symlink:registry/artifact-schemes.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/artifact-schemes.json
+index100755:registry/artifact-schemes.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/artifact-schemes.json' must have git mode 100644 (got '100755')
+missing:registry/constraints.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/constraints.json
+symlink:registry/constraints.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/constraints.json
+index100755:registry/constraints.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/constraints.json' must have git mode 100644 (got '100755')
+missing:registry/crypto-algorithms.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/crypto-algorithms.json
+symlink:registry/crypto-algorithms.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/crypto-algorithms.json
+index100755:registry/crypto-algorithms.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/crypto-algorithms.json' must have git mode 100644 (got '100755')
+missing:registry/key-roles.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/key-roles.json
+symlink:registry/key-roles.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/key-roles.json
+index100755:registry/key-roles.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/key-roles.json' must have git mode 100644 (got '100755')
+missing:registry/locator-schemes.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/locator-schemes.json
+symlink:registry/locator-schemes.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/locator-schemes.json
+index100755:registry/locator-schemes.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/locator-schemes.json' must have git mode 100644 (got '100755')
+missing:registry/object-types.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/object-types.json
+symlink:registry/object-types.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/object-types.json
+index100755:registry/object-types.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/object-types.json' must have git mode 100644 (got '100755')
+missing:registry/opreturn-actions.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/opreturn-actions.json
+symlink:registry/opreturn-actions.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/opreturn-actions.json
+index100755:registry/opreturn-actions.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/opreturn-actions.json' must have git mode 100644 (got '100755')
+missing:registry/refusal-codes.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/refusal-codes.json
+symlink:registry/refusal-codes.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/refusal-codes.json
+index100755:registry/refusal-codes.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/refusal-codes.json' must have git mode 100644 (got '100755')
+missing:registry/service-types.json	1	PASS	ERROR: Expected regular file in normative corpus: registry/service-types.json
+symlink:registry/service-types.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: registry/service-types.json
+index100755:registry/service-types.json	1	PASS	ERROR: Pinned normative corpus entry 'registry/service-types.json' must have git mode 100644 (got '100755')
+missing:schemas/card.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/card.schema.json
+symlink:schemas/card.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/card.schema.json
+index100755:schemas/card.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/card.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/common.schema.json	1	PASS	ERROR: Unresolvable: https://seallink.org/releases/v1.0.0-rc1/schemas/common.schema.json#/$defs/Hex64
+symlink:schemas/common.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/common.schema.json
+index100755:schemas/common.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/common.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/contract.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/contract.schema.json
+symlink:schemas/contract.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/contract.schema.json
+index100755:schemas/contract.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/contract.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/credential.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/credential.schema.json
+symlink:schemas/credential.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/credential.schema.json
+index100755:schemas/credential.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/credential.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/grant.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/grant.schema.json
+symlink:schemas/grant.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/grant.schema.json
+index100755:schemas/grant.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/grant.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/guardian.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/guardian.schema.json
+symlink:schemas/guardian.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/guardian.schema.json
+index100755:schemas/guardian.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/guardian.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/invocation.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/invocation.schema.json
+symlink:schemas/invocation.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/invocation.schema.json
+index100755:schemas/invocation.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/invocation.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/log.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/log.schema.json
+symlink:schemas/log.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/log.schema.json
+index100755:schemas/log.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/log.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/manifest.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/manifest.schema.json
+symlink:schemas/manifest.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/manifest.schema.json
+index100755:schemas/manifest.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/manifest.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/name-value.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/name-value.schema.json
+symlink:schemas/name-value.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/name-value.schema.json
+index100755:schemas/name-value.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/name-value.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/origin.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/origin.schema.json
+symlink:schemas/origin.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/origin.schema.json
+index100755:schemas/origin.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/origin.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/profile-agent.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/profile-agent.schema.json
+symlink:schemas/profile-agent.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/profile-agent.schema.json
+index100755:schemas/profile-agent.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/profile-agent.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/profile-artifact.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/profile-artifact.schema.json
+symlink:schemas/profile-artifact.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/profile-artifact.schema.json
+index100755:schemas/profile-artifact.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/profile-artifact.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/profile-mail.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/profile-mail.schema.json
+symlink:schemas/profile-mail.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/profile-mail.schema.json
+index100755:schemas/profile-mail.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/profile-mail.schema.json' must have git mode 100644 (got '100755')
+missing:schemas/runner-contract.schema.json	1	PASS	ERROR: Expected regular file in normative corpus: schemas/runner-contract.schema.json
+symlink:schemas/runner-contract.schema.json	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: schemas/runner-contract.schema.json
+index100755:schemas/runner-contract.schema.json	1	PASS	ERROR: Pinned normative corpus entry 'schemas/runner-contract.schema.json' must have git mode 100644 (got '100755')
+missing:spec/SPEC-00-architecture.md	1	PASS	ERROR: Expected regular file in normative corpus: spec/SPEC-00-architecture.md
+symlink:spec/SPEC-00-architecture.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: spec/SPEC-00-architecture.md
+index100755:spec/SPEC-00-architecture.md	1	PASS	ERROR: Pinned normative corpus entry 'spec/SPEC-00-architecture.md' must have git mode 100644 (got '100755')
+missing:spec/SPEC-01-wire-and-crypto.md	1	PASS	ERROR: Expected regular file in normative corpus: spec/SPEC-01-wire-and-crypto.md
+symlink:spec/SPEC-01-wire-and-crypto.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: spec/SPEC-01-wire-and-crypto.md
+index100755:spec/SPEC-01-wire-and-crypto.md	1	PASS	ERROR: Pinned normative corpus entry 'spec/SPEC-01-wire-and-crypto.md' must have git mode 100644 (got '100755')
+missing:spec/SPEC-02-ledger-and-names.md	1	PASS	ERROR: Expected regular file in normative corpus: spec/SPEC-02-ledger-and-names.md
+symlink:spec/SPEC-02-ledger-and-names.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: spec/SPEC-02-ledger-and-names.md
+index100755:spec/SPEC-02-ledger-and-names.md	1	PASS	ERROR: Pinned normative corpus entry 'spec/SPEC-02-ledger-and-names.md' must have git mode 100644 (got '100755')
+missing:spec/SPEC-03-identity-and-custody.md	1	PASS	ERROR: Expected regular file in normative corpus: spec/SPEC-03-identity-and-custody.md
+symlink:spec/SPEC-03-identity-and-custody.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: spec/SPEC-03-identity-and-custody.md
+index100755:spec/SPEC-03-identity-and-custody.md	1	PASS	ERROR: Pinned normative corpus entry 'spec/SPEC-03-identity-and-custody.md' must have git mode 100644 (got '100755')
+missing:spec/SPEC-04-origin-and-guardianship.md	1	PASS	ERROR: Expected regular file in normative corpus: spec/SPEC-04-origin-and-guardianship.md
+symlink:spec/SPEC-04-origin-and-guardianship.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: spec/SPEC-04-origin-and-guardianship.md
+index100755:spec/SPEC-04-origin-and-guardianship.md	1	PASS	ERROR: Pinned normative corpus entry 'spec/SPEC-04-origin-and-guardianship.md' must have git mode 100644 (got '100755')
+missing:spec/SPEC-05-contracts-and-credentials.md	1	PASS	ERROR: Expected regular file in normative corpus: spec/SPEC-05-contracts-and-credentials.md
+symlink:spec/SPEC-05-contracts-and-credentials.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: spec/SPEC-05-contracts-and-credentials.md
+index100755:spec/SPEC-05-contracts-and-credentials.md	1	PASS	ERROR: Pinned normative corpus entry 'spec/SPEC-05-contracts-and-credentials.md' must have git mode 100644 (got '100755')
+missing:spec/SPEC-06-grants-and-delegation.md	1	PASS	ERROR: Expected regular file in normative corpus: spec/SPEC-06-grants-and-delegation.md
+symlink:spec/SPEC-06-grants-and-delegation.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: spec/SPEC-06-grants-and-delegation.md
+index100755:spec/SPEC-06-grants-and-delegation.md	1	PASS	ERROR: Pinned normative corpus entry 'spec/SPEC-06-grants-and-delegation.md' must have git mode 100644 (got '100755')
+missing:spec/SPEC-07-services-and-portability.md	1	PASS	ERROR: Expected regular file in normative corpus: spec/SPEC-07-services-and-portability.md
+symlink:spec/SPEC-07-services-and-portability.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: spec/SPEC-07-services-and-portability.md
+index100755:spec/SPEC-07-services-and-portability.md	1	PASS	ERROR: Pinned normative corpus entry 'spec/SPEC-07-services-and-portability.md' must have git mode 100644 (got '100755')
+missing:vectors/RUNNERS.md	1	PASS	ERROR: Expected regular file in normative corpus: vectors/RUNNERS.md
+symlink:vectors/RUNNERS.md	1	PASS	ERROR: Symlink forbidden inside normative/vector corpus: vectors/RUNNERS.md
+index100755:vectors/RUNNERS.md	1	PASS	ERROR: Pinned normative corpus entry 'vectors/RUNNERS.md' must have git mode 100644 (got '100755')
+restored_distinct_keys	0	PASS	OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go@example.invalid, rust=rust@example.invalid)

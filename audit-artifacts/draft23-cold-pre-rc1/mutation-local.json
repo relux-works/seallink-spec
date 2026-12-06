@@ -1,0 +1,282 @@
+{
+  "full": {
+    "by_target_and_operator": {
+      "adapter": {
+        "all": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 178,
+          "sites": 178,
+          "survived": 0,
+          "timeout": 0
+        },
+        "boundary": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 63,
+          "sites": 63,
+          "survived": 0,
+          "timeout": 0
+        },
+        "logic": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 76,
+          "sites": 76,
+          "survived": 0,
+          "timeout": 0
+        },
+        "refusal-return": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 39,
+          "sites": 39,
+          "survived": 0,
+          "timeout": 0
+        }
+      },
+      "ref": {
+        "all": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 1261,
+          "sites": 1261,
+          "survived": 0,
+          "timeout": 0
+        },
+        "boundary": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 322,
+          "sites": 322,
+          "survived": 0,
+          "timeout": 0
+        },
+        "logic": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 249,
+          "sites": 249,
+          "survived": 0,
+          "timeout": 0
+        },
+        "refusal-return": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 504,
+          "sites": 504,
+          "survived": 0,
+          "timeout": 0
+        },
+        "wrong-code": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 186,
+          "sites": 186,
+          "survived": 0,
+          "timeout": 0
+        }
+      },
+      "verifier": {
+        "all": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 3781,
+          "sites": 3781,
+          "survived": 0,
+          "timeout": 0
+        },
+        "boundary": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 423,
+          "sites": 423,
+          "survived": 0,
+          "timeout": 0
+        },
+        "logic": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 1050,
+          "sites": 1050,
+          "survived": 0,
+          "timeout": 0
+        },
+        "refusal-return": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 1410,
+          "sites": 1410,
+          "survived": 0,
+          "timeout": 0
+        },
+        "wrong-code": {
+          "exception": 0,
+          "kill_pct": 100.0,
+          "passes": true,
+          "required_pct": 100.0,
+          "semantic_fail": 898,
+          "sites": 898,
+          "survived": 0,
+          "timeout": 0
+        }
+      }
+    },
+    "end_utc": "2026-12-06T23:26:20Z",
+    "exception": 0,
+    "raw_report_sha256": "c90652613baf8874682971e149aa41cd03abf5f7b4efab197583e53807b836ff",
+    "runner_summary": "Mutation audit [target=all, mode=all, strict_semantic=True, vectors_only=False] complete in 4538.2s (7 workers): 5220/5220 killed (100.0%) | semantic_fail=5220, exception=0, timeout=0, not_killed=0.",
+    "semantic_fail": 5220,
+    "start_utc": "2026-12-06T22:07:40Z",
+    "survived": 0,
+    "timeout": 0,
+    "total": 5220,
+    "wall_seconds": 4720.0
+  },
+  "vectors": {
+    "by_target_and_operator": {
+      "ref": {
+        "all": {
+          "exception": 35,
+          "kill_pct": 26.0111,
+          "passes": true,
+          "required_pct": 25.5,
+          "semantic_fail": 328,
+          "sites": 1261,
+          "survived": 898,
+          "timeout": 0
+        },
+        "boundary": {
+          "exception": 13,
+          "kill_pct": 31.0559,
+          "passes": true,
+          "required_pct": 30.5,
+          "semantic_fail": 100,
+          "sites": 322,
+          "survived": 209,
+          "timeout": 0
+        },
+        "logic": {
+          "exception": 5,
+          "kill_pct": 30.1205,
+          "passes": true,
+          "required_pct": 29.0,
+          "semantic_fail": 75,
+          "sites": 249,
+          "survived": 169,
+          "timeout": 0
+        },
+        "refusal-return": {
+          "exception": 17,
+          "kill_pct": 22.4206,
+          "passes": true,
+          "required_pct": 22.0,
+          "semantic_fail": 113,
+          "sites": 504,
+          "survived": 374,
+          "timeout": 0
+        },
+        "wrong-code": {
+          "exception": 0,
+          "kill_pct": 21.5054,
+          "passes": true,
+          "required_pct": 21.0,
+          "semantic_fail": 40,
+          "sites": 186,
+          "survived": 146,
+          "timeout": 0
+        }
+      },
+      "verifier": {
+        "all": {
+          "exception": 1,
+          "kill_pct": 83.2584,
+          "passes": true,
+          "required_pct": 83.0,
+          "semantic_fail": 3148,
+          "sites": 3781,
+          "survived": 632,
+          "timeout": 0
+        },
+        "boundary": {
+          "exception": 0,
+          "kill_pct": 91.7258,
+          "passes": true,
+          "required_pct": 91.0,
+          "semantic_fail": 388,
+          "sites": 423,
+          "survived": 35,
+          "timeout": 0
+        },
+        "logic": {
+          "exception": 0,
+          "kill_pct": 85.2381,
+          "passes": true,
+          "required_pct": 85.2,
+          "semantic_fail": 895,
+          "sites": 1050,
+          "survived": 155,
+          "timeout": 0
+        },
+        "refusal-return": {
+          "exception": 1,
+          "kill_pct": 76.6667,
+          "passes": true,
+          "required_pct": 76.2,
+          "semantic_fail": 1081,
+          "sites": 1410,
+          "survived": 328,
+          "timeout": 0
+        },
+        "wrong-code": {
+          "exception": 0,
+          "kill_pct": 87.3051,
+          "passes": true,
+          "required_pct": 87.0,
+          "semantic_fail": 784,
+          "sites": 898,
+          "survived": 114,
+          "timeout": 0
+        }
+      }
+    },
+    "ci_verifier_site_or_outcome_differences": 1,
+    "ci_verifier_sites_compared": 3781,
+    "end_utc": "2026-12-06T22:58:14Z",
+    "exception": 36,
+    "raw_report_sha256": "e43ad69bf8ee44a366ec87ba45b3f0beb76cb6e2f3b1d3707a8621f9ea71b486",
+    "runner_summary": "Mutation audit [target=all, mode=all, strict_semantic=True, vectors_only=True] complete in 2877.3s (7 workers): 3476/5042 killed (68.9%) | semantic_fail=3476, exception=36, timeout=0, not_killed=1566.",
+    "semantic_fail": 3476,
+    "start_utc": "2026-12-06T22:07:40Z",
+    "survived": 1530,
+    "timeout": 0,
+    "total": 5042,
+    "wall_seconds": 3034.0
+  }
+}

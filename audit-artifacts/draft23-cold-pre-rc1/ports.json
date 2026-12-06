@@ -1,0 +1,91 @@
+{
+  "go": {
+    "source": "21e0bb17810e81f057c44554df5f128ac4e06f13",
+    "bytes": 486575,
+    "rows": 3261,
+    "sha256": "214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2",
+    "matches_published_transcript": true,
+    "byte_equal_reference": true,
+    "row_diffs": [],
+    "attestation_digests": {
+      "normative_tree_sha256": "67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5",
+      "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b",
+      "vectors_tree_sha256": "602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d",
+      "live_traces_sha256": "2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4"
+    },
+    "runner_output": [
+      "constraints-and-schemas: 68/68 passed, 0 failed, 0 unimplemented",
+      "ledger-scripts-and-opreturn: 100/100 passed, 0 failed, 0 unimplemented",
+      "refusal-coverage-matrix: 90/90 passed, 0 failed, 0 unimplemented",
+      "security-conformance: 2813/2813 passed, 0 failed, 0 unimplemented",
+      "trace-01-mail-offline-revoke: 4/4 passed, 0 failed, 0 unimplemented",
+      "trace-02-guardian-succession-assent: 8/8 passed, 0 failed, 0 unimplemented",
+      "trace-03-delegation-pool-single-use: 9/9 passed, 0 failed, 0 unimplemented",
+      "trace-04-agent-guardian-intake: 4/4 passed, 0 failed, 0 unimplemented",
+      "wire-jcs-and-hashes: 165/165 passed, 0 failed, 0 unimplemented",
+      "canonical_ndjson_sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2 target_match=true"
+    ]
+  },
+  "rust": {
+    "source": "b4a67f4f776040386783d83a08a49983c48abf04",
+    "bytes": 486622,
+    "rows": 3261,
+    "sha256": "88c4ad043ea0d00625479b9d39902dcc97471315e74a199a49490ea63d91f080",
+    "matches_published_transcript": true,
+    "byte_equal_reference": false,
+    "row_diffs": [
+      {
+        "line": 883,
+        "reference": {
+          "id": "d10-b2-bearer-depth2-stop-coin-spent-refuse",
+          "ok": true,
+          "refusal_code": "",
+          "suite": "security-conformance.json",
+          "verdict": "ADMIT"
+        },
+        "observed": {
+          "id": "d10-b2-bearer-depth2-stop-coin-spent-refuse",
+          "ok": false,
+          "refusal_code": "INVOKE_CONSTRAINT_FAILED",
+          "suite": "security-conformance.json",
+          "verdict": "REFUSE"
+        }
+      },
+      {
+        "line": 3051,
+        "reference": {
+          "id": "d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit",
+          "ok": true,
+          "refusal_code": "",
+          "suite": "security-conformance.json",
+          "verdict": "ADMIT"
+        },
+        "observed": {
+          "id": "d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit",
+          "ok": false,
+          "refusal_code": "CHAIN_FRAME_INVALID",
+          "suite": "security-conformance.json",
+          "verdict": "REFUSE"
+        }
+      }
+    ],
+    "attestation_digests": {
+      "live_traces_sha256": "2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4",
+      "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b",
+      "normative_tree_sha256": "67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5",
+      "vectors_tree_sha256": "602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d"
+    },
+    "runner_output": [
+      "constraints-and-schemas.json: 68/68 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+      "ledger-scripts-and-opreturn.json: 100/100 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+      "refusal-coverage-matrix.json: 90/90 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+      "security-conformance.json: 2811/2813 matched, 2 failed, 0 incomplete, 0 without a protocol row",
+      "trace-01-mail-offline-revoke.json: 4/4 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+      "trace-02-guardian-succession-assent.json: 8/8 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+      "trace-03-delegation-pool-single-use.json: 9/9 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+      "trace-04-agent-guardian-intake.json: 4/4 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+      "wire-jcs-and-hashes.json: 165/165 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+      "matched=3259 checks=3261 rows=3261 sha256=88c4ad043ea0d00625479b9d39902dcc97471315e74a199a49490ea63d91f080"
+    ]
+  }
+}

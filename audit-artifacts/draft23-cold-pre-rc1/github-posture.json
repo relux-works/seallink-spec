@@ -1,0 +1,392 @@
+{
+  "utc": "2026-12-06T22:09:01.666797+00:00",
+  "method": "anonymous HTTPS GET",
+  "results": {
+    "branch": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/branches/main",
+      "http": 200,
+      "body": {
+        "protected": true,
+        "name": "main"
+      }
+    },
+    "main_rules": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/rulesets/28805365",
+      "http": 200,
+      "body": {
+        "name": "Protect main",
+        "enforcement": "active",
+        "target": "branch",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "~DEFAULT_BRANCH"
+            ]
+          }
+        },
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "non_fast_forward"
+          },
+          {
+            "type": "required_signatures"
+          },
+          {
+            "type": "pull_request",
+            "parameters": {
+              "required_approving_review_count": 0,
+              "dismiss_stale_reviews_on_push": false,
+              "required_reviewers": [],
+              "require_code_owner_review": false,
+              "dismissal_restriction": {
+                "enabled": false,
+                "allowed_actors": []
+              },
+              "require_last_push_approval": false,
+              "required_review_thread_resolution": false,
+              "require_extra_approval_for_unattributed_changes": true,
+              "allowed_merge_methods": [
+                "merge",
+                "squash",
+                "rebase"
+              ]
+            }
+          },
+          {
+            "type": "required_status_checks",
+            "parameters": {
+              "strict_required_status_checks_policy": false,
+              "do_not_enforce_on_create": false,
+              "required_status_checks": [
+                {
+                  "context": "Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check"
+                },
+                {
+                  "context": "Portable Verifier Aggregate Floor Gate",
+                  "integration_id": 15368
+                }
+              ]
+            }
+          },
+          {
+            "type": "required_linear_history"
+          }
+        ]
+      }
+    },
+    "tag_rules": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/rulesets/28805408",
+      "http": 200,
+      "body": {
+        "name": "Protect immutable release tags",
+        "enforcement": "active",
+        "target": "tag",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "refs/tags/v*"
+            ]
+          }
+        },
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "non_fast_forward"
+          },
+          {
+            "type": "creation"
+          },
+          {
+            "type": "update"
+          },
+          {
+            "type": "required_signatures"
+          },
+          {
+            "type": "required_linear_history"
+          }
+        ]
+      }
+    },
+    "environment": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/environments/production",
+      "http": 200,
+      "body": {
+        "name": "production",
+        "protection_rules": [
+          {
+            "id": 75325546,
+            "node_id": "GA_kwDOV3GNu84EfWBq",
+            "type": "branch_policy"
+          }
+        ],
+        "deployment_branch_policy": {
+          "protected_branches": false,
+          "custom_branch_policies": true
+        }
+      }
+    },
+    "deploy_policy": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/environments/production/deployment-branch-policies",
+      "http": 200,
+      "body": {
+        "total_count": 1,
+        "policies": [
+          {
+            "type": "tag",
+            "name": "v*"
+          }
+        ]
+      }
+    },
+    "private_reporting": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/private-vulnerability-reporting",
+      "http": 200,
+      "body": {
+        "enabled": false
+      }
+    },
+    "release_run": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/actions/runs/47698397703",
+      "http": 200,
+      "body": {
+        "id": 47698397703,
+        "head_sha": "945e99c2f0dc4c0b10bc331a743aeabff2cf267f",
+        "head_branch": "v1.0.0-draft.23",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47698397703",
+        "updated_at": "2026-12-06T21:36:20Z",
+        "event": "push"
+      }
+    },
+    "release_jobs": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/actions/runs/47698397703/jobs?per_page=100",
+      "http": 200,
+      "body": {
+        "jobs": [
+          {
+            "id": 146236554163,
+            "name": "Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate",
+            "conclusion": "success"
+          },
+          {
+            "id": 146239168933,
+            "name": "Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974443,
+            "name": "Honest Vectors-Only Mutation Audit (verifier / wrong-code)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974535,
+            "name": "Honest Vectors-Only Mutation Audit (ref / all)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974539,
+            "name": "Honest Vectors-Only Mutation Audit (verifier / logic)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974553,
+            "name": "Honest Vectors-Only Mutation Audit (verifier / boundary)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974557,
+            "name": "Honest Vectors-Only Mutation Audit (verifier / refusal-return)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974610,
+            "name": "Mutation Audit (adapter / boundary)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974611,
+            "name": "Mutation Audit (verifier / refusal-return)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974648,
+            "name": "Mutation Audit (verifier / boundary)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974654,
+            "name": "Mutation Audit (ref / wrong-code)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974658,
+            "name": "Mutation Audit (ref / boundary)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974666,
+            "name": "Mutation Audit (ref / refusal-return)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974676,
+            "name": "Mutation Audit (ref / logic)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974680,
+            "name": "Mutation Audit (adapter / refusal-return)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974701,
+            "name": "Mutation Audit (verifier / wrong-code)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974869,
+            "name": "Mutation Audit (verifier / logic)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146241974908,
+            "name": "Mutation Audit (adapter / logic)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146251160429,
+            "name": "Portable Verifier Aggregate Floor Gate",
+            "conclusion": "success"
+          },
+          {
+            "id": 146255712761,
+            "name": "Bundle & Publish Release",
+            "conclusion": "success"
+          },
+          {
+            "id": 146255811021,
+            "name": "Deploy seallink.org (Post-Gate) / Verify Signed Tag & Build seallink.org Static Site (No Secrets)",
+            "conclusion": "success"
+          },
+          {
+            "id": 146256998895,
+            "name": "Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages",
+            "conclusion": "success"
+          }
+        ]
+      }
+    },
+    "workflow_token_permissions": {
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/actions/permissions/workflow",
+      "http": 401,
+      "body": {
+        "message": "Requires authentication"
+      }
+    }
+  },
+  "gh_api": {
+    "utc": "2026-12-06T22:17:08.208941+00:00",
+    "method": "read-only GitHub CLI REST GET",
+    "results": {
+      "workflow_token_defaults": {
+        "url": "https://api.github.com/repos/relux-works/seallink-spec/actions/permissions/workflow",
+        "status": "HTTP/2.0 200 OK",
+        "body": {
+          "default_workflow_permissions": "read",
+          "can_approve_pull_request_reviews": false
+        }
+      },
+      "actions_policy": {
+        "url": "https://api.github.com/repos/relux-works/seallink-spec/actions/permissions",
+        "status": "HTTP/2.0 200 OK",
+        "body": {
+          "enabled": true,
+          "allowed_actions": "all",
+          "sha_pinning_required": false
+        }
+      },
+      "main_ruleset": {
+        "url": "https://api.github.com/repos/relux-works/seallink-spec/rulesets/28805365",
+        "status": "HTTP/2.0 200 OK",
+        "body": {
+          "name": "Protect main",
+          "enforcement": "active",
+          "bypass_actors": [
+            {
+              "actor_id": null,
+              "actor_type": "OrganizationAdmin",
+              "bypass_mode": "always"
+            },
+            {
+              "actor_id": 5,
+              "actor_type": "RepositoryRole",
+              "bypass_mode": "always"
+            }
+          ]
+        }
+      },
+      "tag_ruleset": {
+        "url": "https://api.github.com/repos/relux-works/seallink-spec/rulesets/28805408",
+        "status": "HTTP/2.0 200 OK",
+        "body": {
+          "name": "Protect immutable release tags",
+          "enforcement": "active",
+          "bypass_actors": [
+            {
+              "actor_id": 5,
+              "actor_type": "RepositoryRole",
+              "bypass_mode": "always"
+            }
+          ]
+        }
+      },
+      "environment": {
+        "url": "https://api.github.com/repos/relux-works/seallink-spec/environments/production",
+        "status": "HTTP/2.0 200 OK",
+        "body": {
+          "name": "production",
+          "protection_rules": [
+            {
+              "id": 75325546,
+              "node_id": "GA_kwDOV3GNu84EfWBq",
+              "type": "branch_policy"
+            }
+          ],
+          "deployment_branch_policy": {
+            "protected_branches": false,
+            "custom_branch_policies": true
+          }
+        }
+      },
+      "release_immutable": {
+        "url": "https://api.github.com/repos/relux-works/seallink-spec/immutable-releases",
+        "status": "HTTP/2.0 200 OK",
+        "body": {
+          "enabled": true,
+          "enforced_by_owner": false
+        }
+      },
+      "vulnerability_alerts": {
+        "url": "https://api.github.com/repos/relux-works/seallink-spec/vulnerability-alerts",
+        "status": "HTTP/2.0 204 No Content",
+        "body": {}
+      },
+      "private_reporting": {
+        "url": "https://api.github.com/repos/relux-works/seallink-spec/private-vulnerability-reporting",
+        "status": "HTTP/2.0 200 OK",
+        "body": {
+          "enabled": false
+        }
+      }
+    }
+  }
+}

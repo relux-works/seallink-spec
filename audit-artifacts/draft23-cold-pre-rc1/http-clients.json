@@ -1,0 +1,114 @@
+{
+  "curl": [
+    {
+      "url": "https://seallink.org/",
+      "status": 200,
+      "bytes": 40143
+    },
+    {
+      "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23",
+      "status": 200,
+      "bytes": 165114
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md",
+      "status": 200,
+      "bytes": 1628898
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23",
+      "status": 200,
+      "bytes": 2226390
+    }
+  ],
+  "python-requests": [
+    {
+      "url": "https://seallink.org/",
+      "status": 200,
+      "bytes": 40143
+    },
+    {
+      "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23",
+      "status": 200,
+      "bytes": 165113
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md",
+      "status": 200,
+      "bytes": 1628898
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23",
+      "status": 200,
+      "bytes": 2226390
+    }
+  ],
+  "reqwest": [
+    {
+      "url": "https://seallink.org/",
+      "status": 200,
+      "bytes": 40143
+    },
+    {
+      "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23",
+      "status": 200,
+      "bytes": 165106
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md",
+      "status": 200,
+      "bytes": 1628898
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html",
+      "status": 200,
+      "bytes": 2226390
+    }
+  ],
+  "Go-net-http": [
+    {
+      "url": "https://seallink.org/",
+      "status": 200,
+      "bytes": 40143
+    },
+    {
+      "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23",
+      "status": 200,
+      "bytes": 165106
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md",
+      "status": 200,
+      "bytes": 1628898
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html",
+      "status": 200,
+      "bytes": 2226390
+    }
+  ],
+  "Google Chrome": [
+    {
+      "url": "https://seallink.org/",
+      "status": 200,
+      "observed_with": "Chrome DevTools Network, document request, cache disabled"
+    },
+    {
+      "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23",
+      "status": 200,
+      "observed_with": "Chrome DevTools Network, document request, cache disabled"
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md",
+      "status": 200,
+      "observed_with": "Chrome DevTools Network, document request, cache disabled"
+    },
+    {
+      "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23",
+      "status": 200,
+      "observed_with": "Chrome DevTools Network, document request, cache disabled",
+      "initial_status": 308,
+      "effective_url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-dra"
+    }
+  ]
+}

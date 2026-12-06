@@ -1,0 +1,28 @@
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+seallink_verifier self_test PASS (27 Wave-2/4/6/D22/D23 regression & mutation-audit suites: D18 + D19 + D20 + D21 + D22 + D23-FIX-01..12)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, 10/10 verifier mutations killed, 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> ../full.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2)
+PASS: 0 errors.
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, verifier meta-mutations skipped (--vectors-only), 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> ../vo.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2)
+PASS: 0 errors.
+run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+1 sys.flags(debug=0, inspect=0, interactive=0, optimize=0, dont_write_bytecode=0, no_user_site=1, no_site=0, ignore_environment=0, verbose=0, bytes_warning=0, quiet=0, hash_randomization=1, isolated=0, dev_mode=False, utf8_mode=0, warn_default_encoding=0, safe_path=True, int_max_str_digits=-1) -434348103279995182
+42 sys.flags(debug=0, inspect=0, interactive=0, optimize=0, dont_write_bytecode=0, no_user_site=1, no_site=0, ignore_environment=0, verbose=0, bytes_warning=0, quiet=0, hash_randomization=1, isolated=0, dev_mode=False, utf8_mode=0, warn_default_encoding=0, safe_path=True, int_max_str_digits=-1) -2489756071648452586
+    3261  486575 ../full.ndjson
+    3261  486575 ../vo.ndjson
+    6522  973150 total
+214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2  ../full.ndjson
+214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2  ../vo.ndjson
+214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2  /tmp/d23-review-expected.ndjson
+Pairwise cmp exit 0
+observed-traces.json: OK
+trace-07-tier2-spv-fixture.json: OK
+README.md: OK
+p2a_peer.py: OK
+observed-result.json: OK
+040000 tree 2e513a722d7f0cd900a13aece0f31289349f2a5b	conformance/p2a-regtest
+{
+  "markdown_files": 75,
+  "local": 417,
+  "fragments": 8,
+  "errors": []
+}
