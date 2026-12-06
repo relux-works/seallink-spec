@@ -1,0 +1,40 @@
+[full, seed 1]
+3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ] 0 -797236964571267088
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+seallink_verifier self_test PASS (27 Wave-2/4/6/D22/D23 regression & mutation-audit suites: D18 + D19 + D20 + D21 + D22 + D23-FIX-01..12)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, 10/10 verifier mutations killed, 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> $AUDIT_TMP/tmp/full.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2)
+PASS: 0 errors.
+
+[portable, seed 42]
+3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ] 0 -5940730157825884705
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, verifier meta-mutations skipped (--vectors-only), 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> $AUDIT_TMP/tmp/vo.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2)
+PASS: 0 errors.
+
+[mutation enumeration]
+Enumerated 5220 mutation sites [target=all, mode=all]:
+  * tools/nc_rpc_adapter.py      | boundary       : 63
+  * tools/nc_rpc_adapter.py      | logic          : 76
+  * tools/nc_rpc_adapter.py      | refusal-return : 39
+  * tools/seallink_ref.py        | boundary       : 322
+  * tools/seallink_ref.py        | logic          : 249
+  * tools/seallink_ref.py        | refusal-return : 504
+  * tools/seallink_ref.py        | wrong-code     : 186
+  * tools/seallink_verifier.py   | boundary       : 423
+  * tools/seallink_verifier.py   | logic          : 1050
+  * tools/seallink_verifier.py   | refusal-return : 1410
+  * tools/seallink_verifier.py   | wrong-code     : 898
+
+[unknown floor property: mutation]
+ERROR: conformance/floor.json: unknown top-level keys ['audit_unknown_property']
+1
+
+[unknown floor property: speclint]
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, verifier meta-mutations skipped (--vectors-only), 18968 Draft 2020-12 schema checks)
+ERROR: conformance/floor.json: unknown top-level keys ['audit_unknown_property']
+FAILED with 1 error(s).
+1
+
+[trace checksums and self-check]
+observed-traces.json: OK
+trace-07-tier2-spv-fixture.json: OK
+run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)

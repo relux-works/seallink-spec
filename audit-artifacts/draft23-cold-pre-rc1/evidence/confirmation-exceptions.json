@@ -1,0 +1,48 @@
+{
+  "d19-mc2-name-orphan-update-block": [
+    [
+      "history-map",
+      "b27da36d1e7ab27f79060141cab2703add0a3c7a3cc013a4801f97fb05604c41",
+      "750000",
+      "None"
+    ]
+  ],
+  "d19-mc3-v13-tx13-height-mismatch-rejected": [
+    [
+      "history-vs-tx",
+      "419045006cab671c8e451d82cd5d6f07ee90d5b1822239bf072252086bf1c331",
+      "749500",
+      "None"
+    ]
+  ],
+  "d20-fix32-missing-blocks-hash-on-status-seal-spend-refuse": [
+    [
+      "transaction-map",
+      "b5ba1a49210a39ace7bf4d5ff1c391e748effd0fffabc21d4d6946e4ef830e98",
+      "749900",
+      "None"
+    ]
+  ],
+  "d21-fix28-bnd-orig-b1-active-chain-at-exact-max-h-refuse": [
+    [
+      "history-map",
+      "65b78ab0e54b3e50726f28d9383e503ec0240d602a29cbe924d2e6997f3e3c04",
+      "749015",
+      "None"
+    ]
+  ],
+  "d21-fix28-orig-b1-missing-block-hash-refuse": [
+    [
+      "history-map",
+      "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
+      "749005",
+      "None"
+    ],
+    [
+      "transaction-map",
+      "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
+      "749005",
+      "None"
+    ]
+  ]
+}

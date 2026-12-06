@@ -1,0 +1,15 @@
+RFC9162 consistency 16 matched; positive m,n [(3, 3), (2, 5), (3, 5), (5, 7), (6, 9)]
+positive equation owner_command_ed25519 ed25519 True
+positive equation owner_command_fido2_eddsa fido2-eddsa True
+positive equation owner_command_fido2_es256 fido2-es256 True
+positive equation owner_command_p256_low_s p256 True
+positive equation owner_command_ssh_ed25519 ssh-ed25519 True
+positive equation bip340 bip340 True
+negative equation sigset-tampered-sig bip340 False
+negative equation sigset-ed25519-tampered-sig ed25519 False
+negative equation sigset-p256-tampered-sig p256 False
+negative equation sigset-ssh-ed25519-tampered-sig ssh-ed25519 False
+negative equation sigset-fido2-es256-tampered-sig fido2-es256 False
+negative equation sigset-fido2-eddsa-tampered-sig fido2-eddsa False
+clientdata-valid-admit equation True challenge True
+clientdata-wrong-challenge-refuse equation True challenge False

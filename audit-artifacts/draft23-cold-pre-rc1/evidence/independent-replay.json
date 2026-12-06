@@ -1,0 +1,96 @@
+{
+  "go_cli_exit": 2,
+  "go_cli_diagnostic": "open /corpus/conformance/floor.json: no such file or directory",
+  "go_api_exit": 0,
+  "rust_cli_exit": 1,
+  "go_suite_status": [
+    "constraints-and-schemas: 68 / 68 passed, failed 0, incomplete 0",
+    "ledger-scripts-and-opreturn: 100 / 100 passed, failed 0, incomplete 0",
+    "refusal-coverage-matrix: 90 / 90 passed, failed 0, incomplete 0",
+    "security-conformance: 2813 / 2813 passed, failed 0, incomplete 0",
+    "trace-01-mail-offline-revoke: 4 / 4 passed, failed 0, incomplete 0",
+    "trace-02-guardian-succession-assent: 8 / 8 passed, failed 0, incomplete 0",
+    "trace-03-delegation-pool-single-use: 9 / 9 passed, failed 0, incomplete 0",
+    "trace-04-agent-guardian-intake: 4 / 4 passed, failed 0, incomplete 0",
+    "wire-jcs-and-hashes: 165 / 165 passed, failed 0, incomplete 0"
+  ],
+  "rust_suite_status": [
+    "constraints-and-schemas.json: 68/68 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+    "ledger-scripts-and-opreturn.json: 100/100 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+    "refusal-coverage-matrix.json: 90/90 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+    "security-conformance.json: 2811/2813 matched, 2 failed, 0 incomplete, 0 without a protocol row",
+    "trace-01-mail-offline-revoke.json: 4/4 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+    "trace-02-guardian-succession-assent.json: 8/8 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+    "trace-03-delegation-pool-single-use.json: 9/9 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+    "trace-04-agent-guardian-intake.json: 4/4 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+    "wire-jcs-and-hashes.json: 165/165 matched, 0 failed, 0 incomplete, 0 without a protocol row",
+    "matched=3259 checks=3261 rows=3261 sha256=88c4ad043ea0d00625479b9d39902dcc97471315e74a199a49490ea63d91f080"
+  ],
+  "disagreements": [
+    {
+      "actual": {
+        "assertion_error": "session step '\"unspent-stop-admit\"': actual Err(\"INVOKE_CONSTRAINT_FAILED\")",
+        "refusal": "INVOKE_CONSTRAINT_FAILED",
+        "verdict": "REFUSE"
+      },
+      "expected": {
+        "refusal": null,
+        "verdict": "ADMIT"
+      },
+      "id": "d10-b2-bearer-depth2-stop-coin-spent-refuse",
+      "output_error": null,
+      "runner": "session_lifecycle",
+      "status": "fail",
+      "suite": "security-conformance.json"
+    },
+    {
+      "actual": {
+        "refusal": "CHAIN_FRAME_INVALID",
+        "verdict": "REFUSE"
+      },
+      "expected": {
+        "refusal": null,
+        "verdict": "ADMIT"
+      },
+      "id": "d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit",
+      "output_error": null,
+      "runner": "invocation",
+      "status": "fail",
+      "suite": "security-conformance.json"
+    }
+  ],
+  "controlled_expectation_changes": [
+    {
+      "language": "go",
+      "control_observation": {
+        "id": "stranger-signed-origin-rejected",
+        "ok": false,
+        "refusal_code": "WIRE_SIGNATURE",
+        "suite": "security-conformance.json",
+        "verdict": "REFUSE"
+      }
+    },
+    {
+      "language": "rust",
+      "control_observation": {
+        "id": "stranger-signed-origin-rejected",
+        "ok": false,
+        "refusal_code": "WIRE_SIGNATURE",
+        "suite": "security-conformance.json",
+        "verdict": "REFUSE"
+      }
+    }
+  ],
+  "go_digests": {
+    "normative_tree_sha256": "67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5",
+    "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b",
+    "vectors_tree_sha256": "602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d",
+    "live_traces_sha256": "2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4"
+  },
+  "rust_digests": {
+    "live_traces_sha256": "2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4",
+    "normative_content_sha256": "ccd82c0ef3f98c925def132bd77fec36fb0ef0337f4761722d0d2ddef390db7b",
+    "normative_tree_sha256": "67e4bef9865f57d67b89286a7a73b0cbd8707918f4384c7bd18c8cddd9d059b5",
+    "vectors_tree_sha256": "602c1d5cc4a9cf18ec75a6ecd0231def00f7bdad0f7d2a217cd90aa36f656e5d"
+  }
+}

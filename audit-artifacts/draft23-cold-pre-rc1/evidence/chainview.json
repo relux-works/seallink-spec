@@ -1,0 +1,641 @@
+{
+  "availability": {
+    "exempt:funding_tails_not_demonstrable:REFUSE": 31,
+    "exempt:seal_mtp_unmaterialized:REFUSE": 1,
+    "exempt:spender_claim:REFUSE": 414,
+    "exempt:spender_inputs_compared:REFUSE": 414,
+    "ordinary:funding_tails_not_demonstrable:REFUSE": 223,
+    "ordinary:seal_mtp_unmaterialized:ADMIT": 21,
+    "ordinary:seal_mtp_unmaterialized:REFUSE": 94,
+    "ordinary:spender_claim:ADMIT": 12431,
+    "ordinary:spender_claim:ADMIT_AUTONOMOUS": 3699,
+    "ordinary:spender_claim:ADMIT_WARD": 2112,
+    "ordinary:spender_claim:REFUSE": 30403,
+    "ordinary:spender_claim:UNCERTAIN": 14,
+    "ordinary:spender_claim:trace/schema": 284,
+    "ordinary:spender_inputs_compared:ADMIT": 12425,
+    "ordinary:spender_inputs_compared:ADMIT_AUTONOMOUS": 3699,
+    "ordinary:spender_inputs_compared:ADMIT_WARD": 2112,
+    "ordinary:spender_inputs_compared:REFUSE": 30383,
+    "ordinary:spender_inputs_compared:UNCERTAIN": 14,
+    "ordinary:spender_inputs_compared:trace/schema": 284,
+    "ordinary:spender_unmaterialized:ADMIT": 6,
+    "ordinary:spender_unmaterialized:REFUSE": 19
+  },
+  "availability_examples": {
+    "exempt:funding_tails_not_demonstrable:REFUSE": {
+      "example": "CHAIN_OBSERVATION_VOID"
+    },
+    "exempt:seal_mtp_unmaterialized:REFUSE": {
+      "example": "d23-fix07f-f08-missing-anchor-blocktime-zero-authority-refuse"
+    },
+    "exempt:spender_claim:REFUSE": {
+      "example": "CHAIN_OBSERVATION_VOID"
+    },
+    "exempt:spender_inputs_compared:REFUSE": {
+      "example": "CHAIN_OBSERVATION_VOID"
+    },
+    "ordinary:funding_tails_not_demonstrable:REFUSE": {
+      "example": "CHAIN_CLOCK_ERROR"
+    },
+    "ordinary:seal_mtp_unmaterialized:ADMIT": {
+      "example": "bnd-guardian-pending-exact-csv-delay-admit"
+    },
+    "ordinary:seal_mtp_unmaterialized:REFUSE": {
+      "example": "GUARDIAN_INACTIVE"
+    },
+    "ordinary:spender_claim:ADMIT": {
+      "example": "owner-command-ed25519-admit"
+    },
+    "ordinary:spender_claim:ADMIT_AUTONOMOUS": {
+      "example": "emancipation-handover-completed-admits-autonomous"
+    },
+    "ordinary:spender_claim:ADMIT_WARD": {
+      "example": "disposer-rotation-with-new-vacant-admits"
+    },
+    "ordinary:spender_claim:REFUSE": {
+      "example": "ACTION_UNSUPPORTED"
+    },
+    "ordinary:spender_claim:UNCERTAIN": {
+      "example": "d7-r1a-retry-while-unsettled-returns-uncertain"
+    },
+    "ordinary:spender_claim:trace/schema": {
+      "example": "initial"
+    },
+    "ordinary:spender_inputs_compared:ADMIT": {
+      "example": "owner-command-ed25519-admit"
+    },
+    "ordinary:spender_inputs_compared:ADMIT_AUTONOMOUS": {
+      "example": "emancipation-handover-completed-admits-autonomous"
+    },
+    "ordinary:spender_inputs_compared:ADMIT_WARD": {
+      "example": "disposer-rotation-with-new-vacant-admits"
+    },
+    "ordinary:spender_inputs_compared:REFUSE": {
+      "example": "ACTION_UNSUPPORTED"
+    },
+    "ordinary:spender_inputs_compared:UNCERTAIN": {
+      "example": "d7-r1a-retry-while-unsettled-returns-uncertain"
+    },
+    "ordinary:spender_inputs_compared:trace/schema": {
+      "example": "initial"
+    },
+    "ordinary:spender_unmaterialized:ADMIT": {
+      "example": "d10-h4-auth-before-close-and-policy-scoped-successor-survival"
+    },
+    "ordinary:spender_unmaterialized:REFUSE": {
+      "example": "branch-su-seal-missing-tx"
+    }
+  },
+  "counts": {
+    "exempt:blocks": 257,
+    "exempt:bracket_endpoints": 42,
+    "exempt:confirmed_spent_prevouts": 480,
+    "exempt:funding_tails_compared": 38,
+    "exempt:funding_tails_not_demonstrable": 31,
+    "exempt:heights_compared": 884,
+    "exempt:history_opreturn": 1,
+    "exempt:history_prevouts": 68,
+    "exempt:name_records": 138,
+    "exempt:opreturn_hex": 2,
+    "exempt:outputs": 733,
+    "exempt:seal_mtp_unmaterialized": 1,
+    "exempt:snapshots": 21,
+    "exempt:spender_claim": 414,
+    "exempt:spender_inputs_compared": 414,
+    "exempt:txs": 518,
+    "exempt:violation:bare_opreturn": 2,
+    "exempt:violation:block_above_tip": 1,
+    "exempt:violation:bracket": 4,
+    "exempt:violation:competing_spends": 86,
+    "exempt:violation:different_spender": 86,
+    "exempt:violation:height_inversion": 2,
+    "exempt:violation:spender_inputs": 1,
+    "ordinary:blocks": 38582,
+    "ordinary:bracket_endpoints": 5248,
+    "ordinary:confirmed_spent_prevouts": 55085,
+    "ordinary:funding_tails_compared": 8989,
+    "ordinary:funding_tails_not_demonstrable": 223,
+    "ordinary:heights_compared": 55059,
+    "ordinary:history_opreturn": 334,
+    "ordinary:history_prevouts": 9690,
+    "ordinary:name_records": 18919,
+    "ordinary:outputs": 75087,
+    "ordinary:seal_mtp_compared": 251,
+    "ordinary:seal_mtp_unmaterialized": 115,
+    "ordinary:snapshots": 2624,
+    "ordinary:spender_claim": 48943,
+    "ordinary:spender_inputs_compared": 48917,
+    "ordinary:spender_unmaterialized": 25,
+    "ordinary:txs": 68377,
+    "schema_fault:bracket_endpoints": 30,
+    "schema_fault:confirmed_spent_prevouts": 3,
+    "schema_fault:name_records": 1,
+    "schema_fault:nonlist_inputs": 1,
+    "schema_fault:outputs": 1,
+    "schema_fault:snapshots": 17,
+    "schema_fault:txs": 6
+  },
+  "examples": {
+    "exempt:bare_opreturn": [
+      [
+        "security-conformance.json",
+        "d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse",
+        "chain",
+        "5c2297b0a22c0c7f3bd4612e28be995c7176e99305a6748fc46e5948c4ae0f50"
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc1-tx-confirmed-height-gt-tip-refuse",
+        "chain",
+        "5c2297b0a22c0c7f3bd4612e28be995c7176e99305a6748fc46e5948c4ae0f50"
+      ]
+    ],
+    "exempt:block_above_tip": [
+      [
+        "security-conformance.json",
+        "d19-mc1-tx-confirmed-height-gt-tip-refuse",
+        "chain",
+        750011,
+        750010
+      ]
+    ],
+    "exempt:bracket": [
+      [
+        "security-conformance.json",
+        "bnd-chain-obs-bracket-tip-mismatch-refuse",
+        "chain",
+        "end"
+      ],
+      [
+        "security-conformance.json",
+        "d9-m1-canonical-observation-bracket-start-end-mismatch-refuse",
+        "chain",
+        "end"
+      ],
+      [
+        "security-conformance.json",
+        "d9-m1-canonical-observation-bracket-tip-mismatch-refuse",
+        "chain",
+        "start"
+      ],
+      [
+        "security-conformance.json",
+        "d9-m1-canonical-observation-bracket-tip-mismatch-refuse",
+        "chain",
+        "end"
+      ]
+    ],
+    "exempt:competing_spends": [
+      [
+        "security-conformance.json",
+        "d19-mc5-utxo-cycle-path-txids-refuse",
+        "chain",
+        [
+          "5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea",
+          1
+        ],
+        [
+          "5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea",
+          "d0155ad5c2a2176941f7aaf1b3f13d05a26f85e692726bd5a62cd30921970149"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-m2-same-seq-diff-sid-refuse",
+        "chain",
+        [
+          "a5561350c9dfbca98afd925a2d8ffe9ac9a7d52b0ca4fddcd86f4cca22932492",
+          0
+        ],
+        [
+          "58a1ffd4f587867fbcd212de3c9d883f46d9b6798b2cb2a25a0facf3cf2f87aa",
+          "5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-m3-same-seq-seal-desc-refuse",
+        "chain",
+        [
+          "5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea",
+          1
+        ],
+        [
+          "4397ef070c115550d32c93265119acdeccb44b5fbe188b59e5f35dc11e066197",
+          "a1382a102d80f74649ab3de58632df019ac1ec152ac1caa35b90110c47c37844"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-lti-nonhead-same-seq-diff-sid-refuse",
+        "chain",
+        [
+          "5dcf3ea80ecfda27ae7d4cadaf0f92891182635bd49fdbe1e46ef2d799760fdb",
+          0
+        ],
+        [
+          "62f2d98133de54fc9466c6c10a053a028ddff47978f493a9095bb4ed37db16d0",
+          "76b1f2da55cf0a17edb48476194945677e63cb4a164b7c1b9a6b2a7bd844c6ed"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-exact-budget-zero-refuse",
+        "chain",
+        [
+          "b7fb68f790cc95e676a61c03156853748a65bb1b55630f6f52d4b18105e7aebb",
+          1
+        ],
+        [
+          "073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291",
+          "2552f74924038130f099adde009877a28a6b0afb143a3756fba393cd18404a11",
+          "494ec2d90f155629c468c739910cf7382a72cfc356e480c1d57fee3cd1869054",
+          "55bc8bba236be22fb62cc453629e42c43a90367902631430fcd702a2b3f194fd",
+          "b309e4d58d32cc051fdc35fa426ee72c6e78e7114cf6cea2b81328bdd34a3464",
+          "f9c37c5f7a1ee9e089198dec0b4a281f11b443f1769b279bc00505c8a43a50f8"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-exact-budget-zero-refuse",
+        "chain",
+        [
+          "81df47b3a3cdfe50308878a06d1bd79db41e3f8bb1f63f9d07038a51476ef8be",
+          1
+        ],
+        [
+          "073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291",
+          "2552f74924038130f099adde009877a28a6b0afb143a3756fba393cd18404a11",
+          "55bc8bba236be22fb62cc453629e42c43a90367902631430fcd702a2b3f194fd",
+          "b309e4d58d32cc051fdc35fa426ee72c6e78e7114cf6cea2b81328bdd34a3464",
+          "b7fb68f790cc95e676a61c03156853748a65bb1b55630f6f52d4b18105e7aebb",
+          "f9c37c5f7a1ee9e089198dec0b4a281f11b443f1769b279bc00505c8a43a50f8"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-exact-budget-zero-refuse",
+        "chain",
+        [
+          "41eb45e5f9adeb06a24370fccb8a9d25e36589a78a30b4a3db0f7a0a46af33c0",
+          1
+        ],
+        [
+          "073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291",
+          "2552f74924038130f099adde009877a28a6b0afb143a3756fba393cd18404a11",
+          "55bc8bba236be22fb62cc453629e42c43a90367902631430fcd702a2b3f194fd",
+          "81df47b3a3cdfe50308878a06d1bd79db41e3f8bb1f63f9d07038a51476ef8be",
+          "b309e4d58d32cc051fdc35fa426ee72c6e78e7114cf6cea2b81328bdd34a3464",
+          "b7fb68f790cc95e676a61c03156853748a65bb1b55630f6f52d4b18105e7aebb"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-exact-budget-zero-refuse",
+        "chain",
+        [
+          "e8a81c18d1a043b9fb05d0f3c1dccdd61c644fc1f382375be0d4459422ec4799",
+          1
+        ],
+        [
+          "073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291",
+          "2552f74924038130f099adde009877a28a6b0afb143a3756fba393cd18404a11",
+          "41eb45e5f9adeb06a24370fccb8a9d25e36589a78a30b4a3db0f7a0a46af33c0",
+          "81df47b3a3cdfe50308878a06d1bd79db41e3f8bb1f63f9d07038a51476ef8be",
+          "b309e4d58d32cc051fdc35fa426ee72c6e78e7114cf6cea2b81328bdd34a3464",
+          "b7fb68f790cc95e676a61c03156853748a65bb1b55630f6f52d4b18105e7aebb"
+        ]
+      ]
+    ],
+    "exempt:different_spender": [
+      [
+        "security-conformance.json",
+        "d19-mc5-utxo-cycle-path-txids-refuse",
+        "chain",
+        [
+          "5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea",
+          1
+        ],
+        "d0155ad5c2a2176941f7aaf1b3f13d05a26f85e692726bd5a62cd30921970149",
+        [
+          "5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea",
+          "d0155ad5c2a2176941f7aaf1b3f13d05a26f85e692726bd5a62cd30921970149"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-m2-same-seq-diff-sid-refuse",
+        "chain",
+        [
+          "a5561350c9dfbca98afd925a2d8ffe9ac9a7d52b0ca4fddcd86f4cca22932492",
+          0
+        ],
+        "58a1ffd4f587867fbcd212de3c9d883f46d9b6798b2cb2a25a0facf3cf2f87aa",
+        [
+          "58a1ffd4f587867fbcd212de3c9d883f46d9b6798b2cb2a25a0facf3cf2f87aa",
+          "5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-m3-same-seq-seal-desc-refuse",
+        "chain",
+        [
+          "5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea",
+          1
+        ],
+        "4397ef070c115550d32c93265119acdeccb44b5fbe188b59e5f35dc11e066197",
+        [
+          "4397ef070c115550d32c93265119acdeccb44b5fbe188b59e5f35dc11e066197",
+          "a1382a102d80f74649ab3de58632df019ac1ec152ac1caa35b90110c47c37844"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-lti-nonhead-same-seq-diff-sid-refuse",
+        "chain",
+        [
+          "5dcf3ea80ecfda27ae7d4cadaf0f92891182635bd49fdbe1e46ef2d799760fdb",
+          0
+        ],
+        "62f2d98133de54fc9466c6c10a053a028ddff47978f493a9095bb4ed37db16d0",
+        [
+          "62f2d98133de54fc9466c6c10a053a028ddff47978f493a9095bb4ed37db16d0",
+          "76b1f2da55cf0a17edb48476194945677e63cb4a164b7c1b9a6b2a7bd844c6ed"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-exact-budget-zero-refuse",
+        "chain",
+        [
+          "073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291",
+          1
+        ],
+        "2552f74924038130f099adde009877a28a6b0afb143a3756fba393cd18404a11",
+        [
+          "2552f74924038130f099adde009877a28a6b0afb143a3756fba393cd18404a11",
+          "494ec2d90f155629c468c739910cf7382a72cfc356e480c1d57fee3cd1869054",
+          "55bc8bba236be22fb62cc453629e42c43a90367902631430fcd702a2b3f194fd",
+          "858edb20b2111f50f00e22cfa11e7ae5a8d0a7c8b09578747e7706ae40817a88",
+          "b309e4d58d32cc051fdc35fa426ee72c6e78e7114cf6cea2b81328bdd34a3464",
+          "f9c37c5f7a1ee9e089198dec0b4a281f11b443f1769b279bc00505c8a43a50f8"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-exact-budget-zero-refuse",
+        "chain",
+        [
+          "08058e7f7a4e02483b8824fa271493cb0cfb47defe677919a4b6ee151e7e7a8f",
+          1
+        ],
+        "0894b4472d11322d0ffa0994773262b937de678c20ce2dbf5a20b8f4e03f6bc0",
+        [
+          "0894b4472d11322d0ffa0994773262b937de678c20ce2dbf5a20b8f4e03f6bc0",
+          "7e17a67b071810f14276ac6d788678d3510a2bcc60e41c0b83e83c1b2d6c4413",
+          "931460e7fb14d9d3623cb1bc9c931b7274ecf873e9b743b468efc232f39e5e4e",
+          "93b5afb88eb77919b9a09777662c25c913ccc3d593d166b65dd428da7ffaab33",
+          "b1cf7317647fd37fdcb141e6173c8e310be7568add8119bafbbd8c8932b6f335",
+          "bd6f4347efcd12945d12816f06a074456e113c8396553fc70e6b4afcf030b37e"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-exact-budget-zero-refuse",
+        "chain",
+        [
+          "0894b4472d11322d0ffa0994773262b937de678c20ce2dbf5a20b8f4e03f6bc0",
+          1
+        ],
+        "1e1cb93687c56872006d7f94c396d433d885215bee30ec6cccfdbdddae2de347",
+        [
+          "1e1cb93687c56872006d7f94c396d433d885215bee30ec6cccfdbdddae2de347",
+          "7addf34f61ad2c25d713ed2fa149235bdc28086ec3ce98dabe3559b99b5b8eb0",
+          "ab73c2f836f9129df9625c3d799783ad5f82edb5735855d7e030a1f11d10ab01",
+          "e89c0d887481b3faad2612139476024b436e4bff7ea8e83223ddb6fe6f349865",
+          "ea39457b281c08ce2817229267e9278037311b033b3b5b60c20a876a090e2bdc",
+          "f4aa7a37b07c72b7a36baae0147f360331a4a45f3ae41f9d8c39f4dd56f9cdb8"
+        ]
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc5-fraud-anc-exact-budget-zero-refuse",
+        "chain",
+        [
+          "0e04e3eff9a15839bf134cccb19db1c595fc388d34fb9346aca36a75e1114fa3",
+          1
+        ],
+        "116edccc05d6f3d290ec01199dbbe14626cafee2ea8b3c930ed84368cd4697c6",
+        [
+          "116edccc05d6f3d290ec01199dbbe14626cafee2ea8b3c930ed84368cd4697c6",
+          "6757790f51c128d3f82352b6d5474435b17b74dea6dcd4f2f8944c328a8b2918",
+          "9d2479a7edc615de88da53ef269ab59481ed30a9f85f40b15a458ef00a2f4cfd",
+          "cce1447870a8770a9087572ccfbcce8e9331c4022b1ebcbbdf7e9a563ab436e5",
+          "d090193dbc52c393802dd85a28b8553ff2409df99ef9577877db1bd6ac364518",
+          "ed4c25bb60e72ff5efe4ffdddfd71c0823afc6d2c9b73d8c71c485768961cb4f"
+        ]
+      ]
+    ],
+    "exempt:height_inversion": [
+      [
+        "security-conformance.json",
+        "d8-mk-h6-linkage-future-block-refuse",
+        "chain",
+        [
+          "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+          1
+        ],
+        "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193",
+        749999,
+        749998
+      ],
+      [
+        "security-conformance.json",
+        "d19-mc6-ial-linkage-after-anchor-height-refuse",
+        "chain",
+        [
+          "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+          1
+        ],
+        "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193",
+        749999,
+        749998
+      ]
+    ],
+    "exempt:spender_inputs": [
+      [
+        "security-conformance.json",
+        "d19-mc6-term-0x08-input-not-spending-seal-refuse",
+        "chain",
+        [
+          "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5",
+          0
+        ],
+        "99bb22c117edd99040f3d8456d123f89f942749091ab40f56da5b1c614025d14"
+      ]
+    ]
+  },
+  "per_file": {
+    "constraints-and-schemas.json": {
+      "schema_fault:bracket_endpoints": 30,
+      "schema_fault:confirmed_spent_prevouts": 3,
+      "schema_fault:name_records": 1,
+      "schema_fault:nonlist_inputs": 1,
+      "schema_fault:outputs": 1,
+      "schema_fault:snapshots": 17,
+      "schema_fault:txs": 6
+    },
+    "ledger-scripts-and-opreturn.json": {},
+    "refusal-coverage-matrix.json": {
+      "exempt:blocks": 9,
+      "exempt:bracket_endpoints": 2,
+      "exempt:cases:REFUSE": 1,
+      "exempt:confirmed_spent_prevouts": 8,
+      "exempt:funding_tails_not_demonstrable": 3,
+      "exempt:heights_compared": 8,
+      "exempt:history_prevouts": 3,
+      "exempt:name_records": 6,
+      "exempt:outputs": 8,
+      "exempt:snapshots": 1,
+      "exempt:spender_claim": 5,
+      "exempt:spender_inputs_compared": 5,
+      "exempt:txs": 7,
+      "ordinary:blocks": 900,
+      "ordinary:bracket_endpoints": 148,
+      "ordinary:cases:REFUSE": 89,
+      "ordinary:confirmed_spent_prevouts": 1242,
+      "ordinary:funding_tails_compared": 213,
+      "ordinary:funding_tails_not_demonstrable": 9,
+      "ordinary:heights_compared": 1242,
+      "ordinary:history_opreturn": 2,
+      "ordinary:history_prevouts": 225,
+      "ordinary:name_records": 448,
+      "ordinary:outputs": 1762,
+      "ordinary:seal_mtp_compared": 5,
+      "ordinary:seal_mtp_unmaterialized": 3,
+      "ordinary:snapshots": 74,
+      "ordinary:spender_claim": 1233,
+      "ordinary:spender_inputs_compared": 1233,
+      "ordinary:txs": 1675
+    },
+    "security-conformance.json": {
+      "exempt:blocks": 248,
+      "exempt:bracket_endpoints": 40,
+      "exempt:cases:REFUSE": 20,
+      "exempt:confirmed_spent_prevouts": 472,
+      "exempt:funding_tails_compared": 38,
+      "exempt:funding_tails_not_demonstrable": 28,
+      "exempt:heights_compared": 876,
+      "exempt:history_opreturn": 1,
+      "exempt:history_prevouts": 65,
+      "exempt:name_records": 132,
+      "exempt:opreturn_hex": 2,
+      "exempt:outputs": 725,
+      "exempt:seal_mtp_unmaterialized": 1,
+      "exempt:snapshots": 20,
+      "exempt:spender_claim": 409,
+      "exempt:spender_inputs_compared": 409,
+      "exempt:txs": 511,
+      "exempt:violation:bare_opreturn": 2,
+      "exempt:violation:block_above_tip": 1,
+      "exempt:violation:bracket": 4,
+      "exempt:violation:competing_spends": 86,
+      "exempt:violation:different_spender": 86,
+      "exempt:violation:height_inversion": 2,
+      "exempt:violation:spender_inputs": 1,
+      "null_chain": 2,
+      "ordinary:blocks": 37493,
+      "ordinary:bracket_endpoints": 5076,
+      "ordinary:cases:ADMIT": 607,
+      "ordinary:cases:ADMIT_AUTONOMOUS": 127,
+      "ordinary:cases:ADMIT_WARD": 77,
+      "ordinary:cases:REFUSE": 1981,
+      "ordinary:cases:UNCERTAIN": 1,
+      "ordinary:confirmed_spent_prevouts": 53565,
+      "ordinary:funding_tails_compared": 8738,
+      "ordinary:funding_tails_not_demonstrable": 214,
+      "ordinary:heights_compared": 53539,
+      "ordinary:history_opreturn": 330,
+      "ordinary:history_prevouts": 9425,
+      "ordinary:name_records": 18393,
+      "ordinary:outputs": 72900,
+      "ordinary:seal_mtp_compared": 228,
+      "ordinary:seal_mtp_unmaterialized": 112,
+      "ordinary:snapshots": 2538,
+      "ordinary:spender_claim": 47426,
+      "ordinary:spender_inputs_compared": 47400,
+      "ordinary:spender_unmaterialized": 25,
+      "ordinary:txs": 66321
+    },
+    "trace-01-mail-offline-revoke.json": {
+      "ordinary:blocks": 38,
+      "ordinary:bracket_endpoints": 8,
+      "ordinary:confirmed_spent_prevouts": 48,
+      "ordinary:funding_tails_compared": 12,
+      "ordinary:heights_compared": 48,
+      "ordinary:history_prevouts": 12,
+      "ordinary:name_records": 24,
+      "ordinary:outputs": 72,
+      "ordinary:snapshots": 4,
+      "ordinary:spender_claim": 50,
+      "ordinary:spender_inputs_compared": 50,
+      "ordinary:txs": 70
+    },
+    "trace-02-guardian-succession-assent.json": {
+      "ordinary:blocks": 78,
+      "ordinary:bracket_endpoints": 6,
+      "ordinary:confirmed_spent_prevouts": 129,
+      "ordinary:funding_tails_compared": 15,
+      "ordinary:heights_compared": 129,
+      "ordinary:history_opreturn": 2,
+      "ordinary:history_prevouts": 17,
+      "ordinary:name_records": 32,
+      "ordinary:outputs": 185,
+      "ordinary:seal_mtp_compared": 18,
+      "ordinary:snapshots": 3,
+      "ordinary:spender_claim": 129,
+      "ordinary:spender_inputs_compared": 129,
+      "ordinary:txs": 168
+    },
+    "trace-03-delegation-pool-single-use.json": {
+      "ordinary:blocks": 38,
+      "ordinary:bracket_endpoints": 6,
+      "ordinary:confirmed_spent_prevouts": 50,
+      "ordinary:funding_tails_compared": 3,
+      "ordinary:heights_compared": 50,
+      "ordinary:history_prevouts": 3,
+      "ordinary:name_records": 6,
+      "ordinary:outputs": 84,
+      "ordinary:snapshots": 3,
+      "ordinary:spender_claim": 54,
+      "ordinary:spender_inputs_compared": 54,
+      "ordinary:txs": 66
+    },
+    "trace-04-agent-guardian-intake.json": {
+      "ordinary:blocks": 35,
+      "ordinary:bracket_endpoints": 4,
+      "ordinary:confirmed_spent_prevouts": 51,
+      "ordinary:funding_tails_compared": 8,
+      "ordinary:heights_compared": 51,
+      "ordinary:history_prevouts": 8,
+      "ordinary:name_records": 16,
+      "ordinary:outputs": 84,
+      "ordinary:snapshots": 2,
+      "ordinary:spender_claim": 51,
+      "ordinary:spender_inputs_compared": 51,
+      "ordinary:txs": 77
+    },
+    "wire-jcs-and-hashes.json": {}
+  },
+  "violations": {
+    "exempt:bare_opreturn": 2,
+    "exempt:block_above_tip": 1,
+    "exempt:bracket": 4,
+    "exempt:competing_spends": 86,
+    "exempt:different_spender": 86,
+    "exempt:height_inversion": 2,
+    "exempt:spender_inputs": 1
+  }
+}

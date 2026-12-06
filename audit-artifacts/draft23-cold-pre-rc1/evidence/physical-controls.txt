@@ -1,0 +1,10 @@
+valid fixture {}
+competing_spends {'control:competing_spends': 1, 'control:different_spender': 1}
+spender_inputs {'control:history_prev_vs_inputs': 1, 'control:spender_inputs': 1}
+vout_collision {'control:vout_collision': 1}
+height_inversion {'control:height_inversion': 1}
+block_above_tip {'control:block_above_tip': 1}
+funding_spk {'control:funding_spk': 1}
+bare_opreturn {'control:bare_opreturn': 1}
+seal_funded_after_assent {'control:seal_funded_after_assent': 1}
+bracket {'control:bracket': 1}

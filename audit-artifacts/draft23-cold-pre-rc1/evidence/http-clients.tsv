@@ -1,0 +1,33 @@
+client_or_curl_ua	url	http	body_bytes	body_sha256
+curl/8.18.0 (curl transport)	https://seallink.org/	200	40143	527d040c36d3f25821f8daacd347a3c1551237501f473f37d15de85dca72bd3f
+curl/8.18.0 (curl transport)	https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23	200	165108	4df0c37b8a8793d7ba05dbb33094ea5fcb28d4f4250e4a5ea35652748194d450
+curl/8.18.0 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md	200	1628898	bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34
+curl/8.18.0 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html	200	2226390	83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 (curl transport)	https://seallink.org/	200	40143	527d040c36d3f25821f8daacd347a3c1551237501f473f37d15de85dca72bd3f
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 (curl transport)	https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23	200	165108	9c093403ba2f4177cdfa2dc1b581bb3a5f1f3660c21f80e2ce42d10235dfa651
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md	200	1628898	bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html	200	2226390	83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361
+python-requests/2.32.5 (curl transport)	https://seallink.org/	200	40143	527d040c36d3f25821f8daacd347a3c1551237501f473f37d15de85dca72bd3f
+python-requests/2.32.5 (curl transport)	https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23	200	165108	80482743cc6d5fbc9283b2d853916ad1bb7b0c107d24995e8216a7eb68920abb
+python-requests/2.32.5 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md	200	1628898	bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34
+python-requests/2.32.5 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html	200	2226390	83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361
+Go-http-client/1.1 (curl transport)	https://seallink.org/	200	40143	527d040c36d3f25821f8daacd347a3c1551237501f473f37d15de85dca72bd3f
+Go-http-client/1.1 (curl transport)	https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23	200	165113	bce79ab90ec26701cd83e06914b7b71a2860b2120b3681beffd7c0c60a87d294
+Go-http-client/1.1 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md	200	1628898	bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34
+Go-http-client/1.1 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html	200	2226390	83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361
+reqwest/0.12 (curl transport)	https://seallink.org/	200	40143	527d040c36d3f25821f8daacd347a3c1551237501f473f37d15de85dca72bd3f
+reqwest/0.12 (curl transport)	https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23	200	165114	aaa69f8b125fbcf72ad6d500d87f45c8d4f3cf7727a58345ca861a175f3babee
+reqwest/0.12 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md	200	1628898	bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34
+reqwest/0.12 (curl transport)	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html	200	2226390	83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361
+requests 2.32.5	https://seallink.org/	200	40143	527d040c36d3f25821f8daacd347a3c1551237501f473f37d15de85dca72bd3f
+requests 2.32.5	https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23	200	165143	51e234b31b629eadb5dbea1f5622a6a106c1c0c79a82d6e1204208cdfc002ec9
+requests 2.32.5	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md	200	1628898	bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34
+requests 2.32.5	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html	200	2226390	83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361
+Go net/http 1.26.8	https://seallink.org/	200	40143	527d040c36d3f25821f8daacd347a3c1551237501f473f37d15de85dca72bd3f
+Go net/http 1.26.8	https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23	200	165143	69009ad7e02131692665d70d7a42260e6007243cccb4072319e9506ea55526cd
+Go net/http 1.26.8	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md	200	1628898	bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34
+Go net/http 1.26.8	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html	200	2226390	83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361
+reqwest 0.12.28	https://seallink.org/	200	40143	not measured
+reqwest 0.12.28	https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.23	200	165113	not measured
+reqwest 0.12.28	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.md	200	1628898	not measured
+reqwest 0.12.28	https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html	200	2226390	not measured

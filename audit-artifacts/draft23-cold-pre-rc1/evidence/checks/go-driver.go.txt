@@ -1,0 +1,18 @@
+package main
+import (
+  "os"
+  "fmt"
+  "bufio"
+  s "seallink.local/cleanroom"
+)
+func main(){
+ root:="/corpus";w:=bufio.NewWriter(os.Stdout)
+ suites:=[]string{"constraints-and-schemas","ledger-scripts-and-opreturn","refusal-coverage-matrix","security-conformance","trace-01-mail-offline-revoke","trace-02-guardian-succession-assent","trace-03-delegation-pool-single-use","trace-04-agent-guardian-intake","wire-jcs-and-hashes"}
+ for _, suite:=range suites {
+   r,err:=s.RunSuite(root,suite,func(c s.CaseReport)error{return s.WriteReleaseRow(w,root,c)})
+   if err!=nil{panic(err)}
+   fmt.Fprintf(os.Stderr,"%s: %d / %d passed, failed %d, incomplete %d\n",suite,r.Passed,r.Total,r.Failed,r.Incomplete)
+   if r.Failed+r.Incomplete!=0{panic("suite not passing")}
+ }
+ if err:=w.Flush();err!=nil{panic(err)}
+}

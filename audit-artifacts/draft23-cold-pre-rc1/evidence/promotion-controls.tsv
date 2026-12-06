@@ -1,0 +1,76 @@
+test	exit	diagnostic
+built-in nine malformed signer lines and positive control	0	verify_rc1_gate --self-test PASS (stray-backslash, mini-golden, SSHSIG extract, 9/9 BLK-7 controls, 41/9 pinned)
+draft skip	0	Draft tag v1.0.0-draft.23: non-draft RC/Final dual-implementation gate skipped (--skip-if-draft).
+draft with enforcement before test manifest	1	ERROR: Non-draft tag v1.0.0-draft.23 requires $SCRATCH/work/spec/conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D21-FIX-30)
+positive v1.0.0-draft.23	0	OK: Non-draft RC/Final gate passed for v1.0.0-draft.23 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go@example.invalid, rust=rust@example.invalid)
+positive v1.0.0-rc1	0	OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go@example.invalid, rust=rust@example.invalid)
+positive v1.0.0-rc.1	0	OK: Non-draft RC/Final gate passed for v1.0.0-rc.1 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go@example.invalid, rust=rust@example.invalid)
+positive v1.0.0	0	OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go@example.invalid, rust=rust@example.invalid)
+final normalized corpus comparison	0	OK: Promotion verified (v1.0.0-rc1 -> v1.0.0, 41 normative files zero-diff outside release labels, normative_content_sha256=ccd82c0ef3f98c92...)
+asterisk	1	ERROR: OpenSSH wildcard/pattern character forbidden in conformance/implementer-signers at line 1
+question mark	1	ERROR: OpenSSH wildcard/pattern character forbidden in conformance/implementer-signers at line 1
+negation	1	ERROR: OpenSSH wildcard/pattern character forbidden in conformance/implementer-signers at line 1
+principal list	1	ERROR: Invalid principal in conformance/implementer-signers at line 1: 'go@example.invalid,rust@example.invalid'
+cert authority	1	ERROR: cert-authority forbidden in conformance/implementer-signers at line 1
+quoted extra option	1	"ERROR: Non-canonical entry in conformance/implementer-signers at line 1: expected 3 or 4 tokens (<principal> [namespaces=""<ns>""] <keytype> <base64>), got 6"
+wrong namespace	1	ERROR: Namespace option mismatch in conformance/implementer-signers at line 1: 'wrong' != 'seallink-rc-attestation-v1'
+release key reused as implementer	1	ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS
+same principal separate keys	1	ERROR: Go and Rust clean-room attestations MUST use distinct principals (both used 'same@example.invalid', D22-FIX-15)
+distinct principals same actual key	1	ERROR: Go and Rust clean-room attestations MUST be signed by distinct SSH public keys (D23-FIX-16)
+principal authorization set overlap with distinct actual signatures	1	ERROR: Go ('go@example.invalid') and Rust ('rust@example.invalid') implementer principals share an SSH public key in implementer-signers (D22-FIX-15)
+missing jsonschema	1	ERROR: jsonschema/referencing packages are mandatory for independent-verification schema validation: No module named 'jsonschema'
+missing regular OPEN-QUESTIONS.md	1	ERROR: Expected regular file in normative corpus: OPEN-QUESTIONS.md
+symlink OPEN-QUESTIONS.md	1	ERROR: Symlink forbidden inside normative/vector corpus: OPEN-QUESTIONS.md
+symlink spec	1	ERROR: Symlink forbidden inside normative/vector corpus: spec
+missing manifest schema	1	ERROR: Missing required schema file: $SCRATCH/work/final/conformance/schemas/independent-verification.schema.json
+tracked executable mode	1	ERROR: Pinned normative corpus entry 'OPEN-QUESTIONS.md' must have git mode 100644 (got '100755')
+one byte re-attested CONFORMANCE.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['CONFORMANCE.md']
+one byte re-attested OPEN-QUESTIONS.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['OPEN-QUESTIONS.md']
+one byte re-attested conformance/schemas/chainview.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['conformance/schemas/chainview.schema.json']
+one byte re-attested conformance/schemas/independent-verification.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['conformance/schemas/independent-verification.schema.json']
+one byte re-attested profiles/PROFILE-agent-v1.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-agent-v1.md']
+one byte re-attested profiles/PROFILE-artifact-v1.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-artifact-v1.md']
+one byte re-attested profiles/PROFILE-mail-v1.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-mail-v1.md']
+one byte re-attested registry/actions.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/actions.json']
+one byte re-attested registry/artifact-schemes.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/artifact-schemes.json']
+one byte re-attested registry/constraints.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/constraints.json']
+one byte re-attested registry/crypto-algorithms.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/crypto-algorithms.json']
+one byte re-attested registry/key-roles.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/key-roles.json']
+one byte re-attested registry/locator-schemes.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/locator-schemes.json']
+one byte re-attested registry/object-types.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/object-types.json']
+one byte re-attested registry/opreturn-actions.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/opreturn-actions.json']
+one byte re-attested registry/refusal-codes.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/refusal-codes.json']
+one byte re-attested registry/service-types.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/service-types.json']
+one byte re-attested schemas/card.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/card.schema.json']
+one byte re-attested schemas/common.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/common.schema.json']
+one byte re-attested schemas/contract.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/contract.schema.json']
+one byte re-attested schemas/credential.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/credential.schema.json']
+one byte re-attested schemas/grant.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/grant.schema.json']
+one byte re-attested schemas/guardian.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/guardian.schema.json']
+one byte re-attested schemas/invocation.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/invocation.schema.json']
+one byte re-attested schemas/log.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/log.schema.json']
+one byte re-attested schemas/manifest.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/manifest.schema.json']
+one byte re-attested schemas/name-value.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/name-value.schema.json']
+one byte re-attested schemas/origin.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/origin.schema.json']
+one byte re-attested schemas/profile-agent.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-agent.schema.json']
+one byte re-attested schemas/profile-artifact.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-artifact.schema.json']
+one byte re-attested schemas/profile-mail.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-mail.schema.json']
+one byte re-attested schemas/runner-contract.schema.json	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/runner-contract.schema.json']
+one byte re-attested spec/SPEC-00-architecture.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-00-architecture.md']
+one byte re-attested spec/SPEC-01-wire-and-crypto.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-01-wire-and-crypto.md']
+one byte re-attested spec/SPEC-02-ledger-and-names.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-02-ledger-and-names.md']
+one byte re-attested spec/SPEC-03-identity-and-custody.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-03-identity-and-custody.md']
+one byte re-attested spec/SPEC-04-origin-and-guardianship.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-04-origin-and-guardianship.md']
+one byte re-attested spec/SPEC-05-contracts-and-credentials.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-05-contracts-and-credentials.md']
+one byte re-attested spec/SPEC-06-grants-and-delegation.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-06-grants-and-delegation.md']
+one byte re-attested spec/SPEC-07-services-and-portability.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-07-services-and-portability.md']
+one byte re-attested vectors/RUNNERS.md	1	ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['vectors/RUNNERS.md']
+missing RC manifest with otherwise valid Final	1	ERROR: Promotion requires a verified non-symlink RC manifest at $SCRATCH/work/rc/conformance/independent-verification.json (M-27)
+restored final positive	0	OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3261, ndjson=214c7a03b79d877c..., normative_content=ccd82c0ef3f98c92..., go=go@example.invalid, rust=rust@example.invalid)
+one-byte Python docstring: conformance/traces-regtest/run_traces_regtest.py	1	AssertionError: RC->Final promotion forbids Python script changes in observed-traces.json: ['conformance/traces-regtest/run_traces_regtest.py']
+one-byte Python docstring: tools/nc_rpc_adapter.py	1	AssertionError: RC->Final promotion forbids Python script changes in observed-traces.json: ['tools/nc_rpc_adapter.py']
+one-byte Python docstring: tools/seallink_ref.py	1	AssertionError: RC->Final promotion forbids Python script changes in observed-traces.json: ['tools/seallink_ref.py']
+one-byte Python docstring: tools/seallink_verifier.py	1	AssertionError: RC->Final promotion forbids Python script changes in observed-traces.json: ['tools/seallink_verifier.py']
+final-lint	0	SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, 10/10 verifier mutations killed, 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> $SCRATCH/evidence/final.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2); PASS: 0 errors.
+final-traces	0	run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+rc-lint	0	SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 9 vector suites (432 crypto/logic checks, 2930 live verifier checks, 10/10 verifier mutations killed, 18968 Draft 2020-12 schema checks) | NDJSON: 3261 rows -> $SCRATCH/evidence/rc.ndjson (sha256=214c7a03b79d877ce4def0d2451f1574005fbaf3b9d1133f1718d26f1a1778b2); PASS: 0 errors.
