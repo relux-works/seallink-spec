@@ -1,0 +1,77 @@
+==============================================================================
+SealLink v1.0.0-draft.22 Cold-Start Red-Team Audit — PoC Reproduction Suite
+==============================================================================
+Repo root:   /home/agent/.gemini/antigravity-cli/brain/ac9e399a-a4f6-4f99-a9d3-54f68464d282/scratch/wt-redteam
+Git HEAD:    48a5f75e701892086ec2f817824e23002ad1d8c2
+Base target: 20750efe02d677e7ec7922bb781577bebe9f4c81
+Python:      Python 3.14.4
+jsonschema:  4.19.2
+ssh-keygen:  /usr/bin/ssh-keygen
+==============================================================================
+
+--- Running poc_01_gatekeeper_longest_prefix_hijack.py ---
+[PASS] PoC 01 (F-01 / H4-04): CONFIRMED Class I exploit — shorter-prefix Issuer A ('org.example/')
+       ADMITTED for 'org.example/critical/wallet' despite Issuer B owning 'org.example/critical/'
+       Exploit verdict: ADMIT | Negative control verdict: REFUSE/ARTIFACT_POLICY_DENIED
+
+--- Running poc_02_rc1_gate_wildcard_signer_bypass.py ---
+[PASS] PoC 02 (F-02 / H5-06): CONFIRMED Class I exploit — ONE single SSH key passed BOTH Go & Rust
+       clean-room attestations in verify_rc1_gate via OpenSSH wildcard principal '*@impl.example'!
+       Exploit result: PASSED (v1.0.0-draft.22) | Negative control: REJECTED (Go ('go@impl.example') and Rust ('rust@impl.example') implementer principals share an SSH public key in implementer-signers (D22-FIX-15))
+
+--- Running poc_03_tier2_spv_custody_break_erasure.py ---
+[PASS] PoC 03 (F-03 / H2-03): CONFIRMED Class I exploit — Tier-2 SPV completely omits & erases
+       custody_broken across non-SIGHASH_ALL transfer P1 -> P2 (both multi-page & single-page)!
+       Tier-2 Page 2 verdict: ADMIT (writer_verified=True) | Tier-1 control: REFUSE/NAME_WRITER_UNVERIFIED
+
+--- Running poc_04_custody_broken_0x0b_retroactive_kill.py ---
+[PASS] PoC 04 (F-04 / H2-02): CONFIRMED Class I exploit — post-custody-break attacker P2
+       retroactively killed P1's historical eternal credential AND froze P1's 0x14 log via 0x0b!
+       Exploit A (eternal cred): REFUSE/CRED_ISSUER_CLOSED | Control: ADMIT
+       Exploit B (0x14 log):     REFUSE/CRED_ISSUER_CLOSED | Control: ADMIT
+
+--- Running poc_05_bearer_token_resurrection_hijack.py ---
+[PASS] PoC 05 (F-05 / H5-04): CONFIRMED Class I exploit — closed bearer token RESURRECTED
+       and active bearer token HIJACKED/REMAPPED across sessions, violating SPEC-06 §5:189!
+       Exploit A (resurrect closed token): open2=ADMIT, use=ADMIT | Control (before remap): REFUSE/SESSION_INVALID
+       Exploit B (hijack active token):    open4=ADMIT, sessions[H(T)] overwritten 2c6765ab6741.. -> e8870b3331fd..
+
+--- Running poc_06_migration_secret_filter_bypass.py ---
+[PASS] PoC 06 (F-06 / H5-05 + Class II D-04): CONFIRMED Class I exploit & Class II divergence!
+       Class I: verify_migration ADMITTED wallet.dat, id_rsa, id_ed25519, id_ecdsa (stage & activate)
+       Exploit: stage=ADMIT, activate=ADMIT | Control (.pem): REFUSE/SERVICE_MIGRATION_INVALID
+       Class II (D-04): 'application/x-pem-file; charset=utf-8' -> spec-literal ADMITS (forbidden=False) vs Python REFUSE/SERVICE_MIGRATION_INVALID
+
+--- Running poc_07_tea_forged_prev_checkpoint_id.py ---
+[PASS] PoC 07 (F-07 / H4-02): CONFIRMED Class I exploit — cold TrustedEpochAnchor continuation
+       ADMITTED cp_2 with forged prev_checkpoint_id != TEA.checkpoint_state_id (and persisted log-head)!
+       Exploit (cold TEA): ADMIT (persisted max_seq=2) | Control (warm journal): REFUSE/LOG_COMPROMISED
+
+--- Running poc_08_origin_guardian_and_statement_edges.py ---
+[PASS] F-08 (H3-05 — Class I MEDIUM): Expired incoming guardian assent ADMITTED as 'active'
+       when 0x12 tx omits block_time! Exploit: state=active | Control (with block_time): state=zero_authority
+[PASS] F-09 (H3-01 — Class I MEDIUM): 0x0f retain_active + evicted post-eff_h mempool halt
+       falsely flipped Slot 1 to 'contested_burned' (expected 'halted')!
+       Before eviction: 'halted' | Stateful post-eviction: 'contested_burned' | Cold control: 'active'
+[PASS] F-10a (H3-03 — Class I MEDIUM): verify_origin_and_status ACCEPTED seallink-capacity/1 on a
+       guardian-less 'organization' origin, advancing status_seal! Control (unmatched spend): REFUSE/ORIGIN_STATUS_INCOMPLETE
+[PASS] F-10b (H5-06 — Class I MEDIUM): verify_statement('root-cancel') ADMITTED future-dated
+       (started_height=750500 > tip=750000) AND state='completed' overrides! Control (expired): REFUSE/INVOKE_TIME_INVALID
+[PASS] F-10c (H4-01 — Class I MEDIUM): BOTH Rfc9162ConsistencyProof schema (Uint53) AND
+       sl.rfc9162_verify_consistency(0, 5, EMPTY, ANY, []) ADMIT m=0, contradicting SPEC-05 §6:195(i)!
+       Exploit: schema_err=None, verify(m=0)=True | Control (non-empty hashes / m>n): False/False
+
+--- Running poc_09_class2_spec_divergences.py ---
+[PASS] D-01 (H4-01 — Class II BLOCKER): SPEC-05 §6:195 logical inversion CONFIRMED!
+       All 5 valid RFC 9162 consistency proofs [(2, 3), (2, 4), (3, 5), (4, 7), (5, 8)]:
+       Spec-literal verifier -> REJECTS 5/5 (0% pass) | Python control -> ACCEPTS 5/5 (100% pass)
+[PASS] D-02 (H1-01 — Class II HIGH): Undocumented SSRF guard (`is_valid_rp_id`) CONFIRMED!
+       All 10 trailing-dot & non-canonical IPv4 SSRF bypasses (e.g. https://localhost./, https://127.1/, https://169.254.43518/):
+       Spec-literal (locator-schemes.json SSOT) -> ADMITS 10/10 | Python control -> BLOCKS 10/10
+[PASS] D-03 (H1-02 — Class II MEDIUM/HIGH): Undocumented WebAuthn `effective_port` check CONFIRMED!
+       Origin 'https://auth.example.com:9999' vs expected_hosts={'https://auth.example.com'}:
+       Spec-literal (<ascii-host> only) -> ADMITS | Python control -> REFUSES (WIRE_SIGNATURE) | Default :443 -> PASSES
+
+==============================================================================
+ALL 9 PoC SCRIPTS PASSED (strict Draft 2020-12 JSON Schema validation enabled).
+==============================================================================
