@@ -1,0 +1,23 @@
+target all
+mode all
+strict_semantic True
+vectors_only False
+total 5220
+killed 5220
+semantic_fail 5220
+exception 0
+timeout 0
+survived 0
+kill_pct 100.0
+adapter   boundary           63/   63  CI/floor sites=63  OK
+adapter   logic              76/   76  CI/floor sites=76  OK
+adapter   refusal-return     39/   39  CI/floor sites=39  OK
+ref       boundary          322/  322  CI/floor sites=322  OK
+ref       logic             249/  249  CI/floor sites=249  OK
+ref       refusal-return    504/  504  CI/floor sites=504  OK
+ref       wrong-code        186/  186  CI/floor sites=186  OK
+verifier  boundary          423/  423  CI/floor sites=423  OK
+verifier  logic            1050/ 1050  CI/floor sites=1050  OK
+verifier  refusal-return   1410/ 1410  CI/floor sites=1410  OK
+verifier  wrong-code        898/  898  CI/floor sites=898  OK
+all (target, op) cells == CI (Release 47698397703 & main 47698356715) and floor.json mutation_min_sites: True

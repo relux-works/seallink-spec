@@ -154,3 +154,8 @@ Lead verified the `splitlines` item at unit level (`poc_signers_splitlines_diffe
   - Ref 328/1,261 = 26.0%, 35 exceptions, 0 timeouts: boundary 100/322, logic 75/249, refusal-return 113/504, wrong-code 40/186.
   - The not-killed (survived + exception) tuple set is identical to CI main run 47698356715's five vectors-only jobs: 1,495 = 1,495, 0 differences (`runs/mut_vo_vs_ci_survivors.log`).
 - **Full mode** (`-run` worktree; `--target all --mode all --strict-semantic --min-kill-pct 100 --workers 6`): still running at the first commit. Its baseline guard took about 21 min under the load from the twin sessions' parallel audits; the result follows in a later commit.
+- **Full mode, local** (`-run` worktree, 6 workers): exit 0, 1:33:17 wall (`complete in 5494.3s`).
+  - **5,220/5,220 (100.0%)**: `semantic_fail=5220, exception=0, timeout=0, not_killed=0`.
+  - Per file: adapter 178/178, ref 1261/1261, verifier 3781/3781.
+  - Per operator: boundary 808, logic 1375, refusal-return 1953, wrong-code 1084.
+  - All 11 target × operator cells equal CI and the `floor.json` `mutation_min_sites` (`runs/mut_full_summary.log`, `runs/mut_full.{json,stdout}.gz`).
