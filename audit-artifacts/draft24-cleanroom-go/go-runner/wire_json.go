@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"math/big"
 	"slices"
 	"strconv"
 	"strings"
@@ -358,11 +357,8 @@ func validClientNumber(raw string) bool {
 		significand, _, _ := strings.Cut(strings.ToLower(raw), "e")
 		return !strings.ContainsAny(significand, "123456789")
 	}
-	if math.Abs(f) < maxExact {
-		return true
-	}
-	v, ok := new(big.Rat).SetString(raw)
-	return ok && (!v.IsInt() || v.Num().BitLen() <= 53)
+	// Every binary64 with magnitude at least 2^53 is integral.
+	return math.Abs(f) <= maxExact
 }
 
 func (p *jsonReader) parse() (map[string]any, string) {
