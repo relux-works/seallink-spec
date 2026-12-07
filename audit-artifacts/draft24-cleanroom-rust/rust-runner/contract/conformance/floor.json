@@ -1,0 +1,67 @@
+{
+  "description": "Minimum monotonic conformance floors enforced by tools/speclint.py and tools/mutation_audit.py (prevents silent suite gutting or schema loosening).",
+  "min_normative_docs": 11,
+  "min_unique_rule_ids": 123,
+  "min_object_types": 39,
+  "min_refusal_codes": 90,
+  "min_schemas": 15,
+  "required_vector_suites": [
+    "constraints-and-schemas.json",
+    "ledger-scripts-and-opreturn.json",
+    "refusal-coverage-matrix.json",
+    "security-conformance.json",
+    "trace-01-mail-offline-revoke.json",
+    "trace-02-guardian-succession-assent.json",
+    "trace-03-delegation-pool-single-use.json",
+    "trace-04-agent-guardian-intake.json",
+    "wire-jcs-and-hashes.json"
+  ],
+  "min_matrix_cases": 90,
+  "min_security_cases": 2891,
+  "min_security_refuse_cases": 2047,
+  "min_vector_checks": 508,
+  "min_exec_checks": 3008,
+  "min_schema_checks": 19628,
+  "mutation_min_sites": {
+    "ref": {
+      "refusal-return": 511,
+      "wrong-code": 186,
+      "boundary": 333,
+      "logic": 248
+    },
+    "verifier": {
+      "refusal-return": 1493,
+      "wrong-code": 950,
+      "boundary": 464,
+      "logic": 1127
+    },
+    "adapter": {
+      "refusal-return": 39,
+      "boundary": 64,
+      "logic": 77
+    }
+  },
+  "mutation_min_kill_pct": {
+    "full": {
+      "verifier": 100.0,
+      "ref": 100.0,
+      "adapter": 100.0
+    },
+    "vectors_only": {
+      "verifier": {
+        "all": 79.2,
+        "boundary": 83.8,
+        "logic": 80.9,
+        "wrong-code": 83.8,
+        "refusal-return": 73.5
+      },
+      "ref": {
+        "all": 26.4,
+        "boundary": 29.5,
+        "logic": 32.0,
+        "wrong-code": 21.5,
+        "refusal-return": 23.3
+      }
+    }
+  }
+}

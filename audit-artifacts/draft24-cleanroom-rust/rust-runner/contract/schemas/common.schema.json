@@ -1,0 +1,966 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
+  "title": "SealLink v1.0 Shared Wire Primitives",
+  "description": "Shared wire primitives for SealLink v1.0. Any Step 8 Draft 2020-12 JSON Schema validation failure maps unconditionally to WIRE_MEMBER; Step 9a gates optional module webauthn-fido2 (ACTION_UNSUPPORTED); Step 9b executes fixed deterministic semantic passes in order WIRE_INTEGER -> WIRE_STRING -> WIRE_KEY -> WIRE_SIGNATURE -> WIRE_CONSTRAINT -> CHAIN_SCRIPT_UNSUPPORTED (SPEC-01 §7). Regular expressions follow portable RE2 / ECMA-262 / Rust regex semantics without lookaround.",
+  "$defs": {
+    "SingleLine": {
+      "type": "string",
+      "not": { "pattern": "\n" }
+    },
+    "Hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": { "pattern": "\n" }
+    },
+    "XOnlyPubkey64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": { "pattern": "\n" },
+      "description": "Valid BIP-340 x-only secp256k1 public key."
+    },
+    "CompressedPubkey66": {
+      "type": "string",
+      "pattern": "^0[23][0-9a-f]{64}$",
+      "not": { "pattern": "\n" },
+      "description": "Valid compressed secp256k1 public key (SEC 1)."
+    },
+    "P256Pubkey66": {
+      "type": "string",
+      "pattern": "^0[23][0-9a-f]{64}$",
+      "not": { "pattern": "\n" },
+      "description": "Valid compressed NIST P-256 (secp256r1) public key (SEC 1)."
+    },
+    "Ed25519Pubkey64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": { "pattern": "\n" },
+      "description": "Valid canonical non-small-order Ed25519 compressed public key (RFC 8032 / SPEC-01 §4.1)."
+    },
+    "X25519Pubkey64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": { "pattern": "\n" },
+      "description": "Valid canonical X25519 Curve25519 u-coordinate public key (RFC 7748; Step 9b enforces bit 255 == 0, u < 2^255 - 19, and rejects all 5 canonical low-order u-coordinates — plus the 7 non-canonical low-order representations via u < 2^255 - 19 — with WIRE_KEY)."
+    },
+    "Sig128": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$",
+      "not": { "pattern": "\n" },
+      "description": "Strict 64-byte signature (BIP-340, P-256 low-S raw r||s, or strict canonical non-small-order Ed25519) in lowercase hex."
+    },
+    "Uint53": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "PositiveUint53": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "Vout": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "Uint64Str": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18}|1([0-7][0-9]{18}|8([0-3][0-9]{17}|4([0-3][0-9]{16}|4([0-5][0-9]{15}|6([0-6][0-9]{14}|7([0-3][0-9]{13}|4([0-3][0-9]{12}|40([0-6][0-9]{10}|7([0-2][0-9]{9}|3([0-6][0-9]{8}|70([0-8][0-9]{6}|9([0-4][0-9]{5}|5([0-4][0-9]{4}|5(0[0-9]{3}|1([0-5][0-9]{2}|6(0[0-9]|1[0-5])))))))))))))))))$",
+      "not": { "pattern": "\n" },
+      "description": "Exact unsigned 64-bit integer encoded as canonical decimal string (0 <= v <= 18446744073709551615)."
+    },
+    "Network": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 64,
+      "pattern": "^(main|regtest|[a-z][a-z0-9-]{1,30}:[a-z0-9][a-z0-9._-]{0,31})$",
+      "not": { "pattern": "\n" },
+      "description": "Ledger network identifier: 'main' or 'regtest' (Namecoin Binding Profile v1), or qualified '<chain-slug>:<net>' (max 64 chars) strictly paired with genesis and a registered LedgerBindingProfile (CHAIN_MISMATCH)."
+    },
+    "RpIdStr": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 253,
+      "pattern": "^(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$",
+      "not": { "pattern": "\n" },
+      "description": "Strict RFC-1035 lowercase multi-label WebAuthn/CTAP2 Relying Party ID with an alphabetic-leading final label (or 'localhost'; forbids bare TLDs, IPv4/numeric TLDs, '/', '_', and ports), hashed as SHA256(UTF8(rp_id)) into FIDO2 authenticatorData[0..32]."
+    },
+    "Fido2Presence": {
+      "type": "string",
+      "enum": ["up", "uv"],
+      "description": "Authenticator-asserted FIDO2 physical presence requirement (optional webauthn-fido2 module): 'up' (UP=1) or 'uv' (UP=1 & UV=1)."
+    },
+    "NonFido2DevicePresence": {
+      "type": "string",
+      "enum": ["none", "declared"],
+      "description": "Enrollment-time presence posture for non-FIDO2 DeviceEntry keys: 'none' (unattended daemon, ceiling <= 1) or 'declared' (local presence claim permitting L2 ceiling == 2)."
+    },
+    "DeviceKeyCore": {
+      "type": "object",
+      "description": "Reusable canonical single-key algorithm/pubkey/rp_id mixin: omits 'alg' for bip340 (single encoding), or specifies explicit alg in {'p256','ed25519','ssh-ed25519','fido2-es256','fido2-eddsa'} (fido2-* requires rp_id; non-FIDO2 forbids rp_id).",
+      "required": ["key"],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "enum": ["p256", "ed25519", "ssh-ed25519", "fido2-es256", "fido2-eddsa"]
+        },
+        "key": { "type": "string", "not": { "pattern": "\n" } },
+        "rp_id": { "$ref": "#/$defs/RpIdStr" }
+      },
+      "allOf": [
+        {
+          "if": { "not": { "required": ["alg"] } },
+          "then": {
+            "properties": { "key": { "$ref": "#/$defs/XOnlyPubkey64" } },
+            "not": { "required": ["rp_id"] }
+          }
+        },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "const": "p256" } } },
+          "then": {
+            "properties": { "key": { "$ref": "#/$defs/P256Pubkey66" } },
+            "not": { "required": ["rp_id"] }
+          }
+        },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "enum": ["ed25519", "ssh-ed25519"] } } },
+          "then": {
+            "properties": { "key": { "$ref": "#/$defs/Ed25519Pubkey64" } },
+            "not": { "required": ["rp_id"] }
+          }
+        },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "const": "fido2-es256" } } },
+          "then": {
+            "required": ["rp_id"],
+            "properties": { "key": { "$ref": "#/$defs/P256Pubkey66" } }
+          }
+        },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "const": "fido2-eddsa" } } },
+          "then": {
+            "required": ["rp_id"],
+            "properties": { "key": { "$ref": "#/$defs/Ed25519Pubkey64" } }
+          }
+        }
+      ]
+    },
+    "DeviceKeySpec": {
+      "type": "object",
+      "description": "Canonical single-key specification for AuthEntry, Grant.recipient(mode='key'), and RecipientRule(mode='exact_key'): omits 'alg' for bip340; forbids 'presence' on non-FIDO2 algorithms; requires 'rp_id' and 'presence' in {'up','uv'} on fido2-* (optional webauthn-fido2 module).",
+      "properties": {
+        "presence": { "$ref": "#/$defs/Fido2Presence" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/DeviceKeyCore" },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "enum": ["fido2-es256", "fido2-eddsa"] } } },
+          "then": { "required": ["presence"] },
+          "else": { "not": { "required": ["presence"] } }
+        }
+      ]
+    },
+    "DeviceEntryKeySpec": {
+      "type": "object",
+      "description": "Canonical single-key specification for DeviceEntry (sets.devices): requires presence in {'none','declared'} for non-FIDO2 algorithms, and requires rp_id + presence in {'up','uv'} for fido2-* algorithms.",
+      "required": ["presence"],
+      "properties": {
+        "presence": { "type": "string", "enum": ["none", "declared", "up", "uv"] }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/DeviceKeyCore" },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "enum": ["fido2-es256", "fido2-eddsa"] } } },
+          "then": { "properties": { "presence": { "$ref": "#/$defs/Fido2Presence" } } },
+          "else": { "properties": { "presence": { "$ref": "#/$defs/NonFido2DevicePresence" } } }
+        }
+      ]
+    },
+    "NameStr": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[a-z0-9][a-z0-9./_-]{0,254}$",
+      "not": { "pattern": "\n" }
+    },
+    "PartyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "not": { "pattern": "\n" },
+      "description": "Unique-within-contract party identifier disambiguating multiple parties sharing a legal role."
+    },
+    "ActionStr": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$",
+      "not": { "pattern": "\n" }
+    },
+    "ServiceTypeStr": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(mail|agent-session|xmpp|blob|wallet|names|compute|rental|sso|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63})$",
+      "not": { "pattern": "\n" }
+    },
+    "HttpsUri": {
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 512,
+      "pattern": "^https://[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?\\[\\]@!$&'()*+,;=%-]*)?$",
+      "not": { "pattern": "\n" },
+      "description": "Strict printable-ASCII HTTPS URI forbidding userinfo (@), '#' fragment, backslash, whitespace, non-ASCII, and query/fragment inside authority (SPEC-01 §7, D20-DEC-9)."
+    },
+    "LocatorUri": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 512,
+      "pattern": "^[a-z][a-z0-9+.-]{1,15}:(//[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)?|[A-Za-z0-9._~:?#\\[\\]!$&'()*+,;=%-][A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)$",
+      "not": { "pattern": "\n" },
+      "description": "Strict printable-ASCII RFC 3986 locator URI (forbids userinfo '@', backslash, whitespace, non-ASCII, and query/fragment inside authority). Step 9b additionally enforces registry/locator-schemes.json: forbidden_schemes and malformed allowed_schemes refuse WIRE_STRING; unrecognized future schemes pass wire validation but MUST NOT be auto-fetched (SPEC-01 §7, SPEC-03 §4)."
+    },
+    "QuotaKindStr": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^(seallink/[a-z0-9._-]+|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9._-]+)$",
+      "not": { "pattern": "\n" }
+    },
+    "RelayUri": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 512,
+      "pattern": "^wss://[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?\\[\\]@!$&'()*+,;=%-]*)?$",
+      "not": { "pattern": "\n" },
+      "description": "Strict TLS-only Nostr relay URI (wss:// only; forbids cleartext ws://, userinfo '@', '#' fragment, backslash, whitespace, and non-ASCII; SPEC-01 §7, D20-DEC-9)."
+    },
+    "Outpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["txid", "vout"],
+      "properties": {
+        "txid": { "$ref": "#/$defs/Hex64" },
+        "vout": { "$ref": "#/$defs/Vout" }
+      }
+    },
+    "BranchKeySpec": {
+      "description": "Canonical ECDSA branch signer: either a single compressed secp256k1 key (including MPC/threshold-ECDSA per OQ-007) or a compact native P2WSH m-of-n multisig (2 <= n <= 5, 1 <= m <= n, strictly sorted pks; single-key object form forbidden to prevent dual encoding).",
+      "oneOf": [
+        { "$ref": "#/$defs/CompressedPubkey66" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["m", "pks"],
+          "properties": {
+            "m": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "pks": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 5,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/CompressedPubkey66" }
+            }
+          }
+        }
+      ]
+    },
+    "P2wpkhScriptPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "pk"],
+      "properties": {
+        "kind": { "const": "key" },
+        "pk": { "$ref": "#/$defs/CompressedPubkey66" }
+      }
+    },
+    "SingleUseScriptPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "template", "keys"],
+      "properties": {
+        "kind": { "const": "branch" },
+        "template": { "const": "single_use_1_of_2" },
+        "keys": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["issuer", "grantee"],
+          "properties": {
+            "issuer": { "$ref": "#/$defs/CompressedPubkey66" },
+            "grantee": { "$ref": "#/$defs/CompressedPubkey66" }
+          }
+        }
+      }
+    },
+    "OwnerScriptPolicy": {
+      "description": "Allowed ScriptPolicy templates for name ownership (NamePin.owner_policy) and contract termination seals (forbids single_use_1_of_2 and guardian_slot_pending).",
+      "oneOf": [
+        { "$ref": "#/$defs/P2wpkhScriptPolicy" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "m", "pks"],
+          "properties": {
+            "kind": { "const": "multisig" },
+            "m": { "type": "integer", "minimum": 1, "maximum": 15 },
+            "pks": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 15,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/CompressedPubkey66" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "either_of_2" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["a", "b"],
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/BranchKeySpec",
+                  "description": "Branch 'a' syntax accepts any BranchKeySpec at Step 8; Step 9b.6 semantically rejects a 2-of-2 multisig on branch 'a' with CHAIN_SCRIPT_UNSUPPORTED (canonical form is arbiter_or_both, SPEC-02 §3.1, D20-DEC-9)."
+                },
+                "b": { "$ref": "#/$defs/BranchKeySpec" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "both_of_2" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["a", "b"],
+              "properties": {
+                "a": { "$ref": "#/$defs/BranchKeySpec" },
+                "b": { "$ref": "#/$defs/BranchKeySpec" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "arbiter_or_both" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["a", "b", "arbiter"],
+              "properties": {
+                "a": { "$ref": "#/$defs/CompressedPubkey66" },
+                "b": { "$ref": "#/$defs/CompressedPubkey66" },
+                "arbiter": { "$ref": "#/$defs/BranchKeySpec" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ContractSealScriptPolicy": {
+      "$ref": "#/$defs/OwnerScriptPolicy",
+      "description": "Allowed ScriptPolicy templates for contract termination seals (forbids single_use_1_of_2 and guardian_slot_pending)."
+    },
+    "ScriptPolicy": {
+      "oneOf": [
+        { "$ref": "#/$defs/P2wpkhScriptPolicy" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "m", "pks"],
+          "properties": {
+            "kind": { "const": "multisig" },
+            "m": { "type": "integer", "minimum": 1, "maximum": 15 },
+            "pks": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 15,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/CompressedPubkey66" },
+              "description": "Strictly sorted in ascending lexicographical hex order; Step 9b enforces 1 <= m <= len(pks) and distinct x-coordinates."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "either_of_2" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["a", "b"],
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/BranchKeySpec",
+                  "description": "Branch 'a' syntax accepts any BranchKeySpec at Step 8; Step 9b.6 semantically rejects a 2-of-2 multisig on branch 'a' with CHAIN_SCRIPT_UNSUPPORTED (canonical form is arbiter_or_both, SPEC-02 §3.1, D20-DEC-9)."
+                },
+                "b": { "$ref": "#/$defs/BranchKeySpec" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "both_of_2" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["a", "b"],
+              "properties": {
+                "a": { "$ref": "#/$defs/BranchKeySpec" },
+                "b": { "$ref": "#/$defs/BranchKeySpec" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "arbiter_or_both" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["a", "b", "arbiter"],
+              "properties": {
+                "a": { "$ref": "#/$defs/CompressedPubkey66" },
+                "b": { "$ref": "#/$defs/CompressedPubkey66" },
+                "arbiter": { "$ref": "#/$defs/BranchKeySpec" }
+              }
+            }
+          }
+        },
+        { "$ref": "#/$defs/SingleUseScriptPolicy" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys", "delay_blocks"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "guardian_slot_pending" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["disposer", "challenger", "guardian"],
+              "properties": {
+                "disposer": { "$ref": "#/$defs/BranchKeySpec" },
+                "challenger": { "$ref": "#/$defs/BranchKeySpec" },
+                "guardian": { "$ref": "#/$defs/CompressedPubkey66" }
+              }
+            },
+            "delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535 }
+          }
+        }
+      ]
+    },
+    "NamePin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "registration", "owner_policy"],
+      "properties": {
+        "name": { "$ref": "#/$defs/NameStr" },
+        "registration": { "$ref": "#/$defs/Outpoint" },
+        "owner_policy": { "$ref": "#/$defs/OwnerScriptPolicy" }
+      }
+    },
+    "RoleIssuerPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "registration", "owner_policy", "role_policy"],
+      "properties": {
+        "name": { "$ref": "#/$defs/NameStr" },
+        "registration": { "$ref": "#/$defs/Outpoint" },
+        "owner_policy": { "$ref": "#/$defs/OwnerScriptPolicy" },
+        "role_policy": { "$ref": "#/$defs/ThresholdPolicy" }
+      }
+    },
+    "ActorRegistrationPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "registration"],
+      "description": "Cold-rotation-invariant registration identity pin binding an actor's Namecoin name and OP_NAME_FIRSTUPDATE outpoint without freezing owner_policy.",
+      "properties": {
+        "name": { "$ref": "#/$defs/NameStr" },
+        "registration": { "$ref": "#/$defs/Outpoint" }
+      }
+    },
+    "Seal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["txid", "vout", "script_policy"],
+      "properties": {
+        "txid": { "$ref": "#/$defs/Hex64" },
+        "vout": { "$ref": "#/$defs/Vout" },
+        "script_policy": { "$ref": "#/$defs/ScriptPolicy" }
+      }
+    },
+    "RevocableSeal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["txid", "vout", "script_policy"],
+      "description": "Revocable UTXO seal for revocable grants, credentials, notary acts, manifest set entries, and statements; forbids single_use_1_of_2 and guardian_slot_pending templates so an unrelated party cannot alias a grantee-spendable single-use seal as a revocable seal (SPEC-02 §3.1, D17-H02).",
+      "properties": {
+        "txid": { "$ref": "#/$defs/Hex64" },
+        "vout": { "$ref": "#/$defs/Vout" },
+        "script_policy": { "$ref": "#/$defs/OwnerScriptPolicy" }
+      }
+    },
+    "P2wpkhSeal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["txid", "vout", "script_policy"],
+      "properties": {
+        "txid": { "$ref": "#/$defs/Hex64" },
+        "vout": { "$ref": "#/$defs/Vout" },
+        "script_policy": { "$ref": "#/$defs/P2wpkhScriptPolicy" }
+      }
+    },
+    "ThresholdPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["m", "pks"],
+      "description": "Canonical single-encoding BIP-340 m-of-n threshold policy (alg MUST be omitted; strictly sorted ascending XOnlyPubkey64 pks; 1 <= m <= len(pks)).",
+      "properties": {
+        "m": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "pks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/XOnlyPubkey64" }
+        }
+      }
+    },
+    "DeviceThresholdPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["m", "pks"],
+      "description": "Canonical device-capable threshold policy: omits alg for BIP-340 (explicit alg='bip340' forbidden), or specifies alg in {'p256','ed25519','ssh-ed25519','fido2-es256','fido2-eddsa'} (fido2-* requires rp_id; non-FIDO2 forbids rp_id).",
+      "properties": {
+        "alg": {
+          "type": "string",
+          "enum": ["p256", "ed25519", "ssh-ed25519", "fido2-es256", "fido2-eddsa"]
+        },
+        "m": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "pks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "rp_id": { "$ref": "#/$defs/RpIdStr" }
+      },
+      "allOf": [
+        {
+          "if": { "not": { "required": ["alg"] } },
+          "then": {
+            "properties": { "pks": { "items": { "$ref": "#/$defs/XOnlyPubkey64" } } },
+            "not": { "required": ["rp_id"] }
+          }
+        },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "const": "p256" } } },
+          "then": {
+            "properties": { "pks": { "items": { "$ref": "#/$defs/P256Pubkey66" } } },
+            "not": { "required": ["rp_id"] }
+          }
+        },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "enum": ["ed25519", "ssh-ed25519"] } } },
+          "then": {
+            "properties": { "pks": { "items": { "$ref": "#/$defs/Ed25519Pubkey64" } } },
+            "not": { "required": ["rp_id"] }
+          }
+        },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "const": "fido2-es256" } } },
+          "then": {
+            "required": ["rp_id"],
+            "properties": { "pks": { "items": { "$ref": "#/$defs/P256Pubkey66" } } }
+          }
+        },
+        {
+          "if": { "required": ["alg"], "properties": { "alg": { "const": "fido2-eddsa" } } },
+          "then": {
+            "required": ["rp_id"],
+            "properties": { "pks": { "items": { "$ref": "#/$defs/Ed25519Pubkey64" } } }
+          }
+        }
+      ]
+    },
+    "SignatureEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pk", "sig"],
+      "properties": {
+        "pk": { "$ref": "#/$defs/XOnlyPubkey64" },
+        "sig": { "$ref": "#/$defs/Sig128" }
+      }
+    },
+    "DeviceSignatureEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pk", "sig"],
+      "description": "Device signature entry whose pk is typed by enclosing DeviceSignatureSet.policy.alg (validated for curve membership and key encoding in SPEC-01 §7 Step 9b.3 -> WIRE_KEY strictly before Step 9b.4 signature verification).",
+      "properties": {
+        "pk": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64}|0[23][0-9a-f]{64})$",
+          "not": { "pattern": "\n" },
+          "description": "Typed public key matching enclosing DeviceSignatureSet.policy.alg (64-hex for bip340/ed25519/ssh-ed25519/fido2-eddsa; 66-hex compressed SEC1 for p256/fido2-es256); validated in Step 9b.3 -> WIRE_KEY."
+        },
+        "sig": { "$ref": "#/$defs/Sig128" },
+        "authenticator_data_hex": {
+          "type": "string",
+          "minLength": 74,
+          "maxLength": 2048,
+          "pattern": "^([0-9a-f]{2})+$",
+          "not": { "pattern": "\n" }
+        },
+        "client_data_hex": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4096,
+          "pattern": "^([0-9a-f]{2})+$",
+          "not": { "pattern": "\n" }
+        }
+      }
+    },
+    "SignatureSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "sigs"],
+      "description": "BIP-340 SignatureSet; sigs MUST be strictly sorted in ascending lexicographical pk order.",
+      "properties": {
+        "policy": { "$ref": "#/$defs/ThresholdPolicy" },
+        "sigs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/SignatureEntry" }
+        }
+      }
+    },
+    "DeviceSignatureSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "sigs"],
+      "description": "Device-capable SignatureSet (bip340, p256, ed25519, ssh-ed25519, or optional webauthn-fido2 fido2-es256/fido2-eddsa); sigs MUST be strictly sorted in ascending lexicographical pk order. FIDO2 algorithms require authenticator_data_hex + client_data_hex on every sig entry; non-FIDO2 algorithms forbid them.",
+      "properties": {
+        "policy": { "$ref": "#/$defs/DeviceThresholdPolicy" },
+        "sigs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/DeviceSignatureEntry" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["policy"],
+            "properties": {
+              "policy": {
+                "type": "object",
+                "required": ["alg"],
+                "properties": { "alg": { "enum": ["fido2-es256", "fido2-eddsa"] } }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sigs": {
+                "items": {
+                  "required": ["authenticator_data_hex", "client_data_hex"]
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sigs": {
+                "items": {
+                  "not": { "anyOf": [{ "required": ["authenticator_data_hex"] }, { "required": ["client_data_hex"] }] }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "GuardianApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot", "revision", "guardian_name", "signatures"],
+      "properties": {
+        "slot": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "revision": { "$ref": "#/$defs/PositiveUint53" },
+        "guardian_name": { "$ref": "#/$defs/NameStr" },
+        "signatures": { "$ref": "#/$defs/SignatureSet" }
+      }
+    },
+    "GuardianApprovals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/GuardianApproval" },
+      "description": "Ordered by strictly ascending slot number (1..8, max_slots=8). Each entry's SignatureSet MUST exactly match that active slot guardian's resolved link.grant policy and sign the slot-bound digest H_tag('seallink-guardian-approval/1', signing_digest(payload) || uint32_be(slot) || UTF8(guardian_name))."
+    },
+    "GuardianEventClass": {
+      "type": "string",
+      "enum": ["routine_read", "effect_grant", "contract_assent", "custody_change"],
+      "description": "Strict linear precedence: routine_read < effect_grant < contract_assent < custody_change."
+    },
+    "GuardianContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin_id", "ward_name", "revision", "event_class"],
+      "properties": {
+        "origin_id": { "$ref": "#/$defs/Hex64" },
+        "ward_name": { "$ref": "#/$defs/NameStr" },
+        "revision": { "$ref": "#/$defs/PositiveUint53" },
+        "event_class": { "$ref": "#/$defs/GuardianEventClass" }
+      }
+    },
+    "RationalQuorum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["num", "den", "min"],
+      "properties": {
+        "num": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "den": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "min": { "type": "integer", "minimum": 1, "maximum": 8 }
+      },
+      "description": "Step 9b enforces 1 <= num <= den and 1 <= min <= revision_size <= 8 (WIRE_INTEGER)."
+    },
+    "QuorumMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["routine_read", "effect_grant", "contract_assent", "custody_change"],
+      "description": "Step 9b enforces non-decreasing monotonicity: required(routine_read) <= required(effect_grant) <= required(contract_assent) <= required(custody_change) for revision_size (WIRE_INTEGER).",
+      "properties": {
+        "routine_read": { "$ref": "#/$defs/RationalQuorum" },
+        "effect_grant": { "$ref": "#/$defs/RationalQuorum" },
+        "contract_assent": { "$ref": "#/$defs/RationalQuorum" },
+        "custody_change": { "$ref": "#/$defs/RationalQuorum" }
+      }
+    },
+    "MerkleProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "leaf_digest", "steps"],
+      "properties": {
+        "root": { "$ref": "#/$defs/Hex64" },
+        "leaf_digest": { "$ref": "#/$defs/Hex64" },
+        "steps": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["side", "hash"],
+            "properties": {
+              "side": { "type": "string", "enum": ["L", "R"] },
+              "hash": { "$ref": "#/$defs/Hex64" }
+            }
+          }
+        }
+      }
+    },
+    "ProofPathEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["grant_id"],
+      "properties": {
+        "grant_id": { "$ref": "#/$defs/Hex64" },
+        "issuance_txid": { "$ref": "#/$defs/Hex64" },
+        "batch_proof": { "$ref": "#/$defs/MerkleProof" }
+      }
+    },
+    "ConstraintPredicate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["eq"],
+          "properties": {
+            "eq": {
+              "oneOf": [
+                { "type": "string", "maxLength": 512, "not": { "pattern": "\n" } },
+                { "type": "boolean" }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["in"],
+          "properties": {
+            "in": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "$ref": "#/$defs/SingleLine" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["not_in"],
+          "properties": {
+            "not_in": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "$ref": "#/$defs/SingleLine" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prefix"],
+          "properties": { "prefix": { "type": "string", "minLength": 1, "maxLength": 512, "not": { "pattern": "\n" } } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["suffix"],
+          "properties": { "suffix": { "type": "string", "minLength": 1, "maxLength": 512, "not": { "pattern": "\n" } } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["range"],
+          "properties": {
+            "range": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "$ref": "#/$defs/Uint64Str" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hash_eq"],
+          "properties": { "hash_eq": { "$ref": "#/$defs/Hex64" } }
+        }
+      ]
+    },
+    "Quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "resource", "unit", "max", "window"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/QuotaKindStr" },
+        "resource": { "type": "string", "minLength": 1, "maxLength": 256, "not": { "pattern": "\n" } },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
+        "max": { "$ref": "#/$defs/Uint64Str" },
+        "window": { "type": "string", "pattern": "^(term|blocks:[1-9][0-9]{0,8}|seconds:[1-9][0-9]{0,9})$", "not": { "pattern": "\n" } }
+      }
+    },
+    "Capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target"],
+      "properties": {
+        "action": { "$ref": "#/$defs/ActionStr" },
+        "target": { "type": "string", "minLength": 1, "maxLength": 256, "not": { "pattern": "\n" } },
+        "where": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": { "$ref": "#/$defs/ConstraintPredicate" }
+        },
+        "quotas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/Quota" }
+        },
+        "extensions": {
+          "not": {},
+          "description": "Reserved for future versions; any presence fails closed at Step 8 (WIRE_MEMBER)."
+        }
+      }
+    },
+    "SetPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seq", "sha256"],
+      "properties": {
+        "seq": { "$ref": "#/$defs/PositiveUint53" },
+        "sha256": { "$ref": "#/$defs/Hex64" }
+      }
+    },
+    "SetEntryMerkleProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leaf_digest", "root", "steps"],
+      "description": "Unified fixed-depth size-hiding selective-disclosure sparse masked Merkle inclusion proof under seallink-merkle-leaf/1 and seallink-merkle-node/1. Exact steps length is pinned by set_kind: 16 for auth/devices, 20 for certs, 34 for members.",
+      "properties": {
+        "leaf_digest": { "$ref": "#/$defs/Hex64" },
+        "root": { "$ref": "#/$defs/Hex64" },
+        "steps": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 34,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["side", "hash"],
+            "properties": {
+              "side": { "type": "string", "enum": ["L", "R"] },
+              "hash": { "$ref": "#/$defs/Hex64" }
+            }
+          }
+        }
+      }
+    },
+    "ClaimValue": {
+      "oneOf": [
+        { "type": "string", "maxLength": 4096, "not": { "pattern": "\n" } },
+        { "type": "boolean" },
+        { "$ref": "#/$defs/Uint53" },
+        { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ClaimValue" } },
+        { "type": "object", "maxProperties": 64, "additionalProperties": { "$ref": "#/$defs/ClaimValue" } }
+      ]
+    },
+    "ClaimObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value"],
+      "description": "Canonical salted selective-disclosure claim object committed via H_tag('seallink-clause/1', salt_32B || canonical_JCS(claim_obj)) inside Origin.claims.identity_commitments[key] and Credential.claim_commitments[key] (SPEC-01 §5, D20-FIX-23).",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "not": { "pattern": "\n" }
+        },
+        "value": { "$ref": "#/$defs/ClaimValue" }
+      }
+    }
+  }
+}

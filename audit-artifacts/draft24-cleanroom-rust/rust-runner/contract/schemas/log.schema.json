@@ -1,0 +1,637 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/log.schema.json",
+  "title": "SealLink v1.0 Release Records, Transparency/Denial Logs (0x14), Fixed-Depth-256 SMT & 3-Mode Fraud Proofs",
+  "$defs": {
+    "ArtifactIdentity": {
+      "description": "Canonical artifact identity. target_id = target_sha256 = H_tag('seallink-artifact-id/1', JCS({'digest', 'scheme'})) strictly excluding params.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scheme", "digest", "params"],
+          "properties": {
+            "scheme": { "const": "fsverity-sha256" },
+            "digest": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "params": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "hash_alg", "block_size", "salt_hex"],
+              "properties": {
+                "version": { "type": "integer", "const": 1 },
+                "hash_alg": { "const": "sha256" },
+                "block_size": { "type": "integer", "const": 4096 },
+                "salt_hex": { "const": "" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scheme", "digest"],
+          "properties": {
+            "scheme": { "type": "string", "enum": ["sha256", "oci-digest-sha256", "git-tree-sha256", "apple-cdhash-sha256"] },
+            "digest": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "params": {
+              "type": "object",
+              "maxProperties": 16,
+              "additionalProperties": { "type": "string", "maxLength": 512, "not": { "pattern": "\n" } }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scheme", "digest"],
+          "properties": {
+            "scheme": { "type": "string", "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$", "maxLength": 128, "not": { "pattern": "\n" } },
+            "digest": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "params": {
+              "type": "object",
+              "maxProperties": 16,
+              "additionalProperties": { "type": "string", "maxLength": 512, "not": { "pattern": "\n" } }
+            }
+          }
+        }
+      ]
+    },
+    "DenialKeyStr": {
+      "type": "string",
+      "pattern": "^(act|rel|cred|target):[0-9a-f]{64}\\|\\*$",
+      "maxLength": 80,
+      "not": { "pattern": "\n" }
+    },
+    "LogRole": {
+      "type": "string",
+      "enum": ["notary", "release", "cred"]
+    },
+    "SmtProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "key_str", "state", "bitmap_hex", "siblings"],
+      "description": "Canonical Fixed-Depth-256 Logical Binary SMT proof (MSB-first bitmap_hex, bottom-up siblings ordered d=255..0, canonical sib != D[h-1] for every 1-bit).",
+      "properties": {
+        "root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "key_str": { "$ref": "#/$defs/DenialKeyStr" },
+        "state": { "type": "string", "enum": ["included", "absent"] },
+        "value": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "bitmap_hex": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "siblings": {
+          "type": "array",
+          "maxItems": 256,
+          "items": { "$ref": "common.schema.json#/$defs/Hex64" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["state"], "properties": { "state": { "const": "included" } } },
+          "then": { "required": ["value"] },
+          "else": { "not": { "required": ["value"] } }
+        }
+      ]
+    },
+    "BatchMerkleProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "leaf_digest", "steps"],
+      "properties": {
+        "root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "leaf_digest": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "steps": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["side", "hash"],
+            "properties": {
+              "side": { "type": "string", "enum": ["L", "R"] },
+              "hash": { "$ref": "common.schema.json#/$defs/Hex64" }
+            }
+          }
+        }
+      }
+    },
+    "CheckpointsInclusionProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leaf_index", "tree_size", "hashes"],
+      "description": "RFC 9162 §2.1.3 audit path proving predecessor checkpoint leaf_index = seq_a - 1 inside cp_b.checkpoints_root (tree_size = seq_b - 1), where each leaf C_i = H_tag('seallink-log-ckpt-leaf/1', uint64_be(i+1) || checkpoint_state_id(cp_{i+1}.payload)).",
+      "properties": {
+        "leaf_index": { "$ref": "common.schema.json#/$defs/Uint53" },
+        "tree_size": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+        "hashes": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "common.schema.json#/$defs/Hex64" }
+        }
+      }
+    },
+    "ReleaseRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload", "signatures"],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type", "network", "genesis", "issuer", "product_id", "version_str",
+            "release_seq", "artifact_identity", "target_sha256", "lifecycle", "released_at"
+          ],
+          "properties": {
+            "type": { "const": "seallink-release/1" },
+            "network": { "$ref": "common.schema.json#/$defs/Network" },
+            "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
+            "product_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+(/[a-z0-9._-]+)*$",
+              "maxLength": 128,
+              "allOf": [
+                { "not": { "pattern": "\n" } },
+                { "not": { "pattern": "(^|/)\\.{1,2}(/|$)" } }
+              ]
+            },
+            "version_str": { "type": "string", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
+            "release_seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+            "artifact_identity": { "$ref": "#/$defs/ArtifactIdentity" },
+            "target_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "lifecycle": { "type": "string", "enum": ["eternal", "log_tracked"] },
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "released_at": { "$ref": "common.schema.json#/$defs/Uint53" }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["lifecycle"], "properties": { "lifecycle": { "const": "log_tracked" } } },
+              "then": { "required": ["log_id"] },
+              "else": { "not": { "required": ["log_id"] } }
+            }
+          ]
+        },
+        "signatures": { "$ref": "common.schema.json#/$defs/SignatureSet" }
+      }
+    },
+    "LogCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload", "signatures"],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type", "network", "genesis", "role", "issuer", "log_id", "genesis_seal_outpoint", "seq",
+            "prev_log_outpoint", "terminal", "batch_count", "cumulative_entries_count",
+            "batch_root", "denials_root", "checkpoints_root"
+          ],
+          "properties": {
+            "type": { "const": "seallink-log-checkpoint/1" },
+            "network": { "$ref": "common.schema.json#/$defs/Network" },
+            "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "role": { "$ref": "#/$defs/LogRole" },
+            "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+            "seq": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53",
+              "description": "Hard verifier-enforced sequence cap 1 <= seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096, or whenever seq == 4096 with terminal == false, on both cold and stateful paths; schema retains PositiveUint53 so Mode 4b structured seq > 4096 fraud proofs remain schema-valid, D20-DEC-3)."
+            },
+            "prev_checkpoint_id": {
+              "$ref": "common.schema.json#/$defs/Hex64",
+              "description": "checkpoint_state_id(cp_{seq-1}.payload) of the immediately preceding checkpoint in this log (payload excluding prev_log_outpoint so honest RBF preserves state identity transitively)."
+            },
+            "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "prev_log_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+            "terminal": { "type": "boolean" },
+            "next_log_vout": { "type": "integer", "const": 1 },
+            "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+            "handover_next_vout": {
+              "type": "integer",
+              "const": 1,
+              "description": "Optional on-chain handover continuation output index (vout 1) when terminal=true, committing the exact genesis_seal_outpoint = (T_handover, 1) of the single successor log L2. Omitted on permanent end-of-life (EOL) terminal checkpoints."
+            },
+            "handover_next_policy": {
+              "$ref": "common.schema.json#/$defs/ScriptPolicy",
+              "description": "Optional on-chain handover continuation ScriptPolicy locked at vout 1 when terminal=true; strictly forbidden when terminal=false."
+            },
+            "batch_count": { "type": "integer", "minimum": 0, "maximum": 65536 },
+            "cumulative_entries_count": { "$ref": "common.schema.json#/$defs/Uint53" },
+            "batch_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "checkpoints_root": { "$ref": "common.schema.json#/$defs/Hex64" }
+          },
+          "dependentRequired": {
+            "predecessor_terminal_denials_root": ["predecessor_log_id"],
+            "next_log_vout": ["next_log_policy"],
+            "next_log_policy": ["next_log_vout"],
+            "handover_next_vout": ["handover_next_policy"],
+            "handover_next_policy": ["handover_next_vout"]
+          },
+          "allOf": [
+            {
+              "if": { "required": ["seq"], "properties": { "seq": { "type": "integer", "const": 1 } } },
+              "then": {
+                "not": { "required": ["prev_checkpoint_id"] },
+                "dependentRequired": {
+                  "predecessor_log_id": ["predecessor_terminal_denials_root"]
+                }
+              },
+              "else": {
+                "required": ["prev_checkpoint_id"],
+                "not": { "required": ["predecessor_terminal_denials_root"] }
+              }
+            },
+            {
+              "if": { "required": ["terminal"], "properties": { "terminal": { "const": false } } },
+              "then": {
+                "required": ["next_log_vout", "next_log_policy"],
+                "not": { "anyOf": [{ "required": ["handover_next_vout"] }, { "required": ["handover_next_policy"] }] }
+              },
+              "else": { "not": { "anyOf": [{ "required": ["next_log_vout"] }, { "required": ["next_log_policy"] }] } }
+            }
+          ]
+        },
+        "signatures": { "$ref": "common.schema.json#/$defs/SignatureSet" }
+      }
+    },
+    "LogRevocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload", "signatures"],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "network", "genesis", "role", "issuer", "log_id", "denial_key", "state_seq", "reason_code", "issued_at"],
+          "properties": {
+            "type": { "const": "seallink-log-revocation/1" },
+            "network": { "$ref": "common.schema.json#/$defs/Network" },
+            "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "role": { "$ref": "#/$defs/LogRole" },
+            "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "denial_key": { "$ref": "#/$defs/DenialKeyStr" },
+            "state_seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+            "prev_record_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "reason_code": { "type": "string", "pattern": "^[a-z0-9._-]+$", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
+            "issued_at": { "$ref": "common.schema.json#/$defs/Uint53" }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["state_seq"], "properties": { "state_seq": { "type": "integer", "const": 1 } } },
+              "then": { "not": { "required": ["prev_record_id"] } },
+              "else": { "required": ["prev_record_id"] }
+            },
+            {
+              "if": { "required": ["role"], "properties": { "role": { "const": "release" } } },
+              "then": { "properties": { "denial_key": { "pattern": "^rel:[0-9a-f]{64}\\|\\*$" } } }
+            },
+            {
+              "if": { "required": ["role"], "properties": { "role": { "const": "notary" } } },
+              "then": { "properties": { "denial_key": { "pattern": "^(act|target):[0-9a-f]{64}\\|\\*$" } } }
+            },
+            {
+              "if": { "required": ["role"], "properties": { "role": { "const": "cred" } } },
+              "then": { "properties": { "denial_key": { "pattern": "^cred:[0-9a-f]{64}\\|\\*$" } } }
+            }
+          ]
+        },
+        "signatures": { "$ref": "common.schema.json#/$defs/SignatureSet" }
+      }
+    },
+    "LogReinstatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload", "signatures"],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "network", "genesis", "role", "issuer", "log_id", "denial_key", "state_seq", "prev_record_id", "reason_code", "issued_at"],
+          "properties": {
+            "type": { "const": "seallink-log-reinstatement/1" },
+            "network": { "$ref": "common.schema.json#/$defs/Network" },
+            "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "role": { "$ref": "#/$defs/LogRole" },
+            "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "denial_key": { "$ref": "#/$defs/DenialKeyStr" },
+            "state_seq": { "type": "integer", "minimum": 2, "maximum": 9007199254740991 },
+            "prev_record_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "reason_code": { "type": "string", "pattern": "^[a-z0-9._-]+$", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
+            "issued_at": { "$ref": "common.schema.json#/$defs/Uint53" }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["role"], "properties": { "role": { "const": "release" } } },
+              "then": { "properties": { "denial_key": { "pattern": "^rel:[0-9a-f]{64}\\|\\*$" } } }
+            },
+            {
+              "if": { "required": ["role"], "properties": { "role": { "const": "notary" } } },
+              "then": { "properties": { "denial_key": { "pattern": "^(act|target):[0-9a-f]{64}\\|\\*$" } } }
+            },
+            {
+              "if": { "required": ["role"], "properties": { "role": { "const": "cred" } } },
+              "then": { "properties": { "denial_key": { "pattern": "^cred:[0-9a-f]{64}\\|\\*$" } } }
+            }
+          ]
+        },
+        "signatures": { "$ref": "common.schema.json#/$defs/SignatureSet" }
+      }
+    },
+    "LogStateRecord": {
+      "oneOf": [
+        { "$ref": "#/$defs/LogRevocation" },
+        { "$ref": "#/$defs/LogReinstatement" }
+      ]
+    },
+    "TrustedEpochAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "log_id", "root_log_id", "seq", "terminal",
+        "issuer_name", "issuer_registration", "genesis_seal_outpoint",
+        "checkpoint_state_id", "checkpoint_txid", "denials_root",
+        "checkpoints_root", "log_root_height"
+      ],
+      "description": "Strictly policy-pinned (NEVER accepted from untrusted presenter log_ctx) verified 0x14 epoch boundary checkpoint stopping cold/warm head/handover traversal and counting handover hops (<= 64) and UTXO steps (<= 16384) strictly upward from the pinned epoch (SPEC-05 §6, D20-DEC-2, D24-FIX-02, D24-FIX-07).",
+      "properties": {
+        "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "root_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "seq": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "terminal": { "type": "boolean" },
+        "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
+        "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
+        "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+        "checkpoint_state_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "checkpoints_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "log_root_height": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53",
+          "description": "Confirmed block height h_cp1 of the root log L_0's seq == 1 0x14 checkpoint transaction (SPEC-05 §4.1/§6, D24-FIX-07)."
+        },
+        "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "ancestor_log_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/Hex64" },
+          "minItems": 1,
+          "maxItems": 4096,
+          "uniqueItems": true,
+          "description": "Ordered list of verified ancestor log_ids from root_log_id (index 0) through predecessor_log_id (index -1). REQUIRED whenever predecessor_log_id is present and predecessor_log_id != root_log_id (FORK #2 Option A, D23-FIX-05); optional when predecessor_log_id == root_log_id, forbidden when predecessor_log_id is absent."
+        },
+        "next_log_vout": { "type": "integer", "const": 1 },
+        "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+        "handover_next_vout": { "type": "integer", "const": 1 },
+        "handover_next_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
+      },
+      "dependentRequired": {
+        "predecessor_log_id": ["predecessor_terminal_denials_root"],
+        "predecessor_terminal_denials_root": ["predecessor_log_id"],
+        "ancestor_log_ids": ["predecessor_log_id"],
+        "next_log_vout": ["next_log_policy"],
+        "next_log_policy": ["next_log_vout"],
+        "handover_next_vout": ["handover_next_policy"],
+        "handover_next_policy": ["handover_next_vout"]
+      },
+      "allOf": [
+        {
+          "if": { "required": ["terminal"], "properties": { "terminal": { "const": false } } },
+          "then": { "not": { "anyOf": [{ "required": ["handover_next_vout"] }, { "required": ["handover_next_policy"] }] } },
+          "else": { "not": { "anyOf": [{ "required": ["next_log_vout"] }, { "required": ["next_log_policy"] }] } }
+        },
+        {
+          "if": { "required": ["seq"], "properties": { "seq": { "const": 4096 } } },
+          "then": { "properties": { "terminal": { "const": true } } }
+        }
+      ]
+    },
+    "Rfc9162ConsistencyProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first", "second", "hashes"],
+      "description": "RFC 9162 §2.1.4 Merkle consistency proof proving the checkpoints_root at tree_size=first is a strict prefix of the checkpoints_root at tree_size=second using SealLink domain tags (1 <= first <= second enforced strictly; D21-DEC-2, D23-FIX-07f).",
+      "properties": {
+        "first": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+        "second": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+        "hashes": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "common.schema.json#/$defs/Hex64" }
+        }
+      }
+    },
+    "PredecessorTerminalCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpoint", "checkpoint_txid"],
+      "description": "Authenticated terminal checkpoint of a predecessor log in a handover chain (maxItems 64), with optional stateful catch-up/reorg inclusion & RFC 9162 consistency proofs when >= 2 checkpoints were skipped, peaks were uncached, or head was reorged before handover (D20-DEC-2, D20-DEC-9, D21-DEC-2).",
+      "properties": {
+        "checkpoint": { "$ref": "#/$defs/LogCheckpoint" },
+        "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "head_inclusion_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" },
+        "head_consistency_proof": { "$ref": "#/$defs/Rfc9162ConsistencyProof" },
+        "reorg_prev_checkpoint": { "$ref": "#/$defs/LogCheckpoint" },
+        "reorg_prev_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "reorg_prev_checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" },
+        "reorg_prev_consistency_proof": { "$ref": "#/$defs/Rfc9162ConsistencyProof" }
+      },
+      "dependentRequired": {
+        "reorg_prev_checkpoint": ["reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"],
+        "reorg_prev_checkpoint_txid": ["reorg_prev_checkpoint", "reorg_prev_checkpoints_proof"],
+        "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"],
+        "reorg_prev_consistency_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"]
+      }
+    },
+    "StateRecordInclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpoint", "checkpoint_txid", "batch_proof"],
+      "description": "Inclusion proof binding a historical LogStateRecord to its introduction checkpoint (h_intro), enabling deterministic signature checks across routine link.<role> key rotations.",
+      "properties": {
+        "checkpoint": { "$ref": "#/$defs/LogCheckpoint" },
+        "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "batch_proof": { "$ref": "#/$defs/BatchMerkleProof" },
+        "checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" }
+      }
+    },
+    "LogFraudProof": {
+      "description": "3-mode confirmed on-chain fraud proof (revocation_omission, illegal_reversion, invalid_checkpoint_chain). Offline equivocation is excluded; UTXO spend uniqueness + FencedJournal checkpoint_state_id reorg checks prevent same-seq equivocation.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "network", "genesis", "role", "log_id", "genesis_seal_outpoint", "fraud_mode", "cp_a", "cp_a_txid", "cp_b", "cp_b_txid", "revocation", "batch_proof", "smt_proof"],
+          "properties": {
+            "type": { "const": "seallink-log-fraud/1" },
+            "network": { "$ref": "common.schema.json#/$defs/Network" },
+            "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "role": { "$ref": "#/$defs/LogRole" },
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+            "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "fraud_mode": { "const": "revocation_omission" },
+            "cp_a": { "$ref": "#/$defs/LogCheckpoint" },
+            "cp_a_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "cp_b": { "$ref": "#/$defs/LogCheckpoint" },
+            "cp_b_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "revocation": { "$ref": "#/$defs/LogRevocation" },
+            "batch_proof": { "$ref": "#/$defs/BatchMerkleProof" },
+            "checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" },
+            "smt_proof": { "$ref": "#/$defs/SmtProof" },
+            "rec_b": { "$ref": "#/$defs/LogStateRecord" },
+            "rec_b_raw_hex": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{2})+$",
+              "minLength": 2,
+              "maxLength": 131072,
+              "not": { "pattern": "\n" },
+              "description": "Optional raw preimage hex bytes whose SHA-256 equals smt_proof.value when the dishonest log committed a malformed or invalid-key state record into denials_root (mutually exclusive with rec_b)."
+            },
+            "rec_b_inclusion": { "$ref": "#/$defs/StateRecordInclusion" },
+            "predecessor_chain": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": { "$ref": "#/$defs/PredecessorTerminalCheckpoint" }
+            }
+          },
+          "not": { "required": ["rec_b", "rec_b_raw_hex"] }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "network", "genesis", "role", "log_id", "genesis_seal_outpoint", "fraud_mode", "cp_b", "cp_b_txid", "smt_proof_b"],
+          "properties": {
+            "type": { "const": "seallink-log-fraud/1" },
+            "network": { "$ref": "common.schema.json#/$defs/Network" },
+            "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "role": { "$ref": "#/$defs/LogRole" },
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+            "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "fraud_mode": { "const": "illegal_reversion" },
+            "cp_a": { "$ref": "#/$defs/LogCheckpoint" },
+            "cp_a_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "cp_b": { "$ref": "#/$defs/LogCheckpoint" },
+            "cp_b_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" },
+            "rec_a": { "$ref": "#/$defs/LogStateRecord" },
+            "smt_proof_a": { "$ref": "#/$defs/SmtProof" },
+            "smt_proof_b": { "$ref": "#/$defs/SmtProof" },
+            "rec_b": { "$ref": "#/$defs/LogStateRecord" },
+            "rec_b_raw_hex": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{2})+$",
+              "minLength": 2,
+              "maxLength": 131072,
+              "not": { "pattern": "\n" },
+              "description": "Optional raw preimage hex bytes whose SHA-256 equals smt_proof_b.value when the dishonest log committed a malformed or invalid-key state record into denials_root (mutually exclusive with rec_b)."
+            },
+            "rec_b_inclusion": { "$ref": "#/$defs/StateRecordInclusion" },
+            "predecessor_chain": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": { "$ref": "#/$defs/PredecessorTerminalCheckpoint" }
+            }
+          },
+          "dependentRequired": {
+            "cp_a": ["cp_a_txid", "smt_proof_a"],
+            "cp_a_txid": ["cp_a", "smt_proof_a"],
+            "smt_proof_a": ["cp_a", "cp_a_txid"],
+            "rec_a": ["smt_proof_a"],
+            "checkpoints_proof": ["cp_a"],
+            "predecessor_chain": ["cp_a"]
+          },
+          "not": { "required": ["rec_b", "rec_b_raw_hex"] },
+          "allOf": [
+            {
+              "if": { "not": { "required": ["cp_a"] } },
+              "then": {
+                "anyOf": [{ "required": ["rec_b"] }, { "required": ["rec_b_raw_hex"] }],
+                "properties": {
+                  "smt_proof_b": { "properties": { "state": { "const": "included" } } },
+                  "cp_b": { "properties": { "payload": { "properties": { "seq": { "const": 1 } } } } }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["smt_proof_a"],
+                "properties": { "smt_proof_a": { "properties": { "state": { "const": "included" } } } }
+              },
+              "then": { "required": ["rec_a"] }
+            },
+            {
+              "if": {
+                "required": ["smt_proof_a"],
+                "properties": { "smt_proof_a": { "properties": { "state": { "const": "absent" } } } }
+              },
+              "then": {
+                "not": { "required": ["rec_a"] },
+                "anyOf": [{ "required": ["rec_b"] }, { "required": ["rec_b_raw_hex"] }],
+                "properties": {
+                  "smt_proof_b": { "properties": { "state": { "const": "included" } } }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "network", "genesis", "role", "log_id", "genesis_seal_outpoint", "fraud_mode", "cp_next_txid"],
+          "properties": {
+            "type": { "const": "seallink-log-fraud/1" },
+            "network": { "$ref": "common.schema.json#/$defs/Network" },
+            "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "role": { "$ref": "#/$defs/LogRole" },
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+            "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "fraud_mode": { "const": "invalid_checkpoint_chain" },
+            "cp_next": { "$ref": "#/$defs/LogCheckpoint" },
+            "cp_next_raw_hex": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{2})+$",
+              "minLength": 2,
+              "maxLength": 131072,
+              "not": { "pattern": "\n" },
+              "description": "Optional raw preimage hex bytes whose SHA-256 equals the 0x14 OP_RETURN commitment on cp_next_txid when the dishonest log anchored a wire-invalid or schema-invalid checkpoint (e.g. WIRE_DUPLICATE); mutually exclusive with cp_next and strictly requires authenticated cp_prev + cp_prev_txid (D20-DEC-1)."
+            },
+            "cp_next_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "cp_prev": { "$ref": "#/$defs/LogCheckpoint" },
+            "cp_prev_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "peaks": {
+              "type": "array",
+              "maxItems": 64,
+              "items": { "$ref": "common.schema.json#/$defs/Hex64" }
+            },
+            "predecessor_chain": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": { "$ref": "#/$defs/PredecessorTerminalCheckpoint" }
+            }
+          },
+          "anyOf": [
+            { "required": ["cp_next"] },
+            { "required": ["cp_next_raw_hex"] }
+          ],
+          "not": { "required": ["cp_next", "cp_next_raw_hex"] },
+          "dependentRequired": {
+            "cp_prev": ["cp_prev_txid"],
+            "cp_prev_txid": ["cp_prev"],
+            "cp_next_raw_hex": ["cp_prev", "cp_prev_txid"],
+            "peaks": ["cp_prev", "cp_prev_txid"]
+          }
+        }
+      ]
+    }
+  }
+}
