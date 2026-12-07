@@ -1,0 +1,112 @@
+package seallink
+
+type statementLocation struct {
+	name, kind, signer, subject string
+	registration                bindingPoint
+}
+type statementWatermark struct {
+	seq    int64
+	digest string
+}
+
+func statementBody(env M) M {
+	p := docPayload(env)
+	s := Obj(p["subject"])
+	scope := M{}
+	add := func(fields ...string) {
+		for _, k := range fields {
+			if v, ok := s[k]; ok {
+				scope[k] = v
+			}
+		}
+	}
+	switch p["statement_kind"] {
+	case "config-section":
+		add("host_id", "section")
+	case "transport-binding":
+		add("endpoint", "transport")
+	case "identity-link":
+		peer := Obj(s["peer"])
+		scope = M{"peer_name": peer["name"], "peer_registration": peer["registration"], "relation": s["relation"]}
+	case "profile-section":
+		add("section_kind")
+	case "root-rotate":
+		add("host_id")
+	case "root-cancel":
+		add("host_id", "override_id")
+	case "migration-accept", "migration-fence":
+		add("migration_id")
+	}
+	issuer := Obj(p["issuer"])
+	class := "role"
+	if Obj(Obj(env["signatures"])["policy"])["alg"] != nil {
+		class = "device"
+	}
+	return M{"signer_class": class, "issuer_name": issuer["name"], "issuer_registration": issuer["registration"], "statement_kind": p["statement_kind"], "scope_key": contentID(M{"scope": scope, "statement_kind": p["statement_kind"]}), "seq": p["seq"], "statement_id": contentID(p)}
+}
+
+func statementKey(body M) statementLocation {
+	return statementLocation{Str(body["issuer_name"]), Str(body["statement_kind"]), Str(body["signer_class"]), Str(body["scope_key"]), originPoint(body["issuer_registration"])}
+}
+
+func (j *FencedJournal) planStatementHead(body M) (func(), string) {
+	k := statementKey(body)
+	next := statementWatermark{Int(body["seq"]), Str(body["statement_id"])}
+	if old, ok := j.statementHeads[k]; ok && (next.seq < old.seq || next.seq == old.seq && next.digest != old.digest) {
+		return nil, "MANIFEST_ROLLBACK"
+	}
+	return func() {
+		if j.statementHeads == nil {
+			j.statementHeads = make(map[statementLocation]statementWatermark)
+		}
+		j.statementHeads[k] = next
+	}, ""
+}
+
+// A snapshot indexed by an implementation-specific string key is only usable
+// if each value independently binds its issuer, registration, kind and scope.
+func (j *FencedJournal) seedStatementHeads(seed M, root string) string {
+	raw, ok := seed["statement_heads"]
+	if !ok {
+		return ""
+	}
+	heads := Obj(raw)
+	if heads == nil {
+		return "JOURNAL_LOST"
+	}
+	for _, key := range orderedKeys(heads) {
+		b := Obj(heads[key])
+		wire := M{"type": "seallink-journal-entry/1", "journal_id": j.head.JournalID, "pos": 1, "prev_commitment": j.head.Commitment, "kind": "statement-head", "body": b}
+		if code := ValidateSchema(root, "schemas/invocation.schema.json#/$defs/JournalEntry", wire); code != "" {
+			return "JOURNAL_LOST"
+		}
+		apply, code := j.planStatementHead(b)
+		if code != "" {
+			return code
+		}
+		apply()
+	}
+	return ""
+}
+
+func (j *FencedJournal) checkStatementHead(scope ChainScope, body M) string {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if code := j.checkLocked(scope, nil); code != "" {
+		return code
+	}
+	_, code := j.planStatementHead(body)
+	return code
+}
+
+func (j *FencedJournal) recordStatementHead(scope ChainScope, body M, root string) string {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if code := j.checkLocked(scope, nil); code != "" {
+		return code
+	}
+	if old, ok := j.statementHeads[statementKey(body)]; ok && Int(body["seq"]) == old.seq && body["statement_id"] == old.digest {
+		return ""
+	}
+	return j.appendLocked(scope, "statement-head", body, root)
+}
