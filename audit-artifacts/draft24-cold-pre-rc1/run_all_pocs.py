@@ -36,7 +36,7 @@ SLICES = {
     "R": "R-rc1-gate",
     "lead": "lead/peer",
 }
-NEEDS_WORKTREE = {"poc_d24_hardening_unpinned_by_vectors.py", "poc_mode4_bindings_unpinned.py"}
+NEEDS_WORKTREE = {"poc_d24_hardening_unpinned_by_vectors.py": ["1"], "poc_mode4_bindings_unpinned.py": []}  # patch 1 = D24-FIX-12 F-27 (P0/P2 are caught by vectors, by design of the finding)
 SKIP = {"poc_common.py"}  # library module, not a PoC
 EXTRA = {"E": ["prior_d23_E/poc_session_close_clock_unvectored.py"]}  # L-16 evidence
 
@@ -59,8 +59,8 @@ def main() -> int:
                 continue
             jobs.append((f"{key}/{os.path.relpath(p, os.path.join(WORK, rel))}", [py, "-P", "-s", p]))
     if (not sel or "lead" in sel) and a.scratch_worktree:
-        for name in sorted(NEEDS_WORKTREE):
-            jobs.append((f"lead/{name}", [py, "-I", os.path.join(WORK, "lead", name), a.scratch_worktree, py]))
+        for name, extra in sorted(NEEDS_WORKTREE.items()):
+            jobs.append((f"lead/{name} {' '.join(extra)}".rstrip(), [py, "-I", os.path.join(WORK, "lead", name), a.scratch_worktree, py, *extra]))
     out = []
     for label, cmd in jobs:
         t0 = time.time()
