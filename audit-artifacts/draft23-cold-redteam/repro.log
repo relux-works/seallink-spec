@@ -1,0 +1,414 @@
+================================================================================
+SealLink v1.0.0-draft.23 Cold-Start Adversarial Red-Team PoC Suite
+================================================================================
+Target ref: v1.0.0-draft.23 (commit 945e99c2f0dc4c0b10bc331a743aeabff2cf267f)
+Audit HEAD: 417e387fcb9d3b968ec7d468afcd2ba2b800dfbf
+Target tag v1.0.0-draft.23 commit: 945e99c2f0dc4c0b10bc331a743aeabff2cf267f
+Target tag v1.0.0-draft.23 tree:   5aa98fec19359ed4784e03819babb7cd29c42ca1
+Python: 3.14.4 | jsonschema: 4.19.2 | seallink_verifier.jsonschema_available(): True
+================================================================================
+
+>>> [1] Running poc_01_mode4_handover_frameup.py
+H4-02(2) Handover keyholder frames honest L1: ADMIT None {'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'invalid_checkpoint_chain', 'fraud_proven': True, 'log_id': '3d10d87ac28a9dad875e94cb6e10f5333b8fe1a4ef9ad9f9c9bcaf5a7420d7fe'}
+H4-02(2) Historical L1 cp_1 after frame-up: REFUSE LOG_COMPROMISED
+H4-02(1) Neg ctrl permanent-EOL P2A spend: REFUSE CHAIN_FRAME_INVALID
+H4-02(3) Neg ctrl honest handover raw(L1): REFUSE CHAIN_FRAME_INVALID
+H4-02(3) Neg ctrl honest handover raw(L2): REFUSE CHAIN_FRAME_INVALID
+H4-02(3) Neg ctrl honest handover struct(L1): REFUSE CHAIN_FRAME_INVALID
+H4-02(3) Neg ctrl honest handover struct(L2): REFUSE CHAIN_FRAME_INVALID
+PASS: poc_01_mode4_handover_frameup
+
+>>> [2] Running poc_02_guardian_closure_bypass.py
+EXPLOIT admit_and_reserve (persisted SEAL_SPENT in j_b): ADMIT None
+EXPLOIT verify_session_open (persisted SEAL_SPENT in j_b): ADMIT None
+NEG_CTRL verify_statement (exact same j_b and ch0): REFUSE GUARDIAN_INACTIVE
+PASS: poc_02_guardian_closure_bypass
+
+>>> [3] Running poc_03_rebind_intercept_splitbrain.py
+Verifier A (full id/b2): err=None, active=id/b3
+EXPLOIT Verifier B (id/b2 truncated@748790 + 0x0c intercept): err=None, active=id/b4
+NEG_CTRL Verifier B (same id/b2 truncation@748790, NO 0x0c intercept): err=ORIGIN_STATUS_INCOMPLETE, state=None
+PASS: poc_03_rebind_intercept_splitbrain
+
+>>> [4] Running poc_04_cancel_blocktime_splitbrain.py
+NEG_CTRL Verifier A (cancel block_time < T): err=None, active=id/ward
+Verifier B ChainView schema errors: 0
+EXPLOIT Verifier B (omits optional block_time@749050): err=None, active=id/hijack
+PASS: poc_04_cancel_blocktime_splitbrain
+
+>>> [5] Running poc_05_tier2_header_binding_spec_gap.py
+[a] spec/*.md occurrences of 'block_header_hex': 0
+[a] profiles/PROFILE-artifact-v1.md occurrences of 'block_header_hex': 0
+[a] schemas/profile-artifact.schema.json occurrences of 'block_header_hex': 4
+[b] Clean-room literal verifier on zero-PoW forged Tier-2 update: ('ADMIT', None)
+[c] Reference tools/ (seallink_ref.py:4410) on forged SegWit block_header_hex: ('REFUSE', 'TICKET_PROOF_INVALID')
+[c] Reference tools/ (seallink_ref.py:4720) on forged Legacy block_header_hex: (False, 'TICKET_PROOF_INVALID')
+[d] Negative control valid SegWit proof: ref=ADMIT, cleanroom=ADMIT, legacy_ok=True
+PASS: poc_05_tier2_header_binding_spec_gap
+
+>>> [6] Running poc_06_r85_quota_and_contract_pool_bypass.py
+[a] R8.5 window-mismatch bypass (root term:2, pool blocks:100:4): admitted=6 [('root-1', 'ADMIT', None), ('root-2', 'ADMIT', None), ('root-3-over', 'REFUSE', 'QUOTA_EXCEEDED'), ('c1-1', 'ADMIT', None), ('c1-2', 'ADMIT', None), ('c1-3-over', 'REFUSE', 'QUOTA_EXCEEDED'), ('c2-1', 'ADMIT', None), ('c2-2', 'ADMIT', None), ('c2-3-over', 'REFUSE', 'QUOTA_EXCEEDED')]
+[a-neg1] Same-window pool=4 > root=2: REFUSE GRANT_CHILD_WIDER
+[a-neg2] Same-window pool=2 == root=2 (cap_eff=0): REFUSE QUOTA_EXCEEDED
+[b] Contract machine_terms max=2 bypass (2 rows x 2, scales to 4,096): admitted=4 [('c1-1', 'ADMIT', None), ('c1-2', 'ADMIT', None), ('c1-3-over', 'REFUSE', 'QUOTA_EXCEEDED'), ('c2-1', 'ADMIT', None), ('c2-2', 'ADMIT', None), ('c2-3-over', 'REFUSE', 'QUOTA_EXCEEDED')]
+[b-neg] Direct root mail/send term:4 under max=2 contract: REFUSE CONTRACT_TERMS_MISMATCH
+[c] Child-introduced new quota blocks:50 (contradicts SPEC-06:69,113): ADMIT None
+[c-neg] Child widens existing template quota term:2 > term:1: REFUSE GRANT_CHILD_WIDER
+[d] R8.6 seal.vout=0xFFFFFFFF (linkage vout=2^32 overflow): True
+[d-neg1] R8.6 stop_first=0xFFFFFFFF, count=2 (defended at L3410): False
+[d-neg2] R8.6 row colliding with seal.vout+1 linkage output: False
+[e] Class II child adding contract_id when parent omits it: REFUSE GRANT_CHILD_WIDER
+PASS: poc_06_r85_quota_and_contract_pool_bypass
+
+>>> [7] Running poc_07_clause_quota_overwrite_and_wire_gates.py
+PASS: poc_07_clause_quota_overwrite_and_wire_gates
+
+>>> [8] Running poc_08_fido2_apex_fallback.py
+PASS: poc_08_fido2_apex_fallback
+
+>>> [9] Running poc_09_ssrf_locators_and_endpoints.py
+PASS: poc_09_ssrf_locators_and_endpoints
+
+>>> [10] Running poc_10_nostr_names_curve_and_disjointness.py
+PASS: poc_10_nostr_names_curve_and_disjointness
+
+>>> [11] Running poc_11_tier2_hseg_and_0x0b_splitbrain.py
+[1a] Tier-1 resolve_name on U0->U1(h_seg=12)->U2(0x0b h_c=11): err=None, breaks=[]
+[1b] Tier-2 single-page EXPLOIT: verdict=ADMIT, custody_broken=True, U2 slnk_frame={'action': '0x0b', 'version': 1, 'commitment': '4c23f49db9f629d0033a129dbaeecdc81cef02bb63652ab578424f53bd4332b3', 'h_c': 11, 'loc_type': '0x00'}
+[1c] Tier-2 2-page EXPLOIT: P1=ADMIT, cursor_keys=['custody_broken', 'entries_seen', 'height', 'name', 'owner_policy', 'registration', 'registration_height', 'tip_value_validated', 'txid', 'vout', 'writer_verified'], P2=ADMIT, P2 slnk_frame={'action': '0x0b', 'version': 1, 'commitment': '4c23f49db9f629d0033a129dbaeecdc81cef02bb63652ab578424f53bd4332b3', 'h_c': 11, 'loc_type': '0x00'}
+[1-neg] Post-break 0x0b(h_c=12 >= h_seg=12): Tier-1 breaks=1, Tier-2=ADMIT/12
+[3] Post-break 0x0b(h_c=5 < reg_h=10 <= h_seg=20): live=CHAIN_FRAME_INVALID, at_height=11=(None, breaks=0), scan=([], None)
+[3-neg] Pre-break 0x0b(h_c=5 < reg_h=10, no break): err=CHAIN_FRAME_INVALID
+[2] Double-break streaming (h_seg_1=20, h_seg_2=40): err=None, breaks(h_c, inc_h, post_break_h_seg)=[(22, 30, 20), (40, 46, 40)]
+PASS: poc_11_tier2_hseg_and_0x0b_splitbrain
+
+>>> [12] Running poc_12_cold_spend_scan_256_cliff.py
+[EXPLOIT] _find_spender_cold(created=10, spent=300, tip=400): raised='SPENDER_SCAN_LIMIT_EXCEEDED: 391 > 256'
+[EXPLOIT] unhinted span 391>256: node_reachable=False, absent_from_utxo=None, eval=('unavailable', 'CHAIN_UNHEALTHY'), closure_written=False, journal_pos=0
+[NEG-CTRL-1] span 241<=256 (spent@200, tip=250): node_reachable=True, eval=('revoked', 'SEAL_SPENT'), closure_written=True, journal_pos=1
+[NEG-CTRL-2] spent@200 <= 10+255 (tip=400): node_reachable=True, eval=('revoked', 'SEAL_SPENT'), closure_written=True, journal_pos=1
+[NEG-CTRL-3] hinted spend@300 (tip=400): node_reachable=True, eval=('revoked', 'SEAL_SPENT'), closure_written=True, journal_pos=1
+PASS: poc_12_cold_spend_scan_256_cliff
+
+>>> [13] Running poc_13_adapter_name_new_hash20_splitbrain.py
+[EXPLOIT mode=false_true]  {'t1_self_funded': True, 't1_verdict': 'ADMIT', 't2_verdict': 'REFUSE:NAME_WRITER_UNVERIFIED', 't2_decoy_verdict': 'REFUSE:TICKET_PROOF_INVALID'}
+[EXPLOIT mode=false_false] {'t1_self_funded': False, 't1_verdict': 'REFUSE:NAME_WRITER_UNVERIFIED', 't2_verdict': 'ADMIT', 't2_decoy_verdict': 'REFUSE:TICKET_PROOF_INVALID'}
+[NEG-CTRL honest_self]     {'t1_self_funded': True, 't1_verdict': 'ADMIT', 't2_verdict': 'ADMIT', 't2_decoy_verdict': None}
+[NEG-CTRL honest_reg]      {'t1_self_funded': False, 't1_verdict': 'REFUSE:NAME_WRITER_UNVERIFIED', 't2_verdict': 'REFUSE:NAME_WRITER_UNVERIFIED', 't2_decoy_verdict': None}
+PASS: poc_13_adapter_name_new_hash20_splitbrain
+
+>>> [14] Running poc_14_history_16384_spam_and_tail_dos.py
+[1a] Tier-1 historical eternal cred (len=64 > max=50, full updates[]): ('ADMIT', None)
+[1b] Tier-1 unbounded tail scan (max=50, 0x0b at idx=63): err=None, breaks_found=1
+[2] Clean-room adapter truncation (history_truncated=True): ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+[3] Tier-1 live resolve_name (len=64 > max=50): err=NAME_HISTORY_UNAVAILABLE
+[4] Tier-2 permanent cliff (3 updates > max_history_steps=2): ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+[5-neg] Within bound: Tier-1 live err=None, cred=ADMIT, Tier-2(max=3)=ADMIT
+PASS: poc_14_history_16384_spam_and_tail_dos
+
+>>> [15] Running poc_15_adult_rebind_blocktime_splitbrain.py
+NEG_CTRL Verifier A (with block_time@749550,749570): err=None, active=id/b3, cap=autonomous
+Verifier B ChainView schema errors: 0 (block_times[749544]=1799726400 >= maj_unix=1799700000)
+EXPLOIT Verifier B (omits optional block_time@749550,749570): err=None, active=id/b2, cap=autonomous
+PASS: poc_15_adult_rebind_blocktime_splitbrain
+
+>>> [16] Running poc_16_emancipation_unknown_spk_bypass.py
+(a) LIVE ColdNamecoinObserver u_1 owner_policy: {'kind': 'unknown_unspent_spk', 'spk_hex': '0020d14dcdf685e8bf6c9a4b75d4d0c371279e246ff9b1071b0563151f56a0b51c88'}
+(a) EXPLOIT live adapter -> Tier1Verifier (gm1 reused): err=None, cap=autonomous, active=id/w2
+(a) NEG_CTRL concrete ms_pol on u_1: err=GUARDIAN_TRANSFER_PENDING, state=None
+(b1) NEG_CTRL unspent childhood 0x0c with concrete ms_pol: err=GUARDIAN_TRANSFER_PENDING
+(b1) EXPLOIT unspent childhood 0x0c unknown_unspent_spk: err=None, cap=autonomous, active=id/w3
+(b2) ADAPTER SPLIT-BRAIN unspent 0x0c with link.grant: AdapterA=(None, id/w2) vs AdapterB=(ORIGIN_STATUS_INCOMPLETE, None)
+PASS: poc_16_emancipation_unknown_spk_bypass
+
+>>> [17] Running poc_17_ward_binding_custody_and_rotation_bug.py
+(A1) EXPLOIT expired ward verify_origin_and_status: err=None, cap=ward
+(A2) EXPLOIT broken/hijacked ward verify_origin_and_status: err=None, cap=ward
+(A2) EXPLOIT broken/hijacked ward verify_termination: verdict=ADMIT, code=None
+(A) NEG_CTRL autonomous origin with identical custody break + alien link.origin: err=ORIGIN_BINDING_INVALID, state=None
+(B) rotation bug: resolve_name_new=None | eff_pol_frozen_at_kb1=True | neg_ctrl_unrotated=ADMIT | rotated_kb_new=(REFUSE,ORIGIN_UNVERIFIED) | rotated_kb1=(REFUSE,NAME_OWNER_MISMATCH)
+PASS: poc_17_ward_binding_custody_and_rotation_bug
+
+>>> [18] Running poc_18_automaton_1024_recovery_brick.py
+Part1 NEG_CTRL (511 cycles, 1024 B1 updates, 1024 steps): err=None, binding=id/b3
+Part1 EXPLOIT  (512 cycles, 1026 B1 updates, 1025 steps): err=ORIGIN_STATUS_INCOMPLETE, state=None
+Part2 NEG_CTRL (16,384 updates resolve_name): err=None, keys=['_compromised_breaks', '_historical_origin_id', '_is_historical', '_mempool_updates', '_name', '_recovery_cancels', '_target_confirmed_height', '_target_update_idx', '_value_obj', '_voluntary_rebinds', 'owner_policy', 'registration', 'updates']
+Part2 EXPLOIT_2a (16,385 updates resolve_name): err=NAME_HISTORY_UNAVAILABLE
+Part2 DIVERGENCE_2b (16,385 updates, history_truncated=False -> Python ADMITS vs SPEC-04:257 cap): err=None, binding=id/b3
+Part2 EXPLOIT_2c (16,385 updates, history_truncated=True -> 0x0c bricked): err=ORIGIN_STATUS_INCOMPLETE
+PASS: poc_18_automaton_1024_recovery_brick
+
+>>> [19] Running poc_19_rebind_sameblock_and_namestr.py
+(a) EXPLOIT  (same-block u_1=0x13 before u_2=Step-3 at 749150): err=None, binding=id/a3
+(a) NEG_CTRL (u_2=Step-3 at next block 749151 -> u_1 rejected): err=None, binding=id/a2
+(b) EXPLOIT  (same-block u_1=0x10 before u_2=Step-3 cancels 0x0c): err=None, binding=id/a2
+(b) NEG_CTRL (u_2=Step-3 at next block 749151 -> 0x0c promotes a4): err=None, binding=id/a4
+(c) EXPLOIT  ('ID/ALICE' under mode='none' strict schema): err=ORIGIN_STATUS_INCOMPLETE
+(c) PROOF    ('ID/ALICE' promoted on-chain, enforce_schemas=False): err=None, binding=ID/ALICE
+(c) NEG_CTRL (valid NameStr 'id/alice' under mode='none' strict schema): err=None, binding=id/alice
+(d#1) DIVERGENCE (early link.origin==oid at 749050 < 749144): err=None, binding=id/a1, outcome=aborted_b2_invalid
+(d#1) NEG_CTRL   (Step-3 at maturity 749144 only): err=None, binding=id/a2
+(d#2) DIVERGENCE (same-policy SIGHASH_NONE self-update in (h_offer,h_13+D]): err=None, binding=id/a2
+(d#2) NEG_CTRL   (cross-owner SIGHASH_NONE transfer -> aborted): err=None, binding=id/a1, outcome=aborted_b2_invalid
+(d#3) DIVERGENCE (b2_nrec truncated before T_offer -> Python ORIGIN_STATUS_INCOMPLETE vs literal SPEC-04:244 inert): err=ORIGIN_STATUS_INCOMPLETE
+(d#5b) B_1 win_end=749143 (0x13): eq_749143=(ORIGIN_STATUS_INCOMPLETE, None) | gt_749144=(None, id/a2)
+(d#5b) B_2 h_promo=749144 (at_height=749144): eq_749144=(ORIGIN_STATUS_INCOMPLETE, None) | gt_749145=(None, id/a2)
+PASS: poc_19_rebind_sameblock_and_namestr
+
+>>> [20] Running poc_20_guardian_eviction_and_migration_preauth.py
+(A) NEG_CTRL (unhalted Slot 1): admit_and_reserve=ADMIT, verify_statement=ADMIT
+(A) EXPLOIT admit_and_reserve: during_mp=(REFUSE/GUARDIAN_INACTIVE, closures=0, ew=0) -> after_evict=(ADMIT/None)
+(A) EXPLOIT verify_statement:  during_mp=(REFUSE/GUARDIAN_INACTIVE, closures=0, ew=0) -> after_evict=(ADMIT/None)
+(A) CTRL    verify_statement WITH pre-persisted closure after eviction: REFUSE/GUARDIAN_INACTIVE
+(B1) EXPLOIT verify_migration ward mempool halt + FORGED k_evil + dest_accept=None: REFUSE/GUARDIAN_INACTIVE, j.pos=1, ew.pos=1, cause=SEAL_SPENT
+(B1) NEG_CTRL verify_migration unhalted Slot 1 + FORGED k_evil: REFUSE/WIRE_SIGNATURE, j.pos=0, ew.pos=0
+(B2) EXPLOIT NEW-S5-04 verify_migration ended-origin + FORGED k_evil + dest_accept=None: REFUSE/SUBJECT_ENDED, j.pos=1, ew.pos=1, cause=SUBJECT_ENDED
+(B2) NEG_CTRL NEW-S5-04 unspent status_seal + FORGED k_evil: REFUSE/WARD_AUTONOMOUS_FORBIDDEN, j.pos=0, ew.pos=0
+(C) EXPLOIT  shared 2-of-4 across 2 slots (disjoint {k1,k2} & {k3,k4}): ADMIT/None
+(C) NEG_CTRL overlapping signer pk ({k1,k2} & {k2,k3}): REFUSE/GUARDIAN_INACTIVE
+PASS: poc_20_guardian_eviction_and_migration_preauth
+
+>>> [21] Running poc_21_emancipated_adult_contract_lockout.py
+(d#3a) Anchored ward contract: PRE-18=(ADMIT,None) | POST-18=(ADMIT,None)
+(a) EXPLOIT Emancipated adult lockout: adult_term=(REFUSE/WIRE_SIGNATURE) | former_guard=(REFUSE/GUARDIAN_QUORUM_UNMET) | counterparty_negctrl=(ADMIT/None) | _party_matches_actor(adult=False, old_ward=True)
+(b) EXPLOIT Seal schema holes: origin_wire=True, verify_origin=(None,id/w1), cap_wire_gsp=True | neg_ctrl_bogus_template=False
+(c) EXPLOIT Bogus b1_id: seq=1 neg_ctrl=(ORIGIN_BINDING_INVALID) | seq=2 minimal=(None,id/w2) | seq=2 full=(None,id/w2)
+(d#4a) Incoming assent checks (L5245-5246 vs SPEC-04:130): {'ctrl_ok': (None, 'active'), 'inverted_exp_lt_iat': (None, 'zero_authority'), 'ttl_gt_72h': (None, 'zero_authority')}
+(d#4b) recovery_seal 257-hop off-by-one (L6274, err/events/burned): {256: (None, 256, False), 257: (None, 258, True), 258: (None, 258, True)}
+PASS: poc_21_emancipated_adult_contract_lockout
+
+>>> [22] Running poc_22_log_fraud_0x0b_smuggle_and_false_convict.py
+H4-03(1) live verify_issuer_role_at_height(h=749680): WIRE_SIGNATURE
+H4-03(1) verify_log_fraud (without rec_b_inclusion): REFUSE CHAIN_FRAME_INVALID
+H4-03(1) verify_log_fraud (with rec_b_inclusion):    REFUSE CHAIN_FRAME_INVALID
+H4-03(1) Neg ctrl unauthorized signer smuggling:     ADMIT None
+H4-03(2) Same-block 0x0b (inc_h==h_intro==749660): ADMIT None {'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'illegal_reversion', 'fraud_proven': True, 'log_id': '1065a23c4de27eaf3346d867f5f306453f11cfe5c84823a8650321615604061d'}
+H4-03(2) Neg ctrl (inc_h==h_intro+1==749661):      REFUSE CHAIN_FRAME_INVALID
+PASS: poc_22_log_fraud_0x0b_smuggle_and_false_convict
+
+>>> [23] Running poc_23_tea_log_root_history_and_seq2_bugs.py
+H4-05(2) Cold verifier (pred_chain):   ADMIT None
+H4-05(2) Warm verifier (journal head): REFUSE CRED_ISSUER_CLOSED
+H4-05(2) TEA verifier (TEA at L1):     REFUSE CRED_ISSUER_CLOSED
+H4-05(2) Neg ctrl TEA without 0x0b:    ADMIT None
+H4-05(3) Neg ctrl WITHOUT TEA (baseline):     ADMIT None
+H4-05(3) WITH TEA (short predecessor_chain):  REFUSE CHAIN_FRAME_INVALID
+H4-05(3) WITH TEA (full predecessor_chain):   REFUSE CHAIN_FRAME_INVALID
+H4-05(4) Neg ctrl TEA+1 forged cp_2: REFUSE LOG_COMPROMISED
+H4-05(4) TEA+2 forged cp_3 (BYPASS): ADMIT None
+PASS: poc_23_tea_log_root_history_and_seq2_bugs
+
+>>> [24] Running poc_24_contract_self_party_arbiter_and_termination.py
+H4-06(1) 1-key self-contract verify_contract_assents:       ADMIT None
+H4-06(1) 1-key self-contract admit_and_reserve(agent/sess): ADMIT None
+H4-06(1) Neg ctrl both-key-only verify_contract_assents:    REFUSE CONTRACT_TERMS_MISMATCH
+H4-06(1) Neg ctrl both-key-only admit_and_reserve:          REFUSE CONTRACT_TERMS_MISMATCH
+H4-06(2) Ward guardian directly as arbiter_signing_policy:  ADMIT None
+H4-06(2) Neg ctrl non-ward party key as arbiter:            REFUSE WIRE_SIGNATURE
+H4-06(3) verify_verdict party-as-moderator:                 ADMIT None
+H4-06(3) Contrast verify_termination party-as-moderator:    REFUSE WIRE_SIGNATURE
+H4-06(3) Neg ctrl verify_verdict tampered rules_sha256:     REFUSE CONTRACT_TERMS_MISMATCH
+NEW-S4-03 verify_termination after rotation (RETIRED K_old): ADMIT None
+NEW-S4-03 verify_termination after rotation (LIVE K_new):    REFUSE WIRE_SIGNATURE
+NEW-S4-03 Neg ctrl 0x0b direct named party:                  REFUSE CRED_ISSUER_CLOSED
+NEW-S4-03 Key-only shadowing bypasses 0x0b:                  ADMIT None
+PASS: poc_24_contract_self_party_arbiter_and_termination
+
+>>> [25] Running poc_25_depth2_contract_anchor_and_framework.py
+H4-07(1a) Ctrl depth-2 child (+2h <= 72h):           ADMIT None
+H4-07(1a) Ctrl depth-1 root (+1h):                   ADMIT None
+H4-07(1a) Bricked depth-2 child (+80h > 72h):        REFUSE CONTRACT_ASSENT_INVALID
+H4-07(1b) Bypass (child<h_c<root) depth-1 root:      REFUSE CRED_ISSUER_CLOSED
+H4-07(1b) Bypass (child<h_c<root) depth-2 child:     ADMIT None
+H4-07(1b) False-denial (root<h_c<child) depth-1:     ADMIT None
+H4-07(1b) False-denial (root<h_c<child) depth-2:     REFUSE CRED_ISSUER_CLOSED
+H4-07(2) Framework without 0x07 (only grant 0x01):   ok=False err=CONTRACT_ASSENT_INVALID
+H4-07(2) Neg ctrl framework WITH child 0x07:         ok=True err=None
+PASS: poc_25_depth2_contract_anchor_and_framework
+
+>>> [26] Running poc_26_gatekeeper_gossip_traversal_and_dups.py
+H4-08(1) standard L0_term + L1 gossip (VETO DROPPED):  ADMIT None
+H4-08(1) hardened L0_term + L1 gossip (VETO DROPPED):  ADMIT None
+H4-08(1) Neg ctrl hardened L0_term + L0 gossip:        REFUSE ARTIFACT_POLICY_DENIED
+H4-08(1) Neg ctrl standard omitted N1 + L1 gossip:     REFUSE ARTIFACT_POLICY_DENIED
+H4-08(2) .. traversal (sandbox/../kernel, seq=1 vs floor=100): ADMIT None
+H4-08(2) Neg ctrl direct org.example/kernel (sub-issuer):      REFUSE ARTIFACT_POLICY_DENIED
+H4-08(2) Neg ctrl direct org.example/kernel (floor=100):       REFUSE ARTIFACT_POLICY_DENIED
+H4-08(3) Neg ctrl single pinned log_id on eternal release:     REFUSE ARTIFACT_POLICY_DENIED
+H4-08(3) Duplicate (pinned log + unpinned eternal) downgrade:  ADMIT None
+H4-08(3) Config-order flip [strict, loose]:                    REFUSE ARTIFACT_POLICY_DENIED
+H4-08(3) Config-order flip [loose, strict]:                    ADMIT None
+PASS: poc_26_gatekeeper_gossip_traversal_and_dups
+
+>>> [27] Running poc_27_preauth_journal_cas_exhaustion.py
+[a-admit] Forged grant + 3 spent sets.auth seals: [('REFUSE', 'SEAL_SPENT', 1, 1), ('REFUSE', 'SEAL_SPENT', 2, 2), ('REFUSE', 'SEAL_SPENT', 3, 3)]
+[a-admit-neg] Forged grant + unspent auth seal: REFUSE WIRE_SIGNATURE pos=0 ew=0
+[a-session-open] Forged grant + spent auth seal: REFUSE SEAL_SPENT pos=1 ew=1
+[a-session-open-neg] Forged grant + unspent auth seal: REFUSE WIRE_SIGNATURE pos=0 ew=0
+[b-batch] 1x 0x02 batch -> 3 non-customer grants (wrong executor) sharing 1 spent seal: [('REFUSE', 'SEAL_SPENT', 1, 1), ('REFUSE', 'SEAL_SPENT', 2, 2), ('REFUSE', 'SEAL_SPENT', 3, 3)]
+[b-batch-neg] Identical batch with unspent seal: REFUSE GRANT_EXECUTOR_MISMATCH pos=0 ew=0
+PASS: poc_27_preauth_journal_cas_exhaustion
+
+>>> [28] Running poc_28_batch_seal_resurrection_and_single_use.py
+[a-1] G1 during mempool spend: REFUSE SEAL_SPENT closures=[('grant', '5642e6e9382c8f12376fb651795d84a377858bc08482e0d849e314d0d02650c6')]
+[a-neg] G1 after eviction (same journal): REFUSE GRANT_CLOSED
+[a-exploit] Sibling G2 sharing SAME spent seal after eviction (same journal): ADMIT None
+[a-ctrl] G2 when journal records subject_kind='seal' closure: REFUSE SEAL_SPENT
+[b-py-1] single_use branch-1 mempool: REFUSE SEAL_SPENT closure={'subject_id': '97512877300d8a18e9d0e130e60a6ce605a359a0f0a4829c3b06614b414c61fb', 'subject_kind': 'grant'}
+[b-py-defended] After eviction + confirmed branch-0 0x11 (Python grant closure): REFUSE GRANT_CLOSED
+[b-neg] Fresh journal with confirmed branch-0 0x11: ADMIT None
+[b-cleanroom-gap] Clean-room subject_kind='seal' closure skipped by SPEC-06:148 -> ADMIT None
+PASS: poc_28_batch_seal_resurrection_and_single_use
+
+>>> [29] Running poc_29_fenced_journal_recovery_deadlock.py
+[a-exploit-1] Crash after local recovery (store.pos=1, ew.pos=0) -> check_continuity=JOURNAL_FENCED, ew.pos=0
+[a-exploit-2] append('boundary') to clear fence -> RuntimeError: JOURNAL_LOST (permanent deadlock!)
+[a-neg] Crash after local nonce (store.pos=1, ew.pos=0) -> check_continuity=None, ew.pos=1
+[b-1/2] boundary exemption & max cutoff: before=JOURNAL_FENCED, non_exempt=JOURNAL_FENCED, after=None, cutoff=(749995, 1769998000)
+[b-2b] Repeated recovery with lower cutoff kept max: (749995, 1769999000)
+[b-3] Burned-quota refund attempt after recovery: REFUSE INVOKE_REPLAY, quotas_used=1
+PASS: poc_29_fenced_journal_recovery_deadlock
+
+>>> [30] Running poc_30_statement_head_device_rollback.py
+[1] Owner link.grant config-section seq=5: ADMIT signer_class=role
+[2-exploit] L2 device config-section seq=1 + policy-apply AFTER role seq=5: ADMIT None heads=[('role', 5), ('device', 1)]
+[neg-1] link.grant (role) seq=1 after role seq=5: REFUSE MANIFEST_ROLLBACK
+[neg-2] L2 device seq=1 after device seq=2 (same-class check): REFUSE MANIFEST_ROLLBACK
+PASS: poc_30_statement_head_device_rollback
+
+>>> [31] Running poc_31_bearer_session_terminate_and_quotas.py
+[a-unk] session-terminate unknown sid: ADMIT writes=['nonce']
+[a-exploit] session-terminate non-atomic split: writes_attempted=['nonce', 'session-state'], fenced=(REFUSE, JOURNAL_FENCED), retry=(REFUSE, INVOKE_REPLAY), session_still_alive=ADMIT
+[a-neg] Unfenced session-terminate: ADMIT writes=['nonce', 'session-state'], post_close=REFUSE SESSION_INVALID
+[b-exploit] Multi-cap session.quotas=[max=1] on quota-free cap[1] (3 uses): [('ADMIT', 0), ('ADMIT', 0), ('ADMIT', 0)]
+[b-neg1] Multi-cap cap[0] (folder=vault) debits session.quotas=[max=1]: v1=(ADMIT, writes=1), v2=(REFUSE, QUOTA_EXCEEDED)
+[b-neg2] Quota-free single-cap grant + session.quotas: REFUSE SESSION_INVALID
+[c-divergence] R8.5 inside verify_bearer_session (contradicts SPEC-06:190 SESSION_INVALID): REFUSE GRANT_CHILD_WIDER
+[d-cls2] window_mismatch=(REFUSE, SESSION_INVALID), extend_omit=(REFUSE, SESSION_INVALID), cross_slot=(REFUSE, SESSION_INVALID), same_slot=ADMIT
+PASS: poc_31_bearer_session_terminate_and_quotas
+
+>>> [32] Running poc_32_service_migration_equivocation_and_filters.py
+[7a] honest fence([S1 unspent]) neg-ctrl : REFUSE SERVICE_MIGRATION_INVALID
+[7a] equivocated fence([]) w/ S1 unspent : ADMIT None
+[7b] stage mode desynced pos=999999 + wrong commitment : ADMIT None
+[7b] activate mode same desync (neg-ctrl)              : REFUSE SERVICE_MIGRATION_INVALID
+[7c] bypass zwsp             : forbidden=False stage=ADMIT None
+[7c] bypass ntfs_ads         : forbidden=False stage=ADMIT None
+[7c] bypass drive_secrets    : forbidden=False stage=ADMIT None
+[7c] bypass pkcs8_encrypted  : forbidden=False stage=ADMIT None
+[7c] bypass pk8_ext          : forbidden=False stage=ADMIT None
+[7c] bypass ppk_ext          : forbidden=False stage=ADMIT None
+[7c] bypass id_ed25519_sk    : forbidden=False stage=ADMIT None
+[7c] ctrl   neg_pem          : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+[7c] ctrl   class2_nbsp_dot  : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+[7d] re-registered holder lockout (same journal) : REFUSE SERVICE_MIGRATION_INVALID
+[7d] re-registered holder fresh journal (pos-ctrl): ADMIT None
+PASS: poc_32_service_migration_equivocation_and_filters
+
+>>> [33] Running poc_33_federated_screening_auth_and_reorg.py
+[1/2a] Phase 1 exploit (k_ex_fake, max=999999 > cap=1, terms_text, delegate): ADMIT None
+[1]    Phase 1 neg-ctrl (policy.local_executor set)                         : REFUSE GRANT_EXECUTOR_MISMATCH
+[2a]   Phase 1 neg-ctrl (unregistered action custom/probe)                  : REFUSE FEDERATION_POLICY_DENIED
+[1/2b] Phase 2 exploit (k_ex_fake, mail/send 0 quotas, terms_text, delegate): ADMIT None
+[1]    Phase 2 neg-ctrl (policy.local_executor set)                         : REFUSE GRANT_EXECUTOR_MISMATCH
+[2b]   Phase 2 neg-ctrl (route_hops role='relay')                           : REFUSE FEDERATION_POLICY_DENIED
+[3]    NEW-S5-03 on rotation  : REFUSE NAME_ROLE_CHANGED (j.pos=0)
+[3]    NEW-S5-03 after reorg  : ADMIT None (revoked grant resurrected!)
+[3]    neg-ctrl persisted closure blocks reorg resurrection                 : REFUSE NAME_ROLE_CHANGED
+PASS: poc_33_federated_screening_auth_and_reorg
+
+>>> [34] Running poc_34_root_cancel_deadlock_and_window_only.py
+[a] root-cancel pre-0x0b (pos-ctrl, old key)      : ADMIT None
+[a] root-cancel post-0x0b (old key -> deadlock)   : REFUSE CRED_ISSUER_CLOSED
+[a] root-cancel post-0x0b (rotated key -> deadlock): REFUSE WIRE_SIGNATURE
+[a] cold override-cancel OP_RETURN actions in registry: []
+[b1] window_only recent_block=TIP_H-2000 (>>K=432)     : ADMIT None
+[b1] neg-ctrl allow_window_only=False                  : REFUSE GRANT_SEAL_REQUIRED
+[b1] neg-ctrl sealed grant (a_h - r_h = 1990 > K=432)  : REFUSE CHAIN_RECENCY_INVALID
+[b2] window_only not_after=TIP+7 > name_expiry=TIP+5   : ADMIT None
+[b2] neg-ctrl sealed grant not_after > name_expiry     : REFUSE GRANT_WINDOW_CLOSED
+PASS: poc_34_root_cancel_deadlock_and_window_only
+
+>>> [35] Running poc_35_cross_ward_authority_frame_spec_gap.py
+[pos-ctrl] O_B -> O_B (reference verifier)      : ADMIT None
+[spec-gap] O_B -> O_victim clean-room SL-AGNT-004: ADMIT=True (verified wstate.origin_id=5bb73547e103.. != pinned=116831ae2614..)
+[ref-code] O_B -> O_victim (seallink_verifier:15084): REFUSE GRANT_TARGET_UNAUTHORIZED
+PASS: poc_35_cross_ward_authority_frame_spec_gap
+
+>>> [36] Running poc_36_log_peaks_rewrite_and_seq_monotonicity.py
+H4-01 forged cp_5 (consistency_proof(3,4) valid, Python need_catchup): REFUSE CHAIN_FRAME_INVALID
+H4-01 honest cp_5 (SPEC-05:194 cons-only interop break):               REFUSE CHAIN_FRAME_INVALID
+H4-01 neg ctrl honest cp_5 (cons + inc proofs):                        ADMIT None
+H4-04 direct verify_log_checkpoint(cp_2, is_head=False, journal@seq4): REFUSE CHAIN_FRAME_INVALID
+H4-04 neg ctrl verify_log_checkpoint(cp_2, is_head=False, fresh j):    ADMIT None
+H4-04 internal verify_log_fraud(seq 2->3, journal@seq4):               ADMIT None
+PASS: poc_36_log_peaks_rewrite_and_seq_monotonicity
+
+>>> [37] Running poc_37_guardian_straddle_and_resign_spec_gap.py
+Part1(a) tip=748810 mempool T_resign: err=None, slot1=halted, closures=1, obs_h=[748810]
+Part1(b) tip=748811 T_resign confirmed at 748811 (Python L8227): Stateful_S=vacant, Cold_C=vacant
+Part1(c) Clean-room SPEC-04:157 divergence on same straddle: Stateful_S=contested_burned vs Cold_C=vacant (Python=vacant)
+Part1(d) NEG_CTRL evicted at tip=748811: S(obs=748810<=eff_h)=contested_burned vs S_late(obs=748811>eff_h)=halted
+Part2 NEG_CTRL (no resign in window): err=None, rev=2, slot1=active
+Part2 DIVERGENCE (Mallory resigns at 748805 in [748800,748810]): err=None, rev=2, slot1=contested_burned
+Part2 RECOVERY (Corrective Rev 3 new_vacant): err=None, rev=3, slot1=vacant
+PASS: poc_37_guardian_straddle_and_resign_spec_gap
+
+>>> [38] Running poc_38_role_changed_tightening_and_mempool_transfer.py
+[1-spec] SPEC-06 mentions min(cutoff_height)=True, retired_before_height=False
+[1] FencedJournal NAME_ROLE_CHANGED (100->105->102): retained=105, writes=(True, True, False)
+[1-neg] FencedJournal CRED_ISSUER_CLOSED (100->95->98): retained=95, writes=(True, True, False)
+[2a] SIGHASH_ALL (0x01) mempool transfer P1->P2: (None, 'NAME_OWNER_MISMATCH')
+[2b] EXPLOIT non-SIGHASH_ALL (0x81) mempool transfer P1->P2: ({'m': 1, 'pks': ['0dd5d4d2eaf2676abd46547e9ab3cbab2dad2331aa64e004fb0053f1bc39c4a3']}, None)
+[2-neg-1] Clean confirmed name (no mempool): ({'m': 1, 'pks': ['0dd5d4d2eaf2676abd46547e9ab3cbab2dad2331aa64e004fb0053f1bc39c4a3']}, None)
+[2-neg-2] SIGHASH_ALL mempool self-update rotating grant key: (None, 'NAME_ROLE_CHANGED')
+PASS: poc_38_role_changed_tightening_and_mempool_transfer
+
+>>> [39] Running poc_39_surface1_wire_cbor_fido2_mediums.py
+PASS: poc_39_surface1_wire_cbor_fido2_mediums
+
+>>> [40] Running poc_40_surface2_consensus_tier2_mediums.py
+[1 H2-06#1] either_of_2(2-of-2,3-of-5)='CHAIN_SCRIPT_UNSUPPORTED', neg-ctrl(1-of-1,2-of-2) len=34, arbiter_or_both=arbiter_or_both
+[2 H2-06#2] High-S(s>N/2): T2=(True, True), W=True; neg-ctrl Low-S: T2=(True, True), W=True
+[3 H2-06#3] CScriptNum(128,32768,65535)=OK, target_to_bits=0x1d008000, 0x0105=(True,True), OP_5=False
+[4 H2-06#4] tip_first_sight=+99999999->None, hdr+500->None, neg-ctrl hdr+601->CHAIN_CLOCK_ERROR, neg-ctrl fs-5000->CHAIN_TIP_STALE
+[5 H2-06#5a] dormant 2-of-2 == owner_policy accepted=True, neg-ctrl dormant 1-of-1 accepted=False
+[6 H2-07#1] same-block reverse tx_index(2->1): 1-page=('REFUSE', 'TICKET_PROOF_INVALID'), 2-page EXPLOIT=(P1:ADMIT, P2:ADMIT)
+[7 NEW-S2-02] 1-header bridge (0 new PoW, min_cw=w_tc10): ADMIT, tip_h=10, nhc==tc10=True; neg-ctrls=('TICKET_PROOF_INVALID', 'TICKET_PROOF_INVALID')
+[8 H2-07#3] BIP-143 0x00/0x41/SINGLE(0<1)=ok&!oa, SINGLE(1>=1)=(True, False), neg-ctrl 0x01=(True, True)
+[9 NEW-S2-03] superseded {'Link':1}: rn=None, rrp(None)=None, rrp(10)=WIRE_DUPLICATE, T2=('REFUSE', 'TICKET_PROOF_INVALID'); dup-key: sup=NAME_VALUE_INVALID vs tip=WIRE_DUPLICATE; neg-ctrl clean: T1=(None, None, None), T2=ADMIT
+PASS: poc_40_surface2_consensus_tier2_mediums
+
+>>> [41] Running poc_41_surface4_contracts_logs_mediums.py
+NEW-S4-01 verify_verdict tip_age=4000s (RC2=5400s): REFUSE CHAIN_TIP_STALE
+NEW-S4-01 Neg ctrl tip_age=3500s (<=3600s):         ADMIT None
+NEW-S4-02(A) adult tip: eternal=WARD_AUTONOMOUS_FORBIDDEN, notary=GUARDIAN_TRANSFER_PENDING, release=GUARDIAN_TRANSFER_PENDING, cp=GUARDIAN_TRANSFER_PENDING, log_tracked=CHAIN_FRAME_INVALID
+NEW-S4-02(B) straddle:  eternal=WARD_AUTONOMOUS_FORBIDDEN, notary=GUARDIAN_TIME_BOUNDARY, release=GUARDIAN_TIME_BOUNDARY, cp=GUARDIAN_TIME_BOUNDARY, log_tracked=CHAIN_FRAME_INVALID
+NEW-S4-04(a) record_closure broader(h_c=120, no min_rh) dropped: wrote=False, stored_min_rh=100; neg ctrl h_c=90 wrote=True
+NEW-S4-04(b) verify_contract_assents([], stale): CONTRACT_ASSENT_INVALID; neg ctrl non-empty stale: CHAIN_TIP_STALE
+NEW-S4-05 direct inc_err=CHAIN_TX_CONSTRUCTION, verify_log_fraud collapsed=CHAIN_FRAME_INVALID; neg ctrl valid tx2=ADMIT
+H4-03(3) 65537B committed raw preimage: REFUSE WIRE_MEMBER; neg ctrl 65536B committed: ADMIT None
+H4-09(1) multi-clause window intersection [749910,749990): CONTRACT_TERMS_MISMATCH; neg ctrl [750010,750190): None
+H4-09(2) optional_stop w/o notary_act: ADMIT None; neg ctrl required_act: REFUSE NOTARY_REQUIRED
+PASS: poc_41_surface4_contracts_logs_mediums
+
+>>> [42] Running poc_42_surface5_profile_constraints_mediums.py
+[12a] start(60)            : ADMIT None
+[12a] halt(omit max_wall)  : REFUSE QUOTA_EXCEEDED (bricked by default 1s duration debit!)
+[12a] halt(max_wall='1')   : REFUSE QUOTA_EXCEEDED
+[12a] halt(max_wall='0')   : ADMIT None (pos-ctrl workaround)
+[12a] checkpoint(bad_cfg)  : REFUSE CONTRACT_CONFIG_MISMATCH (Class II vs PROFILE-agent-v1:104)
+[12a] 4x checkpoint('0')   : [('ADMIT', 3), ('ADMIT', 4), ('ADMIT', 5), ('ADMIT', 6)] (starts debits=['1', '0', '0', '0', '0', '0'], total=1)
+[12b] mail/read forged folder='inbox' vs actual='receipts' (in=[inbox,receipts]): ADMIT None
+[12b] mail/read neg-ctrl (where folder eq='inbox')                              : REFUSE INVOKE_CONSTRAINT_FAILED
+[12c] eq:'5' vs range['1','10'] on uint53(5): valid=True narrows=True match_int=False
+[12c] in:['5'] vs range['1','10'] on uint53(5): valid=True narrows=True match_int=False
+[12c] eq:5 (int) vs range['1','10'] on uint53(5): valid=False narrows=False match_int=False
+[12c] controls: range matches uint53(5)=True, eq:'5' matches str('5')=True
+[12d] [broad(max=1), narrow(max=10)] : [('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')]
+[12d] [narrow(max=10), broad(max=1)] : [('ADMIT', None), ('ADMIT', None)]
+PASS: poc_42_surface5_profile_constraints_mediums
+
+================================================================================
+SUMMARY: 42/42 PASSED, 0 FAILED (strict Draft 2020-12 JSON Schema ON)
+================================================================================
