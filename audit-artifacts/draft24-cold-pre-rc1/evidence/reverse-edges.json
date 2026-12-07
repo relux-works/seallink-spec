@@ -1,0 +1,50 @@
+{
+  "counts": {
+    "FIRSTUPDATE flag False: negative": 2,
+    "FIRSTUPDATE flag False: positive": 7,
+    "FIRSTUPDATE flag True: negative": 6084,
+    "FIRSTUPDATE flag True: positive": 3394,
+    "FIRSTUPDATE flag True: trace": 38,
+    "FIRSTUPDATE flag True: uncertain": 3,
+    "FIRSTUPDATE flag omitted: negative": 6,
+    "FIRSTUPDATE flag omitted: positive": 2,
+    "confirmed inputs with known prevout and missing spender: negative": 3
+  },
+  "examples": {
+    "confirmed inputs with known prevout and missing spender": [
+      [
+        [
+          "security-conformance.json",
+          "d19-mc6-term-0x08-seal-tx-bad-witness-w-refuse"
+        ],
+        "inputs/chain",
+        "5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5",
+        "9b61a089214fdb5ed079b65731aafafc91664148652d20cb66d2da214121a8f3",
+        0,
+        null
+      ],
+      [
+        [
+          "security-conformance.json",
+          "d19-mc6-cfw-fw-anchor-bad-witness-w-refuse"
+        ],
+        "inputs/chain",
+        "b98513803c0f37d0204bcfdc68e1e1a638d425970fa91d907c464a3fe107ffa3",
+        "360fed78de2878dd463617ea8508740fe8b253e46c35f5e48700727bc2531387",
+        0,
+        null
+      ],
+      [
+        [
+          "security-conformance.json",
+          "d19-mc6-cfw-contract-anchor-bad-witness-w-refuse"
+        ],
+        "inputs/chain",
+        "0eee30d5c01a9af81e1ba7b95ee1996033849e8fb3fd41616a4f3aec9bf712ec",
+        "c93a81ba353270b62161fe266413c3775c0d7677ac7994e8dc2df8c7b2ffaa8c",
+        0,
+        null
+      ]
+    ]
+  }
+}
