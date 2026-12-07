@@ -1,0 +1,20 @@
+100644 9d1ff1bbaf0704c830fee178a9ef7c432830596d 0	.github/workflows/deploy-site.yml
+100644 01bacfab15ba80ffced0626b6a46e3af33198793 0	.github/workflows/release.yml
+.github/workflows/deploy-site.yml:8:#   1. ALLOWED_SIGNERS, speclint.py, verify_rc1_gate.py, build_bundle.py, build_site.py, and
+.github/workflows/deploy-site.yml:52:          for f in speclint.py verify_rc1_gate.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do
+.github/workflows/deploy-site.yml:144:      - name: Validate tagged specification using origin/main speclint & unified verify_rc1_gate.py (complete tag isolation, D23-FIX-18)
+.github/workflows/deploy-site.yml:148:          SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson"
+.github/workflows/deploy-site.yml:154:              RC_TAG=$(git tag --list "${TAG}-rc*" | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-rc-tag "${TAG}")
+.github/workflows/deploy-site.yml:172:              PROMO_ARGS=(--promoted-from "${RUNNER_TEMP}/promoted_rc" --promoted-from-tag "${RC_TAG}")
+.github/workflows/deploy-site.yml:174:            python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
+.github/workflows/deploy-site.yml:180:              --require-explicit-signers \
+.github/workflows/deploy-site.yml:186:            python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
+.github/workflows/release.yml:28:          for f in speclint.py verify_rc1_gate.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do
+.github/workflows/release.yml:104:          SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"
+.github/workflows/release.yml:113:              RC_TAG=$(git tag --list "${TAG}-rc*" | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-rc-tag "${TAG}")
+.github/workflows/release.yml:131:              PROMO_ARGS=(--promoted-from "${RUNNER_TEMP}/promoted_rc" --promoted-from-tag "${RC_TAG}")
+.github/workflows/release.yml:133:            python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
+.github/workflows/release.yml:139:              --require-explicit-signers \
+.github/workflows/release.yml:145:            python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
+.github/workflows/release.yml:175:          python3 -I tools/speclint.py --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"
+.github/workflows/release.yml:181:        run: python3 -I tools/verify_rc1_gate.py --self-test

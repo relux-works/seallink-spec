@@ -1,0 +1,1 @@
+verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, M-25 numeric RC select, M-26/M-27 promotion tamper controls, 41/9 pinned)
