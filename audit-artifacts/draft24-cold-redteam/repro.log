@@ -1,0 +1,132 @@
+========================================================================
+SealLink v1.0.0-draft.24 Cold-Start Red-Team Audit — Full PoC Suite
+========================================================================
+Repository: /home/agent/seallink-spec
+Target tag: d54911cd6e383e234950fcc8861bf9f5e1da5620
+Base commit: 58ab5b5af4d1a8c1994647e9202e23e1111e4b3e
+HEAD:       93bd95aa203d005f5487155836cde8200e768267
+Python:     Python 3.14.4
+Schema engine: jsonschema 4.19.2 (strict Draft 2020-12 ENABLED)
+------------------------------------------------------------------------
+
+>>> [0/17 -> 1/17] Running poc_c1_01_pre_tea_shadow_log.py
+[PASS] poc_c1_01_pre_tea_shadow_log:
+  Variant A (zero-log_seal shadow L1 seq=2):          ADMIT
+  Variant B (unrelated id/evil-attacker role=cred):   ADMIT
+  Variant C (verify_log_fraud cannot convict L1):     REFUSE CHAIN_FRAME_INVALID
+  Negative Control (seq=1 with G_FAKE):               REFUSE CHAIN_FRAME_INVALID
+
+>>> [1/17 -> 2/17] Running poc_c1_02_preauth_journal_exhaustion.py
+[PASS] poc_c1_02_preauth_journal_exhaustion:
+  Vector A1 (admit_and_reserve forged depth-2 Step 8 flood):  3 contract closures written (CAS pos 0 -> 3)
+  Vector A2 (verify_session_open forged depth-2 Step 8):      +1 contract closure written (CAS pos 3 -> 4)
+  Vector A3 (Step 9 GRANT_ROW_STOPPED pre-delegate-sig):      +1 row closure written (CAS pos 4 -> 5)
+  Vector B  (verify_migration activate profile-section seal): 2 seal closures written (CAS pos 0 -> 2)
+  Negative Control A (depth-1 forged root sig):               REFUSE WIRE_SIGNATURE, 0 writes
+  Negative Control B (verify_migration mode='stage'):         ADMIT, 0 writes
+
+>>> [2/17 -> 3/17] Running poc_c1_03_tier2_spv_at_height.py
+[PASS] poc_c1_03_tier2_spv_at_height:
+  Vector 1 (SL-IDEN-003 + SSRF wss://127.0.0.1 at_height=1):  ADMIT (NC at_height=None: TICKET_PROOF_INVALID)
+  Vector 2a (pre-registration at_height=1 < reg_h=2):         ADMIT
+  Vector 2b (unverified writer at_height=1, require_writer):  ADMIT
+  Vector 2c (lawful rotation K1->K2 at_height=1):             K1=TICKET_PROOF_INVALID, K2=ADMIT (NC w/ break: K1=ADMIT, K2=TICKET_PROOF_INVALID)
+  Vector 3 (post-at_height 0x15 kills at_height=1):           REFUSE ORIGIN_STATUS_INCOMPLETE
+  Vector 4 (multi-page at_height=1 drops at_height_seen):     REFUSE NAME_HISTORY_UNAVAILABLE (NC at_height=2: ADMIT)
+
+>>> [3/17 -> 4/17] Running poc_c1_04_b2_truncated_hijack.py
+[PASS] poc_c1_04_b2_truncated_hijack:
+  Exploit (B_2 truncated at h=180 while awaiting_activation=True):  PROMOTED rogue binding id/rogue3 (capacity=autonomous)
+  Negative Control (same truncation with awaiting_activation=False): REFUSE ORIGIN_STATUS_INCOMPLETE
+
+>>> [4/17 -> 5/17] Running poc_c1_05_r85_quota_amplification.py
+[PASS] poc_c1_05_r85_quota_amplification:
+  Exploit A (multi-cap ls=1000 + rm=10 -> 100 rm rows):  R8.5=True, admit_and_reserve ADMITted 11/10 rm calls!
+  Exploit B (cross-cap window blocks:100 vs term):       lawful delegate FALSELY REFUSED (False)
+  Negative Control (single-cap rm=10 only):              R8.5=False, admit_and_reserve=REFUSE CONTRACT_TERMS_MISMATCH
+
+>>> [5/17 -> 6/17] Running poc_c1_06_nonterminal_tea_reorg_deadlock.py
+[PASS] poc_c1_06_nonterminal_tea_reorg_deadlock:
+  Vector A (honest reorg under non-terminal TEA=2):     REFUSE CHAIN_FRAME_INVALID (NC no TEA: ADMIT)
+  Vector B (equivocation under non-terminal TEA=2):     REFUSE CHAIN_FRAME_INVALID, 0 closures (NC no TEA: LOG_COMPROMISED + closure!)
+  Vector C (policy TEA upgrade 2->3 advance to seq=5):  leaf1=CHAIN_FRAME_INVALID, leaf2=CHAIN_FRAME_INVALID, fallback=CHAIN_FRAME_INVALID (permanent brick)
+
+>>> [6/17 -> 7/17] Running poc_c1_07_transport_endpoint_xss_ssrf.py
+[PASS] poc_c1_07_transport_endpoint_xss_ssrf:
+  Confirmed 11/11 endpoint validation bypasses on BOTH Card and TransportBinding Statement
+  Negative Control 1 (unspaced dangerous schemes / loopback): 4/4 REFUSED WIRE_STRING
+  Negative Control 2 (strict LocatorUri):                     2/2 REFUSED
+
+>>> [7/17 -> 8/17] Running poc_c1_08_service_id_namestr_fido2_replay.py
+[PASS] poc_c1_08_service_id_namestr_fido2_replay:
+  verify_auth_challenge('evil.other.com/login' @ https://example.com):     ADMIT
+  verify_auth_challenge('app.example.com/login' @ apex / @ app):           ADMIT / WIRE_SIGNATURE
+  verify_auth_challenge('sub.localhost/login' @ https://localhost):        ADMIT
+  verify_auth_upgrade('evil.other.com/login' @ https://example.com):       ADMIT
+  Additional probes ('127.0.0.1', 'evil.other.com.'):                      ADMIT/None, ADMIT/None
+  Negative Control ('evil.other.com' bare foreign host):                   REFUSE AUTH_CHALLENGE_INVALID
+
+>>> [8/17 -> 9/17] Running poc_c1_09_tier1_history_and_baseline.py
+[PASS] poc_c1_09_tier1_history_and_baseline:
+  F-09A (P2PKH theft break misses stop-at-h_seg):       REFUSE NAME_HISTORY_UNAVAILABLE (NC P2WPKH break: ADMIT)
+  F-09B (_scan_confirmed_0x0b_breaks no stop-at-h_seg): REFUSE NAME_HISTORY_UNAVAILABLE
+  F-09C (unbroken > max_history_steps kills at_height): REFUSE NAME_HISTORY_UNAVAILABLE
+  F-10  (has_baseline latch K1->K2->K1 & None->G1):     ADMIT {'m': 1, 'pks': ['d7c3df3faf53deaad0f84a930829d5ce11eb82db968144910a29ee8c1324aa30']} (NCs: NAME_OWNER_MISMATCH, NAME_ROLE_CHANGED)
+
+>>> [9/17 -> 10/17] Running poc_c1_10_rpc_adapter_continuation_keys.py
+[PASS] poc_c1_10_rpc_adapter_continuation_keys:
+  Vector 1 (RosterRecord.prev_roster_outpoint):  node_reachable=True, absent_from_utxo=True
+  Vector 2 (GuardianRecord.prev_outpoint):       node_reachable=True, absent_from_utxo=True
+  Negative Control (status_prev_outpoint):       node_reachable=False, absent_from_utxo=None
+
+>>> [10/17 -> 11/17] Running poc_c1_11_ward_arbiter_moderator_bypass.py
+[PASS] poc_c1_11_ward_arbiter_moderator_bypass:
+  Vector 1  (verify_verdict ward guardian as moderator_key):        ADMIT (NC autonomous party: WIRE_SIGNATURE)
+  Vector 2a (verify_termination arbiter w/ hashed guardian grant):  ADMIT (NC unhashed guardian: WIRE_SIGNATURE)
+  Vector 2b (verify_termination arbiter w/ hashed emancipated):     ADMIT
+
+>>> [11/17 -> 12/17] Running poc_c1_12_rc1_promotion_gate_bypass.py
+[PASS] poc_c1_12_rc1_promotion_gate_bypass:
+  Exploit: verify_promoted_from() PASSED with 5 tampered unverified files: ['conformance/traces-regtest/run_traces_regtest.py', 'conformance/floor.json', 'tools/requirements-ci.txt', 'tools/seallink_verifier.cpython-312-x86_64-linux-gnu.so', 'tools/seallink_verifier/__init__.py']
+  Negative Control (1-byte edit to tools/seallink_verifier.py): CAUGHT (Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/seallink_verifier.py'] (M-27))
+
+>>> [12/17 -> 13/17] Running poc_c1_13_fraud_log_root_height_and_journal.py
+[PASS] poc_c1_13_fraud_log_root_height_and_journal:
+  F-14  (verify_log_fraud drops L_0 log_root_height on L_1):  REFUSE CRED_ISSUER_CLOSED (NC no 0x0b: ADMIT + conviction)
+  F-16A (verify_log_fraud premature journal write on refuse): CHAIN_FRAME_INVALID, journal.pos=1
+  F-16B (verify_member_entry_proof pre-match SEAL_SPENT):     SEAL_SPENT, journal.pos=1
+  F-16C (verify_artifact_ticket gossip pre-auth & swallow):   mut pos=1, fenced returned ARTIFACT_POLICY_DENIED (continuity=JOURNAL_FENCED)
+
+>>> [13/17 -> 14/17] Running poc_c1_14_agent_session_mail_export_seams.py
+[PASS] poc_c1_14_agent_session_mail_export_seams:
+  F-15A (agent/session halt w/ max='0'):                 REFUSE QUOTA_EXCEEDED (NC max='1': ADMIT, reserve=0)
+  F-15B (checkpoint/halt omit contract.config_sha256):   ckpt=ADMIT, halt=ADMIT (NC start: CONTRACT_CONFIG_MISMATCH)
+  F-17A (mail/read where={} ignores max_bytes/sender):  match=True (NC w/ where.max_bytes: False)
+  F-17B (_is_forbidden_export_item bypasses):            5/5 secret paths ALLOWED (NC 3/3 blocked)
+
+>>> [14/17 -> 15/17] Running poc_c1_15_origin_and_misc_medium_seams.py
+[PASS] poc_c1_15_origin_and_misc_medium_seams:
+  F-18a (Step-3 activation Phase-1 vs post-loop desync):    at20=False, at30=True
+  F-18b (historical at_time=None live-tip majority brick):  at_time=None->GUARDIAN_TRANSFER_PENDING (NC at_time=bt[20]->ward)
+  F-19a (check_continuity witness_pos > pos):               JOURNAL_LOST instead of JOURNAL_FENCED
+  F-19b (verify_verdict orphaned non-W 0x03 tx):            ADMIT (NC wrong comm: CHAIN_FRAME_INVALID)
+  F-19c (unsorted ClauseObject w/ LF error code):           WIRE_STRING instead of WIRE_NOT_CANONICAL (NC sorted: True)
+  F-19d (SL-IDEN-003 dormant m'=1 != m=2 bypass):           bypass=True (NC m'=2: False)
+  F-19e (cold-start ignores bogus head_consistency_proof):  ADMIT (NC warm head: CHAIN_FRAME_INVALID)
+
+>>> [15/17 -> 16/17] Running poc_c2_01_mode4_genesis_framing_and_fido2_default.py
+[PASS] poc_c2_01_mode4_genesis_framing_and_fido2_default:
+  C2-01 (Mode 4 cp_prev omitted on honest seq=2): schema=VALID, clean-room=LOG_COMPROMISED (Python ref defense: CHAIN_FRAME_INVALID)
+  C2-02 (FIDO2 https://evil-sub.example.com):     clean-room=True (Python ref default {rp_id}: WIRE_SIGNATURE)
+
+>>> [16/17 -> 17/17] Running poc_c2_02_spec_cleanroom_divergences.py
+[PASS] poc_c2_02_spec_cleanroom_divergences:
+  C2-03 (0x13 open-gap alien link.origin):         clean-room ADMIT=True (Python ref: False)
+  C2-04 (vout=0xFFFFFFFF & member_entry_seal):     schema accepts 0xFFFFFFFF (u32 wrap->0); journal commit split confirmed
+  C2-05 (nBits decode & mainnet B >= 20160):       naive neg_nbits=True (Python=0); spec says B>=20160 vs 18144
+  C2-06 (SPEC-07 §2.1 inner-segment space):        4/4 bypasses in clean-room (Python ref: 4/4 blocked)
+  C2-07 (SL-IDEN-003 compressed vs x-only sort):   clean-room misses=True (Python ref: caught)
+
+========================================================================
+ALL 17/17 STANDALONE PoCs PASSED (strict Draft 2020-12, unmodified draft.24)
+========================================================================
