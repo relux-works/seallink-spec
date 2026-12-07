@@ -1,0 +1,8 @@
+(a) LIVE ColdNamecoinObserver u_1 owner_policy: {'kind': 'unknown_unspent_spk', 'spk_hex': '0020d14dcdf685e8bf6c9a4b75d4d0c371279e246ff9b1071b0563151f56a0b51c88'}
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_16_emancipation_unknown_spk_bypass.py", line 509, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_16_emancipation_unknown_spk_bypass.py", line 367, in main
+    print(f"(a) EXPLOIT live adapter -> Tier1Verifier (gm1 reused): err={err_a}, cap={st_a['capacity']}, active={st_a['binding']['name']}")
+                                                                                      ~~~~^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

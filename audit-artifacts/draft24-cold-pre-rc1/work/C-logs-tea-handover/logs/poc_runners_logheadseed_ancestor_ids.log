@@ -1,0 +1,7 @@
+RUNNERS.md:105 lists ancestor_log_ids in LogHeadSeed: True; RUNNERS.md:180 persists it in log-head: True
+reference verify -> ADMIT None; persisted log-head has ancestor_log_ids: False; persisted heads: 3
+LogHeadSeed without ancestor_log_ids: valid
+LogHeadSeed with    ancestor_log_ids: WIRE_MEMBER
+FencedJournal.append('log-head', body + ancestor_log_ids): ValueError: WIRE_MEMBER
+SPEC-05:225 says 'ALL six binding checks' and lists 7 np.* checks
+RESULT: CONFIRMED  RUNNERS.md promises a persisted ancestor_log_ids field that the closed LogHeadSeed/log-head schemas reject and the reference never writes

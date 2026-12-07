@@ -1,0 +1,13 @@
+deploy-site.yml:64-70 (verbatim):
+if [[ -n "${INPUT_VERSION}" ]]; then
+TAG="${INPUT_VERSION}"
+elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+TAG="${GITHUB_REF_NAME}"
+else
+TAG=$(git -c versionsort.suffix=- tag --list 'v*' --sort=-v:refname | head -n 1 || true)
+fi
+
+tags=['v1.0.0-draft.24', 'v1.0.0-rc9', 'v1.0.0-rc.10']: deploy-site default TAG='v1.0.0-rc9'; numeric ranking (gate --select-rc-tag)='v1.0.0-rc.10'  <-- superseded RC chosen
+tags=['v1.0.0-draft.24', 'v1.0.0-rc1', 'v1.0.0-rc.2']: deploy-site default TAG='v1.0.0-rc1'; numeric ranking (gate --select-rc-tag)='v1.0.0-rc.2'  <-- superseded RC chosen
+tags=['v1.0.0-rc2', 'v1.0.0-rc10']: deploy-site default TAG='v1.0.0-rc10'; numeric ranking (gate --select-rc-tag)='v1.0.0-rc10'
+RESULT: CONFIRMED -- deploy-site.yml:64-70 default version picks a superseded RC in 2/3 mixed-spelling sets (rc9 over rc.10, rc1 over rc.2)

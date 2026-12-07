@@ -1,0 +1,4 @@
+types: 39, with >=1 valid vector instance: 39, shapes tested: 88
+types without a valid instance in the vectors: []
+expected-open positions (opaque maps): 17 e.g. [('seallink-credential/1', 'seallink-credential/1|credential_kind=education/diploma', 'payload/claims'), ('seallink-credential/1', 'seallink-credential/1|credential_kind=test/bnd', 'payload/claims'), ('seallink-credential/1', 'seallink-credential/1|credential_kind=education/diploma-v1', 'payload/claims'), ('seallink-credential/1', 'seallink-credential/1|credential_kind=education/enrollment-v1', 'payload/claims'), ('seallink-credential/1', 'seallink-credential/1|credential_kind=test/cert', 'payload/claims'), ('seallink-credential/1', 'seallink-credential/1|credential_kind=identity/birth-attestation-v1', 'payload/claims')]
+UNEXPECTED open positions: 0

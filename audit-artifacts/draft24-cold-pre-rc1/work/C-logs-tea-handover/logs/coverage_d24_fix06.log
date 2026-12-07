@@ -1,0 +1,11 @@
+cases: 532 mismatches: 0
+   7  (1) rec_b sig at exact proven h_intro (rec_b_inclusion)  e.g. d13-blk1-non-adjacent-forged-rec-b-with-valid-inclusion-admit-fraud, d13-mk-fraud-rec-b-inclusion-seq-eq-seq-b-admit, d16-bnd-log-fraud-m2-rec-b-inc-seq-eq-seq-a-admit
+   2  (1b) genesis seq==1 window [h_0,h_b] with exact break bound  e.g. d17-mut-fraud-genesis-rec-b-h0g-eq-hb-admit, d19-mc5-fraud-m3g-h0g-skips-registrar-firstupdate-admit
+  11  (1c) omitted rec_b_inclusion window [h_a,h_b]  e.g. d11-fraud-mode3-lawful-revoke1-reinstate2-revoke3-not-fraud-refuse, d11-mut-fraud-illegal-reversion-valid-transition-frame-invalid, d13-blk1-adjacent-forged-rec-b-admit-fraud
+   0  (2) same-block break inc_h == h_intro boundary  <-- NO VECTOR
+   0  (2b) break inc_h == h_intro - 1 (convicting side)  <-- NO VECTOR
+   0  (4) direct is_head=False seq < max_seq ADMIT  <-- NO VECTOR
+   3  (4b) is_head=True stale seq refuse  e.g. d11-0x14-checkpoint-journal-head-rollback-refuse, d11-bnd-log-stale-head-cp1-refused-when-journal-at-cp2, d12-mut-cp-eclipsed-rollback-seq-lt-max-seq
+   0  (5) superfluous consistency proof on tracked +1 advance  <-- NO VECTOR
+   0  (5b) consistency proof supplied with prev max_seq == 1  <-- NO VECTOR
+   3  (3) seq==max_seq+1 with untracked peaks (non-pow2): REFUSE CHAIN_FRAME_INVALID  e.g. d21-fix02-log-seq-plus1-after-empty-peaks-requires-consistency-refuse, d21-fix28-log-consistency-first-mismatch-refuse, d21-fix28-log-consistency-second-mismatch-refuse

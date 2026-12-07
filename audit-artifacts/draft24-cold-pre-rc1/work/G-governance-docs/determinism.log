@@ -1,0 +1,17 @@
+check_status_headers.py exit=0/0/0/0 sha256=736aaad167043cdc IDENTICAL :: PROBLEMS: none
+check_open_questions.py exit=0/0/0/0 sha256=c6388cd4c71b34ab IDENTICAL :: RESULT: CONFIRMED OQ-006 remains `open` with Blocks `chain-tested` (a maturity stage, while the other open rows use the release horizon `pos
+check_backslashes.py exit=0/0/0/0 sha256=d6bad2ba560b1357 IDENTICAL ::    spec/SPEC-01-wire-and-crypto.md:47: 'H_tag(tag, msg) = SHA256(SHA256(tag) || SHA256(tag) || msg)'
+poc_conformance41_codespans.py exit=0/0/0/0 sha256=db52c9af4b6593da IDENTICAL :: RESULT: CONFIRMED 4 CONFORMANCE.md §4.1 lines (87, 88, 94, 97) put \` inside single-backtick code spans; CommonMark/GFM end the span at the 
+check_links.py exit=1/1/1/1 sha256=8e700cbdf65fdfb2 IDENTICAL :: RESULT: NOT-CONFIRMED 0 broken local links across 75 tracked Markdown files (537 local links checked)
+check_adr_index.py exit=0/0/0/0 sha256=ff599bbc8b82eb95 IDENTICAL :: RESULT: CONFIRMED 3 index/header inconsistency(ies)
+poc_adr_decision_d24.py exit=0/0/0/0 sha256=d8a3616041a0b3f1 IDENTICAL :: RESULT: CONFIRMED 9 ADR Decision-section contradiction(s) with the draft.24 corpus: D1 decisions/ADR-007-availability-only-transport-and-ssr
+poc_changelog_r23_traceability.py exit=0/0/0/0 sha256=3468d4d03f75c860 IDENTICAL :: RESULT: CONFIRMED 1 of 63 R23-6 BLK/H/M/L IDs are cited by no draft.24 CHANGELOG bullet (M-4); '100% closure ... strict 1-to-1 traceability'
+poc_session_halt_checkpoint_debit.py exit=0/0/0/0 sha256=35d38665a62e7c28 IDENTICAL :: RESULT: CONFIRMED SPEC-06:69 (debit clauses unchanged since draft.23) contradicts registry/constraints.json:75/:87 and PROFILE-agent-v1.md:1
+poc_cleanroom_allowlist.py exit=0/0/0/0 sha256=90ce61cc3f86c516 IDENTICAL :: RESULT: CONFIRMED 2 different clean-room allowlist enumerations; `conformance/floor.json` appears only at ['CONFORMANCE.md:78 (§4.1 reader a
+poc_guide01_promotion_text.py exit=0/0/0/0 sha256=58a3692733bc197f IDENTICAL :: RESULT: CONFIRMED the promotion gate is published as failing closed on a missing GUIDE-01 bump (CHANGELOG.md:7, CHANGELOG.md:28, README.md:5
+poc_maturity_header_freeze.py exit=0/0/0/0 sha256=6ed19c8858f4712f IDENTICAL :: RESULT: CONFIRMED 11/11 Evidence/Maturity headers are pre-dual-impl (`prose`/`vectors`), are outside the §4.1 label set, and changing one ch
+check_governance_parity.py exit=1/1/1/1 sha256=00995114bc2e0952 IDENTICAL :: RESULT: NOT-CONFIRMED SPEC-00 §5.1 and CONFORMANCE §4 restate identical rules; precedence clauses cover the corpus
+poc_published_claims_d24.py exit=0/0/0/0 sha256=b9dd0f24be6e02c2 IDENTICAL :: RESULT: CONFIRMED 5/5 published-wording drifts hold: a, b, c, d, e
+poc_statement_head_crossclass.py exit=0/0/0/0 sha256=df01c2370ad63836 IDENTICAL :: RESULT: CONFIRMED SPEC-03:102 (draft.24) imposes a cross-class statement-head rule while RUNNERS.md:178/:217 and the invocation.schema.json 
+repo_counts_d24.py exit=0/0/0/0 sha256=b2001151a26cff2f DIFFERENT :: RESULT: CONFIRMED 3 of 107 published claims mismatch/not found: README forbidden locator schemes count @ README.md:76; ADR-007 Decision forb
+DONE

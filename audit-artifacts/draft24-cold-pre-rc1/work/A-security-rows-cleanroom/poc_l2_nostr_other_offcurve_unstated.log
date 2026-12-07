@@ -1,0 +1,7 @@
+[1] d24-fix13-f10-nostr-other-offcurve-refuse: expected REFUSE/NAME_VALUE_INVALID; latest update sighash [1]; nostr.names = ['_', 'bob']; off-curve entries: ['bob']
+[1b] twin d24-fix13-f10-nostr-other-shares-role-key-admit: ADMIT, all nostr.names on-curve -> only the off-curve <other> key differs in kind
+[2] name-value.schema.json validation errors on the fixture value: 0; XOnlyPubkey64 = {"type": "string", "pattern": "^[0-9a-f]{64}$", "not": {"pattern": "\n"}, "description": "Valid BIP-340 x-only secp256k1 public key."}
+[3] SPEC-03:23: 'Only `"_"` is read.' present=True; SPEC-03:43: SL-IDEN-003 'names._ strictly' present
+[3b] normative lines mentioning nostr together with curve/x-coordinate: ['spec/SPEC-03-identity-and-custody.md:43'] (disjointness context only)
+[4] added normative lines mentioning 'curve': 2 (all DeviceSignatureEntry/wire Step 9b.3); mentioning nostr/name values: 0; CHANGELOG D24-FIX-13 claim present: True
+RESULT: CONFIRMED - the only defect (off-curve nostr.names.bob) passes the name-value schema and no normative text requires its curve validation (SPEC-03:23 "Only _ is read"); REFUSE NAME_VALUE_INVALID is not derivable, a literal reader ADMITs

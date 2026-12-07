@@ -1,0 +1,1708 @@
+{
+ "cur": "v1.0.0-draft.24",
+ "release": {
+  "immutable": true,
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-07T20:33:57Z",
+  "assets": [
+   {
+    "name": "seallink-spec-v1.0.0-draft.24.html",
+    "size": 2303421,
+    "digest": "sha256:c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+    "download_sha256": "c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.24.html.sha256",
+    "size": 101,
+    "digest": "sha256:d3318491b4cebe2ecb7ed23fe68bfcb208e6a246ab6ca1dbe38f10cd3a1ebed1",
+    "download_sha256": "d3318491b4cebe2ecb7ed23fe68bfcb208e6a246ab6ca1dbe38f10cd3a1ebed1",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.24.md",
+    "size": 1688321,
+    "digest": "sha256:3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+    "download_sha256": "3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.24.md.sha256",
+    "size": 99,
+    "digest": "sha256:3cecb225ba27c0d776e74cf1e4803505a975d1d16cd3b6a960f8d24aefcef912",
+    "download_sha256": "3cecb225ba27c0d776e74cf1e4803505a975d1d16cd3b6a960f8d24aefcef912",
+    "download_matches_api_digest": true
+   }
+  ],
+  "local_build_md_sha256": "3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+  "local_build_md_bytes": 1688321
+ },
+ "cur_live": {
+  "md": {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md",
+   "status": 200,
+   "bytes": 1688321,
+   "sha256": "3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+   "hops": [
+    [
+     200,
+     null
+    ]
+   ],
+   "content-type": "text/markdown; charset=utf-8",
+   "release_sha256": "3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+   "byte_identical_to_release": true
+  },
+  "html": {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.html",
+   "status": 200,
+   "bytes": 2303421,
+   "sha256": "c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+   "hops": [
+    [
+     308,
+     "/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24"
+    ],
+    [
+     200,
+     null
+    ]
+   ],
+   "content-type": "text/html; charset=utf-8",
+   "release_sha256": "c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+   "byte_identical_to_release": true
+  },
+  "md.sha256": {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md.sha256",
+   "status": 200,
+   "bytes": 99,
+   "sha256": "3cecb225ba27c0d776e74cf1e4803505a975d1d16cd3b6a960f8d24aefcef912",
+   "hops": [
+    [
+     200,
+     null
+    ]
+   ],
+   "content-type": "application/octet-stream",
+   "release_sha256": "3cecb225ba27c0d776e74cf1e4803505a975d1d16cd3b6a960f8d24aefcef912",
+   "byte_identical_to_release": true
+  },
+  "html.sha256": {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.html.sha256",
+   "status": 200,
+   "bytes": 101,
+   "sha256": "d3318491b4cebe2ecb7ed23fe68bfcb208e6a246ab6ca1dbe38f10cd3a1ebed1",
+   "hops": [
+    [
+     200,
+     null
+    ]
+   ],
+   "content-type": "application/octet-stream",
+   "release_sha256": "d3318491b4cebe2ecb7ed23fe68bfcb208e6a246ab6ca1dbe38f10cd3a1ebed1",
+   "byte_identical_to_release": true
+  }
+ },
+ "schemas": [
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/card.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/card.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/common.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/contract.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/contract.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/credential.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/credential.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/grant.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/grant.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/guardian.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/guardian.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/invocation.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/invocation.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/log.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/log.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/manifest.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/manifest.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/name-value.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/name-value.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/origin.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/origin.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/profile-agent.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/profile-agent.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/profile-artifact.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/profile-artifact.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/profile-mail.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/profile-mail.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/runner-contract.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/schemas/runner-contract.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/conformance/schemas/chainview.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/conformance/schemas/chainview.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/conformance/schemas/independent-verification.schema.json",
+   "status": 200,
+   "identical_to_tag": true,
+   "content-type": "application/schema+json; charset=utf-8",
+   "acao": "*",
+   "alias": "https://seallink.org/conformance/schemas/independent-verification.schema.json",
+   "alias_status": 200,
+   "alias_identical": true
+  }
+ ],
+ "registry": [
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/actions.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/artifact-schemes.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/constraints.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/crypto-algorithms.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/key-roles.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/locator-schemes.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/object-types.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/opreturn-actions.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/refusal-codes.json",
+   "status": 200,
+   "identical_to_tag": true
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/registry/service-types.json",
+   "status": 200,
+   "identical_to_tag": true
+  }
+ ],
+ "decisions": [
+  {
+   "url": "https://seallink.org/decisions/",
+   "status": 200,
+   "bytes": 29859,
+   "hops": [
+    [
+     200,
+     null
+    ]
+   ]
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-001-namecoin-utxo-ledger-and-multichain.html",
+   "status": 200,
+   "bytes": 10313
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-002-institutional-neutrality-and-no-global-ca.html",
+   "status": 200,
+   "bytes": 9388
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.html",
+   "status": 200,
+   "bytes": 9517
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.html",
+   "status": 200,
+   "bytes": 11251
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.html",
+   "status": 200,
+   "bytes": 15092
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-006-forward-only-reserved-opcodes-and-chain-brackets.html",
+   "status": 200,
+   "bytes": 11902
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.html",
+   "status": 200,
+   "bytes": 11161
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.html",
+   "status": 200,
+   "bytes": 8520
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-009-restricted-jcs-canonical-wire-encoding.html",
+   "status": 200,
+   "bytes": 9720
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-010-three-object-hashes-and-closed-json-schemas.html",
+   "status": 200,
+   "bytes": 11294
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.html",
+   "status": 200,
+   "bytes": 13134
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-012-strict-key-role-separation-and-bip340-authority.html",
+   "status": 200,
+   "bytes": 9670
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-013-portable-three-stage-wire-pipeline.html",
+   "status": 200,
+   "bytes": 10853
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.html",
+   "status": 200,
+   "bytes": 10941
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.html",
+   "status": 200,
+   "bytes": 9639
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-016-sparse-masked-salted-merkle-and-unified-set-head.html",
+   "status": 200,
+   "bytes": 10262
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.html",
+   "status": 200,
+   "bytes": 12434
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.html",
+   "status": 200,
+   "bytes": 11035
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-019-guardianship-in-core-and-one-way-capacity.html",
+   "status": 200,
+   "bytes": 12955
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.html",
+   "status": 200,
+   "bytes": 14310
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.html",
+   "status": 200,
+   "bytes": 17914
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.html",
+   "status": 200,
+   "bytes": 11957
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.html",
+   "status": 200,
+   "bytes": 13203
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.html",
+   "status": 200,
+   "bytes": 11251
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.html",
+   "status": 200,
+   "bytes": 12457
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.html",
+   "status": 200,
+   "bytes": 21093
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.html",
+   "status": 200,
+   "bytes": 15341
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.html",
+   "status": 200,
+   "bytes": 11961
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.html",
+   "status": 200,
+   "bytes": 11660
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.html",
+   "status": 200,
+   "bytes": 11366
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.html",
+   "status": 200,
+   "bytes": 14683
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.html",
+   "status": 200,
+   "bytes": 12110
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.html",
+   "status": 200,
+   "bytes": 13411
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.html",
+   "status": 200,
+   "bytes": 10316
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.html",
+   "status": 200,
+   "bytes": 15209
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-036-canonical-device-key-specs-and-local-time-constants.html",
+   "status": 200,
+   "bytes": 11622
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.html",
+   "status": 200,
+   "bytes": 15176
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.html",
+   "status": 200,
+   "bytes": 18143
+  }
+ ],
+ "archives": {
+  "v1.0.0-draft.1": {
+   "md": {
+    "status": 404,
+    "bytes": 2105,
+    "sha256": "e3835139a24b7eab2e5a78c3459b70594f30ec8a2910ed2163bc7fd2387b2d0b",
+    "redirect_hops": 0,
+    "release_sha256": "4017e9af71f45d3f7f5f2c0d80f3446b22c9e71e581569fb5aec49c479c6c95a",
+    "parity": false
+   },
+   "html": {
+    "status": 404,
+    "bytes": 2105,
+    "sha256": "e3835139a24b7eab2e5a78c3459b70594f30ec8a2910ed2163bc7fd2387b2d0b",
+    "redirect_hops": 0,
+    "release_sha256": null,
+    "parity": null
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.2": {
+   "md": {
+    "status": 200,
+    "bytes": 441383,
+    "sha256": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+    "redirect_hops": 0,
+    "release_sha256": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 637050,
+    "sha256": "a1cbf34050fece1aaf9a11ddd8548188265a8dd2a45b54d6e42d96eeaa3e315c",
+    "redirect_hops": 1,
+    "release_sha256": null,
+    "parity": null
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.3": {
+   "md": {
+    "status": 200,
+    "bytes": 480389,
+    "sha256": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+    "redirect_hops": 0,
+    "release_sha256": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 693268,
+    "sha256": "0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1",
+    "redirect_hops": 1,
+    "release_sha256": "0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.4": {
+   "md": {
+    "status": 200,
+    "bytes": 484730,
+    "sha256": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+    "redirect_hops": 0,
+    "release_sha256": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 698115,
+    "sha256": "69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068",
+    "redirect_hops": 1,
+    "release_sha256": "69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.5": {
+   "md": {
+    "status": 200,
+    "bytes": 487867,
+    "sha256": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+    "redirect_hops": 0,
+    "release_sha256": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 701850,
+    "sha256": "f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071",
+    "redirect_hops": 1,
+    "release_sha256": "f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.6": {
+   "md": {
+    "status": 200,
+    "bytes": 490276,
+    "sha256": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+    "redirect_hops": 0,
+    "release_sha256": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 704921,
+    "sha256": "5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7",
+    "redirect_hops": 1,
+    "release_sha256": "5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.7": {
+   "md": {
+    "status": 200,
+    "bytes": 592638,
+    "sha256": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+    "redirect_hops": 0,
+    "release_sha256": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 839491,
+    "sha256": "ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe",
+    "redirect_hops": 1,
+    "release_sha256": "ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.8": {
+   "md": {
+    "status": 200,
+    "bytes": 636128,
+    "sha256": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+    "redirect_hops": 0,
+    "release_sha256": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 897271,
+    "sha256": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+    "redirect_hops": 1,
+    "release_sha256": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.9": {
+   "md": {
+    "status": 200,
+    "bytes": 642878,
+    "sha256": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+    "redirect_hops": 0,
+    "release_sha256": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 905908,
+    "sha256": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+    "redirect_hops": 1,
+    "release_sha256": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.10": {
+   "md": {
+    "status": 200,
+    "bytes": 665732,
+    "sha256": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+    "redirect_hops": 0,
+    "release_sha256": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 935956,
+    "sha256": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+    "redirect_hops": 1,
+    "release_sha256": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.11": {
+   "md": {
+    "status": 200,
+    "bytes": 768478,
+    "sha256": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+    "redirect_hops": 0,
+    "release_sha256": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1076672,
+    "sha256": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+    "redirect_hops": 1,
+    "release_sha256": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.12": {
+   "md": {
+    "status": 200,
+    "bytes": 802645,
+    "sha256": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+    "redirect_hops": 0,
+    "release_sha256": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1121927,
+    "sha256": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+    "redirect_hops": 1,
+    "release_sha256": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.13": {
+   "md": {
+    "status": 200,
+    "bytes": 882105,
+    "sha256": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+    "redirect_hops": 0,
+    "release_sha256": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1226517,
+    "sha256": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+    "redirect_hops": 1,
+    "release_sha256": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.14": {
+   "md": {
+    "status": 200,
+    "bytes": 921925,
+    "sha256": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+    "redirect_hops": 0,
+    "release_sha256": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1276619,
+    "sha256": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+    "redirect_hops": 1,
+    "release_sha256": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.15": {
+   "md": {
+    "status": 200,
+    "bytes": 1002235,
+    "sha256": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+    "redirect_hops": 0,
+    "release_sha256": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1383521,
+    "sha256": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+    "redirect_hops": 1,
+    "release_sha256": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.16": {
+   "md": {
+    "status": 200,
+    "bytes": 962811,
+    "sha256": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+    "redirect_hops": 0,
+    "release_sha256": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1331788,
+    "sha256": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+    "redirect_hops": 1,
+    "release_sha256": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.17": {
+   "md": {
+    "status": 200,
+    "bytes": 1157165,
+    "sha256": "30e81a23cba7a1a86d938e5212e6abb5511f5a8f3e1b09f66b5416e432b0ac55",
+    "redirect_hops": 0,
+    "release_sha256": null,
+    "parity": null
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1602942,
+    "sha256": "1cb21d6d11abcb6c4b8a182191d88999fe77b96c36805fe8ccd0ff54ea03445f",
+    "redirect_hops": 1,
+    "release_sha256": null,
+    "parity": null
+   },
+   "release_exists": false,
+   "release_immutable": null
+  },
+  "v1.0.0-draft.18": {
+   "md": {
+    "status": 200,
+    "bytes": 1042171,
+    "sha256": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+    "redirect_hops": 0,
+    "release_sha256": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1442622,
+    "sha256": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+    "redirect_hops": 1,
+    "release_sha256": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.19": {
+   "md": {
+    "status": 200,
+    "bytes": 1325925,
+    "sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+    "redirect_hops": 0,
+    "release_sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1825689,
+    "sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+    "redirect_hops": 1,
+    "release_sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.20": {
+   "md": {
+    "status": 200,
+    "bytes": 1425974,
+    "sha256": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+    "redirect_hops": 0,
+    "release_sha256": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 1958056,
+    "sha256": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+    "redirect_hops": 1,
+    "release_sha256": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": false
+  },
+  "v1.0.0-draft.21": {
+   "md": {
+    "status": 200,
+    "bytes": 1505440,
+    "sha256": "ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79",
+    "redirect_hops": 0,
+    "release_sha256": "ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 2066254,
+    "sha256": "d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5",
+    "redirect_hops": 1,
+    "release_sha256": "d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": true
+  },
+  "v1.0.0-draft.22": {
+   "md": {
+    "status": 200,
+    "bytes": 1575966,
+    "sha256": "9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+    "redirect_hops": 0,
+    "release_sha256": "9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 2157130,
+    "sha256": "99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef",
+    "redirect_hops": 1,
+    "release_sha256": "99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": true
+  },
+  "v1.0.0-draft.23": {
+   "md": {
+    "status": 200,
+    "bytes": 1628898,
+    "sha256": "bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34",
+    "redirect_hops": 0,
+    "release_sha256": "bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34",
+    "parity": true
+   },
+   "html": {
+    "status": 200,
+    "bytes": 2226390,
+    "sha256": "83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361",
+    "redirect_hops": 1,
+    "release_sha256": "83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361",
+    "parity": true
+   },
+   "release_exists": true,
+   "release_immutable": true
+  }
+ },
+ "injection": [
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.html",
+   "bytes": 2303421,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/",
+   "bytes": 29859,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-001-namecoin-utxo-ledger-and-multichain.html",
+   "bytes": 10313,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-002-institutional-neutrality-and-no-global-ca.html",
+   "bytes": 9388,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.html",
+   "bytes": 9517,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.html",
+   "bytes": 11251,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.html",
+   "bytes": 15092,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-006-forward-only-reserved-opcodes-and-chain-brackets.html",
+   "bytes": 11902,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.html",
+   "bytes": 11161,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.html",
+   "bytes": 8520,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-009-restricted-jcs-canonical-wire-encoding.html",
+   "bytes": 9720,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-010-three-object-hashes-and-closed-json-schemas.html",
+   "bytes": 11294,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.html",
+   "bytes": 13134,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-012-strict-key-role-separation-and-bip340-authority.html",
+   "bytes": 9670,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-013-portable-three-stage-wire-pipeline.html",
+   "bytes": 10853,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.html",
+   "bytes": 10941,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.html",
+   "bytes": 9639,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-016-sparse-masked-salted-merkle-and-unified-set-head.html",
+   "bytes": 10262,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.html",
+   "bytes": 12434,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.html",
+   "bytes": 11035,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-019-guardianship-in-core-and-one-way-capacity.html",
+   "bytes": 12955,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.html",
+   "bytes": 14310,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.html",
+   "bytes": 17914,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.html",
+   "bytes": 11957,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.html",
+   "bytes": 13203,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.html",
+   "bytes": 11251,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.html",
+   "bytes": 12457,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.html",
+   "bytes": 21093,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.html",
+   "bytes": 15341,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.html",
+   "bytes": 11961,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.html",
+   "bytes": 11660,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.html",
+   "bytes": 11366,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.html",
+   "bytes": 14683,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.html",
+   "bytes": 12110,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.html",
+   "bytes": 13411,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.html",
+   "bytes": 10316,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.html",
+   "bytes": 15209,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-036-canonical-device-key-specs-and-local-time-constants.html",
+   "bytes": 11622,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.html",
+   "bytes": 15176,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.html",
+   "bytes": 18143,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/",
+   "bytes": 40640,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/docs/CONFORMANCE.html",
+   "bytes": 44538,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/docs/RUNNERS.html",
+   "bytes": 151226,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.2/seallink-spec-v1.0.0-draft.2.html",
+   "bytes": 637050,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html",
+   "bytes": 693268,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4.html",
+   "bytes": 698115,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5.html",
+   "bytes": 701850,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6.html",
+   "bytes": 704921,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7.html",
+   "bytes": 839491,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8.html",
+   "bytes": 897271,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9.html",
+   "bytes": 905908,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.html",
+   "bytes": 935956,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11.html",
+   "bytes": 1076672,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12.html",
+   "bytes": 1121927,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13.html",
+   "bytes": 1226517,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14.html",
+   "bytes": 1276619,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15.html",
+   "bytes": 1383521,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16.html",
+   "bytes": 1331788,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17.html",
+   "bytes": 1602942,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html",
+   "bytes": 1442622,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html",
+   "bytes": 1825689,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html",
+   "bytes": 1958056,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.21/seallink-spec-v1.0.0-draft.21.html",
+   "bytes": 2066254,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.html",
+   "bytes": 2157130,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html",
+   "bytes": 2226390,
+   "cf-web-analytics": 0,
+   "email-obfuscation": 0,
+   "rocket-loader": 0,
+   "cdn-cgi-any": 0
+  }
+ ],
+ "ua": [
+  {
+   "url": "https://seallink.org/",
+   "ua": "curl(default)",
+   "status": 200,
+   "bytes": 40640
+  },
+  {
+   "url": "https://seallink.org/",
+   "ua": "Chrome/131",
+   "status": 200,
+   "bytes": 40640
+  },
+  {
+   "url": "https://seallink.org/",
+   "ua": "python-requests/2.32.3",
+   "status": 200,
+   "bytes": 40640
+  },
+  {
+   "url": "https://seallink.org/",
+   "ua": "Go-http-client/1.1",
+   "status": 200,
+   "bytes": 40640
+  },
+  {
+   "url": "https://seallink.org/",
+   "ua": "reqwest/0.12",
+   "status": 200,
+   "bytes": 40640
+  },
+  {
+   "url": "https://seallink.org/",
+   "ua": "Python-urllib (stdlib, platform-layer note)",
+   "status": 403,
+   "body_head": "error code: 1010\n",
+   "server": "cloudflare",
+   "cf-ray": "a6665cbb5ba0ae65-CDG"
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md",
+   "ua": "curl(default)",
+   "status": 200,
+   "bytes": 1688321
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md",
+   "ua": "Chrome/131",
+   "status": 200,
+   "bytes": 1688321
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md",
+   "ua": "python-requests/2.32.3",
+   "status": 200,
+   "bytes": 1688321
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md",
+   "ua": "Go-http-client/1.1",
+   "status": 200,
+   "bytes": 1688321
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md",
+   "ua": "reqwest/0.12",
+   "status": 200,
+   "bytes": 1688321
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md",
+   "ua": "Python-urllib (stdlib, platform-layer note)",
+   "status": 403,
+   "body_head": "error code: 1010\n",
+   "server": "cloudflare",
+   "cf-ray": "a6665cc8b98c8c76-CDG"
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
+   "ua": "curl(default)",
+   "status": 200,
+   "bytes": 37980
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
+   "ua": "Chrome/131",
+   "status": 200,
+   "bytes": 37980
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
+   "ua": "python-requests/2.32.3",
+   "status": 200,
+   "bytes": 37980
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
+   "ua": "Go-http-client/1.1",
+   "status": 200,
+   "bytes": 37980
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
+   "ua": "reqwest/0.12",
+   "status": 200,
+   "bytes": 37980
+  },
+  {
+   "url": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
+   "ua": "Python-urllib (stdlib, platform-layer note)",
+   "status": 403,
+   "body_head": "error code: 1010\n",
+   "server": "cloudflare",
+   "cf-ray": "a6665cd5689ec72b-CDG"
+  }
+ ],
+ "headers": {
+  "/": {
+   "strict-transport-security": null,
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "x-content-type-options": "nosniff",
+   "cache-control": "public, max-age=0, must-revalidate",
+   "server": "cloudflare"
+  }
+ },
+ "problems": [
+  "archive v1.0.0-draft.1 .md: live 404 e3835139a24b != release 4017e9af71f4"
+ ],
+ "decisions_adr_links": 38,
+ "pages": [
+  {
+   "url": "https://seallink.org/",
+   "status": 200,
+   "bytes": 40640,
+   "hops": [
+    [
+     200,
+     null
+    ]
+   ]
+  },
+  {
+   "url": "https://seallink.org/docs/CONFORMANCE.html",
+   "status": 200,
+   "bytes": 44538,
+   "hops": [
+    [
+     308,
+     "/docs/CONFORMANCE"
+    ],
+    [
+     200,
+     null
+    ]
+   ]
+  },
+  {
+   "url": "https://seallink.org/docs/RUNNERS.html",
+   "status": 200,
+   "bytes": 151226,
+   "hops": [
+    [
+     308,
+     "/docs/RUNNERS"
+    ],
+    [
+     200,
+     null
+    ]
+   ]
+  },
+  {
+   "url": "https://seallink.org/404-probe-does-not-exist",
+   "status": 404,
+   "bytes": 2105,
+   "hops": [
+    [
+     404,
+     null
+    ]
+   ]
+  }
+ ],
+ "landing_mentions": [
+  "v1.0.0-draft.22",
+  "v1.0.0-draft.23",
+  "v1.0.0-draft.24"
+ ],
+ "requests": 155,
+ "observed_at_utc": "2026-12-07T20:43:26Z"
+}

@@ -1,0 +1,9 @@
+(d#3a) Anchored ward contract: PRE-18=(ADMIT,None) | POST-18=(ADMIT,None)
+(a) EXPLOIT Emancipated adult lockout: adult_term=(ADMIT/None) | former_guard=(REFUSE/GUARDIAN_QUORUM_UNMET) | counterparty_negctrl=(ADMIT/None) | _party_matches_actor(adult=False, old_ward=True)
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_21_emancipated_adult_contract_lockout.py", line 933, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_21_emancipated_adult_contract_lockout.py", line 509, in main
+    assert r_adult.verdict == "REFUSE" and r_adult.refusal_code == "WIRE_SIGNATURE"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

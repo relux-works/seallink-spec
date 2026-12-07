@@ -1,0 +1,9 @@
+45 ('exempt', 'lineage.prev_input', 'name')
+1 ('exempt', 'lineage.prev_input', 'other')
+5754 ('negative', 'lineage.prev_input', 'name')
+3 ('negative', 'materialized_input', 'p2wpkh')
+materialized-input unmarked examples (first 20 of 3):
+   ('d19-mc6-term-0x08-seal-tx-bad-witness-w-refuse', 'inputs.chain', 'negative', False, '9b61a089214f', 0, '5966309e91af', 'p2wpkh')
+   ('d19-mc6-cfw-fw-anchor-bad-witness-w-refuse', 'inputs.chain', 'negative', False, '360fed78de28', 0, 'b98513803c0f', 'p2wpkh')
+   ('d19-mc6-cfw-contract-anchor-bad-witness-w-refuse', 'inputs.chain', 'negative', False, 'c93a81ba3532', 0, '0eee30d5c01a', 'p2wpkh')
+distinct snapshots with materialized-input unmarked: 3

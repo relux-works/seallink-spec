@@ -1,0 +1,1173 @@
+{
+ "adrs": {
+  "ADR-001": {
+   "file": "decisions/ADR-001-namecoin-utxo-ledger-and-multichain.md",
+   "status": "`Accepted (v1.0)` *(Cross-chain bridges: `Deferred to v2 / SLIP`)*",
+   "chapter": "A. Architecture, L1 Ledger & Threat Model",
+   "history": "`draft.1` (Namecoin v1) -> `draft.15` (`SPEC-02 \u00a71.2` qualified networks) -> `draft.17` (fail-closed `LedgerBindingProfile`)",
+   "hist_seq": [
+    1,
+    15,
+    17
+   ],
+   "decision": [
+    30,
+    36
+   ],
+   "anchors": "[`SPEC-00 \u00a7Why SealLink`](../spec/SPEC-00-architecture.md#why-seallink), [`SPEC-02 \u00a71.1\u2013\u00a71.2`](../spec/SPEC-02-ledger-and-names.md), `SL-LDGR-001`, [`OPEN-QUESTIONS.md \u00a74`](../OPEN-QUESTIONS.md)",
+   "informative": ""
+  },
+  "ADR-002": {
+   "file": "decisions/ADR-002-institutional-neutrality-and-no-global-ca.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "A. Architecture, L1 Ledger & Threat Model",
+   "history": "`draft.1` -> formalized in `SPEC-00 \u00a71.1, \u00a72, \u00a73.1` (`draft.3`\u2013`draft.15`) -> clarified symmetric human/agent/institution rails (`draft.18`)",
+   "hist_seq": [
+    1,
+    3,
+    15,
+    18
+   ],
+   "decision": [
+    29,
+    35
+   ],
+   "anchors": "[`SPEC-00 \u00a71.1, \u00a72, \u00a73.1`](../spec/SPEC-00-architecture.md), `SL-ARCH-001`, `SL-ARCH-008`, `SL-ARCH-009`",
+   "informative": ""
+  },
+  "ADR-003": {
+   "file": "decisions/ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "A. Architecture, L1 Ledger & Threat Model",
+   "history": "`draft.1` -> `draft.7` (`UNCERTAIN` crash recovery) -> `draft.17` (explicit `(verdict, refusal_code, durable_journal_effects)` triple)",
+   "hist_seq": [
+    1,
+    7,
+    17
+   ],
+   "decision": [
+    28,
+    36
+   ],
+   "anchors": "[`SPEC-00 \u00a72`](../spec/SPEC-00-architecture.md), `SL-ARCH-002`, `SL-ARCH-003`, [`SPEC-06 \u00a74, \u00a76`](../spec/SPEC-06-grants-and-delegation.md), [`registry/refusal-codes.json`](../registry/refusal-codes.json)",
+   "informative": ""
+  },
+  "ADR-004": {
+   "file": "decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.md",
+   "status": "`Accepted (v1.0)` *(Collapsing into `RevocationRef` / single `SEAL_SPEND_EVIDENCE`: `Rejected \u2014 Hold the Line`)*",
+   "chapter": "A. Architecture, L1 Ledger & Threat Model",
+   "history": "`draft.1` (`0x01`\u2013`0x11`) -> `draft.2` (`0x12`) -> `draft.11` (`0x13`, `0x14`) -> reaffirmed `draft.15`\u2013`draft.17` -> `draft.20` (`D20-DEC-8` 78-byte self-describing `0x0c` binding `B_k.registration`; `82 B` `0x13`) -> `draft.21` (`D21-FIX-32` / `R20-4` root-only opt-in `window_only` exception cross-reference) -> `draft.22` (`D22-FIX-12` `actions.json` `require_seal == false` alignment)",
+   "hist_seq": [
+    1,
+    2,
+    11,
+    15,
+    17,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    27,
+    33
+   ],
+   "anchors": "[`SPEC-02 \u00a75\u2013\u00a76`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-06 \u00a71.4`](../spec/SPEC-06-grants-and-delegation.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-LDGR-010`, `SL-LDGR-012`",
+   "informative": ""
+  },
+  "ADR-005": {
+   "file": "decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md",
+   "status": "`Accepted (v1.0)` *(`OQ-006` mainnet propagation: `Open`; `OQ-007` MPC: `Open non-blocking`)*",
+   "chapter": "A. Architecture, L1 Ledger & Threat Model",
+   "history": "`draft.2` (P2A regtest) -> `draft.7` (`BranchKeySpec` P2WSH `2..5`) -> `draft.16` (BIP-66 DER parser) -> `draft.17` (unified Profile W + `wit[-1]` prevout binding across all inputs) -> `draft.18` (`D18-DEC-4` strict witness allowlist, fail-closed `ph_i < a_h` funding height check, 100% Profile-W positive fixtures, real `240`-sat live P2A regtest) -> `draft.19` (`D19-FIX-05` canonical P2WSH `witnessScript` template parser, `D19-DEC-7D` `either_of_2` `2-of-2` exclusion, `D19-DEC-5` strict `0x02` `ph_i < a_h`, `D19-DEC-7C` `Grant.revocation.construction = \"W\"` only) -> `draft.20` (`D20-DEC-4` consensus `CastToBool` `OP_IF` selectors & template signature-position `sighash_bytes`, `D20-FIX-34` `ph_t < h_T` seal funding height check, `D20-DEC-9` Step 9b.6 `either_of_2(2-of-2)` alignment) -> `draft.21` (`D21-FIX-32` / `L-18` `DOCS-03e` `p2a-regtest` vs. `traces-regtest` Trace 03 attribution) -> `draft.22` (`D22-FIX-12` all 5 canonical P2WSH branch templates enumerated) -> `draft.24` (`D24-FIX-16`/`D24-FIX-17` Tier-1 structural coherence vs. Tier-2/regtest ECDSA mineability scope)",
+   "hist_seq": [
+    2,
+    7,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    24
+   ],
+   "decision": [
+    30,
+    36
+   ],
+   "anchors": "[`SPEC-02 \u00a73, \u00a75, \u00a76.3`](../spec/SPEC-02-ledger-and-names.md), `SL-LDGR-004`, `SL-LDGR-007`, `SL-LDGR-013`",
+   "informative": "[`conformance/p2a-regtest/`](../conformance/p2a-regtest/), [`conformance/traces-regtest/`](../conformance/traces-regtest/)"
+  },
+  "ADR-006": {
+   "file": "decisions/ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "A. Architecture, L1 Ledger & Threat Model",
+   "history": "`draft.6` (observation brackets) -> `draft.10` (`0x15`\u2013`0x2f` split) -> `draft.16` (removal of retroactive `0x1b`\u2013`0x1f`) -> `draft.17` (`blocks[block_hash] == confirmed_height`) -> `draft.19` (`D19-DEC-2C` fail-closed `ChainView.absent_txids` non-existence attestation) -> `draft.20` (`D20-DEC-5` observed `unsupported_script` with `history_truncated = false`, `D20-FIX-02` `is_txid_known_absent` requires `txindex == true`, `D20-FIX-08` immediate `cur_fwd_hs` refresh on `B_1 -> B_2` promotion, `D20-FIX-18` unconditional `rebracket_tip.now >= clock_watermark`) -> `draft.22` (`D22-FIX-12` explicit `owner_authored` (`SIGHASH_ALL`) precondition on `0x15`\u2013`0x1f`)",
+   "hist_seq": [
+    6,
+    10,
+    16,
+    17,
+    19,
+    20,
+    22
+   ],
+   "decision": [
+    28,
+    31
+   ],
+   "anchors": "[`SPEC-02 \u00a72.2, \u00a74, \u00a75.2`](../spec/SPEC-02-ledger-and-names.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-LDGR-008`, `SL-LDGR-015`",
+   "informative": ""
+  },
+  "ADR-007": {
+   "file": "decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md",
+   "status": "`Accepted (v1.0)` *(`OQ-004` `.well-known` / DNSSEC domain binding: `Open` in `OPEN-QUESTIONS.md`; optional / deferred outside Core v1.0 / SLIP)*",
+   "chapter": "A. Architecture, L1 Ledger & Threat Model",
+   "history": "`draft.1` (`SL-ARCH-007`) -> `draft.14` (`registry/locator-schemes.json`) -> `draft.16` (sole SSOT, `well_known_max_redirects = 0`) -> `draft.20` (`D20-DEC-9` `#` fragment ban across `HttpsUri`/`RelayUri`/`LocatorUri`, `D20-FIX-23` explicit language-independent SSRF CIDR list incl. `2001:db8::/32`, `3fff::/20`, `2001:30::/28`) -> `draft.21` (`D21-FIX-32` / `M-32` auto-fetch allowlist vs. unrecognized non-forbidden scheme wire validation & `OQ-004` status alignment) -> `draft.22` (`D22-FIX-11`/`D22-FIX-12` `sftp`/`seallink` fetch policy & `magnet:` `mt=` alignment)",
+   "hist_seq": [
+    1,
+    14,
+    16,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    29,
+    33
+   ],
+   "anchors": "[`SPEC-00 \u00a72`](../spec/SPEC-00-architecture.md), [`SPEC-03 \u00a74`](../spec/SPEC-03-identity-and-custody.md), [`registry/locator-schemes.json`](../registry/locator-schemes.json), `SL-ARCH-007`, `SL-IDEN-009`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)",
+   "informative": ""
+  },
+  "ADR-008": {
+   "file": "decisions/ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.md",
+   "status": "`Accepted (v1.0)` *(Unlinkable ZK / BBS+ presentations: `Deferred to v2 / SLIP`)*",
+   "chapter": "A. Architecture, L1 Ledger & Threat Model",
+   "history": "`draft.1` (`seallink-clause/1` for contracts & majority) -> `draft.15` (`origin.claims.identity_commitments`) -> `draft.16` (salted private `profile-section`)",
+   "hist_seq": [
+    1,
+    15,
+    16
+   ],
+   "decision": [
+    27,
+    35
+   ],
+   "anchors": "[`SPEC-01 \u00a75`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-014`, [`SPEC-04 \u00a72.1`](../spec/SPEC-04-origin-and-guardianship.md), [`OPEN-QUESTIONS.md \u00a74`](../OPEN-QUESTIONS.md)",
+   "informative": ""
+  },
+  "ADR-009": {
+   "file": "decisions/ADR-009-restricted-jcs-canonical-wire-encoding.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "B. Wire Format, Cryptography & Schemas",
+   "history": "`draft.1` -> `draft.14` (CPython >4300-digit / Arabic-Indic hardening) -> `draft.17` (strict depth `<= 16` I-JSON & RFC 8949 \u00a74.2.1 CBOR isolated to `webauthn-fido2`) -> `draft.19` (`D19-DEC-7B` Unicode noncharacter rejection `SL-WIRE-005` / `WIRE_STRING`, `D19-FIX-11` combined CBOR tag+container depth `<= 16`) -> `draft.21` (`D21-FIX-32` / `M-32` exact Unicode code-point duplicate-key comparison clarification) -> `draft.22` (`D22-FIX-12` complete `SL-WIRE-005` forbidden character set)",
+   "hist_seq": [
+    1,
+    14,
+    17,
+    19,
+    21,
+    22
+   ],
+   "decision": [
+    28,
+    35
+   ],
+   "anchors": "[`SPEC-01 \u00a71\u2013\u00a72, \u00a77`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-001`..`SL-WIRE-009`, [`CONFORMANCE.md \u00a72`](../CONFORMANCE.md)",
+   "informative": ""
+  },
+  "ADR-010": {
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "B. Wire Format, Cryptography & Schemas",
+   "history": "`draft.1` -> closed-schema parity hardened across `draft.7`\u2013`draft.17` -> `draft.19` (`D19-DEC-7A` `128 KB` ward envelope `max_bytes`; explicit `name-value.schema.json` `SL-IDEN-002` coexistence note) -> `draft.20` (`D20-DEC-9` `16,384 B` ceiling for `32-of-32` `end/1`, `log-revocation/1`, `log-reinstatement/1`, and `4 MiB` Tier-2 SPV page cap) -> `draft.21` (`D21-FIX-32` updated registry caps `1,024 B .. 4,194,304 B`: `seallink-log-fraud/1` & `seallink-ticket/1` = `1,048,576 B`, `seallink-member-entry/1` = `8,192 B`, and `seallink-tier2-name-history/1` = `4,194,304 B` honored at wire parse entry)",
+   "hist_seq": [
+    1,
+    7,
+    17,
+    19,
+    20,
+    21
+   ],
+   "decision": [
+    27,
+    33
+   ],
+   "anchors": "[`SPEC-01 \u00a73`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-010`, `SL-WIRE-011`, [`schemas/`](../schemas/)",
+   "informative": ""
+  },
+  "ADR-011": {
+   "file": "decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.md",
+   "status": "`Accepted (v1.0)` *(OpenSSH `sk-*` / ECDSA SSH & PQC: `Deferred to v2 / SLIP`)*",
+   "chapter": "B. Wire Format, Cryptography & Schemas",
+   "history": "`draft.3` (`p256`/`ed25519`) -> `draft.15` (`OQ-005` hardware wrappers) -> `draft.16` (extracted `webauthn-fido2`) -> `draft.17` (local `expected_rp_id`, CBOR \u00a74.2.1, I-JSON `<= 16`) -> `draft.19` (`D19-FIX-11` non-web-only `allowed_origins` & combined CBOR tag+container depth `<= 16`, `D19-FIX-12` strict `RpIdStr` check) -> `draft.20` (`D20-FIX-12` unified `expected_rp_id` across all 6 FIDO2 entrypoints, `D20-FIX-38` `allowed_origins` dangerous-scheme ban, `D20-DEC-9` `RpIdStr` prose\u2194schema alignment, `D20-FIX-20/21` Ed25519 small-order `R` pins & `AUTH_CHALLENGE_INVALID` RP-ID alignment) -> `draft.21` (`D21-FIX-32` / `L-18` `DOCS-03c` exact 6 FIDO2 entrypoint names) -> `draft.22` (`D22-FIX-12` exact 5 PQC/national reserved slots vs. `sk-*`)",
+   "hist_seq": [
+    3,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    29,
+    38
+   ],
+   "anchors": "[`SPEC-01 \u00a74.1`](../spec/SPEC-01-wire-and-crypto.md), [`CONFORMANCE.md \u00a71.1`](../CONFORMANCE.md), [`registry/crypto-algorithms.json`](../registry/crypto-algorithms.json), `SL-WIRE-012`",
+   "informative": ""
+  },
+  "ADR-012": {
+   "file": "decisions/ADR-012-strict-key-role-separation-and-bip340-authority.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "B. Wire Format, Cryptography & Schemas",
+   "history": "`draft.1` (`SL-ARCH-006`) -> `draft.14` (`SL-IDEN-003` disjointness) -> `draft.16` (removed ECDSA `arb_spec[2:]` slicing + dormant `{\"p\": H}` collision check)",
+   "hist_seq": [
+    1,
+    14,
+    16
+   ],
+   "decision": [
+    28,
+    34
+   ],
+   "anchors": "[`SPEC-00 \u00a72`](../spec/SPEC-00-architecture.md), [`SPEC-03 \u00a71.2`](../spec/SPEC-03-identity-and-custody.md), [`registry/key-roles.json`](../registry/key-roles.json), `SL-ARCH-006`, `SL-IDEN-003`",
+   "informative": ""
+  },
+  "ADR-013": {
+   "file": "decisions/ADR-013-portable-three-stage-wire-pipeline.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "B. Wire Format, Cryptography & Schemas",
+   "history": "`draft.1`\u2013`draft.15` (`x-seallink-refusal` + `PRECEDENCE`) -> replaced in `draft.16` (`Q3`) -> verified across 8 Go/Rust clean-room ports in `draft.17` -> `draft.20` (`D20-FIX-23` deterministic Step 2/6 intra-step refusal partition; `D20-DEC-9` `either_of_2(2-of-2)` enforced at Step 9b.6 `CHAIN_SCRIPT_UNSUPPORTED`) -> `draft.22` (`D22-FIX-12` Step 2c lexical partition vs. Step 4c `WIRE_NUMBER` emission alignment)",
+   "hist_seq": [
+    1,
+    15,
+    16,
+    17,
+    20,
+    22
+   ],
+   "decision": [
+    27,
+    34
+   ],
+   "anchors": "[`SPEC-01 \u00a77`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-018`, [`CONFORMANCE.md \u00a72`](../CONFORMANCE.md)",
+   "informative": ""
+  },
+  "ADR-014": {
+   "file": "decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "B. Wire Format, Cryptography & Schemas",
+   "history": "`draft.1` (7 registries) -> `draft.15` (10 normative + accidental `payment-schemes.json` leak) -> `draft.16` (strict 10-registry allowlist, `ChainViewSnapshot` moved) -> `draft.17` (`conformance/floor.json`) -> `draft.20` (`D20-DEC-10` `conformance/schemas/chainview.schema.json` audited in all 4 `speclint.py` schema loops & included alongside `runner-contract.schema.json` in `build_bundle.py`) -> `draft.22` (`D22-FIX-12`/`D22-FIX-14` resolved Part IV vs. Part V rejected-alternative wording & dynamic `conformance/schemas/*.schema.json` enumeration including `independent-verification.schema.json`)",
+   "hist_seq": [
+    1,
+    15,
+    16,
+    17,
+    20,
+    22
+   ],
+   "decision": [
+    28,
+    32
+   ],
+   "anchors": "[`SPEC-00 \u00a75.1`](../spec/SPEC-00-architecture.md), `SL-ARCH-010`, [`registry/`](../registry/), [`conformance/schemas/chainview.schema.json`](../conformance/schemas/chainview.schema.json)",
+   "informative": ""
+  },
+  "ADR-015": {
+   "file": "decisions/ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "B. Wire Format, Cryptography & Schemas",
+   "history": "`draft.1` -> `draft.7` (`GRANT_TEXT_FORBIDDEN`) -> `draft.16` (strict `hash_eq` without literal hex bypass) -> `draft.21` (`D21-FIX-32` / `M-32` Step 8 `WIRE_MEMBER` vs. Step 9b `WIRE_CONSTRAINT` unknown/disallowed operator split)",
+   "hist_seq": [
+    1,
+    7,
+    16,
+    21
+   ],
+   "decision": [
+    29,
+    33
+   ],
+   "anchors": "[`SPEC-00 \u00a72`](../spec/SPEC-00-architecture.md), [`SPEC-01 \u00a76`](../spec/SPEC-01-wire-and-crypto.md), [`registry/constraints.json`](../registry/constraints.json), `SL-ARCH-004`, `SL-WIRE-016`, `SL-WIRE-017`",
+   "informative": ""
+  },
+  "ADR-016": {
+   "file": "decisions/ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)",
+   "history": "`draft.13` (salted Merkle for `auth`/`devices`) -> `draft.15` (4 sparse trees `16/16/20/34`) -> `draft.16` (unified `seallink-set-head/1` + keyed PRF `seallink-set-slot/1`)",
+   "hist_seq": [
+    13,
+    15,
+    16
+   ],
+   "decision": [
+    29,
+    34
+   ],
+   "anchors": "[`SPEC-03 \u00a73.1`](../spec/SPEC-03-identity-and-custody.md), `SL-IDEN-006`, [`schemas/manifest.schema.json`](../schemas/manifest.schema.json)",
+   "informative": ""
+  },
+  "ADR-017": {
+   "file": "decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md",
+   "status": "`Accepted (v1.0)` *(Indirect `role_table`: `Deferred to v2 / SLIP`)*",
+   "chapter": "C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)",
+   "history": "`draft.1` -> `draft.15` (`64-hex` vs `{\"p\": H}`, `owner_policy` stability guidance) -> `draft.16` (semantic 1-of-1 equality) -> `draft.20` (`D20-DEC-5` unified `SPEC-02 \u00a73.3` historical-value rule, non-retroactive `16384` prefix counting, NIP-05 `names._` scope) -> `draft.22` (`D22-FIX-12` exact 6 B/role JCS saving)",
+   "hist_seq": [
+    1,
+    15,
+    16,
+    20,
+    22
+   ],
+   "decision": [
+    29,
+    32
+   ],
+   "anchors": "[`SPEC-02 \u00a72.1`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-03 \u00a71.1\u2013\u00a71.2`](../spec/SPEC-03-identity-and-custody.md), [`schemas/name-value.schema.json`](../schemas/name-value.schema.json)",
+   "informative": "[`guides/GUIDE-01-custody-and-signers.md`](../guides/GUIDE-01-custody-and-signers.md)"
+  },
+  "ADR-018": {
+   "file": "decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)",
+   "history": "`draft.1`\u2013`draft.15` (`link.nostr` / `nostr`) -> replaced in `draft.16` (`Q5`/`Q8`) -> hardened in `draft.17` (`forbid_ward = True`, early auth before backing-grant checks, local `expected_rp_id`) -> `draft.20` (`D20-FIX-21` `MANIFEST_MISMATCH` vs `AUTH_KEY_UNPINNED` alignment, `D20-FIX-23` mandatory `expected_account_id` in `auth-upgrade` & nameless-challenge refusal on upgraded cells, `D20-FIX-18` provisional `clock_watermark`) -> `draft.22` (`D22-FIX-12` top-level `nostr` path fix)",
+   "hist_seq": [
+    1,
+    15,
+    16,
+    17,
+    20,
+    22
+   ],
+   "decision": [
+    28,
+    34
+   ],
+   "anchors": "[`SPEC-03 \u00a71.1, \u00a73.1`](../spec/SPEC-03-identity-and-custody.md), [`SPEC-06 \u00a71, \u00a74`](../spec/SPEC-06-grants-and-delegation.md), `SL-ARCH-006`, `SL-GRNT-002`",
+   "informative": ""
+  },
+  "ADR-019": {
+   "file": "decisions/ADR-019-guardianship-in-core-and-one-way-capacity.md",
+   "status": "`Accepted (v1.0)` *(Reversible adult conservatorship: `Deferred to v2 / SLIP`)*",
+   "chapter": "C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)",
+   "history": "`draft.1` -> `draft.8` (Decision 1B unified emancipation) -> reaffirmed in Core `draft.15`\u2013`draft.17` -> `draft.18` (explicit operational separation between autonomous guardians vs. `disposer`/`arbiter`) -> `draft.19` (`D19-DEC-3` unified custody continuity & sticky adult State-4 privacy without `OQ-001` or disclosing `majority_unix`; `D19-DEC-7A` `max_slots = 8` + `128 KB` ward envelopes) -> `draft.20` (`D20-FIX-04` State-4 `0x10`-during-`pending_rec` `majority_unix` disambiguation, `D20-DEC-7` spent `status_seal`/`roster_seal` `0x0b(cred)` isolation, `D20-FIX-07` uniform `origin_bundles_by_oid` forwarding + cycle/depth-8 guard, `D20-FIX-37` 64 KB raw origin cap) -> `draft.22` (`D22-FIX-12` `D21-FIX-15` `capacity/1`-only State-4 exemption & withheld-majority fail-closed rule)",
+   "hist_seq": [
+    1,
+    8,
+    15,
+    17,
+    18,
+    19,
+    20,
+    22
+   ],
+   "decision": [
+    27,
+    31
+   ],
+   "anchors": "[`SPEC-00 \u00a71.1, \u00a73.1`](../spec/SPEC-00-architecture.md), [`SPEC-04 \u00a71, \u00a75, \u00a77`](../spec/SPEC-04-origin-and-guardianship.md), `SL-ORIG-001`..`SL-ORIG-011`, [`OPEN-QUESTIONS.md \u00a74`](../OPEN-QUESTIONS.md)",
+   "informative": ""
+  },
+  "ADR-020": {
+   "file": "decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md",
+   "status": "`Accepted (v1.0)` *(`OQ-001` calendar time-interval oracle `[t_low, t_high]`: `Open`)*",
+   "chapter": "C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)",
+   "history": "`draft.2` (`0x12`, `guardian_approvals`) -> `draft.8` (`1B` historical ward evaluation) -> `draft.15` (CSV `65535`) -> `draft.16` (`guardian_approval_digest` + `seen_signer_pks`) -> `draft.17` (`Step 9b.4` before Pass 1, `D17-H06` `(name, registration)` authorities) -> `draft.19` (`D19-DEC-4` durable `halted` state & spend-first slot walk, monotonic `eff_h(R+1)` `0x0f`, `valid_from_height` on `trusted_origin_issuer_pins`, `D19-DEC-7A` `max_slots = 8`) -> `draft.20` (`D20-DEC-7` `zero_authority` tenure on failed incoming guardian assent + spent slot-seal `0x0b(cred)` isolation, `D20-FIX-06` immutable `(origin_id, outpoint)` durable `guardian_slot` closure + pre-advance & `absent_from_utxo` persistence, `D20-DEC-9` required `registration` in `TrustedOriginIssuerPin` & `ActorRegistrationPin`, `D20-FIX-39` duplicate-guardian direct guard) -> `draft.22` (`D22-FIX-12` Pass-1 `seen_signer_pks` disjointness & `D21-FIX-15` `capacity/1`-only State-4 exemption alignment)",
+   "hist_seq": [
+    2,
+    8,
+    15,
+    16,
+    17,
+    19,
+    20,
+    22
+   ],
+   "decision": [
+    29,
+    34
+   ],
+   "anchors": "[`SPEC-04 \u00a72.1, \u00a73\u2013\u00a75`](../spec/SPEC-04-origin-and-guardianship.md), `SL-ORIG-005`..`SL-ORIG-010`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)",
+   "informative": ""
+  },
+  "ADR-021": {
+   "file": "decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)",
+   "history": "`draft.11` (`0x13`) -> `draft.14` (`D14-B09/B10` burn recovery) -> `draft.16` (`0x10` cancel of unknown `0x0c`) -> `draft.17` (self-describing `0x13`, deletion of `unknown_rebind_stalled`) -> `draft.18` (`D18-DEC-2` unified on-chain maturity table, on-chain `awaiting_activation` & `T_offer` spend, `Phase 2b`; `D18-DEC-7A` 0-guardian ward `0x10` veto preserved) -> `draft.19` (`D19-DEC-2A` 82B `0x13` with `b2_reg_vout_le32` 4B; 100% chain-only `0x13` automaton + `absent_txids` + removal of `state3_locked_tail`) -> `draft.20` (`D20-DEC-8` 78-byte self-describing `0x0c`, deterministic `aborted_rec_invalid`, true `{origin/1, active B_k}` minimal lifetime backup; `D20-FIX-01..05, 08, 37` same-block State-4 `0x13` ordering, `B_1`-first checks + single Profile-W `T_offer` + mempool `b2_reg_txid` inertness, `O(N log N)` event indexing, `awaiting_activation` `0x10` ban, post-activation `B_2` `link.origin` check) -> `draft.21` (`D21-FIX-32` / `M-32` `0x0c` `awaiting_activation = false` correction; `D21-FIX-12` `0x13` consent & delay bounds evaluated strictly before `b2_reg` truncation checks; `D21-FIX-08` consensus `CNameScript` grammar) -> `draft.24` (`D24-FIX-17` post-activation `{}` `link.origin` omission & valid-SegWit non-UTF-8 inertness sync)",
+   "hist_seq": [
+    11,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    24
+   ],
+   "decision": [
+    30,
+    39
+   ],
+   "anchors": "[`SPEC-04 \u00a76\u2013\u00a76.1`](../spec/SPEC-04-origin-and-guardianship.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-ORIG-013`, `SL-ORIG-017`",
+   "informative": ""
+  },
+  "ADR-022": {
+   "file": "decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)",
+   "history": "`draft.13` -> `draft.14` (`D14-B06` signer matrix) -> `draft.16` (foreign-verifier ban across all kinds, salted private body, `subject_scope_key`) -> `draft.20` (`D20-DEC-9` `FencedJournal` `statement-head` with `scope_key`, `statement_id`, and `signer_class \u2208 {\"role\", \"device\"}`; `D20-FIX-12` mandatory local `trust_root_pin` when `device_proof` present + `0x0b` closure persistence + `HEX64` salt guard; `D20-FIX-22` own-host control plane `policy-apply`/`override_id`) -> `draft.22` (`D22-FIX-12` foreign refusal of own-host-only `statement_kind`s even when `link.grant`-signed)",
+   "hist_seq": [
+    13,
+    14,
+    16,
+    20,
+    22
+   ],
+   "decision": [
+    29,
+    33
+   ],
+   "anchors": "[`SPEC-03 \u00a73.1, \u00a76`](../spec/SPEC-03-identity-and-custody.md), `SL-ARCH-006`, `SL-IDEN-006`, [`schemas/manifest.schema.json`](../schemas/manifest.schema.json)",
+   "informative": ""
+  },
+  "ADR-023": {
+   "file": "decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)",
+   "history": "`draft.5` (`0x0b`) -> `draft.12` (`BLK-6` registration-bound across cold rotations) -> `draft.17` (`L5-M09` lower bound `registration_height`) -> `draft.19` (`D19-DEC-1C` non-retroactive isolation from `0x14` checkpoint spine; `D19-DEC-1D` owner freeze `0x0b(role=\"log_seal\", log_id?)`) -> `draft.20` (`D20-DEC-5` dedicated self-update `0x0b` rule; `D20-DEC-7` spent authority seal `0x0b(cred)` isolation; `D20-DEC-9` `ClosureSubject(log_seal)` monotonic `min(cutoff_height)`; `D20-FIX-11` handover lineage propagation + post-expiry scan independence + frozen rollback allowance) -> `draft.21` (`D21-FIX-32` / `M-32` forward-only `CHAIN_FRAME_INVALID` / Tier-2 `TICKET_PROOF_INVALID` refusal on out-of-range `h_c` frames) -> `draft.22` (`D22-FIX-12` `role == \"log_seal\"` forbids `compromised_policy`) -> `draft.23` (`D23-FIX-07b` post-custody-break `h_seg` isolation; `D23-FIX-14` optional `log_id` clarification)",
+   "hist_seq": [
+    5,
+    12,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "decision": [
+    28,
+    33
+   ],
+   "anchors": "[`SPEC-05 \u00a74.1`](../spec/SPEC-05-contracts-and-credentials.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-CONT-009`",
+   "informative": ""
+  },
+  "ADR-024": {
+   "file": "decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md",
+   "status": "`Accepted (v1.0)` *(Merging into `attestation/1` or merging `verdict/1` + `contract-ruling`: `Rejected \u2014 Hold the Line`)*",
+   "chapter": "D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)",
+   "history": "`draft.1` (`credential`/`notary`/`verdict`) -> `draft.11` (`release/1`) -> `draft.15` (`contract-ruling`) -> reaffirmed `draft.16`\u2013`draft.17` -> `draft.20` (`D20-FIX-16` `0x05` `withdrawal_doc` verification in `verify_notary_act`; `D20-DEC-9` `16,384 B` ceiling for `seallink-end/1`) -> `draft.21` (`D21-FIX-32` / `L-12`/`L-18` `D20-DEC-9` citation & `seallink-credential-withdrawal/1` `0x05` withdrawal doc sync)",
+   "hist_seq": [
+    1,
+    11,
+    15,
+    16,
+    17,
+    20,
+    21
+   ],
+   "decision": [
+    28,
+    31
+   ],
+   "anchors": "[`SPEC-05 \u00a73\u2013\u00a75`](../spec/SPEC-05-contracts-and-credentials.md), [`registry/object-types.json`](../registry/object-types.json), `SL-CONT-007`..`SL-CONT-011`",
+   "informative": ""
+  },
+  "ADR-025": {
+   "file": "decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.md",
+   "status": "`Accepted (v1.0)` *(Ward `assent_output` path: `Rejected / Removed`)*",
+   "chapter": "D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)",
+   "history": "`draft.1` (`SL-ARCH-004`) -> `draft.14` (`D14-H08`) -> `draft.16` (removed ECDSA slicing on arbiter) -> `draft.17` (`6b` removed ward `assent_output`, `6d` enforced `0x08` seal spend & Profile W) -> `draft.18` (`D18-DEC-7B` `ChainViewTx.block_time = BIP-113 MTP(11)` + `LedgerBindingProfile.block_time_lag_slack_seconds`; pubkey-disjoint arbiter & confirmed `c_seal` spend) -> `draft.20` (`D20-DEC-6` symmetric confirmed `0x01`/`0x02` anchoring for **all** parties on BOTH `0x07`-anchored AND grant-anchored contracts, deletion of dead `assent_output` field, & `window_only` `issuance_txid` ban; honest `MTP(11)` wording) -> `draft.21` (`D21-FIX-32` / `H-7`/`L-18` `D20-DEC-6` full anchored-contract scope & citation sync) -> `draft.22` (`D22-FIX-12` arbiter vs. party-branch `0x08` off-chain signer matrix)",
+   "hist_seq": [
+    1,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    26,
+    29
+   ],
+   "anchors": "[`SPEC-05 \u00a72.1\u2013\u00a72.3`](../spec/SPEC-05-contracts-and-credentials.md), `SL-ARCH-004`, `SL-ARCH-006`, `SL-CONT-004`, `SL-CONT-005`",
+   "informative": ""
+  },
+  "ADR-026": {
+   "file": "decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md",
+   "status": "`Accepted (v1.0)` *(Offline Mode 1 `equivocation` & `denials_delta_root`: `Rejected / Removed`)*",
+   "chapter": "D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)",
+   "history": "`draft.11` (`0x14` notary/release) -> `draft.15` (`role=\"cred\"`) -> `draft.16` (removed Mode 1 & `denials_delta_root`, added `LOG_ENTRY_REVOKED`) -> `draft.17` (`checkpoint_state_id` in `prev_checkpoint_id`/`C_i`, Mode 4 UTXO linkage, `D17-B05`\u2013`B10`) -> `draft.18` (`D18-DEC-3` unlimited stateful handovers, persisted `checkpoints_peaks[]` + `cumulative_entries_count` in `log-head`, explicit cold-start vs. Mode 4 boundary, predecessor equivocation check on `is_head=False`) -> `draft.19` (`D19-DEC-1A` `seq <= 4096` `MUST` + `TrustedEpochAnchor` cold/fraud bootstrap + `root_log_id`; `D19-DEC-1B` non-adjacent Mode 2/3 seal-chain `seq_a < seq_b` + `state_seq <= state_seq_a + delta` + Mode 4 `cp_next_raw_hex`/`L1_zombie`; `D19-DEC-1C/D` non-retroactive `0x0b` isolation + `0x0b(role=\"log_seal\")` owner freeze; `D19-FIX-01` cross-handover `_verify_state_record_inclusion_height`) -> `draft.20` (`D20-DEC-1` Mode 4 `cp_next_raw_hex` requires `cp_prev` + `cp_prev_txid` and strictly attributes `L1_terminal -> L2`; `D20-DEC-2` policy-only closed `TrustedEpochAnchor` with `seq`/`terminal`/`root_log_id` & conditional `next_log_*`/`handover_next_*` + warm/non-terminal handover anchor & terminal RBF update; `D20-DEC-3` `seq == 4096` MUST `terminal: true`; `D20-DEC-9` `16,384 B` `log-revocation`/`log-reinstatement`; `D20-FIX-11` `0x0b(log_seal)` handover propagation; `D20-FIX-13` Mode 3 unchanged-leaf `CHAIN_FRAME_INVALID`; `D20-FIX-14` `ex_head_orphaned` `seq + 1` & `count` checks; `D20-FIX-15` 5-site missed-checkpoint catch-up; `D20-FIX-31`/`D20-FIX-36` Mode 2/3 hardening) -> `draft.21` (`D21-DEC-2` RFC 9162 consistency proofs on multi-step catch-up, Mode 4 dead-zone closure, Mode 3 `0x0b` confirmation-height guard, and `1 MiB` [`1,048,576 B`] `seallink-log-fraud/1` cap; `D21-FIX-32` / `L-18` `D20-DEC-3` & `D20-DEC-9` citation sync) -> `draft.22` (`D22-FIX-01`/`02`/`04`/`09`/`12` exact Mode 3 `0x0b` cutoff, Mode 4 conclusive-allowlist + `vout 1` lawfulness, `TrustedEpochAnchor.ancestor_log_ids`, `denial_key` & 5-site catch-up sync)",
+   "hist_seq": [
+    11,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    28,
+    36
+   ],
+   "anchors": "[`SPEC-05 \u00a76`](../spec/SPEC-05-contracts-and-credentials.md), [`schemas/log.schema.json`](../schemas/log.schema.json), `SL-CONT-012`",
+   "informative": ""
+  },
+  "ADR-027": {
+   "file": "decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md",
+   "status": "`Accepted (v1.0)` *(General Tier-2 UTXO verification for effect executors: `Deferred to v2 / SLIP`, tracked `open` under `OQ-002` in `OPEN-QUESTIONS.md`)*",
+   "chapter": "D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)",
+   "history": "`draft.11` (`PROFILE-artifact-v1`) -> `draft.14` (`D14-B08`) -> `draft.16` (`!parentBlock.IsAuxpow()`) -> `draft.17` (removed height-0 mainnet mode, mandatory `recent_11_times`, `expected_cursor`) -> `draft.18` (`D18-DEC-5` explicit non-authorizing Page-1 pre-registration header bridge + `registration_height` in `NameHistoryCursor`) -> `draft.19` (`D19-DEC-9A` Tier-2 cold rotation & legacy registrar `OP_NAME_NEW` parity; `max_tip_age_seconds = 5400s` default; local pruned-node offline OS verification model) -> `draft.20` (`D20-DEC-9` `LegacyFirstUpdateProof` + Tier-2 `SLNK` `owner_authored` parity + `4 MiB` page cap + `NameHistoryCursor` `name`/`registration`/`entries_seen`/`writer_verified` + regtest BIP94 timewarp alignment) -> `draft.21` (`D21-FIX-11` / `R20-4`/`R20-5`/`R20-8` clarified hex chars vs. bytes and Tier-2 profile transport bounds [`2,000,070` hex tx/coinbase, `coinbase_branch <= 1024`, `4 MiB` page ceiling] with mandatory Tier-1 full-node fallback vs. exact consensus `chain_branch <= 30`; `OQ-002` status alignment) -> `draft.22` (`D22-FIX-12` witnessless `LegacyFirstUpdateProof` verification & terminal-page `max_tip_age_seconds` scope)",
+   "hist_seq": [
+    11,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    29,
+    33
+   ],
+   "anchors": "[`profiles/PROFILE-artifact-v1.md \u00a73`](../profiles/PROFILE-artifact-v1.md), [`SPEC-02 \u00a71.1`](../spec/SPEC-02-ledger-and-names.md), `SL-ARTF-005`..`SL-ARTF-006`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)",
+   "informative": ""
+  },
+  "ADR-028": {
+   "file": "decisions/ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.md",
+   "status": "`Accepted (v1.0)` *(Optional module `artifact-notarization`)*",
+   "chapter": "D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)",
+   "history": "`draft.11` -> `draft.12` (`B5` exact Linux `fsverity_descriptor`) -> `draft.15` (content-agnostic `seallink-release/1`) -> `draft.17` (`D17-B10` `log_tracked`-only veto, handover gossip preservation) -> `draft.19` (`D19-DEC-9B` `head_state_seq` deferred gossip supersession; `R184 L-13`/`L-21` `ARTIFACT_POLICY_DENIED` & `standard` vs. `hardened` veto semantics) -> `draft.20` (`D20-DEC-9` `ActorRegistrationPin` + strict `head_state_seq > gossip.state_seq` same-lineage supersession; `D20-FIX-15` `NotarizationTicketEntry`/`ArtifactTicket` continuity-proof carriers; `D20-FIX-18` fixed `_PROPAGATE_HARD_ERRS`; `D20-FIX-34`/`D20-FIX-37` pinned `log_id` no-downgrade & longest-prefix release issuer matching) -> `draft.22` (`D22-FIX-12` 3 ticket/gatekeeper catch-up sites incl. `AbsentNotaryProof` + RFC 9162 consistency proofs)",
+   "hist_seq": [
+    11,
+    12,
+    15,
+    17,
+    19,
+    20,
+    22
+   ],
+   "decision": [
+    28,
+    31
+   ],
+   "anchors": "[`profiles/PROFILE-artifact-v1.md \u00a71\u2013\u00a72, \u00a75`](../profiles/PROFILE-artifact-v1.md), [`registry/artifact-schemes.json`](../registry/artifact-schemes.json), `SL-ARTF-001`..`SL-ARTF-004`",
+   "informative": ""
+  },
+  "ADR-029": {
+   "file": "decisions/ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md",
+   "status": "`Accepted (v1.0)` *(`OQ-012` `K = 432`: `decided`)*",
+   "chapter": "E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)",
+   "history": "`draft.1` -> `draft.4` (`row` coins, `R8.5`/`R8.6`) -> `draft.7` (`K = 432`, `recipient_rule`) -> `draft.15`\u2013`draft.17` (`not_after_unix`, `min_depth`, `required_quotas`) -> `draft.19` (`D19-DEC-5` strict `0x02` `ph_i < a_h` funding; per-row `stop` coin alignment) -> `draft.20` (`D20-FIX-27` ban `stop` range when `notary_mode == \"none\"` & align per-row `stop` coin semantics) -> `draft.21` (`D21-DEC-6` `single_use` + `delegate` forbidden; `D21-FIX-32` / `L-5` per-row `stop` coin wording sync)",
+   "hist_seq": [
+    1,
+    4,
+    7,
+    15,
+    17,
+    19,
+    20,
+    21
+   ],
+   "decision": [
+    28,
+    34
+   ],
+   "anchors": "[`SPEC-06 \u00a71\u2013\u00a73`](../spec/SPEC-06-grants-and-delegation.md), `SL-ARCH-005`, `SL-GRNT-004`, `SL-GRNT-009`..`SL-GRNT-012`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)",
+   "informative": ""
+  },
+  "ADR-030": {
+   "file": "decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)",
+   "history": "`draft.1` -> `draft.7`\u2013`draft.8` (Decision 3: real receipts, unified `settlement`, no `single-use-consumed`) -> `draft.16` (separate `tokens`/`cost`/`coins` parser) -> `draft.17` (`D17-B12` injective quota keys, early `mode=\"name\"` auth before Step 6\u201310) -> `draft.22` (`D22-FIX-12` Step 5.6 replay/crash wording & `seallink/count` `unit == \"starts\"` zero-debit condition)",
+   "hist_seq": [
+    1,
+    7,
+    8,
+    16,
+    17,
+    22
+   ],
+   "decision": [
+    29,
+    35
+   ],
+   "anchors": "[`SPEC-06 \u00a71.4, \u00a72.2, \u00a74, \u00a76`](../spec/SPEC-06-grants-and-delegation.md), `SL-GRNT-006`..`SL-GRNT-008`, `SL-GRNT-014`",
+   "informative": ""
+  },
+  "ADR-031": {
+   "file": "decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md",
+   "status": "`Accepted (v1.0)` *(`OQ-003` external CAS witness wire protocol: `Open`)*",
+   "chapter": "E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)",
+   "history": "`draft.7`\u2013`draft.8` (Decision 3 `JournalEntry` + CAS witness) -> `draft.16` (`(network, genesis)` partitioning) -> `draft.17` (chain-bound `c(0)`, `D17-B11` replay preservation, `D17-H18` `record_head = True` + `removed_sets` across reorgs) -> `draft.18` (`D18-DEC-1` paired `seallink-journal-init/1` JCS + `seallink-journal-step/1` tags; monotonic `removed_sets` + post-auth `manifest-head` writes) -> `draft.19` (`D19-DEC-8A` attended `recovery` `boundary_height`/`boundary_header_time` + forced `unsettled_reservations` burn; `D19-DEC-8B` restart-idempotent `session-state` `request_id`/`nonce`/`opener_auth_seal`; `D19-DEC-1A` `log-head.root_log_id`) -> `draft.20` (`D20-FIX-06` immutable `(origin_id, outpoint)` `guardian_slot` closure; `D20-FIX-10` `ClosureSubject(subject_kind=\"log_seal\")`, canonical `statement-head` with `signer_class`, omitted empty `manifest-head.sets`, `boundary` kind; `D20-FIX-24` `FencedJournal.from_dict` & `recovery_boundary_cleared` hardening) -> `draft.21` (`D21-FIX-32` / `L-18` `DOCS-03a/b` `ClosureSubject(subject_kind=\"log_seal\")` and `statement-head` `scope_key`/`statement_id` schema sync)",
+   "hist_seq": [
+    7,
+    8,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "decision": [
+    28,
+    35
+   ],
+   "anchors": "[`SPEC-06 \u00a76`](../spec/SPEC-06-grants-and-delegation.md), [`SPEC-03 \u00a73.2`](../spec/SPEC-03-identity-and-custody.md), [`schemas/invocation.schema.json`](../schemas/invocation.schema.json), `SL-GRNT-014`, `SL-IDEN-008`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)",
+   "informative": ""
+  },
+  "ADR-032": {
+   "file": "decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md",
+   "status": "`Accepted (v1.0)` *(Optional module `service-migration`)*",
+   "chapter": "E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)",
+   "history": "`draft.7`\u2013`draft.8` (Decision 2A `stage`/`activate`) -> `draft.14` (`D14-B05` `migration-fence`) -> `draft.17` (`D17-H22` `migration-accept` unified on `service.receipt_key`) -> `draft.18` (`D18-DEC-6` mandatory `label` binding in `seallink-migration/1` + `MigrationInventory`; explicit cooperative cut-over & protocol-agnostic inventory scope) -> `draft.20` (`D20-FIX-33` per-`(service_type, label)` `source_journal_pos` anti-replay in `migration-applied` & exact inner refusal propagation for `MANIFEST_ROLLBACK`/`JOURNAL_*`/`CRED_ISSUER_CLOSED`) -> `draft.21` (`D21-FIX-23` 4-tuple `(holder_name, service_type, label, source_name)` anti-replay watermark) -> `draft.22` (`D22-FIX-12` 4-tuple watermark alignment)",
+   "hist_seq": [
+    7,
+    8,
+    14,
+    17,
+    18,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    28,
+    35
+   ],
+   "anchors": "[`SPEC-07 \u00a72`](../spec/SPEC-07-services-and-portability.md), [`SPEC-03 \u00a73.1`](../spec/SPEC-03-identity-and-custody.md), `SL-SERV-002`, `SL-SERV-003`",
+   "informative": ""
+  },
+  "ADR-033": {
+   "file": "decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md",
+   "status": "`Accepted (v1.0)` *(Optional modules `federated-screening` and `bearer-sessions`)*",
+   "chapter": "E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)",
+   "history": "`draft.7`\u2013`draft.8` (Decision 2A) -> `draft.16` (`contract_id` in federation, `not_after_unix`) -> `draft.17` (`D17-B12` full `own`/`row` quota debit on `session-use`, Step 8 contract validation in federation) -> `draft.19` (`D19-DEC-6` mandatory local `policy.trust_root_pin` + `seallink-pii-disclosure/1` `fields_sha256`; `D19-DEC-8B` restart-idempotent `session-open`/`extend`/`close` with `request_id`/`nonce`/`opener_auth_seal`) -> `draft.20` (`D20-FIX-17` `session-open(op=\"extend\")` live check & immutability of `opener_auth_seal` + `framework_contract` `config_sha256`/`machine_clause_indices` enforcement; `D20-FIX-14` unconditional `require_runtime_config`, pre-auth journal/CAS guard, separate `issuer_origin_bundle`/`recipient_origin_bundle`, & mandatory verifier-local `disclosure_fields`/`peer_id` in `federated-screening`) -> `draft.21` (`D21-FIX-24` federated-screening & bearer-session hardening; `D21-FIX-32` / `L-18` `DOCS-03g` `route_hops` field name & `D20-FIX-14`/`D21-FIX-24` citation sync) -> `draft.22` (`D22-FIX-08`/`D22-FIX-12` non-exclusive `presented_manifests` cascade, conditional `member_entry_seal` / `config_sha256` scope, rotated-token retirement, raw-payload binding, & Phase-2 `local_executor_name`)",
+   "hist_seq": [
+    7,
+    8,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    27,
+    30
+   ],
+   "anchors": "[`SPEC-06 \u00a75`](../spec/SPEC-06-grants-and-delegation.md), [`SPEC-07 \u00a73`](../spec/SPEC-07-services-and-portability.md), `SL-GRNT-013`, `SL-SERV-004`",
+   "informative": ""
+  },
+  "ADR-034": {
+   "file": "decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md",
+   "status": "`Accepted (v1.0)` *(6 reserved `open` `service_type`s in `OPEN-QUESTIONS.md \u00a73`: `Deferred to SLIP`)*",
+   "chapter": "F. Profiles, Modularity, Operations & Conformance",
+   "history": "`draft.7`\u2013`draft.8` (4 optional modules) -> `draft.15` (`profiles/drafts/` + 4-section site) -> `draft.16` (5th module `webauthn-fido2`, fail-closed `core`-only default) -> `draft.22` (`D22-FIX-12` untagged direct vector default `\"core\"` alignment)",
+   "hist_seq": [
+    7,
+    8,
+    15,
+    16,
+    22
+   ],
+   "decision": [
+    29,
+    34
+   ],
+   "anchors": "[`CONFORMANCE.md \u00a71.1`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md \u00a73`](../OPEN-QUESTIONS.md)",
+   "informative": "[`profiles/README.md`](../profiles/README.md), [`profiles/drafts/README.md`](../profiles/drafts/README.md)"
+  },
+  "ADR-035": {
+   "file": "decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md",
+   "status": "`Accepted (v1.0)` *(Cryptographic history compaction / ZK-rollups: `Deferred to v2 / SLIP`)*",
+   "chapter": "F. Profiles, Modularity, Operations & Conformance",
+   "history": "`draft.11` (`predecessor_chain <= 16`) -> `draft.15` (`256` -> broke 64 KiB cap & hit `RecursionError`) -> `draft.16` (`64`, iterative walk, `max_total_0x14_steps = 16384`) -> `draft.17` (cumulative cross-hop budget, `max_spend_hops = 257`, `max_name_history_entries` on `LedgerBindingProfile`) -> `draft.18` (`D18-DEC-3` unlimited $O(1)$ stateful handover resume via `FencedJournal` `log-head`, bounding `64` / `16,384` strictly to cold stateless walks) -> `draft.19` (`D19-DEC-1A` `seq <= 4096` per-log `MUST` + `TrustedEpochAnchor` cold/fraud bootstrap + `root_log_id` $O(1)$ warm handover; `max_name_history_entries` default raised to `16384` as consensus profile parameter) -> `draft.20` (`D20-FIX-04` `O(N log N)` custody automaton, `recovery_seal` 257-hop `recovery_burned` alignment, `256`-transition `status_seal` cap, & non-retroactive `16384` prefix counting) -> `draft.21` (`D21-DEC-2` mandatory `TrustedEpochAnchor` enforcement & `1 MiB` [`1,048,576 B`] `seallink-log-fraud/1` cap; `D21-FIX-32` / `M-7`/`M-10`/`R20-4` strictly `> 16,384` name-history bound, 257-hop exhaustion vs. additional hop, & honest cold-verifiability horizon) -> `draft.22` (`D22-FIX-04` `TrustedEpochAnchor.ancestor_log_ids`; `D22-FIX-09` explicit operational `1 MiB` TEA/hop/notary-quorum bounds)",
+   "hist_seq": [
+    11,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "decision": [
+    28,
+    33
+   ],
+   "anchors": "[`SPEC-02 \u00a71.2`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-04 \u00a73`](../spec/SPEC-04-origin-and-guardianship.md), [`SPEC-05 \u00a76`](../spec/SPEC-05-contracts-and-credentials.md), [`schemas/log.schema.json`](../schemas/log.schema.json)",
+   "informative": ""
+  },
+  "ADR-036": {
+   "file": "decisions/ADR-036-canonical-device-key-specs-and-local-time-constants.md",
+   "status": "`Accepted (v1.0)` *(`OQ-010/011/012/013/014/015`: all `decided` in `draft.19`)*",
+   "chapter": "F. Profiles, Modularity, Operations & Conformance",
+   "history": "`draft.1` -> `draft.7` (`OQ-012 K=432` decided) -> `draft.16` (`Q7c` `DeviceKeySpec`/`DeviceEntryKeySpec`, removed `presence: bool` & explicit `\"declared\"`) -> `draft.17` (`SL-LDGR-015` verifier-owned `LAG`/`S`) -> `draft.19` (`OQ-010/011/013/014/015` promoted to `decided` in `OPEN-QUESTIONS.md \u00a72`; Tier-2 SPV default `max_tip_age_seconds = 5400s`) -> `draft.21` (`D21-FIX-32` / `M-33` removed stale pre-calibration phrasing; `OQ-010`\u2013`OQ-015` locked for v1.0)",
+   "hist_seq": [
+    1,
+    7,
+    16,
+    17,
+    19,
+    21
+   ],
+   "decision": [
+    28,
+    34
+   ],
+   "anchors": "[`schemas/common.schema.json`](../schemas/common.schema.json), [`SPEC-02 \u00a74`](../spec/SPEC-02-ledger-and-names.md), [`OPEN-QUESTIONS.md \u00a72`](../OPEN-QUESTIONS.md), `SL-LDGR-008`, `SL-LDGR-015`",
+   "informative": ""
+  },
+  "ADR-037": {
+   "file": "decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "F. Profiles, Modularity, Operations & Conformance",
+   "history": "`draft.1` (4-stage maturity) -> `draft.5` (`ColdNamecoinObserver`) -> `draft.8` (9-method `rpcwhitelist`) -> `draft.16` (`RUNNERS.md` + `runner-contract.schema.json`) -> `draft.17` (blind Go/Rust clean-room ports, live 8-trace `nc28.0` proof) -> `draft.18` (closed typed per-runner schemas, declarative fixtures, 100% Profile-W positive vectors, caller-supplied `credible_utc_interval`, 19/19 live `nc28.0` action bytes + real `240`-sat P2A) -> `draft.19` (`D19-DEC-10A` Physical-Consistency Gate across all positive fixtures; `D19-FIX-04 #1..#6` `ColdNamecoinObserver` hardening + `absent_txids`; `Traces 01\u201309` dynamic 19/19 raw-tx provenance; `D19-DEC-10C` RC1 gate requiring independent Go AND Rust 100% pass manifest `conformance/independent-verification.json`) -> `draft.20` (`D20-FIX-19` upgraded Physical-Consistency Gate with monotonic `MTP(11)`, bidirectional `spent_by_txid`, bracket==tip, & `name_history`<->`txs` parity; `D20-DEC-10` cycle-free `normative_tree_sha256` + canonical `--emit-ndjson` Go+Rust RC1 gate; `D20-FIX-09 #1..#9` `ColdNamecoinObserver` tracked-lineage Step 4b `0x13` scan, `best_block_height >= tip_h`, structured RPC `-5`/`-8`, frameless `vout 0` guard, & `absent_from_utxo` spend reporting; `Traces 01\u201309` expanded with 108 live `draft.20` verdicts) -> `draft.21` (`Traces 01\u201309` refreshed to 110 live verdicts / 78 Node B raw txs) -> `draft.22` (`D22-FIX-12`/`D22-FIX-14` `vectors_tree_sha256` + `normative_content_sha256` dual-digest gate & live trace count sync) -> `draft.24` (`D24-FIX-09`/`D24-FIX-17` simple-seal vs. state-carrying `> 256`-block scan rule & `111` live verdicts sync)",
+   "hist_seq": [
+    1,
+    5,
+    8,
+    16,
+    17,
+    18,
+    19,
+    20,
+    20,
+    21,
+    22,
+    24
+   ],
+   "decision": [
+    29,
+    33
+   ],
+   "anchors": "[`CONFORMANCE.md \u00a73\u2013\u00a74`](../CONFORMANCE.md), [`vectors/RUNNERS.md`](../vectors/RUNNERS.md), [`schemas/runner-contract.schema.json`](../schemas/runner-contract.schema.json)",
+   "informative": "[`conformance/traces-regtest/`](../conformance/traces-regtest/)"
+  },
+  "ADR-038": {
+   "file": "decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md",
+   "status": "`Accepted (v1.0)`",
+   "chapter": "F. Profiles, Modularity, Operations & Conformance",
+   "history": "`draft.4` (100% `refusal-return`) -> `draft.5` (3-mode verifier mutations) -> `draft.16` (added `seallink_ref.py`) -> `draft.17` (3-file AST mutator across `ref`/`verifier`/`adapter`, `conformance/floor.json`, `.pyc` cache fix) -> `draft.18` (4-mode `--strict-semantic` + `logic` CI gate, extended AST operators, `release.yml` explicit annotated tag fetch & `TAG_COMMIT` pinning, `deploy-site.yml` `origin/main` signer staging & secret isolation) -> `draft.19` (`D19-DEC-10B` honest `--vectors-only` 4-mode verifier CI gate alongside `100.0%` full audit; `D19-FIX-19` closed AST blind spots, embedded tag-name replay guard, Tag\u2194Version\u219416 `$id` check, complete `deploy-site.yml` tag isolation, 2-seed `release.yml` determinism) -> `draft.20` (`D20-DEC-10` exact-coverage accelerated `mutation_audit.py`, pure portable `--vectors-only` excluding Python monkeypatch meta-tests, closed 4 AST blind spots [multi-code ternaries, dynamic `REFUSE`, `Assign`/`AnnAssign` `BoolOp`s, trailing `_is_short_circuit_guard`], `ref --vectors-only` CI/Release gate, relative timeout + hard `timeout == 0` check, direct `floor.json` kill-rate enforcement, `needs: [lint, publish]`, `python3 -I`, `persist-credentials: false`, `well-known/` symlink ban, `/\\` link sanitizer, `/conformance/schemas/*` headers, & verbatim immutable historical archive preservation) -> `draft.21` (`D21-FIX-32` / `L-19` `DOCS-04b/c`, `R20-3 #6` honest scoped full `100%` vs. portable `--vectors-only` floors via closed `conformance/floor.json`, unmodified-baseline verification, and `python3 -P -s` two-seed determinism) -> `draft.22` (`D22-FIX-12`/`D22-FIX-14`/`D22-FIX-15`/`D22-FIX-16` 3-mode `adapter`, repo-wide symlink ban, data-only historical archive preservation with zero historical-tag Python execution, and 17-schema / 41-file release checks) -> `draft.24` (`D24-FIX-17` 4-mode `verifier`/`ref` vs. 3-mode `adapter` wording sync)",
+   "hist_seq": [
+    4,
+    5,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    24
+   ],
+   "decision": [
+    29,
+    36
+   ],
+   "anchors": "[`CONFORMANCE.md \u00a74`](../CONFORMANCE.md)",
+   "informative": "[`conformance/floor.json`](../conformance/floor.json), [`tools/mutation_audit.py`](../tools/mutation_audit.py), [`ALLOWED_SIGNERS`](../ALLOWED_SIGNERS)"
+  }
+ },
+ "index": {
+  "ADR-001": {
+   "line": 37,
+   "link": "ADR-001-namecoin-utxo-ledger-and-multichain.md",
+   "title": "Namecoin L1 UTXO Ledger for v1 & Multi-Chain Isolation (`LedgerBindingProfile`)",
+   "status": "`Accepted (v1.0)` \u00b7 `Deferred Extension`",
+   "t0": "draft.1",
+   "t1": "draft.17",
+   "anchors": "`SPEC-00`, `SPEC-02 \u00a71.1\u20131.2`, `SL-LDGR-001`",
+   "chapter": "A"
+  },
+  "ADR-002": {
+   "line": 38,
+   "link": "ADR-002-institutional-neutrality-and-no-global-ca.md",
+   "title": "Institutional Neutrality, Actor-Agnostic Core (`SL-ARCH-008`), & No Global Root CA",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.18",
+   "anchors": "`SPEC-00 \u00a71.1, \u00a72, \u00a73.1`, `SL-ARCH-001/008`",
+   "chapter": "A"
+  },
+  "ADR-003": {
+   "line": 39,
+   "link": "ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md",
+   "title": "Three-Valued Verdict Semantics (`Admit`/`Refuse`/`Close` + `UNCERTAIN`) & Fast-to-Halt Asymmetry",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.17",
+   "anchors": "`SPEC-00 \u00a72`, `SL-ARCH-002`, `SL-ARCH-003`",
+   "chapter": "A"
+  },
+  "ADR-004": {
+   "line": 40,
+   "link": "ADR-004-utxo-seals-and-typed-opreturn-actions.md",
+   "title": "Single-Use UTXO Seals & Dedicated 1-Byte `OP_RETURN` Action Codes (`0x01`\u2013`0x14`)",
+   "status": "`Accepted (v1.0)` \u00b7 `Hold the Line`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-02 \u00a75\u20136`, `SPEC-06 \u00a71.4`, `registry/opreturn-actions.json`",
+   "chapter": "A"
+  },
+  "ADR-005": {
+   "line": 41,
+   "link": "ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md",
+   "title": "Witness Profile W (Canonical P2WSH, `CastToBool`, `SIGHASH_ALL`), `BranchKeySpec` (`OQ-007`), & TRUC/P2A (`OQ-006`)",
+   "status": "`Accepted (v1.0)` \u00b7 `Open OQ-006/007`",
+   "t0": "draft.2",
+   "t1": "draft.24",
+   "anchors": "`SPEC-02 \u00a73, \u00a75, \u00a76.3`, `SL-LDGR-004/007/013`",
+   "chapter": "A"
+  },
+  "ADR-006": {
+   "line": 42,
+   "link": "ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md",
+   "title": "Forward-Only Critical Reserved Opcodes (`0x15`\u2013`0x1f`), `absent_txids`, & Observation Brackets",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.6",
+   "t1": "draft.22",
+   "anchors": "`SPEC-02 \u00a72.2, \u00a74, \u00a75.2`, `SL-LDGR-008/015`",
+   "chapter": "A"
+  },
+  "ADR-007": {
+   "line": 43,
+   "link": "ADR-007-availability-only-transport-and-ssrf-safe-locators.md",
+   "title": "Availability-Only Storage/Transport (`SL-ARCH-007`), SSRF-Safe `LocatorUri` SSOT, & Open `OQ-004`",
+   "status": "`Accepted (v1.0)` \u00b7 `Deferred Extension`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-03 \u00a74`, `registry/locator-schemes.json`",
+   "chapter": "A"
+  },
+  "ADR-008": {
+   "line": 44,
+   "link": "ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.md",
+   "title": "Salted SHA-256 Selective-Disclosure Commitments (`SL-WIRE-014`) vs. ZK-SNARK / BBS+ in Core v1.0",
+   "status": "`Accepted (v1.0)` \u00b7 `Deferred Extension`",
+   "t0": "draft.1",
+   "t1": "draft.16",
+   "anchors": "`SPEC-01 \u00a75`, `SL-WIRE-014`, `OPEN-QUESTIONS \u00a74`",
+   "chapter": "A"
+  },
+  "ADR-009": {
+   "line": 52,
+   "link": "ADR-009-restricted-jcs-canonical-wire-encoding.md",
+   "title": "Restricted RFC 8785 JCS Canonical Wire Encoding (No `null`/Float/Nonchars, Depth `<= 16`) vs. CBOR/Protobuf",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-01 \u00a71\u20132`, `SL-WIRE-001..009`",
+   "chapter": "B"
+  },
+  "ADR-010": {
+   "line": 53,
+   "link": "ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "title": "Three Separated Object Hashes (`id`, BIP-340 Tagged `digest`, `content_addr`) & Closed Schemas (`1 KB\u20134 MiB` Ceilings)",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.21",
+   "anchors": "`SPEC-01 \u00a73`, `SL-WIRE-010/011`, `schemas/`",
+   "chapter": "B"
+  },
+  "ADR-011": {
+   "line": 54,
+   "link": "ADR-011-four-core-mti-algorithms-and-webauthn-module.md",
+   "title": "4 Core `mti_v1` Algorithms (`bip340`, `p256`, `ed25519`, 103B `ssh-ed25519`) + Optional Module `webauthn-fido2`",
+   "status": "`Accepted (v1.0)` \u00b7 `Optional Module`",
+   "t0": "draft.3",
+   "t1": "draft.22",
+   "anchors": "`SPEC-01 \u00a74.1`, `CONFORMANCE \u00a71.1`, `crypto-algorithms.json`",
+   "chapter": "B"
+  },
+  "ADR-012": {
+   "line": 55,
+   "link": "ADR-012-strict-key-role-separation-and-bip340-authority.md",
+   "title": "Strict Key-Role Separation (`SL-ARCH-006`): BIP-340 Authority Layer vs. Multi-Algorithm Client Layer",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.16",
+   "anchors": "`SPEC-03 \u00a71.2`, `registry/key-roles.json`, `SL-IDEN-003`",
+   "chapter": "B"
+  },
+  "ADR-013": {
+   "line": 56,
+   "link": "ADR-013-portable-three-stage-wire-pipeline.md",
+   "title": "Portable 3-Stage Wire Pipeline (`Step 8 WIRE_MEMBER` / `9a` / `9b`) vs. JSON Schema Error-Tree Mapping",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-01 \u00a77`, `SL-WIRE-018`, `CONFORMANCE \u00a72`",
+   "chapter": "B"
+  },
+  "ADR-014": {
+   "line": 57,
+   "link": "ADR-014-ten-normative-ssot-registries-and-core-isolation.md",
+   "title": "Exact 10 Normative SSOT Registries, `SL-ARCH-010`, & Isolation of Draft Registries & Test Schemas",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-00 \u00a75.1`, `SL-ARCH-010`, `registry/`",
+   "chapter": "B"
+  },
+  "ADR-015": {
+   "line": 58,
+   "link": "ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md",
+   "title": "Conservative 7-Predicate Algebra (`hash_eq` Strictly `sha256`), `GRANT_TEXT_FORBIDDEN`, & Zero Float",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.21",
+   "anchors": "`SPEC-01 \u00a76`, `SL-ARCH-004`, `registry/constraints.json`",
+   "chapter": "B"
+  },
+  "ADR-016": {
+   "line": 66,
+   "link": "ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md",
+   "title": "Unified `seallink-set-head/1` & Sparse Masked Salted Merkle Sets (`D = 16/20/34`, Keyed-PRF Slots)",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.13",
+   "t1": "draft.16",
+   "anchors": "`SPEC-03 \u00a73.1`, `SL-IDEN-006`, `manifest.schema.json`",
+   "chapter": "C"
+  },
+  "ADR-017": {
+   "line": 67,
+   "link": "ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md",
+   "title": "520-Byte `name_value` Budget Without Indirect `role_table` & `owner_policy` / `{\"p\": H}` Stability",
+   "status": "`Accepted (v1.0)` \u00b7 `Deferred Extension`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-02 \u00a72.1`, `SPEC-03 \u00a71.1\u20131.2`, `name-value.schema.json`",
+   "chapter": "C"
+  },
+  "ADR-018": {
+   "line": 68,
+   "link": "ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md",
+   "title": "`recipient.mode = \"name\"` via `manifest.sets.auth` (`AuthEntryProof` + `min_presence`) & Zero-Authority `nostr`",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-03 \u00a71.1`, `SPEC-06 \u00a71, \u00a74`, `SL-ARCH-006`",
+   "chapter": "C"
+  },
+  "ADR-019": {
+   "line": 69,
+   "link": "ADR-019-guardianship-in-core-and-one-way-capacity.md",
+   "title": "Guardianship (`SPEC-04`) Inside Core v1.0, Sticky Adult State-4 Privacy, & `8 \u00d7 32 / 128 KB` Capacity",
+   "status": "`Accepted (v1.0)` \u00b7 `Deferred to v2 / SLIP`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-00 \u00a73.1`, `SPEC-04 \u00a71, \u00a75, \u00a77`, `OPEN-QUESTIONS \u00a74`",
+   "chapter": "C"
+  },
+  "ADR-020": {
+   "line": 70,
+   "link": "ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md",
+   "title": "Two-Stage Guardian Succession (`0x0d -> 0x0e` CSV `-> 0x0f`), Durable `(origin_id, outpoint)` `halted`, & `(name, reg)` Authorities",
+   "status": "`Accepted (v1.0)` \u00b7 `Open OQ-001`",
+   "t0": "draft.2",
+   "t1": "draft.22",
+   "anchors": "`SPEC-04 \u00a72.1, \u00a73\u20135`, `SL-ORIG-005..010`",
+   "chapter": "C"
+  },
+  "ADR-021": {
+   "line": 71,
+   "link": "ADR-021-self-describing-0x13-and-0x0c-recovery.md",
+   "title": "82-Byte Self-Describing `0x13` (`b2_reg_vout_le32`), Chain-Only Automaton, & 78-Byte Self-Describing `0x0c` Recovery",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.11",
+   "t1": "draft.24",
+   "anchors": "`SPEC-04 \u00a76\u20136.1`, `opreturn-actions.json`, `SL-ORIG-013/017`",
+   "chapter": "C"
+  },
+  "ADR-022": {
+   "line": 72,
+   "link": "ADR-022-statement-model-foreign-devices-and-salted-profiles.md",
+   "title": "`seallink-statement/1` Signer Matrix, Foreign-Verifier Device Isolation, Salted Private Profiles, & `subject_scope_key`",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.13",
+   "t1": "draft.22",
+   "anchors": "`SPEC-03 \u00a73.1, \u00a76`, `SL-ARCH-006`, `manifest.schema.json`",
+   "chapter": "C"
+  },
+  "ADR-023": {
+   "line": 73,
+   "link": "ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md",
+   "title": "Policy-Scoped `0x0b` (`KEY_COMPROMISE_BREAK`), `0x0b(log_seal)` Handover Freeze, & Physical `h_c` Bounds",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.5",
+   "t1": "draft.23",
+   "anchors": "`SPEC-05 \u00a74.1`, `opreturn-actions.json`, `SL-CONT-009`",
+   "chapter": "C"
+  },
+  "ADR-024": {
+   "line": 81,
+   "link": "ADR-024-separate-attestation-types-and-evidentiary-rulings.md",
+   "title": "Separate `credential/1`, `notary/1`, & `release/1` Types, `0x05` `withdrawal_doc`, & Evidentiary `contract-ruling`",
+   "status": "`Accepted (v1.0)` \u00b7 `Hold the Line`",
+   "t0": "draft.1",
+   "t1": "draft.21",
+   "anchors": "`SPEC-05 \u00a73\u20135`, `object-types.json`, `SL-CONT-007..011`",
+   "chapter": "D"
+  },
+  "ADR-025": {
+   "line": 82,
+   "link": "ADR-025-script-derived-termination-and-ward-assent-anchoring.md",
+   "title": "Script-Derived Contract Termination (`0x08`), Symmetric Anchored Assent, & Chain-Abstracted `MTP(11)` Freshness",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-05 \u00a72.1\u20132.3`, `SPEC-02 \u00a71.2`, `SL-ARCH-004/006`",
+   "chapter": "D"
+  },
+  "ADR-026": {
+   "line": 83,
+   "link": "ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md",
+   "title": "`0x14` Logs: Non-Adjacent 3-Mode Fraud (`L1 -> L2`), RFC 9162 Consistency Proofs, Policy-Only `TrustedEpochAnchor`, `seq == 4096` Terminal, & Unlimited Handovers",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.11",
+   "t1": "draft.22",
+   "anchors": "`SPEC-05 \u00a76`, `log.schema.json`, `SL-CONT-012`",
+   "chapter": "D"
+  },
+  "ADR-027": {
+   "line": 84,
+   "link": "ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md",
+   "title": "Mandatory Non-Regtest `trusted_checkpoint`, `LegacyFirstUpdateProof` / Cold-Rotation SPV, & `namecoind -prune=1 + sidecar` (`OQ-002`)",
+   "status": "`Accepted (v1.0)` \u00b7 `Deferred to v2 / SLIP`",
+   "t0": "draft.11",
+   "t1": "draft.22",
+   "anchors": "`PROFILE-artifact-v1 \u00a73`, `SPEC-02 \u00a71.1`, `SL-ARTF-005..006`",
+   "chapter": "D"
+  },
+  "ADR-028": {
+   "line": 85,
+   "link": "ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.md",
+   "title": "Content-Agnostic `seallink-release/1`, Linux `fsverity-sha256`, & Strict Gatekeeper Quorum / `head_state_seq > gossip`",
+   "status": "`Accepted (v1.0)` \u00b7 `Optional Module`",
+   "t0": "draft.11",
+   "t1": "draft.22",
+   "anchors": "`PROFILE-artifact-v1 \u00a71\u20132, \u00a75`, `artifact-schemes.json`, `SL-ARTF-001..004`",
+   "chapter": "D"
+  },
+  "ADR-029": {
+   "line": 93,
+   "link": "ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md",
+   "title": "Strictly Bounded Depth-2 Delegation with Atomic `row` Coins, Per-Row `stop` Coins, `R8.5`/`R8.6`, & `K = 432`",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.21",
+   "anchors": "`SPEC-06 \u00a71\u20133`, `SL-ARCH-005`, `SL-GRNT-004/009..012`",
+   "chapter": "E"
+  },
+  "ADR-030": {
+   "line": 94,
+   "link": "ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md",
+   "title": "Two-Phase Execution (`admit_and_reserve -> commit_result`), 1-to-1 Receipt Reconciliation, Injective Quotas, & `window_only <= 12`",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.22",
+   "anchors": "`SPEC-06 \u00a71.4, \u00a72.2, \u00a74, \u00a76`, `SL-GRNT-006..008/014`",
+   "chapter": "E"
+  },
+  "ADR-031": {
+   "line": 95,
+   "link": "ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md",
+   "title": "`seallink-journal-entry/1`, Paired `init`/`step` Tags, Attended `recovery` Burn, & CAS Witness (`OQ-003`)",
+   "status": "`Accepted (v1.0)` \u00b7 `Open OQ-003`",
+   "t0": "draft.7",
+   "t1": "draft.21",
+   "anchors": "`SPEC-06 \u00a76`, `SPEC-03 \u00a73.2`, `SL-GRNT-014`, `SL-IDEN-008`",
+   "chapter": "E"
+  },
+  "ADR-032": {
+   "line": 96,
+   "link": "ADR-032-four-proof-service-migration-and-receipt-key-parity.md",
+   "title": "Cooperative 4-Proof Service Migration (`stage`/`activate`, Mandatory `label`, `source_journal_pos`) & `service.receipt_key` Parity",
+   "status": "`Accepted (v1.0)` \u00b7 `Optional Module`",
+   "t0": "draft.7",
+   "t1": "draft.22",
+   "anchors": "`SPEC-07 \u00a72`, `SPEC-03 \u00a73.1`, `SL-SERV-002/003`",
+   "chapter": "E"
+  },
+  "ADR-033": {
+   "line": 97,
+   "link": "ADR-033-federated-screening-contour-a-and-bearer-sessions.md",
+   "title": "Two-Phase Federated Screening (`policy.trust_root_pin` + Local Config) & Immutable-Opener `bearer-sessions`",
+   "status": "`Accepted (v1.0)` \u00b7 `Optional Module`",
+   "t0": "draft.7",
+   "t1": "draft.22",
+   "anchors": "`SPEC-06 \u00a75`, `SPEC-07 \u00a73`, `SL-GRNT-013`, `SL-SERV-004`",
+   "chapter": "E"
+  },
+  "ADR-034": {
+   "line": 105,
+   "link": "ADR-034-five-optional-modules-and-exploratory-draft-profiles.md",
+   "title": "Logical Isolation of 5 Optional Modules (`enabled_modules = {\"core\"}`) & 3 Decided Profiles vs. 12 `profiles/drafts/`",
+   "status": "`Accepted (v1.0)` \u00b7 `Deferred Extension`",
+   "t0": "draft.7",
+   "t1": "draft.22",
+   "anchors": "`CONFORMANCE \u00a71.1`, `OPEN-QUESTIONS \u00a73`",
+   "chapter": "F"
+  },
+  "ADR-035": {
+   "line": 106,
+   "link": "ADR-035-bounded-stateless-walk-ceilings-without-compaction.md",
+   "title": "Bounded Cold Stateless Walk Ceilings (`64/256/1024/4096/16384`), Mandatory `TrustedEpochAnchor` Enforcement, & Unlimited Stateful Handovers",
+   "status": "`Accepted (v1.0)` \u00b7 `Deferred Extension`",
+   "t0": "draft.11",
+   "t1": "draft.22",
+   "anchors": "`SPEC-02 \u00a71.2`, `SPEC-04 \u00a73`, `SPEC-05 \u00a76`, `log.schema.json`",
+   "chapter": "F"
+  },
+  "ADR-036": {
+   "line": 107,
+   "link": "ADR-036-canonical-device-key-specs-and-local-time-constants.md",
+   "title": "Canonical `DeviceKeySpec` / `DeviceEntryKeySpec` (Zero Dual Encodings) & Decided Time Constants (`OQ-010`\u2013`OQ-015`)",
+   "status": "`Accepted (v1.0)` \u00b7 `Decided OQ-010..015`",
+   "t0": "draft.1",
+   "t1": "draft.21",
+   "anchors": "`common.schema.json`, `SPEC-02 \u00a74`, `OPEN-QUESTIONS \u00a72`",
+   "chapter": "F"
+  },
+  "ADR-037": {
+   "line": 108,
+   "link": "ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md",
+   "title": "Four-Stage Maturity, Upgraded Physical-Consistency Gate, Go+Rust NDJSON RC1 Gate, & 9-Trace `ColdNamecoinObserver`",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.1",
+   "t1": "draft.24",
+   "anchors": "`CONFORMANCE \u00a73\u20134`, `vectors/RUNNERS.md`, `runner-contract.schema.json`",
+   "chapter": "F"
+  },
+  "ADR-038": {
+   "line": 109,
+   "link": "ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md",
+   "title": "Triple-File 4-Mode (`verifier`, `ref`) / 3-Mode (`adapter`) Full & Portable `--vectors-only` Mutation Audits, Closed `conformance/floor.json`, & Immutable Signed Releases",
+   "status": "`Accepted (v1.0)`",
+   "t0": "draft.4",
+   "t1": "draft.24",
+   "anchors": "`CONFORMANCE \u00a74`",
+   "chapter": "F"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+P1 D24-FIX-04 _cp_vout1_lawful: applied=True
+P2 D24-FIX-12 _backing_grant_preauth_ok: applied=True
+P3 D24-FIX-13 _validate_transport_endpoint: applied=True
+(a) patched portable speclint --vectors-only: rc=1 | FAILED with 10 error(s).
+    NDJSON sha256=00a753499b651006d8184b21cd1da70dd216bf4c185a27520e1764c91c3b7370 identical_to_canonical=False
+(b) patched reference self_test: rc=1 | FAIL: AssertionError
+RESULT: NOT-CONFIRMED portable vectors detect the neutralization (or self_test passes)
+exit=1

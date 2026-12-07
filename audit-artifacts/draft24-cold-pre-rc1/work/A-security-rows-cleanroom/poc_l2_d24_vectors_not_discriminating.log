@@ -1,0 +1,7 @@
+[a] m8-b target 415c6312ae12..: non-minimal push=True; value='{}' (link.origin present: False)
+    corpus 0x0c targets whose only push defect is non-minimality (value carries link.origin): []
+[b] 3155: at_height=748150 max_history_steps=5 entries<=at_height=2 total=9 custody breaks at [748200]; draft.23 non-retroactive count clause present=True; draft.23 stop-at-h_seg rule present=False
+[c] 3147: breaks=[749200, 749220] 0x0b(update,h_c)=[(749255, 749250)] log_root_height=749000: earliest-reading h_seg=749200 -> frozen=False; streaming h_seg=749220 -> frozen=False; CHANGELOG 'locked `h_seg` to the earliest custody break'=True; SPEC-02 streaming 'update `current_h_seg = u_i.confirmed_height`'=True
+[d] 3172 issuer id/d24-f02-rel updates (height, sighash, same owner_policy): [(749000, [2], True)] -> custody break per SPEC-02:153: False; writer suspension per SPEC-02:150: True
+    artifact_ticket vectors with a trusted issuer/notary carrying a genuine non-SIGHASH_ALL ownership transfer: []
+RESULT: CONFIRMED - (a) m8-b, (b) 3155, (c) 3147 and (d) 3172 each pass/refuse without exercising the rule they cite (non-minimal 0x0c target push, stop-at-h_seg, multi-break h_seg, Gatekeeper custody_broken)

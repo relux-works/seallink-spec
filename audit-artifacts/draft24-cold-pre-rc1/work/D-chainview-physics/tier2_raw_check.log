@@ -1,0 +1,5 @@
+tier2 cases: {'neg': 128, 'updates': 147, 'pos': 41}
+positive pages failing any raw check: 0
+negative pages by failing-check set: {'(none)': 113, 'T6': 1, 'T4,T5': 2, 'T3': 1, 'T10': 2, 'T1,T2b': 2, 'T5': 2, 'T4': 2, 'T12': 2, 'T1,T2,T4,T5': 1}
+D24-FIX-10 case d24-fix10-f19-tier2-legacy-fu-witness-strip-refuse ('REFUSE', 'TICKET_PROOF_INVALID', {})
+D24-FIX-10 case d24-fix10-b05-tier2-forged-block-header-hex-refuse ('REFUSE', 'TICKET_PROOF_INVALID', {'T1': ['u0 block_header_hex != headers[1].header_hex'], 'T2': ['u0 reverse(SHA256d(block_header_hex)) != block_hash'], 'T4': ['u0 txid branch fold != header merkle root'], 'T5': ['u0 coinbase fold != merkle root']})

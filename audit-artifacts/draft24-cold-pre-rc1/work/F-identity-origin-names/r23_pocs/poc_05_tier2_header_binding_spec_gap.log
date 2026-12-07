@@ -1,0 +1,10 @@
+[a] spec/*.md occurrences of 'block_header_hex': 1
+[a] profiles/PROFILE-artifact-v1.md occurrences of 'block_header_hex': 3
+[a] schemas/profile-artifact.schema.json occurrences of 'block_header_hex': 4
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_05_tier2_header_binding_spec_gap.py", line 402, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_05_tier2_header_binding_spec_gap.py", line 257, in main
+    assert len(spec_hits) == 0, f"Unexpected hits in spec/: {spec_hits}"
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError: Unexpected hits in spec/: ['spec/SPEC-02-ledger-and-names.md']

@@ -1,0 +1,18 @@
+poc_nostr_names_other_curve_unstated exit=0 (4s): RESULT: CONFIRMED -- NDJSON row d24-fix13-f10-nostr-other-offcurve-refuse needs a curve check on nostr.names.<other> that no normative text states (text says only names._ is read); the text-literal reading ADMITs
+poc_spec03_auth_precedence exit=0 (4s): RESULT: CONFIRMED -- 7 SPEC-03 precedence divergences (incl. auth-challenge vs auth-upgrade disagreeing under one RUNNERS row): ['P1 auth-challenge', 'P3 owner-command', 'P4 owner-command', 'P5 auth-upgrade', 'P7 auth-upgrade', 'P8 auth-challenge', 'P9 auth-challenge']
+poc_fido2_bare_host_namestr_fallback exit=0 (1s): RESULT: CONFIRMED -- 1 probe(s): text-literal SPEC-03:178 admits an apex-origin assertion for a mismatched bare-host service_id via the NameStr branch; reference refuses AUTH_CHALLENGE_INVALID
+poc_fido2_nonauth_implicit_hosts exit=0 (4s): RESULT: CONFIRMED -- 4 origin(s) where the reference's unstated implicit expected_hosts={expected_rp_id} refuses what the text admits: [('d15-hw-owner-command-f', 'https://evil.seallink.local'), ('d15-hw-owner-command-f', 'https://seallink.local:8443'), ('d15-hw-statement-fido2', 'https://evil.seallink.local'), ('d15-hw-statement-fido2', 'https://seallink.local:8443')]
+poc_ipfs_cidv1_regex_only exit=0 (0s): RESULT: CONFIRMED -- 3 ipfs:// locators that are not valid CIDv1 pass Step 9b.2 (text requires a valid CIDv1)
+poc_fido2_rp_text_editorial exit=0 (3s): RESULT: CONFIRMED -- SPEC-01:74 'unconfigured expected_rp_id MUST fail closed' contradicts 3 canonical auth-challenge ADMIT rows without expected_rp_id; SPEC-03:181 normatively cites an undefined implementation helper
+poc_spec07_unicode_lowercase exit=0 (1s): RESULT: CONFIRMED -- 3 export items diverge (reference Unicode str.lower() vs text ASCII-lowercasing; U+212A KELVIN SIGN)
+poc_transport_endpoint_unstated_rules exit=0 (0s): RESULT: CONFIRMED -- 3 transport endpoints refused by the reference under rules the text does not state (incl. honest ssh://git@host); outcome depends on scheme case
+poc_localhost_positive_coverage exit=0 (3s): RESULT: CONFIRMED -- 0 positive rp_id=localhost vectors (vs 4 negatives) and no runner input for the local-dev flag
+check_wire_precedence exit=0 (3s): 19/19 multi-violation probes match the text's first-failing step
+check_m18_m19_isolation exit=0 (0s): ALL ISOLATED
+check_cbor_rules exit=0 (0s): CLEAN
+check_ssrf_hosts exit=0 (0s): CLEAN
+check_sshsig_keygen exit=0 (0s): CLEAN
+regress_f08 exit=0 (0s): 17/17 draft.24 outcomes match the fixed behavior
+regress_f09 exit=0 (1s): 17/24 probes refused on draft.24
+regress_f10_f39 exit=0 (0s): 30/30 match the fixed behavior; DIFF: []
+regress_r23_6 exit=0 (5s): H-7 policy-apply order: FIXED -- SPEC-03:193 order (1) issuer (2) kind (3) host (4) ids stated=True; row -> ('REFUSE', 'MANIFEST_MISMATCH')

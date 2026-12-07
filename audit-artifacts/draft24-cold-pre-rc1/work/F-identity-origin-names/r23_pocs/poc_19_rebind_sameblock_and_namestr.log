@@ -1,0 +1,8 @@
+(a) EXPLOIT  (same-block u_1=0x13 before u_2=Step-3 at 749150): err=None, binding=id/a2
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_19_rebind_sameblock_and_namestr.py", line 693, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_19_rebind_sameblock_and_namestr.py", line 352, in main
+    assert err_a_exp is None and st_a_exp["binding"]["name"] == "id/a3"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

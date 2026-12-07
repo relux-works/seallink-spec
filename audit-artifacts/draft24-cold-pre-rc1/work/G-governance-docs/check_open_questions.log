@@ -1,0 +1,26 @@
+== OPEN-QUESTIONS.md entries
+  OPEN-QUESTIONS.md:12 OQ-001 status='open' blocks='`post-1.0`' owner=`SPEC-04 §4` (`SL-ORIG-010`) :: **Trusted calendar time-interval oracle** for human majority boundary `T` (`[t_l
+  OPEN-QUESTIONS.md:13 OQ-002 status='open' blocks='`post-1.0`' owner=`SPEC-02 §1.1` (`SL-LDGR-002`, `ADR-027`) :: **General Tier 2 light / proof-bundle verifier profile** (`k >= 2` independent U
+  OPEN-QUESTIONS.md:14 OQ-003 status='open' blocks='`post-1.0`' owner=`SPEC-06 §6` (`SL-GRNT-014`) :: **External CAS witness wire protocol** (`advance(journal_id, token, pos, from_co
+  OPEN-QUESTIONS.md:15 OQ-004 status='open' blocks='`post-1.0`' owner=`SPEC-03 §4` (`SL-IDEN-009`, `ADR-007`) :: **HTTPS `.well-known` domain-binding verification** (Channel 2 pairing between `
+  OPEN-QUESTIONS.md:16 OQ-006 status='open' blocks='`chain-tested`' owner=`SPEC-02 §6.3` (`SL-LDGR-013`) :: **Production propagation qualification for TRUC v3 / `P2A` (`51024e73`) CPFP rev
+  OPEN-QUESTIONS.md:17 OQ-007 status='open' blocks='`post-1.0`' owner=`SPEC-02 §3.1` (`SL-LDGR-004`) :: **Optional threshold-ECDSA MPC qualification for single-key `P2WPKH` outputs.**
+  OPEN-QUESTIONS.md:29 OQ-010 status='decided-constant' blocks='-' owner=`SPEC-02 §4` (`SL-LDGR-008`) :: `LAG` (reading-node header lag bound) = **`1` block — `decided`**
+  OPEN-QUESTIONS.md:30 OQ-011 status='decided-constant' blocks='-' owner=`SPEC-02 §4` (`SL-LDGR-008`) :: `S` (block header future-timestamp bound) = **`600` seconds — `decided`**
+  OPEN-QUESTIONS.md:31 OQ-012 status='decided-constant' blocks='-' owner=`SPEC-02 §4` (`SL-LDGR-008`) :: `K` (grant `recent_block` recency ceiling) = **`432` blocks (~72 h) — `decided`**
+  OPEN-QUESTIONS.md:32 OQ-013 status='decided-constant' blocks='-' owner=`SPEC-02 §4` (`SL-LDGR-008`) :: Risk Class 1 / Class 2 `tip_age` cutoffs = **`3600s` / `5400s` — `decided`**
+  OPEN-QUESTIONS.md:33 OQ-014 status='decided-constant' blocks='-' owner=`SPEC-03 §6` (`SL-IDEN-012`) :: Host trust-root admin override delay `D` = **`1008` blocks (~7 d) — `decided`**
+  OPEN-QUESTIONS.md:34 OQ-015 status='decided-constant' blocks='-' owner=`SPEC-04 §6` (`SL-ORIG-013`) :: Dual-party `name_recovery` minimum delay = **`144` blocks min (`1008` recommended) 
+  closed (prose): ['OQ-005']
+open items: 6 (['OQ-001', 'OQ-002', 'OQ-003', 'OQ-004', 'OQ-006', 'OQ-007']); decided constants: 6
+open items whose Blocks names v1.0.0/rc1: 0 []
+Blocks column values among open items: ['`chain-tested`', '`post-1.0`']
+non-table rc1 gate blockquote(s) with 'Blocks: rc1': OPEN-QUESTIONS.md:[21]
+conformance/independent-verification.json tracked at HEAD: False
+OQ-006 row: status=open blocks=`chain-tested` ; says mainnet/fee competition 'remain required before `chain-tested` maturity': True
+Evidence/Maturity values: ['prose', 'vectors'] (chain-tested claimed anywhere: False)
+headline phrasings 'OQ-006 -> chain-tested' / 'OQ-006: chain-tested': ['.github/workflows/release.yml:406', 'CHANGELOG.md:7', 'README.md:4']
+CONFORMANCE.md:69 chain-tested needs mainnet propagation+fee competition across Go AND Rust: True
+SPEC-00:120 same: True
+SPEC-00:121 v1.0.0 freeze gated by dual-impl (not chain-tested): True
+RESULT: CONFIRMED OQ-006 remains `open` with Blocks `chain-tested` (a maturity stage, while the other open rows use the release horizon `post-1.0`), yet 3 published headlines phrase it as 'OQ-006 -> chain-tested' / 'OQ-006: chain-tested' (.github/workflows/release.yml:406, CHANGELOG.md:7, README.md:4), which reads as a recorded chain-tested status; no text claims chain-tested maturity is achieved

@@ -1,0 +1,4514 @@
+[
+ {
+  "case": "closed-schema-unknown-top-field",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "closed-schema-unknown-profile-argument",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "closed-schema-short-nonce",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "closed-schema-missing-proof-path-no-keyerror",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "zero-comparison-peers-refuses-chain-unhealthy",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_UNHEALTHY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "all-unhealthy-comparison-peers-refuses-chain-unhealthy",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_UNHEALTHY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-step2-executor-mismatch",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_EXECUTOR_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-step10d-grant-executor-mismatch",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_EXECUTOR_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-missing-grant-in-bundle",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-journal-role-changed-closure",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-journal-seal-spent-closure",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SEAL_SPENT"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-ward-missing-origin-bundle",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "ORIGIN_UNVERIFIED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-ward-bad-origin-bundle",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "ORIGIN_UNVERIFIED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-fw-contract-not-presented",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CONTRACT_NOT_PRESENTED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-fw-contract-id-mismatch",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CONTRACT_ID_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-fw-contract-depth-gt-1",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-fw-contract-missing-seal",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CONTRACT_SEAL_MISSING"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-fw-contract-spent-seal",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SEAL_SPENT"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-contract-grant-window-outside",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-issuance-missing-tx",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-issuance-0x01-wrong-commitment",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-issuance-0x02-missing-batch-proof",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-issuance-wrong-action-byte",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-issuance-unknown-recent-block",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_RECENCY_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-exec-ref-single-use-forbidden",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-exec-ref-missing-holder-name",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-exec-ref-missing-provider-name",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_NOT_FOUND"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-exec-ref-missing-provider-manifest",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "MANIFEST_UNAVAILABLE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-exec-ref-provider-key-mismatch",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_EXECUTOR_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-recipient-name-missing",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_NOT_FOUND"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-recipient-name-missing-request-key",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "MANIFEST_UNAVAILABLE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-executor-unsupported-action",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_ACTION_DENIED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-contract-seal-spent",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SEAL_SPENT"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "branch-inv-recipient-name-no-nostr",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "MANIFEST_UNAVAILABLE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+  "where": "pre_restart_steps[0]",
+  "args_folder": "INBOX",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+  "where": "pre_restart_steps[1]",
+  "args_folder": "INBOX",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+  "where": "post_restart_steps[0]",
+  "args_folder": "INBOX",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "QUOTA_CLOCK_REGRESSION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+  "where": "post_restart_steps[1]",
+  "args_folder": "INBOX",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+  "where": "post_restart_steps[2]",
+  "args_folder": "INBOX",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+  "where": "post_restart_steps[3]",
+  "args_folder": "INBOX",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "accept-restart-recovery-restores-watermarks-and-cached-receipts",
+  "where": "post_restart_steps[4]",
+  "args_folder": "INBOX",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-inv-now-eq-iat-and-settle-eq-0-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-inv-now-eq-exp-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_TIME_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-grant-exact-window-recency-rk-depth-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-grant-recency-a-eq-r-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_RECENCY_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-grant-tip-eq-not-after-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-delegation-exact-ordinal-upper-and-window-bounds-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   },
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-delegation-same-action-wrong-target-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-quota-settle-zero-releases-full-reservation-admit",
+  "where": "pre_restart_steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-quota-settle-zero-releases-full-reservation-admit",
+  "where": "post_restart_steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-delegation-child-not-before-earlier-than-root-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   },
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "bnd-direct-grant-same-executor-name-wrong-key-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_EXECUTOR_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b01-control-owner-mailbox-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b01-foreign-issuer-concrete-executor-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b01-foreign-issuer-executor-ref-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b02-autonomous-issuer-foreign-ward-bundle-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-r1a-two-phase-late-receipt-restart-idempotent-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-r1a-retry-while-unsettled-returns-uncertain",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "UNCERTAIN",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b07-missing-receipt-blob-on-restart-refuses-replay",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-r1a-commit-result-wrong-receipt-key-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b07-nonce-reuse-on-quota-path-refuse",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b07-nonce-reuse-on-quota-path-refuse",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b12-stripped-link-origin-detected-in-history-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "ORIGIN_UNVERIFIED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-r1b-closed-bracket-unified-clock-advances-past-exp-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_TIME_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-inv-chain-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-bnd-inv-iat-eq-now-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-grant-chain-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b02-issuer-origin-binding-name-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "ORIGIN_BINDING_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-bnd-b09-grant-not-after-eq-issuer-expiry-at-issuance-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-bnd-b09-grant-not-after-gt-issuer-expiry-at-issuance-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-b01-concrete-executor-unbound-in-manifest-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-r1a-commit-result-wrong-grant-id-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-bnd-commit-result-actual-eq-reserve-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-bnd-commit-result-actual-gt-reserve-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-step2-inv-time-invalid-precedes-chain-unhealthy-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_TIME_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d7-bnd-step2-inv-iat-eq-now-reaches-chain-unhealthy",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_UNHEALTHY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-r1-2-commit-result-idempotent-same-receipt-zero-writes-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-r1-2-commit-result-conflicting-receipt-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-r1-2-commit-result-receipt-reserved-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-r3-b2-single-use-unified-one-entry-terminal-and-restart-replay",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-1b-state4-emancipated-subject-e2e-grant-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-1b-state4-emancipated-subject-routine-owner-rotation-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-g7-08-concrete-mail-missing-holder-manifest-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-cov-txindex-false-chain-unhealthy",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_UNHEALTHY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-cov-duplicate-opreturn-outputs-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-append-journal-fenced",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-append-journal-lost",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-target-regex-mismatch-unauthorized",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-h6-linkage-same-block-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-h6-linkage-future-block-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-h6-non-linkage-same-block-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-commit-wrong-network",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-commit-wrong-executor",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_EXECUTOR_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-commit-wrong-action",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-commit-wrong-grant-id",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-commit-wrong-settlement-len",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-commit-unknown-settlement-key",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-commit-reserved-mismatch-settled-eq-res",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-commit-actual-usage-mismatch",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-write-race-cas-fenced",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-write-race-cas-lost",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d8-mk-write-race-value-error-wire-size",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d9-m3-single-use-self-contained-restart-commit-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d9-m3-commit-action-mismatch-from-reservation-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d9-m3-single-use-auto-derived-use-txid-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d9-m3-commit-mismatched-grant-id-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+  "where": "steps[2]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+  "where": "steps[3]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h4-auth-before-close-and-policy-scoped-successor-survival",
+  "where": "steps[5]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h4-grant-issuer-lacks-link-grant-role-changed",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-m1-grant-0x0b-exact-hc-live-and-persisted-refuse",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-m1-grant-0x0b-exact-hc-live-and-persisted-refuse",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-m7-mailbox-missing-executor-pin-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l11-single-use-uncertain-then-executed-single-closure",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h8-window-blk-and-sec-golden-bucket-commitments",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h15-mail-read-missing-meta-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "eq": "Invoices"
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h15-mail-read-wrong-folder-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Spam",
+  "folder_preds": [
+   {
+    "eq": "Invoices"
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h15-mail-read-wrong-domain-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "eq": "Invoices"
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h15-mail-read-over-max-bytes-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "eq": "Invoices"
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-h15-mail-read-exact-max-bytes-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "eq": "Invoices"
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-aba-rotation-epoch-and-cause-keyed-role-closures",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-aba-rotation-epoch-and-cause-keyed-role-closures",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-aba-rotation-epoch-and-cause-keyed-role-closures",
+  "where": "steps[2]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-aba-rotation-epoch-and-cause-keyed-role-closures",
+  "where": "steps[4]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-aba-rotation-epoch-and-cause-keyed-role-closures",
+  "where": "steps[5]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-mempool-role-rotation-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-role-change-baseline-at-exact-recent-block",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-role-change-baseline-at-exact-recent-block",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-aba-same-block-restore-exact-rbh-admit",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d10-l1-aba-same-block-restore-exact-rbh-admit",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d11-mut-grant-unresolved-0x13-without-origin-incomplete",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "ORIGIN_STATUS_INCOMPLETE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d12-h1-invocation-after-cancelled-0x13-with-origin-bundle-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d13-m8-role-a-to-b-to-a-plus-0x0b-refuses-cred-issuer-closed",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d13-mk-rebound-pin-missing-bundle-in-oid-map-incomplete",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "ORIGIN_STATUS_INCOMPLETE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d15-hw-grant-recipient-p256-invocation-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d15-hw-grant-recipient-ssh-ed25519-invocation-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d15-hw-grant-recipient-fido2-uv-invocation-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d15-hw-grant-recipient-fido2-uv-unmet-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d15-hw-grant-recipient-group-ed25519-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d15-grant-not-after-unix-before-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d15-grant-not-after-unix-expired-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d16-b09-journal-cross-chain-genesis-mismatch",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d16-h04-rebracket-tip-now-reaches-not-after-unix-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d16-h09-role-key-64hex-to-hashpin-same-policy-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d16-h13-rebracket-clock-watermark-regression-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_CLOCK_ERROR"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d16-h13-rebracket-future-bound-exceeded-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_CLOCK_ERROR"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d16-bnd-rebracket-future-bound-exact-600-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d16-mut-named-recipient-2of2-sig-policy-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d16-bnd-grant-not-after-unix-exact-eq-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-bs1-prevout-witness-pk-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-bs4-orphan-issuance-block-hash-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_DEPTH_INSUFFICIENT"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-h07-mailbox-bindings-missing-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-h07-mailbox-bindings-wrong-registration-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-b11-journal-cross-chain-scope-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-bs2-single-use-named-recipient-retry-cached-receipt",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-quota-debit-zero-bytes-eq-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-commit-result-ambiguous-pipe-collision-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-commit-result-bad-4tuple-key-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-witness-w-empty-inputs-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-witness-w-short-witness-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-witness-w-missing-prev-spk-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-witness-w-non-segwit-v0-spk-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-witness-w-p2wsh-sha256-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-witness-w-bad-der-0x30-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-witness-w-no-sig-in-wit-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-target-auth-exec-ref-label-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-target-auth-missing-mailbox-bindings-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-target-auth-mailbox-origin-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-target-auth-mailbox-entry-missing-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-admit-bundle-manifests-nondict-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_JSON"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-admit-fido2-key-recipient-no-rp-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-admit-fido2-name-recipient-no-rp-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-admit-not-after-unix-exact-eq-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-admit-not-after-unix-minus1-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-where-maxbytes-arg-fails-pred",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-where-maxbytes-arg-lt-actual-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-where-maxbytes-arg-eq-actual-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-where-sender-domain-meta-fail",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-where-nonmeta-arg-pred-fail",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-where-nonmailread-actual-meta-fail",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-admit-nbh-lt-recent-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-admit-nbh-eq-recent-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-iss-anchor-fee-input-same-height-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-mut-iss-anchor-0x02-sibling-linkage-same-h-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-logic-witness-w-p2wpkh-bad-prefix-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-logic-witness-w-p2wsh-bad-prefix-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-logic-0x02-sib-vout0-same-h-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-logic-0x02-sib-missing-seal-same-h-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-logic-0x02-sib-bad-witw-same-h-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-logic-target-auth-wrong-label-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d17-logic-target-auth-wrong-provider-pin-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d18-dec4-witness-w-non-empty-non-01-item-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d18-dec4-missing-funding-prevout-height-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-dec5-0x02-sibling-linkage-prev-height-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-dec8a-recovery-cutoff-iat-below-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-dec8a-recovery-cutoff-iat-exact-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-fix05-p2wsh-dead-op-if-bypass-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-fix05-p2wsh-extra-unused-sig-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-dec10b-boundary-recency-k-432-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-dec10b-boundary-recency-k-433-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_RECENCY_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc1-inv-journal-lag2-lost",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc1-inv-journal-wt-inactive-fenced",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc1-inv-journal-witness-readable-false",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc1-recovery-burns-unsettled-single-use",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc1-recovery-does-not-burn-regular-grant",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc1-inv-unbound-journal-ew-wrong-net",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc1-inv-unbound-journal-ew-wrong-gen",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc2-su-recovery-boundary-eq",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SEAL_SPENT"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc2-frc-non-owner-inert-2step",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc2-frc-non-owner-inert-2step",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc2-frc-baseline-update-2step",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc2-frc-baseline-update-2step",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_ROLE_CHANGED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc2-hist-role-policy-hash-mismatch",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-party-matches-actor-no-role-pol-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-target-auth-self-hosted-no-manifest-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-named-rcpt-1of2-sig-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-named-rcpt-fido2-rpid-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-named-rcpt-fido2-uv-missing-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-admit-bundle-contract-genesis-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-admit-bundle-fw-genesis-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-admit-fido2-key-rpid-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-where-mail-read-message-id-no-meta-admit",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-bgc-role-pin-hash-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-bgc-eref-nonmut-disallowed-action-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_EXECUTOR_REF_FORBIDDEN"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-bgc-eref-provider-label-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-bgc-eref-provider-missing-origin-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "ORIGIN_UNVERIFIED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-ial-missing-prev-tx-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-ial-linkage-after-anchor-height-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-ial-nonlinkage-same-height-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-ial-seal-tx-absent-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-ial-seal-funding-same-height-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-ial-pre-registration-anchor-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-named-rcpt-manifest-rollback-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-admit-missing-leaf-grant-in-bundle-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-inv-closure-fence-0x0b-issuer-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-inv-closure-fence-role-changed-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-inv-closure-fence-ward-guardian-0x0b-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-ward-grant-wrong-guardian-key-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d19-mc6-hist-role-pol-mismatch-signed-old-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d20-fix13-single-use-unsettled-reservation-diff-inv-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_REPLAY"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d20-fix34-seal-tx-same-block-funding-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d20-ward-forbid-09-named-recipient-grantee-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WARD_AUTONOMOUS_FORBIDDEN"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d20-ward-forbid-10-backing-grant-issuer-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WARD_AUTONOMOUS_FORBIDDEN"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d20-ward-forbid-11-backing-grant-executor-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "WARD_AUTONOMOUS_FORBIDDEN"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d21-fix14-awaiting-activation-b2-grant-origin-gate-refuse",
+  "where": "inputs",
+  "args_folder": "Inbox",
+  "meta_folder": null,
+  "folder_preds": [
+   null
+  ],
+  "want": [
+   "REFUSE",
+   "ORIGIN_BINDING_INVALID"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d24-fix14-f40-future-tip-first-sight-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "CHAIN_CLOCK_ERROR"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d24-fix12-f38-mempool-update-0x81-spk-change-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "NAME_OWNER_MISMATCH"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d24-fix12-f42-12b-mail-read-folder-mismatch-refuse",
+  "where": "inputs",
+  "args_folder": "Invoices",
+  "meta_folder": "receipts",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "INVOKE_CONSTRAINT_FAILED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d24-fix12-f42-12d-multicap-quota-backtrack-admit",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   null,
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d24-fix12-f42-12d-multicap-quota-backtrack-admit",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   null,
+   null
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d24-fix12-m11-blocks-window-bucket-rollover-admit",
+  "where": "steps[0]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d24-fix12-m11-blocks-window-bucket-rollover-admit",
+  "where": "steps[1]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ],
+  "discriminating": false
+ },
+ {
+  "case": "d24-fix12-m11-blocks-window-bucket-rollover-admit",
+  "where": "steps[2]",
+  "args_folder": "Invoices",
+  "meta_folder": "Invoices",
+  "folder_preds": [
+   {
+    "in": [
+     "Invoices"
+    ]
+   }
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ],
+  "discriminating": false
+ }
+]

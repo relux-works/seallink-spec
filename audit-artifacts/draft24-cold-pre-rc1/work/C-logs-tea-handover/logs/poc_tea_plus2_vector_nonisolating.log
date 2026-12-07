@@ -1,0 +1,6 @@
+rebuild matches vector (all payload fields but prev_checkpoint_id): True | forged prev_checkpoint_id != sid(cp3): True
+tagged (forged, no proofs)               -> REFUSE CHAIN_FRAME_INVALID
+(a) honest cp4, no proofs                -> REFUSE CHAIN_FRAME_INVALID
+(b) forged cp4 + valid TEA+2 proofs      -> ADMIT None
+(c) honest cp4 + valid proofs            -> ADMIT None
+RESULT: CONFIRMED  the vector refuses only for missing TEA+2 proofs; a forged prev_checkpoint_id at TEA.seq+2 with valid proofs is ADMITTED

@@ -1,0 +1,144 @@
+{
+ "S1": [
+  [
+   "CONFORMANCE.md",
+   87,
+   "`- **Version:** \\`<bare>\\`` with `- **Version:** \\`<RELEAS"
+  ],
+  [
+   "CONFORMANCE.md",
+   88,
+   "`- **Version:** \\`<bare>\\`` -> `- **Version:** \\`<RELEASE_"
+  ],
+  [
+   "CONFORMANCE.md",
+   94,
+   "`- **Version:** \\`0.0.0-example.1\\`\\n` -> normalized UTF-8"
+  ],
+  [
+   "CONFORMANCE.md",
+   97,
+   "`# SealLink Conformance Vector Runner Contract (\\`v0.0.0-example.1\\`)\\n- **Version:** \\`0."
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   22,
+   "`\\\\`, and `\\n` where permitted; canonical de"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   93,
+   "`\\`), NO userinfo (`@`), optional port stri"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   236,
+   "`\\`) on closed `HttpsUri` and `RelayUri` fi"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   237,
+   "`\\`, and any optional `/<path>` MUST have n"
+  ],
+  [
+   "spec/SPEC-03-identity-and-custody.md",
+   168,
+   "`\\`, or embedded `user:pass@` authority cre"
+  ],
+  [
+   "spec/SPEC-03-identity-and-custody.md",
+   178,
+   "`\\`, and non-allowed `http://`: if `service"
+  ],
+  [
+   "spec/SPEC-07-services-and-portability.md",
+   30,
+   "`\\` with `/`, splitting on `/`, rejecting `"
+  ]
+ ],
+ "S2": [],
+ "S3": [
+  [
+   "CONFORMANCE.md",
+   94,
+   "Version:** \\`0.0.0-example.1\\`\\n` -> normalized UTF-8 bytes:"
+  ],
+  [
+   "CONFORMANCE.md",
+   94,
+   "rsion:** \\`<RELEASE_VERSION>\\`\\n` (`sha256 = 0895f8d5024b2c9"
+  ],
+  [
+   "CONFORMANCE.md",
+   97,
+   "ontract (\\`v0.0.0-example.1\\`)\\n- **Version:** \\`0.0.0-examp"
+  ],
+  [
+   "CONFORMANCE.md",
+   97,
+   "Version:** \\`0.0.0-example.1\\`\\n` -> normalized UTF-8 bytes:"
+  ],
+  [
+   "CONFORMANCE.md",
+   97,
+   "r Contract (\\`<RELEASE_TAG>\\`)\\n- **Version:** \\`<RELEASE_VE"
+  ],
+  [
+   "CONFORMANCE.md",
+   97,
+   "rsion:** \\`<RELEASE_VERSION>\\`\\n` (`sha256 = d9c2c21401c5406"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   193,
+   "apability list of length $|C| \\le 64$ against a parent templ"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   193,
+   " template list of length $|P| \\le 64$ with at most $|W| \\le "
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   193,
+   "|P| \\le 64$ with at most $|W| \\le 32$ `where` keys runs in $"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   193,
+   "$ `where` keys runs in $O(|C| \\cdot |P| \\cdot |W| \\cdot |op|"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   193,
+   "keys runs in $O(|C| \\cdot |P| \\cdot |W| \\cdot |op|)$ bounded"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   193,
+   "in $O(|C| \\cdot |P| \\cdot |W| \\cdot |op|)$ bounded determini"
+  ],
+  [
+   "spec/SPEC-03-identity-and-custody.md",
+   71,
+   "construction computed in $O(N \\cdot D)$ time:"
+  ],
+  [
+   "spec/SPEC-05-contracts-and-credentials.md",
+   161,
+   "ratively bottom-up ONCE in $O(\\text{hops})$ (zero recursion)"
+  ]
+ ],
+ "S4": [
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   35,
+   "^(0|[1-9][0-9]{0,19})$"
+  ],
+  [
+   "spec/SPEC-01-wire-and-crypto.md",
+   47,
+   "H_tag(tag, msg) = SHA256(SHA256(tag) || SHA256(tag) || msg)"
+  ]
+ ]
+}

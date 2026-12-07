@@ -1,0 +1,18 @@
+competing confirmed spend                            I1   detected
+spent_by_txid points at a non-spender                I2   detected
+name vout is an OP_RETURN                            I3   detected
+parent above spender                                 I4   detected
+self-funded FU with different NAME_NEW trailing SPK  I5   detected
+bare opreturn_hex on positive                        I6   detected
+block above tip                                      I8   detected
+confirmed tx on non-active block                     I8   detected
+bracket start != end                                 I9   detected
+SLNK output without value_sat                        I10  detected
+lineage sighash 0x81 vs witness 0x01                 I11  detected
+expired flag without expiry                          I12  detected
+MTP above tip MTP / per-height conflict              I13  detected
+positive in IBD                                      I14  detected
+absent_txid that exists                              I15  detected
+contract seal MTP after assent issued_at             I7   detected
+baseline clean: True; I7 host: bnd-grant-exact-window-recency-rk-depth-admit
+RESULT: NOT-CONFIRMED checker detects all 16 injected defects (one per invariant I1-I15) and the baseline is clean

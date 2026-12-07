@@ -1,0 +1,1574 @@
+[
+ {
+  "case": "mail-send-under-mail-read-executor-ref-returns-invoke-action-denied",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "OMIT_raw_body_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_ACTION_DENIED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "INVOKE_ACTION_DENIED"
+ },
+ {
+  "case": "accept-sibling-rows-isolated-accounting-and-replay",
+  "runner": "sibling_rows_replay",
+  "where": "steps[0]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "accept-sibling-rows-isolated-accounting-and-replay",
+  "runner": "sibling_rows_replay",
+  "where": "steps[1]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "accept-sibling-rows-isolated-accounting-and-replay",
+  "runner": "sibling_rows_replay",
+  "where": "steps[2]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "accept-sibling-rows-isolated-accounting-and-replay",
+  "runner": "sibling_rows_replay",
+  "where": "steps[3]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "branch-inv-journal-row-stopped-closure",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_ROW_STOPPED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_ROW_STOPPED"
+ },
+ {
+  "case": "branch-delegation-wrong_parent",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_NOT_DELEGABLE",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_NOT_DELEGABLE"
+ },
+ {
+  "case": "branch-delegation-r85",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "branch-delegation-r86",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_ROW_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_ROW_INVALID"
+ },
+ {
+  "case": "branch-delegation-ord_oor",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_ROW_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_ROW_INVALID"
+ },
+ {
+  "case": "branch-delegation-win_wide",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "branch-delegation-win_only",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WIRE_MEMBER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WIRE_MEMBER"
+ },
+ {
+  "case": "branch-delegation-p2wpkh_cseal",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "branch-delegation-su_cseal",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "branch-agm-wrong-ward-target",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/guardian-message",
+  "status": [
+   "OMIT_raw_message_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_TARGET_UNAUTHORIZED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_TARGET_UNAUTHORIZED"
+ },
+ {
+  "case": "branch-agm-wrong-args-revision",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/guardian-message",
+  "status": [
+   "OMIT_raw_message_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GUARDIAN_QUORUM_UNMET",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GUARDIAN_QUORUM_UNMET"
+ },
+ {
+  "case": "branch-agm-raw-message-hash-mismatch",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/guardian-message",
+  "status": [
+   "MISMATCH_raw_message_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "INVOKE_CONSTRAINT_FAILED"
+ },
+ {
+  "case": "bnd-window-only-forbidden-on-require-seal-action-even-when-allowed",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "OMIT_raw_body_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_SEAL_REQUIRED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_SEAL_REQUIRED"
+ },
+ {
+  "case": "accept-restart-recovery-quota-free-guardian-message-receipt",
+  "runner": "restart_recovery",
+  "where": "pre_restart_steps[0]",
+  "action": "agent/guardian-message",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "accept-restart-recovery-quota-free-guardian-message-receipt",
+  "runner": "restart_recovery",
+  "where": "post_restart_steps[0]",
+  "action": "agent/guardian-message",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d7-b01-foreign-station-host-target-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_TARGET_UNAUTHORIZED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_TARGET_UNAUTHORIZED"
+ },
+ {
+  "case": "d7-b03-ward-plain-grant-no-guardian-context-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/guardian-message",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WARD_AUTONOMOUS_FORBIDDEN",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WARD_AUTONOMOUS_FORBIDDEN"
+ },
+ {
+  "case": "d7-b03-guardians-of-ward-x-into-pinned-ward-y-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/guardian-message",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_TARGET_UNAUTHORIZED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_TARGET_UNAUTHORIZED"
+ },
+ {
+  "case": "d7-b04-valid-notary-act-child-within-parent-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d7-b04-required-act-junk-object-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "NOTARY_REQUIRED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "NOTARY_REQUIRED"
+ },
+ {
+  "case": "d7-b04-required-act-string-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "NOTARY_REQUIRED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "NOTARY_REQUIRED"
+ },
+ {
+  "case": "d7-b04-required-act-wrong-child-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "NOTARY_REQUIRED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "NOTARY_REQUIRED"
+ },
+ {
+  "case": "d7-b04-revoked-notary-act-0x05-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "CRED_REVOKED_FOR_CAUSE",
+  "case_verdict": "REFUSE",
+  "case_refusal": "CRED_REVOKED_FOR_CAUSE"
+ },
+ {
+  "case": "d7-b06-exact-key-mismatch-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d7-b06-member-class-valid-members-list-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d7-b06-member-class-absent-member-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d7-b08-quota-consuming-action-missing-required-quota-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d7-r3b1-merkle-batch-0x02-forbidden-on-child-grant-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "CHAIN_FRAME_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "CHAIN_FRAME_INVALID"
+ },
+ {
+  "case": "d7-root-grant-missing-issuer-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_NOT_DELEGABLE",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_NOT_DELEGABLE"
+ },
+ {
+  "case": "d7-bnd-delegation-row-created-eq-recent-block-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d7-bnd-delegation-row-created-after-recent-block-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_ROW_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_ROW_INVALID"
+ },
+ {
+  "case": "d7-b04-required-act-missing-notary-act-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "NOTARY_REQUIRED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "NOTARY_REQUIRED"
+ },
+ {
+  "case": "d7-b03-guardian-msg-missing-pinned-ward-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/guardian-message",
+  "status": [
+   "OMIT_raw_message_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "ORIGIN_UNVERIFIED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "ORIGIN_UNVERIFIED"
+ },
+ {
+  "case": "d7-b03-guardian-msg-autonomous-issuer-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/guardian-message",
+  "status": [
+   "OMIT_raw_message_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WARD_AUTONOMOUS_FORBIDDEN",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WARD_AUTONOMOUS_FORBIDDEN"
+ },
+ {
+  "case": "d7-b03-guardian-msg-args-origin-mismatch-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/guardian-message",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "INVOKE_CONSTRAINT_FAILED"
+ },
+ {
+  "case": "d8-m3-missing-stop-coin-tx-fails-closed-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SEAL_UNAVAILABLE",
+  "case_verdict": "REFUSE",
+  "case_refusal": "SEAL_UNAVAILABLE"
+ },
+ {
+  "case": "d8-r3-b1-child-0x01-missing-seal-linkage-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "CHAIN_TX_CONSTRUCTION",
+  "case_verdict": "REFUSE",
+  "case_refusal": "CHAIN_TX_CONSTRUCTION"
+ },
+ {
+  "case": "d8-mk-2a-bearer-session-depth2-parent-boundaries",
+  "runner": "session_lifecycle",
+  "where": "steps[1]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d8-mk-2a-bearer-session-depth2-parent-boundaries",
+  "runner": "session_lifecycle",
+  "where": "steps[2]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d8-mk-2a-bearer-session-parent-na-exact-boundary",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "SESSION_INVALID"
+ },
+ {
+  "case": "d9-b2-crossed-order-settlements-golden-order-admit",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d9-b2-uncertain-idempotent-retry-conflict-and-reconcile",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d9-b2-uncertain-refund-forbidden-refuse",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WIRE_MEMBER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WIRE_MEMBER"
+ },
+ {
+  "case": "d9-b4-session-use-32-quotas-96-debits-admit",
+  "runner": "session_lifecycle",
+  "where": "steps[1]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d9-b4-session-use-32-quotas-96-debits-admit",
+  "runner": "session_lifecycle",
+  "where": "steps[3]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d9-m7-bearer-session-depth2-missing-parent-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[1]",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d10-b2-bearer-depth2-stop-coin-spent-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[1]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d10-b2-bearer-depth2-stop-coin-spent-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[2]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d10-m2-mixed-defect-receipt-overrun-beats-wire-member",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d10-l12-extra-actual-quota-usage-key-wire-member",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WIRE_MEMBER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WIRE_MEMBER"
+ },
+ {
+  "case": "d10-l12-own-vs-row-different-settled-wire-member",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WIRE_MEMBER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WIRE_MEMBER"
+ },
+ {
+  "case": "d10-m5-settlement-recorded-at-equals-receipt-recorded-at",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d10-m4-uncertain-admit-replay-returns-uncertain-then-reconciles",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d13-h8-delegation-missing-row-cre-tx-fail-closed",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_ROW_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_ROW_INVALID"
+ },
+ {
+  "case": "d13-mk-bearer-session-executor-mismatch-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "mail/send",
+  "status": [
+   "OMIT_raw_body_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_EXECUTOR_MISMATCH",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_EXECUTOR_MISMATCH"
+ },
+ {
+  "case": "d13-mk-bearer-session-missing-required-quota-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "mail/send",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d15-child-not-after-unix-equal-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d15-child-not-after-unix-wider-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d15-child-not-after-unix-omitted-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d15-session-use-parent-not-after-unix-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[1]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d15-session-use-parent-not-after-unix-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[2]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d15-bearer-session-parent-not-after-unix-exact-boundary",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "SESSION_INVALID"
+ },
+ {
+  "case": "d16-q8-child-min-presence-wider-than-parent-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d16-q8-child-min-depth-lower-than-parent-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d16-h10-seallink-cost-uses-max-cost-not-max-tokens-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d16-h10-seallink-cost-missing-max-cost-fail-closed-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d16-mut-quota-tokens-missing-max-tokens-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d16-mut-quota-coins-missing-amount-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d16-bnd-d2-exact-name-min-presence-equal-up-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d17-l322-mail-send-underdeclared-size-bytes-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d17-mut-admit-depth2-parent-template-missing-req-quota-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d17-mut-delegation-child-wider-not-after-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d17-mut-bearer-session-depth2-parent-missing-req-quota-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d17-logic-delegation-child-drops-quota-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d17-logic-delegation-member-class-mode-key-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d17-logic-delegation-member-class-weak-presence-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d19-mc6-bgc-depth2-root-no-delegate-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_NOT_DELEGABLE",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_NOT_DELEGABLE"
+ },
+ {
+  "case": "d19-mc6-bgc-child-bad-delegate-sig-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WIRE_SIGNATURE",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WIRE_SIGNATURE"
+ },
+ {
+  "case": "d19-mc6-bgc-child-drops-contract-id-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d19-mc6-bgc-child-executor-ne-template-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d19-mc6-commit-settlement-count-mismatch-refuse",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WIRE_MEMBER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WIRE_MEMBER"
+ },
+ {
+  "case": "d19-mc6-commit-unparseable-actual-quota-key-refuse",
+  "runner": "commit_edge",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "WIRE_MEMBER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "WIRE_MEMBER"
+ },
+ {
+  "case": "d19-mc6-bs-parent-grant-id-mismatch-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "SESSION_INVALID"
+ },
+ {
+  "case": "d19-mc6-bs-parent-genesis-mismatch-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "SESSION_INVALID"
+ },
+ {
+  "case": "d19-mc6-bs-parent-nah-exact-eq-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "SESSION_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "SESSION_INVALID"
+ },
+ {
+  "case": "d19-mc6-bs-missing-required-session-quota-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "mail/send",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "QUOTA_EXCEEDED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "QUOTA_EXCEEDED"
+ },
+ {
+  "case": "d19-mc6-bs-depth1-r85-pool-exceeds-cap-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d19-mc6-bs-depth2-parent-r85-pool-exceeds-cap-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d19-mc6-inv-closure-fence-depth2-row-stopped-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "JOURNAL_FENCED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "JOURNAL_FENCED"
+ },
+ {
+  "case": "d20-fix23-mail-send-raw-body-hex-match-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d20-fix23-mail-send-raw-body-hex-mismatch-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "MISMATCH_raw_body_hex",
+   "SIZE_MISMATCH"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "INVOKE_CONSTRAINT_FAILED"
+ },
+ {
+  "case": "d20-fix23-agent-brief-raw-brief-hex-match-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/brief",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d20-fix23-agent-brief-raw-brief-hex-mismatch-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/brief",
+  "status": [
+   "MISMATCH_raw_brief_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "INVOKE_CONSTRAINT_FAILED"
+ },
+ {
+  "case": "d20-fix20-window-only-positive-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/brief",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d20-s5-delegation-eq-narrowing-eq-diff-str-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d20-s5-delegation-eq-narrowing-eq-str-vs-bool-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d20-fix23-risk-class2-agent-brief-4000s-tip-age-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/brief",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d20-fix23-risk-class1-mail-send-4000s-tip-age-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "mail/send",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "CHAIN_TIP_STALE",
+  "case_verdict": "REFUSE",
+  "case_refusal": "CHAIN_TIP_STALE"
+ },
+ {
+  "case": "d21-fix24-bearer-raw-body-digest-mismatch-refuse",
+  "runner": "bearer_session",
+  "where": "inputs",
+  "action": "mail/send",
+  "status": [
+   "MISMATCH_raw_body_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "INVOKE_CONSTRAINT_FAILED"
+ },
+ {
+  "case": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[1]",
+  "action": "agent/brief",
+  "status": [
+   "MISMATCH_raw_brief_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[2]",
+  "action": "agent/tool",
+  "status": [
+   "MISMATCH_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[3]",
+  "action": "agent/tool",
+  "status": [
+   "MISMATCH_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[4]",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d24-fix01-agent-tool-omit-raw-input-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "INVOKE_CONSTRAINT_FAILED"
+ },
+ {
+  "case": "d24-fix01-agent-tool-omit-resource-path-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "INVOKE_CONSTRAINT_FAILED"
+ },
+ {
+  "case": "d24-fix01-agent-tool-no-resource-path-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d24-fix01-bearer-agent-tool-omit-raw-input-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[1]",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d24-fix01-bearer-agent-tool-omit-resource-path-refuse",
+  "runner": "session_lifecycle",
+  "where": "steps[1]",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "INVOKE_CONSTRAINT_FAILED",
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d24-fix11-f25-depth2-root-first-contract-anchor-admit",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "ADMIT",
+  "want_refusal": null,
+  "case_verdict": "ADMIT",
+  "case_refusal": null
+ },
+ {
+  "case": "d24-fix12-f27-child-widening-omit-where-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/tool",
+  "status": [
+   "OMIT_raw_input_hex",
+   "OMIT_executed_resource_path"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_CHILD_WIDER",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_CHILD_WIDER"
+ },
+ {
+  "case": "d24-fix12-f34-window-only-nbh-gt-k-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/brief",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "CHAIN_RECENCY_INVALID",
+  "case_verdict": "REFUSE",
+  "case_refusal": "CHAIN_RECENCY_INVALID"
+ },
+ {
+  "case": "d24-fix12-f34-window-only-nah-gt-expiry-refuse",
+  "runner": "invocation",
+  "where": "inputs.invocation",
+  "action": "agent/brief",
+  "status": [
+   "OK"
+  ],
+  "want_verdict": "REFUSE",
+  "want_refusal": "GRANT_WINDOW_CLOSED",
+  "case_verdict": "REFUSE",
+  "case_refusal": "GRANT_WINDOW_CLOSED"
+ }
+]

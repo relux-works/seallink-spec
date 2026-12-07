@@ -1,0 +1,7 @@
+same    transport=ssh     endpoint=ssh://example.org:22                     reference=('ADMIT', None) text-literal=('ADMIT', None)
+DIVERGE transport=ssh     endpoint=ssh://git@example.org/repo               reference=('REFUSE', 'WIRE_STRING') text-literal=('ADMIT', None)
+DIVERGE transport=matrix  endpoint=https://matrix.example.org/_matrix#x     reference=('REFUSE', 'WIRE_STRING') text-literal=('ADMIT', None)
+DIVERGE transport=matrix  endpoint=https://matrix.example.org/a{b}          reference=('REFUSE', 'WIRE_STRING') text-literal=('ADMIT', None)
+same    transport=matrix  endpoint=HTTPS://matrix.example.org/a{b}          reference=('ADMIT', None) text-literal=('ADMIT', None)
+same    transport=ssh     endpoint=ssh://10.0.0.5:22                        reference=('REFUSE', 'WIRE_STRING') text-literal=('REFUSE', 'WIRE_STRING')
+RESULT: CONFIRMED -- 3 transport endpoints refused by the reference under rules the text does not state (incl. honest ssh://git@host); outcome depends on scheme case

@@ -1,0 +1,51 @@
+card.schema.json                         name                                   #/properties/name                                                                          a/../b a/./b x/..
+card.schema.json                         label                                  #/properties/links/items/properties/label                                                  dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+common.schema.json                       key                                    #/$defs/DeviceKeyCore/properties/key                                                       dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+common.schema.json                       name                                   #/$defs/NamePin/properties/name                                                            a/../b a/./b x/..
+common.schema.json                       guardian_name                          #/$defs/GuardianApproval/properties/guardian_name                                          a/../b a/./b x/..
+common.schema.json                       ward_name                              #/$defs/GuardianContext/properties/ward_name                                               a/../b a/./b x/..
+common.schema.json                       prefix                                 #/$defs/ConstraintPredicate/oneOf/3/properties/prefix                                      dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+common.schema.json                       resource                               #/$defs/Quota/properties/resource                                                          dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+common.schema.json                       action                                 #/$defs/Capability/properties/action                                                       a/../b a/./b ../x x/..
+common.schema.json                       target                                 #/$defs/Capability/properties/target                                                       dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+contract.schema.json                     profile                                #/$defs/Contract/properties/profile                                                        dot dotdot a/../b a/./b ../x x/..
+contract.schema.json                     party_name                             #/$defs/AssentPayload/properties/party_name                                                a/../b a/./b x/..
+credential.schema.json                   credential_kind                        #/$defs/Credential/properties/payload/properties/credential_kind                           dot dotdot a/../b a/./b ../x x/..
+credential.schema.json                   claim_id                               #/$defs/NotaryAct/properties/payload/properties/details/oneOf/4/properties/claims/items/pr a/../b a/./b ../x x/..
+grant.schema.json                        name                                   #/$defs/GrantIssuer/properties/name                                                        a/../b a/./b x/..
+grant.schema.json                        notary_name                            #/$defs/GrantPayload/properties/delegate/properties/groups/items/properties/template/prope a/../b a/./b x/..
+guardian.schema.json                     name                                   #/$defs/NameBinding/oneOf/0/properties/name                                                a/../b a/./b x/..
+invocation.schema.json                   action                                 #/$defs/Invocation/properties/payload/properties/action                                    a/../b a/./b ../x x/..
+invocation.schema.json                   target                                 #/$defs/Invocation/properties/payload/properties/target                                    dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   name                                   #/$defs/Invocation/properties/payload/properties/executor/properties/name                  a/../b a/./b x/..
+invocation.schema.json                   executor_name                          #/$defs/Receipt/properties/payload/properties/executor_name                                a/../b a/./b x/..
+invocation.schema.json                   resource                               #/$defs/Receipt/properties/payload/properties/settlements/items/properties/resource        dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   service_id                             #/$defs/AuthChallenge/properties/payload/properties/service_id                             dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   auth_pubkey                            #/$defs/AuthChallenge/properties/payload/properties/auth_pubkey                            dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   account_id                             #/$defs/AuthUpgrade/properties/payload/properties/account_id                               dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   target_executor                        #/$defs/OwnerCommand/properties/payload/oneOf/0/properties/target_executor                 dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   run_id                                 #/$defs/OwnerCommand/properties/payload/oneOf/0/properties/arguments/properties/run_id     dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   target_id                              #/$defs/OwnerCommand/properties/payload/oneOf/3/properties/arguments/properties/target_id  dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   recipient_name                         #/$defs/OwnerCommand/properties/payload/oneOf/4/properties/arguments/properties/recipient_ a/../b a/./b x/..
+invocation.schema.json                   holder_name                            #/$defs/JournalEntry/oneOf/7/properties/body/properties/holder_name                        a/../b a/./b x/..
+invocation.schema.json                   source_name                            #/$defs/JournalEntry/oneOf/7/properties/body/properties/source_name                        a/../b a/./b x/..
+invocation.schema.json                   issuer_name                            #/$defs/JournalEntry/oneOf/10/properties/body/properties/issuer_name                       a/../b a/./b x/..
+invocation.schema.json                   statement_kind                         #/$defs/JournalEntry/oneOf/11/properties/body/properties/statement_kind                    dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   scope_key                              #/$defs/JournalEntry/oneOf/11/properties/body/properties/scope_key                         dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+invocation.schema.json                   path                                   #/$defs/MigrationInventory/properties/items/items/properties/path                          dot a/./b pct backslash ntfs
+log.schema.json                          issuer_name                            #/$defs/TrustedEpochAnchor/properties/issuer_name                                          a/../b a/./b x/..
+manifest.schema.json                     label                                  #/$defs/AuthEntry/properties/label                                                         dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+manifest.schema.json                     name                                   #/$defs/MemberEntry/properties/name                                                        a/../b a/./b x/..
+manifest.schema.json                     host_id                                #/$defs/Statement/oneOf/0/properties/payload/oneOf/0/properties/subject/properties/host_id dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+manifest.schema.json                     section                                #/$defs/Statement/oneOf/0/properties/payload/oneOf/0/properties/subject/properties/section dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+origin.schema.json                       intended_name                          #/properties/payload/properties/claims/properties/intended_name                            a/../b a/./b x/..
+profile-agent.schema.json                subject_ward_name                      #/$defs/AuthorityFrame/properties/subject_ward_name                                        a/../b a/./b x/..
+profile-agent.schema.json                task_id                                #/$defs/AgentBriefArgs/properties/task_id                                                  dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+profile-agent.schema.json                tool_name                              #/$defs/AgentToolArgs/properties/tool_name                                                 dot dotdot
+profile-agent.schema.json                tool_name                              #/$defs/AgentToolResult/properties/tool_name                                               dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+profile-artifact.schema.json             name                                   #/$defs/NameHistoryCursor/properties/name                                                  a/../b a/./b x/..
+profile-mail.schema.json                 folder                                 #/$defs/MailListArgs/properties/folder                                                     dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+profile-mail.schema.json                 message_id                             #/$defs/MailListResult/properties/messages/items/properties/message_id                     dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+chainview.schema.json                    id                                     #/$defs/ChainViewComparisonPeer/oneOf/0/properties/id                                      dot dotdot a/../b a/./b ../x x/.. pct backslash ntfs
+
+ReleaseRecord.product_id probes (accepted): ['org.example/app', 'a..b/c', 'a/.x']

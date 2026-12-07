@@ -1,0 +1,8 @@
+Part1(a) tip=748810 mempool T_resign: err=None, slot1=halted, closures=1, obs_h=[748810]
+Part1(b) tip=748811 T_resign confirmed at 748811 (Python L8227): Stateful_S=vacant, Cold_C=vacant
+Part1(c) Clean-room SPEC-04:157 divergence on same straddle: Stateful_S=contested_burned vs Cold_C=vacant (Python=vacant)
+Part1(d) NEG_CTRL evicted at tip=748811: S(obs=748810<=eff_h)=contested_burned vs S_late(obs=748811>eff_h)=halted
+Part2 NEG_CTRL (no resign in window): err=None, rev=2, slot1=active
+Part2 DIVERGENCE (Mallory resigns at 748805 in [748800,748810]): err=None, rev=2, slot1=contested_burned
+Part2 RECOVERY (Corrective Rev 3 new_vacant): err=None, rev=3, slot1=vacant
+PASS: poc_37_guardian_straddle_and_resign_spec_gap

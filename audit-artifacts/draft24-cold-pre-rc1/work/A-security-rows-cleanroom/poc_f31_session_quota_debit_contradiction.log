@@ -1,0 +1,14 @@
+SPEC-06:195 (draft.24) contains F-31 clause: True
+SPEC-06:195 (draft.23) contains F-31 clause: False
+  d24 quote: "...plus `session` whenever mirrored in `session.quotas` **AND any additional applicable `session.quotas` entry matching `target` (or non-target-scoped cost/token/byte/duration resource) even when the matched capability itself declares no quotas (`D24-FIX-12` / `F-31`)**..."
+case d10-m10: session.quotas = [('seallink/count', 'mailbox:id/alice:work', 'reads', 'term'), ('seallink/count', 'mailbox:id/alice:work', 'lists', 'term')]
+  bearer use step 1: mail/read mailbox:id/alice:work | matched capability quota keys = [('seallink/count', 'mailbox:id/alice:work', 'reads', 'term')]
+  d23 rule (mirrored only) debits session keys: [('seallink/count', 'mailbox:id/alice:work', 'reads', 'term')]
+  d24 literal rule debits session keys        : [('seallink/count', 'mailbox:id/alice:work', 'reads', 'term'), ('seallink/count', 'mailbox:id/alice:work', 'lists', 'term')]
+  vector check_balances (scope kind, qkey) -> expected: {('session', ('seallink/count', 'mailbox:id/alice:work', 'reads', 'term')): 1, ('own', ('seallink/count', 'mailbox:id/alice:work', 'reads', 'term')): 1, ('session', ('seallink/count', 'mailbox:id/alice:work', 'lists', 'term')): 0, ('own', ('seallink/count', 'mailbox:id/alice:work', 'lists', 'term')): 0} | expect_debit_count = 2
+  keys the d24 literal rule debits (+1) but the vector pins at: [(('seallink/count', 'mailbox:id/alice:work', 'lists', 'term'), 0)]
+  predicted reservation lines: d23 = 2 | d24 literal = 3
+F-31 vector: session quota keys mirrored by the matched capability: True -> the d23 "mirrored" rule already refuses use 2 (non-discriminating)
+session_lifecycle bearer uses whose matched capability declares NO quotas while an applicable session quota exists: 0
+canonical NDJSON (diagnostic only) line 932 {"id":"d10-m10-bearer-multi-cap-debits-only-matched-cap-admit","ok":true,"refusal_code":"","suite":"security-conformance.json","verdict":"ADMIT"}
+RESULT: CONFIRMED - d24 SPEC-06:195 literal debit rule predicts session "lists" balance 1 (3 lines) where unchanged row 932 pins 0 (2 lines); F-31 no-quota-capability case has 0 vectors

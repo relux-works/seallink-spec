@@ -1,0 +1,70 @@
+--- release.yml job `rc1_gate`: 6 steps up to the gate verdict
+OK      release.yml:18 'Checkout repository' python invocations use -I and no tag-tree script :: uses actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+OK      release.yml:18 checkout pinned by SHA, persist-credentials: false, no submodules/lfs :: fetch-depth: 0 persist-credentials: false 
+EXPOSED release.yml:18 checkout uses fetch-depth: 0 -> actions/checkout fetches +refs/tags/*:refs/tags/* (every tag, any name) :: fetch-depth: 0 persist-credentials: false 
+OK      release.yml:18 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:24 'Stage trusted gate/linter scripts, signers, and hash-pinned deps strictly from origin/main (D23-FIX-18)' python invocations use -I and no tag-tree script :: shell/git only
+OK      release.yml:24 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:34 'Verify release tag signature, origin/main ancestry, and Tag<->Schema equality' python invocations use -I and no tag-tree script :: python3 -I - "${TAG}" "${BARE_VER}" <<'PY'
+OK      release.yml:34 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:92 'Set up Python' python invocations use -I and no tag-tree script :: uses actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+OK      release.yml:92 setup-python pinned by SHA, python-version given, no cache/python-version-file :: python-version: "3.12" 
+OK      release.yml:92 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:97 'Install hash-pinned JSON Schema validator strictly from origin/main' python invocations use -I and no tag-tree script :: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+OK      release.yml:97 pip installs --require-hashes from ${RUNNER_TEMP} (origin/main) requirements :: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+OK      release.yml:97 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:100 'Emit canonical Python NDJSON and enforce RC1/Final gate strictly via origin/main tools (zero tag code execution, D23-FIX-18)' python invocations use -I and no tag-tree script :: python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"; python3 -I "${RUNNER_TEMP}/
+OK      release.yml:100 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml: staged from origin/main: speclint.py verify_rc1_gate.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py
+OK      release.yml: gate step speclint = trusted copy with SEALLINK_ROOT=$PWD
+OK      release.yml: non-draft branch passes origin/main implementer-signers + ALLOWED_SIGNERS + --require-explicit-signers
+OK      release.yml: final tags: RC selected via trusted `verify_rc1_gate.py --select-rc-tag`, `git tag -v`, embedded-name + ancestry checks, --promoted-from + --promoted-from-tag
+OK      release.yml: RC selection no longer uses git version sort (draft.23 M-25)
+OK      release.yml: empty RC selection exits 1 explicitly
+OK      release.yml: unified draft regex
+OK      release.yml: tag signature vs origin/main ALLOWED_SIGNERS + embedded name + ancestry before checkout
+EXPOSED release.yml: trust-root reads use the SHORT ref `origin/main` (6 git commands); a tag named `origin/main` (refs/tags/origin/main) wins over refs/remotes/origin/main in git's rev-parse order :: 29: git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}" | 31: git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS" | 32: git show origin/main:tools/requirements-ci.txt > "${RUNNER_TEMP}/requirements-ci.txt" | 53: if ! git merge-base --is-ancestor "${TAG_COMMIT}" origin/main; then | 109: git show origin/main:conformance/implementer-signers > "${RUNNER_TEMP}/implementer-signers" | 125: if ! git merge-base --is-ancestor "${RC_COMMIT}" origin/main; then
+EXPOSED release.yml: no step rejects or pins a ref shadowing origin/main (no `refs/remotes/origin/main`, no ls-remote check, no ambiguity check)
+--- deploy-site.yml job `build`: 6 steps up to the gate verdict
+OK      deploy-site.yml:42 'Checkout repository' python invocations use -I and no tag-tree script :: uses actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+OK      deploy-site.yml:42 checkout pinned by SHA, persist-credentials: false, no submodules/lfs :: fetch-depth: 0 persist-credentials: false 
+EXPOSED deploy-site.yml:42 checkout uses fetch-depth: 0 -> actions/checkout fetches +refs/tags/*:refs/tags/* (every tag, any name) :: fetch-depth: 0 persist-credentials: false 
+OK      deploy-site.yml:42 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:48 'Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pinned deps strictly from origin/main' python invocations use -I and no tag-tree script :: shell/git only
+OK      deploy-site.yml:48 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:58 'Resolve and cryptographically verify immutable release tag' python invocations use -I and no tag-tree script :: python3 -I - "${TAG}" "${BARE_VER}" <<'PY'
+OK      deploy-site.yml:58 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:136 'Set up Python' python invocations use -I and no tag-tree script :: uses actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+OK      deploy-site.yml:136 setup-python pinned by SHA, python-version given, no cache/python-version-file :: python-version: "3.12" 
+OK      deploy-site.yml:136 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:141 'Install hash-pinned JSON Schema validator' python invocations use -I and no tag-tree script :: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+OK      deploy-site.yml:141 pip installs --require-hashes from ${RUNNER_TEMP} (origin/main) requirements :: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+OK      deploy-site.yml:141 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:144 'Validate tagged specification using origin/main speclint & unified verify_rc1_gate.py (complete tag isolation, D23-FIX-18)' python invocations use -I and no tag-tree script :: python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson"; python3 -I "${RUNNER_TEMP}/t
+OK      deploy-site.yml:144 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml: staged from origin/main: speclint.py verify_rc1_gate.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py
+OK      deploy-site.yml: gate step speclint = trusted copy with SEALLINK_ROOT=$PWD
+OK      deploy-site.yml: non-draft branch passes origin/main implementer-signers + ALLOWED_SIGNERS + --require-explicit-signers
+OK      deploy-site.yml: final tags: RC selected via trusted `verify_rc1_gate.py --select-rc-tag`, `git tag -v`, embedded-name + ancestry checks, --promoted-from + --promoted-from-tag
+OK      deploy-site.yml: RC selection no longer uses git version sort (draft.23 M-25)
+OK      deploy-site.yml: empty RC selection exits 1 explicitly
+OK      deploy-site.yml: unified draft regex
+OK      deploy-site.yml: tag signature vs origin/main ALLOWED_SIGNERS + embedded name + ancestry before checkout
+EXPOSED deploy-site.yml: trust-root reads use the SHORT ref `origin/main` (6 git commands); a tag named `origin/main` (refs/tags/origin/main) wins over refs/remotes/origin/main in git's rev-parse order :: 53: git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}" | 55: git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS" | 56: git show origin/main:tools/requirements-ci.txt > "${RUNNER_TEMP}/requirements-ci.txt" | 96: if ! git merge-base --is-ancestor "${TAG_COMMIT}" origin/main; then | 150: git show origin/main:conformance/implementer-signers > "${RUNNER_TEMP}/implementer-signers" | 166: if ! git merge-base --is-ancestor "${RC_COMMIT}" origin/main; then
+EXPOSED deploy-site.yml: no step rejects or pins a ref shadowing origin/main (no `refs/remotes/origin/main`, no ls-remote check, no ambiguity check)
+OK      release.yml: lint/mutation/publish need rc1_gate; deploy_site needs [rc1_gate, lint, publish]
+OK      release.yml: lint, mutation_audit, vectors_only_mutation_audit, vectors_only_aggregate all need rc1_gate
+OK      release.yml deploy_site: `secrets: inherit`
+OK      release.yml: tag code (tools/*.py) runs only in post-gate jobs (lint/mutation/publish)
+OK      release.yml: all post-gate checkouts pin ref: needs.rc1_gate.outputs.tag_commit with persist-credentials: false
+OK      release.yml: top-level permissions contents: read; only publish has contents: write
+OK      all `uses:` actions pinned by 40-hex SHA (release/deploy-site/ci) :: ./.github/workflows/deploy-site.yml, actions/checkout, actions/download-artifact, actions/setup-python, actions/upload-artifact, cloudflare/wrangler-action
+OK      job name 'Portable Verifier Aggregate Floor Gate' in ci.yml and release.yml
+OK      deploy-site.yml deploy job: secrets only in `deploy` (environment: production), build job has none
+OK      deploy-site.yml deploy: needs [build] and only downloads the artifact + wrangler (no checkout, no tag code)
+OK      deploy-site.yml: staged builder scripts (build_site.py, build_bundle.py) come from origin/main
+OK      deploy-site.yml: workflow_dispatch has only an optional `version` input (no tag_commit pin on dispatch)
+OK      ci.yml never invokes the non-draft gate path (only --self-test)
+EXPOSED deploy-site.yml: workflow_dispatch default-version resolution still uses `git -c versionsort.suffix=- tag --list 'v*' --sort=-v:refname | head -n 1` (not numeric RC ranking; D24-FIX-19 claims the replacement across deploy-site.yml) :: TAG=$(git -c versionsort.suffix=- tag --list 'v*' --sort=-v:refname | head -n 1 || true)
+EXPOSED workflow files themselves are taken from the TAGGED commit (on: push: tags / uses: ./...); no in-workflow check can pin them (GitHub-side control)
+RESULT: properties OK=59 FAIL=0; EXPOSED weaknesses=8

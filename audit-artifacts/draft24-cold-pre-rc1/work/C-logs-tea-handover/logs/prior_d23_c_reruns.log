@@ -1,0 +1,27 @@
+=== poc_superfluous_proof_d23.py
+text: :195 note (max_seq == 1 only)=False, code "Step 8 / proof verification"=False; :196 required-only=True; :197 reorg verified-if-supplied=True
+base d18-dec3-stateful-peaks-advance-admit: prev_head.max_seq=2 tracked_peaks=True cp.seq=3 (no proof required by :193/:194); superfluous {'first': 1, 'second': 2, 'hashes': ['0000000000000000000000000000000000000000000000000000000000000000']} verifies=False
+  reading A (:196 checks required proofs only)            -> ADMIT
+  reading B (verify whatever is presented, as :197/:195-note) -> REFUSE CHAIN_FRAME_INVALID
+vectors presenting a head_consistency_proof that is not required (incl. max_seq == 1 jumps): []
+RESULT: NOT-CONFIRMED
+=== poc_coverage_residues_d23.py
+(a) artifact_ticket ADMIT vectors with a Gatekeeper TEA: 0; Gatekeeper TEA binding-mismatch entries: 1; Gatekeeper TEA negatives isolating a single rule: 0; credential/release vectors with a TEA: 2
+(b) structured Mode 4 seq == 1 (cp_prev omitted) vectors with an unlawful vout 1: 1
+(c) Mode 4 vectors whose LOG issuer has a non-log_seal 0x0b frame: []
+(d) d23-fix05-fraud-on-tea-trailing-pred-chain-refuse: cp_prev terminal=True, raw successor parses=False, fraud.log_id == L2=False -> also CHAIN_FRAME_INVALID by :225: True
+(e) vectors whose verdict needs the post-walk re-check: []; constructed full-chain + L1 freeze: text derivation -> REFUSE CRED_ISSUER_CLOSED ; closures-before-walk -> ADMIT 
+RESULT: NOT-CONFIRMED
+=== poc_catchup_binding_d23.py
+  cons second-only verifier caught by 0 proof(s) []
+  cons first-only  verifier caught by 1 proof(s) ['d23-fix14-m5-consistency-second-size-mismatch-refuse']
+  incl unbound     verifier caught by 1 proof(s) ['d24-fix11-m13-catchup-inclusion-wrong-tree-size-refuse']
+  incl second-only verifier caught by 0 proof(s) []
+  incl first-only  verifier caught by 1 proof(s) ['d24-fix11-m13-catchup-inclusion-wrong-tree-size-refuse']
+reorg_prev_* occurrences per site: {'LogCtx': 0, 'PredecessorTerminalCheckpoint': 0, 'NotarizationTicketEntry': 0, 'AbsentNotaryProof': 0, 'ArtifactTicket.release_*': 0, 'top:log_checkpoint': 15, 'step:log_checkpoint': 1}
+rewrite attack (prev_head max_seq=4, peaks=[], cp.seq=5): inclusion(bound) valid=True; second-only verifier accepts consistency {'first': 2, 'second': 4, 'hashes': ['1c72cb2189f125ba0456de401eefeb3a7bbf1d0997b52830b09fb7d3e0cc75ed']} = True; fully bound (3,4) = False
+RESULT: NOT-CONFIRMED
+=== poc_editorial_d23.py
+(i) corpus files scanned: 41; occurrences: {}
+(ii) d20-dec2-tea-nonterminal-handover-l1-to-l2-admit expected ADMIT; predecessor_chain[0] vs closed PredecessorTerminalCheckpoint: []; runner-contract loose item typing present: True
+RESULT: NOT-CONFIRMED

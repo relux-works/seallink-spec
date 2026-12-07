@@ -1,0 +1,8 @@
+EXPLOIT admit_and_reserve (persisted SEAL_SPENT in j_b): REFUSE GUARDIAN_INACTIVE
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_02_guardian_closure_bypass.py", line 547, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_02_guardian_closure_bypass.py", line 531, in main
+    assert r_admit_bypass.verdict == "ADMIT" and r_admit_bypass.refusal_code is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

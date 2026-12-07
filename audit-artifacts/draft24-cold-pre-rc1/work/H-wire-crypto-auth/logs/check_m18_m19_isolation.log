@@ -1,0 +1,45 @@
+OK  M-18 eh-default-port           expected-hosts-default-port-443-explicit-admit   sig_valid=True clientData_diff=['origin'] inputs={'expected_hosts': ['auth.example.org']} expected_valid=True reference=True
+OK  M-18 eh-default-port           expected-hosts-default-port-443-implicit-admit   sig_valid=True clientData_diff=[] inputs={'expected_hosts': ['auth.example.org:443']} expected_valid=True reference=True
+OK  M-18 expected-hosts-scheme     expected-hosts-scheme-mismatch-refuse            sig_valid=True clientData_diff=[] inputs={'expected_hosts': ['http://auth.example.org:443']} expected_valid=False reference=False
+OK  M-18 origin-native-filter      native-allowlist-web-scheme-rejected-refuse      sig_valid=True clientData_diff=['origin'] inputs={'allowed_origins': ['http://evil.example']} expected_valid=False reference=False
+OK  M-18 origin-native-filter      native-origin-unknown-prefix-refuse              sig_valid=True clientData_diff=['origin'] inputs={'allowed_origins': ['myapp:custom-origin']} expected_valid=False reference=False
+OK  M-18 challenge-exact-encoding  challenge-padded-b64url-refuse                   sig_valid=True clientData_diff=['challenge'] inputs={} expected_valid=False reference=False
+OK  M-18 origin-fragment           origin-fragment-refuse                           sig_valid=True clientData_diff=['origin'] inputs={} expected_valid=False reference=False
+OK  M-18 origin-port               origin-leading-zero-port-refuse                  sig_valid=True clientData_diff=['origin'] inputs={} expected_valid=False reference=False
+OK  M-18 origin-case               origin-uppercase-scheme-refuse                   sig_valid=True clientData_diff=['origin'] inputs={} expected_valid=False reference=False
+OK  M-18 origin-rp                 origin-rp-mismatch-no-expected-hosts-refuse      sig_valid=True clientData_diff=['origin'] inputs={} expected_valid=False reference=False
+OK  M-19 d24-locator-https-fragment-ban                          reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-internal                                reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-local                                   reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-localdomain                             reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-lan                                     reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-corp                                    reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-home-arpa                               reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-localhost-sub                           reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-ftp                                  reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-ws                                   reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-data                                 reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-file                                 reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-blob                                 reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-vbscript                             reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-gopher                               reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-ldap                                 reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-ldaps                                reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-dict                                 reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-smb                                  reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-ssh-forbidden-in-locator             reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-filesystem                           reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-scheme-view-source                          reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-ipv4-hex-loopback                           reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-ipv4-shorthand-loopback                     reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-uppercase-host                          reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-dns-gt-253-chars                            reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-ipv6-non-global-unicast-4000                reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-wss-ssrf-private                            reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-sftp-dot-segment-traversal                  reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-locator-nip19-tlv1-ssrf-relay                       reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-transport-binding-https-loopback-ssrf               reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-transport-binding-ssh-private-ssrf                  reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-card-transport-https-ssrf                           reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+OK  M-19 d24-card-transport-nostr-ssrf                           reference=('REFUSE', 'WIRE_STRING') with-9b.2-disabled=('ADMIT', None)
+ALL ISOLATED

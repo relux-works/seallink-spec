@@ -1,0 +1,10 @@
+RUNNERS:84 null==omitted for per-step executor_cfg: True | new in draft.24: True
+RUNNERS:266 explicit per-step null overrides top-level: True
+SPEC-06:190 absent executor_cfg -> SESSION_INVALID: True
+steps with explicit executor_cfg:null + non-empty top-level executor_cfg: [('d17-mut-bearer-session-missing-executor-cfg-refuse', 1, True, 'REFUSE', 'SESSION_INVALID'), ('d16-mut-session-executor-ref-all-refusal-paths', 2, True, 'REFUSE', 'SESSION_INVALID')]
+d17 step1 vs step2 differing top keys: ['actual_message_meta', 'executor_cfg', 'label', 'want_refusal'] | actual_message_meta differing members: ['size_bytes']
+  step1: None size_bytes 500 want REFUSE SESSION_INVALID
+  step2: <omitted> size_bytes True want REFUSE INVOKE_CONSTRAINT_FAILED
+canonical NDJSON (diagnostic only) line 1687 {"id":"d16-mut-session-executor-ref-all-refusal-paths","ok":true,"refusal_code":"","suite":"security-conformance.json","verdict":"ADMIT"}
+canonical NDJSON (diagnostic only) line 1967 {"id":"d17-mut-bearer-session-missing-executor-cfg-refuse","ok":true,"refusal_code":"","suite":"security-conformance.json","verdict":"ADMIT"}
+RESULT: CONFIRMED - RUNNERS:84 (new) and :266 give opposite semantics for per-step executor_cfg:null; 2 canonical ADMIT rows (1687, 1967) exist only under :266

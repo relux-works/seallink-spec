@@ -1,0 +1,5 @@
+size_bytes=98728486  limit_96MiB=100663296  under_limit=True  MiB=94.1548
+lines=2899  case_lines=2891  cases=2891  single_line_file=False
+fully_compact_size=98714006  whitespace_overhead_bytes=14480 (0.0147%)
+case lines not byte-equal to sorted-key compact JSON: 0
+sha256=13bb1accbe5204f7024c1b4a32a9556c6d8a2317178e99f443c37a5a40126d66

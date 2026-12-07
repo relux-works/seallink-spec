@@ -1,0 +1,34 @@
+cases executed: 532; expectation mismatches: 0
+L10546    1 cases  warm walk: interior persisted head ABSENT -> CHAIN_FRAME_INVALID (SPEC-05:186)  e.g. d14-b07-journal-grandparent-missing-refuse
+L10553    3 cases  warm walk: interior head role/terminal/issuer mismatch -> CHAIN_FRAME_INVALID  e.g. d22-fix04-warm-anc-journal-nonterm-refuse
+L10459    2 cases  warm walk: immediate predecessor head mismatch -> CHAIN_FRAME_INVALID  e.g. d13-blk5-log-head-cross-issuer-hijack-refuse
+L10507    1 cases  warm walk: interior ancestor durable LOG_COMPROMISED  e.g. d14-b07-journal-grandparent-closed-refuse
+L10634    3 cases  warm/TEA ancestor 0x0b(log_seal) freeze -> CRED_ISSUER_CLOSED  e.g. d21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse
+L11359    0 cases  pre-TEA ancestor branch entered (D24-FIX-02 (ii))   <-- NO VECTOR
+L11363    0 cases  pre-TEA ancestor seq==1 (log_id recomputed)   <-- NO VECTOR
+L11365    0 cases  pre-TEA ancestor seq>=2 (log_id recomputation SKIPPED)   <-- NO VECTOR
+L11491    0 cases  same-epoch historical seq == TEA.seq non-exact -> CHAIN_FRAME_INVALID   <-- NO VECTOR
+L11600    2 cases  TEA.seq==1 direct continuation checkpoints_root check  e.g. d20-dec2-tea-nonterminal-handover-l1-to-l2-admit
+L11603    2 cases  TEA.seq-1 power-of-two direct continuation append check  e.g. d19-dec1a-trusted-epoch-anchor-admit
+L11618    1 cases  TEA+1 continuation fraud -> durable LOG_COMPROMISED  e.g. d23-fix05-tea-nonterminal-forged-prev-cp-id-compromised
+L11668    2 cases  stale rollback (is_head) -> CHAIN_FRAME_INVALID  e.g. d11-bnd-log-stale-head-cp1-refused-when-journal-at-cp2
+L11679    6 cases  same-seq equivocation vs persisted head -> LOG_COMPROMISED  e.g. d12-b1-same-seq-equivocation-journal-compromised
+L11751    2 cases  catch-up head_inclusion_proof invalid -> CHAIN_FRAME_INVALID  e.g. d24-fix11-m13-catchup-inclusion-wrong-leaf-index-refuse
+L11755   17 cases  catch-up head_consistency_proof invalid -> CHAIN_FRAME_INVALID  e.g. d21-fix02-log-jump-bad-consistency-proof-refuse
+L11797    1 cases  reorg_prev_checkpoint stateless auth failed -> CHAIN_FRAME_INVALID  e.g. d17-mut-log-reorg-unverified-prev-refuse
+L11811    2 cases  reorg_prev_checkpoints_proof invalid -> CHAIN_FRAME_INVALID  e.g. d17-mut-log-reorg-bad-proof-refuse
+L11822    1 cases  reorg_prev state-id mismatch -> durable LOG_COMPROMISED  e.g. d19-dec1b-stateful-jump-equivocation-compromised
+L11826    1 cases  reorg_prev_consistency_proof invalid -> CHAIN_FRAME_INVALID  e.g. d21-fix28-log-reorg-jump-missing-consistency-refuse
+L11844    0 cases  superfluous head_consistency_proof invalid -> CHAIN_FRAME_INVALID (L-8)   <-- NO VECTOR
+L11876    1 cases  TEA+2 head_inclusion_proof missing/invalid -> CHAIN_FRAME_INVALID  e.g. d24-fix02-tea-plus2-broken-prev-id-refuse
+L11880    1 cases  TEA+2 head_consistency_proof invalid -> CHAIN_FRAME_INVALID  e.g. d24-fix02-gatekeeper-tea-bad-anchor-refuse
+L12881    2 cases  Mode4 raw L1_zombie: cp_prev lacks handover fields -> CHAIN_FRAME_INVALID  e.g. d21-fix28-m4raw-zombie-perm-eol
+L12919    2 cases  Mode4 raw L1_zombie: malformed bytes -> CHAIN_FRAME_INVALID  e.g. d20-dec1-mode4-terminal-handover-raw-hex-cannot-close-l1-refuse
+L12981    1 cases  Mode4 raw L1_zombie: binding check failed -> CHAIN_FRAME_INVALID  e.g. d21-fix28-m4raw-zombie-l1-payload
+L12967   15 cases  Mode4 raw L1_zombie conviction path reached  e.g. d19-mc5-fraud-inv-chain-raw-hex-valid-cp-refuse
+L13029    3 cases  Mode4 raw lawful successor -> CHAIN_FRAME_INVALID  e.g. d19-mc5-fraud-inv-chain-raw-hex-valid-cp-refuse
+L13053    1 cases  Mode4 structured seq==1 lawful -> CHAIN_FRAME_INVALID  e.g. d11-fraud-mode4-seq1-honest-not-fraud-refuse
+L13069    4 cases  Mode4 structured: no direct link / zombie descent -> CHAIN_FRAME_INVALID  e.g. d17-mut-fraud-mode3d-wrong-prev-outpoint-refuse
+L13092    3 cases  Mode4 structured: chain not proven -> CHAIN_FRAME_INVALID  e.g. d11-fraud-mode4-seq4-honest-not-fraud-refuse
+L13366    0 cases  historical item with no anchor target (pre-TEA) assert path   <-- NO VECTOR
+L13319    0 cases  historical item h_cp > h_head -> proof_err   <-- NO VECTOR

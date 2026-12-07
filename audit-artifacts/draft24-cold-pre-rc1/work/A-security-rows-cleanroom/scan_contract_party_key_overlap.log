@@ -1,0 +1,6 @@
+contracts with overlapping party signing keys: 4
+   ('d11-p01-verify-assent-active-b2-admit', ('ADMIT', None), True, False)
+   ('d12-h5-assent-mempool-role-rotation-without-rbh-refuse', ('REFUSE', 'CONTRACT_ASSENT_INVALID'), True, False)
+   ('d17-mut-contract-assents-dup-party-identity-refuse', ('REFUSE', 'CONTRACT_TERMS_MISMATCH'), False, False)
+   ('d24-fix11-f06-single-key-named-keyonly-self-contract-refuse', ('REFUSE', 'CONTRACT_TERMS_MISMATCH'), True, False)
+RESULT: CONFIRMED - no vector has two named parties sharing a key (SPEC-05:28 vs :42 scope difference has no row impact)

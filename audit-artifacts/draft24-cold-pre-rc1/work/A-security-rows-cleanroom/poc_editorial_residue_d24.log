@@ -1,0 +1,4 @@
+(1) SPEC-04:265 uses `_party_matches_actor` (new in d24): True | SPEC-03:181 uses `_rp_id_matches_service`: True
+(2) PROFILE-mail-v1:110 cites "Step 11e": True | SPEC-06 defines 11e: False
+(3) RUNNERS:95 names 16 entrypoints; unclassified security runners: ['assent', 'contract_assents', 'termination', 'verdict', 'issuer_role', 'set_entry', 'member_entry_proof', 'cert_entry_proof', 'seal', 'single_use_seal', 'chain_obs', 'historical_rereg'] | their rows without journal: 314 of 330
+RESULT: CONFIRMED - editorial residue (implementation identifiers, phantom Step 11e, incomplete journal=None classification) present

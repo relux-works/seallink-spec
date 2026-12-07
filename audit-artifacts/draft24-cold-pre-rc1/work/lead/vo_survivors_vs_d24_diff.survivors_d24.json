@@ -1,0 +1,1802 @@
+[
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_parse_service_origin",
+  "line": 282,
+  "code": "<-><=",
+  "text": "if any(ch in \"?#\\\\@\" or ord(ch) < 0x21 or ord(ch) > 0x7E for ch in service_id):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_parse_service_origin",
+  "line": 282,
+  "code": ">->>=",
+  "text": "if any(ch in \"?#\\\\@\" or ord(ch) < 0x21 or ord(ch) > 0x7E for ch in service_id):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_validate_transport_endpoint",
+  "line": 347,
+  "code": ">->>=",
+  "text": "if not isinstance(transport, str) or not isinstance(addr, str) or not addr or len(addr) > 512:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_validate_transport_endpoint",
+  "line": 364,
+  "code": "<=-><",
+  "text": "if any(not (0x21 <= ord(c) <= 0x7E) for c in addr) or \"\\\\\" in after or \"#\" in after:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_validate_transport_endpoint",
+  "line": 364,
+  "code": "<=-><",
+  "text": "if any(not (0x21 <= ord(c) <= 0x7E) for c in addr) or \"\\\\\" in after or \"#\" in after:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "append",
+  "line": 1439,
+  "code": "<-><=",
+  "text": "if seq_chk < floor_chk or (seq_chk == floor_chk and latest_sid_chk != sid_chk):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "append",
+  "line": 1443,
+  "code": "<-><=",
+  "text": "seq_chk < int(prev_role_chk[\"seq\"])"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "verify_wire_bytes",
+  "line": 2182,
+  "code": "<=-><",
+  "text": "and set(res_cl.keys()) <= {\"text\", \"title\", \"machine_terms\"}"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "check_chain_observation",
+  "line": 2707,
+  "code": ">->>=",
+  "text": "if hdr_time - now > self.future_bound_s or first_sight - now > self.future_bound_s:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "check_rebracket",
+  "line": 2756,
+  "code": ">->>=",
+  "text": "or (first_sight - now) > self.future_bound_s"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "resolve_name",
+  "line": 3412,
+  "code": ">=->>",
+  "text": "if require_history and idx >= 1:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "resolve_name",
+  "line": 3420,
+  "code": ">->>=",
+  "text": "if idx > target_idx and uh_i is not None:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "resolve_name",
+  "line": 3423,
+  "code": ">=->>",
+  "text": "if not trunc_r or feh_r is None or (isinstance(feh_r, int) and not isinstance(feh_r, bool) and feh_r >= int(uh"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "resolve_name",
+  "line": 3428,
+  "code": ">->>=",
+  "text": "if require_history and (trunc_r or len(updates) > self.max_history_steps):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "resolve_name",
+  "line": 3573,
+  "code": "<-><=",
+  "text": "if dec[\"h_c\"] < h_seg:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "resolve_name",
+  "line": 3576,
+  "code": "<=-><",
+  "text": "if at_height is None or int(uh_conf) <= at_height:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_policy_compromised_cutoff",
+  "line": 3899,
+  "code": ">=->>",
+  "text": "if inc_h is not None and int(inc_h) >= max_break_inclusion_height:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_binding_history_ok_until",
+  "line": 5795,
+  "code": "<=-><",
+  "text": "if isinstance(u, dict) and u.get(\"confirmed_height\") is not None and int(u[\"confirmed_height\"]) <= cutoff_h"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_binding_history_ok_until",
+  "line": 5797,
+  "code": ">->>=",
+  "text": "if upds_le > self.max_history_steps:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_find_name_for_reg",
+  "line": 6581,
+  "code": ">=->>",
+  "text": "sorted(_h for _h, _bt in _confirmed_bt_by_h.items() if _bt >= opened_majority)"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_abort_rec_invalid",
+  "line": 7106,
+  "code": ">=->>",
+  "text": "if promo_bt_int is not None and promo_bt_int >= opened_majority:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_add_cand",
+  "line": 7668,
+  "code": "<-><=",
+  "text": "and rebind_attempts_on_active < 16"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_add_cand",
+  "line": 7735,
+  "code": ">=->>",
+  "text": "if bt_h >= opened_majority:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_add_cand",
+  "line": 7997,
+  "code": "<-><=",
+  "text": "and rebind_attempts_on_active < 16"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_add_cand",
+  "line": 7999,
+  "code": ">->>=",
+  "text": "and (act_order_idx is None or idx13 > act_order_idx)"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_validate_trusted_epoch_anchor",
+  "line": 9999,
+  "code": "<=-><",
+  "text": "if isinstance(lrh_v, bool) or not isinstance(lrh_v, int) or not (1 <= lrh_v <= sl.MAX_UINT53):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_validate_trusted_epoch_anchor",
+  "line": 9999,
+  "code": "<=-><",
+  "text": "if isinstance(lrh_v, bool) or not isinstance(lrh_v, int) or not (1 <= lrh_v <= sl.MAX_UINT53):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_valid_consistency_proof",
+  "line": 11841,
+  "code": ">->>=",
+  "text": "elif not _skip_uncommitted_head_jump and p[\"seq\"] > ex_max_seq and head_consistency_proof is not None:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_valid_consistency_proof",
+  "line": 11856,
+  "code": "<-><=",
+  "text": "and ex_head_live_seq < int(trusted_epoch_anchor[\"seq\"])"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_auth_cp",
+  "line": 12350,
+  "code": ">->>=",
+  "text": "and cp_p[\"seq\"] > trusted_epoch_anchor[\"seq\"]"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_cp_vout1_lawful",
+  "line": 12979,
+  "code": "<=-><",
+  "text": "or np_r[\"seq\"] <= pp_c[\"seq\"]"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_compile_t2_owner_spk",
+  "line": 14516,
+  "code": "<=-><",
+  "text": "if at_height is not None and prev_h_u <= at_height:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_compile_t2_owner_spk",
+  "line": 14531,
+  "code": ">=->>",
+  "text": "if entries_seen >= self.max_history_steps:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_compile_t2_owner_spk",
+  "line": 14623,
+  "code": ">=->>",
+  "text": "if dec_s[\"h_c\"] >= h_seg_t2:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_compile_t2_owner_spk",
+  "line": 14668,
+  "code": "<=-><",
+  "text": "if uh <= at_height:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_verify_0x08_spend",
+  "line": 15237,
+  "code": ">=->>",
+  "text": "if hc_ew is None or chain.tip_height >= int(hc_ew):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "verify_statement",
+  "line": 15619,
+  "code": ">=->>",
+  "text": "if hc_old_ep is None or chain.tip_height >= int(hc_old_ep):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "verify_statement",
+  "line": 15623,
+  "code": ">=->>",
+  "text": "if min_hc_old_ep is not None and chain.tip_height >= min_hc_old_ep:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "verify_statement",
+  "line": 15933,
+  "code": "<-><=",
+  "text": "if sp[\"seq\"] < floor_v or (sp[\"seq\"] == floor_v and latest_sid_v != stmt_id):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_verify_contract_disclosed_clauses",
+  "line": 17331,
+  "code": ">=->>",
+  "text": "and mterms[\"not_before_height\"] >= mterms[\"not_after_height\"]"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_verify_backing_grant_chain",
+  "line": 17973,
+  "code": ">->>=",
+  "text": "if gp[\"not_before_height\"] - int(r_height) > self.recency_k:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_verify_backing_grant_chain",
+  "line": 17975,
+  "code": ">->>=",
+  "text": "if gp[\"not_after_height\"] > int(nrec[\"_target_confirmed_height\"]) + self._name_expiry_blocks(chain):"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_bucket_for",
+  "line": 19681,
+  "code": ">->>=",
+  "text": "if ceil_s == 0 or used_s + amt_s > ceil_s:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "verify_federation_disclosure",
+  "line": 20616,
+  "code": "<=-><",
+  "text": "cap_bound_ok = all(int(q[\"max\"]) <= max_scr_cap for c in fed_caps for q in c.get(\"quotas\", []))"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_has_forbidden_export_char",
+  "line": 93,
+  "code": "or->and",
+  "text": "if cat in (\"Cc\", \"Cf\", \"Zl\", \"Zp\") or (ch != \" \" and cat == \"Zs\"):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_parse_service_origin",
+  "line": 282,
+  "code": "or->and",
+  "text": "if any(ch in \"?#\\\\@\" or ord(ch) < 0x21 or ord(ch) > 0x7E for ch in service_id):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_validate_transport_endpoint",
+  "line": 362,
+  "code": "and->or",
+  "text": "if not sc_l or (sc_l in sl.LOCATOR_FORBIDDEN_SCHEMES and not (sc_l == \"ssh\" and transport == \"ssh\")):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_validate_transport_endpoint",
+  "line": 364,
+  "code": "or->and",
+  "text": "if any(not (0x21 <= ord(c) <= 0x7E) for c in addr) or \"\\\\\" in after or \"#\" in after:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_validate_transport_endpoint",
+  "line": 364,
+  "code": "or->and",
+  "text": "if any(not (0x21 <= ord(c) <= 0x7E) for c in addr) or \"\\\\\" in after or \"#\" in after:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_uses_webauthn_fido2",
+  "line": 486,
+  "code": "or->and",
+  "text": "if \"authenticator_data_hex\" in obj or \"client_data_hex\" in obj:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_collect_curve_key_errors",
+  "line": 562,
+  "code": "and->or",
+  "text": "if \"m\" in obj and \"kind\" not in obj and (isinstance(obj.get(\"m\"), int) or \"pks\" in obj):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_collect_curve_key_errors",
+  "line": 562,
+  "code": "and->or",
+  "text": "if \"m\" in obj and \"kind\" not in obj and (isinstance(obj.get(\"m\"), int) or \"pks\" in obj):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "check_continuity",
+  "line": 1292,
+  "code": "and->or",
+  "text": "if self.pos == self.witness_pos and self.commitment == self.witness_commitment:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "append",
+  "line": 1439,
+  "code": "or->and",
+  "text": "if seq_chk < floor_chk or (seq_chk == floor_chk and latest_sid_chk != sid_chk):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "append",
+  "line": 1444,
+  "code": "or->and",
+  "text": "or (seq_chk == int(prev_role_chk[\"seq\"]) and latest_sid_chk != sid_chk)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "append",
+  "line": 1444,
+  "code": "and->or",
+  "text": "or (seq_chk == int(prev_role_chk[\"seq\"]) and latest_sid_chk != sid_chk)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "append",
+  "line": 1472,
+  "code": "and->or",
+  "text": "if ew_pos + 1 == self.pos and self.entries and self.entries[-1][\"prev_commitment\"] == ew.get(\"commitment\"):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_wire_bytes",
+  "line": 2174,
+  "code": "and->or",
+  "text": "if res == \"WIRE_STRING\" and allow_untyped:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_wire_bytes",
+  "line": 2219,
+  "code": "or->and",
+  "text": "if j_kind_m in (\"session-state\", \"session-use\") or (j_kind_m == \"nonce\" and j_body_m.get(\"scope\") == \"session-"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_wire_bytes",
+  "line": 2219,
+  "code": "and->or",
+  "text": "if j_kind_m in (\"session-state\", \"session-use\") or (j_kind_m == \"nonce\" and j_body_m.get(\"scope\") == \"session-"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_wire_bytes",
+  "line": 2272,
+  "code": "or->and",
+  "text": "or sig_alg_ac != ac_alg"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "resolve_role_policy",
+  "line": 3724,
+  "code": "and->or",
+  "text": "if not wit_ok_m and mu.get(\"op\") == \"NAME_UPDATE\":"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "resolve_role_policy",
+  "line": 3726,
+  "code": "and->or",
+  "text": "if isinstance(sh_m, list) and sh_m:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "resolve_role_policy",
+  "line": 3729,
+  "code": "and->or",
+  "text": "if p_spk_m is not None and w_spk_m == p_spk_m:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_auth_upgrade",
+  "line": 5075,
+  "code": "and->or",
+  "text": "elif eff_exp_rp is not None and _NAME_STR_RE.fullmatch(expected_service_id):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_verify_active_binding_custody_and_owner",
+  "line": 5979,
+  "code": "and->or",
+  "text": "and last_idx == 0"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_verify_active_binding_custody_and_owner",
+  "line": 5980,
+  "code": "and->or",
+  "text": "and updates[0].get(\"op\") == \"NAME_FIRSTUPDATE\""
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_verify_active_binding_custody_and_owner",
+  "line": 5981,
+  "code": "and->or",
+  "text": "and updates[0].get(\"firstupdate_self_funded\") is True"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_check_0x10_at_h",
+  "line": 6922,
+  "code": "or->and",
+  "text": "if majority_opening_missing or unknown_pre_trigger_spk:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_add_cand",
+  "line": 7739,
+  "code": "and->or",
+  "text": "maj_at_h = majority_cutoff_reached and H == eval_h"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_add_cand",
+  "line": 7740,
+  "code": "or->and",
+  "text": "elif maj_reached or bool(bisect.bisect_right(_maj_reached_hs, H)):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_log_seal_freeze_for_issuer",
+  "line": 10202,
+  "code": "and->or",
+  "text": "if not (sk_ls == \"log_seal\" or (sk_ls == \"role\" and cl_s.get(\"role\") == \"log_seal\")):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_log_seal_freeze_for_issuer",
+  "line": 10204,
+  "code": "or->and",
+  "text": "if cl_s.get(\"name\") != issuer_pin[\"name\"] or cl_s.get(\"registration\") != issuer_pin[\"registration\"]:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_authenticate_predecessor_chain",
+  "line": 10348,
+  "code": "or->and",
+  "text": "or pta_res[\"payload\"][\"terminal\"] is not True"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_memoize_stack",
+  "line": 11127,
+  "code": "or->and",
+  "text": "if ex_head is not None and (rem == ex_head[\"max_seq\"] or tid == ex_head[\"checkpoint_txid\"]):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_memoize_stack",
+  "line": 11174,
+  "code": "and->or",
+  "text": "and rem == anc_stop_seq"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_memoize_stack",
+  "line": 11175,
+  "code": "and->or",
+  "text": "and (not _enforce_prev_sid_on_anc or exp_sid is None or exp_sid == anc_stop_sid)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_memoize_stack",
+  "line": 11176,
+  "code": "and->or",
+  "text": "and (anc_next_spk is None or v1_out.get(\"script_pubkey_hex\") == anc_next_spk)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_check_fraud_ancestry",
+  "line": 12825,
+  "code": "or->and",
+  "text": "if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_check_fraud_ancestry",
+  "line": 12825,
+  "code": "or->and",
+  "text": "if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_cp_vout1_lawful",
+  "line": 12973,
+  "code": "or->and",
+  "text": "or np_r[\"network\"] != self.pinned_network"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_cp_vout1_lawful",
+  "line": 12974,
+  "code": "or->and",
+  "text": "or np_r[\"genesis\"] != self.pinned_genesis"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_cp_vout1_lawful",
+  "line": 12975,
+  "code": "or->and",
+  "text": "or np_r[\"role\"] != pp_c[\"role\"]"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_cp_vout1_lawful",
+  "line": 12976,
+  "code": "or->and",
+  "text": "or np_r[\"log_id\"] != pp_c[\"log_id\"]"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_cp_vout1_lawful",
+  "line": 12977,
+  "code": "or->and",
+  "text": "or np_r[\"genesis_seal_outpoint\"] != pp_c[\"genesis_seal_outpoint\"]"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_cp_vout1_lawful",
+  "line": 12978,
+  "code": "or->and",
+  "text": "or np_r[\"prev_log_outpoint\"] != {\"txid\": cp_prev_txid, \"vout\": exp_vout_r}"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_cp_vout1_lawful",
+  "line": 12979,
+  "code": "or->and",
+  "text": "or np_r[\"seq\"] <= pp_c[\"seq\"]"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_handover_successor_lid_from_tea",
+  "line": 13773,
+  "code": "or->and",
+  "text": "or (rel_p[\"lifecycle\"] != \"log_tracked\" and tr_has_log_pin)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_compile_t2_owner_spk",
+  "line": 14488,
+  "code": "or->and",
+  "text": "or (not expected_cursor[\"custody_broken\"] and expected_cursor[\"h_seg\"] != expected_cursor[\"registration_height"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_compile_t2_owner_spk",
+  "line": 14568,
+  "code": "and->or",
+  "text": "is_final_terminal_upd = (not pp.get(\"has_more\")) and (idx == len(pp[\"updates\"]) - 1) and (at_height is None)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_compile_t2_owner_spk",
+  "line": 14685,
+  "code": "and->or",
+  "text": "if require_writer and not at_height_wv:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_compile_t2_owner_spk",
+  "line": 14687,
+  "code": "and->or",
+  "text": "if at_height_wv and not at_height_tvv:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_compile_t2_owner_spk",
+  "line": 14720,
+  "code": "or->and",
+  "text": "or nc.get(\"h_seg\") != h_seg_t2"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_compile_t2_owner_spk",
+  "line": 14721,
+  "code": "or->and",
+  "text": "or nc.get(\"last_tx_index\") != prev_tx_index_u"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_statement",
+  "line": 15604,
+  "code": "and->or",
+  "text": "and skind == \"root-cancel\""
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_statement",
+  "line": 15605,
+  "code": "and->or",
+  "text": "and (\"alg\" not in expected_policy or expected_policy.get(\"alg\") == \"bip340\")"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_statement",
+  "line": 15605,
+  "code": "or->and",
+  "text": "and (\"alg\" not in expected_policy or expected_policy.get(\"alg\") == \"bip340\")"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_statement",
+  "line": 15658,
+  "code": "and->or",
+  "text": "if (\"alg\" not in active_exp_pol or active_exp_pol.get(\"alg\") == \"bip340\") and skind not in (\"migration-accept\""
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_statement",
+  "line": 15933,
+  "code": "or->and",
+  "text": "if sp[\"seq\"] < floor_v or (sp[\"seq\"] == floor_v and latest_sid_v != stmt_id):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_statement",
+  "line": 15938,
+  "code": "or->and",
+  "text": "if sp[\"seq\"] < prev_role_v[\"seq\"] or (sp[\"seq\"] == prev_role_v[\"seq\"] and latest_sid_v != stmt_id):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_capability_narrows",
+  "line": 16000,
+  "code": "or->and",
+  "text": "if len(p_quotas) != len(p_qlist) or len(c_quotas) != len(c_qlist):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_backing_grant_preauth_ok",
+  "line": 16157,
+  "code": "or->and",
+  "text": "or leaf_gp[\"executor\"].get(\"key\") != executor_cfg.get(\"key\")"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_backing_grant_preauth_ok",
+  "line": 16194,
+  "code": "and->or",
+  "text": "if hist_pol is not None and sl.verify_signature_set(sl.signing_digest(root_gp), root_grant.get(\"signatures\", {"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_verify_named_recipient_auth",
+  "line": 16358,
+  "code": "and->or",
+  "text": "if derr == \"SEAL_SPENT\" and allow_persist_closures():"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "admit_and_reserve",
+  "line": 16716,
+  "code": "or->and",
+  "text": "if not isinstance(executed_resource_path, str) or executed_resource_path != args_at[\"resource_path\"]:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_verify_backing_grant_chain",
+  "line": 17981,
+  "code": "or->and",
+  "text": "or leaf_gp[\"executor\"].get(\"key\") != executor_cfg.get(\"key\")"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_verify_backing_grant_chain",
+  "line": 18013,
+  "code": "and->or",
+  "text": "(p_c[\"provider\"] for p_c in hm_chk.get(\"providers\", []) if p_c[\"service_type\"] == eref_chk[\"service_type\"] and"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_bucket_for",
+  "line": 19605,
+  "code": "or->and",
+  "text": "or ("
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_bucket_for",
+  "line": 19609,
+  "code": "or->and",
+  "text": "or ("
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_bucket_for",
+  "line": 19611,
+  "code": "and->or",
+  "text": "and sq[\"kind\"] in (\"seallink/cost\", \"seallink/tokens\", \"seallink/bytes\", \"seallink/duration\")"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_bucket_for",
+  "line": 19681,
+  "code": "or->and",
+  "text": "if ceil_s == 0 or used_s + amt_s > ceil_s:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_federation_disclosure",
+  "line": 20303,
+  "code": "and->or",
+  "text": "(\"name\" in ecfg_fed and gp[\"executor\"][\"name\"] != ecfg_fed.get(\"name\"))"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_federation_disclosure",
+  "line": 20304,
+  "code": "or->and",
+  "text": "or (\"key\" in ecfg_fed and gp[\"executor\"][\"key\"] != ecfg_fed.get(\"key\"))"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_federation_disclosure",
+  "line": 20304,
+  "code": "and->or",
+  "text": "or (\"key\" in ecfg_fed and gp[\"executor\"][\"key\"] != ecfg_fed.get(\"key\"))"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_federation_disclosure",
+  "line": 20419,
+  "code": "or->and",
+  "text": "fed_sig_authentic = fed_sig_live or fed_sig_hist or ("
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_federation_disclosure",
+  "line": 20591,
+  "code": "or->and",
+  "text": "if \"delegate\" in gp or not fed_caps:"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_validate_transport_endpoint",
+  "line": 348,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_validate_transport_endpoint",
+  "line": 363,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_validate_transport_endpoint",
+  "line": 365,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_validate_transport_endpoint",
+  "line": 372,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "append",
+  "line": 1440,
+  "code": "MANIFEST_ROLLBACK",
+  "text": "raise ValueError(\"MANIFEST_ROLLBACK\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "append",
+  "line": 1446,
+  "code": "MANIFEST_ROLLBACK",
+  "text": "raise ValueError(\"MANIFEST_ROLLBACK\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "__init__",
+  "line": 2089,
+  "code": "raise ValueError",
+  "text": "raise ValueError(\"allowed_fido2_origins must be a collection of valid native FIDO2 origins\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "resolve_name",
+  "line": 3415,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return None, \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "resolve_name",
+  "line": 3419,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return None, \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "resolve_name",
+  "line": 3432,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return None, \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "resolve_name",
+  "line": 3512,
+  "code": "WIRE_DUPLICATE",
+  "text": "return None, \"WIRE_DUPLICATE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "resolve_name",
+  "line": 3577,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return None, \"CHAIN_FRAME_INVALID\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "resolve_role_policy",
+  "line": 3751,
+  "code": "WIRE_DUPLICATE",
+  "text": "return None, \"WIRE_DUPLICATE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_auth_upgrade",
+  "line": 5078,
+  "code": "AUTH_CHALLENGE_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"AUTH_CHALLENGE_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_owner_command",
+  "line": 5446,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", jw_err)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_binding_history_ok_until",
+  "line": 5789,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_binding_history_ok_until",
+  "line": 5798,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_abort_rec_invalid",
+  "line": 6973,
+  "code": "return None",
+  "text": "return None"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_abort_rec_invalid",
+  "line": 7162,
+  "code": "ORIGIN_STATUS_INCOMPLETE",
+  "text": "return \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_add_cand",
+  "line": 7715,
+  "code": "ORIGIN_STATUS_INCOMPLETE",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_add_cand",
+  "line": 7718,
+  "code": "ORIGIN_STATUS_INCOMPLETE",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_add_cand",
+  "line": 7744,
+  "code": "ORIGIN_STATUS_INCOMPLETE",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_add_cand",
+  "line": 7751,
+  "code": "ORIGIN_STATUS_INCOMPLETE",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_add_cand",
+  "line": 8176,
+  "code": "ORIGIN_STATUS_INCOMPLETE",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_ward_approvals",
+  "line": 9061,
+  "code": "return (False, ...)",
+  "text": "return False, jw_err_h, {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_ward_approvals",
+  "line": 9116,
+  "code": "GUARDIAN_INACTIVE",
+  "text": "return False, \"GUARDIAN_INACTIVE\", {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_contract_assents",
+  "line": 9494,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", obs_err)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_validate_trusted_epoch_anchor",
+  "line": 10000,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_validate_trusted_epoch_anchor",
+  "line": 10006,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_log_checkpoint",
+  "line": 11587,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", freeze_err)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_log_checkpoint",
+  "line": 11617,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", jw_err_anc)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_valid_consistency_proof",
+  "line": 11844,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_valid_consistency_proof",
+  "line": 11880,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_resolve_rec_b_height",
+  "line": 12519,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return None, inc_err_b if inc_err_b in _PROP_INC_B_ERRS else \"CHAIN_FRAME_INVALID\", None"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_log_tracked_item",
+  "line": 13319,
+  "code": "return (False, ...)",
+  "text": "return False, proof_err, {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_log_tracked_item",
+  "line": 13353,
+  "code": "return (False, ...)",
+  "text": "return False, proof_err, {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_artifact_ticket",
+  "line": 13576,
+  "code": "ARTIFACT_POLICY_DENIED",
+  "text": "return VerifierResult(\"REFUSE\", \"ARTIFACT_POLICY_DENIED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_compile_t2_owner_spk",
+  "line": 14532,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return VerifierResult(\"REFUSE\", \"NAME_HISTORY_UNAVAILABLE\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_compile_t2_owner_spk",
+  "line": 14681,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return VerifierResult(\"REFUSE\", \"NAME_HISTORY_UNAVAILABLE\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_compile_t2_owner_spk",
+  "line": 14684,
+  "code": "TICKET_PROOF_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"TICKET_PROOF_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_compile_t2_owner_spk",
+  "line": 14686,
+  "code": "NAME_WRITER_UNVERIFIED",
+  "text": "return VerifierResult(\"REFUSE\", \"NAME_WRITER_UNVERIFIED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_compile_t2_owner_spk",
+  "line": 14688,
+  "code": "TICKET_PROOF_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"TICKET_PROOF_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_verdict",
+  "line": 14860,
+  "code": "WIRE_SIGNATURE",
+  "text": "return VerifierResult(\"REFUSE\", \"WIRE_SIGNATURE\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_0x08_spend",
+  "line": 15097,
+  "code": "CONTRACT_TERMS_MISMATCH",
+  "text": "return VerifierResult(\"REFUSE\", \"CONTRACT_TERMS_MISMATCH\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_0x08_spend",
+  "line": 15115,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", oerr_wa)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_0x08_spend",
+  "line": 15226,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", oerr_wpj)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_0x08_spend",
+  "line": 15238,
+  "code": "CRED_ISSUER_CLOSED",
+  "text": "return VerifierResult(\"REFUSE\", \"CRED_ISSUER_CLOSED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_0x08_spend",
+  "line": 15241,
+  "code": "CRED_ISSUER_CLOSED",
+  "text": "return VerifierResult(\"REFUSE\", \"CRED_ISSUER_CLOSED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_0x08_spend",
+  "line": 15286,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", rerr_t)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_capability_narrows",
+  "line": 16001,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_backing_grant_preauth_ok",
+  "line": 16153,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_backing_grant_preauth_ok",
+  "line": 16159,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_backing_grant_preauth_ok",
+  "line": 16162,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_backing_grant_preauth_ok",
+  "line": 16171,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_backing_grant_preauth_ok",
+  "line": 16179,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_backing_grant_preauth_ok",
+  "line": 16199,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_named_recipient_auth",
+  "line": 16389,
+  "code": "return (False, ...)",
+  "text": "return False, rb_err_r, {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_named_recipient_auth",
+  "line": 16407,
+  "code": "return (False, ...)",
+  "text": "return False, derr, {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_resolve_ppath_grant_anchor",
+  "line": 17156,
+  "code": "return (False, ...)",
+  "text": "return False, err_gp_fw, {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_cap_authorized_by_clauses",
+  "line": 17401,
+  "code": "CONTRACT_TERMS_MISMATCH",
+  "text": "return \"CONTRACT_TERMS_MISMATCH\", None"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_cap_authorized_by_clauses",
+  "line": 17404,
+  "code": "CONTRACT_TERMS_MISMATCH",
+  "text": "return \"CONTRACT_TERMS_MISMATCH\", None"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_backing_grant_chain",
+  "line": 17579,
+  "code": "return (False, ...)",
+  "text": "return False, VerifierResult(\"REFUSE\", werr_j), {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_is_mig_propagate_err",
+  "line": 20071,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", rb_err_h)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_is_mig_propagate_err",
+  "line": 20184,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", woerr_hj)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_is_mig_propagate_err",
+  "line": 20191,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", wgerr_j)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_federation_disclosure",
+  "line": 20480,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", jcerr_fc)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_federation_disclosure",
+  "line": 20504,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", jcerr_fr)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_federation_disclosure",
+  "line": 20507,
+  "code": "NAME_ROLE_CHANGED",
+  "text": "return VerifierResult(\"REFUSE\", \"NAME_ROLE_CHANGED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_federation_disclosure",
+  "line": 20508,
+  "code": "WIRE_SIGNATURE",
+  "text": "return VerifierResult(\"REFUSE\", \"WIRE_SIGNATURE\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_federation_disclosure",
+  "line": 20592,
+  "code": "FEDERATION_POLICY_DENIED",
+  "text": "return VerifierResult(\"REFUSE\", \"FEDERATION_POLICY_DENIED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_federation_disclosure",
+  "line": 20594,
+  "code": "FEDERATION_POLICY_DENIED",
+  "text": "return VerifierResult(\"REFUSE\", \"FEDERATION_POLICY_DENIED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_federation_disclosure",
+  "line": 20596,
+  "code": "GRANT_TEXT_FORBIDDEN",
+  "text": "return VerifierResult(\"REFUSE\", \"GRANT_TEXT_FORBIDDEN\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "append",
+  "line": 1440,
+  "code": "MANIFEST_ROLLBACK->WIRE_JSON",
+  "text": "raise ValueError(\"MANIFEST_ROLLBACK\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "append",
+  "line": 1446,
+  "code": "MANIFEST_ROLLBACK->WIRE_JSON",
+  "text": "raise ValueError(\"MANIFEST_ROLLBACK\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "resolve_name",
+  "line": 3415,
+  "code": "NAME_HISTORY_UNAVAILABLE->WIRE_JSON",
+  "text": "return None, \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "resolve_name",
+  "line": 3419,
+  "code": "NAME_HISTORY_UNAVAILABLE->WIRE_JSON",
+  "text": "return None, \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "resolve_name",
+  "line": 3432,
+  "code": "NAME_HISTORY_UNAVAILABLE->WIRE_JSON",
+  "text": "return None, \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "resolve_name",
+  "line": 3508,
+  "code": "WIRE_DUPLICATE->WIRE_JSON",
+  "text": "return None, \"WIRE_DUPLICATE\" if u_vobj == \"WIRE_DUPLICATE\" else \"NAME_VALUE_INVALID\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "resolve_name",
+  "line": 3512,
+  "code": "WIRE_DUPLICATE->WIRE_JSON",
+  "text": "return None, \"WIRE_DUPLICATE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "resolve_name",
+  "line": 3577,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return None, \"CHAIN_FRAME_INVALID\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "resolve_role_policy",
+  "line": 3749,
+  "code": "WIRE_DUPLICATE->WIRE_JSON",
+  "text": "return None, \"WIRE_DUPLICATE\" if mvobj_r == \"WIRE_DUPLICATE\" else \"NAME_VALUE_INVALID\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "resolve_role_policy",
+  "line": 3751,
+  "code": "WIRE_DUPLICATE->WIRE_JSON",
+  "text": "return None, \"WIRE_DUPLICATE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_auth_upgrade",
+  "line": 5078,
+  "code": "AUTH_CHALLENGE_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"AUTH_CHALLENGE_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_abort_rec_invalid",
+  "line": 7162,
+  "code": "ORIGIN_STATUS_INCOMPLETE->WIRE_JSON",
+  "text": "return \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_add_cand",
+  "line": 7715,
+  "code": "ORIGIN_STATUS_INCOMPLETE->WIRE_JSON",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_add_cand",
+  "line": 7718,
+  "code": "ORIGIN_STATUS_INCOMPLETE->WIRE_JSON",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_add_cand",
+  "line": 7744,
+  "code": "ORIGIN_STATUS_INCOMPLETE->WIRE_JSON",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_add_cand",
+  "line": 7751,
+  "code": "ORIGIN_STATUS_INCOMPLETE->WIRE_JSON",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_add_cand",
+  "line": 8176,
+  "code": "ORIGIN_STATUS_INCOMPLETE->WIRE_JSON",
+  "text": "return None, \"ORIGIN_STATUS_INCOMPLETE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_ward_approvals",
+  "line": 9116,
+  "code": "GUARDIAN_INACTIVE->WIRE_JSON",
+  "text": "return False, \"GUARDIAN_INACTIVE\", {}"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_valid_consistency_proof",
+  "line": 11844,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_valid_consistency_proof",
+  "line": 11880,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_artifact_ticket",
+  "line": 13576,
+  "code": "ARTIFACT_POLICY_DENIED->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"ARTIFACT_POLICY_DENIED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_compile_t2_owner_spk",
+  "line": 14532,
+  "code": "NAME_HISTORY_UNAVAILABLE->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"NAME_HISTORY_UNAVAILABLE\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_compile_t2_owner_spk",
+  "line": 14681,
+  "code": "NAME_HISTORY_UNAVAILABLE->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"NAME_HISTORY_UNAVAILABLE\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_compile_t2_owner_spk",
+  "line": 14684,
+  "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"TICKET_PROOF_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_compile_t2_owner_spk",
+  "line": 14686,
+  "code": "NAME_WRITER_UNVERIFIED->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"NAME_WRITER_UNVERIFIED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_compile_t2_owner_spk",
+  "line": 14688,
+  "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"TICKET_PROOF_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_verdict",
+  "line": 14860,
+  "code": "WIRE_SIGNATURE->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"WIRE_SIGNATURE\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_verify_0x08_spend",
+  "line": 15097,
+  "code": "CONTRACT_TERMS_MISMATCH->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CONTRACT_TERMS_MISMATCH\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_verify_0x08_spend",
+  "line": 15238,
+  "code": "CRED_ISSUER_CLOSED->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CRED_ISSUER_CLOSED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_verify_0x08_spend",
+  "line": 15241,
+  "code": "CRED_ISSUER_CLOSED->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CRED_ISSUER_CLOSED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_cap_authorized_by_clauses",
+  "line": 17401,
+  "code": "CONTRACT_TERMS_MISMATCH->WIRE_JSON",
+  "text": "return \"CONTRACT_TERMS_MISMATCH\", None"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_cap_authorized_by_clauses",
+  "line": 17404,
+  "code": "CONTRACT_TERMS_MISMATCH->WIRE_JSON",
+  "text": "return \"CONTRACT_TERMS_MISMATCH\", None"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_federation_disclosure",
+  "line": 20507,
+  "code": "NAME_ROLE_CHANGED->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"NAME_ROLE_CHANGED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_federation_disclosure",
+  "line": 20508,
+  "code": "WIRE_SIGNATURE->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"WIRE_SIGNATURE\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_federation_disclosure",
+  "line": 20592,
+  "code": "FEDERATION_POLICY_DENIED->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"FEDERATION_POLICY_DENIED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_federation_disclosure",
+  "line": 20594,
+  "code": "FEDERATION_POLICY_DENIED->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"FEDERATION_POLICY_DENIED\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_federation_disclosure",
+  "line": 20596,
+  "code": "GRANT_TEXT_FORBIDDEN->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"GRANT_TEXT_FORBIDDEN\")"
+ }
+]

@@ -1,0 +1,62 @@
+# Portable (--vectors-only) kill rate: draft.24-touched lines (D24) vs unchanged lines (OLD)
+verifier  D24: 283/508 killed = 55.7%  (survived 225)
+verifier  OLD: 2931/3526 killed = 83.1%  (survived 595)
+
+# per mode
+verifier  boundary        D24: 46/90 = 51.1%
+verifier  boundary        OLD: 345/374 = 92.2%
+verifier  logic           D24: 141/213 = 66.2%
+verifier  logic           OLD: 776/914 = 84.9%
+verifier  refusal-return  D24: 53/125 = 42.4%
+verifier  refusal-return  OLD: 1052/1368 = 76.9%
+verifier  wrong-code      D24: 43/80 = 53.8%
+verifier  wrong-code      OLD: 758/870 = 87.1%
+
+# D24-touched functions with the most vector-unpinned mutants (survived/total in D24 lines)
+verifier  _compile_t2_owner_spk                                   survived   20 /   56
+verifier  verify_federation_disclosure                            survived   18 /   27
+verifier  resolve_name                                            survived   17 /   39
+verifier  _add_cand                                               survived   16 /   25
+verifier  _validate_transport_endpoint                            survived   10 /   11
+verifier  append                                                  survived   10 /   11
+verifier  _verify_0x08_spend                                      survived   10 /   10
+verifier  verify_statement                                        survived    9 /   16
+verifier  _cp_vout1_lawful                                        survived    8 /    8
+verifier  _backing_grant_preauth_ok                               survived    8 /    8
+verifier  _valid_consistency_proof                                survived    6 /   16
+verifier  resolve_role_policy                                     survived    6 /   11
+verifier  verify_wire_bytes                                       survived    5 /   10
+verifier  _verify_backing_grant_chain                             survived    5 /   12
+verifier  _bucket_for                                             survived    5 /   15
+verifier  _binding_history_ok_until                               survived    4 /    6
+verifier  _abort_rec_invalid                                      survived    4 /    9
+verifier  _validate_trusted_epoch_anchor                          survived    4 /    5
+verifier  _cap_authorized_by_clauses                              survived    4 /    9
+verifier  _memoize_stack                                          survived    4 /    6
+verifier  _parse_service_origin                                   survived    3 /    6
+verifier  verify_ward_approvals                                   survived    3 /    4
+verifier  _is_mig_propagate_err                                   survived    3 /   13
+verifier  verify_auth_upgrade                                     survived    3 /    7
+verifier  _verify_active_binding_custody_and_owner                survived    3 /    3
+verifier  _verify_named_recipient_auth                            survived    3 /    7
+verifier  _log_seal_freeze_for_issuer                             survived    2 /    4
+verifier  verify_log_checkpoint                                   survived    2 /    9
+verifier  _check_fraud_ancestry                                   survived    2 /   13
+verifier  _verify_log_tracked_item                                survived    2 /    7
+verifier  _collect_curve_key_errors                               survived    2 /    4
+verifier  _capability_narrows                                     survived    2 /    2
+verifier  verify_artifact_ticket                                  survived    2 /    6
+verifier  verify_verdict                                          survived    2 /    2
+verifier  check_chain_observation                                 survived    1 /    3
+verifier  check_rebracket                                         survived    1 /    5
+verifier  _policy_compromised_cutoff                              survived    1 /    1
+verifier  _find_name_for_reg                                      survived    1 /    1
+verifier  _check_0x10_at_h                                        survived    1 /    9
+verifier  _auth_cp                                                survived    1 /    4
+verifier  _handover_successor_lid_from_tea                        survived    1 /    5
+verifier  admit_and_reserve                                       survived    1 /   11
+verifier  _verify_contract_disclosed_clauses                      survived    1 /    2
+verifier  _has_forbidden_export_char                              survived    1 /    3
+verifier  _uses_webauthn_fido2                                    survived    1 /    1
+
+D24-line survivors written: 225

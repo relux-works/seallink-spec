@@ -1,0 +1,112 @@
+== d24-fix02-tea-head-below-tea-seq-refuse REFUSE CHAIN_FRAME_INVALID
+   note: D24-FIX-02 (FORK #1b): Standalone head_checkpoint with seq < TEA.seq MUST refuse CHAIN_FRAME_INVALID.
+   0x14 h=749900 tx=18d69c06 seq=None log=None ins=[('6b4c2f9c', 0)]
+   0x14 h=749910 tx=be8a9c5d seq=2 log=8e4790cc37 ins=[('18d69c06', 1)]
+   0x14 h=749920 tx=79becd29 seq=None log=None ins=[('be8a9c5d', 1)]
+   0x14 h=749930 tx=f514fed3 seq=None log=None ins=[('79becd29', 1)]
+   genesis_seal: ('6b4c2f9c', 0)  => recomputed h_cp1 = 749900 | TEA.log_root_height = 749900
+   transfers: []
+   0x0b frames (name, confirmed_h, h_c): []
+   note claims: []
+== d24-fix02-tea-plus2-broken-prev-id-refuse REFUSE CHAIN_FRAME_INVALID
+   note: D24-FIX-02 (F-23): head_checkpoint at TEA.seq + 2 with forged prev_checkpoint_id MUST refuse CHAIN_FRAME_INVALID.
+   0x14 h=749900 tx=18d69c06 seq=None log=None ins=[('6b4c2f9c', 0)]
+   0x14 h=749910 tx=be8a9c5d seq=None log=None ins=[('18d69c06', 1)]
+   0x14 h=749920 tx=79becd29 seq=None log=None ins=[('be8a9c5d', 1)]
+   0x14 h=749930 tx=f514fed3 seq=4 log=8e4790cc37 ins=[('79becd29', 1)]
+   genesis_seal: ('6b4c2f9c', 0)  => recomputed h_cp1 = 749900 | TEA.log_root_height = 749900
+   transfers: []
+   0x0b frames (name, confirmed_h, h_c): []
+   note claims: []
+== d24-fix02-credential-tea-historical-cp1-admit ADMIT None
+   note: D24-FIX-02 (M-14 / CAA-1 Trap #2): Isolated credential verification with historical LogCtx.checkpoint (seq=1 <= TEA.seq=2) MUST admit.
+   0x14 h=749900 tx=7886a153 seq=1 log=39882c1768 ins=[('6ac6c5f1', 0)]
+   0x14 h=749910 tx=2ff79b2a seq=None log=None ins=[('7886a153', 1)]
+   0x14 h=749920 tx=eca5f720 seq=None log=None ins=[('2ff79b2a', 1)]
+   0x14 h=749930 tx=acb8f04a seq=4 log=39882c1768 ins=[('eca5f720', 1)]
+   genesis_seal: None  => recomputed h_cp1 = None | TEA.log_root_height = 749900
+   transfers: []
+   0x0b frames (name, confirmed_h, h_c): []
+   note claims: []
+== d24-fix02-release-tea-historical-cp1-admit ADMIT None
+   note: D24-FIX-02 (M-14 / CAA-1 Trap #2): Isolated release verification with historical LogCtx.checkpoint (seq=1 <= TEA.seq=2) MUST admit.
+   0x14 h=749900 tx=49d868fd seq=1 log=0df3c67dc9 ins=[('6f2f44c8', 0)]
+   0x14 h=749910 tx=9a9df2b0 seq=None log=None ins=[('49d868fd', 1)]
+   0x14 h=749920 tx=3a319e59 seq=None log=None ins=[('9a9df2b0', 1)]
+   0x14 h=749930 tx=6660ab6f seq=4 log=0df3c67dc9 ins=[('3a319e59', 1)]
+   genesis_seal: None  => recomputed h_cp1 = None | TEA.log_root_height = 749900
+   transfers: []
+   0x0b frames (name, confirmed_h, h_c): []
+   note claims: []
+== d24-fix02-gatekeeper-tea-admit ADMIT None
+   note: D24-FIX-02 (M-14): Isolated Gatekeeper verification with valid release TrustedEpochAnchor (historical cp1 under TEA cp2) MUST admit.
+   0x14 h=749900 tx=49d868fd seq=1 log=0df3c67dc9 ins=[('6f2f44c8', 0)]
+   0x14 h=749900 tx=72d286c8 seq=1 log=1c76a56930 ins=[('9fc3ab0b', 0)]
+   0x14 h=749910 tx=9a9df2b0 seq=None log=None ins=[('49d868fd', 1)]
+   0x14 h=749910 tx=f699e700 seq=None log=None ins=[('72d286c8', 1)]
+   0x14 h=749920 tx=3a319e59 seq=None log=None ins=[('9a9df2b0', 1)]
+   0x14 h=749920 tx=8f113436 seq=None log=None ins=[('f699e700', 1)]
+   0x14 h=749930 tx=62ae0762 seq=4 log=1c76a56930 ins=[('8f113436', 1)]
+   0x14 h=749930 tx=6660ab6f seq=4 log=0df3c67dc9 ins=[('3a319e59', 1)]
+   genesis_seal: None  => recomputed h_cp1 = None | TEA.log_root_height = None
+   transfers: []
+   0x0b frames (name, confirmed_h, h_c): []
+   note claims: []
+== d24-fix02-gatekeeper-tea-bad-anchor-refuse REFUSE TICKET_PROOF_INVALID
+   note: D24-FIX-02 (M-14): Isolated Gatekeeper verification with mismatched TEA checkpoints_root MUST refuse TICKET_PROOF_INVALID.
+   0x14 h=749900 tx=49d868fd seq=1 log=0df3c67dc9 ins=[('6f2f44c8', 0)]
+   0x14 h=749900 tx=72d286c8 seq=1 log=1c76a56930 ins=[('9fc3ab0b', 0)]
+   0x14 h=749910 tx=9a9df2b0 seq=None log=None ins=[('49d868fd', 1)]
+   0x14 h=749910 tx=f699e700 seq=None log=None ins=[('72d286c8', 1)]
+   0x14 h=749920 tx=3a319e59 seq=None log=None ins=[('9a9df2b0', 1)]
+   0x14 h=749920 tx=8f113436 seq=None log=None ins=[('f699e700', 1)]
+   0x14 h=749930 tx=62ae0762 seq=4 log=1c76a56930 ins=[('8f113436', 1)]
+   0x14 h=749930 tx=6660ab6f seq=4 log=0df3c67dc9 ins=[('3a319e59', 1)]
+   genesis_seal: None  => recomputed h_cp1 = None | TEA.log_root_height = None
+   transfers: []
+   0x0b frames (name, confirmed_h, h_c): []
+   note claims: []
+== d24-fix05-cold-deeper-ancestor-0x0b-freeze-refuse REFUSE CRED_ISSUER_CLOSED
+   note: D24-FIX-05 (M-14): Cold 3-epoch handover walk L0->L1->L2 with 0x0b(log_seal) on interior ancestor L1 MUST refuse CRED_ISSUER_CLOSED.
+   0x14 h=749810 tx=78d38a7b seq=1 log=4b9bb70de3 ins=[('3c5d1c29', 0)]
+   0x14 h=749820 tx=a17a4a4c seq=1 log=000cf4ecbf ins=[('78d38a7b', 1)]
+   0x14 h=749830 tx=7ebe8c92 seq=1 log=610b895afe ins=[('a17a4a4c', 1)]
+   genesis_seal: ('a17a4a4c', 1)  => recomputed h_cp1 = 749830 | TEA.log_root_height = None
+   transfers: []
+   0x0b frames (name, confirmed_h, h_c): [('id/d24-f05-ho-iss', 749835, 749820)]
+   note claims: []
+== d24-fix07-pre-theft-log-survives-post-break-0x0b-cold-admit ADMIT None
+   note: D24-FIX-07 (F-05): Pre-theft log (log_root_height=749000 < h_seg=749200 <= h_c=749250) MUST survive post-custody-break 0x0b(log_seal) on cold walk -> ADMIT.
+   0x14 h=749000 tx=378a228d seq=1 log=f328f6dbcc ins=[('ac8bb97c', 0)]
+   genesis_seal: ('ac8bb97c', 0)  => recomputed h_cp1 = 749000 | TEA.log_root_height = None
+   transfers: [('id/d24-f07-pre', 749200, 'CUSTODY BREAK')]
+   0x0b frames (name, confirmed_h, h_c): [('id/d24-f07-pre', 749255, 749250)]
+   note claims: [('log_root_height', '749000'), ('h_seg', '749200'), ('h_c', '749250')]
+== d24-fix07-pre-theft-log-survives-post-break-0x0b-tea-admit ADMIT None
+   note: D24-FIX-07 (F-05): Pre-theft log (log_root_height=749000 < h_seg=749200) MUST survive post-custody-break 0x0b(log_seal) via TEA.log_root_height -> ADMIT.
+   0x14 h=749000 tx=378a228d seq=1 log=f328f6dbcc ins=[('ac8bb97c', 0)]
+   genesis_seal: ('ac8bb97c', 0)  => recomputed h_cp1 = 749000 | TEA.log_root_height = 749000
+   transfers: [('id/d24-f07-pre', 749200, 'CUSTODY BREAK')]
+   0x0b frames (name, confirmed_h, h_c): [('id/d24-f07-pre', 749255, 749250)]
+   note claims: [('log_root_height', '749000'), ('h_seg', '749200')]
+== d24-fix07-post-break-log-0x0b-freezes-refuse REFUSE CRED_ISSUER_CLOSED
+   note: D24-FIX-07 (F-05): Post-custody-break log (log_root_height=749210 >= h_seg=749200) MUST be frozen by post-break 0x0b(log_seal) -> CRED_ISSUER_CLOSED.
+   0x14 h=749210 tx=39800038 seq=1 log=00050d934d ins=[('4938b064', 0)]
+   genesis_seal: ('4938b064', 0)  => recomputed h_cp1 = 749210 | TEA.log_root_height = None
+   transfers: [('id/d24-f07-post', 749200, 'CUSTODY BREAK')]
+   0x0b frames (name, confirmed_h, h_c): [('id/d24-f07-post', 749215, 749210)]
+   note claims: [('log_root_height', '749210'), ('h_seg', '749200')]
+== d24-fix07-f11-two-custody-breaks-earliest-hseg-admit ADMIT None
+   note: D24-FIX-07 (F-11): Across two custody breaks (749200 and 749220), h_seg locks to earliest break (749200) shielding pre-theft log -> ADMIT.
+   0x14 h=749000 tx=378a228d seq=1 log=f328f6dbcc ins=[('ac8bb97c', 0)]
+   genesis_seal: ('ac8bb97c', 0)  => recomputed h_cp1 = 749000 | TEA.log_root_height = None
+   transfers: [('id/d24-f07-pre', 749200, 'CUSTODY BREAK'), ('id/d24-f07-pre', 749220, 'CUSTODY BREAK')]
+   0x0b frames (name, confirmed_h, h_c): [('id/d24-f07-pre', 749255, 749250)]
+   note claims: []
+== d24-fix07-f13-0x0b-hc-lt-regh-post-break-inert-admit ADMIT None
+   note: D24-FIX-07 (F-13): Post-break 0x0b(log_seal) with h_c < registration height stays strictly inert -> ADMIT.
+   0x14 h=749000 tx=abfe3ad9 seq=1 log=79a3316885 ins=[('3808ee0a', 0)]
+   genesis_seal: ('3808ee0a', 0)  => recomputed h_cp1 = 749000 | TEA.log_root_height = None
+   transfers: [('id/d24-f13-hc', 749200, 'CUSTODY BREAK')]
+   0x0b frames (name, confirmed_h, h_c): [('id/d24-f13-hc', 749205, 747999)]
+   note claims: []

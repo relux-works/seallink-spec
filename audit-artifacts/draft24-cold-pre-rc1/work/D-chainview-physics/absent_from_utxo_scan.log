@@ -1,0 +1,5 @@
+4 (True, 'no_spender', '-', 'negative')
+examples (gap>256 or unspent-by-materialized with age>256): 3
+   ('d7-status-seal-absent-from-utxo-refuse', 'inputs.chain', 'negative', 'ORIGIN_STATUS_INCOMPLETE', '5ba988437a', '0', 749000, None, None, 1100)
+   ('d7-roster-seal-absent-from-utxo-refuse', 'inputs.chain', 'negative', 'ORIGIN_STATUS_INCOMPLETE', '354bb06a96', '0', 749000, None, None, 1100)
+   ('d8-mk-origin-recovery-seal-absent-from-utxo', 'inputs.chain', 'negative', 'ORIGIN_STATUS_INCOMPLETE', 'd4ac778ba4', '0', 749000, None, None, 1100)

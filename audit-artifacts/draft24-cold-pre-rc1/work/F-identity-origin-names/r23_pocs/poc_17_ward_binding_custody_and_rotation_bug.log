@@ -1,0 +1,8 @@
+(A1) EXPLOIT expired ward verify_origin_and_status: err=None, cap=ward
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_17_ward_binding_custody_and_rotation_bug.py", line 559, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_17_ward_binding_custody_and_rotation_bug.py", line 351, in main
+    print(f"(A2) EXPLOIT broken/hijacked ward verify_origin_and_status: err={err_brk}, cap={st_brk['capacity']}")
+                                                                                            ~~~~~~^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

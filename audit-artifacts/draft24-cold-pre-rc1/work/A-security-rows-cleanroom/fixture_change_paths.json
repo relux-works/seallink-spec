@@ -1,0 +1,4312 @@
+{
+ "branch-mig-duplicate-migration-id": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-b2-bearer-depth2-stop-coin-spent-refuse": {
+  "runner": "session_lifecycle",
+  "n": 4,
+  "patterns": {
+   "/steps[i]/arguments/input_sha256": 2,
+   "/steps[i]/raw_input_hex": 2
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d10-h13-core-only-statement-migration-accept-action-unsupported": {
+  "runner": "statement",
+  "n": 2,
+  "patterns": {
+   "/statement/payload/subject/fencing_statement_id": 1,
+   "/statement/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ]
+ },
+ "d10-h14-migration-duplicate-migration-id-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-h14-migration-legacy-boolean-keys-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-h14-migration-spent-predecessor-seal-and-fence-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d10-h14-migration-stage-forbidden-export-item-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/export_bundle/source_journal_commitment": 1,
+   "/export_bundle/source_journal_pos": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-h14-migration-unspent-predecessor-seal-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-l1-migration-bad-predecessor-script-policy-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-l1-migration-dest-accept-wrong-issuer-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-l1-migration-exact-depth-predecessor-spend-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d10-l1-migration-mempool-only-predecessor-spend-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-l1-migration-shallow-predecessor-spend-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d10-l1-migration-unrelated-origin-bundle-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "ORIGIN_BINDING_INVALID"
+  ]
+ },
+ "d10-l9-replay-tampered-uncertain-nonzero-released-refuse": {
+  "runner": "replay_journal_tamper",
+  "n": 4,
+  "patterns": {
+   "/entries[i]/body/settlements[i]/reserved": 1,
+   "/entries[i]/genesis": 1,
+   "/entries[i]/network": 1,
+   "/witness_commitment": 1
+  },
+  "exp": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d11-0x14-checkpoint-journal-head-rollback-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d11-bnd-cp-idempotent-same-seq-log-head-zero-writes": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d11-bnd-log-ancestor-cp1-admits-when-journal-at-cp2": {
+  "runner": "notary_act",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d11-bnd-log-stale-head-cp1-refused-when-journal-at-cp2": {
+  "runner": "notary_act",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d11-tier2-auxpow-and-retarget-2016-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d11-tier2-retarget-2016-bad-bits-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d12-b1-multisig-different-subset-same-payload-not-equivocation-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d12-b1-same-seq-equivocation-journal-compromised": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d12-b4-tier2-cursor-pagination-admit": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d12-h1-non-sighash-all-0x13-inert-admit": {
+  "runner": "origin_status",
+  "n": 1,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 1
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d12-mut-cp-eclipsed-rollback-seq-lt-max-seq": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d12-mut-cp-handover-persisted-pred-compromised": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1,
+   "/journal/initial_entries[i]/prev_commitment": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d12-mut-cp-seq-plus1-mismatched-ex-head-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d12-mut-cp-terminal-journal-advance-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d12-mut-cp-terminal-journal-same-seq-equivocation": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d12-mut-tier2-bad-next-cursor-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d12-mut-tier2-cold-p2wpkh-rotation-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d13-blk5-log-head-cross-issuer-hijack-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d13-blk8-cauxpow-empty-vin-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d13-blk8-cauxpow-msz16-bip9-nonempty-vout-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d13-blk8-tier2-header-future-2h-exact-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d13-blk8-tier2-header-future-2h-plus1-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d13-blk8-tier2-p2wsh-cold-rotation-page1-admit": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d13-blk8-tier2-p2wsh-cold-rotation-page1-ends-on-transfer-admit": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d13-blk8-tier2-p2wsh-cold-rotation-page2-cursor-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d13-h7a-log-head-equivocation-writes-durable-closure": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d13-h7b-log-head-reorg-same-payload-new-txid-updates-head": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d13-m10-termination-by-contract-arbiter-admit": {
+  "runner": "termination",
+  "n": 265,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 3,
+   "/origin_bundle/name_binding/owner_policy/pks[i]": 3,
+   "/origin_bundle/origin/payload/claims/intended_owner_policy/pks[i]": 3,
+   "/origin_bundle/guardian_assents[i]/payload/expires_at": 2,
+   "/origin_bundle/guardian_assents[i]/payload/genesis": 2,
+   "/origin_bundle/guardian_assents[i]/payload/issued_at": 2,
+   "/origin_bundle/guardian_assents[i]/payload/network": 2,
+   "/origin_bundle/guardian_assents[i]/payload/nonce": 2,
+   "/origin_bundle/guardian_assents[i]/payload/party_id": 2,
+   "/origin_bundle/guardian_assents[i]/payload/party_name": 2,
+   "/origin_bundle/guardian_assents[i]/payload/party_role": 2,
+   "/origin_bundle/guardian_assents[i]/payload/target_id": 2
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d13-mk-handover-predecessor-cycle-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d13-mk-tier2-next-cursor-owner-policy-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d13-mk-tier2-p2wsh-1of2-rotation-len-wit-3-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d14-b07-journal-ancestor-cycle-refuse": {
+  "runner": "log_checkpoint",
+  "n": 3,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 2,
+   "/journal/initial_entries[i]/prev_commitment": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d14-b07-journal-grandparent-closed-refuse": {
+  "runner": "log_checkpoint",
+  "n": 3,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 2,
+   "/journal/initial_entries[i]/prev_commitment": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d14-b07-journal-grandparent-missing-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d14-b08-tier2-height0-matching-pinned-genesis-admit": {
+  "runner": "tier2_name_history",
+  "n": 5,
+  "patterns": {
+   "/page/headers[i]/header_hex": 1,
+   "/page/headers[i]/height": 1,
+   "/page/next_header_checkpoint/block_hash": 1,
+   "/page/next_header_checkpoint/height": 1,
+   "/page/next_header_checkpoint/recent_11_times[i]": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d14-b08-tier2-height0-wrong-pinned-genesis-refuse": {
+  "runner": "tier2_name_history",
+  "n": 5,
+  "patterns": {
+   "/page/headers[i]/header_hex": 1,
+   "/page/headers[i]/height": 1,
+   "/page/next_header_checkpoint/block_hash": 1,
+   "/page/next_header_checkpoint/height": 1,
+   "/page/next_header_checkpoint/recent_11_times[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d14-b08-tier2-post-fu-bridging-before-expiry-admit": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d14-b08-tier2-post-fu-bridging-exact-expiry-refuse": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "NAME_EXPIRED"
+  ]
+ },
+ "d14-b08-tier2-post-fu-bridging-next-cursor-policy-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d14-b08-tier2-terminal-non-rotation-wrong-final-policy-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d14-b08-tier2-terminal-trailing-rotation-final-policy-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d14-b08-tier2-terminal-trailing-rotation-omitted-final-policy-none": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d14-b08-tier2-terminal-trailing-rotation-wrong-final-policy-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d16-b09-tier2-mainnet-height0-exact-work-admit": {
+  "runner": "tier2_name_history",
+  "n": 17,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/minimum_chainwork": 1,
+   "/page/has_more": 1,
+   "/page/next_cursor/custody_broken": 1,
+   "/page/next_cursor/entries_seen": 1,
+   "/page/next_cursor/height": 1,
+   "/page/next_cursor/name": 1,
+   "/page/next_cursor/owner_policy/kind": 1,
+   "/page/next_cursor/owner_policy/pk": 1,
+   "/page/next_cursor/registration/txid": 1,
+   "/page/next_cursor/registration/vout": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d16-b09-tier2-mainnet-height0-insufficient-work-refuse": {
+  "runner": "tier2_name_history",
+  "n": 17,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/minimum_chainwork": 1,
+   "/page/has_more": 1,
+   "/page/next_cursor/custody_broken": 1,
+   "/page/next_cursor/entries_seen": 1,
+   "/page/next_cursor/height": 1,
+   "/page/next_cursor/name": 1,
+   "/page/next_cursor/owner_policy/kind": 1,
+   "/page/next_cursor/owner_policy/pk": 1,
+   "/page/next_cursor/registration/txid": 1,
+   "/page/next_cursor/registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d16-b09-tier2-mainnet-height0-no-checkpoint-or-work-refuse": {
+  "runner": "tier2_name_history",
+  "n": 16,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/has_more": 1,
+   "/page/next_cursor/custody_broken": 1,
+   "/page/next_cursor/entries_seen": 1,
+   "/page/next_cursor/height": 1,
+   "/page/next_cursor/name": 1,
+   "/page/next_cursor/owner_policy/kind": 1,
+   "/page/next_cursor/owner_policy/pk": 1,
+   "/page/next_cursor/registration/txid": 1,
+   "/page/next_cursor/registration/vout": 1,
+   "/page/next_cursor/registration_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d16-b09-tier2-mainnet-missing-current-time-refuse": {
+  "runner": "tier2_name_history",
+  "n": 17,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/minimum_chainwork": 1,
+   "/page/has_more": 1,
+   "/page/next_cursor/custody_broken": 1,
+   "/page/next_cursor/entries_seen": 1,
+   "/page/next_cursor/height": 1,
+   "/page/next_cursor/name": 1,
+   "/page/next_cursor/owner_policy/kind": 1,
+   "/page/next_cursor/owner_policy/pk": 1,
+   "/page/next_cursor/registration/txid": 1,
+   "/page/next_cursor/registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d16-h02-honest-rbf-same-checkpoint-state-id-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d16-mut-quota-non-integer-arg-fail-closed-refuse": {
+  "runner": "invocation",
+  "n": 2,
+  "patterns": {
+   "/executor_cfg/action_profiles/com.example/blob-put/target_pattern": 1,
+   "/executor_cfg/action_profiles/com.example/blob-put/target_regex": 1
+  },
+  "exp": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ]
+ },
+ "d16-mut-wire-tier2-next-cursor-branch-refuse": {
+  "runner": "raw_wire",
+  "n": 2,
+  "patterns": {
+   "/object/next_cursor/h_seg": 1,
+   "/object/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ]
+ },
+ "d17-dec4-migration-accept-forged-signer-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-dec4-migration-accept-service-receipt-key-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d17-dec4-migration-stage-zero-journal-writes-admit": {
+  "runner": "multi_step_journal",
+  "n": 2,
+  "patterns": {
+   "/steps[i]/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/steps[i]/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d17-l340-migration-export-benign-keynotes-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d17-l340-migration-export-nested-dotenv-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-logic-delegation-member-class-weak-presence-refuse": {
+  "runner": "invocation",
+  "n": 1,
+  "patterns": {
+   "/executor_cfg/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ]
+ },
+ "d17-logic-mig-dest-accept-wrong-src-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-logic-mig-fence-inv-mismatch-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-logic-mig-fence-jc-mismatch-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-logic-mig-holder-assent-bad-genesis-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ]
+ },
+ "d17-logic-mig-holder-assent-bad-network-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ]
+ },
+ "d17-logic-mig-holder-assent-bad-target-type-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-logic-mig-holder-assent-future-issued-at-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse": {
+  "runner": "invocation",
+  "n": 2,
+  "patterns": {
+   "/executed_resource_path": 1,
+   "/raw_input_hex": 1
+  },
+  "exp": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ]
+ },
+ "d17-mut-admit-fido2-key-recipient-no-rp-refuse": {
+  "runner": "invocation",
+  "n": 1,
+  "patterns": {
+   "/executor_cfg/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ]
+ },
+ "d17-mut-admit-fido2-name-recipient-no-rp-refuse": {
+  "runner": "invocation",
+  "n": 1,
+  "patterns": {
+   "/executor_cfg/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ]
+ },
+ "d17-mut-bearer-session-depth2-parent-missing-req-quota-refuse": {
+  "runner": "bearer_session",
+  "n": 2,
+  "patterns": {
+   "/executed_resource_path": 1,
+   "/raw_input_hex": 1
+  },
+  "exp": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ]
+ },
+ "d17-mut-fed-pii-nondict-manifests-refuse": {
+  "runner": "federation",
+  "n": 2,
+  "patterns": {
+   "/peer_ctx/peer_id": 1,
+   "/policy/disclosure_fields/email": 1
+  },
+  "exp": [
+   "REFUSE",
+   "FEDERATION_POLICY_DENIED"
+  ]
+ },
+ "d17-mut-log-cp-journal-head-role-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d17-mut-log-reorg-bad-proof-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d17-mut-log-reorg-bad-wire-prev-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d17-mut-log-reorg-equivocation-log-compromised-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d17-mut-log-reorg-missing-prev-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d17-mut-log-reorg-same-state-id-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d17-mut-log-reorg-unverified-prev-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d17-mut-log-reorg-wrong-seq-prev-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d17-mut-mig-dest-manifest-no-receipt-key-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-mut-mig-export-c1-0x80-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-mut-mig-export-c1-0x9f-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-mut-mig-export-space-0x20-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d17-mut-mig-missing-dest-manifest-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-mut-mig-unknown-dest-name-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "NAME_NOT_FOUND"
+  ]
+ },
+ "d17-mut-stmt-fido2-exppol-no-rp-refuse": {
+  "runner": "statement",
+  "n": 1,
+  "patterns": {
+   "/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ]
+ },
+ "d17-mut-stmt-mig-accept-no-receipt-key-refuse": {
+  "runner": "statement",
+  "n": 2,
+  "patterns": {
+   "/statement/payload/subject/fencing_statement_id": 1,
+   "/statement/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d17-mut-t2-empty-cont-next-cursor-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d17-mut-t2-min-chainwork-exact-admit": {
+  "runner": "tier2_name_history",
+  "n": 1,
+  "patterns": {
+   "/minimum_chainwork": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d17-mut-t2-min-chainwork-plus1-refuse": {
+  "runner": "tier2_name_history",
+  "n": 1,
+  "patterns": {
+   "/minimum_chainwork": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d17-mut-t2-next-cursor-pol-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d17-mut-t2-page2-branch-cursor-policy-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ]
+ },
+ "d17-mut-t2-page2-cursor-owner-pol-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d17-mut-t2-page2-cursor-txid-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d17-mut-t2-tip-below-cursor-height-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d18-b08-cross-handover-predecessor-equivocation-compromised": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d18-dec3-65th-stateful-handover-o1-admit": {
+  "runner": "log_checkpoint",
+  "n": 129,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 65,
+   "/journal/initial_entries[i]/prev_commitment": 64
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d18-dec3-stateful-cum-entries-mismatch-compromised": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d18-dec3-stateful-peaks-advance-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d18-dec3-stateful-peaks-mismatch-compromised": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d18-dec5-tier2-0x0b-below-registration-height-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d18-dec6-migration-label-matched-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d18-dec6-migration-label-provider-mismatch-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ]
+ },
+ "d19-dec1a-log-seq-4096-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-dec1a-log-seq-4097-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-dec1a-trusted-epoch-anchor-admit": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-dec1a-trusted-epoch-anchor-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-dec1b-stateful-jump-equivocation-compromised": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d19-dec1b-stateful-jump-missing-proof-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-dec1b-stateful-jump-with-proof-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-fix02-honest-same-seq-rbf-preserves-peaks-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc1-fido2-origin-bad-rp-host": {
+  "runner": "auth_challenge",
+  "n": 39,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 6,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 3,
+   "/chain/txs/<h>/block_hash": 3,
+   "/chain/txs/<h>/block_time": 3,
+   "/chain/txs/<h>/confirmed_height": 3,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 3,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 3,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 3,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 3,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 3,
+   "/chain/txs/<h>/outputs/0/value_sat": 3,
+   "/chain/txs/<h>/version": 3
+  },
+  "exp": [
+   "REFUSE",
+   "AUTH_CHALLENGE_INVALID"
+  ]
+ },
+ "d19-mc1-j-loghead-seq1-empty-peaks-admit": {
+  "runner": "journal_entry_wire",
+  "n": 1,
+  "patterns": {
+   "/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc1-j-loghead-seq1-empty-peaks-wrong-root": {
+  "runner": "journal_entry_wire",
+  "n": 1,
+  "patterns": {
+   "/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d19-mc1-j-loghead-seq1-nonempty-peaks": {
+  "runner": "journal_entry_wire",
+  "n": 1,
+  "patterns": {
+   "/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d19-mc1-j-loghead-seq2-wrong-root": {
+  "runner": "journal_entry_wire",
+  "n": 1,
+  "patterns": {
+   "/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d19-mc1-jew-loghead-bad-peaks": {
+  "runner": "journal_entry_wire",
+  "n": 1,
+  "patterns": {
+   "/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d19-mc3-b2inv-idx0-authorship-guard-rejected": {
+  "runner": "origin_status",
+  "n": 11,
+  "patterns": {
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 2,
+   "/chain/txs/<h>/outputs/0/value_sat": 2,
+   "/chain/txs/<h>/block_hash": 1,
+   "/chain/txs/<h>/block_time": 1,
+   "/chain/txs/<h>/confirmed_height": 1,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 1,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 1,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 1,
+   "/chain/txs/<h>/inputs[i]/witness[i]": 1
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d19-mc3-v13-missing-b2nrec-same-height-fu-incomplete": {
+  "runner": "origin_status",
+  "n": 46,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 6,
+   "/chain/txs/<h>/block_hash": 4,
+   "/chain/txs/<h>/block_time": 4,
+   "/chain/txs/<h>/confirmed_height": 4,
+   "/chain/txs/<h>/outputs/0/value_sat": 4,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 4,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 4,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 3,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 3,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 3,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 2,
+   "/chain/blocks/<h>": 1
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d19-mc3-v13-t-offer-non-owner-authored-rejected": {
+  "runner": "origin_status",
+  "n": 1,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 1
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d19-mc3-v13-u13-version2-rejected": {
+  "runner": "origin_status",
+  "n": 59,
+  "patterns": {
+   "/chain/txs/<h>/outputs/0/value_sat": 5,
+   "/chain/txs/<h>/inputs[i]/witness[i]": 4,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 2,
+   "/chain/txs/<h>/block_time": 2,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 2,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 2,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 2,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 2,
+   "/chain/blocks/<h>": 1,
+   "/chain/names/id/alice-v1/updates[i]/block_hash": 1,
+   "/chain/names/id/alice-v1/updates[i]/block_time": 1,
+   "/chain/names/id/alice-v1/updates[i]/confirmed_height": 1
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d19-mc4-t2-bip94-timewarp-2016-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d19-mc4-t2-empty-updates-next-cursor-height-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d19-mc4-t2-next-cursor-name-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d19-mc4-t2-next-cursor-registration-mismatch-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d19-mc4-t2-tip-below-cursor-height-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d19-mc4-t2-unseeded-with-updates-and-nhc-short-headers-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d19-mc4-tea-issuer-reg-mismatch-handover-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-cp-eff-exhead-eq-seq-compromised": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d19-mc5-cp-exhead-issuer-name-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-cp-exhead-issuer-reg-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-cp-hop-already-persisted-no-dup-write-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc5-cp-reorg-prev-bad-proof-hashes-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-cp-reorg-prev-wrong-lid-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-fraud-anc-cpr-on-epoch-anchor-refuse": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-fraud-authcp-exf-eq-seq-admit": {
+  "runner": "log_fraud",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc5-fraud-m3g-has-predecessor-refuse": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-fraud-m4b-honest-seq4095-to-4096-refuse": {
+  "runner": "log_fraud",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-fraud-m4b-seq4096-to-4097-admit": {
+  "runner": "log_fraud",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc5-fraud-target-sid-journal-head-admit": {
+  "runner": "log_fraud",
+  "n": 3,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 2,
+   "/journal/initial_entries[i]/prev_commitment": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc5-fraud-target-sid-tea-mismatch-refuse": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-lti-nonhead-jh-seq-mismatch-same-sid-refuse": {
+  "runner": "notary_act",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-lti-nonhead-wrong-lid-refuse": {
+  "runner": "notary_act",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-peaks-non32-byte-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc5-peaks-prev-tree-size-zero-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc5-pred-hop-seq4096-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc5-pred-tea-anc-tx-no-0x14-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-pred-tea-child-gen-op-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-pred-tea-denials-root-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-pred-tea-issuer-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-pred-tea-log-id-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-pred-tea-role-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-pred-tea-sid-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-pred-tea-terminal-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-pred-tea-txid-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-sri-cross-handover-journal-head-admit": {
+  "runner": "notary_act",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc5-sri-cross-handover-tea-admit": {
+  "runner": "notary_act",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc5-sri-tea-sid-mismatch-refuse": {
+  "runner": "notary_act",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-sri-wrong-role-isolated-refuse": {
+  "runner": "notary_act",
+  "n": 3,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 3
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-utxo-exhead-alt-txid-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-utxo-exhead-next-op-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-utxo-exhead-rem-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-utxo-exhead-wrong-lid-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 2
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc5-utxo-vis-jh-wrong-lid-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d19-mc6-admit-fido2-key-rpid-mismatch-refuse": {
+  "runner": "invocation",
+  "n": 1,
+  "patterns": {
+   "/executor_cfg/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ]
+ },
+ "d19-mc6-bs-depth1-r85-pool-exceeds-cap-refuse": {
+  "runner": "bearer_session",
+  "n": 2,
+  "patterns": {
+   "/executed_resource_path": 1,
+   "/raw_input_hex": 1
+  },
+  "exp": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ]
+ },
+ "d19-mc6-bs-depth2-parent-r85-pool-exceeds-cap-refuse": {
+  "runner": "bearer_session",
+  "n": 2,
+  "patterns": {
+   "/executed_resource_path": 1,
+   "/raw_input_hex": 1
+  },
+  "exp": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ]
+ },
+ "d19-mc6-mig-export-journal-commitment-mismatch-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d19-mc6-mig-holder-0x0b-compromised-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ]
+ },
+ "d19-mc6-mig-holder-assent-ttl-72h-exact-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc6-mig-holder-assent-ttl-72h-plus1-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d19-mc6-mig-holder-assent-wrong-key-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d19-mc6-mig-holder-autonomous-origin-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc6-mig-holder-role-closure-exact-cutoff-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ]
+ },
+ "d19-mc6-mig-nonward-holder-guardian-assent-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d19-mc6-mig-source-origin-bundle-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc6-named-rcpt-fido2-rpid-mismatch-refuse": {
+  "runner": "invocation",
+  "n": 1,
+  "patterns": {
+   "/executor_cfg/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ]
+ },
+ "d19-mc6-named-rcpt-fido2-uv-missing-refuse": {
+  "runner": "invocation",
+  "n": 1,
+  "patterns": {
+   "/executor_cfg/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ]
+ },
+ "d19-mc6-so-fido2-key-no-rpid-refuse": {
+  "runner": "session_lifecycle",
+  "n": 1,
+  "patterns": {
+   "/executor_cfg/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc6-so-fido2-key-rpid-mismatch-refuse": {
+  "runner": "session_lifecycle",
+  "n": 1,
+  "patterns": {
+   "/executor_cfg/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc6-stmt-deferred-sh-idempotent-via-migration-admit": {
+  "runner": "multi_step_journal",
+  "n": 2,
+  "patterns": {
+   "/steps[i]/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/steps[i]/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc6-stmt-expected-pol-fido2-rpid-mismatch-refuse": {
+  "runner": "statement",
+  "n": 1,
+  "patterns": {
+   "/allowed_fido2_origins[i]": 1
+  },
+  "exp": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ]
+ },
+ "d20-dec2-tea-nonterminal-handover-l1-to-l2-admit": {
+  "runner": "log_checkpoint",
+  "n": 3,
+  "patterns": {
+   "/predecessor_chain[i]/log_id": 1,
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d20-dec2-tea-permanent-eol-exact-match-admit": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d20-dec2-tea-seq-alignment-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d20-dec2-tea-terminal-handover-direct-l2-admit": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d20-dec2-tea-unrelated-lineage-no-fallback-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d20-dec9-migration-distinct-label-pos-1-admit": {
+  "runner": "migration",
+  "n": 4,
+  "patterns": {
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d20-dec9-migration-same-label-stale-pos-refuse": {
+  "runner": "migration",
+  "n": 4,
+  "patterns": {
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d20-fix10-non-reorg-jump-count-reset-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d20-fix10-reorg-seq-plus-1-cumulative-count-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d20-fix11-0x0b-log-seal-propagates-across-handover-l1-to-l2-refuse": {
+  "runner": "log_checkpoint",
+  "n": 3,
+  "patterns": {
+   "/predecessor_chain[i]/log_id": 1,
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ]
+ },
+ "d20-fix15-gatekeeper-gossip-superseded-and-4site-catchup-admit": {
+  "runner": "artifact_ticket",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix02-log-jump-bad-consistency-proof-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix02-log-jump-missing-consistency-proof-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix02-log-jump-with-consistency-proof-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix02-log-seq-plus1-after-empty-peaks-requires-consistency-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix02-log-seq-plus1-equivocated-checkpoints-root-compromised": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ]
+ },
+ "d21-fix04-tea-walk-must-encounter-anchor-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix07-mode4b-non-terminal-seq4096-convicts-admit": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix09-t2-empty-tail-unvalidated-tip-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix09-t2-spoofed-tip-value-validated-true-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix23-migration-return-a-to-b-to-a-admit": {
+  "runner": "migration",
+  "n": 4,
+  "patterns": {
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix23-migration-stale-replay-same-source-refuse": {
+  "runner": "migration",
+  "n": 4,
+  "patterns": {
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-bnd-fraud-tea-seq-eq-cp-a-admit": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix28-bnd-migration-activate-eq-journal-pos-refuse": {
+  "runner": "migration",
+  "n": 6,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1,
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-bnd-tea-seq-eq-cp-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix28-log-consistency-first-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix28-log-consistency-second-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix28-log-freeze-exact-hc-allows-rollback-admit": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/is_head": 1,
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix28-log-reorg-jump-missing-consistency-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix28-migration-activate-full-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix28-migration-dest-manifest-rollback-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ]
+ },
+ "d21-fix28-migration-fence-bad-dest-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-migration-fence-bad-holder-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-migration-fence-bad-issuer-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-migration-fence-bad-kind-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-migration-fence-bad-mid-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-migration-fence-bad-pos-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-migration-holder-0x0b-exact-hc-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ]
+ },
+ "d21-fix28-migration-pred-seal-bad-spk-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-migration-pred-seal-non-w-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-migration-pred-seal-unspent-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d21-fix28-t2-max-history-steps-exact-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix28-t2-max-history-steps-exceeded-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "NAME_HISTORY_UNAVAILABLE"
+  ]
+ },
+ "d21-fix28-t2-p1-bad-next-cursor-entries-seen-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p1-bad-next-cursor-height-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p1-bad-next-cursor-name-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p1-bad-next-cursor-reg-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p1-bad-next-cursor-txid-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p1-bad-next-cursor-vout-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p1-bad-next-cursor-writer-verified-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p2-cursor-mismatch-ec-name-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p2-cursor-mismatch-ec-reg-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p2-cursor-mismatch-pg-txid-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p2-cursor-mismatch-pg-vout-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-p2-missing-page-cursor-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d21-fix28-t2-page1-valid-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix28-t2-page2-valid-admit": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d21-fix28-tea-mismatched-log-id-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d21-fix28-tea-root-equals-log-with-predecessor-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix03-0x13-ptx-at-exact-h13-inert-admit": {
+  "runner": "origin_status",
+  "n": 58,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 7,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 6,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 5,
+   "/chain/txs/<h>/block_hash": 5,
+   "/chain/txs/<h>/block_time": 5,
+   "/chain/txs/<h>/confirmed_height": 5,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 5,
+   "/chain/txs/<h>/outputs/0/value_sat": 5,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 4,
+   "/chain/blocks/<h>": 2,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 2,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 2
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d22-fix03-0x13-ptx-diff-trailing-spk-inert-admit": {
+  "runner": "origin_status",
+  "n": 57,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 7,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 6,
+   "/chain/txs/<h>/block_hash": 5,
+   "/chain/txs/<h>/block_time": 5,
+   "/chain/txs/<h>/confirmed_height": 5,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 5,
+   "/chain/txs/<h>/outputs/0/value_sat": 5,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 5,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 4,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 2,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 2,
+   "/chain/txs/<h>/version": 2
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d22-fix03-0x13-ptx-no-vout0-inert-admit": {
+  "runner": "origin_status",
+  "n": 57,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 7,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 5,
+   "/chain/txs/<h>/block_hash": 5,
+   "/chain/txs/<h>/block_time": 5,
+   "/chain/txs/<h>/confirmed_height": 5,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 5,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 5,
+   "/chain/txs/<h>/outputs/0/value_sat": 5,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 4,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 2,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 2,
+   "/chain/txs/<h>/outputs/2/script_pubkey_hex": 2
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d22-fix03-0x13-uoffer-at-exact-h13-rejected-admit": {
+  "runner": "origin_status",
+  "n": 106,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 11,
+   "/chain/txs/<h>/block_hash": 9,
+   "/chain/txs/<h>/block_time": 9,
+   "/chain/txs/<h>/confirmed_height": 9,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 9,
+   "/chain/txs/<h>/outputs/0/value_sat": 8,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 8,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 7,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 7,
+   "/chain/blocks/<h>": 5,
+   "/chain/txs/<h>/version": 5,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 4
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d22-fix03-0x13-uoffer-non-name-version-rejected-admit": {
+  "runner": "origin_status",
+  "n": 86,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 9,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 6,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 6,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 6,
+   "/chain/txs/<h>/block_hash": 5,
+   "/chain/txs/<h>/block_time": 5,
+   "/chain/txs/<h>/confirmed_height": 5,
+   "/chain/txs/<h>/outputs/0/value_sat": 5,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 5,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 4,
+   "/chain/txs/<h>/version": 4,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 3
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d22-fix04-tea-6epoch-ancestors-expected-l1-admit": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ]
+ },
+ "d22-fix04-tea-6epoch-no-ancestors-compact-suffix-l1-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-ancestors-bad-last-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-ancestors-len1-seq1-admit": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d22-fix04-tea-cold-no-pred-missing-hnp-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-cold-no-pred-vout1-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-full-prefix-wrong-root-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-handover-policy-mismatch-with-pred-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-interior-l1-closure-behind-tea-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d22-fix04-tea-mode3-cp-a-at-exact-tea-seq-admit": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d22-fix04-tea-no-pred-root-ne-lid-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-same-log-seq-eq-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-term-same-log-higher-seq-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-unrelated-not-in-seen-lids-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-tea-vout1-spk-mismatch-with-pred-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-warm-anc-journal-nonterm-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 2
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-warm-anc-journal-wrong-iss-name-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 2
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix04-warm-anc-journal-wrong-iss-reg-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/journal/log_heads/<h>/log_root_height": 2
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix06-cnamescript-empty-tail-non-truncation-admit": {
+  "runner": "name_resolve",
+  "n": 3,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 2,
+   "/chain/txs/<h>/inputs[i]/witness": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d22-fix19-cons-site1-logctx-forged-refuse": {
+  "runner": "notary_act",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site1-logctx-jump-admit": {
+  "runner": "notary_act",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d22-fix19-cons-site1-logctx-missing-refuse": {
+  "runner": "notary_act",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site2-pred-terminal-forged-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site2-pred-terminal-jump-admit": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d22-fix19-cons-site2-pred-terminal-missing-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site3-4-5-ticket-all-jumps-admit": {
+  "runner": "artifact_ticket",
+  "n": 5,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 3,
+   "/journal/initial_entries[i]/prev_commitment": 2
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d22-fix19-cons-site3-ticket-notary-forged-refuse": {
+  "runner": "artifact_ticket",
+  "n": 5,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 3,
+   "/journal/initial_entries[i]/prev_commitment": 2
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site3-ticket-notary-missing-refuse": {
+  "runner": "artifact_ticket",
+  "n": 5,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 3,
+   "/journal/initial_entries[i]/prev_commitment": 2
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site4-absent-notary-forged-refuse": {
+  "runner": "artifact_ticket",
+  "n": 5,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 3,
+   "/journal/initial_entries[i]/prev_commitment": 2
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site4-absent-notary-missing-refuse": {
+  "runner": "artifact_ticket",
+  "n": 5,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 3,
+   "/journal/initial_entries[i]/prev_commitment": 2
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site5-ticket-release-forged-refuse": {
+  "runner": "artifact_ticket",
+  "n": 5,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 3,
+   "/journal/initial_entries[i]/prev_commitment": 2
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d22-fix19-cons-site5-ticket-release-missing-refuse": {
+  "runner": "artifact_ticket",
+  "n": 5,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 3,
+   "/journal/initial_entries[i]/prev_commitment": 2
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d22-fix19-migration-aba-activate-return-admit": {
+  "runner": "migration",
+  "n": 6,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1,
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d22-fix19-migration-fence-propagate-manifest-rollback-refuse": {
+  "runner": "migration",
+  "n": 6,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1,
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ]
+ },
+ "d22-fix19-migration-fence-wrong-issuer-refuse": {
+  "runner": "migration",
+  "n": 6,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1,
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d22-fix19-migration-fence-wrong-kind-refuse": {
+  "runner": "migration",
+  "n": 6,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1,
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d22-fix19-migration-same-source-lower-pos-activate-refuse": {
+  "runner": "migration",
+  "n": 6,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1,
+   "/journal/initial_entries[i]/body/holder_registration/txid": 1,
+   "/journal/initial_entries[i]/body/holder_registration/vout": 1,
+   "/journal/initial_entries[i]/body/source_registration/txid": 1,
+   "/journal/initial_entries[i]/body/source_registration/vout": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d22-fix19-reorg-prev-diff-seq-nonclosing-refuse": {
+  "runner": "multi_step_journal",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d23-fix02-0x13-b1-self-change-inert-admit": {
+  "runner": "origin_status",
+  "n": 63,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 7,
+   "/chain/txs/<h>/outputs/0/value_sat": 7,
+   "/chain/txs/<h>/block_hash": 5,
+   "/chain/txs/<h>/block_time": 5,
+   "/chain/txs/<h>/confirmed_height": 5,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 5,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 4,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 4,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 3,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 3,
+   "/chain/txs/<h>/version": 3,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 3
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d23-fix02-0x13-b2-tx-not-firstupdate-inert-admit": {
+  "runner": "origin_status",
+  "n": 71,
+  "patterns": {
+   "/chain/txs/<h>/outputs/0/value_sat": 8,
+   "/chain/txs/<h>/inputs[i]/witness[i]": 7,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 7,
+   "/chain/txs/<h>/block_hash": 6,
+   "/chain/txs/<h>/block_time": 6,
+   "/chain/txs/<h>/confirmed_height": 6,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 5,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 4,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 4,
+   "/chain/txs/<h>/version": 4,
+   "/chain/blocks/<h>": 3,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 3
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d23-fix02-0x13-decoy-prevout-exact-h13-inert-admit": {
+  "runner": "origin_status",
+  "n": 66,
+  "patterns": {
+   "/chain/txs/<h>/outputs/0/value_sat": 8,
+   "/chain/txs/<h>/inputs[i]/witness[i]": 7,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 7,
+   "/chain/txs/<h>/block_hash": 6,
+   "/chain/txs/<h>/block_time": 6,
+   "/chain/txs/<h>/confirmed_height": 6,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 5,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 4,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 4,
+   "/chain/blocks/<h>": 3,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 3,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 3
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d23-fix02-0x13-thief-decoy-other-name-inert-admit": {
+  "runner": "origin_status",
+  "n": 102,
+  "patterns": {
+   "/chain/txs/<h>/outputs/0/value_sat": 11,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 10,
+   "/chain/txs/<h>/inputs[i]/witness[i]": 10,
+   "/chain/txs/<h>/block_hash": 9,
+   "/chain/txs/<h>/block_time": 9,
+   "/chain/txs/<h>/confirmed_height": 9,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 8,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 6,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 6,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 4,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 4,
+   "/chain/txs/<h>/version": 4
+  },
+  "exp": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ]
+ },
+ "d23-fix05-fraud-invalid-tea-refuse": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-fraud-on-tea-trailing-pred-chain-refuse": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-fraud-tea-nonterminal-cp-prev-eq-tea-seq-admit": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d23-fix05-fraud-unrelated-tea-refuse": {
+  "runner": "log_fraud",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-gatekeeper-tea-multihop-missing-ancestors-refuse": {
+  "runner": "artifact_ticket",
+  "n": 2,
+  "patterns": {
+   "/policy/trusted_notaries[i]/trusted_epoch_anchor/checkpoints_root": 1,
+   "/policy/trusted_notaries[i]/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d23-fix05-tea-1hop-seq4096-max-boundary-admit": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d23-fix05-tea-ancestors-bad-first-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-tea-ancestors-bad-last-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-tea-ancestors-contains-self-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-tea-multihop-no-ancestors-0x0b-l1-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-tea-multihop-no-ancestors-compromised-l1-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-tea-multihop-seq1-valid-ancestors-admit": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d23-fix05-tea-nonterminal-cp-seq-eq-tea-seq-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix05-tea-nonterminal-forged-prev-cp-id-compromised": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ]
+ },
+ "d23-fix05-tea-trailing-pred-below-tea-refuse": {
+  "runner": "log_checkpoint",
+  "n": 2,
+  "patterns": {
+   "/trusted_epoch_anchor/checkpoints_root": 1,
+   "/trusted_epoch_anchor/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix07a-t2-page1-custody-break-true-admit": {
+  "runner": "tier2_name_history",
+  "n": 4,
+  "patterns": {
+   "/expect_next_cursor/h_seg": 1,
+   "/expect_next_cursor/last_tx_index": 1,
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d23-fix07a-t2-page1-spoof-custody-broken-false-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/page/next_cursor/h_seg": 1,
+   "/page/next_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ]
+ },
+ "d23-fix07a-t2-page2-propagates-custody-broken-refuse": {
+  "runner": "tier2_name_history",
+  "n": 2,
+  "patterns": {
+   "/expected_cursor/h_seg": 1,
+   "/expected_cursor/last_tx_index": 1
+  },
+  "exp": [
+   "REFUSE",
+   "NAME_WRITER_UNVERIFIED"
+  ]
+ },
+ "d23-fix07b-durable-log-seal-min-root-height-below-admit": {
+  "runner": "log_checkpoint",
+  "n": 20,
+  "patterns": {
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/cause": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/observed_at": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/observed_height": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/cutoff_height": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/log_id": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/min_log_root_height": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/name": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/registration/txid": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/registration/vout": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/subject_kind": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>:mrh=749201/cause": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>:mrh=749201/observed_at": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d23-fix07b-durable-log-seal-min-root-height-exact-refuse": {
+  "runner": "log_checkpoint",
+  "n": 20,
+  "patterns": {
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/cause": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/observed_at": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/observed_height": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/cutoff_height": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/log_id": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/min_log_root_height": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/name": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/registration/txid": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/registration/vout": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>/subject/subject_kind": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>:mrh=749200/cause": 1,
+   "/journal/closures/log_seal:CRED_ISSUER_CLOSED:id/d23-hs-log-op:<h>:0:<h>:mrh=749200/observed_at": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ]
+ },
+ "d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse": {
+  "runner": "log_checkpoint",
+  "n": 12,
+  "patterns": {
+   "/chain/names/id/d23-hs-log-op/updates[i]/block_hash": 2,
+   "/chain/names/id/d23-hs-log-op/updates[i]/block_time": 2,
+   "/chain/names/id/d23-hs-log-op/updates[i]/confirmed_height": 2,
+   "/chain/blocks/<h>": 1,
+   "/chain/names/id/d23-hs-log-op/updates[i]/opreturn_hex": 1,
+   "/chain/txs/<h>/block_hash": 1,
+   "/chain/txs/<h>/block_time": 1,
+   "/chain/txs/<h>/confirmed_height": 1,
+   "/chain/txs/<h>/outputs/1/script_pubkey_hex": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ]
+ },
+ "d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit": {
+  "runner": "log_checkpoint",
+  "n": 23,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 2,
+   "/chain/txs/<h>/outputs/1/spent_by_txid": 1,
+   "/chain/txs/<h>/block_hash": 1,
+   "/chain/txs/<h>/block_time": 1,
+   "/chain/txs/<h>/confirmed_height": 1,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 1,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 1,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 1,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 1,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 1,
+   "/chain/txs/<h>/outputs/0/value_sat": 1,
+   "/chain/txs/<h>/outputs/1/script_pubkey_hex": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d23-fix07f-f08-missing-anchor-blocktime-zero-authority-refuse": {
+  "runner": "assent",
+  "n": 3,
+  "patterns": {
+   "/origin_bundle/guardian_assents[i]/payload/expires_at": 1,
+   "/origin_bundle/guardian_assents[i]/payload/issued_at": 1,
+   "/origin_bundle/guardian_assents[i]/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "GUARDIAN_INACTIVE"
+  ]
+ },
+ "d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit": {
+  "runner": "invocation",
+  "n": 12,
+  "patterns": {
+   "/bundle/notary_log_ctx/head_consistency_proof/hashes[i]": 2,
+   "/bundle/notary_log_ctx/head_inclusion_proof/hashes[i]": 2,
+   "/bundle/notary_log_ctx/head_consistency_proof/first": 1,
+   "/bundle/notary_log_ctx/head_consistency_proof/second": 1,
+   "/bundle/notary_log_ctx/head_inclusion_proof/leaf_index": 1,
+   "/bundle/notary_log_ctx/head_inclusion_proof/tree_size": 1,
+   "/executed_resource_path": 1,
+   "/executor_cfg/trusted_epoch_anchor/checkpoints_root": 1,
+   "/executor_cfg/trusted_epoch_anchor/log_root_height": 1,
+   "/raw_input_hex": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d23-fix14-m5-consistency-first-size-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d23-fix14-m5-consistency-second-size-mismatch-refuse": {
+  "runner": "log_checkpoint",
+  "n": 1,
+  "patterns": {
+   "/journal/initial_entries[i]/body/log_root_height": 1
+  },
+  "exp": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ "d7-6b-migration-bad-dest-accept-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d7-obj-migration-4step-cutover-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d8-2a-migration-activate-full-proofs-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d8-2a-migration-activate-missing-holder-assent-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d8-2a-migration-activate-wrong-local-executor-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "GRANT_EXECUTOR_MISMATCH"
+  ]
+ },
+ "d8-mk-2a-migration-assent-exact-exp-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d8-mk-2a-migration-assent-exact-iat-admit": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d8-mk-2a-migration-holder-manifest-rollback": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ]
+ },
+ "d8-mk-2a-migration-unknown-mode-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ },
+ "d8-r2g01-unconfirmed-recovery-spend-incomplete-refuse": {
+  "runner": "origin_status",
+  "n": 2,
+  "patterns": {
+   "/chain/txs/<h>/in_mempool": 1,
+   "/chain/txs/<h>/mempool": 1
+  },
+  "exp": [
+   "REFUSE",
+   "ORIGIN_STATUS_INCOMPLETE"
+  ]
+ },
+ "d9-m5-0x10-missing-block-time-locked-out-promotes": {
+  "runner": "origin_status",
+  "n": 52,
+  "patterns": {
+   "/chain/txs/<h>/inputs[i]/witness[i]": 10,
+   "/chain/txs/<h>/version": 5,
+   "/chain/txs/<h>/outputs/0/spent_by_txid": 4,
+   "/chain/txs/<h>/inputs[i]/prev_txid": 4,
+   "/chain/txs/<h>/inputs[i]/prev_vout": 4,
+   "/chain/txs/<h>/inputs[i]/prevout_script_pubkey_hex": 4,
+   "/chain/txs/<h>/inputs[i]/script_sig_hex": 4,
+   "/chain/txs/<h>/outputs/0/value_sat": 4,
+   "/chain/txs/<h>/block_hash": 3,
+   "/chain/txs/<h>/block_time": 3,
+   "/chain/txs/<h>/confirmed_height": 3,
+   "/chain/txs/<h>/outputs/0/script_pubkey_hex": 3
+  },
+  "exp": [
+   "REFUSE",
+   "ORIGIN_STATUS_INCOMPLETE"
+  ]
+ },
+ "d9-m8-migration-activate-unfenced-source-refuse": {
+  "runner": "migration",
+  "n": 2,
+  "patterns": {
+   "/dest_accept_stmt/payload/subject/fencing_statement_id": 1,
+   "/dest_accept_stmt/signatures/sigs[i]/sig": 1
+  },
+  "exp": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ]
+ }
+}

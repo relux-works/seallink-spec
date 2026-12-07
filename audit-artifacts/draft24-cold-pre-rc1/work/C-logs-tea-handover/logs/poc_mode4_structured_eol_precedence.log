@@ -1,0 +1,3 @@
+raw path (canonical vector)        -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+structured sibling (same P2A spend) -> ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+RESULT: CONFIRMED  structured Mode 4 skips SPEC-05:221's handover-field-first rule (CHAIN_TX_CONSTRUCTION vs text CHAIN_FRAME_INVALID)

@@ -1,0 +1,32 @@
+== Header table (file, ver_line, version, #version_lines, status_line, status, backticked values on status line, maturity)
+   ('CONFORMANCE.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided'], None)
+   ('OPEN-QUESTIONS.md', 3, '1.0.0-draft.24', 1, None, None, [], None)
+   ('spec/SPEC-00-architecture.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided', 'open'], 'prose')
+   ('spec/SPEC-01-wire-and-crypto.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided'], 'vectors')
+   ('spec/SPEC-02-ledger-and-names.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided', 'open'], 'vectors')
+   ('spec/SPEC-03-identity-and-custody.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided', 'open'], 'vectors')
+   ('spec/SPEC-04-origin-and-guardianship.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided', 'open'], 'vectors')
+   ('spec/SPEC-05-contracts-and-credentials.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided'], 'vectors')
+   ('spec/SPEC-06-grants-and-delegation.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided', 'open'], 'vectors')
+   ('spec/SPEC-07-services-and-portability.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided', 'open'], 'vectors')
+   ('profiles/PROFILE-agent-v1.md', 3, '1.0.0-draft.24', 1, 5, 'decided', ['decided'], 'vectors')
+   ('profiles/PROFILE-artifact-v1.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided'], 'vectors')
+   ('profiles/PROFILE-mail-v1.md', 3, '1.0.0-draft.24', 1, 5, 'decided', ['decided'], 'vectors')
+   ('vectors/RUNNERS.md', 3, '1.0.0-draft.24', 1, 4, 'decided', ['decided'], None)
+RUNNERS.md:1 = '# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.24`)' -> tag 1.0.0-draft.24
+Status lines: 13/14 files; decided: 13; files without Status line: ['OPEN-QUESTIONS.md']
+Version lines == 1.0.0-draft.24: 14/14
+Maturity values: {'spec/SPEC-00-architecture.md': 'prose', 'spec/SPEC-01-wire-and-crypto.md': 'vectors', 'spec/SPEC-02-ledger-and-names.md': 'vectors', 'spec/SPEC-03-identity-and-custody.md': 'vectors', 'spec/SPEC-04-origin-and-guardianship.md': 'vectors', 'spec/SPEC-05-contracts-and-credentials.md': 'vectors', 'spec/SPEC-06-grants-and-delegation.md': 'vectors', 'spec/SPEC-07-services-and-portability.md': 'vectors', 'profiles/PROFILE-agent-v1.md': 'vectors', 'profiles/PROFILE-artifact-v1.md': 'vectors', 'profiles/PROFILE-mail-v1.md': 'vectors'}
+README.md:43 SPEC-00: status=decided maturity=prose header=(decided,prose) OK
+README.md:44 SPEC-01: status=decided maturity=vectors header=(decided,vectors) OK
+README.md:45 SPEC-02: status=decided maturity=vectors header=(decided,vectors) OK
+README.md:46 SPEC-03: status=decided maturity=vectors header=(decided,vectors) OK
+README.md:47 SPEC-04: status=decided maturity=vectors header=(decided,vectors) OK
+README.md:48 SPEC-05: status=decided maturity=vectors header=(decided,vectors) OK
+README.md:49 SPEC-06: status=decided maturity=vectors header=(decided,vectors) OK
+README.md:50 SPEC-07: status=decided maturity=vectors header=(decided,vectors) OK
+profiles/README.md:8 PROFILE-agent-v1: status=decided maturity=vectors header=(decided,vectors) OK
+profiles/README.md:9 PROFILE-artifact-v1: status=decided maturity=vectors header=(decided,vectors) OK
+profiles/README.md:7 PROFILE-mail-v1: status=decided maturity=vectors header=(decided,vectors) OK
+README.md:3-5 headers: ['**Version:** `1.0.0-draft.24`  ', '**Status:** `decided` *(Final Pre-`v1.0.0-rc1` Hardening & U', '**Evidence / Maturity:** `vectors` *(Draft 2020-12 schemas p']
+PROBLEMS: none

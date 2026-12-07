@@ -1,0 +1,6 @@
+[1] d24-fix13-f10-nostr-other-offcurve-refuse: expected=('REFUSE', 'NAME_VALUE_INVALID') reference=('REFUSE', 'NAME_VALUE_INVALID')
+[2] name value nostr.names = {'_': '470954eafe0296c26492a0e52126f7dc51048bc360254c4a72c71c7b68c6f2b4', 'bob': '0000000000000000000000000000000000000000000000000000000000000000'}; is_valid_xonly_pubkey(bob)=False
+[3] schemas/name-value.schema.json validation error: None (None = schema-valid)
+[4] SPEC-03:23 'Only "_" is read'=True; SPEC-03:43 names._-only disjointness=True; SPEC-02:138 enumerated name-value checks without curve validation=True; registry NAME_VALUE_INVALID omits nostr/curve=True ('Name value exceeds 520 bytes, violates strict link / m member grammar, or violates SL-IDEN-003 key/pin disjointness.'); corpus lines stating curve validation for names.<k>: []
+[5] reference minus the unstated names.<other> curve check -> ('ADMIT', None)
+RESULT: CONFIRMED -- NDJSON row d24-fix13-f10-nostr-other-offcurve-refuse needs a curve check on nostr.names.<other> that no normative text states (text says only names._ is read); the text-literal reading ADMITs

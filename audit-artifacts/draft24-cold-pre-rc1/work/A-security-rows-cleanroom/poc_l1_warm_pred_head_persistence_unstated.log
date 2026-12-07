@@ -1,0 +1,15 @@
+[1] statements prescribing log-head persistence:
+   spec/SPEC-05-contracts-and-credentials.md:189: …ental (persisted `prev_head` present):* Verifiers persist confirmed heads in `FencedJournal` as `JournalEntry(kind = "log-head")` (`SPEC-06 §6`, recording mandatory `checkpoint_id = content_addr(cp)`, `checkpoint_object_id = object_id(cp.payload)`, **`checkpoint_state_id`**, **`checkpoints_peaks`** [array of `Hex64`, validated agai…
+   spec/SPEC-06-grants-and-delegation.md:212: …D24-FIX-12` / `F-32`). Confirmed `0x14` log heads are persisted as `JournalEntry(kind = "log-head")` (enforcing `max_seq <= 4096`, `rfc9162_bag_peaks(checkpoints_peaks) == checkpoints_root`, carrying `checkpoint_state_id`, `checkpoints_peaks[]`, `cumulative_entries_count`, `log_root_height`, optional `root_log_id`, plus `han…
+   vectors/RUNNERS.md:180: …s_head` unspent `vout 1` + heartbeat -> persist `log-head` (with `checkpoints_root`, `checkpoints_peaks[]`, `cumulative_entries_count`, `root_log_id`, `ancestor_log_ids`, `log_root_height`). |…
+[1b] sentences that could prescribe persisting predecessor_chain checkpoints: 0
+[2] SPEC-05:186 warm rule present (walk journal.log_heads, CHAIN_FRAME_INVALID if a persisted terminal head is absent): True
+[2b] RUNNERS:180 orders predecessor/persisted-handover stage BEFORE the closure/0x0b freeze stage: True
+[3] d24-fix05-warm-ho-interior-ancestor-0x0b-freeze-refuse: journal seed keys=['chain_scope', 'journal_id'] seeded log-heads=False; step0 cold predecessor_chain=['000cf4ec', '4b9bb70d']; warm step pc=False tea=False want=REFUSE/CRED_ISSUER_CLOSED
+    W1 evidence: log-scoped 0x0b(log_seal) on [('000cf4ec', 749820, 749835)]; recorded closures []; L2 cp h=749830
+    W2 (only the presented head persisted) -> REFUSE/CHAIN_FRAME_INVALID ; vector wants REFUSE/CRED_ISSUER_CLOSED
+[3] d24-fix05-warm-ho-interior-ancestor-compromised-refuse: journal seed keys=['chain_scope', 'journal_id'] seeded log-heads=False; step0 cold predecessor_chain=['000cf4ec', '4b9bb70d']; warm step pc=False tea=False want=REFUSE/LOG_COMPROMISED
+    W1 evidence: log-scoped 0x0b(log_seal) on []; recorded closures [('LOG_COMPROMISED', '000cf4ec')]; L2 cp h=749830
+    W2 (only the presented head persisted) -> REFUSE/CHAIN_FRAME_INVALID ; vector wants REFUSE/LOG_COMPROMISED
+[4] d19-mc5-cp-hop-already-persisted-no-dup-write-admit: expect_journal_writes=1 with the predecessor head already seeded (W1 and W2 both give 1 write)
+RESULT: CONFIRMED - rows 3141/3142 need predecessor terminal heads persisted by a cold predecessor_chain walk; the corpus never states it (literal reading gives CHAIN_FRAME_INVALID)

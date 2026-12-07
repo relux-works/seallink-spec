@@ -1,0 +1,4 @@
+PROFILE:68 same-height identical block_hash requirement: True
+NameHistoryCursor properties: ['custody_broken', 'entries_seen', 'h_seg', 'height', 'last_tx_index', 'name', 'owner_policy', 'registration', 'registration_height', 'tip_value_validated', 'txid', 'vout', 'writer_verified'] | additionalProperties = False | any *hash* field: False
+reference takes the comparison hash from the current page headers (header_hashes_by_h): True
+RESULT: CONFIRMED same-height continuation hash equality is mandated against a cursor that cannot carry the hash

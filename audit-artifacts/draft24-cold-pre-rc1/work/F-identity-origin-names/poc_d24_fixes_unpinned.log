@@ -1,0 +1,8 @@
+mutation=f02 runners=['bearer_session', 'invocation', 'session_lifecycle'] cases=431 flipped=0
+mutation=f03 runners=['origin_status'] cases=434 flipped=0
+mutation=f15 runners=['origin_status'] cases=434 flipped=0
+mutation=f16 runners=['origin_status'] cases=434 flipped=0
+mutation=f17 runners=['assent', 'bearer_session', 'invocation', 'origin_status', 'session_lifecycle', 'statement', 'termination'] cases=1116 flipped=0
+mutation=f20_3 runners=['assent', 'bearer_session', 'federation', 'invocation', 'migration', 'origin_status', 'session_lifecycle', 'statement', 'termination'] cases=1324 flipped=0
+RESULT: CONFIRMED reverting any one of 6 draft.24 fixes flips 0 canonical rows: f02=0/431, f03=0/434, f15=0/434, f16=0/434, f17=0/1116, f20_3=0/1324
+exit=0

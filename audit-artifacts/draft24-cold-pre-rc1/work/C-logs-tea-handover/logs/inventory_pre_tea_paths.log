@@ -1,0 +1,9 @@
+TEA cases re-executed; mismatches: 0
+d19-mc5-sri-cross-handover-tea-admit {'same_epoch_hist seq=1': 2}
+d19-mc5-sri-tea-sid-mismatch-refuse {'same_epoch_hist seq=1': 2}
+d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit {'same_epoch_hist seq=1': 1}
+d24-fix02-credential-tea-historical-cp1-admit {'same_epoch_hist seq=1': 1}
+d24-fix02-release-tea-historical-cp1-admit {'same_epoch_hist seq=1': 1}
+d24-fix02-gatekeeper-tea-admit {'same_epoch_hist seq=1': 1}
+cases hitting pre-TEA path: 0
+cases hitting same-epoch historical path: 6

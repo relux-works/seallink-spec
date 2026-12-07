@@ -1,0 +1,8 @@
+[1 H2-06#1] either_of_2(2-of-2,3-of-5)='CHAIN_SCRIPT_UNSUPPORTED', neg-ctrl(1-of-1,2-of-2) len=34, arbiter_or_both=arbiter_or_both
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_40_surface2_consensus_tier2_mediums.py", line 560, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_40_surface2_consensus_tier2_mediums.py", line 284, in main
+    assert "high-S" not in spec02_txt and "high-S" in prof_txt
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,25 @@
+group   total  PASS-exp  FAIL-exp   obs  UNEXP
+G0         36        33         0     3      0
+G1         18        18         0     0      0
+G2        359        24       327     8      0
+G3        232        40       188     2      2
+G4         90        56        30     4      0
+G5         27         3        20     2      2
+G6         96         9        79     2      6
+G7         39         4        31     4      0
+G8          4         3         0     1      0
+G9          6         3         1     1      1
+G10        31         9        20     2      0
+all       938       202       696    29     11
+UNEXPECTED by finding: {"R-01": 2, "R-02": 6, "R-04": 3}
+  R-04     [G3] OUT-run_traces_regtest-self-exempt                         v1.0.0           gate: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content
+  R-04     [G3] OUT-p2a-regtest-evidence                                   v1.0.0           gate: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content
+  R-01     [G5] N16-origin-main-tag-shadow:release.yml                     v1.0.0-rc11      [staged gate is SHADOW]
+  R-01     [G5] N16-origin-main-tag-shadow:deploy-site.yml(dispatch)       v1.0.0-rc11      warning: refname 'origin/main' is ambiguous.
+  R-02     [G6] S40-ed25519-torsion-alias-one-key                          v1.0.0-rc1       OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0
+  R-02     [G6] S41-ed25519-torsion-alias-two-offsets                      v1.0.0-rc1       OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0
+  R-02     [G6] S42-release-key-torsion-alias                              v1.0.0-rc1       OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0
+  R-02     [G6] S43-rsa-e-plus-lambda-alias                                v1.0.0-rc1       OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0
+  R-02     [G6] S44-rsa-same-modulus-second-exponent                       v1.0.0-rc1       OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0
+  R-02     [G6] S48-rsa-release-key-e-plus-lambda                          v1.0.0-rc1       OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0
+  R-04     [G9] TRIPLE-all-three-pass-on-edited-regtest-runner+p2a-evidence v1.0.0           speclint=0 self-check=0 gate=0

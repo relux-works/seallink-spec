@@ -1,0 +1,53 @@
+[
+ {
+  "case": "d16-mut-session-executor-ref-all-refusal-paths",
+  "runner": "session_lifecycle",
+  "step": 2,
+  "label": "use-no-exec-cfg",
+  "key": "executor_cfg",
+  "step_value": null,
+  "top_level_present": true,
+  "want": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ],
+  "case_expected": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d16-mut-session-executor-ref-all-refusal-paths",
+  "runner": "session_lifecycle",
+  "step": 3,
+  "label": "use-no-holder-man",
+  "key": "manifests",
+  "step_value": {},
+  "top_level_present": true,
+  "want": [
+   "REFUSE",
+   "MANIFEST_UNAVAILABLE"
+  ],
+  "case_expected": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d17-mut-bearer-session-missing-executor-cfg-refuse",
+  "runner": "session_lifecycle",
+  "step": 1,
+  "label": "use-no-ecfg",
+  "key": "executor_cfg",
+  "step_value": null,
+  "top_level_present": true,
+  "want": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ],
+  "case_expected": [
+   "ADMIT",
+   null
+  ]
+ }
+]

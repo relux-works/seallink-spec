@@ -1,0 +1,24 @@
+{
+ "stats": {
+  "files": 75,
+  "links": 544,
+  "local": 537,
+  "external": 7,
+  "same_file_anchor": 6,
+  "with_fragment": 8,
+  "ref_defs": 0,
+  "html_attr": 0,
+  "autolinks": 0,
+  "own_repo_abs": 1
+ },
+ "problems": [],
+ "info": [
+  [
+   "I-OWNREPO",
+   "conformance/p2a-regtest/README.md",
+   3,
+   "https://github.com/relux-works/seallink-spec/blob/b15a9cbb443f2a982e2e34e217626eda040d7d1a/OPEN-QUESTIONS.md#L17",
+   "absolute link into own repo (ref `b15a9cbb443f2a982e2e34e217626eda040d7d1a`), path `OPEN-QUESTIONS.md` exists in HEAD"
+  ]
+ ]
+}

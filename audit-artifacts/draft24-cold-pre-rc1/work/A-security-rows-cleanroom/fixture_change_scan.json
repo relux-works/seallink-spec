@@ -1,0 +1,4804 @@
+[
+ {
+  "id": "branch-mig-duplicate-migration-id",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Replaying an already-applied migration_id MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d7-obj-migration-4step-cutover-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Decision 6B / H-14: full 4-step exclusive migration cut-over with signed migration-fence Statement, MigrationInventory, holder assent, holder manifest provider cut-over, and destination migration-accept statement admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d7-6b-migration-bad-dest-accept-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Decision 6B: migration with mismatched dest migration-accept statement refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d8-r2g01-unconfirmed-recovery-spend-incomplete-refuse",
+  "runner": "origin_status",
+  "exp23": [
+   "REFUSE",
+   "ORIGIN_STATUS_INCOMPLETE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "ORIGIN_STATUS_INCOMPLETE"
+  ],
+  "note24": "R2G-01: Unconfirmed mempool spend of recovery_seal MUST return ORIGIN_STATUS_INCOMPLETE (never permanently burning recovery).",
+  "note_changed": false
+ },
+ {
+  "id": "d8-2a-migration-activate-full-proofs-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Decision 2A: Migration mode='activate' admits when all 4 normative proofs (local_executor_pin, holder_assent, confirmed provider manifest, dest migration-accept) verify.",
+  "note_changed": false
+ },
+ {
+  "id": "d8-2a-migration-activate-missing-holder-assent-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Decision 2A: Migration mode='activate' missing holder_assent MUST fail closed with SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d8-2a-migration-activate-wrong-local-executor-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "GRANT_EXECUTOR_MISMATCH"
+  ],
+  "exp24": [
+   "REFUSE",
+   "GRANT_EXECUTOR_MISMATCH"
+  ],
+  "note24": "Decision 2A: Migration mode='activate' where dest_executor != local_executor_pin MUST refuse GRANT_EXECUTOR_MISMATCH.",
+  "note_changed": false
+ },
+ {
+  "id": "d8-mk-2a-migration-unknown-mode-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Unknown migration mode MUST refuse SERVICE_MIGRATION_INVALID even when all activate proofs are valid.",
+  "note_changed": false
+ },
+ {
+  "id": "d8-mk-2a-migration-assent-exact-iat-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Migration holder_assent at exact chain.now == issued_at MUST admit.",
+  "note_changed": false
+ },
+ {
+  "id": "d8-mk-2a-migration-assent-exact-exp-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Migration holder_assent at exact chain.now == expires_at MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d8-mk-2a-migration-holder-manifest-rollback",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "exp24": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "note24": "Migration activate MUST propagate MANIFEST_ROLLBACK when holder manifest regresses.",
+  "note_changed": false
+ },
+ {
+  "id": "d9-m5-0x10-missing-block-time-locked-out-promotes",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_WARD",
+   null
+  ],
+  "exp24": [
+   "REFUSE",
+   "ORIGIN_STATUS_INCOMPLETE"
+  ],
+  "note24": "D24-FIX-08 (D24-B04 / F-04 / SPEC-04:217, supersedes D8-M5): Former-guardian 0x10 update omitting block_time when majority_commitment is opened MUST fail closed ORIGIN_STATUS_INCOMPLETE instead of silently treating 0x10 as locked out.",
+  "note_changed": true
+ },
+ {
+  "id": "d9-m8-migration-activate-unfenced-source-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D8-M8 single-defect: Migration mode='activate' with all 4 downstream proofs valid but unfenced source journal refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-b2-bearer-depth2-stop-coin-spent-refuse",
+  "runner": "session_lifecycle",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "B-2: Depth-2 bearer session admits at exact range boundary (row_ord==count==1) while stop_outpoint is unspent and refuses SESSION_INVALID once spent.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-l9-replay-tampered-uncertain-nonzero-released-refuse",
+  "runner": "replay_journal_tamper",
+  "exp23": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "exp24": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "note24": "L-9: Replay of persisted uncertain settlement with non-zero released amount MUST fail closed with JOURNAL_LOST.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-h14-migration-unspent-predecessor-seal-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "H-14: Migration activate with valid migration-fence naming an UNSPENT predecessor_grant_seals[0] MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-h14-migration-spent-predecessor-seal-and-fence-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "H-14: Migration activate with valid source-signed migration-fence and confirmed on-chain spend of predecessor_grant_seals[0] admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-h14-migration-legacy-boolean-keys-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "H-14: Closed MigrationExportBundle schema rejects legacy self-asserted source_write_token_fenced boolean.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-h14-migration-duplicate-migration-id-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "H-14: Replaying an already-applied migration_id with valid fencing_statement and spent predecessor seal MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-h14-migration-stage-forbidden-export-item-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "H-14/L-13: Migration stage mode MUST reject forbidden execution-secret export items (SERVICE_MIGRATION_INVALID).",
+  "note_changed": false
+ },
+ {
+  "id": "d10-h13-core-only-statement-migration-accept-action-unsupported",
+  "runner": "statement",
+  "exp23": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "note24": "H-13: Core-only verify_statement MUST refuse migration-accept with ACTION_UNSUPPORTED.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-l1-migration-mempool-only-predecessor-spend-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "L1 (SPEC-07 \u00a72.2): Mempool-only (unconfirmed) predecessor_grant_seals spend MUST NOT satisfy activate postcondition (refuses SERVICE_MIGRATION_INVALID).",
+  "note_changed": false
+ },
+ {
+  "id": "d10-l1-migration-shallow-predecessor-spend-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "L1 (SPEC-07 \u00a72.2): Predecessor grant seal spend below operator_min_depth MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-l1-migration-unrelated-origin-bundle-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "ORIGIN_BINDING_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "ORIGIN_BINDING_INVALID"
+  ],
+  "note24": "L1 (D10-2): Migration with origin_bundle whose effective_binding != holder NamePin MUST refuse ORIGIN_BINDING_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-l1-migration-dest-accept-wrong-issuer-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "L1: migration-accept statement whose issuer NamePin != dest_executor MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-l1-migration-bad-predecessor-script-policy-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "L1: migration-fence listing a predecessor_grant_seal with uncompilable ScriptPolicy (m=2 > len(pks)=1) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d10-l1-migration-exact-depth-predecessor-spend-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "L1: Predecessor grant seal spend at exact depth == operator_min_depth (750010 - 750002 + 1 == 9) admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d11-0x14-checkpoint-journal-head-rollback-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "SL-CONT-012: Stale checkpoint with seq < persisted journal log_head.max_seq refuses non-closing CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d11-tier2-auxpow-and-retarget-2016-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-006 P0-CONS-1: Valid Namecoin AuxPoW (nVersion=0x00010104, chain_id=1, fabe6d6d, GetExpectedIndex) + regtest epoch-2016 constant nBits admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d11-tier2-retarget-2016-bad-bits-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "SL-ARTF-006 P0-CONS-1: Valid PoW header with invalid Namecoin retarget nBits at H % 2016 == 0 MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d11-bnd-cp-idempotent-same-seq-log-head-zero-writes",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-CONT-012: Re-verifying identical checkpoint at exact seq == max_seq admits with 0 duplicate log-head writes.",
+  "note_changed": false
+ },
+ {
+  "id": "d11-bnd-log-ancestor-cp1-admits-when-journal-at-cp2",
+  "runner": "notary_act",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-CONT-012: Historical inclusion checkpoint cp1 (seq=1) proven under fresh head cp2 (seq=2) MUST admit when journal log-head is already at max_seq=2.",
+  "note_changed": false
+ },
+ {
+  "id": "d11-bnd-log-stale-head-cp1-refused-when-journal-at-cp2",
+  "runner": "notary_act",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "SL-CONT-012 B2: Presenting stale head checkpoint cp1 (seq=1 < journal max_seq=2) refuses non-closing CHAIN_FRAME_INVALID (matching fresh verifier).",
+  "note_changed": false
+ },
+ {
+  "id": "d12-b1-same-seq-equivocation-journal-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "SL-CONT-012 B1: Same-seq checkpoint with different object_id(payload) against persisted log-head MUST refuse LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d12-b1-multisig-different-subset-same-payload-not-equivocation-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-CONT-012 B1: Re-signing identical checkpoint payload with different m-of-n threshold subset has identical object_id(payload) and is NOT equivocation.",
+  "note_changed": false
+ },
+ {
+  "id": "d12-b4-tier2-cursor-pagination-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-005 B4: Paginated Tier-2 page with cursor_txid/cursor_vout/cursor_height/cursor_owner_policy, trusted_checkpoint, and matching next_cursor (with name & registration) admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d12-h1-non-sighash-all-0x13-inert-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "SL-ORIG-017 H1: Non-SIGHASH_ALL (0x81) 0x13 frame is inert and MUST NOT stall B_1.",
+  "note_changed": false
+ },
+ {
+  "id": "d12-mut-cp-handover-persisted-pred-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "SL-CONT-012 B2: O(1) handover relying on journal predecessor log_head that is fraud-closed refuses LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d12-mut-cp-terminal-journal-advance-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "SL-CONT-012: Advancing seq=5 past persisted terminal log-head (max_seq=4, terminal=True) MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d12-mut-cp-terminal-journal-same-seq-equivocation",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "SL-CONT-012 B1: Same-seq equivocation at terminal max_seq=4 MUST refuse LOG_COMPROMISED (not CHAIN_FRAME_INVALID).",
+  "note_changed": false
+ },
+ {
+  "id": "d12-mut-cp-seq-plus1-mismatched-ex-head-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "SL-CONT-012 D18-DEC-3: Advancing seq == max_seq + 1 with mismatched persisted ex_head.checkpoint_state_id MUST refuse LOG_COMPROMISED and persist closure.",
+  "note_changed": false
+ },
+ {
+  "id": "d12-mut-cp-eclipsed-rollback-seq-lt-max-seq",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "SL-CONT-012 B2: Eclipsed chain presenting unspent cp1 (seq=1) when local journal is already at max_seq=2 refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d12-mut-tier2-cold-p2wpkh-rotation-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-005 (D19-DEC-9A): Tier-2 terminal continuation page evolves P2WPKH owner_policy across authorized cold owner rotation (owner_authored=[False, True], final_owner_policy == expected_owner_policy).",
+  "note_changed": false
+ },
+ {
+  "id": "d12-mut-tier2-bad-next-cursor-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "SL-ARTF-005: Tier-2 page with mismatched next_cursor refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-blk5-log-head-cross-issuer-hijack-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "SL-CONT-012 BLK-5: id/eve claiming predecessor_log_id of id/alice's persisted log-head MUST refuse CHAIN_FRAME_INVALID (issuer_name/registration pinned in log-head).",
+  "note_changed": false
+ },
+ {
+  "id": "d13-blk8-tier2-p2wsh-cold-rotation-page1-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-005 BLK-8: Tier-2 P2WPKH -> P2WSH 2-of-2 cold rotation tracks owner_authored=[False, True] and emits next_cursor.owner_policy=P2WSH.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-blk8-tier2-p2wsh-cold-rotation-page1-ends-on-transfer-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-005 BLK-8: Tier-2 page 1 ending on a P2WPKH -> P2WSH 2-of-2 transfer verifies next_cursor.owner_policy against new_trailing_script_pubkey and emits final_owner_policy=P2WSH.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-blk8-tier2-p2wsh-cold-rotation-page2-cursor-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-005 BLK-8: Tier-2 page 2 resumes cleanly from cursor_owner_policy=P2WSH 2-of-2 after cold rotation.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-blk8-tier2-header-future-2h-plus1-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "SL-ARTF-006 BLK-8: Header timestamp == current_time + 7201 (> +2h) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-blk8-tier2-header-future-2h-exact-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-006 BLK-8: Header timestamp == exact current_time + 7200 (+2h boundary) admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-blk8-cauxpow-msz16-bip9-nonempty-vout-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-006 BLK-8: CAuxPow with chain_merkle_size=16, len(chain_branch)=4, BIP-9/ASICBoost parent nVersion, and non-empty vout admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-blk8-cauxpow-empty-vin-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "SL-ARTF-006 BLK-8: CAuxPow parent coinbase with empty vin MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-h7a-log-head-equivocation-writes-durable-closure",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "SL-CONT-012 H-7a: Same-seq equivocation on verify_log_checkpoint MUST durably persist LOG_COMPROMISED closure in FencedJournal.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-h7b-log-head-reorg-same-payload-new-txid-updates-head",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-CONT-012 H-7b: Orphaned log-head whose exact checkpoint_object_id re-confirms in a new txid updates persisted log-head atomically.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-m10-termination-by-contract-arbiter-admit",
+  "runner": "termination",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-CONT-007 M-10: seallink-termination/1 signed by the contract's designated arbiter admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-mk-handover-predecessor-cycle-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "SL-CONT-012 BLK-5: Cyclic predecessor_log_id chain MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-mk-tier2-p2wsh-1of2-rotation-len-wit-3-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "SL-ARTF-006 (D19-DEC-9A): P2WPKH -> 1-of-2 P2WSH cold rotation (len(witness) == 3) evolves owner_policy to expected_owner_policy and admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d13-mk-tier2-next-cursor-owner-policy-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "SL-ARTF-006: next_cursor.owner_policy mismatching verified_updates[-1].new_trailing_script_pubkey MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b07-journal-ancestor-cycle-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D14-B07: Cycle in persisted journal log-head ancestor chain MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b07-journal-grandparent-closed-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "D14-B07: Persisted log closure on grandparent predecessor L0 MUST refuse LOG_COMPROMISED during handover.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b07-journal-grandparent-missing-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D14-B07: Missing grandparent L0 in persisted journal log_heads MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b08-tier2-height0-wrong-pinned-genesis-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D14-B08: Tier-2 SPV page starting at height==0 whose block hash != pinned_genesis MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b08-tier2-height0-matching-pinned-genesis-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D14-B08: Tier-2 SPV header-only bridging page starting at height==0 matching pinned_genesis admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b08-tier2-post-fu-bridging-before-expiry-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D14-B08: Post-FIRSTUPDATE header-only bridging page at prev_h == cursor_height + name_expiry - 1 (29 < 30) admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b08-tier2-post-fu-bridging-exact-expiry-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "NAME_EXPIRED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "NAME_EXPIRED"
+  ],
+  "note24": "D14-B08 / draft.17 (L4-03): Post-FIRSTUPDATE header-only bridging page reaching exact expiry (prev_h == cursor_height + name_expiry) MUST refuse NAME_EXPIRED.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b08-tier2-post-fu-bridging-next-cursor-policy-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D14-B08: Post-FIRSTUPDATE header-only bridging page whose next_cursor.owner_policy mismatches cursor policy MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b08-tier2-terminal-trailing-rotation-final-policy-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D19-DEC-9A / D14-B08: Terminal page ending on trailing rotation with matching final_owner_policy == expected_owner_policy == P2 admits and outputs P2.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b08-tier2-terminal-trailing-rotation-omitted-final-policy-none",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D19-DEC-9A / D24-FIX-14: Terminal page ending on trailing rotation to P2 with final_owner_policy omitted refuses TICKET_PROOF_INVALID when compiled terminal spk != expected_owner_policy (P1).",
+  "note_changed": true
+ },
+ {
+  "id": "d14-b08-tier2-terminal-trailing-rotation-wrong-final-policy-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D14-B08: Terminal page ending on trailing rotation P1->P2 with stale final_owner_policy=P1 MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d14-b08-tier2-terminal-non-rotation-wrong-final-policy-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D14-B08: Terminal page without rotation carrying mismatched final_owner_policy=P2 MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d16-h02-honest-rbf-same-checkpoint-state-id-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.16 (H-02): Honest RBF fee-bump replacing prev_log_outpoint with identical checkpoint_state_id admits without LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d16-b09-tier2-mainnet-height0-exact-work-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.16 (B-09 / D24-FIX-10 NEW-S2-02): Mainnet Tier-2 SPV terminal continuation page at real height==0 genesis with trusted_checkpoint, current_time, and 0 newly connected headers admits when minimum_chainwork == 0.",
+  "note_changed": true
+ },
+ {
+  "id": "d16-b09-tier2-mainnet-height0-no-checkpoint-or-work-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.16 (B-09): Mainnet Tier-2 SPV at height==0 without trusted_checkpoint MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d16-b09-tier2-mainnet-height0-insufficient-work-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.16 (B-09 / D24-FIX-10 NEW-S2-02): Mainnet Tier-2 SPV with 0 newly connected headers MUST NOT double-count headers[0] chainwork and MUST refuse TICKET_PROOF_INVALID when minimum_chainwork == 1.",
+  "note_changed": true
+ },
+ {
+  "id": "d16-b09-tier2-mainnet-missing-current-time-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.16 (B-09): Mainnet Tier-2 SPV omitting current_time MUST refuse TICKET_PROOF_INVALID (cannot verify header timestamp <= now + 7200).",
+  "note_changed": false
+ },
+ {
+  "id": "d16-mut-quota-non-integer-arg-fail-closed-refuse",
+  "runner": "invocation",
+  "exp23": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ],
+  "note24": "draft.16: Non-integer string quota argument on custom action MUST fail closed with registered QUOTA_EXCEEDED (never raw ValueError).",
+  "note_changed": false
+ },
+ {
+  "id": "d16-mut-wire-tier2-next-cursor-branch-refuse",
+  "runner": "raw_wire",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "note24": "draft.16: Tier2NameHistoryPage with branch next_cursor.owner_policy MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-dec4-migration-accept-service-receipt-key-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.17 (#4 / D17-B07): migration-accept signed by destination manifest service.receipt_key admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-dec4-migration-accept-forged-signer-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (#4 / D17-B07): migration-accept signed by unauthorized key MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-dec4-migration-stage-zero-journal-writes-admit",
+  "runner": "multi_step_journal",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.17 (#3 / #4): verify_migration(mode='stage') performs zero journal writes while still validating manifest rollback.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-l340-migration-export-nested-dotenv-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (L3-40/41): Export inventory containing nested app/.env.production MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-l340-migration-export-benign-keynotes-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.17 (L3-40/41): Export inventory with benign path data/keynotes/keys_summary.txt is NOT false-refused.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-mig-export-space-0x20-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.17 (L3-40): Benign export path containing ASCII space (0x20) MUST admit.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-mig-export-c1-0x80-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (L3-40): Export path containing C1 control c1-0x80 MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-mig-export-c1-0x9f-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (L3-40): Export path containing C1 control c1-0x9f MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-stmt-fido2-exppol-no-rp-refuse",
+  "runner": "statement",
+  "exp23": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "note24": "draft.17 (verify_statement): FIDO2 expected_policy statement without expected_rp_id refuses WIRE_SIGNATURE.",
+  "note_changed": true
+ },
+ {
+  "id": "d17-mut-stmt-mig-accept-no-receipt-key-refuse",
+  "runner": "statement",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D19-FIX-21 #2: migration-accept statement whose manifest lacks service.receipt_key refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-log-cp-journal-head-role-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "draft.17 (verify_log_checkpoint): Journal log_head with mismatched role refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-log-reorg-missing-prev-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "draft.17 (verify_log_checkpoint): Orphaned head seq jump omitting reorg_prev_checkpoint refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-log-reorg-bad-wire-prev-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "draft.17 (verify_log_checkpoint): Malformed reorg_prev_checkpoint refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-log-reorg-wrong-seq-prev-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "draft.17 (verify_log_checkpoint): reorg_prev_checkpoint with seq=2 != ex_head.max_seq=1 refuses CHAIN_FRAME_INVALID even with valid cp2-in-cp3 proof.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-log-reorg-unverified-prev-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "draft.17 (verify_log_checkpoint): Unverified reorg_prev_checkpoint tx refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-log-reorg-bad-proof-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "draft.17 (verify_log_checkpoint): Invalid reorg_prev_checkpoints_proof refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-log-reorg-equivocation-log-compromised-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "draft.17 (verify_log_checkpoint): Orphaned head checkpoint_state_id mismatch on winning fork closes log LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-log-reorg-same-state-id-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.17 (verify_log_checkpoint): Orphaned head matching winning-fork checkpoint_state_id admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-t2-min-chainwork-exact-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.17 (verify_tier2_name_history_page): Exact total_chainwork == minimum_chainwork admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-t2-min-chainwork-plus1-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.17 (verify_tier2_name_history_page): total_chainwork < minimum_chainwork refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-t2-page2-branch-cursor-policy-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "note24": "draft.17 (verify_tier2_name_history_page): Continuation expected_cursor.owner_policy kind=='branch' refuses CHAIN_SCRIPT_UNSUPPORTED.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-t2-page2-cursor-txid-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.17 (verify_tier2_name_history_page): Continuation cursor_height != expected_cursor.height refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-t2-page2-cursor-owner-pol-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.17 (verify_tier2_name_history_page): Continuation cursor_owner_policy != expected_cursor.owner_policy refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-t2-tip-below-cursor-height-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.17 (verify_tier2_name_history_page): Continuation page whose tip height < cursor height refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-t2-next-cursor-pol-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.17 (verify_tier2_name_history_page): next_cursor.owner_policy mismatch refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-t2-empty-cont-next-cursor-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.17 (verify_tier2_name_history_page): Empty continuation page with mismatched next_cursor refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-admit-fido2-key-recipient-no-rp-refuse",
+  "runner": "invocation",
+  "exp23": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "note24": "draft.17 (admit_and_reserve): FIDO2 key recipient without expected_rp_id refuses WIRE_SIGNATURE.",
+  "note_changed": true
+ },
+ {
+  "id": "d17-mut-admit-fido2-name-recipient-no-rp-refuse",
+  "runner": "invocation",
+  "exp23": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "note24": "draft.17 (_verify_named_recipient_auth): FIDO2 name recipient without expected_rp_id refuses WIRE_SIGNATURE.",
+  "note_changed": true
+ },
+ {
+  "id": "d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse",
+  "runner": "invocation",
+  "exp23": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "exp24": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "note24": "draft.17 (admit_and_reserve): Direct depth-1 invocation of delegating root with pool.max > root_cap.max refuses GRANT_CHILD_WIDER.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-bearer-session-depth2-parent-missing-req-quota-refuse",
+  "runner": "bearer_session",
+  "exp23": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ],
+  "note24": "draft.17 (verify_bearer_session): Depth-2 agent/tool bearer session whose parent template omits required calls quota refuses QUOTA_EXCEEDED.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-mig-unknown-dest-name-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "NAME_NOT_FOUND"
+  ],
+  "exp24": [
+   "REFUSE",
+   "NAME_NOT_FOUND"
+  ],
+  "note24": "draft.17 (verify_migration): Unregistered dest_executor name refuses NAME_NOT_FOUND.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-mig-missing-dest-manifest-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (verify_migration): Unavailable dest_executor manifest refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-mig-dest-manifest-no-receipt-key-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (verify_migration): dest_executor manifest omitting service.receipt_key refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-mut-fed-pii-nondict-manifests-refuse",
+  "runner": "federation",
+  "exp23": [
+   "REFUSE",
+   "FEDERATION_POLICY_DENIED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "FEDERATION_POLICY_DENIED"
+  ],
+  "note24": "draft.17 (verify_federation_disclosure): pii_disclosure with non-dict manifests refuses FEDERATION_POLICY_DENIED.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-logic-delegation-member-class-weak-presence-refuse",
+  "runner": "invocation",
+  "exp23": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "exp24": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "note24": "draft.17 (_verify_backing_grant_chain): Child grant under member_class rule with weak-presence refuses GRANT_CHILD_WIDER.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-logic-mig-fence-jc-mismatch-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (verify_migration): Fencing statement mismatched source_journal_commitment refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-logic-mig-fence-inv-mismatch-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (verify_migration): Fencing statement mismatched inventory_sha256 refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-logic-mig-holder-assent-bad-target-type-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 / D20-FIX-16 (verify_migration): Holder assent bad-target-type refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-logic-mig-holder-assent-bad-network-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "note24": "draft.17 / D20-FIX-16 (verify_migration): Holder assent bad-network refuses CHAIN_MISMATCH.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-logic-mig-holder-assent-bad-genesis-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ],
+  "note24": "draft.17 / D20-FIX-16 (verify_migration): Holder assent bad-genesis refuses CHAIN_MISMATCH.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-logic-mig-holder-assent-future-issued-at-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 / D20-FIX-16 (verify_migration): Holder assent future-issued-at refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d17-logic-mig-dest-accept-wrong-src-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "draft.17 (verify_migration): dest_accept_stmt wrong source_executor refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d18-dec5-tier2-0x0b-below-registration-height-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "draft.18 (D18-DEC-5): Continuation page 0x0b with h_c (99) < expected_cursor.registration_height (100) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d18-dec6-migration-label-matched-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.18 (D18-DEC-6): Migration activate with exact (service_type='mail', label='inbox', dest_executor) triple admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d18-dec6-migration-label-provider-mismatch-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_PROVIDER_UNBOUND"
+  ],
+  "note24": "draft.18 (D18-DEC-6): Holder manifest binding dest_executor under label='work' instead of migration.label='inbox' MUST refuse SERVICE_PROVIDER_UNBOUND.",
+  "note_changed": false
+ },
+ {
+  "id": "d18-dec3-stateful-peaks-advance-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.18 (D18-DEC-3): Stateful seq=max_seq+1 advance verifies checkpoints_peaks[] and cumulative_entries_count and admits.",
+  "note_changed": false
+ },
+ {
+  "id": "d18-dec3-stateful-peaks-mismatch-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "draft.18 (D18-DEC-3) / D19-FIX-03: Forged cp3 checkpoints_root mismatching persisted valid checkpoints_peaks[] on seq=max_seq+1 MUST refuse LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d18-dec3-stateful-cum-entries-mismatch-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "draft.18 (D18-DEC-3): Mismatched cumulative_entries_count on seq=max_seq+1 MUST refuse LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d18-dec3-65th-stateful-handover-o1-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "draft.18 (D18-DEC-3): 65th stateful handover executes in O(1) via persisted terminal log-head without tripping the 64-hop cold stateless cap.",
+  "note_changed": false
+ },
+ {
+  "id": "d18-b08-cross-handover-predecessor-equivocation-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "draft.18 (D18-B08): Predecessor checkpoint equivocation at seq==max_seq MUST be caught against FencedJournal even when verified with is_head=False during handover.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-dec1a-log-seq-4096-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D19-DEC-1A: Exact maximum checkpoint seq == 4096 admits cleanly and preserves checkpoints_peaks[] & cumulative_entries_count.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-dec1a-log-seq-4097-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D19-DEC-1A: Checkpoint seq == 4097 (> 4096 hard cap) MUST refuse CHAIN_FRAME_INVALID on both cold and stateful paths.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-dec1a-trusted-epoch-anchor-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D19-DEC-1A: Cold 0x14 walk stops cleanly at pinned TrustedEpochAnchor (cp2) without requiring older pruned ancestry (cp1/genesis).",
+  "note_changed": false
+ },
+ {
+  "id": "d19-dec1a-trusted-epoch-anchor-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D19-DEC-1A: Mismatched TrustedEpochAnchor.log_id cannot anchor cp3 and MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-dec1b-stateful-jump-missing-proof-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D19-DEC-1B: Stateful jump seq=3 > max_seq+1 (2) omitting reorg_prev_checkpoints_proof MUST refuse CHAIN_FRAME_INVALID (closes 2-hop withheld rewrite).",
+  "note_changed": false
+ },
+ {
+  "id": "d19-dec1b-stateful-jump-with-proof-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D19-DEC-1B: Stateful jump seq=3 > max_seq+1 (2) WITH valid RFC 9162 inclusion proof of ex_head (cp1) in cp3.checkpoints_root admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-dec1b-stateful-jump-equivocation-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "D19-DEC-1B: Stateful jump where proven cp1 checkpoint_state_id conflicts with persisted ex_head MUST refuse LOG_COMPROMISED and persist closure.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-fix02-honest-same-seq-rbf-preserves-peaks-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D19-FIX-02: Honest same-seq RBF (identical checkpoint_state_id) at seq=3 preserves authenticated checkpoints_peaks[] and cumulative_entries_count while updating physical anchor txid.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc1-j-loghead-seq1-empty-peaks-admit",
+  "runner": "journal_entry_wire",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Valid log-head at max_seq=1 with empty checkpoints_peaks ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc1-j-loghead-seq1-nonempty-peaks",
+  "runner": "journal_entry_wire",
+  "exp23": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "note24": "log-head at max_seq=1 with non-empty checkpoints_peaks MUST refuse WIRE_MEMBER.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc1-j-loghead-seq1-empty-peaks-wrong-root",
+  "runner": "journal_entry_wire",
+  "exp23": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "note24": "log-head at max_seq=1 with empty checkpoints_peaks and wrong checkpoints_root MUST refuse WIRE_MEMBER.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc1-j-loghead-seq2-wrong-root",
+  "runner": "journal_entry_wire",
+  "exp23": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "note24": "log-head at max_seq=2 whose bagged checkpoints_peaks != checkpoints_root MUST refuse WIRE_MEMBER.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc1-jew-loghead-bad-peaks",
+  "runner": "journal_entry_wire",
+  "exp23": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "note24": "FencedJournal.append('log-head') with mismatched checkpoints_peaks MUST refuse WIRE_MEMBER.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc1-fido2-origin-bad-rp-host",
+  "runner": "auth_challenge",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "REFUSE",
+   "AUTH_CHALLENGE_INVALID"
+  ],
+  "note24": "D24-FIX-13 (F-08): Malformed URI service_id MUST fail closed AUTH_CHALLENGE_INVALID with NO silent fallback to apex expected_rp_id.",
+  "note_changed": true
+ },
+ {
+  "id": "d19-mc3-b2inv-idx0-authorship-guard-rejected",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "B_2 invariant skips idx==0 authorship and deterministically rejects idx==1 script_unsupported as invalid (staying on B_1) instead of incomplete.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc3-v13-missing-b2nrec-same-height-fu-incomplete",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D22-FIX-17 (SPEC-04:241,244): Missing b2_nrec with b2_reg NAME_FIRSTUPDATE confirmed at h_b2tx == h_13 cannot have any T_offer < h_13 and MUST be deterministically inert.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc3-v13-u13-version2-rejected",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D24-FIX-21 (M-15 / SPEC-04 \u00a76.1): Physically valid non-name version=2 tx carrying 0x13 MUST remain inert while keeping B_1 active.",
+  "note_changed": true
+ },
+ {
+  "id": "d19-mc3-v13-t-offer-non-owner-authored-rejected",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "T_offer signed without SIGHASH_ALL (status=ok, owner_authored=False) MUST be rejected by SL-ORIG-017.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc4-tea-issuer-reg-mismatch-handover-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "TrustedEpochAnchor with matching issuer_name but mismatched issuer_registration must not anchor predecessor handover chain.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc4-t2-bip94-timewarp-2016-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "Regtest retarget boundary header (H=2016) with nTime = prev_nTime - 601 violates BIP94 timewarp and must refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc4-t2-unseeded-with-updates-and-nhc-short-headers-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "Unseeded Page-1 continuation with updates[] and next_header_checkpoint carrying only 1 header at height 750010 (< 11) must refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc4-t2-tip-below-cursor-height-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "Continuation Tier-2 page whose verified tip height < expected_cursor.height must refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc4-t2-next-cursor-name-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "Tier-2 next_cursor.name disagreeing with page.name must refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc4-t2-next-cursor-registration-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "Tier-2 next_cursor.registration disagreeing with page.registration must refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc4-t2-empty-updates-next-cursor-height-mismatch-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "Empty-updates continuation page whose next_cursor.height != expected_cursor.height must refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-txid-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Predecessor entry checkpoint_txid mismatch against TrustedEpochAnchor refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-log-id-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012-8337: Isolated TrustedEpochAnchor predecessor field mismatch (log-id) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-role-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012-8337: Isolated TrustedEpochAnchor predecessor field mismatch (role) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-terminal-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012-8337: Isolated TrustedEpochAnchor predecessor field mismatch (terminal) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-sid-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012-8337: Isolated TrustedEpochAnchor predecessor field mismatch (sid) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-denials-root-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012-8337: Isolated TrustedEpochAnchor predecessor field mismatch (denials-root) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-issuer-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012-8337: Isolated TrustedEpochAnchor predecessor field mismatch (issuer) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-hop-seq4096-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "C5 SL-CONT-012: Handover predecessor terminal checkpoint at exact seq == 4096 admits cleanly via persisted seq=4095 journal head.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-sri-cross-handover-journal-head-admit",
+  "runner": "notary_act",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "C5 SL-CONT-012: Cross-handover StateRecordInclusion anchored via persisted predecessor _journal_head admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-sri-cross-handover-tea-admit",
+  "runner": "notary_act",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D20-DEC-2 / C5: Cross-handover StateRecordInclusion & item anchored via policy-level TrustedEpochAnchor admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-sri-tea-sid-mismatch-refuse",
+  "runner": "notary_act",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D20-DEC-2 / C5: StateRecordInclusion pointing to L1_cp1 whose sid != policy-level TrustedEpochAnchor (L1_cp2) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-sri-wrong-role-isolated-refuse",
+  "runner": "notary_act",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: StateRecordInclusion checkpoint with wrong role ('cred' != 'notary') refuses CHAIN_FRAME_INVALID even if log_id is in valid_lids.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-peaks-prev-tree-size-zero-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "C5 SL-CONT-012 (< -> <=): Advancing RFC 9162 peaks from prev_tree_size == 0 (seq 1 -> seq 2) admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-peaks-non32-byte-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "exp24": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "note24": "C5 (D21-FIX-02): Corrupt journal log_head (missing checkpoints_root / non-32-byte checkpoints_peaks element) MUST refuse local JOURNAL_LOST rather than falsely convicting the log.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-utxo-vis-jh-wrong-lid-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Walking across a journaled checkpoint belonging to a different log_id (terminal=False) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-utxo-exhead-alt-txid-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Non-orphaned ex_head blocks advancing along a different same-seq txid (rem == max_seq, tid != checkpoint_txid).",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-utxo-exhead-wrong-lid-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: ex_head whose body log_id mismatches expected_log_id refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-utxo-exhead-rem-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Skipping seq 2 (cp3 spending cp1_tx:1 directly) fails rem == ex_head.max_seq.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-utxo-exhead-next-op-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: ex_head next_log_outpoint mismatch refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-cp-exhead-issuer-name-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Persisted log-head issuer-name mismatch refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-cp-exhead-issuer-reg-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Persisted log-head issuer-reg mismatch refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-cp-eff-exhead-eq-seq-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "C5 SL-CONT-012 (> -> >=): Same-seq equivocation must NOT treat ex_head as UTXO stop target (reports LOG_COMPROMISED, not CHAIN_FRAME_INVALID).",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-cp-reorg-prev-wrong-lid-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Stateful jump reorg_prev_checkpoint from a different log_id (same role & seq) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-cp-reorg-prev-bad-proof-hashes-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Stateful jump reorg_prev_checkpoints_proof with valid leaf_index/tree_size but wrong hashes refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-cp-hop-already-persisted-no-dup-write-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "C5 SL-CONT-012 (> -> >=): Already-persisted predecessor terminal hop at equal max_seq is NOT redundantly appended (expect_journal_writes == 1).",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-fraud-m4b-seq4096-to-4097-admit",
+  "runner": "log_fraud",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "C5 SL-CONT-012/SL-CONT-012/SL-CONT-012: Mode 4b fraud cp_prev(seq=4096) -> cp_next(seq=4097 > 4096) admits LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-fraud-m4b-honest-seq4095-to-4096-refuse",
+  "runner": "log_fraud",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012 (> -> >=): Honest seq=4095 -> seq=4096 continuation is NOT fraud and MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-fraud-authcp-exf-eq-seq-admit",
+  "runner": "log_fraud",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "C5 SL-CONT-012 (> -> >=): _auth_cp does NOT use ex_f as UTXO stop target when cp_p.seq == ex_f.max_seq (walks cold spine cleanly).",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-fraud-target-sid-journal-head-admit",
+  "runner": "log_fraud",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "C5 SL-CONT-012/SL-CONT-012 (or->and): Cross-handover fraud anchored against persisted _journal_head matches _checkpoint_state_id cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-fraud-target-sid-tea-mismatch-refuse",
+  "runner": "log_fraud",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012 (and->or): Unlinked L1_cp1 against _epoch_anchor (L1_cp2) with a_sid != tp_sid refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-fraud-anc-cpr-on-epoch-anchor-refuse",
+  "runner": "log_fraud",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Supplying checkpoints_proof against _epoch_anchor lacking seq/checkpoints_root refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-fraud-m3g-has-predecessor-refuse",
+  "runner": "log_fraud",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012/10017: Genesis-mode illegal_reversion (no cp_a) on handover successor with predecessor_log_id refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-lti-nonhead-wrong-lid-refuse",
+  "runner": "notary_act",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-011 (1st)/SL-CONT-011: Non-head path where item log_id is not in head_checkpoint valid_log_ids refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-lti-nonhead-jh-seq-mismatch-same-sid-refuse",
+  "runner": "notary_act",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-011 (and->or): Non-_epoch_anchor journal_head with atp.seq (2) != cp.seq (1) and matching sid still requires checkpoints_proof.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-child-gen-op-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: Handover child genesis_seal_outpoint != (TrustedEpochAnchor.checkpoint_txid, 1) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc5-pred-tea-anc-tx-no-0x14-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "C5 SL-CONT-012: TrustedEpochAnchor tx missing 0x14 OP_RETURN on chain refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-stmt-expected-pol-fido2-rpid-mismatch-refuse",
+  "runner": "statement",
+  "exp23": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "note24": "Cluster C6 (verify_statement c0=67): expected_policy.rp_id != valid expected_rp_id refuses WIRE_SIGNATURE even when expected_hosts matches.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-stmt-deferred-sh-idempotent-via-migration-admit",
+  "runner": "multi_step_journal",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Cluster C6 (verify_statement >->>= & and->or): Deferred statement-head during migration skips duplicate write when fencing statement head is already at seq==prev.seq.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-named-rcpt-fido2-rpid-mismatch-refuse",
+  "runner": "invocation",
+  "exp23": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "note24": "Cluster C6 (_verify_named_recipient_auth): Named FIDO2 recipient rp_id != expected_rp_id refuses WIRE_SIGNATURE even when expected_hosts matches.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-named-rcpt-fido2-uv-missing-refuse",
+  "runner": "invocation",
+  "exp23": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "note24": "Cluster C6 (_verify_named_recipient_auth): Named FIDO2 auth entry requiring uv refuses UP-only assertion with WIRE_SIGNATURE.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-admit-fido2-key-rpid-mismatch-refuse",
+  "runner": "invocation",
+  "exp23": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "note24": "Cluster C6 (admit_and_reserve): Key-mode FIDO2 recipient rp_id != expected_rp_id refuses WIRE_SIGNATURE even when expected_hosts matches.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-so-fido2-key-no-rpid-refuse",
+  "runner": "session_lifecycle",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Cluster C6 (verify_session_open): FIDO2 key recipient session open (no-rpid) refuses WIRE_SIGNATURE.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-so-fido2-key-rpid-mismatch-refuse",
+  "runner": "session_lifecycle",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Cluster C6 (verify_session_open): FIDO2 key recipient session open (rpid-mismatch) refuses WIRE_SIGNATURE.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-bs-depth1-r85-pool-exceeds-cap-refuse",
+  "runner": "bearer_session",
+  "exp23": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "exp24": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "note24": "Cluster C6 (verify_bearer_session): Depth-1 bearer session on delegating root violating R8.5 refuses GRANT_CHILD_WIDER.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-bs-depth2-parent-r85-pool-exceeds-cap-refuse",
+  "runner": "bearer_session",
+  "exp23": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "exp24": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "note24": "Cluster C6 (verify_bearer_session): Depth-2 bearer session whose parent violates R8.5 refuses GRANT_CHILD_WIDER.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-export-journal-commitment-mismatch-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Cluster C6 (verify_migration): export_bundle.source_journal_commitment != migration.journal_commitment refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-holder-assent-ttl-72h-exact-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Cluster C6 (verify_migration): holder_assent TTL=259200s yields ADMIT/None.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-holder-assent-ttl-72h-plus1-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Cluster C6 (verify_migration): holder_assent TTL=259201s yields REFUSE/SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-source-origin-bundle-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Cluster C6 (verify_migration): Migration where source_executor carries an autonomous origin_bundle (and holder has no origin) admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-holder-autonomous-origin-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "Cluster C6 (verify_migration): Migration where holder carries a matching autonomous origin_bundle admits cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-holder-assent-wrong-key-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Cluster C6 (verify_migration): holder_assent signed by key other than holder link.grant refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-holder-role-closure-exact-cutoff-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "note24": "Cluster C6 (verify_migration): Durable CRED_ISSUER_CLOSED closure on holder grant role at exact cutoff_height == tip_height refuses CRED_ISSUER_CLOSED.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-holder-0x0b-compromised-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "note24": "Cluster C6 (verify_migration): On-chain 0x0b compromise on holder grant role refuses CRED_ISSUER_CLOSED.",
+  "note_changed": false
+ },
+ {
+  "id": "d19-mc6-mig-nonward-holder-guardian-assent-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "Cluster C6 (verify_migration): Non-ward holder presenting guardian_approvals assent (omitting signatures) refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-dec2-tea-nonterminal-handover-l1-to-l2-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D20-DEC-2: Policy-pinned non-terminal TrustedEpochAnchor(L1, seq=1) verifies L1(seq=2, terminal) -> L2(seq=1) and propagates root_log_id=L1.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-dec2-tea-terminal-handover-direct-l2-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D20-DEC-2: Policy-pinned terminal handover TrustedEpochAnchor(L1, seq=2) authorizes L2(seq=1) directly and preserves root_log_id=L1.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-dec2-tea-seq-alignment-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D20-DEC-2: TrustedEpochAnchor with seq=5 MUST reject same-log cp(seq=2 <= anchor.seq) with CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-dec2-tea-unrelated-lineage-no-fallback-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D20-DEC-2: When policy pins TrustedEpochAnchor(L1), an unrelated log L_other MUST refuse CHAIN_FRAME_INVALID (no silent fallback).",
+  "note_changed": false
+ },
+ {
+  "id": "d20-dec2-tea-permanent-eol-exact-match-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D20-DEC-2: Permanent EOL TrustedEpochAnchor (terminal=true, no handover_next_*) admits exact matching terminal checkpoint.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-fix11-0x0b-log-seal-propagates-across-handover-l1-to-l2-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "note24": "D20-FIX-11 (R19-10 H-01): Scoped 0x0b(role='log_seal', log_id=L1, h_c=749975) propagates across handover L1->L2 and refuses L2 checkpoint at h=749980 with CRED_ISSUER_CLOSED.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-fix15-gatekeeper-gossip-superseded-and-4site-catchup-admit",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D20-FIX-15 & D20-DEC-9: Gatekeeper verifies stateful seq=1 -> seq=3 catch-up via NotarizationTicketEntry.head_inclusion_proof and supersedes provisional gossip (seq=1) via same-lineage reinstatement (seq=2 > 1).",
+  "note_changed": false
+ },
+ {
+  "id": "d20-fix10-reorg-seq-plus-1-cumulative-count-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "D20-FIX-10 (R19-10 H-05): Post-reorg seq==max_seq+1 checkpoint whose cumulative_entries_count mismatches ex_head.cumulative_entries_count + batch_count MUST refuse LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-fix10-non-reorg-jump-count-reset-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "D20-FIX-10 (R19-10 H-05): Non-reorg jump seq=1 -> seq=3 whose cumulative_entries_count < ex_head.cumulative_entries_count + batch_count MUST refuse LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-dec9-migration-same-label-stale-pos-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D20-DEC-9 (R19-4 M-18): Activating the same (service_type, holder, label='work') at stale source_journal_pos <= 5 MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d20-dec9-migration-distinct-label-pos-1-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D20-DEC-9 (R19-4 M-18): Per-label migration anti-replay allows distinct label='personal' with source_journal_pos=1 even after label='work' imported pos=5.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix02-log-jump-with-consistency-proof-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-02: Stateful jump seq=2 -> seq=4 with valid head_inclusion_proof AND RFC 9162 head_consistency_proof ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix02-log-jump-missing-consistency-proof-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-02: Stateful jump seq=2 -> seq=4 omitting head_consistency_proof refuses non-closing CHAIN_FRAME_INVALID (0 closures).",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix02-log-jump-bad-consistency-proof-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-02: Tampered off-chain head_consistency_proof MUST refuse non-closing CHAIN_FRAME_INVALID with 0 closures (blocks third-party DoS closing honest log).",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix02-log-seq-plus1-equivocated-checkpoints-root-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "D21-FIX-02: Operator-signed consecutive seq+1 whose checkpoints_root diverges from tracked peaks MUST refuse LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix02-log-seq-plus1-after-empty-peaks-requires-consistency-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-02: seq+1 advance (4->5, non-power-of-2 prev_sz=3) after checkpoints_peaks==[] MUST require consistency proof -> CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-02: seq+1 advance (4->5, prev_sz=3) after checkpoints_peaks==[] with valid head_inclusion_proof + head_consistency_proof ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-02: Reorg catch-up jump seq=2 -> seq=4 with reorg_prev_checkpoints_proof + reorg_prev_consistency_proof ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "note24": "D21-FIX-04: Multi-hop L0->L1->L2 with TEA on L1 (root_log_id=L0) MUST propagate 0x0b(log_seal, log_id=L0) freeze to L2 -> CRED_ISSUER_CLOSED.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix04-tea-walk-must-encounter-anchor-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-04: Configured TrustedEpochAnchor for log_id MUST be encountered during UTXO walk (never silently bypassed to genesis).",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix07-mode4b-non-terminal-seq4096-convicts-admit",
+  "runner": "log_fraud",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-07 (M-13): Mode 4b non-terminal checkpoint at seq == 4096 MUST convict via invalid_checkpoint_chain (ADMIT).",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix09-t2-spoofed-tip-value-validated-true-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-09: Server spoofing next_cursor.tip_value_validated=True on an invalid tip name value MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix09-t2-empty-tail-unvalidated-tip-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-09 / D22-FIX-07 (FORK #4 Option A): Empty terminal Tier-2 page with expected_cursor.tip_value_validated=False MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix23-migration-return-a-to-b-to-a-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-23 (H-9): Return migration B->A with lower source_journal_pos=2 on distinct source_name 'id/host-b' ADMITS cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix23-migration-stale-replay-same-source-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-23 (H-9): Replaying migration from same source_name 'id/host-a' with source_journal_pos=10 <= watermark 10 MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-log-consistency-first-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-28: Consistency proof with first != prev_sz MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-log-consistency-second-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-28: Consistency proof with second != new_sz MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-log-reorg-jump-missing-consistency-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-28: Reorg catch-up jump seq=2 -> seq=4 missing reorg_prev_consistency_proof MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-log-freeze-exact-hc-allows-rollback-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-28: Backdated 0x0b(log_seal, h_c == ex_head.confirmed_height) allows rollback verification of earlier cp1 (seq < max_seq) -> ADMIT.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-activate-full-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-28: Full migration activate with fencing_statement, spent predecessor_grant_seals, holder_assent, and dest_accept_stmt ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-fence-bad-kind-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with mismatched fencing_statement (kind) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-fence-bad-issuer-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with mismatched fencing_statement (issuer) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-fence-bad-mid-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with mismatched fencing_statement (mid) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-fence-bad-holder-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with mismatched fencing_statement (holder) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-fence-bad-dest-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with mismatched fencing_statement (dest) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-fence-bad-pos-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with mismatched fencing_statement (pos) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-pred-seal-bad-spk-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with defective predecessor_grant_seals (bad-spk) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-pred-seal-non-w-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with defective predecessor_grant_seals (non-w) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-pred-seal-unspent-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate with defective predecessor_grant_seals (unspent) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-holder-0x0b-exact-hc-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "note24": "D21-FIX-28: Migration activate MUST propagate holder CRED_ISSUER_CLOSED at exact tip_height == h_c.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-migration-dest-manifest-rollback-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "exp24": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "note24": "D21-FIX-28: Migration activate MUST propagate dest_executor MANIFEST_ROLLBACK verbatim.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-tea-root-equals-log-with-predecessor-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-28: TrustedEpochAnchor with predecessor_log_id set and root_log_id == log_id MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-tea-mismatched-log-id-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-28: TrustedEpochAnchor whose log_id disagrees with deterministic compute_log_id(...) MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-page1-valid-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-28: Valid Tier-2 Page 1 with next_cursor ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-page2-valid-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-28: Valid Tier-2 Page 2 resuming from expected_cursor ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p1-bad-next-cursor-name-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 1 next_cursor mismatch (name) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p1-bad-next-cursor-reg-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 1 next_cursor mismatch (reg) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p1-bad-next-cursor-entries-seen-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 1 next_cursor mismatch (entries-seen) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p1-bad-next-cursor-writer-verified-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 1 next_cursor mismatch (writer-verified) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p1-bad-next-cursor-height-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 1 next_cursor mismatch (height) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p1-bad-next-cursor-txid-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 1 next_cursor mismatch (txid) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p1-bad-next-cursor-vout-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 1 next_cursor mismatch (vout) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p2-missing-page-cursor-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Continuation Page 2 omitting cursor_* while expected_cursor is given MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p2-cursor-mismatch-ec-name-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 2 cursor mismatch (ec-name) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p2-cursor-mismatch-ec-reg-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 2 cursor mismatch (ec-reg) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p2-cursor-mismatch-pg-txid-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 2 cursor mismatch (pg-txid) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-p2-cursor-mismatch-pg-vout-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D21-FIX-28: Tier-2 Page 2 cursor mismatch (pg-vout) MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-max-history-steps-exact-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-28: Tier-2 entries_seen + len(updates) == max_history_steps (2 == 2) ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-t2-max-history-steps-exceeded-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "NAME_HISTORY_UNAVAILABLE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "NAME_HISTORY_UNAVAILABLE"
+  ],
+  "note24": "D21-FIX-28: Tier-2 entries_seen + len(updates) > max_history_steps (2 > 1) MUST refuse NAME_HISTORY_UNAVAILABLE.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-bnd-tea-seq-eq-cp-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D21-FIX-28: verify_log_checkpoint with p.seq == trusted_epoch_anchor.seq MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-bnd-fraud-tea-seq-eq-cp-a-admit",
+  "runner": "log_fraud",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D21-FIX-28: log_fraud with cp_a == trusted_epoch_anchor (seq 1 == seq 1) ADMITS cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d21-fix28-bnd-migration-activate-eq-journal-pos-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D21-FIX-28: Migration activate mode with exact journal_pos == prev_mig_pos for same source_name MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site1-logctx-jump-admit",
+  "runner": "notary_act",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-19 Site 1 (LogCtx): Stateful seq 2->4 jump with valid head_inclusion_proof + head_consistency_proof ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site1-logctx-missing-refuse",
+  "runner": "notary_act",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 1 (LogCtx): Stateful seq 2->4 jump omitting head_consistency_proof refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site1-logctx-forged-refuse",
+  "runner": "notary_act",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 1 (LogCtx): Stateful seq 2->4 jump with forged head_consistency_proof refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site2-pred-terminal-jump-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-19 Site 2 (PredecessorTerminalCheckpoint): Handover jump L0.cp2->L0.cp4(term)->L1.cp1 with valid consistency proof ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site2-pred-terminal-missing-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 2 (PredecessorTerminalCheckpoint): Handover jump omitting head_consistency_proof refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site2-pred-terminal-forged-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 2 (PredecessorTerminalCheckpoint): Handover jump with forged head_consistency_proof refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site3-4-5-ticket-all-jumps-admit",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-19 Sites 3/4/5 (ArtifactTicket): Simultaneous seq 2->4 jumps on NotarizationTicketEntry, AbsentNotaryProof, and release log with valid consistency proofs ADMIT.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site3-ticket-notary-missing-refuse",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 3 (NotarizationTicketEntry): Missing head_consistency_proof on seq 2->4 jump refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site3-ticket-notary-forged-refuse",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 3 (NotarizationTicketEntry): Forged head_consistency_proof on seq 2->4 jump refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site4-absent-notary-missing-refuse",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 4 (AbsentNotaryProof): Missing head_consistency_proof on seq 2->4 jump refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site4-absent-notary-forged-refuse",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 4 (AbsentNotaryProof): Forged head_consistency_proof on seq 2->4 jump refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site5-ticket-release-missing-refuse",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 5 (ArtifactTicket): Missing release_head_consistency_proof on seq 2->4 jump refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-cons-site5-ticket-release-forged-refuse",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D22-FIX-19 Site 5 (ArtifactTicket): Forged release_head_consistency_proof on seq 2->4 jump refuses TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-6epoch-ancestors-expected-l1-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-04 (FORK #1 Option A): 6-epoch L0..L5 with TEA(L4, ancestor_log_ids=[L0..L3]) and compact suffix accepts expected_log_id=L1 and preserves root_log_id=L0.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "note24": "D22-FIX-04: 0x0b(log_seal, log_id=L1) targeting interior ancestor L1 in TEA.ancestor_log_ids MUST freeze L5 (CRED_ISSUER_CLOSED).",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Multi-hop TEA(L4) omitting ancestor_log_ids (predecessor_log_id != root_log_id) and trailing entries below TEA MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-6epoch-no-ancestors-compact-suffix-l1-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Compact TEA(L4) omitting ancestor_log_ids with compact suffix [L4] MUST refuse unproven interior expected_log_id=L1 (CHAIN_FRAME_INVALID).",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-ancestors-bad-last-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Schema-valid TEA whose ancestor_log_ids[-1] != predecessor_log_id MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix06-cnamescript-empty-tail-non-truncation-admit",
+  "runner": "name_resolve",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-06 (R21-3 H-02): Empty-tail CNameScript NAME_UPDATE (trailing_script_pubkey='') followed by clean recovery & owner-authored self-update MUST NOT truncate name history -> ADMIT.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-migration-aba-activate-return-admit",
+  "runner": "migration",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-19 (D22-B12): Full mode='activate' A->B->A return migration from distinct source_name 'id/host-b' at source_journal_pos=5 (< prior 'id/host-a' pos=20) ADMITS cleanly.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-migration-same-source-lower-pos-activate-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D22-FIX-19 (D22-B12): mode='activate' migration from SAME source_name 'id/host-a' at source_journal_pos=19 (< watermark 20) MUST refuse SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-reorg-prev-diff-seq-nonclosing-refuse",
+  "runner": "multi_step_journal",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-19 (D22-M06): Orphaned reorg catch-up with different-seq reorg_prev_checkpoint (seq 1 != ex_head.max_seq 2) MUST refuse CHAIN_FRAME_INVALID with 0 closures (never falsely writing LOG_COMPROMISED!).",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix03-0x13-ptx-at-exact-h13-inert-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D22-FIX-03 / D24-FIX-21 (M-16): Isolated b2_reg NAME_UPDATE confirmed at exact ptx_h == h_13 (all other conditions valid) cannot be a consent offer (pins ptx_h >= h_13 boundary).",
+  "note_changed": true
+ },
+ {
+  "id": "d22-fix03-0x13-ptx-diff-trailing-spk-inert-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D22-FIX-03 / D24-FIX-21 (M-16): Isolated b2_reg NAME_UPDATE whose trailing_script_pubkey != spent consent scriptPubKey (all other conditions valid) stays inert.",
+  "note_changed": true
+ },
+ {
+  "id": "d22-fix03-0x13-ptx-no-vout0-inert-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D22-FIX-03 / D24-FIX-21 (M-16): Isolated b2_reg NAME_UPDATE placed at vout 1 (no vout 0 key) whose trailing_script_pubkey != spent consent output stays inert.",
+  "note_changed": true
+ },
+ {
+  "id": "d22-fix03-0x13-uoffer-at-exact-h13-rejected-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D22-FIX-03 / D24-FIX-21 (M-16): Isolated b2 offer NAME_UPDATE confirmed at exact h_offer == h_13 (with non-self-funded b2 FIRSTUPDATE decoy) is rejected as unconsented.",
+  "note_changed": true
+ },
+ {
+  "id": "d22-fix03-0x13-uoffer-non-name-version-rejected-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D22-FIX-03 / D24-FIX-21 (M-15): Physically valid non-name version=2 consent candidate tx (no NAME_UPDATE output) is rejected as unconsented.",
+  "note_changed": true
+ },
+ {
+  "id": "d22-fix04-tea-ancestors-len1-seq1-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-04: TEA with exact min boundary seq=1 and len(ancestor_log_ids)==1 ([L0]) ADMITS.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-full-prefix-wrong-root-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Full prefix walking to L0 with misconfigured TEA.root_log_id != L0 refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-unrelated-not-in-seen-lids-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Configured TEA whose log_id is not encountered in predecessor walk refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-handover-policy-mismatch-with-pred-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Terminal TEA handover_next_policy mismatching presented predecessor checkpoint refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-vout1-spk-mismatch-with-pred-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Terminal TEA with presented predecessor whose on-chain vout 1 scriptPubKey mismatches handover_next_policy refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-cold-no-pred-missing-hnp-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Cold handover without predecessor JSON when terminal TEA omits handover_next_policy refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-cold-no-pred-vout1-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Cold handover without predecessor JSON whose on-chain vout 1 scriptPubKey mismatches TEA.handover_next_policy refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-no-pred-root-ne-lid-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Schema-valid genesis TEA (no predecessor_log_id) with root_log_id != log_id refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-interior-l1-closure-behind-tea-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "D22-FIX-04: Persisted LOG_COMPROMISED closure on interior ancestor L1 in TEA.ancestor_log_ids refuses LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-warm-anc-journal-nonterm-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Warm journal ancestor walk L2->L1->L0 with invalid persisted root ancestor head (nonterm) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-warm-anc-journal-wrong-iss-name-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Warm journal ancestor walk L2->L1->L0 with invalid persisted root ancestor head (wrong-iss-name) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-warm-anc-journal-wrong-iss-reg-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Warm journal ancestor walk L2->L1->L0 with invalid persisted root ancestor head (wrong-iss-reg) refuses CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-same-log-seq-eq-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Checkpoint at exact seq == non-terminal TEA.seq with mismatched checkpoint_state_id refuses CHAIN_FRAME_INVALID (pins seq <= tea.seq).",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-mode3-cp-a-at-exact-tea-seq-admit",
+  "runner": "log_fraud",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D22-FIX-04: Mode 3 illegal_reversion where cp_a sits at exact non-terminal TEA.seq (seq==3) ADMITS fraud (pins cp_p.seq > tea.seq).",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-migration-fence-wrong-kind-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D22-FIX-19: mode='activate' whose fencing_statement is a valid signed statement with statement_kind != 'migration-fence' refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-migration-fence-wrong-issuer-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "SERVICE_MIGRATION_INVALID"
+  ],
+  "note24": "D22-FIX-19: mode='activate' whose fencing_statement issuer != source_executor refuses SERVICE_MIGRATION_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix19-migration-fence-propagate-manifest-rollback-refuse",
+  "runner": "migration",
+  "exp23": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "exp24": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "note24": "D22-FIX-19: mode='activate' whose fencing_statement triggers MANIFEST_ROLLBACK propagates MANIFEST_ROLLBACK rather than masking it.",
+  "note_changed": false
+ },
+ {
+  "id": "d22-fix04-tea-term-same-log-higher-seq-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D22-FIX-04: Same-log checkpoint at seq=3 > terminal TEA.seq=2 refuses CHAIN_FRAME_INVALID (pins terminal-TEA guard).",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix02-0x13-b1-self-change-inert-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D23-FIX-02 / D24-FIX-21 (M-15 / SPEC-04 \u00a76.1): Unconsented 0x13 spending B_1 plus a real B_1 self-change 0x7100 prevout against truncated b2_reg MUST remain inert (preserving B_1).",
+  "note_changed": true
+ },
+ {
+  "id": "d23-fix02-0x13-thief-decoy-other-name-inert-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D23-FIX-02 / D24-FIX-21 (M-15 / SPEC-04 \u00a76.1): Unconsented 0x13 carrying a 0x7100 decoy prevout for a different name ('id/decoy-other' != 'id/victim-b2') MUST remain inert (preserving B_1).",
+  "note_changed": true
+ },
+ {
+  "id": "d23-fix02-0x13-b2-tx-not-firstupdate-inert-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D23-FIX-02 / D24-FIX-21 (M-15 / SPEC-04 \u00a76.1): Unconsented 0x13 whose confirmed b2_reg tx is not a valid NAME_FIRSTUPDATE MUST remain inert without returning ORIGIN_STATUS_INCOMPLETE.",
+  "note_changed": true
+ },
+ {
+  "id": "d23-fix05-tea-multihop-no-ancestors-0x0b-l1-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (FORK #2 Option A / SPEC-05 \u00a76): Multi-hop TEA omitting ancestor_log_ids when predecessor_log_id != root_log_id MUST refuse CHAIN_FRAME_INVALID (blocks BLK-6 interior 0x0b hiding).",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-multihop-no-ancestors-compromised-l1-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (FORK #2 Option A / SPEC-05 \u00a76): Multi-hop TEA omitting ancestor_log_ids MUST refuse CHAIN_FRAME_INVALID before hiding durable LOG_COMPROMISED on interior L1.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-trailing-pred-below-tea-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (CAA-1 Trap #2 / SPEC-05 \u00a76): Pass-1 predecessor walk stops strictly at TEA; trailing entries below TEA MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-ancestors-bad-last-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (SPEC-05 \u00a76): TEA ancestor_log_ids invariant violation (bad-last) MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-ancestors-contains-self-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (SPEC-05 \u00a76): TEA ancestor_log_ids invariant violation (contains-self) MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-ancestors-bad-first-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (SPEC-05 \u00a76): TEA ancestor_log_ids invariant violation (bad-first) MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-nonterminal-forged-prev-cp-id-compromised",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "LOG_COMPROMISED"
+  ],
+  "note24": "D23-FIX-05 (R22-4 F-07 / SPEC-05 \u00a76): Direct non-terminal TEA continuation with prev_checkpoint_id != TEA.checkpoint_state_id MUST refuse LOG_COMPROMISED and persist closure.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-gatekeeper-tea-multihop-missing-ancestors-refuse",
+  "runner": "artifact_ticket",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D23-FIX-05 (M-7 / PROFILE-artifact-v1 \u00a72.3): Gatekeeper policy carrying a multi-hop notary TEA missing ancestor_log_ids MUST fail closed TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix07a-t2-page1-custody-break-true-admit",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D23-FIX-07a (FORK #3 Option A / PROFILE-artifact-v1 \u00a73): Non-SIGHASH_ALL transfer sets next_cursor.custody_broken=True and tip_value_validated=False.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix07a-t2-page1-spoof-custody-broken-false-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "TICKET_PROOF_INVALID"
+  ],
+  "note24": "D23-FIX-07a (FORK #3 Option A / PROFILE-artifact-v1 \u00a73): Server spoofing next_cursor.custody_broken=False after broken-custody transfer MUST refuse TICKET_PROOF_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix07a-t2-page2-propagates-custody-broken-refuse",
+  "runner": "tier2_name_history",
+  "exp23": [
+   "REFUSE",
+   "NAME_WRITER_UNVERIFIED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "NAME_WRITER_UNVERIFIED"
+  ],
+  "note24": "D23-FIX-07a (FORK #3 Option A / PROFILE-artifact-v1 \u00a73): Multi-page Tier-2 continuation propagates custody_broken=True monotonically and refuses NAME_WRITER_UNVERIFIED under require_custody_chain=True.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D23-FIX-07b / D24-FIX-07 (FORK #4 Option A / SPEC-05 \u00a76): Post-custody-break 0x0b(log_seal, h_c >= h_seg) MUST NOT freeze a log whose L0 seq==1 confirmed before h_seg (even for cp2 at h_cp2 >= h_c).",
+  "note_changed": true
+ },
+ {
+  "id": "d23-fix07f-f08-missing-anchor-blocktime-zero-authority-refuse",
+  "runner": "assent",
+  "exp23": [
+   "REFUSE",
+   "GUARDIAN_INACTIVE"
+  ],
+  "exp24": [
+   "REFUSE",
+   "GUARDIAN_INACTIVE"
+  ],
+  "note24": "D23-FIX-07f (R22-4 F-08 / SPEC-04 \u00a73.3): Missing block_time on 0x12/0x0d anchor tx MUST fail closed (slot enters zero_authority, refusing GUARDIAN_INACTIVE).",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix14-m5-consistency-first-size-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-14 (M-5 / SPEC-05 \u00a76): head_consistency_proof.first != journal head max_seq MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix14-m5-consistency-second-size-mismatch-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-14 (M-5 / SPEC-05 \u00a76): head_consistency_proof.second != candidate checkpoint seq MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit",
+  "runner": "invocation",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D23-FIX-14 / D24-FIX-01 / D24-FIX-02 (L-3 / RUNNERS.md \u00a74): Invocation combining ExecutorCfg.trusted_epoch_anchor with Bundle.notary_log_ctx (historical cp1 under TEA cp2 -> head cp4) and concrete host bindings ADMITS cleanly.",
+  "note_changed": true
+ },
+ {
+  "id": "d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "note24": "D23-FIX-07b / D24-FIX-07 (FORK #4 Option A / SPEC-05 \u00a76): Post-custody-break 0x0b(log_seal) freezes a log whose L0 seq==1 height (log_root_height) equals h_seg (exact == boundary).",
+  "note_changed": true
+ },
+ {
+  "id": "d23-fix07b-durable-log-seal-min-root-height-below-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D23-FIX-07b (SPEC-05 \u00a76): Durable post-break log_seal closure with min_log_root_height > log_root_height does not freeze earlier pre-theft log.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix07b-durable-log-seal-min-root-height-exact-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CRED_ISSUER_CLOSED"
+  ],
+  "note24": "D23-FIX-07b (SPEC-05 \u00a76): Durable post-break log_seal closure with min_log_root_height == log_root_height freezes log (exact == boundary).",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-multihop-seq1-valid-ancestors-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D23-FIX-05 (FORK #2 Option A / SPEC-05 \u00a76): Valid multi-hop TEA at seq == 1 with complete ancestor_log_ids ADMITS successor epoch.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-1hop-seq4096-max-boundary-admit",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D23-FIX-05 (SPEC-05 \u00a76): Valid terminal 1-hop TEA at exact seq == 4096 max boundary with len(ancestor_log_ids) == 1 ADMITS successor epoch.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-tea-nonterminal-cp-seq-eq-tea-seq-refuse",
+  "runner": "log_checkpoint",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (SPEC-05 \u00a76): Checkpoint with seq == non-terminal TEA.seq (not matching pinned anchor txid) MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-fraud-on-tea-trailing-pred-chain-refuse",
+  "runner": "log_fraud",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (CAA-1 Trap #2 / SPEC-05 \u00a76): log_fraud targeting a TEA epoch with trailing predecessor_chain below TEA MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-fraud-invalid-tea-refuse",
+  "runner": "log_fraud",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (SPEC-05 \u00a76): log_fraud with invalid TrustedEpochAnchor log_id derivation MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-fraud-unrelated-tea-refuse",
+  "runner": "log_fraud",
+  "exp23": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "exp24": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ],
+  "note24": "D23-FIX-05 (SPEC-05 \u00a76): log_fraud with valid TrustedEpochAnchor outside the fraud log's valid lineage MUST refuse CHAIN_FRAME_INVALID.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix05-fraud-tea-nonterminal-cp-prev-eq-tea-seq-admit",
+  "runner": "log_fraud",
+  "exp23": [
+   "ADMIT",
+   null
+  ],
+  "exp24": [
+   "ADMIT",
+   null
+  ],
+  "note24": "D23-FIX-05 (SPEC-05 \u00a76): Mode 4 fraud with non-terminal TEA where cp_prev.seq == TEA.seq and cp_next has forged prev_checkpoint_id convicts LOG_COMPROMISED.",
+  "note_changed": false
+ },
+ {
+  "id": "d23-fix02-0x13-decoy-prevout-exact-h13-inert-admit",
+  "runner": "origin_status",
+  "exp23": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "exp24": [
+   "ADMIT_AUTONOMOUS",
+   null
+  ],
+  "note24": "D23-FIX-02 / D24-FIX-21 (M-15 / SPEC-04 \u00a76.1): Unconsented 0x13 whose 0x7100 non-B_1 prevout is confirmed at exact h == h_13 is strictly inert (B_1 preserved).",
+  "note_changed": true
+ }
+]

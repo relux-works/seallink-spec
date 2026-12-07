@@ -1,0 +1,11 @@
+[notary ] attack_tea_shadow_seq2               -> ADMIT None
+[notary ] ctlA_expected_log_id_cold_chain      -> REFUSE CHAIN_FRAME_INVALID
+[notary ] ctlB_tea_shadow_seq1                 -> REFUSE CHAIN_FRAME_INVALID
+[notary ] ctlC_tea_genuine_L1_seq2             -> ADMIT None
+[notary ] ctlA2_genuine_expected_log_id_cold   -> ADMIT None
+[release] attack_tea_shadow_seq2               -> ADMIT None
+[release] ctlA_expected_log_id_cold_chain      -> REFUSE CHAIN_FRAME_INVALID
+[release] ctlB_tea_shadow_seq1                 -> REFUSE CHAIN_FRAME_INVALID
+[release] ctlC_tea_genuine_L1_seq2             -> ADMIT None
+[release] ctlA2_genuine_expected_log_id_cold   -> ADMIT None
+RESULT: CONFIRMED  TEA-pinned verifier ADMITs a seq-2 shadow checkpoint claiming pre-TEA log_id L1 (genesis not pinned); expected_log_id path and seq-1 shadow refuse

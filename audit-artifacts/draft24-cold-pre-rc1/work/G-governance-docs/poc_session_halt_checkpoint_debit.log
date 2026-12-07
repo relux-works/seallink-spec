@@ -1,0 +1,11 @@
+SPEC-06:69 (draft.24) count rule 'checkpoint/halt -> 0 when starts': True; duration 'failing closed if absent' (no halt exception): True; both clauses byte-identical in draft.23 SPEC-06:69 (line edited elsewhere in draft.24): True
+registry/constraints.json seallink/count reserve_formula: "0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') == 'halt') else 1"
+    (draft.23: "0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') in ('checkpoint', 'halt')) else 1")
+registry/constraints.json seallink/duration reserve_formula: "0 if (action == 'agent/session' and arguments.get('op') == 'halt') else parse_uint64_str(arguments['max_duration_sec'] or arguments['max_wall_sec']) — missing a"
+    (draft.23: "parse_uint64_str(arguments['max_duration_sec'] or arguments['max_wall_sec']) — missing argument refuses fail-closed QUOT")
+PROFILE-agent-v1.md:106 checkpoint debits 1, halt 0 on count AND duration: True
+vector quotas: [('seallink/duration', 'seconds', '100'), ('seallink/count', 'starts', '2')]; steps: [('start', '100'), ('halt', None), ('checkpoint', None)]
+  step 0 ('start', '100'): vector wants ('ADMIT', None) | SPEC-06:69 -> ('ADMIT', None) | registry+PROFILE -> ('ADMIT', None)
+  step 1 ('halt', None): vector wants ('ADMIT', None) | SPEC-06:69 -> ('REFUSE', 'QUOTA_EXCEEDED') | registry+PROFILE -> ('ADMIT', None)
+  step 2 ('checkpoint', None): vector wants ('REFUSE', 'QUOTA_EXCEEDED') | SPEC-06:69 -> ('REFUSE', 'QUOTA_EXCEEDED') | registry+PROFILE -> ('REFUSE', 'QUOTA_EXCEEDED')
+RESULT: CONFIRMED SPEC-06:69 (debit clauses unchanged since draft.23) contradicts registry/constraints.json:75/:87 and PROFILE-agent-v1.md:106 (changed in draft.24); following SPEC-06:69 fails canonical vector d24-fix12-f42-12a-m11-session-halt-and-checkpoint-metered at step(s) [1] (halt without max_wall_sec -> QUOTA_EXCEEDED instead of ADMIT), while the registry/profile reading reproduces all 3 expected step outcomes

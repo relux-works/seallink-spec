@@ -1,0 +1,5 @@
+(d) without trailing-entry check: d24-fix04-fraud-path-tea-strict-stop-refuse                -> ['REFUSE', 'CHAIN_FRAME_INVALID']
+(d) without trailing-entry check: d23-fix05-fraud-on-tea-trailing-pred-chain-refuse          -> ['REFUSE', 'CHAIN_FRAME_INVALID']
+(d) without trailing-entry check: d23-fix05-tea-trailing-pred-below-tea-refuse               -> ['ADMIT', None]
+(e) d24-fix05-cold-deeper-ancestor-0x0b-freeze-refuse: lineage head->root ['610b895a', '000cf4ec', '4b9bb70d']; freeze scoped to lineage index [1] (immediate predecessor (p.predecessor_log_id))
+RESULT: CONFIRMED  fraud-path strict stop and deeper-ancestor freeze remain without an isolating vector

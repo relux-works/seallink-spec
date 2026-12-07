@@ -1,0 +1,5 @@
+ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi       CIDv1-decodes=True validate_locator_uri=True card-wire=ADMIT
+ipfs://baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa               CIDv1-decodes=False validate_locator_uri=True card-wire=ADMIT
+ipfs://b22222222222222222222222222222222222222222222222222               CIDv1-decodes=False validate_locator_uri=True card-wire=ADMIT
+ipfs://f00000000000000000000000000000000000000000000000000000000000000   CIDv1-decodes=False validate_locator_uri=True card-wire=ADMIT
+RESULT: CONFIRMED -- 3 ipfs:// locators that are not valid CIDv1 pass Step 9b.2 (text requires a valid CIDv1)

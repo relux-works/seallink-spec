@@ -1,0 +1,9 @@
+    2 best_header-tip>LAG                        negative  non-CHAIN_* refusals: {}
+    3 future tip >S                              negative  non-CHAIN_* refusals: {}
+    1 healthy peer disagrees                     exempt    non-CHAIN_* refusals: {}
+    4 healthy peer disagrees                     negative  non-CHAIN_* refusals: {}
+    3 in_ibd                                     negative  non-CHAIN_* refusals: {'INVOKE_TIME_INVALID': 1}
+    4 node_unreachable                           negative  non-CHAIN_* refusals: {}
+    4 now<watermark                              negative  non-CHAIN_* refusals: {}
+    3 tip_age>5400                               negative  non-CHAIN_* refusals: {}
+    1 txindex=false                              negative  non-CHAIN_* refusals: {}

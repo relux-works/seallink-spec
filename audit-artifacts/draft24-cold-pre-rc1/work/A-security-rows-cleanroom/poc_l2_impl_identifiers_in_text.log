@@ -1,0 +1,5 @@
+_party_matches_actor: draft.23 files=[] draft.24 lines=['spec/SPEC-04-origin-and-guardianship.md:265']
+_rp_id_matches_service: draft.23 files=['spec/SPEC-03-identity-and-custody.md'] draft.24 lines=['spec/SPEC-03-identity-and-custody.md:181']
+_verify_rebound_pin: draft.23 files=['spec/SPEC-05-contracts-and-credentials.md'] draft.24 lines=[]
+ignore_role_break: draft.23 files=['spec/SPEC-05-contracts-and-credentials.md'] draft.24 lines=[]
+RESULT: CONFIRMED - D24 added `_party_matches_actor` (SPEC-04) and kept `_rp_id_matches_service` (SPEC-03) as undefined implementation identifiers in normative rules, while fixing the SPEC-05 L-9 instances

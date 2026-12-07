@@ -1,0 +1,97 @@
+ok   BIP-340 v0                                                             
+ok   BIP-340 v1                                                             
+ok   BIP-340 v6 invalid                                                     
+ok   RFC 8032 test 1                                                        
+ok   RFC 8032 test 2                                                        
+ok   RFC 6979 A.2.5 r                                                       
+ok   P-256 low-S ok / high-S refused                                        
+ok   jcs_positive#jcs-utf16-key-order                                       
+ok   jcs_positive#jcs-multiline-lf-allowed                                  
+ok   jcs_positive#jcs-typed-card-role-lf-allowed                            
+ok   jcs_positive#jcs-max-integers                                          
+ok   jcs_positive#jcs-depth-16-allowed                                      
+ok   jcs_html#jcs-no-html-escape-and-nfc                                    
+ok   jcs_negative#neg-depth-17                                              got WIRE_SIZE want WIRE_SIZE
+ok   jcs_negative#neg-depth-1000-iterative                                  got WIRE_SIZE want WIRE_SIZE
+ok   jcs_negative#neg-utf8-bom                                              got WIRE_JSON want WIRE_JSON
+ok   jcs_negative#neg-trailing-space                                        got WIRE_JSON want WIRE_JSON
+ok   jcs_negative#neg-array-root                                            got WIRE_JSON want WIRE_JSON
+ok   jcs_negative#neg-duplicate-key                                         got WIRE_DUPLICATE want WIRE_DUPLICATE
+ok   jcs_negative#neg-null-value                                            got WIRE_VALUE want WIRE_VALUE
+ok   jcs_negative#neg-null-precedes-control-string                          got WIRE_VALUE want WIRE_VALUE
+ok   jcs_negative#neg-float-number                                          got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-trailing-dot-number                                   got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-leading-dot-number                                    got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-neg-leading-dot-number                                got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-plus-prefix-number                                    got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-incomplete-exp-number                                 got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-leading-zero-number                                   got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-negative-number                                       got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-uint53-overflow                                       got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-huge-5000-digit-int                                   got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-nan-constant                                          got WIRE_JSON want WIRE_JSON
+ok   jcs_negative#neg-infinity-constant                                     got WIRE_JSON want WIRE_JSON
+ok   jcs_negative#neg-arabic-digit-number                                   got WIRE_JSON want WIRE_JSON
+ok   jcs_negative#neg-del-char                                              got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-c1-control                                            got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-lf-in-non-multiline                                   got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-lf-in-untyped-terms-text                              got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-unsorted-keys                                         got WIRE_NOT_CANONICAL want WIRE_NOT_CANONICAL
+ok   jcs_negative#neg-pretty-whitespace                                     got WIRE_NOT_CANONICAL want WIRE_NOT_CANONICAL
+ok   jcs_negative#neg-nonchar-ufdd0                                         got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-nonchar-ufdef                                         got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-nonchar-ufffe                                         got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-nonchar-uffff                                         got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-nonchar-u1fffe                                        got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-nonchar-u10ffff                                       got WIRE_STRING want WIRE_STRING
+ok   jcs_negative#neg-trailing-depth-17-wire-size                           got WIRE_SIZE want WIRE_SIZE
+ok   jcs_negative#neg-minus-zero-number                                     got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-exponent-1e0-number                                   got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-exponent-overflow-1e9999                              got WIRE_NUMBER want WIRE_NUMBER
+ok   jcs_negative#neg-unpaired-surrogate-escape                             got WIRE_STRING want WIRE_STRING
+ok   fido2_wire_checks#cbor-depth-16-admit                                  ok
+ok   fido2_wire_checks#cbor-depth-17-refuse                                 rule2 CBOR: depth > 16
+ok   fido2_wire_checks#cbor-tag-plus-container-depth-16-admit               ok
+ok   fido2_wire_checks#cbor-tag-plus-container-depth-17-refuse              rule2 CBOR: depth > 16
+ok   fido2_wire_checks#cbor-indefinite-bytes-refuse                         rule2 CBOR: indefinite length
+ok   fido2_wire_checks#cbor-indefinite-array-refuse                         rule2 CBOR: indefinite length
+ok   fido2_wire_checks#cbor-indefinite-map-refuse                           rule2 CBOR: indefinite length
+ok   fido2_wire_checks#cbor-noncanonical-int-refuse                         rule2 CBOR: non-shortest argument
+ok   fido2_wire_checks#cbor-ai27-truncated-7b-refuse                        rule2 CBOR: truncated argument
+ok   fido2_wire_checks#cbor-noncanonical-float-refuse                       rule2 CBOR: non-shortest float
+ok   fido2_wire_checks#cbor-unsorted-map-keys-refuse                        rule2 CBOR: map keys not strictly bytewise ascending
+ok   fido2_wire_checks#cbor-canonical-map-admit                             ok
+ok   fido2_wire_checks#cbor-tag2-bignum-noncanonical-refuse                 rule2 CBOR: non-preferred bignum
+ok   fido2_wire_checks#clientdata-valid-admit                               ok
+ok   fido2_wire_checks#clientdata-depth-16-admit                            ok
+ok   fido2_wire_checks#clientdata-depth-17-refuse                           rule3 clientDataJSON: depth > 16
+ok   fido2_wire_checks#clientdata-unsafe-int-2p53-refuse                    rule3 clientDataJSON: integral value outside I-JSON safe range
+ok   fido2_wire_checks#clientdata-unpaired-surrogate-refuse                 rule3 clientDataJSON: unpaired surrogate
+ok   fido2_wire_checks#clientdata-duplicate-key-refuse                      rule3 clientDataJSON: duplicate member
+ok   fido2_wire_checks#clientdata-cross-origin-true-refuse                  rule3 crossOrigin
+ok   fido2_wire_checks#clientdata-top-origin-present-refuse                 rule3 topOrigin
+ok   fido2_wire_checks#clientdata-bom-prefix-refuse                         rule3 clientDataJSON: BOM
+ok   fido2_wire_checks#clientdata-wrong-challenge-refuse                    rule3 challenge (exact 43-char unpadded base64url)
+ok   fido2_wire_checks#authdata-wrong-rpid-hash-refuse                      rule2 rpIdHash
+ok   fido2_wire_checks#clientdata-wrong-type-refuse                         rule3 type
+ok   fido2_wire_checks#clientdata-nonfinite-number-refuse                   rule3 clientDataJSON: integral value outside I-JSON safe range
+ok   fido2_wire_checks#clientdata-unicode-nonchar-refuse                    rule3 clientDataJSON: noncharacter
+ok   fido2_wire_checks#clientdata-non-object-root-refuse                    rule3 clientDataJSON: non-object root
+ok   fido2_wire_checks#expected-hosts-port-mismatch-refuse                  rule3 origin: expected_hosts mismatch
+ok   fido2_wire_checks#expected-hosts-explicit-port-admit                   ok
+ok   fido2_wire_checks#expected-hosts-default-port-443-explicit-admit       ok
+ok   fido2_wire_checks#expected-hosts-default-port-443-implicit-admit       ok
+ok   fido2_wire_checks#expected-hosts-scheme-mismatch-refuse                rule3 origin: expected_hosts mismatch
+ok   fido2_wire_checks#native-allowlist-web-scheme-rejected-refuse          init: allowed_origins entry 'http://evil.example' is not an allowlisted native prefix
+ok   fido2_wire_checks#challenge-padded-b64url-refuse                       rule3 challenge (exact 43-char unpadded base64url)
+ok   fido2_wire_checks#origin-fragment-refuse                               rule3 origin: origin not strict lowercase https://host[:port] (path/query/fragment/userinfo/case)
+ok   fido2_wire_checks#origin-leading-zero-port-refuse                      rule3 origin: origin port syntax (leading zero / range)
+ok   fido2_wire_checks#origin-uppercase-scheme-refuse                       rule3 origin: origin not strict lowercase https://host[:port] (path/query/fragment/userinfo/case)
+ok   fido2_wire_checks#origin-rp-mismatch-no-expected-hosts-refuse          rule3 origin: host not equal to / under rp_id
+ok   fido2_wire_checks#clientdata-integral-float-gt-2p53-refuse             rule3 clientDataJSON: integral value outside I-JSON safe range
+ok   fido2_wire_checks#clientdata-underflow-1e-9999-refuse                  rule3 clientDataJSON: non-zero float underflows to 0.0
+ok   fido2_wire_checks#clientdata-c1-control-u0085-refuse                   rule3 clientDataJSON: C1 control character
+ok   fido2_wire_checks#native-origin-c1-control-refuse                      init: allowed_origins entry 'android:apk-key-hash:abc\x85def' contains control/whitespace/surrogate/noncharacter
+ok   fido2_wire_checks#native-origin-unknown-prefix-refuse                  init: allowed_origins entry 'myapp:custom-origin' is not an allowlisted native prefix
+ok   fido2_wire_checks#native-origin-ios-bundle-admit                       ok
+SELFTEST: 96/96 pass

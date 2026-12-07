@@ -1,0 +1,23 @@
+mutation_audit | valid-unchanged              | rc=0 |   * tools/seallink_verifier.py   | wrong-code     : 950 | OK(pass expected)
+mutation_audit | root-array-empty             | rc=1 | ERROR: conformance/floor.json: top-level must be a JSON object | FAIL-CLOSED
+mutation_audit | root-array-of-floor          | rc=1 | ERROR: conformance/floor.json: top-level must be a JSON object | FAIL-CLOSED
+mutation_audit | root-null                    | rc=1 | ERROR: conformance/floor.json: top-level must be a JSON object | FAIL-CLOSED
+mutation_audit | root-string                  | rc=1 | ERROR: conformance/floor.json: top-level must be a JSON object | FAIL-CLOSED
+mutation_audit | root-empty-object            | rc=1 | ERROR: conformance/floor.json: missing required top-level keys ['description', 'min_exec_checks', 'min_matrix_cases', 'min_normative_docs', 'min_object_types', 'min_refusal_codes', 'min_schema_checks', 'min_schemas', 'mi | FAIL-CLOSED
+mutation_audit | unknown-top-key              | rc=1 | ERROR: conformance/floor.json: unknown top-level keys ['min_foo'] | FAIL-CLOSED
+mutation_audit | unknown-nested-sites-target  | rc=1 | ERROR: conformance/floor.json: unknown mutation_min_sites target 'bogus' | FAIL-CLOSED
+mutation_audit | unknown-nested-sites-op      | rc=1 | ERROR: conformance/floor.json: unknown mutation_min_sites.verifier op 'bogus-op' | FAIL-CLOSED
+mutation_audit | unknown-killpct-bucket       | rc=1 | ERROR: conformance/floor.json: unknown mutation_min_kill_pct bucket 'bogus' | FAIL-CLOSED
+mutation_audit | unknown-vo-mode              | rc=1 | ERROR: conformance/floor.json: unknown mutation_min_kill_pct.vectors_only.verifier.bogus | FAIL-CLOSED
+mutation_audit | missing-top-key              | rc=1 | ERROR: conformance/floor.json: missing required top-level keys ['min_exec_checks'] | FAIL-CLOSED
+mutation_audit | bool-site-floor              | rc=1 | ERROR: conformance/floor.json: mutation_min_sites.verifier.logic must be non-negative int | FAIL-CLOSED
+mutation_audit | string-site-floor            | rc=1 | ERROR: conformance/floor.json: mutation_min_sites.verifier.logic must be non-negative int | FAIL-CLOSED
+mutation_audit | negative-site-floor          | rc=1 | ERROR: conformance/floor.json: mutation_min_sites.verifier.logic must be non-negative int | FAIL-CLOSED
+mutation_audit | float-site-floor             | rc=1 | ERROR: conformance/floor.json: mutation_min_sites.verifier.logic must be non-negative int | FAIL-CLOSED
+mutation_audit | killpct-over-100             | rc=1 | ERROR: conformance/floor.json: invalid mutation_min_kill_pct.full.verifier=100.5 | FAIL-CLOSED
+mutation_audit | killpct-nan-string           | rc=1 | ERROR: conformance/floor.json: invalid mutation_min_kill_pct.full.verifier='NaN' | FAIL-CLOSED
+mutation_audit | duplicate-key-lowering       | rc=0 |   * tools/seallink_verifier.py   | wrong-code     : 950 | FAIL-OPEN
+speclint       | root-array-empty             | rc=1 | ERROR: conformance/floor.json must be a JSON object | FAIL-CLOSED
+speclint       | unknown-top-key              | rc=1 | ERROR: conformance/floor.json: unknown top-level keys ['min_foo'] | FAIL-CLOSED
+speclint       | duplicate-key-lowering       | rc=0 | PASS: 0 errors. | FAIL-OPEN
+RESULT: CONFIRMED fail-open variants: [('mutation_audit', 'duplicate-key-lowering'), ('speclint', 'duplicate-key-lowering')]

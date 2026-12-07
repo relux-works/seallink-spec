@@ -1,0 +1,7 @@
+Promotion clauses mention GUIDE-01/guides: {'CONFORMANCE.md:70': False, 'SPEC-00:121': False}
+Normative lines tying GUIDE-01 to promotion/bump: none
+CONFORMANCE.md:70 'informative guides ... MAY land' clause present: True
+CONFORMANCE.md:70 gate comparison list: those exact release-label metadata fields across all 41 normative files plus byte-identical `vectors/*.json`, `conformance/traces-regtest/SHA256SUMS` (+ all listed files), tracked `tools/*.py`, and identical `normative_content_sha256`, `vectors_tree_sha256`, `live_traces_sha256`, `canonical_ndjson_sha256`, and `total_cases` 
+Published claims that the gate verifies / rejects a missing GUIDE-01 bump: ['CHANGELOG.md:7', 'CHANGELOG.md:28', 'README.md:5']
+GUIDE-01 header: '- **Version:** `1.0.0-draft.24`'
+RESULT: CONFIRMED the promotion gate is published as failing closed on a missing GUIDE-01 bump (CHANGELOG.md:7, CHANGELOG.md:28, README.md:5) but no normative promotion text requires it; CONFORMANCE.md:70 lists the compared inputs without GUIDE-01 and makes informative-guide edits optional (MAY)

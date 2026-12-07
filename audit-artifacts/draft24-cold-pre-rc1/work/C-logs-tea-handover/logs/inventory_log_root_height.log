@@ -1,0 +1,12 @@
+CROSS-HEAD ('d19-mc5-fraud-target-sid-journal-head-admit', 'ADMIT', 'e5212dfc', [749200, 749220])
+CROSS-HEAD ('d19-mc5-sri-wrong-role-isolated-refuse', 'REFUSE', 'b9ef6509', [749220, 749990])
+cross-head inconsistent lineages: 2
+TEAs checked: 74; persisted head seeds checked: 183
+MISMATCH d19-dec1b-stateful-jump-equivocation-compromised REFUSE head:initial_entries 749985 749200
+MISMATCH d19-dec1b-stateful-jump-with-proof-admit ADMIT head:initial_entries 749985 749200
+MISMATCH d19-mc5-pred-tea-sid-mismatch-refuse REFUSE TEA 749980 749200
+MISMATCH d19-mc5-pred-tea-txid-mismatch-refuse REFUSE TEA 749980 749200
+MISMATCH d19-mc5-sri-cross-handover-tea-admit ADMIT TEA 749980 749200
+MISMATCH d19-mc5-sri-tea-sid-mismatch-refuse REFUSE TEA 749980 749200
+MISMATCH d19-mc5-sri-wrong-role-isolated-refuse REFUSE head:log_heads 749990 749200
+mismatching declarations: 7 in 7 cases

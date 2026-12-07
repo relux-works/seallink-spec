@@ -1,0 +1,8 @@
+draft.22 deploy-site.yml: workflow_dispatch=True environment_production=True passes_--promoted-from=False
+CONTROL current deploy-site.yml stage (lines 50-56): exit=0 ::  * branch            main       -> FETCH_HEAD
+CONTROL current deploy-site.yml resolve (lines 64-134): exit=0 :: HEAD is now at 24cde9d v1.0.0 = rc1 + labels + normative change (no rc2) + fresh valid attestations
+CONTROL current deploy-site.yml gate (lines 148-193): exit=1 :: ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-02-ledger-and-names.md']
+OLD draft.22 deploy-site.yml stage (lines 50-56): exit=0 ::  * branch            main       -> FETCH_HEAD
+OLD draft.22 deploy-site.yml resolve (lines 64-130): exit=0 :: HEAD is now at 24cde9d v1.0.0 = rc1 + labels + normative change (no rc2) + fresh valid attestations
+OLD draft.22 deploy-site.yml gate (lines 144-161): exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=81137e1eafcabcc8..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)
+RESULT: CONFIRMED -- a final v1.0.0 that fails promotion (normative change without rc2) passes today's trusted gate when invoked by the still-dispatchable draft.22 deploy-site.yml (no --promoted-from); the current workflow refuses it

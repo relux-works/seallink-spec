@@ -1,0 +1,4 @@
+Counter({'start': 44, 'halt': 2, 'checkpoint': 1})
+   {'case': 'd7-b08-agent-session-halt-zero-debit-admit', 'where': 'inputs', 'op': 'halt', 'has_wall': False, 'caps': [[('seallink/count', 'starts', 'term', '5')]], 'seeded_used': [('seallink/count', 'starts', 5)], 'want': ('ADMIT', None)}
+   {'case': 'd24-fix12-f42-12a-m11-session-halt-and-checkpoint-metered', 'where': 'steps[1]', 'op': 'halt', 'has_wall': False, 'caps': [[('seallink/duration', 'seconds', 'term', '100'), ('seallink/count', 'starts', 'term', '2')]], 'seeded_used': [], 'want': ('ADMIT', None)}
+   {'case': 'd24-fix12-f42-12a-m11-session-halt-and-checkpoint-metered', 'where': 'steps[2]', 'op': 'checkpoint', 'has_wall': False, 'caps': [[('seallink/duration', 'seconds', 'term', '100'), ('seallink/count', 'starts', 'term', '2')]], 'seeded_used': [], 'want': ('REFUSE', 'QUOTA_EXCEEDED')}

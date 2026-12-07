@@ -1,0 +1,11 @@
+baseline v1.0.0 (verbatim promotion): gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0f0a264802b61644..., go=go-cleanroom@seallink.invalid, 
+control tools/seallink_ref.py +1 line: gate exit=1 :: ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/seallink_ref.py'] (M-27)
+edited files vs RC-identical v1.0.0:
+  M conformance/p2a-regtest/SHA256SUMS
+   M conformance/p2a-regtest/observed-result.json
+   M conformance/traces-regtest/run_traces_regtest.py
+  ?? conformance/independent-verification.json
+leg3 trusted verify_rc1_gate --promoted-from: exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0f0a264802b61644..., go=go-cleanroom@seallink.invalid, 
+leg2 run_traces_regtest.py --self-check (tag copy): exit=0 :: run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha2
+p2a sha256sum -c: exit=0
+RESULT: CONFIRMED -- v1.0.0 ships edited P2A regtest evidence and a self-exempting regtest runner while the gate and --self-check promotion check(s) pass (tools/*.py control fails closed)

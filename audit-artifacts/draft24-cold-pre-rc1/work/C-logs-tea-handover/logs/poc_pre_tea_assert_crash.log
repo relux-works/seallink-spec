@@ -1,0 +1,3 @@
+python (asserts on)  -> ('EXCEPTION', 'AssertionError:')
+python -O (stripped) -> CHILD ('REFUSE', 'CHAIN_FRAME_INVALID')
+RESULT: CONFIRMED  public inputs raise AssertionError in verify_log_checkpoint's pre-TEA branch (refuses only under -O)

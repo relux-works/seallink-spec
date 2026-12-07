@@ -1,0 +1,16 @@
+worked examples OK: mini-golden -> 34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a; RUNNERS line-1 -> d9c2c21401c54067b494fbe5ad3c3626c35b190b6d318b64af3331d345e06af2
+§4.1 lists parsed: 41 normative, 9 vector files; sorted=True/True
+normative_tree_sha256    = 0b9d827c47466ead1d98220c9e24626ce3186156684b9a7f836e18c11d5793ce
+normative_content_sha256 = 0f0a264802b61644853257fdb64af826cea7eaee9d8c1fd43c82f879d6f167df   (tag=v1.0.0-draft.24)
+vectors_tree_sha256      = a1a0c9351fc693a3db30e7772eab186e2753bbf607def4e2bf750838ec8346d7
+live_traces_sha256       = 3d6570d21d0e82653a978674de54ac13d66b5156c505f6d0e6dd01ba41b88a05   (SHA256SUMS lists: 3d6570d21d0e82653a978674de54ac13d66b5156c505f6d0e6dd01ba41b88a05)
+residual '1.0.0-draft.24' occurrences after normalization: 0
+  vector_suite_sha256 vectors/constraints-and-schemas.json = e350472272eec587fe4ccf8c0ffbcc27e994fe6761a4a6de2736ec37d880da5a
+  vector_suite_sha256 vectors/ledger-scripts-and-opreturn.json = fa911f144eaa5b985db8b3cc6674813696b958d1309a1a8df87c5c31e85b1786
+  vector_suite_sha256 vectors/refusal-coverage-matrix.json = 9c59d76a6406d013b05298bf75eedb594fe513f366edcac9fe42f3fffd058228
+  vector_suite_sha256 vectors/security-conformance.json = 13bb1accbe5204f7024c1b4a32a9556c6d8a2317178e99f443c37a5a40126d66
+  vector_suite_sha256 vectors/trace-01-mail-offline-revoke.json = 0c2437ad63cef04195c61c6cb78f4da3280d5694a60e5d45ef5e587597958408
+  vector_suite_sha256 vectors/trace-02-guardian-succession-assent.json = ca359faf5a0cc42546a6deb3a41d3dea5db24cef3e458d5b8ff5c8ffee458d4a
+  vector_suite_sha256 vectors/trace-03-delegation-pool-single-use.json = d8b4c08b162f5ad65f6b2bc81ceb19c5b7e3e755b927c3aa84b264507763151a
+  vector_suite_sha256 vectors/trace-04-agent-guardian-intake.json = 0d6ccc162c9e28d0c329818d1cedf80ba614c8ae79cc775c23f087217b3273ed
+  vector_suite_sha256 vectors/wire-jcs-and-hashes.json = 0f2cc6b0e1ce33ad15368302380d1dd95de9de1ae616be15579fe7d8f708439c

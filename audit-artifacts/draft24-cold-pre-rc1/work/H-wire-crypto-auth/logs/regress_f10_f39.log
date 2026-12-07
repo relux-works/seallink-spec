@@ -1,0 +1,31 @@
+OK   [F-10] names.bob off-curve x=0: got=False want(fixed)=False
+OK   [F-10] names.bob x>=p ('ff'*32): got=False want(fixed)=False
+OK   [F-10] names.bob == link.grant (SPEC-03:43 allows): got=True want(fixed)=True
+OK   [F-10] names._ == link.grant (SL-IDEN-003): got=False want(fixed)=False
+OK   [F-39 H1-01] untyped ClauseObject LF allow_untyped: got=True want(fixed)=True
+OK   [F-39 H1-02] depth17+dup: got=(False, 'WIRE_SIZE') want(fixed)=(False, 'WIRE_SIZE')
+OK   [F-39 H1-02] depth17 truncated: got=(False, 'WIRE_SIZE') want(fixed)=(False, 'WIRE_SIZE')
+OK   [F-39 H1-02] depth17 after trailing: got=(False, 'WIRE_SIZE') want(fixed)=(False, 'WIRE_SIZE')
+OK   [F-39 H1-02] closer underflow then depth: got=(False, 'WIRE_JSON') want(fixed)=(False, 'WIRE_JSON')
+OK   [F-39 H1-03] {"a":-0,"b":"\t"}: got=(False, 'WIRE_NUMBER') want(fixed)=(False, 'WIRE_NUMBER')
+OK   [F-39 H1-03] {"a":1e9999,"b":null}: got=(False, 'WIRE_VALUE') want(fixed)=(False, 'WIRE_VALUE')
+OK   [F-39 H1-03] {"\uD800":1,"\uD800":2}: got=(False, 'WIRE_DUPLICATE') want(fixed)=(False, 'WIRE_DUPLICATE')
+OK   [F-39 H1-03] {"\uD800":1,"\uD801":2}: got=(False, 'WIRE_STRING') want(fixed)=(False, 'WIRE_STRING')
+OK   [F-39 H1-03] {"a":"\uD800","b":null}: got=(False, 'WIRE_VALUE') want(fixed)=(False, 'WIRE_VALUE')
+OK   [F-39 H1-03] {"a":"\uD800","b":01}: got=(False, 'WIRE_NUMBER') want(fixed)=(False, 'WIRE_NUMBER')
+OK   [F-39 H1-08] {-1:1,24:2} length-first: got=False want(fixed)=False
+OK   [F-39 H1-08] {24:2,-1:1} bytewise: got=True want(fixed)=True
+OK   [F-39 H1-09] 9007199254740992.0: got=(False, 0) want(fixed)=(False, 0)
+OK   [F-39 H1-09] 9007199254740992e0: got=(False, 0) want(fixed)=(False, 0)
+OK   [F-39 H1-09] 1e20: got=(False, 0) want(fixed)=(False, 0)
+OK   [F-39 H1-09] 1e-9999: got=(False, 0) want(fixed)=(False, 0)
+OK   [F-39 NEW-S1-03] NameValue {m} allow_untyped: got=True want(fixed)=True
+OK   [F-39 NEW-S1-03] ClaimObject allow_untyped: got=True want(fixed)=True
+OK   [F-39 NEW-S1-04] android:apk\x80 native: got=False want(fixed)=False
+OK   [F-39 NEW-S1-05] https://EXAMPLE.COM/: got=False want(fixed)=False
+OK   [F-39 NEW-S1-05] blossom://EXAMPLE.COM/..: got=False want(fixed)=False
+OK   [F-39 NEW-S1-06] nprofile TLV1 '<script>': got=False want(fixed)=False
+OK   [F-39 NEW-S1-06] sftp ../ traversal: got=False want(fixed)=False
+OK   [F-39 NEW-S1-07] surrogate key code: got='WIRE_STRING' want(fixed)='WIRE_STRING'
+OK   [F-39 NEW-S1-07] _uses_webauthn_fido2(authdata/clientdata): got=True want(fixed)=True
+30/30 match the fixed behavior; DIFF: []

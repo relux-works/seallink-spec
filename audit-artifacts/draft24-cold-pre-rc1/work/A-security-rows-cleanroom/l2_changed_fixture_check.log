@@ -1,0 +1,20 @@
+origin_status d12-h1-non-sighash-all-0x13-inert-admit ADMIT_AUTONOMOUS None n_txs 22 issues 0 []
+T2 d14-b08-tier2-height0-matching-pinned-genesis-admit ADMIT None headers [0, 1] nhc 1 updates 0 has_more True OK
+T2 d14-b08-tier2-height0-wrong-pinned-genesis-refuse REFUSE TICKET_PROOF_INVALID headers [0, 1] nhc 1 updates 0 has_more True OK
+origin_status d19-mc3-b2inv-idx0-authorship-guard-rejected ADMIT_AUTONOMOUS None n_txs 24 issues 0 []
+origin_status d19-mc3-v13-missing-b2nrec-same-height-fu-incomplete ADMIT_AUTONOMOUS None n_txs 22 issues 0 []
+origin_status d19-mc3-v13-t-offer-non-owner-authored-rejected ADMIT_AUTONOMOUS None n_txs 24 issues 0 []
+origin_status d19-mc3-v13-u13-version2-rejected ADMIT_AUTONOMOUS None n_txs 23 issues 0 []
+origin_status d22-fix03-0x13-ptx-at-exact-h13-inert-admit ADMIT_AUTONOMOUS None n_txs 23 issues 0 []
+origin_status d22-fix03-0x13-ptx-diff-trailing-spk-inert-admit ADMIT_AUTONOMOUS None n_txs 23 issues 0 []
+origin_status d22-fix03-0x13-ptx-no-vout0-inert-admit ADMIT_AUTONOMOUS None n_txs 23 issues 0 []
+origin_status d22-fix03-0x13-uoffer-at-exact-h13-rejected-admit ADMIT_AUTONOMOUS None n_txs 23 issues 0 []
+origin_status d22-fix03-0x13-uoffer-non-name-version-rejected-admit ADMIT_AUTONOMOUS None n_txs 24 issues 0 []
+name_resolve d22-fix06-cnamescript-empty-tail-non-truncation-admit ADMIT None n_txs 25 issues 0 []
+origin_status d23-fix02-0x13-b1-self-change-inert-admit ADMIT_AUTONOMOUS None n_txs 18 issues 0 []
+origin_status d23-fix02-0x13-b2-tx-not-firstupdate-inert-admit ADMIT_AUTONOMOUS None n_txs 23 issues 0 []
+origin_status d23-fix02-0x13-decoy-prevout-exact-h13-inert-admit ADMIT_AUTONOMOUS None n_txs 21 issues 0 []
+origin_status d23-fix02-0x13-thief-decoy-other-name-inert-admit ADMIT_AUTONOMOUS None n_txs 24 issues 0 []
+origin_status d8-r2g01-unconfirmed-recovery-spend-incomplete-refuse REFUSE ORIGIN_STATUS_INCOMPLETE n_txs 33 issues 0 []
+origin_status d9-m5-0x10-missing-block-time-locked-out-promotes REFUSE ORIGIN_STATUS_INCOMPLETE n_txs 38 issues 0 []
+RESULT-INFO: structural issues in changed origin/name fixtures: 0

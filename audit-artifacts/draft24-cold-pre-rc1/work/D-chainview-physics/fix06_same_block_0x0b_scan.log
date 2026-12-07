@@ -1,0 +1,7 @@
+log_fraud fixtures with rec_b_inclusion: 17
+0x0b confirmed exactly at h_intro (same-block guard exercised): 0
+0x0b at h_intro +/- 1: 1
+    ('d21-fix05-mode3-post-hb-backdated-0x0b-non-convicting-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', 749998, [749999])
+
+-- fixtures without rec_b_inclusion: 0x0b heights vs candidate window [h_a, h_b] --
+fixtures: 85  with a 0x0b inside [h_a, h_b] (or == h_b at genesis): 0

@@ -1,0 +1,420 @@
+{
+ "f31_points": [
+  {
+   "case": "d10-m10-bearer-multi-cap-debits-only-matched-cap-admit",
+   "step": 1,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "mailbox:id/alice:work",
+     "lists",
+     "term"
+    ]
+   ],
+   "want": [
+    "ADMIT",
+    null
+   ],
+   "expect_debit_count": 2
+  },
+  {
+   "case": "d10-h9-bearer-mail-read-missing-and-bad-meta-refuse",
+   "step": 1,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "mailbox:id/alice:work",
+     "lists",
+     "term"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "INVOKE_CONSTRAINT_FAILED"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d10-h9-bearer-mail-read-missing-and-bad-meta-refuse",
+   "step": 2,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "mailbox:id/alice:work",
+     "lists",
+     "term"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "INVOKE_CONSTRAINT_FAILED"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d10-b2-bearer-after-grant-rotation-refuse",
+   "step": 1,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "mailbox:id/alice:work",
+     "reads",
+     "term"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d10-b2-bearer-0x0b-exact-hc-live-and-persisted-refuse",
+   "step": 1,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "mailbox:id/alice:work",
+     "reads",
+     "term"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d10-b2-bearer-0x0b-exact-hc-live-and-persisted-refuse",
+   "step": 2,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "mailbox:id/alice:work",
+     "reads",
+     "term"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d10-m16-bearer-non-64hex-token-refuse",
+   "step": 1,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "mailbox:id/alice:work",
+     "reads",
+     "term"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+   "step": 1,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "station:id/mail-host-a:worker",
+     "calls",
+     "seconds:3600"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "INVOKE_CONSTRAINT_FAILED"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+   "step": 2,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "station:id/mail-host-a:worker",
+     "starts",
+     "seconds:3600"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "INVOKE_CONSTRAINT_FAILED"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+   "step": 3,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "station:id/mail-host-a:worker",
+     "starts",
+     "seconds:3600"
+    ]
+   ],
+   "want": [
+    "REFUSE",
+    "INVOKE_CONSTRAINT_FAILED"
+   ],
+   "expect_debit_count": null
+  },
+  {
+   "case": "d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse",
+   "step": 4,
+   "cap_has_quotas": true,
+   "extra_session_keys": [
+    [
+     "seallink/count",
+     "station:id/mail-host-a:worker",
+     "starts",
+     "seconds:3600"
+    ]
+   ],
+   "want": [
+    "ADMIT",
+    null
+   ],
+   "expect_debit_count": null
+  }
+ ],
+ "close_points": [
+  {
+   "case": "d7-obj-session-open-full-lifecycle-admit",
+   "step": 4,
+   "exp_minus_now": 1200,
+   "iat_minus_now": -10,
+   "want": [
+    "ADMIT",
+    null
+   ]
+  },
+  {
+   "case": "d9-m7-bearer-session-close-by-issuer-and-auto-token-admit",
+   "step": 2,
+   "exp_minus_now": 600,
+   "iat_minus_now": -10,
+   "want": [
+    "ADMIT",
+    null
+   ]
+  },
+  {
+   "case": "d19-mc6-so-ward-issuer-close-refuse",
+   "step": 1,
+   "exp_minus_now": 300,
+   "iat_minus_now": -10,
+   "want": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  {
+   "case": "d23-fix07c-closed-bearer-token-resurrection-refuse",
+   "step": 1,
+   "exp_minus_now": 300,
+   "iat_minus_now": 0,
+   "want": [
+    "ADMIT",
+    null
+   ]
+  },
+  {
+   "case": "d24-fix12-m10-session-close-after-expiry-plus3600-admit",
+   "step": 1,
+   "exp_minus_now": 300,
+   "iat_minus_now": -5,
+   "want": [
+    "ADMIT",
+    null
+   ]
+  },
+  {
+   "case": "d24-fix12-m10-session-close-clock-skew-refuse",
+   "step": 1,
+   "exp_minus_now": 1000,
+   "iat_minus_now": 700,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ]
+  }
+ ],
+ "extend_points": [
+  {
+   "case": "d7-obj-session-open-full-lifecycle-admit",
+   "step": 3,
+   "exp_minus_now": 2400,
+   "want": [
+    "ADMIT",
+    null
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d8-2a-session-use-durable-restart-and-non-widening-extend",
+   "step": 1,
+   "exp_minus_now": 2400,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 1
+  },
+  {
+   "case": "d17-mut-session-extend-exp-minus1-admit",
+   "step": 1,
+   "exp_minus_now": 300,
+   "want": [
+    "ADMIT",
+    null
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d17-mut-session-extend-exp-exact-refuse",
+   "step": 1,
+   "exp_minus_now": 300,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d20-fix13-session-extend-revoked-opener-auth-seal-refuse",
+   "step": 1,
+   "exp_minus_now": 600,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d21-fix24-session-extend-revoked-opener-seal-before-grant-refuse",
+   "step": 1,
+   "exp_minus_now": 500,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d21-fix24-session-extend-rotated-token-superseded-refuse",
+   "step": 1,
+   "exp_minus_now": 500,
+   "want": [
+    "ADMIT",
+    null
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d21-fix28-bnd-session-extend-at-exact-exp-and-closure-refuse",
+   "step": 1,
+   "exp_minus_now": 300,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d21-fix28-session-extend-journal-closure-opener-seal-refuse",
+   "step": 1,
+   "exp_minus_now": 500,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d21-fix28-session-extend-journal-closure-opener-seal-refuse",
+   "step": 2,
+   "exp_minus_now": 510,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d23-fix07c-superseded-bearer-token-reuse-refuse",
+   "step": 1,
+   "exp_minus_now": 400,
+   "want": [
+    "ADMIT",
+    null
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d23-fix07c-idempotent-nonrotating-extend-same-token-admit",
+   "step": 1,
+   "exp_minus_now": 400,
+   "want": [
+    "ADMIT",
+    null
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d23-fix07c-extend-cross-session-active-token-reuse-refuse",
+   "step": 2,
+   "exp_minus_now": 400,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 0,
+   "widened": 0
+  },
+  {
+   "case": "d24-fix12-m10-session-extend-plus3601-ceiling-refuse",
+   "step": 1,
+   "exp_minus_now": 3601,
+   "want": [
+    "REFUSE",
+    "SESSION_INVALID"
+   ],
+   "dropped_prior_quotas": 1,
+   "widened": 0
+  }
+ ]
+}

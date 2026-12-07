@@ -1,0 +1,8 @@
+SPEC-03:178 fallback removed in d24 and sub.localhost named: True
+SPEC-04:217 0x10 missing cancel_block_time: locked out -> ORIGIN_STATUS_INCOMPLETE: True
+checkpoint metering changed in PROFILE-agent-v1:106 and constraints.json: True
+service_id 'https://bad..example.org': NameStr? False | valid DNS hostname? False
+GONE d19-mc2-ac-fido2-sub-localhost-admit -> NEW d19-mc2-ac-fido2-sub-localhost-refuse: identical inputs=True; new expected=REFUSE AUTH_CHALLENGE_INVALID; gone still present=False
+GONE d19-mc2-au-fido2-sub-localhost-admit -> NEW d19-mc2-au-fido2-sub-localhost-refuse: identical inputs=True; new expected=REFUSE AUTH_CHALLENGE_INVALID; gone still present=False
+GONE d7-b08 checkpoint (op=checkpoint) replaced by d7-b08 halt (op=halt)
+RESULT: CONFIRMED - every CHANGED/GONE security row is backed by a d23->d24 text change

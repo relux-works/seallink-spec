@@ -1,0 +1,5 @@
+(a) d17-mut-fido2-service-host-port-1-admit: expected_rp_id unconfigured=True canonical=('ADMIT', None) reference=('ADMIT', None)
+(a) d17-mut-fido2-service-host-port-65535-admit: expected_rp_id unconfigured=True canonical=('ADMIT', None) reference=('ADMIT', None)
+(a) d19-mc1-svc-origin-port-65535-exact-admit: expected_rp_id unconfigured=True canonical=('ADMIT', None) reference=('ADMIT', None)
+(b) identifier occurrences in the 41-file corpus: {'_rp_id_matches_service': ['spec/SPEC-03-identity-and-custody.md:181'], 'expected_provisional_rp_id': ['spec/SPEC-03-identity-and-custody.md:181', 'schemas/runner-contract.schema.json:1517', 'schemas/runner-contract.schema.json:3731', 'vectors/RUNNERS.md:224']}
+RESULT: CONFIRMED -- SPEC-01:74 'unconfigured expected_rp_id MUST fail closed' contradicts 3 canonical auth-challenge ADMIT rows without expected_rp_id; SPEC-03:181 normatively cites an undefined implementation helper

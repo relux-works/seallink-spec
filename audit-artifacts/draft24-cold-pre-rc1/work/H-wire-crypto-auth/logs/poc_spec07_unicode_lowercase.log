@@ -1,0 +1,6 @@
+{'media_type': 'application/octet-stream', 'path': 'mail/archive.bin'}           reference_forbidden=False text_ascii_forbidden=False
+{'media_type': 'application/pkcs8', 'path': 'mail/x.bin'}                        reference_forbidden=True text_ascii_forbidden=True
+{'media_type': 'application/pKcs8', 'path': 'mail/x.bin'}                        reference_forbidden=True text_ascii_forbidden=False  <-- DIVERGE
+{'media_type': 'application/octet-stream', 'path': 'mail/id.Key'}                reference_forbidden=True text_ascii_forbidden=False  <-- DIVERGE
+{'media_type': 'application/octet-stream', 'path': 'Keys/wallet.bin'}            reference_forbidden=True text_ascii_forbidden=False  <-- DIVERGE
+RESULT: CONFIRMED -- 3 export items diverge (reference Unicode str.lower() vs text ASCII-lowercasing; U+212A KELVIN SIGN)

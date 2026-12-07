@@ -1,0 +1,5 @@
+mutation=p1_capexc runners=['origin_status'] cases=434 flipped=3
+  FLIP ('d19-mc3-em-state3-lockout-empty-updates-before-hq', ('ADMIT_AUTONOMOUS', None), ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'))
+  FLIP ('d19-mc3-em-state3-lockout-uncompilable-latest-owner', ('REFUSE', 'ORIGIN_BINDING_INVALID'), ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'))
+  FLIP ('d19-mc3-em-state3-lockout-latest-is-init-spk', ('ADMIT_AUTONOMOUS', None), ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'))
+mutation=bt_cap runners=['origin_status'] cases=434 flipped=0

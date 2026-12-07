@@ -1,0 +1,21 @@
+(c) counts: {'abi_invalid': 17, 'enclosing:negative': 1762, 'enclosing:positive': 933, 'enclosing:uncertain': 1, 'exempt': 26, 'exempt_case_verdict:REFUSE': 26, 'own_step_verdict:negative': 1914, 'own_step_verdict:positive': 781, 'own_step_verdict:uncertain': 1, 'trace_step_evals': 25}
+    distinct trace states: {'trace-01-mail-offline-revoke.json': 4, 'trace-02-guardian-succession-assent.json': 3, 'trace-03-delegation-pool-single-use.json': 3, 'trace-04-agent-guardian-intake.json': 2} total 12
+    ordinary snapshots (security+matrix by enclosing case + distinct trace states) = 2708
+
+(a) SLNK indexed outputs WITHOUT value_sat, by snapshot scope: {'negative': 6}
+    negative cases: {'d17-logic-log-cp-bad-prev-cp-id-refuse': 2, 'd17-logic-log-cp-bad-cum-count-refuse': 2, 'd17-logic-log-cp-bad-prev-tx-0x14-refuse': 2}
+        d17-logic-log-cp-bad-prev-cp-id-refuse inputs.chain 55f3f6d735633ffc vout 0 action 0x14
+        d17-logic-log-cp-bad-prev-cp-id-refuse inputs.chain e734b2bd9690a58e vout 0 action 0x14
+        d17-logic-log-cp-bad-cum-count-refuse inputs.chain 5253806276f43667 vout 0 action 0x14
+        d17-logic-log-cp-bad-cum-count-refuse inputs.chain e734b2bd9690a58e vout 0 action 0x14
+        d17-logic-log-cp-bad-prev-tx-0x14-refuse inputs.chain 34421da2548636d6 vout 0 action 0x14
+        d17-logic-log-cp-bad-prev-tx-0x14-refuse inputs.chain e734b2bd9690a58e vout 0 action 0x14
+
+(b) non-exempt snapshots with a confirmed tx whose known outputs exceed ALL listed inputs (every prevout amount materialized): 124
+    by enclosing case / file / own verdict: {'negative': 121, 'file:security-conformance.json': 124, 'own_step:negative': 124, 'positive': 3}
+    distinct cases: 124
+    example accept-0x0b-retired-key-a-at-cutoff-refuse inputs.chain [('cc6522ca540c05ab', 1000000, 10000000)]
+    enclosing-positive cases: ['d10-m1-grant-0x0b-exact-hc-live-and-persisted-refuse', 'd21-fix24-preauth-statement-zero-journal-writes-refuse', 'd22-fix05-preauth-log-checkpoint-forged-sig-zero-writes-refuse']
+       d10-m1-grant-0x0b-exact-hc-live-and-persisted-refuse inputs.steps[0].chain step verdict REFUSE CRED_ISSUER_CLOSED [('d64a8e1b13e909ff', 1000000, 10000000)]
+       d21-fix24-preauth-statement-zero-journal-writes-refuse inputs.steps[0].chain step verdict REFUSE WIRE_SIGNATURE [('d64a8e1b13e909ff', 1000000, 10000000)]
+       d22-fix05-preauth-log-checkpoint-forged-sig-zero-writes-refuse inputs.steps[0].chain step verdict REFUSE WIRE_SIGNATURE [('c979e8a3107bb3cf', 1000000, 10000000)]

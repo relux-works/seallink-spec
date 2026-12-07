@@ -1,0 +1,8 @@
+d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit  inputs.chain ADMIT            None                   breaks=[749205] 0x0b@749207 h_c=749205 h_cp1=749200 h_head=749990 DISCRIMINATING=True
+d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse inputs.chain REFUSE           CRED_ISSUER_CLOSED     breaks=[749200] 0x0b@749202 h_c=749200 h_cp1=749200 h_head=749200 DISCRIMINATING=False
+d24-fix07-pre-theft-log-survives-post-break-0x0b-cold-admit    inputs.chain ADMIT            None                   breaks=[749200] 0x0b@749255 h_c=749250 h_cp1=749000 h_head=749000 DISCRIMINATING=False
+d24-fix07-pre-theft-log-survives-post-break-0x0b-tea-admit     inputs.chain ADMIT            None                   breaks=[749200] 0x0b@749255 h_c=749250 h_cp1=749000 h_head=749000 DISCRIMINATING=False
+d24-fix07-post-break-log-0x0b-freezes-refuse                   inputs.chain REFUSE           CRED_ISSUER_CLOSED     breaks=[749200] 0x0b@749215 h_c=749210 h_cp1=749210 h_head=749210 DISCRIMINATING=False
+d24-fix07-f11-two-custody-breaks-earliest-hseg-admit           inputs.chain ADMIT            None                   breaks=[749200, 749220] 0x0b@749255 h_c=749250 h_cp1=749000 h_head=749000 DISCRIMINATING=False
+d24-fix07-f13-0x0b-hc-lt-regh-post-break-inert-admit           inputs.chain ADMIT            None                   breaks=[749200] 0x0b@749205 h_c=747999 h_cp1=749000 h_head=749000 DISCRIMINATING=True
+fixtures with post-break 0x0b and a 0x14 log: 7  discriminating: 2

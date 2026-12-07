@@ -1,0 +1,1480 @@
+{
+ "ambiguous_required_columns": {
+  "notary_act": "`chain` appears only in the first alternative; treated as common"
+ },
+ "claims": {
+  "4.1": {
+   "count": 4,
+   "line": 195
+  },
+  "4.2": {
+   "count": 10,
+   "line": 204
+  },
+  "4.3": {
+   "count": 3,
+   "line": 219
+  },
+  "4.4": {
+   "count": 6,
+   "line": 227
+  },
+  "4.5": {
+   "count": 7,
+   "line": 238
+  },
+  "4.6": {
+   "count": 15,
+   "line": 250
+  },
+  "total": {
+   "line": 186,
+   "matrix": 15,
+   "security": 43
+  }
+ },
+ "documented_never_used_any_suite": [
+  {
+   "documented_never_used_any_suite": [
+    "max_bytes_override"
+   ],
+   "line": 200,
+   "runner": "raw_wire"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "record_head"
+   ],
+   "line": 212,
+   "runner": "name_resolve"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "origin_bundle",
+    "origin_bundles_by_oid"
+   ],
+   "line": 213,
+   "runner": "issuer_role"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "expected_owner_policy",
+    "expected_registration",
+    "manifests",
+    "origin_bundles_by_oid",
+    "required_depth"
+   ],
+   "line": 214,
+   "runner": "set_entry"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "allowed_fido2_origins",
+    "device_proof",
+    "executor_cfg",
+    "expected_hosts",
+    "expected_rp_id",
+    "is_foreign_service",
+    "journal",
+    "manifests",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "private_body_hex",
+    "private_body_salt_hex",
+    "trust_root_pin"
+   ],
+   "line": 215,
+   "runner": "cert_entry_proof"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "expected_owner_policy",
+    "expected_registration",
+    "manifests",
+    "origin_bundles_by_oid",
+    "required_depth"
+   ],
+   "line": 216,
+   "runner": "member_entry_proof"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "allowed_fido2_origins",
+    "executor_cfg",
+    "origin_bundles_by_oid"
+   ],
+   "line": 217,
+   "runner": "statement"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "executor_cfg",
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "expected_registration"
+   ],
+   "line": 223,
+   "runner": "auth_challenge"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "executor_cfg"
+   ],
+   "line": 224,
+   "runner": "auth_upgrade"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "allowed_fido2_origins",
+    "executor_cfg",
+    "expected_hosts",
+    "origin_bundles_by_oid",
+    "paired_statement_device_proof"
+   ],
+   "line": 225,
+   "runner": "owner_command"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "contract_anchor_txid"
+   ],
+   "line": 233,
+   "runner": "contract_assents"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "journal"
+   ],
+   "line": 235,
+   "runner": "verdict"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "issuer_origin_bundle"
+   ],
+   "line": 242,
+   "runner": "credential"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "heartbeat_max_blocks",
+    "origin_bundles_by_oid"
+   ],
+   "line": 243,
+   "runner": "notary_act"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "origin_bundle",
+    "origin_bundles_by_oid"
+   ],
+   "line": 244,
+   "runner": "release"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "origin_bundle",
+    "origin_bundles_by_oid"
+   ],
+   "line": 245,
+   "runner": "log_checkpoint"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "origin_bundles_by_oid",
+    "post_fraud_log_ctx",
+    "post_fraud_release"
+   ],
+   "line": 246,
+   "runner": "log_fraud"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "trusted_epoch_anchor"
+   ],
+   "line": 247,
+   "runner": "artifact_ticket"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "allow_unresolved_voluntary_rebind"
+   ],
+   "line": 248,
+   "runner": "tier2_name_history"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "expect_zero_closures",
+    "expect_zero_writes"
+   ],
+   "line": 254,
+   "runner": "invocation"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "executed_resource_path",
+    "raw_body_hex",
+    "raw_brief_hex",
+    "raw_input_hex",
+    "raw_message_hex"
+   ],
+   "line": 255,
+   "runner": "two_phase_commit"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "raw_brief_hex"
+   ],
+   "line": 256,
+   "runner": "commit_edge"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "genesis",
+    "network",
+    "receipt_store"
+   ],
+   "line": 262,
+   "runner": "replay_journal_tamper"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "expect_exact_bytes"
+   ],
+   "line": 264,
+   "runner": "journal_entry_wire"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "framework_contract_env",
+    "framework_disclosed_clauses",
+    "origin_bundle",
+    "raw_brief_hex"
+   ],
+   "line": 265,
+   "runner": "bearer_session"
+  },
+  {
+   "documented_never_used_any_suite": [
+    "allowed_fido2_origins",
+    "expected_rp_id"
+   ],
+   "line": 266,
+   "runner": "session_lifecycle"
+  }
+ ],
+ "rows": [
+  {
+   "cases": 2,
+   "closed_schema": true,
+   "line": 247,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "enabled_modules",
+    "expect_zero_writes",
+    "journal",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "provisional_revocations",
+    "trusted_epoch_anchor"
+   ],
+   "runner": "artifact_ticket",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 3,
+   "closed_schema": true,
+   "line": 232,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "anchor_height",
+    "anchor_time",
+    "assent_anchor_txid",
+    "assent_batch_proof",
+    "contract_anchor_txid",
+    "enabled_modules",
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "journal",
+    "operator_min_depth",
+    "origin_bundles_by_oid"
+   ],
+   "runner": "assent",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 3,
+   "closed_schema": true,
+   "line": 223,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "account_upgraded",
+    "allowed_fido2_origins",
+    "auth_proof",
+    "enabled_modules",
+    "executor_cfg",
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "expected_audience",
+    "expected_channel_binding",
+    "expected_origin_hosts",
+    "expected_registration",
+    "expected_rp_id",
+    "origin_bundle",
+    "trusted_origin_issuer_pins"
+   ],
+   "runner": "auth_challenge",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 2,
+   "closed_schema": true,
+   "line": 265,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "action",
+    "actual_message_meta",
+    "arguments",
+    "contract_env",
+    "disclosed_clauses",
+    "executed_resource_path",
+    "executor_cfg",
+    "expect_zero_writes",
+    "framework_contract_env",
+    "framework_disclosed_clauses",
+    "grant_env",
+    "manifests",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "parent_grant_env",
+    "raw_body_hex",
+    "raw_brief_hex",
+    "raw_input_hex",
+    "target",
+    "trusted_origin_issuer_pins"
+   ],
+   "runner": "bearer_session",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 4,
+   "closed_schema": true,
+   "line": 242,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "allow_reinstatement",
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "expected_log_id",
+    "heartbeat_max_blocks",
+    "issuer_origin_bundle",
+    "journal",
+    "log_ctx",
+    "operator_min_depth",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "pinned_network",
+    "supported_kinds",
+    "trusted_epoch_anchor",
+    "trusted_origin_issuer_pins",
+    "withdrawal_doc"
+   ],
+   "runner": "credential",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 268,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "enabled_modules",
+    "expect_zero_writes",
+    "trusted_origin_issuer_pins"
+   ],
+   "runner": "federation",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 49,
+   "closed_schema": true,
+   "line": 254,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "actual_quota_usage",
+    "allow_window_only",
+    "enabled_modules",
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "external_witness",
+    "raw_body_hex",
+    "raw_brief_hex",
+    "raw_message_hex",
+    "require_observation_bracket",
+    "trusted_origin_issuer_pins",
+    "use_txid",
+    "write_race",
+    "write_token"
+   ],
+   "runner": "invocation",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 245,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "expect_closure_written",
+    "expect_cumulative_entries_count",
+    "expect_journal_writes",
+    "expect_log_head_txid",
+    "expect_peaks_len",
+    "expect_root_log_id",
+    "expected_log_id",
+    "genesis_seal",
+    "head_consistency_proof",
+    "head_inclusion_proof",
+    "is_head",
+    "max_total_0x14_steps",
+    "operator_min_depth",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "predecessor_chain",
+    "predecessor_terminal_checkpoint",
+    "prev_checkpoint",
+    "prev_checkpoint_txid",
+    "reorg_prev_checkpoint",
+    "reorg_prev_checkpoint_txid",
+    "reorg_prev_checkpoints_proof",
+    "reorg_prev_consistency_proof",
+    "replay_restart_check",
+    "required_depth",
+    "trusted_epoch_anchor"
+   ],
+   "runner": "log_checkpoint",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 267,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "dest_accept_stmt",
+    "enabled_modules",
+    "expect_zero_writes",
+    "holder_assent",
+    "operator_min_depth",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "trusted_origin_issuer_pins"
+   ],
+   "runner": "migration",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 243,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "allow_reinstatement",
+    "allowed_notaries",
+    "anchor_txid",
+    "contract_obj",
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "expected_child_binding",
+    "expected_log_id",
+    "expected_notary_name",
+    "heartbeat_max_blocks",
+    "journal",
+    "operator_min_depth",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "trusted_epoch_anchor",
+    "trusted_origin_issuer_pins",
+    "withdrawal_doc"
+   ],
+   "runner": "notary_act",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 202,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "opreturn_decode",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 7,
+   "closed_schema": true,
+   "line": 231,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "at_height",
+    "at_time",
+    "expect_active_name",
+    "expect_emancipated_by_majority",
+    "expect_rebind_outcome",
+    "expect_recovery_burned",
+    "expect_recovery_outcome",
+    "expect_slot_states",
+    "historical_existence_only",
+    "journal",
+    "max_automaton_steps",
+    "operator_min_depth",
+    "origin_bundles_by_oid"
+   ],
+   "runner": "origin_status",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 225,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "allowed_fido2_origins",
+    "enabled_modules",
+    "executor_cfg",
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "expected_config_bytes",
+    "expected_hosts",
+    "expected_rp_id",
+    "expected_target_executor",
+    "journal",
+    "manifests",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "owner_manifest",
+    "paired_statement",
+    "paired_statement_device_proof",
+    "trust_root_pin",
+    "trusted_origin_issuer_pins"
+   ],
+   "runner": "owner_command",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 201,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "script_parse",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 13,
+   "closed_schema": true,
+   "line": 199,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "wire_raw",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "matrix"
+  },
+  {
+   "cases": 78,
+   "closed_schema": true,
+   "line": 247,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "trusted_epoch_anchor"
+   ],
+   "runner": "artifact_ticket",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 123,
+   "closed_schema": true,
+   "line": 232,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "assent",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 80,
+   "closed_schema": true,
+   "line": 223,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "executor_cfg",
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "expected_registration"
+   ],
+   "runner": "auth_challenge",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 26,
+   "closed_schema": true,
+   "line": 224,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "executor_cfg"
+   ],
+   "runner": "auth_upgrade",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 34,
+   "closed_schema": true,
+   "line": 265,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "framework_contract_env",
+    "framework_disclosed_clauses",
+    "origin_bundle",
+    "raw_brief_hex"
+   ],
+   "runner": "bearer_session",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 15,
+   "closed_schema": true,
+   "line": 215,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "allowed_fido2_origins",
+    "device_proof",
+    "executor_cfg",
+    "expected_hosts",
+    "expected_rp_id",
+    "is_foreign_service",
+    "journal",
+    "manifests",
+    "origin_bundle",
+    "origin_bundles_by_oid",
+    "private_body_hex",
+    "private_body_salt_hex",
+    "trust_root_pin"
+   ],
+   "runner": "cert_entry_proof",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 34,
+   "closed_schema": true,
+   "line": 209,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "chain_obs",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 28,
+   "closed_schema": true,
+   "line": 256,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "raw_brief_hex"
+   ],
+   "runner": "commit_edge",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 9,
+   "closed_schema": true,
+   "line": 261,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "continuity",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 16,
+   "closed_schema": true,
+   "line": 233,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "contract_anchor_txid"
+   ],
+   "runner": "contract_assents",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 62,
+   "closed_schema": true,
+   "line": 242,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "issuer_origin_bundle"
+   ],
+   "runner": "credential",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 98,
+   "closed_schema": true,
+   "line": 268,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "federation",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 236,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "historical_rereg",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 20,
+   "closed_schema": true,
+   "line": 208,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "init_verifier",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 313,
+   "closed_schema": true,
+   "line": 254,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "expect_zero_closures",
+    "expect_zero_writes"
+   ],
+   "runner": "invocation",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 9,
+   "closed_schema": true,
+   "line": 213,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "origin_bundle",
+    "origin_bundles_by_oid"
+   ],
+   "runner": "issuer_role",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 26,
+   "closed_schema": true,
+   "line": 263,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "journal_cas_fence",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 9,
+   "closed_schema": true,
+   "line": 264,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "expect_exact_bytes"
+   ],
+   "runner": "journal_entry_wire",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 210,
+   "closed_schema": true,
+   "line": 245,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "origin_bundle",
+    "origin_bundles_by_oid"
+   ],
+   "runner": "log_checkpoint",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 179,
+   "closed_schema": true,
+   "line": 246,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "origin_bundles_by_oid",
+    "post_fraud_log_ctx",
+    "post_fraud_release"
+   ],
+   "runner": "log_fraud",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 11,
+   "closed_schema": true,
+   "line": 216,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "expected_owner_policy",
+    "expected_registration",
+    "manifests",
+    "origin_bundles_by_oid",
+    "required_depth"
+   ],
+   "runner": "member_entry_proof",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 110,
+   "closed_schema": true,
+   "line": 267,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "migration",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 40,
+   "closed_schema": true,
+   "line": 260,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "multi_step_journal",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 111,
+   "closed_schema": true,
+   "line": 212,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "record_head"
+   ],
+   "runner": "name_resolve",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 81,
+   "closed_schema": true,
+   "line": 243,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "heartbeat_max_blocks",
+    "origin_bundles_by_oid"
+   ],
+   "runner": "notary_act",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 6,
+   "closed_schema": true,
+   "line": 202,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "opreturn_decode",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 434,
+   "closed_schema": true,
+   "line": 231,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "origin_status",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 47,
+   "closed_schema": true,
+   "line": 225,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "allowed_fido2_origins",
+    "executor_cfg",
+    "expected_hosts",
+    "origin_bundles_by_oid",
+    "paired_statement_device_proof"
+   ],
+   "runner": "owner_command",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 175,
+   "closed_schema": true,
+   "line": 200,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "max_bytes_override"
+   ],
+   "runner": "raw_wire",
+   "schema_allows_undocumented": [],
+   "schema_composition": [
+    "oneOf"
+   ],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 20,
+   "closed_schema": true,
+   "line": 244,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "expect_zero_closures",
+    "expect_zero_writes",
+    "origin_bundle",
+    "origin_bundles_by_oid"
+   ],
+   "runner": "release",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 6,
+   "closed_schema": true,
+   "line": 262,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "genesis",
+    "network",
+    "receipt_store"
+   ],
+   "runner": "replay_journal_tamper",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 3,
+   "closed_schema": true,
+   "line": 259,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "restart_recovery",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 32,
+   "closed_schema": true,
+   "line": 210,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "seal",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 84,
+   "closed_schema": true,
+   "line": 266,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "allowed_fido2_origins",
+    "expected_rp_id"
+   ],
+   "runner": "session_lifecycle",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 19,
+   "closed_schema": true,
+   "line": 214,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "expected_owner_policy",
+    "expected_registration",
+    "manifests",
+    "origin_bundles_by_oid",
+    "required_depth"
+   ],
+   "runner": "set_entry",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 2,
+   "closed_schema": true,
+   "line": 258,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "sibling_rows_replay",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 1,
+   "closed_schema": true,
+   "line": 257,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "single_use_anti_dos",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 16,
+   "closed_schema": true,
+   "line": 211,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "single_use_seal",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 89,
+   "closed_schema": true,
+   "line": 217,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "allowed_fido2_origins",
+    "executor_cfg",
+    "origin_bundles_by_oid"
+   ],
+   "runner": "statement",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 39,
+   "closed_schema": true,
+   "line": 234,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [],
+   "runner": "termination",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 169,
+   "closed_schema": true,
+   "line": 248,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "allow_unresolved_voluntary_rebind"
+   ],
+   "runner": "tier2_name_history",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 11,
+   "closed_schema": true,
+   "line": 255,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "executed_resource_path",
+    "raw_body_hex",
+    "raw_brief_hex",
+    "raw_input_hex",
+    "raw_message_hex"
+   ],
+   "runner": "two_phase_commit",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  },
+  {
+   "cases": 15,
+   "closed_schema": true,
+   "line": 235,
+   "md_required_absent_in_vectors": {},
+   "md_required_not_schema_required": [],
+   "omitted_used_undocumented": {},
+   "phantom_documented_rejected_by_schema": [],
+   "phantom_documented_unused_in_suite": [
+    "journal"
+   ],
+   "runner": "verdict",
+   "schema_allows_undocumented": [],
+   "schema_composition": [],
+   "schema_required_not_md_required": [],
+   "suite": "security"
+  }
+ ],
+ "runner_names": {
+  "matrix": {
+   "branches_minus_enum": [],
+   "enum_minus_branches": [],
+   "enum_minus_md": [],
+   "md": 15,
+   "md_minus_enum": [],
+   "md_minus_vectors": [],
+   "schema_branches": 15,
+   "schema_enum": 15,
+   "vectors": 15,
+   "vectors_minus_md": []
+  },
+  "section_counts": {
+   "4.1": {
+    "claimed": 4,
+    "rows": 4
+   },
+   "4.2": {
+    "claimed": 10,
+    "rows": 10
+   },
+   "4.3": {
+    "claimed": 3,
+    "rows": 3
+   },
+   "4.4": {
+    "claimed": 6,
+    "rows": 6
+   },
+   "4.5": {
+    "claimed": 7,
+    "rows": 7
+   },
+   "4.6": {
+    "claimed": 15,
+    "rows": 15
+   }
+  },
+  "security": {
+   "branches_minus_enum": [],
+   "enum_minus_branches": [],
+   "enum_minus_md": [],
+   "md": 43,
+   "md_minus_enum": [],
+   "md_minus_vectors": [],
+   "schema_branches": 43,
+   "schema_enum": 43,
+   "vectors": 43,
+   "vectors_minus_md": []
+  }
+ },
+ "totals": {
+  "phantom_documented_unused_in_suite": 243
+ }
+}

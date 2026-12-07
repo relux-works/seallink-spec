@@ -1,0 +1,9 @@
+SPEC-04:265 (draft.24) says strict first_error_height > cutoff : True
+SPEC-04:264 (draft.23) said complete strictly < cutoff         : True
+h_13 = 749600 D = 144 cutoff = 749744 fixture first_error_height = 749744 history_truncated = True
+expected (vector): ('ADMIT_AUTONOMOUS', None)
+  reference with first_error_height=749743 (< cutoff) -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+  reference with first_error_height=749744 (== cutoff) -> ('ADMIT_AUTONOMOUS', None)
+  reference with first_error_height=749745 (> cutoff) -> ('ADMIT_AUTONOMOUS', None)
+  reference on published fixture -> ('ADMIT_AUTONOMOUS', None)
+RESULT: CONFIRMED reference/canonical row applies first_error_height >= h_13+D (draft.23 rule) and ADMITs the equality case, while draft.24 SPEC-04:265 requires strict first_error_height > cutoff -> text-derived REFUSE ORIGIN_STATUS_INCOMPLETE

@@ -1,0 +1,8 @@
+draft.23 reference d19-dec3b-hostile-b1-0x15-does-not-brick-0x0c-recovery-admit max_history_steps 16384 -> ('ADMIT_AUTONOMOUS', None)
+draft.23 reference d19-dec3b-hostile-b1-0x15-does-not-brick-0x0c-recovery-admit max_history_steps 3 -> ('ADMIT_AUTONOMOUS', None)
+draft.23 reference d19-dec3b-hostile-b1-0x15-does-not-brick-0x0c-recovery-admit max_history_steps 2 -> ('ADMIT_AUTONOMOUS', None)
+draft.23 reference d11-0x13-0x0c-intercept-phase3-wins-no-burn +0 B_2 updates max_history_steps 16384 -> ('ADMIT_AUTONOMOUS', None)
+draft.23 reference d11-0x13-0x0c-intercept-phase3-wins-no-burn +2 B_2 updates max_history_steps 4 -> ('ADMIT_AUTONOMOUS', None)
+draft.23 reference d11-0x13-0x0c-intercept-phase3-wins-no-burn +2 B_2 updates max_history_steps 3 -> ('ADMIT_AUTONOMOUS', None)
+draft.23 reference d11-0x13-first-error-height-at-exact-deadline-isolated-admit expected ('ADMIT_AUTONOMOUS', None) -> ('ADMIT_AUTONOMOUS', None)
+draft.23 reference d19-mc3-b2inv-idx0-authorship-guard-rejected expected ('ADMIT_AUTONOMOUS', None) -> ('ADMIT_AUTONOMOUS', None)

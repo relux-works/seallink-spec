@@ -1,0 +1,22 @@
+artifact_sha256: 21/21 match on-disk bytes
+raw-tx OP_RETURN decode: 19/19 (frame payload lengths incl. 'SLNK'+action: {'0x01': 39, '0x02': 39, '0x03': 39, '0x04': 39, '0x05': 39, '0x07': 39, '0x08': 39, '0x09': 39, '0x0a': 39, '0x0b': 47, '0x0c': 75, '0x0d': 39, '0x0e': 39, '0x0f': 39, '0x10': 39, '0x11': 39, '0x12': 39, '0x13': 79, '0x14': 39})
+registry keys: ['$comment', 'protocol', 'version', 'magic_ascii', 'magic_hex', 'reserved_sibling_prefixes', 'max_relay_script_bytes', 'header_format']
+registry action entries: 20 | sample: {'code': '0x01', 'name': 'GRANT_ISSUANCE', 'status': 'decided', 'version': '0x01', 'commitment': 'typed_digest(seallink-issuance/1) | content_addr(seallink-assent/1)', 'allowed_locators': ['0x00', '0x01', '0x03', '0x04', '0x05']}
+non-reserved v1.0 registry actions: 19; decoded live provenance keys: 19; equal sets: True
+RESULT: CONFIRMED evidence consistent (21/21 artifacts, 19/19 raw-tx actions)
+artifact_content_sha256: 21/21 reproduced with the draft.24 CONFORMANCE §4.1 normalization (tag v1.0.0-draft.24); .py raw
+artifact_sha256 keys == artifact_content_sha256 keys: True; .py count=4, non-.py=17
+verdict census: live verdict fields = 106, offline_supplementary_checks verdict fields = 2
+README claims: live=111 offline=4
+observed: spec_version=1.0.0-draft.24 final_tip_height=1375 elapsed_seconds=1411.45 actions=19 txs(sum counts)=78 node=/Satoshi:28.0.0/
+  README mentions '1375': True
+  README mentions '1411.45': True
+  README mentions '1.0.0-draft.24': True
+  README mentions '78': True
+Trace 09 op_nop record keys: ['history_truncated', 'op_nop_raw_tx_hex', 'op_nop_txid', 'testmempoolaccept_allowed', 'updates_count', 'verdict']
+  op_nop raw tx: 478 B, version=0x7100, segwit=True, ins=2, outs=2
+  recomputed txid d02ce7f7aa155a4251ba0f29d06ed27f6899a2bd3b5172e4463dc95014cbb619 == recorded op_nop_txid d02ce7f7aa155a4251ba0f29d06ed27f6899a2bd3b5172e4463dc95014cbb619: True
+  vout 0: value=1000000 spk[129]=531169642f74392d636e616d657363726970744c557b226c696e6b223a7b226772616e74223a223466383638623733333365646466623132396236383939363135323439613938663030366462313463...
+  vout 1: value=6800000 spk[22]=00148787042c14c1fbdc1dc19c73a678b6d85c94d68e
+  name-op outputs (OP_1/OP_2/OP_3 prefix): [0]; contains OP_NOP (0x61): [True]
+RESULT-D24: CONFIRMED evidence consistent (dual digests, tip 1375, op_nop raw tx persisted + txid verified)

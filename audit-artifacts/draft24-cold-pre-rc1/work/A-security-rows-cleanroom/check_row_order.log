@@ -1,0 +1,7 @@
+floor suites: ['constraints-and-schemas.json', 'ledger-scripts-and-opreturn.json', 'refusal-coverage-matrix.json', 'security-conformance.json', 'trace-01-mail-offline-revoke.json', 'trace-02-guardian-succession-assent.json', 'trace-03-delegation-pool-single-use.json', 'trace-04-agent-guardian-intake.json', 'wire-jcs-and-hashes.json'] sorted==given: True
+suite block order in NDJSON: True ['constraints-and-schemas.json', 'ledger-scripts-and-opreturn.json', 'refusal-coverage-matrix.json', 'security-conformance.json', 'trace-01-mail-offline-revoke.json', 'trace-02-guardian-succession-assent.json', 'trace-03-delegation-pool-single-use.json', 'trace-04-agent-guardian-intake.json', 'wire-jcs-and-hashes.json']
+security rows: derived 2891 canonical 2891
+positional mismatches (id,verdict,code): 0
+new/changed rows checked: 83, at NDJSON line = first_sec_line + array_index: 83 ok, 0 bad; first security line = 312
+duplicate ids in security rows: 0
+RESULT: CONFIRMED - security-conformance rows follow cases[] array order (§7.2) and expected tuples match

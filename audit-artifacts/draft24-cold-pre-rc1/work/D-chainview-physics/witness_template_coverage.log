@@ -1,0 +1,25 @@
+     6  arbiter_or_both                  negative  bound
+     1  arbiter_or_both                  positive  bound
+     2  both_of_2(BranchKeySpec)         negative  bound
+     1  both_of_2(BranchKeySpec)         positive  bound
+     6  both_of_2/multisig 2-of-2        exempt    bound
+  1099  both_of_2/multisig 2-of-2        negative  bound
+     1  both_of_2/multisig 2-of-2        positive  UNBOUND
+   552  both_of_2/multisig 2-of-2        positive  bound
+     1  either_of_2(BranchKeySpec)       negative  bound
+     2  either_of_2(BranchKeySpec)       positive  bound
+     2  either_of_2/multisig 1-of-2      exempt    bound
+    63  either_of_2/multisig 1-of-2      negative  bound
+    51  either_of_2/multisig 1-of-2      positive  bound
+   428  guardian_slot_pending            negative  bound
+    41  guardian_slot_pending            positive  bound
+     5  multisig 2-of-3                  exempt    bound
+   326  multisig 2-of-3                  negative  bound
+   376  multisig 2-of-3                  positive  bound
+     1  other                            negative  UNBOUND
+     1  other                            negative  bound
+     1  pk_checksig                      negative  UNBOUND
+     1  pk_checksig                      negative  bound
+    29  single_use_1_of_2                negative  bound
+    18  single_use_1_of_2                positive  bound
+     3  unparseable                      negative  UNBOUND

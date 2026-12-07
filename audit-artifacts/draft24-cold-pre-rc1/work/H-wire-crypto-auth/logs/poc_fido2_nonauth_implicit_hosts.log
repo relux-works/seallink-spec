@@ -1,0 +1,11 @@
+d15-hw-owner-command-fido2-uv-admit: baseline=('ADMIT', None) expected=('ADMIT', None) rp_id=seallink.local expected_hosts input=None
+   origin=https://seallink.local             reference=('ADMIT', None) text-literal(rule 3b, no host source)=('ADMIT', None)
+   origin=https://evil.seallink.local        reference=('REFUSE', 'WIRE_SIGNATURE') text-literal(rule 3b, no host source)=('ADMIT', None)  <-- DIVERGE
+   origin=https://seallink.local:8443        reference=('REFUSE', 'WIRE_SIGNATURE') text-literal(rule 3b, no host source)=('ADMIT', None)  <-- DIVERGE
+d15-hw-statement-fido2-up-admit: baseline=('ADMIT', None) expected=('ADMIT', None) rp_id=seallink.local expected_hosts input=None
+   origin=https://seallink.local             reference=('ADMIT', None) text-literal(rule 3b, no host source)=('ADMIT', None)
+   origin=https://evil.seallink.local        reference=('REFUSE', 'WIRE_SIGNATURE') text-literal(rule 3b, no host source)=('ADMIT', None)  <-- DIVERGE
+   origin=https://seallink.local:8443        reference=('REFUSE', 'WIRE_SIGNATURE') text-literal(rule 3b, no host source)=('ADMIT', None)  <-- DIVERGE
+draft.23 SPEC-01 listed expected_rp_id as a general expected_hosts source (git show 945e99c): True
+SPEC-01:93 anchor present=True; owner-command/statement payloads carry no service_id field: True
+RESULT: CONFIRMED -- 4 origin(s) where the reference's unstated implicit expected_hosts={expected_rp_id} refuses what the text admits: [('d15-hw-owner-command-f', 'https://evil.seallink.local'), ('d15-hw-owner-command-f', 'https://seallink.local:8443'), ('d15-hw-statement-fido2', 'https://evil.seallink.local'), ('d15-hw-statement-fido2', 'https://seallink.local:8443')]

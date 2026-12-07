@@ -1,0 +1,7 @@
+SPEC-04:265 contains 'strict `first_error_height > cutoff`': True
+fixture: h_13=749600 D=144 cutoff=749744 first_error_height=749744 expected=ADMIT_AUTONOMOUS
+reference tagged                       -> ('ADMIT_AUTONOMOUS', None)
+reference first_error_height=749743    -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+reference first_error_height=749744    -> ('ADMIT_AUTONOMOUS', None)
+reference first_error_height=749745    -> ('ADMIT_AUTONOMOUS', None)
+RESULT: CONFIRMED text requires first_error_height > 749744 (REFUSE at equality) but the canonical row expects ADMIT_AUTONOMOUS (reference admits equality: True)

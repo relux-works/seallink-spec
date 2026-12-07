@@ -1,0 +1,8 @@
+[EXPLOIT] _find_spender_cold(created=10, spent=300, tip=400): raised=None
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_12_cold_spend_scan_256_cliff.py", line 234, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_12_cold_spend_scan_256_cliff.py", line 157, in main
+    assert scan_exc is not None and "SPENDER_SCAN_LIMIT_EXCEEDED" in scan_exc and "391 > 256" in scan_exc
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

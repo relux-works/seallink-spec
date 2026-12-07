@@ -1,0 +1,115 @@
+== Slice G repo_counts_d24: published claims vs repository (v1.0.0-draft.24) ==
+OK        ADR count  @ README.md:24  claimed=38  observed=38
+OK        ADR rows in index  @ decisions/README.md:23  claimed=38  observed=38
+OK        registries  @ CHANGELOG.md:7  claimed=10  observed=10
+OK        schemas/ count  @ CHANGELOG.md:7  claimed=15  observed=15
+OK        total schemas 15+2  @ CHANGELOG.md:7  claimed=17  observed=17
+OK        normative files  @ CHANGELOG.md:7  claimed=41  observed=41
+OK        CONFORMANCE §4.1 item 1 lists exactly the 41 tracked normative files (ASCII-sorted)  @ CONFORMANCE.md:76  claimed=['CONFORMANCE.md', 'OPEN-QUESTIONS.md', 'conformance/schemas/chainview.schema.json', 'conformance/schemas/independent-verification.schema.json', 'profiles/PROFILE-agent-v1.md', 'profiles/PROFILE-artifact-v1.md', 'profiles/PROFILE-mail-v1.md', 'registry/actions.json', 'registry/artifact-schemes.json'...  observed=['CONFORMANCE.md', 'OPEN-QUESTIONS.md', 'conformance/schemas/chainview.schema.json', 'conformance/schemas/independent-verification.schema.json', 'profiles/PROFILE-agent-v1.md', 'profiles/PROFILE-artifact-v1.md', 'profiles/PROFILE-mail-v1.md', 'registry/actions.json', 'registry/artifact-schemes.json'...
+OK        floor.json min_normative_docs (SPEC-00..07 + 3 profiles)  @ conformance/floor.json:3  claimed=11  observed=11
+OK        vector suites  @ CONFORMANCE.md:64  claimed=9  observed=9
+OK        exploratory draft profiles  @ decisions/README.md:105  claimed=12  observed=12
+OK        release notes: 12 Non-Normative Exploratory Draft Profiles  @ .github/workflows/release.yml:402  claimed=12  observed=12
+OK        object types  @ README.md:68  claimed=39  observed=39
+OK        39/39 object types (CHANGELOG)  @ CHANGELOG.md:7  claimed=39  observed=39
+OK        refusal codes  @ README.md:69  claimed=90  observed=90
+OK        actions  @ README.md:70  claimed=7  observed=7
+OK        artifact schemes  @ README.md:71  claimed=5  observed=5
+OK        key roles  @ README.md:73  claimed=25  observed=25
+OK        service types  @ README.md:74  claimed=9  observed=9
+OK        predicates  @ README.md:75  claimed=7  observed=7
+OK        allowed locator schemes (7)  @ README.md:76  claimed=7  observed=7
+MISMATCH  README forbidden locator schemes count  @ README.md:76  claimed=12  observed=16
+MISMATCH  ADR-007 Decision forbidden locator schemes count  @ decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31  claimed=12  observed=16
+OK        README mti_v1 list (4 sig + 6 supporting) vs registry  @ README.md:77  claimed=['bip340', 'ecdsa-secp256k1-bip66', 'ed25519', 'hash160', 'p256', 'sha256', 'sha256-fingerprint', 'sha256-spki', 'ssh-ed25519', 'x25519']  observed=['bip340', 'ecdsa-secp256k1-bip66', 'ed25519', 'hash160', 'p256', 'sha256', 'sha256-fingerprint', 'sha256-spki', 'ssh-ed25519', 'x25519']
+OK        19 non-reserved v1.0 OP_RETURN action bytes (registry decided)  @ CHANGELOG.md:7  claimed=19  observed=19
+OK        123 unique SL-* rules (referenced in spec+profiles)  @ CHANGELOG.md:7  claimed=123  observed=123
+INFO      SL-* IDs declared in a rule-table first column  @ spec+profiles  claimed='-'  observed=19
+INFO      referenced but not table-declared  @ spec+profiles  claimed='-'  observed=['SL-AGNT-001', 'SL-AGNT-002', 'SL-AGNT-003', 'SL-AGNT-004', 'SL-AGNT-005', 'SL-ARCH-009', 'SL-ARCH-010', 'SL-ARCH-011', 'SL-ARCH-012', 'SL-ARTF-001', 'SL-ARTF-002', 'SL-ARTF-003', 'SL-ARTF-004', 'SL-ARTF-005', 'SL-ARTF-006', 'SL-CONT-001', 'SL-CONT-002', 'SL-CONT-003', 'SL-CONT-004', 'SL-CONT-005',...
+OK        rule inventory covers all 123  @ README.md:92  claimed=123  observed=123
+OK        rule inventory == corpus rule set  @ README.md:92  claimed=['SL-AGNT-001', 'SL-AGNT-002', 'SL-AGNT-003', 'SL-AGNT-004', 'SL-AGNT-005', 'SL-ARCH-001', 'SL-ARCH-002', 'SL-ARCH-003', 'SL-ARCH-004', 'SL-ARCH-005', 'SL-ARCH-006', 'SL-ARCH-007', 'SL-ARCH-008', 'SL-ARCH-009', 'SL-ARCH-010', 'SL-ARCH-011', 'SL-ARCH-012', 'SL-ARTF-001', 'SL-ARTF-002', 'SL-ARTF-003',...  observed=['SL-AGNT-001', 'SL-AGNT-002', 'SL-AGNT-003', 'SL-AGNT-004', 'SL-AGNT-005', 'SL-ARCH-001', 'SL-ARCH-002', 'SL-ARCH-003', 'SL-ARCH-004', 'SL-ARCH-005', 'SL-ARCH-006', 'SL-ARCH-007', 'SL-ARCH-008', 'SL-ARCH-009', 'SL-ARCH-010', 'SL-ARCH-011', 'SL-ARCH-012', 'SL-ARTF-001', 'SL-ARTF-002', 'SL-ARTF-003',...
+OK        floor.json min_unique_rule_ids  @ conformance/floor.json:4  claimed=123  observed=123
+OK        matrix cases  @ vectors/RUNNERS.md:23  claimed=90  observed=90
+OK        matrix modules  @ README.md:87  claimed={'artifact-notarization': 2, 'bearer-sessions': 1, 'core': 85, 'federated-screening': 1, 'service-migration': 1}  observed={'artifact-notarization': 2, 'bearer-sessions': 1, 'core': 85, 'federated-screening': 1, 'service-migration': 1}
+OK        matrix runners  @ vectors/RUNNERS.md:23  claimed=15  observed=15
+OK        matrix codes covered 90/90  @ README.md:87  claimed=['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED', 'AUTH_CHALLENGE_EXPIRED', 'AUTH_CHALLENGE_INVALID', 'AUTH_KEY_UNPINNED', 'CHAIN_CLOCK_ERROR', 'CHAIN_DEPTH_INSUFFICIENT', 'CHAIN_FRAME_INVALID', 'CHAIN_MISMATCH', 'CHAIN_NODE_DISAGREEMENT', 'CHAIN_OBSERVATION_VOID', 'CHAIN_RECENCY_INVALID', 'CHAIN_SCR...  observed=['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED', 'AUTH_CHALLENGE_EXPIRED', 'AUTH_CHALLENGE_INVALID', 'AUTH_KEY_UNPINNED', 'CHAIN_CLOCK_ERROR', 'CHAIN_DEPTH_INSUFFICIENT', 'CHAIN_FRAME_INVALID', 'CHAIN_MISMATCH', 'CHAIN_NODE_DISAGREEMENT', 'CHAIN_OBSERVATION_VOID', 'CHAIN_RECENCY_INVALID', 'CHAIN_SCR...
+OK        security cases  @ CHANGELOG.md:7  claimed=2891  observed=2891
+OK        security cases by module  @ CHANGELOG.md:7  claimed={'artifact-notarization': 255, 'bearer-sessions': 119, 'core': 2215, 'federated-screening': 98, 'service-migration': 113, 'webauthn-fido2': 91}  observed={'artifact-notarization': 255, 'bearer-sessions': 119, 'core': 2215, 'federated-screening': 98, 'service-migration': 113, 'webauthn-fido2': 91}
+OK        security total_cases field  @ conformance/floor.json:20  claimed=2891  observed=2891
+OK        security runners  @ vectors/RUNNERS.md:24  claimed=43  observed=43
+OK        2,047 direct REFUSE  @ CHANGELOG.md:7  claimed=2047  observed=2047
+OK        floor min_security_refuse_cases == CHANGELOG 2,047  @ conformance/floor.json:21  claimed=2047  observed=2047
+OK        D24-FIX-21 '78 new portable security-conformance.json cases' (ids starting d24)  @ CHANGELOG.md:30  claimed=78  observed=78
+INFO      security ids NEW vs draft.23 / GONE  @ vectors/security-conformance.json  claimed='-'  observed=(81, ['d19-mc2-ac-fido2-sub-localhost-admit', 'd19-mc2-au-fido2-sub-localhost-admit', 'd7-b08-agent-session-checkpoint-zero-debit-admit'], 'net', 78)
+INFO      non-d24 ids added since draft.23 (renames of GONE ids?)  @ vectors/security-conformance.json  claimed=['d19-mc2-ac-fido2-sub-localhost-admit', 'd19-mc2-au-fido2-sub-localhost-admit', 'd7-b08-agent-session-checkpoint-zero-debit-admit']  observed=(['d19-mc2-ac-fido2-sub-localhost-refuse', 'd19-mc2-au-fido2-sub-localhost-refuse', 'd7-b08-agent-session-halt-zero-debit-admit'], 'renames')
+OK        D24-FIX-21 '78 new' == added ids minus renames  @ CHANGELOG.md:30  claimed=78  observed=78
+OK        security-conformance.json size MiB  @ CHANGELOG.md:7  claimed='94.15'  observed='94.15'
+OK        D24-FIX-01 ':631' is d10-b2-bearer-depth2-stop-coin-spent-refuse  @ CHANGELOG.md:10  claimed='d10-b2-bearer-depth2-stop-coin-spent-refuse'  observed='d10-b2-bearer-depth2-stop-coin-spent-refuse'
+OK        D24-FIX-01 ':2799' is d23-fix14-l3-...  @ CHANGELOG.md:10  claimed='d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit'  observed='d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit'
+OK        D24-FIX-16 L-11 lines :1926 :2024 :2421 :2603 :2645 flagged allow_malformed_chain  @ CHANGELOG.md:25  claimed=5  observed=5
+OK        vectors/*.json version labels all 1.0.0-draft.24  @ CHANGELOG.md:30  claimed=['1.0.0-draft.24']  observed=['1.0.0-draft.24']
+OK        NDJSON rows  @ CHANGELOG.md:7  claimed=3414  observed=3414
+OK        NDJSON sha256  @ CHANGELOG.md:7  claimed='7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff'  observed='7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff'
+OK        NDJSON all ok:true  @ CHANGELOG.md:7  claimed=0  observed=0
+OK        90/90 executed refusal codes (distinct codes in NDJSON)  @ CHANGELOG.md:7  claimed=['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED', 'AUTH_CHALLENGE_EXPIRED', 'AUTH_CHALLENGE_INVALID', 'AUTH_KEY_UNPINNED', 'CHAIN_CLOCK_ERROR', 'CHAIN_DEPTH_INSUFFICIENT', 'CHAIN_FRAME_INVALID', 'CHAIN_MISMATCH', 'CHAIN_NODE_DISAGREEMENT', 'CHAIN_OBSERVATION_VOID', 'CHAIN_RECENCY_INVALID', 'CHAIN_SCR...  observed=['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED', 'AUTH_CHALLENGE_EXPIRED', 'AUTH_CHALLENGE_INVALID', 'AUTH_KEY_UNPINNED', 'CHAIN_CLOCK_ERROR', 'CHAIN_DEPTH_INSUFFICIENT', 'CHAIN_FRAME_INVALID', 'CHAIN_MISMATCH', 'CHAIN_NODE_DISAGREEMENT', 'CHAIN_OBSERVATION_VOID', 'CHAIN_RECENCY_INVALID', 'CHAIN_SCR...
+INFO      NDJSON refusal codes not in registry  @ audit-artifacts/draft24-cold-pre-rc1/work/lead/runs/canonical_full_seed1.ndjson  claimed='-'  observed=[]
+N/A       '85 direct trace checks from trace-01..04' (tool-internal worker units)  @ CHANGELOG.md:7  claimed='-'  observed='not statically derivable; NDJSON has 25 trace rows (trace-01..04)'
+OK        live verdicts  @ CHANGELOG.md:7  claimed=111  observed=111
+OK        offline checks  @ CHANGELOG.md:7  claimed=4  observed=4
+OK        traces  @ CHANGELOG.md:7  claimed=9  observed=9
+OK        live action bytes covered  @ CHANGELOG.md:7  claimed=19  observed=19
+OK        live raw txs decoded  @ CHANGELOG.md:7  claimed=78  observed=78
+OK        final_tip_height  @ CHANGELOG.md:7  claimed=1375  observed=1375
+OK        elapsed seconds  @ CHANGELOG.md:7  claimed=1411.45  observed=1411.45
+OK        rpcwhitelist methods  @ README.md:66  claimed=9  observed=9
+OK        artifact_sha256 files  @ CHANGELOG.md:7  claimed=21  observed=21
+OK        artifact_content_sha256 files  @ CHANGELOG.md:7  claimed=21  observed=21
+OK        observed-traces spec_version  @ CHANGELOG.md:7  claimed='1.0.0-draft.24'  observed='1.0.0-draft.24'
+OK        persisted op_nop_raw_tx_hex present in observed-traces.json  @ CHANGELOG.md:7  claimed=True  observed=True
+OK        SHA256SUMS entry observed-traces.json  @ conformance/traces-regtest/SHA256SUMS:1  claimed='3d6570d21d0e82653a978674de54ac13d66b5156c505f6d0e6dd01ba41b88a05'  observed='3d6570d21d0e82653a978674de54ac13d66b5156c505f6d0e6dd01ba41b88a05'
+OK        SHA256SUMS entry trace-07-tier2-spv-fixture.json  @ conformance/traces-regtest/SHA256SUMS:2  claimed='489f4bdbf1dde3efa736bcce5a42cb5365df353f5561fd24815325adc5dc4c1e'  observed='489f4bdbf1dde3efa736bcce5a42cb5365df353f5561fd24815325adc5dc4c1e'
+OK        p2a-regtest tree untouched (CHANGELOG tree id)  @ CHANGELOG.md:7  claimed='2e513a722d7f0cd900a13aece0f31289349f2a5b'  observed='2e513a722d7f0cd900a13aece0f31289349f2a5b'
+OK        p2a-regtest tree unchanged since draft.23  @ CHANGELOG.md:7  claimed='2e513a722d7f0cd900a13aece0f31289349f2a5b'  observed='2e513a722d7f0cd900a13aece0f31289349f2a5b'
+OK        ADR-037 Decision live verdicts vs observed-traces.json  @ decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:32  claimed=111  observed=111
+OK        floor verifier sites == CHANGELOG 1493/950/464/1127  @ CHANGELOG.md:7  claimed={'boundary': 464, 'logic': 1127, 'refusal-return': 1493, 'wrong-code': 950}  observed={'boundary': 464, 'logic': 1127, 'refusal-return': 1493, 'wrong-code': 950}
+OK        floor ref sites == CHANGELOG 511/186/333/248  @ CHANGELOG.md:7  claimed={'boundary': 333, 'logic': 248, 'refusal-return': 511, 'wrong-code': 186}  observed={'boundary': 333, 'logic': 248, 'refusal-return': 511, 'wrong-code': 186}
+OK        floor adapter sites == CHANGELOG 39/64/77  @ CHANGELOG.md:7  claimed={'boundary': 64, 'logic': 77, 'refusal-return': 39}  observed={'boundary': 64, 'logic': 77, 'refusal-return': 39}
+OK        5,492 = sum of floor sites  @ CHANGELOG.md:7  claimed=5492  observed=5492
+OK        verifier vectors-only floor 79.2  @ CHANGELOG.md:7  claimed=79.2  observed=79.2
+OK        ref vectors-only floor 26.4  @ CHANGELOG.md:7  claimed=26.4  observed=26.4
+OK        floor min_vector_checks == 508  @ CHANGELOG.md:7  claimed=508  observed=508
+OK        floor min_exec_checks == 3,008  @ CHANGELOG.md:7  claimed=3008  observed=3008
+OK        floor min_schema_checks == 19,628  @ CHANGELOG.md:7  claimed=19628  observed=19628
+ARITH     CHANGELOG vo verifier all 3214/4034 = 79.7%  @ CHANGELOG.md:7  claimed=79.7  observed=79.7
+ARITH     CHANGELOG vo verifier boundary 391/464 = 84.3%  @ CHANGELOG.md:7  claimed=84.3  observed=84.3
+ARITH     CHANGELOG vo verifier logic 917/1127 = 81.4%  @ CHANGELOG.md:7  claimed=81.4  observed=81.4
+ARITH     CHANGELOG vo verifier wrong-code 801/950 = 84.3%  @ CHANGELOG.md:7  claimed=84.3  observed=84.3
+ARITH     CHANGELOG vo verifier refusal-return 1105/1493 = 74.0%  @ CHANGELOG.md:7  claimed=74.0  observed=74.0
+ARITH     CHANGELOG vo ref all 344/1278 = 26.9%  @ CHANGELOG.md:7  claimed=26.9  observed=26.9
+ARITH     CHANGELOG vo ref boundary 100/333 = 30.0%  @ CHANGELOG.md:7  claimed=30.0  observed=30.0
+ARITH     CHANGELOG vo ref logic 81/248 = 32.7%  @ CHANGELOG.md:7  claimed=32.7  observed=32.7
+ARITH     CHANGELOG vo ref refusal-return 122/511 = 23.9%  @ CHANGELOG.md:7  claimed=23.9  observed=23.9
+ARITH     CHANGELOG vo ref wrong-code 41/186 = 22.0%  @ CHANGELOG.md:7  claimed=22.0  observed=22.0
+ARITH     vo per-mode sums 3214 / 344  @ CHANGELOG.md:7  claimed=(3214, 344)  observed=(3214, 344)
+ARITH     claimed vo verifier/boundary 84.27% >= floor 83.8  @ conformance/floor.json  claimed=83.8  observed=84.27
+ARITH     claimed vo verifier/logic 81.37% >= floor 80.9  @ conformance/floor.json  claimed=80.9  observed=81.37
+ARITH     claimed vo verifier/wrong-code 84.32% >= floor 83.8  @ conformance/floor.json  claimed=83.8  observed=84.32
+ARITH     claimed vo verifier/refusal-return 74.01% >= floor 73.5  @ conformance/floor.json  claimed=73.5  observed=74.01
+ARITH     claimed vo verifier/all 79.67% >= floor 79.2  @ conformance/floor.json  claimed=79.2  observed=79.67
+ARITH     claimed vo ref/boundary 30.03% >= floor 29.5  @ conformance/floor.json  claimed=29.5  observed=30.03
+ARITH     claimed vo ref/logic 32.66% >= floor 32.0  @ conformance/floor.json  claimed=32.0  observed=32.66
+ARITH     claimed vo ref/wrong-code 22.04% >= floor 21.5  @ conformance/floor.json  claimed=21.5  observed=22.04
+ARITH     claimed vo ref/refusal-return 23.87% >= floor 23.3  @ conformance/floor.json  claimed=23.3  observed=23.87
+ARITH     claimed vo ref/all 26.92% >= floor 26.4  @ conformance/floor.json  claimed=26.4  observed=26.92
+OK        D24-FIX-16 journal_id au-j 5cf112c0 in RUNNERS  @ CHANGELOG.md:25  claimed=True  observed=True
+OK        D24-FIX-16 journal_id sl-j f7ae9a83 in RUNNERS  @ CHANGELOG.md:25  claimed=True  observed=True
+OK        D24-FIX-17 SPEC-05:24 29-party 32-key sizing note  @ CHANGELOG.md:26  claimed=True  observed=True
+OK        D24-FIX-11 SPEC-05:139 custody_broken pin denial  @ CHANGELOG.md:20  claimed=True  observed=True
+OK        D24-FIX-13 SPEC-03:43 SL-IDEN-003 nostr.names._  @ CHANGELOG.md:22  claimed=True  observed=True
+OK        D24-FIX-19 CONFORMANCE.md:78 lists conformance/floor.json  @ CHANGELOG.md:28  claimed=True  observed=True
+OK        D24-FIX-03 flipped Status draft->decided in 9 files  @ CHANGELOG.md:12  claimed=9  observed=9
+OK        11-field attestation payload  @ CONFORMANCE.md:101  claimed=11  observed=11
+OK        version labels outside the 41 files (GUIDE-01, README, decisions/README, 12 drafts, draft registry) are draft.24  @ CHANGELOG.md:30  claimed={}  observed={}
+MISMATCH  decisions/README 'N draft iterations' == current draft number  @ decisions/README.md:7  claimed=24  observed=23
+OK        README ADR history range draft.1-draft.24  @ README.md:24  claimed=True  observed=True
+RESULT: CONFIRMED 3 of 107 published claims mismatch/not found: README forbidden locator schemes count @ README.md:76; ADR-007 Decision forbidden locator schemes count @ decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31; decisions/README 'N draft iterations' == current draft number @ decisions/README.md:7

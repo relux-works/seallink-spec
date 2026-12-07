@@ -1,0 +1,1019 @@
+[
+ {
+  "case": "d7-b10-issuance-prep-without-assent-addrs-admit",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d7-r3b5-grant-wider-than-machine-clause-terms-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d7-b08-agent-session-halt-zero-debit-admit",
+  "where": "inputs",
+  "op": "halt",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [
+   [
+    "seallink/count",
+    "starts",
+    5
+   ]
+  ],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d7-contract-chain-mismatch-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ]
+ },
+ {
+  "case": "d7-bnd-framework-exact-window-and-unix-admit",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d7-fw-chain-mismatch-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ]
+ },
+ {
+  "case": "d7-fw-nested-framework-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d7-h18-fw-window-narrower-than-contract-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d7-bnd-fw-not-after-unix-eq-now-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ]
+ },
+ {
+  "case": "d7-bnd-contract-not-after-unix-eq-now-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ]
+ },
+ {
+  "case": "d7-contract-bad-0x07-anchor-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ {
+  "case": "d7-grant-window-wider-than-contract-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d7-d05-grant-recipient-not-contract-party-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d7-bnd-r3b5-machine-clause-exact-window-admit",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d7-agent-session-start-missing-contract-config-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_CONFIG_MISMATCH"
+  ]
+ },
+ {
+  "case": "d8-g7-01-station-default-fail-closed-foreign-issuer-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "GRANT_TARGET_UNAUTHORIZED"
+  ]
+ },
+ {
+  "case": "d8-g7-01-station-owner-self-issuer-admit",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d8-g7-02-required-quota-wrong-resource-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ]
+ },
+ {
+  "case": "d8-g7-06-persisted-contract-closure-blocks-invocation",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "SEAL_SPENT"
+  ]
+ },
+ {
+  "case": "d8-r2-01-machine-clause-config-sha256-mismatch-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_CONFIG_MISMATCH"
+  ]
+ },
+ {
+  "case": "d8-r2-02-contract-anchor-missing-block-time-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ {
+  "case": "d8-mk-framework-persisted-closure",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "SEAL_SPENT"
+  ]
+ },
+ {
+  "case": "d16-q5-contract-bound-name-recipient-fido2-uv-admit",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d16-q5-name-recipient-missing-auth-proof-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "AUTH_KEY_UNPINNED"
+  ]
+ },
+ {
+  "case": "d16-q5-name-recipient-min-presence-uv-unmet-by-ssh-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ]
+ },
+ {
+  "case": "d16-q1-core-only-refuses-grant-min-presence-uv-action-unsupported",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ]
+ },
+ {
+  "case": "d16-q5-name-recipient-spent-auth-seal-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "SEAL_SPENT"
+  ]
+ },
+ {
+  "case": "d16-bnd-framework-not-after-unix-exact-eq-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ]
+ },
+ {
+  "case": "d16-bnd-contract-not-after-unix-exact-eq-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "GRANT_WINDOW_CLOSED"
+  ]
+ },
+ {
+  "case": "d17-mut-contract-seal-depth-insufficient-unavailable-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "SEAL_UNAVAILABLE"
+  ]
+ },
+ {
+  "case": "d17-mut-contract-seal-missing-tx-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_SEAL_MISSING"
+  ]
+ },
+ {
+  "case": "d17-mut-contract-foreign-net-in-bundle-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_MISMATCH"
+  ]
+ },
+ {
+  "case": "d17-mut-contract-anchor-missing-block-time-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ {
+  "case": "d19-mc1-agent-session-start-debits-starts-quota",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [
+   [
+    "seallink/count",
+    "starts",
+    5
+   ]
+  ],
+  "want": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ]
+ },
+ {
+  "case": "d19-mc6-party-matches-actor-group-mismatch-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d19-mc6-cfw-fw-anchor-missing-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_FRAME_INVALID"
+  ]
+ },
+ {
+  "case": "d19-mc6-cfw-fw-anchor-bad-witness-w-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ]
+ },
+ {
+  "case": "d19-mc6-cfw-fw-assents-missing-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_ASSENT_INVALID"
+  ]
+ },
+ {
+  "case": "d19-mc6-cfw-fw-clause-undisclosed-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d19-mc6-cfw-contract-anchor-bad-witness-w-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CHAIN_TX_CONSTRUCTION"
+  ]
+ },
+ {
+  "case": "d19-mc6-cfw-same-party-issuer-and-recipient-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d19-mc6-disclosed-clause-not-after-height-wider-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_TERMS_MISMATCH"
+  ]
+ },
+ {
+  "case": "d20-dec3-contract-unanchored-autonomous-assent-refuse",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "CONTRACT_ASSENT_INVALID"
+  ]
+ },
+ {
+  "case": "d21-fix25-child-contract-0x07-framework-tref-fallback-admit",
+  "where": "inputs",
+  "op": "start",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "5"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d24-fix12-f42-12a-m11-session-halt-and-checkpoint-metered",
+  "where": "steps[0]",
+  "op": "start",
+  "has_wall": true,
+  "caps": [
+   [
+    [
+     "seallink/duration",
+     "seconds",
+     "term",
+     "100"
+    ],
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "2"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d24-fix12-f42-12a-m11-session-halt-and-checkpoint-metered",
+  "where": "steps[1]",
+  "op": "halt",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/duration",
+     "seconds",
+     "term",
+     "100"
+    ],
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "2"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "ADMIT",
+   null
+  ]
+ },
+ {
+  "case": "d24-fix12-f42-12a-m11-session-halt-and-checkpoint-metered",
+  "where": "steps[2]",
+  "op": "checkpoint",
+  "has_wall": false,
+  "caps": [
+   [
+    [
+     "seallink/duration",
+     "seconds",
+     "term",
+     "100"
+    ],
+    [
+     "seallink/count",
+     "starts",
+     "term",
+     "2"
+    ]
+   ]
+  ],
+  "seeded_used": [],
+  "want": [
+   "REFUSE",
+   "QUOTA_EXCEEDED"
+  ]
+ }
+]

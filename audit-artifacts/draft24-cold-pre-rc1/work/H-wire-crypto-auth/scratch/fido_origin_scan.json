@@ -1,0 +1,1429 @@
+[
+{
+"id": "d15-hw-auth-challenge-fido2-es256-uv-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"sso.example.org"
+],
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-auth-challenge-fido2-uv-unmet-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"sso.example.org"
+],
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-auth-challenge-fido2-rpid-service-mismatch-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://evil.org",
+"policy_rp_ids": [
+"evil.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"sso.example.org"
+],
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-auth-challenge-fido2-entry-rpid-mismatch-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_KEY_UNPINNED",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": [
+"sso.example.org"
+],
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-auth-challenge-fido2-eddsa-up-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"sso.example.org"
+],
+"service_id": "https://sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-auth-upgrade-fido2-es256-admit",
+"runner": "auth_upgrade",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"sso.example.org"
+],
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-auth-upgrade-fido2-bad-rpid-refuse",
+"runner": "auth_upgrade",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://evil.org",
+"policy_rp_ids": [
+"evil.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"sso.example.org"
+],
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-auth-upgrade-fido2-uv-unmet-refuse",
+"runner": "auth_upgrade",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"sso.example.org"
+],
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-owner-command-fido2-uv-admit",
+"runner": "owner_command",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/command/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-owner-command-fido2-uv-unmet-refuse",
+"runner": "owner_command",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/command/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-statement-fido2-up-admit",
+"runner": "statement",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-statement-fido2-up-unmet-refuse",
+"runner": "statement",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-grant-recipient-fido2-uv-invocation-admit",
+"runner": "invocation",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d15-hw-grant-recipient-fido2-uv-unmet-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-q1-fido2-disabled-auth-challenge-action-unsupported",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "ACTION_UNSUPPORTED",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-q1-fido2-disabled-auth-upgrade-action-unsupported",
+"runner": "auth_upgrade",
+"verdict": "REFUSE",
+"refusal": "ACTION_UNSUPPORTED",
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-ed1-valid-cbor-map-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-authdata-at1-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-authdata-ed0-trailing-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-authdata-ed1-nonmap-cbor-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-authdata-ed1-trailing-garbage-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-crossorigin-true-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-toporigin-present-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-dup-key-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-utf8-bom-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "<unparseable>",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-origin-http-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "http://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-origin-userinfo-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://evil.org@sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-origin-path-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org/p",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-origin-query-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org?a=1",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-clientdata-origin-backslash-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://evil.org\\sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-native-origin-without-allowlist-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "android:apk-key-hash:d16-native-app",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b02-fido2-native-origin-with-allowlist-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "android:apk-key-hash:d16-native-app",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": [
+"android:apk-key-hash:d16-native-app"
+]
+},
+{
+"id": "d16-b04-fido2-expected-rp-id-mismatch-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-b04-fido2-expected-provisional-rp-id-mismatch-refuse",
+"runner": "auth_upgrade",
+"verdict": "REFUSE",
+"refusal": "AUTH_KEY_UNPINNED",
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-q5-contract-bound-name-recipient-fido2-uv-admit",
+"runner": "invocation",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-q5-name-recipient-missing-auth-proof-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "AUTH_KEY_UNPINNED",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-q5-name-recipient-spent-auth-seal-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "SEAL_SPENT",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-q8-child-min-presence-wider-than-parent-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "GRANT_CHILD_WIDER",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-bnd-rpid-service-port-65535-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org:65535",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": null,
+"service_id": "https://sso.example.org:65535",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-bnd-rpid-service-port-65536-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "https://sso.example.org:65536",
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-mut-wire-fido2-payload-vs-policy-rpid-mismatch-refuse",
+"runner": "raw_wire",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/object/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-mut-statement-fido2-device-uv-missing-refuse",
+"runner": "statement",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d16-bnd-d2-exact-name-min-presence-equal-up-admit",
+"runner": "invocation",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://seallink.local",
+"policy_rp_ids": [
+"seallink.local"
+],
+"expected_rp_id": "seallink.local",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-bs3-fido2-namepin-service-id-expected-rp-id-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-bs3-fido2-subdomain-origin-phish-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://evil.sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-bs3-cross-purpose-nonce-reuse-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-h12-fido2-cbor-depth-16-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-h12-fido2-cbor-empty-depth-16-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-h12-fido2-cbor-depth-17-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-h12-fido2-cbor-empty-depth-17-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-h12-fido2-cbor-noncanonical-int-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-h12-fido2-cbor-duplicate-map-key-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-h12-fido2-cbor-int-float-zero-dup-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-h12-fido2-cbor-negint-float-dup-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-fido2-service-host-port-1-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org:1",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "https://sso.example.org:1",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-fido2-service-host-port-65535-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org:65535",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "https://sso.example.org:65535",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-fido2-ip-rp-id-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_MEMBER",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org:65535",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "https://127.0.0.1",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-auth-challenge-clock-regression-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "CHAIN_CLOCK_ERROR",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-auth-challenge-clock-eq-watermark-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-auth-upgrade-clock-regression-refuse",
+"runner": "auth_upgrade",
+"verdict": "REFUSE",
+"refusal": "CHAIN_CLOCK_ERROR",
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-auth-upgrade-clock-eq-watermark-admit",
+"runner": "auth_upgrade",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://sso.example.org",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "id/sso-host",
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-owner-cmd-no-journal-refuse",
+"runner": "owner_command",
+"verdict": "REFUSE",
+"refusal": "JOURNAL_LOST",
+"path": "/command/signatures/sigs[0]",
+"origin": "https://station.example.org",
+"policy_rp_ids": [
+"station.example.org"
+],
+"expected_rp_id": "station.example.org",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-owner-cmd-wrong-trust-root-name-refuse",
+"runner": "owner_command",
+"verdict": "REFUSE",
+"refusal": "NAME_OWNER_MISMATCH",
+"path": "/command/signatures/sigs[0]",
+"origin": "https://station.example.org",
+"policy_rp_ids": [
+"station.example.org"
+],
+"expected_rp_id": "station.example.org",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-owner-cmd-fido2-no-expected-rp-refuse",
+"runner": "owner_command",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/command/signatures/sigs[0]",
+"origin": "https://station.example.org",
+"policy_rp_ids": [
+"station.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-owner-cmd-fido2-rp-mismatch-refuse",
+"runner": "owner_command",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/command/signatures/sigs[0]",
+"origin": "https://station.example.org",
+"policy_rp_ids": [
+"station.example.org"
+],
+"expected_rp_id": "other.example.org",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-owner-cmd-fido2-uv-missing-refuse",
+"runner": "owner_command",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/command/signatures/sigs[0]",
+"origin": "https://station.example.org",
+"policy_rp_ids": [
+"station.example.org"
+],
+"expected_rp_id": "station.example.org",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-stmt-fido2-exppol-no-rp-refuse",
+"runner": "statement",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://station.example.org",
+"policy_rp_ids": [
+"station.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-stmt-fido2-dev-no-rp-refuse",
+"runner": "statement",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://station.example.org",
+"policy_rp_ids": [
+"station.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-admit-fido2-key-recipient-no-rp-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://mail.example.org",
+"policy_rp_ids": [
+"mail.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-mut-admit-fido2-name-recipient-no-rp-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://mail.example.org",
+"policy_rp_ids": [
+"mail.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d17-logic-delegation-member-class-weak-presence-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "GRANT_CHILD_WIDER",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://mail.example.org",
+"policy_rp_ids": [
+"mail.example.org"
+],
+"expected_rp_id": "mail.example.org",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d18-h01-fido2-evil-localhost-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://evil.localhost",
+"policy_rp_ids": [
+"localhost"
+],
+"expected_rp_id": "localhost",
+"expected_hosts": null,
+"service_id": "https://localhost",
+"allowed_fido2_origins": null
+},
+{
+"id": "d18-h01-fido2-port-mismatch-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://sso.example.org:8443",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": "sso.example.org",
+"expected_hosts": null,
+"service_id": "https://sso.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d18-m01-cbor-tag2-bignum-noncanonical-refuse",
+"runner": "raw_wire",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/object/signatures/sigs[0]",
+"origin": "https://sso.example.org:8443",
+"policy_rp_ids": [
+"sso.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc1-svc-origin-http-localhost-disallowed",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://localhost:8080",
+"policy_rp_ids": [
+"localhost"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "http://localhost:8080",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc1-svc-origin-leading-zero-port",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://svc.example.org:443",
+"policy_rp_ids": [
+"svc.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "https://svc.example.org:0443",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc1-svc-origin-non-ascii-digit-port",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://svc.example.org:80",
+"policy_rp_ids": [
+"svc.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "https://svc.example.org:\u0668\u0660",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc1-svc-origin-port-over-65535",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://svc.example.org",
+"policy_rp_ids": [
+"svc.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "https://svc.example.org:65536",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc1-svc-origin-port-65535-exact-admit",
+"runner": "auth_challenge",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://svc.example.org:65535",
+"policy_rp_ids": [
+"svc.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "https://svc.example.org:65535",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc1-fido2-origin-bad-rp-host",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": null,
+"service_id": "https://bad..example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc1-fido2-origin-http-nonlocal",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://example.com",
+"policy_rp_ids": [
+"example.com"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": "http://example.com",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc2-ac-fido2-sub-localhost-refuse",
+"runner": "auth_challenge",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/challenge/signatures/sigs[0]",
+"origin": "https://localhost",
+"policy_rp_ids": [
+"localhost"
+],
+"expected_rp_id": "localhost",
+"expected_hosts": null,
+"service_id": "https://sub.localhost",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc2-au-fido2-sub-example-admit",
+"runner": "auth_upgrade",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://sub.example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": null,
+"service_id": "https://sub.example.org",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc2-au-fido2-sub-localhost-refuse",
+"runner": "auth_upgrade",
+"verdict": "REFUSE",
+"refusal": "AUTH_CHALLENGE_INVALID",
+"path": "/upgrade/signatures/sigs[0]",
+"origin": "https://localhost",
+"policy_rp_ids": [
+"localhost"
+],
+"expected_rp_id": "localhost",
+"expected_hosts": null,
+"service_id": "https://sub.localhost",
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc6-stmt-expected-pol-fido2-rpid-mismatch-refuse",
+"runner": "statement",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "other.example.org",
+"expected_hosts": [
+"example.org"
+],
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc6-named-rcpt-fido2-rpid-mismatch-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://mail.example.org",
+"policy_rp_ids": [
+"mail.example.org"
+],
+"expected_rp_id": "other.example.org",
+"expected_hosts": [
+"mail.example.org"
+],
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc6-named-rcpt-fido2-uv-missing-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://mail.example.org",
+"policy_rp_ids": [
+"mail.example.org"
+],
+"expected_rp_id": "mail.example.org",
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc6-admit-fido2-key-rpid-mismatch-refuse",
+"runner": "invocation",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/invocation/signatures/sigs[0]",
+"origin": "https://mail.example.org",
+"policy_rp_ids": [
+"mail.example.org"
+],
+"expected_rp_id": "other.example.org",
+"expected_hosts": [
+"mail.example.org"
+],
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc6-so-fido2-key-no-rpid-refuse",
+"runner": "session_lifecycle",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/steps[0]/session_open/signatures/sigs[0]",
+"origin": "https://mail.example.org",
+"policy_rp_ids": [
+"mail.example.org"
+],
+"expected_rp_id": null,
+"expected_hosts": null,
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d19-mc6-so-fido2-key-rpid-mismatch-refuse",
+"runner": "session_lifecycle",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/steps[0]/session_open/signatures/sigs[0]",
+"origin": "https://mail.example.org",
+"policy_rp_ids": [
+"mail.example.org"
+],
+"expected_rp_id": "other.example.org",
+"expected_hosts": [
+"mail.example.org"
+],
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d21-fix28-fido2-cbor-ext-tstr-exact",
+"runner": "statement",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"example.org"
+],
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d21-fix28-fido2-cbor-ext-bstr-exact",
+"runner": "statement",
+"verdict": "ADMIT",
+"refusal": null,
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"example.org"
+],
+"service_id": null,
+"allowed_fido2_origins": null
+},
+{
+"id": "d21-fix28-fido2-cbor-ext-tstr-trunc",
+"runner": "statement",
+"verdict": "REFUSE",
+"refusal": "WIRE_SIGNATURE",
+"path": "/statement/signatures/sigs[0]",
+"origin": "https://example.org",
+"policy_rp_ids": [
+"example.org"
+],
+"expected_rp_id": "example.org",
+"expected_hosts": [
+"example.org"
+],
+"service_id": null,
+"allowed_fido2_origins": null
+}
+]

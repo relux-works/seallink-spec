@@ -1,0 +1,7 @@
+vector eq-uint53-int-pred-invalid-fail: arg=100 pred={'eq': 100} expected=False
+registry/constraints.json:11 eq.match_rule literally -> True; operand_types=['string', 'uint64_str', 'boolean']
+SPEC-01:177 'Invocation Match' column literally -> True; 'Operand Form' column = string | bool
+common.schema.json ConstraintPredicate accepts the predicate: False (eq operand is string|boolean)
+RUNNERS.md:326 predicate_matches bullet mentions operand validation / invalid predicates: False
+sibling predicate_narrowing#range-to-eq-int-invalid-fail: registry narrowing needs is_canonical_uint64_str(100) -> False, so expected=False is derivable
+RESULT: CONFIRMED registry match_rule (:11) and SPEC-01:177 both evaluate {eq:100} on arg 100 to TRUE; the vector expects FAIL, reachable only via an unstated operand pre-validation (RUNNERS.md:326)

@@ -1,0 +1,47 @@
+ChainView physics checker (clean-room) — snapshots: 2764
+JSON duplicate keys per file: none
+
+Per file (snapshot counts by scope; viol = snapshots with >=1 STATED-invariant violation):
+file                                           snapshots  positive uncertain  negative negative- schema-ne | v:positiv v:uncerta v:negativ v:negativ v:schema-
+wire-jcs-and-hashes.json                               0         0         0         0         0         0 |         0         0         0         0         0
+ledger-scripts-and-opreturn.json                       0         0         0         0         0         0 |         0         0         0         0         0
+constraints-and-schemas.json                          17         0         0         0         0        17 |         0         0         0         0         9
+trace-01-mail-offline-revoke.json                      4         1         0         3         0         0 |         0         0         0         0         0
+trace-02-guardian-succession-assent.json               8         4         0         4         0         0 |         0         0         0         0         0
+trace-03-delegation-pool-single-use.json               9         2         1         6         0         0 |         0         0         0         0         0
+trace-04-agent-guardian-intake.json                    4         1         0         3         0         0 |         0         0         0         0         0
+refusal-coverage-matrix.json                          75         0         0        74         1         0 |         0         0         0         1         0
+security-conformance.json                           2647       781         1      1840        25         0 |         2         0         3        23         0
+
+Per invariant: snapshots (instances) by scope
+inv   positive       uncertain      negative       negative-exempt  schema-negative  description
+I1    0 (0)          0 (0)          0 (0)          5 (86)         0 (0)           zero competing confirmed spends (RUNNERS:134)
+I2    0 (0)          0 (0)          0 (0)          6 (405)        0 (0)           valid spent_by_txid (RUNNERS:134)
+I3    0 (0)          0 (0)          0 (0)          1 (1)          0 (0)           zero vout name+OP_RETURN collisions (RUNNERS:134)
+I4    0 (0)          0 (0)          0 (0)          2 (4)          0 (0)           parent confirmed_height <= spender; never spend in_mempool parent (RUNNERS:134, SPEC-02:68)
+I5    0 (0)          0 (0)          0 (0)          1 (1)          0 (0)           NAME_NEW==FIRSTUPDATE trailing SPK on firstupdate_self_funded==true (RUNNERS:134)
+I6    0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           zero bare opreturn_hex on positive snapshots / exclusively malformed-frame negatives (RUNNERS:134, :129)
+I7    0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           contract/framework seal MTP <= assent issued_at (RUNNERS:134, SPEC-05:63)
+I8    0 (0)          0 (0)          0 (0)          8 (10)         7 (7)           active blocks[bh] <= tip, 1-to-1, every confirmed record mapped, lineage-vs-tx parity (RUNNERS:134, :133, SPEC-02:68)
+I9    0 (0)          0 (0)          0 (0)          6 (8)          2 (2)           tip-matched observation_bracket (RUNNERS:134, SPEC-02:66)
+I10   2 (3)          0 (0)          3 (6)          2 (2)          0 (0)           SLNK OP_RETURN materialized as zero-value indexed output agreeing with opreturns[] (RUNNERS:129)
+I11   0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           prev_input.sighash_bytes consistent with materialized witness (RUNNERS:130, H-5)
+I12   0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           names[].expired == (tip >= last_update + D) (RUNNERS:132)
+I13   0 (0)          0 (0)          0 (0)          1 (1)          0 (0)           MTP lock: block_time/block_times non-decreasing, one MTP per height, <= tip MTP (SPEC-02:68)
+I14   0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           positive snapshot admissible observation: health/LAG/peers/clock (SPEC-02:63-67) [positives only]
+I15   0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           absent_txids disjoint from known txids (SPEC-02:68)
+S1    0 (0)          0 (0)          1 (1)          1 (1)          0 (0)           Namecoin name-tx consensus facts: 0x7100, <=1 name in/out, FU spends 1 NAME_NEW, HASH160(rand||name), >=12 blocks (SPEC-02:51, SPEC-04:234)
+S2    0 (0)          0 (0)          11 (12)        3 (4)          1 (1)           lineage structure: FU first, ordered heights, registration==updates[0], prev_input continuity, name/op bytes, live-at-update (SPEC-02:51,:69)
+S3    7 (7)          0 (0)          26 (26)        0 (0)          0 (0)           witness binds prevout scriptPubKey (pk hash / witnessScript hash) (SPEC-02 §5.1)
+S4    0 (0)          0 (0)          1 (1)          1 (1)          0 (0)           prev_input.witness_policy compiles to the spent prevout trailing SPK (RUNNERS:130)
+S5    2 (3)          0 (0)          0 (0)          0 (0)          0 (0)           lineage output_script / SLNK vs materialized tx output parity
+S6    8 (14)         0 (0)          0 (0)          0 (0)          0 (0)           materialization completeness of referenced txs (positives)
+S7    0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           firstupdate_self_funded false/omitted although FU tx is self-funded SIGHASH_ALL (SPEC-02:149)
+S8    0 (0)          0 (0)          0 (0)          1 (1)          0 (0)           mempool conflicts with confirmed spends / double mempool spends
+S9    0 (0)          0 (0)          12 (12)        0 (0)          0 (0)           tip_median_time_past <= tip_header_time; peer hash==tip but height!=tip
+S10   0 (0)          0 (0)          124 (126)      0 (0)          0 (0)           value conservation: known outputs > all listed inputs with every prevout amount materialized (consensus; NOT in RUNNERS:134 list)
+
+Info counters: {'arith_expired_without_flag': 72, 'confirmed_spend_unmarked': 5805, 'expired_flag_checked': 2, 'fu_checked': 9387, 'input_spends_unmaterialized_vout': 1, 'lineage_tx_not_materialized': 6467, 'name_new_commitment_ok': 9386, 'opreturn_hex_with_outputs': 2, 'positive_tip_age_class2_only': 5, 'prev_input_not_an_input_of_materialized_tx': 0, 'seal_assent_pairs': 320, 'selffunded_flag_checked': 9385, 'selffunded_flag_unverifiable': 252, 'selffunded_flag_unverifiable:exempt': 31, 'selffunded_flag_unverifiable:negative': 221, 'sighash_compared': 3973, 'sighash_extract_failed': 2, 'sighash_list_differs_set_equal': 244, 'spend_edges': 62668, 'spent_by_dangling': 24, 'spent_by_markers': 52057, 'spent_by_spender_inputs_unmaterialized': 1, 'spent_by_verified': 52031, 'witness_inputs_checked': 52448, 'witness_policy_compared': 10201}
+
+NON-EXEMPT snapshots with >=1 stated-invariant violation: 5
+details -> audit-artifacts/draft24-cold-pre-rc1/work/D-chainview-physics/check_chainview_physics_results.json.gz

@@ -1,0 +1,12 @@
+M1-F22-same-block        replayed 532 vectors -> SURVIVES
+M2-F22-K1-window         replayed 532 vectors -> SURVIVES
+M3-F36-peaks-rewrite     replayed 532 vectors -> SURVIVES
+M4-F36-is_head-gating    replayed 532 vectors -> SURVIVES
+M5-L8-superfluous        replayed 532 vectors -> SURVIVES
+M7-F07-no-hseg-scoping   replayed 532 vectors -> killed by 2 (d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit, d23-fix07b-durable-log-seal-min-root-height-below-admit)
+M9-F02-preTEA-refuse-all replayed 532 vectors -> SURVIVES
+M10-F02-seq-eq-TEA-nonexact replayed 532 vectors -> SURVIVES
+M11-F02-h_item-gt-h_head replayed 532 vectors -> SURVIVES
+M6-F01-binding           replayed 532 vectors -> SURVIVES
+surviving mutants: 9/10: ['M1-F22-same-block', 'M2-F22-K1-window', 'M3-F36-peaks-rewrite', 'M4-F36-is_head-gating', 'M5-L8-superfluous', 'M9-F02-preTEA-refuse-all', 'M10-F02-seq-eq-TEA-nonexact', 'M11-F02-h_item-gt-h_head', 'M6-F01-binding']
+RESULT: CONFIRMED  claimed D24 log fixes are not pinned by any vector: M1-F22-same-block, M2-F22-K1-window, M3-F36-peaks-rewrite, M4-F36-is_head-gating, M5-L8-superfluous, M9-F02-preTEA-refuse-all, M10-F02-seq-eq-TEA-nonexact, M11-F02-h_item-gt-h_head, M6-F01-binding leave all 532 log vectors unchanged

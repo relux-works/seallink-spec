@@ -1,0 +1,4 @@
+D1 permanent-EOL cp_prev with spent P2A vout1: True | expected REFUSE CHAIN_FRAME_INVALID
+D2 cp_next_tx (0x14 anchoring tx=True) input prevout 51024e73 segwit_v0=False witness_items=0 -> Profile W violation=True
+RUNNERS §3.3 has a verify_log_fraud order row: False | SPEC-05:221 FIRST/then wording present: True
+RESULT: CONFIRMED - 3136 is a two-defect fixture (CHAIN_FRAME_INVALID vs CHAIN_TX_CONSTRUCTION); only SPEC-05:221 "FIRST ... then" orders them

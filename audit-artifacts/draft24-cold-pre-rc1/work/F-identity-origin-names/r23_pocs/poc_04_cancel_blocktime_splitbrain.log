@@ -1,0 +1,10 @@
+NEG_CTRL Verifier A (cancel block_time < T): err=None, active=id/ward
+Verifier B ChainView schema errors: 0
+EXPLOIT Verifier B (omits optional block_time@749050): err=ORIGIN_STATUS_INCOMPLETE, active=None
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_04_cancel_blocktime_splitbrain.py", line 340, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_04_cancel_blocktime_splitbrain.py", line 333, in main
+    assert err_b is None and st_b["binding"]["name"] == "id/hijack"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

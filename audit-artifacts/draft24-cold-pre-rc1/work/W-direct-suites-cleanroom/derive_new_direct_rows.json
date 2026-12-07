@@ -1,0 +1,1845 @@
+[
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:324",
+   "spec/SPEC-01-wire-and-crypto.md:74",
+   "schemas/common.schema.json#/$defs/RpIdStr",
+   "spec/SPEC-01-wire-and-crypto.md:216"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_MEMBER",
+  "derived_verdict": "REFUSE",
+  "id": "negative_schema_fixtures#d24-fido2-rpid-trailing-dot",
+  "isolated": true,
+  "match_canonical": true,
+  "suite": "constraints-and-schemas.json",
+  "why": "Step 8 error(s): [\"signatures/policy/rp_id: 'example.org.' does not match '^(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\\\\\\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$'\"]; the same object with rp_id 'example.org' validates: True (isolated). authData rpIdHash matches {'example.org': True, 'example.org.': False}"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-https-fragment-ban",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://example.org/bio#frag': fragment(9b.2 LocatorUri)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-internal",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://metadata.internal/latest': nonpublic-dns"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-local",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://printer.local/status': nonpublic-dns"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-localdomain",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://host.localdomain/x': nonpublic-dns"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-lan",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://router.lan/admin': nonpublic-dns"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-corp",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://sso.corp/token': nonpublic-dns"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-home-arpa",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://nas.home.arpa/files': nonpublic-dns"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-localhost-sub",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://sub.localhost/api': nonpublic-dns"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-ftp",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='ftp://files.example.org/pub': forbidden-scheme:ftp"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-ws",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='ws://relay.example.org/ws': forbidden-scheme:ws"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-data",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='data:text/plain;base64,SGk=': forbidden-scheme:data"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-file",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='file://example.org/etc/passwd': forbidden-scheme:file"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-blob",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='blob:https://example.org/1234': forbidden-scheme:blob"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-vbscript",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='vbscript:msgbox(1)': forbidden-scheme:vbscript"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-gopher",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='gopher://gopher.example.org/1': forbidden-scheme:gopher"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-ldap",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='ldap://dir.example.org/dc=example': forbidden-scheme:ldap"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-ldaps",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='ldaps://dir.example.org/dc=example': forbidden-scheme:ldaps"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-dict",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='dict://dict.example.org/d:word': forbidden-scheme:dict"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-smb",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='smb://files.example.org/share': forbidden-scheme:smb"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-ssh-forbidden-in-locator",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='ssh://git.example.org/repo': forbidden-scheme:ssh"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-filesystem",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='filesystem:https://example.org/temporary/a': forbidden-scheme:filesystem"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-scheme-view-source",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='view-source:https://example.org/': forbidden-scheme:view-source"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-ipv4-hex-loopback",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://0x7f.0.0.1/x': dns-pattern(uppercase/trailing-dot/noncanonical-ipv4/...)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-ipv4-shorthand-loopback",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://127.1/x': dns-pattern(uppercase/trailing-dot/noncanonical-ipv4/...)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-uppercase-host",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://CDN.Example.org/x': dns-pattern(uppercase/trailing-dot/noncanonical-ipv4/...)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-dns-gt-253-chars",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org/x': dns>253"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-ipv6-non-global-unicast-4000",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='https://[4000::1]/x': ipv6-outside-2000::/3"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-wss-ssrf-private",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='wss://127.0.0.1/relay': blocked-cidr(v4)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-sftp-dot-segment-traversal",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='sftp://files.example.org/pub/../etc/passwd': sftp-dot-or-empty-segment"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-locator-nip19-tlv1-ssrf-relay",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 LocatorUri payload.locators='nostr:nprofile1qqsxsvgehrpkadygrnaxx0aukz4xmep7axnumrjjxwz4h9dj242qyjqpz4mhxue69uhnzv3h9cczuvpwxyhhyetvv9usq76256': nostr-relay-hint:blocked-cidr(v4)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-transport-binding-https-loopback-ssrf",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 transport payload.subject.endpoint='https://127.0.0.1/api': blocked-cidr(v4)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-transport-binding-ssh-private-ssrf",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "9b.4 bip340: bip340"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 transport payload.subject.endpoint='ssh://10.0.0.5:22': blocked-cidr(v4)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-card-transport-https-ssrf",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "PASS",
+   "",
+   "9b.2 pass"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 transport transports[].address='https://169.254.169.254/latest': blocked-cidr(v4)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:325",
+   "spec/SPEC-01-wire-and-crypto.md:234",
+   "spec/SPEC-01-wire-and-crypto.md:236",
+   "registry/locator-schemes.json"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "expected_refusal_field": "WIRE_STRING",
+  "id": "negative_semantic_fixtures#d24-card-transport-nostr-ssrf",
+  "isolated_public_variant_passes_9b2": true,
+  "match_canonical": true,
+  "public_variant_result": [
+   "PASS",
+   "",
+   "9b.2 pass"
+  ],
+  "suite": "constraints-and-schemas.json",
+  "why": "step9a pass | 9b.1 pass | 9b.2 transport transports[].address='wss://127.0.0.1:8080/relay': blocked-cidr(v4)"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "id": "predicate_matches#eq-uint53-str-int-ok",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": true,
+   "prose_validated": true,
+   "registry_literal": true
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=True prose(literal match column)=True registry match_rule literal=True; vector expected=True"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "FAIL",
+   ""
+  ],
+  "class": "AMBIGUOUS",
+  "derived_refusal_code": "",
+  "derived_verdict": "FAIL",
+  "id": "predicate_matches#eq-uint53-int-pred-invalid-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": true,
+   "prose_validated": false,
+   "registry_literal": true
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=False prose(literal match column)=True registry match_rule literal=True; vector expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "FAIL",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "FAIL",
+  "id": "predicate_matches#eq-uint53-leading-zero-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=False prose(literal match column)=False registry match_rule literal=False; vector expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "FAIL",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "FAIL",
+  "id": "predicate_matches#eq-uint53-overflow-str-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=False prose(literal match column)=False registry match_rule literal=False; vector expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "FAIL",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "FAIL",
+  "id": "predicate_matches#eq-uint53-bool-arg-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=False prose(literal match column)=False registry match_rule literal=False; vector expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "id": "predicate_matches#in-uint53-str-int-ok",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": true,
+   "prose_validated": true,
+   "registry_literal": true
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=True prose(literal match column)=True registry match_rule literal=True; vector expected=True"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "FAIL",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "FAIL",
+  "id": "predicate_matches#in-uint53-leading-zero-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=False prose(literal match column)=False registry match_rule literal=False; vector expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "id": "predicate_matches#not-in-uint53-str-int-ok",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": true,
+   "prose_validated": true,
+   "registry_literal": true
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=True prose(literal match column)=True registry match_rule literal=True; vector expected=True"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "FAIL",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "FAIL",
+  "id": "predicate_matches#not-in-uint53-str-int-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=False prose(literal match column)=False registry match_rule literal=False; vector expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "id": "predicate_matches#range-uint53-int-arg-ok",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": true,
+   "prose_validated": true,
+   "registry_literal": true
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=True prose(literal match column)=True registry match_rule literal=True; vector expected=True"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:326",
+   "spec/SPEC-01-wire-and-crypto.md:177",
+   "registry/constraints.json:8"
+  ],
+  "canonical": [
+   "FAIL",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "FAIL",
+  "id": "predicate_matches#range-uint53-leading-zero-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(operand-form validated)=False prose(literal match column)=False registry match_rule literal=False; vector expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:327",
+   "spec/SPEC-01-wire-and-crypto.md:182",
+   "registry/constraints.json:48"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "id": "predicate_narrowing#range-to-eq-str-ok",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": true,
+   "prose_validated": true,
+   "registry_literal": true
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(validated)=True prose(literal)=True registry literal=True; expected=True"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:327",
+   "spec/SPEC-01-wire-and-crypto.md:182",
+   "registry/constraints.json:48"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "id": "predicate_narrowing#range-to-in-str-ok",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": true,
+   "prose_validated": true,
+   "registry_literal": true
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(validated)=True prose(literal)=True registry literal=True; expected=True"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:327",
+   "spec/SPEC-01-wire-and-crypto.md:182",
+   "registry/constraints.json:48"
+  ],
+  "canonical": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "GRANT_CHILD_WIDER",
+  "derived_verdict": "REFUSE",
+  "id": "predicate_narrowing#range-to-eq-leading-zero-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(validated)=False prose(literal)=False registry literal=False; expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:327",
+   "spec/SPEC-01-wire-and-crypto.md:182",
+   "registry/constraints.json:48"
+  ],
+  "canonical": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "GRANT_CHILD_WIDER",
+  "derived_verdict": "REFUSE",
+  "id": "predicate_narrowing#range-to-eq-int-invalid-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(validated)=False prose(literal)=False registry literal=False; expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:327",
+   "spec/SPEC-01-wire-and-crypto.md:182",
+   "registry/constraints.json:48"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "id": "predicate_narrowing#in-to-eq-uint53-str-ok",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": true,
+   "prose_validated": true,
+   "registry_literal": true
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(validated)=True prose(literal)=True registry literal=True; expected=True"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:327",
+   "spec/SPEC-01-wire-and-crypto.md:182",
+   "registry/constraints.json:48"
+  ],
+  "canonical": [
+   "REFUSE",
+   "GRANT_CHILD_WIDER"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "GRANT_CHILD_WIDER",
+  "derived_verdict": "REFUSE",
+  "id": "predicate_narrowing#eq-bool-vs-str-fail",
+  "match_canonical": true,
+  "readings": {
+   "prose_literal": false,
+   "prose_validated": false,
+   "registry_literal": false
+  },
+  "suite": "constraints-and-schemas.json",
+  "why": "prose(validated)=False prose(literal)=False registry literal=False; expected=False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "flips": {},
+  "id": "fido2_wire_checks#expected-hosts-default-port-443-explicit-admit",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "ok; raw signature valid=True; rule-drop flips={}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "flips": {},
+  "id": "fido2_wire_checks#expected-hosts-default-port-443-implicit-admit",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "ok; raw signature valid=True; rule-drop flips={}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "eh-scheme": true,
+   "expected-hosts": true
+  },
+  "id": "fido2_wire_checks#expected-hosts-scheme-mismatch-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 origin: expected_hosts mismatch; raw signature valid=True; rule-drop flips={'expected-hosts': True, 'eh-scheme': True}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "AMBIGUOUS",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "init-check(filter instead of fail)": [
+    false,
+    "rule3 origin: http origin"
+   ]
+  },
+  "id": "fido2_wire_checks#native-allowlist-web-scheme-rejected-refuse",
+  "init_failure": "allowed_origins entry 'http://evil.example' is not an allowlisted native prefix",
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "verifier init fails closed: allowed_origins entry 'http://evil.example' is not an allowlisted native prefix; raw signature valid=True; rule-drop flips={'init-check(filter instead of fail)': [False, 'rule3 origin: http origin']}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "challenge-exact": true
+  },
+  "id": "fido2_wire_checks#challenge-padded-b64url-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 challenge (exact 43-char unpadded base64url); raw signature valid=True; rule-drop flips={'challenge-exact': True}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {},
+  "id": "fido2_wire_checks#origin-fragment-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 origin: origin not strict lowercase https://host[:port] (path/query/fragment/userinfo/case); raw signature valid=True; rule-drop flips={}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "port-syntax": true
+  },
+  "id": "fido2_wire_checks#origin-leading-zero-port-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 origin: origin port syntax (leading zero / range); raw signature valid=True; rule-drop flips={'port-syntax': True}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {},
+  "id": "fido2_wire_checks#origin-uppercase-scheme-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 origin: origin not strict lowercase https://host[:port] (path/query/fragment/userinfo/case); raw signature valid=True; rule-drop flips={}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "rp-binding": true
+  },
+  "id": "fido2_wire_checks#origin-rp-mismatch-no-expected-hosts-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 origin: host not equal to / under rp_id; raw signature valid=True; rule-drop flips={'rp-binding': True}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "safe-range": true
+  },
+  "id": "fido2_wire_checks#clientdata-integral-float-gt-2p53-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 clientDataJSON: integral value outside I-JSON safe range; raw signature valid=True; rule-drop flips={'safe-range': True}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "underflow": true
+  },
+  "id": "fido2_wire_checks#clientdata-underflow-1e-9999-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 clientDataJSON: non-zero float underflows to 0.0; raw signature valid=True; rule-drop flips={'underflow': True}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE*",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "c1": true
+  },
+  "id": "fido2_wire_checks#clientdata-c1-control-u0085-refuse",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "rule3 clientDataJSON: C1 control character; raw signature valid=True; rule-drop flips={'c1': True}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "AMBIGUOUS",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "init-check(filter instead of fail)": [
+    false,
+    "rule3 clientDataJSON: C1 control character"
+   ]
+  },
+  "id": "fido2_wire_checks#native-origin-c1-control-refuse",
+  "init_failure": "allowed_origins entry 'android:apk-key-hash:abc\\x85def' contains control/whitespace/surrogate/noncharacter",
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "verifier init fails closed: allowed_origins entry 'android:apk-key-hash:abc\\x85def' contains control/whitespace/surrogate/noncharacter; raw signature valid=True; rule-drop flips={'init-check(filter instead of fail)': [False, 'rule3 clientDataJSON: C1 control character']}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "AMBIGUOUS",
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "flips": {
+   "init-check(filter instead of fail)": [
+    false,
+    "rule3 origin: origin not strict lowercase https://host[:port] (path/query/fragment/userinfo/case)"
+   ]
+  },
+  "id": "fido2_wire_checks#native-origin-unknown-prefix-refuse",
+  "init_failure": "allowed_origins entry 'myapp:custom-origin' is not an allowlisted native prefix",
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "verifier init fails closed: allowed_origins entry 'myapp:custom-origin' is not an allowlisted native prefix; raw signature valid=True; rule-drop flips={'init-check(filter instead of fail)': [False, 'rule3 origin: origin not strict lowercase https://host[:port] (path/query/fragment/userinfo/case)']}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:285",
+   "spec/SPEC-01-wire-and-crypto.md:72",
+   "spec/SPEC-01-wire-and-crypto.md:92",
+   "spec/SPEC-01-wire-and-crypto.md:93"
+  ],
+  "canonical": [
+   "PASS",
+   ""
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "",
+  "derived_verdict": "PASS",
+  "flips": {},
+  "id": "fido2_wire_checks#native-origin-ios-bundle-admit",
+  "init_failure": null,
+  "match_canonical": true,
+  "signature_valid": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "ok; raw signature valid=True; rule-drop flips={}; code source=SPEC-01:72 'WIRE_SIGNATURE on any failure'; item has expected_refusal field: False"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:277",
+   "spec/SPEC-01-wire-and-crypto.md:203",
+   "spec/SPEC-01-wire-and-crypto.md:204",
+   "spec/SPEC-01-wire-and-crypto.md:210",
+   "spec/SPEC-01-wire-and-crypto.md:211"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_SIZE",
+  "derived_verdict": "REFUSE",
+  "id": "jcs_negative#neg-trailing-depth-17-wire-size",
+  "match_canonical": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "step2b lexical depth > 16 (input '{\"a\":1}[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]'); alt: draft.23-style Step 2a (any trailing byte after root '}' is WIRE_JSON) -> WIRE_JSON"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:277",
+   "spec/SPEC-01-wire-and-crypto.md:203",
+   "spec/SPEC-01-wire-and-crypto.md:204",
+   "spec/SPEC-01-wire-and-crypto.md:210",
+   "spec/SPEC-01-wire-and-crypto.md:211"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_NUMBER",
+  "derived_verdict": "REFUSE",
+  "id": "jcs_negative#neg-minus-zero-number",
+  "match_canonical": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "step4c non-uint53 form '-0' (input '{\"a\":-0}')"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:277",
+   "spec/SPEC-01-wire-and-crypto.md:203",
+   "spec/SPEC-01-wire-and-crypto.md:204",
+   "spec/SPEC-01-wire-and-crypto.md:210",
+   "spec/SPEC-01-wire-and-crypto.md:211"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_NUMBER",
+  "derived_verdict": "REFUSE",
+  "id": "jcs_negative#neg-exponent-1e0-number",
+  "match_canonical": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "step4c non-uint53 form '1e0' (input '{\"a\":1e0}')"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:277",
+   "spec/SPEC-01-wire-and-crypto.md:203",
+   "spec/SPEC-01-wire-and-crypto.md:204",
+   "spec/SPEC-01-wire-and-crypto.md:210",
+   "spec/SPEC-01-wire-and-crypto.md:211"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_NUMBER"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_NUMBER",
+  "derived_verdict": "REFUSE",
+  "id": "jcs_negative#neg-exponent-overflow-1e9999",
+  "match_canonical": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "step4c non-uint53 form '1e9999' (input '{\"a\":1e9999}')"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:277",
+   "spec/SPEC-01-wire-and-crypto.md:203",
+   "spec/SPEC-01-wire-and-crypto.md:204",
+   "spec/SPEC-01-wire-and-crypto.md:210",
+   "spec/SPEC-01-wire-and-crypto.md:211"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_STRING"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "WIRE_STRING",
+  "derived_verdict": "REFUSE",
+  "id": "jcs_negative#neg-unpaired-surrogate-escape",
+  "match_canonical": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "step4d U+D800 at ('a',) (input '{\"a\":\"\\\\ud800\"}')"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:282",
+   "spec/SPEC-01-wire-and-crypto.md:244",
+   "spec/SPEC-01-wire-and-crypto.md:63"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "class": "DERIVABLE",
+  "core_only_result": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "ed25519": {
+   "R_decodes": true,
+   "R_small_order": false,
+   "S_lt_L": true,
+   "fail_reason": [
+    "equation"
+   ],
+   "pk_valid": true,
+   "verify": false
+  },
+  "id": "negative_signaturesets#sigset-ed25519-equation-only-bad-sig",
+  "match_canonical": true,
+  "module_tag": null,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "9b.3 pass | 9b.4 ed25519: ed25519"
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:282",
+   "spec/SPEC-01-wire-and-crypto.md:244",
+   "spec/SPEC-01-wire-and-crypto.md:63"
+  ],
+  "canonical": [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  "challenge_ok": true,
+  "class": "DERIVABLE*",
+  "clientData": {
+   "challenge": "n9WoWlWfYPwbxbhhKp5pIueS3L-vdx_9tj4ew1Y-KSM",
+   "origin": "https://evil.example",
+   "type": "webauthn.get"
+  },
+  "core_only_result": [
+   "REFUSE",
+   "ACTION_UNSUPPORTED"
+  ],
+  "derived_refusal_code": "WIRE_SIGNATURE",
+  "derived_verdict": "REFUSE",
+  "fido_sig_equation_valid": true,
+  "id": "negative_signaturesets#sigset-fido2-eddsa-origin-outside-rpid",
+  "match_canonical": true,
+  "module_tag": "webauthn-fido2",
+  "rpIdHash_ok": true,
+  "suite": "wire-jcs-and-hashes.json",
+  "why": "9b.3 pass | 9b.4 fido2-eddsa: rule3 origin: host not equal to / under rp_id",
+  "with_origin_rule_dropped": [
+   true,
+   "ok"
+  ]
+ },
+ {
+  "anchors": [
+   "vectors/RUNNERS.md:318",
+   "spec/SPEC-02-ledger-and-names.md:97",
+   "spec/SPEC-02-ledger-and-names.md:81",
+   "spec/SPEC-01-wire-and-crypto.md:250"
+  ],
+  "canonical": [
+   "REFUSE",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ],
+  "class": "DERIVABLE",
+  "derived_refusal_code": "CHAIN_SCRIPT_UNSUPPORTED",
+  "derived_verdict": "REFUSE",
+  "id": "script_policies_negative#either-of-2-2of2-branch-a-canonical-order-forbidden",
+  "isolated": true,
+  "match_canonical": true,
+  "suite": "ledger-scripts-and-opreturn.json",
+  "why": "validate=('CHAIN_SCRIPT_UNSUPPORTED', 'either_of_2 with 2-of-2 BranchKeySpec on branch a (SPEC-02:97)'); without the 2-of-2-on-a rule=None (isolated if None); JCS(a)<JCS(b)=True"
+ }
+]

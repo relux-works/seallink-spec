@@ -1,0 +1,71 @@
+### prims_golden_check.py
+golden checks ok=35 bad=0
+exit=0
+### check_chainview_physics.py
+NON-EXEMPT snapshots with >=1 stated-invariant violation: 5
+exit=0
+### checker_selftest.py
+RESULT: NOT-CONFIRMED checker detects all 16 injected defects (one per invariant I1-I15) and the baseline is clean
+exit=1
+### lead_request_scan.py
+(b) non-exempt snapshots with a confirmed tx whose known outputs exceed ALL listed inputs (every prevout amount materialized): 124
+exit=0
+### size_compactness_check.py
+size_bytes=98728486  limit_96MiB=100663296  under_limit=True  MiB=94.1548
+exit=0
+### tier2_raw_check.py
+tier2 cases: {'neg': 128, 'updates': 147, 'pos': 41}
+positive pages failing any raw check: 0
+exit=0
+### witness_template_coverage.py
+exit=0
+### absent_from_utxo_scan.py
+exit=0
+### health_fields_scan.py
+exit=0
+### log_root_scoping_coverage.py
+exit=0
+### fix06_same_block_0x0b_scan.py
+exit=0
+### regress_m15_consensus_name_txs.py
+RESULT: NOT-CONFIRMED 0 positive/UNCERTAIN fixtures hold name txs violating (a)-(e); draft.23 M-15 family repaired (14 family cases re-checked)
+exit=1
+### regress_d23_h5_sighash_vs_witness.py
+RESULT: NOT-CONFIRMED H-5 fixed: witnesses now carry 0x81/0x02, RUNNERS.md:130 requires consistency, 0 of 3973 lineage/witness comparisons disagree
+exit=1
+### regress_d23_l11_flags.py
+RESULT: NOT-CONFIRMED L-11 fixed: all 5 defective negatives are now explicitly flagged
+exit=1
+### regress_d23_m2_parse_mode.py
+RESULT: NOT-CONFIRMED M-2 fixed: RUNNERS.md §5.2 now assigns SealLink-authoring mode to positive[]/negative[] and consensus raw mode to consensus_raw_positive[], so the byte-identical pair is derivable
+exit=1
+### regress_d23_l12_l13_scope_notes.py
+RESULT: NOT-CONFIRMED L-12/L-13 addressed by scope notes in RUNNERS.md:191/:134 (residual positive materialization gaps reported as D-07)
+exit=1
+### poc_d01_slnk_value_sat_missing_nonisolating.py
+RESULT: CONFIRMED 3 non-exempt d17-logic-log-cp-* negatives omit value_sat on both the tested and the prerequisite 0x14 output (RUNNERS.md:129 MUST); a strict outer-envelope runner (SPEC-02 §5.2 'strictly value_sat == 0', checked FIRST) reaches the expected CHAIN_FRAME_INVALID without testing the named condition; 0 positive SLNK outputs omit value_sat
+exit=0
+### poc_d02_tier2_forged_header_vector_nondiscriminating.py
+RESULT: CONFIRMED d24-fix10-b05 is refused even by the F-05-vulnerable predicate (its forged header does not commit to the presented proof), while an F-05-shaped forgery is admitted by that predicate; 0 of 128 tier2 negatives discriminate the D24-FIX-10 header binding
+exit=0
+### poc_d03_fix06_same_block_0x0b_no_vector.py
+RESULT: CONFIRMED draft.24 flipped the 0x0b back-date guard to strict '<' (same-block never convicts) but 0 of 102 log_fraud vectors place a 0x0b at h_intro / a candidate height, so the draft.23 '<=' rule passes every vector unchanged
+exit=0
+### poc_d04_fix07_log_root_scoping_vacuous.py
+RESULT: CONFIRMED all 4 D24-FIX-07 scoping vectors give the same outcome with or without log_root_height scoping (only draft.23 cold d23-fix07b discriminates; TEA/warm propagation untested), and F-11's 'earliest h_seg' rule exists only in CHANGELOG/vector note, contradicting the streaming h_seg text, with no vector in the divergent window
+exit=0
+### poc_d05_absent_from_utxo_simple_seal_no_vector.py
+RESULT: CONFIRMED absent_from_utxo=true appears in only 4 fixtures (status/roster/recovery seals, log head vout 1); 0 vectors exercise the simple-seal -> SEAL_SPENT (closing) mapping or the active-slot -> halted mapping, so a verifier ignoring the flag passes the suite
+exit=0
+### poc_d06_shadow_branch_vout2_unbound_witness.py
+RESULT: CONFIRMED the tested vout-2 shadow spend in d13-blk2 fails Witness Profile W (unbound pubkey) while the isolated sibling's vout-2 spend is W-valid; with W-before-spine ordering (RUNNERS.md:180) a conforming verifier returns CHAIN_TX_CONSTRUCTION, not CHAIN_FRAME_INVALID
+exit=0
+### poc_d07_positive_lineage_slnk_not_materialized.py
+RESULT: CONFIRMED 2 positive fixture(s) carry lineage SLNK frames absent from the materialized tx outputs: ['d10-f3-name-history-opreturns-single-advisory-0x20-admit', 'd14-b09-frame-bad-forward-only-before-h-admit']
+exit=0
+### poc_d08_positive_unbound_witnesses.py
+RESULT: CONFIRMED 5 positive fixtures hold confirmed inputs whose witness cannot spend the prevout (incl. the 0x12 W-anchor of d7-6a): ['d10-l1-migration-benign-prose-filename-stage-admit', 'd17-mut-name-at-height-before-unknown-admit', 'd19-mc3-pending-reb-b2-unavail-post-cancel-admit', 'd19-mc3-v13-b2-spk-change-at-exact-h13-rejected', 'd7-6a-branch-key-spec-native-p2wsh-2of3-admit']
+exit=0
+### poc_d09_exemption_flag_without_invariant_violation.py
+RESULT: CONFIRMED 3 of 26 exempt fixtures violate none of the 9 listed invariants; d23-fix07f-f08 (missing optional block_time, defined by SPEC-04 §3.4) violates no invariant at all yet carries allow_malformed_chain
+exit=0

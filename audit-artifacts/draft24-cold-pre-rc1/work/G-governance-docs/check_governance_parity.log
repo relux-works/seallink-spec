@@ -1,0 +1,9 @@
+P1 identical-at-promotion: SPEC-00:121 ['canonical_ndjson_sha256', 'live_traces_sha256', 'normative_content_sha256', 'total_cases', 'vectors_tree_sha256'] | CONFORMANCE:70 ['canonical_ndjson_sha256', 'live_traces_sha256', 'normative_content_sha256', 'total_cases', 'vectors_tree_sha256'] | only-CONF [] only-SPEC []
+P2 rc(N+1) trigger: SPEC ['normative_content_sha256', 'vectors_tree_sha256'] 'MUST cut a new release candidate'=True | CONF ['normative_content_sha256', 'vectors_tree_sha256'] 'MUST** increment'=True
+P3 errata: SPEC 'all hashes'=True digests=[] | CONF digests=['normative_content_sha256', 'vectors_tree_sha256', 'canonical_ndjson_sha256'] live-regtest=True
+P4 dual-impl: SPEC-00:119 JSON-stack disjointness required=True | CONFORMANCE:64 =True
+P5 chain-tested: SPEC-00:120 {'regtest': True, 'mainnet': True, 'fee-competition': True, 'all traces on mainnet': True} | CONFORMANCE:69 {'regtest': True, 'mainnet': True, 'fee-competition': True, 'all traces on mainnet': True}
+P6 spec/SPEC-00-architecture.md:114: names ['spec/', 'profiles/', 'registry/', 'schemas/', 'conformance/schemas/', 'CONFORMANCE.md', 'OPEN-QUESTIONS.md', 'vectors/RUNNERS.md']; omits []
+P6 decisions/README.md:9: names ['spec/', 'profiles/', 'registry/', 'schemas/', 'conformance/schemas/', 'CONFORMANCE.md', 'OPEN-QUESTIONS.md', 'vectors/RUNNERS.md']; omits []
+P6 decisions/ADR-*.md boilerplate (38 files, variant 1/1): names ['spec/', 'profiles/', 'registry/', 'schemas/', 'conformance/schemas/', 'CONFORMANCE.md', 'OPEN-QUESTIONS.md', 'vectors/RUNNERS.md']; omits []
+RESULT: NOT-CONFIRMED SPEC-00 §5.1 and CONFORMANCE §4 restate identical rules; precedence clauses cover the corpus

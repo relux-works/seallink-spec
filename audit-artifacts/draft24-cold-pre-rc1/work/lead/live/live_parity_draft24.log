@@ -1,0 +1,70 @@
+{
+ "release": {
+  "immutable": true,
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-07T20:33:57Z",
+  "assets": [
+   {
+    "name": "seallink-spec-v1.0.0-draft.24.html",
+    "size": 2303421,
+    "digest": "sha256:c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+    "download_sha256": "c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.24.html.sha256",
+    "size": 101,
+    "digest": "sha256:d3318491b4cebe2ecb7ed23fe68bfcb208e6a246ab6ca1dbe38f10cd3a1ebed1",
+    "download_sha256": "d3318491b4cebe2ecb7ed23fe68bfcb208e6a246ab6ca1dbe38f10cd3a1ebed1",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.24.md",
+    "size": 1688321,
+    "digest": "sha256:3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+    "download_sha256": "3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.24.md.sha256",
+    "size": 99,
+    "digest": "sha256:3cecb225ba27c0d776e74cf1e4803505a975d1d16cd3b6a960f8d24aefcef912",
+    "download_sha256": "3cecb225ba27c0d776e74cf1e4803505a975d1d16cd3b6a960f8d24aefcef912",
+    "download_matches_api_digest": true
+   }
+  ],
+  "local_build_md_sha256": "3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+  "local_build_md_bytes": 1688321
+ }
+}
+v1.0.0-draft.1     md:404 parity=False | html:404 parity=None | release=True immutable=False
+v1.0.0-draft.2     md:200 parity=True | html:200 parity=None | release=True immutable=False
+v1.0.0-draft.3     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.4     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.5     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.6     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.7     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.8     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.9     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.10    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.11    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.12    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.13    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.14    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.15    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.16    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.17    md:200 parity=None | html:200 parity=None | release=False immutable=None
+v1.0.0-draft.18    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.19    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.20    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.21    md:200 parity=True | html:200 parity=True | release=True immutable=True
+v1.0.0-draft.22    md:200 parity=True | html:200 parity=True | release=True immutable=True
+v1.0.0-draft.23    md:200 parity=True | html:200 parity=True | release=True immutable=True
+schemas: 17 / 17 | registry: 10 / 10 | decisions ADR pages: 38
+injection hits: []
+UA: [('curl(default)', 200), ('Chrome/131', 200), ('python-requests/2.32.3', 200), ('Go-http-client/1.1', 200), ('reqwest/0.12', 200), ('Python-urllib (stdlib, platform-layer note)', 403)]
+requests: 155
+PROBLEM: archive v1.0.0-draft.1 .md: live 404 e3835139a24b != release 4017e9af71f4
+RESULT: CONFIRMED 1 live parity/availability problems
+exit=0

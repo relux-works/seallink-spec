@@ -1,0 +1,99 @@
+{
+ "S1": [
+  [
+   "CHANGELOG.md",
+   12,
+   "`- **Status:** \\`draft\\`` to `- **Status:** \\`decided\\`` "
+  ],
+  [
+   "CHANGELOG.md",
+   126,
+   "`/\\` link sanitizer, `/conformance/schemas/*"
+  ],
+  [
+   "decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md",
+   5,
+   "`/\\` link sanitizer, `/conformance/schemas/*"
+  ],
+  [
+   "decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md",
+   35,
+   "`/\\` in link sanitization, serves `/conforma"
+  ]
+ ],
+ "S2": [],
+ "S3": [
+  [
+   "CHANGELOG.md",
+   169,
+   "9162 `checkpoints_peaks[]` $O(\\log N)$ `0x14` Handover, `D18"
+  ],
+  [
+   "CHANGELOG.md",
+   169,
+   "o `LogHeadEntry`, enabling $O(\\log N)$ append-only RFC 9162 "
+  ],
+  [
+   "CHANGELOG.md",
+   244,
+   "nifest/1` to one uniform $O(N \\cdot D)$ sparse masked salted"
+  ],
+  [
+   "CHANGELOG.md",
+   247,
+   "depth **`20`**, up to $2^{20} \\approx 1\\text{M}$ statements "
+  ],
+  [
+   "CHANGELOG.md",
+   247,
+   "20`**, up to $2^{20} \\approx 1\\text{M}$ statements \u2014 replaci"
+  ],
+  [
+   "CHANGELOG.md",
+   248,
+   "depth **`34`**, up to $2^{34} \\approx 17.1\\text{B}$ members "
+  ],
+  [
+   "CHANGELOG.md",
+   248,
+   "**, up to $2^{34} \\approx 17.1\\text{B}$ members \u2014 replacing "
+  ],
+  [
+   "decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md",
+   36,
+   ",000 tracked logs), $O(1) / O(\\log N)$ verification scaling "
+  ]
+ ],
+ "S4": [
+  [
+   "CHANGELOG.md",
+   367,
+   "|cap:"
+  ],
+  [
+   "archive/rule-inventory.md",
+   39,
+   "^(0|[1-9][0-9]{0,19})$"
+  ],
+  [
+   "conformance/traces-regtest/README.md",
+   25,
+   "version(0x01) || cand_id[32] || b2_reg_txid[32] || b2_reg_vout_le32[4] || delay_blocks_le32[4] || lo"
+  ],
+  [
+   "conformance/traces-regtest/README.md",
+   26,
+   "target:<tid>|*"
+  ],
+  [
+   "profiles/drafts/README.md",
+   11,
+   "presence: \"up\"|\"uv\""
+  ],
+  [
+   "profiles/drafts/README.md",
+   12,
+   "presence: \"up\"|\"uv\""
+  ]
+ ]
+}

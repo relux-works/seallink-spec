@@ -1,0 +1,16 @@
+== d24-fix04-mode4-perm-eol-p2a-spend-refuse REFUSE CHAIN_FRAME_INVALID | mode invalid_checkpoint_chain
+   cp_prev seq=1 terminal=True log=83e51280e6 ho_vout=None  commit_ok=True
+   cp_prev vout1 spk=51024e73 spent_by=70aad0a418
+   cp_next(raw) tx=70aad0a418 h=749920 ins=[('2d75eef93d', 1)] commit_ok=True spends_prev_vout=[1]
+== d24-fix04-mode4-seq1-illegal-vout1-admit ADMIT None | mode invalid_checkpoint_chain
+   cp_next(structured) tx=2d75eef93d h=749200 ins=[('c0ea59a0b7', 0)] commit_ok=True spends_prev_vout=[]
+== d24-fix04-mode4-ho-keyholder-replay-refuse REFUSE CHAIN_FRAME_INVALID | mode invalid_checkpoint_chain
+   cp_prev seq=1 terminal=True log=4b9bb70de3 ho_vout=1  commit_ok=True
+   cp_prev vout1 spk=00147ff63fe60bb7a5ac spent_by=a17a4a4cb9
+   cp_next(structured) tx=a17a4a4cb9 h=749820 ins=[('78d38a7ba4', 1)] commit_ok=True spends_prev_vout=[1]
+== d24-fix04-mode4-structured-ho-mismatch-admit ADMIT None | mode invalid_checkpoint_chain
+   cp_prev seq=1 terminal=True log=4b9bb70de3 ho_vout=1  commit_ok=True
+   cp_prev vout1 spk=00147ff63fe60bb7a5ac spent_by=a17a4a4cb9
+   cp_next(raw) tx=a17a4a4cb9 h=749820 ins=[('78d38a7ba4', 1)] commit_ok=True spends_prev_vout=[1]
+== d24-fix04-fraud-path-tea-strict-stop-refuse REFUSE CHAIN_FRAME_INVALID | mode invalid_checkpoint_chain
+   cp_next(structured) tx=7ebe8c92bd h=749830 ins=[('a17a4a4cb9', 1)] commit_ok=True spends_prev_vout=[]

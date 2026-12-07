@@ -1,0 +1,11 @@
+SPEC-04:213 anti-bricking guarantee: True | SPEC-04:247 hot-key guarantee: True | SPEC-04:258 cap on every lineage walk: True | SPEC-02:38 harness override: True
+(a) d19-dec3b-hostile-b1-0x15-does-not-brick-0x0c-recovery-admit expected ('ADMIT_AUTONOMOUS', None), B_1 updates=3, other lineages max=2
+    max_history_steps=16384 -> ('ADMIT_AUTONOMOUS', None)
+    max_history_steps=3     -> ('ADMIT_AUTONOMOUS', None)
+    max_history_steps=2     -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+(b) d11-0x13-0x0c-intercept-phase3-wins-no-burn expected ('ADMIT_AUTONOMOUS', None) expect_active=id/alice-rec, h_13=749600, B_2 entries<=h_13=2, others={'id/alice-rec': 2, 'id/alice-v1': 3, 'id/reg-d11': 2}
+    +0 B_2 self-updates (B_2 entries<=h_13=2), max_history_steps=16384 -> ('ADMIT_AUTONOMOUS', None)
+    +2 B_2 self-updates (B_2 entries<=h_13=4), max_history_steps=16384 -> ('ADMIT_AUTONOMOUS', None)
+    +2 B_2 self-updates (B_2 entries<=h_13=4), max_history_steps=4     -> ('ADMIT_AUTONOMOUS', None)
+    +2 B_2 self-updates (B_2 entries<=h_13=4), max_history_steps=3     -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+RESULT: CONFIRMED a lineage pushed one entry past max_name_history_entries (B_1 itself, or an attacker-owned B_2 named by a hot-key 0x13) turns a promoting/intercepting 0x0c recovery into permanent ORIGIN_STATUS_INCOMPLETE

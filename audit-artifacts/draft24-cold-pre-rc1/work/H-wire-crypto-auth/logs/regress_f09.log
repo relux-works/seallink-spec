@@ -1,0 +1,25 @@
+FIXED [F09-1 tb.endpoint] http://169.254.169.254/latest/meta-data/: (False, 'WIRE_STRING')
+FIXED [F09-1 tb.endpoint] https://user:pass@127.0.0.1/: (False, 'WIRE_STRING')
+FIXED [F09-1 tb.endpoint] javascript:alert(1): (False, 'WIRE_STRING')
+FIXED [F09-2 card.transports] http://169.254.169.254/latest/meta-data/: (False, 'WIRE_STRING')
+FIXED [F09-2 card.transports] https://user:pass@127.0.0.1/: (False, 'WIRE_STRING')
+FIXED [F09-2 card.transports] javascript:alert(1): (False, 'WIRE_STRING')
+FIXED [F09-3 wss LocatorUri] wss://127.0.0.1/: False
+FIXED [F09-3 wss LocatorUri] wss://169.254.169.254/: False
+FIXED [F09-4 .localdomain] localhost.localdomain: False
+FIXED [F09-4 .localdomain] foo.localdomain: False
+FIXED [F09-5 IPv6] https://[100:0:0:1::1]/: False
+FIXED [F09-5 IPv6] https://[::1:7f00:1]/: False
+FIXED [F09-5 IPv6] https://[4000::1]/: False
+FIXED [F09-6 future schemes] ldaps://127.0.0.1/: False
+FIXED [F09-6 future schemes] ssh://127.0.0.1/: False
+FIXED [F09-6 future schemes] filesystem:https://evil.com/x: False
+FIXED [F09-6 future schemes] view-source:https://127.0.0.1/: False
+OPEN  [F09-7 fake ipfs CIDv1] ipfs://b22222222222222222222222222222222222222222222222222: True
+OPEN  [F09-7 fake ipfs CIDv1] ipfs://f0000000000000000000000000000000000000000000000000000000000000000: True
+OPEN  [F09-7 fake ipfs CIDv1] ipfs://baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: True
+OPEN  [sibling scheme-less endpoint (text-silent)] matrix:169.254.169.254:80: (True, 'ADMIT')
+OPEN  [sibling scheme-less endpoint (text-silent)] ssh:[::1]:22: (True, 'ADMIT')
+OPEN  [sibling scheme-less endpoint (text-silent)] xmpp:127.0.0.1: (True, 'ADMIT')
+OPEN  [sibling scheme-less endpoint (text-silent)] xmpp:localhost:5222: (True, 'ADMIT')
+17/24 probes refused on draft.24

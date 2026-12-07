@@ -1,0 +1,8 @@
+[EXPLOIT mode=false_true]  {'t1_self_funded': False, 't1_verdict': 'REFUSE:NAME_WRITER_UNVERIFIED', 't2_verdict': 'REFUSE:NAME_WRITER_UNVERIFIED', 't2_decoy_verdict': 'REFUSE:TICKET_PROOF_INVALID'}
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_13_adapter_name_new_hash20_splitbrain.py", line 379, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_13_adapter_name_new_hash20_splitbrain.py", line 348, in main
+    assert res_ft["t1_self_funded"] is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

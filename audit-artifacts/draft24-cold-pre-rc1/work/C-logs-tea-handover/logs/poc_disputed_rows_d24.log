@@ -1,0 +1,16 @@
+[2524] L0 head: log_root_height=749200 confirmed_height=749200 (root seq-1)
+[2524] L1 head: log_root_height=749220 confirmed_height=749220 pred=e5212dfc root=e5212dfc
+[2524] reference warm walk -> ok=True log_root_height=749200 (root-most persisted head's value wins; never compared)
+[2477] TEA: log_id==root_log_id=True seq=1 log_root_height=749980 but its own (root seq-1) tx height=749200
+[2516] persisted head: max_seq=2 checkpoint_state_id=43aaae94 txid=5e59d698 h=749200
+[2516] fraud.cp_prev : seq=2 state_id=15859cb7 txid=a1382a10 (prev_checkpoint_id=43aaae94 == seed sid)
+2524 tagged                                          -> ADMIT None
+2524 peer fix (L1.lrh=749200)                        -> ADMIT None
+2524 probe (L1.lrh=1, L0.lrh=9e6)                    -> ADMIT None
+2477 tagged                                          -> ADMIT None
+2477 peer fix (TEA.lrh=749200)                       -> ADMIT None
+2477 probe (TEA.lrh=1)                               -> ADMIT None
+2516 tagged                                          -> ADMIT None
+2516 peer fix (seed = real seq-2)                    -> ADMIT None
+2516 probe log_checkpoint(cp_prev,is_head=False)     -> REFUSE LOG_COMPROMISED
+RESULT: CONFIRMED  reference ADMITs only via unstated rules: no cross-check of persisted/TEA log_root_height, and no journal same-seq equivocation check inside verify_log_fraud (its own checkpoint path refuses LOG_COMPROMISED)

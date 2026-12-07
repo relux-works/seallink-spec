@@ -1,0 +1,5 @@
+SPEC-05:43 general MUST (new in d24): True True | SPEC-05:28 scope = verify_contract_assents + grant execution: True | per-assent order (1)-(7) contains it: False
+  assent row on a contract with overlapping party keys: ('d11-p01-verify-assent-active-b2-admit', 'ADMIT', None, True, False)
+  assent row on a contract with overlapping party keys: ('d12-h5-assent-mempool-role-rotation-without-rbh-refuse', 'REFUSE', 'CONTRACT_ASSENT_INVALID', True, False)
+  canonical NDJSON lines (diagnostic only): {'d11-p01-verify-assent-active-b2-admit': 1080, 'd12-h5-assent-mempool-role-rotation-without-rbh-refuse': 1245}
+RESULT: CONFIRMED - 2 unchanged assent rows (ADMIT, CONTRACT_ASSENT_INVALID) sit on a 1-key named+key-only self-contract that d24 SPEC-05:43 declares invalid; they derive only under the SPEC-05:28 scoping

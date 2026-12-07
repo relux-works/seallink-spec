@@ -1,0 +1,5 @@
+SPEC-04:86 signer-key disjointness: True | SPEC-04:104 Pass-1 signer-key disjointness: True | any SPEC-04 rule on overlapping link.grant policy keys: False
+published fixture (signers g1 | g2)                         -> ('ADMIT', None)
+control: guardian-2 policy 1-of-2 {g2, X(unused by slots)}   -> ('ADMIT', None)
+overlap: guardian-2 policy 1-of-2 {g1, g2}; signers still g1|g2 -> ('REFUSE', 'GUARDIAN_INACTIVE')
+RESULT: CONFIRMED reference refuses GUARDIAN_INACTIVE on overlapping guardian link.grant policy keys although the signer keys are disjoint; SPEC-04:86/:104 only require disjoint sigs[].pk -> text-derived ADMIT

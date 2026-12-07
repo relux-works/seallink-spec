@@ -1,0 +1,7 @@
+CHANGELOG D24-FIX-10 claims "earliest" h_seg: True | vector note: D24-FIX-07 (F-11): Across two custody breaks (749200 and 749220), h_seg locks to earliest break
+SPEC-02:153 streaming per-segment current_h_seg: True
+custody breaks (non-SIGHASH_ALL transfers) at: [749200, 749220]
+reference resolve_name, published frame (h_c=749250): err=None breaks=(h_c, post_break_h_seg)[(749250, 749220)]
+reference resolve_name, frame h_c=749210 in [749200,749220): err=None breaks=[]
+log_checkpoint verdict: published=('ADMIT', None), h_c=749210 variant=('ADMIT', None) (log_root_height=749000 < both breaks)
+RESULT: CONFIRMED reference applies per-segment latest h_seg (749220), contradicting the CHANGELOG/vector-note "earliest" claim; the f11 vector ADMITs under both readings, so the two-break rule is unpinned

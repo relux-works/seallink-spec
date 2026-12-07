@@ -1,0 +1,6 @@
+F1 GUIDE-01/guides references at lines [1387, 1388, 1390, 1416, 1417]; run_self_test spans 1204-1475: all inside self-test = True
+   verify_promoted_from calls in self-test: 4, all require_rc_manifest=False; subprocess calls in self-test: 0
+F2a self-test bumps its own GUIDE-01 copy: True
+F3 self-test promotion = verify_promoted_from(require_rc_manifest=False) only, no speclint / --self-check: True
+F2b --self-test with the repository GUIDE-01 Version = `0.0.1-stale`: exit=0 :: verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, M-25 numeric RC s
+RESULT: CONFIRMED -- the self-test's GUIDE-01 'bump verification' asserts a copy it bumped itself (passes with a stale real GUIDE-01), the production gate never reads guides/, and the self-test promotion runs only verify_promoted_from(require_rc_manifest=False)

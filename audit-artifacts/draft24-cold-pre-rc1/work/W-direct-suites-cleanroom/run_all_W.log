@@ -1,0 +1,19 @@
+wcl_selftest exit=0 
+derive_new_direct_rows exit=0 
+census_closed_fields exit=0 
+survey_path_like_ids exit=0 
+survey_closedness exit=0 
+survey_closedness_empirical exit=0 
+check_row_schema_d24 exit=0 
+check_prior_regressions_d24 exit=0 
+b_s4_inventory exit=0 
+b_validate_vectors exit=0 
+b_def_usage exit=0 
+b_nested_prose_parity exit=0 
+poc_type_drift exit=0 RESULT: NOT-CONFIRMED
+poc_opreturn_criticality_scope_value exit=0 RESULT: CONFIRMED RUNNERS.md:313 asserts critical_scope='critical_forward_only' but 5/5 vectors carry 'forward_only' (a token absent from the corpus); a literal runner emits ok:false on 5 canonical ok:true PASS rows
+poc_fido2_wire_refusal_code_source exit=0 RESULT: CONFIRMED RUNNERS.md:285 takes the code from <expected_refusal>, absent from 45/45 items (36 REFUSE rows; draft.23 said "WIRE_SIGNATURE"); 3 new rows fail at verifier initialization, for which the only stated mapping (RUNNERS.md:208) gives ORIGIN_UNVERIFIED, not the canonical WIRE_SIGNATURE
+poc_predicate_invalid_operand_match exit=0 RESULT: CONFIRMED registry match_rule (:11) and SPEC-01:177 both evaluate {eq:100} on arg 100 to TRUE; the vector expects FAIL, reachable only via an unstated operand pre-validation (RUNNERS.md:326)
+poc_sigset_module_gating exit=0 RESULT: CONFIRMED RUNNERS.md:282 gives no module rule for negative_signaturesets; 3/3 webauthn-fido2-tagged entries refuse ACTION_UNSUPPORTED core-only vs canonical WIRE_SIGNATURE
+poc_new_closed_field_coverage exit=0 RESULT: CONFIRMED no refusing vector for (a) last_tx_index continuation (only 1 ADMIT), (b) dot-segment release_floor keys (0 vectors), (c) TEA-path post-custody-break log_root_height freeze (0 refusing TEA cases with a custody break); (d) the new required members are never the only schema defect
+poc_runner_contract_parity_d24 exit=0 RESULT: CONFIRMED RUNNERS.md:105/:180 document ancestor_log_ids on LogHeadSeed / persisted log-head that the closed schemas reject (SPEC-05:189 has no such member); RUNNERS.md:107 omits 2 MigrationAppliedSeed members

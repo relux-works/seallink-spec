@@ -1,0 +1,75 @@
+====================================================================================================
+poc_01_mode4_handover_frameup.py
+  [d23                   ] H4-02(2) Handover keyholder frames honest L1: ADMIT None {'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'invalid_checkpoint_chain', 'fraud_proven': True, 'log_id': '3d10d87ac28a9dad875e94cb6e10f5333b8fe1a4ef9ad9f9c9bcaf5a7420d7fe'}
+  [d23                   ] H4-02(2) Historical L1 cp_1 after frame-up: REFUSE LOG_COMPROMISED
+  [d23                   ] H4-02(1) Neg ctrl permanent-EOL P2A spend: REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-02(3) Neg ctrl honest handover raw(L1): REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-02(3) Neg ctrl honest handover raw(L2): REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-02(3) Neg ctrl honest handover struct(L1): REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-02(3) Neg ctrl honest handover struct(L2): REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-02(2) Handover keyholder frames honest L1: REFUSE CHAIN_FRAME_INVALID {}
+  [d24                   ] H4-02(2) Historical L1 cp_1 after frame-up: ADMIT None
+  [d24                   ] H4-02(1) Neg ctrl permanent-EOL P2A spend: REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-02(3) Neg ctrl honest handover raw(L1): REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-02(3) Neg ctrl honest handover raw(L2): REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-02(3) Neg ctrl honest handover struct(L1): REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-02(3) Neg ctrl honest handover struct(L2): REFUSE CHAIN_FRAME_INVALID
+  [M6-F01-binding        ] H4-02(2) Handover keyholder frames honest L1: ADMIT None {'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'invalid_checkpoint_chain', 'fraud_proven': True, 'log_id': '3d10d87ac28a9dad875e94cb6e10f5333b8fe1a4ef9ad9f9c9bcaf5a7420d7fe'}
+  [M6-F01-binding        ] H4-02(2) Historical L1 cp_1 after frame-up: REFUSE LOG_COMPROMISED
+  [M6-F01-binding        ] H4-02(1) Neg ctrl permanent-EOL P2A spend: REFUSE CHAIN_FRAME_INVALID
+  [M6-F01-binding        ] H4-02(3) Neg ctrl honest handover raw(L1): REFUSE CHAIN_FRAME_INVALID
+  [M6-F01-binding        ] H4-02(3) Neg ctrl honest handover raw(L2): REFUSE CHAIN_FRAME_INVALID
+  [M6-F01-binding        ] H4-02(3) Neg ctrl honest handover struct(L1): REFUSE CHAIN_FRAME_INVALID
+  [M6-F01-binding        ] H4-02(3) Neg ctrl honest handover struct(L2): REFUSE CHAIN_FRAME_INVALID
+====================================================================================================
+poc_22_log_fraud_0x0b_smuggle_and_false_convict.py
+  [d23                   ] H4-03(1) live verify_issuer_role_at_height(h=749680): WIRE_SIGNATURE
+  [d23                   ] H4-03(1) verify_log_fraud (without rec_b_inclusion): REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-03(1) verify_log_fraud (with rec_b_inclusion):    REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-03(1) Neg ctrl unauthorized signer smuggling:     ADMIT None
+  [d23                   ] H4-03(2) Same-block 0x0b (inc_h==h_intro==749660): ADMIT None {'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'illegal_reversion', 'fraud_proven': True, 'log_id': '1065a23c4de27eaf3346d867f5f306453f11cfe5c84823a8650321615604061d'}
+  [d23                   ] H4-03(2) Neg ctrl (inc_h==h_intro+1==749661):      REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-03(1) live verify_issuer_role_at_height(h=749680): WIRE_SIGNATURE
+  [d24                   ] H4-03(1) verify_log_fraud (without rec_b_inclusion): REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-03(1) verify_log_fraud (with rec_b_inclusion):    ADMIT None
+  [d24                   ] H4-03(1) Neg ctrl unauthorized signer smuggling:     ADMIT None
+  [d24                   ] H4-03(2) Same-block 0x0b (inc_h==h_intro==749660): REFUSE CHAIN_FRAME_INVALID {}
+  [d24                   ] H4-03(2) Neg ctrl (inc_h==h_intro+1==749661):      REFUSE CHAIN_FRAME_INVALID
+  [M1-F22-same-block     ] H4-03(1) live verify_issuer_role_at_height(h=749680): WIRE_SIGNATURE
+  [M1-F22-same-block     ] H4-03(1) verify_log_fraud (without rec_b_inclusion): REFUSE CHAIN_FRAME_INVALID
+  [M1-F22-same-block     ] H4-03(1) verify_log_fraud (with rec_b_inclusion):    ADMIT None
+  [M1-F22-same-block     ] H4-03(1) Neg ctrl unauthorized signer smuggling:     ADMIT None
+  [M1-F22-same-block     ] H4-03(2) Same-block 0x0b (inc_h==h_intro==749660): ADMIT None {'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'illegal_reversion', 'fraud_proven': True, 'log_id': '1065a23c4de27eaf3346d867f5f306453f11cfe5c84823a8650321615604061d'}
+  [M1-F22-same-block     ] H4-03(2) Neg ctrl (inc_h==h_intro+1==749661):      REFUSE CHAIN_FRAME_INVALID
+  [M2-F22-K1-window      ] H4-03(1) live verify_issuer_role_at_height(h=749680): WIRE_SIGNATURE
+  [M2-F22-K1-window      ] H4-03(1) verify_log_fraud (without rec_b_inclusion): REFUSE CHAIN_FRAME_INVALID
+  [M2-F22-K1-window      ] H4-03(1) verify_log_fraud (with rec_b_inclusion):    REFUSE CHAIN_FRAME_INVALID
+  [M2-F22-K1-window      ] H4-03(1) Neg ctrl unauthorized signer smuggling:     ADMIT None
+  [M2-F22-K1-window      ] H4-03(2) Same-block 0x0b (inc_h==h_intro==749660): REFUSE CHAIN_FRAME_INVALID {}
+  [M2-F22-K1-window      ] H4-03(2) Neg ctrl (inc_h==h_intro+1==749661):      REFUSE CHAIN_FRAME_INVALID
+====================================================================================================
+poc_36_log_peaks_rewrite_and_seq_monotonicity.py
+  [d23                   ] H4-01 forged cp_5 (consistency_proof(3,4) valid, Python need_catchup): REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-01 honest cp_5 (SPEC-05:194 cons-only interop break):               REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-01 neg ctrl honest cp_5 (cons + inc proofs):                        ADMIT None
+  [d23                   ] H4-04 direct verify_log_checkpoint(cp_2, is_head=False, journal@seq4): REFUSE CHAIN_FRAME_INVALID
+  [d23                   ] H4-04 neg ctrl verify_log_checkpoint(cp_2, is_head=False, fresh j):    ADMIT None
+  [d23                   ] H4-04 internal verify_log_fraud(seq 2->3, journal@seq4):               ADMIT None
+  [d24                   ] H4-01 forged cp_5 (consistency_proof(3,4) valid, Python need_catchup): REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-01 honest cp_5 (SPEC-05:194 cons-only interop break):               REFUSE CHAIN_FRAME_INVALID
+  [d24                   ] H4-01 neg ctrl honest cp_5 (cons + inc proofs):                        ADMIT None
+  [d24                   ] H4-04 direct verify_log_checkpoint(cp_2, is_head=False, journal@seq4): ADMIT None
+  [d24                   ] H4-04 neg ctrl verify_log_checkpoint(cp_2, is_head=False, fresh j):    ADMIT None
+  [d24                   ] H4-04 internal verify_log_fraud(seq 2->3, journal@seq4):               ADMIT None
+  [M3-F36-peaks-rewrite  ] H4-01 forged cp_5 (consistency_proof(3,4) valid, Python need_catchup): ADMIT None
+  [M3-F36-peaks-rewrite  ] H4-01 honest cp_5 (SPEC-05:194 cons-only interop break):               ADMIT None
+  [M3-F36-peaks-rewrite  ] H4-01 neg ctrl honest cp_5 (cons + inc proofs):                        ADMIT None
+  [M3-F36-peaks-rewrite  ] H4-04 direct verify_log_checkpoint(cp_2, is_head=False, journal@seq4): ADMIT None
+  [M3-F36-peaks-rewrite  ] H4-04 neg ctrl verify_log_checkpoint(cp_2, is_head=False, fresh j):    ADMIT None
+  [M3-F36-peaks-rewrite  ] H4-04 internal verify_log_fraud(seq 2->3, journal@seq4):               ADMIT None
+  [M4-F36-is_head-gating ] H4-01 forged cp_5 (consistency_proof(3,4) valid, Python need_catchup): REFUSE CHAIN_FRAME_INVALID
+  [M4-F36-is_head-gating ] H4-01 honest cp_5 (SPEC-05:194 cons-only interop break):               REFUSE CHAIN_FRAME_INVALID
+  [M4-F36-is_head-gating ] H4-01 neg ctrl honest cp_5 (cons + inc proofs):                        ADMIT None
+  [M4-F36-is_head-gating ] H4-04 direct verify_log_checkpoint(cp_2, is_head=False, journal@seq4): REFUSE CHAIN_FRAME_INVALID
+  [M4-F36-is_head-gating ] H4-04 neg ctrl verify_log_checkpoint(cp_2, is_head=False, fresh j):    ADMIT None
+  [M4-F36-is_head-gating ] H4-04 internal verify_log_fraud(seq 2->3, journal@seq4):               ADMIT None

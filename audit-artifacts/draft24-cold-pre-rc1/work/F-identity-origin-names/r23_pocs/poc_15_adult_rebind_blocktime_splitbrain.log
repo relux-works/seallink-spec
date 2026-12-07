@@ -1,0 +1,10 @@
+NEG_CTRL Verifier A (with block_time@749550,749570): err=None, active=id/b3, cap=autonomous
+Verifier B ChainView schema errors: 0 (block_times[749544]=1799726400 >= maj_unix=1799700000)
+EXPLOIT Verifier B (omits optional block_time@749550,749570): err=None, active=id/b3, cap=autonomous
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_15_adult_rebind_blocktime_splitbrain.py", line 404, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_15_adult_rebind_blocktime_splitbrain.py", line 397, in main
+    assert err_b is None and st_b["binding"]["name"] == "id/b2" and st_b["capacity"] == "autonomous"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

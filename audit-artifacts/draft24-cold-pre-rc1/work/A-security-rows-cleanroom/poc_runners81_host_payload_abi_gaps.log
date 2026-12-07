@@ -1,0 +1,16 @@
+RUNNERS:81 runners: ['invocation', 'bearer_session', 'two_phase_commit', 'commit_edge', 'sibling_rows_replay', 'session_lifecycle']
+  cannot carry: ('bearer_session', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('commit_edge', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('sibling_rows_replay', 'mail/send', 'raw_body_hex', True)
+  cannot carry: ('sibling_rows_replay', 'agent/brief', 'raw_brief_hex', True)
+  cannot carry: ('sibling_rows_replay', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('session_lifecycle', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('multi_step_journal', 'agent/guardian-message', 'raw_message_hex', False)
+  cannot carry: ('restart_recovery', 'mail/send', 'raw_body_hex', False)
+  cannot carry: ('restart_recovery', 'agent/brief', 'raw_brief_hex', False)
+  cannot carry: ('single_use_anti_dos', 'agent/tool', 'raw_input_hex', False)
+  cannot carry: ('single_use_anti_dos', 'mail/send', 'raw_body_hex', False)
+  cannot carry: ('single_use_anti_dos', 'agent/brief', 'raw_brief_hex', False)
+  cannot carry: ('single_use_anti_dos', 'agent/guardian-message', 'raw_message_hex', False)
+vectors exercising an inexpressible runner x action pair: []
+RESULT: CONFIRMED - 13 runner x action host-payload bindings cannot be expressed in the closed ABI; unlisted invoking runners ['multi_step_journal', 'restart_recovery', 'single_use_anti_dos']; 0 canonical rows depend on them

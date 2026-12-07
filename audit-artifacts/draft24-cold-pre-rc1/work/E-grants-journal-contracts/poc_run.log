@@ -1,0 +1,306 @@
+== poc_spec06_quota_binding_stale.py exit=0 expected=0 OK
+   RESULT: CONFIRMED SPEC-06:69 still binds checkpoint->0 starts and gives halt no duration carve-out, contradicting registry/constraints.json + PROFILE-agent-v1:106; canonical row 3189 ADMITs only under the registry reading (SPEC-06 literal: step halt-omitted-wall QUOTA_EXCEEDED); its checkpoint step is non-discriminating; mutated copy: reference QUOTA_EXCEEDED where SPEC-06 admits
+== poc_session_quota_multicap_bypass.py exit=0 expected=0 OK
+   RESULT: CONFIRMED multi-capability session.quotas bypass persists: session quota (resource == target, max 1) is never debited when the bearer use matches the quota-free capability; 3 ADMITs, 0 session-use entries; SPEC-06:195 requires the debit; the published F-31 vector is single-capability and cannot detect it
+== poc_halt_zero_debit_flood.py exit=0 expected=0 OK
+   RESULT: CONFIRMED after the mandatory starts quota is exhausted (checkpoint correctly refused), 40/40 zero-debit halts are admitted, each appending a reservation entry: the 'zero-debit journal flooding' claimed closed by D24-FIX-12/F-42 remains reachable through op=halt
+== poc_zero_ceiling_halt_refused.py exit=0 expected=0 OK
+   RESULT: CONFIRMED a 0-amount halt reservation against a 0 ceiling is refused QUOTA_EXCEEDED by an unstated `ceiling == 0` rule; the text (used + 0 <= 0) and PROFILE-agent-v1:106 ('never bricked') admit it
+== poc_migration_watermark_key_arity.py exit=0 expected=0 OK
+   RESULT: CONFIRMED migration watermark key is 6-component in SPEC-06:212/SPEC-07:43/schema/reference but 4-component in RUNNERS:181/:267 (RUNNERS:107 seed fields omit registrations); re-registration copy: reference ADMIT, 4-component reading SERVICE_MIGRATION_INVALID; the reference also applies registration-less seeds as an unstated wildcard
+== poc_continuity_witness_ahead_code.py exit=0 expected=0 OK
+   RESULT: CONFIRMED entrypoint Step 5 (check_continuity) returns JOURNAL_LOST for an external CAS witness ahead of the store, SPEC-06 §6(4)(6) requires JOURNAL_FENCED (the append path already returns FENCED); no vector covers the entrypoint case
+== poc_f27_named_recipient_gate_unpinned.py exit=0 expected=0 OK
+   RESULT: CONFIRMED with the F-27 gate neutralized the forged-grant request persists a SEAL_SPENT closure (CAS advance) before grant authentication, yet every published vector (incl. the only spent-auth-seal invocation row) still passes: no vector pins the Step 5.5 zero-pre-auth-write rule claimed by D24-FIX-12
+== poc_f24_contract_hardening_unpinned.py exit=0 expected=0 OK
+   RESULT: CONFIRMED neutralizing the D24-FIX-11 verdict moderator-disjointness (V1), live-rotated-key termination (V2) or ward-guardian arbiter exclusion (V3) leaves every published verdict/termination case passing, while the red-team probe shows the V1/V2 behaviour flips: no vector pins these SPEC-05:71/:85 MUSTs
+== check_d24fix01_raw_payload.py exit=0 expected=0 OK
+   RESULT: CONFIRMED D24-FIX-01 holds: 29/29 positive digest-bound units carry matching raw evidence; omission refuses INVOKE_CONSTRAINT_FAILED on agent/tool, agent/brief and mail/send
+== prior-d23 poc_preauth_vectors_nondiscriminating.py exit=0
+   RESULT: CONFIRMED 1/8 D23-FIX-06-claimed entrypoints have no discriminating zero-write vector: ['verify_termination'] (their new vectors carry signatures that fail Step 9b.4 self-consistency, so the refusal precedes every journal-touching stage)
+== prior-d23 poc_session_close_clock_unvectored.py exit=0
+   RESULT: CONFIRMED no vector for ['close_exempt']; the only close steps are in-window with exp <= now+3600 (5), so the D23-FIX-08/09 close-clock rules are unpinned by the canonical NDJSON
+== prior-d23 poc_r22_quota_rules_coverage.py exit=0
+   RESULT: CONFIRMED (2) no blk:/sec: bucket_id seeded or asserted; (3) 1 direct delegating-root invocation(s), all refused at R8.5
+== redteam poc_06_r85_quota_and_contract_pool_bypass.py exit=0
+   [a] R8.5 window-mismatch bypass (root term:2, pool blocks:100:4): admitted=0 [('root-1', 'REFUSE', 'GRANT_CHILD_WIDER'), ('root-2', 'REFUSE', 'GRANT_CHILD_WIDER'), ('root-3-over', 'REFUSE', 'GRANT_CHILD_WIDER'), ('c1-1', 'REFUSE', 'GRANT_CHILD_WIDER'), ('c1-2', 'REFUSE', 'GRANT_CHILD_WIDER'), ('c1-3-over', 'REFUSE', 'GRANT_CHILD_WIDER'), ('c2-1', 'REFUSE', 'GRANT_CHILD_WIDER'), ('c2-2', 'REFUSE', 
+   [a-neg1] Same-window pool=4 > root=2: REFUSE GRANT_CHILD_WIDER
+   [a-neg2] Same-window pool=2 == root=2 (cap_eff=0): REFUSE QUOTA_EXCEEDED
+   [b] Contract machine_terms max=2 bypass (2 rows x 2, scales to 4,096): admitted=0 [('c1-1', 'REFUSE', 'CONTRACT_TERMS_MISMATCH'), ('c1-2', 'REFUSE', 'CONTRACT_TERMS_MISMATCH'), ('c1-3-over', 'REFUSE', 'CONTRACT_TERMS_MISMATCH'), ('c2-1', 'REFUSE', 'CONTRACT_TERMS_MISMATCH'), ('c2-2', 'REFUSE', 'CONTRACT_TERMS_MISMATCH'), ('c2-3-over', 'REFUSE', 'CONTRACT_TERMS_MISMATCH')]
+   [b-neg] Direct root mail/send term:4 under max=2 contract: REFUSE CONTRACT_TERMS_MISMATCH
+   [c] Child-introduced new quota blocks:50 (contradicts SPEC-06:69,113): ADMIT None
+   [c-neg] Child widens existing template quota term:2 > term:1: REFUSE GRANT_CHILD_WIDER
+   [d] R8.6 seal.vout=0xFFFFFFFF (linkage vout=2^32 overflow): False
+   [d-neg1] R8.6 stop_first=0xFFFFFFFF, count=2 (defended at L3410): False
+   [d-neg2] R8.6 row colliding with seal.vout+1 linkage output: False
+   [e] Class II child adding contract_id when parent omits it: REFUSE GRANT_CHILD_WIDER
+   PASS: poc_06_r85_quota_and_contract_pool_bypass
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L504: assert admitted_a == ["root-1", "root-2", "c1-1", "c1-2", "c2-1", "c2-2"], f"Expected 6 ADMIT, got {res_a}"
+     L505: assert [rc for lbl, vd, rc in res_a if lbl.endswith("-over")] == ["QUOTA_EXCEEDED"] * 3
+     L563: assert admitted_b == ["c1-1", "c1-2", "c2-1", "c2-2"], f"Expected 4 ADMIT, got {res_b}"
+     L564: assert [rc for lbl, vd, rc in res_b if lbl.endswith("-over")] == ["QUOTA_EXCEEDED"] * 2
+     L632: assert r86_seal_ovf is True
+== redteam poc_07_clause_quota_overwrite_and_wire_gates.py exit=0
+   PASS: poc_07_clause_quota_overwrite_and_wire_gates
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L96: assert err_dup is None, f"Expected duplicate quota [5,100] overwrite to admit max=50, got {err_dup}"
+     L161: assert err_op_none is None, f"Expected disallowed where op to bypass leaf_gp=None, got {err_op_none}"
+     L177: assert err_op_leaf is None, f"Expected disallowed where op prefix to admit narrowed leaf eq, got {err_op_leaf}"
+     L202: assert err_win is None, f"Expected inverted window ({nb} >= {na}) to bypass machine_terms, got {err_win}"
+     L202: assert err_win is None, f"Expected inverted window ({nb} >= {na}) to bypass machine_terms, got {err_win}"
+     L299: assert ok, f"Expected core-only Step 7b bypass on {label}, got {(ok, res)}"
+     L299: assert ok, f"Expected core-only Step 7b bypass on {label}, got {(ok, res)}"
+     L299: assert ok, f"Expected core-only Step 7b bypass on {label}, got {(ok, res)}"
+     L299: assert ok, f"Expected core-only Step 7b bypass on {label}, got {(ok, res)}"
+     L299: assert ok, f"Expected core-only Step 7b bypass on {label}, got {(ok, res)}"
+     L299: assert ok, f"Expected core-only Step 7b bypass on {label}, got {(ok, res)}"
+     L336: assert v_all.verify_wire_bytes(sl.jcs_encode(st_mig))[0] is True
+     L341: assert v_core.verify_wire_bytes(         b'{"key":"bio","value":{"presence":"up"}}', allow_untyped=True     ) == (False, "ACTION_UNSUPPORTED")
+     L344: assert v_core.verify_wire_bytes(         b'{"custom":{"presence":"up"}}', allow_untyped=True     ) == (False, "ACTION_UNSUPPORTED")
+     L369: assert v_core.verify_wire_bytes(sl.jcs_encode(ac_mismatch))[0] is True
+     L386: assert v_core.verify_wire_bytes(sl.jcs_encode(au_mismatch))[0] is True
+     L430: assert v_core.verify_wire_bytes(sl.jcs_encode(sl.sign_envelope(cred_p, [sk1])))[0] is True
+     L432: assert v_core.verify_wire_bytes(sl.jcs_encode(sl.sign_envelope(cred_badkey, [sk1])))[0] is True
+     L443: assert (             sv.validate_against_schema(                 "schemas/common.schema.json#/$defs/ClaimObject", {"key": "k", "value": bad_val}             )  
+     L443: assert (             sv.validate_against_schema(                 "schemas/common.schema.json#/$defs/ClaimObject", {"key": "k", "value": bad_val}             )  
+     L443: assert (             sv.validate_against_schema(                 "schemas/common.schema.json#/$defs/ClaimObject", {"key": "k", "value": bad_val}             )  
+     L443: assert (             sv.validate_against_schema(                 "schemas/common.schema.json#/$defs/ClaimObject", {"key": "k", "value": bad_val}             )  
+     L485: assert v_core.verify_wire_bytes(sl.jcs_encode(assent_guard_ward))[0] is True
+== redteam poc_24_contract_self_party_arbiter_and_termination.py exit=0
+   H4-06(1) 1-key self-contract verify_contract_assents:       REFUSE CONTRACT_TERMS_MISMATCH
+   H4-06(1) 1-key self-contract admit_and_reserve(agent/sess): REFUSE CONTRACT_TERMS_MISMATCH
+   H4-06(1) Neg ctrl both-key-only verify_contract_assents:    REFUSE CONTRACT_TERMS_MISMATCH
+   H4-06(1) Neg ctrl both-key-only admit_and_reserve:          REFUSE CONTRACT_TERMS_MISMATCH
+   H4-06(2) Ward guardian directly as arbiter_signing_policy:  REFUSE ORIGIN_UNVERIFIED
+   H4-06(2) Neg ctrl non-ward party key as arbiter:            REFUSE ORIGIN_UNVERIFIED
+   H4-06(3) verify_verdict party-as-moderator:                 REFUSE WIRE_SIGNATURE
+   H4-06(3) Contrast verify_termination party-as-moderator:    REFUSE WIRE_SIGNATURE
+   H4-06(3) Neg ctrl verify_verdict tampered rules_sha256:     REFUSE CONTRACT_TERMS_MISMATCH
+   NEW-S4-03 verify_termination after rotation (RETIRED K_old): REFUSE WIRE_SIGNATURE
+   NEW-S4-03 verify_termination after rotation (LIVE K_new):    ADMIT None
+   NEW-S4-03 Neg ctrl 0x0b direct named party:                  REFUSE CRED_ISSUER_CLOSED
+   NEW-S4-03 Key-only shadowing bypasses 0x0b:                  REFUSE CONTRACT_TERMS_MISMATCH
+   PASS: poc_24_contract_self_party_arbiter_and_termination
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L243: assert r_ca_self.verdict == "ADMIT", r_ca_self
+     L244: assert r_admit_self.verdict == "ADMIT", r_admit_self
+     L347: assert r_wa.verdict == "ADMIT", r_wa
+     L356: assert r_nw_arb.verdict == "REFUSE" and r_nw_arb.refusal_code == "WIRE_SIGNATURE", r_nw_arb
+     L427: assert r_verd_party_mod.verdict == "ADMIT", r_verd_party_mod
+     L494: assert r9_old.verdict == "ADMIT", r9_old
+     L495: assert r9_new.verdict == "REFUSE" and r9_new.refusal_code == "WIRE_SIGNATURE", r9_new
+     L545: assert r9_brk_shadow.verdict == "ADMIT", r9_brk_shadow
+== redteam poc_26_gatekeeper_gossip_traversal_and_dups.py exit=0
+   H4-08(1) standard L0_term + L1 gossip (VETO DROPPED):  REFUSE ARTIFACT_POLICY_DENIED
+   H4-08(1) hardened L0_term + L1 gossip (VETO DROPPED):  REFUSE ARTIFACT_POLICY_DENIED
+   H4-08(1) Neg ctrl hardened L0_term + L0 gossip:        REFUSE ARTIFACT_POLICY_DENIED
+   H4-08(1) Neg ctrl standard omitted N1 + L1 gossip:     REFUSE ARTIFACT_POLICY_DENIED
+   H4-08(2) .. traversal (sandbox/../kernel, seq=1 vs floor=100): REFUSE WIRE_MEMBER
+   H4-08(2) Neg ctrl direct org.example/kernel (sub-issuer):      REFUSE ARTIFACT_POLICY_DENIED
+   H4-08(2) Neg ctrl direct org.example/kernel (floor=100):       REFUSE ARTIFACT_POLICY_DENIED
+   H4-08(3) Neg ctrl single pinned log_id on eternal release:     REFUSE WIRE_MEMBER
+   H4-08(3) Duplicate (pinned log + unpinned eternal) downgrade:  REFUSE WIRE_MEMBER
+   H4-08(3) Config-order flip [strict, loose]:                    REFUSE ARTIFACT_POLICY_DENIED
+   H4-08(3) Config-order flip [loose, strict]:                    REFUSE ARTIFACT_POLICY_DENIED
+   PASS: poc_26_gatekeeper_gossip_traversal_and_dups
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L330: assert r_g_l0_std.verdict == "ADMIT", r_g_l0_std
+     L331: assert r_g_l0_hard.verdict == "ADMIT", r_g_l0_hard
+     L406: assert r_trav.verdict == "ADMIT", r_trav
+     L440: assert r_pin_neg.verdict == "REFUSE" and r_pin_neg.refusal_code == "ARTIFACT_POLICY_DENIED", r_pin_neg
+     L441: assert r_dup_et.verdict == "ADMIT", r_dup_et
+     L532: assert r_ord_b.verdict == "ADMIT", r_ord_b
+== redteam poc_25_rawfix.py exit=0
+   H4-07(1a) Ctrl depth-2 child (+2h <= 72h):           ADMIT None
+   H4-07(1a) Ctrl depth-1 root (+1h):                   ADMIT None
+   H4-07(1a) Bricked depth-2 child (+80h > 72h):        ADMIT None
+   H4-07(1b) Bypass (child<h_c<root) depth-1 root:      REFUSE CRED_ISSUER_CLOSED
+   H4-07(1b) Bypass (child<h_c<root) depth-2 child:     REFUSE CRED_ISSUER_CLOSED
+   H4-07(1b) False-denial (root<h_c<child) depth-1:     ADMIT None
+   H4-07(1b) False-denial (root<h_c<child) depth-2:     ADMIT None
+   H4-07(2) Framework without 0x07 (only grant 0x01):   ok=True err=None
+   H4-07(2) Neg ctrl framework WITH child 0x07:         ok=True err=None
+   PASS: poc_25_depth2_contract_anchor_and_framework
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L414: assert r_brick_d2.verdict == "REFUSE" and r_brick_d2.refusal_code == "CONTRACT_ASSENT_INVALID", r_brick_d2
+     L421: assert r_byp_d2.verdict == "ADMIT", r_byp_d2
+     L428: assert r_fden_d2.verdict == "REFUSE" and r_fden_d2.refusal_code == "CRED_ISSUER_CLOSED", r_fden_d2
+     L556: assert ok_fw_gap is False and err_fw_gap is not None and err_fw_gap.refusal_code == "CONTRACT_ASSENT_INVALID", (ok_fw_gap, err_fw_gap)
+== redteam poc_27_preauth_journal_cas_exhaustion.py exit=0
+   [a-admit] Forged grant + 3 spent sets.auth seals: [('REFUSE', 'SEAL_SPENT', 0, 0), ('REFUSE', 'SEAL_SPENT', 0, 0), ('REFUSE', 'SEAL_SPENT', 0, 0)]
+   [a-admit-neg] Forged grant + unspent auth seal: REFUSE WIRE_SIGNATURE pos=0 ew=0
+   [a-session-open] Forged grant + spent auth seal: REFUSE SEAL_SPENT pos=0 ew=0
+   [a-session-open-neg] Forged grant + unspent auth seal: REFUSE WIRE_SIGNATURE pos=0 ew=0
+   [b-batch] 1x 0x02 batch -> 3 non-customer grants (wrong executor) sharing 1 spent seal: [('REFUSE', 'GRANT_EXECUTOR_MISMATCH', 0, 0), ('REFUSE', 'GRANT_EXECUTOR_MISMATCH', 0, 0), ('REFUSE', 'GRANT_EXECUTOR_MISMATCH', 0, 0)]
+   [b-batch-neg] Identical batch with unspent seal: REFUSE GRANT_EXECUTOR_MISMATCH pos=0 ew=0
+   PASS: poc_27_preauth_journal_cas_exhaustion
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L287: assert results_a == [         ("REFUSE", "SEAL_SPENT", 1, 1),         ("REFUSE", "SEAL_SPENT", 2, 2),         ("REFUSE", "SEAL_SPENT", 3, 3),     ]
+     L361: assert j_so.pos == 1 and ew_so["pos"] == 1
+     L488: assert res_1b == [         ("REFUSE", "SEAL_SPENT", 1, 1),         ("REFUSE", "SEAL_SPENT", 2, 2),         ("REFUSE", "SEAL_SPENT", 3, 3),     ]
+     L493: assert len(j_1b.closures) == 3
+== redteam poc_28_batch_seal_resurrection_and_single_use.py exit=0
+   [a-1] G1 during mempool spend: REFUSE SEAL_SPENT closures=[('seal', None)]
+   [a-neg] G1 after eviction (same journal): REFUSE SEAL_SPENT
+   [a-exploit] Sibling G2 sharing SAME spent seal after eviction (same journal): REFUSE SEAL_SPENT
+   [a-ctrl] G2 when journal records subject_kind='seal' closure: REFUSE SEAL_SPENT
+   [b-py-1] single_use branch-1 mempool: REFUSE SEAL_SPENT closure={'subject_id': '97512877300d8a18e9d0e130e60a6ce605a359a0f0a4829c3b06614b414c61fb', 'subject_kind': 'grant'}
+   [b-py-defended] After eviction + confirmed branch-0 0x11 (Python grant closure): REFUSE GRANT_CLOSED
+   [b-neg] Fresh journal with confirmed branch-0 0x11: ADMIT None
+   [b-cleanroom-gap] Clean-room subject_kind='seal' closure skipped by SPEC-06:148 -> ADMIT None
+   PASS: poc_28_batch_seal_resurrection_and_single_use
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L288: assert sh_closures == [("grant", g1_id)], f"Expected ONLY grant:G1 closure (no seal closure), got {sh_closures}"
+     L309: assert r_g1_after.verdict == "REFUSE" and r_g1_after.refusal_code == "GRANT_CLOSED"
+     L329: assert r_g2_resurrect.verdict == "ADMIT" and r_g2_resurrect.refusal_code is None
+== redteam poc_29_fenced_journal_recovery_deadlock.py exit=0
+   [a-exploit-1] Crash after local recovery (store.pos=1, ew.pos=0) -> check_continuity=JOURNAL_FENCED, ew.pos=1
+   [a-exploit-2] append('boundary') to clear fence -> None (permanent deadlock!)
+   [a-neg] Crash after local nonce (store.pos=1, ew.pos=0) -> check_continuity=None, ew.pos=1
+   [b-1/2] boundary exemption & max cutoff: before=JOURNAL_FENCED, non_exempt=JOURNAL_FENCED, after=None, cutoff=(749995, 1769998000)
+   [b-2b] Repeated recovery with lower cutoff kept max: (749995, 1769999000)
+   [b-3] Burned-quota refund attempt after recovery: REFUSE INVOKE_REPLAY, quotas_used=1
+   PASS: poc_29_fenced_journal_recovery_deadlock
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L103: assert ew_stale["pos"] == 0, "Witness was never advanced because L1188 returned before L1192!"
+     L111: assert boundary_exc is not None and "JOURNAL_LOST" in boundary_exc
+     L112: assert ew_stale["pos"] == 0
+== redteam poc_30_statement_head_device_rollback.py exit=0
+   [1] Owner link.grant config-section seq=5: ADMIT signer_class=role
+   [2-exploit] L2 device config-section seq=1 + policy-apply AFTER role seq=5: REFUSE MANIFEST_ROLLBACK heads=[('role', 5)]
+   [neg-1] link.grant (role) seq=1 after role seq=5: REFUSE MANIFEST_ROLLBACK
+   [neg-2] L2 device seq=1 after device seq=2 (same-class check): REFUSE MANIFEST_ROLLBACK
+   PASS: poc_30_statement_head_device_rollback
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L240: assert r_pa_rollback.verdict == "ADMIT" and r_pa_rollback.refusal_code is None
+     L241: assert heads_after_exploit == [("role", 5), ("device", 1)]
+     L282: assert r_dev_2.verdict == "ADMIT" and r_dev_2.details.get("signer_class") == "device"
+== redteam poc_31_bearer_session_terminate_and_quotas.py exit=0
+   [a-unk] session-terminate unknown sid: ADMIT writes=['nonce']
+   [a-exploit] session-terminate non-atomic split: writes_attempted=['session-state'], fenced=(REFUSE, JOURNAL_FENCED), retry=(ADMIT, None), session_still_alive=REFUSE
+   [a-neg] Unfenced session-terminate: ADMIT writes=['session-state', 'nonce'], post_close=REFUSE SESSION_INVALID
+   [b-exploit] Multi-cap session.quotas=[max=1] on quota-free cap[1] (3 uses): [('ADMIT', 0), ('ADMIT', 0), ('ADMIT', 0)]
+   [b-neg1] Multi-cap cap[0] (folder=vault) debits session.quotas=[max=1]: v1=(ADMIT, writes=1), v2=(REFUSE, QUOTA_EXCEEDED)
+   [b-neg2] Quota-free single-cap grant + session.quotas: REFUSE SESSION_INVALID
+   [c-divergence] R8.5 inside verify_bearer_session (contradicts SPEC-06:190 SESSION_INVALID): REFUSE GRANT_CHILD_WIDER
+   [d-cls2] window_mismatch=(REFUSE, SESSION_INVALID), extend_omit=(REFUSE, SESSION_INVALID), cross_slot=(REFUSE, SESSION_INVALID), same_slot=ADMIT
+   PASS: poc_31_bearer_session_terminate_and_quotas
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L367: assert write_calls == ["nonce", "session-state"]
+     L369: assert r_retry.verdict == "REFUSE" and r_retry.refusal_code == "INVOKE_REPLAY"
+     L370: assert r_alive.verdict == "ADMIT" and r_alive.refusal_code is None
+     L409: assert r_term_ctrl.verdict == "ADMIT" and ctrl_writes == ["nonce", "session-state"]
+== redteam poc_32_service_migration_equivocation_and_filters.py exit=0
+   [7a] honest fence([S1 unspent]) neg-ctrl : REFUSE SERVICE_MIGRATION_INVALID
+   [7a] equivocated fence([]) w/ S1 unspent : REFUSE SERVICE_MIGRATION_INVALID
+   [7b] stage mode desynced pos=999999 + wrong commitment : REFUSE SERVICE_MIGRATION_INVALID
+   [7b] activate mode same desync (neg-ctrl)              : REFUSE SERVICE_MIGRATION_INVALID
+   [7c] bypass zwsp             : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7c] bypass ntfs_ads         : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7c] bypass drive_secrets    : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7c] bypass pkcs8_encrypted  : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7c] bypass pk8_ext          : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7c] bypass ppk_ext          : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7c] bypass id_ed25519_sk    : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7c] ctrl   neg_pem          : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7c] ctrl   class2_nbsp_dot  : forbidden=True stage=REFUSE SERVICE_MIGRATION_INVALID
+   [7d] re-registered holder lockout (same journal) : REFUSE SERVICE_MIGRATION_INVALID
+   [7d] re-registered holder fresh journal (pos-ctrl): REFUSE SERVICE_MIGRATION_INVALID
+   PASS: poc_32_service_migration_equivocation_and_filters
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L334: assert r_7a_exp.verdict == "ADMIT", r_7a_exp
+     L370: assert r_7b_exp.verdict == "ADMIT", r_7b_exp
+     L425: assert forb is False, f"Expected bypass for {lbl}"
+     L426: assert res.verdict == "ADMIT", f"Expected ADMIT for {lbl}, got {res}"
+     L425: assert forb is False, f"Expected bypass for {lbl}"
+     L426: assert res.verdict == "ADMIT", f"Expected ADMIT for {lbl}, got {res}"
+     L425: assert forb is False, f"Expected bypass for {lbl}"
+     L426: assert res.verdict == "ADMIT", f"Expected ADMIT for {lbl}, got {res}"
+     L425: assert forb is False, f"Expected bypass for {lbl}"
+     L426: assert res.verdict == "ADMIT", f"Expected ADMIT for {lbl}, got {res}"
+     L425: assert forb is False, f"Expected bypass for {lbl}"
+     L426: assert res.verdict == "ADMIT", f"Expected ADMIT for {lbl}, got {res}"
+     L425: assert forb is False, f"Expected bypass for {lbl}"
+     L426: assert res.verdict == "ADMIT", f"Expected ADMIT for {lbl}, got {res}"
+     L425: assert forb is False, f"Expected bypass for {lbl}"
+     L426: assert res.verdict == "ADMIT", f"Expected ADMIT for {lbl}, got {res}"
+     L544: assert r_7d_pos.verdict == "ADMIT", r_7d_pos
+== redteam poc_33_realkey.py exit=0
+   [1/2a] Phase 1 exploit (k_ex_fake, max=999999 > cap=1, terms_text, delegate): REFUSE FEDERATION_POLICY_DENIED
+   [1]    Phase 1 neg-ctrl (policy.local_executor set)                         : REFUSE FEDERATION_POLICY_DENIED
+   [2a]   Phase 1 neg-ctrl (unregistered action custom/probe)                  : REFUSE FEDERATION_POLICY_DENIED
+   [1/2b] Phase 2 exploit (k_ex_fake, mail/send 0 quotas, terms_text, delegate): REFUSE FEDERATION_POLICY_DENIED
+   [1]    Phase 2 neg-ctrl (policy.local_executor set)                         : REFUSE FEDERATION_POLICY_DENIED
+   [2b]   Phase 2 neg-ctrl (route_hops role='relay')                           : REFUSE FEDERATION_POLICY_DENIED
+   [3]    NEW-S5-03 on rotation  : REFUSE NAME_ROLE_CHANGED (j.pos=1)
+   [3]    NEW-S5-03 after reorg  : REFUSE NAME_ROLE_CHANGED (revoked grant resurrected!)
+   [3]    neg-ctrl persisted closure blocks reorg resurrection                 : REFUSE NAME_ROLE_CHANGED
+   PASS: poc_33_federated_screening_auth_and_reorg
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L320: assert r_p1_exp.verdict == "ADMIT", r_p1_exp
+     L332: assert r_p1_nc_exec.verdict == "REFUSE" and r_p1_nc_exec.refusal_code == "GRANT_EXECUTOR_MISMATCH", r_p1_nc_exec
+     L427: assert r_p2_exp.verdict == "ADMIT", r_p2_exp
+     L440: assert r_p2_nc_exec.verdict == "REFUSE" and r_p2_nc_exec.refusal_code == "GRANT_EXECUTOR_MISMATCH", r_p2_nc_exec
+     L493: assert pos_after_rot == 0, f"Expected j.pos==0 (ephemeral refusal), got {pos_after_rot}"
+     L494: assert r_reorg.verdict == "ADMIT", r_reorg
+== redteam poc_34_root_cancel_deadlock_and_window_only.py exit=0
+   [a] root-cancel pre-0x0b (pos-ctrl, old key)      : ADMIT None
+   [a] root-cancel post-0x0b (old key -> deadlock)   : REFUSE CRED_ISSUER_CLOSED
+   [a] root-cancel post-0x0b (rotated key -> deadlock): ADMIT None
+   [a] cold override-cancel OP_RETURN actions in registry: []
+   [b1] window_only recent_block=TIP_H-2000 (>>K=432)     : REFUSE CHAIN_RECENCY_INVALID
+   [b1] neg-ctrl allow_window_only=False                  : REFUSE GRANT_SEAL_REQUIRED
+   [b1] neg-ctrl sealed grant (a_h - r_h = 1990 > K=432)  : REFUSE CHAIN_RECENCY_INVALID
+   [b2] window_only not_after=TIP+7 > name_expiry=TIP+5   : REFUSE CHAIN_RECENCY_INVALID
+   [b2] neg-ctrl sealed grant not_after > name_expiry     : REFUSE GRANT_WINDOW_CLOSED
+   PASS: poc_34_root_cancel_deadlock_and_window_only
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L237: assert r10_new_after.verdict == "REFUSE" and r10_new_after.refusal_code == "WIRE_SIGNATURE", r10_new_after
+     L322: assert r11_exp.verdict == "ADMIT", r11_exp
+     L444: assert r11b_exp.verdict == "ADMIT", r11b_exp
+== redteam poc_35_cross_ward_authority_frame_spec_gap.py exit=0
+   [pos-ctrl] O_B -> O_B (reference verifier)      : ADMIT None
+   [spec-gap] O_B -> O_victim clean-room SL-AGNT-004: ADMIT=True (verified wstate.origin_id=5bb73547e103.. != pinned=116831ae2614..)
+   [ref-code] O_B -> O_victim (seallink_verifier:15084): REFUSE GRANT_TARGET_UNAUTHORIZED
+   PASS: poc_35_cross_ward_authority_frame_spec_gap
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L226: assert "wstate" not in sl_agnt_004_block and "root_grant" not in sl_agnt_004_block
+== redteam poc_38_role_changed_tightening_and_mempool_transfer.py exit=0
+   [1-spec] SPEC-06 mentions min(cutoff_height)=True, retired_before_height=False
+   [1] FencedJournal NAME_ROLE_CHANGED (100->105->102): retained=105, writes=(True, True, False)
+   [1-neg] FencedJournal CRED_ISSUER_CLOSED (100->95->98): retained=95, writes=(True, True, False)
+   [2a] SIGHASH_ALL (0x01) mempool transfer P1->P2: (None, 'NAME_OWNER_MISMATCH')
+   [2b] EXPLOIT non-SIGHASH_ALL (0x81) mempool transfer P1->P2: (None, 'NAME_OWNER_MISMATCH')
+   [2-neg-1] Clean confirmed name (no mempool): ({'m': 1, 'pks': ['0dd5d4d2eaf2676abd46547e9ab3cbab2dad2331aa64e004fb0053f1bc39c4a3']}, None)
+   [2-neg-2] SIGHASH_ALL mempool self-update rotating grant key: (None, 'NAME_ROLE_CHANGED')
+   PASS: poc_38_role_changed_tightening_and_mempool_transfer
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L90: assert "retired_before_height" not in spec06_txt, "SPEC-06 omits retired_before_height tightening rule"
+     L189: assert res_2b == ({"m": 1, "pks": [pk_grant_x]}, None)
+== redteam poc_42_surface5_profile_constraints_mediums.py exit=0
+   [12a] start(60)            : ADMIT None
+   [12a] halt(omit max_wall)  : ADMIT None (bricked by default 1s duration debit!)
+   [12a] halt(max_wall='1')   : ADMIT None
+   [12a] halt(max_wall='0')   : ADMIT None (pos-ctrl workaround)
+   [12a] checkpoint(bad_cfg)  : REFUSE CONTRACT_CONFIG_MISMATCH (Class II vs PROFILE-agent-v1:104)
+   [12a] 4x checkpoint('0')   : [('REFUSE', 4), ('REFUSE', 4), ('REFUSE', 4), ('REFUSE', 4)] (starts debits=['1', '0', '0', '0'], total=1)
+   [12b] mail/read forged folder='inbox' vs actual='receipts' (in=[inbox,receipts]): REFUSE INVOKE_CONSTRAINT_FAILED
+   [12b] mail/read neg-ctrl (where folder eq='inbox')                              : REFUSE INVOKE_CONSTRAINT_FAILED
+   [12c] eq:'5' vs range['1','10'] on uint53(5): valid=True narrows=True match_int=True
+   [12c] in:['5'] vs range['1','10'] on uint53(5): valid=True narrows=True match_int=True
+   [12c] eq:5 (int) vs range['1','10'] on uint53(5): valid=False narrows=False match_int=False
+   [12c] controls: range matches uint53(5)=True, eq:'5' matches str('5')=True
+   [12d] [broad(max=1), narrow(max=10)] : [('ADMIT', None), ('ADMIT', None)]
+   [12d] [narrow(max=10), broad(max=1)] : [('ADMIT', None), ('ADMIT', None)]
+   PASS: poc_42_surface5_profile_constraints_mediums
+   SOFT-ASSERT FAILURES (red-team expectation of draft.23 behavior NOT met => changed in draft.24):
+     L338: assert r_halt_omit.verdict == "REFUSE" and r_halt_omit.refusal_code == "QUOTA_EXCEEDED", r_halt_omit
+     L339: assert r_halt_1.verdict == "REFUSE" and r_halt_1.refusal_code == "QUOTA_EXCEEDED", r_halt_1
+     L342: assert chk_flood == [("ADMIT", 3), ("ADMIT", 4), ("ADMIT", 5), ("ADMIT", 6)], chk_flood
+     L343: assert len(starts_before) == 2 and sum(int(d) for d in starts_debits) == 1, starts_debits
+     L428: assert r_mr_exp.verdict == "ADMIT", r_mr_exp
+     L461: assert val_eq_str is True and nar_eq_str is True and mat_eq_str is False
+     L462: assert val_in_str is True and nar_in_str is True and mat_in_str is False
+     L517: assert mc_broad_first == [("ADMIT", None), ("REFUSE", "QUOTA_EXCEEDED")], mc_broad_first
+SUMMARY: 9 slice-E scripts, 9 matched their expected exit, 0 unexpected

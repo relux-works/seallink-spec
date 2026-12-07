@@ -1,0 +1,8 @@
+PROFILE-artifact-v1:71 Tier-2 historical stop-at-h_seg MUST: True
+SPEC-02:153 applies stop-at-h_seg to Tier-2 verify_tier2_name_history_page: True
+RUNNERS.md:248 tier2_name_history inputs mention at_height: False
+tier2_name_history cases: 169 | cases carrying at_height: 0
+runner-contract SecurityCase validation, published case: OK
+runner-contract SecurityCase validation, + inputs.at_height: REJECTED (WIRE_MEMBER)
+tools/build_security_suite.py tier2 runner forwards inputs.at_height: True
+RESULT: CONFIRMED Tier-2 historical stop-at-h_seg is normative but unexpressible in the closed tier2_name_history ABI (0/169 vectors); the reference harness accepts an input the ABI forbids

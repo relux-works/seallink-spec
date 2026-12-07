@@ -1,0 +1,6 @@
+M1-F22-same-block        SELFTEST KILLED at line 26558
+M2-F22-K1-window         SELFTEST PASS (mutant survives self_test)
+M3-F36-peaks-rewrite     SELFTEST PASS (mutant survives self_test)
+M4-F36-is_head-gating    SELFTEST PASS (mutant survives self_test)
+M5-L8-superfluous        SELFTEST KILLED at line 27611
+M6-F01-binding           SELFTEST KILLED at line 27657

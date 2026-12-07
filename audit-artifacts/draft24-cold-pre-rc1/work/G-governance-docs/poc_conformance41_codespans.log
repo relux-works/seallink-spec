@@ -1,0 +1,41 @@
+== CONFORMANCE.md §4.1 lines whose intended code spans contain \` (CommonMark closes the span at the first \`)
+CONFORMANCE.md:87: 4 x '\`' inside intended spans; first span renders as code '- **Version:** \\'
+CONFORMANCE.md:88: 4 x '\`' inside intended spans; first span renders as code '- **Version:** \\'
+CONFORMANCE.md:94: 4 x '\`' inside intended spans; first span renders as code '- **Version:** \\'
+CONFORMANCE.md:97: 8 x '\`' inside intended spans; first span renders as code '# SealLink Conformance Vector Runner Contract (\\'
+
+== Rendered (CommonMark inline model) excerpts
+CONFORMANCE.md:87: - *13 Markdown files ([code]{CONFORMANCE.md}, [code]{OPEN-QUESTIONS.md}, [code]{spec/SPEC-*.md}, [code]{profiles/PROFILE-*.md}):* replace the single header line [code]{- **Version:** \}<HTML:bare>`[code]{with}- **Version:** `<RELEASE_VERSION>``.
+CONFORMANCE.md:88: - *[code]{vectors/RUNNERS.md}:* replace BOTH the line-1 heading tag [code]{(`v<bare>`)} -> [code]{(`<RELEASE_TAG>`)} (preserving the backticks at the end of line 1) AND the single header line [code]{- **Version:** \}<HTML:bare>`[code]{->}- **Version:** `<RELEASE_VERSION>``.
+CONFORMANCE.md:94: - Input markdown header (at [code]{tag = "v0.0.0-example.1"}): [code]{- **Version:** \}0.0.0-example.1`\n[code]{-> normalized UTF-8 bytes:}- **Version:** `<RELEASE_VERSION>`\n[code]{ (}sha256 = 0895f8d5024b2c9dcca5497dd78d9e18721a7efd25c3a0ee32d4a6a7311aee3f`).
+CONFORMANCE.md:97: - Input snippet (at [code]{tag = "v0.0.0-example.1"}): [code]{# SealLink Conformance Vector Runner Contract (\}v0.0.0-example.1`)\n- **Version:** `0.0.0-example.1`\n[code]{-> normalized UTF-8 bytes:}# SealLink Conformance Vector Runner Contract (`<RELEASE_TAG>`)\n- **Version:** `<RELEASE_VERSION>`\n[code]{ (}sha256 = d9c2c21401c
+
+== Placeholders: CommonMark raw-HTML open-tag test (tag name = ASCII letter + letters/digits/'-')
+   <bare>               -> RAW HTML TAG (not displayed)
+   <RELEASE_VERSION>    -> literal text
+   <RELEASE_TAG>        -> literal text
+   <Hex64>              -> RAW HTML TAG (not displayed)
+   <path>               -> RAW HTML TAG (not displayed)
+   lines where '<bare>' falls outside code and parses as raw HTML: [87, 88]
+
+== Golden digests recomputed from the text (reading R1 = raw-intent: \` -> `, \n -> LF)
+   a.md R1                      0895f8d5024b2c9d... == text digest
+   a.md keep-backslashes        9c90a4cbac76670a... != text digest
+   a.md no trailing LF          b6cd69eba63fa391... != text digest
+   b.json R1                    667bcef1c970fd63... == text digest
+   mini-golden tree R1          34687cd653dd705a... == text digest
+   RUNNERS example R1           d9c2c21401c54067... == text digest
+   RUNNERS keep-backslashes     25b3fffac6c4129f... != text digest
+   RUNNERS no trailing LF       57be7436735800ac... != text digest
+   RUNNERS literal backslash-n  9639516ae3bfcbed... != text digest
+   raw-intent reading reproduces both digests: True; any alternative reading also matches: False
+
+== Sibling: GFM table rows with unescaped '|' inside a code span (GFM splits the cell before inline parsing)
+   spec/SPEC-01-wire-and-crypto.md:35: `^(0|[1-9][0-9]{0,19})$`
+   spec/SPEC-01-wire-and-crypto.md:47: `H_tag(tag, msg) = SHA256(SHA256(tag) || SHA256(tag) || msg)`
+
+CHANGELOG.md D24-FIX-19 claims 'Fixed `CONFORMANCE.md §4.1` backticks/spacing': True
+
+== pandoc -f gfm cross-check (pandoc 3.7.0.2):
+   code spans ending in a backslash: 4 | raw '<bare>' passed through: 2
+RESULT: CONFIRMED 4 CONFORMANCE.md §4.1 lines (87, 88, 94, 97) put \` inside single-backtick code spans; CommonMark/GFM end the span at the first \` (visible backslash, '<bare>' parsed as raw HTML on lines [87, 88], digests rendered outside code); raw-intent text still yields 34687cd6.../d9c2c214... uniquely

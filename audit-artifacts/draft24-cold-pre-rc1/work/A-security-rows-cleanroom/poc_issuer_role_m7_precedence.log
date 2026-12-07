@@ -1,0 +1,9 @@
+SPEC-05:121 (credential step 6) role_policy/WIRE_SIGNATURE listed before 0x0b/CRED_ISSUER_CLOSED: True
+SPEC-06:156 (invocation 7c) 0x0b/CRED_ISSUER_CLOSED BEFORE policy/WIRE_SIGNATURE: True
+SPEC-01:128 universal policy binding mismatch -> WIRE_SIGNATURE: True
+spec/profile files defining verify_issuer_role_at_height: [] | RUNNERS:213 order stated: False
+issuer id/alice | role grant | anchor_height 749900 | link.grant at anchor = ff3dd5d92d9831dff3c35adc0cfb440815c951e995f8452a8e7b07f8697e2137 | envelope signatures.policy.pks = ['bd854f07ad3d0160640014e9dac323aaca77588b6827545e33f2822dac0fbe4b']
+confirmed 0x0b frame (block height, h_c): (749600, 749500) | h_c <= anchor_height: True
+other issuer_role vectors (none combines both defects; listed for reference): 8
+expected: REFUSE CRED_ISSUER_CLOSED | expect_zero_writes/closures: True True
+RESULT: CONFIRMED - row 3195 has 2 defects (WIRE_SIGNATURE, CRED_ISSUER_CLOSED); no text orders them for verify_issuer_role_at_height and SPEC-05:121 vs SPEC-06:156 give opposite orders

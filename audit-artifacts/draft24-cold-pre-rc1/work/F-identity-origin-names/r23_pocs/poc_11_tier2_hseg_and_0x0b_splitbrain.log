@@ -1,0 +1,9 @@
+[1a] Tier-1 resolve_name on U0->U1(h_seg=12)->U2(0x0b h_c=11): err=None, breaks=[]
+[1b] Tier-2 single-page EXPLOIT: verdict=ADMIT, custody_broken=True, U2 slnk_frame=None
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_11_tier2_hseg_and_0x0b_splitbrain.py", line 530, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_11_tier2_hseg_and_0x0b_splitbrain.py", line 303, in main
+    assert isinstance(u2_frame_single, dict) and u2_frame_single["action"] == "0x0b" and u2_frame_single["h_c"] == 11
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

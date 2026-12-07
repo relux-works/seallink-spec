@@ -1,0 +1,43 @@
+== wire-jcs-and-hashes.json top keys: ['artifact_and_log_primitives', 'claim_obj_golden', 'clause_commitment', 'description', 'device_signature_algorithms', 'ed25519_speccheck', 'fido2_wire_checks', 'jcs_html_escaping_goldens', 'jcs_negative', 'jcs_positive', 'journal_commit_vectors', 'rfc9162_consistency_proofs', 'suite', 'three_hashes_and_signatureset', 'version']
+== ledger-scripts-and-opreturn.json top keys: ['bip68_csv_golden', 'cast_to_bool_checks', 'cpfp_anchor', 'description', 'merkle_batch_0x02', 'namecoin_consensus_retargets', 'namecoin_prefix_scripts', 'opreturn_criticality', 'opreturn_frames', 'opreturn_ignored', 'opreturn_negative', 'script_policies', 'script_policies_negative', 'suite', 'version']
+== constraints-and-schemas.json top keys: ['description', 'negative_chainview_schema_fixtures', 'negative_guardian_consistency_fixtures', 'negative_schema_fixtures', 'negative_semantic_fixtures', 'predicate_matches', 'predicate_narrowing', 'suite', 'version']
+   CV      17  negative_chainview_schema_fixtures/[]/object
+== trace-01-mail-offline-revoke.json top keys: ['description', 'executor_config', 'grant', 'initial_chain_state', 'initial_journal_state', 'issuance', 'ledger_state', 'steps', 'suite', 'version']
+   CV       1  initial_chain_state
+   CV       1  steps/[]/chain_patch
+   partial      3  steps/[]/receipt/object/payload keys=('tip_hash', 'tip_height')
+== trace-02-guardian-succession-assent.json top keys: ['assent_verdicts', 'chain_state', 'co_tenant_same_role_contract', 'contract', 'description', 'initial_guardian_1_disclosure', 'machine_clause_0_disclosure', 'majority_disclosure', 'name_binding', 'name_binding_opreturn_hex', 'name_binding_txid', 'name_recovery_positive_traces', 'origin', 'origin_anchor_txid', 'origin_opreturn_hex', 'roster_transition', 'stage_0_initial_activation', 'stage_1_appointment', 'stage_2_activation', 'suite']
+   CV       1  chain_state
+   CV       1  name_recovery_positive_traces/branch_a_timely_0x10_cancel_restores_b1/chain_state
+   CV       1  name_recovery_positive_traces/branch_b_post_delay_recovery_promotes_b3/chain_state
+== trace-03-delegation-pool-single-use.json top keys: ['atomic_quota_rollback', 'child_1_single_use', 'child_1_trace', 'child_2_issuer_revocation', 'confirm_use_tx_patch', 'description', 'initial_chain_state', 'parent_grant', 'r85_aggregate_budget', 'r85_negative_parent', 'r86_negative_parent', 'station_a_config', 'station_a_crash_journal_id', 'station_a_journal_id', 'station_a_rollback_journal_id', 'station_b_config', 'station_b_journal_id', 'suite', 'version']
+   CV       1  confirm_use_tx_patch
+   CV       1  initial_chain_state
+   partial      1  child_1_trace/step_c_confirmed_execute/receipt/object/payload keys=('tip_hash', 'tip_height')
+== trace-04-agent-guardian-intake.json top keys: ['description', 'executor_config', 'guardian_assents', 'guardian_records', 'initial_chain_state', 'initial_guardian_disclosures', 'initial_journal_state', 'name_binding', 'name_binding_txid', 'origin', 'origin_anchor_txid', 'raw_message_utf8', 'steps', 'suite', 'trusted_origin_issuer_pins', 'version', 'ward_grant_downgraded', 'ward_grant_valid']
+   CV       1  initial_chain_state
+   CV       1  steps/[]/chain_patch
+   partial      1  steps/[]/receipt/object/payload keys=('tip_hash', 'tip_height')
+== refusal-coverage-matrix.json top keys: ['cases', 'description', 'suite', 'total_covered_codes', 'total_registered_codes', 'version']
+   CV      75  cases/[]/inputs/chain
+   partial      1  cases/[]/inputs/notary_act/payload keys=('tip_hash', 'tip_height')
+   partial      2  cases/[]/inputs/ticket/notarizations/[]/notary_act/payload keys=('tip_hash', 'tip_height')
+== security-conformance.json top keys: ['description', 'suite', 'total_cases', 'version', 'cases']
+   CV    2342  cases/[]/inputs/chain
+   CV       7  cases/[]/inputs/post_restart_steps/[]/chain
+   CV       4  cases/[]/inputs/pre_restart_steps/[]/chain
+   CV     294  cases/[]/inputs/steps/[]/chain
+   partial      4  cases/[]/inputs/bundle/notary_act/payload keys=('tip_hash', 'tip_height')
+   partial      2  cases/[]/inputs/envelope/payload keys=('tip_hash', 'tip_height')
+   partial      5  cases/[]/inputs/extra_commits/[]/receipt_env/payload keys=('tip_hash', 'tip_height')
+   partial      1  cases/[]/inputs/journal/receipt_store/f0c90063a5f2b717c38ec1f141e3bccea8b4906b43e9fe63ad3828dbc539e5c8/payload keys=('tip_hash', 'tip_height')
+   partial     81  cases/[]/inputs/notary/payload keys=('tip_hash', 'tip_height')
+   partial      7  cases/[]/inputs/object/payload keys=('tip_hash', 'tip_height')
+   partial      1  cases/[]/inputs/post_fraud_ticket/notarizations/[]/notary_act/payload keys=('tip_hash', 'tip_height')
+   partial      4  cases/[]/inputs/pre_restart_steps/[]/receipt_env/payload keys=('tip_hash', 'tip_height')
+   partial      6  cases/[]/inputs/prev_verdict/payload keys=('tip_height',)
+   partial     38  cases/[]/inputs/receipt_env/payload keys=('tip_hash', 'tip_height')
+   partial      2  cases/[]/inputs/second_receipt_env/payload keys=('tip_hash', 'tip_height')
+   partial    105  cases/[]/inputs/ticket/notarizations/[]/notary_act/payload keys=('tip_hash', 'tip_height')
+   partial     15  cases/[]/inputs/verdict/payload keys=('tip_height',)
+TOTAL 2748 {'constraints-and-schemas.json': 17, 'trace-01-mail-offline-revoke.json': 2, 'trace-02-guardian-succession-assent.json': 3, 'trace-03-delegation-pool-single-use.json': 2, 'trace-04-agent-guardian-intake.json': 2, 'refusal-coverage-matrix.json': 75, 'security-conformance.json': 2647}

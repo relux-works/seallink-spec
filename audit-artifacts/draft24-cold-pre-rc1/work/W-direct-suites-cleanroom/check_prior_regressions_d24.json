@@ -1,0 +1,82 @@
+[
+ [
+  "M-2 (A-01) parse modes",
+  "FIXED",
+  "RUNNERS.md:312 names both modes=True; SPEC-02 \u00a73.2 defines them=True; 4+4+6 rows derive under the named modes, mismatches=[]"
+ ],
+ [
+  "M-17 (A-02) either_of_2",
+  "FIXED",
+  "new script_policies_negative#either-of-2-2of2-branch-a-canonical-order-forbidden refuses ('CHAIN_SCRIPT_UNSUPPORTED', 'either_of_2 with 2-of-2 BranchKeySpec on branch a (SPEC-02:97)') and passes when only the 2-of-2-on-a rule is dropped (None)"
+ ],
+ [
+  "M-18 (H-02) FIDO2 MUSTs",
+  "FIXED",
+  "rules with >=1 discriminating vector: 8/8 {'eh-default-port': ['expected-hosts-default-port-443-explicit-admit', 'expected-hosts-default-port-443-implicit-admit'], 'expected-hosts-scheme': ['expected-hosts-scheme-mismatch-refuse'], 'origin-native-filter': ['native-allowlist-web-scheme-rejected-refuse', 'native-origin-unknown-prefix-refuse'], 'challenge-exact-encoding': ['challenge-padded-b64url-refuse'], 'origin-fragment': ['origin-fragment-refuse'], 'origin-port': ['origin-leading-zero-port-refuse'], 'origin-case': ['origin-uppercase-scheme-refuse'], 'origin-rp': ['origin-rp-mismatch-no-expected-hosts-refuse', 'negative_signaturesets#sigset-fido2-eddsa-origin-outside-rpid']}; undiscriminated: []"
+ ],
+ [
+  "M-19 (H-03) SSRF branches",
+  "FIXED",
+  "mutant -> flipped WIRE_STRING fixtures: {'nonpublic-dns': 7, 'forbidden-subset': 14, 'uppercase-host': 1, 'dns-253': 1, 'hex-shorthand-ipv4': 2}; registry max_host_length=253"
+ ],
+ [
+  "H-6 (H-01) sig-entry pk typing",
+  "FIXED",
+  "SPEC-01:243 now types DeviceSignatureEntry.pk by signatures.policy.alg: True"
+ ],
+ [
+  "L-16 part (H-06) vector tags",
+  "FIXED",
+  "retagged: {'d19-mc1-wire-sigset-offcurve-sig-entry-pk': (['SL-WIRE-012', 'SL-WIRE-013'], 'SignatureSet with valid policy.pks but off-curve sigs[0].pk '), 'd23-fix07e-ssrf-locator-trailing-dot-refuse': (['SL-WIRE-018'], 'D23-FIX-07e (SPEC-01 \u00a77 Step 9b.2): Non-canonical/SSRF locat'), 'd23-fix07e-ssrf-locator-octal-ipv4-refuse': (['SL-WIRE-018'], 'D23-FIX-07e (SPEC-01 \u00a77 Step 9b.2): Non-canonical/SSRF locat'), 'd23-fix07e-ssrf-locator-integer-ipv4-refuse': (['SL-WIRE-018'], 'D23-FIX-07e (SPEC-01 \u00a77 Step 9b.2): Non-canonical/SSRF locat')}"
+ ],
+ [
+  "L-18 (H-05) L-12 residue",
+  "FIXED",
+  "AvatarRef.bytes carve-out=True; SL-WIRE-011 lists 0x01/0x02=True; registry 0x01/0x02 commitments name content_addr(assent)=True; Step 2a byte-level-only + 2b halt rule=True with vector neg-trailing-depth-17-wire-size -> WIRE_SIZE"
+ ],
+ [
+  "L-1 (A-04) Step 11c cite",
+  "FIXED",
+  "RUNNERS 'Step 11c' occurrences=0, 'Step 11b'/'Step-11b'=2"
+ ],
+ [
+  "M-3 (A-03/B-03/H-04) \u00a75 vocab",
+  "PARTLY",
+  "fixed=['*_bad_sig phantom removed', 'expected_* criticality fields removed', '0x13 b2_reg_* named', 'fido2 expected_hosts/allowed_origins documented', 'trace-02 majority path']; open=['negative_signaturesets module gating documented', 'critical_scope value matches data', 'fido2_wire_checks code source present in data'] (W-01, W-02, W-04)"
+ ],
+ [
+  "N-2 (H slice) ed25519 eq-only",
+  "FIXED",
+  "sigset-ed25519-equation-only-bad-sig present (decodable R, S<L, valid pk; equation fails: see derive_new_direct_rows.json)"
+ ],
+ [
+  "B-07 / L-3 journal-id digests",
+  "FIXED",
+  "SHA256('au-j')=5cf112c0.. SHA256('sl-j')=f7ae9a83.. stated in RUNNERS: True/True"
+ ],
+ [
+  "B-06 / L-2 supported_kinds",
+  "FIXED",
+  "RUNNERS \u00a72.0 row"
+ ],
+ [
+  "B-04 / M-4 chain_scope default",
+  "FIXED",
+  "RUNNERS \u00a72.0 journal_cas_fence/replay_journal_tamper row"
+ ],
+ [
+  "B-01 / explicit-null chain_scope",
+  "FIXED (text)",
+  "RUNNERS \u00a72.0 explicit-null column states reading R4"
+ ],
+ [
+  "B-05 / M-5 H-10 table",
+  "FIXED",
+  "federation manifests + tier2 trusted_checkpoint alternates + general null rule documented"
+ ],
+ [
+  "B-02 / M-3 trace-02 path",
+  "FIXED",
+  "RUNNERS \u00a76.2"
+ ]
+]

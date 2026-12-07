@@ -1,0 +1,29 @@
+# real-client probes 2026-12-07T20:42:17Z
+## Go net/http (go1.26.8, default UA Go-http-client/1.1)
+200 40640 b2a48f560a818c7dc817e431b06923b62c7dbb513ebb74adc4c08a5099c0fdb9 https://seallink.org/
+200 1688321 3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5 https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md
+200 2303421 c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68 https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.html
+200 37980 f0fbdc8c1dd559efe4546aa64608c0805efa22b967c9ab1b55e110f78094c98f https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json
+200 166983 9b326e6a6a5aecaf3a589c0591e2c55fcdc70019efc2b844d72dca6994203f82 https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.24
+200 1688321 3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5 https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md
+## Rust reqwest 0.12 (rustls)
+200 40640 b2a48f560a818c7dc817e431b06923b62c7dbb513ebb74adc4c08a5099c0fdb9 https://seallink.org/
+200 1688321 3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5 https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md
+200 2303421 c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68 https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.html
+200 37980 f0fbdc8c1dd559efe4546aa64608c0805efa22b967c9ab1b55e110f78094c98f https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json
+200 166984 595ce4dd5b14dee2e8cd78fa4d14c211081e6a145d660c12ff2c3614a0773ee8 https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.24
+200 1688321 3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5 https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md
+## Python stdlib urllib (3.12.16, default UA Python-urllib/3.12)
+ERR 403 https://seallink.org/ HTTP Error 403: Forbidden
+ERR 403 https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md HTTP Error 403: Forbidden
+ERR 403 https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.html HTTP Error 403: Forbidden
+ERR 403 https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json HTTP Error 403: Forbidden
+200 166983 1e90b865eb3dc27e782c00b59e067eaa91efba8a11b5e83b663d8bb49c8c0c98 https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.24
+200 1688321 3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5 https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md
+## curl 8.18.0
+200 40640 b2a48f560a818c7dc817e431b06923b62c7dbb513ebb74adc4c08a5099c0fdb9 https://seallink.org/
+200 1688321 3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5 https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md
+200 2303421 c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68 https://seallink.org/releases/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.html
+200 37980 f0fbdc8c1dd559efe4546aa64608c0805efa22b967c9ab1b55e110f78094c98f https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json
+200 166984 4e53dcf585d517ae2e95e9adbbf046c51e4090abd90482e0cf93085b96552c00 https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.24
+200 1688321 3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5 https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.24/seallink-spec-v1.0.0-draft.24.md

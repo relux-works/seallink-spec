@@ -1,0 +1,4 @@
+total cases: 2891 selected: 532
+Counter({'log_checkpoint': 210, 'log_fraud': 179, 'artifact_ticket': 72, 'notary_act': 47, 'release': 8, 'credential': 8, 'multi_step_journal': 6, 'raw_wire': 1, 'invocation': 1})
+with TEA: 74
+d24 ids: 26

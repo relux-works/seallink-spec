@@ -1,0 +1,9 @@
+(A) NEG_CTRL (unhalted Slot 1): admit_and_reserve=ADMIT, verify_statement=ADMIT
+(A) EXPLOIT admit_and_reserve: during_mp=(REFUSE/GUARDIAN_INACTIVE, closures=1, ew=1) -> after_evict=(REFUSE/GUARDIAN_INACTIVE)
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_20_guardian_eviction_and_migration_preauth.py", line 957, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_20_guardian_eviction_and_migration_preauth.py", line 630, in main
+    assert closures_ar_mp == 0 and ew_ar_mp == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

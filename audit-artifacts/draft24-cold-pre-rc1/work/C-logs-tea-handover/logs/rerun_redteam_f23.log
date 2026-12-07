@@ -1,0 +1,18 @@
+[d23] H4-05(2) Cold verifier (pred_chain):   ADMIT None
+[d23] H4-05(2) Warm verifier (journal head): REFUSE CRED_ISSUER_CLOSED
+[d23] H4-05(2) TEA verifier (TEA at L1):     REFUSE CRED_ISSUER_CLOSED
+[d23] H4-05(2) Neg ctrl TEA without 0x0b:    ADMIT None
+[d23] H4-05(3) Neg ctrl WITHOUT TEA (baseline):     ADMIT None
+[d23] H4-05(3) WITH TEA (short predecessor_chain):  REFUSE CHAIN_FRAME_INVALID
+[d23] H4-05(3) WITH TEA (full predecessor_chain):   REFUSE CHAIN_FRAME_INVALID
+[d23] H4-05(4) Neg ctrl TEA+1 forged cp_2: REFUSE LOG_COMPROMISED
+[d23] H4-05(4) TEA+2 forged cp_3 (BYPASS): ADMIT None
+[d24] H4-05(2) Cold verifier (pred_chain):   REFUSE CRED_ISSUER_CLOSED
+[d24] H4-05(2) Warm verifier (journal head): REFUSE CHAIN_FRAME_INVALID
+[d24] H4-05(2) TEA verifier (TEA at L1):     REFUSE CRED_ISSUER_CLOSED
+[d24] H4-05(2) Neg ctrl TEA without 0x0b:    ADMIT None
+[d24] H4-05(3) Neg ctrl WITHOUT TEA (baseline):     ADMIT None
+[d24] H4-05(3) WITH TEA (short predecessor_chain):  ADMIT None
+[d24] H4-05(3) WITH TEA (full predecessor_chain):   REFUSE CHAIN_FRAME_INVALID
+[d24] H4-05(4) Neg ctrl TEA+1 forged cp_2: REFUSE LOG_COMPROMISED
+[d24] H4-05(4) TEA+2 forged cp_3 (BYPASS): REFUSE CHAIN_FRAME_INVALID

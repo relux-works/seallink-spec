@@ -1,0 +1,5 @@
+(a) PROFILE:59 dual code: True | schema headers.minItems = 1 | reference on 1-header bridge page: ('REFUSE', 'TICKET_PROOF_INVALID') | canonical 1-header bridge rows: ['d14-b08-tier2-main-without-trusted-checkpoint-refuse', 'd17-mut-t2-empty-cont-next-cursor-mismatch-refuse', 'd19-mc4-t2-empty-updates-next-cursor-height-mismatch-refuse']
+(b) H_policy occurrences: {'spec/SPEC-02-ledger-and-names.md': 1} | SPEC-03:43 bans only 1-of-1 hashes: True | pin == H({m, sorted x-only}) : True | pin == H(JCS(owner_policy)) : False | reference: ('REFUSE', 'NAME_VALUE_INVALID')
+(c) SPEC-04 cites `_party_matches_actor` (new in draft.24): True
+(d) vector note: D24-FIX-10 (F-19 / H-9): Stripping SegWit witness from NAME_FIRSTUPDATE spending SegWit NAME_NEW MUST refuse T | R23-3 F-19 title: ### `F-19` (`H3-04`) — Same-Block `0x13`/`0x10` Before Step-3 Bypasses `awaiting_activatio
+RESULT: CONFIRMED all four text-hygiene defects present (a=True b=True c=True d=True)

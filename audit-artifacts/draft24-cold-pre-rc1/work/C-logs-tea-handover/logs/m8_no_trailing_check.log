@@ -1,0 +1,3 @@
+KILL d23-fix05-tea-trailing-pred-below-tea-refuse ('REFUSE', 'CHAIN_FRAME_INVALID') ('ADMIT', None)
+same d23-fix05-fraud-on-tea-trailing-pred-chain-refuse ('REFUSE', 'CHAIN_FRAME_INVALID') ('REFUSE', 'CHAIN_FRAME_INVALID')
+same d24-fix04-fraud-path-tea-strict-stop-refuse ('REFUSE', 'CHAIN_FRAME_INVALID') ('REFUSE', 'CHAIN_FRAME_INVALID')

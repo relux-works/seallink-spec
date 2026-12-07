@@ -1,0 +1,7 @@
+C1: exit=1 :: ERROR: Go and Rust clean-room attestations MUST be signed by distinct cryptographic SSH public keys (D24-FIX-18 / BLK-4)
+C2: exit=1 :: ERROR: Go and Rust clean-room attestations MUST be signed by distinct cryptographic SSH public keys (D24-FIX-18 / BLK-4)
+A1: exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0f0a264802b61644..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid
+A2: exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0f0a264802b61644..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid
+A3: exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0f0a264802b61644..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid
+evidence: {"ed25519_K": "5dad5d1c832cf8c3ab0c0ba485898d14767e81787b921dfd5a096ffbd3334d4c", "ed25519_K+T2": "9052a2e37cd3073c54f3f45b7a7672eb89817e87846de202a5f690042cccb2b3", "canon_go_vs_rust_A1": ["('ed25519', b']\\xad]\\x1c\\x83,\\xf8\\xc3\\xa", "('ed25519', b'\\x90R\\xa2\\xe3|\\xd3\\x07<T\\x"], "rsa_e": 65537, "rsa_alias_e_bits": 3069, "rsa_signature_tail_identical": true}
+RESULT: CONFIRMED -- one Ed25519 key attests go+rust via its torsion alias (A1), the release key attests rust via its torsion alias (A2), and one RSA key attests go+rust via (n,e)/(n,e+lambda) with identical signature bytes (A3); the plain/sk- controls fail closed

@@ -1,0 +1,36 @@
+OK   {24:2,-1:1} RFC 8949 bytewise order                          a21818022001                             reference=True text=True
+OK   {-1:1,24:2} CTAP2 length-first order rejected                a22001181802                             reference=False text=False
+OK   duplicate int key {0:1,0:2}                                  a200010002                               reference=False text=False
+OK   {0: -0.0} -0.0 as a value is fine                            a100f98000                               reference=True text=True
+OK   {0, -0.0} numeric duplicate keys (+0 == -0 == 0)             a200f9800001                             reference=False text=False
+OK   map with 3 items declared 2 -> trailing/short                a200f401                                 reference=False text=False
+OK   {0:1,false:2} bool distinct from int                         a20001f402                               reference=True text=True
+OK   {1:1,true:2} bool distinct from int                          a20101f502                               reference=True text=True
+OK   f32 1.5 representable as f16 -> non-shortest                 a100fa3fc00000                           reference=False text=False
+OK   f16 1.5                                                      a100f93e00                               reference=True text=True
+OK   f64 1.5 -> non-shortest                                      a100fb3ff8000000000000                   reference=False text=False
+OK   f64 1.1 needs f64                                            a100fb3ff199999999999a                   reference=True text=True
+OK   canonical NaN f97e00                                         a100f97e00                               reference=True text=True
+OK   NaN payload                                                  a100f97e01                               reference=False text=False
+OK   f32 NaN                                                      a100fa7fc00000                           reference=False text=False
+OK   f16 +Inf                                                     a100f97c00                               reference=True text=True
+OK   f32 +Inf non-shortest                                        a100fa7f800000                           reference=False text=False
+OK   Tag2 with 8-byte content (fits uint64)                       a100c24801020304050607ff                 reference=False text=False
+OK   Tag2 leading zero                                            a100c2490001020304050607ff               reference=False text=False
+OK   Tag2 2^64                                                    a100c249010000000000000000               reference=True text=True
+OK   key bignum 2^64 vs key f32 2^64 numeric duplicate            a2c249010000000000000000f6fa5f80000001   reference=False text=False
+OK   non-shortest int 0x17 encoded with ai=24                     a1001817                                 reference=False text=False
+OK   indefinite-length map                                        bf0001ff                                 reference=False text=False
+OK   indefinite-length byte string                                a1005f4101ff                             reference=False text=False
+OK   simple value 16 in 2-byte form                               a100f810                                 reference=False text=False
+OK   simple value 32 (unassigned, well-formed)                    a100f820                                 reference=True text=True
+OK   depth 16 (root map + 15 arrays)                              a18181818181818181818181818181810001     reference=True text=True
+OK   depth 17                                                     a1818181818181818181818181818181810001   reference=False text=False
+OK   depth 16 with one tag (root+14 arrays+tag)                   a18181818181818181818181818181c10001     reference=True text=True
+OK   depth 17 counting a tag                                      a1818181818181818181818181818181c10001   reference=False text=False
+OK   map value missing / trailing                                 a1626162616101                           reference=False text=False
+OK   {'a':1}                                                      a1616101                                 reference=True text=True
+OK   duplicate text key                                           a2616101616101                           reference=False text=False
+OK   trailing byte                                                a1616101ff                               reference=False text=False
+OK   root not a map                                               81616101                                 reference=False text=False
+CLEAN

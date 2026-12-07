@@ -1,0 +1,11 @@
+RUNNERS.md:313 asserts decoded critical_scope = 'critical_forward_only'
+draft.23 bullet: - `opreturn_criticality[]`: (`id = "opreturn_criticality#<item.id>"`, `PASS`; asserts `expected_action`, `expected_criticality`, `expected_loc_type`).
+ledger vector: 5 critical-forward-only items, decoded.critical_scope values = ['forward_only']
+bare 'forward_only' token in the 41-file corpus: none (only inside 'critical_forward_only')
+canonical rows (diagnostic): [('opreturn_criticality#future-0x15-forward_only', 'PASS', True), ('opreturn_criticality#future-0x1a-forward_only', 'PASS', True), ('opreturn_criticality#future-0x1b-forward_only', 'PASS', True), ('opreturn_criticality#future-0x1c-forward_only', 'PASS', True), ('opreturn_criticality#future-0x1f-forward_only', 'PASS', True), ('opreturn_criticality#future-0x20-advisory', 'PASS', True), ('opreturn_criticality#future-0x2f-advisory', 'PASS', True)]
+literal-runner row: {"id":"opreturn_criticality#future-0x15-forward_only","ok":false,"refusal_code":"","suite":"ledger-scripts-and-opreturn.json","verdict":"PASS"}
+literal-runner row: {"id":"opreturn_criticality#future-0x1a-forward_only","ok":false,"refusal_code":"","suite":"ledger-scripts-and-opreturn.json","verdict":"PASS"}
+literal-runner row: {"id":"opreturn_criticality#future-0x1b-forward_only","ok":false,"refusal_code":"","suite":"ledger-scripts-and-opreturn.json","verdict":"PASS"}
+literal-runner row: {"id":"opreturn_criticality#future-0x1c-forward_only","ok":false,"refusal_code":"","suite":"ledger-scripts-and-opreturn.json","verdict":"PASS"}
+literal-runner row: {"id":"opreturn_criticality#future-0x1f-forward_only","ok":false,"refusal_code":"","suite":"ledger-scripts-and-opreturn.json","verdict":"PASS"}
+RESULT: CONFIRMED RUNNERS.md:313 asserts critical_scope='critical_forward_only' but 5/5 vectors carry 'forward_only' (a token absent from the corpus); a literal runner emits ok:false on 5 canonical ok:true PASS rows

@@ -1,0 +1,7 @@
+H-6 sig-entry pk typing: FIXED -- SPEC-01:243 types DeviceSignatureEntry.pk by policy.alg=True; schema description=True; row -> ('REFUSE', 'WIRE_KEY')
+L-16 (07e traceability): FIXED -- 3 d23-fix07e vectors; citing '§6.4': []; rules tags: {'d23-fix07e-ssrf-locator-trailing-dot-refuse': ['SL-WIRE-018'], 'd23-fix07e-ssrf-locator-octal-ipv4-refuse': ['SL-WIRE-018'], 'd23-fix07e-ssrf-locator-integer-ipv4-refuse': ['SL-WIRE-018']}
+L-16 (offcurve row tag): FIXED -- rules=['SL-WIRE-012', 'SL-WIRE-013']
+L-18 AvatarRef.bytes: FIXED -- SL-WIRE-007 carve-out=True, SL-WIRE-008 carve-out=True, schema type=integer
+L-18 SL-WIRE-011 assent anchoring: FIXED -- SPEC-01:47 lists 0x01/0x02 assent=True; opreturn 0x01 commitment=[]
+L-18 Step 2a/2b precedence: FIXED -- 2a byte-level list=True; 2b 'even if trailing bytes'=True; vector neg-trailing-depth-17-wire-size=WIRE_SIZE
+H-7 policy-apply order: FIXED -- SPEC-03:193 order (1) issuer (2) kind (3) host (4) ids stated=True; row -> ('REFUSE', 'MANIFEST_MISMATCH')

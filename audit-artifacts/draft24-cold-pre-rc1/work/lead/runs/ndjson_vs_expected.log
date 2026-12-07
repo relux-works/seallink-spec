@@ -1,0 +1,7 @@
+security total_cases field 2891 len 2891 version 1.0.0-draft.24
+matrix cases 90 version 1.0.0-draft.24 covered 90 registered 90
+cases 2981 missing rows 0 contradictions 0
+dup ids security 0
+modules [('core', 2215), ('artifact-notarization', 255), ('bearer-sessions', 119), ('service-migration', 113), ('federated-screening', 98), ('webauthn-fido2', 91)]
+security runners 43 matrix runners 15
+registry refusal codes 90

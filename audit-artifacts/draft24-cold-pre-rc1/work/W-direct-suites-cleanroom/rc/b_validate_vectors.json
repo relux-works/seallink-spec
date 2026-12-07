@@ -1,0 +1,52 @@
+{
+ "elapsed_s": 64.2,
+ "jsonschema_version": "4.23.0",
+ "matrix_case_errors": {},
+ "matrix_cases": 90,
+ "matrix_code_ne_expected": [],
+ "matrix_dup_codes": [],
+ "matrix_root_errors": [],
+ "metaschema_failures": [],
+ "negative_chainview_fixtures": {
+  "count": 17,
+  "no_doc": [],
+  "unexpectedly_valid": []
+ },
+ "negative_schema_fixtures": {
+  "count": 11,
+  "errors": [],
+  "unexpectedly_valid": []
+ },
+ "referencing_version": "0.35.1",
+ "refs_total": 2073,
+ "refs_unresolved": [],
+ "schema_files": 17,
+ "security_case_errors": {},
+ "security_cases": 2891,
+ "security_duplicate_ids": [],
+ "security_envelope_errors": [],
+ "security_rejected_by_matrix_branch": true,
+ "security_total_cases_field": 2891,
+ "trace_states": {
+  "chain": {
+   "count": 6,
+   "invalid": []
+  },
+  "executor_cfg": {
+   "count": 4,
+   "invalid": []
+  },
+  "issuer_pins": {
+   "count": 2,
+   "invalid": []
+  },
+  "journal": {
+   "count": 2,
+   "invalid": []
+  },
+  "patched_chain": {
+   "count": 5,
+   "invalid": []
+  }
+ }
+}

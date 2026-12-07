@@ -1,0 +1,8 @@
+[1a] Tier-1 historical eternal cred (len=64 > max=50, full updates[]): ('ADMIT', None)
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_14_history_16384_spam_and_tail_dos.py", line 403, in <module>
+    main()
+  File "/home/agent/seallink-spec-d24-cold-7a6ae2d2/audit-artifacts/draft24-cold-pre-rc1/work/F-identity-origin-names/r23_pocs/poc_14_history_16384_spam_and_tail_dos.py", line 325, in main
+    print(f"[1b] Tier-1 unbounded tail scan (max=50, 0x0b at idx=63): err={err_tail}, breaks_found={len(nr_tail['_compromised_breaks'])}")
+                                                                                                        ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

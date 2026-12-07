@@ -1,0 +1,22 @@
+== d19-mc5-fraud-target-sid-journal-head-admit runner=log_fraud expected=ADMIT None
+   journal.initial_entries[0] kind=log-head log_id=e5212dfc440a root_log_id=e5212dfc440a pred=None max_seq=1 terminal=True log_root_height=749200
+   journal.initial_entries[1] kind=log-head log_id=e58a64fc3096 root_log_id=e5212dfc440a pred=e5212dfc440a max_seq=1 terminal=True log_root_height=749220
+   tagged                                                                 -> ('ADMIT', None)
+   entries[1].log_root_height 749220 -> 749200 (peer correction)          -> ('ADMIT', None)
+   entries[1].log_root_height -> 1 (absurd)                               -> ('ADMIT', None)
+   entries[0].log_root_height 749200 -> 749999 (root head lies)           -> ('ADMIT', None)
+   RESULT-2524: CONFIRMED reference ignores a mismatched persisted interior-head log_root_height (text SPEC-05:157/186/189 requires propagation and CHAIN_FRAME_INVALID on mismatch)
+== d19-mc5-sri-cross-handover-tea-admit runner=notary_act expected=ADMIT None
+   TEA at trusted_epoch_anchor: seq=1 log_id==root:True log_root_height=749980 anchor-tx confirmed_height=749200
+   tagged                                                                 -> ('ADMIT', None)
+   TEA.log_root_height -> 749200 (= anchor tx height, peer correction)    -> ('ADMIT', None)
+   TEA.log_root_height -> 1                                               -> ('ADMIT', None)
+   RESULT-2477: CONFIRMED reference does not bind a seq==1 root TEA's log_root_height to its own anchor tx height
+== d19-mc5-fraud-authcp-exf-eq-seq-admit runner=log_fraud expected=ADMIT None
+   journal.log_heads[36cd50731ef8] max_seq=2 state_id=43aaae94db77b534 txid=5e59d698f699 height=749200 log_root_height=749200
+   tagged                                                                 -> ('ADMIT', None)
+== d19-mc3-b2inv-idx0-authorship-guard-rejected runner=origin_status expected=ADMIT_AUTONOMOUS None
+   note: B_2 invariant skips idx==0 authorship and deterministically rejects idx==1 script_unsupported as invalid (staying on B_1) instead of incomplete.
+   tagged                                                                 -> ('ADMIT_AUTONOMOUS', None)
+
+SUMMARY {"d19-mc5-fraud-target-sid-journal-head-admit": true, "d19-mc5-sri-cross-handover-tea-admit": true, "d19-mc5-fraud-authcp-exf-eq-seq-admit": true, "d19-mc3-b2inv-idx0-authorship-guard-rejected": true}

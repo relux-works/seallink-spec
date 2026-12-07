@@ -1,0 +1,1154 @@
+{
+ "ActionProfileOverride(defaults)": {
+  "closed": true,
+  "prose": [
+   "allows_bearer_session",
+   "allows_executor_ref",
+   "discloses_data",
+   "external_mutation",
+   "mechanical",
+   "quota_consuming",
+   "require_seal",
+   "requires_contract",
+   "risk_class",
+   "target_authority"
+  ],
+  "prose_not_schema": [],
+  "schema": [
+   "action",
+   "allowed_where_predicates",
+   "allows_bearer_session",
+   "allows_executor_ref",
+   "args_schema",
+   "discloses_data",
+   "external_mutation",
+   "guardian_event_class",
+   "mechanical",
+   "profile",
+   "quota_consuming",
+   "require_seal",
+   "required_quotas",
+   "requires_contract",
+   "result_schema",
+   "risk_class",
+   "service_type",
+   "target_authority",
+   "target_pattern"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [
+   "action",
+   "allowed_where_predicates",
+   "args_schema",
+   "guardian_event_class",
+   "profile",
+   "required_quotas",
+   "result_schema",
+   "service_type",
+   "target_pattern"
+  ],
+  "schema_required": [],
+  "used": [
+   "action",
+   "allowed_where_predicates",
+   "allows_bearer_session",
+   "allows_executor_ref",
+   "args_schema",
+   "discloses_data",
+   "external_mutation",
+   "guardian_event_class",
+   "mechanical",
+   "profile",
+   "quota_consuming",
+   "require_seal",
+   "required_quotas",
+   "requires_contract",
+   "result_schema",
+   "risk_class",
+   "service_type",
+   "target_authority",
+   "target_pattern"
+  ]
+ },
+ "AuthNonceSeed": {
+  "closed": true,
+  "prose": [
+   "audience",
+   "channel_binding",
+   "expires_at",
+   "issued_at",
+   "purpose",
+   "service_id",
+   "used"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "expires_at",
+   "issued_at",
+   "service_id"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "audience",
+   "channel_binding",
+   "expires_at",
+   "issued_at",
+   "purpose",
+   "service_id",
+   "used"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [
+   "expires_at",
+   "issued_at",
+   "service_id"
+  ],
+  "used": [
+   "audience",
+   "channel_binding",
+   "expires_at",
+   "issued_at",
+   "purpose",
+   "service_id",
+   "used"
+  ]
+ },
+ "Bundle": {
+  "closed": true,
+  "prose": [
+   "assent_anchors",
+   "contract",
+   "contract_anchor_txid",
+   "contract_assents",
+   "disclosed_clauses",
+   "framework_anchor_txid",
+   "framework_assent_anchors",
+   "framework_assents",
+   "framework_contract",
+   "framework_disclosed_clauses",
+   "grants",
+   "manifests",
+   "member_proof",
+   "member_proofs",
+   "notary_act",
+   "notary_anchor_txid",
+   "notary_log_ctx",
+   "origin_bundle",
+   "origin_bundles_by_oid",
+   "recipient_auth_proof",
+   "recipient_manifest",
+   "runtime_config_sha256"
+  ],
+  "prose_not_schema": [],
+  "schema": [
+   "assent_anchors",
+   "contract",
+   "contract_anchor_txid",
+   "contract_assents",
+   "disclosed_clauses",
+   "framework_anchor_txid",
+   "framework_assent_anchors",
+   "framework_assents",
+   "framework_contract",
+   "framework_disclosed_clauses",
+   "grants",
+   "manifests",
+   "member_proof",
+   "member_proofs",
+   "notary_act",
+   "notary_anchor_txid",
+   "notary_log_ctx",
+   "origin_bundle",
+   "origin_bundles_by_oid",
+   "recipient_auth_proof",
+   "recipient_manifest",
+   "runtime_config_sha256"
+  ],
+  "schema_never_used": [
+   "member_proof",
+   "runtime_config_sha256"
+  ],
+  "schema_not_prose": [],
+  "schema_required": [],
+  "used": [
+   "assent_anchors",
+   "contract",
+   "contract_anchor_txid",
+   "contract_assents",
+   "disclosed_clauses",
+   "framework_anchor_txid",
+   "framework_assent_anchors",
+   "framework_assents",
+   "framework_contract",
+   "framework_disclosed_clauses",
+   "grants",
+   "manifests",
+   "member_proofs",
+   "notary_act",
+   "notary_anchor_txid",
+   "notary_log_ctx",
+   "origin_bundle",
+   "origin_bundles_by_oid",
+   "recipient_auth_proof",
+   "recipient_manifest"
+  ]
+ },
+ "ClosureSeed": {
+  "closed": true,
+  "prose": [
+   "cause",
+   "observed_at",
+   "observed_height",
+   "reason",
+   "subject",
+   "subject_id",
+   "subject_kind"
+  ],
+  "prose_not_schema": [],
+  "schema": [
+   "cause",
+   "observed_at",
+   "observed_height",
+   "reason",
+   "subject",
+   "subject_id",
+   "subject_kind"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [],
+  "used": [
+   "cause",
+   "observed_at",
+   "observed_height",
+   "reason",
+   "subject",
+   "subject_id",
+   "subject_kind"
+  ]
+ },
+ "ExecutorCfg": {
+  "closed": true,
+  "prose": [
+   "action_profiles",
+   "actions",
+   "allow_window_only",
+   "allowed_fido2_origins",
+   "expected_hosts",
+   "expected_rp_id",
+   "key",
+   "mailbox_bindings",
+   "name",
+   "operator_min_depth",
+   "owner_policy",
+   "pin",
+   "pinned_ward_origin_id",
+   "registration",
+   "runtime_config_sha256",
+   "self_hosted",
+   "service_type",
+   "station_slot_bindings",
+   "trusted_epoch_anchor"
+  ],
+  "prose_not_schema": [],
+  "schema": [
+   "action_profiles",
+   "actions",
+   "allow_window_only",
+   "allowed_fido2_origins",
+   "expected_hosts",
+   "expected_rp_id",
+   "key",
+   "mailbox_bindings",
+   "name",
+   "operator_min_depth",
+   "owner_policy",
+   "pin",
+   "pinned_ward_origin_id",
+   "registration",
+   "runtime_config_sha256",
+   "self_hosted",
+   "service_type",
+   "station_slot_bindings",
+   "trusted_epoch_anchor"
+  ],
+  "schema_never_used": [
+   "allow_window_only",
+   "allowed_fido2_origins",
+   "operator_min_depth",
+   "owner_policy",
+   "registration"
+  ],
+  "schema_not_prose": [],
+  "schema_required": [],
+  "used": [
+   "action_profiles",
+   "actions",
+   "expected_hosts",
+   "expected_rp_id",
+   "key",
+   "mailbox_bindings",
+   "name",
+   "pin",
+   "pinned_ward_origin_id",
+   "runtime_config_sha256",
+   "self_hosted",
+   "service_type",
+   "station_slot_bindings",
+   "trusted_epoch_anchor"
+  ]
+ },
+ "ExternalWitness": {
+  "closed": true,
+  "prose": [
+   "active_write_token",
+   "commitment",
+   "genesis",
+   "journal_id",
+   "network",
+   "pos"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "active_write_token",
+   "journal_id",
+   "pos"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "active_write_token",
+   "commitment",
+   "genesis",
+   "journal_id",
+   "network",
+   "pos"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [
+   "active_write_token",
+   "journal_id",
+   "pos"
+  ],
+  "used": [
+   "active_write_token",
+   "commitment",
+   "genesis",
+   "journal_id",
+   "network",
+   "pos"
+  ]
+ },
+ "JournalSeed": {
+  "closed": true,
+  "prose": [
+   "auth_nonces",
+   "chain_scope",
+   "closures",
+   "commitment",
+   "external_witness",
+   "genesis",
+   "initial_entries",
+   "journal_cas_fence",
+   "journal_id",
+   "log_heads",
+   "manifest_heads",
+   "migrations_applied",
+   "network",
+   "nonces",
+   "pos",
+   "quota_watermarks",
+   "quotas_used",
+   "receipt_store",
+   "recovery_epoch_cutoff",
+   "replay_journal_tamper",
+   "sessions",
+   "statement_heads",
+   "store_readable",
+   "witness_commitment",
+   "witness_journal_id",
+   "witness_pos",
+   "witness_readable",
+   "write_token",
+   "write_token_active"
+  ],
+  "prose_not_schema": [
+   "journal_cas_fence",
+   "replay_journal_tamper"
+  ],
+  "prose_required": [
+   "journal_id"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "auth_nonces",
+   "chain_scope",
+   "closures",
+   "commitment",
+   "external_witness",
+   "genesis",
+   "initial_entries",
+   "journal_id",
+   "log_heads",
+   "manifest_heads",
+   "migrations_applied",
+   "network",
+   "nonces",
+   "pos",
+   "quota_watermarks",
+   "quotas_used",
+   "receipt_store",
+   "recovery_epoch_cutoff",
+   "sessions",
+   "statement_heads",
+   "store_readable",
+   "witness_commitment",
+   "witness_journal_id",
+   "witness_pos",
+   "witness_readable",
+   "write_token",
+   "write_token_active"
+  ],
+  "schema_never_used": [
+   "commitment",
+   "recovery_epoch_cutoff",
+   "store_readable",
+   "write_token"
+  ],
+  "schema_not_prose": [],
+  "schema_required": [
+   "journal_id"
+  ],
+  "used": [
+   "auth_nonces",
+   "chain_scope",
+   "closures",
+   "external_witness",
+   "genesis",
+   "initial_entries",
+   "journal_id",
+   "log_heads",
+   "manifest_heads",
+   "migrations_applied",
+   "network",
+   "nonces",
+   "pos",
+   "quota_watermarks",
+   "quotas_used",
+   "receipt_store",
+   "sessions",
+   "statement_heads",
+   "witness_commitment",
+   "witness_journal_id",
+   "witness_pos",
+   "witness_readable",
+   "write_token_active"
+  ]
+ },
+ "LogCtx": {
+  "closed": true,
+  "prose": [
+   "act_smt_proof",
+   "act_state_inclusion",
+   "act_state_record",
+   "batch_proof",
+   "checkpoint",
+   "checkpoint_txid",
+   "checkpoints_proof",
+   "head_checkpoint",
+   "head_checkpoint_txid",
+   "head_consistency_proof",
+   "head_inclusion_proof",
+   "predecessor_chain",
+   "reorg_prev_checkpoint",
+   "reorg_prev_checkpoint_txid",
+   "reorg_prev_checkpoints_proof",
+   "reorg_prev_consistency_proof",
+   "smt_proof",
+   "state_record",
+   "state_record_inclusion",
+   "target_smt_proof",
+   "target_state_inclusion",
+   "target_state_record"
+  ],
+  "prose_not_schema": [],
+  "schema": [
+   "act_smt_proof",
+   "act_state_inclusion",
+   "act_state_record",
+   "batch_proof",
+   "checkpoint",
+   "checkpoint_txid",
+   "checkpoints_proof",
+   "head_checkpoint",
+   "head_checkpoint_txid",
+   "head_consistency_proof",
+   "head_inclusion_proof",
+   "predecessor_chain",
+   "reorg_prev_checkpoint",
+   "reorg_prev_checkpoint_txid",
+   "reorg_prev_checkpoints_proof",
+   "reorg_prev_consistency_proof",
+   "smt_proof",
+   "state_record",
+   "state_record_inclusion",
+   "target_smt_proof",
+   "target_state_inclusion",
+   "target_state_record"
+  ],
+  "schema_never_used": [
+   "act_smt_proof",
+   "act_state_inclusion",
+   "act_state_record",
+   "reorg_prev_checkpoint",
+   "reorg_prev_checkpoint_txid",
+   "reorg_prev_checkpoints_proof",
+   "reorg_prev_consistency_proof",
+   "target_smt_proof",
+   "target_state_inclusion",
+   "target_state_record"
+  ],
+  "schema_not_prose": [],
+  "schema_required": [],
+  "used": [
+   "batch_proof",
+   "checkpoint",
+   "checkpoint_txid",
+   "checkpoints_proof",
+   "head_checkpoint",
+   "head_checkpoint_txid",
+   "head_consistency_proof",
+   "head_inclusion_proof",
+   "predecessor_chain",
+   "smt_proof",
+   "state_record",
+   "state_record_inclusion"
+  ]
+ },
+ "LogHeadSeed": {
+  "closed": true,
+  "prose": [
+   "ancestor_log_ids",
+   "block_hash",
+   "checkpoint_id",
+   "checkpoint_object_id",
+   "checkpoint_state_id",
+   "checkpoint_txid",
+   "checkpoints_peaks",
+   "checkpoints_root",
+   "confirmed_height",
+   "cumulative_entries_count",
+   "denials_root",
+   "handover_next_outpoint",
+   "handover_next_policy",
+   "issuer_name",
+   "issuer_registration",
+   "log_id",
+   "log_root_height",
+   "max_seq",
+   "next_log_outpoint",
+   "next_log_policy",
+   "predecessor_log_id",
+   "role",
+   "root_log_id",
+   "terminal"
+  ],
+  "prose_not_schema": [
+   "ancestor_log_ids"
+  ],
+  "prose_required": [
+   "block_hash",
+   "checkpoint_object_id",
+   "checkpoint_state_id",
+   "checkpoint_txid",
+   "confirmed_height",
+   "log_root_height",
+   "max_seq",
+   "role"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "block_hash",
+   "checkpoint_id",
+   "checkpoint_object_id",
+   "checkpoint_state_id",
+   "checkpoint_txid",
+   "checkpoints_peaks",
+   "checkpoints_root",
+   "confirmed_height",
+   "cumulative_entries_count",
+   "denials_root",
+   "handover_next_outpoint",
+   "handover_next_policy",
+   "issuer_name",
+   "issuer_registration",
+   "log_id",
+   "log_root_height",
+   "max_seq",
+   "next_log_outpoint",
+   "next_log_policy",
+   "predecessor_log_id",
+   "role",
+   "root_log_id",
+   "terminal"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [
+   "block_hash",
+   "checkpoint_object_id",
+   "checkpoint_state_id",
+   "checkpoint_txid",
+   "confirmed_height",
+   "log_root_height",
+   "max_seq",
+   "role"
+  ],
+  "used": [
+   "block_hash",
+   "checkpoint_id",
+   "checkpoint_object_id",
+   "checkpoint_state_id",
+   "checkpoint_txid",
+   "checkpoints_peaks",
+   "checkpoints_root",
+   "confirmed_height",
+   "cumulative_entries_count",
+   "denials_root",
+   "handover_next_outpoint",
+   "handover_next_policy",
+   "issuer_name",
+   "issuer_registration",
+   "log_id",
+   "log_root_height",
+   "max_seq",
+   "next_log_outpoint",
+   "next_log_policy",
+   "predecessor_log_id",
+   "role",
+   "root_log_id",
+   "terminal"
+  ]
+ },
+ "ManifestHeadSeed": {
+  "closed": true,
+  "prose": [
+   "anchoring_txid",
+   "anchoring_txid_active",
+   "name",
+   "reg_key",
+   "removed_sets",
+   "seq",
+   "sets",
+   "sha256"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "name",
+   "reg_key",
+   "seq",
+   "sha256"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "anchoring_txid",
+   "anchoring_txid_active",
+   "name",
+   "reg_key",
+   "removed_sets",
+   "seq",
+   "sets",
+   "sha256"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [
+   "name",
+   "reg_key",
+   "seq",
+   "sha256"
+  ],
+  "used": [
+   "anchoring_txid",
+   "anchoring_txid_active",
+   "name",
+   "reg_key",
+   "removed_sets",
+   "seq",
+   "sets",
+   "sha256"
+  ]
+ },
+ "MigrationAppliedSeed": {
+  "closed": true,
+  "prose": [
+   "holder_name",
+   "label",
+   "migration_id",
+   "service_type",
+   "source_journal_pos",
+   "source_name"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "migration_id"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "holder_name",
+   "holder_registration",
+   "label",
+   "migration_id",
+   "service_type",
+   "source_journal_pos",
+   "source_name",
+   "source_registration"
+  ],
+  "schema_never_used": "n/a (no instances)",
+  "schema_not_prose": [
+   "holder_registration",
+   "source_registration"
+  ],
+  "schema_required": [
+   "migration_id"
+  ],
+  "used": []
+ },
+ "NameHistoryCursor": {
+  "closed": true,
+  "prose": [
+   "custody_broken",
+   "entries_seen",
+   "h_seg",
+   "height",
+   "last_tx_index",
+   "name",
+   "owner_policy",
+   "registration",
+   "registration_height",
+   "tip_value_validated",
+   "txid",
+   "vout",
+   "writer_verified"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "custody_broken",
+   "entries_seen",
+   "h_seg",
+   "height",
+   "last_tx_index",
+   "name",
+   "owner_policy",
+   "registration",
+   "registration_height",
+   "tip_value_validated",
+   "txid",
+   "vout",
+   "writer_verified"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "custody_broken",
+   "entries_seen",
+   "h_seg",
+   "height",
+   "last_tx_index",
+   "name",
+   "owner_policy",
+   "registration",
+   "registration_height",
+   "tip_value_validated",
+   "txid",
+   "vout",
+   "writer_verified"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [
+   "custody_broken",
+   "entries_seen",
+   "h_seg",
+   "height",
+   "last_tx_index",
+   "name",
+   "owner_policy",
+   "registration",
+   "registration_height",
+   "tip_value_validated",
+   "txid",
+   "vout",
+   "writer_verified"
+  ],
+  "used": [
+   "custody_broken",
+   "entries_seen",
+   "h_seg",
+   "height",
+   "last_tx_index",
+   "name",
+   "owner_policy",
+   "registration",
+   "registration_height",
+   "tip_value_validated",
+   "txid",
+   "vout",
+   "writer_verified"
+  ]
+ },
+ "OriginBundle": {
+  "closed": true,
+  "prose": [
+   "capacity_record",
+   "card",
+   "end_record",
+   "guardian_assents",
+   "guardian_records",
+   "initial_guardian_disclosures",
+   "majority_salt_hex",
+   "name_binding",
+   "name_binding_txid",
+   "opened_majority_unix",
+   "origin",
+   "origin_anchor_txid",
+   "recovery_bindings",
+   "roster_records",
+   "voluntary_rebind_bindings"
+  ],
+  "prose_not_schema": [],
+  "schema": [
+   "capacity_record",
+   "card",
+   "end_record",
+   "guardian_assents",
+   "guardian_records",
+   "initial_guardian_disclosures",
+   "majority_salt_hex",
+   "name_binding",
+   "name_binding_txid",
+   "opened_majority_unix",
+   "origin",
+   "origin_anchor_txid",
+   "recovery_bindings",
+   "roster_records",
+   "voluntary_rebind_bindings"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [],
+  "used": [
+   "capacity_record",
+   "card",
+   "end_record",
+   "guardian_assents",
+   "guardian_records",
+   "initial_guardian_disclosures",
+   "majority_salt_hex",
+   "name_binding",
+   "name_binding_txid",
+   "opened_majority_unix",
+   "origin",
+   "origin_anchor_txid",
+   "recovery_bindings",
+   "roster_records",
+   "voluntary_rebind_bindings"
+  ]
+ },
+ "QuotaUsedEntry": {
+  "closed": true,
+  "prose": [
+   "bucket_id",
+   "quota_key",
+   "scope",
+   "used"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "bucket_id",
+   "quota_key",
+   "scope",
+   "used"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "bucket_id",
+   "quota_key",
+   "scope",
+   "used"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [
+   "bucket_id",
+   "quota_key",
+   "scope",
+   "used"
+  ],
+  "used": [
+   "bucket_id",
+   "quota_key",
+   "scope",
+   "used"
+  ]
+ },
+ "QuotaWatermarkEntry": {
+  "closed": true,
+  "prose": [
+   "qkey",
+   "watermark"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "qkey",
+   "watermark"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "qkey",
+   "watermark"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [
+   "qkey",
+   "watermark"
+  ],
+  "used": [
+   "qkey",
+   "watermark"
+  ]
+ },
+ "SessionSeed": {
+  "closed": true,
+  "prose": [
+   "actions",
+   "closed",
+   "exp",
+   "grant_id",
+   "opener_auth_seal",
+   "proof_path",
+   "quotas",
+   "recorded_at",
+   "root_recent_height",
+   "session_id",
+   "slot_binding",
+   "superseded_token_sha256s",
+   "token_sha256"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "closed",
+   "exp",
+   "grant_id",
+   "slot_binding"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "actions",
+   "closed",
+   "exp",
+   "grant_id",
+   "opener_auth_seal",
+   "proof_path",
+   "quotas",
+   "recorded_at",
+   "root_recent_height",
+   "session_id",
+   "slot_binding",
+   "superseded_token_sha256s",
+   "token_sha256"
+  ],
+  "schema_never_used": [
+   "superseded_token_sha256s"
+  ],
+  "schema_not_prose": [],
+  "schema_required": [
+   "closed",
+   "exp",
+   "grant_id",
+   "slot_binding"
+  ],
+  "used": [
+   "actions",
+   "closed",
+   "exp",
+   "grant_id",
+   "opener_auth_seal",
+   "proof_path",
+   "quotas",
+   "recorded_at",
+   "root_recent_height",
+   "session_id",
+   "slot_binding",
+   "token_sha256"
+  ]
+ },
+ "StatementHeadSeed": {
+  "closed": true,
+  "prose": [
+   "issuer_name",
+   "issuer_registration",
+   "reg_key",
+   "scope_key",
+   "seq",
+   "signer_class",
+   "statement_id",
+   "statement_kind"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "issuer_name",
+   "scope_key",
+   "seq",
+   "statement_id",
+   "statement_kind"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "issuer_name",
+   "issuer_registration",
+   "reg_key",
+   "scope_key",
+   "seq",
+   "signer_class",
+   "statement_id",
+   "statement_kind"
+  ],
+  "schema_never_used": [
+   "reg_key",
+   "signer_class"
+  ],
+  "schema_not_prose": [],
+  "schema_required": [
+   "issuer_name",
+   "scope_key",
+   "seq",
+   "statement_id",
+   "statement_kind"
+  ],
+  "used": [
+   "issuer_name",
+   "issuer_registration",
+   "scope_key",
+   "seq",
+   "statement_id",
+   "statement_kind"
+  ]
+ },
+ "TrustedOriginIssuerPin": {
+  "closed": true,
+  "prose": [
+   "name",
+   "registration",
+   "valid_from_height"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "name",
+   "registration"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "name",
+   "registration",
+   "valid_from_height"
+  ],
+  "schema_never_used": [],
+  "schema_not_prose": [],
+  "schema_required": [
+   "name",
+   "registration"
+  ],
+  "used": [
+   "name",
+   "registration",
+   "valid_from_height"
+  ]
+ },
+ "initial_guardian_disclosures[slot]": {
+  "closed": false,
+  "prose": [
+   "commitment_hex",
+   "name_pin",
+   "salt_hex"
+  ],
+  "prose_not_schema": [
+   "commitment_hex",
+   "name_pin",
+   "salt_hex"
+  ],
+  "schema": [],
+  "schema_never_used": "n/a (no instances)",
+  "schema_not_prose": [],
+  "schema_required": [],
+  "used": []
+ },
+ "recovery_epoch_cutoff": {
+  "closed": true,
+  "prose": [
+   "boundary_header_time",
+   "boundary_height",
+   "fenced_at"
+  ],
+  "prose_not_schema": [],
+  "prose_required": [
+   "boundary_header_time",
+   "boundary_height",
+   "fenced_at"
+  ],
+  "required_mismatch": {
+   "prose_only": [],
+   "schema_only": []
+  },
+  "schema": [
+   "boundary_header_time",
+   "boundary_height",
+   "fenced_at"
+  ],
+  "schema_never_used": "n/a (no instances)",
+  "schema_not_prose": [],
+  "schema_required": [
+   "boundary_header_time",
+   "boundary_height",
+   "fenced_at"
+  ],
+  "used": []
+ }
+}

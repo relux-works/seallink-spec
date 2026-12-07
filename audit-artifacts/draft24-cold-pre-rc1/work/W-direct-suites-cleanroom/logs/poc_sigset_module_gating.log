@@ -1,0 +1,7 @@
+RUNNERS.md:282 three_hashes bullet mentions module enablement: False
+RUNNERS.md:283 device_signature_algorithms: True; :285 fido2_wire_checks: True
+RUNNERS.md:88 §2.1 scope: Every case carries `case.module ∈ {"core", "bearer-sessions", "service-migration", "federa
+sigset-fido2-es256-tampered-sig               core-only=('REFUSE', 'ACTION_UNSUPPORTED')  with-module=('REFUSE', 'WIRE_SIGNATURE')  expected=WIRE_SIGNATURE
+sigset-fido2-eddsa-tampered-sig               core-only=('REFUSE', 'ACTION_UNSUPPORTED')  with-module=('REFUSE', 'WIRE_SIGNATURE')  expected=WIRE_SIGNATURE
+sigset-fido2-eddsa-origin-outside-rpid        core-only=('REFUSE', 'ACTION_UNSUPPORTED')  with-module=('REFUSE', 'WIRE_SIGNATURE')  expected=WIRE_SIGNATURE
+RESULT: CONFIRMED RUNNERS.md:282 gives no module rule for negative_signaturesets; 3/3 webauthn-fido2-tagged entries refuse ACTION_UNSUPPORTED core-only vs canonical WIRE_SIGNATURE

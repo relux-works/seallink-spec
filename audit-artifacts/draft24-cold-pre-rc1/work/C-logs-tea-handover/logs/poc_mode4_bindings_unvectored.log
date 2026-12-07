@@ -1,0 +1,10 @@
+Part A: canonical replay vector -> ('REFUSE', 'CHAIN_FRAME_INVALID'); refused inside _auth_cp at seallink_verifier.py:12291 (CHAIN_FRAME_INVALID); cp_next.log_id=000cf4ec != fraud.log_id=4b9bb70d (structured, honest successor)
+case                                                   intact          del-12978          del-12979    del-12978+12979          del-12975
+B1-raw-replay-own-terminal                 REFUSE:CHAIN_FRAME REFUSE:CHAIN_FRAME REFUSE:CHAIN_FRAME            ADMIT:- REFUSE:CHAIN_FRAME
+B2-raw-genuine-seq-eq-terminal             REFUSE:CHAIN_FRAME REFUSE:CHAIN_FRAME            ADMIT:-            ADMIT:- REFUSE:CHAIN_FRAME
+B3-raw-genuine-wrong-prev-op               REFUSE:CHAIN_FRAME            ADMIT:- REFUSE:CHAIN_FRAME            ADMIT:- REFUSE:CHAIN_FRAME
+B4-raw-genuine-foreign-role                REFUSE:CHAIN_FRAME REFUSE:CHAIN_FRAME REFUSE:CHAIN_FRAME REFUSE:CHAIN_FRAME            ADMIT:-
+B5-raw-genuine-true-zombie                            ADMIT:-            ADMIT:-            ADMIT:-            ADMIT:-            ADMIT:-
+C2-structured-genuine-seq-eq-terminal                 ADMIT:-            ADMIT:-            ADMIT:-            ADMIT:-            ADMIT:-
+C5-structured-genuine-true-zombie                     ADMIT:-            ADMIT:-            ADMIT:-            ADMIT:-            ADMIT:-
+RESULT: CONFIRMED  each raw L1_zombie binding is decisive only on a vector shape absent from the suite (B1 replay kills only the double deletion); structured representation convicts the B2 evidence that raw refuses

@@ -1,0 +1,93 @@
+== d7-6a-branch-key-spec-native-p2wsh-2of3-admit inputs.chain positive ADMIT_WARD None runner origin_status
+   tx 90ba9f98630b h=749020 SLNK=['0x12'] W-anchor=True input#0 prev=ff494fdada28:0 prevspk=0020bb69e64ce48b.. sha256(ws)=04abdaab14c9 spk=bb69e64ce48b | case refs tx: [] | refs prevout tx: ['/origin_bundle/guardian_records[0]/payload/prev_outpoint/txid', '/origin_bundle/origin/payload/guardian_policy/slots[0]/vacant_utxo/txid']
+   note: 
+== d8-mk-h6-non-linkage-same-block-refuse inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner invocation
+   tx 33425504179e h=749998 SLNK=['0x01'] W-anchor=True input#1 prev=b174342e6c63:0 prevspk=0014aaaaaaaaaaaa.. hash160(w[1])=339643d337f9 spk_hash=aaaaaaaaaaaa | case refs tx: ['/invocation/payload/proof_path[0]/issuance_txid'] | refs prevout tx: []
+   note: 
+== d10-l1-migration-benign-prose-filename-stage-admit inputs.chain positive ADMIT None runner migration
+   tx 371bf5e7b64a h=750002 SLNK=[] W-anchor=False input#0 prev=13ba8c1099dc:0 prevspk=00148bd108ec2a48.. hash160(w[1])=339643d337f9 spk_hash=8bd108ec2a48 | case refs tx: [] | refs prevout tx: []
+   note: 
+== d10-l1-migration-forbidden-pem-media-type-refuse inputs.chain negative REFUSE SERVICE_MIGRATION_INVALID runner migration
+   tx 371bf5e7b64a h=750002 SLNK=[] W-anchor=False input#0 prev=13ba8c1099dc:0 prevspk=00148bd108ec2a48.. hash160(w[1])=339643d337f9 spk_hash=8bd108ec2a48 | case refs tx: [] | refs prevout tx: []
+   note: 
+== d10-l1-migration-bad-predecessor-script-policy-refuse inputs.chain negative REFUSE SERVICE_MIGRATION_INVALID runner migration
+   tx 371bf5e7b64a h=750002 SLNK=[] W-anchor=False input#0 prev=13ba8c1099dc:0 prevspk=00148bd108ec2a48.. hash160(w[1])=339643d337f9 spk_hash=8bd108ec2a48 | case refs tx: [] | refs prevout tx: ['/export_bundle/fencing_statement/payload/subject/predecessor_grant_seals[0]/txid']
+   note: 
+== d13-blk2-shadow-branch-via-vout2-refuse inputs.chain negative REFUSE CHAIN_FRAME_INVALID runner log_checkpoint
+   tx 9bf0bdd903f5 h=749994 SLNK=['0x14'] W-anchor=True input#0 prev=2ba9c4dbe232:2 prevspk=001495d8cc3dca0f.. hash160(w[1])=339643d337f9 spk_hash=95d8cc3dca0f | case refs tx: ['/checkpoint/payload/prev_log_outpoint/txid'] | refs prevout tx: []
+   note: 
+== d13-m5-gatekeeper-duplicate-trusted-notary-refuse inputs.chain negative REFUSE ARTIFACT_POLICY_DENIED runner artifact_ticket
+   tx e19c762d5532 h=749990 SLNK=['0x14'] W-anchor=True input#0 prev=d38ab06592d2:0 prevspk=00143edb84f4382e.. hash160(w[1])=339643d337f9 spk_hash=3edb84f4382e | case refs tx: [] | refs prevout tx: []
+   note: 
+== d13-m5-gatekeeper-notary-present-and-absent-overlap-refuse inputs.chain negative REFUSE TICKET_PROOF_INVALID runner artifact_ticket
+   tx e19c762d5532 h=749990 SLNK=['0x14'] W-anchor=True input#0 prev=d38ab06592d2:0 prevspk=00143edb84f4382e.. hash160(w[1])=339643d337f9 spk_hash=3edb84f4382e | case refs tx: [] | refs prevout tx: []
+   note: 
+== d13-c2-stmt-ward-identity-link-missing-origin-refuse inputs.chain negative REFUSE ORIGIN_UNVERIFIED runner statement
+   tx a6562cf6fa99 h=749941 SLNK=[] W-anchor=False input#0 prev=90ba9f98630b:0 prevspk=00206e215c5f5d45.. sha256(ws)=a99fbf38eace spk=6e215c5f5d45 | case refs tx: [] | refs prevout tx: []
+   note: 
+== d13-c2-stmt-ward-autonomous-hidden-origin-refuse inputs.chain negative REFUSE ORIGIN_UNVERIFIED runner statement
+   tx a6562cf6fa99 h=749941 SLNK=[] W-anchor=False input#0 prev=90ba9f98630b:0 prevspk=00206e215c5f5d45.. sha256(ws)=a99fbf38eace spk=6e215c5f5d45 | case refs tx: [] | refs prevout tx: []
+   note: 
+== d17-bs1-prevout-witness-pk-mismatch-refuse inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner invocation
+   tx 33425504179e h=749998 SLNK=['0x01'] W-anchor=True input#0 prev=13ba8c1099dc:1 prevspk=00145146d95d43f5.. hash160(w[1])=89ec94404734 spk_hash=5146d95d43f5 | case refs tx: ['/invocation/payload/proof_path[0]/issuance_txid'] | refs prevout tx: ['/bundle/grants[0]/payload/revocation/seal/txid']
+   note: 
+== d17-mut-witness-w-p2wsh-sha256-mismatch-refuse inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner invocation
+   tx 13ba8c1099dc h=749995 SLNK=[] W-anchor=False input#0 prev=2d1008ce299f:0 prevspk=00204ae81572f06e.. sha256(ws)=8c2574892063 spk=4ae81572f06e | case refs tx: ['/bundle/grants[0]/payload/revocation/seal/txid'] | refs prevout tx: []
+   note: 
+== d17-mut-name-at-height-before-unknown-admit inputs.chain positive ADMIT None runner name_resolve
+   tx 19f7546e0bb1 h=749010 SLNK=[] W-anchor=False input#0 prev=d64a8e1b13e9:0 prevspk=530869642f616c69.. hash160(w[1])=339643d337f9 spk_hash=5146d95d43f5 | case refs tx: [] | refs prevout tx: []
+   note: 
+== d18-dec4-witness-w-non-empty-non-01-item-refuse inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner invocation
+   tx 33425504179e h=749998 SLNK=['0x01'] W-anchor=True input#0 prev=13ba8c1099dc:1 prevspk=00145146d95d43f5.. p2wpkh witness len 3 | case refs tx: ['/invocation/payload/proof_path[0]/issuance_txid'] | refs prevout tx: ['/bundle/grants[0]/payload/revocation/seal/txid']
+   note: 
+== d18-h06-resolve-name-post-at-height-0x0b-unknown-spk-refuse inputs.chain negative REFUSE NAME_HISTORY_UNAVAILABLE runner name_resolve
+   tx 9bbc2d99ebfd h=749010 SLNK=['0x0b'] W-anchor=False input#0 prev=d64a8e1b13e9:0 prevspk=530869642f616c69.. hash160(w[1])=339643d337f9 spk_hash=5146d95d43f5 | case refs tx: [] | refs prevout tx: []
+   note: 
+== d19-mc2-wit-short-lt2 inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner seal
+   tx 8ce59bf6168a h=750000 SLNK=[] W-anchor=False input#0 prev=448ec5292329:0 prevspk=00141ade875e06d2.. p2wpkh witness len 1 | case refs tx: ['/seal/txid'] | refs prevout tx: []
+   note: 
+== d19-mc2-wit-empty-last inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner seal
+   tx 4bd098602e5b h=750000 SLNK=[] W-anchor=False input#0 prev=a14c4bd9f4ee:0 prevspk=00141ade875e06d2.. hash160(w[1])=b472a266d0bd spk_hash=1ade875e06d2 | case refs tx: ['/seal/txid'] | refs prevout tx: []
+   note: 
+== d19-mc2-wit-p2wpkh-len3 inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner seal
+   tx fcae9a151ee4 h=750000 SLNK=[] W-anchor=False input#0 prev=64d66c7c285d:0 prevspk=00141ade875e06d2.. p2wpkh witness len 3 | case refs tx: ['/seal/txid'] | refs prevout tx: []
+   note: 
+== d19-mc2-wit-p2wsh-hash-mismatch inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner seal
+   tx d11b2a299348 h=750000 SLNK=[] W-anchor=False input#0 prev=87f6ff111ad9:0 prevspk=0020000000000000.. sha256(ws)=efc4f00d7a5c spk=000000000000 | case refs tx: ['/seal/txid'] | refs prevout tx: []
+   note: 
+== d19-mc3-init-fu-spk-mismatch-refuse inputs.chain negative REFUSE ORIGIN_BINDING_INVALID runner origin_status
+   tx 83a6273b4a16 h=749005 SLNK=[] W-anchor=False input#0 prev=1761df136503:0 prevspk=51143f10e23faddd.. sha256(ws)=f7eeea604f1d spk=b271653fcc7b | case refs tx: ['/origin_bundle/name_binding/registration/txid'] | refs prevout tx: []
+   note: 
+== d19-mc3-v13-b2-spk-change-at-exact-h13-rejected inputs.chain positive ADMIT_AUTONOMOUS None runner origin_status
+   tx caf6bfe8c763 h=749420 SLNK=[] W-anchor=False input#0 prev=42a30510bd05:0 prevspk=520b69642f616c69.. hash160(w[1])=339643d337f9 spk_hash=2a51627de679 | case refs tx: [] | refs prevout tx: ['/origin_bundle/voluntary_rebind_bindings[0]/registration/txid']
+   note: 
+== d19-mc3-apply-0x10-rec-incomplete-refuse inputs.chain negative REFUSE ORIGIN_STATUS_INCOMPLETE runner origin_status
+   tx dea1598c8ae2 h=749600 SLNK=[] W-anchor=False input#0 prev=46af575d502a:0 prevspk=530b69642f616c69.. hash160(w[1])=339643d337f9 spk_hash=9ded62d9637e | case refs tx: [] | refs prevout tx: []
+   note: 
+== d19-mc3-apply-0x10-reb-b1-incomplete-refuse inputs.chain negative REFUSE ORIGIN_STATUS_INCOMPLETE runner origin_status
+   tx 705310022d94 h=749500 SLNK=[] W-anchor=False input#0 prev=d9b0eefc5cf4:1 prevspk=530b69642f616c69.. hash160(w[1])=339643d337f9 spk_hash=e134dc36fa6c | case refs tx: [] | refs prevout tx: []
+   note: 
+== d19-mc3-pending-reb-b2-unavail-post-cancel-admit inputs.chain positive ADMIT_AUTONOMOUS None runner origin_status
+   tx 22f05151b42f h=749643 SLNK=[] W-anchor=False input#0 prev=1e53a293bd87:0 prevspk=530b69642f616c69.. hash160(w[1])=339643d337f9 spk_hash=35241a0d83de | case refs tx: [] | refs prevout tx: ['/origin_bundle/voluntary_rebind_bindings[0]/consent_outpoint/txid']
+   note: 
+== d19-mc5-lay-cp-bad-witness-refuse inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner log_checkpoint
+   tx 5e59d698f699 h=749200 SLNK=['0x14'] W-anchor=True input#0 prev=a5561350c9df:0 prevspk=0014db993bef2976.. p2wpkh witness len 0 | case refs tx: ['/checkpoint_txid'] | refs prevout tx: ['/checkpoint/payload/genesis_seal_outpoint/txid', '/checkpoint/payload/prev_log_outpoint/txid']
+   note: 
+== d19-mc6-inv-closure-fence-depth2-row-stopped-refuse inputs.chain negative REFUSE JOURNAL_FENCED runner invocation
+   tx 4ad5e05d3713 h=750009 SLNK=[] W-anchor=False input#0 prev=e25ce5c5e9a0:0 prevspk=001414e335580abb.. hash160(w[1])=61fce4d19efd spk_hash=14e335580abb | case refs tx: [] | refs prevout tx: ['/bundle/grants[0]/payload/delegate/groups[0]/ranges[0]/stop_txid']
+   note: 
+== d21-fix28-migration-pred-seal-bad-spk-refuse inputs.chain negative REFUSE SERVICE_MIGRATION_INVALID runner migration
+   tx 7420b4af102b h=749995 SLNK=[] W-anchor=False input#0 prev=3dd07634353d:0 prevspk=00146641a77a8bf0.. hash160(w[1])=8c57699bf23f spk_hash=6641a77a8bf0 | case refs tx: [] | refs prevout tx: ['/export_bundle/fencing_statement/payload/subject/predecessor_grant_seals[0]/txid']
+   note: 
+== d21-fix28-migration-pred-seal-non-w-refuse inputs.chain negative REFUSE SERVICE_MIGRATION_INVALID runner migration
+   tx 3dd07634353d h=749900 SLNK=[] W-anchor=False input#0 prev=9399ca9d0afe:0 prevspk=00148c57699bf23f.. p2wpkh witness len 0 | case refs tx: ['/export_bundle/fencing_statement/payload/subject/predecessor_grant_seals[0]/txid'] | refs prevout tx: []
+   note: 
+== d21-fix28-orig-bseal-wrong-spk-refuse inputs.chain negative REFUSE ORIGIN_BINDING_INVALID runner origin_status
+   tx c66a4707c792 h=749010 SLNK=['0x0c'] W-anchor=True input#0 prev=158a31c0fba6:0 prevspk=0014df9bc3f64939.. hash160(w[1])=29c291eabc97 spk_hash=df9bc3f64939 | case refs tx: ['/origin_bundle/name_binding_txid'] | refs prevout tx: ['/origin_bundle/origin/payload/binding_seal/txid']
+   note: 
+== d21-fix28-orig-bind-tx-non-w-refuse inputs.chain negative REFUSE CHAIN_TX_CONSTRUCTION runner origin_status
+   tx c66a4707c792 h=749010 SLNK=['0x0c'] W-anchor=True input#0 prev=158a31c0fba6:0 prevspk=001429c291eabc97.. p2wpkh witness len 0 | case refs tx: ['/origin_bundle/name_binding_txid'] | refs prevout tx: ['/origin_bundle/origin/payload/binding_seal/txid']
+   note: 
+== d21-fix28-orig-sseal-spend-non-w-refuse inputs.chain negative REFUSE ORIGIN_STATUS_INCOMPLETE runner origin_status
+   tx 587016d40ed6 h=749500 SLNK=['0x09'] W-anchor=True input#0 prev=5ba988437a3c:0 prevspk=00203cb544e17f55..  | case refs tx: [] | refs prevout tx: ['/origin_bundle/origin/payload/status_seal/txid']
+   note: 

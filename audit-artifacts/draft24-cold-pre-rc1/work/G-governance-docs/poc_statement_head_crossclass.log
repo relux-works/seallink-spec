@@ -1,0 +1,12 @@
+SPEC-03:102 (draft.24) cross-class device rule: True; role equal-seq-vs-latest-head rule: True; key without signer_class: True
+SPEC-03:102 (draft.23) per-signer_class key: True
+RUNNERS.md:178 per-(issuer,kind,signer_class,scope) monotonic seq: True; RUNNERS.md:217 'per signer_class': True
+schemas/invocation.schema.json statement-head description per (..., signer_class, ...): True; GUIDE-01:101 same wording: True
+S1 role seq=10 committed, then device seq=5: RUNNERS:178 -> ADMIT | SPEC-03:102 -> REFUSE MANIFEST_ROLLBACK
+S2 role 5(A), device 7(B), role 5(A) re-presented: RUNNERS:178 -> ADMIT | SPEC-03:102 -> REFUSE MANIFEST_ROLLBACK
+vector scan: 2891 security cases; 4 cases with >=2 statement steps; 1 same-scope groups mixing role+device; groups where the two rules diverge: 0
+(b) SPEC-07 6-tuple watermark: True; SPEC-06 6-tuple: True; draft.23 SPEC-07 had the 4-tuple: True
+(b) RUNNERS.md lines still stating the 4-tuple: [267]
+(b) vector scan: 10 migration cases carry registrations; same 4-tuple with different registrations (would discriminate): 0
+echoes: ADR-022 keeps 'signer-class-partitioned `statement-head`': True; ADR-032 keeps the 4-tuple: True
+RESULT: CONFIRMED SPEC-03:102 (draft.24) imposes a cross-class statement-head rule while RUNNERS.md:178/:217 and the invocation.schema.json statement-head description keep the draft.23 per-signer_class rule; 2/2 scenarios diverge (RUNNERS ADMIT vs SPEC-03 REFUSE MANIFEST_ROLLBACK) and 0 vectors discriminate; sibling: RUNNERS.md:[267] keeps the draft.23 4-tuple migration watermark vs the 6-tuple of SPEC-07:43/SPEC-06:212 (0 discriminating vectors)

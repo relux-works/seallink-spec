@@ -1,0 +1,11 @@
+(a) 3140 cp_next seq==1 invariants (SPEC-05:220): {'empty checkpoints_root (seq 1)': True, 'cumulative_entries_count == batch_count': True, 'batch_count 0 <-> empty batch_root': True, 'vout1 == compile(next_log_policy)': True, 'ptdr == authenticated predecessor terminal denials_root': True, 'denials_root == ptdr (handover seq 1)': True, 'log_id recomputes': True, 'role signature valid': True, '0x14 commitment matches': True}
+    trailing predecessor_chain below TEA: ['4b9bb70d'] | expected REFUSE CHAIN_FRAME_INVALID expect_zero_closures True
+(b) 3143 0x0b(log_seal) scopes: ['000cf4ec'] | head.payload.predecessor_log_id = 000cf4ec | expected REFUSE CRED_ISSUER_CLOSED
+(c) d24-fix07-pre-theft-log-survives-post-break-0x0b-cold-admit: h_cp=749000 log_root_height=749000 custody breaks=[749200] post-break h_c=[749250] expected=ADMIT
+(c) d24-fix07-pre-theft-log-survives-post-break-0x0b-tea-admit: h_cp=749000 log_root_height=749000 custody breaks=[749200] post-break h_c=[749250] expected=ADMIT
+(c) d24-fix07-f11-two-custody-breaks-earliest-hseg-admit: h_cp=749000 log_root_height=749000 custody breaks=[749200, 749220] post-break h_c=[749250] expected=ADMIT
+(d) 3130 head seq=2 TEA seq=3; head vout1 spent by 79becd29a063 (0x14=True, depth=91, is_head default true)
+(ctx) d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit: head seq=2 h_cp=749990 expected=ADMIT None
+(ctx) d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse: head seq=1 h_cp=749200 expected=REFUSE CRED_ISSUER_CLOSED
+summary {'a': True, 'b': True, 'c': True, 'd': True}
+RESULT: CONFIRMED - rows 3140, 3143, 3144, 3145, 3147 and 3130 return their canonical outcome without the rule each is named after

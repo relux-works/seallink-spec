@@ -1,0 +1,15 @@
+allowed_*origins entries: 3 non-native: 1
+   ('d16-b02-fido2-native-origin-with-allowlist-admit', 'auth_challenge', '/allowed_fido2_origins', 'android:apk-key-hash:d16-native-app', True, 'ADMIT', None)
+   ('d24-fix13-f08-init-verifier-bad-fido2-origin-refuse', 'init_verifier', '/allowed_fido2_origins', 'https://evil.example', False, 'REFUSE', 'ORIGIN_UNVERIFIED')
+   ('d24-fix13-f08-init-verifier-ios-fido2-origin-admit', 'init_verifier', '/allowed_fido2_origins', 'ios:bundle-id:org.seallink.app', True, 'ADMIT', None)
+--- OMIT + GRANT_CHILD_WIDER points: proof_path depth
+   branch-delegation-r85 invocation depth 2
+   branch-delegation-win_wide invocation depth 2
+   branch-delegation-p2wpkh_cseal invocation depth 2
+   branch-delegation-su_cseal invocation depth 2
+   d17-mut-delegation-child-wider-not-after-refuse invocation depth 2
+   d17-logic-delegation-child-drops-quota-refuse invocation depth 2
+   d17-logic-delegation-member-class-mode-key-refuse invocation depth 2
+   d17-logic-delegation-member-class-weak-presence-refuse invocation depth 2
+   d19-mc6-bgc-child-executor-ne-template-refuse invocation depth 2
+   d24-fix12-f27-child-widening-omit-where-refuse invocation depth 2

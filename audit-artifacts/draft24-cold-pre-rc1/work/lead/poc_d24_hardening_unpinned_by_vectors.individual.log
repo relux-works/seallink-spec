@@ -1,0 +1,21 @@
+##### patch 0
+P1 D24-FIX-04 _cp_vout1_lawful: applied=True
+(a) patched portable speclint --vectors-only: rc=1 | FAILED with 6 error(s).
+    NDJSON sha256=c0b3bfaef54e425a7d8704e199a74fdd0387df3e54a29f3ccd63c915b669811a identical_to_canonical=False
+(b) patched reference self_test: rc=1 | FAIL: AssertionError
+RESULT: NOT-CONFIRMED portable vectors detect the neutralization (or self_test passes)
+exit=1
+##### patch 1
+P2 D24-FIX-12 _backing_grant_preauth_ok: applied=True
+(a) patched portable speclint --vectors-only: rc=0 | PASS: 0 errors.
+    NDJSON sha256=7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff identical_to_canonical=True
+(b) patched reference self_test: rc=1 | FAIL: AssertionError
+RESULT: CONFIRMED patches [1] removed leave the portable canonical NDJSON byte-identical (7e6c63f7...) while the reference self_test fails
+exit=0
+##### patch 2
+P3 D24-FIX-13 _validate_transport_endpoint: applied=True
+(a) patched portable speclint --vectors-only: rc=1 | FAILED with 4 error(s).
+    NDJSON sha256=d2d8cae81cae490ee62443e5de4c41c933e2e916452191709d6f6c4163dfad40 identical_to_canonical=False
+(b) patched reference self_test: rc=1 | FAIL: AssertionError
+RESULT: NOT-CONFIRMED portable vectors detect the neutralization (or self_test passes)
+exit=1

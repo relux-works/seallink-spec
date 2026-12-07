@@ -1,0 +1,18 @@
+OK  ac svc=https://login.example.com?x=1 origin=apex ('REFUSE', 'AUTH_CHALLENGE_INVALID') want ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+OK  ac svc=https://login.example.com?x=1 origin=login ('REFUSE', 'AUTH_CHALLENGE_INVALID') want ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+OK  ac svc=http://localhost:3000/v1 (no http flag) origin=https://localhost ('REFUSE', 'AUTH_CHALLENGE_INVALID') want ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+OK  ac svc=https://login.example.com:8443/v1 origin=login:8443 (honest) ('ADMIT', None) want ('ADMIT', None)
+OK  ac svc=https://login.example.com:8443/v1 origin=apex ('REFUSE', 'WIRE_SIGNATURE') want ('REFUSE', 'WIRE_SIGNATURE')
+OK  ac svc=https://example.com origin=evil.example.com ('REFUSE', 'WIRE_SIGNATURE') want ('REFUSE', 'WIRE_SIGNATURE')
+OK  ac svc=https://example.com origin=:443 explicit ('ADMIT', None) want ('ADMIT', None)
+OK  au svc=https://login.example.com?x=1 origin=apex ('REFUSE', 'AUTH_CHALLENGE_INVALID') want ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+OK  au svc=http://localhost:3000/v1 origin=https://localhost ('REFUSE', 'AUTH_CHALLENGE_INVALID') want ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+OK  au svc=https://login.example.com:8443/v1 origin=login:8443 (honest) ('ADMIT', None) want ('ADMIT', None)
+OK  native origin valid? 'chrome-extension://abcdef' False want False
+OK  native origin valid? 'filesystem:https://evil.com' False want False
+OK  native origin valid? 'view-source:https://evil.com' False want False
+OK  native origin valid? 'android:apk-key-hash:x\x85' False want False
+OK  native origin valid? 'ios:bundle-id:' False want False
+OK  native origin valid? 'https://evil.com' False want False
+OK  Tier1Verifier init with https:// allowed origin raises raise want raise
+17/17 draft.24 outcomes match the fixed behavior

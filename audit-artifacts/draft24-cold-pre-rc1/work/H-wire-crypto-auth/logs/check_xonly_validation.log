@@ -1,0 +1,10 @@
+x=0        independent_on_curve=False reference=False
+x=1        independent_on_curve=True reference=True
+x=2        independent_on_curve=True reference=True
+x=3        independent_on_curve=True reference=True
+x=p-1      independent_on_curve=False reference=False
+x=p        independent_on_curve=False reference=False
+x=2^256-1  independent_on_curve=False reference=False
+G.x        independent_on_curve=True reference=True
+uppercase / 63-hex rejected: True
+CLEAN

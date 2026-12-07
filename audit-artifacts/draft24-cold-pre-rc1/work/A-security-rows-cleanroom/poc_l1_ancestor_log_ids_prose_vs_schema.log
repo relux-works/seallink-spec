@@ -1,0 +1,8 @@
+RUNNERS:105 LogHeadSeed prose lists ancestor_log_ids: True
+RUNNERS:180 persisted log-head prose lists ancestor_log_ids: True
+LogHeadSeed closed: True has ancestor_log_ids: False
+log-head body closed: True has ancestor_log_ids: False
+SPEC-06:212 persisted log-head fields: Confirmed `0x14` log heads are persisted as `JournalEntry(kind = "log-head")` (enforcing `max_seq <= 4096`, `rfc9162_bag_peaks(checkpoints_peaks) == checkpoints_root`, carrying `checkpoint_state_id`, `checkpoints_peaks[]`, `cumulative_entries_count`, `log_root_height`, optional `root_log_id`, plus `handover_next_outpoint` / `handover_next_policy` on handover terminals) strictly after reaching `req
+handover log-head entry from d13-mk-handover-predecessor-cycle-refuse: valid as-is=True; with ancestor_log_ids -> 1 schema error(s)
+LogHeadSeed minimal valid=True; with ancestor_log_ids -> 1 schema error(s): ["Additional properties are not allowed ('ancestor_log_ids' was unexpected)"]
+RESULT: CONFIRMED - RUNNERS:105/:180 put ancestor_log_ids in LogHeadSeed / persisted log-head, but both closed schemas (and SPEC-06:212) exclude it

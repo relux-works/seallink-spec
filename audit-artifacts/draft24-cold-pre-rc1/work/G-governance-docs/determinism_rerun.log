@@ -1,0 +1,2 @@
+repo_counts_d24.py exit=0/0/0 sha256=c8b3d81ac2d527dc IDENTICAL :: RESULT: CONFIRMED 3 of 107 published claims mismatch/not found: README forbidden locator schemes count @ README.md:76; ADR-007 Decision forb
+check_adr_index.py exit=1/1/1 sha256=b3ce4509a8203a28 IDENTICAL :: RESULT: NOT-CONFIRMED index rows consistent with ADR headers

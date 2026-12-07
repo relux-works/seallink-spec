@@ -1,0 +1,5 @@
+deleted binding 'role' (tools/seallink_verifier.py:12975): speclint rc=0 [PASS: 0 errors.] sha256=7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff identical=True
+deleted binding 'prev_log_outpoint' (tools/seallink_verifier.py:12978): speclint rc=0 [PASS: 0 errors.] sha256=7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff identical=True
+deleted binding 'seq_increase' (tools/seallink_verifier.py:12979): speclint rc=0 [PASS: 0 errors.] sha256=7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff identical=True
+RESULT: CONFIRMED portable vectors stay byte-identical with Mode-4 continuation binding(s) ['role', 'prev_log_outpoint', 'seq_increase'] deleted
+exit=0

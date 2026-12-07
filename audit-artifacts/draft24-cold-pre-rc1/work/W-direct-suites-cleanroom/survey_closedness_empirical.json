@@ -1,0 +1,259 @@
+{
+ "types_with_instances": {
+  "seallink-assent/1": [
+   "seallink-assent/1|target_type=seallink-contract/1",
+   "seallink-assent/1|target_type=seallink-guardian/1",
+   "seallink-assent/1|target_type=seallink-migration/1"
+  ],
+  "seallink-auth-challenge/1": [
+   "seallink-auth-challenge/1"
+  ],
+  "seallink-auth-entry/1": [
+   "seallink-auth-entry/1"
+  ],
+  "seallink-auth-upgrade/1": [
+   "seallink-auth-upgrade/1"
+  ],
+  "seallink-capacity/1": [
+   "seallink-capacity/1"
+  ],
+  "seallink-card/1": [
+   "seallink-card/1|kind=organization",
+   "seallink-card/1|kind=person",
+   "seallink-card/1|kind=service"
+  ],
+  "seallink-cert-entry/1": [
+   "seallink-cert-entry/1|statement_kind=config-section",
+   "seallink-cert-entry/1|statement_kind=identity-link",
+   "seallink-cert-entry/1|statement_kind=profile-section",
+   "seallink-cert-entry/1|statement_kind=transport-binding"
+  ],
+  "seallink-contract/1": [
+   "seallink-contract/1"
+  ],
+  "seallink-credential-break/1": [
+   "seallink-credential-break/1"
+  ],
+  "seallink-credential-withdrawal/1": [
+   "seallink-credential-withdrawal/1"
+  ],
+  "seallink-credential/1": [
+   "seallink-credential/1|credential_kind=education/degree-v1",
+   "seallink-credential/1|credential_kind=education/diploma",
+   "seallink-credential/1|credential_kind=education/diploma-v1",
+   "seallink-credential/1|credential_kind=education/enrollment-v1",
+   "seallink-credential/1|credential_kind=identity/birth-attestation-v1",
+   "seallink-credential/1|credential_kind=membership",
+   "seallink-credential/1|credential_kind=org.seallink.test/d14",
+   "seallink-credential/1|credential_kind=org.seallink.test/kyc",
+   "seallink-credential/1|credential_kind=org.seallink.test/rebind-boundary",
+   "seallink-credential/1|credential_kind=org.seallink/degree-v1",
+   "seallink-credential/1|credential_kind=org.seallink/membership-v1",
+   "seallink-credential/1|credential_kind=org/membership-v1",
+   "seallink-credential/1|credential_kind=org/v1",
+   "seallink-credential/1|credential_kind=subject-claim",
+   "seallink-credential/1|credential_kind=test/bnd",
+   "seallink-credential/1|credential_kind=test/cert"
+  ],
+  "seallink-device-entry/1": [
+   "seallink-device-entry/1"
+  ],
+  "seallink-end/1": [
+   "seallink-end/1"
+  ],
+  "seallink-grant/1": [
+   "seallink-grant/1"
+  ],
+  "seallink-guardian-roster/1": [
+   "seallink-guardian-roster/1"
+  ],
+  "seallink-guardian/1": [
+   "seallink-guardian/1"
+  ],
+  "seallink-invocation/1": [
+   "seallink-invocation/1"
+  ],
+  "seallink-issuance/1": [
+   "seallink-issuance/1"
+  ],
+  "seallink-journal-entry/1": [
+   "seallink-journal-entry/1|kind=closure",
+   "seallink-journal-entry/1|kind=log-head",
+   "seallink-journal-entry/1|kind=manifest-head",
+   "seallink-journal-entry/1|kind=migration-applied",
+   "seallink-journal-entry/1|kind=nonce",
+   "seallink-journal-entry/1|kind=recovery",
+   "seallink-journal-entry/1|kind=reservation",
+   "seallink-journal-entry/1|kind=session-state",
+   "seallink-journal-entry/1|kind=settlement"
+  ],
+  "seallink-log-checkpoint/1": [
+   "seallink-log-checkpoint/1"
+  ],
+  "seallink-log-fraud/1": [
+   "seallink-log-fraud/1|fraud_mode=illegal_reversion",
+   "seallink-log-fraud/1|fraud_mode=invalid_checkpoint_chain",
+   "seallink-log-fraud/1|fraud_mode=revocation_omission"
+  ],
+  "seallink-log-reinstatement/1": [
+   "seallink-log-reinstatement/1"
+  ],
+  "seallink-log-revocation/1": [
+   "seallink-log-revocation/1"
+  ],
+  "seallink-manifest/1": [
+   "seallink-manifest/1"
+  ],
+  "seallink-member-entry/1": [
+   "seallink-member-entry/1"
+  ],
+  "seallink-migration/1": [
+   "seallink-migration/1"
+  ],
+  "seallink-name-binding/1": [
+   "seallink-name-binding/1"
+  ],
+  "seallink-notary/1": [
+   "seallink-notary/1|details.kind=artifact-notarization",
+   "seallink-notary/1|details.kind=child-within-parent",
+   "seallink-notary/1|details.kind=contract-ruling",
+   "seallink-notary/1|details.kind=fact-attestation"
+  ],
+  "seallink-origin/1": [
+   "seallink-origin/1"
+  ],
+  "seallink-owner-command/1": [
+   "seallink-owner-command/1|command=agent-dispatch",
+   "seallink-owner-command/1|command=approve-pii-disclosure",
+   "seallink-owner-command/1|command=keyholder-halt",
+   "seallink-owner-command/1|command=policy-apply",
+   "seallink-owner-command/1|command=session-terminate"
+  ],
+  "seallink-receipt/1": [
+   "seallink-receipt/1"
+  ],
+  "seallink-release/1": [
+   "seallink-release/1"
+  ],
+  "seallink-session-open/1": [
+   "seallink-session-open/1"
+  ],
+  "seallink-set-head/1": [
+   "seallink-set-head/1|set_kind=auth",
+   "seallink-set-head/1|set_kind=certs",
+   "seallink-set-head/1|set_kind=devices",
+   "seallink-set-head/1|set_kind=members"
+  ],
+  "seallink-statement/1": [
+   "seallink-statement/1|statement_kind=config-section",
+   "seallink-statement/1|statement_kind=identity-link",
+   "seallink-statement/1|statement_kind=migration-accept",
+   "seallink-statement/1|statement_kind=migration-fence",
+   "seallink-statement/1|statement_kind=profile-section",
+   "seallink-statement/1|statement_kind=root-cancel",
+   "seallink-statement/1|statement_kind=root-rotate",
+   "seallink-statement/1|statement_kind=transport-binding"
+  ],
+  "seallink-termination/1": [
+   "seallink-termination/1"
+  ],
+  "seallink-ticket/1": [
+   "seallink-ticket/1"
+  ],
+  "seallink-tier2-name-history/1": [
+   "seallink-tier2-name-history/1"
+  ],
+  "seallink-verdict/1": [
+   "seallink-verdict/1"
+  ]
+ },
+ "open_positions": [],
+ "expected_open": [
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=education/diploma",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=test/bnd",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=education/diploma-v1",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=education/enrollment-v1",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=test/cert",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=identity/birth-attestation-v1",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=education/degree-v1",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=org.seallink/degree-v1",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=org.seallink.test/kyc",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=org.seallink.test/rebind-boundary",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=org.seallink.test/d14",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=org/membership-v1",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=org/v1",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=org.seallink/membership-v1",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=membership",
+   "payload/claims"
+  ],
+  [
+   "seallink-credential/1",
+   "seallink-credential/1|credential_kind=subject-claim",
+   "payload/claims"
+  ],
+  [
+   "seallink-invocation/1",
+   "seallink-invocation/1",
+   "payload/arguments"
+  ]
+ ],
+ "types_without_valid_instance": []
+}

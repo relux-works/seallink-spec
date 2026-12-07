@@ -1,0 +1,12 @@
+SPEC-02:150 unresolved-unknown fail-closed rule present: True
+SPEC-02:137 never-unknown-when-spent rule present      : True
+RUNNERS.md:130 materialized witness authoritative       : True
+B_2 FIRSTUPDATE owner_policy kind: unknown_unspent_spk | output spent_by: fee2434065479cf9
+transfer @749420 has prev_input: False | materialized witness sighash byte: 0x01 | HASH160(witness pk) == FU program: True
+expected (vector): ('ADMIT_AUTONOMOUS', None) expect_rebind_outcome = rejected
+reference published fixture                              -> ('ADMIT_AUTONOMOUS', None)
+reference + prev_input(sighash [1]) consistent w/ witness -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+reference + prev_input(sighash [2])                       -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+reference coherent: FU policy = witness key, prev_input [1]-> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+reference FU labelled unsupported_script (note intent)     -> ('ADMIT_AUTONOMOUS', None)
+RESULT: CONFIRMED canonical ADMIT_AUTONOMOUS holds only because the transfer omits prev_input (unstated "missing prev_input => custody break" precedence); with the unresolved-unknown rule (SPEC-02:150) the reference itself yields ORIGIN_STATUS_INCOMPLETE, and with the authoritative SIGHASH_ALL witness (RUNNERS.md:130) it yields ('REFUSE', 'ORIGIN_BINDING_INVALID')

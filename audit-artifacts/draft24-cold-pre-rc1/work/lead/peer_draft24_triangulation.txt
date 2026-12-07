@@ -1,0 +1,11 @@
+# draft.24 peer triangulation: canonical 7e6c63f7 (3414) vs audit/draft24-cleanroom-go@efbdf6e (cc393a80) and -rust@c53d242 (2e23af3d)
+go rows 3414 same order as canonical: True all ok true: False ok false count 3
+rust rows 3414 same order as canonical: True all ok true: False ok false count 4
+rows where at least one peer differs from canonical: 5
+1075 security-conformance.json d11-0x13-first-error-height-at-exact-deadline-isolated-admit | canonical ADMIT_AUTONOMOUS  | {'go': ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE', False), 'rust': ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE', False)}
+2295 security-conformance.json d19-mc3-b2inv-idx0-authorship-guard-rejected | canonical ADMIT_AUTONOMOUS  | {'rust': ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE', False)}
+2477 security-conformance.json d19-mc5-sri-cross-handover-tea-admit | canonical ADMIT  | {'go': ('REFUSE', 'CHAIN_FRAME_INVALID', False)}
+2516 security-conformance.json d19-mc5-fraud-authcp-exf-eq-seq-admit | canonical ADMIT  | {'rust': ('REFUSE', 'LOG_COMPROMISED', False)}
+2524 security-conformance.json d19-mc5-fraud-target-sid-journal-head-admit | canonical ADMIT  | {'go': ('REFUSE', 'CHAIN_FRAME_INVALID', False), 'rust': ('REFUSE', 'CHAIN_FRAME_INVALID', False)}
+go ok=false rows: [(1075, 'd11-0x13-first-error-height-at-exact-deadline-isolated-admit'), (2477, 'd19-mc5-sri-cross-handover-tea-admit'), (2524, 'd19-mc5-fraud-target-sid-journal-head-admit')]
+rust ok=false rows: [(1075, 'd11-0x13-first-error-height-at-exact-deadline-isolated-admit'), (2295, 'd19-mc3-b2inv-idx0-authorship-guard-rejected'), (2516, 'd19-mc5-fraud-authcp-exf-eq-seq-admit'), (2524, 'd19-mc5-fraud-target-sid-journal-head-admit')]

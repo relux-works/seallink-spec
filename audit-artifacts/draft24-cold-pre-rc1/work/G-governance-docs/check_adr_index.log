@@ -1,0 +1,5 @@
+ADR files: 38; index rows: 38; Decision sections found: 38
+ADR Status values: {'`Accepted (v1.0)`': 38}
+Index Timeline endpoints: ['draft.16', 'draft.17', 'draft.18', 'draft.21', 'draft.22', 'draft.23', 'draft.24']
+ADRs whose History reaches draft.24: ['ADR-005', 'ADR-021', 'ADR-037', 'ADR-038']
+RESULT: NOT-CONFIRMED index rows consistent with ADR headers
