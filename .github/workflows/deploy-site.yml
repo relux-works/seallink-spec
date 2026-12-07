@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Immutable release tag to publish (e.g. v1.0.0-draft.23)"
+        description: "Immutable release tag to publish (e.g. v1.0.0-draft.24)"
         required: true
         type: string
       tag_commit:
@@ -151,7 +151,7 @@ jobs:
             PROMO_ARGS=()
             if [[ "${TAG}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
               git fetch --no-tags origin 'refs/tags/*:refs/tags/*' --force
-              RC_TAG=$(git -c versionsort.suffix=- tag --list "${TAG}-rc*" --sort=-v:refname | grep -E "^${TAG//./\\.}-rc\.?[0-9]+$" | head -n 1 || true)
+              RC_TAG=$(git tag --list "${TAG}-rc*" | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-rc-tag "${TAG}")
               if [[ -z "${RC_TAG}" ]]; then
                 echo "ERROR: final release ${TAG} requires a prior SSH-signed ${TAG}-rc* tag for promotion verification (D23-FIX-18)." >&2
                 exit 1

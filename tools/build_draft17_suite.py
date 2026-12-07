@@ -431,7 +431,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         acc_stmt = sl.sign_envelope({
             "genesis": GENESIS_MAIN, "issuer": dest_pin, "network": "main", "not_after": now0 + 600, "not_before": now0 - 10,
             "seq": 1, "statement_kind": "migration-accept",
-            "subject": {"holder": holder_pin, "inventory_sha256": inv_sha, "migration_id": mid, "source_executor": src_pin},
+            "subject": {"fencing_statement_id": sl.object_id(f_stmt["payload"]), "holder": holder_pin, "inventory_sha256": inv_sha, "migration_id": mid, "source_executor": src_pin},
             "type": "seallink-statement/1",
         }, [dst_rcpt["sk"] if accept_sk is None else accept_sk])
         return {

@@ -2585,13 +2585,41 @@ def main() -> int:
                         if not allow_malformed and isinstance(u_pi, dict) and isinstance(u_pi.get("txid"), str) and isinstance(u_pi.get("vout"), int):
                             t_inps = t_obj.get("inputs")
                             if isinstance(t_inps, list) and len(t_inps) > 0:
-                                if not any(
-                                    isinstance(ti, dict) and ti.get("prev_txid") == u_pi["txid"] and ti.get("prev_vout") == u_pi["vout"]
-                                    for ti in t_inps
-                                ):
+                                matched_ti = next(
+                                    (
+                                        ti for ti in t_inps
+                                        if isinstance(ti, dict) and ti.get("prev_txid") == u_pi["txid"] and ti.get("prev_vout") == u_pi["vout"]
+                                    ),
+                                    None,
+                                )
+                                if matched_ti is None:
                                     errors.append(
                                         f"D20-FIX-19 physical consistency ({ctx} name tx {utx[:12]}): name_history prev_input {u_pi['txid'][:12]}:{u_pi['vout']} missing from txs.inputs"
                                     )
+                                elif isinstance(matched_ti.get("witness"), list) and isinstance(u_pi.get("sighash_bytes"), list):
+                                    # D24-FIX-15 (H-5 / D-01): Materialized witness sighash bytes MUST agree with prev_input.sighash_bytes!
+                                    wit_m = matched_ti["witness"]
+                                    pspk_m = matched_ti.get("prevout_script_pubkey_hex")
+                                    if not isinstance(pspk_m, str):
+                                        p_tx_m = txs_m.get(u_pi["txid"])
+                                        if isinstance(p_tx_m, dict) and isinstance(p_tx_m.get("outputs"), dict):
+                                            p_out_m = p_tx_m["outputs"].get(str(u_pi["vout"]))
+                                            if isinstance(p_out_m, dict) and isinstance(p_out_m.get("script_pubkey_hex"), str):
+                                                pspk_m = p_out_m["script_pubkey_hex"]
+                                    if len(wit_m) == 0:
+                                        if len(u_pi["sighash_bytes"]) != 0:
+                                            errors.append(
+                                                f"D24-FIX-15 H-5 witness parity ({ctx} name tx {utx[:12]}): empty witness contradicts prev_input.sighash_bytes={u_pi['sighash_bytes']}"
+                                            )
+                                    else:
+                                        sig_items_m = sl.extract_witness_signature_items(wit_m, prevout_spk_hex=pspk_m)
+                                        if sig_items_m is not None:
+                                            wit_sh = sorted({sb[-1] for sb in sig_items_m if sb})
+                                            pi_sh = sorted({int(x) for x in u_pi["sighash_bytes"] if isinstance(x, int) and not isinstance(x, bool)})
+                                            if wit_sh != pi_sh:
+                                                errors.append(
+                                                    f"D24-FIX-15 H-5 witness parity ({ctx} name tx {utx[:12]}): witness sighash {wit_sh} != prev_input.sighash_bytes {pi_sh}"
+                                                )
                     elif isinstance(u.get("opreturn_hex"), str) and u.get("opreturn_hex"):
                         errors.append(
                             f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): name_history opreturn_hex lacks materialized tx in txs"
@@ -2902,6 +2930,15 @@ def main() -> int:
                 errors.append(f"Canonical NDJSON dict section {s_dk} {sec_dk} not sorted lexicographically (RUNNERS.md §7.2): {keys_dk}")
         # D22-FIX-13: Automated RUNNERS.md §4 <-> schemas/runner-contract.schema.json input-key contract audit!
         runners_md_p = ROOT / "vectors" / "RUNNERS.md"
+        if runners_md_p.is_file():
+            # D24-FIX-16 (CAA-1 Trap #8 / L-3): Verify default journal_id formulas in RUNNERS.md §2.0 match SHA256(UTF8(...))!
+            _runners_txt_d24 = runners_md_p.read_text(encoding="utf-8")
+            _exp_auj = sl.sha256(b"au-j").hex()
+            _exp_slj = sl.sha256(b"sl-j").hex()
+            if _exp_auj not in _runners_txt_d24:
+                errors.append(f"RUNNERS.md §2.0 missing exact SHA256(UTF8('au-j')) digest {_exp_auj} (D24-FIX-16 / L-3)")
+            if _exp_slj not in _runners_txt_d24:
+                errors.append(f"RUNNERS.md §2.0 missing exact SHA256(UTF8('sl-j')) digest {_exp_slj} (D24-FIX-16 / L-3)")
         if runners_md_p.is_file() and "runner-contract.schema.json" in schemas:
             rc_defs = schemas["runner-contract.schema.json"].get("$defs", {})
             sch_sec = {
@@ -2998,7 +3035,9 @@ def main() -> int:
         errors.append("Missing required conformance/floor.json")
     elif not (args.fail_fast and errors):
         floor_cfg = load_json(floor_path, errors)
-        if isinstance(floor_cfg, dict):
+        if floor_cfg is not None and not isinstance(floor_cfg, dict):
+            errors.append("conformance/floor.json must be a JSON object")
+        elif isinstance(floor_cfg, dict):
             # D23-FIX-14 (R22-7 L3): Enforce strict closed top-level + nested schema on conformance/floor.json!
             _floor_top_keys = {
                 "description",

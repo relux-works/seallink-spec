@@ -764,8 +764,17 @@ def add_cases(add: Callable[..., None]) -> None:
     rb_5["chain"]["txs"][b2_reg5["txid"]] = {
         "confirmed_height": 749400,
         "inputs": [rm.make_policy_input(nn_u5_tx, 0, pol_u5_0)],
-        "outputs": {"0": {"script_pubkey_hex": b2_u5_0_scr}},
+        "outputs": {"0": {"script_pubkey_hex": b2_u5_0_scr, "spent_by_txid": u_mid5, "value_sat": 1000000}},
+        "version": 0x7100,
     }
+    u_mid5_scr = sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(rb_5["_b2_pol"])), name=b"id/alice-v2", value=b"{}").hex()
+    rb_5["chain"]["txs"][u_mid5] = {
+        "confirmed_height": 749420,
+        "inputs": [{**rm.make_policy_input(b2_reg5["txid"], 0, pol_u5_0), "prevout_script_pubkey_hex": b2_u5_0_scr}],
+        "outputs": {"0": {"script_pubkey_hex": u_mid5_scr, "spent_by_txid": t_off5, "value_sat": 1000000}},
+        "version": 0x7100,
+    }
+    rb_5["chain"]["txs"][t_off5]["inputs"] = [{**rm.make_policy_input(u_mid5, 0, rb_5["_b2_pol"]), "prevout_script_pubkey_hex": u_mid5_scr}]
     b2_u5 = [
         {
             "confirmed_height": 749400, "firstupdate_self_funded": True, "op": "NAME_FIRSTUPDATE",
@@ -774,7 +783,7 @@ def add_cases(add: Callable[..., None]) -> None:
         },
         {
             "confirmed_height": 749420, "op": "NAME_UPDATE",
-            "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(rb_5["_b2_pol"])), name=b"id/alice-v2", value=b"{}").hex(),
+            "output_script_hex": u_mid5_scr,
             "owner_policy": rb_5["_b2_pol"], "txid": u_mid5, "vout": 0,
         },
         _name_upd("id/alice-v2", rb_5["_b2_pol"], {}, txid=t_off5, height=749450, prev_txid=u_mid5, prev_pol=rb_5["_b2_pol"], version=0x7100),
@@ -1282,9 +1291,24 @@ def add_cases(add: Callable[..., None]) -> None:
     rb_9 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-9", h_offer=749450, h_13=749500, h_act=None, tip_h=749700)
     b2_reg_tx9 = rb_9["_b2"]["registration"]["txid"]
     fu_spk9 = rb_9["chain"]["names"]["id/alice-v2"]["updates"][0]["output_script_hex"]
+    nn_9_tx = _h32("mc3-v13-9-nn")
+    nn_9_spk = sl.encode_name_output("NAME_NEW", bytes.fromhex(_spk_hex(rb_9["_b2_pol"])), hash20=sl.hash160(b"\x07" * 20 + b"id/alice-v2")).hex()
     rb_9["chain"]["names"].pop("id/alice-v2")
     rb_9["chain"]["txs"].pop(rb_9["_t_offer_txid"], None)
-    rb_9["chain"]["txs"][b2_reg_tx9] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": fu_spk9}}}
+    rb_9["chain"]["txs"][nn_9_tx] = {
+        "confirmed_height": 749488, "version": 0x7100,
+        "outputs": {"0": {"script_pubkey_hex": nn_9_spk, "spent_by_txid": b2_reg_tx9, "value_sat": 1000000}},
+    }
+    rb_9["chain"]["txs"][b2_reg_tx9] = {
+        "confirmed_height": 749500, "version": 0x7100,
+        "inputs": [{**rm.make_policy_input(nn_9_tx, 0, rb_9["_b2_pol"]), "prevout_script_pubkey_hex": nn_9_spk}],
+        "outputs": {"0": {"script_pubkey_hex": fu_spk9, "value_sat": 1000000}},
+    }
+    # Point tx13's non-B_1 input to a plain fee UTXO instead of deleted _t_offer_txid
+    rb_9["chain"]["txs"][rb_9["_t_rebind_txid"]]["inputs"] = [
+        i for i in rb_9["chain"]["txs"][rb_9["_t_rebind_txid"]]["inputs"]
+        if i.get("prev_txid") != rb_9["_t_offer_txid"]
+    ]
     add(
         "d19-mc3-v13-missing-b2nrec-same-height-fu-incomplete",
         ["SL-ORIG-017"],
@@ -1359,17 +1383,16 @@ def add_cases(add: Callable[..., None]) -> None:
     )
 
     # 6.9 #62 (L6026), #65 (L6067), #66 (L6069), #67 (L6109): Isolated 0x13 on-chain validation rejects -> ADMIT staying on B_1!
-    rb_62 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-62", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700)
-    rb_62["chain"]["names"]["id/alice-v1"]["updates"][-1]["version"] = 2
-    rb_62["chain"]["txs"][rb_62["_t_rebind_txid"]]["version"] = 2
+    # D24-FIX-21 (M-15): Physically mineable version=2 non-name tx carrying 0x13 (zero consensus-impossible version=2 name txs!).
+    rb_62 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-62", h_offer=749450, h_13=749500, h_act=None, tip_h=749700, t_rebind_version=2)
     add(
         "d19-mc3-v13-u13-version2-rejected",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_62["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_62["origin_bundle"], "trusted_origin_issuer_pins": rb_62["trusted_origin_issuer_pins"]},
+        {"chain": rb_62["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_62["origin_bundle"], "trusted_origin_issuer_pins": rb_62["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "D22-FIX-17 / D23-FIX-10 (SPEC-04 §6.1): 0x13 update with version=2 (!= 0x7100) on BOTH names[] and txs[] MUST be inert/rejected while keeping B_1 active.",
+        "D24-FIX-21 (M-15 / SPEC-04 §6.1): Physically valid non-name version=2 tx carrying 0x13 MUST remain inert while keeping B_1 active.",
     )
 
     rb_63 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-63", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700, rotate_b1_before_13=True)
@@ -1399,6 +1422,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "ORIGIN_STATUS_INCOMPLETE",
         "D20-FIX-02(d): Confirmed 0x13 tx13 missing confirmed_height/block_hash MUST fail closed ORIGIN_STATUS_INCOMPLETE (zero silent drop).",
         normalize_chain=False,
+        allow_malformed_chain=True,
     )
 
     rb_66 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-66", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700)
@@ -1424,7 +1448,14 @@ def add_cases(add: Callable[..., None]) -> None:
     )
 
     rb_67 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-67", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700)
-    rb_67["chain"]["names"]["id/alice-v2"]["updates"][1]["prev_input"]["sighash_bytes"] = [0x02]
+    _u_off_67 = rb_67["chain"]["names"]["id/alice-v2"]["updates"][1]
+    _u_off_67["prev_input"]["sighash_bytes"] = [0x02]
+    # D24-FIX-15 (H-5 / D-01): Synchronize materialized tx witness sighash byte with prev_input.sighash_bytes!
+    for _inp_67 in rb_67["chain"]["txs"][_u_off_67["txid"]].get("inputs", []):
+        if _inp_67.get("prev_txid") == _u_off_67["prev_input"]["txid"] and _inp_67.get("prev_vout") == _u_off_67["prev_input"]["vout"]:
+            _w_67 = _inp_67.get("witness")
+            if isinstance(_w_67, list) and _w_67 and isinstance(_w_67[0], str) and len(_w_67[0]) >= 2:
+                _w_67[0] = _w_67[0][:-2] + "02"
     add(
         "d19-mc3-v13-t-offer-non-owner-authored-rejected",
         ["SL-ORIG-017"],

@@ -44,6 +44,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import struct
 import subprocess
 import sys
@@ -176,7 +177,20 @@ def _is_normative_corpus_rel(rel: str) -> bool:
 
 
 def _verify_git_file_modes(root: Path, expected_rels: tuple[str, ...], label: str) -> None:
-    """When inside a git repository, assert every pinned path is tracked with regular mode 100644."""
+    """Assert every pinned path is a regular non-executable file (git mode 100644 when inside git,
+    and regular non-exec filesystem mode in non-git CLI mode, D24-FIX-18 / L-22)."""
+    for rel in expected_rels:
+        fp = _assert_path_chain_no_symlink(root, rel)
+        try:
+            st = fp.lstat()
+        except OSError as exc:
+            raise RuntimeError(f"Missing pinned {label} entry {rel!r}: {exc}") from exc
+        if not stat.S_ISREG(st.st_mode):
+            raise RuntimeError(f"Pinned {label} entry {rel!r} must be a regular file")
+        if st.st_mode & 0o111:
+            raise RuntimeError(
+                f"Pinned {label} entry {rel!r} must not be executable (mode={oct(st.st_mode)})"
+            )
     if not (root / ".git").exists():
         return
     proc = subprocess.run(
@@ -461,7 +475,95 @@ def _parse_ssh_wire_pubkey_blob(blob: bytes) -> str:
         raise RuntimeError(f"Non-ASCII SSH wire key type: {exc}") from exc
     if "cert" in ktype or ktype not in ALLOWED_SSH_KEY_TYPES:
         raise RuntimeError(f"Forbidden or unsupported SSH public key type: {ktype!r}")
+    # Also validate canonical underlying key material & exact wire length (D24-FIX-18 / BLK-4)
+    _extract_canonical_ssh_key_material(blob)
     return ktype
+
+
+def _extract_canonical_ssh_key_material(blob: bytes) -> tuple[str, Any]:
+    """Extract canonical underlying cryptographic key material across ALL 7 ALLOWED_SSH_KEY_TYPES
+    (D24-FIX-18 / BLK-4 / R23-6 R-03, CAA-1 Trap #9), collapsing sk- hardware/software alias
+    wrappers (which differ only in wire key-type and application string) onto the same underlying
+    public key so one private key cannot attest both Go & Rust or reuse an ALLOWED_SIGNERS key."""
+    if not blob:
+        raise RuntimeError("Empty SSH public key blob")
+    ktype_b, off = _read_ssh_string(blob, 0)
+    try:
+        ktype = ktype_b.decode("ascii")
+    except UnicodeDecodeError as exc:
+        raise RuntimeError(f"Non-ASCII SSH wire key type: {exc}") from exc
+    if "cert" in ktype or ktype not in ALLOWED_SSH_KEY_TYPES:
+        raise RuntimeError(f"Forbidden or unsupported SSH public key type: {ktype!r}")
+    if ktype == "ssh-ed25519":
+        pk_b, off = _read_ssh_string(blob, off)
+        if len(pk_b) != 32 or off != len(blob):
+            raise RuntimeError(f"Malformed ssh-ed25519 public key blob (pk_len={len(pk_b)}, trailing={len(blob) - off})")
+        return ("ed25519", pk_b)
+    if ktype == "sk-ssh-ed25519@openssh.com":
+        pk_b, off = _read_ssh_string(blob, off)
+        app_b, off = _read_ssh_string(blob, off)
+        if len(pk_b) != 32 or len(app_b) == 0 or off != len(blob):
+            raise RuntimeError(
+                f"Malformed sk-ssh-ed25519@openssh.com public key blob (pk_len={len(pk_b)}, app_len={len(app_b)}, trailing={len(blob) - off})"
+            )
+        return ("ed25519", pk_b)
+    if ktype in ("ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521"):
+        exp_curve = ktype.split("ecdsa-sha2-", 1)[1].encode("ascii")
+        curve_b, off = _read_ssh_string(blob, off)
+        q_b, off = _read_ssh_string(blob, off)
+        if curve_b != exp_curve or len(q_b) == 0 or off != len(blob):
+            raise RuntimeError(f"Malformed {ktype} public key blob (curve={curve_b!r}, trailing={len(blob) - off})")
+        return (exp_curve.decode("ascii"), q_b)
+    if ktype == "sk-ecdsa-sha2-nistp256@openssh.com":
+        curve_b, off = _read_ssh_string(blob, off)
+        q_b, off = _read_ssh_string(blob, off)
+        app_b, off = _read_ssh_string(blob, off)
+        if curve_b != b"nistp256" or len(q_b) == 0 or len(app_b) == 0 or off != len(blob):
+            raise RuntimeError(
+                f"Malformed sk-ecdsa-sha2-nistp256@openssh.com public key blob (curve={curve_b!r}, app_len={len(app_b)}, trailing={len(blob) - off})"
+            )
+        return ("nistp256", q_b)
+    if ktype == "ssh-rsa":
+        e_b, off = _read_ssh_string(blob, off)
+        n_b, off = _read_ssh_string(blob, off)
+        if not e_b or not n_b or (e_b[0] & 0x80) or (n_b[0] & 0x80) or off != len(blob):
+            raise RuntimeError(f"Malformed ssh-rsa public key blob (trailing={len(blob) - off})")
+        e_int = int.from_bytes(e_b, "big")
+        n_int = int.from_bytes(n_b, "big")
+        if e_int <= 0 or n_int <= 0:
+            raise RuntimeError("Non-positive RSA key parameters")
+        return ("rsa", (e_int, n_int))
+    raise RuntimeError(f"Unhandled SSH key type: {ktype!r}")
+
+
+def select_latest_rc_tag(final_tag: str, candidate_tags: list[str]) -> str:
+    """Deterministically select the highest-numbered RC tag matching final_tag (^vX.Y.Z-rc[.]?N$).
+    Ranks strictly by parsed integer N (rc.10 > rc9, rc.2 > rc1) and fails closed on rc0 or
+    duplicate RC numbers (e.g., rc1 + rc.1 or rc01, D24-FIX-19 / M-25 / R-05)."""
+    m_fin = FINAL_TAG_RE.fullmatch(final_tag.strip())
+    if not m_fin:
+        raise RuntimeError(f"--select-rc-tag target must be a final semver tag (^vX.Y.Z$), got {final_tag!r}")
+    core = m_fin.group(1)
+    by_num: dict[int, list[str]] = {}
+    for raw_t in candidate_tags:
+        t = raw_t.strip()
+        if not t:
+            continue
+        m_rc = RC_TAG_RE.fullmatch(t)
+        if not m_rc or m_rc.group(1) != core:
+            continue
+        n = int(m_rc.group(2))
+        if n <= 0:
+            raise RuntimeError(f"Invalid RC number (must be >= 1): {t!r}")
+        by_num.setdefault(n, []).append(t)
+    dups = {n: sorted(tags) for n, tags in by_num.items() if len(tags) > 1}
+    if dups:
+        raise RuntimeError(
+            f"Ambiguous duplicate RC numbers for {final_tag}: {dups} (D24-FIX-19 / M-25)"
+        )
+    if not by_num:
+        return ""
+    return by_num[max(by_num)][0]
 
 
 def _ssh_pubkey_fingerprint(blob: bytes) -> str:
@@ -517,17 +619,19 @@ def parse_ssh_allowed_signers(
     if not path.is_file():
         raise RuntimeError(f"Missing required {label} file: {path}")
     raw_bytes = path.read_bytes()
-    try:
-        text = raw_bytes.decode("ascii")
-    except UnicodeDecodeError as exc:
-        raise RuntimeError(f"Non-ASCII byte forbidden in {label}: {exc}") from exc
+    # D24-FIX-18 (H-1 / R-01): Validate raw bytes strictly BEFORE splitting (NEVER str.splitlines()!),
+    # allowing ONLY 0x09 (\t), 0x0a (\n), and printable ASCII 0x20..0x7e (rejecting CR/VT/FF/FS/GS/RS/NUL/DEL/non-ASCII!).
+    for idx_b, bval in enumerate(raw_bytes):
+        if bval not in (0x09, 0x0A) and not (0x20 <= bval <= 0x7E):
+            raise RuntimeError(
+                f"Forbidden byte 0x{bval:02x} at byte offset {idx_b} in {label} "
+                f"(only 0x09, 0x0a, and printable ASCII 0x20..0x7e permitted; D24-FIX-18 / H-1)"
+            )
+    text = raw_bytes.decode("ascii")
 
     all_keys: set[tuple[str, bytes]] = set()
     by_principal: dict[str, set[tuple[str, bytes]]] = {}
-    for lineno, raw_line in enumerate(text.splitlines(), 1):
-        # Reject any ASCII control character other than space (0x20) or horizontal tab (0x09)
-        if any(ord(ch) < 0x20 and ch != "\t" or ord(ch) == 0x7F for ch in raw_line):
-            raise RuntimeError(f"Forbidden control character in {label} at line {lineno}")
+    for lineno, raw_line in enumerate(text.split("\n"), 1):
         line = raw_line.strip(" \t")
         if not line or line.startswith("#"):
             continue
@@ -764,6 +868,78 @@ def verify_promoted_from(
             f"Promotion live_traces_sha256 mismatch ({eff_rc_tag} -> {tag}): {cur_live_sha} != {rc_live_sha}"
         )
 
+    # D24-FIX-19 (M-26 / R-04): Verify conformance/traces-regtest/SHA256SUMS AND every file listed therein
+    # (including observed-traces.json and trace-07-tier2-spv-fixture.json) are verbatim byte-identical!
+    cur_sums = _assert_path_chain_no_symlink(root, "conformance/traces-regtest/SHA256SUMS")
+    rc_sums = _assert_path_chain_no_symlink(rc_root, "conformance/traces-regtest/SHA256SUMS")
+    if not cur_sums.is_file() or not rc_sums.is_file():
+        raise RuntimeError(f"Promotion requires conformance/traces-regtest/SHA256SUMS in both {eff_rc_tag} and {tag}")
+    cur_sums_bytes = cur_sums.read_bytes()
+    rc_sums_bytes = rc_sums.read_bytes()
+    if cur_sums_bytes != rc_sums_bytes:
+        raise RuntimeError(f"Promotion conformance/traces-regtest/SHA256SUMS differs between {eff_rc_tag} and {tag} (M-26)")
+    seen_sum_files: set[str] = set()
+    for raw_ln in cur_sums_bytes.decode("utf-8").split("\n"):
+        ln = raw_ln.strip()
+        if not ln:
+            continue
+        parts = ln.split()
+        if len(parts) != 2 or not re.fullmatch(r"[0-9a-f]{64}", parts[0]):
+            raise RuntimeError(f"Malformed SHA256SUMS line during promotion check: {ln!r}")
+        exp_h, fname = parts
+        if "/" in fname or "\\" in fname or fname in (".", "..") or fname in seen_sum_files:
+            raise RuntimeError(f"Invalid or duplicate filename in SHA256SUMS: {fname!r}")
+        seen_sum_files.add(fname)
+        rel_tr = f"conformance/traces-regtest/{fname}"
+        cur_tf = _assert_path_chain_no_symlink(root, rel_tr)
+        rc_tf = _assert_path_chain_no_symlink(rc_root, rel_tr)
+        if not cur_tf.is_file() or not rc_tf.is_file():
+            raise RuntimeError(f"Missing SHA256SUMS-listed file during promotion: {rel_tr}")
+        cur_tb = cur_tf.read_bytes()
+        rc_tb = rc_tf.read_bytes()
+        if cur_tb != rc_tb:
+            raise RuntimeError(f"Promotion file {rel_tr} differs between {eff_rc_tag} and {tag} (M-26)")
+        if _sha256_bytes(cur_tb) != exp_h:
+            raise RuntimeError(f"Promotion file {rel_tr} fails SHA256SUMS digest check (M-26)")
+    for req_tr in ("observed-traces.json", "trace-07-tier2-spv-fixture.json"):
+        if req_tr not in seen_sum_files:
+            raise RuntimeError(f"conformance/traces-regtest/SHA256SUMS missing required entry {req_tr!r} (M-26)")
+
+    # D24-FIX-19 (M-27 / R-06): Verify ALL tracked tools/*.py scripts are verbatim byte-identical across RC -> Final!
+    def _collect_tools_py(base: Path) -> list[str]:
+        _assert_path_chain_no_symlink(base, "tools")
+        if (base / ".git").exists():
+            pr = subprocess.run(["git", "ls-files", "-z", "tools/*.py"], cwd=str(base), capture_output=True)
+            if pr.returncode != 0:
+                raise RuntimeError(f"git ls-files tools/*.py failed in {base}")
+            out = sorted(raw.decode("utf-8") for raw in pr.stdout.split(b"\x00") if raw)
+        else:
+            tdir = base / "tools"
+            out = sorted(f"tools/{p.name}" for p in tdir.glob("*.py")) if tdir.is_dir() else []
+        if not out:
+            raise RuntimeError(f"No tools/*.py scripts found in {base}")
+        return out
+
+    cur_tools = _collect_tools_py(root)
+    rc_tools = _collect_tools_py(rc_root)
+    if cur_tools != rc_tools:
+        raise RuntimeError(
+            f"Promotion tools/*.py file set differs ({eff_rc_tag} -> {tag}): "
+            f"added={sorted(set(cur_tools) - set(rc_tools))}, removed={sorted(set(rc_tools) - set(cur_tools))} (M-27)"
+        )
+    diff_tools: list[str] = []
+    for trel in cur_tools:
+        cur_tp = _assert_path_chain_no_symlink(root, trel)
+        rc_tp = _assert_path_chain_no_symlink(rc_root, trel)
+        if not cur_tp.is_file() or not rc_tp.is_file():
+            raise RuntimeError(f"Non-regular file in tools/*.py during promotion: {trel}")
+        if cur_tp.read_bytes() != rc_tp.read_bytes():
+            diff_tools.append(trel)
+    if diff_tools:
+        raise RuntimeError(
+            f"Promotion forbids Python script modifications across RC -> Final ({eff_rc_tag} -> {tag}): {diff_tools} (M-27)"
+        )
+
     rc_mp = rc_root / "conformance" / "independent-verification.json"
     _assert_not_symlink(rc_mp, "--promoted-from independent-verification.json")
     if require_rc_manifest:
@@ -830,6 +1006,11 @@ def verify_rc1_gate(
 
     _assert_not_symlink(mp, "independent-verification.json")
     if not mp.is_file():
+        if DRAFT_TAG_RE.fullmatch(tag):
+            raise RuntimeError(
+                f"Draft tag {tag} was verified without --skip-if-draft and has no {mp} "
+                f"(pass --skip-if-draft for draft builds)"
+            )
         raise RuntimeError(
             f"Non-draft tag {tag} requires {mp} proving independent Go + Rust clean-room conformance (D21-FIX-30)"
         )
@@ -887,16 +1068,19 @@ def verify_rc1_gate(
     if py_total <= 0:
         raise RuntimeError("Live Python canonical NDJSON output is empty (py_total <= 0)")
 
-    # Enforce strict canonical ASCII signer grammar and release/implementer key separation!
+    # Enforce strict canonical ASCII signer grammar and release/implementer key separation
+    # on BOTH (wire_ktype, blob) AND canonical underlying cryptographic key material (D24-FIX-18 / BLK-4)!
     rel_keys, _ = parse_ssh_allowed_signers(rel_signers, "ALLOWED_SIGNERS")
     imp_keys, imp_by_princ = parse_ssh_allowed_signers(
         imp_signers,
         "conformance/implementer-signers",
         expected_namespace=ATTESTATION_NAMESPACE,
     )
-    if rel_keys & imp_keys:
+    rel_canon = {_extract_canonical_ssh_key_material(b) for _, b in rel_keys}
+    imp_canon = {_extract_canonical_ssh_key_material(b) for _, b in imp_keys}
+    if (rel_keys & imp_keys) or (rel_canon & imp_canon):
         raise RuntimeError(
-            "conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS"
+            "conformance/implementer-signers MUST NOT reuse any SSH key (or sk- key alias) from release ALLOWED_SIGNERS (D24-FIX-18 / BLK-4)"
         )
 
     raw_impls = doc.get("implementations")
@@ -960,23 +1144,33 @@ def verify_rc1_gate(
         verified_principals[lang] = princ
         verified_pubkeys[lang] = pk_id
 
-    # D22-FIX-15 & D23-FIX-16 (R22-4 F-02, R22-5 BLK-7): Distinct principals AND distinct actual signing SSH pubkeys!
+    # D22-FIX-15, D23-FIX-16, D24-FIX-18 (BLK-4): Distinct principals AND distinct actual signing SSH pubkeys
+    # (comparing BOTH wire blobs AND canonical underlying cryptographic key material to defeat sk- aliases)!
     p_go, p_rust = verified_principals["go"], verified_principals["rust"]
     if p_go == p_rust:
         raise RuntimeError(
             f"Go and Rust clean-room attestations MUST use distinct principals (both used {p_go!r}, D22-FIX-15)"
         )
-    if verified_pubkeys["go"] == verified_pubkeys["rust"]:
+    go_canon = _extract_canonical_ssh_key_material(verified_pubkeys["go"][1])
+    rust_canon = _extract_canonical_ssh_key_material(verified_pubkeys["rust"][1])
+    if verified_pubkeys["go"] == verified_pubkeys["rust"] or go_canon == rust_canon:
         raise RuntimeError(
-            "Go and Rust clean-room attestations MUST be signed by distinct SSH public keys (D23-FIX-16)"
+            "Go and Rust clean-room attestations MUST be signed by distinct cryptographic SSH public keys (D24-FIX-18 / BLK-4)"
         )
-    if verified_pubkeys["go"] in rel_keys or verified_pubkeys["rust"] in rel_keys:
+    if (
+        verified_pubkeys["go"] in rel_keys
+        or verified_pubkeys["rust"] in rel_keys
+        or go_canon in rel_canon
+        or rust_canon in rel_canon
+    ):
         raise RuntimeError(
-            "Clean-room implementer attestation MUST NOT be signed by any release ALLOWED_SIGNERS key (D23-FIX-16)"
+            "Clean-room implementer attestation MUST NOT be signed by any release ALLOWED_SIGNERS key or sk- alias (D24-FIX-18 / BLK-4)"
         )
-    if not imp_by_princ[p_go].isdisjoint(imp_by_princ[p_rust]):
+    go_princ_canon = {_extract_canonical_ssh_key_material(b) for _, b in imp_by_princ[p_go]}
+    rust_princ_canon = {_extract_canonical_ssh_key_material(b) for _, b in imp_by_princ[p_rust]}
+    if not imp_by_princ[p_go].isdisjoint(imp_by_princ[p_rust]) or not go_princ_canon.isdisjoint(rust_princ_canon):
         raise RuntimeError(
-            f"Go ({p_go!r}) and Rust ({p_rust!r}) implementer principals share an SSH public key in implementer-signers (D22-FIX-15)"
+            f"Go ({p_go!r}) and Rust ({p_rust!r}) implementer principals share an SSH public key (or sk- alias) in implementer-signers (D24-FIX-18 / BLK-4)"
         )
 
     promo_info = None
@@ -1032,6 +1226,14 @@ def run_self_test() -> int:
     assert h_a == "0895f8d5024b2c9dcca5497dd78d9e18721a7efd25c3a0ee32d4a6a7311aee3f", h_a
     h_tree = _sha256_bytes(f"a.md:{h_a}\nb.json:{h_b}\n".encode("utf-8"))
     assert h_tree == "34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a", h_tree
+    # 1b. D24-FIX-19 (M-1 / CAA-1 Trap #9): Worked vectors/RUNNERS.md line-1 heading example (backticks preserved!)
+    mini_runners = normalize_normative_file(
+        "vectors/RUNNERS.md",
+        b"# SealLink Conformance Vector Runner Contract (`v0.0.0-example.1`)\n- **Version:** `0.0.0-example.1`\n",
+        "v0.0.0-example.1",
+    )
+    h_run = _sha256_bytes(mini_runners)
+    assert h_run == "d9c2c21401c54067b494fbe5ad3c3626c35b190b6d318b64af3331d345e06af2", h_run
 
     # 2. CONFORMANCE.md §4.1 golden SSHSIG extraction + ssh-keygen verify
     golden_b64 = "AAAAC3NzaC1lZDI1NTE5AAAAIBaDwrdF5Y5kHWOvNedphJKkydLzyTww3Eb4O9AeG894"
@@ -1066,7 +1268,7 @@ def run_self_test() -> int:
     )
     assert (ktype, kblob) == ("ssh-ed25519", golden_blob)
 
-    # 3. BLK-7 / F-02 canonical signer-file grammar negative controls
+    # 3. BLK-7 / F-02 + D24-FIX-18 (H-1 6 separators & BLK-4 sk- aliases) negative controls
     bad_signer_lines = [
         f"*@test.invalid ssh-ed25519 {golden_b64}\n",
         f"go?@test.invalid ssh-ed25519 {golden_b64}\n",
@@ -1077,7 +1279,46 @@ def run_self_test() -> int:
         f"go@test.invalid\u00a0ssh-ed25519 {golden_b64}\n",
         f"go@test.invalid\x1fssh-ed25519 {golden_b64}\n",
         f"go@test.invalid ssh-ed25519 {golden_b64} trailing-comment\n",
+        # D24-FIX-18 (H-1 / R-01): All 6 Python str.splitlines() separators hiding a principal behind a '#' comment!
+        f"# comment\x0brust@test.invalid ssh-ed25519 {golden_b64}\n",
+        f"# comment\x0crust@test.invalid ssh-ed25519 {golden_b64}\n",
+        f"# comment\x0drust@test.invalid ssh-ed25519 {golden_b64}\n",
+        f"# comment\x1crust@test.invalid ssh-ed25519 {golden_b64}\n",
+        f"# comment\x1drust@test.invalid ssh-ed25519 {golden_b64}\n",
+        f"# comment\x1erust@test.invalid ssh-ed25519 {golden_b64}\n",
     ]
+    def _ssh_str(b: bytes) -> bytes:
+        return struct.pack(">I", len(b)) + b
+
+    # Build sk-ssh-ed25519@openssh.com & sk-ecdsa-sha2-nistp256@openssh.com aliases of the SAME underlying key!
+    _raw_ed_pk = _extract_canonical_ssh_key_material(golden_blob)
+    assert _raw_ed_pk[0] == "ed25519" and len(_raw_ed_pk[1]) == 32
+    _sk_ed_app1 = _ssh_str(b"sk-ssh-ed25519@openssh.com") + _ssh_str(_raw_ed_pk[1]) + _ssh_str(b"ssh:go")
+    _sk_ed_app2 = _ssh_str(b"sk-ssh-ed25519@openssh.com") + _ssh_str(_raw_ed_pk[1]) + _ssh_str(b"ssh:rust")
+    assert _extract_canonical_ssh_key_material(_sk_ed_app1) == _raw_ed_pk
+    assert _extract_canonical_ssh_key_material(_sk_ed_app2) == _raw_ed_pk
+    _fake_p256_q = b"\x04" + b"\x11" * 64
+    _ec_p256 = _ssh_str(b"ecdsa-sha2-nistp256") + _ssh_str(b"nistp256") + _ssh_str(_fake_p256_q)
+    _sk_p256 = _ssh_str(b"sk-ecdsa-sha2-nistp256@openssh.com") + _ssh_str(b"nistp256") + _ssh_str(_fake_p256_q) + _ssh_str(b"ssh:x")
+    assert _extract_canonical_ssh_key_material(_ec_p256) == _extract_canonical_ssh_key_material(_sk_p256) == ("nistp256", _fake_p256_q)
+    # Also test 3 BLK-4 sk- alias collision scenarios directly:
+    # (A1) ssh-ed25519 + sk-ssh-ed25519 same key; (A2) two sk- apps same key; (A3) release key reused as sk- alias!
+    assert not {_extract_canonical_ssh_key_material(golden_blob)}.isdisjoint({_extract_canonical_ssh_key_material(_sk_ed_app1)})
+    assert not {_extract_canonical_ssh_key_material(_sk_ed_app1)}.isdisjoint({_extract_canonical_ssh_key_material(_sk_ed_app2)})
+    assert _extract_canonical_ssh_key_material(_sk_ed_app2) in {_extract_canonical_ssh_key_material(golden_blob)}
+
+    # 3b. D24-FIX-19 (M-25 / R-05): Numeric RC tag selection & duplicate-RC fail-closed tests!
+    assert select_latest_rc_tag("v1.0.0", ["v1.0.0-rc1", "v1.0.0-rc.2"]) == "v1.0.0-rc.2"
+    assert select_latest_rc_tag("v1.0.0", ["v1.0.0-rc9", "v1.0.0-rc.10"]) == "v1.0.0-rc.10"
+    assert select_latest_rc_tag("v1.0.0", ["v1.0.0-draft.24", "v2.0.0-rc1"]) == ""
+    for bad_rc_list in (["v1.0.0-rc1", "v1.0.0-rc.1"], ["v1.0.0-rc1", "v1.0.0-rc01"], ["v1.0.0-rc0"]):
+        try:
+            select_latest_rc_tag("v1.0.0", bad_rc_list)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError(f"M-25 bad RC candidate list was NOT rejected: {bad_rc_list!r}")
+
     with tempfile.TemporaryDirectory(prefix="seallink-gate-st-") as td:
         for idx, bad in enumerate(bad_signer_lines):
             fp = Path(td) / f"bad-{idx}"
@@ -1087,7 +1328,7 @@ def run_self_test() -> int:
             except RuntimeError:
                 pass
             else:
-                raise AssertionError(f"BLK-7 negative control #{idx} was NOT rejected: {bad!r}")
+                raise AssertionError(f"BLK-7/H-1 negative control #{idx} was NOT rejected: {bad!r}")
         good_fp = Path(td) / "good"
         good_fp.write_text(
             f'example-go@test.invalid namespaces="{ATTESTATION_NAMESPACE}" ssh-ed25519 {golden_b64}\n',
@@ -1095,6 +1336,125 @@ def run_self_test() -> int:
         )
         ak, byp = parse_ssh_allowed_signers(good_fp, "good", expected_namespace=ATTESTATION_NAMESPACE)
         assert ("ssh-ed25519", golden_blob) in ak and ("ssh-ed25519", golden_blob) in byp["example-go@test.invalid"]
+
+        # 3c. D24-FIX-18 (L-22): Non-git executable file mode rejection test!
+        exec_p = Path(td) / "exec-file.md"
+        exec_p.write_text("hi\n", encoding="utf-8")
+        exec_p.chmod(0o755)
+        try:
+            _verify_git_file_modes(Path(td), ("exec-file.md",), "self-test")
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("L-22 executable file mode in non-git CLI mode was NOT rejected")
+
+        # 3d. D24-FIX-19 (M-26 / M-27 / L-22): Synthetic v1.0.0-rc1 -> v1.0.0 promotion parity & tamper controls!
+        if (ROOT / "CONFORMANCE.md").is_file() and (ROOT / "conformance" / "traces-regtest" / "SHA256SUMS").is_file():
+            import shutil
+
+            cur_m_ver = MD_VERSION_LINE_RE.search((ROOT / "CONFORMANCE.md").read_text(encoding="utf-8"))
+            assert cur_m_ver is not None
+            src_bare = cur_m_ver.group(2)
+            src_tag = f"v{src_bare}"
+            rc_dir = Path(td) / "syn-rc1"
+            fin_dir = Path(td) / "syn-v1"
+            for dst_d, dst_tag in ((rc_dir, "v1.0.0-rc1"), (fin_dir, "v1.0.0")):
+                dst_bare = dst_tag[1:]
+                for rel in PINNED_NORMATIVE_FILES:
+                    sp = ROOT / rel
+                    dp = dst_d / rel
+                    dp.parent.mkdir(parents=True, exist_ok=True)
+                    raw_t = sp.read_text(encoding="utf-8")
+                    if rel.endswith(".md"):
+                        raw_t = MD_VERSION_LINE_RE.sub(rf"\g<1>{dst_bare}\g<3>", raw_t, count=1)
+                        if rel == "vectors/RUNNERS.md":
+                            lns_r = raw_t.splitlines(keepends=True)
+                            lns_r[0] = RUNNERS_TITLE_RE.sub(rf"\g<1>{dst_tag}\g<3>", lns_r[0].rstrip("\r\n"), count=1) + ("\n" if lns_r[0].endswith("\n") else "")
+                            raw_t = "".join(lns_r)
+                    elif rel.startswith("registry/") and rel.endswith(".json"):
+                        raw_t = REG_VERSION_LINE_RE.sub(
+                            lambda m: f'{m.group(1)}{dst_bare}{m.group(3)}' if m.group(2) == src_bare else m.group(0),
+                            raw_t,
+                        )
+                    elif rel.endswith(".schema.json"):
+                        raw_t = SCHEMA_ID_LINE_RE.sub(rf'\g<1>{dst_tag}\g<3>"\g<4>', raw_t, count=1)
+                        if rel.startswith("conformance/schemas/"):
+                            raw_t = raw_t.replace(
+                                f'"https://seallink.org/releases/{src_tag}/schemas/',
+                                f'"https://seallink.org/releases/{dst_tag}/schemas/',
+                            )
+                    dp.write_bytes(raw_t.encode("utf-8"))
+                # Copy GUIDE-01 with matching version bump (CAA-1 Trap #9)
+                g1_src = ROOT / "guides" / "GUIDE-01-custody-and-signers.md"
+                if g1_src.is_file():
+                    g1_dst = dst_d / "guides" / "GUIDE-01-custody-and-signers.md"
+                    g1_dst.parent.mkdir(parents=True, exist_ok=True)
+                    g1_txt = MD_VERSION_LINE_RE.sub(rf"\g<1>{dst_bare}\g<3>", g1_src.read_text(encoding="utf-8"), count=1)
+                    g1_dst.write_text(g1_txt, encoding="utf-8")
+                # Copy 9 vectors (minimal valid stubs for fast unit check — exact same bytes in rc1 and v1.0.0!)
+                (dst_d / "vectors").mkdir(parents=True, exist_ok=True)
+                for vn in PINNED_VECTOR_SUITES:
+                    (dst_d / "vectors" / vn).write_bytes(f'{{"suite":"{vn}","version":"1.0.0-rc1"}}\n'.encode("utf-8"))
+                # Copy traces-regtest SHA256SUMS + listed files (minimal stubs matching SHA256SUMS)
+                tr_d = dst_d / "conformance" / "traces-regtest"
+                tr_d.mkdir(parents=True, exist_ok=True)
+                obs_b = b'{"spec_version":"1.0.0-rc1"}\n'
+                t7_b = b'{"fixture":"trace-07"}\n'
+                (tr_d / "observed-traces.json").write_bytes(obs_b)
+                (tr_d / "trace-07-tier2-spv-fixture.json").write_bytes(t7_b)
+                (tr_d / "SHA256SUMS").write_text(
+                    f"{_sha256_bytes(obs_b)}  observed-traces.json\n{_sha256_bytes(t7_b)}  trace-07-tier2-spv-fixture.json\n",
+                    encoding="utf-8",
+                )
+                # Copy tracked tools/*.py
+                (dst_d / "tools").mkdir(parents=True, exist_ok=True)
+                for tp in sorted((ROOT / "tools").glob("*.py")):
+                    shutil.copy2(tp, dst_d / "tools" / tp.name)
+            # Clean synthetic promotion MUST PASS!
+            p_ok = verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
+            assert p_ok["normative_files_checked"] == 41
+            # Verify GUIDE-01 version matches v1.0.0
+            g1_m = MD_VERSION_LINE_RE.search((fin_dir / "guides" / "GUIDE-01-custody-and-signers.md").read_text(encoding="utf-8"))
+            assert g1_m is not None and g1_m.group(2) == "1.0.0"
+            # Tamper #1 (M-26): edit trace-07 + rehash SHA256SUMS -> MUST FAIL!
+            orig_t7 = (fin_dir / "conformance" / "traces-regtest" / "trace-07-tier2-spv-fixture.json").read_bytes()
+            orig_sums = (fin_dir / "conformance" / "traces-regtest" / "SHA256SUMS").read_bytes()
+            new_t7 = b'{"fixture":"trace-07-tampered"}\n'
+            (fin_dir / "conformance" / "traces-regtest" / "trace-07-tier2-spv-fixture.json").write_bytes(new_t7)
+            (fin_dir / "conformance" / "traces-regtest" / "SHA256SUMS").write_text(
+                f"{_sha256_bytes(b'{\"spec_version\":\"1.0.0-rc1\"}\\n')}  observed-traces.json\n{_sha256_bytes(new_t7)}  trace-07-tier2-spv-fixture.json\n",
+                encoding="utf-8",
+            )
+            try:
+                verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("M-26 trace-07 + SHA256SUMS tamper was NOT rejected")
+            (fin_dir / "conformance" / "traces-regtest" / "trace-07-tier2-spv-fixture.json").write_bytes(orig_t7)
+            (fin_dir / "conformance" / "traces-regtest" / "SHA256SUMS").write_bytes(orig_sums)
+            # Tamper #2 (M-27): 1-byte comment flip in tools/speclint.py -> MUST FAIL!
+            sp_fin = fin_dir / "tools" / "speclint.py"
+            orig_sp = sp_fin.read_bytes()
+            sp_fin.write_bytes(orig_sp + b"# tamper\n")
+            try:
+                verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("M-27 tools/speclint.py 1-byte flip was NOT rejected")
+            sp_fin.write_bytes(orig_sp)
+            # Tamper #3: 1-byte normative flip in SPEC-00 -> MUST FAIL!
+            s0_fin = fin_dir / "spec" / "SPEC-00-architecture.md"
+            orig_s0 = s0_fin.read_bytes()
+            s0_fin.write_bytes(orig_s0 + b"\n")
+            try:
+                verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Normative 1-byte flip during promotion was NOT rejected")
+            s0_fin.write_bytes(orig_s0)
 
     # 4. Pinned corpus count & live-repo existence check
     assert len(PINNED_NORMATIVE_FILES) == 41 and len(set(PINNED_NORMATIVE_FILES)) == 41
@@ -1105,7 +1465,11 @@ def run_self_test() -> int:
         _, vmap = compute_vectors_digests(ROOT)
         assert sorted(vmap.keys()) == list(PINNED_VECTOR_SUITES)
 
-    print("verify_rc1_gate --self-test PASS (stray-backslash, mini-golden, SSHSIG extract, 9/9 BLK-7 controls, 41/9 pinned)")
+    print(
+        "verify_rc1_gate --self-test PASS "
+        "(stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, "
+        "BLK-4 sk- aliases, M-25 numeric RC select, M-26/M-27 promotion tamper controls, 41/9 pinned)"
+    )
     return 0
 
 
@@ -1114,6 +1478,11 @@ def main() -> int:
         description="Unified fail-closed non-draft (RC / Final) Go + Rust clean-room conformance gate (D21-FIX-30, D22-FIX-14, D22-FIX-15, D23-FIX-16)."
     )
     parser.add_argument("--self-test", action="store_true", help="Run built-in unit & BLK-7/H2 regression self-test")
+    parser.add_argument(
+        "--select-rc-tag",
+        default=None,
+        help="Read candidate RC tag names from stdin and print the highest-numbered RC tag matching this final tag (M-25)",
+    )
     parser.add_argument("--tag", default=None, help="Verified release tag (e.g. v1.0.0-rc1 or v1.0.0)")
     parser.add_argument("--ndjson", type=Path, default=None, help="Path to live Python canonical NDJSON output")
     parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
@@ -1161,6 +1530,15 @@ def main() -> int:
 
     if args.self_test:
         return run_self_test()
+    if args.select_rc_tag is not None:
+        try:
+            chosen = select_latest_rc_tag(args.select_rc_tag, sys.stdin.read().splitlines())
+        except Exception as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        if chosen:
+            print(chosen)
+        return 0
     if not args.tag:
         print("ERROR: --tag is required unless --self-test is passed", file=sys.stderr)
         return 1

@@ -3,10 +3,11 @@
 - **Status:** `Accepted (v1.0)` *(Indirect `role_table`: `Deferred to v2 / SLIP`)*
 - **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
 - **History:** `draft.1` -> `draft.15` (`64-hex` vs `{"p": H}`, `owner_policy` stability guidance) -> `draft.16` (semantic 1-of-1 equality) -> `draft.20` (`D20-DEC-5` unified `SPEC-02 §3.3` historical-value rule, non-retroactive `16384` prefix counting, NIP-05 `names._` scope) -> `draft.22` (`D22-FIX-12` exact 6 B/role JCS saving)
-- **Normative Anchors:** [`SPEC-02 §2.1`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-03 §1.1–§1.2`](../spec/SPEC-03-identity-and-custody.md), [`guides/GUIDE-01-custody-and-signers.md`](../guides/GUIDE-01-custody-and-signers.md), [`schemas/name-value.schema.json`](../schemas/name-value.schema.json)
+- **Normative Anchors:** [`SPEC-02 §2.1`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-03 §1.1–§1.2`](../spec/SPEC-03-identity-and-custody.md), [`schemas/name-value.schema.json`](../schemas/name-value.schema.json)
+- **Informative / Evidence Refs:** [`guides/GUIDE-01-custody-and-signers.md`](../guides/GUIDE-01-custody-and-signers.md)
 - **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md), [ADR-035](ADR-035-bounded-stateless-walk-ceilings-without-compaction.md)
 
-> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided `profiles/PROFILE-*.md`, `schemas/`, `conformance/schemas/`, `registry/`, [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 
 ## Context and Problem Statement
 

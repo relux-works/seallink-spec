@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/manifest.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/manifest.schema.json",
   "title": "SealLink v1.0 Manifest, Salted Sets & Statements",
   "type": "object",
   "additionalProperties": false,
@@ -615,12 +615,13 @@
                     "subject": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["migration_id", "holder", "source_executor", "inventory_sha256"],
+                      "required": ["migration_id", "holder", "source_executor", "inventory_sha256", "fencing_statement_id"],
                       "properties": {
                         "migration_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                         "holder": { "$ref": "common.schema.json#/$defs/NamePin" },
                         "source_executor": { "$ref": "common.schema.json#/$defs/NamePin" },
-                        "inventory_sha256": { "$ref": "common.schema.json#/$defs/Hex64" }
+                        "inventory_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
+                        "fencing_statement_id": { "$ref": "common.schema.json#/$defs/Hex64" }
                       }
                     },
                     "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },

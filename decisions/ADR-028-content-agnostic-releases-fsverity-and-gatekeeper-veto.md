@@ -3,10 +3,10 @@
 - **Status:** `Accepted (v1.0)` *(Optional module `artifact-notarization`)*
 - **Chapter:** D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)
 - **History:** `draft.11` -> `draft.12` (`B5` exact Linux `fsverity_descriptor`) -> `draft.15` (content-agnostic `seallink-release/1`) -> `draft.17` (`D17-B10` `log_tracked`-only veto, handover gossip preservation) -> `draft.19` (`D19-DEC-9B` `head_state_seq` deferred gossip supersession; `R184 L-13`/`L-21` `ARTIFACT_POLICY_DENIED` & `standard` vs. `hardened` veto semantics) -> `draft.20` (`D20-DEC-9` `ActorRegistrationPin` + strict `head_state_seq > gossip.state_seq` same-lineage supersession; `D20-FIX-15` `NotarizationTicketEntry`/`ArtifactTicket` continuity-proof carriers; `D20-FIX-18` fixed `_PROPAGATE_HARD_ERRS`; `D20-FIX-34`/`D20-FIX-37` pinned `log_id` no-downgrade & longest-prefix release issuer matching) -> `draft.22` (`D22-FIX-12` 3 ticket/gatekeeper catch-up sites incl. `AbsentNotaryProof` + RFC 9162 consistency proofs)
-- **Normative Anchors:** [`profiles/PROFILE-artifact-v1.md §1–§2, §5`](../profiles/PROFILE-artifact-v1.md), [`registry/artifact-schemes.json`](../registry/artifact-schemes.json), `SL-ARTF-001`..`SL-ARTF-003`
+- **Normative Anchors:** [`profiles/PROFILE-artifact-v1.md §1–§2, §5`](../profiles/PROFILE-artifact-v1.md), [`registry/artifact-schemes.json`](../registry/artifact-schemes.json), `SL-ARTF-001`..`SL-ARTF-004`
 - **Related ADRs:** [ADR-024](ADR-024-separate-attestation-types-and-evidentiary-rulings.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md), [ADR-027](ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md)
 
-> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided `profiles/PROFILE-*.md`, `schemas/`, `conformance/schemas/`, `registry/`, [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 
 ## Context and Problem Statement
 

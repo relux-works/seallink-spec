@@ -519,11 +519,13 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
     tea_l1_nt = {
         "checkpoint_state_id": ho1["l1_cp1_sid"],
         "checkpoint_txid": ho1["l1_cp1_tx"],
+        "checkpoints_root": ho1["l1_cp1_env"]["payload"]["checkpoints_root"],
         "denials_root": ho1["l1_cp1_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": ho1["eco"]["gen_op"],
         "issuer_name": ho1["eco"]["iss_name"],
         "issuer_registration": ho1["eco"]["iss_reg"],
         "log_id": ho1["l1_id"],
+        "log_root_height": int(ho1["ch"]["txs"][ho1["l1_cp1_tx"]]["confirmed_height"]),
         "next_log_policy": ho1["seal_pol"],
         "next_log_vout": 1,
         "root_log_id": ho1["l1_id"],
@@ -533,6 +535,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
     tea_l1_term = {
         "checkpoint_state_id": ho1["l1_cp2_sid"],
         "checkpoint_txid": ho1["l1_cp2_tx"],
+        "checkpoints_root": ho1["l1_cp2_env"]["payload"]["checkpoints_root"],
         "denials_root": ho1["l1_cp2_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": ho1["eco"]["gen_op"],
         "handover_next_policy": ho1["seal_pol"],
@@ -540,6 +543,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         "issuer_name": ho1["eco"]["iss_name"],
         "issuer_registration": ho1["eco"]["iss_reg"],
         "log_id": ho1["l1_id"],
+        "log_root_height": int(ho1["ch"]["txs"][ho1["l1_cp1_tx"]]["confirmed_height"]),
         "root_log_id": ho1["l1_id"],
         "seq": 2,
         "terminal": True,
@@ -554,7 +558,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
             "checkpoint": ho1["l2_cp1_env"],
             "checkpoint_txid": ho1["l2_cp1_tx"],
             "expect_root_log_id": ho1["l1_id"],
-            "predecessor_chain": [{"checkpoint": ho1["l1_cp2_env"], "checkpoint_txid": ho1["l1_cp2_tx"], "log_id": ho1["l1_id"]}],
+            "predecessor_chain": [{"checkpoint": ho1["l1_cp2_env"], "checkpoint_txid": ho1["l1_cp2_tx"]}],
             "trusted_epoch_anchor": tea_l1_nt,
         },
         "ADMIT",
@@ -630,9 +634,11 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         "outputs": {},
     }
     tea_peol = {
-        "checkpoint_state_id": cp_peol_sid, "checkpoint_txid": cp_peol_tx, "denials_root": sl.SMT_EMPTY_ROOT,
+        "checkpoint_state_id": cp_peol_sid, "checkpoint_txid": cp_peol_tx,
+        "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis_seal_outpoint": eco_other["gen_op"], "issuer_name": eco_other["iss_name"], "issuer_registration": eco_other["iss_reg"],
-        "log_id": eco_other["log_id"], "root_log_id": eco_other["log_id"], "seq": 1, "terminal": True,
+        "log_id": eco_other["log_id"], "log_root_height": int(ch_peol["txs"][cp_peol_tx]["confirmed_height"]),
+        "root_log_id": eco_other["log_id"], "seq": 1, "terminal": True,
     }
     add(
         "d20-dec2-tea-permanent-eol-exact-match-admit",
@@ -995,7 +1001,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
             "chain": ch_0b_ho,
             "checkpoint": ho1["l2_cp1_env"],
             "checkpoint_txid": ho1["l2_cp1_tx"],  # h=749980 >= h_c=749975!
-            "predecessor_chain": [{"checkpoint": ho1["l1_cp2_env"], "checkpoint_txid": ho1["l1_cp2_tx"], "log_id": ho1["l1_id"]}],
+            "predecessor_chain": [{"checkpoint": ho1["l1_cp2_env"], "checkpoint_txid": ho1["l1_cp2_tx"]}],
             "trusted_epoch_anchor": tea_l1_nt,
         },
         "REFUSE",
@@ -1463,6 +1469,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "ORIGIN_STATUS_INCOMPLETE",
         "D20-FIX-32 (R19-9 H-07): Confirmed status_seal spend whose block_hash is absent from chain.blocks MUST fail closed ORIGIN_STATUS_INCOMPLETE.",
+        allow_malformed_chain=True,
     )
 
     # 4.16 D20-FIX-22: Own-host control-plane commands (policy-apply, root-rotate, root-cancel, session-terminate) positive + negative!
@@ -1776,6 +1783,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         "issuer_name": eco_gk["iss_name"],
         "issuer_registration": eco_gk["iss_reg"],
         "log_id": eco_gk["log_id"],
+        "log_root_height": ch_gk["txs"][eco_gk["cp1_tx"]]["confirmed_height"],
         "max_seq": 1,
         "next_log_outpoint": {"txid": eco_gk["cp1_tx"], "vout": 1},
         "next_log_policy": eco_gk["seal_pol"],
@@ -2809,6 +2817,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         "issuer_name": eco_f10["iss_name"],
         "issuer_registration": eco_f10["iss_reg"],
         "log_id": eco_f10["log_id"],
+        "log_root_height": ch_f10["txs"][eco_f10["cp1_tx"]]["confirmed_height"],
         "max_seq": 1,
         "next_log_outpoint": {"txid": eco_f10["cp1_tx"], "vout": 1},
         "next_log_policy": eco_f10["seal_pol"],
@@ -2872,6 +2881,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         "issuer_name": eco_f10["iss_name"],
         "issuer_registration": eco_f10["iss_reg"],
         "log_id": eco_f10["log_id"],
+        "log_root_height": ch_f10_j["txs"][eco_f10["cp1_tx"]]["confirmed_height"],
         "max_seq": 1,
         "next_log_outpoint": {"txid": eco_f10["cp1_tx"], "vout": 1},
         "next_log_policy": eco_f10["seal_pol"],
@@ -2927,9 +2937,10 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
     mig_pers_1, eb_pers_1 = _mk_mig_pair("personal", 1, "pers1")
     j_ml_seed = sv.FencedJournal(_h32("d20-ml-j1"), chain_scope=("main", GENESIS_MAIN))
     j_ml_seed.append("migration-applied", {
-        "holder_name": "id/alice", "inventory_sha256": _h32("d20-ml-prev-inv"), "label": "work",
+        "holder_name": "id/alice", "holder_registration": fx_ml["_alice_reg"],
+        "inventory_sha256": _h32("d20-ml-prev-inv"), "label": "work",
         "migration_id": _h32("d20-ml-prev-work"), "recorded_at": now0 - 100, "service_type": "mail",
-        "source_journal_pos": 5, "source_name": "id/d20-ml-src",
+        "source_journal_pos": 5, "source_name": "id/d20-ml-src", "source_registration": src_ml_reg,
     })
     add(
         "d20-dec9-migration-same-label-stale-pos-refuse",

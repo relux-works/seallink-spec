@@ -6,7 +6,7 @@
 - **Normative Anchors:** [`SPEC-01 §1–§2, §7`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-001`..`SL-WIRE-009`, [`CONFORMANCE.md §2`](../CONFORMANCE.md)
 - **Related ADRs:** [ADR-010](ADR-010-three-object-hashes-and-closed-json-schemas.md), [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-013](ADR-013-portable-three-stage-wire-pipeline.md), [ADR-015](ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md)
 
-> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided `profiles/PROFILE-*.md`, `schemas/`, `conformance/schemas/`, `registry/`, [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 
 ## Context and Problem Statement
 

@@ -1380,12 +1380,13 @@ def _collect_targets_coverage_and_hints(
                     t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
                     _flush_unit("csem", idx)
 
-            # Cover each of the 4 E2E traces individually (pure portable, single_suite_mode=True, D21-FIX-28!)
+            # Cover each of the 4 E2E traces individually — BOTH direct record/salted-disclosure/R8.5/R8.6 checks
+            # AND live execution via verify_all_vectors (D21-FIX-28, D24-FIX-20 / R23-5 MED#4: full parity with speclint --vectors-only!)
             for tname in sorted(k for k in preloaded_vectors if k.startswith("trace-")):
                 for cl in cur_lines.values():
                     cl.clear()
                 errs_t: list[str] = []
-                sp.execute_traces_and_matrix(
+                sp.verify_all_vectors(
                     {tname: preloaded_vectors[tname]},
                     reg_codes,
                     True,
@@ -1612,7 +1613,7 @@ def _run_forked_oracle(
                     elif ukind == "trace":
                         tname = str(uval)
                         if tname in preloaded_vectors:
-                            sp.execute_traces_and_matrix(
+                            sp.verify_all_vectors(
                                 {tname: preloaded_vectors[tname]},
                                 reg_codes,
                                 True,

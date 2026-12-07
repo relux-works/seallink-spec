@@ -18,7 +18,7 @@ Exercises on real nc28.0 regtest:
               depth-16 `manifest.sets.auth` `AuthEntryProof` — zero `link.nostr` authority),
               `actual_message_meta` MIME/folder check, live `ADMIT`, negative constraint
               check, and real mempool P2WPKH revocation observed on peer B BEFORE mining
-              -> `SEAL_SPENT` -> `GRANT_CLOSED`.
+              -> `SEAL_SPENT` (durable `subject_kind="seal"` closure per `D24-FIX-12`/`F-28`) -> `SEAL_SPENT` (`0` writes).
   - Trace 02: Live `0x09` origin anchor + `0x0c` name binding; real `P2WSH` 2-of-3
               multisig ward name ownership updated via `createpsbt` + `namepsbt` +
               BIP-143 P2WSH multisig witness; `0x12` initial activation (`both_of_2`),
@@ -1267,6 +1267,7 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
         actual_message_meta={"folder": "Invoices", "sender_domain": "billing.example"},
     )
     assert (res_mempool_revoke.verdict, res_mempool_revoke.refusal_code) == ("REFUSE", "SEAL_SPENT"), f"Trace 01 mempool revoke got {res_mempool_revoke}"
+    assert journal.lookup_closure({"outpoint": {"txid": seal_txid, "vout": 0}, "subject_kind": "seal"}) is not None, "Trace 01 durable subject_kind=seal closure missing (D24-FIX-12 / F-28)"
 
     cl.mine(1)
     # Cold observer #3 discovers confirmed revocation from Node B!
@@ -1280,7 +1281,8 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
         exec_cfg,
         actual_message_meta={"folder": "Invoices", "sender_domain": "billing.example"},
     )
-    assert (res_closed.verdict, res_closed.refusal_code) == ("REFUSE", "GRANT_CLOSED"), f"Trace 01 post-closure got {res_closed}"
+    # D24-FIX-12 (F-28) / SPEC-06 §4 Step 6d: Revocable grant seal persists durable subject_kind="seal" closure -> subsequent invocations short-circuit SEAL_SPENT with 0 writes!
+    assert (res_closed.verdict, res_closed.refusal_code) == ("REFUSE", "SEAL_SPENT") and not res_closed.journal_writes, f"Trace 01 post-closure got {res_closed}"
 
     return {
         "profile": "PROFILE-mail-v1 (mail/read + executor_ref + recipient.mode=name + actual_message_meta + pre_effect_recheck)",
@@ -4143,15 +4145,22 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         f"Trace 07 B8 unchanged rec_b==rec_a after rotation must NOT be fraud, got {r_no_fp}"
     )
 
-    # D20-DEC-2 live proof: Policy-only closed TrustedEpochAnchor (seq=2, terminal=False, root_log_id=not_log_id) -> ADMIT cp4, reject mismatched seq=3!
+    # D20-DEC-2 / D24-FIX-02 live proof: Policy-only closed TrustedEpochAnchor (seq=2, terminal=False, root_log_id=not_log_id) -> ADMIT cp4 (with RFC 9162 TEA+2 catch-up proofs), reject mismatched seq=3!
     tea_not_cp2 = {
         "checkpoint_state_id": not_cp2_oid, "checkpoint_txid": not_cp2_tx,
+        "checkpoints_root": not_cp2["payload"]["checkpoints_root"],
         "denials_root": sl.SMT_EMPTY_ROOT, "genesis_seal_outpoint": not_gen_op,
         "issuer_name": "id/t7-notary-1", "issuer_registration": not_rec["registration"],
-        "log_id": not_log_id, "next_log_policy": not_seal_pol, "next_log_vout": 1,
+        "log_id": not_log_id, "log_root_height": int(ch3.get_tx(not_cp1_tx)["confirmed_height"]),
+        "next_log_policy": not_seal_pol, "next_log_vout": 1,
         "root_log_id": not_log_id, "seq": 2, "terminal": False,
     }
-    r_tea_ok = v_art.verify_log_checkpoint(not_cp4, not_cp4_tx, ch3, trusted_epoch_anchor=tea_not_cp2)
+    r_tea_ok = v_art.verify_log_checkpoint(
+        not_cp4, not_cp4_tx, ch3,
+        trusted_epoch_anchor=tea_not_cp2,
+        head_inclusion_proof=sl.rfc9162_inclusion_proof(not_l3, 1),
+        head_consistency_proof=sl.rfc9162_consistency_proof(not_l3, 1, 3),
+    )
     assert r_tea_ok.verdict == "ADMIT", f"Trace 07 D20-DEC-2 TEA cp2->cp4 expected ADMIT, got {r_tea_ok}"
     r_tea_badseq = v_art.verify_log_checkpoint(not_cp4, not_cp4_tx, ch3, trusted_epoch_anchor={**tea_not_cp2, "seq": 3})
     assert (r_tea_badseq.verdict, r_tea_badseq.refusal_code) == ("REFUSE", "CHAIN_FRAME_INVALID"), (
@@ -4312,8 +4321,9 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         "genesis": cl.genesis_hash, "has_more": True, "headers": p1_headers,
         "limit": 3, "name": "id/t7-notary-1", "network": "regtest",
         "next_cursor": {
-            "custody_broken": False, "entries_seen": 3, "height": rot1_spv["block_height"], "name": "id/t7-notary-1",
-            "owner_policy": not_pol2, "registration": not_rec["registration"],
+            "custody_broken": False, "entries_seen": 3, "h_seg": fu_spv["block_height"],
+            "height": rot1_spv["block_height"], "last_tx_index": rot1_spv["tx_index"],
+            "name": "id/t7-notary-1", "owner_policy": not_pol2, "registration": not_rec["registration"],
             "registration_height": fu_spv["block_height"], "tip_value_validated": False,
             "txid": rot_tx1, "vout": 0, "writer_verified": False,
         },
@@ -5874,13 +5884,15 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     assert r_l1_2.verdict == "ADMIT", f"Trace 09 L_1 stateful peaks cp2 failed: {r_l1_2}"
     assert len(j_ho.log_heads[l1_id]["checkpoints_peaks"]) == 1 and j_ho.log_heads[l1_id]["cumulative_entries_count"] == 2
 
-    # D20-DEC-2 live proof: Terminal handover TrustedEpochAnchor (l0_cp2 -> l1_cp2) preserves root_log_id == l0_id!
+    # D20-DEC-2 / D24-FIX-02 live proof: Terminal handover TrustedEpochAnchor (l0_cp2 -> l1_cp2) preserves root_log_id == l0_id & log_root_height!
     tea_l0_term = {
         "checkpoint_state_id": sl.checkpoint_state_id(l0_cp2["payload"]), "checkpoint_txid": l0_cp2_tx,
+        "checkpoints_root": l0_cp2["payload"]["checkpoints_root"],
         "denials_root": l0_cp2["payload"]["denials_root"], "genesis_seal_outpoint": l0_gen_op,
         "handover_next_policy": l1_seal_pol, "handover_next_vout": 1,
         "issuer_name": "id/t9-notary", "issuer_registration": not_rec["registration"],
-        "log_id": l0_id, "root_log_id": l0_id, "seq": 2, "terminal": True,
+        "log_id": l0_id, "log_root_height": int(j_ho.log_heads[l0_id]["log_root_height"]),
+        "root_log_id": l0_id, "seq": 2, "terminal": True,
     }
     j_ho_tea = sv.FencedJournal(sl.sha256(b"t9-j-ho-tea").hex(), chain_scope=("regtest", cl.genesis_hash))
     r_l1_tea = v_core.verify_log_checkpoint(l1_cp2, l1_cp2_tx, ch_ho_4, journal=j_ho_tea, trusted_epoch_anchor=tea_l0_term)
@@ -5995,7 +6007,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
         "genesis": cl.genesis_hash, "issuer": h2_pin, "network": "regtest",
         "not_after": mig_act_now + 3600, "not_before": mig_act_now - 60, "seq": 1,
         "statement_kind": "migration-accept",
-        "subject": {"holder": al_pin, "inventory_sha256": mig_inv_sha, "migration_id": mig_id, "source_executor": h1_pin},
+        "subject": {"fencing_statement_id": sl.object_id(f_stmt["payload"]), "holder": al_pin, "inventory_sha256": mig_inv_sha, "migration_id": mig_id, "source_executor": h1_pin},
         "type": "seallink-statement/1",
     }, [h2_rcpt["sk"]])
     eb_act = {"fencing_statement": f_stmt, "inventory": mig_inv, "source_journal_commitment": mig_jc, "source_journal_pos": 7}
@@ -6363,7 +6375,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
             "live_service_migration_activate_admit": {"verdict": r_mig_act.verdict},
             "live_0x13_aborted_b2_invalid_preserves_b1": {"verdict": "ADMIT_AUTONOMOUS", "active_name": st_o9["binding"]["name"], "rebind_outcome": st_o9["voluntary_rebind_events"][-1]["outcome"]},
             "d21_fix08_live_cnamescript_noncanon_drop3_nonutf8_inert": {"verdict": "ADMIT", "history_truncated": bool(cn_lin.get("history_truncated", False)), "inert_txid": cn_inert_tx, "clean_txid": cn_clean_tx, "updates_count": len(cn_lin["updates"])},
-            "d23_fix04_live_cnamescript_op_nop_only_standard": {"verdict": "ADMIT", "testmempoolaccept_allowed": True, "history_truncated": bool(cn_lin.get("history_truncated", False)), "op_nop_txid": cn_nop_tx, "updates_count": len(cn_lin["updates"])},
+            "d23_fix04_live_cnamescript_op_nop_only_standard": {"verdict": "ADMIT", "testmempoolaccept_allowed": True, "history_truncated": bool(cn_lin.get("history_truncated", False)), "op_nop_txid": cn_nop_tx, "op_nop_raw_tx_hex": cn_nop_raw, "updates_count": len(cn_lin["updates"])},
             "d21_fix13_live_unspent_self_funded_p2wsh_b1_and_b2_witness": {"b1_pre_verdict": "ADMIT_AUTONOMOUS", "b1_derived_kind": ch_9s_dict["names"]["id/t9-sf-b1"]["updates"][0]["owner_policy"]["kind"], "b2_derived_kind": ch_9s_dict["names"]["id/t9-sf-b2"]["updates"][0]["owner_policy"]["kind"], "b2_pending_0x0c_refusal": err_9s},
         },
     }
@@ -6705,6 +6717,24 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             assert dec_f["action"] == code_sc, f"Provenance action mismatch: expected {code_sc}, got {dec_f['action']}"
             assert rec_sc.get("observation") in ("confirmed", "mempool"), f"Invalid observation tag for {code_sc}"
         assert obs_doc.get("live_opreturn_actions_covered") == exp_v1_sc and obs_doc.get("live_opreturn_actions_count") == 19
+        # D24-FIX-20 (R23-6 L-21): Verify persisted op_nop_raw_tx_hex CNameScript + txid provenance in Trace 09 §9.6!
+        t9_v_sc = (obs_doc.get("trace_09_draft18_19of19_opcodes_stopcoin_handover_migration_aborted0x13") or {}).get("verdicts") or {}
+        nop_rec_sc = t9_v_sc.get("d23_fix04_live_cnamescript_op_nop_only_standard")
+        assert isinstance(nop_rec_sc, dict) and isinstance(nop_rec_sc.get("op_nop_raw_tx_hex"), str), (
+            "Missing op_nop_raw_tx_hex in Trace 09 d23_fix04_live_cnamescript_op_nop_only_standard (D24-FIX-20 / L-21)"
+        )
+        ptx_nop_sc = sl.parse_raw_tx(bytes.fromhex(nop_rec_sc["op_nop_raw_tx_hex"]))
+        assert ptx_nop_sc["txid"] == nop_rec_sc["op_nop_txid"], (
+            f"Trace 09 op_nop_raw_tx_hex txid mismatch: {ptx_nop_sc['txid']} != {nop_rec_sc['op_nop_txid']}"
+        )
+        cn_nop_spk_sc = ptx_nop_sc["vout"][0]["script_pubkey"]
+        parsed_nop_sc = sl.parse_name_output_raw(cn_nop_spk_sc)
+        assert parsed_nop_sc is not None and parsed_nop_sc["op"] == "NAME_UPDATE" and parsed_nop_sc["name_bytes"] == b"id/t9-cnamescript", (
+            f"Trace 09 op_nop_raw_tx_hex CNameScript parse failed: {parsed_nop_sc}"
+        )
+        assert 0x61 in cn_nop_spk_sc and parsed_nop_sc["trailing_script_pubkey"].startswith("0014"), (
+            "Trace 09 op_nop_raw_tx_hex must carry OP_NOP (0x61) separator before native P2WPKH trailing script"
+        )
 
     art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified"
     print(f"run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + {art_note})")

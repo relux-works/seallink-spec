@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/runner-contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
   "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
   "oneOf": [
@@ -852,6 +852,12 @@
                 },
                 "key": {
                   "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "registration": {
+                  "$ref": "common.schema.json#/$defs/Outpoint"
+                },
+                "owner_policy": {
+                  "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
                 }
               }
             }
@@ -859,6 +865,9 @@
         },
         "local_executor_name": {
           "type": "string"
+        },
+        "executor_cfg": {
+          "$ref": "#/$defs/ExecutorCfg"
         },
         "expected_target_executor": {
           "$ref": "common.schema.json#/$defs/NameStr"
@@ -4016,7 +4025,7 @@
                     "type": "string"
                   },
                   "trust_root_pin": {
-                    "type": "object"
+                    "$ref": "common.schema.json#/$defs/NamePin"
                   }
                 }
               }
@@ -4552,6 +4561,12 @@
                 "additionalProperties": false,
                 "required": [],
                 "properties": {
+                  "allowed_fido2_origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
                   "binding_profile": {
                     "$ref": "#/$defs/LedgerBindingProfileCfg"
                   },
@@ -4772,6 +4787,12 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -5004,8 +5025,16 @@
                   },
                   "predecessor_chain": {
                     "type": "array",
+                    "description": "Ordered predecessor terminal checkpoints; valid entries conform to log.schema.json#/$defs/PredecessorTerminalCheckpoint (negative fault-injection vectors may supply malformed entries or >64 hops).",
                     "items": {
-                      "type": "object"
+                      "anyOf": [
+                        {
+                          "$ref": "log.schema.json#/$defs/PredecessorTerminalCheckpoint"
+                        },
+                        {
+                          "type": "object"
+                        }
+                      ]
                     }
                   },
                   "predecessor_terminal_checkpoint": {
@@ -5018,13 +5047,27 @@
                     "$ref": "common.schema.json#/$defs/Hex64"
                   },
                   "reorg_prev_checkpoint": {
-                    "type": "object"
+                    "anyOf": [
+                      {
+                        "$ref": "log.schema.json#/$defs/LogCheckpoint"
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
                   },
                   "reorg_prev_checkpoint_txid": {
                     "$ref": "common.schema.json#/$defs/Hex64"
                   },
                   "reorg_prev_checkpoints_proof": {
-                    "type": "object"
+                    "anyOf": [
+                      {
+                        "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
                   },
                   "replay_restart_check": {
                     "type": "boolean"
@@ -7521,6 +7564,7 @@
         "checkpoint_state_id",
         "checkpoint_txid",
         "confirmed_height",
+        "log_root_height",
         "role"
       ],
       "description": "Closed 0x14 transparency log-head seed keyed by log_id (64-hex).",
@@ -7542,6 +7586,9 @@
         },
         "confirmed_height": {
           "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "log_root_height": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
         },
         "role": {
           "$ref": "log.schema.json#/$defs/LogRole"
@@ -7656,6 +7703,9 @@
             "confirmed_height": {
               "$ref": "common.schema.json#/$defs/Uint53"
             },
+            "log_root_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
             "role": {
               "$ref": "log.schema.json#/$defs/LogRole"
             },
@@ -7736,7 +7786,7 @@
         },
         "reg_key": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}:[0-9]+$"
+          "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]*)$"
         },
         "issuer_registration": {
           "$ref": "common.schema.json#/$defs/Outpoint"
@@ -7782,13 +7832,16 @@
       "required": [
         "migration_id"
       ],
-      "description": "Closed migration-applied watermark seed keyed per (holder_name, service_type, label, source_name).",
+      "description": "Closed migration-applied watermark seed keyed per (holder_name, holder_registration, service_type, label, source_name, source_registration).",
       "properties": {
         "migration_id": {
           "$ref": "common.schema.json#/$defs/Hex64"
         },
         "holder_name": {
           "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "holder_registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
         },
         "service_type": {
           "type": "string",
@@ -7800,6 +7853,9 @@
         },
         "source_name": {
           "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "source_registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
         },
         "source_journal_pos": {
           "$ref": "common.schema.json#/$defs/Uint53"
@@ -8346,20 +8402,25 @@
               "required": [
                 "migration_id",
                 "holder_name",
+                "holder_registration",
                 "service_type",
                 "label",
                 "source_name",
+                "source_registration",
                 "source_journal_pos",
                 "inventory_sha256",
                 "recorded_at"
               ],
-              "description": "Per-(holder_name, service_type, label) monotonic migration watermark preventing stale earlier-signed migration reactivation (D20-DEC-9).",
+              "description": "Per-(holder_name, holder_registration, service_type, label, source_name, source_registration) monotonic migration watermark preventing stale earlier-signed migration reactivation (D20-DEC-9, D24-FIX-12).",
               "properties": {
                 "migration_id": {
                   "$ref": "common.schema.json#/$defs/Hex64"
                 },
                 "holder_name": {
                   "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "holder_registration": {
+                  "$ref": "common.schema.json#/$defs/Outpoint"
                 },
                 "service_type": {
                   "$ref": "common.schema.json#/$defs/ServiceTypeStr"
@@ -8373,6 +8434,9 @@
                 },
                 "source_name": {
                   "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "source_registration": {
+                  "$ref": "common.schema.json#/$defs/Outpoint"
                 },
                 "source_journal_pos": {
                   "$ref": "common.schema.json#/$defs/Uint53"
@@ -8488,13 +8552,14 @@
                 "checkpoint_txid",
                 "block_hash",
                 "confirmed_height",
+                "log_root_height",
                 "denials_root",
                 "checkpoints_root",
                 "checkpoints_peaks",
                 "cumulative_entries_count",
                 "terminal"
               ],
-              "description": "Reorg-safe confirmed 0x14 transparency/denial log head persisted strictly after confirmation depth >= required_depth and full issuer/log_id authentication. checkpoint_state_id hashes payload excluding prev_log_outpoint so honest RBF re-anchoring after a reorg updates the head cleanly without false LOG_COMPROMISED; checkpoints_peaks (len == popcount(max_seq - 1) when tracked sequentially) and cumulative_entries_count enable stateful O(log n) incremental checkpoints_root and batch_count verification on seq == max_seq + 1.",
+              "description": "Reorg-safe confirmed 0x14 transparency/denial log head persisted strictly after confirmation depth >= required_depth and full issuer/log_id authentication. checkpoint_state_id hashes payload excluding prev_log_outpoint so honest RBF re-anchoring after a reorg updates the head cleanly without false LOG_COMPROMISED; checkpoints_peaks (len == popcount(max_seq - 1) when tracked sequentially) and cumulative_entries_count enable stateful O(log n) incremental checkpoints_root and batch_count verification on seq == max_seq + 1; log_root_height records h_cp1 (confirmed block height of root log L_0's seq == 1 0x14 checkpoint transaction, D24-FIX-07).",
               "properties": {
                 "log_id": {
                   "$ref": "common.schema.json#/$defs/Hex64"
@@ -8542,6 +8607,10 @@
                 },
                 "confirmed_height": {
                   "$ref": "common.schema.json#/$defs/PositiveUint53"
+                },
+                "log_root_height": {
+                  "$ref": "common.schema.json#/$defs/PositiveUint53",
+                  "description": "Confirmed block height h_cp1 of the root log L_0's seq == 1 0x14 checkpoint transaction (SPEC-05 §4.1/§6, D24-FIX-07)."
                 },
                 "denials_root": {
                   "$ref": "common.schema.json#/$defs/Hex64"
@@ -8863,10 +8932,6 @@
           "minLength": 1
         },
         "target_pattern": {
-          "type": "string",
-          "minLength": 1
-        },
-        "target_regex": {
           "type": "string",
           "minLength": 1
         }

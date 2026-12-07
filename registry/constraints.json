@@ -1,32 +1,32 @@
 {
   "$comment": "SealLink v1.0 Structured Capability & Constraint Algebra Registry (SPEC-01, SPEC-06). All 7 predicates have linear-time decidable conservative subsumption (child <= parent) with zero Turing-completeness. Standard quota kinds define exact deterministic reservation and settlement rules.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.23",
+  "version": "1.0.0-draft.24",
   "comparison_semantics": "conservative_pairwise",
   "predicates": [
     {
       "op": "eq",
       "operand_types": ["string", "uint64_str", "boolean"],
-      "arg_types": ["string", "boolean"],
-      "match_rule": "type(arg) == type(operand) and arg == operand",
+      "arg_types": ["string", "boolean", "uint53"],
+      "match_rule": "(type(arg) == type(operand) and arg == operand) or (isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 and is_canonical_uint64_str(operand) and arg == int(operand))",
       "narrowing_rule": "child.op == 'eq' and type(child.operand) == type(parent.operand) and child.operand == parent.operand",
-      "description": "Exact equality against a scalar argument value (no int/bool/string coercion)."
+      "description": "Exact equality against a scalar argument value (unified canonical uint64_str coercion for non-negative uint53 JSON integer arguments; no bool/int or leading-zero coercion)."
     },
     {
       "op": "in",
       "operand_types": ["array<string | uint64_str> (nonempty, sorted, distinct, max 256)"],
-      "arg_types": ["string"],
-      "match_rule": "isinstance(arg, str) and arg in operand",
+      "arg_types": ["string", "uint53"],
+      "match_rule": "(isinstance(arg, str) and arg in operand) or (isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 and any(is_canonical_uint64_str(v) and arg == int(v) for v in operand))",
       "narrowing_rule": "(child.op == 'in' and set(child.operand) <= set(parent.operand)) or (child.op == 'eq' and isinstance(child.operand, str) and child.operand in set(parent.operand))",
-      "description": "Finite allowlist of exact permitted string values."
+      "description": "Finite allowlist of exact permitted string or canonical decimal uint53 values."
     },
     {
       "op": "not_in",
       "operand_types": ["array<string | uint64_str> (nonempty, sorted, distinct, max 256)"],
-      "arg_types": ["string"],
-      "match_rule": "isinstance(arg, str) and arg not in operand",
+      "arg_types": ["string", "uint53"],
+      "match_rule": "(isinstance(arg, str) and arg not in operand) or (isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 and not any(is_canonical_uint64_str(v) and arg == int(v) for v in operand))",
       "narrowing_rule": "(child.op == 'not_in' and set(parent.operand) <= set(child.operand)) or (child.op == 'in' and set(child.operand).isdisjoint(set(parent.operand))) or (child.op == 'eq' and isinstance(child.operand, str) and child.operand not in set(parent.operand))",
-      "description": "Finite denylist of forbidden string values (rejects non-string arguments)."
+      "description": "Finite denylist of forbidden string or canonical decimal uint53 values (rejects booleans and non-uint53/non-string arguments)."
     },
     {
       "op": "prefix",
@@ -72,7 +72,7 @@
     {
       "kind": "seallink/count",
       "units": ["requests", "messages", "operations", "starts", "calls", "reads"],
-      "reserve_formula": "0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') in ('checkpoint', 'halt')) else 1",
+      "reserve_formula": "0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') == 'halt') else 1",
       "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
     },
     {
@@ -84,7 +84,7 @@
     {
       "kind": "seallink/duration",
       "units": ["seconds"],
-      "reserve_formula": "parse_uint64_str(arguments['max_duration_sec'] or arguments['max_wall_sec']) — missing argument refuses fail-closed QUOTA_EXCEEDED (no default fallback)",
+      "reserve_formula": "0 if (action == 'agent/session' and arguments.get('op') == 'halt') else parse_uint64_str(arguments['max_duration_sec'] or arguments['max_wall_sec']) — missing argument on non-halt ops refuses fail-closed QUOTA_EXCEEDED (no default fallback)",
       "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
     },
     {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/guardian.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/guardian.schema.json",
   "title": "SealLink v1.0 Name Binding, Guardianship, Roster Transition, Capacity & Subject End",
   "$defs": {
     "NameBinding": {
@@ -267,7 +267,7 @@
             "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
             "status_prev_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
             "next_status_vout": { "$ref": "common.schema.json#/$defs/Vout" },
-            "next_status_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+            "next_status_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
             "subject_new_owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
             "basis_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
             "issued_at": { "$ref": "common.schema.json#/$defs/Uint53" }

@@ -20,7 +20,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.23"
+VERSION = "1.0.0-draft.24"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -73,6 +73,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 require_jsonschema=require_jsonschema,
                 enabled_modules=inp.get("enabled_modules"),
                 extra_binding_profiles=extra_bps,
+                allowed_fido2_origins=inp.get("allowed_fido2_origins"),
             )
             return "ADMIT", None
         except ValueError:
@@ -329,7 +330,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "issuer_role":
         chain = sv.ChainView(inp["chain"])
-        j = _from_j(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         err = v.verify_issuer_role_at_height(
             inp["issuer_pin"],
             inp["envelope"],
@@ -342,6 +344,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             require_custody_chain=inp.get("require_custody_chain", False),
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return ("REFUSE", err) if err else ("ADMIT", None)
     if runner == "sibling_rows_replay":
         chain = sv.ChainView(inp["chain"])
@@ -627,7 +632,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return "ADMIT", None
     if runner == "auth_upgrade":
         ch = sv.ChainView(inp["chain"])
-        j = None if ("journal" in inp and inp["journal"] is None) else _from_j(inp.get("journal", {"journal_id": _h32("au-j")}))
+        j = None if ("journal" in inp and inp["journal"] is None) else _from_j(inp.get("journal", {"journal_id": sl.sha256(b"au-j").hex()}))
         b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_auth_upgrade(
             inp["upgrade"],
@@ -816,8 +821,15 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             allow_unresolved_voluntary_rebind=inp.get("allow_unresolved_voluntary_rebind", False),
             require_writer=inp.get("require_writer", False),
             require_custody_chain=inp.get("require_custody_chain", False),
+            at_height=inp.get("at_height"),
         )
         if res.verdict == "ADMIT":
+            if "expect_stopped_at_h_seg" in inp and res.details.get("stopped_at_h_seg") != inp["expect_stopped_at_h_seg"]:
+                return "REFUSE", f"TIER2_STOPPED_HSEG_MISMATCH:{res.details.get('stopped_at_h_seg')}"
+            if "expect_slnk_frames" in inp:
+                got_sf = [u.get("slnk_frame") for u in res.details.get("verified_updates", []) if "slnk_frame" in u]
+                if got_sf != inp["expect_slnk_frames"]:
+                    return "REFUSE", f"TIER2_SLNK_FRAMES_MISMATCH:{got_sf}"
             if "expect_entries_seen" in inp and res.details.get("entries_seen") != int(inp["expect_entries_seen"]):
                 return "REFUSE", f"TIER2_ENTRIES_SEEN_MISMATCH:{res.details.get('entries_seen')}"
             if "expect_writer_verified" in inp and bool(res.details.get("writer_verified")) != bool(inp["expect_writer_verified"]):
@@ -963,7 +975,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             return zm
         return res.verdict, res.refusal_code
     if runner == "session_lifecycle":
-        j = _from_j(inp.get("journal", {"journal_id": _h32("sl-j")}))
+        j = _from_j(inp.get("journal", {"journal_id": sl.sha256(b"sl-j").hex()}))
         captured_token: str | None = None
         for step in inp["steps"]:
             op_kind = step["kind"]
@@ -1117,11 +1129,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 return "REFUSE", f"CACHED_RECEIPT_MISMATCH:{retry_res.cached_receipt_content_addr}"
         return retry_res.verdict, retry_res.refusal_code
     if runner == "replay_journal_tamper":
-        r_scope = (
-            None
-            if inp.get("omit_chain_scope")
-            else (inp.get("network", v.pinned_network), inp.get("genesis", v.pinned_genesis))
-        )
+        if "chain_scope" in inp:
+            _rcs = inp["chain_scope"]
+            r_scope = (_rcs[0], _rcs[1]) if isinstance(_rcs, list) and len(_rcs) == 2 else None
+        elif inp.get("omit_chain_scope"):
+            r_scope = None
+        else:
+            r_scope = (inp.get("network", v.pinned_network), inp.get("genesis", v.pinned_genesis))
         restarted = sv.FencedJournal.replay_persisted_entries(
             inp["journal_id"],
             inp["entries"],
@@ -2375,6 +2389,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd22.add_draft22_conformance_cases(add)
     import build_draft23_suite as bd23
     bd23.add_draft23_conformance_cases(add)
+    import build_draft24_suite as bd24
+    bd24.add_draft24_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/origin.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/origin.schema.json",
   "title": "SealLink v1.0 Origin Certificate (Birth, Materialization, Incorporation)",
   "type": "object",
   "additionalProperties": false,
@@ -21,10 +21,10 @@
         "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
         "request_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
         "subject_initial_key": { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" },
-        "binding_seal": { "$ref": "common.schema.json#/$defs/Seal" },
+        "binding_seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" },
         "status_seal": {
-          "$ref": "common.schema.json#/$defs/Seal",
-          "description": "Authenticated status spine UTXO; while unspent, proves neither seallink-capacity/1 nor seallink-end/1 has occurred."
+          "$ref": "common.schema.json#/$defs/RevocableSeal",
+          "description": "Authenticated status spine UTXO (forbids single_use_1_of_2 and guardian_slot_pending); while unspent, proves neither seallink-capacity/1 nor seallink-end/1 has occurred."
         },
         "claims": {
           "type": "object",

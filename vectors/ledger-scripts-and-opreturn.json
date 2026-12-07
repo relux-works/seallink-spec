@@ -1129,8 +1129,35 @@
         "template": "either_of_2"
       },
       "rule": "SL-LDGR-004"
+    },
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "either-of-2-2of2-branch-a-canonical-order-forbidden",
+      "note": "D24-FIX-14 (M-17): Isolated either_of_2 with 2-of-2 on branch 'a' and 2-of-3 on branch 'b' (strictly satisfying canonical a < b ordering) MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "keys": {
+          "a": {
+            "m": 2,
+            "pks": [
+              "030fce6200040cdc24c2f45f7fd2ae86ce67d6d6a7bcde381745fff4679b24be24",
+              "03fc9ed26f8538627c4bfdb7b496429061e14b9478e584bb9796d41a1d98436126"
+            ]
+          },
+          "b": {
+            "m": 2,
+            "pks": [
+              "03592a925deef06d2a45ec8cf58169086e607446e5cca34e265f1d8831bd55b39a",
+              "035c587098f8f61d94137c08ff7103ff6816501c2fbf79c95cafc0ce313e7af883",
+              "03ad8514a7fed634ff99da8e4de7726f1f9be43676b5ec45e40e0617ff809f1f45"
+            ]
+          }
+        },
+        "kind": "branch",
+        "template": "either_of_2"
+      },
+      "rule": "SL-LDGR-004"
     }
   ],
   "suite": "ledger-scripts-and-opreturn",
-  "version": "1.0.0-draft.23"
+  "version": "1.0.0-draft.24"
 }

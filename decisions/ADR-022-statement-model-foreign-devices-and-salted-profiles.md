@@ -6,7 +6,7 @@
 - **Normative Anchors:** [`SPEC-03 §3.1, §6`](../spec/SPEC-03-identity-and-custody.md), `SL-ARCH-006`, `SL-IDEN-006`, [`schemas/manifest.schema.json`](../schemas/manifest.schema.json)
 - **Related ADRs:** [ADR-008](ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-016](ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md), [ADR-032](ADR-032-four-proof-service-migration-and-receipt-key-parity.md)
 
-> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided `profiles/PROFILE-*.md`, `schemas/`, `conformance/schemas/`, `registry/`, [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 
 ## Context and Problem Statement
 

@@ -505,7 +505,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     rec_s1 = of_r1["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]
     unconf_rec_tx = _h32("d8-r2g01-unconf")
     of_r1["chain"]["txs"][rec_s1["txid"]]["outputs"]["0"]["spent_by_txid"] = unconf_rec_tx
-    of_r1["chain"]["txs"][unconf_rec_tx] = {"mempool": True, "outputs": {"0": {"script_pubkey_hex": "0014" + "aa" * 20}}}
+    of_r1["chain"]["txs"][unconf_rec_tx] = {"in_mempool": True, "outputs": {"0": {"script_pubkey_hex": "0014" + "aa" * 20}}}
     add(
         "d8-r2g01-unconfirmed-recovery-spend-incomplete-refuse",
         ["SL-ORIG-013"],
@@ -1516,7 +1516,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         [fx_mg["_keys"]["alice_gr"]["sk"]],
     )
     mg_accept = sl.sign_envelope(
-        {"genesis": GENESIS_MAIN, "issuer": dest_pin, "network": "main", "not_after": fx_mg["chain"]["now"] + 600, "not_before": fx_mg["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": holder_pin, "inventory_sha256": inv_h, "migration_id": mg_id, "source_executor": src_pin}, "type": "seallink-statement/1"},
+        {"genesis": GENESIS_MAIN, "issuer": dest_pin, "network": "main", "not_after": fx_mg["chain"]["now"] + 600, "not_before": fx_mg["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": sl.object_id(mg_fence["payload"]), "holder": holder_pin, "inventory_sha256": inv_h, "migration_id": mg_id, "source_executor": src_pin}, "type": "seallink-statement/1"},
         [dest_rcpt["sk"]],
     )
     mg_mans = {sl.content_addr(fx_mg["_host_man"]): fx_mg["_host_man"], dest_man_h: dest_man, alice_man_b_h: alice_man_b}
@@ -2508,7 +2508,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     mg2_p = {"dest_executor": d2_pin, "genesis": GENESIS_MAIN, "holder": h2_pin, "inventory_sha256": inv2_h, "issued_at": fx_mg2["chain"]["now"] - 10, "journal_commitment": _h32("d8-mk-mg2-jc"), "journal_pos": 5, "label": "work", "migration_id": mid2, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s2_pin, "type": "seallink-migration/1"}
     mg2_env = sl.sign_envelope(mg2_p, [fx_mg2["_keys"]["host_rcpt"]["sk"]])
     mg2_oid = sl.object_id(mg2_p)
-    mg2_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d2_pin, "network": "main", "not_after": fx_mg2["chain"]["now"] + 600, "not_before": fx_mg2["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h2_pin, "inventory_sha256": inv2_h, "migration_id": mid2, "source_executor": s2_pin}, "type": "seallink-statement/1"}, [d2_rcpt["sk"]])
+    mg2_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d2_pin, "network": "main", "not_after": fx_mg2["chain"]["now"] + 600, "not_before": fx_mg2["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": sl.object_id(f_stmt2["payload"]), "holder": h2_pin, "inventory_sha256": inv2_h, "migration_id": mid2, "source_executor": s2_pin}, "type": "seallink-statement/1"}, [d2_rcpt["sk"]])
     mg2_mans = {sl.content_addr(fx_mg2["_host_man"]): fx_mg2["_host_man"], d2_mh: d2_man, a2_mh: a2_man}
     # Holder assent exact issued_at == now (ADMIT) & expires_at == now (REFUSE)
     ha_eq_iat = sl.sign_envelope({"expires_at": fx_mg2["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "issued_at": fx_mg2["chain"]["now"], "network": "main", "nonce": _h32("d8-mk-ha-iat"), "party_id": "holder-1", "party_name": "id/alice", "party_role": "holder", "target_id": mg2_oid, "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [fx_mg2["_keys"]["alice_gr"]["sk"]])

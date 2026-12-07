@@ -6,7 +6,7 @@
 - **Normative Anchors:** [`schemas/common.schema.json`](../schemas/common.schema.json), [`SPEC-02 §4`](../spec/SPEC-02-ledger-and-names.md), [`OPEN-QUESTIONS.md §2`](../OPEN-QUESTIONS.md), `SL-LDGR-008`, `SL-LDGR-015`
 - **Related ADRs:** [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-016](ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md), [ADR-029](ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md)
 
-> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided `profiles/PROFILE-*.md`, `schemas/`, `conformance/schemas/`, `registry/`, [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 
 ## Context and Problem Statement
 

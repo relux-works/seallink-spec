@@ -3,10 +3,11 @@
 - **Status:** `Accepted (v1.0)` *(6 reserved `open` `service_type`s in `OPEN-QUESTIONS.md §3`: `Deferred to SLIP`)*
 - **Chapter:** F. Profiles, Modularity, Operations & Conformance
 - **History:** `draft.7`–`draft.8` (4 optional modules) -> `draft.15` (`profiles/drafts/` + 4-section site) -> `draft.16` (5th module `webauthn-fido2`, fail-closed `core`-only default) -> `draft.22` (`D22-FIX-12` untagged direct vector default `"core"` alignment)
-- **Normative Anchors:** [`CONFORMANCE.md §1.1`](../CONFORMANCE.md), [`profiles/README.md`](../profiles/README.md), [`profiles/drafts/README.md`](../profiles/drafts/README.md), [`OPEN-QUESTIONS.md §3`](../OPEN-QUESTIONS.md)
+- **Normative Anchors:** [`CONFORMANCE.md §1.1`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md §3`](../OPEN-QUESTIONS.md)
+- **Informative / Evidence Refs:** [`profiles/README.md`](../profiles/README.md), [`profiles/drafts/README.md`](../profiles/drafts/README.md)
 - **Related ADRs:** [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-014](ADR-014-ten-normative-ssot-registries-and-core-isolation.md), [ADR-019](ADR-019-guardianship-in-core-and-one-way-capacity.md), [ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md)
 
-> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided `profiles/PROFILE-*.md`, `schemas/`, `conformance/schemas/`, `registry/`, [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 
 ## Context and Problem Statement
 

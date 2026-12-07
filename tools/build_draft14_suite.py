@@ -1751,7 +1751,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "checkpoint_txid": txid, "checkpoints_peaks": peaks_lh, "checkpoints_root": p["checkpoints_root"], "confirmed_height": ch_h,
             "cumulative_entries_count": p["cumulative_entries_count"],
             "denials_root": p["denials_root"], "issuer_name": eco0["iss_name"], "issuer_registration": eco0["iss_reg"],
-            "log_id": lid, "max_seq": p["seq"], "role": "notary", "terminal": term,
+            "log_id": lid, "log_root_height": 749200, "max_seq": p["seq"], "role": "notary", "terminal": term,
         }
         if pred_lid is not None:
             body["predecessor_log_id"] = pred_lid
@@ -2230,9 +2230,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
 
     # 5.2 height == 0 enforces pinned_genesis (mismatch refuses -> kills L7520!; match admits!)
     hdr_h0 = bd13._mine_regtest_hdr(1, b"\x00" * 32, b"\x11" * 32, 1795220000, 0x207FFFFF)
-    hdr_h0_hash = sl.dsha256(hdr_h0)[::-1].hex()
-    nhc_h0 = {"block_hash": hdr_h0_hash, "epoch_start_time": 1795220000, "height": 0, "nbits_hex": "207fffff", "recent_11_times": [1795220000]}
-    pg_h0 = {**bd13._mk_t2_page("id/t2-gen0", [], headers=[{"header_hex": hdr_h0.hex(), "height": 0}], has_more=True), "next_header_checkpoint": nhc_h0}
+    hdr_h0_le = sl.dsha256(hdr_h0)
+    hdr_h0_hash = hdr_h0_le[::-1].hex()
+    hdr_h1 = bd13._mine_regtest_hdr(0x00010004, hdr_h0_le, b"\x12" * 32, 1795220060, 0x207FFFFF)
+    hdr_h1_hash = sl.dsha256(hdr_h1)[::-1].hex()
+    nhc_h1 = {"block_hash": hdr_h1_hash, "epoch_start_time": 1795220000, "height": 1, "nbits_hex": "207fffff", "recent_11_times": [1795220000, 1795220060]}
+    pg_h0 = {**bd13._mk_t2_page("id/t2-gen0", [], headers=[{"header_hex": hdr_h0.hex(), "height": 0}, {"header_hex": hdr_h1.hex(), "height": 1}], has_more=True), "next_header_checkpoint": nhc_h1}
     add(
         "d14-b08-tier2-height0-wrong-pinned-genesis-refuse",
         ["SL-ARTF-006"],
@@ -2372,14 +2375,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2394,14 +2397,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "h_seg": 749981, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749981, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "h_seg": 749981, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2416,14 +2419,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol2, "registration": br_reg, "registration_height": 749982, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol2, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2441,7 +2444,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     )
     tr_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_tr["prevout_tx_hex"]))["txid"]
     tr_reg = {"txid": tr_prev_txid, "vout": 0}
-    tr_exp_cur = {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": "id/t2-tr", "owner_policy": t2_pol1, "registration": tr_reg, "registration_height": 750009, "tip_value_validated": True, "txid": tr_prev_txid, "vout": 0, "writer_verified": True}
+    tr_exp_cur = {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": "id/t2-tr", "owner_policy": t2_pol1, "registration": tr_reg, "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": tr_prev_txid, "vout": 0, "writer_verified": True}
     pg_tr_base = bd13._mk_t2_page(
         "id/t2-tr", [pr_tr], registration=tr_reg, headers=[{"header_hex": hdr_tr.hex(), "height": 750010}],
         cursor_height=750009, cursor_txid=tr_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
@@ -2470,7 +2473,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         },
         "REFUSE",
         "TICKET_PROOF_INVALID",
-        "D19-DEC-9A: Terminal page ending on trailing rotation without final_owner_policy fails final_owner_policy == expected_owner_policy check -> TICKET_PROOF_INVALID.",
+        "D19-DEC-9A / D24-FIX-14: Terminal page ending on trailing rotation to P2 with final_owner_policy omitted refuses TICKET_PROOF_INVALID when compiled terminal spk != expected_owner_policy (P1).",
         module="artifact-notarization",
     )
     add(
@@ -2492,7 +2495,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         cursor_height=750009, cursor_txid=m_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
         has_more=False,
     )
-    m_exp_cur = {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": pg_norot["name"], "owner_policy": t2_pol1, "registration": pg_norot["registration"], "registration_height": 750009, "tip_value_validated": True, "txid": m_prev_txid, "vout": 0, "writer_verified": True}
+    m_exp_cur = {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": pg_norot["name"], "owner_policy": t2_pol1, "registration": pg_norot["registration"], "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": m_prev_txid, "vout": 0, "writer_verified": True}
     add(
         "d14-b08-tier2-terminal-non-rotation-wrong-final-policy-refuse",
         ["SL-ARTF-005"],

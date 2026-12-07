@@ -204,6 +204,22 @@ def _is_sw_v0_hex(spk_hex: str) -> bool:
 _RPC_MINUS5_RE = re.compile(r'(?:error code:?\s*-5|"code"\s*:\s*-5)(?![0-9])')
 _RPC_MINUS8_RE = re.compile(r'(?:error code:?\s*-8|"code"\s*:\s*-8)(?![0-9])')
 
+_CONTINUATION_SEAL_KEYS = frozenset({
+    "binding_seal",
+    "status_seal",
+    "recovery_seal",
+    "roster_seal",
+    "slot_seal",
+    "active_seal",
+    "pending_seal",
+    "vacant_seal",
+    "status_prev_outpoint",
+    "roster_prev_outpoint",
+    "predecessor_grant_seals",
+    "slots",
+    "consent_outpoint",
+})
+
 _SUPPRESS_LOG_ENQUEUE_KEYS = frozenset({
     "state_record_inclusion",
     "release_state_inclusion",
@@ -260,7 +276,9 @@ def _collect_wire_hints(
     used_parent_ordinals: dict[str, set[int]] | None = None,
     delegate_ranges_by_grant: dict[str, list[dict[str, Any]]] | None = None,
     standalone_ranges: list[dict[str, Any]] | None = None,
+    continuation_outpoints: set[tuple[str, int]] | None = None,
     _suppress_log_enqueue: bool = False,
+    _in_continuation: bool = False,
     _depth: int = 0,
     max_depth: int = 32,
 ) -> None:
@@ -294,7 +312,9 @@ def _collect_wire_hints(
                 used_parent_ordinals=used_parent_ordinals,
                 delegate_ranges_by_grant=delegate_ranges_by_grant,
                 standalone_ranges=standalone_ranges,
+                continuation_outpoints=continuation_outpoints,
                 _suppress_log_enqueue=_suppress_log_enqueue,
+                _in_continuation=_in_continuation,
                 _depth=_depth + 1,
                 max_depth=max_depth,
             )
@@ -397,6 +417,8 @@ def _collect_wire_hints(
     # Outpoints
     if _is_hex64(obj.get("txid")) and _is_uint32(obj.get("vout")):
         outpoints.add((obj["txid"], obj["vout"]))
+        if _in_continuation and continuation_outpoints is not None:
+            continuation_outpoints.add((obj["txid"], obj["vout"]))
         txids.add(obj["txid"])
     # Delegate ranges (L4-19: record txids immediately; expand outpoints lazily for invoked ordinals!)
     if (
@@ -558,7 +580,9 @@ def _collect_wire_hints(
             used_parent_ordinals=used_parent_ordinals,
             delegate_ranges_by_grant=delegate_ranges_by_grant,
             standalone_ranges=standalone_ranges,
+            continuation_outpoints=continuation_outpoints,
             _suppress_log_enqueue=(eff_suppress or (k in _SUPPRESS_LOG_ENQUEUE_KEYS)),
+            _in_continuation=(_in_continuation or (k in _CONTINUATION_SEAL_KEYS)),
             _depth=_depth + 1,
             max_depth=max_depth,
         )
@@ -1045,6 +1069,7 @@ class ColdNamecoinObserver:
         mempool_set: set[str] | None = None,
         spend_txid_hint: str | None = None,
         max_spender_scan_blocks: int = 256,
+        require_spender_tx: bool = False,
     ) -> tuple[dict[str, Any] | None, bool]:
         """Discover the spending transaction of `(txid, vout)` strictly from the reading node.
 
@@ -1180,8 +1205,9 @@ class ColdNamecoinObserver:
                         btx_copy["confirmations"] = max(1, tip_height - h + 1)
                         self._tx_cache[btx["txid"]] = btx_copy
                         return btx_copy, False
-            if total_span > max(1, int(max_spender_scan_blocks)):
-                # Never fabricate absent_from_utxo=True when the block range could not be fully scanned!
+            if require_spender_tx and total_span > max(1, int(max_spender_scan_blocks)):
+                # D24-FIX-09 (F-12): Only state-carrying continuation/log seals require the spending tx body;
+                # simple revocable seals fall through to Step 4 dual-gettxout check -> absent_from_utxo=True (SL-LDGR-011)!
                 raise RuntimeError(f"SPENDER_SCAN_LIMIT_EXCEEDED: {total_span} > {max_spender_scan_blocks}")
         # 4. D18-B10 & D19-FIX-04 #4: Final gettxout re-check (both include_mempool=True AND include_mempool=False)
         # before emitting absent_from_utxo=True! If the UTXO is still present in confirmed chainstate
@@ -1684,8 +1710,14 @@ class ColdNamecoinObserver:
                 if isinstance(txd.get("blockhash"), str):
                     u_obj["block_hash"] = txd["blockhash"]
                 if pos == 0:
-                    # H-11: Check whether OP_NAME_FIRSTUPDATE spent a self-owned SegWit NAME_NEW with SIGHASH_ALL (0x01)!
+                    # H-11 + D24-FIX-09 (F-13): Check whether OP_NAME_FIRSTUPDATE spent its matching SegWit NAME_NEW
+                    # (hash20 == HASH160(rand || name)) with matching trailing_script_pubkey and SIGHASH_ALL (0x01)!
                     fu_self = False
+                    exp_h20_fu = (
+                        sl.hash160(parsed["rand_bytes"] + parsed["name_bytes"]).hex()
+                        if parsed.get("op") == "NAME_FIRSTUPDATE"
+                        else None
+                    )
                     for vin_f in txd.get("vin", []):
                         pt_id = vin_f.get("txid")
                         pt_v = vin_f.get("vout")
@@ -1705,7 +1737,14 @@ class ColdNamecoinObserver:
                         except ValueError:
                             continue
                         p_new = sl.parse_name_output_raw(pspk_b)
-                        if p_new is not None and p_new.get("op") == "NAME_NEW" and p_new.get("trailing_script_pubkey") == t_spk_hex and is_sw_v0_u:
+                        if (
+                            p_new is not None
+                            and p_new.get("op") == "NAME_NEW"
+                            and exp_h20_fu is not None
+                            and p_new.get("hash20") == exp_h20_fu
+                            and p_new.get("trailing_script_pubkey") == t_spk_hex
+                            and is_sw_v0_u
+                        ):
                             wit_f = vin_f.get("txinwitness", [])
                             sh_f = _extract_sighash_bytes(wit_f, prevout_spk_hex=t_spk_hex)
                             if sh_f and all(b == 0x01 for b in sh_f):
@@ -1890,6 +1929,7 @@ class ColdNamecoinObserver:
         target_names: set[str] = set(extra_names or [])
         policies_by_spk: dict[str, dict[str, Any]] = {}
         target_outpoints: set[tuple[str, int]] = set(extra_outpoints or [])
+        continuation_outpoints: set[tuple[str, int]] = set()
         log_outpoints: set[tuple[str, int]] = set()
         log_genesis_outpoints: set[tuple[str, int]] = set()
         log_genesis_by_txid: dict[str, tuple[str, int]] = {}
@@ -1929,6 +1969,7 @@ class ColdNamecoinObserver:
                 used_parent_ordinals=used_parent_ordinals,
                 delegate_ranges_by_grant=delegate_ranges_by_grant,
                 standalone_ranges=standalone_ranges,
+                continuation_outpoints=continuation_outpoints,
             )
         if manifests:
             _collect_wire_hints(
@@ -1949,6 +1990,7 @@ class ColdNamecoinObserver:
                 used_parent_ordinals=used_parent_ordinals,
                 delegate_ranges_by_grant=delegate_ranges_by_grant,
                 standalone_ranges=standalone_ranges,
+                continuation_outpoints=continuation_outpoints,
             )
         _expand_delegate_range_outpoints(
             delegate_ranges_by_grant=delegate_ranges_by_grant,
@@ -2196,6 +2238,7 @@ class ColdNamecoinObserver:
                             mempool_set=mempool_set,
                             spend_txid_hint=spend_hints_map.get((op_txid, op_vout)),
                             max_spender_scan_blocks=max_spender_scan_blocks,
+                            require_spender_tx=(is_log_chain or hop > 0 or ((op_txid, op_vout) in continuation_outpoints)),
                         )
                     except RuntimeError:
                         utxo_rpc_failed = True
@@ -3874,8 +3917,13 @@ def self_test() -> None:
     assert (st_stop_v, err_stop_v) == ("revoked", "SEAL_SPENT")
     blocks_by_h[204]["tx"].pop()
     state["spent_utxos"] = set()
-    # Spender scan bound: when tip - created + 1 > max_spender_scan_blocks -> fail closed CHAIN_UNHEALTHY (never absent_from_utxo)!
-    cv_scan_cap = obs_d17.build_chain_view(extra_outpoints=[(ghost_seal_txid, 0)], max_spender_scan_blocks=2)
+    # D24-FIX-09 (F-12): Spender scan bound:
+    # (a) Simple revocable seals (> max_spender_scan_blocks) emit absent_from_utxo=True (SL-LDGR-011 -> SEAL_SPENT) with node_reachable=True!
+    cv_scan_simple = obs_d17.build_chain_view(extra_outpoints=[(ghost_seal_txid, 0)], max_spender_scan_blocks=2)
+    assert cv_scan_simple["node_reachable"] is True
+    assert cv_scan_simple["txs"][ghost_seal_txid]["outputs"]["0"].get("absent_from_utxo") is True
+    # (b) State-carrying continuation seals (> max_spender_scan_blocks) still fail closed CHAIN_UNHEALTHY (never absent_from_utxo)!
+    cv_scan_cap = obs_d17.build_chain_view(wire_objects=[{"status_seal": {"txid": ghost_seal_txid, "vout": 0}}], max_spender_scan_blocks=2)
     assert cv_scan_cap["node_reachable"] is False
     assert cv_scan_cap["txs"][ghost_seal_txid]["outputs"]["0"].get("absent_from_utxo") is not True
 
@@ -5757,6 +5805,17 @@ def self_test() -> None:
             assert _tx_str_fu in _cv23_raw["txs"]
         _st23, _err23 = _v22_e2e.verify_origin_and_status(_ob22, _CV22(_cv23_raw))
         assert _err23 is None and _st23 is not None and _st23["binding"]["name"] == "id/d22-b2" and _st23["binding"]["seq"] == 2, (_b01_mode, _st23, _err23)
+
+    # 34. D24-FIX-09 (F-12): Exact total_span == max_spender_scan_blocks with require_spender_tx=True MUST NOT raise SPENDER_SCAN_LIMIT_EXCEEDED (kills L1208 > -> >=)!
+    _obs_f12 = ColdNamecoinObserver(_mr_e2e, [("peer-a", _mr_e2e)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    try:
+        _sp_eq, _abs_eq = _obs_f12._find_spender_cold(
+            hashlib.sha256(b"d24-f12-unspent-absent").hexdigest(), 0, _tip22 - 2, _tip22, {},
+            max_spender_scan_blocks=3, require_spender_tx=True,
+        )
+    except RuntimeError as _exc_f12:
+        raise AssertionError(f"exact boundary total_span == max_spender_scan_blocks must not fail: {_exc_f12}") from _exc_f12
+    assert _sp_eq is None and _abs_eq is True, (_sp_eq, _abs_eq)
 
 
 if __name__ == "__main__":

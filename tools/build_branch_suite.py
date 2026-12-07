@@ -1962,7 +1962,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
                     "not_before": ch_m["now"] - 10,
                     "seq": 1,
                     "statement_kind": "migration-accept",
-                    "subject": {"holder": holder_pin, "inventory_sha256": inv_sha, "migration_id": mid, "source_executor": src_pin},
+                    "subject": {"fencing_statement_id": sl.object_id(f_stmt["payload"]), "holder": holder_pin, "inventory_sha256": inv_sha, "migration_id": mid, "source_executor": src_pin},
                     "type": "seallink-statement/1",
                 },
                 [dst_rcpt["sk"]],

@@ -362,8 +362,8 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d10-d2-j")},
             "steps": [
                 {"bearer_token": tok_d2, "bundle": fx_d2["bundle"], "chain": fx_d2["chain"], "kind": "session_open", "label": "open-d2", "session_open": so_d2, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/tool", "arguments": {"input_sha256": _h32("in-d2-ok"), "max_output_bytes": "128", "tool_name": "pytest"}, "chain": fx_d2["chain"], "grant_env": c_d2, "kind": "bearer_session", "label": "unspent-stop-admit", "parent_grant_env": p_d2, "slot_binding": "slot-d2", "target": "station:id/station-a:tools", "token": tok_d2, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/tool", "arguments": {"input_sha256": _h32("in-d2"), "max_output_bytes": "128", "tool_name": "pytest"}, "chain": ch_d2_stop, "grant_env": c_d2, "kind": "bearer_session", "label": "stop-spent", "parent_grant_env": p_d2, "slot_binding": "slot-d2", "target": "station:id/station-a:tools", "token": tok_d2, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"action": "agent/tool", "arguments": {"input_sha256": sl.sha256(b"").hex(), "max_output_bytes": "128", "tool_name": "pytest"}, "chain": fx_d2["chain"], "grant_env": c_d2, "kind": "bearer_session", "label": "unspent-stop-admit", "parent_grant_env": p_d2, "raw_input_hex": "", "slot_binding": "slot-d2", "target": "station:id/station-a:tools", "token": tok_d2, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "agent/tool", "arguments": {"input_sha256": sl.sha256(b"").hex(), "max_output_bytes": "128", "tool_name": "pytest"}, "chain": ch_d2_stop, "grant_env": c_d2, "kind": "bearer_session", "label": "stop-spent", "parent_grant_env": p_d2, "raw_input_hex": "", "slot_binding": "slot-d2", "target": "station:id/station-a:tools", "token": tok_d2, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",
@@ -1713,7 +1713,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             ],
         },
     )
-    # Construct valid hash-chained tampered entry with uncertain outcome and released="1"
+    # Construct schema-valid hash-chained tampered entry with uncertain outcome and released="1" (M-9 isolation!)
     tampered_body = {
         "grant_id": gid_l11,
         "invocation_id": _h32("d10-l9-inv"),
@@ -1727,7 +1727,6 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
                 "grant_id": gid_l11,
                 "quota_kind": "seallink/count",
                 "released": "1",
-                "reserved": "1",
                 "resource": "mailbox:id/alice:work",
                 "settled": "0",
                 "unit": "calls",
@@ -1737,10 +1736,8 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     }
     e2_l9 = {
         "body": tampered_body,
-        "genesis": GENESIS_MAIN,
         "journal_id": j_l9.journal_id,
         "kind": "settlement",
-        "network": "main",
         "pos": 2,
         "prev_commitment": j_l9.commitment,
         "type": "seallink-journal-entry/1",
@@ -1864,9 +1861,9 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     m_p = {"dest_executor": d_pin, "genesis": GENESIS_MAIN, "holder": h_pin, "inventory_sha256": m_sha, "issued_at": fx_mig["chain"]["now"], "journal_commitment": m_jc, "journal_pos": 1, "label": "work", "migration_id": mid_10, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s_pin, "type": "seallink-migration/1"}
     m_env = sl.sign_envelope(m_p, [fx_mig["_keys"]["host_rcpt"]["sk"]])
     m_ha = sl.sign_envelope({"expires_at": fx_mig["chain"]["now"] + 3600, "genesis": GENESIS_MAIN, "issued_at": fx_mig["chain"]["now"] - 10, "network": "main", "nonce": _h32("d10-mig-ha"), "party_id": "h", "party_name": "id/alice", "party_role": "holder", "target_id": sl.object_id(m_p), "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [fx_mig["_keys"]["alice_gr"]["sk"]])
-    m_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d_pin, "network": "main", "not_after": fx_mig["chain"]["now"] + 3600, "not_before": fx_mig["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h_pin, "inventory_sha256": m_sha, "migration_id": mid_10, "source_executor": s_pin}, "type": "seallink-statement/1"}, [d_rcpt["sk"]])
     pred_seal = fx_mig["bundle"]["grants"][0]["payload"]["revocation"]["seal"]
     m_fence = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": s_pin, "network": "main", "not_after": fx_mig["chain"]["now"] + 3600, "not_before": fx_mig["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-fence", "subject": {"dest_executor": d_pin, "holder": h_pin, "inventory_sha256": m_sha, "migration_id": mid_10, "predecessor_grant_seals": [pred_seal], "source_journal_commitment": m_jc, "source_journal_pos": 1}, "type": "seallink-statement/1"}, [fx_mig["_keys"]["host_rcpt"]["sk"]])
+    m_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d_pin, "network": "main", "not_after": fx_mig["chain"]["now"] + 3600, "not_before": fx_mig["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": sl.object_id(m_fence["payload"]), "holder": h_pin, "inventory_sha256": m_sha, "migration_id": mid_10, "source_executor": s_pin}, "type": "seallink-statement/1"}, [d_rcpt["sk"]])
     eb_10 = {"fencing_statement": m_fence, "inventory": m_inv, "source_journal_commitment": m_jc, "source_journal_pos": 1}
 
     add("d10-h14-migration-unspent-predecessor-seal-refuse", ["SL-SERV-003"], "migration", {"chain": fx_mig["chain"], "dest_accept_stmt": m_acc, "export_bundle": eb_10, "holder_assent": m_ha, "journal": {"journal_id": _h32("d10-mig-j1")}, "local_executor_pin": d_pin, "manifests": fx_mig["bundle"]["manifests"], "migration": m_env, "mode": "activate"}, "REFUSE", "SERVICE_MIGRATION_INVALID", "H-14: Migration activate with valid migration-fence naming an UNSPENT predecessor_grant_seals[0] MUST refuse SERVICE_MIGRATION_INVALID.", module="service-migration")
@@ -1879,7 +1876,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     m_inv_bad = {"holder_name": "id/alice", "items": [{"media_type": "application/octet-stream", "path": "secrets/private_key.pem", "sha256": _h32("d10-mig-sec"), "size_bytes": "32"}], "label": "work", "migration_id": mid_10, "service_type": "mail"}
     m_p_bad = {**m_p, "inventory_sha256": sl.sha256(sl.jcs_encode(m_inv_bad)).hex()}
     m_env_bad = sl.sign_envelope(m_p_bad, [fx_mig["_keys"]["host_rcpt"]["sk"]])
-    add("d10-h14-migration-stage-forbidden-export-item-refuse", ["SL-SERV-003"], "migration", {"chain": fx_mig["chain"], "export_bundle": {"inventory": m_inv_bad, "source_journal_commitment": _h32("d10-mig-stage-jc"), "source_journal_pos": 0}, "journal": {"journal_id": _h32("d10-mig-j5")}, "local_executor_pin": d_pin, "manifests": fx_mig["bundle"]["manifests"], "migration": m_env_bad, "mode": "stage"}, "REFUSE", "SERVICE_MIGRATION_INVALID", "H-14/L-13: Migration stage mode MUST reject forbidden execution-secret export items (SERVICE_MIGRATION_INVALID).", module="service-migration")
+    add("d10-h14-migration-stage-forbidden-export-item-refuse", ["SL-SERV-003"], "migration", {"chain": fx_mig["chain"], "export_bundle": {"inventory": m_inv_bad, "source_journal_commitment": m_jc, "source_journal_pos": 1}, "journal": {"journal_id": _h32("d10-mig-j5")}, "local_executor_pin": d_pin, "manifests": fx_mig["bundle"]["manifests"], "migration": m_env_bad, "mode": "stage"}, "REFUSE", "SERVICE_MIGRATION_INVALID", "H-14/L-13: Migration stage mode MUST reject forbidden execution-secret export items (SERVICE_MIGRATION_INVALID).", module="service-migration")
 
     # H-13 / M-11: Core-only uniform ACTION_UNSUPPORTED across wire bytes, owner_command, statement, & assent!
     add("d10-h13-core-only-wire-bytes-session-open-action-unsupported", ["SL-WIRE-007", "SL-GRNT-013"], "raw_wire", {"enabled_modules": ["core"], "raw_bytes_utf8": sl.jcs_encode(so_bs).decode("utf-8")}, "REFUSE", "ACTION_UNSUPPORTED", "H-13: Core-only verify_wire_bytes MUST refuse seallink-session-open/1 with ACTION_UNSUPPORTED.", module="core")

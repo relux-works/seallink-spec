@@ -337,11 +337,13 @@ def _jcs_serialize(
         next_depth = depth + 1
         if next_depth > 16:
             raise ValueError("WIRE_SIZE")
+        # D24-FIX-13 (NEW-S1-07): validate all keys BEFORE UTF-16 sorting so lone surrogates emit WIRE_STRING (never raw UnicodeEncodeError)
+        for k in val:
+            if not isinstance(k, str) or not _validate_string(k, False):
+                raise ValueError("WIRE_STRING")
         items = sorted(val.items(), key=lambda kv: _utf16_sort_key(kv[0]))
         parts = []
         for k, v in items:
-            if not isinstance(k, str) or not _validate_string(k, False):
-                raise ValueError("WIRE_STRING")
             parts.append(
                 f"{_encode_jcs_str(k)}:{_jcs_serialize(v, root_type, path + (k,), next_depth, allow_lf_paths, is_envelope=is_envelope)}"
             )
@@ -1543,23 +1545,16 @@ def _expected_host_matches_origin(
     return is_valid_rp_id(eh_host) and eh_host == host and eh_port == port
 
 
-_NATIVE_FIDO2_SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*$")
-_FIDO2_FORBIDDEN_ALLOWED_ORIGIN_SCHEMES = frozenset({
-    "http", "https", "ws", "wss", "file", "javascript", "data", "blob", "about", "vbscript", "ftp",
-})
+_NATIVE_FIDO2_ALLOWED_PREFIXES = ("android:apk-key-hash:", "ios:bundle-id:")
 
 
 def _is_valid_native_fido2_origin(origin: str) -> bool:
-    """Validate non-web native app origin for allowed_origins (D20-FIX-38: reject dangerous schemes & whitespace/controls)."""
-    if not isinstance(origin, str) or ":" not in origin:
+    """Validate non-web native app origin strictly against allowlisted native prefixes & reject C0/C1 controls/whitespace/noncharacters (D24-FIX-13 F-08 / NEW-S1-04)."""
+    if not isinstance(origin, str):
         return False
-    if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):
+    if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin) or not _ijson_str_ok(origin):
         return False
-    scheme, rest = origin.split(":", 1)
-    scheme_l = scheme.lower()
-    if not rest or not _NATIVE_FIDO2_SCHEME_RE.match(scheme_l):
-        return False
-    return scheme_l not in _FIDO2_FORBIDDEN_ALLOWED_ORIGIN_SCHEMES
+    return any(origin.startswith(pref) and len(origin) > len(pref) for pref in _NATIVE_FIDO2_ALLOWED_PREFIXES)
 
 
 def _fido2_origin_matches_rp_id(
@@ -1596,7 +1591,8 @@ def _fido2_origin_matches_rp_id(
 def _ijson_str_ok(s: str) -> bool:
     for ch in s:
         cp = ord(ch)
-        if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+        # D24-FIX-13 (NEW-S1-04): reject C1 controls U+0080..U+009F alongside surrogates and Unicode noncharacters
+        if 0x80 <= cp <= 0x9F or 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
             return False
     return True
 
@@ -1633,6 +1629,14 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
         v = float(s)
         if not math.isfinite(v):
             raise ValueError("non-finite float in clientDataJSON")
+        # D24-FIX-13 (H1-09): reject float underflow of non-zero tokens (e.g. 1e-9999 -> Go ErrRange)
+        # AND integral floats outside I-JSON safe integer bounds [-(2^53 - 1), 2^53 - 1] (e.g. 9007199254740992.0, 1e20)
+        if v == 0.0:
+            mant = s.split("e", 1)[0].split("E", 1)[0]
+            if any(ch in "123456789" for ch in mant):
+                raise ValueError("underflowed float in clientDataJSON")
+        if v.is_integer() and not (-MAX_UINT53 <= v <= MAX_UINT53):
+            raise ValueError("integral float out of I-JSON safe range in clientDataJSON")
         return v
 
     def _finite_int(s: str) -> int:
@@ -3272,11 +3276,23 @@ def match_predicate(pred: dict[str, Any], arg: Any) -> bool:
         return False
     op, val = next(iter(pred.items()))
     if op == "eq":
-        return type(arg) is type(val) and arg == val
+        if type(arg) is type(val) and arg == val:
+            return True
+        if isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= MAX_UINT53 and isinstance(val, str) and UINT64_STR_RE.match(val):
+            return arg == int(val)
+        return False
     if op == "in":
-        return isinstance(arg, str) and arg in val
+        if isinstance(arg, str):
+            return arg in val
+        if isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= MAX_UINT53:
+            return any(isinstance(v, str) and UINT64_STR_RE.match(v) and arg == int(v) for v in val)
+        return False
     if op == "not_in":
-        return isinstance(arg, str) and arg not in val
+        if isinstance(arg, str):
+            return arg not in val
+        if isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= MAX_UINT53:
+            return not any(isinstance(v, str) and UINT64_STR_RE.match(v) and arg == int(v) for v in val)
+        return False
     if op == "prefix":
         return isinstance(arg, str) and arg.startswith(val)
     if op == "suffix":
@@ -3352,30 +3368,51 @@ def check_whole_parent_budget_r85(
     delegate: dict[str, Any],
     parent_capabilities: list[dict[str, Any]] | None = None,
 ) -> tuple[bool, dict[str, int]]:
-    """Verify R8.5 aggregate budget across all groups: sum_g(rows(g) * cap(g, q)) <= pool_max(q) (and <= root cap if present)."""
+    """Verify R8.5 aggregate budget across all groups: sum_g(rows(g) * cap(g, q)) <= pool_max(q) with cross-window conservation against parent/contract caps."""
     pools: dict[tuple[str, str, str, str], int] = {}
+    pool_windows_by_kru: dict[tuple[str, str, str], set[str]] = {}
     for q in delegate.get("pools", []):
         key = (q["kind"], q["resource"], q["unit"], q["window"])
         if key in pools:
             return False, {}
         pools[key] = int(q["max"])
+        pool_windows_by_kru.setdefault((q["kind"], q["resource"], q["unit"]), set()).add(q["window"])
+    root_caps: dict[tuple[str, str, str, str], int] = {}
+    root_windows_by_kru: dict[tuple[str, str, str], set[str]] = {}
     if parent_capabilities is not None:
-        root_caps: dict[tuple[str, str, str, str], int] = {}
         for cap in parent_capabilities:
             for q in cap.get("quotas", []):
                 key = (q["kind"], q["resource"], q["unit"], q["window"])
                 root_caps[key] = max(root_caps.get(key, 0), int(q["max"]))
-        for key, pmax in pools.items():
-            if key in root_caps and pmax > root_caps[key]:
-                return False, {}
+                root_windows_by_kru.setdefault((q["kind"], q["resource"], q["unit"]), set()).add(q["window"])
+        # D24-FIX-11 (F-06): Enforce cross-window quota conservation between delegate.pools and parent_capabilities:
+        # for every (kind, resource, unit) capped by parent_capabilities that appears in pools, EVERY parent window w_r
+        # MUST be present in pools with pool_max <= root_cap (preventing window-mismatch bypass e.g. blocks:100 vs term!).
+        for kru, r_wins in root_windows_by_kru.items():
+            if kru in pool_windows_by_kru:
+                for w_r in r_wins:
+                    rk = (kru[0], kru[1], kru[2], w_r)
+                    if rk not in pools or pools[rk] > root_caps[rk]:
+                        return False, {}
     totals: dict[tuple[str, str, str, str], int] = {}
     for g in delegate["groups"]:
         rows = sum(r["count"] for r in g["ranges"])
         group_caps: dict[tuple[str, str, str, str], int] = {}
         for cap in g["template"]["capabilities"]:
+            cap_qkeys: set[tuple[str, str, str, str]] = set()
+            cap_krus: set[tuple[str, str, str]] = set()
             for q in cap.get("quotas", []):
                 key = (q["kind"], q["resource"], q["unit"], q["window"])
                 group_caps[key] = group_caps.get(key, 0) + int(q["max"])
+                cap_qkeys.add(key)
+                cap_krus.add((q["kind"], q["resource"], q["unit"]))
+            if parent_capabilities is not None:
+                # Every template capability quoting (k, r, u) MUST carry every parent window w_r for (k, r, u)
+                # so no delegated group can evade a parent/contract term or window cap via a mismatched window!
+                for kru in cap_krus:
+                    for w_r in root_windows_by_kru.get(kru, ()):
+                        if (kru[0], kru[1], kru[2], w_r) not in cap_qkeys:
+                            return False, {}
         for key, gcap in group_caps.items():
             totals[key] = totals.get(key, 0) + rows * gcap
             if totals[key] > MAX_UINT64:
@@ -3392,8 +3429,12 @@ def check_disjoint_ranges_r86(parent_payload: dict[str, Any]) -> bool:
     rev = parent_payload.get("revocation", {})
     if rev.get("mode") == "seal":
         seal = rev["seal"]
-        seen.add((seal["txid"], seal["vout"]))
-        seen.add((seal["txid"], seal["vout"] + 1))  # linkage output
+        svout = seal["vout"]
+        # D24-FIX-11 (F-06): Enforce seal.vout < 0xFFFFFFFF so linkage output seal.vout + 1 stays within uint32!
+        if not isinstance(svout, int) or isinstance(svout, bool) or not (0 <= svout < 0xFFFFFFFF):
+            return False
+        seen.add((seal["txid"], svout))
+        seen.add((seal["txid"], svout + 1))  # linkage output
     for g in parent_payload["delegate"]["groups"]:
         for r in g["ranges"]:
             cnt = r["count"]
@@ -5095,13 +5136,18 @@ _BECH32_CHARMAP = {ch: idx for idx, ch in enumerate(_BECH32_CHARSET)}
 _BECH32_GEN = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
 
 
+_AUTHORITY_URI_RE = re.compile(r"^(?:https|wss)://[A-Za-z0-9._~:\[\]-]+(?:/[A-Za-z0-9._~:/?\[\]@!$&'()*+,;=%-]*)?$")
+
+
 def _load_locator_schemes_registry() -> tuple[
     frozenset[str],
     frozenset[str],
     tuple[ipaddress.IPv4Network, ...],
     tuple[ipaddress.IPv6Network, ...],
+    ipaddress.IPv6Network,
     frozenset[str],
     tuple[str, ...],
+    int,
 ]:
     reg_path = Path(__file__).resolve().parent.parent / "registry" / "locator-schemes.json"
     raw = json.loads(reg_path.read_text(encoding="utf-8"))
@@ -5110,6 +5156,8 @@ def _load_locator_schemes_registry() -> tuple[
     ssrf = raw.get("ssrf_protection_rules", {})
     v4_nets: list[ipaddress.IPv4Network] = []
     v6_nets: list[ipaddress.IPv6Network] = []
+    v6_global = ipaddress.IPv6Network(str(ssrf.get("require_ipv6_global_unicast_cidr", "2000::/3")), strict=True)
+    max_host_len = int(ssrf.get("max_host_length", 253))
     dns_names: set[str] = set()
     dns_suffixes: list[str] = []
     for k, v in ssrf.items():
@@ -5126,7 +5174,7 @@ def _load_locator_schemes_registry() -> tuple[
                     v4_nets.append(net)
                 else:
                     v6_nets.append(net)
-    return allowed, forbidden, tuple(v4_nets), tuple(v6_nets), frozenset(dns_names), tuple(dns_suffixes)
+    return allowed, forbidden, tuple(v4_nets), tuple(v6_nets), v6_global, frozenset(dns_names), tuple(dns_suffixes), max_host_len
 
 
 (
@@ -5134,8 +5182,10 @@ def _load_locator_schemes_registry() -> tuple[
     LOCATOR_FORBIDDEN_SCHEMES,
     LOCATOR_BLOCKED_V4_NETS,
     LOCATOR_BLOCKED_V6_NETS,
+    LOCATOR_ALLOWED_V6_GLOBAL_NET,
     LOCATOR_NONPUBLIC_DNS_NAMES,
     LOCATOR_NONPUBLIC_DNS_SUFFIXES,
+    LOCATOR_MAX_HOST_LENGTH,
 ) = _load_locator_schemes_registry()
 
 
@@ -5190,7 +5240,7 @@ def decode_bip173_bech32(hrp: str, data_str: str) -> bytes | None:
 
 
 def is_public_locator_host(host: str) -> bool:
-    """Validate public host strictly against sole-SSOT registry/locator-schemes.json CIDR & DNS tables (zero Python is_global heuristics, D18-H07 / D20-FIX-23)."""
+    """Validate public host strictly against sole-SSOT registry/locator-schemes.json CIDR & DNS tables (D18-H07 / D20-FIX-23 / D24-FIX-13 F-09 / NEW-S1-05)."""
     if not host or any(ch in host for ch in "@\\?#/%\x00 \t\r\n"):
         return False
     if host.startswith("["):
@@ -5200,17 +5250,20 @@ def is_public_locator_host(host: str) -> bool:
             ip6 = ipaddress.IPv6Address(host[1:-1])
         except ValueError:
             return False
+        # D24-FIX-13 (F-09): Restrict IPv6 strictly to Global Unicast 2000::/3 minus blocked special-use CIDRs!
+        if ip6 not in LOCATOR_ALLOWED_V6_GLOBAL_NET:
+            return False
         return not any(ip6 in net for net in LOCATOR_BLOCKED_V6_NETS)
-    host_l = host.lower()
-    if host_l in LOCATOR_NONPUBLIC_DNS_NAMES or host_l.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES):
+    # D24-FIX-13 (NEW-S1-05 / M-19): is_valid_rp_id(host) enforces strict lowercase ASCII hostname & <= 253-char cap matching registry SSOT!
+    if host in LOCATOR_NONPUBLIC_DNS_NAMES or host.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES):
         return False
     try:
-        ip4 = ipaddress.IPv4Address(host_l)
+        ip4 = ipaddress.IPv4Address(host)
     except ValueError:
         ip4 = None
     if ip4 is not None:
         return not any(ip4 in net for net in LOCATOR_BLOCKED_V4_NETS)
-    return "." in host_l and is_valid_rp_id(host_l)
+    return "." in host and is_valid_rp_id(host)
 
 
 def split_authority_host_port(auth: str) -> tuple[str | None, int | None]:
@@ -5244,12 +5297,15 @@ def split_authority_host_port(auth: str) -> tuple[str | None, int | None]:
 
 
 def _validate_authority_uri(uri: str, prefix: str) -> bool:
-    if not isinstance(uri, str) or not uri.startswith(prefix) or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E) for c in uri):
+    if (
+        not isinstance(uri, str)
+        or not uri.startswith(prefix)
+        or len(uri) > 512
+        or not _AUTHORITY_URI_RE.fullmatch(uri)
+    ):
         return False
     after = uri[len(prefix) :]
-    if "\\" in after or "#" in after:
-        return False
-    # D19-FIX-12 / D20-DEC-9: partition strictly on "/" and forbid "#" fragments matching HttpsUri/RelayUri schemas
+    # D19-FIX-12 / D20-DEC-9 / D24-FIX-13 (NEW-S1-06): strict RFC 3986 HttpsUri/RelayUri syntax & public host
     auth = after.partition("/")[0]
     host, _port = split_authority_host_port(auth)
     return host is not None and is_public_locator_host(host)
@@ -5329,14 +5385,20 @@ def validate_locator_uri(uri: str) -> bool:
         return False
     if scheme == "https":
         return validate_https_uri("https:" + rest)
+    if scheme == "wss":
+        # D24-FIX-13 (F-09 / NEW-S1-01): Validate wss:// via validate_relay_uri (NEVER fall through to future-scheme acceptance!)
+        return validate_relay_uri("wss:" + rest)
     if scheme == "sftp":
         if not rest.startswith("//"):
             return False
         after = rest[2:]
-        if "?" in after or "#" in after or "\\" in after:
+        if any(ch in after for ch in "?#\\"):
             return False
-        auth, slash, path_rest = after.partition("/")
-        if slash != "/" or not path_rest:
+        auth, _, path_rest = after.partition("/")
+        if not path_rest:
+            return False
+        # D24-FIX-13 (NEW-S1-06): Forbid /../, /./, empty segments, and percent-encoded traversal on sftp:// paths!
+        if not _IPFS_PATH_RE.match("/" + path_rest) or any(seg in ("", ".", "..") for seg in path_rest.split("/")):
             return False
         host, _port = split_authority_host_port(auth)
         return host is not None and is_public_locator_host(host)
@@ -8237,6 +8299,43 @@ def _self_test_impl() -> None:
     assert _et_p is not None and _et_p["trailing_script_pubkey"] == "" and _et_p["minimal_pushes"] is True
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + _push_data(b"{}") + _push_data(b"x") + bytes([OP_2DROP])) is None
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([OP_DROP]) + _spv_spk) is None
+
+    # (9g) D24-FIX-13 / D24-FIX-12 / D24-FIX-15: Exact boundary & logic mutation killers for draft.24 hardening
+    assert _is_valid_native_fido2_origin(123) is False  # type: ignore[arg-type]
+    assert _is_valid_native_fido2_origin("ios:bundle-id:") is False
+    assert _is_valid_native_fido2_origin("ios:bundle-id:a\x7fb") is False
+    assert _is_valid_native_fido2_origin("ios:bundle-id:a\x9fb") is False
+    assert _is_valid_native_fido2_origin("ios:bundle-id:a\x21b") is True
+    assert _ijson_str_ok("\u0080") is False and _ijson_str_ok("\u009f") is False
+    assert _ijson_str_ok("\ufdd0") is False and _ijson_str_ok("\ufdef") is False
+    assert _ijson_str_ok("\u007f") is True and _ijson_str_ok("\u00a0") is True and _ijson_str_ok("\ufdcf") is True and _ijson_str_ok("\ufdf0") is True
+    assert _parse_fido2_client_data(f'{{"a":{float(MAX_UINT53)},"b":{float(-MAX_UINT53)},"c":1.5}}'.encode()) is not None
+    assert _parse_fido2_client_data(b'{"a":1e20}') is None
+    assert match_predicate({"eq": "0"}, 0) is True and match_predicate({"eq": str(MAX_UINT53)}, MAX_UINT53) is True
+    assert match_predicate({"eq": "-1"}, -1) is False and match_predicate({"eq": str(MAX_UINT53 + 1)}, MAX_UINT53 + 1) is False
+    assert match_predicate({"in": ["0"]}, 0) is True and match_predicate({"in": [str(MAX_UINT53)]}, MAX_UINT53) is True
+    assert match_predicate({"in": ["-1"]}, -1) is False and match_predicate({"in": [str(MAX_UINT53 + 1)]}, MAX_UINT53 + 1) is False
+    assert match_predicate({"not_in": ["1"]}, 0) is True and match_predicate({"not_in": ["1"]}, MAX_UINT53) is True
+    assert match_predicate({"not_in": ["1"]}, -1) is False and match_predicate({"not_in": ["1"]}, MAX_UINT53 + 1) is False
+    _q_r85_1 = {"kind": "seallink/count", "max": "10", "resource": "r1", "unit": "calls", "window": "term"}
+    _q_r85_2 = {"kind": "seallink/count", "max": "5", "resource": "r1", "unit": "calls", "window": "blocks:10"}
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"count": 1, "ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_r85_2], "target": "t"}]}}], "pools": [_q_r85_1, _q_r85_2]},
+        parent_capabilities=[{"action": "a", "quotas": [_q_r85_1], "target": "t"}],
+    ) == (False, {})
+    assert check_disjoint_ranges_r86({"delegate": {"groups": []}, "revocation": {"mode": "seal", "seal": {"txid": "33" * 32, "vout": 0xFFFFFFFE}}}) is True
+    assert check_disjoint_ranges_r86({"delegate": {"groups": []}, "revocation": {"mode": "seal", "seal": {"txid": "33" * 32, "vout": 0xFFFFFFFF}}}) is False
+    _h253 = ("a" * 63 + ".") * 3 + ("a" * 61)
+    assert len(_h253) == LOCATOR_MAX_HOST_LENGTH and is_public_locator_host(_h253) is True
+    _h254 = ("a" * 62 + ".") * 4 + "aa"
+    assert len(_h254) == LOCATOR_MAX_HOST_LENGTH + 1 and is_public_locator_host(_h254) is False
+    assert is_public_locator_host("EXAMPLE.ORG") is False
+    assert validate_locator_uri("sftp://example.org/ok") is True
+    assert validate_locator_uri("sftp://example.org/p?q=1") is False
+    assert validate_locator_uri("sftp://example.org/p#frag") is False
+    assert validate_locator_uri("sftp://example.org/p\\x") is False
+    assert validate_locator_uri("sftp://example.org/") is False
+    assert validate_locator_uri("sftp://example.org") is False
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 

@@ -1048,7 +1048,7 @@
         "block_hash": "84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059",
         "block_time": 1795220050,
         "confirmed_height": 750111,
-        "mempool": false
+        "in_mempool": null
       }
     }
   },
@@ -1300,6 +1300,7 @@
         }
       },
       "3be06158c89e034a609651d496ab202ca4c87af1ac5563769a81fcdd54f39508": {
+        "in_mempool": true,
         "inputs": [
           {
             "prev_txid": "3b278d33edc40823e29765a2bb58e477a287e728de657a79ee45950edee661a8",
@@ -1313,7 +1314,6 @@
             ]
           }
         ],
-        "mempool": true,
         "outputs": {}
       },
       "3f2510be7239326703b3aa9a86f9f70b5e4c4d714718b571d007fa9b02304fd7": {
@@ -1520,6 +1520,7 @@
         }
       },
       "f686ffb8f3cd5781e5d8c78801a331d6e71e0be7f847c62788b295be3272a2bb": {
+        "in_mempool": true,
         "inputs": [
           {
             "prev_txid": "05f147a75e3010a398dda4ee58621bd7b1e5227765b2c1ac0dd30e8946a91ad6",
@@ -1533,7 +1534,6 @@
             ]
           }
         ],
-        "mempool": true,
         "outputs": {
           "0": {
             "script_pubkey_hex": "6a05534c4e4b112201bde0ecbe139cdf51c68bfbaec3b7e0f0f302f7ae8a7f1dbb71b1822406974b6e00",
@@ -2427,5 +2427,5 @@
   },
   "station_b_journal_id": "fa4c01896fbd3c1d2ccfab1bcc59ec91fb417320f260718ada19b6c2706185bc",
   "suite": "trace-03-delegation-pool-single-use",
-  "version": "1.0.0-draft.23"
+  "version": "1.0.0-draft.24"
 }

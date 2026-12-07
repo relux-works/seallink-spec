@@ -852,7 +852,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         "D8-M5: Historical evaluation during [h_rec, h_rec + delay_blocks) without valid 0x10 MUST refuse RECOVERY_FORBIDDEN consistently with live tip evaluation.",
     )
 
-    # Former-guardian 0x10 missing block_time on minor origin fails closed as locked out -> 0x0c promotes!
+    # D24-FIX-08 (D24-B04 / F-04 / SPEC-04:217): Former-guardian 0x10 missing block_time when majority_commitment is opened MUST fail closed ORIGIN_STATUS_INCOMPLETE (never silently lock out 0x10 to promote 0x0c)!
     of_nbt, _rtx_nbt, b2_nbt, _pol_nbt = _setup_recovery(rm._base_origin_fixture(), 749500, _kp("d9-m5-nbt-k"), "nbt")
     b1_updates = of_nbt["chain"]["names"]["id/child-leo"]["updates"]
     prev_b1 = b1_updates[-1]
@@ -876,13 +876,12 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         {
             "_preserve_missing_block_time_txids": [_h32("d9-m5-cancel-no-bt")],
             "chain": of_nbt["chain"],
-            "expect_recovery_outcome": "promoted",
             "origin_bundle": of_nbt["origin_bundle"],
             "trusted_origin_issuer_pins": of_nbt["trusted_origin_issuer_pins"],
         },
-        "ADMIT_WARD",
-        None,
-        "D8-M5: Former-guardian 0x10 update omitting block_time when majority_commitment is opened MUST fail closed as locked out so 0x0c promotes cleanly.",
+        "REFUSE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "D24-FIX-08 (D24-B04 / F-04 / SPEC-04:217, supersedes D8-M5): Former-guardian 0x10 update omitting block_time when majority_commitment is opened MUST fail closed ORIGIN_STATUS_INCOMPLETE instead of silently treating 0x10 as locked out.",
     )
 
     # Exact boundary (kills L2971 >= -> >): 0x10 WITH valid block_time < opened_majority at EXACT h_cancel == deadline (h_rec + 144) is TOO LATE -> promotes!
@@ -1160,7 +1159,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     m8u_p = {"dest_executor": d8_pin, "genesis": GENESIS_MAIN, "holder": h8_pin, "inventory_sha256": m8u_sha, "issued_at": fx_m8u["chain"]["now"], "journal_commitment": _h32("d9-m8u-jc"), "journal_pos": 1, "label": "work", "migration_id": m8u_mid, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s8_pin, "type": "seallink-migration/1"}
     m8u_env = sl.sign_envelope(m8u_p, [fx_m8u["_keys"]["host_rcpt"]["sk"]])
     m8u_ha = sl.sign_envelope({"expires_at": fx_m8u["chain"]["now"] + 3600, "genesis": GENESIS_MAIN, "issued_at": fx_m8u["chain"]["now"] - 10, "network": "main", "nonce": _h32("d9-m8u-ha"), "party_id": "h", "party_name": "id/alice", "party_role": "holder", "target_id": sl.object_id(m8u_p), "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [fx_m8u["_keys"]["alice_gr"]["sk"]])
-    m8u_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d8_pin, "network": "main", "not_after": fx_m8u["chain"]["now"] + 3600, "not_before": fx_m8u["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h8_pin, "inventory_sha256": m8u_sha, "migration_id": m8u_mid, "source_executor": s8_pin}, "type": "seallink-statement/1"}, [d8_rcpt["sk"]])
+    m8u_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d8_pin, "network": "main", "not_after": fx_m8u["chain"]["now"] + 3600, "not_before": fx_m8u["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": _h32("d9-m8u-fid"), "holder": h8_pin, "inventory_sha256": m8u_sha, "migration_id": m8u_mid, "source_executor": s8_pin}, "type": "seallink-statement/1"}, [d8_rcpt["sk"]])
     add(
         "d9-m8-migration-activate-unfenced-source-refuse",
         ["SL-SERV-003"],

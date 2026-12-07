@@ -6,7 +6,7 @@
 - **Normative Anchors:** [`SPEC-05 §6`](../spec/SPEC-05-contracts-and-credentials.md), [`schemas/log.schema.json`](../schemas/log.schema.json), `SL-CONT-012`
 - **Related ADRs:** [ADR-003](ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md), [ADR-004](ADR-004-utxo-seals-and-typed-opreturn-actions.md), [ADR-023](ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md), [ADR-035](ADR-035-bounded-stateless-walk-ceilings-without-compaction.md)
 
-> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided `profiles/PROFILE-*.md`, `schemas/`, `conformance/schemas/`, `registry/`, [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 
 ## Context and Problem Statement
 

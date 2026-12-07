@@ -875,6 +875,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "NAME_HISTORY_UNAVAILABLE",
         "Confirmed name update on orphan block_hash not in active blocks[] MUST refuse NAME_HISTORY_UNAVAILABLE (kills L3013).",
+        allow_malformed_chain=True,
     )
 
     # L3068 (pass): u0 origin A, u1 unavailable authorship, u2 origin B, u3 valid target -> baseline NAME_HISTORY_UNAVAILABLE vs mutant ORIGIN_UNVERIFIED
@@ -1699,7 +1700,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "type": "seallink-auth-challenge/1",
     }
     add(
-        "d19-mc2-ac-fido2-sub-localhost-admit",
+        "d19-mc2-ac-fido2-sub-localhost-refuse",
         ["SL-IDEN-010"],
         "auth_challenge",
         {
@@ -1718,9 +1719,9 @@ def add_cases(add: Callable[..., None]) -> None:
             "expected_channel_binding": _h32("ac-loc-cb"),
             "expected_rp_id": "localhost",
         },
-        "ADMIT",
-        None,
-        "FIDO2 auth challenge with service_id=https://sub.localhost & rp_id=localhost MUST bind expected_hosts to localhost (kills L4191 and->or).",
+        "REFUSE",
+        "AUTH_CHALLENGE_INVALID",
+        "D24-FIX-13 (F-08): FIDO2 auth challenge with incompatible service_id=https://sub.localhost & rp_id=localhost MUST fail closed AUTH_CHALLENGE_INVALID (no silent apex fallback).",
         module="webauthn-fido2",
     )
 
@@ -1842,7 +1843,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "type": "seallink-auth-upgrade/1",
     }
     add(
-        "d19-mc2-au-fido2-sub-localhost-admit",
+        "d19-mc2-au-fido2-sub-localhost-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
         {
@@ -1865,9 +1866,9 @@ def add_cases(add: Callable[..., None]) -> None:
             "expected_provisional_rp_id": "localhost",
             "expected_rp_id": "localhost",
         },
-        "ADMIT",
-        None,
-        "FIDO2 auth upgrade on https://sub.localhost with rp_id=localhost MUST bind expected_hosts to localhost (kills L4396 and->or).",
+        "REFUSE",
+        "AUTH_CHALLENGE_INVALID",
+        "D24-FIX-13 (F-08): FIDO2 auth upgrade on https://sub.localhost with rp_id=localhost MUST fail closed AUTH_CHALLENGE_INVALID (no silent apex fallback).",
         module="webauthn-fido2",
     )
 

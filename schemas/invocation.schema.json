@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/invocation.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/invocation.schema.json",
   "title": "SealLink v1.0 Invocation, Receipt, Sessions, Auth, Owner Control, Journal & Migration",
   "$defs": {
     "Invocation": {
@@ -847,14 +847,16 @@
             "body": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["migration_id", "holder_name", "service_type", "label", "source_name", "source_journal_pos", "inventory_sha256", "recorded_at"],
-              "description": "Per-(holder_name, service_type, label) monotonic migration watermark preventing stale earlier-signed migration reactivation (D20-DEC-9).",
+              "required": ["migration_id", "holder_name", "holder_registration", "service_type", "label", "source_name", "source_registration", "source_journal_pos", "inventory_sha256", "recorded_at"],
+              "description": "Per-(holder_name, holder_registration, service_type, label, source_name, source_registration) monotonic migration watermark preventing stale earlier-signed migration reactivation without locking out re-registered names (D20-DEC-9, D24-FIX-12).",
               "properties": {
                 "migration_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "holder_name": { "$ref": "common.schema.json#/$defs/NameStr" },
+                "holder_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
                 "service_type": { "$ref": "common.schema.json#/$defs/ServiceTypeStr" },
                 "label": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "not": { "pattern": "\n" } },
                 "source_name": { "$ref": "common.schema.json#/$defs/NameStr" },
+                "source_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
                 "source_journal_pos": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "inventory_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "recorded_at": { "$ref": "common.schema.json#/$defs/Uint53" }
@@ -924,9 +926,9 @@
               "additionalProperties": false,
               "required": [
                 "log_id", "role", "issuer_name", "issuer_registration", "max_seq", "checkpoint_id", "checkpoint_object_id", "checkpoint_state_id", "checkpoint_txid",
-                "block_hash", "confirmed_height", "denials_root", "checkpoints_root", "checkpoints_peaks", "cumulative_entries_count", "terminal"
+                "block_hash", "confirmed_height", "log_root_height", "denials_root", "checkpoints_root", "checkpoints_peaks", "cumulative_entries_count", "terminal"
               ],
-              "description": "Reorg-safe confirmed 0x14 transparency/denial log head persisted strictly after confirmation depth >= required_depth and full issuer/log_id authentication. checkpoint_state_id hashes payload excluding prev_log_outpoint so honest RBF re-anchoring after a reorg updates the head cleanly without false LOG_COMPROMISED; checkpoints_peaks (len == popcount(max_seq - 1) when tracked sequentially) and cumulative_entries_count enable stateful O(log n) incremental checkpoints_root and batch_count verification on seq == max_seq + 1.",
+              "description": "Reorg-safe confirmed 0x14 transparency/denial log head persisted strictly after confirmation depth >= required_depth and full issuer/log_id authentication. checkpoint_state_id hashes payload excluding prev_log_outpoint so honest RBF re-anchoring after a reorg updates the head cleanly without false LOG_COMPROMISED; checkpoints_peaks (len == popcount(max_seq - 1) when tracked sequentially) and cumulative_entries_count enable stateful O(log n) incremental checkpoints_root and batch_count verification on seq == max_seq + 1; log_root_height records h_cp1 (confirmed block height of root log L_0's seq == 1 0x14 checkpoint transaction, D24-FIX-07).",
               "properties": {
                 "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "role": { "type": "string", "enum": ["notary", "release", "cred"] },
@@ -944,6 +946,10 @@
                 "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "block_hash": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "confirmed_height": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+                "log_root_height": {
+                  "$ref": "common.schema.json#/$defs/PositiveUint53",
+                  "description": "Confirmed block height h_cp1 of the root log L_0's seq == 1 0x14 checkpoint transaction (SPEC-05 §4.1/§6, D24-FIX-07)."
+                },
                 "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "checkpoints_root": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "checkpoints_peaks": {

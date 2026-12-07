@@ -106,6 +106,7 @@ def _mk_lh_body(
         "issuer_name": p["issuer"]["name"],
         "issuer_registration": copy.deepcopy(p["issuer"]["registration"]),
         "log_id": p["log_id"],
+        "log_root_height": confirmed_height,
         "max_seq": p["seq"],
         "role": p["role"],
         "root_log_id": root_log_id if root_log_id is not None else p["log_id"],
@@ -376,6 +377,7 @@ def _build_handover_fixture(
     tea_l1 = {
         "checkpoint_state_id": l1_term_sid,
         "checkpoint_txid": l1_term_tx,
+        "checkpoints_root": l1_term_env["payload"]["checkpoints_root"],
         "denials_root": l1_dr,
         "genesis_seal_outpoint": gen1_op,
         "handover_next_policy": seal_pol,
@@ -383,6 +385,7 @@ def _build_handover_fixture(
         "issuer_name": iss_name,
         "issuer_registration": iss_reg,
         "log_id": l1_lid,
+        "log_root_height": 749980,
         "root_log_id": l1_lid,
         "seq": int(l1_term_env["payload"]["seq"]),
         "terminal": True,
@@ -569,7 +572,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "checkpoint_state_id": cp4095_sid, "checkpoint_txid": cp4095_tx, "checkpoints_peaks": pk4095,
             "checkpoints_root": cr4095, "confirmed_height": 749989, "cumulative_entries_count": 50,
             "denials_root": sl.SMT_EMPTY_ROOT, "issuer_name": eco["iss_name"], "issuer_registration": eco["iss_reg"],
-            "log_id": eco["log_id"], "max_seq": 4095, "next_log_outpoint": {"txid": cp4095_tx, "vout": 1},
+            "log_id": eco["log_id"], "log_root_height": 749985, "max_seq": 4095, "next_log_outpoint": {"txid": cp4095_tx, "vout": 1},
             "next_log_policy": eco["seal_pol"], "role": "notary", "terminal": False,
         },
     }
@@ -996,7 +999,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(sri2_l2_cp2_env)).hex(),
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(ho_sri2["seal_pol"])}},
     }
-    tea_sri2 = {**ho_sri2["tea_l1"], "checkpoint_state_id": sri2_cp2_sid, "denials_root": sl.SMT_EMPTY_ROOT}
+    tea_sri2 = {**ho_sri2["tea_l1"], "checkpoint_state_id": sri2_cp2_sid, "checkpoints_root": sri2_cp2_p["checkpoints_root"], "denials_root": sl.SMT_EMPTY_ROOT}
     add(
         "d19-mc5-sri-tea-sid-mismatch-refuse",
         ["SL-CONT-012"],
@@ -1776,7 +1779,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "checkpoint_state_id": cp4094_sid, "checkpoint_txid": cp4094_tx, "checkpoints_peaks": pk4093,
             "checkpoints_root": cr4093, "confirmed_height": 749988, "cumulative_entries_count": 50,
             "denials_root": sl.SMT_EMPTY_ROOT, "issuer_name": eco["iss_name"], "issuer_registration": eco["iss_reg"],
-            "log_id": eco["log_id"], "max_seq": 4094, "next_log_outpoint": {"txid": cp4094_tx, "vout": 1},
+            "log_id": eco["log_id"], "log_root_height": 749985, "max_seq": 4094, "next_log_outpoint": {"txid": cp4094_tx, "vout": 1},
             "next_log_policy": eco["seal_pol"], "role": "notary", "terminal": False,
         },
     }

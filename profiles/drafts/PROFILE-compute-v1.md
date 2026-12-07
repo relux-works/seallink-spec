@@ -1,6 +1,6 @@
 # PROFILE-compute-v1: Metered LLM, GPU, and Compute Proxy Execution
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.23`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.24`)
 - **Status:** `exploratory-draft (non-normative)` — Reserved `open` standard service type (`registry/service-types.json`, `OPEN-QUESTIONS.md §3`); requires full SLIP + Draft 2020-12 schema + conformance vectors per `SPEC-07 §4.1` before promotion.
 - **Service Type:** `compute`
 

@@ -1701,20 +1701,6 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         },
         [fx_m4["_keys"]["alice_gr"]["sk"]],
     )
-    d_accept = sl.sign_envelope(
-        {
-            "genesis": GENESIS_MAIN,
-            "issuer": dest_pin,
-            "network": "main",
-            "not_after": fx_m4["chain"]["now"] + 3600,
-            "not_before": fx_m4["chain"]["now"] - 10,
-            "seq": 1,
-            "statement_kind": "migration-accept",
-            "subject": {"holder": holder_pin, "inventory_sha256": mig_inv_sha, "migration_id": mig_id, "source_executor": src_pin},
-            "type": "seallink-statement/1",
-        },
-        [dest_rcpt["sk"]],
-    )
     f_stmt_m4 = sl.sign_envelope(
         {
             "genesis": GENESIS_MAIN,
@@ -1736,6 +1722,20 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
             "type": "seallink-statement/1",
         },
         [fx_m4["_keys"]["host_rcpt"]["sk"]],
+    )
+    d_accept = sl.sign_envelope(
+        {
+            "genesis": GENESIS_MAIN,
+            "issuer": dest_pin,
+            "network": "main",
+            "not_after": fx_m4["chain"]["now"] + 3600,
+            "not_before": fx_m4["chain"]["now"] - 10,
+            "seq": 1,
+            "statement_kind": "migration-accept",
+            "subject": {"fencing_statement_id": sl.object_id(f_stmt_m4["payload"]), "holder": holder_pin, "inventory_sha256": mig_inv_sha, "migration_id": mig_id, "source_executor": src_pin},
+            "type": "seallink-statement/1",
+        },
+        [dest_rcpt["sk"]],
     )
     add(
         "d7-obj-migration-4step-cutover-admit",
@@ -1999,7 +1999,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "R3-H4: 0x0e activation tx lacking valid BIP-68 CSV sequence >= delay_blocks (veto-branch spoof) MUST refuse GUARDIAN_INACTIVE.",
     )
 
-    # B-8: agent/session op=checkpoint is 0-debit (admits even when starts quota is fully exhausted!)
+    # B-8 / D24-FIX-12 (F-42 12a): agent/session op=halt is 0-debit on starts (admits even when starts quota is fully exhausted! checkpoint is metered 1.)
     fx_b8_cp = rm._contract_fx()
     gid_cp = sl.object_id(fx_b8_cp["bundle"]["grants"][0]["payload"])
     fx_b8_cp["journal"]["quotas_used"] = [{
@@ -2009,18 +2009,18 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "used": 5,  # max == 5 -> starts exhausted!
     }]
     inv_cp = sl.sign_envelope(
-        {**fx_b8_cp["invocation"]["payload"], "arguments": {"config_sha256": _h32("cfg-agreed"), "op": "checkpoint", "session_slot": "slot1"}, "nonce": _h32("d7-b8-cp-n")},
+        {**fx_b8_cp["invocation"]["payload"], "arguments": {"config_sha256": _h32("cfg-agreed"), "op": "halt", "session_slot": "slot1"}, "nonce": _h32("d7-b8-cp-n")},
         [fx_b8_cp["_keys"]["agent_req"]["sk"]],
     )
     fx_b8_cp["invocation"] = inv_cp
     add(
-        "d7-b08-agent-session-checkpoint-zero-debit-admit",
+        "d7-b08-agent-session-halt-zero-debit-admit",
         ["SL-AGNT-002", "SL-GRNT-007"],
         "invocation",
         fx_b8_cp,
         "ADMIT",
         None,
-        "B-8: agent/session op='checkpoint' debits 0 starts and MUST admit even when starts quota is already at max.",
+        "B-8 / D24-FIX-12: agent/session op='halt' debits 0 starts and MUST admit even when starts quota is already at max.",
     )
 
     _add_draft7_mutation_and_boundary_cases(add)
@@ -3448,7 +3448,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     al_man5_da_h = sl.content_addr(al_man5_da)
     ch_m5_da["names"]["id/alice"] = sv.make_name_history("id/alice", fx_m5["_alice_reg"], fx_m5["_alice_owner_pol"], {"link": {"grant": fx_m5["_keys"]["alice_gr"]["xonly"]}, "m": {"h": al_man5_da_h, "s": 1}}, first_height=748000, update_height=749000)
     mans_m5_da = {**fx_m5["bundle"]["manifests"], al_man5_da_h: al_man5_da}
-    da5_bad = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dest_pin5, "network": "main", "not_after": fx_m5["chain"]["now"] + 3600, "not_before": fx_m5["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h_pin5, "inventory_sha256": _h32("wrong-inv"), "migration_id": mig5_id, "source_executor": s_pin5}, "type": "seallink-statement/1"}, [dest_rcpt5["sk"]])
+    da5_bad = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dest_pin5, "network": "main", "not_after": fx_m5["chain"]["now"] + 3600, "not_before": fx_m5["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": sl.object_id(f_stmt5["payload"]), "holder": h_pin5, "inventory_sha256": _h32("wrong-inv"), "migration_id": mig5_id, "source_executor": s_pin5}, "type": "seallink-statement/1"}, [dest_rcpt5["sk"]])
     add("d7-6b-migration-bad-dest-accept-refuse", ["SL-SERV-002"], "migration", {"chain": ch_m5_da, "dest_accept_stmt": da5_bad, "export_bundle": eb5, "holder_assent": ha5_ok, "journal": {"journal_id": _h32("d7-m5-j4")}, "local_executor_pin": dest_pin5, "manifests": mans_m5_da, "migration": mig5_env}, "REFUSE", "SERVICE_MIGRATION_INVALID", "Decision 6B: migration with mismatched dest migration-accept statement refuses SERVICE_MIGRATION_INVALID.")
 
     # --- Final 8 Precision Precedence & Boundary Kill Vectors ---

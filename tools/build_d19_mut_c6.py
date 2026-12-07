@@ -369,7 +369,7 @@ def _mk_mig_fx(tag: str, *, now_base: int) -> dict[str, Any]:
         "not_before": now_base - 10,
         "seq": 1,
         "statement_kind": "migration-accept",
-        "subject": {"holder": h_pin, "inventory_sha256": inv_sha, "migration_id": mid, "source_executor": src_pin},
+        "subject": {"fencing_statement_id": sl.object_id(f_stmt_p), "holder": h_pin, "inventory_sha256": inv_sha, "migration_id": mid, "source_executor": src_pin},
         "type": "seallink-statement/1",
     }
     acc_stmt = sl.sign_envelope(acc_stmt_p, [dst_rk["sk"]])
@@ -796,7 +796,6 @@ def add_cases(add: Callable[..., None]) -> None:
         ["SL-WIRE-013"],
         "statement",
         {
-            "allowed_fido2_origins": ["https://example.org"],
             "chain": fx0["chain"],
             "expected_hosts": ["example.org"],
             "expected_policy": {"alg": "fido2-es256", "m": 1, "pks": [f2_pk_st], "rp_id": "example.org"},
@@ -1235,7 +1234,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "actual_message_meta": {"folder": "Invoices"},
             "bundle": {"grants": [nr2["g"]], "manifests": {**nr2["fx"]["bundle"]["manifests"], sl.content_addr(nr2["b_man"]): nr2["b_man"]}, "recipient_auth_proof": nr2["ap"], "recipient_manifest": nr2["b_man"]},
             "chain": nr2["fx"]["chain"],
-            "executor_cfg": {**nr2["fx"]["executor_cfg"], "allowed_fido2_origins": ["https://mail.example.org"], "expected_hosts": ["mail.example.org"], "expected_rp_id": "other.example.org"},
+            "executor_cfg": {**nr2["fx"]["executor_cfg"], "expected_hosts": ["mail.example.org"], "expected_rp_id": "other.example.org"},
             "invocation": nr2["inv"],
             "journal": {"journal_id": _h32("nr-rp-j")},
         },
@@ -1255,7 +1254,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "actual_message_meta": {"folder": "Invoices"},
             "bundle": {"grants": [nr3["g"]], "manifests": {**nr3["fx"]["bundle"]["manifests"], sl.content_addr(nr3["b_man"]): nr3["b_man"]}, "recipient_auth_proof": nr3["ap"], "recipient_manifest": nr3["b_man"]},
             "chain": nr3["fx"]["chain"],
-            "executor_cfg": {**nr3["fx"]["executor_cfg"], "allowed_fido2_origins": ["https://mail.example.org"], "expected_rp_id": "mail.example.org"},
+            "executor_cfg": {**nr3["fx"]["executor_cfg"], "expected_rp_id": "mail.example.org"},
             "invocation": nr3["inv"],
             "journal": {"journal_id": _h32("nr-uv-j")},
         },
@@ -1330,7 +1329,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "actual_message_meta": {"folder": "Invoices"},
             "bundle": {**fx_kf2["bundle"], "grants": [g_kf2]},
             "chain": fx_kf2["chain"],
-            "executor_cfg": {**fx_kf2["executor_cfg"], "allowed_fido2_origins": ["https://mail.example.org"], "expected_hosts": ["mail.example.org"], "expected_rp_id": "other.example.org"},
+            "executor_cfg": {**fx_kf2["executor_cfg"], "expected_hosts": ["mail.example.org"], "expected_rp_id": "other.example.org"},
             "invocation": inv_kf2,
             "journal": {"journal_id": _h32("ar-kf2-j")},
         },
@@ -2144,8 +2143,8 @@ def add_cases(add: Callable[..., None]) -> None:
     # (a) L14135: no expected_rp_id -> Original WIRE_SIGNATURE, Mutant ADMITS!
     # (b) L14140: expected_rp_id="other.example.org" + expected_hosts=["mail.example.org"] -> Original WIRE_SIGNATURE, Mutant ADMITS!
     for lbl_sf2, ecfg_ovr_sf2 in [
-        ("no-rpid", {"allowed_fido2_origins": ["https://mail.example.org"]}),
-        ("rpid-mismatch", {"allowed_fido2_origins": ["https://mail.example.org"], "expected_hosts": ["mail.example.org"], "expected_rp_id": "other.example.org"}),
+        ("no-rpid", {}),
+        ("rpid-mismatch", {"expected_hosts": ["mail.example.org"], "expected_rp_id": "other.example.org"}),
     ]:
         sf_f2 = _mk_sess_open_fx(f"f2-{lbl_sf2}")
         f2_sk_so = sl.deterministic_p256_privkey(f"mc6-so-f2-{lbl_sf2}")
@@ -2988,9 +2987,11 @@ def add_cases(add: Callable[..., None]) -> None:
             "action": dfx_sr85["invocation"]["payload"]["action"],
             "arguments": dfx_sr85["invocation"]["payload"]["arguments"],
             "chain": dfx_sr85["chain"],
+            "executed_resource_path": dfx_sr85["executed_resource_path"],
             "executor_cfg": dfx_sr85["executor_cfg"],
             "grant_env": rg_sr85,
             "journal": j_br85_1,
+            "raw_input_hex": dfx_sr85["raw_input_hex"],
             "slot_binding": "slot:br85-1",
             "target": dfx_sr85["invocation"]["payload"]["target"],
             "token": tok_br85_1,
@@ -3036,10 +3037,12 @@ def add_cases(add: Callable[..., None]) -> None:
             "action": dfx_br85_2["invocation"]["payload"]["action"],
             "arguments": dfx_br85_2["invocation"]["payload"]["arguments"],
             "chain": dfx_br85_2["chain"],
+            "executed_resource_path": dfx_br85_2["executed_resource_path"],
             "executor_cfg": dfx_br85_2["executor_cfg"],
             "grant_env": cg_b2,
             "journal": j_br85_2,
             "parent_grant_env": rg_b2,
+            "raw_input_hex": dfx_br85_2["raw_input_hex"],
             "slot_binding": "slot:br85-2",
             "target": dfx_br85_2["invocation"]["payload"]["target"],
             "token": tok_br85_2,
@@ -3107,7 +3110,7 @@ def add_cases(add: Callable[..., None]) -> None:
     mp_so = {"dest_executor": dst_pin_so, "genesis": GENESIS_MAIN, "holder": h_pin_so, "inventory_sha256": inv_so_sha, "issued_at": now_so - 10, "journal_commitment": jc_so, "journal_pos": 10, "label": "work", "migration_id": mid_so, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": src_pin_so, "type": "seallink-migration/1"}
     f_so = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": src_pin_so, "network": "main", "not_after": now_so + 600, "not_before": now_so - 10, "seq": 1, "statement_kind": "migration-fence", "subject": {"dest_executor": dst_pin_so, "holder": h_pin_so, "inventory_sha256": inv_so_sha, "migration_id": mid_so, "predecessor_grant_seals": [], "source_journal_commitment": jc_so, "source_journal_pos": 10}, "type": "seallink-statement/1"}, [src_rk_so["sk"]])
     ha_so = sl.sign_envelope({"expires_at": now_so + 600, "genesis": GENESIS_MAIN, "issued_at": now_so - 10, "network": "main", "nonce": _h32("mig-so-ha"), "party_id": "holder-1", "party_name": "id/alice", "party_role": "holder", "target_id": sl.object_id(mp_so), "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [fx0["_keys"]["alice_gr"]["sk"]])
-    acc_so = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dst_pin_so, "network": "main", "not_after": now_so + 600, "not_before": now_so - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h_pin_so, "inventory_sha256": inv_so_sha, "migration_id": mid_so, "source_executor": src_pin_so}, "type": "seallink-statement/1"}, [dst_rk_so["sk"]])
+    acc_so = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dst_pin_so, "network": "main", "not_after": now_so + 600, "not_before": now_so - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": sl.object_id(f_so["payload"]), "holder": h_pin_so, "inventory_sha256": inv_so_sha, "migration_id": mid_so, "source_executor": src_pin_so}, "type": "seallink-statement/1"}, [dst_rk_so["sk"]])
     add(
         "d19-mc6-mig-source-origin-bundle-admit",
         ["SL-SERV-003", "SL-ORIG-005"],
@@ -3155,7 +3158,7 @@ def add_cases(add: Callable[..., None]) -> None:
     mp_ho = {"dest_executor": dst_pin_ho, "genesis": GENESIS_MAIN, "holder": h_pin_ho, "inventory_sha256": inv_ho_sha, "issued_at": now_ho - 10, "journal_commitment": jc_ho, "journal_pos": 10, "label": "work", "migration_id": mid_ho, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": src_pin_ho, "type": "seallink-migration/1"}
     f_ho = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": src_pin_ho, "network": "main", "not_after": now_ho + 600, "not_before": now_ho - 10, "seq": 1, "statement_kind": "migration-fence", "subject": {"dest_executor": dst_pin_ho, "holder": h_pin_ho, "inventory_sha256": inv_ho_sha, "migration_id": mid_ho, "predecessor_grant_seals": [], "source_journal_commitment": jc_ho, "source_journal_pos": 10}, "type": "seallink-statement/1"}, [src_rk_ho["sk"]])
     ha_ho = sl.sign_envelope({"expires_at": now_ho + 600, "genesis": GENESIS_MAIN, "issued_at": now_ho - 10, "network": "main", "nonce": _h32("mig-ho-ha"), "party_id": "holder-1", "party_name": "id/child-leo", "party_role": "holder", "target_id": sl.object_id(mp_ho), "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [leo_gr_ho["sk"]])
-    acc_ho = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dst_pin_ho, "network": "main", "not_after": now_ho + 600, "not_before": now_ho - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h_pin_ho, "inventory_sha256": inv_ho_sha, "migration_id": mid_ho, "source_executor": src_pin_ho}, "type": "seallink-statement/1"}, [dst_rk_ho["sk"]])
+    acc_ho = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dst_pin_ho, "network": "main", "not_after": now_ho + 600, "not_before": now_ho - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": sl.object_id(f_ho["payload"]), "holder": h_pin_ho, "inventory_sha256": inv_ho_sha, "migration_id": mid_ho, "source_executor": src_pin_ho}, "type": "seallink-statement/1"}, [dst_rk_ho["sk"]])
     add(
         "d19-mc6-mig-holder-autonomous-origin-admit",
         ["SL-SERV-003", "SL-ORIG-005"],

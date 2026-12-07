@@ -281,7 +281,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-CONT-009"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 102, "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "tip_value_validated": True, "txid": prev_0b_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 102, "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "h_seg": 100, "last_tx_index": 1, "tip_value_validated": True, "txid": prev_0b_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol,
             "page": p2_0b_low,
             "pinned_network": "regtest",
@@ -314,7 +314,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     menv_18 = sl.sign_envelope(mp_18, [src_rk["sk"]])
     f_stmt_18 = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": src_pin, "network": "main", "not_after": now0 + 600, "not_before": now0 - 10, "seq": 1, "statement_kind": "migration-fence", "subject": {"dest_executor": dst_pin, "holder": h_pin, "inventory_sha256": inv_18_sha, "migration_id": mid_18, "predecessor_grant_seals": [], "source_journal_commitment": jc_18, "source_journal_pos": 5}, "type": "seallink-statement/1"}, [src_rk["sk"]])
     ha_18 = sl.sign_envelope({"expires_at": now0 + 600, "genesis": GENESIS_MAIN, "issued_at": now0 - 10, "network": "main", "nonce": _h32("d18-mig-ha"), "party_id": "h", "party_name": "id/alice", "party_role": "holder", "target_id": sl.object_id(mp_18), "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [fx_m["_keys"]["alice_gr"]["sk"]])
-    acc_18 = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dst_pin, "network": "main", "not_after": now0 + 600, "not_before": now0 - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h_pin, "inventory_sha256": inv_18_sha, "migration_id": mid_18, "source_executor": src_pin}, "type": "seallink-statement/1"}, [dst_rk["sk"]])
+    acc_18 = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dst_pin, "network": "main", "not_after": now0 + 600, "not_before": now0 - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": sl.object_id(f_stmt_18["payload"]), "holder": h_pin, "inventory_sha256": inv_18_sha, "migration_id": mid_18, "source_executor": src_pin}, "type": "seallink-statement/1"}, [dst_rk["sk"]])
     ch_mig18 = copy.deepcopy(fx_m["chain"])
     ch_mig18["names"]["id/d18-mail-dst"] = sv.make_name_history("id/d18-mail-dst", dst_reg, dst_pol, {"m": {"h": sl.content_addr(dst_man), "s": 1}}, first_height=748000, update_height=749000)
     ch_mig18["names"]["id/alice"] = sv.make_name_history("id/alice", fx_m["_alice_reg"], fx_m["_alice_owner_pol"], {"link": {"grant": fx_m["_keys"]["alice_gr"]["xonly"]}, "m": {"h": sl.content_addr(al_man_inbox), "s": 2}}, first_height=748000, update_height=749000)
@@ -355,6 +355,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
             "issuer_name": eco18["iss_name"],
             "issuer_registration": eco18["iss_reg"],
             "log_id": eco18["log_id"],
+            "log_root_height": 749200,
             "max_seq": 2,
             "next_log_outpoint": {"txid": eco18["cp2_tx"], "vout": 1},
             "next_log_policy": eco18["seal_pol"],
@@ -401,6 +402,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
             "issuer_name": eco18["iss_name"],
             "issuer_registration": eco18["iss_reg"],
             "log_id": l_prev_lid,
+            "log_root_height": 749200,
             "max_seq": 3,
             "role": "notary",
             "terminal": True,
@@ -446,7 +448,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
                     "cumulative_entries_count": 0, "denials_root": l_prev_dr,
                     "handover_next_outpoint": {"txid": h_tx, "vout": 1}, "handover_next_policy": eco18["seal_pol"],
                     "issuer_name": eco18["iss_name"], "issuer_registration": eco18["iss_reg"],
-                    "log_id": h_lid, "max_seq": 1, "predecessor_log_id": l_prev_lid, "role": "notary", "terminal": True,
+                    "log_id": h_lid, "log_root_height": 749200, "max_seq": 1, "predecessor_log_id": l_prev_lid, "role": "notary", "terminal": True,
                 },
             })
         l_prev_tx, l_prev_lid = h_tx, h_lid
@@ -489,7 +491,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
                 "checkpoints_peaks": [ho_term_p["checkpoints_root"]], "checkpoints_root": ho_term_p["checkpoints_root"],
                 "confirmed_height": 749995, "cumulative_entries_count": ho_term_p["cumulative_entries_count"],
                 "denials_root": ho_term_p["denials_root"], "issuer_name": eco18["iss_name"], "issuer_registration": eco18["iss_reg"],
-                "log_id": eco18["log_id"], "max_seq": 3, "next_log_outpoint": {"txid": eco18["cp3_tx"], "vout": 1},
+                "log_id": eco18["log_id"], "log_root_height": 749200, "max_seq": 3, "next_log_outpoint": {"txid": eco18["cp3_tx"], "vout": 1},
                 "next_log_policy": eco18["seal_pol"], "role": "notary", "terminal": False,
             },
         }],

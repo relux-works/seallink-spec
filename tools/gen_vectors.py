@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.23.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.24.
 
 Produces nine executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
@@ -32,7 +32,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.23"
+VERSION = "1.0.0-draft.24"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -189,6 +189,12 @@ def build_wire_vectors() -> dict[str, Any]:
         {"id": "neg-nonchar-uffff", "rule": "SL-WIRE-005", "input_hex": '{"a":"\uffff"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
         {"id": "neg-nonchar-u1fffe", "rule": "SL-WIRE-005", "input_hex": '{"a":"\U0001fffe"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
         {"id": "neg-nonchar-u10ffff", "rule": "SL-WIRE-005", "input_hex": '{"a":"\U0010ffff"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
+        # D24-FIX-13 (F-39 H1-02/H1-03/NEW-S1-07): Step 2a/2b precedence, raw-token numbers, & unpaired surrogate!
+        {"id": "neg-trailing-depth-17-wire-size", "rule": "SL-WIRE-001", "input_hex": (b'{"a":1}' + (b"[" * 17) + (b"]" * 17)).hex(), "expected_refusal": "WIRE_SIZE"},
+        {"id": "neg-minus-zero-number", "rule": "SL-WIRE-007", "input_hex": b'{"a":-0}'.hex(), "expected_refusal": "WIRE_NUMBER"},
+        {"id": "neg-exponent-1e0-number", "rule": "SL-WIRE-007", "input_hex": b'{"a":1e0}'.hex(), "expected_refusal": "WIRE_NUMBER"},
+        {"id": "neg-exponent-overflow-1e9999", "rule": "SL-WIRE-007", "input_hex": b'{"a":1e9999}'.hex(), "expected_refusal": "WIRE_NUMBER"},
+        {"id": "neg-unpaired-surrogate-escape", "rule": "SL-WIRE-005", "input_hex": b'{"a":"\\ud800"}'.hex(), "expected_refusal": "WIRE_STRING"},
     ]
 
     for c in positive_jcs:
@@ -332,6 +338,23 @@ def build_wire_vectors() -> dict[str, Any]:
     bad_ssh_wrong_ns = copy.deepcopy(env_cmd_ssh)
     bad_ssh_wrong_ns["signatures"]["sigs"][0]["sig"] = sl.ed25519_sign(_ssh_wrong_ns_pre, ed_seed)
     assert sl.verify_envelope_signatures(bad_ssh_wrong_ns) == (False, "WIRE_SIGNATURE")
+
+    # D24-FIX-13 (R23-6 H-02 / M-18 + H-N2): Full-envelope Ed25519 equation-only negative (valid R point)
+    # AND FIDO2 EdDSA envelope whose origin lies outside rp_id (without expected_hosts)!
+    _alt_ed_env = sl.sign_envelope({**dev_cmd_payload, "nonce": h32("wire-ed-alt-msg")}, [ed_seed], alg="ed25519")
+    bad_ed_equation_only = copy.deepcopy(env_cmd_ed25519)
+    bad_ed_equation_only["signatures"]["sigs"][0]["sig"] = _alt_ed_env["signatures"]["sigs"][0]["sig"]
+    assert sl.verify_envelope_signatures(bad_ed_equation_only) == (False, "WIRE_SIGNATURE")
+
+    bad_fido2_origin_outside_rpid = sl.sign_envelope(
+        {**dev_cmd_payload, "nonce": h32("wire-f2-bad-origin-rp")},
+        [ed_seed],
+        alg="fido2-eddsa",
+        rp_id="example.org",
+        origin="https://evil.example",
+        fido2_flags=0x01,
+    )
+    assert sl.verify_envelope_signatures(bad_fido2_origin_outside_rpid) == (False, "WIRE_SIGNATURE")
 
     _alt_f2_es = sl.sign_envelope({**dev_cmd_payload, "nonce": h32("wire-f2es-alt-msg")}, [p256_sk], alg="fido2-es256", rp_id="seallink.local", fido2_flags=0x05)
     bad_fido2_es_tampered = copy.deepcopy(env_cmd_fido2_es)
@@ -699,6 +722,7 @@ def build_wire_vectors() -> dict[str, Any]:
         cd_bytes: bytes | None = None,
         ad_rp_id: str | None = None,
         expected_hosts: list[str] | None = None,
+        allowed_origins: list[str] | None = None,
         expected_valid: bool,
     ) -> dict[str, Any]:
         flags_b = 0x85 if ext_cbor is not None else 0x05
@@ -706,7 +730,7 @@ def build_wire_vectors() -> dict[str, Any]:
         cd_b = cd_bytes if cd_bytes is not None else sl.fido2_make_client_data(_f2_dig, f"https://{_f2_rp}")
         sig_h = sl.ed25519_sign(ad_b + sl.sha256(cd_b), ed_seed)
         got_ok, _ = sl.fido2_verify_entry(
-            "fido2-eddsa", _f2_dig, _f2_pk, sig_h, ad_b.hex(), cd_b.hex(), _f2_rp, expected_hosts=expected_hosts
+            "fido2-eddsa", _f2_dig, _f2_pk, sig_h, ad_b.hex(), cd_b.hex(), _f2_rp, allowed_origins=allowed_origins, expected_hosts=expected_hosts
         )
         assert got_ok is expected_valid, f"fido2_wire_checks {cid}: expected {expected_valid}, got {got_ok}"
         rec_f2: dict[str, Any] = {
@@ -723,6 +747,8 @@ def build_wire_vectors() -> dict[str, Any]:
         }
         if expected_hosts is not None:
             rec_f2["expected_hosts"] = expected_hosts
+        if allowed_origins is not None:
+            rec_f2["allowed_origins"] = allowed_origins
         return rec_f2
 
     # Outer CBOR map is depth=0; its value starts at depth=1 (max allowed container/tag depth is 16).
@@ -746,6 +772,20 @@ def build_wire_vectors() -> dict[str, Any]:
     _cd_nonchar = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":"\\ufffe"}'
     _cd_nonobj_root = b'["not-an-object"]'
     _cd_port_8443 = json.dumps({"challenge": _f2_chal, "origin": f"https://{_f2_rp}:8443", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    # D24-FIX-13 (M-18 / H-02 & F-39 H1-09 / NEW-S1-04 / F-08): All 8 missing webauthn-fido2 MUST vectors + float/C1/native-allowlist controls!
+    _cd_port_443 = json.dumps({"challenge": _f2_chal, "origin": f"https://{_f2_rp}:443", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_http_evil = json.dumps({"challenge": _f2_chal, "origin": "http://evil.example", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_padded_chal = json.dumps({"challenge": _f2_chal + "=", "origin": f"https://{_f2_rp}", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_frag = json.dumps({"challenge": _f2_chal, "origin": f"https://{_f2_rp}#x", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_port_0443 = json.dumps({"challenge": _f2_chal, "origin": f"https://{_f2_rp}:0443", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_upper_scheme = json.dumps({"challenge": _f2_chal, "origin": f"HTTPS://{_f2_rp}", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_rp_mismatch = json.dumps({"challenge": _f2_chal, "origin": "https://evil.example", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_float_gt_2p53 = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":9007199254740992.0}'
+    _cd_underflow_float = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":1e-9999}'
+    _cd_c1_ctrl = ('{"challenge":"' + _f2_chal + '","origin":"https://auth.example.org","type":"webauthn.get","x":"a\u0085b"}').encode("utf-8")
+    _cd_native_c1 = ('{"challenge":"' + _f2_chal + '","origin":"android:apk-key-hash:abc\u0085def","type":"webauthn.get"}').encode("utf-8")
+    _cd_native_unknown_prefix = json.dumps({"challenge": _f2_chal, "origin": "myapp:custom-origin", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_native_ios_ok = json.dumps({"challenge": _f2_chal, "origin": "ios:bundle-id:org.seallink.app", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
     fido2_wire_checks = [
         _mk_f2_case("cbor-depth-16-admit", ext_cbor=_cbor_ok_16, expected_valid=True),
         _mk_f2_case("cbor-depth-17-refuse", ext_cbor=_cbor_bad_17, expected_valid=False),
@@ -777,6 +817,22 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("clientdata-non-object-root-refuse", cd_bytes=_cd_nonobj_root, expected_valid=False),
         _mk_f2_case("expected-hosts-port-mismatch-refuse", cd_bytes=_cd_port_8443, expected_hosts=[_f2_rp], expected_valid=False),
         _mk_f2_case("expected-hosts-explicit-port-admit", cd_bytes=_cd_port_8443, expected_hosts=[f"{_f2_rp}:8443"], expected_valid=True),
+        # D24-FIX-13 (M-18 / H-02 & F-39):
+        _mk_f2_case("expected-hosts-default-port-443-explicit-admit", cd_bytes=_cd_port_443, expected_hosts=[_f2_rp], expected_valid=True),
+        _mk_f2_case("expected-hosts-default-port-443-implicit-admit", cd_bytes=_cd_ok, expected_hosts=[f"{_f2_rp}:443"], expected_valid=True),
+        _mk_f2_case("expected-hosts-scheme-mismatch-refuse", cd_bytes=_cd_ok, expected_hosts=[f"http://{_f2_rp}:443"], expected_valid=False),
+        _mk_f2_case("native-allowlist-web-scheme-rejected-refuse", cd_bytes=_cd_http_evil, allowed_origins=["http://evil.example"], expected_valid=False),
+        _mk_f2_case("challenge-padded-b64url-refuse", cd_bytes=_cd_padded_chal, expected_valid=False),
+        _mk_f2_case("origin-fragment-refuse", cd_bytes=_cd_frag, expected_valid=False),
+        _mk_f2_case("origin-leading-zero-port-refuse", cd_bytes=_cd_port_0443, expected_valid=False),
+        _mk_f2_case("origin-uppercase-scheme-refuse", cd_bytes=_cd_upper_scheme, expected_valid=False),
+        _mk_f2_case("origin-rp-mismatch-no-expected-hosts-refuse", cd_bytes=_cd_rp_mismatch, expected_valid=False),
+        _mk_f2_case("clientdata-integral-float-gt-2p53-refuse", cd_bytes=_cd_float_gt_2p53, expected_valid=False),
+        _mk_f2_case("clientdata-underflow-1e-9999-refuse", cd_bytes=_cd_underflow_float, expected_valid=False),
+        _mk_f2_case("clientdata-c1-control-u0085-refuse", cd_bytes=_cd_c1_ctrl, expected_valid=False),
+        _mk_f2_case("native-origin-c1-control-refuse", cd_bytes=_cd_native_c1, allowed_origins=["android:apk-key-hash:abc\u0085def"], expected_valid=False),
+        _mk_f2_case("native-origin-unknown-prefix-refuse", cd_bytes=_cd_native_unknown_prefix, allowed_origins=["myapp:custom-origin"], expected_valid=False),
+        _mk_f2_case("native-origin-ios-bundle-admit", cd_bytes=_cd_native_ios_ok, allowed_origins=["ios:bundle-id:org.seallink.app"], expected_valid=True),
     ]
 
     # D20-FIX-20 / D21-DEC-10 (M-31): Canonical ClaimObject golden matching schemas/common.schema.json#/$defs/ClaimObject
@@ -824,6 +880,8 @@ def build_wire_vectors() -> dict[str, Any]:
                 {"id": "sigset-ssh-ed25519-wrong-namespace", "object": bad_ssh_wrong_ns, "expected_refusal": "WIRE_SIGNATURE"},
                 {"id": "sigset-fido2-es256-tampered-sig", "object": bad_fido2_es_tampered, "expected_refusal": "WIRE_SIGNATURE", "module": "webauthn-fido2"},
                 {"id": "sigset-fido2-eddsa-tampered-sig", "object": bad_fido2_ed_tampered, "expected_refusal": "WIRE_SIGNATURE", "module": "webauthn-fido2"},
+                {"id": "sigset-ed25519-equation-only-bad-sig", "object": bad_ed_equation_only, "expected_refusal": "WIRE_SIGNATURE"},
+                {"id": "sigset-fido2-eddsa-origin-outside-rpid", "object": bad_fido2_origin_outside_rpid, "expected_refusal": "WIRE_SIGNATURE", "module": "webauthn-fido2"},
             ],
         },
         "device_signature_algorithms": {
@@ -1089,6 +1147,20 @@ def build_ledger_vectors() -> dict[str, Any]:
             "b": kc["compressed_pk"],
         },
     }
+    # D24-FIX-14 (M-17): Isolated either_of_2 "no 2-of-2 on branch a" preserving strict canonical pair order (a < b)!
+    _e2_k1 = make_keypair("d24-e2-k1")
+    _e2_k2 = make_keypair("d24-e2-k2")
+    _e2_k3 = make_keypair("d24-e2-k3")
+    _e2_k4 = make_keypair("d24-e2-k4")
+    _e2_k5 = make_keypair("d24-e2-k5")
+    _e2_2of2 = {"m": 2, "pks": sorted([_e2_k1["compressed_pk"], _e2_k2["compressed_pk"]])}
+    _e2_2of3 = {"m": 2, "pks": sorted([_e2_k3["compressed_pk"], _e2_k4["compressed_pk"], _e2_k5["compressed_pk"]])}
+    assert sl._branch_spec_sort_key(_e2_2of2) < sl._branch_spec_sort_key(_e2_2of3)
+    bad_either_2of2_canonical_order_pol = {
+        "kind": "branch",
+        "template": "either_of_2",
+        "keys": {"a": _e2_2of2, "b": _e2_2of3},
+    }
 
     reserved_06_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x06, 0x22, 0x01]) + bytes.fromhex(h32("bad06")) + bytes([0x00])).hex()
     # R12-L2: Real properly-framed forbidden locator 0x01 on 0x10 (RECOVERY_CANCEL allows only loc_type 0x00!)
@@ -1177,6 +1249,13 @@ def build_ledger_vectors() -> dict[str, Any]:
                 "policy": bad_either_2of2_pol,
                 "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
                 "note": "D19-DEC-7D: either_of_2 with 2-of-2 BranchKeySpec on branch 'a' collides with arbiter_or_both and MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+            {
+                "id": "either-of-2-2of2-branch-a-canonical-order-forbidden",
+                "rule": "SL-LDGR-004",
+                "policy": bad_either_2of2_canonical_order_pol,
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D24-FIX-14 (M-17): Isolated either_of_2 with 2-of-2 on branch 'a' and 2-of-3 on branch 'b' (strictly satisfying canonical a < b ordering) MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
             },
         ],
         "namecoin_prefix_scripts": {
@@ -1324,6 +1403,18 @@ def build_constraints_vectors() -> dict[str, Any]:
         {"id": "hash-eq-ok", "pred": {"hash_eq": sl.sha256(b"doc1").hex()}, "arg": "doc1", "expected": True},
         {"id": "hash-eq-literal-hex-fail", "pred": {"hash_eq": sl.sha256(b"doc1").hex()}, "arg": sl.sha256(b"doc1").hex(), "expected": False},
         {"id": "hash-eq-fail", "pred": {"hash_eq": sl.sha256(b"doc1").hex()}, "arg": "doc2", "expected": False},
+        # D24-FIX-12 (F-42 / H5-12c): Unified decimal-string uint53 coercion across eq/in/not_in/range!
+        {"id": "eq-uint53-str-int-ok", "pred": {"eq": "100"}, "arg": 100, "expected": True},
+        {"id": "eq-uint53-int-pred-invalid-fail", "pred": {"eq": 100}, "arg": 100, "expected": False},
+        {"id": "eq-uint53-leading-zero-fail", "pred": {"eq": "0100"}, "arg": 100, "expected": False},
+        {"id": "eq-uint53-overflow-str-fail", "pred": {"eq": "9007199254740992"}, "arg": 9007199254740992, "expected": False},
+        {"id": "eq-uint53-bool-arg-fail", "pred": {"eq": "1"}, "arg": True, "expected": False},
+        {"id": "in-uint53-str-int-ok", "pred": {"in": ["10", "100"]}, "arg": 100, "expected": True},
+        {"id": "in-uint53-leading-zero-fail", "pred": {"in": ["0100", "10"]}, "arg": 100, "expected": False},
+        {"id": "not-in-uint53-str-int-ok", "pred": {"not_in": ["10", "100"]}, "arg": 99, "expected": True},
+        {"id": "not-in-uint53-str-int-fail", "pred": {"not_in": ["10", "100"]}, "arg": 100, "expected": False},
+        {"id": "range-uint53-int-arg-ok", "pred": {"range": ["100", "5000"]}, "arg": 5000, "expected": True},
+        {"id": "range-uint53-leading-zero-fail", "pred": {"range": ["100", "5000"]}, "arg": "0500", "expected": False},
     ]
     for c in pred_match_cases:
         assert sl.match_predicate(c["pred"], c["arg"]) is c["expected"], c["id"]
@@ -1345,6 +1436,13 @@ def build_constraints_vectors() -> dict[str, Any]:
         {"id": "eq-diff-value-fail", "parent": {"eq": "Invoices"}, "child": {"eq": "Personal"}, "expected": False},
         {"id": "eq-int-vs-bool-type-fail", "parent": {"eq": True}, "child": {"eq": 1}, "expected": False},
         {"id": "prefix-cannot-narrow-eq-fail", "parent": {"eq": "Invoices"}, "child": {"prefix": "Invoices"}, "expected": False},
+        # D24-FIX-12 (F-42 / H5-12c): Unified decimal-string uint53 narrowing parity!
+        {"id": "range-to-eq-str-ok", "parent": {"range": ["10", "200"]}, "child": {"eq": "100"}, "expected": True},
+        {"id": "range-to-in-str-ok", "parent": {"range": ["10", "200"]}, "child": {"in": ["10", "100"]}, "expected": True},
+        {"id": "range-to-eq-leading-zero-fail", "parent": {"range": ["10", "200"]}, "child": {"eq": "0100"}, "expected": False},
+        {"id": "range-to-eq-int-invalid-fail", "parent": {"range": ["10", "200"]}, "child": {"eq": 100}, "expected": False},
+        {"id": "in-to-eq-uint53-str-ok", "parent": {"in": ["10", "100"]}, "child": {"eq": "100"}, "expected": True},
+        {"id": "eq-bool-vs-str-fail", "parent": {"eq": True}, "child": {"eq": "1"}, "expected": False},
     ]
     for c in narrowing_cases:
         assert sl.narrows_predicate(c["child"], c["parent"]) is c["expected"], c["id"]
@@ -1394,6 +1492,141 @@ def build_constraints_vectors() -> dict[str, Any]:
 
     def wrap(p: dict[str, Any]) -> dict[str, Any]:
         return sl.sign_envelope(p, [k_grant["_sk"]])
+
+    # D24-FIX-13 (M-18 / M-19 / F-09 / M-12#): Trailing-dot rp_id schema check + complete Step 9b.2 SSRF/locator/transport semantic vectors!
+    _neg_rpid_traildot = sl.sign_envelope(
+        {
+            "arguments": {"scope": "all"}, "command": "keyholder-halt", "exp": 1795220300, "genesis": GENESIS_MAIN,
+            "iat": 1795220000, "level": 2, "network": "main", "nonce": h32("d24-tdot-rp"), "owner": "id/alice",
+            "target_executor": "id/station-a", "type": "seallink-owner-command/1",
+        },
+        [sl.deterministic_ed25519_seed("d24-tdot-rp-ed")],
+        alg="fido2-eddsa",
+        rp_id="example.org",
+        fido2_flags=0x01,
+    )
+    _neg_rpid_traildot["signatures"]["policy"]["rp_id"] = "example.org."
+
+    def _mk_loc_stmt(tag_l: str, loc: str) -> dict[str, Any]:
+        return wrap({
+            "body_sha256": h32(f"d24-loc-{tag_l}"),
+            "genesis": GENESIS_MAIN,
+            "issuer": {"name": "id/alice", "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]}, "registration": {"txid": h32("neg-reg"), "vout": 0}},
+            "locators": [loc],
+            "network": "main",
+            "not_after": 1795220600,
+            "not_before": 1795219990,
+            "seq": 1,
+            "statement_kind": "profile-section",
+            "subject": {"section_kind": "org.seallink.profile/bio"},
+            "type": "seallink-statement/1",
+        })
+
+    _d24_ed_pk = sl.ed25519_pubkey(sl.sha256(b"d24-tb-ed-sk"))
+
+    def _mk_tb_stmt(tag_t: str, transport: str, endpoint: str, key_alg: str, key_hex: str) -> dict[str, Any]:
+        return wrap({
+            "genesis": GENESIS_MAIN,
+            "issuer": {"name": "id/alice", "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]}, "registration": {"txid": h32("neg-reg"), "vout": 0}},
+            "network": "main",
+            "not_after": 1795220600,
+            "not_before": 1795219990,
+            "seq": 1,
+            "statement_kind": "transport-binding",
+            "subject": {"endpoint": endpoint, "key_alg": key_alg, "key_hex": key_hex, "transport": transport},
+            "type": "seallink-statement/1",
+        })
+
+    def _mk_card_transport(tag_c: str, ttype: str, addr: str) -> dict[str, Any]:
+        return {
+            "contact": "alice@example.org",
+            "display": "Alice",
+            "kind": "person",
+            "name": "id/alice",
+            "network": "main",
+            "relays": [],
+            "replaces": 0,
+            "role": "engineer",
+            "seq": 1,
+            "transports": [{"address": addr, "transport": ttype}],
+            "type": "seallink-card/1",
+        }
+
+    _long_host_259 = ("a" * 63 + ".") * 4 + "org"
+    assert len(_long_host_259) == 259
+    # Construct valid Bech32 NIP-19 nprofile carrying a private SSRF relay hint in TLV Type 1!
+    _nip19_bad_relay = sl.bech32_encode("nprofile", b"\x00\x20" + bytes.fromhex(k_grant["xonly_pk"]) + b"\x01" + bytes([len(b"wss://127.0.0.1/relay")]) + b"wss://127.0.0.1/relay")
+    _d24_ssrf_semantic: list[dict[str, Any]] = []
+    for _slbl, _suri in [
+        # M-12 (# ban isolated strictly at Step 9b.2 on LocatorUri!)
+        ("locator-https-fragment-ban", "https://example.org/bio#frag"),
+        # M-19 non-public DNS suffixes + .localdomain + localdomain
+        ("locator-dns-internal", "https://metadata.internal/latest"),
+        ("locator-dns-local", "https://printer.local/status"),
+        ("locator-dns-localdomain", "https://host.localdomain/x"),
+        ("locator-dns-lan", "https://router.lan/admin"),
+        ("locator-dns-corp", "https://sso.corp/token"),
+        ("locator-dns-home-arpa", "https://nas.home.arpa/files"),
+        ("locator-dns-localhost-sub", "https://sub.localhost/api"),
+        # M-19 all remaining forbidden schemes (incl. ldaps, ssh, filesystem, view-source)
+        ("locator-scheme-ftp", "ftp://files.example.org/pub"),
+        ("locator-scheme-ws", "ws://relay.example.org/ws"),
+        ("locator-scheme-data", "data:text/plain;base64,SGk="),
+        ("locator-scheme-file", "file://example.org/etc/passwd"),
+        ("locator-scheme-blob", "blob:https://example.org/1234"),
+        ("locator-scheme-vbscript", "vbscript:msgbox(1)"),
+        ("locator-scheme-gopher", "gopher://gopher.example.org/1"),
+        ("locator-scheme-ldap", "ldap://dir.example.org/dc=example"),
+        ("locator-scheme-ldaps", "ldaps://dir.example.org/dc=example"),
+        ("locator-scheme-dict", "dict://dict.example.org/d:word"),
+        ("locator-scheme-smb", "smb://files.example.org/share"),
+        ("locator-scheme-ssh-forbidden-in-locator", "ssh://git.example.org/repo"),
+        ("locator-scheme-filesystem", "filesystem:https://example.org/temporary/a"),
+        ("locator-scheme-view-source", "view-source:https://example.org/"),
+        # M-19 hex/shorthand IPv4, uppercase DNS, >253-char host
+        ("locator-ipv4-hex-loopback", "https://0x7f.0.0.1/x"),
+        ("locator-ipv4-shorthand-loopback", "https://127.1/x"),
+        ("locator-dns-uppercase-host", "https://CDN.Example.org/x"),
+        ("locator-dns-gt-253-chars", f"https://{_long_host_259}/x"),
+        # F-09 / NEW-S1-05 / NEW-S1-06: non-2000::/3 IPv6, wss:// SSRF in LocatorUri, sftp dot-segment, NIP-19 TLV-1 SSRF
+        ("locator-ipv6-non-global-unicast-4000", "https://[4000::1]/x"),
+        ("locator-wss-ssrf-private", "wss://127.0.0.1/relay"),
+        ("locator-sftp-dot-segment-traversal", "sftp://files.example.org/pub/../etc/passwd"),
+        ("locator-nip19-tlv1-ssrf-relay", f"nostr:{_nip19_bad_relay}"),
+    ]:
+        _d24_ssrf_semantic.append({
+            "id": f"d24-{_slbl}",
+            "schema": "schemas/manifest.schema.json#/$defs/Statement",
+            "object": _mk_loc_stmt(_slbl, _suri),
+            "expected_refusal": "WIRE_STRING",
+        })
+    # F-09: TransportBindingSubject.endpoint & Card.transports[].address SSRF rejection
+    _d24_ssrf_semantic.extend([
+        {
+            "id": "d24-transport-binding-https-loopback-ssrf",
+            "schema": "schemas/manifest.schema.json#/$defs/Statement",
+            "object": _mk_tb_stmt("https-lo", "https-tls-spki", "https://127.0.0.1/api", "sha256-spki", h32("d24-spki")),
+            "expected_refusal": "WIRE_STRING",
+        },
+        {
+            "id": "d24-transport-binding-ssh-private-ssrf",
+            "schema": "schemas/manifest.schema.json#/$defs/Statement",
+            "object": _mk_tb_stmt("ssh-priv", "ssh", "ssh://10.0.0.5:22", "ed25519", _d24_ed_pk),
+            "expected_refusal": "WIRE_STRING",
+        },
+        {
+            "id": "d24-card-transport-https-ssrf",
+            "schema": "schemas/card.schema.json",
+            "object": _mk_card_transport("card-https-lo", "https", "https://169.254.169.254/latest"),
+            "expected_refusal": "WIRE_STRING",
+        },
+        {
+            "id": "d24-card-transport-nostr-ssrf",
+            "schema": "schemas/card.schema.json",
+            "object": _mk_card_transport("card-nostr-lo", "nostr", "wss://127.0.0.1:8080/relay"),
+            "expected_refusal": "WIRE_STRING",
+        },
+    ])
 
     # SL-ORIG-016 negative guardianship consistency fixtures (executed via seallink_verifier!)
     disp = make_keypair("neg-g-disp")
@@ -1482,6 +1715,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {"id": "grant-both-issuer-and-parent", "schema": "schemas/grant.schema.json", "object": wrap(g_both_issuer_parent), "expected_refusal": "WIRE_MEMBER"},
             {"id": "grant-executor-ref-with-quota", "schema": "schemas/grant.schema.json", "object": wrap(g_ref_with_quota), "expected_refusal": "WIRE_MEMBER"},
             {"id": "grant-populated-extensions", "schema": "schemas/grant.schema.json", "object": wrap(g_with_ext), "expected_refusal": "WIRE_MEMBER"},
+            {"id": "d24-fido2-rpid-trailing-dot", "schema": "schemas/invocation.schema.json#/$defs/OwnerCommand", "object": _neg_rpid_traildot, "expected_refusal": "WIRE_MEMBER"},
             {
                 "id": "log-fraud-bare-cp-next-raw-hex-without-cp-prev",
                 "schema": "schemas/log.schema.json#/$defs/LogFraudProof",
@@ -1758,6 +1992,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {"id": "grant-window-only-exceeds-12-blocks", "schema": "schemas/grant.schema.json", "object": wrap(g_window_too_long), "expected_refusal": "WIRE_INTEGER"},
             {"id": "grant-unsorted-in-predicate", "schema": "schemas/grant.schema.json", "object": wrap(g_unsorted_in), "expected_refusal": "WIRE_CONSTRAINT"},
             {"id": "grant-terms-text-on-mechanical-mail", "schema": "schemas/grant.schema.json", "stage": "post_wire_mechanical_check", "object": wrap(g_mech_text), "expected_refusal": "GRANT_TEXT_FORBIDDEN"},
+            *_d24_ssrf_semantic,
         ],
         "negative_guardian_consistency_fixtures": guardian_consistency_negative,
     }
@@ -3252,7 +3487,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
                 "outputs": {},
             },
             use_txid: {
-                "mempool": True,
+                "in_mempool": True,
                 "inputs": [sv.make_single_use_spend_input(c1_payload["revocation"]["seal"], branch=0)],
                 "opreturn_hex": use_opreturn_hex,
                 "outputs": {},
@@ -3266,7 +3501,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
                 },
             },
             c2_revoke_tx: {
-                "mempool": True,
+                "in_mempool": True,
                 "inputs": [sv.make_single_use_spend_input(c2_payload["revocation"]["seal"], branch=1)],
                 "outputs": {},
             },
@@ -3347,7 +3582,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
         "tip_header_time": base_chain["tip_header_time"] + 10,
         "tip_height": 750111,
         "tip_median_time_past": base_chain["tip_median_time_past"] + 10,
-        "txs": {use_txid: {"block_hash": confirm_blk_750111, "block_time": base_chain["tip_median_time_past"] + 10, "confirmed_height": 750111, "mempool": False}},
+        "txs": {use_txid: {"block_hash": confirm_blk_750111, "block_time": base_chain["tip_median_time_past"] + 10, "confirmed_height": 750111, "in_mempool": None}},
     }
     ch_a.apply_patch(confirm_patch)
 

@@ -237,19 +237,22 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     # =========================================================================
     # (2a) Unconsented 0x13 spending B_1 + a confirmed 0x7100 B_1 self-change prevout against truncated b2_reg -> inert (B_1 preserved!)
     rb_sc = bd11._build_autonomous_origin_rebind_fixture("d23-0x13-sc", h_offer=749450, h_13=749500, h_act=None, tip_h=749700)
+    # Remove replaced id/alice-v2 txs so zero orphan NAME_FIRSTUPDATE/NAME_UPDATE txs remain (M-15)!
+    rb_sc["chain"]["txs"].pop(rb_sc["_b2"]["registration"]["txid"], None)
+    rb_sc["chain"]["txs"].pop(rb_sc["_t_offer_txid"], None)
     b1_sc_upds = rb_sc["chain"]["names"]["id/alice-v1"]["updates"]
+    b1_sc_fu = b1_sc_upds[0]
     b1_sc_prev = b1_sc_upds[-2]
     t13_sc = rb_sc["_t_rebind_txid"]
-    k_sc_chg = _kp("d23-sc-chg")
-    pol_sc_chg = {"kind": "key", "pk": k_sc_chg["comp"]}
-    tx_sc_prev = _h32("d23-sc-prev-tx")
-    # Confirmed 0x7100 prevout carrying a name output for active_name ("id/alice-v1") + change output matching pol_sc_chg
-    b1_sc_name_spk = sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(pol_sc_chg)), name=b"id/alice-v1", value=b"{}").hex()
-    rb_sc["chain"]["txs"][tx_sc_prev] = {
-        "confirmed_height": 749400, "version": 0x7100,
+    b1_sc_pol = rb_sc["_b1_pol"]
+    b1_sc_spk = _spk_hex(b1_sc_pol)
+    # Materialize B_1's actual preceding NAME_UPDATE (b1_sc_prev) with a real self-change output vout 1 spent by t13_sc!
+    rb_sc["chain"]["txs"][b1_sc_prev["txid"]] = {
+        "confirmed_height": b1_sc_prev["confirmed_height"], "version": 0x7100,
+        "inputs": [{**rm.make_policy_input(b1_sc_fu["txid"], 0, b1_sc_pol), "prevout_script_pubkey_hex": b1_sc_fu["output_script_hex"]}],
         "outputs": {
-            "0": {"script_pubkey_hex": b1_sc_name_spk, "value_sat": 1000000},
-            "1": {"script_pubkey_hex": _spk_hex(pol_sc_chg), "value_sat": 10000, "spent_by_txid": t13_sc},
+            "0": {"script_pubkey_hex": b1_sc_prev["output_script_hex"], "spent_by_txid": t13_sc, "value_sat": 1000000},
+            "1": {"script_pubkey_hex": b1_sc_spk, "spent_by_txid": t13_sc, "value_sat": 10000},
         },
     }
     b2_trunc_reg = {"txid": _h32("d23-sc-trunc-b2"), "vout": 0}
@@ -257,8 +260,8 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     b1_sc_upds[-1]["opreturn_hex"] = op13_sc
     rb_sc["chain"]["txs"][t13_sc]["opreturn_hex"] = op13_sc
     rb_sc["chain"]["txs"][t13_sc]["inputs"] = [
-        rm.make_policy_input(b1_sc_prev["txid"], 0, rb_sc["_b1_pol"]),
-        rm.make_policy_input(tx_sc_prev, 1, pol_sc_chg),
+        rm.make_policy_input(b1_sc_prev["txid"], 0, b1_sc_pol),
+        rm.make_policy_input(b1_sc_prev["txid"], 1, b1_sc_pol),
     ]
     rb_sc["chain"]["names"]["id/alice-v2"] = {"history_truncated": True, "registration": b2_trunc_reg, "updates": []}
     rb_sc["origin_bundle"]["voluntary_rebind_bindings"] = []
@@ -267,38 +270,72 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         ["SL-ORIG-017"], "origin_status",
         {"chain": rb_sc["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_sc["origin_bundle"], "trusted_origin_issuer_pins": rb_sc["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS", None,
-        "D23-FIX-02 (SPEC-04 §6.1): Unconsented 0x13 spending B_1 plus a B_1 self-change 0x7100 prevout against truncated b2_reg MUST remain inert (preserving B_1).",
+        "D23-FIX-02 / D24-FIX-21 (M-15 / SPEC-04 §6.1): Unconsented 0x13 spending B_1 plus a real B_1 self-change 0x7100 prevout against truncated b2_reg MUST remain inert (preserving B_1).",
     )
 
     # (2b) Confirmed 0x7100 decoy prevout carrying another name ("id/decoy-other") + confirmed b2_tx for "id/victim-b2" -> inert!
+    k_sc_chg = _kp("d23-sc-chg")
+    pol_sc_chg = {"kind": "key", "pk": k_sc_chg["comp"]}
+    tx_sc_prev = _h32("d23-sc-prev-tx")
+    nn_dec_tx = _h32("d23-sc-dec-nn")
+    nn_dec_spk = sl.encode_name_output("NAME_NEW", bytes.fromhex(_spk_hex(pol_sc_chg)), hash20=sl.hash160(b"\x08" * 20 + b"id/decoy-other")).hex()
+    dec_fu_spk = sl.encode_name_output("NAME_FIRSTUPDATE", bytes.fromhex(_spk_hex(pol_sc_chg)), name=b"id/decoy-other", rand=b"\x08" * 20, value=b"{}").hex()
     rb_dec = copy.deepcopy(rb_sc)
-    dec_name_spk = sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(pol_sc_chg)), name=b"id/decoy-other", value=b"{}").hex()
-    rb_dec["chain"]["txs"][tx_sc_prev]["outputs"]["0"]["script_pubkey_hex"] = dec_name_spk
+    rb_dec["chain"]["txs"][b1_sc_prev["txid"]]["outputs"].pop("1", None)
+    rb_dec["chain"]["txs"][nn_dec_tx] = {
+        "confirmed_height": 749388, "version": 0x7100,
+        "outputs": {"0": {"script_pubkey_hex": nn_dec_spk, "spent_by_txid": tx_sc_prev, "value_sat": 1000000}},
+    }
+    rb_dec["chain"]["txs"][tx_sc_prev] = {
+        "confirmed_height": 749400, "version": 0x7100,
+        "inputs": [{**rm.make_policy_input(nn_dec_tx, 0, pol_sc_chg), "prevout_script_pubkey_hex": nn_dec_spk}],
+        "outputs": {
+            "0": {"script_pubkey_hex": dec_fu_spk, "value_sat": 1000000},
+            "1": {"script_pubkey_hex": _spk_hex(pol_sc_chg), "value_sat": 10000, "spent_by_txid": t13_sc},
+        },
+    }
+    rb_dec["chain"]["txs"][t13_sc]["inputs"] = [
+        rm.make_policy_input(b1_sc_prev["txid"], 0, b1_sc_pol),
+        rm.make_policy_input(tx_sc_prev, 1, pol_sc_chg),
+    ]
     k_vic_b2 = _kp("d23-vic-b2")
     pol_vic_b2 = {"kind": "key", "pk": k_vic_b2["comp"]}
+    nn_vic_tx = _h32("d23-vic-b2-nn")
+    nn_vic_spk = sl.encode_name_output("NAME_NEW", bytes.fromhex(_spk_hex(pol_vic_b2)), hash20=sl.hash160(b"\x07" * 20 + b"id/victim-b2")).hex()
     vic_fu_spk = sl.encode_name_output("NAME_FIRSTUPDATE", bytes.fromhex(_spk_hex(pol_vic_b2)), name=b"id/victim-b2", rand=b"\x07" * 20, value=b"{}").hex()
+    rb_dec["chain"]["txs"][nn_vic_tx] = {
+        "confirmed_height": 749408, "version": 0x7100,
+        "outputs": {"0": {"script_pubkey_hex": nn_vic_spk, "spent_by_txid": b2_trunc_reg["txid"], "value_sat": 1000000}},
+    }
     rb_dec["chain"]["txs"][b2_trunc_reg["txid"]] = {
         "confirmed_height": 749420, "version": 0x7100,
+        "inputs": [{**rm.make_policy_input(nn_vic_tx, 0, pol_vic_b2), "prevout_script_pubkey_hex": nn_vic_spk}],
         "outputs": {"0": {"script_pubkey_hex": vic_fu_spk, "value_sat": 1000000}},
     }
-    rb_dec["chain"]["names"]["id/alice-v2"] = {"history_truncated": True, "registration": b2_trunc_reg, "updates": []}
+    rb_dec["chain"]["names"].pop("id/alice-v2", None)
+    rb_dec["chain"]["names"]["id/victim-b2"] = {"history_truncated": True, "registration": b2_trunc_reg, "updates": []}
     add(
         "d23-fix02-0x13-thief-decoy-other-name-inert-admit",
         ["SL-ORIG-017"], "origin_status",
         {"chain": rb_dec["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_dec["origin_bundle"], "trusted_origin_issuer_pins": rb_dec["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS", None,
-        "D23-FIX-02 (SPEC-04 §6.1): Unconsented 0x13 carrying a 0x7100 decoy prevout for a different name ('id/decoy-other' != 'id/victim-b2') MUST remain inert (preserving B_1).",
+        "D23-FIX-02 / D24-FIX-21 (M-15 / SPEC-04 §6.1): Unconsented 0x13 carrying a 0x7100 decoy prevout for a different name ('id/decoy-other' != 'id/victim-b2') MUST remain inert (preserving B_1).",
     )
 
     # (2c) b2_tx_chk present in txs[] at h < h_13 but NOT a NAME_FIRSTUPDATE (plain P2WPKH output) -> inert!
     rb_nfu = copy.deepcopy(rb_dec)
-    rb_nfu["chain"]["txs"][b2_trunc_reg["txid"]]["outputs"]["0"]["script_pubkey_hex"] = _spk_hex(pol_vic_b2)
+    rb_nfu["chain"]["names"].pop("id/victim-b2", None)
+    rb_nfu["chain"]["txs"].pop(nn_vic_tx, None)
+    rb_nfu["chain"]["txs"][b2_trunc_reg["txid"]] = {
+        "confirmed_height": 749420, "version": 2,
+        "outputs": {"0": {"script_pubkey_hex": _spk_hex(pol_vic_b2), "value_sat": 1000000}},
+    }
     add(
         "d23-fix02-0x13-b2-tx-not-firstupdate-inert-admit",
         ["SL-ORIG-017"], "origin_status",
         {"chain": rb_nfu["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_nfu["origin_bundle"], "trusted_origin_issuer_pins": rb_nfu["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS", None,
-        "D23-FIX-02 (SPEC-04 §6.1): Unconsented 0x13 whose confirmed b2_reg tx is not a valid NAME_FIRSTUPDATE MUST remain inert without returning ORIGIN_STATUS_INCOMPLETE.",
+        "D23-FIX-02 / D24-FIX-21 (M-15 / SPEC-04 §6.1): Unconsented 0x13 whose confirmed b2_reg tx is not a valid NAME_FIRSTUPDATE MUST remain inert without returning ORIGIN_STATUS_INCOMPLETE.",
     )
 
     # =========================================================================
@@ -493,12 +530,13 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     tea6_no_anc = {
         "checkpoint_state_id": sl.checkpoint_state_id(ep6[4]["cp_env"]["payload"]),
         "checkpoint_txid": ep6[4]["cp_tx"],
+        "checkpoints_root": ep6[4]["cp_env"]["payload"]["checkpoints_root"],
         "denials_root": ep6[4]["cp_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": ep6[4]["gen_op"],
         "handover_next_policy": ep6[4]["cp_env"]["payload"]["handover_next_policy"],
         "handover_next_vout": 1,
         "issuer_name": ho6["iss_name"], "issuer_registration": ho6["iss_reg"],
-        "log_id": ep6[4]["log_id"], "predecessor_log_id": ep6[3]["log_id"],
+        "log_id": ep6[4]["log_id"], "log_root_height": ep6[0]["h"], "predecessor_log_id": ep6[3]["log_id"],
         "predecessor_terminal_denials_root": ep6[3]["cp_env"]["payload"]["denials_root"],
         "root_log_id": ep6[0]["log_id"], "seq": 1, "terminal": True,
     }
@@ -563,10 +601,12 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     tea_f07 = {
         "checkpoint_state_id": sl.checkpoint_state_id(eco_f07["cp2_env"]["payload"]),
         "checkpoint_txid": eco_f07["cp2_tx"],
+        "checkpoints_root": eco_f07["cp2_env"]["payload"]["checkpoints_root"],
         "denials_root": eco_f07["cp2_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": eco_f07["gen_op"],
         "issuer_name": eco_f07["iss_name"], "issuer_registration": eco_f07["iss_reg"],
-        "log_id": eco_f07["log_id"], "next_log_policy": eco_f07["seal_pol"],
+        "log_id": eco_f07["log_id"], "log_root_height": int(eco_f07["chain_at_cp3"]["txs"][eco_f07["cp1_tx"]]["confirmed_height"]),
+        "next_log_policy": eco_f07["seal_pol"],
         "next_log_vout": 1, "root_log_id": eco_f07["log_id"], "seq": 2, "terminal": False,
     }
     cp3_f07_p = copy.deepcopy(eco_f07["cp3_env"]["payload"])
@@ -585,10 +625,11 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     lp_pol_bad_tea = copy.deepcopy(lp_pol)
     lp_pol_bad_tea["trusted_notaries"][0]["trusted_epoch_anchor"] = {
         "checkpoint_state_id": _h32("gk-tea-csid"), "checkpoint_txid": _h32("gk-tea-tx"),
+        "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
         "denials_root": sl.smt_root({}), "genesis_seal_outpoint": {"txid": _h32("gk-tea-gen"), "vout": 0},
         "handover_next_policy": log_lp_na["seal_pol"], "handover_next_vout": 1,
         "issuer_name": log_lp_na["iss_name"], "issuer_registration": log_lp_na["iss_reg"],
-        "log_id": _h32("gk-tea-l4"), "predecessor_log_id": _h32("gk-tea-l3"),
+        "log_id": _h32("gk-tea-l4"), "log_root_height": 749900, "predecessor_log_id": _h32("gk-tea-l3"),
         "predecessor_terminal_denials_root": sl.smt_root({}),
         "root_log_id": _h32("gk-tea-l0"), "seq": 1, "terminal": True,
     }
@@ -828,7 +869,7 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     cb_brk_txid = sl.parse_raw_tx(bytes.fromhex(pr_cb_brk["tx_hex"]))["txid"]
     cb_reg = {"txid": cb_fu_txid, "vout": 0}
     cur_cb_true = {
-        "custody_broken": True, "entries_seen": 2, "height": 2, "name": "id/d23-cb",
+        "custody_broken": True, "entries_seen": 2, "h_seg": 2, "height": 2, "last_tx_index": 1, "name": "id/d23-cb",
         "owner_policy": pol_t2_b, "registration": cb_reg, "registration_height": 1,
         "tip_value_validated": False, "txid": cb_brk_txid, "vout": 0, "writer_verified": False,
     }
@@ -945,9 +986,9 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         "REFUSE", "CRED_ISSUER_CLOSED",
         "D23-FIX-07b (FORK #4 Option A / SPEC-05 §4.1): Post-custody-break 0x0b(cred) with h_c >= h_seg remains active for post-break credentials -> CRED_ISSUER_CLOSED.",
     )
-    # Post-break 0x0b(log_seal) targeting a log whose genesis was anchored BEFORE h_seg cannot freeze that pre-theft log -> ADMIT!
-    eco_ls_hs = bd11._build_log_ecosystem("d23-hs-log", role="notary", with_4_checkpoints=False)
-    ch_ls_hs = copy.deepcopy(eco_ls_hs["chain_at_cp1"])
+    # Post-break 0x0b(log_seal) targeting a log whose L0 seq==1 confirmed BEFORE h_seg cannot freeze even post-h_seg checkpoints (h_cp2 >= h_c) -> ADMIT!
+    eco_ls_hs = bd11._build_log_ecosystem("d23-hs-log", role="notary", with_4_checkpoints=True)
+    ch_ls_hs = copy.deepcopy(eco_ls_hs["chain_at_cp2"])
     k_ls_thief = _kp("d23-ls-thief")
     pol_ls_thief = {"kind": "key", "pk": k_ls_thief["comp"]}
     u_ls_prev = ch_ls_hs["names"][eco_ls_hs["iss_name"]]["updates"][-1]
@@ -963,12 +1004,16 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     }
     u_ls_0b = _name_upd(eco_ls_hs["iss_name"], pol_ls_thief, {"link": {"notary": eco_ls_hs["iss_role"]["xonly"]}}, txid=_h32("d23-ls-0b"), height=h_ls_seg + 2, prev_txid=u_ls_self["txid"], prev_pol=pol_ls_thief, opreturn_hex=sl.encode_opreturn(0x0B, sl.signing_digest(brk_ls_doc).hex(), h_c=h_ls_seg).hex())
     ch_ls_hs["names"][eco_ls_hs["iss_name"]]["updates"].extend([u_ls_brk, u_ls_self, u_ls_0b])
+    cp2_ls_hs_p = copy.deepcopy(eco_ls_hs["cp2_env"]["payload"])
+    cp2_ls_hs_p["issuer"]["owner_policy"] = pol_ls_thief
+    cp2_ls_hs_env = sl.sign_envelope(cp2_ls_hs_p, [eco_ls_hs["iss_role"]["sk"]])
+    ch_ls_hs["txs"][eco_ls_hs["cp2_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp2_ls_hs_env)).hex()
     add(
         "d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit",
         ["SL-LDGR-007", "SL-CONT-009", "SL-CONT-012"], "log_checkpoint",
-        {"chain": ch_ls_hs, "checkpoint": eco_ls_hs["cp1_env"], "checkpoint_txid": eco_ls_hs["cp1_tx"], "genesis_seal": eco_ls_hs["gen_seal"]},
+        {"chain": ch_ls_hs, "checkpoint": cp2_ls_hs_env, "checkpoint_txid": eco_ls_hs["cp2_tx"], "genesis_seal": eco_ls_hs["gen_seal"]},
         "ADMIT", None,
-        "D23-FIX-07b (FORK #4 Option A / SPEC-05 §6): Post-custody-break 0x0b(log_seal, h_c >= h_seg) MUST NOT freeze a log whose genesis/root predates h_seg.",
+        "D23-FIX-07b / D24-FIX-07 (FORK #4 Option A / SPEC-05 §6): Post-custody-break 0x0b(log_seal, h_c >= h_seg) MUST NOT freeze a log whose L0 seq==1 confirmed before h_seg (even for cp2 at h_cp2 >= h_c).",
     )
 
     # (7c) D23-FIX-07c + D23-A11 (R22-4 F-05): Bearer token reuse ban (closed, superseded, active cross-session) + idempotent extend!
@@ -1146,10 +1191,10 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         )
         add(
             f"d23-fix07e-ssrf-locator-{loc_lbl}-refuse",
-            ["SL-WIRE-007"], "raw_wire",
+            ["SL-WIRE-018"], "raw_wire",
             {"object": st_loc},
             "REFUSE", "WIRE_STRING",
-            f"D23-FIX-07e (SPEC-01 §6.4): Non-canonical/SSRF locator ({loc_lbl}) MUST refuse WIRE_STRING.",
+            f"D23-FIX-07e (SPEC-01 §7 Step 9b.2): Non-canonical/SSRF locator ({loc_lbl}) MUST refuse WIRE_STRING.",
         )
 
     # (7f) D23-FIX-07f (R22-4 F-08, F-09, F-10a, F-10b):
@@ -1159,11 +1204,12 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     h_12_f08 = int(of_f08["chain"]["txs"][tx_12_f08]["confirmed_height"])
     of_f08["chain"]["txs"][tx_12_f08].pop("block_time", None)
     of_f08["chain"].get("block_times", {}).pop(str(h_12_f08), None)
-    # Also ensure guardian_assents[0] expired well before h_12_f08 (on draft.22 missing block_time skipped freshness -> active!)
+    # D24-FIX-21 (L-17 / F-07): Keep guardian_assents[0] FRESH at tx_12_f08's block height (1795218990)
+    # so missing block_time on tx_12_f08 strictly isolates the zero_authority fail-closed rule!
     g1_rec_f08 = of_f08["origin_bundle"]["guardian_records"][0]
     of_f08["origin_bundle"]["guardian_assents"][0] = sl.sign_envelope(
         {
-            "expires_at": 1700000100, "genesis": GENESIS_MAIN, "issued_at": 1700000000, "network": "main",
+            "expires_at": 1795240000, "genesis": GENESIS_MAIN, "issued_at": 1795218000, "network": "main",
             "nonce": _h32("d23-f08-g1-exp"), "party_id": "g1", "party_name": "id/parent-a", "party_role": "guardian",
             "target_id": sl.object_id(g1_rec_f08["payload"]), "target_type": "seallink-guardian/1", "type": "seallink-assent/1",
         },
@@ -1774,10 +1820,12 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     tea_l3 = {
         "checkpoint_state_id": sl.checkpoint_state_id(log_l3b["cps"][1]["payload"]),
         "checkpoint_txid": log_l3b["cp_txs"][1],
+        "checkpoints_root": log_l3b["cps"][1]["payload"]["checkpoints_root"],
         "denials_root": log_l3b["cps"][1]["payload"]["denials_root"],
         "genesis_seal_outpoint": log_l3b["gen_op"],
         "issuer_name": log_l3b["iss_name"], "issuer_registration": log_l3b["iss_reg"],
-        "log_id": log_l3b["log_id"], "next_log_policy": log_l3b["seal_pol"],
+        "log_id": log_l3b["log_id"], "log_root_height": log_l3b["cp_hs"][0],
+        "next_log_policy": log_l3b["seal_pol"],
         "next_log_vout": 1, "root_log_id": log_l3b["log_id"], "seq": 2, "terminal": False,
     }
     inv_l3 = sl.sign_envelope(
@@ -1791,6 +1839,8 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
             "checkpoint": log_l3b["cps"][0], "checkpoint_txid": log_l3b["cp_txs"][0],
             "checkpoints_proof": log_l3b["inc_1_in_4"],
             "head_checkpoint": log_l3b["cps"][3], "head_checkpoint_txid": log_l3b["cp_txs"][3],
+            "head_consistency_proof": log_l3b["cons_2_to_4"],
+            "head_inclusion_proof": log_l3b["inc_2_in_4"],
             "smt_proof": sl.smt_prove({}, f"act:{na_l3_id}|*"),
         },
     }
@@ -1798,28 +1848,36 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     add(
         "d23-fix14-l3-invocation-executor-tea-notary-log-ctx-admit",
         ["SL-CONT-011", "SL-CONT-012"], "invocation",
-        {"actual_message_meta": {"folder": "Invoices"}, "bundle": bun_l3, "chain": log_l3b["chain"], "executor_cfg": ecfg_l3, "invocation": inv_l3, "journal": {"journal_id": _h32("d23-l3-j")}},
+        {
+            "actual_message_meta": {"folder": "Invoices"},
+            "bundle": bun_l3,
+            "chain": log_l3b["chain"],
+            "executed_resource_path": "/workspace/tests",
+            "executor_cfg": ecfg_l3,
+            "invocation": inv_l3,
+            "journal": {"journal_id": _h32("d23-l3-j")},
+            "raw_input_hex": "7b22636d64223a22707974657374222c2261726773223a5b222d71225d7d",
+        },
         "ADMIT", None,
-        "D23-FIX-14 (L-3 / RUNNERS.md §4): Invocation combining ExecutorCfg.trusted_epoch_anchor with Bundle.notary_log_ctx ADMITS cleanly.",
+        "D23-FIX-14 / D24-FIX-01 / D24-FIX-02 (L-3 / RUNNERS.md §4): Invocation combining ExecutorCfg.trusted_epoch_anchor with Bundle.notary_log_ctx (historical cp1 under TEA cp2 -> head cp4) and concrete host bindings ADMITS cleanly.",
     )
 
     # =========================================================================
     # SECTION 9: D23-FIX-20 — Portable Boundary & Refusal-Code Parity Vectors
     # =========================================================================
-    # (9a) Post-theft 0x0b(log_seal) exact boundary log_root_height == h_seg -> CRED_ISSUER_CLOSED (L3778!)
-    # AND durable log_seal closure min_log_root_height boundary (< -> ADMIT, == -> CRED_ISSUER_CLOSED) (L9700!)
-    h_ls_gen = int(eco_ls_hs["chain_at_cp1"]["txs"][eco_ls_hs["gen_op"]["txid"]]["confirmed_height"])
+    # (9a) Post-theft 0x0b(log_seal) exact boundary log_root_height == h_cp1 == h_seg -> CRED_ISSUER_CLOSED (D24-FIX-07!)
+    # AND durable log_seal closure min_log_root_height boundary (< -> ADMIT, == -> CRED_ISSUER_CLOSED)!
     ch_ls_eq = copy.deepcopy(eco_ls_hs["chain_at_cp1"])
     u_ls_eq_p = ch_ls_eq["names"][eco_ls_hs["iss_name"]]["updates"][-1]
-    u_ls_eq_brk = _name_upd(eco_ls_hs["iss_name"], pol_ls_thief, {"link": {"notary": eco_ls_hs["iss_role"]["xonly"]}}, txid=_h32("d23-lseq-brk"), height=h_ls_gen, prev_txid=u_ls_eq_p["txid"], prev_pol=eco_ls_hs["iss_pol"], sighash=[0x02])
-    u_ls_eq_self = _name_upd(eco_ls_hs["iss_name"], pol_ls_thief, {"link": {"notary": eco_ls_hs["iss_role"]["xonly"]}}, txid=_h32("d23-lseq-self"), height=h_ls_gen + 1, prev_txid=u_ls_eq_brk["txid"], prev_pol=pol_ls_thief)
+    u_ls_eq_brk = _name_upd(eco_ls_hs["iss_name"], pol_ls_thief, {"link": {"notary": eco_ls_hs["iss_role"]["xonly"]}}, txid=_h32("d23-lseq-brk"), height=h_ls_cp1, prev_txid=u_ls_eq_p["txid"], prev_pol=eco_ls_hs["iss_pol"], sighash=[0x02])
+    u_ls_eq_self = _name_upd(eco_ls_hs["iss_name"], pol_ls_thief, {"link": {"notary": eco_ls_hs["iss_role"]["xonly"]}}, txid=_h32("d23-lseq-self"), height=h_ls_cp1, prev_txid=u_ls_eq_brk["txid"], prev_pol=pol_ls_thief)
     brk_ls_eq_doc = {
-        "genesis": GENESIS_MAIN, "h_c": h_ls_gen,
+        "genesis": GENESIS_MAIN, "h_c": h_ls_cp1,
         "issuer": {"name": eco_ls_hs["iss_name"], "registration": eco_ls_hs["iss_reg"]},
         "log_id": eco_ls_hs["log_id"], "name_input": {"txid": u_ls_eq_self["txid"], "vout": 0},
         "role": "log_seal", "type": "seallink-credential-break/1",
     }
-    u_ls_eq_0b = _name_upd(eco_ls_hs["iss_name"], pol_ls_thief, {"link": {"notary": eco_ls_hs["iss_role"]["xonly"]}}, txid=_h32("d23-lseq-0b"), height=h_ls_cp1 + 2, prev_txid=u_ls_eq_self["txid"], prev_pol=pol_ls_thief, opreturn_hex=sl.encode_opreturn(0x0B, sl.signing_digest(brk_ls_eq_doc).hex(), h_c=h_ls_gen).hex())
+    u_ls_eq_0b = _name_upd(eco_ls_hs["iss_name"], pol_ls_thief, {"link": {"notary": eco_ls_hs["iss_role"]["xonly"]}}, txid=_h32("d23-lseq-0b"), height=h_ls_cp1 + 2, prev_txid=u_ls_eq_self["txid"], prev_pol=pol_ls_thief, opreturn_hex=sl.encode_opreturn(0x0B, sl.signing_digest(brk_ls_eq_doc).hex(), h_c=h_ls_cp1).hex())
     ch_ls_eq["names"][eco_ls_hs["iss_name"]]["updates"].extend([u_ls_eq_brk, u_ls_eq_self, u_ls_eq_0b])
     cp1_ls_eq_p = copy.deepcopy(eco_ls_hs["cp1_env"]["payload"])
     cp1_ls_eq_p["issuer"]["owner_policy"] = pol_ls_thief
@@ -1830,12 +1888,12 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         ["SL-LDGR-007", "SL-CONT-009", "SL-CONT-012"], "log_checkpoint",
         {"chain": ch_ls_eq, "checkpoint": cp1_ls_eq_env, "checkpoint_txid": eco_ls_hs["cp1_tx"], "genesis_seal": eco_ls_hs["gen_seal"]},
         "REFUSE", "CRED_ISSUER_CLOSED",
-        "D23-FIX-07b (FORK #4 Option A / SPEC-05 §6): Post-custody-break 0x0b(log_seal) freezes a log whose root height equals h_seg (exact == boundary).",
+        "D23-FIX-07b / D24-FIX-07 (FORK #4 Option A / SPEC-05 §6): Post-custody-break 0x0b(log_seal) freezes a log whose L0 seq==1 height (log_root_height) equals h_seg (exact == boundary).",
     )
     j_ls_cl_lt = sv.FencedJournal(_h32("d23-lscl-lt"), chain_scope=("main", GENESIS_MAIN))
-    j_ls_cl_lt.record_closure({"cutoff_height": h_ls_gen, "log_id": eco_ls_hs["log_id"], "min_log_root_height": h_ls_gen + 1, "name": eco_ls_hs["iss_name"], "registration": eco_ls_hs["iss_reg"], "subject_kind": "log_seal"}, "CRED_ISSUER_CLOSED", observed_at=now0, observed_height=h_ls_cp1 + 2)
+    j_ls_cl_lt.record_closure({"cutoff_height": h_ls_cp1, "log_id": eco_ls_hs["log_id"], "min_log_root_height": h_ls_cp1 + 1, "name": eco_ls_hs["iss_name"], "registration": eco_ls_hs["iss_reg"], "subject_kind": "log_seal"}, "CRED_ISSUER_CLOSED", observed_at=now0, observed_height=h_ls_cp1 + 2)
     j_ls_cl_eq = sv.FencedJournal(_h32("d23-lscl-eq"), chain_scope=("main", GENESIS_MAIN))
-    j_ls_cl_eq.record_closure({"cutoff_height": h_ls_gen, "log_id": eco_ls_hs["log_id"], "min_log_root_height": h_ls_gen, "name": eco_ls_hs["iss_name"], "registration": eco_ls_hs["iss_reg"], "subject_kind": "log_seal"}, "CRED_ISSUER_CLOSED", observed_at=now0, observed_height=h_ls_cp1 + 2)
+    j_ls_cl_eq.record_closure({"cutoff_height": h_ls_cp1, "log_id": eco_ls_hs["log_id"], "min_log_root_height": h_ls_cp1, "name": eco_ls_hs["iss_name"], "registration": eco_ls_hs["iss_reg"], "subject_kind": "log_seal"}, "CRED_ISSUER_CLOSED", observed_at=now0, observed_height=h_ls_cp1 + 2)
     add(
         "d23-fix07b-durable-log-seal-min-root-height-below-admit",
         ["SL-CONT-009", "SL-CONT-012"], "log_checkpoint",
@@ -1896,12 +1954,13 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         "ancestor_log_ids": [ep6[0]["log_id"]],
         "checkpoint_state_id": sl.checkpoint_state_id(ep6[1]["cp_env"]["payload"]),
         "checkpoint_txid": ep6[1]["cp_tx"],
+        "checkpoints_root": _h32("d23-ep1-cpr4096"),
         "denials_root": ep6[1]["cp_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": ep6[1]["gen_op"],
         "handover_next_policy": ep6[1]["cp_env"]["payload"]["handover_next_policy"],
         "handover_next_vout": 1,
         "issuer_name": ho6["iss_name"], "issuer_registration": ho6["iss_reg"],
-        "log_id": ep6[1]["log_id"], "predecessor_log_id": ep6[0]["log_id"],
+        "log_id": ep6[1]["log_id"], "log_root_height": ep6[0]["h"], "predecessor_log_id": ep6[0]["log_id"],
         "predecessor_terminal_denials_root": ep6[0]["cp_env"]["payload"]["denials_root"],
         "root_log_id": ep6[0]["log_id"], "seq": 4096, "terminal": True,
     }
@@ -1987,9 +2046,11 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     # (2) Fraud with valid TEA for an unrelated log -> CHAIN_FRAME_INVALID (L11582!)
     tea_unrel_ls = {
         "checkpoint_state_id": sl.checkpoint_state_id(eco_ls_hs["cp1_env"]["payload"]),
-        "checkpoint_txid": eco_ls_hs["cp1_tx"], "denials_root": eco_ls_hs["cp1_env"]["payload"]["denials_root"],
+        "checkpoint_txid": eco_ls_hs["cp1_tx"], "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
+        "denials_root": eco_ls_hs["cp1_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": eco_ls_hs["gen_op"], "issuer_name": eco_ls_hs["iss_name"],
         "issuer_registration": eco_ls_hs["iss_reg"], "log_id": eco_ls_hs["log_id"],
+        "log_root_height": h_ls_cp1,
         "next_log_policy": eco_ls_hs["seal_pol"], "next_log_vout": 1,
         "root_log_id": eco_ls_hs["log_id"], "seq": 1, "terminal": False,
     }
@@ -2082,27 +2143,35 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         module="bearer-sessions",
     )
 
-    # (9h) D23-FIX-02 0x13 exact h == h_13 boundaries: decoy 0x7100 prevout at h_13 (L6950!) & T_offer at h_13 (L7080!)
+    # (9h) D23-FIX-02 / D24-FIX-21 (M-15): Physically valid decoy 0x7100 NAME_FIRSTUPDATE prevout at exact h == h_13!
     ch_sc_eq = copy.deepcopy(rb_sc["chain"])
+    ch_sc_eq["txs"][b1_sc_prev["txid"]]["outputs"].pop("1", None)
+    tx_sc_eq_nn = _h32("d23-sceq-nn")
     tx_sc_eq_prev = _h32("d23-sceq-prev")
+    nn_eq_spk = sl.encode_name_output("NAME_NEW", bytes.fromhex(_spk_hex(pol_sc_chg)), hash20=sl.hash160(b"\x09" * 20 + b"id/other-eq")).hex()
+    fu_eq_spk = sl.encode_name_output("NAME_FIRSTUPDATE", bytes.fromhex(_spk_hex(pol_sc_chg)), name=b"id/other-eq", rand=b"\x09" * 20, value=b"{}").hex()
+    ch_sc_eq["txs"][tx_sc_eq_nn] = {
+        "confirmed_height": 749488, "version": 0x7100,
+        "outputs": {"0": {"script_pubkey_hex": nn_eq_spk, "spent_by_txid": tx_sc_eq_prev, "value_sat": 1000000}},
+    }
     ch_sc_eq["txs"][tx_sc_eq_prev] = {
         "confirmed_height": 749500, "version": 0x7100,
+        "inputs": [{**rm.make_policy_input(tx_sc_eq_nn, 0, pol_sc_chg), "prevout_script_pubkey_hex": nn_eq_spk}],
         "outputs": {
-            "0": {"script_pubkey_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(pol_sc_chg)), name=b"id/other-eq", value=b"{}").hex(), "value_sat": 1000000},
+            "0": {"script_pubkey_hex": fu_eq_spk, "value_sat": 1000000},
             "1": {"script_pubkey_hex": _spk_hex(pol_sc_chg), "value_sat": 10000, "spent_by_txid": t13_sc},
         },
     }
     ch_sc_eq["txs"][t13_sc]["inputs"] = [
-        rm.make_policy_input(b1_sc_prev["txid"], 0, rb_sc["_b1_pol"]),
+        rm.make_policy_input(b1_sc_prev["txid"], 0, b1_sc_pol),
         rm.make_policy_input(tx_sc_eq_prev, 1, pol_sc_chg),
     ]
-    ch_sc_eq["txs"].pop(tx_sc_prev, None)
     add(
         "d23-fix02-0x13-decoy-prevout-exact-h13-inert-admit",
         ["SL-ORIG-017"], "origin_status",
         {"chain": ch_sc_eq, "expect_active_name": "id/alice-v1", "origin_bundle": rb_sc["origin_bundle"], "trusted_origin_issuer_pins": rb_sc["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS", None,
-        "D23-FIX-02 (SPEC-04 §6.1): Unconsented 0x13 whose 0x7100 non-B_1 prevout is confirmed at exact h == h_13 is strictly inert (B_1 preserved).",
+        "D23-FIX-02 / D24-FIX-21 (M-15 / SPEC-04 §6.1): Unconsented 0x13 whose 0x7100 non-B_1 prevout is confirmed at exact h == h_13 is strictly inert (B_1 preserved).",
     )
     rb_off_eq = bd11._build_autonomous_origin_rebind_fixture("d23-0x13-offeq", h_offer=749500, h_13=749500, h_act=None, tip_h=749700)
     add(

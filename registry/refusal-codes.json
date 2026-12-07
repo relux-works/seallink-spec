@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Authoritative Refusal Code Registry. No normative document may emit a refusal code absent from this file. Verifiers report the FIRST failing code in each pipeline's deterministic check order.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.23",
+  "version": "1.0.0-draft.24",
   "codes": [
     {"code": "WIRE_SIZE", "category": "wire", "owning_spec": "SPEC-01", "creates_closure": false, "retryable": false, "description": "Document exceeds type max_bytes or nesting depth > 16."},
     {"code": "WIRE_JSON", "category": "wire", "owning_spec": "SPEC-01", "creates_closure": false, "retryable": false, "description": "Invalid UTF-8, BOM present, trailing bytes, or malformed RFC 8259 JSON object."},
@@ -34,7 +34,7 @@
     {"code": "NAME_NOT_FOUND", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": true, "description": "Name does not exist or has no confirmed output on active chain."},
     {"code": "NAME_EXPIRED", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": false, "description": "Name output has reached or passed expiry height (h + D)."},
     {"code": "NAME_OWNER_MISMATCH", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": false, "description": "Name UTXO ScriptPolicy does not match pinned owner policy or transferred away."},
-    {"code": "NAME_WRITER_UNVERIFIED", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": false, "description": "Current name value was not authored by pinned ScriptPolicy with SIGHASH_ALL on all required signatures."},
+    {"code": "NAME_WRITER_UNVERIFIED", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": false, "description": "Current name value was not authored by pinned ScriptPolicy with SIGHASH_ALL on all required signatures, or require_custody_chain failed due to custody_broken == true."},
     {"code": "NAME_HISTORY_UNAVAILABLE", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": true, "description": "Name transaction history walk exceeded the fixed protocol entry bound (> 16384 confirmed updates <= at_height) or node could not supply history."},
     {"code": "NAME_VALUE_INVALID", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": false, "description": "Name value exceeds 520 bytes, violates strict link / m member grammar, or violates SL-IDEN-003 key/pin disjointness."},
     {"code": "NAME_ROLE_CHANGED", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": true, "retryable": false, "description": "Owner-signed change or removal of the bound role key or role-policy pin in name history (durable closure for active grants)."},
@@ -47,7 +47,7 @@
     {"code": "DEVICE_UNAUTHORIZED", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": false, "description": "Device key not proven in manifest-pinned sets.devices salted Merkle tree, level ceiling insufficient, or presented to a foreign verifier."},
 
     {"code": "ORIGIN_UNVERIFIED", "category": "origin", "owning_spec": "SPEC-04", "creates_closure": false, "retryable": false, "description": "Origin certificate missing, untrusted issuer policy, class mismatch, mismatched majority_commitment opening, or invalid anchor."},
-    {"code": "ORIGIN_BINDING_INVALID", "category": "origin", "owning_spec": "SPEC-04", "creates_closure": false, "retryable": false, "description": "Single-use name binding seal missing, out of height order, or registration already bound."},
+    {"code": "ORIGIN_BINDING_INVALID", "category": "origin", "owning_spec": "SPEC-04", "creates_closure": false, "retryable": false, "description": "Single-use name binding seal missing, out of height order, registration already bound, conflicting owner-authored alien link.origin on a bound registration, or active bound registration's latest confirmed update is not owner-authored."},
     {"code": "ORIGIN_STATUS_INCOMPLETE", "category": "origin", "owning_spec": "SPEC-04", "creates_closure": false, "retryable": true, "description": "Origin status_seal, roster_seal, or confirmed 0x0c recovery_seal was spent on chain (or spine walk reached depth limit / majority_commitment opening withheld) without presenting the matching committed record."},
     {"code": "WARD_AUTONOMOUS_FORBIDDEN", "category": "origin", "owning_spec": "SPEC-04", "creates_closure": false, "retryable": false, "description": "Subject has ward status; autonomous signature without satisfying guardian quorum is forbidden."},
     {"code": "GUARDIAN_INACTIVE", "category": "origin", "owning_spec": "SPEC-04", "creates_closure": false, "retryable": false, "description": "Guardianship slot is vacant, pending delay, vetoed, contested/burned, halted, expired, or closed. (When triggered by a witnessed spend of an active slot seal, the slot seal spend itself records a durable guardian_slot closure.)"},

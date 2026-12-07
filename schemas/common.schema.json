@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/common.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/common.schema.json",
   "title": "SealLink v1.0 Shared Wire Primitives",
   "description": "Shared wire primitives for SealLink v1.0. Any Step 8 Draft 2020-12 JSON Schema validation failure maps unconditionally to WIRE_MEMBER; Step 9a gates optional module webauthn-fido2 (ACTION_UNSUPPORTED); Step 9b executes fixed deterministic semantic passes in order WIRE_INTEGER -> WIRE_STRING -> WIRE_KEY -> WIRE_SIGNATURE -> WIRE_CONSTRAINT -> CHAIN_SCRIPT_UNSUPPORTED (SPEC-01 §7). Regular expressions follow portable RE2 / ECMA-262 / Rust regex semantics without lookaround.",
   "$defs": {
@@ -627,8 +627,14 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["pk", "sig"],
+      "description": "Device signature entry whose pk is typed by enclosing DeviceSignatureSet.policy.alg (validated for curve membership and key encoding in SPEC-01 §7 Step 9b.3 -> WIRE_KEY strictly before Step 9b.4 signature verification).",
       "properties": {
-        "pk": { "type": "string", "pattern": "^([0-9a-f]{64}|0[23][0-9a-f]{64})$", "not": { "pattern": "\n" } },
+        "pk": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64}|0[23][0-9a-f]{64})$",
+          "not": { "pattern": "\n" },
+          "description": "Typed public key matching enclosing DeviceSignatureSet.policy.alg (64-hex for bip340/ed25519/ssh-ed25519/fido2-eddsa; 66-hex compressed SEC1 for p256/fido2-es256); validated in Step 9b.3 -> WIRE_KEY."
+        },
         "sig": { "$ref": "#/$defs/Sig128" },
         "authenticator_data_hex": {
           "type": "string",
@@ -931,6 +937,15 @@
         }
       }
     },
+    "ClaimValue": {
+      "oneOf": [
+        { "type": "string", "maxLength": 4096, "not": { "pattern": "\n" } },
+        { "type": "boolean" },
+        { "$ref": "#/$defs/Uint53" },
+        { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ClaimValue" } },
+        { "type": "object", "maxProperties": 64, "additionalProperties": { "$ref": "#/$defs/ClaimValue" } }
+      ]
+    },
     "ClaimObject": {
       "type": "object",
       "additionalProperties": false,
@@ -944,15 +959,7 @@
           "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
           "not": { "pattern": "\n" }
         },
-        "value": {
-          "oneOf": [
-            { "type": "string", "maxLength": 4096, "not": { "pattern": "\n" } },
-            { "type": "boolean" },
-            { "$ref": "#/$defs/Uint53" },
-            { "type": "array", "maxItems": 64, "items": { "not": { "type": "null" } } },
-            { "type": "object", "maxProperties": 64, "additionalProperties": { "not": { "type": "null" } } }
-          ]
-        }
+        "value": { "$ref": "#/$defs/ClaimValue" }
       }
     }
   }

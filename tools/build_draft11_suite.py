@@ -1712,7 +1712,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                         "confirmed_height": 749990,
                         "cumulative_entries_count": nlog["cp2_env"]["payload"]["cumulative_entries_count"],
                         "denials_root": nlog["cp2_env"]["payload"]["denials_root"],
-                        "log_id": nlog["log_id"], "max_seq": 2,
+                        "log_id": nlog["log_id"], "log_root_height": 749200, "max_seq": 2,
                         "next_log_outpoint": {"txid": nlog["cp2_tx"], "vout": 1},
                         "next_log_policy": nlog["seal_pol"],
                         "role": "notary", "terminal": False,
@@ -2634,7 +2634,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "name": pg_aux_ok["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_ok["registration"], "registration_height": 2014, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "name": pg_aux_ok["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_ok["registration"], "registration_height": 2014, "h_seg": 2014, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": pg_aux_ok,
             "pinned_network": "regtest",
@@ -2655,7 +2655,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "name": pg_aux_bad["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_bad["registration"], "registration_height": 2014, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "name": pg_aux_bad["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_bad["registration"], "registration_height": 2014, "h_seg": 2014, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": pg_aux_bad,
             "pinned_network": "regtest",
@@ -3940,7 +3940,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 "cumulative_entries_count": nlog["cp2_env"]["payload"]["cumulative_entries_count"],
                 "denials_root": nlog["cp2_env"]["payload"]["denials_root"],
                 "issuer_name": nlog["iss_name"], "issuer_registration": nlog["iss_reg"],
-                "log_id": nlog["log_id"], "max_seq": 2,
+                "log_id": nlog["log_id"], "log_root_height": 749200, "max_seq": 2,
                 "next_log_outpoint": {"txid": nlog["cp2_tx"], "vout": 1},
                 "next_log_policy": nlog["seal_pol"],
                 "role": "notary", "terminal": False,
@@ -4125,7 +4125,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                         "cumulative_entries_count": ms_cp1_p["cumulative_entries_count"],
                         "denials_root": sl.SMT_EMPTY_ROOT,
                         "issuer_name": "id/d12-ms-notary", "issuer_registration": ms_reg,
-                        "log_id": ms_lid, "max_seq": 1,
+                        "log_id": ms_lid, "log_root_height": 749990, "max_seq": 1,
                         "next_log_outpoint": {"txid": ms_cp1_tx, "vout": 1}, "next_log_policy": nlog["seal_pol"],
                         "role": "notary", "terminal": False,
                     },
@@ -4359,12 +4359,12 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "tip_value_validated": True, "txid": p0_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 1, "tip_value_validated": True, "txid": p0_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": _mk_page(
                 "id/spv-chained", [spv_pair_upds[1]], limit=1, registration=spv_pair_reg,
                 cursor_height=750010, cursor_txid=p0_txid, cursor_vout=0, cursor_owner_policy=spv_p2wpkh,
-                next_cursor={"custody_broken": False, "entries_seen": 2, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "tip_value_validated": True, "txid": p1_txid, "vout": 0, "writer_verified": True}, has_more=True,
+                next_cursor={"custody_broken": False, "entries_seen": 2, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 2, "tip_value_validated": True, "txid": p1_txid, "vout": 0, "writer_verified": True}, has_more=True,
             ),
             "pinned_network": "regtest",
             "trusted_checkpoint": p1_tc,
@@ -4567,6 +4567,12 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     rb_nonsha = _build_autonomous_origin_rebind_fixture("d12-nonsha", recovery_mode="none", h_act=None)
     ns_u_last = rb_nonsha["chain"]["names"]["id/alice-v1"]["updates"][-1]
     ns_u_last["prev_input"]["sighash_bytes"] = [0x81]  # SIGHASH_ANYONECANPAY -> inert!
+    # D24-FIX-15 (H-5 / D-01): Synchronize materialized tx witness sighash byte with prev_input.sighash_bytes!
+    for _ns_inp in rb_nonsha["chain"]["txs"][ns_u_last["txid"]].get("inputs", []):
+        if _ns_inp.get("prev_txid") == ns_u_last["prev_input"]["txid"] and _ns_inp.get("prev_vout") == ns_u_last["prev_input"]["vout"]:
+            _ns_w = _ns_inp.get("witness")
+            if isinstance(_ns_w, list) and _ns_w and isinstance(_ns_w[0], str) and len(_ns_w[0]) >= 2:
+                _ns_w[0] = _ns_w[0][:-2] + "81"
     # Follow up with clean SIGHASH_ALL self-update on B_1 so B_1 remains writer-verified while 0x13 stays inert!
     rb_nonsha["chain"]["names"]["id/alice-v1"]["updates"].append({
         "block_time": 1795210600,
@@ -5153,7 +5159,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 "cumulative_entries_count": nlog["cp4_env"]["payload"]["cumulative_entries_count"],
                 "denials_root": nlog["cp4_env"]["payload"]["denials_root"],
                 "issuer_name": nlog["iss_name"], "issuer_registration": nlog["iss_reg"],
-                "log_id": nlog["log_id"], "max_seq": 4, "role": "notary", "terminal": True,
+                "log_id": nlog["log_id"], "log_root_height": 749200, "max_seq": 4, "role": "notary", "terminal": True,
             },
             "kind": "log-head",
         }],
@@ -5443,7 +5449,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [False, True],
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": "id/spv-rot", "owner_policy": spv_p2wpkh, "registration": {"txid": rot1_prev_txid, "vout": 0}, "registration_height": 750009, "tip_value_validated": True, "txid": rot1_prev_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": "id/spv-rot", "owner_policy": spv_p2wpkh, "registration": {"txid": rot1_prev_txid, "vout": 0}, "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": rot1_prev_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh_2,
             "page": _mk_page(
                 "id/spv-rot",
@@ -5471,7 +5477,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expected_owner_policy": spv_p2wpkh,
-            "page": _mk_page("id/spv-notary", [proof_low], next_cursor={"custody_broken": False, "entries_seen": 1, "height": 750010, "name": "id/spv-notary", "owner_policy": spv_p2wpkh, "registration": {"txid": sl.parse_raw_tx(bytes.fromhex(proof_low["tx_hex"]))["txid"], "vout": 0}, "registration_height": 750010, "tip_value_validated": True, "txid": _h32("wrong-nc-tx"), "vout": 0, "writer_verified": False}, has_more=True),
+            "page": _mk_page("id/spv-notary", [proof_low], next_cursor={"custody_broken": False, "entries_seen": 1, "height": 750010, "name": "id/spv-notary", "owner_policy": spv_p2wpkh, "registration": {"txid": sl.parse_raw_tx(bytes.fromhex(proof_low["tx_hex"]))["txid"], "vout": 0}, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("wrong-nc-tx"), "vout": 0, "writer_verified": False}, has_more=True),
             "pinned_network": "regtest",
         },
         "REFUSE",

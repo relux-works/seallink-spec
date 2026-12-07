@@ -598,7 +598,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
                 "cumulative_entries_count": eco_rbf["cp2_env"]["payload"]["cumulative_entries_count"],
                 "denials_root": sl.SMT_EMPTY_ROOT,
                 "issuer_name": eco_rbf["iss_name"], "issuer_registration": eco_rbf["iss_reg"],
-                "log_id": eco_rbf["log_id"], "max_seq": 2,
+                "log_id": eco_rbf["log_id"], "log_root_height": 749200, "max_seq": 2,
                 "next_log_outpoint": {"txid": eco_rbf["cp2_tx"], "vout": 1},
                 "next_log_policy": eco_rbf["seal_pol"],
                 "role": "notary", "terminal": False,
@@ -818,15 +818,14 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "nbits_hex": "1c007fff",
         "recent_11_times": [1303000001],
     }
-    gen_main_cur = {"custody_broken": False, "entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("d16-spv-main-cur"), "vout": 0, "writer_verified": True}
+    gen_main_cur = {"custody_broken": False, "entries_seen": 1, "h_seg": 0, "height": 0, "last_tx_index": 1, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("d16-spv-main-cur"), "vout": 0, "writer_verified": True}
     spv_page_main = {
         "cursor_height": 0,
         "cursor_owner_policy": fx0["_alice_owner_pol"],
         "cursor_txid": gen_main_cur["txid"],
         "cursor_vout": 0,
-        "genesis": GENESIS_MAIN, "has_more": True, "headers": [{"header_hex": spv_hdr_main.hex(), "height": 0}],
+        "genesis": GENESIS_MAIN, "has_more": False, "headers": [{"header_hex": spv_hdr_main.hex(), "height": 0}],
         "limit": 1, "name": "id/spv-main", "network": "main",
-        "next_cursor": gen_main_cur,
         "next_header_checkpoint": gen_main_ckpt,
         "registration": fx0["_alice_reg"],
         "type": "seallink-tier2-name-history/1", "updates": [],
@@ -835,10 +834,10 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-b09-tier2-mainnet-height0-exact-work-admit",
         ["SL-ARTF-006"],
         "tier2_name_history",
-        {"current_time": 1303001000, "expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
+        {"current_time": 1303001000, "expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": 0, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
         "ADMIT",
         None,
-        "draft.16 (B-09): Mainnet Tier-2 SPV at real height==0 genesis with trusted_checkpoint, current_time, and exact minimum_chainwork admits.",
+        "draft.16 (B-09 / D24-FIX-10 NEW-S2-02): Mainnet Tier-2 SPV terminal continuation page at real height==0 genesis with trusted_checkpoint, current_time, and 0 newly connected headers admits when minimum_chainwork == 0.",
         module="artifact-notarization",
     )
     add(
@@ -855,17 +854,17 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-b09-tier2-mainnet-height0-insufficient-work-refuse",
         ["SL-ARTF-006"],
         "tier2_name_history",
-        {"current_time": 1303001000, "expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work + 1, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
+        {"current_time": 1303001000, "expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": 1, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
         "REFUSE",
         "TICKET_PROOF_INVALID",
-        "draft.16 (B-09): Mainnet Tier-2 SPV with total_chainwork < minimum_chainwork MUST refuse TICKET_PROOF_INVALID.",
+        "draft.16 (B-09 / D24-FIX-10 NEW-S2-02): Mainnet Tier-2 SPV with 0 newly connected headers MUST NOT double-count headers[0] chainwork and MUST refuse TICKET_PROOF_INVALID when minimum_chainwork == 1.",
         module="artifact-notarization",
     )
     add(
         "d16-b09-tier2-mainnet-missing-current-time-refuse",
         ["SL-ARTF-006"],
         "tier2_name_history",
-        {"expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
+        {"expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": 0, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
         "REFUSE",
         "TICKET_PROOF_INVALID",
         "draft.16 (B-09): Mainnet Tier-2 SPV omitting current_time MUST refuse TICKET_PROOF_INVALID (cannot verify header timestamp <= now + 7200).",
@@ -1470,7 +1469,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
             "discloses_data": False,
             "external_mutation": True, "quota_consuming": True, "require_seal": True,
             "requires_contract": False, "risk_class": 1, "target_authority": "none",
-            "target_regex": r"^blob:id/[a-z0-9-]+:[a-z0-9-]+$",
+            "target_pattern": r"^blob:id/[a-z0-9-]+:[a-z0-9-]+$",
         }
     }
     fx_qbad["invocation"] = sl.sign_envelope({
@@ -1612,7 +1611,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-mut-wire-tier2-next-cursor-branch-refuse",
         ["SL-ARTF-005"],
         "raw_wire",
-        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"custody_broken": False, "entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("nc-tx"), "vout": 0, "writer_verified": True}, "updates": []}},
+        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"custody_broken": False, "entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "h_seg": 0, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("nc-tx"), "vout": 0, "writer_verified": True}, "updates": []}},
         "REFUSE",
         "CHAIN_SCRIPT_UNSUPPORTED",
         "draft.16: Tier2NameHistoryPage with branch next_cursor.owner_policy MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",

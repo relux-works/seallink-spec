@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/log.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/log.schema.json",
   "title": "SealLink v1.0 Release Records, Transparency/Denial Logs (0x14), Fixed-Depth-256 SMT & 3-Mode Fraud Proofs",
   "$defs": {
     "ArtifactIdentity": {
@@ -145,7 +145,15 @@
             "network": { "$ref": "common.schema.json#/$defs/Network" },
             "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
             "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
-            "product_id": { "type": "string", "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+(/[a-z0-9._-]+)*$", "maxLength": 128, "not": { "pattern": "\n" } },
+            "product_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+(/[a-z0-9._-]+)*$",
+              "maxLength": 128,
+              "allOf": [
+                { "not": { "pattern": "\n" } },
+                { "not": { "pattern": "(^|/)\\.{1,2}(/|$)" } }
+              ]
+            },
             "version_str": { "type": "string", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
             "release_seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
             "artifact_identity": { "$ref": "#/$defs/ArtifactIdentity" },
@@ -346,9 +354,10 @@
       "required": [
         "log_id", "root_log_id", "seq", "terminal",
         "issuer_name", "issuer_registration", "genesis_seal_outpoint",
-        "checkpoint_state_id", "checkpoint_txid", "denials_root"
+        "checkpoint_state_id", "checkpoint_txid", "denials_root",
+        "checkpoints_root", "log_root_height"
       ],
-      "description": "Strictly policy-pinned (NEVER accepted from untrusted presenter log_ctx) verified 0x14 epoch boundary checkpoint stopping cold/warm traversal and counting handover hops (<= 64) and UTXO steps (<= 16384) strictly upward from the pinned epoch (SPEC-05 §6, D20-DEC-2).",
+      "description": "Strictly policy-pinned (NEVER accepted from untrusted presenter log_ctx) verified 0x14 epoch boundary checkpoint stopping cold/warm head/handover traversal and counting handover hops (<= 64) and UTXO steps (<= 16384) strictly upward from the pinned epoch (SPEC-05 §6, D20-DEC-2, D24-FIX-02, D24-FIX-07).",
       "properties": {
         "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
         "root_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
@@ -360,6 +369,11 @@
         "checkpoint_state_id": { "$ref": "common.schema.json#/$defs/Hex64" },
         "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "checkpoints_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "log_root_height": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53",
+          "description": "Confirmed block height h_cp1 of the root log L_0's seq == 1 0x14 checkpoint transaction (SPEC-05 §4.1/§6, D24-FIX-07)."
+        },
         "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
         "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
         "ancestor_log_ids": {

@@ -21,7 +21,7 @@ import seallink_ref as sl
 import seallink_verifier as sv
 
 ROOT = Path(os.environ.get("SEALLINK_ROOT", str(Path(__file__).resolve().parent.parent))).resolve()
-VERSION = "1.0.0-draft.23"
+VERSION = "1.0.0-draft.24"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 
 
@@ -1120,6 +1120,11 @@ def normalize_chain_fixture(
                                 "script_sig_hex": "",
                                 "witness": pi_wit,
                             }
+                            if pi_spk:
+                                new_pi_inp["prevout_script_pubkey_hex"] = pi_spk
+                        elif isinstance(sh_list, list) and len(sh_list) == 0 and isinstance(pi_pol, dict) and pi_pol.get("kind") == "unsupported_script":
+                            # D24-FIX-15 (H-5 / D-01): Non-SegWit unsupported/empty trailing script carries empty witness (matching sighash_bytes=[]).
+                            new_pi_inp = {"prev_txid": pi_tid, "prev_vout": pi_v, "script_sig_hex": "", "witness": []}
                             if pi_spk:
                                 new_pi_inp["prevout_script_pubkey_hex"] = pi_spk
                         else:

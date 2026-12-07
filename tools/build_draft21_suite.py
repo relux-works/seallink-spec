@@ -310,6 +310,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "issuer_name": eco_c["iss_name"],
         "issuer_registration": eco_c["iss_reg"],
         "log_id": eco_c["log_id"],
+        "log_root_height": int(ch_c4["txs"][eco_c["cp1_tx"]]["confirmed_height"]),
         "max_seq": 2,
         "next_log_outpoint": {"txid": eco_c["cp2_tx"], "vout": 1},
         "next_log_policy": eco_c["seal_pol"],
@@ -576,6 +577,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     tea_l1_mh = {
         "checkpoint_state_id": sl.checkpoint_state_id(ho3["l1_cp1_env"]["payload"]),
         "checkpoint_txid": ho3["l1_cp1_tx"],
+        "checkpoints_root": ho3["l1_cp1_env"]["payload"]["checkpoints_root"],
         "denials_root": ho3["l1_cp1_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": ho3["l1_cp1_env"]["payload"]["genesis_seal_outpoint"],
         "handover_next_policy": ho3["eco0"]["seal_pol"],
@@ -583,6 +585,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "issuer_name": ho3["eco0"]["iss_name"],
         "issuer_registration": ho3["eco0"]["iss_reg"],
         "log_id": ho3["l1_lid"],
+        "log_root_height": int(ch_mh["txs"][ho3["eco0"]["cp1_tx"]]["confirmed_height"]),
         "predecessor_log_id": ho3["eco0"]["log_id"],
         "predecessor_terminal_denials_root": ho3["l1_cp1_env"]["payload"]["predecessor_terminal_denials_root"],
         "root_log_id": ho3["eco0"]["log_id"],
@@ -625,11 +628,13 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     tea_skip = {
         "checkpoint_state_id": _h32("d21-tea-skip-sid"),
         "checkpoint_txid": _h32("d21-tea-skip-tx"),
+        "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
         "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis_seal_outpoint": eco_m4["gen_op"],
         "issuer_name": eco_m4["iss_name"],
         "issuer_registration": eco_m4["iss_reg"],
         "log_id": eco_m4["log_id"],
+        "log_root_height": int(eco_m4["chain_at_cp2"]["txs"][eco_m4["cp1_tx"]]["confirmed_height"]),
         "next_log_policy": eco_m4["seal_pol"],
         "next_log_vout": 1,
         "root_log_id": eco_m4["log_id"],
@@ -797,11 +802,13 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     tea_4095 = {
         "checkpoint_state_id": cp4095_sid,
         "checkpoint_txid": eco_4096["cp2_tx"],
+        "checkpoints_root": cp4095_p["checkpoints_root"],
         "denials_root": cp4095_p["denials_root"],
         "genesis_seal_outpoint": eco_4096["gen_op"],
         "issuer_name": eco_4096["iss_name"],
         "issuer_registration": eco_4096["iss_reg"],
         "log_id": eco_4096["log_id"],
+        "log_root_height": int(ch_4096["txs"][eco_4096["cp1_tx"]]["confirmed_height"]),
         "next_log_policy": eco_4096["seal_pol"],
         "next_log_vout": 1,
         "root_log_id": eco_4096["log_id"],
@@ -956,7 +963,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     bad_tip_reg = {"txid": bad_tip_txid, "vout": 0}
     nc_spoof = {
         "custody_broken": False, "entries_seen": 1, "height": 1, "name": "id/d21-tvv", "owner_policy": t2_pol,
-        "registration": bad_tip_reg, "registration_height": 1,
+        "registration": bad_tip_reg, "registration_height": 1, "h_seg": 1, "last_tx_index": 1,
         "tip_value_validated": True,  # SPOOFED! Tip value is invalid schema '{"link":"bad"}' -> computed tip_value_validated is False!
         "txid": bad_tip_txid, "vout": 0, "writer_verified": True,
     }
@@ -1421,9 +1428,10 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     mig_ab_stale, exp_ab_stale = _mk_mig_docs(src_a_pin, src_a_rcpt, src_b_pin, 10, "ab-stale")  # SAME source_name id/host-a, pos=10 <= 10!
     j_mig_seed = sv.FencedJournal(_h32("d21-mig-seed"), chain_scope=("main", GENESIS_MAIN))
     j_mig_seed.append("migration-applied", {
-        "holder_name": "id/alice", "inventory_sha256": mig_ab["payload"]["inventory_sha256"], "label": "work",
+        "holder_name": "id/alice", "holder_registration": fx_mig["_alice_reg"],
+        "inventory_sha256": mig_ab["payload"]["inventory_sha256"], "label": "work",
         "migration_id": mig_ab["payload"]["migration_id"], "recorded_at": now0 - 100, "service_type": "mail",
-        "source_journal_pos": 10, "source_name": "id/host-a",
+        "source_journal_pos": 10, "source_name": "id/host-a", "source_registration": src_a_pin["registration"],
     })
     j_mig_init = [{"kind": e["kind"], "body": e["body"]} for e in j_mig_seed.entries]
     add(
@@ -2081,7 +2089,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "log_checkpoint",
         {
             "chain": ch_frz_rb, "checkpoint": eco_c["cp1_env"], "checkpoint_txid": eco_c["cp1_tx"],
-            "is_head": False,
+            "is_head": True,
             "journal": {"chain_scope": ["main", GENESIS_MAIN], "journal_id": _h32("d21-frz-rb-j"), "log_heads": {eco_c["log_id"]: lh_cp2_frz}},
         },
         "ADMIT", None,
@@ -2484,6 +2492,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "genesis": GENESIS_MAIN, "issuer": src_b_pin, "network": "main",
         "not_after": now0 + 600, "not_before": now0 - 60, "seq": 1, "statement_kind": "migration-accept",
         "subject": {
+            "fencing_statement_id": sl.object_id(fence_p_ok),
             "holder": mig_holder_pin, "inventory_sha256": mig_act_env["payload"]["inventory_sha256"],
             "migration_id": mid_act, "source_executor": src_a_pin,
         },
@@ -2795,6 +2804,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE",
         "D21-FIX-28: B_1 update missing active-chain blocks[block_hash] MUST refuse ORIGIN_STATUS_INCOMPLETE before B_1 op check.",
         normalize_chain=False,
+        allow_malformed_chain=True,
     )
     # (7) B1 with non-schema JCS at u[0] AND second update at exact h == h_bind -> ADMIT (kills L5771 <= -> < and L5773 > -> >=!)
     ch_txb_hbeq = copy.deepcopy(ch_txb)
@@ -2862,7 +2872,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     }
     cur_p1_ok = {
         "custody_broken": False, "entries_seen": 1, "height": 1, "name": "id/d21-m7", "owner_policy": t2_pol,
-        "registration": sw_reg, "registration_height": 1, "tip_value_validated": True,
+        "registration": sw_reg, "registration_height": 1, "h_seg": 1, "last_tx_index": 1, "tip_value_validated": True,
         "txid": sw_txid, "vout": 0, "writer_verified": True,
     }
     pg_sw_p1_ok = {
@@ -3025,9 +3035,12 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     # (2) L10469: verify_log_checkpoint with tea.seq == p.seq (non-identical anchor txid) -> CHAIN_FRAME_INVALID
     tea_at_cp2 = {
         "checkpoint_state_id": _h32("d21-tea-other-sid"),
-        "checkpoint_txid": _h32("d21-tea-other-cp2"), "denials_root": eco_m4["cp2_env"]["payload"]["denials_root"],
+        "checkpoint_txid": _h32("d21-tea-other-cp2"),
+        "checkpoints_root": eco_m4["cp2_env"]["payload"]["checkpoints_root"],
+        "denials_root": eco_m4["cp2_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": eco_m4["gen_op"], "issuer_name": eco_m4["iss_role_pin"]["name"],
         "issuer_registration": eco_m4["iss_role_pin"]["registration"], "log_id": eco_m4["log_id"],
+        "log_root_height": int(eco_m4["chain_at_cp2"]["txs"][eco_m4["cp1_tx"]]["confirmed_height"]),
         "next_log_policy": eco_m4["seal_pol"], "next_log_vout": 1, "root_log_id": eco_m4["log_id"],
         "seq": 2, "terminal": False,
     }
@@ -3039,9 +3052,12 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     # (3) L11217: log_fraud with tea.seq == cp_a.seq (cp1 == seq 1) -> ADMIT!
     tea_at_m3_cp1 = {
         "checkpoint_state_id": sl.checkpoint_state_id(eco_m3v["cp1_env"]["payload"]),
-        "checkpoint_txid": eco_m3v["cp1_tx"], "denials_root": eco_m3v["cp1_env"]["payload"]["denials_root"],
+        "checkpoint_txid": eco_m3v["cp1_tx"],
+        "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
+        "denials_root": eco_m3v["cp1_env"]["payload"]["denials_root"],
         "genesis_seal_outpoint": eco_m3v["gen_op"], "issuer_name": eco_m3v["iss_role_pin"]["name"],
         "issuer_registration": eco_m3v["iss_role_pin"]["registration"], "log_id": eco_m3v["log_id"],
+        "log_root_height": int(eco_m3v["chain_at_cp1"]["txs"][eco_m3v["cp1_tx"]]["confirmed_height"]),
         "next_log_policy": eco_m3v["seal_pol"], "next_log_vout": 1, "root_log_id": eco_m3v["log_id"],
         "seq": 1, "terminal": False,
     }
@@ -3152,9 +3168,11 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     # (5) L17773: migration activate mode with exact journal_pos == prev_mig_pos (on fully valid mig_act_env!) -> SERVICE_MIGRATION_INVALID!
     j_mig_act_eq = sv.FencedJournal(_h32("d21-mig-act-eq-seed"), chain_scope=("main", GENESIS_MAIN))
     j_mig_act_eq.append("migration-applied", {
-        "holder_name": "id/alice", "inventory_sha256": _h32("d21-prev-inv-eq"), "label": "work",
+        "holder_name": "id/alice", "holder_registration": fx_mig["_alice_reg"],
+        "inventory_sha256": _h32("d21-prev-inv-eq"), "label": "work",
         "migration_id": _h32("d21-prev-mid-eq"), "recorded_at": now0 - 100, "service_type": "mail",
         "source_journal_pos": int(mig_act_env["payload"]["journal_pos"]), "source_name": "id/host-a",
+        "source_registration": src_a_pin["registration"],
     })
     add(
         "d21-fix28-bnd-migration-activate-eq-journal-pos-refuse", ["SL-SERV-003"], "migration",
@@ -3266,6 +3284,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE",
         "D21-FIX-28: _name_updates_active_chain_ok checks updates at exact ch_u == max_h (L5161 boundary).",
         normalize_chain=False,
+        allow_malformed_chain=True,
     )
     # (8) L3359: resolve_role_policy recent_block_height == uh (exact equality) -> ADMIT!
     alice_u_h = int(fx0["chain"]["names"]["id/alice"]["updates"][-1]["confirmed_height"])

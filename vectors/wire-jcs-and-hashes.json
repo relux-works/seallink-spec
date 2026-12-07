@@ -1556,6 +1556,207 @@
       "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
       "rp_id": "auth.example.org",
       "sig_hex": "4c2e59c5459f8c10a5c940352fc45c6fd72595d6f44e99287821cb0f505fbde88b141c73fc54bbe3db4d60609cd3e840a366ae9927c3ae37c97f1e092db74509"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f72673a343433222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_hosts": [
+        "auth.example.org"
+      ],
+      "expected_valid": true,
+      "id": "expected-hosts-default-port-443-explicit-admit",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "ecf11420e291c583cd35394597ed19179a13f3dae5e2f302495cabf934f855a9e222b5f736b800d1b980b402938edcea66c60c3dd47a4321b899b1de084c6f04"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c2263726f73734f726967696e223a66616c73652c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_hosts": [
+        "auth.example.org:443"
+      ],
+      "expected_valid": true,
+      "id": "expected-hosts-default-port-443-implicit-admit",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "ad3a79d1ac26b9f7ad0b2011e4a08d75a691da639d111c0984550b4327a26cbb71fa6f799aeb0917c72036fbcfcd69b9389350a79cfef6d18ffd1906594f8a03"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c2263726f73734f726967696e223a66616c73652c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_hosts": [
+        "http://auth.example.org:443"
+      ],
+      "expected_valid": false,
+      "id": "expected-hosts-scheme-mismatch-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "ad3a79d1ac26b9f7ad0b2011e4a08d75a691da639d111c0984550b4327a26cbb71fa6f799aeb0917c72036fbcfcd69b9389350a79cfef6d18ffd1906594f8a03"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "allowed_origins": [
+        "http://evil.example"
+      ],
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a22687474703a2f2f6576696c2e6578616d706c65222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "native-allowlist-web-scheme-rejected-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "b898f3dc02f9ae0a6440fe16097bff1d05c4b74d62332cfa010ae082370a2700837cbfc922df2c748b68fa4a3e6e0b62d1e8722059851516a39700a9b928e50e"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f3d222c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "challenge-padded-b64url-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "46434c631c6d75e6859cafd27ee27b2b2fcf6ded26e6fae6ecb0a918db9af5872c3dfbe870bf524ffc50f8ab801f914a51b17e87f6d1a4f44220f2d60711e307"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f72672378222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "origin-fragment-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "17f5a4b675c9e8fdbd15ed7da13190858bd18f4748f64f3ff4c89277b77f3e8c1133d4303ab6fa549a1577b69a3ba0484f7ffd6e3dd98df4ba31b7a7fbac130b"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f72673a30343433222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "origin-leading-zero-port-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "ea1e2cf7392bb6725f534cb974b8a0326cb1c68b577487564e98415d0177c9671cbd1b4e509fe727815c184742d22a07e516b89d593c50d0598a640f0d11dc0e"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2248545450533a2f2f617574682e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "origin-uppercase-scheme-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "45157b5806b812f6875713e87d7a28cdcb712ef7e962aa8f3d87f43f83552c29482747952ca8bea22d8a5e6f5d95ddc2884419688f7d39f5ea072a61ae1bf504"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f6576696c2e6578616d706c65222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "origin-rp-mismatch-no-expected-hosts-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "03c7743c993816817eb026c58ca74740d974ad2cc68e0c296aae6a36e009bdd6524c4552a9d371b21d87f732ad75f6dab68ba321116961cb9de76f7871d66b0b"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574222c2278223a393030373139393235343734303939322e307d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "clientdata-integral-float-gt-2p53-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "32a2b4edaea52ca59b812b12c8a73135ffe9ebbfd451ec6fcc24cb54dc3e019c4ccd18dcf04d1aca729fe8b7c976cf880bfdaaf16e05d40432ba3223eaaa740a"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574222c2278223a31652d393939397d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "clientdata-underflow-1e-9999-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "376d03f3e0978742dc553ffa43b9eb3bb4bd2d23d2f3f247f2e2eff9d9d2b12394234f682d114ed45d52633038a47a413e9b41386f501d46db29885ff3698f01"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574222c2278223a2261c28562227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "clientdata-c1-control-u0085-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "e87db4ab3ccb096b64434f70ff9c6bb7ba7668fcc70119393c21046c852ce3ebb7a40bf81069c6f1d61c34d715aeb2493c9d72bc97d1f84cef9be0476d501b0e"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "allowed_origins": [
+        "android:apk-key-hash:abcdef"
+      ],
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a22616e64726f69643a61706b2d6b65792d686173683a616263c285646566222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "native-origin-c1-control-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "0620d9acbf80e3dc196541dafc46e0cc5b5fddac47ce3d817b3f16093e4e67ce2e37fa0bf983b867f26e5bef1b1f125792a09d54e5b030e15255327536ea540d"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "allowed_origins": [
+        "myapp:custom-origin"
+      ],
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a226d796170703a637573746f6d2d6f726967696e222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "native-origin-unknown-prefix-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "9e3accfe795881c91ded5b62dd85dfade9ea0f35adab47dc1d2c050a27cad1977c66ff0e279ee31f223b784f96e4e4e5b53144c1118db2af44e0d15791b4f103"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "allowed_origins": [
+        "ios:bundle-id:org.seallink.app"
+      ],
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f0500000001",
+      "client_data_hex": "7b226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a22696f733a62756e646c652d69643a6f72672e7365616c6c696e6b2e617070222c2274797065223a22776562617574686e2e676574227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": true,
+      "id": "native-origin-ios-bundle-admit",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "ef54f2bf9491d68086370802521de7ed726f194e5ec9bff005103d60038982d7d01beab3b9a389e12f7d135bd93db9152ba4fadc88dc362935a5fe30852a800c"
     }
   ],
   "jcs_html_escaping_goldens": [
@@ -1769,6 +1970,36 @@
       "expected_refusal": "WIRE_STRING",
       "id": "neg-nonchar-u10ffff",
       "input_hex": "7b2261223a22f48fbfbf227d",
+      "rule": "SL-WIRE-005"
+    },
+    {
+      "expected_refusal": "WIRE_SIZE",
+      "id": "neg-trailing-depth-17-wire-size",
+      "input_hex": "7b2261223a317d5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+      "rule": "SL-WIRE-001"
+    },
+    {
+      "expected_refusal": "WIRE_NUMBER",
+      "id": "neg-minus-zero-number",
+      "input_hex": "7b2261223a2d307d",
+      "rule": "SL-WIRE-007"
+    },
+    {
+      "expected_refusal": "WIRE_NUMBER",
+      "id": "neg-exponent-1e0-number",
+      "input_hex": "7b2261223a3165307d",
+      "rule": "SL-WIRE-007"
+    },
+    {
+      "expected_refusal": "WIRE_NUMBER",
+      "id": "neg-exponent-overflow-1e9999",
+      "input_hex": "7b2261223a3165393939397d",
+      "rule": "SL-WIRE-007"
+    },
+    {
+      "expected_refusal": "WIRE_STRING",
+      "id": "neg-unpaired-surrogate-escape",
+      "input_hex": "7b2261223a225c7564383030227d",
       "rule": "SL-WIRE-005"
     }
   ],
@@ -3418,9 +3649,85 @@
             ]
           }
         }
+      },
+      {
+        "expected_refusal": "WIRE_SIGNATURE",
+        "id": "sigset-ed25519-equation-only-bad-sig",
+        "object": {
+          "payload": {
+            "arguments": {
+              "scope": "all"
+            },
+            "command": "keyholder-halt",
+            "exp": 1795220300,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "iat": 1795220000,
+            "level": 2,
+            "network": "main",
+            "nonce": "13e0c7c552fadd06585ca03df1fd32b7b7fc1c7e31aa6cdac933df62a26577a0",
+            "owner": "id/alice",
+            "target_executor": "id/station-a",
+            "type": "seallink-owner-command/1"
+          },
+          "signatures": {
+            "policy": {
+              "alg": "ed25519",
+              "m": 1,
+              "pks": [
+                "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187"
+              ]
+            },
+            "sigs": [
+              {
+                "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+                "sig": "98a68d16720de7f1d447803316254536cf47d849cbd925612d1c95564a51e8b1f90947605494a22a51cacb7341fd79e812920199eb1021494500d90680248007"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "expected_refusal": "WIRE_SIGNATURE",
+        "id": "sigset-fido2-eddsa-origin-outside-rpid",
+        "module": "webauthn-fido2",
+        "object": {
+          "payload": {
+            "arguments": {
+              "scope": "all"
+            },
+            "command": "keyholder-halt",
+            "exp": 1795220300,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "iat": 1795220000,
+            "level": 2,
+            "network": "main",
+            "nonce": "5391c40d5df455796dfb5068016c98442f63c495f966b4d7a7243ec7e03e29bf",
+            "owner": "id/alice",
+            "target_executor": "id/station-a",
+            "type": "seallink-owner-command/1"
+          },
+          "signatures": {
+            "policy": {
+              "alg": "fido2-eddsa",
+              "m": 1,
+              "pks": [
+                "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187"
+              ],
+              "rp_id": "example.org"
+            },
+            "sigs": [
+              {
+                "authenticator_data_hex": "bfabc37432958b063360d3ad6461c9c4735ae7f8edd46592a5e0f01452b2e4b50100000001",
+                "client_data_hex": "7b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a226e39576f576c576659507762786268684b70357049756553334c2d7664785f39746a34657731592d4b534d222c226f726967696e223a2268747470733a2f2f6576696c2e6578616d706c65227d",
+                "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+                "sig": "97329cda17864df5ff895bd2b20174f62bacc1f7dcfa5000fca47d0efb9a66c1dbf707682a28719582e44bd7e5e9a1f8418bf3ab5f72c8f963fb3a43a6deb003"
+              }
+            ]
+          }
+        }
       }
     ],
     "rule": "SL-WIRE-011"
   },
-  "version": "1.0.0-draft.23"
+  "version": "1.0.0-draft.24"
 }

@@ -217,7 +217,7 @@ def add_cases(add: Callable[..., None]) -> None:
     inv_bad_sig_pk["signatures"]["sigs"][0]["pk"] = off_xonly
     add(
         "d19-mc1-wire-sigset-offcurve-sig-entry-pk",
-        ["SL-WIRE-005"],
+        ["SL-WIRE-012", "SL-WIRE-013"],
         "raw_wire",
         {"object": inv_bad_sig_pk},
         "REFUSE",
@@ -560,6 +560,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "issuer_name": "id/notary",
         "issuer_registration": {"txid": _h32("nr"), "vout": 0},
         "log_id": _h32("lid"),
+        "log_root_height": 749010,
         "max_seq": 1,
         "next_log_outpoint": {"txid": _h32("cp-tx"), "vout": 1},
         "next_log_policy": {"kind": "key", "pk": k1["comp"]},
@@ -1412,7 +1413,7 @@ def add_cases(add: Callable[..., None]) -> None:
 
     # L275, L277 (_parse_service_origin bad rp_id host & http non-localhost in FIDO2 auth_challenge)
     for cid_fo, bad_svc, rp_fo, orig_fo, exp_rp_fo, exp_v_fo, exp_c_fo, note_fo in [
-        ("bad-rp-host", "https://bad..example.org", "example.org", "https://example.org", "example.org", "ADMIT", None, "FIDO2 service_id with invalid RP host falls back to expected_rp_id in _parse_service_origin (kills L275)."),
+        ("bad-rp-host", "https://bad..example.org", "example.org", "https://example.org", "example.org", "REFUSE", "AUTH_CHALLENGE_INVALID", "D24-FIX-13 (F-08): Malformed URI service_id MUST fail closed AUTH_CHALLENGE_INVALID with NO silent fallback to apex expected_rp_id."),
         ("http-nonlocal", "http://example.com", "example.com", "https://example.com", None, "REFUSE", "AUTH_CHALLENGE_INVALID", "FIDO2 service_id with non-localhost http:// fails _parse_service_origin (kills L277)."),
     ]:
         ac_n_fo = _h32(f"ac-fo-{cid_fo}")
