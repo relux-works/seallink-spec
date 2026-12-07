@@ -37,6 +37,8 @@ SLICES = {
     "lead": "lead/peer",
 }
 NEEDS_WORKTREE = {"poc_d24_hardening_unpinned_by_vectors.py", "poc_mode4_bindings_unpinned.py"}
+SKIP = {"poc_common.py"}  # library module, not a PoC
+EXTRA = {"E": ["prior_d23_E/poc_session_close_clock_unvectored.py"]}  # L-16 evidence
 
 
 def main() -> int:
@@ -51,8 +53,11 @@ def main() -> int:
     for key, rel in SLICES.items():
         if sel and key not in sel:
             continue
-        for p in sorted(glob.glob(os.path.join(WORK, rel, "poc_*.py"))):
-            jobs.append((f"{key}/{os.path.basename(p)}", [py, "-P", "-s", p]))
+        paths = sorted(glob.glob(os.path.join(WORK, rel, "poc_*.py"))) + [os.path.join(WORK, rel, x) for x in EXTRA.get(key, [])]
+        for p in paths:
+            if os.path.basename(p) in SKIP:
+                continue
+            jobs.append((f"{key}/{os.path.relpath(p, os.path.join(WORK, rel))}", [py, "-P", "-s", p]))
     if (not sel or "lead" in sel) and a.scratch_worktree:
         for name in sorted(NEEDS_WORKTREE):
             jobs.append((f"lead/{name}", [py, "-I", os.path.join(WORK, "lead", name), a.scratch_worktree, py]))

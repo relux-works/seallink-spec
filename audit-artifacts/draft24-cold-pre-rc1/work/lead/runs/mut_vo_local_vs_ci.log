@@ -1,0 +1,5 @@
+local keys ['target', 'mode', 'strict_semantic', 'vectors_only', 'total', 'killed', 'semantic_fail', 'exception', 'timeout', 'survived', 'kill_pct', 'by_target']
+local verifier sites 4034 ci sites 4034 same site set True
+outcome differences: 1
+   ('refusal-return', 10267, None, None, 'CHAIN_FRAME_INVALID') local= exception ci= semantic_fail | _verify_0x14_tx_layout_and_spend | AssertionError(verify_log_fraud): 
+survivor sets equal: False | local-only not-killed 1 ci-only not-killed 0
