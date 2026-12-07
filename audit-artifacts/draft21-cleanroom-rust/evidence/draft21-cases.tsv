@@ -1,0 +1,186 @@
+fixture_line	id	runner	ok	refusal_code	verdict
+2470	d21-fix29-t2-merkle-segwit-control-admit	tier2_name_history	True		ADMIT
+2471	d21-fix29-t2-merkle-txid-wrong-sibling-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2472	d21-fix29-t2-merkle-coinbase-wrong-sibling-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2473	d21-fix29-t2-merkle-wtxid-wrong-sibling-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2474	d21-fix29-t2-merkle-wtxid-coinbase-wrong-sibling-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2475	d21-fix29-t2-merkle-legacy-wrong-sibling-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2476	d21-fix29-t2-merkle-auxpow-parent-coinbase-wrong-sibling-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2477	d21-fix29-t2-merkle-auxpow-chain-merkle-wrong-sibling-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2478	d21-fix11-t2-auxpow-33-coinbase-branch-admit	tier2_name_history	True		ADMIT
+2479	d21-fix02-log-jump-with-consistency-proof-admit	log_checkpoint	True		ADMIT
+2480	d21-fix02-log-jump-missing-consistency-proof-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2481	d21-fix02-log-jump-bad-consistency-proof-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2482	d21-fix02-log-seq-plus1-equivocated-checkpoints-root-compromised	log_checkpoint	True	LOG_COMPROMISED	REFUSE
+2483	d21-fix02-log-seq-plus1-after-empty-peaks-requires-consistency-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2484	d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit	log_checkpoint	True		ADMIT
+2485	d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit	log_checkpoint	True		ADMIT
+2486	d21-fix03-mode4-schema-valid-forged-sig-convicts-admit	log_fraud	True		ADMIT
+2487	d21-fix03-mode4-schema-valid-lawful-successor-refuse	log_fraud	True	CHAIN_FRAME_INVALID	REFUSE
+2488	d21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse	log_checkpoint	True	CRED_ISSUER_CLOSED	REFUSE
+2489	d21-fix04-tea-walk-must-encounter-anchor-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2490	d21-fix05-mode3-post-hb-backdated-0x0b-non-convicting-refuse	log_fraud	True	CHAIN_FRAME_INVALID	REFUSE
+2491	d21-fix05-mode3-pre-hb-0x0b-convicting-admit	log_fraud	True		ADMIT
+2492	d21-fix06-mode3-cross-handover-l0-l1-l2-exact-delta-valid-refuse	log_fraud	True	CHAIN_FRAME_INVALID	REFUSE
+2493	d21-fix06-mode3-cross-handover-l0-l1-l2-delta-plus1-fraud-admit	log_fraud	True		ADMIT
+2494	d21-fix07-mode4b-non-terminal-seq4096-convicts-admit	log_fraud	True		ADMIT
+2495	d21-fix08-t2-non-owner-non-utf8-update-inert-admit	tier2_name_history	True		ADMIT
+2496	d21-fix08-t1-unsupported-prev-to-segwit-unknown-unspent-inert-admit	name_resolve	True		ADMIT
+2497	d21-fix09-t2-spoofed-tip-value-validated-true-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2498	d21-fix09-t2-empty-tail-unvalidated-tip-refuse	tier2_name_history	False	TICKET_PROOF_INVALID	REFUSE
+2499	d21-fix10-t2-page-over-1mib-honors-4mib-cap-admit	tier2_name_history	True		ADMIT
+2500	d21-fix12-unconsented-0x13-truncated-b2-inert-admit	origin_status	True		ADMIT_AUTONOMOUS
+2501	d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-no-resurrect-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2502	d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-promotes-admit	origin_status	True		ADMIT_WARD
+2503	d21-fix14-awaiting-activation-b2-grant-origin-gate-refuse	invocation	True	ORIGIN_BINDING_INVALID	REFUSE
+2504	d21-fix15-withheld-majority-opening-0x10-incomplete-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2505	d21-fix16-grant-single-use-with-delegate-wire-member	raw_wire	True	WIRE_MEMBER	REFUSE
+2506	d21-fix22-guardianship-challenger-disposer-overlap-origin-unverified	origin_status	True	ORIGIN_UNVERIFIED	REFUSE
+2507	d21-fix22-guardianship-missing-vacant-utxo-incomplete-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2508	d21-fix19-root-cancel-admit	statement	False	DEVICE_UNAUTHORIZED	REFUSE
+2509	d21-fix19-root-cancel-device-key-refuse	statement	True	DEVICE_UNAUTHORIZED	REFUSE
+2510	d21-fix19-policy-apply-missing-paired-statement-refuse	owner_command	True	MANIFEST_UNAVAILABLE	REFUSE
+2511	d21-fix23-statement-junk-device-proof-root-rotate-refuse	statement	True	DEVICE_UNAUTHORIZED	REFUSE
+2512	d21-fix23-migration-return-a-to-b-to-a-admit	migration	True		ADMIT
+2513	d21-fix23-migration-stale-replay-same-source-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2514	d21-fix24-preauth-statement-zero-journal-writes-refuse	multi_step_journal	True		ADMIT
+2515	d21-fix24-bearer-raw-body-digest-mismatch-refuse	bearer_session	True	INVOKE_CONSTRAINT_FAILED	REFUSE
+2516	d21-fix24-session-extend-revoked-opener-seal-before-grant-refuse	session_lifecycle	True		ADMIT
+2517	d21-fix24-session-extend-rotated-token-superseded-refuse	session_lifecycle	True		ADMIT
+2518	d21-fix25-assent-anchor-time-without-anchor-height-refuse	contract_assents	True	CHAIN_FRAME_INVALID	REFUSE
+2519	d21-fix25-credential-risk-class1-3600s-admit	credential	True		ADMIT
+2520	d21-fix25-credential-risk-class1-3601s-refuse	credential	True	CHAIN_TIP_STALE	REFUSE
+2521	d21-fix25-child-contract-0x07-framework-tref-fallback-admit	invocation	True		ADMIT
+2522	d21-fix26-gatekeeper-global-deny-wins-over-pass-refuse	artifact_ticket	True	ARTIFACT_POLICY_DENIED	REFUSE
+2523	d21-fix26-gatekeeper-absent-notary-log-id-mismatch-refuse	artifact_ticket	True	TICKET_PROOF_INVALID	REFUSE
+2524	d21-fix31-wire-missing-payload-type-wire-type	raw_wire	True	WIRE_TYPE	REFUSE
+2525	d21-fix31-wire-numeric-dot-e5-wire-number	raw_wire	True	WIRE_NUMBER	REFUSE
+2526	d21-fix31-wire-numeric-plus-e5-wire-number	raw_wire	True	WIRE_NUMBER	REFUSE
+2527	d21-fix31-wire-uri-fragment-wire-member	raw_wire	True	WIRE_MEMBER	REFUSE
+2528	d21-fix31-wire-step7b-before-step10-first-refusal-order	raw_wire	True	WIRE_MEMBER	REFUSE
+2529	d21-fix28-fido2-cbor-ext-tstr-exact	statement	False	DEVICE_UNAUTHORIZED	REFUSE
+2530	d21-fix28-fido2-cbor-ext-bstr-exact	statement	False	DEVICE_UNAUTHORIZED	REFUSE
+2531	d21-fix28-fido2-cbor-ext-tstr-trunc	statement	True	WIRE_SIGNATURE	REFUSE
+2532	d21-fix28-log-consistency-first-mismatch-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2533	d21-fix28-log-consistency-second-mismatch-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2534	d21-fix28-log-reorg-jump-missing-consistency-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2535	d21-fix28-log-freeze-exact-hc-allows-rollback-admit	log_checkpoint	True		ADMIT
+2536	d21-fix28-m4raw-seq-gap	log_fraud	True		ADMIT
+2537	d21-fix28-m4raw-prev-sid	log_fraud	True		ADMIT
+2538	d21-fix28-m4raw-cum-count	log_fraud	True		ADMIT
+2539	d21-fix28-m4raw-ho-pred-lid	log_fraud	True		ADMIT
+2540	d21-fix28-m4raw-ho-pred-dr	log_fraud	True		ADMIT
+2541	d21-fix28-m4raw-ho-dr	log_fraud	True		ADMIT
+2542	d21-fix28-m4raw-ho-cr	log_fraud	True		ADMIT
+2543	d21-fix28-m4raw-ho-cum	log_fraud	True		ADMIT
+2544	d21-fix28-m4raw-zombie-forged-sig	log_fraud	False	CHAIN_OBSERVATION_VOID	REFUSE
+2545	d21-fix28-m4raw-zombie-l1-payload	log_fraud	False	CHAIN_OBSERVATION_VOID	REFUSE
+2546	d21-fix28-m4raw-zombie-perm-eol	log_fraud	False	CHAIN_OBSERVATION_VOID	REFUSE
+2547	d21-fix28-m4raw-missing-cp-prev-txid-refuse	log_fraud	True	CRED_ANCHOR_MISSING	REFUSE
+2548	d21-fix28-m4raw-bad-prev-vout1-spk-refuse	log_fraud	True	CHAIN_FRAME_INVALID	REFUSE
+2549	d21-fix28-m4struct-s1-batchroot	log_fraud	True		ADMIT
+2550	d21-fix28-m4struct-s2-seq-gap	log_fraud	True		ADMIT
+2551	d21-fix28-m4struct-s2-seq-4097	log_fraud	True		ADMIT
+2552	d21-fix28-m4struct-s2-seq-4096-nt	log_fraud	True		ADMIT
+2553	d21-fix28-m4struct-s2-batchroot	log_fraud	True		ADMIT
+2554	d21-fix28-m3-delta2-exact-state-seq-refuse	log_fraud	True	CHAIN_FRAME_INVALID	REFUSE
+2555	d21-fix28-m3-delta2-over-jump-admit	log_fraud	True		ADMIT
+2556	d21-fix28-m3-pop-genesis-admit	log_fraud	True		ADMIT
+2557	d21-fix28-m3-pop-role-admit	log_fraud	True		ADMIT
+2558	d21-fix28-m3-pop-lid-admit	log_fraud	True		ADMIT
+2559	d21-fix28-m3-pop-dkey-admit	log_fraud	True		ADMIT
+2560	d21-fix28-m3-emp-genesis-admit	log_fraud	True		ADMIT
+2561	d21-fix28-m3-emp-role-admit	log_fraud	True		ADMIT
+2562	d21-fix28-m3-emp-lid-admit	log_fraud	True		ADMIT
+2563	d21-fix28-m3-emp-dkey-admit	log_fraud	True		ADMIT
+2564	d21-fix28-m3-emp-issuer-admit	log_fraud	True		ADMIT
+2565	d21-fix28-m3-emp-reinst-adj-admit	log_fraud	True		ADMIT
+2566	d21-fix28-stmt-junk-device-proof-non-fido2-ep-refuse	statement	True	DEVICE_UNAUTHORIZED	REFUSE
+2567	d21-fix28-stmt-foreign-service-device-proof-refuse	statement	True	DEVICE_UNAUTHORIZED	REFUSE
+2568	d21-fix28-stmt-expected-policy-journal-cutoff-exact-refuse	statement	True	CRED_ISSUER_CLOSED	REFUSE
+2569	d21-fix28-stmt-expected-policy-onchain-0x0b-exact-refuse	statement	True	CRED_ISSUER_CLOSED	REFUSE
+2570	d21-fix28-stmt-grant-onchain-0x0b-exact-refuse	statement	True	CRED_ISSUER_CLOSED	REFUSE
+2571	d21-fix28-stmt-override-cancel-ok-before-eff	statement	True		ADMIT
+2572	d21-fix28-stmt-override-cancel-neg-start	statement	True	MANIFEST_MISMATCH	REFUSE
+2573	d21-fix28-stmt-override-cancel-bad-ov-id	statement	True	MANIFEST_MISMATCH	REFUSE
+2574	d21-fix28-stmt-override-cancel-bad-host-id	statement	True	MANIFEST_MISMATCH	REFUSE
+2575	d21-fix28-stmt-override-cancel-bad-eff-h	statement	True	MANIFEST_MISMATCH	REFUSE
+2576	d21-fix28-stmt-override-cancel-exact-eff-h	statement	True	INVOKE_TIME_INVALID	REFUSE
+2577	d21-fix28-migration-activate-full-admit	migration	True		ADMIT
+2578	d21-fix28-migration-fence-bad-kind-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2579	d21-fix28-migration-fence-bad-issuer-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2580	d21-fix28-migration-fence-bad-mid-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2581	d21-fix28-migration-fence-bad-holder-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2582	d21-fix28-migration-fence-bad-dest-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2583	d21-fix28-migration-fence-bad-pos-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2584	d21-fix28-migration-pred-seal-bad-spk-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2585	d21-fix28-migration-pred-seal-non-w-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2586	d21-fix28-migration-pred-seal-unspent-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2587	d21-fix28-migration-holder-0x0b-exact-hc-refuse	migration	True	CRED_ISSUER_CLOSED	REFUSE
+2588	d21-fix28-migration-dest-manifest-rollback-refuse	migration	True	MANIFEST_ROLLBACK	REFUSE
+2589	d21-fix28-fed-forged-grant-sig-refuse	federation	True	WIRE_SIGNATURE	REFUSE
+2590	d21-fix28-fed-ward-missing-origin-refuse	federation	True	ORIGIN_UNVERIFIED	REFUSE
+2591	d21-fix28-fed-ward-voluntary-rebind-origin-incomplete-refuse	federation	False	ORIGIN_UNVERIFIED	REFUSE
+2592	d21-fix28-fed-pii-policy-denied-no-fields-refuse	federation	True	FEDERATION_POLICY_DENIED	REFUSE
+2593	d21-fix28-fed-pii-policy-denied-wrong-peer-refuse	federation	True	FEDERATION_POLICY_DENIED	REFUSE
+2594	d21-fix28-fed-pii-policy-denied-multi-hop-refuse	federation	True	FEDERATION_POLICY_DENIED	REFUSE
+2595	d21-fix28-tea-root-equals-log-with-predecessor-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2596	d21-fix28-tea-mismatched-log-id-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2597	d21-fix28-orig-anchor-non-w-refuse	origin_status	True	CHAIN_TX_CONSTRUCTION	REFUSE
+2598	d21-fix28-orig-hist-anchor-non-w-refuse	origin_status	True	CHAIN_TX_CONSTRUCTION	REFUSE
+2599	d21-fix28-orig-missing-bind-txid-refuse	origin_status	True	ORIGIN_BINDING_INVALID	REFUSE
+2600	d21-fix28-orig-bseal-wrong-spk-refuse	origin_status	True	ORIGIN_BINDING_INVALID	REFUSE
+2601	d21-fix28-orig-bseal-tx-non-w-refuse	origin_status	True	CHAIN_TX_CONSTRUCTION	REFUSE
+2602	d21-fix28-orig-bind-tx-non-w-refuse	origin_status	True	CHAIN_TX_CONSTRUCTION	REFUSE
+2603	d21-fix28-orig-b1-missing-block-hash-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2604	d21-fix28-orig-b1-superseded-at-exact-h-bind-admit	origin_status	True		ADMIT_WARD
+2605	d21-fix28-orig-sseal-wrong-spk-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2606	d21-fix28-orig-sseal-non-w-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2607	d21-fix28-orig-sseal-spend-non-w-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2608	d21-fix28-t2-page1-valid-admit	tier2_name_history	True		ADMIT
+2609	d21-fix28-t2-page2-valid-admit	tier2_name_history	True		ADMIT
+2610	d21-fix28-t2-p1-bad-next-cursor-name-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2611	d21-fix28-t2-p1-bad-next-cursor-reg-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2612	d21-fix28-t2-p1-bad-next-cursor-entries-seen-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2613	d21-fix28-t2-p1-bad-next-cursor-writer-verified-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2614	d21-fix28-t2-p1-bad-next-cursor-height-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2615	d21-fix28-t2-p1-bad-next-cursor-txid-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2616	d21-fix28-t2-p1-bad-next-cursor-vout-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2617	d21-fix28-t2-p2-missing-expected-cursor-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2618	d21-fix28-t2-p2-missing-page-cursor-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2619	d21-fix28-t2-p2-cursor-mismatch-ec-name-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2620	d21-fix28-t2-p2-cursor-mismatch-ec-reg-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2621	d21-fix28-t2-p2-cursor-mismatch-pg-txid-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2622	d21-fix28-t2-p2-cursor-mismatch-pg-vout-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2623	d21-fix28-t2-max-history-steps-exact-admit	tier2_name_history	True		ADMIT
+2624	d21-fix28-t2-max-history-steps-exceeded-refuse	tier2_name_history	True	NAME_HISTORY_UNAVAILABLE	REFUSE
+2625	d21-fix28-t2-final-owner-mismatch-refuse	tier2_name_history	True	TICKET_PROOF_INVALID	REFUSE
+2626	d21-fix28-t2-require-writer-unverified-refuse	tier2_name_history	True	NAME_WRITER_UNVERIFIED	REFUSE
+2627	d21-fix28-fed-pii-full-admit	federation	True		ADMIT
+2628	d21-fix28-fed-pii-missing-pol-df-refuse	federation	True	FEDERATION_POLICY_DENIED	REFUSE
+2629	d21-fix28-fed-pii-bad-peer-fsha-refuse	federation	True	FEDERATION_POLICY_DENIED	REFUSE
+2630	d21-fix28-fed-pii-bad-cmd-grant-id-refuse	federation	True	FEDERATION_POLICY_DENIED	REFUSE
+2631	d21-fix28-fed-pii-bad-cmd-rcpt-refuse	federation	True	FEDERATION_POLICY_DENIED	REFUSE
+2632	d21-fix28-fed-pii-bad-cmd-fsha-refuse	federation	True	FEDERATION_POLICY_DENIED	REFUSE
+2633	d21-fix28-bnd-assent-zero-lifetime-refuse	assent	True	CONTRACT_ASSENT_INVALID	REFUSE
+2634	d21-fix28-bnd-tea-seq-eq-cp-refuse	log_checkpoint	True	CHAIN_FRAME_INVALID	REFUSE
+2635	d21-fix28-bnd-fraud-tea-seq-eq-cp-a-admit	log_fraud	True		ADMIT
+2636	d21-fix28-bnd-session-extend-at-exact-exp-and-closure-refuse	session_lifecycle	True		ADMIT
+2637	d21-fix28-session-extend-journal-closure-opener-seal-refuse	session_lifecycle	True		ADMIT
+2638	d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse	session_lifecycle	True		ADMIT
+2639	d21-fix28-bnd-migration-activate-eq-journal-pos-refuse	migration	True	SERVICE_MIGRATION_INVALID	REFUSE
+2640	d21-fix28-bnd-orig-auto-exact-expiry-gap-refuse	origin_status	False	CHAIN_SCRIPT_UNSUPPORTED	REFUSE
+2641	d21-fix28-bnd-orig-auto-exact-expiry-tip-refuse	origin_status	True	ORIGIN_BINDING_INVALID	REFUSE
+2642	d21-fix28-orig-auto-history-truncated-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2643	d21-fix28-orig-auto-conflicting-link-origin-refuse	origin_status	True	ORIGIN_BINDING_INVALID	REFUSE
+2644	d21-fix28-orig-auto-non-owner-last-upd-refuse	origin_status	True	ORIGIN_BINDING_INVALID	REFUSE
+2645	d21-fix28-bnd-orig-b1-active-chain-at-exact-max-h-refuse	origin_status	True	ORIGIN_STATUS_INCOMPLETE	REFUSE
+2646	d21-fix28-bnd-resolve-role-recent-h-eq-uh-admit	name_resolve	True		ADMIT
+2647	d21-fix28-bnd-0x0b-break-at-exact-cred-height-refuse	credential	True	CRED_ISSUER_CLOSED	REFUSE
+2648	d21-fix28-m3-gen-genesis-admit	log_fraud	True		ADMIT
+2649	d21-fix28-m3-gen-role-admit	log_fraud	True		ADMIT
+2650	d21-fix28-m3-gen-lid-admit	log_fraud	True		ADMIT
+2651	d21-fix28-m3-gen-dkey-admit	log_fraud	True		ADMIT
+2652	d21-fix28-m3-gen-issuer-admit	log_fraud	True		ADMIT
+2653	d21-fix28-m3-gen-type-reinst-admit	log_fraud	True		ADMIT
+2654	d21-fix28-m3-gen-seq2-admit	log_fraud	True		ADMIT

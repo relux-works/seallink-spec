@@ -1,0 +1,60 @@
+# SealLink v1.0.0-draft.21 independent Rust audit
+
+**NO-GO for v1.0.0-rc1.** The Rust runner attempted all nine required suites, emitting one canonical row for each of the 3,050 checks. **2844 matched (93.25%); 206 failed; zero were skipped.** The observed file does not match the qualifying SHA-256. These are comparison outcomes, not a count of specification defects. Neither the Rust implementation nor the release is certified.
+
+| Suite | Matched / attempted | Failed | Skipped |
+|---|---:|---:|---:|
+| constraints-and-schemas.json | 68 / 68 | 0 | 0 |
+| ledger-scripts-and-opreturn.json | 88 / 88 | 0 | 0 |
+| refusal-coverage-matrix.json | 88 / 90 | 2 | 0 |
+| security-conformance.json | 2445 / 2648 | 203 | 0 |
+| trace-01-mail-offline-revoke.json | 4 / 4 | 0 | 0 |
+| trace-02-guardian-succession-assent.json | 8 / 8 | 0 | 0 |
+| trace-03-delegation-pool-single-use.json | 9 / 9 | 0 | 0 |
+| trace-04-agent-guardian-intake.json | 4 / 4 | 0 | 0 |
+| wire-jcs-and-hashes.json | 130 / 131 | 1 | 0 |
+
+
+All four traces used the specified manifest order and live in-memory state within each trace. Nine security cases admitted where their fixture expected refusal. Some reflect contradictory fixtures, but unresolved admissions and first-refusal differences must be investigated before relying on this verifier. [All mismatches](evidence/mismatches.tsv) contain the fixture line, case ID, runner, expected and actual result. [Full diagnostics](checks.ndjson) also preserve postcondition failures, including an observed step verdict in a failed composite case.
+
+## Three different digests
+
+| Source | SHA-256 |
+|---|---|
+| Rust execution: [out.ndjson](out.ndjson), 3,050 LF-terminated rows | `d09418ef1f210b6974856e725f324af3198dd1550c264b5405fdee0c63fc5e6f` |
+| Requested qualifying digest | `a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738` |
+| Independent **hypothetical** all-expectations-satisfied transcript | `610942f9fe6dc4ca0295410b286f332cd81fe8c82fbe955f78270594a7af99a0` |
+
+The third digest is a diagnostic derived directly from the pinned expectations and `vectors/RUNNERS.md:259–311,323–350,358–393`. It sets every comparison to true by construction; it does not exercise Rust or produce the delivered output. It includes the three **output** digests under `log_entry_digests`, excluding its input. The [independent derivation](evidence/expected_digest.py) and [mapping review](evidence/canonical-review.md) let a maintainer reproduce the discrepancy. The two hashes alone cannot identify the release gate's first different row. Compare its exact 3,050-row transcript with the published manifest before changing an expected hash.
+
+## Ranked release blockers and proposed repairs
+
+1. **The requested byte gate and the documented all-pass manifest do not reconcile.** See the diagnostic above. A passing Rust implementation would also need the contradictory behavioral cases below resolved. Publish the exact gate transcript or per-suite digests, locate the first differing row, and correct the manifest, generator, or gate digest on the strength of that comparison.
+2. **Physically impossible observations preempt intended security checks.** At `vectors/security-conformance.json:2544–2546`, the three `d21-fix28-m4raw-zombie-*` cases confirm competing spends of the same output. Removing only the stale transaction restores the intended refusal in scratch controls. At line 1753, `d19-dec1d-0x0b-log-seal-post-hc-refuse-closed` assigns both a name output and a log-freeze OP_RETURN to vout 0. Put them at distinct real indices and include the actual name input. At line 204, `branch-inv-recipient-name-no-nostr` confirms two spends of the same funding outpoint. Rebuild the mutated transaction graph and update its spender projections. See [specific outpoints](evidence/ledger-physical.tsv), [11 name-output conflicts](evidence/ledger.md), and [counterfactual outcomes](evidence/logs-fixture-controls.tsv). The witnesses establish contradictory data; they do not prove global error precedence for every negative fixture.
+3. **A Tier-2 refusal cannot satisfy both profile and fixture.** `profiles/PROFILE-artifact-v1.md:68,70` requires `TICKET_PROOF_INVALID` for a terminal writer cursor with an unvalidated tip. `vectors/security-conformance.json:2498`, `d21-fix09-t2-empty-tail-unvalidated-tip-refuse`, requires `NAME_VALUE_INVALID`. Rust follows the profile. Changing only the verifier-supplied validity carry in a test supplies the positive control. Align the fixture or explicitly change both normative paragraphs.
+4. **Some admissions omit mandatory local evidence.** `vectors/security-conformance.json:2529–2530` expects two FIDO2 profile-section statements to admit with a pinned signature policy but no device proof or trust-root pin. `spec/SPEC-03-identity-and-custody.md:102,113` selects the device branch for that algorithm. Attach a verified device proof and local pin, or test CBOR via the primitive runner. Lines 1949 and 1952 expect `sub.localhost` with RP ID `localhost`; `spec/SPEC-01-wire-and-crypto.md:90` explicitly requires the exact host. Use a valid origin and regenerate the assertion or expect rejection. Line 2508, `d21-fix19-root-cancel-admit`, supplies neither the local host ID nor pending override required for the `SPEC-03:196` cancellation checks. Supply both rather than letting an envelope choose the host.
+5. **The JournalSeed prose and ABI encode different state.** `vectors/RUNNERS.md:89,93–102` differs from `schemas/runner-contract.schema.json:265–386,6845–6930` on nonce keys, quota and manifest index shape, receipt values, and log-head fields. At `vectors/security-conformance.json:225`, the nonce is keyed by plain hex, not the composite string in the table. The shorthand initial-entry body is an untyped object despite the closure claim. Align the table with the intended schema; use a discriminated kind/body union. [Journal findings](evidence/journal.md) and [log-head example](evidence/logs.md).
+6. **Host-input and primitive goldens are incomplete.** At `vectors/security-conformance.json:676`, `d10-m4-uncertain-admit-replay-returns-uncertain-then-reconciles` omits both the observed tool bytes and actual executed path required by `profiles/PROFILE-agent-v1.md:50`. Supply them as the repaired trace-03 does. At `vectors/wire-jcs-and-hashes.json:925`, `claim_obj_golden#0` supplies canonical JCS and object ID, but no salt or expected commitment for the salted golden required by `vectors/RUNNERS.md:264`. The two supplied comparisons match. Rust flags the combined row false. Supply the missing golden or remove the extra requirement; a unit control supplies a commitment and then changes only its salt.
+7. **Some 0x13 cases request target history without establishing consent.** `vectors/security-conformance.json:1761,2018` target another registration or lack an earlier qualifying name offer. `spec/SPEC-04-origin-and-guardianship.md:241,244` requires testing consent first. Supply a qualifying offer or change the expected result to inert. Line 2640 claims an exact expiry gap but the last gap is 35,990 blocks and the final script is FIRSTUPDATE. Use a real UPDATE at the correct height. Exact IDs, inputs and fixes are in [journal findings](evidence/journal.md). Further log, migration, termination and ordering findings with surgical fixes are in [ledger findings](evidence/ledger.md) and [log findings](evidence/logs.md).
+
+## Invariant coverage and remaining Rust work
+
+[Draft.21 case ledger](evidence/draft21-cases.tsv) gives the observed result and fixture line for each `d21-*` security case. [Validation](evidence/validation.txt) records suite and test results. A matching negative outcome alone does not establish that the intended inner branch was reached.
+
+| Area | Evidence and limits |
+|---|---|
+| Indexed anchors, defaults, journal ABI, canonical stream | The runner reads indexed zero-valued outputs; a valid bare frame cannot establish an anchor. Nullable and omitted journal inputs remain distinct; defaults include SHA256 of `au-j` and `sl-j`. The ABI example validates 90/90 matrix cases and 2,648/2,648 security cases, including tagged corrupt seeds. This does not resolve the prose/schema conflicts. |
+| Consistency, TEA, Mode 4, Modes 2c/3 | The shared consistency routine authenticates both Merkle roots, sizes, path orientation and exhaustion; checkpoint, hop and ticket contexts route to it. Code-path coverage across the five sites is not five independent end-to-end proofs. Guarded cutoff/intro heights, multi-hop root/ancestor propagation, exact transition budgets and the raw lawful/forged successor controls are detailed in [log evidence](evidence/logs.md). |
+| Binary names and Tier-2 | Opaque name/value bytes are retained before authored-value validation. Both tiers exercise inert non-UTF-8 updates and the unspent transition from an unsupported predecessor. Verified carry, 4 MiB boundary, 2,000,070-hex transport schema, 1,024-sibling AuxPoW cap and seven same-depth Merkle substitutions are covered at the layers indicated in [ledger evidence](evidence/ledger.md). |
+| Origin, grants and sessions | Controls cover consent before target-lineage lookup, withheld majority, the single-use/delegation schema ban, referenced recovery/awaiting-activation bindings, opener seal before backing grant, rotated-token rejection, and trace-03 host bytes. [Journal evidence](evidence/journal.md) separates repaired paths from remaining role-retirement, grant-contract and journal-fault limitations. Universal origin coverage for arbitrary grant and bearer histories is not established by this run. |
+| Statements, migration and wire limits | The verified signer branch supplies the statement watermark class; migration freshness includes source name; policy-apply checks payload.body_sha256. Registry and wire checks cover the 8,192 B member-entry limit, 1,048,576 B log-fraud/ticket limits and Step 6 type precedence with no envelope fallback. See the case ledger and the release controls; disputed signer inputs are recorded above. |
+
+Do not attribute all 206 failures to the specification. For example, the matrix still reports `NAME_NOT_FOUND` for `GRANT_ROW_STOPPED` and `SEAL_UNAVAILABLE` for `SEAL_SPENT`. The expected grant/role/journal transitions and their error ordering require further work. The runner contains explicit unsupported paths; it is a buildable independent audit implementation, not a fully conformant verifier or a live Tier-1 deployment.
+
+## Reproduction and attestation
+
+- Target: `v1.0.0-draft.21`; `commit_sha = bd4e015af0be5502baa41aeaeeb1e22023d1cf54`; Git tree `f532327945baa88afa4cada3e96d314078ddaffc`.
+- Rust implementation commit: `0d689e6402a7aaa7fa82802fcf3a9ffcfe3f7e8b`. Toolchain: `rustc 1.100.0 (0ef1bc386 2026-11-09)`, `cargo 1.100.0 (3acc79c0c 2026-11-05)`, x86_64-unknown-linux-gnu. [Full toolchain](evidence/toolchain.txt) and [input file digests](evidence/corpus.sha256).
+- Clean-room source: the explicitly permitted Rust crate from `audit/draft20-cleanroom-rust` at `efd5e73420449f0c9e71fe736fd89c99538819fd`, upgraded against the allowlisted pinned corpus. The isolated worktree excluded the reference tools and Go branches. No reference implementation was read, imported or run. The nine scored files were used unmodified; local mutation controls were not scored.
+- In [rust-runner](rust-runner/README.md), run `cargo test --release --locked` (52 passed), then `./run.sh --out ../out.ndjson --details ../checks.ndjson` (exit 1 for the recorded mismatches). From this report's directory run `sha256sum -c out.ndjson.sha256`. Exit 1 from the runner is the expected audit outcome, not a successful qualification.
+- [Attestation metadata](attestation-metadata.json) records the observed negative result, including `out.ndjson.sha256` and row count. No detached implementer signature: the pinned commit does not contain `conformance/implementer-signers`; no authorized implementer identity could be established. The Git commit signatures authenticate branch delivery only. No live two-node run, Python reproduction or independent Go qualification is claimed.

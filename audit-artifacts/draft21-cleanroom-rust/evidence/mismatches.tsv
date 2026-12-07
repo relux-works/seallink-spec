@@ -1,0 +1,207 @@
+suite	id	fixture_line	runner	expected	observed
+refusal-coverage-matrix.json	GRANT_ROW_STOPPED	30855	invocation	{"refusal":"GRANT_ROW_STOPPED","verdict":"REFUSE"}	{"refusal":"NAME_NOT_FOUND","verdict":"REFUSE"}
+refusal-coverage-matrix.json	SEAL_SPENT	68020	invocation	{"refusal":"SEAL_SPENT","verdict":"REFUSE"}	{"refusal":"SEAL_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	accept-sibling-rows-isolated-accounting-and-replay	33	sibling_rows_replay	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: step verdict","refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	branch-origin-missing-binding	97	origin_status	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}
+security-conformance.json	branch-roster-missing-issuer-name	119	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}
+security-conformance.json	branch-fw-contract-missing-seal	155	invocation	{"refusal":"CONTRACT_SEAL_MISSING","verdict":"REFUSE"}	{"refusal":"CONTRACT_TERMS_MISMATCH","verdict":"REFUSE"}
+security-conformance.json	branch-fw-contract-spent-seal	156	invocation	{"refusal":"SEAL_SPENT","verdict":"REFUSE"}	{"refusal":"CONTRACT_TERMS_MISMATCH","verdict":"REFUSE"}
+security-conformance.json	branch-assent-adult-missing-signing-policy	202	assent	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}	{"refusal":"WARD_AUTONOMOUS_FORBIDDEN","verdict":"REFUSE"}
+security-conformance.json	branch-inv-contract-seal-spent	203	invocation	{"refusal":"SEAL_SPENT","verdict":"REFUSE"}	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}
+security-conformance.json	branch-inv-recipient-name-no-nostr	204	invocation	{"refusal":"MANIFEST_UNAVAILABLE","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	accept-restart-recovery-restores-watermarks-and-cached-receipts	206	restart_recovery	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: step refusal","refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	bnd-grant-recency-a-eq-r-refuse	246	invocation	{"refusal":"CHAIN_RECENCY_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	bnd-grant-tip-eq-not-after-refuse	247	invocation	{"refusal":"GRANT_WINDOW_CLOSED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	bnd-delegation-same-action-wrong-target-refuse	249	invocation	{"refusal":"GRANT_CHILD_WIDER","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	bnd-window-only-forbidden-on-require-seal-action-even-when-allowed	251	invocation	{"refusal":"GRANT_SEAL_REQUIRED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	bnd-delegation-child-not-before-earlier-than-root-refuse	260	invocation	{"refusal":"GRANT_CHILD_WIDER","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	bnd-direct-grant-same-executor-name-wrong-key-refuse	261	invocation	{"refusal":"GRANT_EXECUTOR_MISMATCH","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d7-b02-autonomous-issuer-foreign-ward-bundle-refuse	268	invocation	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}	{"refusal":"ORIGIN_UNVERIFIED","verdict":"REFUSE"}
+security-conformance.json	d7-b03-guardians-of-ward-x-into-pinned-ward-y-refuse	270	invocation	{"refusal":"GRANT_TARGET_UNAUTHORIZED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d7-b04-valid-notary-act-child-within-parent-admit	271	invocation	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d7-b04-required-act-junk-object-refuse	272	invocation	{"refusal":"NOTARY_REQUIRED","verdict":"REFUSE"}	{"refusal":"WIRE_TYPE","verdict":"REFUSE"}
+security-conformance.json	d7-b04-required-act-string-refuse	273	invocation	{"refusal":"NOTARY_REQUIRED","verdict":"REFUSE"}	{"refusal":"WIRE_JSON","verdict":"REFUSE"}
+security-conformance.json	d7-b06-member-class-valid-members-list-admit	280	invocation	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d7-assent-ward-party-name-pin-mismatch-refuse	379	assent	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}
+security-conformance.json	d7-h32-autonomous-party-ward-missing-origin-bundle-refuse	380	assent	{"refusal":"ORIGIN_UNVERIFIED","verdict":"REFUSE"}	{"refusal":"CONTRACT_TERMS_MISMATCH","verdict":"REFUSE"}
+security-conformance.json	d7-h32-autonomous-party-masquerading-as-ward-refuse	381	assent	{"refusal":"WARD_AUTONOMOUS_FORBIDDEN","verdict":"REFUSE"}	{"refusal":"CONTRACT_TERMS_MISMATCH","verdict":"REFUSE"}
+security-conformance.json	d7-h32-autonomous-party-signing-policy-mismatch-refuse	382	assent	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}
+security-conformance.json	d7-bnd-framework-exact-window-and-unix-admit	410	invocation	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"CONTRACT_TERMS_MISMATCH","verdict":"REFUSE"}
+security-conformance.json	d7-bnd-delegation-row-created-eq-recent-block-admit	421	invocation	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d7-b03-guardian-msg-args-origin-mismatch-refuse	429	invocation	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}	{"refusal":"GRANT_TARGET_UNAUTHORIZED","verdict":"REFUSE"}
+security-conformance.json	d8-r2g05-non-retroactive-0x10-before-t-stays-cancelled-after-t	473	origin_status	{"refusal":"RECOVERY_FORBIDDEN","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d8-g7-08-concrete-mail-missing-holder-manifest-refuse	484	invocation	{"refusal":"SERVICE_PROVIDER_UNBOUND","verdict":"REFUSE"}	{"refusal":"MANIFEST_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d8-mk-append-journal-fenced	513	invocation	{"refusal":"JOURNAL_FENCED","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d8-mk-ward-approvals-guardian-missing-grant-role	547	assent	{"refusal":"GUARDIAN_INACTIVE","verdict":"REFUSE"}	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}
+security-conformance.json	d8-mk-assent-autonomous-retroactive-0x0b-refuse	550	assent	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}
+security-conformance.json	d8-mk-h6-linkage-future-block-refuse	556	invocation	{"refusal":"CHAIN_TX_CONSTRUCTION","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d8-mk-2a-bearer-session-depth2-parent-boundaries	575	session_lifecycle	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"session step '\"parent-nb-eq-admit\"': actual Err(\"INVOKE_CONSTRAINT_FAILED\")","refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d8-mk-write-race-cas-fenced	586	invocation	{"refusal":"JOURNAL_FENCED","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d8-mk-write-race-value-error-wire-size	588	invocation	{"refusal":"WIRE_SIZE","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d9-b2-crossed-order-settlements-golden-order-admit	595	commit_edge	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d9-b2-uncertain-idempotent-retry-conflict-and-reconcile	596	commit_edge	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d9-b2-uncertain-refund-forbidden-refuse	597	commit_edge	{"refusal":"WIRE_MEMBER","verdict":"REFUSE"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d9-b4-session-use-32-quotas-96-debits-admit	602	session_lifecycle	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"session step '\"use-96-debits\"': actual Err(\"INVOKE_CONSTRAINT_FAILED\")","refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d9-m5-eternal-origin-cred-between-h-origin-and-h-binding-admit	610	credential	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}
+security-conformance.json	d10-b2-bearer-depth2-stop-coin-spent-refuse	631	session_lifecycle	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"session step '\"open-d2\"': actual Err(\"NAME_NOT_FOUND\")","refusal":"NAME_NOT_FOUND","verdict":"REFUSE"}
+security-conformance.json	d10-h4-auth-before-close-and-policy-scoped-successor-survival	653	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: expect_closures_delta","refusal":"NAME_ROLE_CHANGED","verdict":"REFUSE"}
+security-conformance.json	d10-h4-grant-issuer-lacks-link-grant-role-changed	654	invocation	{"refusal":"NAME_ROLE_CHANGED","verdict":"REFUSE"}	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}
+security-conformance.json	d10-m1-two-anchor-cred-cutoff-scoped-and-idempotent-closure	655	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: expect_closures_delta","refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}
+security-conformance.json	d10-m1-grant-0x0b-exact-hc-live-and-persisted-refuse	656	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: step verdict","refusal":null,"verdict":"ADMIT"}
+security-conformance.json	d10-m2-mixed-defect-receipt-overrun-beats-wire-member	672	commit_edge	{"refusal":"QUOTA_EXCEEDED","verdict":"REFUSE"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d10-l12-extra-actual-quota-usage-key-wire-member	673	commit_edge	{"refusal":"WIRE_MEMBER","verdict":"REFUSE"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d10-l12-own-vs-row-different-settled-wire-member	674	commit_edge	{"refusal":"WIRE_MEMBER","verdict":"REFUSE"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d10-m5-settlement-recorded-at-equals-receipt-recorded-at	675	commit_edge	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d10-m4-uncertain-admit-replay-returns-uncertain-then-reconciles	676	commit_edge	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d10-h11-federation-wrong-hop-actor-refuse	680	federation	{"refusal":"FEDERATION_POLICY_DENIED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-h12-federation-pii-expired-grant-window-closed	681	federation	{"refusal":"GRANT_WINDOW_CLOSED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-h12-federation-pii-spent-seal-refuse	682	federation	{"refusal":"SEAL_SPENT","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-m13-federation-pii-missing-device-list-device-unauthorized	683	federation	{"refusal":"DEVICE_UNAUTHORIZED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-m15-federation-missing-journal-refuse	684	federation	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-m15-federation-corrupt-journal-lost	685	federation	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-h12-federation-pii-window-only-refuse	686	federation	{"refusal":"FEDERATION_POLICY_DENIED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-h12-federation-pii-issuer-name-missing-refuse	688	federation	{"refusal":"NAME_NOT_FOUND","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-aba-rotation-epoch-and-cause-keyed-role-closures	714	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: expect_closures_delta","refusal":"NAME_ROLE_CHANGED","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-screening-window-only-refuse	728	federation	{"refusal":"FEDERATION_POLICY_DENIED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-screening-forged-grant-sig-refuse	729	federation	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-screening-wrong-named-peer-refuse	730	federation	{"refusal":"FEDERATION_POLICY_DENIED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-screening-rotated-role-refuse	731	federation	{"refusal":"NAME_ROLE_CHANGED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-screening-0x0b-compromised-refuse	732	federation	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-screening-bad-issuance-anchor-refuse	733	federation	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-pii-nonce-replay-refuse	734	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: step refusal","refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-role-change-baseline-at-exact-recent-block	739	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: expect_entries_delta","refusal":"NAME_ROLE_CHANGED","verdict":"REFUSE"}
+security-conformance.json	d10-l1-aba-same-block-restore-exact-rbh-admit	740	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: expect_closures_delta","refusal":"NAME_ROLE_CHANGED","verdict":"REFUSE"}
+security-conformance.json	d10-l1-bearer-anchor-exact-boundaries	742	session_lifecycle	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"session step '\"ah-eq-rh-refuse\"': actual Err(\"CHAIN_OBSERVATION_VOID\")","refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-unrelated-origin-bundle-refuse	745	federation	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d10-l1-federation-0x0b-exact-tip-height-refuse	746	federation	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d11-0x13-first-error-height-at-exact-deadline-isolated-admit	770	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}
+security-conformance.json	d11-0x13-resolve-name-before-h13-with-later-feh-admit	772	name_resolve	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"ORIGIN_UNVERIFIED","verdict":"REFUSE"}
+security-conformance.json	d11-0x14-checkpoint-journal-head-rollback-refuse	781	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d11-bnd-assent-unresolved-0x13-at-exact-anchor-height-incomplete	891	assent	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}
+security-conformance.json	d11-bnd-p2cap-exact-boundary-admit	892	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"assertion_error":"POSTCONDITION: active name","refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d11-bnd-p2maj-exact-boundary-admit	893	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"assertion_error":"POSTCONDITION: active name","refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d11-bnd-p1cap-exact-boundary-admit	894	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"assertion_error":"POSTCONDITION: active name","refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d11-bnd-p1maj-exact-boundary-admit	895	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"assertion_error":"POSTCONDITION: active name","refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d12-b1-cross-issuer-log-id-forgery-cp-refuse	901	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d12-h5-assent-mempool-role-rotation-without-rbh-refuse	940	assent	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT"}
+security-conformance.json	d13-mk-rebound-pin-at-exact-h13-boundary-refuse	1037	credential	{"refusal":"RECOVERY_FORBIDDEN","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d13-mk-pre-0x0f-slot-walk-exhausted-incomplete	1042	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d13-mk-termination-guardian-approvals-for-autonomous-origin-refuse	1058	termination	{"refusal":"GUARDIAN_QUORUM_UNMET","verdict":"REFUSE"}	{"refusal":"ORIGIN_UNVERIFIED","verdict":"REFUSE"}
+security-conformance.json	d14-b10-emancipation-cap-exact-height-boundary-admit	1147	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"refusal":"GUARDIAN_TRANSFER_PENDING","verdict":"REFUSE"}
+security-conformance.json	d14-b10-emancipation-majority-exact-time-boundary-admit	1148	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"refusal":"CHAIN_TIP_STALE","verdict":"REFUSE"}
+security-conformance.json	d14-h08-federation-missing-issuance-txid-refuse	1161	federation	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"NAME_NOT_FOUND","verdict":"REFUSE"}
+security-conformance.json	d14-b07-pred-chain-257-hops-refuse	1164	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d15-child-not-after-unix-equal-admit	1250	invocation	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d15-session-use-parent-not-after-unix-refuse	1254	session_lifecycle	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"session step '\"use-before-nau\"': actual Err(\"INVOKE_CONSTRAINT_FAILED\")","refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d16-b04-fido2-expected-provisional-rp-id-mismatch-refuse	1285	auth_upgrade	{"refusal":"AUTH_KEY_UNPINNED","verdict":"REFUSE"}	{"refusal":"AUTH_CHALLENGE_INVALID","verdict":"REFUSE"}
+security-conformance.json	d16-h10-seallink-cost-uses-max-cost-not-max-tokens-admit	1324	invocation	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d16-h10-seallink-cost-missing-max-cost-fail-closed-refuse	1325	invocation	{"refusal":"QUOTA_EXCEEDED","verdict":"REFUSE"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d16-mut-quota-tokens-missing-max-tokens-refuse	1340	invocation	{"refusal":"QUOTA_EXCEEDED","verdict":"REFUSE"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d16-mut-quota-coins-missing-amount-refuse	1341	invocation	{"refusal":"QUOTA_EXCEEDED","verdict":"REFUSE"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d16-mut-quota-non-integer-arg-fail-closed-refuse	1342	invocation	{"refusal":"QUOTA_EXCEEDED","verdict":"REFUSE"}	{"refusal":"INVOKE_ACTION_DENIED","verdict":"REFUSE"}
+security-conformance.json	d16-bnd-framework-not-after-unix-exact-eq-refuse	1372	invocation	{"refusal":"GRANT_WINDOW_CLOSED","verdict":"REFUSE"}	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}
+security-conformance.json	d16-bnd-d2-exact-name-min-presence-equal-up-admit	1378	invocation	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d17-dec6d-termination-0x08-unrelated-spend-refuse	1415	termination	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d17-dec6d-termination-0x08-bad-profile-w-refuse	1416	termination	{"refusal":"CHAIN_TX_CONSTRUCTION","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d17-bs4-orphan-issuance-block-hash-refuse	1429	invocation	{"refusal":"CHAIN_DEPTH_INSUFFICIENT","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d17-mut-0x0b-hc-eq-reg-height-compromised-refuse	1512	issuer_role	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d17-mut-rebound-pin-hist-oid-mismatch-refuse	1515	credential	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":"ORIGIN_UNVERIFIED","verdict":"REFUSE"}
+security-conformance.json	d17-mut-0x0e-csv-wrong-prevout-refuse	1528	assent	{"refusal":"GUARDIAN_INACTIVE","verdict":"REFUSE"}	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}
+security-conformance.json	d17-mut-b2-unknown-spk-incomplete-refuse	1552	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d17-mut-term-party-0x0b-compromised-refuse	1570	termination	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d17-mut-term-ward-namepin-mismatch-refuse	1571	termination	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":"CONTRACT_TERMS_MISMATCH","verdict":"REFUSE"}
+security-conformance.json	d17-mut-stmt-ward-name-mismatch-refuse	1574	statement	{"refusal":"ORIGIN_UNVERIFIED","verdict":"REFUSE"}	{"refusal":"GUARDIAN_QUORUM_UNMET","verdict":"REFUSE"}
+security-conformance.json	d17-mut-stmt-fido2-exppol-no-rp-refuse	1575	statement	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}	{"refusal":"DEVICE_UNAUTHORIZED","verdict":"REFUSE"}
+security-conformance.json	d17-mut-state3-truncated-tail-cap-eq-eff-start-lock-refuse	1591	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d17-mut-state3-truncated-tail-maj-eq-bt-lock-refuse	1592	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d17-mut-log-cp-journal-head-role-mismatch-refuse	1595	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d17-mut-log-reorg-missing-prev-refuse	1596	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d17-mut-log-reorg-bad-wire-prev-refuse	1597	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d17-mut-log-reorg-wrong-seq-prev-refuse	1598	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d17-mut-log-reorg-unverified-prev-refuse	1599	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d17-mut-log-reorg-bad-proof-refuse	1600	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d17-mut-log-reorg-equivocation-log-compromised-refuse	1601	log_checkpoint	{"refusal":"LOG_COMPROMISED","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d17-mut-log-reorg-same-state-id-admit	1602	log_checkpoint	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d17-mut-admit-depth2-parent-template-missing-req-quota-refuse	1652	invocation	{"refusal":"QUOTA_EXCEEDED","verdict":"REFUSE"}	{"refusal":"INVOKE_CONSTRAINT_FAILED","verdict":"REFUSE"}
+security-conformance.json	d17-mut-session-extend-exp-minus1-admit	1660	session_lifecycle	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"session step '\"extend\"': actual Err(\"SESSION_INVALID\")","refusal":"SESSION_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-dec1b-mode4-post-terminal-zombie-admit	1751	log_fraud	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-dec1d-0x0b-log-seal-post-hc-refuse-closed	1753	log_checkpoint	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d19-dec2c-missing-b2-reg-no-absent-evidence-incomplete	1761	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d19-dec6-federation-disclosure-fields-mismatch-refuse	1770	federation	{"refusal":"FEDERATION_POLICY_DENIED","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT"}
+security-conformance.json	d19-mc1-inv-unbound-journal-ew-wrong-net	1863	invocation	{"refusal":"CHAIN_MISMATCH","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d19-mc1-inv-unbound-journal-ew-wrong-gen	1864	invocation	{"refusal":"CHAIN_MISMATCH","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store	1866	invocation	{"refusal":"INVOKE_REPLAY","verdict":"REFUSE"}	{"refusal":null,"verdict":"UNCERTAIN"}
+security-conformance.json	d19-mc1-fido2-origin-bad-rp-host	1885	auth_challenge	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"AUTH_CHALLENGE_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc1-tx-confirmed-height-gt-tip-refuse	1888	notary_act	{"refusal":"CRED_ANCHOR_MISSING","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc2-frc-non-owner-inert-2step	1934	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: step verdict","refusal":null,"verdict":"ADMIT"}
+security-conformance.json	d19-mc2-frc-baseline-update-2step	1935	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: step verdict","refusal":null,"verdict":"ADMIT"}
+security-conformance.json	d19-mc2-log-freeze-hc-eq-reg-and-incl	1937	log_checkpoint	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT"}
+security-conformance.json	d19-mc2-ac-fido2-sub-localhost-admit	1949	auth_challenge	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}
+security-conformance.json	d19-mc2-au-fido2-sub-localhost-admit	1952	auth_upgrade	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-em-case1-forbidden-b-pks-refuse	1969	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"NAME_WRITER_UNVERIFIED","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-em-case1-non-owner-self-update-refuse	1970	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"NAME_WRITER_UNVERIFIED","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-em-case1-tail-custody-broken-refuse	1971	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"GUARDIAN_TRANSFER_PENDING","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-em-case2-forbidden-target-pks-refuse	1972	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"GUARDIAN_TRANSFER_PENDING","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-em-case2-xfer-non-sighash-all-refuse	1973	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-em-case2-self-non-owner-refuse	1974	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-em-case2-tail-custody-broken-refuse	1975	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-b2inv-idx0-expiry-guard-incomplete	1988	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d19-mc3-s3-truncated-at-act-height-step-budget	1994	origin_status	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-v13-missing-b2nrec-same-height-fu-incomplete	2018	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d19-mc3-v13-b2-spk-change-at-exact-h13-rejected	2019	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-v13-b2-fu-exact-h13-incomplete	2020	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-pending-reb-b2-truncated-post-cancel-admit	2036	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-loop-unavail-exact-curh-and-nexth-incomplete	2039	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d19-mc3-0x13-blocked-by-same-height-fwd-0x15-incomplete	2040	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d19-mc3-cand-fin-bad-owner-policy-refuse	2050	origin_status	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-awaiting-activation-unresolved-in-automaton-refuse	2051	origin_status	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}
+security-conformance.json	d19-mc3-roster-0x0f-bad-issuer-incomplete	2079	origin_status	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-rec-seal-257-hops-burns-admit	2084	origin_status	{"refusal":null,"verdict":"ADMIT_AUTONOMOUS"}	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}
+security-conformance.json	d19-mc3-emanc-handover-overlap-guardian-pk-refuse	2093	origin_status	{"refusal":"GUARDIAN_TRANSFER_PENDING","verdict":"REFUSE"}	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-utxo-cycle-path-txids-refuse	2188	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-utxo-exhead-alt-txid-refuse	2190	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-utxo-exhead-rem-mismatch-refuse	2192	log_checkpoint	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-cp-eff-exhead-eq-seq-compromised	2198	log_checkpoint	{"refusal":"LOG_COMPROMISED","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-authcp-logseal-exact-hc-refuse	2209	log_fraud	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-authcp-exf-eq-seq-admit	2211	log_fraud	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-target-sid-journal-head-admit	2219	log_fraud	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-anc-m2-same-seq-diff-sid-refuse	2223	log_fraud	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-anc-m3-same-seq-seal-desc-refuse	2224	log_fraud	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-m3g-h0g-skips-registrar-firstupdate-admit	2228	log_fraud	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-m4raw-logseal-exact-hc-refuse	2235	log_fraud	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-lti-nonhead-jh-seq-mismatch-same-sid-refuse	2256	notary_act	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"JOURNAL_LOST","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-lti-nonhead-same-seq-diff-sid-refuse	2257	notary_act	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-anc-exact-budget-zero-refuse	2266	log_fraud	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc5-fraud-rec-b-inclusion-seq-eq-seq-a-refuse	2269	log_fraud	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-term-0x08-seal-missing-refuse	2273	termination	{"refusal":"CONTRACT_SEAL_MISSING","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-term-0x08-spent-by-mismatch-refuse	2275	termination	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-stmt-expected-pol-fido2-rpid-mismatch-refuse	2284	statement	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}	{"refusal":"DEVICE_UNAUTHORIZED","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-stmt-deferred-sh-idempotent-via-migration-admit	2288	multi_step_journal	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"ASSERTION: expect_entries_delta","refusal":null,"verdict":"ADMIT"}
+security-conformance.json	d19-mc6-target-auth-self-hosted-no-manifest-admit	2291	invocation	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"SERVICE_PROVIDER_UNBOUND","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-cfw-fw-anchor-missing-refuse	2304	invocation	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-cfw-fw-anchor-bad-witness-w-refuse	2305	invocation	{"refusal":"CHAIN_TX_CONSTRUCTION","verdict":"REFUSE"}	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-cfw-fw-clause-undisclosed-refuse	2307	invocation	{"refusal":"CONTRACT_TERMS_MISMATCH","verdict":"REFUSE"}	{"refusal":"CONTRACT_ASSENT_INVALID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-bgc-child-drops-contract-id-refuse	2315	invocation	{"refusal":"GRANT_CHILD_WIDER","verdict":"REFUSE"}	{"refusal":"CONTRACT_NOT_PRESENTED","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-ial-linkage-after-anchor-height-refuse	2336	invocation	{"refusal":"CHAIN_TX_CONSTRUCTION","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-ial-pre-registration-anchor-refuse	2340	invocation	{"refusal":"GRANT_WINDOW_CLOSED","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-mig-holder-0x0b-compromised-refuse	2359	migration	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-fed-issuer-voluntary-rebind-no-origin-refuse	2364	federation	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-inv-closure-fence-0x0b-issuer-refuse	2374	invocation	{"refusal":"JOURNAL_FENCED","verdict":"REFUSE"}	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-inv-closure-fence-role-changed-refuse	2375	invocation	{"refusal":"JOURNAL_FENCED","verdict":"REFUSE"}	{"refusal":"NAME_ROLE_CHANGED","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-inv-closure-fence-depth2-row-stopped-refuse	2376	invocation	{"refusal":"JOURNAL_FENCED","verdict":"REFUSE"}	{"refusal":"NAME_NOT_FOUND","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-inv-closure-fence-ward-guardian-0x0b-refuse	2377	invocation	{"refusal":"JOURNAL_FENCED","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-so-ward-issuer-close-refuse	2378	session_lifecycle	{"refusal":null,"verdict":"ADMIT"}	{"assertion_error":"session step '\"ward-issuer-close\"': actual Err(\"CHAIN_OBSERVATION_VOID\")","refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d19-mc6-ward-grant-wrong-guardian-key-refuse	2380	invocation	{"refusal":"WIRE_SIGNATURE","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d20-fix11-0x0b-log-seal-survives-name-expired-refuse	2406	log_fraud	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}	{"refusal":"NAME_HISTORY_UNAVAILABLE","verdict":"REFUSE"}
+security-conformance.json	d20-fix34-seal-tx-same-block-funding-refuse	2420	invocation	{"refusal":"CHAIN_TX_CONSTRUCTION","verdict":"REFUSE"}	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}
+security-conformance.json	d20-ward-forbid-01-issuer-role-credential-refuse	2439	credential	{"refusal":"WARD_AUTONOMOUS_FORBIDDEN","verdict":"REFUSE"}	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}
+security-conformance.json	d21-fix09-t2-empty-tail-unvalidated-tip-refuse	2498	tier2_name_history	{"refusal":"NAME_VALUE_INVALID","verdict":"REFUSE"}	{"refusal":"TICKET_PROOF_INVALID","verdict":"REFUSE"}
+security-conformance.json	d21-fix19-root-cancel-admit	2508	statement	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"DEVICE_UNAUTHORIZED","verdict":"REFUSE"}
+security-conformance.json	d21-fix28-fido2-cbor-ext-tstr-exact	2529	statement	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"DEVICE_UNAUTHORIZED","verdict":"REFUSE"}
+security-conformance.json	d21-fix28-fido2-cbor-ext-bstr-exact	2530	statement	{"refusal":null,"verdict":"ADMIT"}	{"refusal":"DEVICE_UNAUTHORIZED","verdict":"REFUSE"}
+security-conformance.json	d21-fix28-m4raw-zombie-forged-sig	2544	log_fraud	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d21-fix28-m4raw-zombie-l1-payload	2545	log_fraud	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d21-fix28-m4raw-zombie-perm-eol	2546	log_fraud	{"refusal":"CHAIN_FRAME_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_OBSERVATION_VOID","verdict":"REFUSE"}
+security-conformance.json	d21-fix28-fed-ward-voluntary-rebind-origin-incomplete-refuse	2591	federation	{"refusal":"ORIGIN_STATUS_INCOMPLETE","verdict":"REFUSE"}	{"refusal":"ORIGIN_UNVERIFIED","verdict":"REFUSE"}
+security-conformance.json	d21-fix28-bnd-orig-auto-exact-expiry-gap-refuse	2640	origin_status	{"refusal":"ORIGIN_BINDING_INVALID","verdict":"REFUSE"}	{"refusal":"CHAIN_SCRIPT_UNSUPPORTED","verdict":"REFUSE"}
+wire-jcs-and-hashes.json	claim_obj_golden#0	925	None	{"canonical_jcs":"{\"key\":\"age_over_18\",\"value\":true}","commitment_hex":null,"object_id":"3440aa0cf000df8e5962b7096b5646513567d7275dd7ee2036a95f7d45519a88"}	{"canonical_jcs":"{\"key\":\"age_over_18\",\"value\":true}","commitment_hex":null,"missing_evidence":"salt_hex and commitment_hex required for the salted ClaimObject check","object_id":"3440aa0cf000df8e5962b7096b5646513567d7275dd7ee2036a95f7d45519a88"}

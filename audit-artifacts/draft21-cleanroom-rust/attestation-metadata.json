@@ -1,0 +1,17 @@
+{
+  "release": "v1.0.0-draft.21",
+  "commit_sha": "bd4e015af0be5502baa41aeaeeb1e22023d1cf54",
+  "tree": "f532327945baa88afa4cada3e96d314078ddaffc",
+  "rust_implementation_commit": "0d689e6402a7aaa7fa82802fcf3a9ffcfe3f7e8b",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "target": "x86_64-unknown-linux-gnu",
+  "out.ndjson.sha256": "d09418ef1f210b6974856e725f324af3198dd1550c264b5405fdee0c63fc5e6f",
+  "canonical_ndjson_sha256": "d09418ef1f210b6974856e725f324af3198dd1550c264b5405fdee0c63fc5e6f",
+  "row_count": 3050,
+  "attempted": 3050,
+  "matched": 2844,
+  "failed": 206,
+  "skipped": 0,
+  "conforms": false,
+  "attestation_signature": null
+}
