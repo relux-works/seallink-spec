@@ -213,8 +213,12 @@ _CONTINUATION_SEAL_KEYS = frozenset({
     "active_seal",
     "pending_seal",
     "vacant_seal",
+    "active_outpoint",
+    "vacant_outpoint",
+    "vacant_utxo",
     "status_prev_outpoint",
-    "roster_prev_outpoint",
+    "prev_roster_outpoint",
+    "prev_outpoint",
     "predecessor_grant_seals",
     "slots",
     "consent_outpoint",
@@ -5816,6 +5820,36 @@ def self_test() -> None:
     except RuntimeError as _exc_f12:
         raise AssertionError(f"exact boundary total_span == max_spender_scan_blocks must not fail: {_exc_f12}") from _exc_f12
     assert _sp_eq is None and _abs_eq is True, (_sp_eq, _abs_eq)
+
+    # 35. D25-FIX-03 (H07 / F-11): Verify prev_roster_outpoint (RosterRecord) and prev_outpoint (GuardianRecord)
+    # are recognized as continuation seals (fail closed node_reachable=False when scan window exceeded, NEVER absent_from_utxo=True)!
+    assert "prev_roster_outpoint" in _CONTINUATION_SEAL_KEYS and "prev_outpoint" in _CONTINUATION_SEAL_KEYS
+    assert "roster_prev_outpoint" not in _CONTINUATION_SEAL_KEYS
+    _tx_d25_pr = hashlib.sha256(b"d25-prev-roster").hexdigest()
+    _tx_d25_pg = hashlib.sha256(b"d25-prev-guard").hexdigest()
+    _txs25_cont = copy.deepcopy(_e2e_txs)
+    for _tid_c in (_tx_d25_pr, _tx_d25_pg):
+        _txs25_cont[_tid_c] = _mk_e2e_tx(
+            _tid_c, 200, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": _s_b1.hex()}}], 2
+        )
+    def _mr_d25_cont(m: str, *a: Any) -> Any:
+        if m == "getrawtransaction" and a[0] in _txs25_cont:
+            return _txs25_cont[a[0]]
+        if m == "gettxout" and a[0] in (_tx_d25_pr, _tx_d25_pg):
+            return None
+        if m == "getblock":
+            _hh = _e2e_bh_to_h[a[0]]
+            return {"hash": a[0], "height": _hh, "confirmations": _tip22 - _hh + 1, "time": _now22 - (_tip22 - _hh) * 600, "mediantime": _now22 - (_tip22 - _hh) * 600 - 300, "tx": []}
+        return _mr_e2e(m, *a)
+    for _w_cont, _t_cont in (
+        ({"payload": {"type": "seallink-roster/1", "prev_roster_outpoint": {"txid": _tx_d25_pr, "vout": 0}}}, _tx_d25_pr),
+        ({"payload": {"type": "seallink-guardian/1", "prev_outpoint": {"txid": _tx_d25_pg, "vout": 0}}}, _tx_d25_pg),
+    ):
+        _cv_c = ColdNamecoinObserver(
+            _mr_d25_cont, [("peer-a", _mr_d25_cont)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True
+        ).build_chain_view(wire_objects=[_w_cont], max_spender_scan_blocks=2)
+        assert _cv_c["node_reachable"] is False, (_w_cont, _cv_c["node_reachable"])
+        assert _cv_c["txs"][_t_cont]["outputs"]["0"].get("absent_from_utxo") is not True, _cv_c["txs"][_t_cont]
 
 
 if __name__ == "__main__":

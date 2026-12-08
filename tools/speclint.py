@@ -38,6 +38,8 @@ if _THIS_DIR not in sys.path:
 
 import build_refusal_matrix as rm
 import build_security_suite as sec
+import mutation_audit as ma
+import nc_rpc_adapter as nca
 import seallink_ref as sl
 import seallink_verifier as sv
 
@@ -3029,45 +3031,17 @@ def main() -> int:
             nd_sha = hashlib.sha256(nd_bytes).hexdigest()
             ndjson_summary = f" | NDJSON: {len(ordered_rows)} rows -> {out_nd_path} (sha256={nd_sha})"
 
-    # 8b. Enforce monotonic conformance floors (conformance/floor.json — blocks silent suite gutting, fail-closed on missing/non-int keys)
+    # 8b. Enforce monotonic conformance floors (conformance/floor.json — shared strict duplicate-key & closed top+nested schema validator, D25-FIX-03 / L01)
     floor_path = ROOT / "conformance" / "floor.json"
     if not floor_path.is_file():
         errors.append("Missing required conformance/floor.json")
     elif not (args.fail_fast and errors):
-        floor_cfg = load_json(floor_path, errors)
-        if floor_cfg is not None and not isinstance(floor_cfg, dict):
-            errors.append("conformance/floor.json must be a JSON object")
+        floor_cfg, fl_errs = ma.load_floor_json_strict(floor_path)
+        if fl_errs:
+            errors.extend(fl_errs)
         elif isinstance(floor_cfg, dict):
-            # D23-FIX-14 (R22-7 L3): Enforce strict closed top-level + nested schema on conformance/floor.json!
-            _floor_top_keys = {
-                "description",
-                "min_normative_docs",
-                "min_unique_rule_ids",
-                "min_object_types",
-                "min_refusal_codes",
-                "min_schemas",
-                "required_vector_suites",
-                "min_matrix_cases",
-                "min_security_cases",
-                "min_security_refuse_cases",
-                "min_vector_checks",
-                "min_exec_checks",
-                "min_schema_checks",
-                "mutation_min_sites",
-                "mutation_min_kill_pct",
-            }
-            _unk_fl = sorted(set(floor_cfg.keys()) - _floor_top_keys)
-            _mis_fl = sorted(_floor_top_keys - set(floor_cfg.keys()))
-            if _unk_fl:
-                errors.append(f"conformance/floor.json: unknown top-level keys {_unk_fl}")
-            if _mis_fl:
-                errors.append(f"conformance/floor.json: missing required top-level keys {_mis_fl}")
-            if "description" in floor_cfg and (not isinstance(floor_cfg["description"], str) or not floor_cfg["description"].strip()):
-                errors.append("conformance/floor.json: 'description' must be a non-empty string")
             req_suites = floor_cfg.get("required_vector_suites")
-            if not isinstance(req_suites, list) or not req_suites or not all(isinstance(s, str) for s in req_suites):
-                errors.append("conformance/floor.json: required_vector_suites must be a non-empty list of strings")
-            else:
+            if isinstance(req_suites, list):
                 for req_s in req_suites:
                     if req_s not in vectors:
                         errors.append(f"conformance/floor.json: missing required vector suite 'vectors/{req_s}'")
@@ -3096,6 +3070,38 @@ def main() -> int:
                     errors.append(f"conformance/floor.json: required integer floor '{fk}' is missing or non-integer ({min_v!r})")
                 elif actual_v < min_v:
                     errors.append(f"conformance/floor.json: {fk} violated (actual={actual_v} < min={min_v})")
+
+    # 8c. D25-FIX-03 (H07 / F-11): Verify every continuation seal/outpoint property across schemas/*.schema.json
+    # is listed in nc_rpc_adapter._CONTINUATION_SEAL_KEYS (catches key typos like roster_prev_outpoint!).
+    _schema_cont_keys: set[str] = set()
+    _cont_schema_targets = ("origin.schema.json", "guardian.schema.json", "manifest.schema.json")
+    for _sname in _cont_schema_targets:
+        _sdoc = schemas.get(_sname)
+        if not isinstance(_sdoc, dict):
+            continue
+        def _walk_cont_props(obj: Any) -> None:
+            if isinstance(obj, dict):
+                props = obj.get("properties")
+                if isinstance(props, dict):
+                    for pk, pv in props.items():
+                        ps = json.dumps(pv)
+                        if pk in ("predecessor_grant_seals", "slots") or (
+                            _sname in ("origin.schema.json", "guardian.schema.json")
+                            and ("Outpoint" in ps or "Seal" in ps)
+                            and pk not in ("registration", "seal", "genesis_seal")
+                        ):
+                            _schema_cont_keys.add(pk)
+                for vv in obj.values():
+                    _walk_cont_props(vv)
+            elif isinstance(obj, list):
+                for item in obj:
+                    _walk_cont_props(item)
+        _walk_cont_props(_sdoc)
+    _missing_cont_keys = sorted(_schema_cont_keys - set(nca._CONTINUATION_SEAL_KEYS))
+    if _missing_cont_keys:
+        errors.append(
+            f"tools/nc_rpc_adapter.py _CONTINUATION_SEAL_KEYS missing schema continuation seal/outpoint keys: {_missing_cont_keys} (H07)"
+        )
 
     unused_codes = sorted(registered_codes - used_codes)
     if unused_codes:

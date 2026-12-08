@@ -151,21 +151,45 @@ def _load_registered_refusal_codes() -> set[str]:
     return {c["code"] for c in doc.get("codes", []) if isinstance(c, dict) and isinstance(c.get("code"), str)}
 
 
+def _no_duplicate_json_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Strict JSON object_pairs_hook rejecting duplicate keys at any nesting depth (D25-FIX-03 / L01)."""
+    obj: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in obj:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        obj[k] = v
+    return obj
+
+
+def load_floor_json_strict(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
+    """Shared strict duplicate-key-rejecting loader + closed top-level & nested validator for
+    conformance/floor.json, invoked identically by BOTH tools/speclint.py and tools/mutation_audit.py
+    (D25-FIX-03 / L01)."""
+    if not path.is_file():
+        return None, ["Missing required conformance/floor.json"]
+    try:
+        raw_doc = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_json_pairs)
+    except Exception as exc:
+        return None, [f"conformance/floor.json: invalid JSON ({exc})"]
+    errs = _validate_floor_schema(raw_doc)
+    if errs:
+        return None, errs
+    return raw_doc, []
+
+
 def _load_min_sites_floor() -> dict[str, dict[str, int]]:
-    p = ROOT / "conformance" / "floor.json"
-    if not p.is_file():
+    doc, errs = load_floor_json_strict(ROOT / "conformance" / "floor.json")
+    if errs or not isinstance(doc, dict):
         return {}
-    doc = json.loads(p.read_text(encoding="utf-8"))
     out = doc.get("mutation_min_sites", {})
     return out if isinstance(out, dict) else {}
 
 
 def _load_min_kill_pct_floor() -> dict[str, Any]:
-    """Load mutation_min_kill_pct floors directly from conformance/floor.json (D20-DEC-10)."""
-    p = ROOT / "conformance" / "floor.json"
-    if not p.is_file():
+    """Load mutation_min_kill_pct floors directly from conformance/floor.json (D20-DEC-10, D25-FIX-03)."""
+    doc, errs = load_floor_json_strict(ROOT / "conformance" / "floor.json")
+    if errs or not isinstance(doc, dict):
         return {}
-    doc = json.loads(p.read_text(encoding="utf-8"))
     out = doc.get("mutation_min_kill_pct", {})
     return out if isinstance(out, dict) else {}
 
@@ -200,6 +224,28 @@ def _validate_floor_schema(doc: dict[str, Any]) -> list[str]:
         errs.append(f"conformance/floor.json: missing required top-level keys {missing_top}")
     if "description" in doc and (not isinstance(doc["description"], str) or not doc["description"].strip()):
         errs.append("conformance/floor.json: 'description' must be a non-empty string")
+    req_suites = doc.get("required_vector_suites")
+    if not isinstance(req_suites, list) or not req_suites or not all(isinstance(s, str) and s.strip() for s in req_suites):
+        errs.append("conformance/floor.json: 'required_vector_suites' must be a non-empty list of strings")
+    elif len(set(req_suites)) != len(req_suites):
+        errs.append("conformance/floor.json: 'required_vector_suites' contains duplicate entries")
+    for int_k in (
+        "min_normative_docs",
+        "min_unique_rule_ids",
+        "min_object_types",
+        "min_refusal_codes",
+        "min_schemas",
+        "min_matrix_cases",
+        "min_security_cases",
+        "min_security_refuse_cases",
+        "min_vector_checks",
+        "min_exec_checks",
+        "min_schema_checks",
+    ):
+        if int_k in doc:
+            iv = doc[int_k]
+            if not isinstance(iv, int) or isinstance(iv, bool) or iv < 0:
+                errs.append(f"conformance/floor.json: '{int_k}' must be a non-negative integer (got {iv!r})")
     valid_targets = {"verifier", "ref", "adapter"}
     req_ops_by_target = {
         "ref": {"refusal-return", "wrong-code", "boundary", "logic"},
@@ -1797,7 +1843,8 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
             for sc in sec_cases:
                 if isinstance(sc, dict) and isinstance(sc.get("id"), str):
                     sec_by_id[sc["id"]] = sc
-        func_hints: dict[str, list[str]] = {}
+        # D25-FIX-03 (L16): Isolate per-mode func_hints by (op, function) so unified --mode all matches split CI identically!
+        func_hints: dict[tuple[str, str], list[str]] = {}
         orig_by_file: dict[str, list[str]] = {}
         results: list[dict[str, Any]] = []
         last_rel: str | None = None
@@ -1833,8 +1880,8 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
                 if s["target"] in ("verifier", "ref") and line_hints:
                     h_list: list[tuple[str, Any]] = []
                     seen_h: set[tuple[str, Any]] = set()
-                    # Function-level hot killers first (fast-path cache)
-                    for cid in func_hints.get(s["function"], ()):
+                    # Function-level hot killers first (fast-path cache, isolated per mutation mode)
+                    for cid in func_hints.get((s["op"], s["function"]), ()):
                         if cid in sec_by_id:
                             h_list.append(("sec", sec_by_id[cid]))
                             seen_h.add(("sec_id", cid))
@@ -1878,7 +1925,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
                 if outcome == "semantic_fail" and tail.startswith("security-conformance '"):
                     cid_hit = tail.split("'", 2)[1]
                     if cid_hit in sec_by_id:
-                        hl = func_hints.setdefault(s["function"], [])
+                        hl = func_hints.setdefault((s["op"], s["function"]), [])
                         if cid_hit in hl:
                             hl.remove(cid_hit)
                         hl.insert(0, cid_hit)
@@ -1958,12 +2005,8 @@ def main() -> int:
         return 1
     if fn_filter is None:
         floor_path = ROOT / "conformance" / "floor.json"
-        if not floor_path.is_file():
-            print("ERROR: missing required conformance/floor.json (fail-closed).", file=sys.stderr)
-            return 1
-        floor_doc = json.loads(floor_path.read_text(encoding="utf-8"))
-        fl_schema_errs = _validate_floor_schema(floor_doc)
-        if fl_schema_errs:
+        floor_doc, fl_schema_errs = load_floor_json_strict(floor_path)
+        if fl_schema_errs or floor_doc is None:
             for fe in fl_schema_errs:
                 print(f"ERROR: {fe}", file=sys.stderr)
             return 1

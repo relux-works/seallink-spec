@@ -12294,7 +12294,7 @@ class Tier1Verifier:
                 txid, sl.content_addr(cp_e), prev_op_f, chain, min_depth=self.operator_min_depth, require_block_hash=True
             )
             if lay_vr_f is not None:
-                return None, lay_vr_f.refusal_code
+                return (None, lay_vr_f.refusal_code) if lay_vr_f.refusal_code is not None else (0, None)
             tx, h_c = lf_data["cp_tx"], lf_data["h_cp"]
             assert tx is not None and h_c is not None
             # D24-FIX-07 (CAA-1 Trap #4): Resolve exact unforgeable log_root_height == h_cp1 via UTXO spine / TEA / journal BEFORE 0x0b(log_seal)!
