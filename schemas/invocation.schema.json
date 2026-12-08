@@ -997,7 +997,7 @@
               "type": "object",
               "additionalProperties": false,
               "required": ["issuer_name", "issuer_registration", "statement_kind", "signer_class", "scope_key", "seq", "statement_id"],
-              "description": "Monotonic anti-rollback statement sequence watermark per (issuer_name, issuer_registration, statement_kind, signer_class, scope_key) preventing L1 devices from DoSing owner link.grant statements and enforcing MANIFEST_ROLLBACK on older seq (D20-DEC-9).",
+              "description": "Cross-class monotonic anti-rollback statement sequence watermark per (issuer_name, issuer_registration, statement_kind, scope_key) tracking per-class ('role'/'device') and latest cross-class heads so device statements satisfy seq >= max(prev_device, prev_role) while fresh role statements can supersede compromised devices (SPEC-03 §3.1, D20-DEC-9, D24-FIX-12).",
               "properties": {
                 "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
                 "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },

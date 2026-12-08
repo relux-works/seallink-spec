@@ -5213,6 +5213,8 @@ def verify_namecoin_auxpow(header_hex: str, auxpow: dict[str, Any], *, network: 
 
 _LOCATOR_SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]{1,15}$")
 _IPFS_CIDV1_RE = re.compile(r"^(?:b[a-z2-7]{50,}|z[1-9A-HJ-NP-Za-km-z]{46,}|f[0-9a-f]{64,})$")
+_BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+_BASE58_MAP = {ch: idx for idx, ch in enumerate(_BASE58_ALPHABET)}
 _IPFS_PATH_RE = re.compile(r"^(?:/[A-Za-z0-9._~:@!$&'()*+,;=-]+)*$")
 _NOSTR_LOCATOR_RE = re.compile(r"^nostr:(nevent|naddr|note|npub|nprofile)1([02-9ac-hj-np-z]{40,})$")
 _MAGNET_XT_VAL_RE = re.compile(r"^urn:(?:btmh:1220[0-9a-f]{64}|btih:(?:[0-9a-fA-F]{40}|[A-Z2-7]{32}))$")
@@ -5463,6 +5465,72 @@ def _validate_nostr_nip19(hrp: str, data_str: str) -> bool:
     return seen_t0
 
 
+def _decode_uvarint_minimal(buf: bytes, pos: int) -> tuple[int | None, int]:
+    """Decode unsigned LEB128 minimal varint (<= 9 bytes, no trailing 0x00 on multi-byte varints)."""
+    val = 0
+    shift = 0
+    start = pos
+    while pos < len(buf) and (pos - start) < 9:
+        b = buf[pos]
+        pos += 1
+        if pos - start > 1 and b == 0:
+            return None, pos
+        val |= (b & 0x7F) << shift
+        if (b & 0x80) == 0:
+            return val, pos
+        shift += 7
+    return None, pos
+
+
+def _validate_ipfs_cidv1(cid: str) -> bool:
+    """Validate real CIDv1 multibase + unsigned-varint version==1 + multicodec + exact multihash length (SPEC-01 §7 Step 9b.2, D25-FIX-13 L11)."""
+    if not _IPFS_CIDV1_RE.match(cid):
+        return False
+    prefix = cid[0]
+    body = cid[1:]
+    try:
+        if prefix == "b":
+            pad_rem = len(body) % 8
+            if pad_rem in (1, 3, 6):
+                return False
+            raw = base64.b32decode(body.upper() + ("=" * ((8 - pad_rem) % 8)), casefold=False)
+            if base64.b32encode(raw).decode("ascii").rstrip("=").lower() != body:
+                return False
+        elif prefix == "f":
+            if len(body) % 2 != 0:
+                return False
+            raw = bytes.fromhex(body)
+        elif prefix == "z":
+            num = 0
+            for ch in body:
+                num = num * 58 + _BASE58_MAP[ch]
+            n_lead = 0
+            for ch in body:
+                if ch == "1":
+                    n_lead += 1
+                else:
+                    break
+            raw_be = num.to_bytes((num.bit_length() + 7) // 8, "big") if num > 0 else b""
+            raw = (b"\x00" * n_lead) + raw_be
+        else:
+            return False
+    except (ValueError, KeyError):
+        return False
+    ver, pos = _decode_uvarint_minimal(raw, 0)
+    if ver != 1:
+        return False
+    codec, pos = _decode_uvarint_minimal(raw, pos)
+    if codec is None:
+        return False
+    mh_code, pos = _decode_uvarint_minimal(raw, pos)
+    if mh_code is None:
+        return False
+    mh_len, pos = _decode_uvarint_minimal(raw, pos)
+    if mh_len is None or mh_len < 1:
+        return False
+    return len(raw) - pos == mh_len
+
+
 def validate_locator_uri(uri: str) -> bool:
     """Step 9b.2 runtime LocatorUri check strictly against SSOT registry/locator-schemes.json (SPEC-01 §7, SPEC-03 §4, D18-H07, D19-FIX-12)."""
     if not isinstance(uri, str) or ":" not in uri or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E) for c in uri):
@@ -5516,7 +5584,7 @@ def validate_locator_uri(uri: str) -> bool:
         if not body or any(ch in body for ch in "@\\?#"):
             return False
         cid, slash, subpath = body.partition("/")
-        if not _IPFS_CIDV1_RE.match(cid):
+        if not _validate_ipfs_cidv1(cid):
             return False
         if slash:
             if not _IPFS_PATH_RE.match("/" + subpath) or any(seg in ("", ".", "..") for seg in subpath.split("/")):

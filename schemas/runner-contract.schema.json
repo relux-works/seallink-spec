@@ -393,7 +393,7 @@
     "OriginBundle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed presentation-layer origin bundle ABI (RUNNERS.md \u00a73.1).",
+      "description": "Closed presentation-layer origin bundle ABI (RUNNERS.md §3.1).",
       "properties": {
         "origin": {
           "type": "object"
@@ -484,7 +484,7 @@
     "Bundle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed invocation/session supporting evidence bundle ABI (RUNNERS.md \u00a72.2).",
+      "description": "Closed invocation/session supporting evidence bundle ABI (RUNNERS.md §2.2).",
       "properties": {
         "grants": {
           "oneOf": [
@@ -600,7 +600,7 @@
     "ExecutorCfg": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed executor local configuration ABI (RUNNERS.md \u00a72.2).",
+      "description": "Closed executor local configuration ABI (RUNNERS.md §2.2).",
       "properties": {
         "name": {
           "$ref": "common.schema.json#/$defs/NameStr"
@@ -820,7 +820,7 @@
     "FederationPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed federated screening & disclosure policy ABI (SPEC-07 \u00a73).",
+      "description": "Closed federated screening & disclosure policy ABI (SPEC-07 §3).",
       "properties": {
         "allowed_peers": {
           "type": "array",
@@ -896,7 +896,7 @@
     "FederationPeerCtx": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed federated screening peer context ABI (SPEC-07 \u00a73).",
+      "description": "Closed federated screening peer context ABI (SPEC-07 §3).",
       "properties": {
         "phase": {
           "type": "string",
@@ -1216,41 +1216,14 @@
         "kind"
       ],
       "properties": {
-        "label": {
-          "type": "string",
-          "minLength": 1
-        },
-        "kind": {
-          "type": "string",
-          "enum": [
-            "session_open",
-            "bearer_session",
-            "replay_restart"
-          ]
-        },
-        "chain": {
-          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
-        },
-        "session_open": {
-          "type": "object"
-        },
-        "bundle": {
-          "$ref": "#/$defs/Bundle"
-        },
-        "token": {
-          "type": "string"
-        },
-        "bearer_token": {
-          "type": "string"
-        },
-        "slot_binding": {
-          "type": "string"
-        },
         "action": {
           "type": "string"
         },
-        "target": {
-          "type": "string"
+        "actual_message_meta": {
+          "type": "object"
+        },
+        "allow_localhost_fido2": {
+          "type": "boolean"
         },
         "arguments": {
           "oneOf": [
@@ -1262,8 +1235,33 @@
             }
           ]
         },
-        "actual_message_meta": {
+        "bearer_token": {
+          "type": "string"
+        },
+        "bundle": {
+          "$ref": "#/$defs/Bundle"
+        },
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "check_balances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BalanceAssertion"
+          }
+        },
+        "contract_env": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "disclosed_clauses": {
           "type": "object"
+        },
+        "executed_resource_path": {
+          "type": "string",
+          "minLength": 1
         },
         "executor_cfg": {
           "oneOf": [
@@ -1275,23 +1273,14 @@
             }
           ]
         },
-        "grant_env": {
-          "type": [
-            "object",
-            "null"
-          ]
+        "expect_bearer_token": {
+          "type": "boolean"
         },
-        "parent_grant_env": {
-          "type": [
-            "object",
-            "null"
-          ]
+        "expect_debit_count": {
+          "$ref": "common.schema.json#/$defs/Uint53"
         },
-        "contract_env": {
-          "type": [
-            "object",
-            "null"
-          ]
+        "expect_zero_writes": {
+          "type": "boolean"
         },
         "framework_contract_env": {
           "type": [
@@ -1299,8 +1288,26 @@
             "null"
           ]
         },
-        "disclosed_clauses": {
+        "framework_disclosed_clauses": {
           "type": "object"
+        },
+        "grant_env": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "session_open",
+            "bearer_session",
+            "replay_restart"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
         },
         "manifests": {
           "type": "object",
@@ -1324,13 +1331,35 @@
             "$ref": "#/$defs/OriginBundle"
           }
         },
-        "want_verdict": {
-          "type": "string",
-          "enum": [
-            "ADMIT",
-            "REFUSE",
-            "UNCERTAIN"
+        "parent_grant_env": {
+          "type": [
+            "object",
+            "null"
           ]
+        },
+        "raw_body_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "raw_brief_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "raw_input_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "session_open": {
+          "type": "object"
+        },
+        "slot_binding": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
         },
         "want_refusal": {
           "oneOf": [
@@ -1342,39 +1371,13 @@
             }
           ]
         },
-        "expect_bearer_token": {
-          "type": "boolean"
-        },
-        "expect_debit_count": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "expect_zero_writes": {
-          "type": "boolean"
-        },
-        "check_balances": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/BalanceAssertion"
-          }
-        },
-        "raw_body_hex": {
+        "want_verdict": {
           "type": "string",
-          "pattern": "^([0-9a-f]{2})*$"
-        },
-        "raw_input_hex": {
-          "type": "string",
-          "pattern": "^([0-9a-f]{2})*$"
-        },
-        "raw_brief_hex": {
-          "type": "string",
-          "pattern": "^([0-9a-f]{2})*$"
-        },
-        "executed_resource_path": {
-          "type": "string",
-          "minLength": 1
-        },
-        "framework_disclosed_clauses": {
-          "type": "object"
+          "enum": [
+            "ADMIT",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
         }
       }
     },
@@ -1386,9 +1389,178 @@
         "kind"
       ],
       "properties": {
-        "label": {
+        "account_upgraded": {
+          "type": "boolean"
+        },
+        "action": {
+          "type": "string"
+        },
+        "actual_message_meta": {
+          "type": "object"
+        },
+        "allow_localhost_fido2": {
+          "type": "boolean"
+        },
+        "anchor_txid": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          ]
+        },
+        "arguments": {
+          "type": "object"
+        },
+        "auth_proof": {
+          "type": "object"
+        },
+        "boundary_header_time": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "boundary_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "bundle": {
+          "$ref": "#/$defs/Bundle"
+        },
+        "cause": {
+          "$ref": "#/$defs/RefusalCodeStr"
+        },
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "challenge": {
+          "type": "object"
+        },
+        "check_balances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BalanceAssertion"
+          }
+        },
+        "checkpoint": {
+          "type": "object"
+        },
+        "checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "command": {
+          "type": "object"
+        },
+        "credential": {
+          "type": "object"
+        },
+        "dest_accept_stmt": {
+          "type": "object"
+        },
+        "device_proof": {
+          "type": "object"
+        },
+        "executed_resource_path": {
           "type": "string",
           "minLength": 1
+        },
+        "executor_cfg": {
+          "$ref": "#/$defs/ExecutorCfg"
+        },
+        "expect_closures_delta": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expect_cumulative_entries_count": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expect_entries_delta": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expect_peaks_len": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expect_slot_states": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "expected_account_id": {
+          "type": "string"
+        },
+        "expected_audience": {
+          "type": "string"
+        },
+        "expected_channel_binding": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "expected_config_bytes": {
+          "type": "string"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "expected_origin_hosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_owner_policy": {
+          "type": "object"
+        },
+        "expected_provisional_auth_alg": {
+          "type": "string"
+        },
+        "expected_provisional_auth_pubkey": {
+          "type": "string"
+        },
+        "expected_provisional_rp_id": {
+          "type": "string"
+        },
+        "expected_registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "expected_rp_id": {
+          "type": "string"
+        },
+        "expected_service_id": {
+          "type": "string"
+        },
+        "expected_target_executor": {
+          "type": "string"
+        },
+        "export_bundle": {
+          "type": "object"
+        },
+        "fenced_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "grant": {
+          "type": "object"
+        },
+        "grant_env": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "head_consistency_proof": {
+          "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
+        },
+        "head_inclusion_proof": {
+          "type": "object"
+        },
+        "holder_assent": {
+          "type": "object"
+        },
+        "invocation": {
+          "type": "object"
+        },
+        "is_foreign_service": {
+          "type": "boolean"
+        },
+        "is_head": {
+          "type": "boolean"
         },
         "kind": {
           "type": "string",
@@ -1411,156 +1583,23 @@
             "bearer_session"
           ]
         },
-        "chain": {
-          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
-        },
-        "expect_slot_states": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "want_verdict": {
+        "label": {
           "type": "string",
-          "enum": [
-            "ADMIT",
-            "ADMIT_WARD",
-            "ADMIT_AUTONOMOUS",
-            "REFUSE",
-            "UNCERTAIN"
-          ]
+          "minLength": 1
         },
-        "want_refusal": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/RefusalCodeStr"
-            }
-          ]
+        "local_executor_pin": {
+          "$ref": "common.schema.json#/$defs/NamePin"
         },
-        "expect_entries_delta": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "expect_closures_delta": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "invocation": {
-          "type": "object"
-        },
-        "bundle": {
-          "$ref": "#/$defs/Bundle"
-        },
-        "executor_cfg": {
-          "$ref": "#/$defs/ExecutorCfg"
-        },
-        "actual_message_meta": {
-          "type": "object"
-        },
-        "use_txid": {
-          "$ref": "common.schema.json#/$defs/Hex64"
-        },
-        "credential": {
-          "type": "object"
-        },
-        "anchor_txid": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "common.schema.json#/$defs/Hex64"
-            }
-          ]
+        "local_host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
         },
         "log_ctx": {
           "$ref": "#/$defs/LogCtx"
-        },
-        "policy": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/FederationPolicy"
-            },
-            {
-              "type": "object"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "peer_ctx": {
-          "$ref": "#/$defs/FederationPeerCtx"
-        },
-        "grant": {
-          "type": "object"
-        },
-        "challenge": {
-          "type": "object"
-        },
-        "upgrade": {
-          "type": "object"
-        },
-        "service_id": {
-          "type": "string"
-        },
-        "auth_proof": {
-          "type": "object"
-        },
-        "expected_service_id": {
-          "type": "string"
-        },
-        "expected_provisional_auth_pubkey": {
-          "type": "string"
-        },
-        "expected_provisional_auth_alg": {
-          "type": "string"
-        },
-        "expected_provisional_rp_id": {
-          "type": "string"
-        },
-        "expected_account_id": {
-          "type": "string"
-        },
-        "expected_audience": {
-          "type": "string"
-        },
-        "expected_channel_binding": {
-          "$ref": "common.schema.json#/$defs/Hex64"
-        },
-        "expected_rp_id": {
-          "type": "string"
-        },
-        "expected_origin_hosts": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "command": {
-          "type": "object"
-        },
-        "statement": {
-          "type": "object"
-        },
-        "device_proof": {
-          "type": "object"
-        },
-        "is_foreign_service": {
-          "type": "boolean"
-        },
-        "trust_root_pin": {
-          "$ref": "common.schema.json#/$defs/NamePin"
-        },
-        "expected_target_executor": {
-          "type": "string"
-        },
-        "owner_manifest": {
-          "type": "object"
-        },
-        "name": {
-          "type": "string"
         },
         "manifests": {
           "type": "object",
@@ -1575,11 +1614,27 @@
             ]
           }
         },
-        "expected_owner_policy": {
+        "migration": {
           "type": "object"
         },
-        "expected_registration": {
-          "$ref": "common.schema.json#/$defs/Outpoint"
+        "mode": {
+          "type": "string",
+          "enum": [
+            "stage",
+            "activate"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "new_write_token": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "observed_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "observed_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
         },
         "origin_bundle": {
           "$ref": "#/$defs/OriginBundle"
@@ -1590,29 +1645,33 @@
             "$ref": "#/$defs/OriginBundle"
           }
         },
-        "subject": {
+        "owner_manifest": {
           "type": "object"
         },
-        "cause": {
-          "$ref": "#/$defs/RefusalCodeStr"
-        },
-        "observed_at": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "observed_height": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "checkpoint": {
+        "paired_statement": {
           "type": "object"
         },
-        "checkpoint_txid": {
-          "$ref": "common.schema.json#/$defs/Hex64"
-        },
-        "prev_checkpoint": {
+        "paired_statement_device_proof": {
           "type": "object"
         },
-        "prev_checkpoint_txid": {
-          "$ref": "common.schema.json#/$defs/Hex64"
+        "peer_ctx": {
+          "$ref": "#/$defs/FederationPeerCtx"
+        },
+        "pending_override": {
+          "$ref": "#/$defs/PendingOverride"
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FederationPolicy"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "string"
+            }
+          ]
         },
         "predecessor_chain": {
           "type": "array",
@@ -1620,33 +1679,23 @@
             "type": "object"
           }
         },
-        "required_depth": {
-          "$ref": "common.schema.json#/$defs/PositiveUint53"
-        },
-        "migration": {
+        "prev_checkpoint": {
           "type": "object"
         },
-        "export_bundle": {
-          "type": "object"
+        "prev_checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
         },
-        "mode": {
+        "raw_body_hex": {
           "type": "string",
-          "enum": [
-            "stage",
-            "activate"
-          ]
+          "pattern": "^([0-9a-f]{2})*$"
         },
-        "holder_assent": {
-          "type": "object"
+        "raw_brief_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
         },
-        "dest_accept_stmt": {
-          "type": "object"
-        },
-        "local_executor_pin": {
-          "$ref": "common.schema.json#/$defs/NamePin"
-        },
-        "trusted_epoch_anchor": {
-          "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+        "raw_input_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
         },
         "reorg_prev_checkpoint": {
           "type": "object"
@@ -1657,104 +1706,61 @@
         "reorg_prev_checkpoints_proof": {
           "type": "object"
         },
-        "is_head": {
-          "type": "boolean"
+        "reorg_prev_consistency_proof": {
+          "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
         },
-        "expected_log_id": {
-          "$ref": "common.schema.json#/$defs/Hex64"
-        },
-        "expect_peaks_len": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "expect_cumulative_entries_count": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "fenced_at": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "boundary_height": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "boundary_header_time": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "new_write_token": {
+        "required_depth": {
           "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "service_id": {
+          "type": "string"
         },
         "session_open": {
           "type": "object"
         },
-        "token": {
-          "type": "string"
+        "statement": {
+          "type": "object"
         },
-        "action": {
-          "type": "string"
+        "subject": {
+          "type": "object"
         },
         "target": {
           "type": "string"
         },
-        "arguments": {
-          "type": "object"
-        },
-        "grant_env": {
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "check_balances": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/BalanceAssertion"
-          }
-        },
-        "raw_body_hex": {
-          "type": "string",
-          "pattern": "^([0-9a-f]{2})*$"
-        },
-        "raw_input_hex": {
-          "type": "string",
-          "pattern": "^([0-9a-f]{2})*$"
-        },
-        "raw_brief_hex": {
-          "type": "string",
-          "pattern": "^([0-9a-f]{2})*$"
-        },
-        "executed_resource_path": {
-          "type": "string",
-          "minLength": 1
-        },
-        "head_inclusion_proof": {
-          "type": "object"
-        },
-        "paired_statement": {
-          "type": "object"
-        },
-        "pending_override": {
-          "$ref": "#/$defs/PendingOverride"
-        },
-        "account_upgraded": {
-          "type": "boolean"
-        },
-        "head_consistency_proof": {
-          "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
-        },
-        "reorg_prev_consistency_proof": {
-          "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
-        },
-        "paired_statement_device_proof": {
-          "type": "object"
-        },
-        "expected_config_bytes": {
+        "token": {
           "type": "string"
         },
-        "local_host_id": {
+        "trust_root_pin": {
+          "$ref": "common.schema.json#/$defs/NamePin"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+        },
+        "upgrade": {
+          "type": "object"
+        },
+        "use_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "want_refusal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RefusalCodeStr"
+            }
+          ]
+        },
+        "want_verdict": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 256,
-          "not": {
-            "pattern": "\n"
-          }
+          "enum": [
+            "ADMIT",
+            "ADMIT_WARD",
+            "ADMIT_AUTONOMOUS",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
         }
       }
     },
@@ -3574,6 +3580,12 @@
                   "service_id"
                 ],
                 "properties": {
+                  "account_upgraded": {
+                    "type": "boolean"
+                  },
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allowed_fido2_origins": {
                     "type": "array",
                     "items": {
@@ -3586,12 +3598,6 @@
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
-                  "trusted_origin_issuer_pins": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/TrustedOriginIssuerPin"
-                    }
-                  },
                   "challenge": {
                     "type": "object"
                   },
@@ -3600,6 +3606,15 @@
                     "items": {
                       "$ref": "#/$defs/ModuleTag"
                     }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
                   },
                   "expected_audience": {
                     "type": "string"
@@ -3649,17 +3664,11 @@
                     "type": "string",
                     "minLength": 1
                   },
-                  "executor_cfg": {
-                    "$ref": "#/$defs/ExecutorCfg"
-                  },
-                  "account_upgraded": {
-                    "type": "boolean"
-                  },
-                  "expect_zero_writes": {
-                    "type": "boolean"
-                  },
-                  "expect_zero_closures": {
-                    "type": "boolean"
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   }
                 }
               }
@@ -3691,23 +3700,29 @@
                   "upgrade"
                 ],
                 "properties": {
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "auth_proof": {
                     "type": "object"
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
-                  "trusted_origin_issuer_pins": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/TrustedOriginIssuerPin"
-                    }
-                  },
                   "enabled_modules": {
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/ModuleTag"
                     }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
                   },
                   "expected_account_id": {
                     "type": "string"
@@ -3770,17 +3785,14 @@
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
                   },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "upgrade": {
                     "type": "object"
-                  },
-                  "executor_cfg": {
-                    "$ref": "#/$defs/ExecutorCfg"
-                  },
-                  "expect_zero_writes": {
-                    "type": "boolean"
-                  },
-                  "expect_zero_closures": {
-                    "type": "boolean"
                   }
                 }
               }
@@ -4564,6 +4576,9 @@
                 "additionalProperties": false,
                 "required": [],
                 "properties": {
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allowed_fido2_origins": {
                     "type": "array",
                     "items": {
@@ -4620,6 +4635,9 @@
                   "actual_quota_usage": {
                     "type": "object"
                   },
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allow_window_only": {
                     "type": "boolean"
                   },
@@ -4633,6 +4651,14 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "executed_resource_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "not": {
+                      "pattern": "\n"
                     }
                   },
                   "executor_cfg": {
@@ -4655,6 +4681,27 @@
                   },
                   "operator_min_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "raw_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_brief_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_input_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
                   },
                   "raw_message_hex": {
                     "type": "string",
@@ -4683,35 +4730,6 @@
                   },
                   "write_token": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
-                  },
-                  "raw_body_hex": {
-                    "type": "string",
-                    "pattern": "^([0-9a-f]{2})*$",
-                    "not": {
-                      "pattern": "\n"
-                    }
-                  },
-                  "raw_input_hex": {
-                    "type": "string",
-                    "pattern": "^([0-9a-f]{2})*$",
-                    "not": {
-                      "pattern": "\n"
-                    }
-                  },
-                  "raw_brief_hex": {
-                    "type": "string",
-                    "pattern": "^([0-9a-f]{2})*$",
-                    "not": {
-                      "pattern": "\n"
-                    }
-                  },
-                  "executed_resource_path": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 512,
-                    "not": {
-                      "pattern": "\n"
-                    }
                   }
                 }
               }
@@ -5764,6 +5782,9 @@
                   "is_foreign_service"
                 ],
                 "properties": {
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allowed_fido2_origins": {
                     "type": "array",
                     "items": {
@@ -5772,15 +5793,6 @@
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
-                  },
-                  "paired_statement": {
-                    "type": "object"
-                  },
-                  "trusted_origin_issuer_pins": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/TrustedOriginIssuerPin"
-                    }
                   },
                   "command": {
                     "type": "object"
@@ -5792,6 +5804,24 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expected_config_bytes": {
+                    "type": "string"
+                  },
+                  "expected_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
                     }
                   },
                   "expected_rp_id": {
@@ -5829,38 +5859,29 @@
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
                   },
-                  "owner_manifest": {
-                    "type": "object"
-                  },
-                  "trust_root_pin": {
-                    "$ref": "common.schema.json#/$defs/NamePin"
-                  },
-                  "expected_hosts": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "executor_cfg": {
-                    "$ref": "#/$defs/ExecutorCfg"
-                  },
                   "origin_bundles_by_oid": {
                     "type": "object",
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
                   },
+                  "owner_manifest": {
+                    "type": "object"
+                  },
+                  "paired_statement": {
+                    "type": "object"
+                  },
                   "paired_statement_device_proof": {
                     "type": "object"
                   },
-                  "expected_config_bytes": {
-                    "type": "string"
+                  "trust_root_pin": {
+                    "$ref": "common.schema.json#/$defs/NamePin"
                   },
-                  "expect_zero_writes": {
-                    "type": "boolean"
-                  },
-                  "expect_zero_closures": {
-                    "type": "boolean"
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   }
                 }
               }
@@ -6236,6 +6257,9 @@
                   "steps"
                 ],
                 "properties": {
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allowed_fido2_origins": {
                     "type": "array",
                     "items": {
@@ -6553,6 +6577,9 @@
                   "statement"
                 ],
                 "properties": {
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allowed_fido2_origins": {
                     "type": "array",
                     "items": {
@@ -6569,6 +6596,21 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expected_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
                     }
                   },
                   "expected_policy": {
@@ -6589,6 +6631,14 @@
                         "$ref": "#/$defs/JournalSeed"
                       }
                     ]
+                  },
+                  "local_host_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "not": {
+                      "pattern": "\n"
+                    }
                   },
                   "manifests": {
                     "type": "object",
@@ -6615,6 +6665,9 @@
                   "owner_manifest": {
                     "type": "object"
                   },
+                  "pending_override": {
+                    "$ref": "#/$defs/PendingOverride"
+                  },
                   "private_body_hex": {
                     "type": "string",
                     "pattern": "^([0-9a-f]{2})*$"
@@ -6625,40 +6678,14 @@
                   "statement": {
                     "type": "object"
                   },
+                  "trust_root_pin": {
+                    "$ref": "common.schema.json#/$defs/NamePin"
+                  },
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
-                  },
-                  "trust_root_pin": {
-                    "$ref": "common.schema.json#/$defs/NamePin"
-                  },
-                  "expected_hosts": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "executor_cfg": {
-                    "$ref": "#/$defs/ExecutorCfg"
-                  },
-                  "local_host_id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 256,
-                    "not": {
-                      "pattern": "\n"
-                    }
-                  },
-                  "pending_override": {
-                    "$ref": "#/$defs/PendingOverride"
-                  },
-                  "expect_zero_writes": {
-                    "type": "boolean"
-                  },
-                  "expect_zero_closures": {
-                    "type": "boolean"
                   }
                 }
               }
@@ -7111,7 +7138,7 @@
     "TrustedOriginIssuerPin": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Cold-rotation-invariant trusted origin issuer pin requiring explicit (name, registration) with optional valid_from_height (SPEC-04 \u00a71, D20-DEC-9).",
+      "description": "Cold-rotation-invariant trusted origin issuer pin requiring explicit (name, registration) with optional valid_from_height (SPEC-04 §1, D20-DEC-9).",
       "required": [
         "name",
         "registration"
@@ -7131,7 +7158,7 @@
     "CanonicalNdjsonRow": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Canonical single-line Restricted-JCS NDJSON conformance output row emitted by speclint --emit-ndjson and Go/Rust clean-room runners (RUNNERS.md \u00a77, D20-DEC-10, D21-DEC-1).",
+      "description": "Canonical single-line Restricted-JCS NDJSON conformance output row emitted by speclint --emit-ndjson and Go/Rust clean-room runners (RUNNERS.md §7, D20-DEC-10, D21-DEC-1).",
       "required": [
         "id",
         "ok",
@@ -7911,13 +7938,62 @@
         }
       },
       "dependentRequired": {
-        "holder_name": ["holder_registration", "service_type", "label", "source_name", "source_registration", "source_journal_pos"],
-        "holder_registration": ["holder_name", "service_type", "label", "source_name", "source_registration", "source_journal_pos"],
-        "service_type": ["holder_name", "holder_registration", "label", "source_name", "source_registration", "source_journal_pos"],
-        "label": ["holder_name", "holder_registration", "service_type", "source_name", "source_registration", "source_journal_pos"],
-        "source_name": ["holder_name", "holder_registration", "service_type", "label", "source_registration", "source_journal_pos"],
-        "source_registration": ["holder_name", "holder_registration", "service_type", "label", "source_name", "source_journal_pos"],
-        "source_journal_pos": ["holder_name", "holder_registration", "service_type", "label", "source_name", "source_registration"]
+        "holder_name": [
+          "holder_registration",
+          "service_type",
+          "label",
+          "source_name",
+          "source_registration",
+          "source_journal_pos"
+        ],
+        "holder_registration": [
+          "holder_name",
+          "service_type",
+          "label",
+          "source_name",
+          "source_registration",
+          "source_journal_pos"
+        ],
+        "service_type": [
+          "holder_name",
+          "holder_registration",
+          "label",
+          "source_name",
+          "source_registration",
+          "source_journal_pos"
+        ],
+        "label": [
+          "holder_name",
+          "holder_registration",
+          "service_type",
+          "source_name",
+          "source_registration",
+          "source_journal_pos"
+        ],
+        "source_name": [
+          "holder_name",
+          "holder_registration",
+          "service_type",
+          "label",
+          "source_registration",
+          "source_journal_pos"
+        ],
+        "source_registration": [
+          "holder_name",
+          "holder_registration",
+          "service_type",
+          "label",
+          "source_name",
+          "source_journal_pos"
+        ],
+        "source_journal_pos": [
+          "holder_name",
+          "holder_registration",
+          "service_type",
+          "label",
+          "source_name",
+          "source_registration"
+        ]
       }
     },
     "JournalEntryShorthand": {
@@ -8418,7 +8494,7 @@
                 "recorded_at",
                 "debits"
               ],
-              "description": "Durable atomic per-use accounting entry for Bearer Sessions (SPEC-06 \u00a75), recording simultaneous debits across session, own, and parent row accounts.",
+              "description": "Durable atomic per-use accounting entry for Bearer Sessions (SPEC-06 §5), recording simultaneous debits across session, own, and parent row accounts.",
               "properties": {
                 "session_id": {
                   "$ref": "common.schema.json#/$defs/Hex64"
@@ -8838,7 +8914,7 @@
     "PendingOverride": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed local pending admin trust-root override record for root-cancel verification (SPEC-03 \u00a76).",
+      "description": "Closed local pending admin trust-root override record for root-cancel verification (SPEC-03 §6).",
       "required": [
         "override_id"
       ],
@@ -8873,7 +8949,7 @@
     "ActionProfileOverride": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed local SLIP action profile override entry in ExecutorCfg.action_profiles (RUNNERS.md \u00a72.2).",
+      "description": "Closed local SLIP action profile override entry in ExecutorCfg.action_profiles (RUNNERS.md §2.2).",
       "properties": {
         "action": {
           "type": "string",

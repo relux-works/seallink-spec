@@ -1914,8 +1914,8 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
             "journal": {"chain_scope": ["main", GENESIS_MAIN], "journal_id": sl.sha256(b"d24-m7-jir").hex()},
             "role": "grant",
         },
-        "REFUSE", "CRED_ISSUER_CLOSED",
-        "D24-FIX-12 (M-7): Discriminating pre-auth zero-write issuer_role test (wire-valid unauthorized key + on-chain 0x0b(grant) -> refuses CRED_ISSUER_CLOSED with 0 closures, 0 writes).",
+        "REFUSE", "WIRE_SIGNATURE",
+        "D24-FIX-12 (M-7) / D25-FIX-14 (H20): Discriminating pre-auth zero-write issuer_role test (wire-valid unauthorized key + on-chain 0x0b(grant) -> refuses WIRE_SIGNATURE strictly before 0x0b closure checks with 0 closures, 0 writes).",
     )
     cred_m7_unauth = sl.sign_envelope(
         {

@@ -61,8 +61,8 @@
       "scheme": "ipfs",
       "status": "active",
       "authority_forbids_userinfo": true,
-      "abnf": "ipfs://<cidv1-base32lower-or-base58>[/<path>]",
-      "description": "IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>]; forbids CIDv0 'Qm...', empty CID, or authority userinfo)."
+      "abnf": "ipfs://<cidv1-multibase-b-z-f>[/<path>]",
+      "description": "IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>]; multibase 'b' canonical unpadded base32lower, 'z' base58btc, or 'f' lowercase base16 decoding to minimal uvarint version==1, multicodec, multihash_code, multihash_length>=1, and exact digest length; forbids CIDv0 'Qm...', empty CID, or authority userinfo)."
     },
     {
       "scheme": "magnet",

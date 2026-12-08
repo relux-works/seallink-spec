@@ -74,6 +74,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 enabled_modules=inp.get("enabled_modules"),
                 extra_binding_profiles=extra_bps,
                 allowed_fido2_origins=inp.get("allowed_fido2_origins"),
+                allow_http_localhost=bool(inp.get("allow_localhost_fido2", False)),
             )
             return "ADMIT", None
         except ValueError:
@@ -99,6 +100,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         enabled_modules=eff_mods,
         allowed_fido2_origins=inp.get("allowed_fido2_origins"),
         expected_rp_id=inp.get("expected_rp_id"),
+        allow_http_localhost=bool(inp.get("allow_localhost_fido2", False)),
     )
     _def_scope = (v.pinned_network, v.pinned_genesis)
 

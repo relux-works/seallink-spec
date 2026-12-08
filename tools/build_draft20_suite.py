@@ -2106,7 +2106,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
 
     # Site 4: verify_auth_upgrade (ward performing autonomous auth-upgrade -> WARD_AUTONOMOUS_FORBIDDEN)
     w4_n = _h32("d20-w4-n")
-    k_w4_prov = _kp("d20-w4-prov")
+    k_w4_prov = k_w2_auth
     au_w4 = sl.sign_envelope(
         {
             "account_id": "acct-w4", "auth_alg": "bip340", "auth_pubkey": k_w4_prov["xonly"],

@@ -826,6 +826,7 @@ def verify_all_vectors(
                     fc["rp_id"],
                     allowed_origins=fc.get("allowed_origins"),
                     expected_hosts=fc.get("expected_hosts"),
+                    allow_http_localhost=bool(fc.get("allow_localhost_fido2", False)),
                 )
                 ok_fc = f_ok is bool(fc["expected_valid"])
                 if not ok_fc:

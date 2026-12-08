@@ -342,35 +342,91 @@ def _rp_id_matches_service(rp_id: str, service_id: str, *, allow_http_localhost:
     return host_l == rp_id
 
 
+_TRANSPORT_BARE_IP_LIKE_RE = re.compile(
+    r"^(?:[0-9]+|0[xX][0-9a-fA-F]+|(?:[0-9]+|0[xX][0-9a-fA-F]+)(?:\.(?:[0-9]+|0[xX][0-9a-fA-F]+)){1,3})$"
+)
+_TRANSPORT_URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]{1,15}:")
+_TRANSPORT_RFC3986_RE = re.compile(r"^[A-Za-z0-9._~:/?\[\]@!$&'()*+,;=%-]+$")
+_TRANSPORT_EMAIL_LOCAL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}$")
+
+
 def _validate_transport_endpoint(transport: str, addr: str) -> bool:
-    """Enforce SSRF & dangerous-scheme policy on TransportBindingSubject.endpoint & Card.transports[].address (SPEC-01 §7 Step 9b.2, D24-FIX-13 F-09)."""
+    """Enforce strict RFC 3986 / WHATWG SSRF & dangerous-scheme policy on TransportBindingSubject.endpoint & Card.transports[].address (SPEC-01 §7 Step 9b.2, D24-FIX-13 F-09, D25-FIX-13 H03)."""
     if not isinstance(transport, str) or not isinstance(addr, str) or not addr or len(addr) > 512:
         return False
+    # Universal printable-ASCII / no whitespace / no control / no backslash / no fragment guard (FIRST!)
+    if any(not (0x21 <= ord(c) <= 0x7E) for c in addr) or "\\" in addr or "#" in addr:
+        return False
     if transport in ("https", "https-tls-spki"):
-        return sl.validate_https_uri(addr)
+        if "://" not in addr:
+            return False
+        sc_h, after_h = addr.split("://", 1)
+        return sc_h.lower() == "https" and sl.validate_https_uri("https://" + after_h)
     if transport == "nostr":
-        if addr.startswith("nostr:"):
-            return sl.validate_locator_uri(addr)
-        return sl.validate_relay_uri(addr)
-    if addr.startswith("https://"):
-        return sl.validate_https_uri(addr)
-    if addr.startswith("wss://"):
-        return sl.validate_relay_uri(addr)
+        if addr.lower().startswith("nostr:"):
+            return sl.validate_locator_uri("nostr:" + addr[6:])
+        if "://" in addr:
+            sc_n, after_n = addr.split("://", 1)
+            return sc_n.lower() == "wss" and sl.validate_relay_uri("wss://" + after_n)
+        return False
     if "://" in addr:
         scheme, after = addr.split("://", 1)
         sc_l = scheme.lower()
-        if not sc_l or (sc_l in sl.LOCATOR_FORBIDDEN_SCHEMES and not (sc_l == "ssh" and transport == "ssh")):
+        if not sl._LOCATOR_SCHEME_RE.match(sc_l):
             return False
-        if any(not (0x21 <= ord(c) <= 0x7E) for c in addr) or "\\" in after or "#" in after:
+        if sc_l == "ssh":
+            if transport != "ssh":
+                return False
+            if "@" in after or "?" in after or not _TRANSPORT_RFC3986_RE.fullmatch(after):
+                return False
+            auth, slash, path_rest = after.partition("/")
+            if slash and any(seg in (".", "..") for seg in path_rest.split("/")):
+                return False
+            host, _port = sl.split_authority_host_port(auth)
+            return host is not None and sl.is_public_locator_host(host)
+        if sc_l in ("https", "wss", "blossom", "sftp", "ipfs", "seallink") or sc_l in sl.LOCATOR_FORBIDDEN_SCHEMES:
+            return sl.validate_locator_uri(sc_l + "://" + after)
+        # Other non-forbidden authority-bearing schemes (e.g. mls://, xmpp://): strict RFC 3986, no userinfo/traversal, public host
+        if "@" in after or not _TRANSPORT_RFC3986_RE.fullmatch(after):
             return False
-        auth = after.partition("/")[0]
+        auth, slash, path_rest = after.partition("/")
+        path_only = path_rest.partition("?")[0]
+        if slash and any(seg in (".", "..") for seg in path_only.split("/")):
+            return False
         host, _port = sl.split_authority_host_port(auth)
         return host is not None and sl.is_public_locator_host(host)
     if ":" in addr:
-        sc_l = addr.split(":", 1)[0].lower()
-        if sc_l in sl.LOCATOR_FORBIDDEN_SCHEMES:
+        sc_raw, rest = addr.split(":", 1)
+        sc_l = sc_raw.lower()
+        if sc_l in sl.LOCATOR_FORBIDDEN_SCHEMES or sc_l in ("https", "wss", "blossom", "sftp", "ipfs", "seallink"):
             return False
-    return True
+        if sc_l in ("magnet", "nostr"):
+            return sl.validate_locator_uri(sc_l + ":" + rest)
+        # Bare [ipv6]:port or host:port (numeric port suffix) -> strict public-host + port check
+        if addr.startswith("[") or (rest.isascii() and rest.isdigit()):
+            host, port = sl.split_authority_host_port(addr)
+            return host is not None and port is not None and sl.is_public_locator_host(host)
+        # Opaque non-forbidden transport URI (e.g. signal:alice.42): forbid userinfo '@' and non-RFC3986 delimiters
+        if "@" in addr or not _TRANSPORT_URI_SCHEME_RE.match(addr) or not _TRANSPORT_RFC3986_RE.fullmatch(addr):
+            return False
+        return True
+    # Non-URI address without ':' (e.g. email/openpgp addr-spec 'alice@example.org', age recipient 'age1...')
+    if "@" in addr:
+        if transport not in ("email", "openpgp", "xmpp"):
+            return False
+        parts = addr.split("@")
+        if len(parts) != 2:
+            return False
+        local_p, dom_p = parts
+        return bool(_TRANSPORT_EMAIL_LOCAL_RE.fullmatch(local_p)) and sl.is_public_locator_host(dom_p)
+    low = addr.lower()
+    if (
+        low in sl.LOCATOR_NONPUBLIC_DNS_NAMES
+        or low.endswith(sl.LOCATOR_NONPUBLIC_DNS_SUFFIXES)
+        or _TRANSPORT_BARE_IP_LIKE_RE.fullmatch(addr)
+    ):
+        return sl.is_public_locator_host(addr)
+    return bool(_TRANSPORT_RFC3986_RE.fullmatch(addr))
 
 
 def _statement_subject_scope_key(sp: dict[str, Any]) -> str:
@@ -2021,6 +2077,7 @@ class ChainView:
 
 
 _NAME_STR_RE = re.compile(r"^[a-z0-9][a-z0-9./_-]{0,254}$")
+_NAMECOIN_SERVICE_ID_RE = re.compile(r"^(?:id|d|p)/[a-z0-9][a-z0-9._-]{0,251}$")
 
 ALL_OPTIONAL_MODULES: frozenset[str] = frozenset({
     "core",
@@ -2203,7 +2260,8 @@ class Tier1Verifier:
         max_b = max_bytes_override if max_bytes_override is not None else 1048576
         ok, res = sl.jcs_validate(raw, max_bytes=max_b)
         if not ok:
-            # D24-FIX-13 (H1-01): Standalone untyped ClauseObject permits LF in "text" strictly when allow_untyped=True!
+            # D24-FIX-13 (H1-01) & D25-FIX-13 (M04c / F-19c): Standalone untyped ClauseObject permits LF in "text"
+            # strictly when allow_untyped=True; if it has LF in "text" AND non-canonical key order, report WIRE_NOT_CANONICAL!
             if res == "WIRE_STRING" and allow_untyped:
                 ok_cl, res_cl = sl.jcs_validate(raw, max_bytes=max_b, allow_lf_paths=sl.CLAUSE_LF_PATHS)
                 if (
@@ -2215,6 +2273,19 @@ class Tier1Verifier:
                     and set(res_cl.keys()) <= {"text", "title", "machine_terms"}
                 ):
                     ok, res = True, res_cl
+                elif not ok_cl and res_cl == "WIRE_NOT_CANONICAL":
+                    try:
+                        parsed_cl = json.loads(raw.decode("utf-8"))
+                    except (UnicodeDecodeError, ValueError):
+                        parsed_cl = None
+                    if (
+                        isinstance(parsed_cl, dict)
+                        and "type" not in parsed_cl
+                        and "payload" not in parsed_cl
+                        and "text" in parsed_cl
+                        and set(parsed_cl.keys()) <= {"text", "title", "machine_terms"}
+                    ):
+                        res = "WIRE_NOT_CANONICAL"
             if not ok:
                 return False, res
         obj = res
@@ -3332,21 +3403,15 @@ class Tier1Verifier:
             for k in used_keys:
                 if sl.sha256(sl.jcs_encode({"m": 1, "pks": [k]})).hex() in used_policy_hashes:
                     return False
-            # D24-FIX-14 (H2-06 #5a): Also check full canonical H_policy(owner_policy) (m-of-n multisig & single-key either/both_of_2) against dormant {"p": H}!
+            # D24-FIX-14 (H2-06 #5a) & D25-FIX-13 (M04d / M08 / F-19d / C2-07a):
+            # Strip 02/03 prefixes, re-sort x-only pubkeys lexicographically, and check ALL thresholds
+            # 1 <= m' <= len(op_xs) against dormant {"p": H} pins!
             if isinstance(owner_policy, dict):
-                op_kind = owner_policy.get("kind")
                 op_xs = sorted(cls._extract_policy_pubkeys(owner_policy))
-                op_m_chk: int | None = None
-                if op_kind == "multisig" and isinstance(owner_policy.get("m"), int) and not isinstance(owner_policy.get("m"), bool):
-                    op_m_chk = int(owner_policy["m"])
-                elif op_kind == "branch":
-                    if owner_policy.get("template") in ("either_of_2", "both_of_2"):
-                        bk_d = owner_policy.get("keys")
-                        if isinstance(bk_d, dict) and isinstance(bk_d.get("a"), str) and isinstance(bk_d.get("b"), str):
-                            op_m_chk = 1 if owner_policy["template"] == "either_of_2" else 2
-                if op_m_chk is not None:
-                    if sl.sha256(sl.jcs_encode({"m": op_m_chk, "pks": op_xs})).hex() in used_policy_hashes:
-                        return False
+                if len(op_xs) >= 2:
+                    for m_prime in range(1, len(op_xs) + 1):
+                        if sl.sha256(sl.jcs_encode({"m": m_prime, "pks": op_xs})).hex() in used_policy_hashes:
+                            return False
         return True
 
     def _parse_update_value_jcs_only(self, upd: dict[str, Any], expected_name: str) -> tuple[dict[str, Any] | None, str | None]:
@@ -4300,6 +4365,10 @@ class Tier1Verifier:
         if rerr:
             return rerr
         assert rpol is not None
+        # D25-FIX-14 (H20 / A-05): Enforce WIRE_SIGNATURE strictly BEFORE 0x0b CRED_ISSUER_CLOSED
+        # (matching SPEC-05 §4.2 step 6, SPEC-05 §5 step 3, SPEC-01 §4.2, and zero pre-auth closure writes)!
+        if not ok_sig:
+            return scode
         # D19-DEC-1C: 0x0b(role in {"cred","notary","release"}) applies strictly to issued objects & SMT state records,
         # NEVER retroactively killing the 0x14 checkpoint spine (which passes ignore_role_break=True and checks 0x0b(role="log_seal")!).
         if not ignore_role_break:
@@ -4311,7 +4380,7 @@ class Tier1Verifier:
                 "role": role,
                 "subject_kind": "role",
             }
-            # M-1: Check policy- & cutoff-scoped durable role closure BEFORE signature checks (never blocks < h_c or successor policy B!)
+            # M-1: Check policy- & cutoff-scoped durable role closure (never blocks < h_c or successor policy B!)
             if journal is not None:
                 ex_cl = journal.lookup_closure(role_subj, cause="CRED_ISSUER_CLOSED")
                 if ex_cl is not None:
@@ -4327,9 +4396,9 @@ class Tier1Verifier:
                 max_break_inclusion_height=max_break_inclusion_height,
             )
             if min_hc is not None and anchor_height >= min_hc:
-                if eff_j is not None:
+                if journal is not None:
                     _, jw_err = _record_closure_checked(
-                        eff_j,
+                        journal,
                         {**role_subj, "cutoff_height": min_hc},
                         "CRED_ISSUER_CLOSED",
                         observed_at=chain.now,
@@ -4338,8 +4407,6 @@ class Tier1Verifier:
                     if jw_err is not None:
                         return jw_err
                 return "CRED_ISSUER_CLOSED"
-        if not ok_sig:
-            return scode
         return None
 
     @staticmethod
@@ -4942,7 +5009,7 @@ class Tier1Verifier:
                         exp_hosts = frozenset({svc_o})
                     else:
                         return VerifierResult("REFUSE", "AUTH_CHALLENGE_INVALID")
-                elif eff_exp_rp is not None and _NAME_STR_RE.fullmatch(service_id):
+                elif eff_exp_rp is not None and _NAMECOIN_SERVICE_ID_RE.fullmatch(service_id):
                     exp_hosts = frozenset({eff_exp_rp})
                 else:
                     return VerifierResult("REFUSE", "AUTH_CHALLENGE_INVALID")
@@ -5168,7 +5235,7 @@ class Tier1Verifier:
                         exp_hosts = frozenset({svc_o})
                     else:
                         return VerifierResult("REFUSE", "AUTH_CHALLENGE_INVALID")
-                elif eff_exp_rp is not None and _NAME_STR_RE.fullmatch(expected_service_id):
+                elif eff_exp_rp is not None and _NAMECOIN_SERVICE_ID_RE.fullmatch(expected_service_id):
                     exp_hosts = frozenset({eff_exp_rp})
                 else:
                     return VerifierResult("REFUSE", "AUTH_CHALLENGE_INVALID")
@@ -5200,49 +5267,47 @@ class Tier1Verifier:
         fu_h = nrec["updates"][0].get("confirmed_height")
         if fu_h is None or chain.tip_height - int(fu_h) + 1 < self.operator_min_depth:
             return VerifierResult("REFUSE", "CHAIN_DEPTH_INSUFFICIENT")
-        # D23-FIX-06 (R22-3 H-01): Validate manifest + auth_proof + presence read-only BEFORE passing journal into _verify_rebound_pin or seal closure persistence!
+        # D25-FIX-14 (H18 / H-02): Unified SPEC-03 §5/§6 evaluation order matching verify_auth_challenge & verify_owner_command:
+        # manifest (record_head=False) -> AuthEntryProof (AUTH_KEY_UNPINNED) -> presence (WIRE_SIGNATURE)
+        # -> universal origin/ward gate (forbid_ward=True) -> post-auth entry.seal check (SEAL_SPENT/SEAL_UNAVAILABLE)!
         man, merr = self.resolve_manifest(p["name"], nrec, presented_manifests or {}, chain, journal, record_head=False)
-        matched_u: dict[str, Any] | None = None
-        aerr: str | None = None
-        auth_ok_u = False
-        if merr is None and man is not None:
-            matched_u, aerr = self._verify_salted_set_entry_proof(
-                auth_proof,
-                set_key="auth",
-                entry_type="seallink-auth-entry/1",
-                owner_name=p["name"],
-                expected_alg=expected_provisional_auth_alg,
-                expected_key=expected_provisional_auth_pubkey,
-                name_rec=nrec,
-                man=man,
-                chain=chain,
-                required_depth=self.operator_min_depth,
-                unpinned_err="AUTH_KEY_UNPINNED",
-                pin_mismatch_err="AUTH_KEY_UNPINNED",
-                journal=journal,
-                expected_rp_id=up_rp_id,
-                check_seal=False,
-            )
-            if aerr is None and matched_u is not None:
-                auth_ok_u = sl.check_signature_set_presence(upgrade_env["signatures"], matched_u.get("presence"))
+        if merr:
+            return VerifierResult("REFUSE", merr)
+        assert man is not None
+        matched_u, aerr = self._verify_salted_set_entry_proof(
+            auth_proof,
+            set_key="auth",
+            entry_type="seallink-auth-entry/1",
+            owner_name=p["name"],
+            expected_alg=expected_provisional_auth_alg,
+            expected_key=expected_provisional_auth_pubkey,
+            name_rec=nrec,
+            man=man,
+            chain=chain,
+            required_depth=self.operator_min_depth,
+            unpinned_err="AUTH_KEY_UNPINNED",
+            pin_mismatch_err="AUTH_KEY_UNPINNED",
+            journal=journal,
+            expected_rp_id=up_rp_id,
+            check_seal=False,
+        )
+        if aerr:
+            return VerifierResult("REFUSE", aerr)
+        assert matched_u is not None
+        if not sl.check_signature_set_presence(upgrade_env["signatures"], matched_u.get("presence")):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         rb_err = self._verify_rebound_pin(
             nrec,
             {"name": p["name"], "registration": nrec["registration"], "owner_policy": nrec["owner_policy"]},
             origin_bundle,
             chain,
-            journal if auth_ok_u else None,
+            journal,
             origin_bundles_by_oid=origin_bundles_by_oid,
             enforce_origin_if_bound=True,
             forbid_ward=True,
         )
         if rb_err:
             return VerifierResult("REFUSE", rb_err)
-        if merr:
-            return VerifierResult("REFUSE", merr)
-        assert man is not None
-        if aerr:
-            return VerifierResult("REFUSE", aerr)
-        assert matched_u is not None
         au_seal_subj = {"outpoint": {"txid": matched_u["seal"]["txid"], "vout": matched_u["seal"]["vout"]}, "subject_kind": "seal"}
         if journal.lookup_closure(au_seal_subj) is not None:
             return VerifierResult("REFUSE", "SEAL_SPENT")
@@ -5250,13 +5315,11 @@ class Tier1Verifier:
             matched_u["seal"],
             chain,
             required_depth=self.operator_min_depth,
-            journal=journal if auth_ok_u else None,
+            journal=journal,
             closure_subject=au_seal_subj,
         )
         if au_serr:
             return VerifierResult("REFUSE", au_serr)
-        if not auth_ok_u:
-            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         mh_err = self._commit_manifest_head(p["name"], nrec, man, chain, journal)
         if mh_err:
             return VerifierResult("REFUSE", mh_err)
@@ -5398,11 +5461,12 @@ class Tier1Verifier:
         if derr:
             return VerifierResult("REFUSE", derr)
         assert matched is not None
-        dev_auth_err: str | None = None
+        # D25-FIX-14 (H18 / H-02): Unified SPEC-03 §5/§6 evaluation order matching verify_auth_challenge & verify_auth_upgrade:
+        # ceiling -> FIDO2 rp_id/hosts/presence -> universal origin/ward gate (forbid_ward=True) -> post-auth device seal!
         if p["level"] > matched["ceiling"]:
-            dev_auth_err = "DEVICE_UNAUTHORIZED"
+            return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
         # D17-B13 / D18-H01 / D19-FIX-11 / D20-FIX-12: Bind FIDO2 owner-command rp_id & exact origin host strictly!
-        if dev_auth_err is None and sig_alg in sl.FIDO2_ALGS:
+        if sig_alg in sl.FIDO2_ALGS:
             eff_rp = self._resolve_fido2_expected_rp_id(expected_rp_id, executor_cfg)
             eff_hosts: frozenset[str] | None = (
                 frozenset(expected_hosts)
@@ -5428,22 +5492,8 @@ class Tier1Verifier:
                 else (False, "WIRE_SIGNATURE")
             )
             if not ok_fs:
-                dev_auth_err = fscode
-        oc_seal_subj = {"outpoint": {"txid": matched["seal"]["txid"], "vout": matched["seal"]["vout"]}, "subject_kind": "seal"}
-        if journal.lookup_closure(oc_seal_subj) is not None:
-            return VerifierResult("REFUSE", "SEAL_SPENT")
-        _, oc_serr, _ = self.evaluate_seal(
-            matched["seal"],
-            chain,
-            required_depth=self.operator_min_depth,
-            journal=journal if dev_auth_err is None else None,
-            closure_subject=oc_seal_subj,
-        )
-        if oc_serr:
-            return VerifierResult("REFUSE", oc_serr)
-        if dev_auth_err is not None:
-            return VerifierResult("REFUSE", dev_auth_err)
-        # D21-FIX-24 (R20-6 H-01): Run universal origin/ward/end gate strictly AFTER authenticating device_proof & signature (zero pre-auth journal mutation)!
+                return VerifierResult("REFUSE", fscode)
+        # D21-FIX-24 (R20-6 H-01) & D25-FIX-14 (H18): Universal origin/ward/end gate strictly AFTER authenticating device_proof, ceiling & presence!
         rb_err = self._verify_rebound_pin(
             nrec,
             trust_root_pin,
@@ -5456,6 +5506,18 @@ class Tier1Verifier:
         )
         if rb_err:
             return VerifierResult("REFUSE", rb_err)
+        oc_seal_subj = {"outpoint": {"txid": matched["seal"]["txid"], "vout": matched["seal"]["vout"]}, "subject_kind": "seal"}
+        if journal.lookup_closure(oc_seal_subj) is not None:
+            return VerifierResult("REFUSE", "SEAL_SPENT")
+        _, oc_serr, _ = self.evaluate_seal(
+            matched["seal"],
+            chain,
+            required_depth=self.operator_min_depth,
+            journal=journal,
+            closure_subject=oc_seal_subj,
+        )
+        if oc_serr:
+            return VerifierResult("REFUSE", oc_serr)
         # D20-FIX-22 / D21-FIX-19: Mandatory own-host control-plane pairing for policy-apply <-> config-section!
         pending_paired_sh: dict[str, Any] | None = None
         if p["command"] == "policy-apply":

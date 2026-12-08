@@ -8,7 +8,7 @@
       "op": "eq",
       "operand_types": ["string", "uint64_str", "boolean"],
       "arg_types": ["string", "boolean", "uint53"],
-      "match_rule": "(type(arg) == type(operand) and arg == operand) or (isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 and is_canonical_uint64_str(operand) and arg == int(operand))",
+      "match_rule": "isinstance(operand, (str, bool)) and ((type(arg) == type(operand) and arg == operand) or (isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 and is_canonical_uint64_str(operand) and arg == int(operand)))",
       "narrowing_rule": "child.op == 'eq' and type(child.operand) == type(parent.operand) and child.operand == parent.operand",
       "description": "Exact equality against a scalar argument value (unified canonical uint64_str coercion for non-negative uint53 JSON integer arguments; no bool/int or leading-zero coercion)."
     },
