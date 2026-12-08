@@ -64,6 +64,12 @@
       "minimum": 0,
       "maximum": 4294967295
     },
+    "SealVout": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967294,
+      "description": "Non-wrapping uint32 seal output index (0..0xFFFFFFFE) so linkage output seal.vout + 1 never overflows uint32 (D25-FIX-08 / C2-04a)."
+    },
     "Uint64Str": {
       "type": "string",
       "pattern": "^(0|[1-9][0-9]{0,18}|1([0-7][0-9]{18}|8([0-3][0-9]{17}|4([0-3][0-9]{16}|4([0-5][0-9]{15}|6([0-6][0-9]{14}|7([0-3][0-9]{13}|4([0-3][0-9]{12}|40([0-6][0-9]{10}|7([0-2][0-9]{9}|3([0-6][0-9]{8}|70([0-8][0-9]{6}|9([0-4][0-9]{5}|5([0-4][0-9]{4}|5(0[0-9]{3}|1([0-5][0-9]{2}|6(0[0-9]|1[0-5])))))))))))))))))$",
@@ -516,7 +522,7 @@
       "required": ["txid", "vout", "script_policy"],
       "properties": {
         "txid": { "$ref": "#/$defs/Hex64" },
-        "vout": { "$ref": "#/$defs/Vout" },
+        "vout": { "$ref": "#/$defs/SealVout" },
         "script_policy": { "$ref": "#/$defs/ScriptPolicy" }
       }
     },
@@ -527,7 +533,7 @@
       "description": "Revocable UTXO seal for revocable grants, credentials, notary acts, manifest set entries, and statements; forbids single_use_1_of_2 and guardian_slot_pending templates so an unrelated party cannot alias a grantee-spendable single-use seal as a revocable seal (SPEC-02 §3.1, D17-H02).",
       "properties": {
         "txid": { "$ref": "#/$defs/Hex64" },
-        "vout": { "$ref": "#/$defs/Vout" },
+        "vout": { "$ref": "#/$defs/SealVout" },
         "script_policy": { "$ref": "#/$defs/OwnerScriptPolicy" }
       }
     },
@@ -537,7 +543,7 @@
       "required": ["txid", "vout", "script_policy"],
       "properties": {
         "txid": { "$ref": "#/$defs/Hex64" },
-        "vout": { "$ref": "#/$defs/Vout" },
+        "vout": { "$ref": "#/$defs/SealVout" },
         "script_policy": { "$ref": "#/$defs/P2wpkhScriptPolicy" }
       }
     },

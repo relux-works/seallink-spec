@@ -3364,55 +3364,52 @@ def narrows_predicate(child: dict[str, Any], parent: dict[str, Any]) -> bool:
         return cop == "hash_eq" and cval == pval
 
 
+def capability_narrows(ccap: dict[str, Any], pcap: dict[str, Any]) -> bool:
+    """Check SL-WIRE-017 mechanical capability attenuation (ccap <= pcap)."""
+    if ccap.get("action") != pcap.get("action") or ccap.get("target") != pcap.get("target"):
+        return False
+    for pk_name, ppred in pcap.get("where", {}).items():
+        cpred = ccap.get("where", {}).get(pk_name)
+        if cpred is None or not narrows_predicate(cpred, ppred):
+            return False
+    p_qlist = pcap.get("quotas", [])
+    c_qlist = ccap.get("quotas", [])
+    p_quotas = {(q["kind"], q["resource"], q["unit"], q["window"]): int(q["max"]) for q in p_qlist}
+    c_quotas = {(q["kind"], q["resource"], q["unit"], q["window"]): int(q["max"]) for q in c_qlist}
+    # D24-FIX-11 (F-07): Reject duplicate 4-tuple quota keys (preventing ceiling overwrite e.g. [5, 100])!
+    if len(p_quotas) != len(p_qlist) or len(c_quotas) != len(c_qlist):
+        return False
+    return all(k in c_quotas and c_quotas[k] <= v for k, v in p_quotas.items())
+
+
 def check_whole_parent_budget_r85(
     delegate: dict[str, Any],
     parent_capabilities: list[dict[str, Any]] | None = None,
 ) -> tuple[bool, dict[str, int]]:
-    """Verify R8.5 aggregate budget across all groups: sum_g(rows(g) * cap(g, q)) <= pool_max(q) with cross-window conservation against parent/contract caps."""
+    """Verify R8.5 aggregate budget across all groups with per-parent-capability narrowing & window conservation (SPEC-06 §3, D25-FIX-08 / H01)."""
     pools: dict[tuple[str, str, str, str], int] = {}
-    pool_windows_by_kru: dict[tuple[str, str, str], set[str]] = {}
     for q in delegate.get("pools", []):
         key = (q["kind"], q["resource"], q["unit"], q["window"])
         if key in pools:
             return False, {}
         pools[key] = int(q["max"])
-        pool_windows_by_kru.setdefault((q["kind"], q["resource"], q["unit"]), set()).add(q["window"])
-    root_caps: dict[tuple[str, str, str, str], int] = {}
-    root_windows_by_kru: dict[tuple[str, str, str], set[str]] = {}
-    if parent_capabilities is not None:
-        for cap in parent_capabilities:
-            for q in cap.get("quotas", []):
-                key = (q["kind"], q["resource"], q["unit"], q["window"])
-                root_caps[key] = max(root_caps.get(key, 0), int(q["max"]))
-                root_windows_by_kru.setdefault((q["kind"], q["resource"], q["unit"]), set()).add(q["window"])
-        # D24-FIX-11 (F-06): Enforce cross-window quota conservation between delegate.pools and parent_capabilities:
-        # for every (kind, resource, unit) capped by parent_capabilities that appears in pools, EVERY parent window w_r
-        # MUST be present in pools with pool_max <= root_cap (preventing window-mismatch bypass e.g. blocks:100 vs term!).
-        for kru, r_wins in root_windows_by_kru.items():
-            if kru in pool_windows_by_kru:
-                for w_r in r_wins:
-                    rk = (kru[0], kru[1], kru[2], w_r)
-                    if rk not in pools or pools[rk] > root_caps[rk]:
-                        return False, {}
+
     totals: dict[tuple[str, str, str, str], int] = {}
+    tcap_items: list[tuple[int, dict[str, Any], dict[tuple[str, str, str, str], int]]] = []
     for g in delegate["groups"]:
         rows = sum(r["count"] for r in g["ranges"])
         group_caps: dict[tuple[str, str, str, str], int] = {}
         for cap in g["template"]["capabilities"]:
-            cap_qkeys: set[tuple[str, str, str, str]] = set()
-            cap_krus: set[tuple[str, str, str]] = set()
-            for q in cap.get("quotas", []):
+            cap_qlist = cap.get("quotas", [])
+            cap_qmap: dict[tuple[str, str, str, str], int] = {}
+            for q in cap_qlist:
                 key = (q["kind"], q["resource"], q["unit"], q["window"])
-                group_caps[key] = group_caps.get(key, 0) + int(q["max"])
-                cap_qkeys.add(key)
-                cap_krus.add((q["kind"], q["resource"], q["unit"]))
-            if parent_capabilities is not None:
-                # Every template capability quoting (k, r, u) MUST carry every parent window w_r for (k, r, u)
-                # so no delegated group can evade a parent/contract term or window cap via a mismatched window!
-                for kru in cap_krus:
-                    for w_r in root_windows_by_kru.get(kru, ()):
-                        if (kru[0], kru[1], kru[2], w_r) not in cap_qkeys:
-                            return False, {}
+                if key in cap_qmap:
+                    return False, {}
+                qmax = int(q["max"])
+                cap_qmap[key] = qmax
+                group_caps[key] = group_caps.get(key, 0) + qmax
+            tcap_items.append((rows, cap, cap_qmap))
         for key, gcap in group_caps.items():
             totals[key] = totals.get(key, 0) + rows * gcap
             if totals[key] > MAX_UINT64:
@@ -3420,6 +3417,98 @@ def check_whole_parent_budget_r85(
     for key, needed in totals.items():
         if key not in pools or needed > pools[key]:
             return False, {"|".join(k): v for k, v in totals.items()}
+
+    if parent_capabilities is not None:
+        pcap_quotas: list[dict[tuple[str, str, str, str], int]] = []
+        pcap_windows: list[dict[tuple[str, str, str], set[str]]] = []
+        for pcap in parent_capabilities:
+            pqlist = pcap.get("quotas", [])
+            pqmap: dict[tuple[str, str, str, str], int] = {}
+            pwmap: dict[tuple[str, str, str], set[str]] = {}
+            for q in pqlist:
+                key = (q["kind"], q["resource"], q["unit"], q["window"])
+                if key in pqmap:
+                    return False, {}
+                pqmap[key] = int(q["max"])
+                pwmap.setdefault((q["kind"], q["resource"], q["unit"]), set()).add(q["window"])
+            pcap_quotas.append(pqmap)
+            pcap_windows.append(pwmap)
+
+        # Match every template capability strictly to parent capabilities it mechanically narrows (no cross-cap max() amplification or window contamination!)
+        item_cands: list[tuple[int, dict[tuple[str, str, str, str], int], list[int]]] = []
+        for rows, tcap, tcap_qmap in tcap_items:
+            cands: list[int] = []
+            for j, pcap in enumerate(parent_capabilities):
+                if not capability_narrows(tcap, pcap):
+                    continue
+                # Every quota key carried by matched pcap MUST exist in pools (and row-weighted demand must not exceed pcap ceiling)
+                if all(
+                    qk in pools and rows * tcap_qmap[qk] <= pmax
+                    for qk, pmax in pcap_quotas[j].items()
+                ):
+                    cands.append(j)
+            if not cands:
+                return False, {}
+            item_cands.append((rows, tcap_qmap, cands))
+
+        # Verify there exists a per-parent-capability assignment satisfying sum(rows * cap(g, q)) <= pcap_qmax AND pool_max <= matched parent budgets
+        used_by_p: list[dict[tuple[str, str, str, str], int]] = [{} for _ in parent_capabilities]
+        used_counts: list[int] = [0] * len(parent_capabilities)
+
+        def _pool_ok_against(qk: tuple[str, str, str, str], pval: int, scope: list[int]) -> bool:
+            kru = qk[:3]
+            js_q = [j for j in scope if qk in pcap_quotas[j]]
+            if js_q:
+                if pval > sum(pcap_quotas[j][qk] for j in js_q):
+                    return False
+                return all(
+                    (kru[0], kru[1], kru[2], w_r) in pools
+                    for j in js_q
+                    for w_r in pcap_windows[j].get(kru, ())
+                )
+            js_kru = [j for j in scope if kru in pcap_windows[j]]
+            if js_kru:
+                return any(
+                    all(
+                        (kru[0], kru[1], kru[2], w_r) in pools
+                        and pools[(kru[0], kru[1], kru[2], w_r)] <= pcap_quotas[j][(kru[0], kru[1], kru[2], w_r)]
+                        for w_r in pcap_windows[j][kru]
+                    )
+                    for j in js_kru
+                )
+            return True
+
+        def _pools_valid_for_matched() -> bool:
+            matched_js = [j for j, cnt in enumerate(used_counts) if cnt > 0]
+            all_js = list(range(len(parent_capabilities)))
+            for qk, pval in pools.items():
+                kru = qk[:3]
+                scope = matched_js if (matched_js and any(qk in pcap_quotas[j] or kru in pcap_windows[j] for j in matched_js)) else all_js
+                if not _pool_ok_against(qk, pval, scope):
+                    return False
+            return True
+
+        def _assign(idx: int) -> bool:
+            if idx == len(item_cands):
+                return _pools_valid_for_matched()
+            rows, tcap_qmap, cands = item_cands[idx]
+            for j in cands:
+                pq = pcap_quotas[j]
+                ub = used_by_p[j]
+                if all(ub.get(qk, 0) + rows * tcap_qmap[qk] <= pmax for qk, pmax in pq.items()):
+                    for qk in pq:
+                        ub[qk] = ub.get(qk, 0) + rows * tcap_qmap[qk]
+                    used_counts[j] += 1
+                    if _assign(idx + 1):
+                        return True
+                    used_counts[j] -= 1
+                    for qk in pq:
+                        ub[qk] -= rows * tcap_qmap[qk]
+            return False
+
+        if not _assign(0):
+            return False, {}
+
     return True, {"|".join(k): v for k, v in totals.items()}
 
 
@@ -6395,8 +6484,8 @@ def _self_test_impl() -> None:
     assert narrows_predicate({"in": ["0", "5"]}, {"range": ["0", "5"]})
     assert not narrows_predicate({"prefix": "1"}, {"range": ["0", "5"]})
     _r85_d = {"pools": [{"kind": "seallink/count", "max": "10", "resource": "r", "unit": "u", "window": "term"}], "groups": [{"ranges": [{"count": 2, "first": 0, "txid": _ptr32}], "template": {"capabilities": [{"action": "a", "target": "t", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "r", "unit": "u", "window": "term"}]}]}}]}
-    assert check_whole_parent_budget_r85(_r85_d, [{"quotas": [{"kind": "seallink/count", "max": "10", "resource": "r", "unit": "u", "window": "term"}]}])[0]
-    assert not check_whole_parent_budget_r85(_r85_d, [{"quotas": [{"kind": "seallink/count", "max": "9", "resource": "r", "unit": "u", "window": "term"}]}])[0]
+    assert check_whole_parent_budget_r85(_r85_d, [{"action": "a", "target": "t", "quotas": [{"kind": "seallink/count", "max": "10", "resource": "r", "unit": "u", "window": "term"}]}])[0]
+    assert not check_whole_parent_budget_r85(_r85_d, [{"action": "a", "target": "t", "quotas": [{"kind": "seallink/count", "max": "9", "resource": "r", "unit": "u", "window": "term"}]}])[0]
     _r85_ov = {"pools": [{"kind": "seallink/count", "max": str(MAX_UINT64), "resource": "r", "unit": "u", "window": "term"}], "groups": [{"ranges": [{"count": 1, "first": 0, "txid": _ptr32}], "template": {"capabilities": [{"action": "a", "target": "t", "quotas": [{"kind": "seallink/count", "max": str(MAX_UINT64), "resource": "r", "unit": "u", "window": "term"}]}]}}]}
     assert check_whole_parent_budget_r85(_r85_ov)[0]
     _r85_ov2 = {**_r85_ov, "groups": [{"ranges": [{"count": 2, "first": 0, "txid": _ptr32}], "template": _r85_ov["groups"][0]["template"]}]}

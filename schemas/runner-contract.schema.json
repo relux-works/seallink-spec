@@ -6696,6 +6696,12 @@
                   "journal": {
                     "$ref": "#/$defs/JournalSeed"
                   },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object"
+                    }
+                  },
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
                   },
@@ -6974,8 +6980,29 @@
                   "journal": {
                     "$ref": "#/$defs/JournalSeed"
                   },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object"
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
                   "prev_verdict": {
                     "type": "object"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "verdict": {
                     "type": "object"
@@ -7863,6 +7890,15 @@
         "source_journal_pos": {
           "$ref": "common.schema.json#/$defs/Uint53"
         }
+      },
+      "dependentRequired": {
+        "holder_name": ["holder_registration", "service_type", "label", "source_name", "source_registration", "source_journal_pos"],
+        "holder_registration": ["holder_name", "service_type", "label", "source_name", "source_registration", "source_journal_pos"],
+        "service_type": ["holder_name", "holder_registration", "label", "source_name", "source_registration", "source_journal_pos"],
+        "label": ["holder_name", "holder_registration", "service_type", "source_name", "source_registration", "source_journal_pos"],
+        "source_name": ["holder_name", "holder_registration", "service_type", "label", "source_registration", "source_journal_pos"],
+        "source_registration": ["holder_name", "holder_registration", "service_type", "label", "source_name", "source_journal_pos"],
+        "source_journal_pos": ["holder_name", "holder_registration", "service_type", "label", "source_name", "source_registration"]
       }
     },
     "JournalEntryShorthand": {

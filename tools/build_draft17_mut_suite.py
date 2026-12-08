@@ -1373,7 +1373,9 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         rg_qp = copy.deepcopy(dfx_q["bundle"]["grants"][0]["payload"])
         tool_tgt = rg_qp["capabilities"][0]["target"]
         req_q = copy.deepcopy(dfx_q["bundle"]["grants"][1]["payload"]["capabilities"][0]["quotas"][0])
+        rg_qp["capabilities"][0].pop("quotas", None)
         rg_qp["delegate"]["groups"][0]["template"]["capabilities"][0].pop("quotas", None)
+        rg_qp["delegate"]["pools"] = []
         rg_q = sl.sign_envelope(rg_qp, [dfx_q["_keys"]["alice_gr"]["sk"]])
         rgid_q = sl.object_id(rg_qp)
         cg_qp = copy.deepcopy(dfx_q["bundle"]["grants"][1]["payload"])

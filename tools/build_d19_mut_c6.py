@@ -2207,7 +2207,9 @@ def add_cases(add: Callable[..., None]) -> None:
     dfx_spq = rm._delegation_fx()
     rg_spqp = copy.deepcopy(dfx_spq["bundle"]["grants"][0]["payload"])
     req_q_spq = copy.deepcopy(dfx_spq["bundle"]["grants"][1]["payload"]["capabilities"][0]["quotas"][0])
+    rg_spqp["capabilities"][0].pop("quotas", None)
     rg_spqp["delegate"]["groups"][0]["template"]["capabilities"][0].pop("quotas", None)
+    rg_spqp["delegate"]["pools"] = []
     rg_spq = sl.sign_envelope(rg_spqp, [dfx_spq["_keys"]["alice_gr"]["sk"]])
     rgid_spq = sl.object_id(rg_spqp)
     cg_spqp = copy.deepcopy(dfx_spq["bundle"]["grants"][1]["payload"])

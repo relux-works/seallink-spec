@@ -1465,7 +1465,7 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
     ch_s31_post["credible_utc_interval"] = [ch_s31_post["now"] - 50, ch_s31_post["now"] + 50]
     sc_31_ok = sl.sign_envelope(
         {
-            "executor": fx_s31["invocation"]["payload"]["executor"], "exp": ch_s31_post["now"] + 300, "genesis": GENESIS_MAIN,
+            "executor": fx_s31["invocation"]["payload"]["executor"], "exp": ch_s31_post["now"] + 7200, "genesis": GENESIS_MAIN,
             "iat": ch_s31_post["now"] - 5, "network": "main", "nonce": _h32("d24-s31-cok"), "op": "close",
             "proof_path": [{"grant_id": g31_id, "issuance_txid": g31_itx}],
             "quotas": [], "session_id": sid_31, "slot_binding": "slot-s31", "type": "seallink-session-open/1",
@@ -1483,7 +1483,7 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
             ],
         },
         "ADMIT", None,
-        "D24-FIX-12 (M-10): op='close' on an expired session within valid clock bounds MUST admit via the +3600 exemption.",
+        "D24-FIX-12 (M-10) / D25-FIX-08 (E-09): op='close' on an expired session with exp = now + 7200 (> now + 3600) genuinely exercises the +3600 exemption and MUST admit.",
         module="bearer-sessions",
     )
     sc_31_skew = sl.sign_envelope(

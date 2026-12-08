@@ -861,12 +861,17 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "verdict":
         ch = sv.ChainView(inp["chain"])
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
         res = v.verify_verdict(
             inp["verdict"],
             inp["contract"],
             ch,
             prev_verdict_env=inp.get("prev_verdict"),
             anchor_txid=inp.get("anchor_txid"),
+            journal=j,
+            origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            manifests=inp.get("manifests"),
         )
         return res.verdict, res.refusal_code
     if runner == "termination":
@@ -881,6 +886,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             journal=j,
+            manifests=inp.get("manifests"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:

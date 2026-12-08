@@ -837,7 +837,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "groups": [{
             "ranges": [{"count": 2, "first": 0, "script_policy": row_pol, "txid": row_tx}],
             "template": {
-                "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mail/read", "unit": "calls", "window": "term"}], "target": "mailbox:id/alice:work", "where": {}}],
+                "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mail/read", "unit": "calls", "window": "term"}], "target": "mailbox:id/alice:work", "where": {"folder": {"in": ["Invoices"]}}}],
                 "executor": exec_wire_d, "notary_mode": "none", "recipient_rule": {"key": child_rcpt["xonly"], "mode": "exact_key"},
             },
         }],
@@ -848,7 +848,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     pg_id = sl.object_id(pg_p)
     pitx = _h32("bd-pitx")
     cg_p = {
-        "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mail/read", "unit": "calls", "window": "term"}], "target": "mailbox:id/alice:work", "where": {}}],
+        "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mail/read", "unit": "calls", "window": "term"}], "target": "mailbox:id/alice:work", "where": {"folder": {"in": ["Invoices"]}}}],
         "executor": exec_wire_d, "genesis": GENESIS_MAIN, "network": "main",
         "not_after_height": 760000,   # == root.not_after_height!
         "not_before_height": 749991,  # == root.not_before_height!
@@ -869,7 +869,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     fx_d["chain"]["txs"][citx] = {"confirmed_height": orig_itx_h, "inputs": [rm.make_policy_input(row_tx, 1, row_pol), rm.make_policy_input(cseal_tx, 1, cseal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_env), "grant_id": cg_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     inv_d = sl.sign_envelope({**fx_d["invocation"]["payload"], "nonce": _h32("bd-inv"), "proof_path": [{"grant_id": pg_id, "issuance_txid": pitx}, {"grant_id": cg_id, "issuance_txid": citx}]}, [child_rcpt["sk"]])
     add("bnd-delegation-exact-ordinal-upper-and-window-bounds-admit", ["SL-GRNT-005", "SL-GRNT-006"], "invocation",
-        {"invocation": inv_d, "bundle": {**fx_d["bundle"], "grants": [pg_env, cg_env]}, "chain": fx_d["chain"], "journal": {"journal_id": _h32("bd-j")}, "executor_cfg": fx_d["executor_cfg"]},
+        {"invocation": inv_d, "bundle": {**fx_d["bundle"], "grants": [pg_env, cg_env]}, "chain": fx_d["chain"], "journal": {"journal_id": _h32("bd-j")}, "executor_cfg": fx_d["executor_cfg"], "actual_message_meta": {"folder": "Invoices"}},
         "ADMIT", None, "Depth-2 child grant at exact upper ordinal (cur_ord + count) and exact root not_before/not_after bounds MUST admit.")
 
     # Compound L2577: child action == parent action BUT child target != parent target -> GRANT_DELEGATION_INVALID!
