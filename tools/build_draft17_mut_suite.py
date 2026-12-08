@@ -2063,8 +2063,8 @@ def _add_section13_logic_killers(add: Callable[..., None]) -> None:
         op1_h = sl.encode_opreturn(0x14, _h32("wrong-ca") if bad_prev_opret else sl.content_addr(l_cp1)).hex()
         op2_h = sl.encode_opreturn(0x14, sl.content_addr(l_cp2)).hex()
         ch_lc["txs"][l_gen_tx] = {"confirmed_height": 749100, "inputs": [], "outputs": {"0": {"script_pubkey_hex": _spk_hex(l_spol), "spent_by_txid": l_cp1_tx}}}
-        ch_lc["txs"][l_cp1_tx] = {"confirmed_height": 749110, "inputs": [rm.make_policy_input(l_gen_tx, 0, l_spol)], "opreturn_hex": op1_h, "outputs": {"0": {"script_pubkey_hex": op1_h}, "1": {"script_pubkey_hex": _spk_hex(l_spol), "spent_by_txid": l_cp2_tx}}}
-        ch_lc["txs"][l_cp2_tx] = {"confirmed_height": 749120, "inputs": [rm.make_policy_input(l_cp1_tx, 1, l_spol)], "opreturn_hex": op2_h, "outputs": {"0": {"script_pubkey_hex": op2_h}, "1": {"script_pubkey_hex": _spk_hex(l_spol)}}}
+        ch_lc["txs"][l_cp1_tx] = {"confirmed_height": 749110, "inputs": [rm.make_policy_input(l_gen_tx, 0, l_spol)], "opreturn_hex": op1_h, "outputs": {"0": {"script_pubkey_hex": op1_h, "value_sat": 0}, "1": {"script_pubkey_hex": _spk_hex(l_spol), "spent_by_txid": l_cp2_tx}}}
+        ch_lc["txs"][l_cp2_tx] = {"confirmed_height": 749120, "inputs": [rm.make_policy_input(l_cp1_tx, 1, l_spol)], "opreturn_hex": op2_h, "outputs": {"0": {"script_pubkey_hex": op2_h, "value_sat": 0}, "1": {"script_pubkey_hex": _spk_hex(l_spol)}}}
         add(f"d17-logic-log-cp-{lbl_lc}-refuse", ["SL-CONT-012"], "log_checkpoint", {"chain": ch_lc, "checkpoint": l_cp2, "checkpoint_txid": l_cp2_tx, "prev_checkpoint": l_cp1, "prev_checkpoint_txid": l_cp1_tx}, "REFUSE", "CHAIN_FRAME_INVALID", f"draft.17 (verify_log_checkpoint L7795/L7802/L7803): Chained checkpoint with {lbl_lc} refuses CHAIN_FRAME_INVALID.")
 
 

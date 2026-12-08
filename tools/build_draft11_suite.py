@@ -3011,8 +3011,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             },
         },
         "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "SL-CONT-013: invalid_checkpoint_chain for seq>=2 missing cp_prev refuses CHAIN_FRAME_INVALID.",
+        "WIRE_MEMBER",
+        "SL-CONT-013 / D25-FIX-06 (C2-01): invalid_checkpoint_chain for seq>=2 omitting cp_prev fails closed WIRE_MEMBER at schema Step 8 (CHAIN_FRAME_INVALID when schema validation disabled).",
     )
     add(
         "d11-mut-fraud-chain-seq2-honest-frame-invalid",

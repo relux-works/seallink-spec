@@ -504,7 +504,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     ch_shadow = copy.deepcopy(eco_b1["chain"])
     ch_shadow["txs"][eco_b1["cp2_tx"]]["outputs"]["2"] = {"script_pubkey_hex": _spk_hex(eco_b1["seal_pol"]), "spent_by_txid": eco_b1["cp3_tx"]}
     ch_shadow["txs"][eco_b1["cp2_tx"]]["outputs"]["1"].pop("spent_by_txid", None)
-    ch_shadow["txs"][eco_b1["cp3_tx"]]["inputs"] = [sv.make_segwit_input(eco_b1["cp2_tx"], 2)]
+    ch_shadow["txs"][eco_b1["cp3_tx"]]["inputs"] = [rm.make_policy_input(eco_b1["cp2_tx"], 2, eco_b1["seal_pol"])]
     add(
         "d13-blk2-shadow-branch-via-vout2-refuse",
         ["SL-CONT-012"],

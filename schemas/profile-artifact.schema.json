@@ -270,6 +270,7 @@
           "maxItems": 64,
           "items": { "$ref": "log.schema.json#/$defs/PredecessorTerminalCheckpoint" }
         },
+        "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
         "act_smt_proof": { "$ref": "log.schema.json#/$defs/SmtProof" },
         "target_smt_proof": { "$ref": "log.schema.json#/$defs/SmtProof" },
         "act_state_record": { "$ref": "log.schema.json#/$defs/LogStateRecord" },
@@ -345,6 +346,7 @@
           "maxItems": 64,
           "items": { "$ref": "log.schema.json#/$defs/PredecessorTerminalCheckpoint" }
         },
+        "release_predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
         "release_smt_proof": { "$ref": "log.schema.json#/$defs/SmtProof" },
         "release_state_record": { "$ref": "log.schema.json#/$defs/LogStateRecord" },
         "release_state_inclusion": { "$ref": "log.schema.json#/$defs/StateRecordInclusion" },

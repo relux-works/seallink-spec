@@ -792,6 +792,9 @@
         },
         "reorg_prev_consistency_proof": {
           "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
+        },
+        "predecessor_terminal_denials_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
         }
       },
       "dependentRequired": {

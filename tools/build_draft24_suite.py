@@ -436,7 +436,7 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
         ["SL-CONT-011"], "log_checkpoint",
         {"chain": ch_f23, "checkpoint": cp4_bad_env, "checkpoint_txid": log4_tea["cp_txs"][3], "trusted_epoch_anchor": tea_at_cp2},
         "REFUSE", "CHAIN_FRAME_INVALID",
-        "D24-FIX-02 (F-23): head_checkpoint at TEA.seq + 2 with forged prev_checkpoint_id MUST refuse CHAIN_FRAME_INVALID.",
+        "D24-FIX-02 / D25-FIX-05 (C-07): head_checkpoint at TEA.seq + 2 omitting required head_inclusion_proof & head_consistency_proof MUST refuse CHAIN_FRAME_INVALID.",
     )
 
     # (2c) D24-FIX-02 (M-14): Isolated Credential, Release, & Gatekeeper (artifact_ticket) TEA positives + Gatekeeper TEA bad-anchor negative!

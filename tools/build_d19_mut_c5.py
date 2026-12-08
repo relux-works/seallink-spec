@@ -90,6 +90,7 @@ def _mk_lh_body(
     *,
     peaks: list[str] | None = None,
     root_log_id: str | None = None,
+    log_root_height: int | None = None,
 ) -> dict[str, Any]:
     p = cp_env["payload"]
     body: dict[str, Any] = {
@@ -106,7 +107,7 @@ def _mk_lh_body(
         "issuer_name": p["issuer"]["name"],
         "issuer_registration": copy.deepcopy(p["issuer"]["registration"]),
         "log_id": p["log_id"],
-        "log_root_height": confirmed_height,
+        "log_root_height": log_root_height if log_root_height is not None else confirmed_height,
         "max_seq": p["seq"],
         "role": p["role"],
         "root_log_id": root_log_id if root_log_id is not None else p["log_id"],
@@ -385,7 +386,7 @@ def _build_handover_fixture(
         "issuer_name": iss_name,
         "issuer_registration": iss_reg,
         "log_id": l1_lid,
-        "log_root_height": 749980,
+        "log_root_height": 749200,
         "root_log_id": l1_lid,
         "seq": int(l1_term_env["payload"]["seq"]),
         "terminal": True,
@@ -1049,13 +1050,13 @@ def add_cases(add: Callable[..., None]) -> None:
     ch_sri_xr = copy.deepcopy(ho_sri["ch"])
     ch_sri_xr["txs"][sri_cred_gen] = {"confirmed_height": 749110, "outputs": {"0": {"script_pubkey_hex": _spk_hex(ho_sri["seal_pol"]), "spent_by_txid": sri_cred_cp1_tx}}}
     ch_sri_xr["txs"][sri_cred_cp1_tx] = {
-        "block_hash": sri_cred_cp1_blk, "confirmed_height": 749220,
+        "block_hash": sri_cred_cp1_blk, "confirmed_height": 749200,
         "inputs": [rm.make_policy_input(sri_cred_gen, 0, ho_sri["seal_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(sri_cred_cp1_env)).hex(),
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(ho_sri["seal_pol"])}},
     }
-    lh_sri_l2_inj = _mk_lh_body(ho_sri["l2_cp1_env"], ho_sri["l2_cp1_tx"], ho_sri["l2_cp1_blk"], 749990, root_log_id=sri_cred_lid)
-    lh_sri_cred = _mk_lh_body(sri_cred_cp1_env, sri_cred_cp1_tx, sri_cred_cp1_blk, 749220)
+    lh_sri_l2_inj = _mk_lh_body(ho_sri["l2_cp1_env"], ho_sri["l2_cp1_tx"], ho_sri["l2_cp1_blk"], 749990, root_log_id=sri_cred_lid, log_root_height=749200)
+    lh_sri_cred = _mk_lh_body(sri_cred_cp1_env, sri_cred_cp1_tx, sri_cred_cp1_blk, 749200)
     add(
         "d19-mc5-sri-wrong-role-isolated-refuse",
         ["SL-CONT-012"],
@@ -1875,16 +1876,19 @@ def add_cases(add: Callable[..., None]) -> None:
         "CHAIN_TX_CONSTRUCTION",
         "C5 L9600: Mode 4 seq==1 fraud whose genesis_seal tx fails Witness Profile W refuses CHAIN_TX_CONSTRUCTION.",
     )
-    # 7.8 _auth_cp ex_f boundary cp_p["seq"] == ex_f["max_seq"] (kills L9605 > -> >=!)
+    # 7.8 _auth_cp ex_f boundary cp_p["seq"] == ex_f["max_seq"] (coherent cp2 persisted head!)
     cp3_bad_psid = sl.sign_envelope(dict(eco["cp3_env"]["payload"], prev_checkpoint_id=_h32("bad-cp3-psid")), [eco["iss_role"]["sk"]])
     ch_exf = copy.deepcopy(eco["chain_at_cp3"])
     ch_exf["txs"][eco["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp3_bad_psid)).hex()
-    lh_exf_eq = {
-        **copy.deepcopy(lh_cp1_eco),
-        "checkpoints_peaks": [_p1_leaf_eco.hex()],
-        "checkpoints_root": _cpr_seq2_eco,
-        "max_seq": 2,
-    }
+    _cp2_tx_exf = eco["chain_at_cp3"]["txs"][eco["cp2_tx"]]
+    lh_exf_eq = _mk_lh_body(
+        eco["cp2_env"],
+        eco["cp2_tx"],
+        _cp2_tx_exf["block_hash"],
+        int(_cp2_tx_exf["confirmed_height"]),
+        peaks=[_p1_leaf_eco.hex()],
+        log_root_height=749200,
+    )
     add(
         "d19-mc5-fraud-authcp-exf-eq-seq-admit",
         ["SL-CONT-012"],
@@ -1910,17 +1914,22 @@ def add_cases(add: Callable[..., None]) -> None:
         None,
         "C5 L9605 (> -> >=): _auth_cp does NOT use ex_f as UTXO stop target when cp_p.seq == ex_f.max_seq (walks cold spine cleanly).",
     )
-    # 7.9 _is_0x14_seal_chain_ancestor: same txid (kills L8725) & non-descendant (kills L8775)!
+    # 7.9 _is_0x14_seal_chain_ancestor: same txid (kills L8725) & non-descendant (kills L8775) on handover-terminal cp4!
+    cp4_ho_anc_p = {**eco["cp4_env"]["payload"], "handover_next_policy": eco["seal_pol"], "handover_next_vout": 1}
+    cp4_ho_anc_env = sl.sign_envelope(cp4_ho_anc_p, [eco["iss_role"]["sk"]])
+    ch_ho_anc = copy.deepcopy(eco["chain"])
+    ch_ho_anc["txs"][eco["cp4_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp4_ho_anc_env)).hex()
+    ch_ho_anc["txs"][eco["cp4_tx"]]["outputs"]["1"] = {"script_pubkey_hex": _spk_hex(eco["seal_pol"]), "value_sat": 10000}
     add(
         "d19-mc5-fraud-anc-same-txid-refuse",
         ["SL-CONT-012"],
         "log_fraud",
         {
-            "chain": eco["chain"],
+            "chain": ch_ho_anc,
             "fraud": {
-                "cp_next": eco["cp4_env"],
+                "cp_next": cp4_ho_anc_env,
                 "cp_next_txid": eco["cp4_tx"],
-                "cp_prev": eco["cp4_env"],
+                "cp_prev": cp4_ho_anc_env,
                 "cp_prev_txid": eco["cp4_tx"],
                 "fraud_mode": "invalid_checkpoint_chain",
                 "genesis": GENESIS_MAIN,
@@ -1940,11 +1949,11 @@ def add_cases(add: Callable[..., None]) -> None:
         ["SL-CONT-012"],
         "log_fraud",
         {
-            "chain": eco["chain"],
+            "chain": ch_ho_anc,
             "fraud": {
                 "cp_next": eco["cp3_env"],
                 "cp_next_txid": eco["cp3_tx"],
-                "cp_prev": eco["cp4_env"],
+                "cp_prev": cp4_ho_anc_env,
                 "cp_prev_txid": eco["cp4_tx"],
                 "fraud_mode": "invalid_checkpoint_chain",
                 "genesis": GENESIS_MAIN,
@@ -2256,7 +2265,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(ho_t3["seal_pol"])}},
     }
     lh_t3_l1 = _mk_lh_body(t3_l1_env, ho_t3["l1_term_tx"], ho_t3["l1_term_blk"], ho_t3["l1_term_h"])
-    lh_t3_l2 = _mk_lh_body(t3_l2_env, t3_l2_tx, t3_l2_blk, 749220, root_log_id=ho_t3["l1_lid"])
+    lh_t3_l2 = _mk_lh_body(t3_l2_env, t3_l2_tx, t3_l2_blk, 749220, root_log_id=ho_t3["l1_lid"], log_root_height=ho_t3["l1_term_h"])
     add(
         "d19-mc5-fraud-target-sid-journal-head-admit",
         ["SL-CONT-012"],

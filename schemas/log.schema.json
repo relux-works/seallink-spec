@@ -451,12 +451,13 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["checkpoint", "checkpoint_txid", "batch_proof"],
-      "description": "Inclusion proof binding a historical LogStateRecord to its introduction checkpoint (h_intro), enabling deterministic signature checks across routine link.<role> key rotations.",
+      "description": "Inclusion proof binding a historical LogStateRecord to its introduction checkpoint (h_intro), enabling deterministic signature checks across routine link.<role> key rotations. Optional predecessor_terminal_denials_root is strictly REQUIRED iff verifying a pre-TEA non-root ancestor epoch at seq >= 2 (FORK #1, D25-FIX-04).",
       "properties": {
         "checkpoint": { "$ref": "#/$defs/LogCheckpoint" },
         "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "batch_proof": { "$ref": "#/$defs/BatchMerkleProof" },
-        "checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" }
+        "checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" },
+        "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" }
       }
     },
     "LogFraudProof": {
@@ -629,7 +630,18 @@
             "cp_prev_txid": ["cp_prev"],
             "cp_next_raw_hex": ["cp_prev", "cp_prev_txid"],
             "peaks": ["cp_prev", "cp_prev_txid"]
-          }
+          },
+          "allOf": [
+            {
+              "if": { "not": { "required": ["cp_prev"] } },
+              "then": {
+                "required": ["cp_next"],
+                "properties": {
+                  "cp_next": { "properties": { "payload": { "properties": { "seq": { "const": 1 } } } } }
+                }
+              }
+            }
+          ]
         }
       ]
     }

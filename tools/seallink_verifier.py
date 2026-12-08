@@ -10332,6 +10332,12 @@ class Tier1Verifier:
                     return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
                 anc_h_opt = self._tx_confirmed_height(anc_tx, chain)
                 if anc_h_opt is not None:
+                    if (
+                        trusted_epoch_anchor.get("predecessor_log_id") is None
+                        and trusted_epoch_anchor["seq"] == 1
+                        and int(trusted_epoch_anchor["log_root_height"]) != anc_h_opt
+                    ):
+                        return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
                     anc_confirmed_heights.append(anc_h_opt)
                 v1_anc = chain.get_output(trusted_epoch_anchor["checkpoint_txid"], 1)
                 if idx != len(pred_items):
@@ -10464,7 +10470,15 @@ class Tier1Verifier:
                 if ex_pred.get("confirmed_height") is not None:
                     anc_confirmed_heights.append(int(ex_pred["confirmed_height"]))
                 if ex_pred.get("log_root_height") is not None:
-                    tail_log_root_h = int(ex_pred["log_root_height"])
+                    ex_p_lrh = int(ex_pred["log_root_height"])
+                    if (
+                        ex_pred.get("predecessor_log_id") is None
+                        and ex_pred.get("max_seq") == 1
+                        and ex_pred.get("confirmed_height") is not None
+                        and ex_p_lrh != int(ex_pred["confirmed_height"])
+                    ):
+                        return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+                    tail_log_root_h = ex_p_lrh
                 jh_payload_p: dict[str, Any] = {
                     "checkpoints_root": ex_pred["checkpoints_root"],
                     "denials_root": ex_pred["denials_root"],
@@ -10490,6 +10504,8 @@ class Tier1Verifier:
                     if anc_cl_err3:
                         return False, VerifierResult("REFUSE", anc_cl_err3), {}
                     tail_root_lid = trusted_epoch_anchor["root_log_id"]
+                    if tail_log_root_h is not None and tail_log_root_h != int(trusted_epoch_anchor["log_root_height"]):
+                        return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
                     tail_log_root_h = int(trusted_epoch_anchor["log_root_height"])
                     tail_anc_lids.add(trusted_epoch_anchor["root_log_id"])
                     if isinstance(trusted_epoch_anchor.get("predecessor_log_id"), str):
@@ -10535,6 +10551,8 @@ class Tier1Verifier:
                             }
                             seen_lids.add(cur_pred_lid)
                             tail_root_lid = trusted_epoch_anchor["root_log_id"]
+                            if tail_log_root_h is not None and tail_log_root_h != int(trusted_epoch_anchor["log_root_height"]):
+                                return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
                             tail_log_root_h = int(trusted_epoch_anchor["log_root_height"])
                             tail_anc_lids.add(cur_pred_lid)
                             tail_anc_lids.add(trusted_epoch_anchor["root_log_id"])
@@ -10557,7 +10575,17 @@ class Tier1Verifier:
                     if ex_anc.get("confirmed_height") is not None:
                         anc_confirmed_heights.append(int(ex_anc["confirmed_height"]))
                     if ex_anc.get("log_root_height") is not None:
-                        tail_log_root_h = int(ex_anc["log_root_height"])
+                        ex_a_lrh = int(ex_anc["log_root_height"])
+                        if (
+                            ex_anc.get("predecessor_log_id") is None
+                            and ex_anc.get("max_seq") == 1
+                            and ex_anc.get("confirmed_height") is not None
+                            and ex_a_lrh != int(ex_anc["confirmed_height"])
+                        ):
+                            return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+                        if tail_log_root_h is not None and tail_log_root_h != ex_a_lrh:
+                            return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+                        tail_log_root_h = ex_a_lrh
                     jh_payload_a: dict[str, Any] = {
                         "checkpoints_root": ex_anc["checkpoints_root"],
                         "denials_root": ex_anc["denials_root"],
@@ -10583,6 +10611,8 @@ class Tier1Verifier:
                         if anc_cl_err5:
                             return False, VerifierResult("REFUSE", anc_cl_err5), {}
                         tail_root_lid = trusted_epoch_anchor["root_log_id"]
+                        if tail_log_root_h is not None and tail_log_root_h != int(trusted_epoch_anchor["log_root_height"]):
+                            return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
                         tail_log_root_h = int(trusted_epoch_anchor["log_root_height"])
                         tail_anc_lids.add(trusted_epoch_anchor["root_log_id"])
                         if isinstance(trusted_epoch_anchor.get("predecessor_log_id"), str):
@@ -10681,8 +10711,11 @@ class Tier1Verifier:
                 return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
             if isinstance(pt_res.details.get("_lh_body"), dict):
                 hop_lh_bodies.append(pt_res.details["_lh_body"])
-            if tail_log_root_h is None and isinstance(pt_res.details.get("log_root_height"), int):
-                tail_log_root_h = int(pt_res.details["log_root_height"])
+            if isinstance(pt_res.details.get("log_root_height"), int):
+                pt_lrh = int(pt_res.details["log_root_height"])
+                if tail_log_root_h is not None and tail_log_root_h != pt_lrh:
+                    return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+                tail_log_root_h = pt_lrh
             known_pred_dr = pt_cp["payload"]["denials_root"]
             anc_so_far.add(_lid)
             if tail_root_lid is None:
@@ -10733,31 +10766,57 @@ class Tier1Verifier:
         inc_bp = inclusion.get("batch_proof")
         if not isinstance(inc_cp, dict) or not isinstance(inc_txid, str) or not isinstance(inc_bp, dict):
             return None, None, None
+        icp_pre = inc_cp.get("payload")
+        valid_lids_pre = valid_log_ids if valid_log_ids is not None else {log_id}
+        if (
+            not isinstance(icp_pre, dict)
+            or icp_pre.get("role") != role
+            or not isinstance(icp_pre.get("issuer"), dict)
+            or not _same_actor_reg(icp_pre["issuer"], issuer_pin)
+            or not isinstance(icp_pre.get("log_id"), str)
+            or icp_pre["log_id"] not in valid_lids_pre
+        ):
+            return None, None, None
         inc_pred_chain = predecessor_chain
-        inc_lid_hint = inc_cp.get("payload", {}).get("log_id") if isinstance(inc_cp.get("payload"), dict) else None
+        inc_lid_hint = icp_pre["log_id"]
         pre_tea_ancestors: set[str] = set()
         if isinstance(trusted_epoch_anchor, dict):
-            if trusted_epoch_anchor.get("root_log_id") != trusted_epoch_anchor.get("log_id"):
+            tea_lid_s = trusted_epoch_anchor.get("log_id")
+            if trusted_epoch_anchor.get("root_log_id") != tea_lid_s:
                 pre_tea_ancestors.add(trusted_epoch_anchor["root_log_id"])
-            if isinstance(trusted_epoch_anchor.get("predecessor_log_id"), str):
+            if isinstance(trusted_epoch_anchor.get("predecessor_log_id"), str) and trusted_epoch_anchor["predecessor_log_id"] != tea_lid_s:
                 pre_tea_ancestors.add(trusted_epoch_anchor["predecessor_log_id"])
             for _aid_sri in trusted_epoch_anchor.get("ancestor_log_ids") or ():
-                pre_tea_ancestors.add(_aid_sri)
-        is_pre_tea_sri = isinstance(inc_lid_hint, str) and inc_lid_hint in pre_tea_ancestors and inc_lid_hint not in (pred_cps_by_lid or {})
+                if _aid_sri != tea_lid_s:
+                    pre_tea_ancestors.add(_aid_sri)
+        is_pre_tea_sri = inc_lid_hint in pre_tea_ancestors and inc_lid_hint not in (pred_cps_by_lid or {})
         if is_pre_tea_sri:
             inc_pred_chain = None
-        elif isinstance(predecessor_chain, list) and inc_lid_hint is not None and inc_lid_hint != target_cp["payload"]["log_id"]:
+        elif isinstance(predecessor_chain, list) and inc_lid_hint != target_cp["payload"]["log_id"]:
             for p_i, p_e in enumerate(predecessor_chain):
                 if isinstance(p_e, dict) and isinstance(p_e.get("checkpoint"), dict):
                     if p_e["checkpoint"].get("payload", {}).get("log_id") == inc_lid_hint:
                         inc_pred_chain = predecessor_chain[p_i + 1 :] or None
                         break
         inc_preverified_dr: str | None = None
-        inc_pred_lid_h = inc_cp.get("payload", {}).get("predecessor_log_id") if isinstance(inc_cp.get("payload"), dict) else None
+        inc_pred_lid_h = icp_pre.get("predecessor_log_id")
         if isinstance(inc_pred_lid_h, str):
             if isinstance(pred_cps_by_lid, dict):
                 if inc_pred_lid_h in pred_cps_by_lid:
                     inc_preverified_dr = pred_cps_by_lid[inc_pred_lid_h]["payload"]["denials_root"]
+        # D25-FIX-04 (FORK #1): Pre-TEA non-root epoch at seq >= 2 REQUIRES predecessor_terminal_denials_root (strictly forbidden otherwise)!
+        sri_pred_dr = inclusion.get("predecessor_terminal_denials_root")
+        need_sri_pred_dr = is_pre_tea_sri and isinstance(inc_pred_lid_h, str) and icp_pre.get("seq") != 1
+        if need_sri_pred_dr:
+            if not isinstance(sri_pred_dr, str) or not sl.HEX64_RE.fullmatch(sri_pred_dr) or (inc_preverified_dr is not None and sri_pred_dr != inc_preverified_dr):
+                return None, None, None
+        elif sri_pred_dr is not None:
+            return None, None, None
+        eff_sri_lrh = (
+            _verified_log_root_height
+            if _verified_log_root_height is not None
+            else (int(trusted_epoch_anchor["log_root_height"]) if isinstance(trusted_epoch_anchor, dict) else None)
+        )
         inc_res = self.verify_log_checkpoint(
             inc_cp, inc_txid, chain, journal=journal, is_head=False,
             predecessor_chain=inc_pred_chain, origin_bundle=origin_bundle,
@@ -10766,8 +10825,9 @@ class Tier1Verifier:
             trusted_epoch_anchor=None if is_pre_tea_sri else trusted_epoch_anchor,
             risk_class=risk_class,
             _verified_pred_denials_root=inc_preverified_dr,
+            _pre_tea_pred_denials_root=sri_pred_dr if need_sri_pred_dr else None,
             _verified_root_log_id=trusted_epoch_anchor["root_log_id"] if isinstance(trusted_epoch_anchor, dict) else None,
-            _verified_log_root_height=_verified_log_root_height,
+            _verified_log_root_height=eff_sri_lrh,
             _verified_ancestor_lids=frozenset(valid_log_ids) if valid_log_ids is not None else frozenset(),
             _step_budget=_step_budget, _verified_nodes=_verified_nodes,
             _allow_historical_below_head=True,
@@ -11149,7 +11209,18 @@ class Tier1Verifier:
                         exp_p_spk = sl.compile_script_policy(ex_head["next_log_policy"])[0].hex()
                         ok_eh = bool(p_out and p_out.get("script_pubkey_hex") == exp_p_spk)
                     if ok_eh:
-                        _memoize_stack(ex_head.get("log_root_height"))
+                        eh_lrh = ex_head.get("log_root_height")
+                        if (
+                            ex_head["max_seq"] == 1
+                            and ex_head.get("predecessor_log_id") is None
+                            and eh_lrh is not None
+                        ):
+                            eh_tx_h = self._tx_confirmed_height(chain.get_tx(tid), chain)
+                            if eh_tx_h is not None and int(eh_lrh) != eh_tx_h:
+                                failed_states.add((tid, rem))
+                                stack.pop()
+                                continue
+                        _memoize_stack(eh_lrh)
                         return True
                     failed_states.add((tid, rem))
                     stack.pop()
@@ -11175,7 +11246,18 @@ class Tier1Verifier:
                         and (not _enforce_prev_sid_on_anc or exp_sid is None or exp_sid == anc_stop_sid)
                         and (anc_next_spk is None or v1_out.get("script_pubkey_hex") == anc_next_spk)
                     ):
-                        _memoize_stack(trusted_epoch_anchor.get("log_root_height") if isinstance(trusted_epoch_anchor, dict) else None)
+                        anc_lrh_u = trusted_epoch_anchor.get("log_root_height") if isinstance(trusted_epoch_anchor, dict) else None
+                        if (
+                            isinstance(trusted_epoch_anchor, dict)
+                            and trusted_epoch_anchor.get("predecessor_log_id") is None
+                            and anc_stop_seq == 1
+                            and anc_lrh_u is not None
+                            and self._tx_confirmed_height(ptx, chain) != int(anc_lrh_u)
+                        ):
+                            failed_states.add((tid, rem))
+                            stack.pop()
+                            continue
+                        _memoize_stack(anc_lrh_u)
                         return True
                     failed_states.add((tid, rem))
                     stack.pop()
@@ -11255,6 +11337,7 @@ class Tier1Verifier:
         reorg_prev_consistency_proof: dict[str, Any] | None = None,
         risk_class: int = 1,
         _verified_pred_denials_root: str | None = None,
+        _pre_tea_pred_denials_root: str | None = None,
         _verified_root_log_id: str | None = None,
         _verified_log_root_height: int | None = None,
         _verified_ancestor_lids: frozenset[str] = frozenset(),
@@ -11351,18 +11434,19 @@ class Tier1Verifier:
             and pred_lid_opt == trusted_epoch_anchor.get("predecessor_log_id")
         )
         pred_term_dr: str | None = None
-        skip_log_id_recompute = False
         if pred_lid_opt is not None:
             if _verified_pred_denials_root is not None:
                 pred_term_dr = _verified_pred_denials_root
             elif _allow_pre_tea_ancestor:
-                assert log_id in valid_pred_lids
-                # D24-FIX-02 (CAA-1 Trap #2(ii)): Pre-TEA earlier handover epoch already pinned in TEA.ancestor_log_ids;
-                # recompute log_id directly at seq==1 via predecessor_terminal_denials_root, or verify its own 0x14 spine at seq>=2!
+                # D25-FIX-04 (FORK #1): Pre-TEA ancestor epochs NEVER skip log_id recomputation!
+                if log_id not in valid_pred_lids or (trusted_epoch_anchor is not None and log_id == trusted_epoch_anchor["log_id"]):
+                    return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                 if p["seq"] == 1:
                     pred_term_dr = p["predecessor_terminal_denials_root"]
                 else:
-                    skip_log_id_recompute = True
+                    if not isinstance(_pre_tea_pred_denials_root, str) or not sl.HEX64_RE.fullmatch(_pre_tea_pred_denials_root):
+                        return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+                    pred_term_dr = _pre_tea_pred_denials_root
             elif anchor_matches_this_log and trusted_epoch_anchor is not None:
                 # D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Never walk below TEA when head itself is on TEA!
                 if predecessor_chain or predecessor_terminal_checkpoint is not None:
@@ -11396,20 +11480,22 @@ class Tier1Verifier:
                 hop_lh_bodies = pred_data["hop_lh_bodies"]
                 if isinstance(pred_data.get("root_log_id"), str):
                     pred_root_lid_out = pred_data["root_log_id"]
-                if pred_log_root_h_out is None and isinstance(pred_data.get("log_root_height"), int):
-                    pred_log_root_h_out = int(pred_data["log_root_height"])
+                if isinstance(pred_data.get("log_root_height"), int):
+                    pd_lrh = int(pred_data["log_root_height"])
+                    if pred_log_root_h_out is not None and pred_log_root_h_out != pd_lrh:
+                        return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+                    pred_log_root_h_out = pd_lrh
                 assert pred_term_dr is not None
         elif predecessor_chain:
             return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
 
-        if not skip_log_id_recompute:
-            exp_lid = sl.compute_log_id(
-                p["network"], p["genesis"], p["role"], p["issuer"]["name"], p["issuer"]["registration"], gen_op,
-                predecessor_log_id=pred_lid_opt,
-                predecessor_terminal_denials_root=pred_term_dr,
-            )
-            if log_id != exp_lid:
-                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+        exp_lid = sl.compute_log_id(
+            p["network"], p["genesis"], p["role"], p["issuer"]["name"], p["issuer"]["registration"], gen_op,
+            predecessor_log_id=pred_lid_opt,
+            predecessor_terminal_denials_root=pred_term_dr,
+        )
+        if log_id != exp_lid:
+            return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
 
         # D20-DEC-2 / D21-FIX-04: Propagate true lineage root_log_id (L0) & full ancestor set consistently across all TEA & cold handover hops!
         computed_root_lid = log_id
@@ -11468,10 +11554,13 @@ class Tier1Verifier:
         )
 
         # Authenticate 0x14 UTXO spine FIRST (before 0x0b(log_seal), journal equivocation checks, and prev_cp_env hint!)
-        # D24-FIX-07 (CAA-1 Trap #4): Unforgeably determine log_root_height == h_cp1 (root L_0 seq == 1 confirmed height)!
+        # D24-FIX-07 (CAA-1 Trap #4) / D25-FIX-05 (B07): Unforgeably determine & cross-check log_root_height == h_cp1 (root L_0 seq == 1 confirmed height)!
         cp_log_root_h: int | None = pred_log_root_h_out
-        if cp_log_root_h is None and anchor_matches_this_log and trusted_epoch_anchor is not None:
-            cp_log_root_h = int(trusted_epoch_anchor["log_root_height"])
+        if anchor_matches_this_log and trusted_epoch_anchor is not None:
+            tea_lrh_v = int(trusted_epoch_anchor["log_root_height"])
+            if cp_log_root_h is not None and cp_log_root_h != tea_lrh_v:
+                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+            cp_log_root_h = tea_lrh_v
         is_exact_epoch_anchor = (
             anchor_matches_this_log
             and trusted_epoch_anchor is not None
@@ -11508,7 +11597,9 @@ class Tier1Verifier:
                 # D18-B08: Strictly validate seq == 1 predecessor_terminal_denials_root AND denials_root against verified terminal predecessor!
                 if p["predecessor_terminal_denials_root"] != pred_term_dr or p["denials_root"] != pred_term_dr:
                     return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-            elif cp_log_root_h is None:
+            else:
+                if cp_log_root_h is not None and cp_log_root_h != h_cp:
+                    return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                 cp_log_root_h = h_cp
         elif not is_exact_epoch_anchor:
             ex_state_id_chk = ex_head.get("checkpoint_state_id", ex_head.get("checkpoint_object_id")) if ex_head is not None else None
@@ -11566,10 +11657,19 @@ class Tier1Verifier:
                     _root_cp1_height_out=utxo_cp1_h,
                 ):
                     return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                if cp_log_root_h is None and utxo_cp1_h and utxo_cp1_h[0] is not None:
-                    cp_log_root_h = int(utxo_cp1_h[0])
-        if cp_log_root_h is None and ex_head is not None and ex_head.get("log_root_height") is not None:
-            cp_log_root_h = int(ex_head["log_root_height"])
+                if pred_lid_opt is None and utxo_cp1_h and utxo_cp1_h[0] is not None:
+                    u_lrh_v = int(utxo_cp1_h[0])
+                    if cp_log_root_h is not None and cp_log_root_h != u_lrh_v:
+                        return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+                    cp_log_root_h = u_lrh_v
+        if ex_head is not None and not ex_head_orphaned and ex_head.get("log_root_height") is not None:
+            eh_lrh_v = int(ex_head["log_root_height"])
+            ex_sid_lrh = ex_head.get("checkpoint_state_id", ex_head.get("checkpoint_object_id"))
+            is_eq_same_seq = p["seq"] == ex_head["max_seq"] and cp_state_id != ex_sid_lrh
+            if cp_log_root_h is not None and cp_log_root_h != eh_lrh_v and not is_eq_same_seq:
+                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+            if cp_log_root_h is None:
+                cp_log_root_h = eh_lrh_v
         if cp_log_root_h is None:
             cp_log_root_h = h_cp
 
@@ -11656,6 +11756,10 @@ class Tier1Verifier:
             return sl.rfc9162_verify_consistency(first_sz, second_sz, first_root, second_root, hs_v)
 
         computed_next_peaks: list[str] | None = None
+        consumed_hip = False
+        consumed_hcp = False
+        ex_max_seq_sp: int | None = None
+        ex_cr_sp: str | None = None
         ex_state_id = ex_head.get("checkpoint_state_id", ex_head.get("checkpoint_object_id")) if ex_head is not None else None
         if journal is not None and ex_head is not None:
             allow_freeze_rollback = (
@@ -11687,6 +11791,8 @@ class Tier1Verifier:
                     ex_cr = sl.EMPTY_CHECKPOINTS_ROOT
                 else:
                     return VerifierResult("REFUSE", "JOURNAL_LOST")
+            ex_max_seq_sp = ex_max_seq
+            ex_cr_sp = ex_cr
             ex_peaks_raw = ex_head.get("checkpoints_peaks")
             if isinstance(ex_peaks_raw, list) and len(ex_peaks_raw) == sl._popcount(prev_sz):
                 eff_peaks: list[str] | None = ex_peaks_raw
@@ -11754,6 +11860,9 @@ class Tier1Verifier:
                     ):
                         return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                     used_compact_hip = True
+                    consumed_hip = True
+                    if need_consistency or head_consistency_proof is not None:
+                        consumed_hcp = True
                 if not used_compact_hip:
                     ok_rp, rp_obj = (
                         self._verify_object_wire(reorg_prev_checkpoint, expected_type="seallink-log-checkpoint/1")
@@ -11785,11 +11894,18 @@ class Tier1Verifier:
                         risk_class=risk_class,
                         _verified_pred_denials_root=pred_term_dr,
                         _verified_root_log_id=computed_root_lid,
+                        _verified_log_root_height=cp_log_root_h,
                         _verified_ancestor_lids=frozenset(known_lineage_lids),
                         _anchor_lineage_verified=(
                             _anchor_lineage_verified
                             or (trusted_epoch_anchor is not None and trusted_epoch_anchor["log_id"] in known_lineage_lids)
                         ),
+                        _allow_historical_below_head=(
+                            anchor_matches_this_log
+                            and trusted_epoch_anchor is not None
+                            and ex_max_seq < int(trusted_epoch_anchor["seq"])
+                        ),
+                        _skip_uncommitted_head_jump=True,
                         _step_budget=budget,
                         _verified_nodes=_verified_nodes,
                     )
@@ -11838,10 +11954,6 @@ class Tier1Verifier:
                         if jw_err:
                             return VerifierResult("REFUSE", jw_err)
                         return VerifierResult("REFUSE", "LOG_COMPROMISED")
-            elif not _skip_uncommitted_head_jump and p["seq"] > ex_max_seq and head_consistency_proof is not None:
-                # D24-FIX-06 (L-8): Superfluous consistency proofs MUST be validated against bound sizes rather than ignored!
-                if not _valid_consistency_proof(head_consistency_proof, prev_sz, new_sz, ex_cr, p["checkpoints_root"]):
-                    return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
 
         # D24-FIX-02 (F-23 Part 3): Enforce RFC 9162 continuity from non-terminal TEA on TEA.seq + 2+ (or non-power-of-2 TEA.seq + 1)
         # whenever NOT superseded by an already-verified non-orphaned persisted journal head at or above TEA.seq!
@@ -11877,6 +11989,50 @@ class Tier1Verifier:
                 if not _valid_consistency_proof(
                     head_consistency_proof, anc_sz_t, p["seq"] - 1, anc_cr_t, p["checkpoints_root"]
                 ):
+                    return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+                consumed_hip = True
+                consumed_hcp = True
+
+        # D24-FIX-06 (L-8) / D25-FIX-05 (C-08): Superfluous head_inclusion_proof / head_consistency_proof MUST NEVER be silently ignored (incl. on reorg & cold paths)!
+        if not _skip_uncommitted_head_jump and (
+            (head_inclusion_proof is not None and not consumed_hip)
+            or (head_consistency_proof is not None and not consumed_hcp)
+        ):
+            sp_base_seq: int | None = None
+            sp_base_sid: str | None = None
+            sp_base_cr: str | None = None
+            if (
+                anchor_matches_this_log
+                and trusted_epoch_anchor is not None
+                and trusted_epoch_anchor["terminal"] is False
+                and p["seq"] > int(trusted_epoch_anchor["seq"])
+                and (ex_max_seq_sp is None or ex_max_seq_sp < int(trusted_epoch_anchor["seq"]))
+            ):
+                sp_base_seq = int(trusted_epoch_anchor["seq"])
+                sp_base_sid = trusted_epoch_anchor["checkpoint_state_id"]
+                sp_base_cr = trusted_epoch_anchor["checkpoints_root"]
+            elif ex_max_seq_sp is not None and p["seq"] > ex_max_seq_sp and isinstance(ex_state_id, str) and isinstance(ex_cr_sp, str):
+                sp_base_seq, sp_base_sid, sp_base_cr = ex_max_seq_sp, ex_state_id, ex_cr_sp
+            if sp_base_seq is None or sp_base_sid is None or sp_base_cr is None:
+                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+            sp_prev_sz = sp_base_seq - 1
+            sp_new_sz = p["seq"] - 1
+            if head_inclusion_proof is not None and not consumed_hip:
+                if not (
+                    isinstance(head_inclusion_proof, dict)
+                    and head_inclusion_proof.get("leaf_index") == sp_prev_sz
+                    and head_inclusion_proof.get("tree_size") == sp_new_sz
+                    and sl.rfc9162_verify_inclusion(
+                        sl.ckpt_leaf(sp_base_seq, sp_base_sid),
+                        head_inclusion_proof["leaf_index"],
+                        head_inclusion_proof["tree_size"],
+                        head_inclusion_proof.get("hashes", []),
+                        p["checkpoints_root"],
+                    )
+                ):
+                    return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+            if head_consistency_proof is not None and not consumed_hcp:
+                if not _valid_consistency_proof(head_consistency_proof, sp_prev_sz, sp_new_sz, sp_base_cr, p["checkpoints_root"]):
                     return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
 
         # Optional prev_cp_env consistency check (AFTER journal equivocation checks so bogus hints never mask LOG_COMPROMISED, D19-FIX-03!)
@@ -12297,9 +12453,24 @@ class Tier1Verifier:
                 return (None, lay_vr_f.refusal_code) if lay_vr_f.refusal_code is not None else (0, None)
             tx, h_c = lf_data["cp_tx"], lf_data["h_cp"]
             assert tx is not None and h_c is not None
-            # D24-FIX-07 (CAA-1 Trap #4): Resolve exact unforgeable log_root_height == h_cp1 via UTXO spine / TEA / journal BEFORE 0x0b(log_seal)!
+            # D24-FIX-07 (CAA-1 Trap #4) / D25-FIX-05 (B07) / D25-FIX-06 (F-14): Resolve & cross-check exact unforgeable log_root_height == h_cp1 via UTXO spine / TEA / journal BEFORE 0x0b(log_seal)!
             utxo_cp1_f: list[int | None] = []
             ex_f = journal.log_heads.get(cp_p["log_id"]) if journal is not None else None
+            ex_f_orphaned = False
+            if ex_f is not None:
+                if (
+                    ex_f.get("role") != role
+                    or ex_f.get("issuer_name") != cp_p["issuer"]["name"]
+                    or ex_f.get("issuer_registration") != cp_p["issuer"]["registration"]
+                ):
+                    return None, "CHAIN_FRAME_INVALID"
+                bmap_f0 = chain.raw.get("blocks")
+                ex_fbh0 = ex_f.get("block_hash")
+                ex_f_orphaned = isinstance(ex_fbh0, str) and not (
+                    isinstance(bmap_f0, dict)
+                    and ex_fbh0 in bmap_f0
+                    and (ex_f.get("confirmed_height") is None or bmap_f0[ex_fbh0] == ex_f["confirmed_height"])
+                )
             if verify_utxo_chain:
                 anc_valid_cp = (
                     trusted_epoch_anchor is not None
@@ -12325,11 +12496,8 @@ class Tier1Verifier:
                 elif not is_exact_anc_f:
                     # D19-FIX-03 / D20-DEC-2: Pass non-orphaned journal ex_head & validated trusted_epoch_anchor into _verify_0x14_utxo_chain!
                     ex_f_ok: dict[str, Any] | None = None
-                    if ex_f is not None and not ex_f.get("terminal") and cp_p["seq"] > ex_f["max_seq"]:
-                        bmap_f = chain.raw.get("blocks")
-                        ex_fbh = ex_f.get("block_hash")
-                        if isinstance(ex_fbh, str) and isinstance(bmap_f, dict) and ex_fbh in bmap_f:
-                            ex_f_ok = ex_f
+                    if ex_f is not None and not ex_f.get("terminal") and not ex_f_orphaned:
+                        ex_f_ok = ex_f
                     if not self._verify_0x14_utxo_chain(
                         cp_p["seq"],
                         prev_op_f,
@@ -12352,15 +12520,32 @@ class Tier1Verifier:
                         _root_cp1_height_out=utxo_cp1_f,
                     ):
                         return None, "CHAIN_FRAME_INVALID"
-            cp_f_root_h: int | None = fraud_log_root_h if cp_p["log_id"] == log_id else None
-            if cp_f_root_h is None and trusted_epoch_anchor is not None:
-                cp_f_root_h = int(trusted_epoch_anchor["log_root_height"])
+            cp_f_root_h: int | None = fraud_log_root_h if cp_p["log_id"] in valid_lids else None
+            if trusted_epoch_anchor is not None:
+                tea_f_lrh = int(trusted_epoch_anchor["log_root_height"])
+                if cp_f_root_h is not None and cp_f_root_h != tea_f_lrh:
+                    return None, "CHAIN_FRAME_INVALID"
+                cp_f_root_h = tea_f_lrh
             if cp_f_root_h is None:
                 cp_f_root_h = cp_root_h_by_lid.get(cp_p["log_id"])
-            if cp_f_root_h is None and utxo_cp1_f and utxo_cp1_f[0] is not None:
-                cp_f_root_h = int(utxo_cp1_f[0])
-            if cp_f_root_h is None and ex_f is not None and ex_f.get("log_root_height") is not None:
-                cp_f_root_h = int(ex_f["log_root_height"])
+            if cp_p.get("predecessor_log_id") is None:
+                if cp_p["seq"] == 1:
+                    if cp_f_root_h is not None and cp_f_root_h != h_c:
+                        return None, "CHAIN_FRAME_INVALID"
+                    cp_f_root_h = h_c
+                elif utxo_cp1_f and utxo_cp1_f[0] is not None:
+                    uf_lrh = int(utxo_cp1_f[0])
+                    if cp_f_root_h is not None and cp_f_root_h != uf_lrh:
+                        return None, "CHAIN_FRAME_INVALID"
+                    cp_f_root_h = uf_lrh
+            if ex_f is not None and not ex_f_orphaned and ex_f.get("log_root_height") is not None:
+                exf_lrh = int(ex_f["log_root_height"])
+                exf_sid_lrh = ex_f.get("checkpoint_state_id", ex_f.get("checkpoint_object_id"))
+                is_eq_f = cp_p["seq"] == ex_f["max_seq"] and sl.checkpoint_state_id(cp_p) != exf_sid_lrh
+                if cp_f_root_h is not None and cp_f_root_h != exf_lrh and not is_eq_f:
+                    return None, "CHAIN_FRAME_INVALID"
+                if cp_f_root_h is None:
+                    cp_f_root_h = exf_lrh
             if cp_f_root_h is None:
                 cp_f_root_h = h_c
             cp_root_h_by_lid[cp_p["log_id"]] = cp_f_root_h
@@ -12385,6 +12570,11 @@ class Tier1Verifier:
                 return None, "CRED_ISSUER_CLOSED"
             if i_e:
                 return None, i_e
+            # D25-FIX-05 (SPEC-05:189): Enforce same-seq equivocation against persisted journal head inside verify_log_fraud (zero pre-conviction journal mutation)!
+            if ex_f is not None:
+                ex_f_sid = ex_f.get("checkpoint_state_id", ex_f.get("checkpoint_object_id"))
+                if cp_p["seq"] == ex_f["max_seq"] and sl.checkpoint_state_id(cp_p) != ex_f_sid:
+                    return None, "LOG_COMPROMISED"
             if f_hc is not None and journal is not None:
                 _, fp_err2 = self._log_seal_freeze_for_issuer(
                     cp_p["issuer"], valid_lids, chain, journal=journal, at_height=h_c, persist_to_journal=True, log_root_height=cp_f_root_h
@@ -13058,6 +13248,9 @@ class Tier1Verifier:
                     if e_p:
                         return VerifierResult("REFUSE", e_p)
                     pp_c = cp_prev["payload"]
+                    # D25-FIX-06 (C-04 / SPEC-05:221): Enforce handover-fields-first precedence on structured path identically to raw path!
+                    if pp_c["terminal"] is True and ("handover_next_vout" not in pp_c or "handover_next_policy" not in pp_c):
+                        return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                     # Authenticate cp_next tx, commitment, log_id, and signature INDEPENDENTLY of cp_next.seq (makes Mode 4b & L1_zombie reachable!)
                     _, e_n = _auth_cp(cp_next, cp_next_txid, allow_seq_above_cap=True, verify_utxo_chain=False)
                     if e_n:
@@ -13066,6 +13259,9 @@ class Tier1Verifier:
                     direct_link = np_c["prev_log_outpoint"] == {"txid": cp_prev_txid, "vout": 1}
                     zombie_desc = pp_c["terminal"] is True and self._is_0x14_seal_chain_ancestor(cp_prev_txid, cp_next_txid, chain, budget=budget)
                     if not (direct_link or zombie_desc):
+                        return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+                    # D25-FIX-06 (C-04): Unified post-terminal L1_zombie binding requires strictly ascending seq > cp_prev.seq on BOTH raw and structured paths!
+                    if pp_c["terminal"] is True and np_c["seq"] <= pp_c["seq"]:
                         return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                     prev_sid = sl.checkpoint_state_id(pp_c)
                     k = np_c["seq"]
@@ -13157,6 +13353,7 @@ class Tier1Verifier:
         reorg_prev_txid = log_ctx.get("reorg_prev_checkpoint_txid")
         reorg_prev_cpr = log_ctx.get("reorg_prev_checkpoints_proof")
         reorg_prev_cons = log_ctx.get("reorg_prev_consistency_proof")
+        ctx_pred_dr = log_ctx.get("predecessor_terminal_denials_root")
         eff_anchor = trusted_epoch_anchor
         if not isinstance(cp, dict) or not isinstance(cp_txid, str) or not isinstance(bp, dict) or not isinstance(sp, dict):
             return False, proof_err, {}
@@ -13188,6 +13385,8 @@ class Tier1Verifier:
         head_frozen_by_log_seal = False
         head_log_root_h: int | None = None
         if is_cp_head:
+            if ctx_pred_dr is not None:
+                return False, proof_err, {}
             c_res = self.verify_log_checkpoint(
                 cp, cp_txid, chain, journal=journal, is_head=True,
                 predecessor_chain=pred_chain, predecessor_terminal_checkpoint=pred_term,
@@ -13271,25 +13470,45 @@ class Tier1Verifier:
             head_frozen_by_log_seal = bool(hc_res.details.get("frozen_by_log_seal", False))
             head_log_root_h = hc_res.details.get("log_root_height")
             h_head = int(hc_res.details.get("confirmed_height", 0))
-            # D24-FIX-02 (CAA-1 Trap #2(ii)): Historical item in a pre-TEA ancestor epoch is authenticated via its own
-            # confirmed 0x14 spine back to genesis_seal_outpoint (pinned by log_id) + h_cp <= h_head + freeze/fraud checks!
+            # D25-FIX-04 (FORK #1 / B01 / L19): Validate cp log_id, role, & issuer BEFORE pre-TEA branching or verify_log_checkpoint (zero bare assert, zero cross-actor/cross-role shadow)!
+            cp_p_pre = cp.get("payload")
+            if (
+                not isinstance(cp_p_pre, dict)
+                or cp_p_pre.get("log_id") != log_id
+                or cp_p_pre.get("role") != role
+                or not isinstance(cp_p_pre.get("issuer"), dict)
+                or not _same_actor_reg(cp_p_pre["issuer"], issuer_pin)
+            ):
+                return False, proof_err, {}
             pre_tea_ancestors: set[str] = set()
             if isinstance(eff_anchor, dict):
-                if eff_anchor.get("root_log_id") != eff_anchor.get("log_id"):
+                tea_lid_lt = eff_anchor.get("log_id")
+                if eff_anchor.get("root_log_id") != tea_lid_lt:
                     pre_tea_ancestors.add(eff_anchor["root_log_id"])
-                if isinstance(eff_anchor.get("predecessor_log_id"), str):
+                if isinstance(eff_anchor.get("predecessor_log_id"), str) and eff_anchor["predecessor_log_id"] != tea_lid_lt:
                     pre_tea_ancestors.add(eff_anchor["predecessor_log_id"])
                 for _aid_lt in eff_anchor.get("ancestor_log_ids") or ():
-                    pre_tea_ancestors.add(_aid_lt)
-            is_pre_tea_item = log_id in pre_tea_ancestors
+                    if _aid_lt != tea_lid_lt:
+                        pre_tea_ancestors.add(_aid_lt)
+            is_pre_tea_item = isinstance(eff_anchor, dict) and log_id != eff_anchor.get("log_id") and log_id in pre_tea_ancestors
             # Find already-authenticated predecessor_terminal_denials_root for cp (so cp does NOT re-walk predecessor_chain!)
             cp_preverified_dr: str | None = None
-            cp_pred_lid_h = cp.get("payload", {}).get("predecessor_log_id") if isinstance(cp.get("payload"), dict) else None
+            cp_pred_lid_h = cp_p_pre.get("predecessor_log_id")
             if cp_pred_lid_h is not None:
                 if cp_pred_lid_h in pred_cps_map:
                     cp_preverified_dr = pred_cps_map[cp_pred_lid_h]["payload"]["denials_root"]
                 elif journal is not None and cp_pred_lid_h in journal.log_heads:
                     cp_preverified_dr = journal.log_heads[cp_pred_lid_h]["denials_root"]
+            need_ctx_pred_dr = is_pre_tea_item and cp_pred_lid_h is not None and cp_p_pre.get("seq") != 1
+            if need_ctx_pred_dr:
+                if (
+                    not isinstance(ctx_pred_dr, str)
+                    or not sl.HEX64_RE.fullmatch(ctx_pred_dr)
+                    or (cp_preverified_dr is not None and ctx_pred_dr != cp_preverified_dr)
+                ):
+                    return False, proof_err, {}
+            elif ctx_pred_dr is not None:
+                return False, proof_err, {}
             c_res = self.verify_log_checkpoint(
                 cp, cp_txid, chain, journal=journal, is_head=False,
                 origin_bundle=origin_bundle, origin_bundles_by_oid=origin_bundles_by_oid,
@@ -13297,6 +13516,7 @@ class Tier1Verifier:
                 trusted_epoch_anchor=None if is_pre_tea_item else eff_anchor,
                 risk_class=risk_class,
                 _verified_pred_denials_root=cp_preverified_dr,
+                _pre_tea_pred_denials_root=ctx_pred_dr if need_ctx_pred_dr else None,
                 _verified_root_log_id=hc_res.details.get("root_log_id"),
                 _verified_log_root_height=head_log_root_h,
                 _verified_ancestor_lids=frozenset(valid_lids),
@@ -13363,7 +13583,8 @@ class Tier1Verifier:
                     ):
                         return False, proof_err, {}
             else:
-                assert is_pre_tea_item
+                if not is_pre_tea_item:
+                    return False, proof_err, {}
         hp_final = head_cp["payload"]
         # D18-B08 & D19-DEC-1D: Only true EOL (without handover_next_policy) OR 0x0b(log_seal)-frozen head stops heartbeats!
         is_eol_final = (hp_final["terminal"] and "handover_next_policy" not in hp_final) or head_frozen_by_log_seal
@@ -13410,6 +13631,7 @@ class Tier1Verifier:
             "head_height": h_head,
             "item_height": h_cp,
             "log_id": log_id,
+            "log_root_height": head_log_root_h,
             "pred_cps_by_lid": pred_cps_map,
             "valid_log_ids": sorted(valid_lids),
         }
@@ -13803,6 +14025,7 @@ class Tier1Verifier:
                                 "head_consistency_proof": tp.get("release_head_consistency_proof"),
                                 "head_inclusion_proof": tp.get("release_head_inclusion_proof"),
                                 "predecessor_chain": tp.get("release_predecessor_chain"),
+                                "predecessor_terminal_denials_root": tp.get("release_predecessor_terminal_denials_root"),
                                 "reorg_prev_checkpoint": tp.get("release_reorg_prev_checkpoint"),
                                 "reorg_prev_checkpoint_txid": tp.get("release_reorg_prev_checkpoint_txid"),
                                 "reorg_prev_checkpoints_proof": tp.get("release_reorg_prev_checkpoints_proof"),
@@ -13901,6 +14124,7 @@ class Tier1Verifier:
                     "head_consistency_proof": ne.get("head_consistency_proof"),
                     "head_inclusion_proof": ne.get("head_inclusion_proof"),
                     "predecessor_chain": ne.get("predecessor_chain"),
+                    "predecessor_terminal_denials_root": ne.get("predecessor_terminal_denials_root"),
                     "reorg_prev_checkpoint": ne.get("reorg_prev_checkpoint"),
                     "reorg_prev_checkpoint_txid": ne.get("reorg_prev_checkpoint_txid"),
                     "reorg_prev_checkpoints_proof": ne.get("reorg_prev_checkpoints_proof"),
@@ -13976,6 +14200,7 @@ class Tier1Verifier:
                     _step_budget=budget,
                     _out_state_info=t_smt_info,
                     _defer_log_heads=deferred_log_heads,
+                    _verified_log_root_height=lt_det.get("log_root_height"),
                 )
                 if td_err:
                     if td_err in _PROPAGATE_HARD_ERRS:
@@ -14149,6 +14374,7 @@ class Tier1Verifier:
                 _step_budget=budget,
                 _out_state_info=abs_smt_info,
                 _defer_log_heads=deferred_log_heads,
+                _verified_log_root_height=h_res.details.get("log_root_height"),
             )
             if ad_err:
                 if ad_err in _PROPAGATE_HARD_ERRS:
@@ -27605,12 +27831,13 @@ def self_test() -> None:
     assert v._log_seal_freeze_for_issuer({**_ls23_ipin, "owner_policy": _k_ls23["owner_pol"]}, _h32("ls23-lid"), _clean_ch(_ch_ls23), journal=_j_lsf24, log_root_height=749100) == (None, None)
     _j_lsf24.closures["legacy-ls"] = {"cause": "CRED_ISSUER_CLOSED", "subject": {"cutoff_height": 749050, "name": _ls23_ipin["name"], "registration": _ls23_ipin["registration"], "role": "log_seal", "subject_kind": "role"}}
     assert v._log_seal_freeze_for_issuer({**_ls23_ipin, "owner_policy": _k_ls23["owner_pol"]}, _h32("ls23-lid"), _clean_ch(_ch_ls23), journal=_j_lsf24, log_root_height=749100) == (749050, None)
-    # _valid_consistency_proof: L11867-11870 (superfluous bad hcp on seq=1->2 refuses, idempotent seq=2->2 admits), L11882 (ex_head at non-pow2 TEA seq=4 advancing 4->5 without hip admits), L11903-11906 (TEA seq=1 jump to seq=3 without hcp admits; TEA seq=2 jump to seq=4 with bad hcp refuses)
+    # _valid_consistency_proof: L11867-11870 (superfluous bad hcp on seq=1->2, idempotent seq=2->2, and cold start ALL refuse CHAIN_FRAME_INVALID per D25-FIX-05 / C-08!), L11882 (ex_head at non-pow2 TEA seq=4 advancing 4->5 without hip admits), L11903-11906 (TEA seq=1 jump to seq=3 without hcp admits; TEA seq=2 jump to seq=4 with bad hcp refuses)
     _j_vc24 = FencedJournal(_h32("d24-vc"), chain_scope=j_scope)
     assert v.verify_log_checkpoint(_d21_cps[0][0], _d21_cps[0][1], _clean_ch(_d21_cps[0][2]), journal=_j_vc24).verdict == "ADMIT"
     assert v.verify_log_checkpoint(_d21_cps[1][0], _d21_cps[1][1], _clean_ch(_d21_cps[1][2]), journal=_j_vc24, head_consistency_proof={"first": 0, "hashes": [_h32("bad")], "second": 1}).refusal_code == "CHAIN_FRAME_INVALID"
     assert v.verify_log_checkpoint(_d21_cps[1][0], _d21_cps[1][1], _clean_ch(_d21_cps[1][2]), journal=_j_vc24).verdict == "ADMIT"
-    assert v.verify_log_checkpoint(_d21_cps[1][0], _d21_cps[1][1], _clean_ch(_d21_cps[1][2]), journal=_j_vc24, head_consistency_proof={"first": 0, "hashes": [_h32("bad")], "second": 1}).verdict == "ADMIT"
+    assert v.verify_log_checkpoint(_d21_cps[1][0], _d21_cps[1][1], _clean_ch(_d21_cps[1][2]), journal=_j_vc24, head_consistency_proof={"first": 0, "hashes": [_h32("bad")], "second": 1}).refusal_code == "CHAIN_FRAME_INVALID"
+    assert v.verify_log_checkpoint(_d21_cps[1][0], _d21_cps[1][1], _clean_ch(_d21_cps[1][2]), head_consistency_proof={"first": 1, "hashes": [], "second": 1}).refusal_code == "CHAIN_FRAME_INVALID"
     _j_vc24_4 = FencedJournal(_h32("d24-vc4"), chain_scope=j_scope)
     for _ci_4 in range(4):
         assert v.verify_log_checkpoint(_d21_cps[_ci_4][0], _d21_cps[_ci_4][1], _clean_ch(_d21_cps[_ci_4][2]), journal=_j_vc24_4).verdict == "ADMIT"
@@ -27682,12 +27909,12 @@ def self_test() -> None:
     _ch_lt_eqh["txs"][_e0["tx1"]]["confirmed_height"] = _h_e2_1
     _ch_lt_eqh["blocks"][_bh(_h_e2_1)] = _h_e2_1
     _ch_lt_eqh["txs"][_e0["tx1"]]["block_hash"] = _bh(_h_e2_1)
-    assert v._verify_log_tracked_item(_lt_item_e, _e0["lid"], "notary", _t6_ipin, f"act:{sl.object_id(_lt_item_e['payload'])}|*", {"batch_proof": _lt_bp, "checkpoint": _lt_e0_cp1, "checkpoint_txid": _e0["tx1"], "head_checkpoint": _e2_t6["cp1"], "head_checkpoint_txid": _e2_t6["tx1"], "smt_proof": _lt_smt}, _clean_ch(_ch_lt_eqh), trusted_epoch_anchor=_tea_l1_1)[0] is True
+    assert v._verify_log_tracked_item(_lt_item_e, _e0["lid"], "notary", _t6_ipin, f"act:{sl.object_id(_lt_item_e['payload'])}|*", {"batch_proof": _lt_bp, "checkpoint": _lt_e0_cp1, "checkpoint_txid": _e0["tx1"], "head_checkpoint": _e2_t6["cp1"], "head_checkpoint_txid": _e2_t6["tx1"], "smt_proof": _lt_smt}, _clean_ch(_ch_lt_eqh), trusted_epoch_anchor={**_tea_l1_1, "log_root_height": _h_e2_1})[0] is True
     _ch_lt_hi = copy.deepcopy(_ch_lt_e2)
     _ch_lt_hi["txs"][_e0["tx1"]]["confirmed_height"] = _h_e2_1 + 1
     _ch_lt_hi["blocks"][_bh(_h_e2_1 + 1)] = _h_e2_1 + 1
     _ch_lt_hi["txs"][_e0["tx1"]]["block_hash"] = _bh(_h_e2_1 + 1)
-    assert v._verify_log_tracked_item(_lt_item_e, _e0["lid"], "notary", _t6_ipin, f"act:{sl.object_id(_lt_item_e['payload'])}|*", {"batch_proof": _lt_bp, "checkpoint": _lt_e0_cp1, "checkpoint_txid": _e0["tx1"], "head_checkpoint": _e2_t6["cp1"], "head_checkpoint_txid": _e2_t6["tx1"], "smt_proof": _lt_smt}, _clean_ch(_ch_lt_hi), trusted_epoch_anchor=_tea_l1_1)[0:2] == (False, "CHAIN_FRAME_INVALID")
+    assert v._verify_log_tracked_item(_lt_item_e, _e0["lid"], "notary", _t6_ipin, f"act:{sl.object_id(_lt_item_e['payload'])}|*", {"batch_proof": _lt_bp, "checkpoint": _lt_e0_cp1, "checkpoint_txid": _e0["tx1"], "head_checkpoint": _e2_t6["cp1"], "head_checkpoint_txid": _e2_t6["tx1"], "smt_proof": _lt_smt}, _clean_ch(_ch_lt_hi), trusted_epoch_anchor={**_tea_l1_1, "log_root_height": _h_e2_1 + 1})[0:2] == (False, "CHAIN_FRAME_INVALID")
     # verify_artifact_ticket L13582: dot-segment in policy.release_floor key -> ARTIFACT_POLICY_DENIED
     assert _v_ns24.verify_artifact_ticket(_tkt_ok, {**_tkt_pol, "release_floor": {"relux/../etc": 1}}, _clean_ch(_ch_1c)).refusal_code == "ARTIFACT_POLICY_DENIED"
     # (29f) Tier-2 verify_tier2_name_history_page (all 23 sites in _compile_t2_owner_spk!)
