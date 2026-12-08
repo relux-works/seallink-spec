@@ -1,8 +1,8 @@
 # PROFILE-artifact-v1: Decentralized Artifact Notarization, Release Verification & Tier-2 SPV Gatekeeper
 
-- **Version:** `1.0.0-draft.24`
+- **Version:** `1.0.0-draft.25`
 - **Status:** `decided` (optional conformance module `artifact-notarization`)
-- **Evidence / Maturity:** `vectors` (`vectors/security-conformance.json`, `vectors/refusal-coverage-matrix.json`, `conformance/traces-regtest/`)
+- **Evidence / Maturity:** `vectors` (`vectors/security-conformance-0{1,2,3}-*.json`, `vectors/refusal-coverage-matrix.json`, `conformance/traces-regtest/`)
 - **Optional Module Tag (`CONFORMANCE.md §1.1`):** `artifact-notarization`
 - **Registries:** `registry/object-types.json`, `registry/opreturn-actions.json`, `registry/key-roles.json`, `registry/artifact-schemes.json`, `registry/refusal-codes.json`
 - **Schemas:** `schemas/log.schema.json`, `schemas/profile-artifact.schema.json`, `schemas/credential.schema.json`

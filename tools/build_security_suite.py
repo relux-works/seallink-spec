@@ -20,7 +20,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.24"
+VERSION = "1.0.0-draft.25"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -398,12 +398,14 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             ok, res = v.verify_wire_bytes(
                 inp["raw_bytes_utf8"].encode("utf-8"),
                 max_bytes_override=inp.get("max_bytes_override"),
+                allow_untyped=bool(inp.get("allow_untyped", False)),
             )
             return ("ADMIT", None) if ok else ("REFUSE", res)
         if "raw_bytes_hex" in inp:
             ok, res = v.verify_wire_bytes(
                 bytes.fromhex(inp["raw_bytes_hex"]),
                 max_bytes_override=inp.get("max_bytes_override"),
+                allow_untyped=bool(inp.get("allow_untyped", False)),
             )
             return ("ADMIT", None) if ok else ("REFUSE", res)
         ok, res = v._verify_object_wire(inp["object"], expected_type=inp.get("expected_type"))
@@ -2400,6 +2402,11 @@ def build_security_conformance_suite() -> dict[str, Any]:
     import build_draft24_suite as bd24
     bd24.add_draft24_conformance_cases(add)
 
+    import build_draft25_suite as bd25
+    bd25.add_draft25_conformance_cases(add)
+    import build_draft25_mut_pack as bd25m
+    bd25m.add_draft25_mutation_closure_cases(add)
+
     return {
         "suite": "security-conformance",
         "version": VERSION,
@@ -2407,6 +2414,84 @@ def build_security_conformance_suite() -> dict[str, Any]:
         "total_cases": len(cases),
         "cases": cases,
     }
+
+
+SECURITY_SHARD_SPECS: tuple[tuple[str, str, str, frozenset[str]], ...] = (
+    (
+        "security-conformance-01-wire-identity-origin.json",
+        "security-conformance-01-wire-identity-origin",
+        "Executable conformance shard 01/03 (wire/OP_RETURN/chain observation/seals, name & issuer-role resolution, salted set proofs, statements, auth challenge/upgrade, owner commands, origin/guardian status & historical re-registration).",
+        frozenset({
+            "raw_wire", "opreturn_decode", "init_verifier", "chain_obs",
+            "seal", "single_use_seal", "name_resolve", "issuer_role",
+            "set_entry", "cert_entry_proof", "member_entry_proof",
+            "statement", "auth_challenge", "auth_upgrade", "owner_command",
+            "origin_status", "historical_rereg",
+        }),
+    ),
+    (
+        "security-conformance-02-logs-contracts-spv.json",
+        "security-conformance-02-logs-contracts-spv",
+        "Executable conformance shard 02/03 (contract assents/termination/verdicts, credentials, notary acts, releases, 0x14 transparency log checkpoints & 4-mode fraud proofs, artifact tickets & Tier-2 SPV name-history pagination).",
+        frozenset({
+            "assent", "contract_assents", "termination", "verdict",
+            "credential", "notary_act", "release",
+            "log_checkpoint", "log_fraud", "artifact_ticket", "tier2_name_history",
+        }),
+    ),
+    (
+        "security-conformance-03-grants-sessions-modules.json",
+        "security-conformance-03-grants-sessions-modules",
+        "Executable conformance shard 03/03 (grant invocations, two-phase commit & journal CAS/continuity/tamper/restart recovery, sibling-row & single-use anti-DoS, bearer sessions, service migration & federated screening).",
+        frozenset({
+            "invocation", "two_phase_commit", "commit_edge", "single_use_anti_dos",
+            "sibling_rows_replay", "restart_recovery", "multi_step_journal",
+            "continuity", "replay_journal_tamper", "journal_cas_fence", "journal_entry_wire",
+            "bearer_session", "session_lifecycle", "migration", "federation",
+        }),
+    ),
+)
+
+SECURITY_SHARD_NAMES: tuple[str, ...] = tuple(s[0] for s in SECURITY_SHARD_SPECS)
+
+
+def shard_security_conformance_suite(full_suite: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Partition the full security-conformance suite deterministically into S=3 balanced domain shards (D25-FIX-15)."""
+    by_runner: dict[str, int] = {}
+    for idx, (_fname, _sid, _desc, runners) in enumerate(SECURITY_SHARD_SPECS):
+        for rname in runners:
+            if rname in by_runner:
+                raise ValueError(f"Duplicate runner {rname!r} across SECURITY_SHARD_SPECS")
+            by_runner[rname] = idx
+    buckets: list[list[dict[str, Any]]] = [[] for _ in SECURITY_SHARD_SPECS]
+    seen_ids: set[str] = set()
+    for case in full_suite.get("cases", []):
+        cid = case["id"]
+        if cid in seen_ids:
+            raise ValueError(f"Duplicate security-conformance case id: {cid!r}")
+        seen_ids.add(cid)
+        rname = case["runner"]
+        if rname not in by_runner:
+            raise ValueError(f"Runner {rname!r} (case {cid!r}) is not mapped in SECURITY_SHARD_SPECS")
+        buckets[by_runner[rname]].append(case)
+    out: list[tuple[str, dict[str, Any]]] = []
+    ver = full_suite.get("version", VERSION)
+    for idx, (fname, sid, desc, _runners) in enumerate(SECURITY_SHARD_SPECS):
+        bc = buckets[idx]
+        if not bc:
+            raise ValueError(f"Security shard {fname} produced 0 cases")
+        out.append((
+            fname,
+            {
+                "suite": sid,
+                "version": ver,
+                "description": desc,
+                "total_cases": len(bc),
+                "cases": bc,
+            },
+        ))
+    assert sum(doc["total_cases"] for _, doc in out) == len(full_suite.get("cases", []))
+    return out
 
 
 def run_verifier_mutation_tests(

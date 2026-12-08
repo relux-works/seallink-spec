@@ -1,10 +1,10 @@
 # SealLink Architecture Decision Records (ADR)
 
-- **Baseline Specification:** `1.0.0-draft.24`
+- **Baseline Specification:** `1.0.0-draft.25`
 - **Status:** **Informative (Non-Normative)** — excluded from the normative release bundle (`tools/build_bundle.py`) and from `spec/`, `schemas/`, `registry/`, and `profiles/`.
 - **Web Edition:** **[seallink.org/decisions/](https://seallink.org/decisions/)**
 
-> **Purpose of This Registry:** SealLink `v1.0` evolved through **23 draft iterations**, **72+ independent adversarial security audits**, **14+ blind clean-room Go and Rust ports**, and live two-node Namecoin Core `nc28.0` proofs. Every record below permanently preserves **what problem was faced, which alternatives were considered and rejected, why the frozen `v1.0` choice won, what trade-offs were knowingly accepted, and how a choice can (or cannot) be revisited in `v2` or via SLIP** — so future implementers and auditors never have to re-litigate closed design battles from scratch.
+> **Purpose of This Registry:** SealLink `v1.0` evolved through **25 draft iterations**, **78+ independent adversarial security audits**, **16+ blind clean-room Go and Rust ports**, and live two-node Namecoin Core `nc28.0` proofs. Every record below permanently preserves **what problem was faced, which alternatives were considered and rejected, why the frozen `v1.0` choice won, what trade-offs were knowingly accepted, and how a choice can (or cannot) be revisited in `v2` or via SLIP** — so future implementers and auditors never have to re-litigate closed design battles from scratch.
 >
 > **Normative Precedence:** In any discrepancy between an ADR and the protocol specification, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided [`profiles/PROFILE-*.md`](../profiles/README.md), closed Draft 2020-12 schemas in [`schemas/`](../schemas/) and [`conformance/schemas/`](../conformance/schemas/), the 10 machine-readable SSOT registries in [`registry/`](../registry/), [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 

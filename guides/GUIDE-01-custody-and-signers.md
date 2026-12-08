@@ -1,6 +1,6 @@
 # GUIDE-01: Custody, Signers, Namecoin PSBT, and Agent Runtime Integration
 
-- **Version:** `1.0.0-draft.24`
+- **Version:** `1.0.0-draft.25`
 - **Status:** Informative Implementation Guide (non-normative)
 - **Purpose:** Collects unobservable local operator duties, hardware custody guidance, Namecoin `namepsbt` workflows, and Agent Isolation Runtime integration patterns that intentionally remain outside the normative wire specification (`spec/SPEC-00`…`SPEC-07`).
 
@@ -98,4 +98,4 @@ Operational deployments SHOULD separate **content-addressed Channel 2 static dis
    - **Never pin an auto-rotated managed-CDN leaf SPKI.** Services such as Cloudflare Universal SSL automatically rotate leaf certificates and key pairs every ~60–90 days; pinning an ephemeral CDN leaf SPKI directly in `service.tls_spki_sha256` will break clients upon rotation unless synchronized ahead of time.
    - Choose one of two stable patterns:
      - **Stable operator-terminated TLS key:** Terminate TLS on operator-controlled infrastructure and reuse a dedicated pinned SPKI across ACME renewals (e.g., `certbot --reuse-key` or dedicated custom certificate) so `service.tls_spki_sha256` remains stable across renewals without on-chain churn.
-     - **Signed `transport-binding` rotation (`seallink-statement/1`):** When leaf key rotation is required without frequent `OP_NAME_UPDATE` transactions, publish a signed `seallink-statement/1` (`statement_kind = "transport-binding"`, `transport = "https-tls-spki"`) in the provider's `certs` set (with overlapping grace validity during key rollover; `statement-head` monotonicity is scoped per `(issuer, statement_kind, signer_class, scope_key)`).
+     - **Signed `transport-binding` rotation (`seallink-statement/1`):** When leaf key rotation is required without frequent `OP_NAME_UPDATE` transactions, publish a signed `seallink-statement/1` (`statement_kind = "transport-binding"`, `transport = "https-tls-spki"`) in the provider's `certs` set (with overlapping grace validity during key rollover; `statement-head` monotonicity is tracked per `(issuer_name, issuer_registration, scope_key)` with cross-class `role`/`device` anti-rollback per `SPEC-03 §3.1`).

@@ -1,6 +1,6 @@
 # SealLink Open Questions and Provisional Parameters
 
-- **Version:** `1.0.0-draft.24`
+- **Version:** `1.0.0-draft.25`
 - **Purpose:** Authoritative registry of every unresolved design item, provisional numeric constant, deferred extension, and unprofiled standard service type. Per `SPEC-00 §5.1`, readers MUST fail closed on any unprofiled `open` construct.
 
 ---
@@ -18,7 +18,7 @@
 
 > **Recently closed:** `OQ-005` (**Hardware device & recipient algorithms**) was closed in `v1.0.0-draft.15` and cleanly partitioned in `v1.0.0-draft.16`: deterministic 103-byte OpenSSH `ssh-ed25519` (`PROTOCOL.sshsig` `-n seallink-v1` / `sha512`) sits in Core `mti_v1`, while WebAuthn/CTAP2 `fido2-es256` & `fido2-eddsa` (`rp_id`, canonical `presence ∈ {"up", "uv"}`, strict I-JSON & origin enforcement) constitute the 5th official Optional Module **`webauthn-fido2`** (`SPEC-01 §4.1`, `CONFORMANCE.md §1.1`).
 >
-> **Pre-`v1.0.0-rc1` Blind Dual-Impl Gate (`Blocks: rc1`):** Before freezing `v1.0.0-rc1`, **both** independent clean-room verifiers (**Go and Rust**) MUST be implemented strictly from the 41-file normative clean-room reader corpus (plus `vectors/*.json` and `conformance/traces-regtest/SHA256SUMS` for digest verification, as authoritatively defined in `CONFORMANCE.md §4` — without reading `tools/`) and pass **100%** of all 9 `vectors/*.json` suites with byte-identical canonical NDJSON (`vectors/RUNNERS.md §7`, verified via `tools/verify_rc1_gate.py` checking cycle-free dual normative digests `normative_tree_sha256` & `normative_content_sha256`, `vectors_tree_sha256`, `live_traces_sha256`, `canonical_ndjson_sha256`, and detached SSH implementer attestations via `conformance/implementer-signers` in `conformance/independent-verification.json`) alongside live two-node `nc28.0` regtest execution of `conformance/traces-regtest/run_traces_regtest.py` (**Traces 01–09**).
+> **Pre-`v1.0.0-rc1` Blind Dual-Impl Gate (`Blocks: rc1`):** Before freezing `v1.0.0-rc1`, **both** independent clean-room verifiers (**Go and Rust**) MUST be implemented strictly from the clean-room reader allowlist defined in `CONFORMANCE.md §4.1` item 1 (the 41-file normative corpus, all 11 `vectors/*.json` suites, `conformance/traces-regtest/SHA256SUMS`, and `conformance/floor.json` — without reading `tools/`) and pass **100%** of all 11 `vectors/*.json` suites with byte-identical canonical NDJSON (`vectors/RUNNERS.md §7`, verified via `tools/verify_rc1_gate.py` checking cycle-free dual normative digests `normative_tree_sha256` & `normative_content_sha256`, `vectors_tree_sha256`, `live_traces_sha256`, `canonical_ndjson_sha256`, and detached SSH implementer attestations via `conformance/implementer-signers` in `conformance/independent-verification.json`) alongside live two-node `nc28.0` regtest execution of `conformance/traces-regtest/run_traces_regtest.py` (**Traces 01–09**).
 
 ---
 

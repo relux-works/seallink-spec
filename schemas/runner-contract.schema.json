@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.24/schemas/runner-contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.25/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
-  "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
+  "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and the three domain-sharded vectors/security-conformance-*.json suites (see vectors/RUNNERS.md).",
   "oneOf": [
     {
       "$ref": "#/$defs/RefusalMatrixDocument"
@@ -2091,6 +2091,9 @@
                   "service_id"
                 ],
                 "properties": {
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allowed_fido2_origins": {
                     "type": "array",
                     "items": {
@@ -2534,6 +2537,9 @@
                   "actual_message_meta": {
                     "type": "object"
                   },
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allow_window_only": {
                     "type": "boolean"
                   },
@@ -2838,6 +2844,9 @@
                       "null"
                     ]
                   },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
                   "expect_zero_writes": {
                     "type": "boolean"
                   },
@@ -3094,6 +3103,9 @@
                   "max_automaton_steps": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
                   },
+                  "max_history_steps": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
                   "operator_min_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
                   }
@@ -3125,6 +3137,9 @@
                   "is_foreign_service"
                 ],
                 "properties": {
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
                   "allowed_fido2_origins": {
                     "type": "array",
                     "items": {
@@ -5326,6 +5341,9 @@
                       "$ref": "#/$defs/ModuleTag"
                     }
                   },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
                   "expect_zero_writes": {
                     "type": "boolean"
                   },
@@ -5742,6 +5760,9 @@
                   "max_automaton_steps": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
                   },
+                  "max_history_steps": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
                   "operator_min_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
                   },
@@ -5906,6 +5927,9 @@
                 "additionalProperties": false,
                 "required": [],
                 "properties": {
+                  "allow_untyped": {
+                    "type": "boolean"
+                  },
                   "enabled_modules": {
                     "type": "array",
                     "items": {
@@ -7112,7 +7136,12 @@
       ],
       "properties": {
         "suite": {
-          "const": "security-conformance"
+          "type": "string",
+          "enum": [
+            "security-conformance-01-wire-identity-origin",
+            "security-conformance-02-logs-contracts-spv",
+            "security-conformance-03-grants-sessions-modules"
+          ]
         },
         "version": {
           "type": "string",
@@ -7280,7 +7309,9 @@
             "constraints-and-schemas.json",
             "ledger-scripts-and-opreturn.json",
             "refusal-coverage-matrix.json",
-            "security-conformance.json",
+            "security-conformance-01-wire-identity-origin.json",
+            "security-conformance-02-logs-contracts-spv.json",
+            "security-conformance-03-grants-sessions-modules.json",
             "trace-01-mail-offline-revoke.json",
             "trace-02-guardian-succession-assent.json",
             "trace-03-delegation-pool-single-use.json",

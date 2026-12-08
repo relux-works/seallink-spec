@@ -1285,9 +1285,9 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
         "D24-FIX-11 (F-26 / log.schema.json): Release product_id containing '..' path traversal segment MUST refuse WIRE_MEMBER at Step 8.",
         module="artifact-notarization",
     )
-    # D24-B05 (FORK #4): Tier-2 updates[0].block_header_hex != headers[1].header_hex -> TICKET_PROOF_INVALID!
+    # D24-B05 (FORK #4) / D25-FIX-16 (D-02): Tier-2 updates[0].block_header_hex != headers[1].header_hex with IDENTICAL real Merkle root (purely isolates header binding)!
     pr_b05_bad = copy.deepcopy(pr_f19_sw)
-    hdr_b05_fake = bd13._mine_regtest_hdr(1, sl.sha256(sl.sha256(hdr_rt0)), bytes.fromhex(_h32("d24-b05-fake-mr")), 1795220001)
+    hdr_b05_fake = bd13._mine_regtest_hdr(1, sl.sha256(sl.sha256(hdr_rt0)), hdr_f19[36:68], 1795220002)
     pr_b05_bad["block_header_hex"] = hdr_b05_fake.hex()
     pg_b05 = {
         **bd13._mk_t2_page(
@@ -1514,7 +1514,7 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
             "executor": fx_s31["invocation"]["payload"]["executor"], "exp": now31 + 3601, "genesis": GENESIS_MAIN,
             "iat": now31, "network": "main", "nonce": _h32("d24-s31-ehi"), "op": "extend",
             "proof_path": [{"grant_id": g31_id, "issuance_txid": g31_itx}],
-            "quotas": [], "session_id": sid_31, "slot_binding": "slot-s31", "type": "seallink-session-open/1",
+            "quotas": copy.deepcopy(so_31["payload"]["quotas"]), "session_id": sid_31, "slot_binding": "slot-s31", "type": "seallink-session-open/1",
         },
         [fx_s31["_keys"]["agent_req"]["sk"]],
     )

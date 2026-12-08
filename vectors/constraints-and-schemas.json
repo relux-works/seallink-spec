@@ -1706,6 +1706,155 @@
     },
     {
       "expected_refusal": "WIRE_MEMBER",
+      "id": "d25-tea-missing-checkpoints-root-only",
+      "object": {
+        "checkpoint_state_id": "06db27388613e0e32e9118bdfd81847669dce01328b25a5a14bccc8054a6c224",
+        "checkpoint_txid": "597d48d978296fced8e6a7f0a3bb0b8a132d99851e6687c0cc17d83d91aa889a",
+        "denials_root": "eb70f696a4410a79b11b5d39d4ed57f16bf79a5dda3a630a98afcfc3caccdd16",
+        "genesis_seal_outpoint": {
+          "txid": "e718e0a341e9a61fc0e30e2d7c395afcbf1c665b9ef3730780e6493dde87687f",
+          "vout": 0
+        },
+        "issuer_name": "id/notary-1",
+        "issuer_registration": {
+          "txid": "8b2f544486e72ddf47e82431c051e792acb0c368632f993de03c41b51d65b1b4",
+          "vout": 0
+        },
+        "log_id": "7bd22fb00cb6aee2c99cc7d677a29e425f96cc44bec6480f49daac965a3ccfec",
+        "log_root_height": 749000,
+        "next_log_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "next_log_vout": 1,
+        "root_log_id": "7bd22fb00cb6aee2c99cc7d677a29e425f96cc44bec6480f49daac965a3ccfec",
+        "seq": 2,
+        "terminal": false
+      },
+      "schema": "schemas/log.schema.json#/$defs/TrustedEpochAnchor"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "d25-tea-missing-log-root-height-only",
+      "object": {
+        "checkpoint_state_id": "4c27e163343c859f077b0223920c065e3aecba0c856132d2b710cb25d1b95f3e",
+        "checkpoint_txid": "675cdd03b5f3589f16b3a04c4e21302b9fb797276d9ac9b7179ef4f08bcee3a2",
+        "checkpoints_root": "879764857a8da79fec30dd6ca78d608e114e090f6d844dc485e8a35a7944fb19",
+        "denials_root": "eb70f696a4410a79b11b5d39d4ed57f16bf79a5dda3a630a98afcfc3caccdd16",
+        "genesis_seal_outpoint": {
+          "txid": "1539e1f2bf5ea3d94781f987ba8485acbf4aca1254fdd179dfbefcc726c3a47e",
+          "vout": 0
+        },
+        "issuer_name": "id/notary-1",
+        "issuer_registration": {
+          "txid": "1fa01bc70a612f833db1ebba80f9f95835a4d92feb3ed49bbd6f75e3489bf05b",
+          "vout": 0
+        },
+        "log_id": "638cebbe7d30e959eac9ee012200aeafa73ed21a3cb3d664494b364d7c01d2f4",
+        "next_log_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "next_log_vout": 1,
+        "root_log_id": "638cebbe7d30e959eac9ee012200aeafa73ed21a3cb3d664494b364d7c01d2f4",
+        "seq": 2,
+        "terminal": false
+      },
+      "schema": "schemas/log.schema.json#/$defs/TrustedEpochAnchor"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "d25-cursor-missing-last-block-hash-only",
+      "object": {
+        "custody_broken": false,
+        "entries_seen": 1,
+        "h_seg": 100,
+        "height": 100,
+        "last_tx_index": 1,
+        "name": "id/cursor-w5",
+        "owner_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "registration": {
+          "txid": "9e1104f0fa1d8386e42333d944f79f61c4f4f038975b3ce506ac08e928f0872b",
+          "vout": 0
+        },
+        "registration_height": 100,
+        "tip_value_validated": true,
+        "txid": "9e1104f0fa1d8386e42333d944f79f61c4f4f038975b3ce506ac08e928f0872b",
+        "vout": 0,
+        "writer_verified": true
+      },
+      "schema": "schemas/profile-artifact.schema.json#/$defs/NameHistoryCursor"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "d25-cursor-missing-h-seg-only",
+      "object": {
+        "custody_broken": false,
+        "entries_seen": 1,
+        "height": 100,
+        "last_block_hash": "c5479fa44a0e05be713de655c9f67a2917a97b943f56426050505461df4bd20f",
+        "last_tx_index": 1,
+        "name": "id/cursor-w5",
+        "owner_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "registration": {
+          "txid": "9e1104f0fa1d8386e42333d944f79f61c4f4f038975b3ce506ac08e928f0872b",
+          "vout": 0
+        },
+        "registration_height": 100,
+        "tip_value_validated": true,
+        "txid": "9e1104f0fa1d8386e42333d944f79f61c4f4f038975b3ce506ac08e928f0872b",
+        "vout": 0,
+        "writer_verified": true
+      },
+      "schema": "schemas/profile-artifact.schema.json#/$defs/NameHistoryCursor"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "d25-cursor-missing-last-tx-index-only",
+      "object": {
+        "custody_broken": false,
+        "entries_seen": 1,
+        "h_seg": 100,
+        "height": 100,
+        "last_block_hash": "c5479fa44a0e05be713de655c9f67a2917a97b943f56426050505461df4bd20f",
+        "name": "id/cursor-w5",
+        "owner_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "registration": {
+          "txid": "9e1104f0fa1d8386e42333d944f79f61c4f4f038975b3ce506ac08e928f0872b",
+          "vout": 0
+        },
+        "registration_height": 100,
+        "tip_value_validated": true,
+        "txid": "9e1104f0fa1d8386e42333d944f79f61c4f4f038975b3ce506ac08e928f0872b",
+        "vout": 0,
+        "writer_verified": true
+      },
+      "schema": "schemas/profile-artifact.schema.json#/$defs/NameHistoryCursor"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "d25-seal-vout-0xffffffff-refuse",
+      "object": {
+        "script_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "txid": "08e3dfe2880cd16de20c7fd75f00fc8be11f79588e51b4254331579176a63d80",
+        "vout": 4294967295
+      },
+      "schema": "schemas/common.schema.json#/$defs/Seal"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
       "id": "trusted-origin-issuer-pin-extra-owner-policy",
       "object": {
         "name": "id/civil-registry",
@@ -3581,6 +3730,243 @@
         "type": "seallink-card/1"
       },
       "schema": "schemas/card.schema.json"
+    },
+    {
+      "expected_refusal": "WIRE_STRING",
+      "id": "d25-locator-ipfs-fake-cidv1-base32-zero",
+      "object": {
+        "payload": {
+          "body_sha256": "477ad74d64eb9dbc036283b9d32a6e61ec19a4eaa09bcf6f4e8b2cb0651c1fa7",
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "issuer": {
+            "name": "id/alice",
+            "owner_policy": {
+              "kind": "key",
+              "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+            },
+            "registration": {
+              "txid": "bd6322bfdf9acacac4037ae7a115e902b43a37eff7b449400484822bb01fd88f",
+              "vout": 0
+            }
+          },
+          "locators": [
+            "ipfs://baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "network": "main",
+          "not_after": 1795220600,
+          "not_before": 1795219990,
+          "seq": 1,
+          "statement_kind": "profile-section",
+          "subject": {
+            "section_kind": "org.seallink.profile/bio"
+          },
+          "type": "seallink-statement/1"
+        },
+        "signatures": {
+          "policy": {
+            "m": 1,
+            "pks": [
+              "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248"
+            ]
+          },
+          "sigs": [
+            {
+              "pk": "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248",
+              "sig": "54d3993470ad852758add08c228af05ef866c6c2e275a96283ed5496efeac1da561f197e6cf628a60f52b8227a8d6dfa010a7084c92bbf536b211757997704ab"
+            }
+          ]
+        }
+      },
+      "schema": "schemas/manifest.schema.json#/$defs/Statement"
+    },
+    {
+      "expected_refusal": "WIRE_STRING",
+      "id": "d25-locator-ipfs-fake-cidv1-hex-zero",
+      "object": {
+        "payload": {
+          "body_sha256": "b1e5146ebd0c4329a4c3e733117e6838917c61d1c6b7292adda56422000261ce",
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "issuer": {
+            "name": "id/alice",
+            "owner_policy": {
+              "kind": "key",
+              "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+            },
+            "registration": {
+              "txid": "bd6322bfdf9acacac4037ae7a115e902b43a37eff7b449400484822bb01fd88f",
+              "vout": 0
+            }
+          },
+          "locators": [
+            "ipfs://f0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "network": "main",
+          "not_after": 1795220600,
+          "not_before": 1795219990,
+          "seq": 1,
+          "statement_kind": "profile-section",
+          "subject": {
+            "section_kind": "org.seallink.profile/bio"
+          },
+          "type": "seallink-statement/1"
+        },
+        "signatures": {
+          "policy": {
+            "m": 1,
+            "pks": [
+              "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248"
+            ]
+          },
+          "sigs": [
+            {
+              "pk": "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248",
+              "sig": "7738e275ba1f6790e0b39102def17d962cf70d9cc8cc57896fc2041c45aebf5a640e24e62128eba41517d43161f95af20ddf9c0fd61790d8b12d7b568d1ab1d4"
+            }
+          ]
+        }
+      },
+      "schema": "schemas/manifest.schema.json#/$defs/Statement"
+    },
+    {
+      "expected_refusal": "WIRE_STRING",
+      "id": "d25-transport-binding-upper-https-loopback-ssrf",
+      "object": {
+        "payload": {
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "issuer": {
+            "name": "id/alice",
+            "owner_policy": {
+              "kind": "key",
+              "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+            },
+            "registration": {
+              "txid": "bd6322bfdf9acacac4037ae7a115e902b43a37eff7b449400484822bb01fd88f",
+              "vout": 0
+            }
+          },
+          "network": "main",
+          "not_after": 1795220600,
+          "not_before": 1795219990,
+          "seq": 1,
+          "statement_kind": "transport-binding",
+          "subject": {
+            "endpoint": "HTTPS://127.0.0.1/api",
+            "key_alg": "sha256-spki",
+            "key_hex": "6afdcfdc95f72fd55011f00857c84693f0000f0b2892ad9b55dc379c65e063f5",
+            "transport": "https-tls-spki"
+          },
+          "type": "seallink-statement/1"
+        },
+        "signatures": {
+          "policy": {
+            "m": 1,
+            "pks": [
+              "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248"
+            ]
+          },
+          "sigs": [
+            {
+              "pk": "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248",
+              "sig": "f96323f956d008967f167b893837e31ac9907a6afaa319a590c0ce2a03c6aadcd73e71fd0092fc185f720b9058e2388bdf238d0609433cbda9615681a4f0131b"
+            }
+          ]
+        }
+      },
+      "schema": "schemas/manifest.schema.json#/$defs/Statement"
+    },
+    {
+      "expected_refusal": "WIRE_STRING",
+      "id": "d25-transport-binding-ssh-userinfo-refuse",
+      "object": {
+        "payload": {
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "issuer": {
+            "name": "id/alice",
+            "owner_policy": {
+              "kind": "key",
+              "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+            },
+            "registration": {
+              "txid": "bd6322bfdf9acacac4037ae7a115e902b43a37eff7b449400484822bb01fd88f",
+              "vout": 0
+            }
+          },
+          "network": "main",
+          "not_after": 1795220600,
+          "not_before": 1795219990,
+          "seq": 1,
+          "statement_kind": "transport-binding",
+          "subject": {
+            "endpoint": "ssh://git@example.org/repo",
+            "key_alg": "ed25519",
+            "key_hex": "9b3a7902e8f3f551d35a23c9fbd49a976678eec3f4bf4e4e4ec6ca1b0a63e494",
+            "transport": "ssh"
+          },
+          "type": "seallink-statement/1"
+        },
+        "signatures": {
+          "policy": {
+            "m": 1,
+            "pks": [
+              "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248"
+            ]
+          },
+          "sigs": [
+            {
+              "pk": "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248",
+              "sig": "7212376be2cd18d5440d7cd2a13e9bd76f16a1c22661998304d4e51790ec3ab08b6970178fd2d25e278864859d2ef3dc9113dd2d4d50d6ba5e39a2bc8c834f31"
+            }
+          ]
+        }
+      },
+      "schema": "schemas/manifest.schema.json#/$defs/Statement"
+    },
+    {
+      "expected_refusal": "WIRE_STRING",
+      "id": "d25-transport-binding-matrix-brace-refuse",
+      "object": {
+        "payload": {
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "issuer": {
+            "name": "id/alice",
+            "owner_policy": {
+              "kind": "key",
+              "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+            },
+            "registration": {
+              "txid": "bd6322bfdf9acacac4037ae7a115e902b43a37eff7b449400484822bb01fd88f",
+              "vout": 0
+            }
+          },
+          "network": "main",
+          "not_after": 1795220600,
+          "not_before": 1795219990,
+          "seq": 1,
+          "statement_kind": "transport-binding",
+          "subject": {
+            "endpoint": "HTTPS://matrix.example.org/a{b}",
+            "key_alg": "ed25519",
+            "key_hex": "9b3a7902e8f3f551d35a23c9fbd49a976678eec3f4bf4e4e4ec6ca1b0a63e494",
+            "transport": "matrix"
+          },
+          "type": "seallink-statement/1"
+        },
+        "signatures": {
+          "policy": {
+            "m": 1,
+            "pks": [
+              "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248"
+            ]
+          },
+          "sigs": [
+            {
+              "pk": "683119b8c36eb4881cfa633fbcb0aa6de43ee9a7cd8e5233855b95b255540248",
+              "sig": "0f9db164faadf5bc443aaa6b63591e9dfc7aff001e4f02ca8b8f6484a7dd07b5b01867350dd985db53223c516588d93ac6851190762576c9dfe9fb80501b1c97"
+            }
+          ]
+        }
+      },
+      "schema": "schemas/manifest.schema.json#/$defs/Statement"
     }
   ],
   "predicate_matches": [
@@ -4093,5 +4479,5 @@
     }
   ],
   "suite": "constraints-and-schemas",
-  "version": "1.0.0-draft.24"
+  "version": "1.0.0-draft.25"
 }

@@ -700,40 +700,44 @@ def execute_traces_and_matrix(
                 covered_refusals.add(got)
             exec_checks += 1
 
-    # --- Execute security-conformance.json (all adversarial false-admit & interop cases, all tagged with module!) ---
+    # --- Execute all S=3 sharded security-conformance-*.json suites (all adversarial false-admit & interop cases, all tagged with module!) ---
     mutations_killed = 0
-    if "security-conformance.json" not in vectors:
-        if not single_suite_mode:
-            errors.append("Missing vectors/security-conformance.json")
-    else:
-        ss = vectors["security-conformance.json"]
-        seen_sec_ids: set[str] = set()
-        for case in ss.get("cases", []):
+    seen_sec_ids: set[str] = set()
+    all_sec_cases_merged: list[dict[str, Any]] = []
+    for sh_name in sec.SECURITY_SHARD_NAMES:
+        if sh_name not in vectors:
+            if not single_suite_mode:
+                errors.append(f"Missing vectors/{sh_name}")
+            continue
+        ss = vectors[sh_name]
+        sh_cases = ss.get("cases", [])
+        all_sec_cases_merged.extend(sh_cases)
+        for case in sh_cases:
             cid = case["id"]
             if case.get("module") not in valid_modules:
-                errors.append(f"security-conformance '{cid}': missing or invalid module tag {case.get('module')!r}")
+                errors.append(f"{sh_name} '{cid}': missing or invalid module tag {case.get('module')!r}")
             if cid in seen_sec_ids:
-                errors.append(f"Duplicate security-conformance case id: '{cid}'")
+                errors.append(f"Duplicate security-conformance case id across shards: '{cid}'")
             seen_sec_ids.add(cid)
             if "trusted_origin_issuers" in case.get("inputs", {}):
-                errors.append(f"security-conformance '{cid}': legacy bare trusted_origin_issuers MUST NOT be published")
+                errors.append(f"{sh_name} '{cid}': legacy bare trusted_origin_issuers MUST NOT be published")
             run_case = case
             if case.get("module") == "core" and "enabled_modules" not in case.get("inputs", {}):
                 run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
             got_v, got_c = sec.execute_security_case(run_case, require_jsonschema=require_jsonschema)
             ok_s = (got_v, got_c) == (case["expected_verdict"], case.get("expected_refusal"))
-            _emit_ndjson_row(ndjson_rows, "security-conformance.json", cid, ok_s, got_v, got_c)
+            _emit_ndjson_row(ndjson_rows, sh_name, cid, ok_s, got_v, got_c)
             if not ok_s:
-                errors.append(f"security-conformance '{cid}': expected {(case['expected_verdict'], case.get('expected_refusal'))}, got {(got_v, got_c)}")
+                errors.append(f"{sh_name} '{cid}': expected {(case['expected_verdict'], case.get('expected_refusal'))}, got {(got_v, got_c)}")
                 if fail_fast:
                     return exec_checks, len(covered_refusals), 0
             exec_checks += 1
-        # D20-DEC-10: Skip Python-only monkeypatch run_verifier_mutation_tests under --vectors-only!
-        if include_mutation_tests and "refusal-coverage-matrix.json" in vectors:
-            mutations_killed, mut_errs = sec.run_verifier_mutation_tests(
-                ss, vectors["refusal-coverage-matrix.json"], require_jsonschema=require_jsonschema
-            )
-            errors.extend(mut_errs)
+    # D20-DEC-10: Skip Python-only monkeypatch run_verifier_mutation_tests under --vectors-only!
+    if include_mutation_tests and all_sec_cases_merged and "refusal-coverage-matrix.json" in vectors:
+        mutations_killed, mut_errs = sec.run_verifier_mutation_tests(
+            {"cases": all_sec_cases_merged}, vectors["refusal-coverage-matrix.json"], require_jsonschema=require_jsonschema
+        )
+        errors.extend(mut_errs)
 
     if not single_suite_mode:
         missing_exec = sorted(registered_codes - covered_refusals)
@@ -1521,12 +1525,12 @@ def verify_jsonschema(
             validated += 1
         # Validate EVERY recognizable typed object inside non-wire-syntax security-conformance cases,
         # module tags, AND closed ChainViewSnapshot on all positive (ADMIT*) cases & positive sub-steps!
-        if vname == "security-conformance.json":
+        if vname in sec.SECURITY_SHARD_NAMES:
             if "runner-contract.schema.json" in id_by_name:
                 val_rc_s = get_validator("schemas/runner-contract.schema.json#/$defs/SecurityConformanceDocument")
                 errs_rc_s = list(val_rc_s.iter_errors(vdoc))
                 if errs_rc_s:
-                    errors.append(f"security-conformance.json FAILED runner-contract.schema.json: {errs_rc_s[0].message} at {list(errs_rc_s[0].path)}")
+                    errors.append(f"{vname} FAILED runner-contract.schema.json: {errs_rc_s[0].message} at {list(errs_rc_s[0].path)}")
                 validated += 1
             valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"}
             for case in vdoc.get("cases", []):
@@ -1585,7 +1589,7 @@ def main() -> int:
     parser.add_argument("--require-jsonschema", action="store_true", help="Fail if 'jsonschema' package is unavailable.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
     parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
-    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 9 suites to PATH (vectors/RUNNERS.md §7).")
+    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 11 suites to PATH (vectors/RUNNERS.md §7).")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -2705,8 +2709,10 @@ def main() -> int:
                 if isinstance(sf_p, dict):
                     ch_sim3.apply_patch(sf_p)
                     _audit_chainview_integrity(ch_sim3.raw, f"{tname_i}.step_f", is_positive=True)
-    if "security-conformance.json" in vectors:
-        for sc_i in vectors["security-conformance.json"].get("cases", []):
+    for _sh_cv in sec.SECURITY_SHARD_NAMES:
+        if _sh_cv not in vectors:
+            continue
+        for sc_i in vectors[_sh_cv].get("cases", []):
             cid_i = sc_i.get("id", "?")
             ev_i = str(sc_i.get("expected_verdict") or "")
             is_pos_i = ev_i.startswith("ADMIT") or ev_i == "UNCERTAIN"
@@ -2835,11 +2841,12 @@ def main() -> int:
             for mc_nd in vectors["refusal-coverage-matrix.json"].get("cases", []):
                 _vec_exp_refusal[("refusal-coverage-matrix.json", mc_nd["code"])] = mc_nd["expected_refusal"]
                 _vec_exp_verdict[("refusal-coverage-matrix.json", mc_nd["code"])] = "REFUSE"
-        if "security-conformance.json" in vectors:
-            for sc_nd in vectors["security-conformance.json"].get("cases", []):
-                _vec_exp_verdict[("security-conformance.json", sc_nd["id"])] = sc_nd["expected_verdict"]
-                if sc_nd.get("expected_refusal"):
-                    _vec_exp_refusal[("security-conformance.json", sc_nd["id"])] = sc_nd["expected_refusal"]
+        for _sh_nd in sec.SECURITY_SHARD_NAMES:
+            if _sh_nd in vectors:
+                for sc_nd in vectors[_sh_nd].get("cases", []):
+                    _vec_exp_verdict[(_sh_nd, sc_nd["id"])] = sc_nd["expected_verdict"]
+                    if sc_nd.get("expected_refusal"):
+                        _vec_exp_refusal[(_sh_nd, sc_nd["id"])] = sc_nd["expected_refusal"]
         if "constraints-and-schemas.json" in vectors:
             cs_nd = vectors["constraints-and-schemas.json"]
             for it_nd in cs_nd.get("predicate_matches", []):
@@ -3046,7 +3053,11 @@ def main() -> int:
                 for req_s in req_suites:
                     if req_s not in vectors:
                         errors.append(f"conformance/floor.json: missing required vector suite 'vectors/{req_s}'")
-            sec_cases = vectors.get("security-conformance.json", {}).get("cases", [])
+            sec_cases = [
+                c
+                for _sh_fl in sec.SECURITY_SHARD_NAMES
+                for c in vectors.get(_sh_fl, {}).get("cases", [])
+            ]
             sec_refuse = sum(
                 1 for c in sec_cases if isinstance(c, dict) and c.get("expected_verdict") == "REFUSE"
             )
@@ -3085,10 +3096,11 @@ def main() -> int:
                 props = obj.get("properties")
                 if isinstance(props, dict):
                     for pk, pv in props.items():
-                        ps = json.dumps(pv)
+                        _ref_s = pv.get("$ref", "") if isinstance(pv, dict) else ""
                         if pk in ("predecessor_grant_seals", "slots") or (
                             _sname in ("origin.schema.json", "guardian.schema.json")
-                            and ("Outpoint" in ps or "Seal" in ps)
+                            and isinstance(_ref_s, str)
+                            and ("#/$defs/Outpoint" in _ref_s or "#/$defs/Seal" in _ref_s or "#/$defs/RevocableSeal" in _ref_s)
                             and pk not in ("registration", "seal", "genesis_seal")
                         ):
                             _schema_cont_keys.add(pk)
@@ -3098,11 +3110,12 @@ def main() -> int:
                 for item in obj:
                     _walk_cont_props(item)
         _walk_cont_props(_sdoc)
-    _missing_cont_keys = sorted(_schema_cont_keys - set(nca._CONTINUATION_SEAL_KEYS))
-    if _missing_cont_keys:
-        errors.append(
-            f"tools/nc_rpc_adapter.py _CONTINUATION_SEAL_KEYS missing schema continuation seal/outpoint keys: {_missing_cont_keys} (H07)"
-        )
+    if not args.vectors_only:
+        _missing_cont_keys = sorted(_schema_cont_keys - set(nca._CONTINUATION_SEAL_KEYS))
+        if _missing_cont_keys:
+            errors.append(
+                f"tools/nc_rpc_adapter.py _CONTINUATION_SEAL_KEYS missing schema continuation seal/outpoint keys: {_missing_cont_keys} (H07)"
+            )
 
     unused_codes = sorted(registered_codes - used_codes)
     if unused_codes:

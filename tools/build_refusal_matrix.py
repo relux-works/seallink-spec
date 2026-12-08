@@ -21,7 +21,7 @@ import seallink_ref as sl
 import seallink_verifier as sv
 
 ROOT = Path(os.environ.get("SEALLINK_ROOT", str(Path(__file__).resolve().parent.parent))).resolve()
-VERSION = "1.0.0-draft.24"
+VERSION = "1.0.0-draft.25"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 
 
@@ -865,6 +865,10 @@ def normalize_chain_fixture(
                             if isinstance(nu_pi_chk, dict) and isinstance(nu_pi_chk.get("txid"), str)
                             else (prev_mat_u.get("txid") if isinstance(prev_mat_u, dict) and nu.get("op") == "NAME_UPDATE" else None)
                         )
+                        _nu_has_oprets = (
+                            (isinstance(nu.get("opreturn_hex"), str) and bool(nu["opreturn_hex"]))
+                            or (isinstance(nu.get("opreturns"), list) and bool(nu["opreturns"]))
+                        )
                         need_mat = (
                             txid_k not in txs
                             and (
@@ -872,7 +876,7 @@ def normalize_chain_fixture(
                                 or (
                                     strip_bare_opreturn
                                     and (
-                                        (isinstance(nu.get("opreturn_hex"), str) and bool(nu["opreturn_hex"]))
+                                        _nu_has_oprets
                                         or (isinstance(prev_tid_m, str) and prev_tid_m in txs)
                                     )
                                 )
@@ -897,7 +901,8 @@ def normalize_chain_fixture(
                 if str(txid_k) in orphans or str(txid_k) in bad_wit:
                     continue
                 nu_opret = nu.get("opreturn_hex")
-                if txid_k not in txs and isinstance(nu_opret, str) and nu_opret:
+                nu_oprets = nu.get("opreturns") if isinstance(nu.get("opreturns"), list) else []
+                if txid_k not in txs and ((isinstance(nu_opret, str) and nu_opret) or nu_oprets):
                     nu_v_m = str(nu.get("vout", 0))
                     tx_new_n2: dict[str, Any] = {
                         "confirmed_height": nu.get("confirmed_height", tip_h),
@@ -942,7 +947,7 @@ def normalize_chain_fixture(
                                     outs_n[nu_v]["value_sat"] = 1000000
                         elif nu_v not in outs_n:
                             outs_n[nu_v] = {"script_pubkey_hex": nu["output_script_hex"], "value_sat": 1000000}
-                    # Project name_history opreturn_hex into indexed value_sat=0 output in txs[utx]
+                    # Project name_history opreturn_hex & opreturns[] into indexed outputs in txs[utx] (D25-FIX-16 / D-07)
                     if isinstance(nu_opret, str) and nu_opret:
                         has_opret = any(
                             isinstance(ov, dict) and ov.get("script_pubkey_hex") == nu_opret and ov.get("value_sat") == 0
@@ -953,6 +958,24 @@ def normalize_chain_fixture(
                             while str(v_op) in outs_n:
                                 v_op += 1
                             outs_n[str(v_op)] = {"script_pubkey_hex": nu_opret, "value_sat": 0}
+                    for opr_it in nu_oprets:
+                        if not isinstance(opr_it, dict) or not isinstance(opr_it.get("script_pubkey_hex"), str):
+                            continue
+                        opr_spk = opr_it["script_pubkey_hex"]
+                        opr_val = opr_it.get("value_sat", 0)
+                        has_opr = any(
+                            isinstance(ov, dict) and ov.get("script_pubkey_hex") == opr_spk and ov.get("value_sat") == opr_val
+                            for ov in outs_n.values()
+                        )
+                        if not has_opr:
+                            want_v = opr_it.get("vout")
+                            if isinstance(want_v, int) and not isinstance(want_v, bool) and want_v >= 0 and str(want_v) not in outs_n:
+                                outs_n[str(want_v)] = {"script_pubkey_hex": opr_spk, "value_sat": opr_val}
+                            else:
+                                v_op = 0
+                                while str(v_op) in outs_n:
+                                    v_op += 1
+                                outs_n[str(v_op)] = {"script_pubkey_hex": opr_spk, "value_sat": opr_val}
                 # D21-FIX-20 / D23-FIX-10 (R22-5 BLK-2 & H-2): Emit genuine spent OP_NAME_NEW input on positive AND non-exempt negative NAME_FIRSTUPDATE txs!
                 if upgrade_witness_w and nu.get("op") == "NAME_FIRSTUPDATE" and isinstance(nu.get("output_script_hex"), str) and (strip_bare_opreturn or nu.get("firstupdate_self_funded") is True):
                     cur_inps_fu = tx_n.get("inputs")
@@ -1113,6 +1136,15 @@ def normalize_chain_fixture(
                             except Exception:
                                 pass
                         pi_wit = _policy_witness_for_spk(pi_pol, sighash=sh_b) if isinstance(pi_pol, dict) else None
+                        if pi_wit is None and isinstance(pi_spk, str):
+                            try:
+                                _p_ns = sl.parse_name_output_raw(bytes.fromhex(pi_spk))
+                                _tr_h = _p_ns["trailing_script_pubkey"] if isinstance(_p_ns, dict) else pi_spk
+                            except ValueError:
+                                _tr_h = pi_spk
+                            _kp_pi = pol_by_spk.get(_tr_h)
+                            if isinstance(_kp_pi, dict):
+                                pi_wit = _policy_witness_for_spk(_kp_pi, sighash=sh_b)
                         if pi_wit is not None:
                             new_pi_inp: dict[str, Any] = {
                                 "prev_txid": pi_tid,

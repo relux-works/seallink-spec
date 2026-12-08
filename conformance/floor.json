@@ -9,7 +9,9 @@
     "constraints-and-schemas.json",
     "ledger-scripts-and-opreturn.json",
     "refusal-coverage-matrix.json",
-    "security-conformance.json",
+    "security-conformance-01-wire-identity-origin.json",
+    "security-conformance-02-logs-contracts-spv.json",
+    "security-conformance-03-grants-sessions-modules.json",
     "trace-01-mail-offline-revoke.json",
     "trace-02-guardian-succession-assent.json",
     "trace-03-delegation-pool-single-use.json",
@@ -17,23 +19,23 @@
     "wire-jcs-and-hashes.json"
   ],
   "min_matrix_cases": 90,
-  "min_security_cases": 2891,
-  "min_security_refuse_cases": 2047,
-  "min_vector_checks": 508,
-  "min_exec_checks": 3008,
-  "min_schema_checks": 19628,
+  "min_security_cases": 3307,
+  "min_security_refuse_cases": 2375,
+  "min_vector_checks": 517,
+  "min_exec_checks": 3424,
+  "min_schema_checks": 21764,
   "mutation_min_sites": {
     "ref": {
-      "refusal-return": 511,
+      "refusal-return": 527,
       "wrong-code": 186,
-      "boundary": 333,
-      "logic": 248
+      "boundary": 339,
+      "logic": 251
     },
     "verifier": {
-      "refusal-return": 1493,
-      "wrong-code": 950,
-      "boundary": 464,
-      "logic": 1127
+      "refusal-return": 1553,
+      "wrong-code": 991,
+      "boundary": 476,
+      "logic": 1177
     },
     "adapter": {
       "refusal-return": 39,
@@ -49,18 +51,18 @@
     },
     "vectors_only": {
       "verifier": {
-        "all": 79.2,
-        "boundary": 83.8,
-        "logic": 80.9,
-        "wrong-code": 83.8,
-        "refusal-return": 73.5
+        "all": 83.8,
+        "boundary": 88.3,
+        "logic": 84.8,
+        "wrong-code": 88.0,
+        "refusal-return": 79.2
       },
       "ref": {
-        "all": 26.4,
-        "boundary": 29.5,
-        "logic": 32.0,
+        "all": 26.9,
+        "boundary": 29.8,
+        "logic": 32.5,
         "wrong-code": 21.5,
-        "refusal-return": 23.3
+        "refusal-return": 23.9
       }
     }
   }

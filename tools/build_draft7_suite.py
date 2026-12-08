@@ -1223,6 +1223,9 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     rm.sync_ward_origin_link(of_6a, sl.object_id(op_6a))
     of_6a["chain"]["txs"][of_6a["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_6a["origin_bundle"]["name_binding"]).hex()
     of_6a["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_6a)).hex()
+    of_6a["chain"]["txs"][rm._h32("og1-init-0x12")]["inputs"] = [
+        rm.make_policy_input(op_6a["guardian_policy"]["slots"][0]["vacant_utxo"]["txid"], 0, vac_6a)
+    ]
     of_6a["chain"]["txs"][rm._h32("og1-init-0x12")]["outputs"]["0"]["script_pubkey_hex"] = _spk_hex(act_6a)
     add(
         "d7-6a-branch-key-spec-native-p2wsh-2of3-admit",

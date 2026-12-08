@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.24.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.25.
 
-Produces nine executable JSON vector suites under vectors/:
+Produces eleven executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
   2. ledger-scripts-and-opreturn.json
   3. constraints-and-schemas.json
@@ -11,7 +11,9 @@ Produces nine executable JSON vector suites under vectors/:
   6. trace-03-delegation-pool-single-use.json
   7. trace-04-agent-guardian-intake.json
   8. refusal-coverage-matrix.json
-  9. security-conformance.json
+  9. security-conformance-01-wire-identity-origin.json
+ 10. security-conformance-02-logs-contracts-spv.json
+ 11. security-conformance-03-grants-sessions-modules.json
 """
 
 from __future__ import annotations
@@ -32,7 +34,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.24"
+VERSION = "1.0.0-draft.25"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -721,16 +723,21 @@ def build_wire_vectors() -> dict[str, Any]:
         ext_cbor: bytes | None = None,
         cd_bytes: bytes | None = None,
         ad_rp_id: str | None = None,
+        rp_id_override: str | None = None,
         expected_hosts: list[str] | None = None,
         allowed_origins: list[str] | None = None,
+        allow_localhost_fido2: bool | None = None,
         expected_valid: bool,
     ) -> dict[str, Any]:
+        eff_rp = rp_id_override or _f2_rp
         flags_b = 0x85 if ext_cbor is not None else 0x05
-        ad_b = sl.fido2_make_authenticator_data(ad_rp_id or _f2_rp, flags=flags_b, sign_count=1, extensions_cbor=ext_cbor or b"")
-        cd_b = cd_bytes if cd_bytes is not None else sl.fido2_make_client_data(_f2_dig, f"https://{_f2_rp}")
+        ad_b = sl.fido2_make_authenticator_data(ad_rp_id or eff_rp, flags=flags_b, sign_count=1, extensions_cbor=ext_cbor or b"")
+        cd_b = cd_bytes if cd_bytes is not None else sl.fido2_make_client_data(_f2_dig, f"https://{eff_rp}")
         sig_h = sl.ed25519_sign(ad_b + sl.sha256(cd_b), ed_seed)
         got_ok, _ = sl.fido2_verify_entry(
-            "fido2-eddsa", _f2_dig, _f2_pk, sig_h, ad_b.hex(), cd_b.hex(), _f2_rp, allowed_origins=allowed_origins, expected_hosts=expected_hosts
+            "fido2-eddsa", _f2_dig, _f2_pk, sig_h, ad_b.hex(), cd_b.hex(), eff_rp,
+            allowed_origins=allowed_origins, expected_hosts=expected_hosts,
+            allow_http_localhost=bool(allow_localhost_fido2),
         )
         assert got_ok is expected_valid, f"fido2_wire_checks {cid}: expected {expected_valid}, got {got_ok}"
         rec_f2: dict[str, Any] = {
@@ -742,13 +749,15 @@ def build_wire_vectors() -> dict[str, Any]:
             "sig_hex": sig_h,
             "authenticator_data_hex": ad_b.hex(),
             "client_data_hex": cd_b.hex(),
-            "rp_id": _f2_rp,
+            "rp_id": eff_rp,
             "expected_valid": expected_valid,
         }
         if expected_hosts is not None:
             rec_f2["expected_hosts"] = expected_hosts
         if allowed_origins is not None:
             rec_f2["allowed_origins"] = allowed_origins
+        if allow_localhost_fido2 is not None:
+            rec_f2["allow_localhost_fido2"] = allow_localhost_fido2
         return rec_f2
 
     # Outer CBOR map is depth=0; its value starts at depth=1 (max allowed container/tag depth is 16).
@@ -833,6 +842,11 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("native-origin-c1-control-refuse", cd_bytes=_cd_native_c1, allowed_origins=["android:apk-key-hash:abc\u0085def"], expected_valid=False),
         _mk_f2_case("native-origin-unknown-prefix-refuse", cd_bytes=_cd_native_unknown_prefix, allowed_origins=["myapp:custom-origin"], expected_valid=False),
         _mk_f2_case("native-origin-ios-bundle-admit", cd_bytes=_cd_native_ios_ok, allowed_origins=["ios:bundle-id:org.seallink.app"], expected_valid=True),
+        # D25-FIX-13 (H-09 / L12): Positive rp_id="localhost" & allow_localhost_fido2 controls!
+        _mk_f2_case("d25-localhost-https-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "https://localhost"), expected_hosts=["localhost"], expected_valid=True),
+        _mk_f2_case("d25-localhost-https-8443-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "https://localhost:8443"), expected_hosts=["localhost:8443"], expected_valid=True),
+        _mk_f2_case("d25-localhost-http-dev-flag-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "http://localhost:8080"), expected_hosts=["http://localhost:8080"], allow_localhost_fido2=True, expected_valid=True),
+        _mk_f2_case("d25-localhost-http-dev-flag-off-refuse", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "http://localhost:8080"), expected_hosts=["http://localhost:8080"], allow_localhost_fido2=False, expected_valid=False),
     ]
 
     # D20-FIX-20 / D21-DEC-10 (M-31): Canonical ClaimObject golden matching schemas/common.schema.json#/$defs/ClaimObject
@@ -1626,6 +1640,37 @@ def build_constraints_vectors() -> dict[str, Any]:
             "object": _mk_card_transport("card-nostr-lo", "nostr", "wss://127.0.0.1:8080/relay"),
             "expected_refusal": "WIRE_STRING",
         },
+        # D25-FIX-13 (L11 / H-05 real CIDv1 & H03 / H-08 strict RFC 3986 transport endpoints):
+        {
+            "id": "d25-locator-ipfs-fake-cidv1-base32-zero",
+            "schema": "schemas/manifest.schema.json#/$defs/Statement",
+            "object": _mk_loc_stmt("ipfs-fake-b", "ipfs://b" + ("a" * 50)),
+            "expected_refusal": "WIRE_STRING",
+        },
+        {
+            "id": "d25-locator-ipfs-fake-cidv1-hex-zero",
+            "schema": "schemas/manifest.schema.json#/$defs/Statement",
+            "object": _mk_loc_stmt("ipfs-fake-f", "ipfs://f" + ("00" * 32)),
+            "expected_refusal": "WIRE_STRING",
+        },
+        {
+            "id": "d25-transport-binding-upper-https-loopback-ssrf",
+            "schema": "schemas/manifest.schema.json#/$defs/Statement",
+            "object": _mk_tb_stmt("upper-https-lo", "https-tls-spki", "HTTPS://127.0.0.1/api", "sha256-spki", h32("d25-spki")),
+            "expected_refusal": "WIRE_STRING",
+        },
+        {
+            "id": "d25-transport-binding-ssh-userinfo-refuse",
+            "schema": "schemas/manifest.schema.json#/$defs/Statement",
+            "object": _mk_tb_stmt("ssh-userinfo", "ssh", "ssh://git@example.org/repo", "ed25519", _d24_ed_pk),
+            "expected_refusal": "WIRE_STRING",
+        },
+        {
+            "id": "d25-transport-binding-matrix-brace-refuse",
+            "schema": "schemas/manifest.schema.json#/$defs/Statement",
+            "object": _mk_tb_stmt("matrix-brace", "matrix", "HTTPS://matrix.example.org/a{b}", "ed25519", _d24_ed_pk),
+            "expected_refusal": "WIRE_STRING",
+        },
     ])
 
     # SL-ORIG-016 negative guardianship consistency fixtures (executed via seallink_verifier!)
@@ -1743,6 +1788,117 @@ def build_constraints_vectors() -> dict[str, Any]:
                     "issuer_name": "id/notary-1",
                     "issuer_registration": {"txid": h32("tea-reg"), "vout": 0},
                     "log_id": h32("tea-lid"),
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            # D25-FIX-16 (W-05d / M06): Single-defect closed-field schema fixtures!
+            {
+                "id": "d25-tea-missing-checkpoints-root-only",
+                "schema": "schemas/log.schema.json#/$defs/TrustedEpochAnchor",
+                "object": {
+                    "checkpoint_state_id": h32("tea-w5-sid"),
+                    "checkpoint_txid": h32("tea-w5-tx"),
+                    "denials_root": sl.SMT_EMPTY_ROOT,
+                    "genesis_seal_outpoint": {"txid": h32("tea-w5-gen"), "vout": 0},
+                    "issuer_name": "id/notary-1",
+                    "issuer_registration": {"txid": h32("tea-w5-reg"), "vout": 0},
+                    "log_id": h32("tea-w5-lid"),
+                    "log_root_height": 749000,
+                    "next_log_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "next_log_vout": 1,
+                    "root_log_id": h32("tea-w5-lid"),
+                    "seq": 2,
+                    "terminal": False,
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "d25-tea-missing-log-root-height-only",
+                "schema": "schemas/log.schema.json#/$defs/TrustedEpochAnchor",
+                "object": {
+                    "checkpoint_state_id": h32("tea-w5-sid2"),
+                    "checkpoint_txid": h32("tea-w5-tx2"),
+                    "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
+                    "denials_root": sl.SMT_EMPTY_ROOT,
+                    "genesis_seal_outpoint": {"txid": h32("tea-w5-gen2"), "vout": 0},
+                    "issuer_name": "id/notary-1",
+                    "issuer_registration": {"txid": h32("tea-w5-reg2"), "vout": 0},
+                    "log_id": h32("tea-w5-lid2"),
+                    "next_log_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "next_log_vout": 1,
+                    "root_log_id": h32("tea-w5-lid2"),
+                    "seq": 2,
+                    "terminal": False,
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "d25-cursor-missing-last-block-hash-only",
+                "schema": "schemas/profile-artifact.schema.json#/$defs/NameHistoryCursor",
+                "object": {
+                    "custody_broken": False,
+                    "entries_seen": 1,
+                    "h_seg": 100,
+                    "height": 100,
+                    "last_tx_index": 1,
+                    "name": "id/cursor-w5",
+                    "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "registration": {"txid": h32("cur-w5-reg"), "vout": 0},
+                    "registration_height": 100,
+                    "tip_value_validated": True,
+                    "txid": h32("cur-w5-reg"),
+                    "vout": 0,
+                    "writer_verified": True,
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "d25-cursor-missing-h-seg-only",
+                "schema": "schemas/profile-artifact.schema.json#/$defs/NameHistoryCursor",
+                "object": {
+                    "custody_broken": False,
+                    "entries_seen": 1,
+                    "height": 100,
+                    "last_block_hash": h32("cur-w5-bh"),
+                    "last_tx_index": 1,
+                    "name": "id/cursor-w5",
+                    "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "registration": {"txid": h32("cur-w5-reg"), "vout": 0},
+                    "registration_height": 100,
+                    "tip_value_validated": True,
+                    "txid": h32("cur-w5-reg"),
+                    "vout": 0,
+                    "writer_verified": True,
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "d25-cursor-missing-last-tx-index-only",
+                "schema": "schemas/profile-artifact.schema.json#/$defs/NameHistoryCursor",
+                "object": {
+                    "custody_broken": False,
+                    "entries_seen": 1,
+                    "h_seg": 100,
+                    "height": 100,
+                    "last_block_hash": h32("cur-w5-bh"),
+                    "name": "id/cursor-w5",
+                    "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "registration": {"txid": h32("cur-w5-reg"), "vout": 0},
+                    "registration_height": 100,
+                    "tip_value_validated": True,
+                    "txid": h32("cur-w5-reg"),
+                    "vout": 0,
+                    "writer_verified": True,
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "d25-seal-vout-0xffffffff-refuse",
+                "schema": "schemas/common.schema.json#/$defs/Seal",
+                "object": {
+                    "script_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "txid": h32("seal-vout-max"),
+                    "vout": 4294967295,
                 },
                 "expected_refusal": "WIRE_MEMBER",
             },
@@ -4259,6 +4415,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
 def main() -> int:
     sl.self_test()
     VECTORS_DIR.mkdir(parents=True, exist_ok=True)
+    sec_shards = sec.shard_security_conformance_suite(sec.build_security_conformance_suite())
     suites = [
         ("wire-jcs-and-hashes.json", build_wire_vectors()),
         ("ledger-scripts-and-opreturn.json", build_ledger_vectors()),
@@ -4268,13 +4425,13 @@ def main() -> int:
         ("trace-03-delegation-pool-single-use.json", build_trace_03_delegation()),
         ("trace-04-agent-guardian-intake.json", build_trace_04_agent_guardian_intake()),
         ("refusal-coverage-matrix.json", rm.build_refusal_coverage_matrix()),
-        ("security-conformance.json", sec.build_security_conformance_suite()),
+        *sec_shards,
     ]
     for fname, data in suites:
         out = VECTORS_DIR / fname
-        if fname == "security-conformance.json" and isinstance(data, dict) and isinstance(data.get("cases"), list):
-            # Compact 1-line-per-case deterministic JSON keeps vectors/security-conformance.json (~71 MiB)
-            # comfortably under GitHub's 100 MiB blob ceiling while staying 100% standard JSON & per-case diffable.
+        if fname in sec.SECURITY_SHARD_NAMES and isinstance(data, dict) and isinstance(data.get("cases"), list):
+            # Compact 1-line-per-case deterministic JSON keeps every sharded security-conformance suite
+            # <= 45 MiB (well below GitHub's 100 MiB ceiling) while staying 100% standard JSON & per-case diffable.
             top_keys = sorted(k for k in data.keys() if k != "cases")
             lines = ["{"]
             for k in top_keys:

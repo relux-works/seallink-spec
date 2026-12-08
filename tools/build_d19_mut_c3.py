@@ -787,7 +787,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "confirmed_height": 749420, "op": "NAME_UPDATE",
             "output_script_hex": u_mid5_scr,
             "owner_policy": rb_5["_b2_pol"],
-            "prev_input": {"sighash_bytes": [0x01], "txid": b2_reg5["txid"], "vout": 0, "witness_policy": pol_u5_unsup},
+            "prev_input": {"sighash_bytes": [], "txid": b2_reg5["txid"], "vout": 0, "witness_policy": pol_u5_unsup},
             "txid": u_mid5, "vout": 0,
         },
         _name_upd("id/alice-v2", rb_5["_b2_pol"], {}, txid=t_off5, height=749450, prev_txid=u_mid5, prev_pol=rb_5["_b2_pol"], version=0x7100),

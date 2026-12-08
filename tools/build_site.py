@@ -10,7 +10,7 @@ ready directory (`site/` by default) containing:
   - Single-page print-ready HTML edition (`/releases/<tag>/seallink-spec-<tag>.html`)
     for direct browser viewing and clean Print-to-PDF export
   - Exact single-file Markdown bundle + SHA-256 (`/releases/<tag>/seallink-spec-<tag>.md{,.sha256}`)
-  - Exact live `$id` endpoints for all 14 Draft 2020-12 JSON Schemas:
+  - Exact live `$id` endpoints for all 17 Draft 2020-12 JSON Schemas (`15` in `schemas/` + `2` in `conformance/schemas/`):
       /releases/<tag>/schemas/<name>.schema.json (plus /schemas/<name>.schema.json)
   - All registries and executable vector suites under /releases/<tag>/{registry,vectors}/
     (vector suites exceeding Cloudflare Pages' 25 MiB per-file limit are linked and
@@ -58,7 +58,7 @@ NORMATIVE_REGISTRIES: tuple[str, ...] = (
 def _load_build_bundle(root: Path) -> Any:
     """Load trusted build_bundle.py from build_site.py's own directory FIRST (D19-FIX-19 / R181 H-15 tag isolation).
 
-    When deploy-site.yml stages both `build_site.py` and `build_bundle.py` from `origin/main` into
+    When deploy-site.yml stages both `build_site.py` and `build_bundle.py` from `refs/seallink/trusted-main` into
     `${RUNNER_TEMP}`, this NEVER executes `tools/build_bundle.py` from the untrusted checked-out tag.
     """
     sibling_path = Path(__file__).resolve().parent / "build_bundle.py"
@@ -96,14 +96,18 @@ def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
     link_spans: list[str] = []
 
     def _code_sub(m: re.Match[str]) -> str:
-        raw_code = m.group(1)
+        raw_code = m.group(2)
+        # CommonMark §6.1: strip exactly one leading & one trailing space if both present and content is not all spaces.
+        if len(raw_code) >= 2 and raw_code[0] == " " and raw_code[-1] == " " and raw_code.strip(" ") != "":
+            raw_code = raw_code[1:-1]
         code_txt = html.escape(raw_code)
         cls = ' class="rule-id"' if re.match(r"^SL-[A-Z]+-\d{3}$", raw_code) else ""
         idx = len(code_spans)
         code_spans.append(f"<code{cls}>{code_txt}</code>")
         return f"{sentinel}C{idx}\x02"
 
-    protected = re.sub(r"`([^`]+)`", _code_sub, text)
+    # CommonMark §6.1 multi-backtick code spans (e.g. `` - **Version:** `<bare>` ``) parsed cleanly alongside single-backtick spans.
+    protected = re.sub(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", _code_sub, text)
 
     def _escape_and_emph(raw_seg: str) -> str:
         esc = html.escape(raw_seg).replace("&lt;br&gt;", "<br>")
@@ -1839,7 +1843,7 @@ def build_site(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static website & live schema host for seallink.org.")
-    parser.add_argument("--version", default="v1.0.0-draft.24", help="Release version label (e.g. v1.0.0-draft.24)")
+    parser.add_argument("--version", default="v1.0.0-draft.25", help="Release version label (e.g. v1.0.0-draft.25)")
     parser.add_argument("--root", default=str(ROOT), help="Repository root containing spec/, schemas/, registry/, vectors/, tools/")
     parser.add_argument("--out", default=None, help="Output directory for generated static site (default: <root>/site)")
     parser.add_argument(

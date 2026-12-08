@@ -1235,7 +1235,6 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         },
         "REFUSE", "GUARDIAN_INACTIVE",
         "D23-FIX-07f (R22-4 F-08 / SPEC-04 §3.3): Missing block_time on 0x12/0x0d anchor tx MUST fail closed (slot enters zero_authority, refusing GUARDIAN_INACTIVE).",
-        allow_malformed_chain=True,
     )
 
     # F-09: 0x0f retain_active + evicted mempool halt closure in journal scoped by observed_height > roster_eff_h!

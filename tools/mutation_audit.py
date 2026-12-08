@@ -58,6 +58,11 @@ TARGET_FILES = {
     "ref": "tools/seallink_ref.py",
     "adapter": "tools/nc_rpc_adapter.py",
 }
+SECURITY_SHARD_NAMES: tuple[str, ...] = (
+    "security-conformance-01-wire-identity-origin.json",
+    "security-conformance-02-logs-contracts-spv.json",
+    "security-conformance-03-grants-sessions-modules.json",
+)
 SKIP_FUNCTIONS = frozenset({
     "run_verifier_mutation_tests",
     "self_test",
@@ -1408,7 +1413,12 @@ def _collect_targets_coverage_and_hints(
                 rm.execute_matrix_case(run_case, require_jsonschema=True)
                 _flush_unit("mat", idx)
 
-            for idx, case in enumerate(preloaded_vectors.get("security-conformance.json", {}).get("cases", [])):
+            _all_sec_cov = [
+                c
+                for _sh_n in bss.SECURITY_SHARD_NAMES
+                for c in preloaded_vectors.get(_sh_n, {}).get("cases", [])
+            ]
+            for idx, case in enumerate(_all_sec_cov):
                 run_case = case
                 if case.get("module") == "core" and "enabled_modules" not in case.get("inputs", {}):
                     run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
@@ -1543,8 +1553,9 @@ def _verify_worker_units_baseline(
             base_units.append(("csem", csem_u))
         for mat_u in preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", []):
             base_units.append(("mat", mat_u))
-        for sec_u in preloaded_vectors.get("security-conformance.json", {}).get("cases", []):
-            base_units.append(("sec", sec_u))
+        for _sh_nb in SECURITY_SHARD_NAMES:
+            for sec_u in preloaded_vectors.get(_sh_nb, {}).get("cases", []):
+                base_units.append(("sec", sec_u))
         for tk_b in [t for t in ("ref", "verifier") if t in target_keys]:
             outcome, tail = _run_forked_oracle(
                 repo_copy,
@@ -1598,8 +1609,18 @@ def _run_forked_oracle(
                 tempfile.tempdir = str(child_tmp)
             os.chdir(str(repo_copy))
             sys.dont_write_bytecode = True
-            if str(repo_copy / "tools") not in sys.path:
-                sys.path.insert(0, str(repo_copy / "tools"))
+            # Guard against accidental pre-fork parent import of target modules (which would shadow repo_copy!).
+            for _m_clr in (
+                "seallink_verifier",
+                "seallink_ref",
+                "nc_rpc_adapter",
+                "build_security_suite",
+                "build_refusal_matrix",
+                "speclint",
+            ):
+                sys.modules.pop(_m_clr, None)
+            _tools_dir_s = str(repo_copy / "tools")
+            sys.path = [_tools_dir_s] + [p for p in sys.path if p != _tools_dir_s]
             if target_key == "adapter":
                 import nc_rpc_adapter as nca  # type: ignore[import-not-found]
                 nca.self_test()
@@ -1731,8 +1752,15 @@ def _run_forked_oracle(
                         )
                 elif not errs and (not vectors_only) and target_key == "verifier":
                     # In full mode, run the 10 verifier meta-mutations only as final fallback if still alive
+                    _merged_sec_m = {
+                        "cases": [
+                            c
+                            for _sh_m in bss.SECURITY_SHARD_NAMES
+                            for c in preloaded_vectors.get(_sh_m, {}).get("cases", [])
+                        ]
+                    }
                     _, m_errs = bss.run_verifier_mutation_tests(
-                        preloaded_vectors["security-conformance.json"],
+                        _merged_sec_m,
                         preloaded_vectors["refusal-coverage-matrix.json"],
                         require_jsonschema=True,
                     )
@@ -1837,7 +1865,11 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
                 }
             if preloaded_schema_store is None:
                 preloaded_schema_store = _preload_schema_store(repo_copy)
-            sec_cases = preloaded_vectors.get("security-conformance.json", {}).get("cases", [])
+            sec_cases = [
+                c
+                for _sh_w in SECURITY_SHARD_NAMES
+                for c in preloaded_vectors.get(_sh_w, {}).get("cases", [])
+            ]
             mat_cases = preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", [])
             csem_cases = preloaded_vectors.get("constraints-and-schemas.json", {}).get("negative_semantic_fixtures", [])
             for sc in sec_cases:
@@ -1922,7 +1954,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
                     run_extra_ref_golden=run_extra_ref,
                     worker_tmp=worker_tmp,
                 )
-                if outcome == "semantic_fail" and tail.startswith("security-conformance '"):
+                if outcome == "semantic_fail" and tail.startswith("security-conformance") and "'" in tail:
                     cid_hit = tail.split("'", 2)[1]
                     if cid_hit in sec_by_id:
                         hl = func_hints.setdefault((s["op"], s["function"]), [])

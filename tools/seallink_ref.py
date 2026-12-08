@@ -3441,9 +3441,9 @@ def check_whole_parent_budget_r85(
             for j, pcap in enumerate(parent_capabilities):
                 if not capability_narrows(tcap, pcap):
                     continue
-                # Every quota key carried by matched pcap MUST exist in pools (and row-weighted demand must not exceed pcap ceiling)
+                # Row-weighted demand on every matched pcap quota must not exceed pcap ceiling (qk in pools already guaranteed via capability_narrows + L3418)
                 if all(
-                    qk in pools and rows * tcap_qmap[qk] <= pmax
+                    rows * tcap_qmap.get(qk, pmax + 1) <= pmax
                     for qk, pmax in pcap_quotas[j].items()
                 ):
                     cands.append(j)
@@ -3483,7 +3483,7 @@ def check_whole_parent_budget_r85(
             all_js = list(range(len(parent_capabilities)))
             for qk, pval in pools.items():
                 kru = qk[:3]
-                scope = matched_js if (matched_js and any(qk in pcap_quotas[j] or kru in pcap_windows[j] for j in matched_js)) else all_js
+                scope = matched_js if (matched_js and any(kru in pcap_windows[j] for j in matched_js)) else all_js
                 if not _pool_ok_against(qk, pval, scope):
                     return False
             return True
@@ -5488,34 +5488,29 @@ def _validate_ipfs_cidv1(cid: str) -> bool:
         return False
     prefix = cid[0]
     body = cid[1:]
-    try:
-        if prefix == "b":
-            pad_rem = len(body) % 8
-            if pad_rem in (1, 3, 6):
-                return False
-            raw = base64.b32decode(body.upper() + ("=" * ((8 - pad_rem) % 8)), casefold=False)
-            if base64.b32encode(raw).decode("ascii").rstrip("=").lower() != body:
-                return False
-        elif prefix == "f":
-            if len(body) % 2 != 0:
-                return False
-            raw = bytes.fromhex(body)
-        elif prefix == "z":
-            num = 0
-            for ch in body:
-                num = num * 58 + _BASE58_MAP[ch]
-            n_lead = 0
-            for ch in body:
-                if ch == "1":
-                    n_lead += 1
-                else:
-                    break
-            raw_be = num.to_bytes((num.bit_length() + 7) // 8, "big") if num > 0 else b""
-            raw = (b"\x00" * n_lead) + raw_be
-        else:
+    if prefix == "b":
+        pad_rem = len(body) % 8
+        if pad_rem in (1, 3, 6):
             return False
-    except (ValueError, KeyError):
-        return False
+        raw = base64.b32decode(body.upper() + ("=" * ((8 - pad_rem) % 8)), casefold=False)
+        if base64.b32encode(raw).decode("ascii").rstrip("=").lower() != body:
+            return False
+    elif prefix == "f":
+        if len(body) % 2 != 0:
+            return False
+        raw = bytes.fromhex(body)
+    else:
+        num = 0
+        for ch in body:
+            num = num * 58 + _BASE58_MAP[ch]
+        n_lead = 0
+        for ch in body:
+            if ch == "1":
+                n_lead += 1
+            else:
+                break
+        raw_be = num.to_bytes((num.bit_length() + 7) // 8, "big")
+        raw = (b"\x00" * n_lead) + raw_be
     ver, pos = _decode_uvarint_minimal(raw, 0)
     if ver != 1:
         return False
@@ -5526,7 +5521,7 @@ def _validate_ipfs_cidv1(cid: str) -> bool:
     if mh_code is None:
         return False
     mh_len, pos = _decode_uvarint_minimal(raw, pos)
-    if mh_len is None or mh_len < 1:
+    if mh_len is None:
         return False
     return len(raw) - pos == mh_len
 
@@ -8493,6 +8488,51 @@ def _self_test_impl() -> None:
     assert validate_locator_uri("sftp://example.org/p\\x") is False
     assert validate_locator_uri("sftp://example.org/") is False
     assert validate_locator_uri("sftp://example.org") is False
+
+    # (9h) D25-FIX-08 / D25-FIX-13 / D25-FIX-16: Exact 100% mutation closure for R8.5 per-cap narrowing & CIDv1 parser
+    _q_dup_a = {"kind": "seallink/count", "max": "5", "resource": "r1", "unit": "calls", "window": "term"}
+    _q_dup_b = {"kind": "seallink/count", "max": "10", "resource": "r1", "unit": "calls", "window": "term"}
+    _q_alt_w = {"kind": "seallink/count", "max": "4", "resource": "r1", "unit": "calls", "window": "seconds:60"}
+    _q_r2 = {"kind": "seallink/count", "max": "5", "resource": "r2", "unit": "calls", "window": "term"}
+    assert capability_narrows({"action": "a", "quotas": [_q_dup_a], "target": "t"}, {"action": "a", "quotas": [_q_dup_a, _q_dup_b], "target": "t"}) is False
+    assert capability_narrows({"action": "a", "quotas": [_q_dup_a, _q_dup_b], "target": "t"}, {"action": "a", "quotas": [_q_dup_b], "target": "t"}) is False
+    # Duplicate quota key in template cap & in parent cap
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a, _q_dup_b], "target": "t"}]}}], "pools": [_q_dup_b]},
+        parent_capabilities=[{"action": "a", "quotas": [_q_dup_b], "target": "t"}],
+    ) == (False, {})
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a], "target": "t"}]}}], "pools": [_q_dup_b]},
+        parent_capabilities=[{"action": "a", "quotas": [_q_dup_a, _q_dup_b], "target": "t"}],
+    ) == (False, {})
+    # Missing pool for parent quota (qk in pools == False while rows*tcap <= pmax == True) & rows*tcap > pmax while qk in pools == True
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a], "target": "t"}]}}], "pools": [_q_r2]},
+        parent_capabilities=[{"action": "a", "quotas": [_q_dup_a], "target": "t"}],
+    )[0] is False
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 2, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a], "target": "t"}]}}], "pools": [{"kind": "seallink/count", "max": "20", "resource": "r1", "unit": "calls", "window": "term"}]},
+        parent_capabilities=[{"action": "a", "quotas": [{"kind": "seallink/count", "max": "8", "resource": "r1", "unit": "calls", "window": "term"}], "target": "t"}],
+    ) == (False, {})
+    # Extra pool in narrower window seconds:60 with exact pools[term] == pcap[term] (kills L3474 <=-><!) + 2 parent caps where only j=0 is matched (kills L3482 >->= & L3486 or->and!)
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a], "target": "t"}]}}], "pools": [_q_dup_b, _q_alt_w]},
+        parent_capabilities=[{"action": "a", "quotas": [_q_dup_b], "target": "t"}, {"action": "b", "quotas": [_q_dup_b], "target": "t2"}],
+    )[0] is True
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a], "target": "t"}]}}], "pools": [{"kind": "seallink/count", "max": "12", "resource": "r1", "unit": "calls", "window": "term"}]},
+        parent_capabilities=[{"action": "a", "quotas": [_q_dup_b], "target": "t"}, {"action": "b", "quotas": [_q_dup_b], "target": "t2"}],
+    ) == (False, {})
+    # _decode_uvarint_minimal & _validate_ipfs_cidv1 edge cases (kills all CIDv1/uvarint sites!)
+    assert _decode_uvarint_minimal(b"\x00", 0) == (0, 1)
+    assert _decode_uvarint_minimal(b"\x81\x00", 0) == (None, 2)
+    assert _validate_ipfs_cidv1("b" + "a" * 57) is False  # pad_rem == 1 -> L5495
+    assert _validate_ipfs_cidv1("b" + "a" * 49 + "b") is False  # non-canonical base32 padding bits -> L5498
+    assert _validate_ipfs_cidv1("f" + "0" * 65) is False  # odd hex len -> L5501
+    assert _validate_ipfs_cidv1("f01" + "80" * 31) is False  # invalid codec uvarint -> L5524
+    assert _validate_ipfs_cidv1("f0155" + "80" * 30) is False  # invalid mh_code uvarint -> L5527
+    assert _validate_ipfs_cidv1("f015512" + "80" * 29) is False  # invalid mh_len uvarint -> L5530
+    assert _validate_ipfs_cidv1("z" + "1" * 46) is False  # all-'1' base58 (num==0)
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 

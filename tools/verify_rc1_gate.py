@@ -153,12 +153,14 @@ PINNED_NORMATIVE_FILES: tuple[str, ...] = (
     "vectors/RUNNERS.md",
 )
 
-# Exact pinned 9-file conformance vector corpus (CONFORMANCE.md §4.1).
+# Exact pinned 11-file conformance vector corpus (CONFORMANCE.md §4.1, D25-FIX-15 S=3 sharding).
 PINNED_VECTOR_SUITES: tuple[str, ...] = (
     "constraints-and-schemas.json",
     "ledger-scripts-and-opreturn.json",
     "refusal-coverage-matrix.json",
-    "security-conformance.json",
+    "security-conformance-01-wire-identity-origin.json",
+    "security-conformance-02-logs-contracts-spv.json",
+    "security-conformance-03-grants-sessions-modules.json",
     "trace-01-mail-offline-revoke.json",
     "trace-02-guardian-succession-assent.json",
     "trace-03-delegation-pool-single-use.json",
@@ -465,7 +467,7 @@ def compute_vectors_digests(root: Path) -> tuple[str, dict[str, str]]:
     exp_names = list(PINNED_VECTOR_SUITES)
     if found_names != exp_names:
         raise RuntimeError(
-            f"vectors/*.json set mismatch vs exact pinned 9 suites: "
+            f"vectors/*.json set mismatch vs exact pinned 11 suites: "
             f"missing={sorted(set(exp_names) - set(found_names))}, "
             f"extra={sorted(set(found_names) - set(exp_names))}"
         )
@@ -1892,7 +1894,7 @@ def run_self_test() -> int:
     # 4. Pinned corpus count & live-repo existence check
     assert len(PINNED_NORMATIVE_FILES) == 41 and len(set(PINNED_NORMATIVE_FILES)) == 41
     assert list(PINNED_NORMATIVE_FILES) == sorted(PINNED_NORMATIVE_FILES)
-    assert len(PINNED_VECTOR_SUITES) == 9 and list(PINNED_VECTOR_SUITES) == sorted(PINNED_VECTOR_SUITES)
+    assert len(PINNED_VECTOR_SUITES) == 11 and list(PINNED_VECTOR_SUITES) == sorted(PINNED_VECTOR_SUITES)
     if (ROOT / "CONFORMANCE.md").is_file():
         assert _collect_normative_files(ROOT) == list(PINNED_NORMATIVE_FILES)
         _, vmap = compute_vectors_digests(ROOT)
@@ -1902,7 +1904,7 @@ def run_self_test() -> int:
         "verify_rc1_gate --self-test PASS "
         "(stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, "
         "BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, "
-        "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, 41/9 pinned)"
+        "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, 41/11 pinned)"
     )
     return 0
 

@@ -1757,6 +1757,68 @@
       "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
       "rp_id": "auth.example.org",
       "sig_hex": "ef54f2bf9491d68086370802521de7ed726f194e5ec9bff005103d60038982d7d01beab3b9a389e12f7d135bd93db9152ba4fadc88dc362935a5fe30852a800c"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000001",
+      "client_data_hex": "7b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f6c6f63616c686f7374227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_hosts": [
+        "localhost"
+      ],
+      "expected_valid": true,
+      "id": "d25-localhost-https-admit",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "localhost",
+      "sig_hex": "0806fc85dd6e824f8210b5bb92198d00b767fe3e295571974eea45462071d908e97ae3eaeb9fc3157f9df7973b2ad4faef55debb76c34477f2a711a238c8e902"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000001",
+      "client_data_hex": "7b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f6c6f63616c686f73743a38343433227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_hosts": [
+        "localhost:8443"
+      ],
+      "expected_valid": true,
+      "id": "d25-localhost-https-8443-admit",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "localhost",
+      "sig_hex": "ce536c4af56f308a46bb301e530a42cf3ddc21ff2d9a3a13d52e7263721c762744d8df221a7a4b6635467519d0af5912829a128b57f480eee5660ef8bea0ca0e"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "allow_localhost_fido2": true,
+      "authenticator_data_hex": "49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000001",
+      "client_data_hex": "7b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a22687474703a2f2f6c6f63616c686f73743a38303830227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_hosts": [
+        "http://localhost:8080"
+      ],
+      "expected_valid": true,
+      "id": "d25-localhost-http-dev-flag-admit",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "localhost",
+      "sig_hex": "2ef6b5c8bb9787501f2338ce2b9b22d6d481ccc1fc14a92c6369e855b5f763ba4b7f2183d0e32b5d8baf0c7ca858bf1fc9b26530ddcd5031c37c3154bbfa1d0f"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "allow_localhost_fido2": false,
+      "authenticator_data_hex": "49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000001",
+      "client_data_hex": "7b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a22687474703a2f2f6c6f63616c686f73743a38303830227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_hosts": [
+        "http://localhost:8080"
+      ],
+      "expected_valid": false,
+      "id": "d25-localhost-http-dev-flag-off-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "localhost",
+      "sig_hex": "2ef6b5c8bb9787501f2338ce2b9b22d6d481ccc1fc14a92c6369e855b5f763ba4b7f2183d0e32b5d8baf0c7ca858bf1fc9b26530ddcd5031c37c3154bbfa1d0f"
     }
   ],
   "jcs_html_escaping_goldens": [
@@ -3729,5 +3791,5 @@
     ],
     "rule": "SL-WIRE-011"
   },
-  "version": "1.0.0-draft.24"
+  "version": "1.0.0-draft.25"
 }

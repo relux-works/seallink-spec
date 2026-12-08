@@ -2543,12 +2543,12 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     assert restarted_j.check_continuity() is None
     assert restarted_j.commitment == journal.commitment and restarted_j.quotas_used == journal.quotas_used
     assert restarted_j.quota_watermarks == journal.quota_watermarks
-    # H-8: truncated rollback relative to witness_pos MUST refuse JOURNAL_LOST!
+    # H-8 / D25-FIX-07 (SPEC-06:169): truncated rollback relative to witness_pos MUST refuse JOURNAL_FENCED!
     rollback_j = sv.FencedJournal.replay_persisted_entries(
         journal.journal_id, persisted_entries[:-1], chain_scope=("regtest", cl.genesis_hash), receipt_store=persisted_store,
         witness_pos=journal.witness_pos, witness_commitment=journal.witness_commitment,
     )
-    assert rollback_j.check_continuity() == "JOURNAL_LOST", f"Expected JOURNAL_LOST on rollback, got {rollback_j.check_continuity()}"
+    assert rollback_j.check_continuity() == "JOURNAL_FENCED", f"Expected JOURNAL_FENCED on rollback, got {rollback_j.check_continuity()}"
     # Check distinct row_ordinal accounts preserved!
     r1_scopes = [v_u for (sc, _q, _b), v_u in restarted_j.quotas_used.items() if sc == f"row:{parent_gid}:1"]
     r2_scopes = [v_u for (sc, _q, _b), v_u in restarted_j.quotas_used.items() if sc == f"row:{parent_gid}:2"]

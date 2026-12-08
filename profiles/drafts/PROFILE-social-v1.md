@@ -1,6 +1,6 @@
 # PROFILE-social-v1: SealLink Social (`SLSC`), Sovereign Profiles, Nostr Relays as Organizations, and L1 Anchoring
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.24`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.25`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate for a post-v1.0 Standard Profile SLIP + companion Nostr NIPs (`NIP-XX`, `NIP-YY`).
 - **Reserved Sibling `OP_RETURN` Prefix:** `SLSC` (`534c5343`, officially reserved in `registry/opreturn-actions.json` & ignored by `SLNK` Core verifiers per `SPEC-02 §5.2`, using versioned typed framing `SLSC <ver:1B=0x01> <kind:1B> <payload>` so sub-profiles never collide)
 - **Core Primitives Used:** `SPEC-03` (`seallink-card/1` avatars & links, unified `seallink-set-head/1` depth-20 `sets.certs` salted `profile-section` & `identity-link`, depth-34 `sets.members` `MemberEntryProof`, strictly zero-authority top-level `nostr` field), `SPEC-05` (`seallink-credential/1` `log_tracked` with `LOG_COMPROMISED` / `LOG_ENTRY_REVOKED`, `seallink-release/1`).
