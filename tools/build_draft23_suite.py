@@ -869,7 +869,7 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     cb_brk_txid = sl.parse_raw_tx(bytes.fromhex(pr_cb_brk["tx_hex"]))["txid"]
     cb_reg = {"txid": cb_fu_txid, "vout": 0}
     cur_cb_true = {
-        "custody_broken": True, "entries_seen": 2, "h_seg": 2, "height": 2, "last_tx_index": 1, "name": "id/d23-cb",
+        "custody_broken": True, "entries_seen": 2, "h_seg": 2, "height": 2, "last_block_hash": pr_cb_brk["block_hash"], "last_tx_index": 1, "name": "id/d23-cb",
         "owner_policy": pol_t2_b, "registration": cb_reg, "registration_height": 1,
         "tip_value_validated": False, "txid": cb_brk_txid, "vout": 0, "writer_verified": False,
     }

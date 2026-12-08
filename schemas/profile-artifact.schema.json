@@ -130,8 +130,8 @@
     "NameHistoryCursor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "registration", "height", "txid", "vout", "owner_policy", "registration_height", "h_seg", "last_tx_index", "entries_seen", "writer_verified", "tip_value_validated", "custody_broken"],
-      "description": "Verifier-carried Tier-2 SPV pagination cursor binding the exact name, registration outpoint, latest verified name outpoint, active owner_policy, OP_NAME_FIRSTUPDATE registration_height, current custody-segment start height h_seg, latest update block tx_index (last_tx_index), cumulative entries_seen (<= 16384), latest writer_verified authorship state, verifier-computed tip_value_validated terminal name-value validity flag, and monotonic custody_broken continuity flag (D20-DEC-5, D20-DEC-9, D21-DEC-4, D23-FIX-07a, D24-FIX-10).",
+      "required": ["name", "registration", "height", "txid", "vout", "owner_policy", "registration_height", "h_seg", "last_block_hash", "last_tx_index", "entries_seen", "writer_verified", "tip_value_validated", "custody_broken"],
+      "description": "Verifier-carried Tier-2 SPV pagination cursor binding the exact name, registration outpoint, latest verified name outpoint, active owner_policy, OP_NAME_FIRSTUPDATE registration_height, current custody-segment start height h_seg, latest update block hash (last_block_hash) and block tx_index (last_tx_index), cumulative entries_seen (<= 16384), latest writer_verified authorship state, verifier-computed tip_value_validated terminal name-value validity flag, monotonic custody_broken continuity flag, and optional verifier-carried at_height_snapshot for multi-page historical at_height queries (D20-DEC-5, D20-DEC-9, D21-DEC-4, D23-FIX-07a, D24-FIX-10, D25-FIX-12).",
       "properties": {
         "name": { "$ref": "common.schema.json#/$defs/NameStr" },
         "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
@@ -144,6 +144,10 @@
           "$ref": "common.schema.json#/$defs/Uint53",
           "description": "Current custody-segment start height (initialized to registration_height; updated to block_height on each custody break). Post-break 0x0b frames with h_c < h_seg are strictly inert (D24-FIX-10)."
         },
+        "last_block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64",
+          "description": "Block hash of `height` containing the latest verified name update; same-height continuation pages MUST enforce updates[0].block_hash == expected_cursor.last_block_hash (D25-FIX-12)."
+        },
         "last_tx_index": {
           "$ref": "common.schema.json#/$defs/PositiveUint53",
           "description": "tx_index (>= 1) within block `height` of the latest verified name update; continuation pages starting at the same block `height` MUST enforce strictly ascending `tx_index > last_tx_index` (D24-FIX-10)."
@@ -151,7 +155,21 @@
         "entries_seen": { "type": "integer", "minimum": 1, "maximum": 16384 },
         "writer_verified": { "type": "boolean" },
         "tip_value_validated": { "type": "boolean" },
-        "custody_broken": { "type": "boolean" }
+        "custody_broken": { "type": "boolean" },
+        "at_height_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["at_height", "height", "owner_policy", "writer_verified", "tip_value_validated", "custody_broken"],
+          "description": "Optional verifier-carried historical snapshot captured at the latest update <= at_height when paginating past at_height in multi-page Tier-2 historical queries (D25-FIX-12).",
+          "properties": {
+            "at_height": { "$ref": "common.schema.json#/$defs/Uint53" },
+            "height": { "$ref": "common.schema.json#/$defs/Uint53" },
+            "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
+            "writer_verified": { "type": "boolean" },
+            "tip_value_validated": { "type": "boolean" },
+            "custody_broken": { "type": "boolean" }
+          }
+        }
       }
     },
     "Tier2NameHistoryPage": {

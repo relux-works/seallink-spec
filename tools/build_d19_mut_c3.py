@@ -573,6 +573,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "op": "NAME_UPDATE",
             "output_script_hex": leo_u127[-1]["output_script_hex"],
             "owner_policy": {"kind": "unsupported_script"},
+            "prev_input": {"txid": leo_u127[-1]["txid"], "vout": 0, "witness_policy": init_pol_127, "sighash_bytes": [1]},
             "txid": _h32("em127-unsup"),
             "vout": 0,
         }
@@ -747,14 +748,15 @@ def add_cases(add: Callable[..., None]) -> None:
         "B_2 update at exact uh == invariant_from_h (h_offer) with mismatched SPK MUST be caught by uh >= invariant_from_h and reject 0x13.",
     )
 
-    # 3.3 #5 (L5037 if idx > 0 -> >=): u[0](unknown_unspent_spk) -> u[1](b2_pol, no prev_input -> script_unsupported) -> u[2]=T_offer(b2_pol)
-    # D22-FIX-17: Make u[0] output_script_hex, unknown_unspent_spk, and self-funded NAME_NEW share the exact same spk_u5_0!
+    # 3.3 #5 (D25-FIX-11 / B08): Coherent legacy P2PKH (unsupported_script) FIRSTUPDATE -> u[1](b2_pol, valid prev_input) -> u[2]=T_offer(b2_pol):
+    # B_2 invariant deterministically rejects pre-offer unsupported_script custody break as invalid (staying on B_1) instead of incomplete!
     rb_5 = bd11._build_autonomous_origin_rebind_fixture("mc3-b2inv5", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700)
     b2_reg5 = rb_5["_b2"]["registration"]
     t_off5 = rb_5["_t_offer_txid"]
     u_mid5 = _h32("b2inv5-mid")
     pol_u5_0 = {"kind": "key", "pk": _kp("b2inv5-u0")["comp"]}
-    spk_u5_0 = _spk_hex(pol_u5_0)
+    spk_u5_0 = "76a914" + sl.hash160(bytes.fromhex(pol_u5_0["pk"])).hex() + "88ac"
+    pol_u5_unsup = {"kind": "unsupported_script", "spk_hex": spk_u5_0}
     nn_u5_tx = _h32("b2inv5-nn")
     b2_u5_0_scr = sl.encode_name_output("NAME_FIRSTUPDATE", bytes.fromhex(spk_u5_0), name=b"id/alice-v2", rand=b"\x07" * 20, value=b"{}").hex()
     rb_5["chain"]["txs"][nn_u5_tx] = {
@@ -763,28 +765,30 @@ def add_cases(add: Callable[..., None]) -> None:
     }
     rb_5["chain"]["txs"][b2_reg5["txid"]] = {
         "confirmed_height": 749400,
-        "inputs": [rm.make_policy_input(nn_u5_tx, 0, pol_u5_0)],
+        "inputs": [{"prev_txid": nn_u5_tx, "prev_vout": 0, "script_sig_hex": "00", "witness": []}],
         "outputs": {"0": {"script_pubkey_hex": b2_u5_0_scr, "spent_by_txid": u_mid5, "value_sat": 1000000}},
         "version": 0x7100,
     }
     u_mid5_scr = sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(rb_5["_b2_pol"])), name=b"id/alice-v2", value=b"{}").hex()
     rb_5["chain"]["txs"][u_mid5] = {
         "confirmed_height": 749420,
-        "inputs": [{**rm.make_policy_input(b2_reg5["txid"], 0, pol_u5_0), "prevout_script_pubkey_hex": b2_u5_0_scr}],
+        "inputs": [{"prev_txid": b2_reg5["txid"], "prev_vout": 0, "prevout_script_pubkey_hex": b2_u5_0_scr, "script_sig_hex": "00", "witness": []}],
         "outputs": {"0": {"script_pubkey_hex": u_mid5_scr, "spent_by_txid": t_off5, "value_sat": 1000000}},
         "version": 0x7100,
     }
     rb_5["chain"]["txs"][t_off5]["inputs"] = [{**rm.make_policy_input(u_mid5, 0, rb_5["_b2_pol"]), "prevout_script_pubkey_hex": u_mid5_scr}]
     b2_u5 = [
         {
-            "confirmed_height": 749400, "firstupdate_self_funded": True, "op": "NAME_FIRSTUPDATE",
+            "confirmed_height": 749400, "firstupdate_self_funded": False, "op": "NAME_FIRSTUPDATE",
             "output_script_hex": b2_u5_0_scr,
-            "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": spk_u5_0}, "txid": b2_reg5["txid"], "vout": 0,
+            "owner_policy": pol_u5_unsup, "txid": b2_reg5["txid"], "vout": 0,
         },
         {
             "confirmed_height": 749420, "op": "NAME_UPDATE",
             "output_script_hex": u_mid5_scr,
-            "owner_policy": rb_5["_b2_pol"], "txid": u_mid5, "vout": 0,
+            "owner_policy": rb_5["_b2_pol"],
+            "prev_input": {"sighash_bytes": [0x01], "txid": b2_reg5["txid"], "vout": 0, "witness_policy": pol_u5_unsup},
+            "txid": u_mid5, "vout": 0,
         },
         _name_upd("id/alice-v2", rb_5["_b2_pol"], {}, txid=t_off5, height=749450, prev_txid=u_mid5, prev_pol=rb_5["_b2_pol"], version=0x7100),
     ]
@@ -796,7 +800,7 @@ def add_cases(add: Callable[..., None]) -> None:
         {"chain": rb_5["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_5["origin_bundle"], "trusted_origin_issuer_pins": rb_5["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "B_2 invariant skips idx==0 authorship (L5037) and deterministically rejects idx==1 script_unsupported as invalid (staying on B_1) instead of incomplete.",
+        "Coherent pre-offer legacy P2PKH (unsupported_script) FIRSTUPDATE on B_2 with valid prev_input deterministically rejects 0x13 as invalid (staying on B_1) instead of incomplete.",
     )
 
     # 3.4 #35 (L5040 or->and): Pre-offer broken-custody transfer on B_2 (status=ok, custody_broken=True) rejects 0x13!

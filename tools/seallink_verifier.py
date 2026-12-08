@@ -3092,14 +3092,14 @@ class Tier1Verifier:
     # ------------------------------------------------------------------
 
     def _owner_authorship_status(self, upd: dict[str, Any], prev_upd: dict[str, Any]) -> str:
-        """Return 'yes' | 'no' | 'unavailable' for SL-LDGR-007 SIGHASH_ALL owner authorship (D17-B15: never silently drop unknown_unspent_spk!)."""
+        """Return 'yes' | 'no' | 'unavailable' for SL-LDGR-007 SIGHASH_ALL owner authorship (D17-B15, D25-FIX-11 B08)."""
         if upd.get("op") != "NAME_UPDATE":
             return "no"
         pinp = upd.get("prev_input")
         if not isinstance(pinp, dict):
-            return "no"
+            return "unavailable"
         if pinp.get("txid") != prev_upd.get("txid") or pinp.get("vout") != prev_upd.get("vout"):
-            return "no"
+            return "unavailable"
         wit_pol = pinp.get("witness_policy")
         prev_pol = prev_upd.get("owner_policy")
         if (isinstance(wit_pol, dict) and wit_pol.get("kind") == "unknown_unspent_spk") or (
@@ -3136,6 +3136,23 @@ class Tier1Verifier:
         4. Custody continuity breaks ONLY at a non-owner-authored change of owner_policy (custody_broken == True).
         """
         u = updates[idx]
+        # D25-FIX-11 (B08): Missing or mismatched prev_input on OP_NAME_UPDATE MUST fail closed 'unavailable'
+        # strictly BEFORE any owner_policy / custody classification!
+        if idx > 0 and u.get("op") == "NAME_UPDATE":
+            pinp_chk = u.get("prev_input")
+            prev_chk = updates[idx - 1]
+            if (
+                not isinstance(pinp_chk, dict)
+                or pinp_chk.get("txid") != prev_chk.get("txid")
+                or pinp_chk.get("vout") != prev_chk.get("vout")
+            ):
+                return {
+                    "status": "unavailable",
+                    "owner_authored": False,
+                    "prev_owner_sighash_all": False,
+                    "same_owner": False,
+                    "custody_broken": False,
+                }
         u_pol = u.get("owner_policy")
         u_is_unknown_spk = isinstance(u_pol, dict) and u_pol.get("kind") == "unknown_unspent_spk"
         if u_is_unknown_spk:
@@ -3431,6 +3448,16 @@ class Tier1Verifier:
                 if u.get("confirmed_height") is not None and self._tx_confirmed_height(u, chain) is None:
                     return None, "NAME_HISTORY_UNAVAILABLE"
         else:
+            # D25-FIX-11 (FORK #3 (iii) / H05 / F-09A & F-09C):
+            # Count strictly confirmed updates with confirmed_height <= at_height against max_history_steps,
+            # and stop scanning immediately at any post-at_height custody break (including unsupported_script/P2PKH theft)!
+            upds_le_at = sum(
+                1
+                for u_le in updates
+                if u_le.get("confirmed_height") is not None and int(u_le["confirmed_height"]) <= at_height
+            )
+            if require_history and upds_le_at > self.max_history_steps:
+                return None, "NAME_HISTORY_UNAVAILABLE"
             scan_cap = min(len(updates), self.max_history_steps)
             for idx in range(scan_cap):
                 uh = updates[idx].get("confirmed_height")
@@ -3452,13 +3479,13 @@ class Tier1Verifier:
                     return None, "NAME_HISTORY_UNAVAILABLE"
                 if idx > target_idx and uh_i is not None:
                     cls_brk = self._classify_name_update_authorship(updates, idx)
-                    if cls_brk["status"] == "ok" and cls_brk.get("custody_broken"):
+                    if cls_brk["status"] in ("ok", "script_unsupported") and cls_brk.get("custody_broken"):
                         if not trunc_r or feh_r is None or (isinstance(feh_r, int) and not isinstance(feh_r, bool) and feh_r >= int(uh_i)):
                             stopped_at_h_seg = int(uh_i)
                             updates = updates[: idx + 1]
                             break
             if stopped_at_h_seg is None:
-                if require_history and (trunc_r or len(updates) > self.max_history_steps):
+                if require_history and trunc_r:
                     return None, "NAME_HISTORY_UNAVAILABLE"
                 for u_rest in updates[scan_cap:]:
                     if u_rest.get("confirmed_height") is not None and self._tx_confirmed_height(u_rest, chain) is None:
@@ -3689,18 +3716,22 @@ class Tier1Verifier:
                 if cls_u["status"] != "ok":
                     if idx_u == target_upd_idx:
                         return None, "CHAIN_SCRIPT_UNSUPPORTED"
-                    if has_baseline and uh > recent_block_height:
-                        owner_changed = True
-                    else:
+                    if uh <= recent_block_height:
                         baseline_owner_spk = None
+                        has_baseline = True
+                    else:
+                        owner_changed = True
                     continue
                 cur_ospk = cls_u.get("owner_spk", b"")
-                # D19-DEC-3A: non-owner-authored updates carry inert values, while policy change still triggers owner_changed!
+                # D19-DEC-3A & D25-FIX-11 (H06 / F-10): Non-owner-authored updates <= recent_block_height establish
+                # the baseline owner_spk (latching has_baseline = True so post-recent_block K1->K2->K1 and None->G1
+                # rotations NEVER overwrite the baseline!); if no update existed <= recent_block_height, fail closed!
                 if not cls_u["owner_authored"]:
-                    if has_baseline and uh > recent_block_height and cur_ospk != baseline_owner_spk:
-                        owner_changed = True
-                    elif uh <= recent_block_height or not has_baseline:
+                    if uh <= recent_block_height:
                         baseline_owner_spk = cur_ospk
+                        has_baseline = True
+                    elif not has_baseline or cur_ospk != baseline_owner_spk:
+                        owner_changed = True
                     continue
                 # D20-DEC-5: Superseded historical updates enforce <= 520B JCS only; target update enforces full schema + disjointness!
                 if idx_u == target_upd_idx:
@@ -3711,12 +3742,12 @@ class Tier1Verifier:
                     return None, verr
                 assert vobj is not None
                 cur_entry = vobj.get("link", {}).get(role) if isinstance(vobj.get("link"), dict) else None
-                if uh <= recent_block_height or not has_baseline:
+                if uh <= recent_block_height:
                     baseline_entry = cur_entry
                     baseline_owner_spk = cur_ospk
                     has_baseline = True
                 else:
-                    if cur_ospk != baseline_owner_spk:
+                    if not has_baseline or cur_ospk != baseline_owner_spk:
                         owner_changed = True
                     elif _role_entry_canonical_hash(cur_entry) != _role_entry_canonical_hash(baseline_entry):
                         role_changed = True
@@ -3849,15 +3880,17 @@ class Tier1Verifier:
                 continue
             cls_u = self._classify_name_update_authorship(updates, idx_u)
             if not cls_u["owner_authored"]:
+                if int(uh) <= recent_block_height:
+                    has_baseline = True
                 continue
             vobj, _ = self._parse_update_value_jcs_only(u, target_name)
             if vobj is None:
                 return None
             cur_entry = vobj.get("link", {}).get(role) if isinstance(vobj.get("link"), dict) else None
-            if int(uh) <= recent_block_height or not has_baseline:
+            if int(uh) <= recent_block_height:
                 baseline_entry = cur_entry
                 has_baseline = True
-            elif _role_entry_canonical_hash(cur_entry) != _role_entry_canonical_hash(baseline_entry):
+            elif not has_baseline or _role_entry_canonical_hash(cur_entry) != _role_entry_canonical_hash(baseline_entry):
                 return int(uh)
         return chain.tip_height + 1
 
@@ -3948,15 +3981,17 @@ class Tier1Verifier:
         self,
         rec: dict[str, Any] | None,
         chain: ChainView,
+        *,
+        at_height: int | None = None,
     ) -> tuple[list[dict[str, Any]], str | None]:
-        """Scan confirmed owner-authored 0x0b frames directly from updates[] independent of NAME_EXPIRED or non-owner values (D20-FIX-11)."""
+        """Scan confirmed owner-authored 0x0b frames directly from updates[] independent of NAME_EXPIRED or non-owner values, mirroring stop-at-h_seg for historical at_height (D20-FIX-11, D25-FIX-11 / F-09B)."""
         if not isinstance(rec, dict):
             return [], None
-        if rec.get("history_truncated", False):
-            return [], "NAME_HISTORY_UNAVAILABLE"
+        trunc_r = bool(rec.get("history_truncated", False))
+        feh_r = rec.get("first_error_height")
         updates = rec.get("updates")
         if not isinstance(updates, list) or not updates:
-            return [], None
+            return ([], "NAME_HISTORY_UNAVAILABLE") if trunc_r else ([], None)
         reg = rec.get("registration")
         if (
             not isinstance(reg, dict)
@@ -3965,19 +4000,21 @@ class Tier1Verifier:
             or updates[0].get("vout") != reg.get("vout")
         ):
             return [], "NAME_HISTORY_UNAVAILABLE"
-        for idx in range(1, len(updates)):
-            pinp = updates[idx].get("prev_input")
-            if not isinstance(pinp, dict) or pinp.get("txid") != updates[idx - 1].get("txid") or pinp.get("vout") != updates[idx - 1].get("vout"):
-                return [], "NAME_HISTORY_UNAVAILABLE"
-        for u in updates:
-            if u.get("confirmed_height") is not None and self._tx_confirmed_height(u, chain) is None:
-                return [], "NAME_HISTORY_UNAVAILABLE"
         reg_h = int(updates[0]["confirmed_height"]) if updates[0].get("confirmed_height") is not None else 0
         h_seg = reg_h
         had_custody_break = False
+        stopped_at_h_seg: int | None = None
         breaks: list[dict[str, Any]] = []
-        for idx, u in enumerate(updates):
+        scan_cap = min(len(updates), self.max_history_steps) if at_height is not None else len(updates)
+        for idx in range(scan_cap):
+            u = updates[idx]
+            if idx >= 1:
+                pinp_l = u.get("prev_input")
+                if not isinstance(pinp_l, dict) or pinp_l.get("txid") != updates[idx - 1].get("txid") or pinp_l.get("vout") != updates[idx - 1].get("vout"):
+                    return [], "NAME_HISTORY_UNAVAILABLE"
             uh_conf = u.get("confirmed_height")
+            if uh_conf is not None and self._tx_confirmed_height(u, chain) is None:
+                return [], "NAME_HISTORY_UNAVAILABLE"
             if uh_conf is None:
                 continue
             cls_u = self._classify_name_update_authorship(updates, idx)
@@ -3986,9 +4023,15 @@ class Tier1Verifier:
                 if slnk_u is not None or bad_u:
                     return [], "NAME_HISTORY_UNAVAILABLE"
                 continue
-            if cls_u.get("custody_broken"):
+            if cls_u["status"] in ("ok", "script_unsupported") and cls_u.get("custody_broken"):
                 h_seg = int(uh_conf)
                 had_custody_break = True
+                # D25-FIX-11 (F-09B): Mirror stop-at-h_seg inside _scan_confirmed_0x0b_breaks so post-theft
+                # truncation or >16,384 update spam can never brick pre-theft log/credential 0x0b checks!
+                if at_height is not None and h_seg > at_height:
+                    if not trunc_r or feh_r is None or (isinstance(feh_r, int) and not isinstance(feh_r, bool) and feh_r >= h_seg):
+                        stopped_at_h_seg = h_seg
+                        break
             if not cls_u["owner_authored"]:
                 continue
             slnk_b, frame_bad = self._extract_slnk_bytes_strict(u)
@@ -4017,6 +4060,17 @@ class Tier1Verifier:
             if had_custody_break:
                 brk_ent["post_break_h_seg"] = h_seg
             breaks.append(brk_ent)
+        if stopped_at_h_seg is None:
+            if trunc_r:
+                return [], "NAME_HISTORY_UNAVAILABLE"
+            if at_height is not None:
+                for idx_r in range(scan_cap, len(updates)):
+                    u_r = updates[idx_r]
+                    pinp_r = u_r.get("prev_input")
+                    if not isinstance(pinp_r, dict) or pinp_r.get("txid") != updates[idx_r - 1].get("txid") or pinp_r.get("vout") != updates[idx_r - 1].get("vout"):
+                        return [], "NAME_HISTORY_UNAVAILABLE"
+                    if u_r.get("confirmed_height") is not None and self._tx_confirmed_height(u_r, chain) is None:
+                        return [], "NAME_HISTORY_UNAVAILABLE"
         return breaks, None
 
     def _log_seal_freeze_cutoff(
@@ -5825,19 +5879,28 @@ class Tier1Verifier:
             return True
         return False
 
-    def _binding_history_ok_until(self, nrec: dict[str, Any] | None, cutoff_h: int) -> bool:
-        """Return True iff name registration history is untruncated and within max_history_steps through `cutoff_h` (P0-4, D24-FIX-09 F-18)."""
+    def _binding_history_over_cap(self, nrec: dict[str, Any] | None, cutoff_h: int) -> bool:
+        """Return True iff confirmed updates with confirmed_height <= cutoff_h exceed max_history_steps (D25-FIX-10 / FORK #3)."""
         if not isinstance(nrec, dict):
             return False
         upds = nrec.get("updates")
-        if isinstance(upds, list):
-            upds_le = sum(
+        if not isinstance(upds, list):
+            return False
+        return (
+            sum(
                 1
                 for u in upds
                 if isinstance(u, dict) and u.get("confirmed_height") is not None and int(u["confirmed_height"]) <= cutoff_h
             )
-            if upds_le > self.max_history_steps:
-                return False
+            > self.max_history_steps
+        )
+
+    def _binding_history_ok_until(self, nrec: dict[str, Any] | None, cutoff_h: int, *, check_cap: bool = True) -> bool:
+        """Return True iff name registration history is untruncated (and within max_history_steps when check_cap=True) through `cutoff_h` (P0-4, D24-FIX-09 F-18, D25-FIX-10 FORK #3)."""
+        if not isinstance(nrec, dict):
+            return False
+        if check_cap and self._binding_history_over_cap(nrec, cutoff_h):
+            return False
         return (
             not nrec.get("history_truncated", False)
             or (
@@ -5863,8 +5926,11 @@ class Tier1Verifier:
         b2_nrec = chain.get_name_for_registration(b2_name, b2_reg, historical=True)
         if b2_nrec is None:
             return "invalid"
-        if not self._binding_history_ok_until(b2_nrec, check_until_h):
+        # D25-FIX-10 (FORK #3 (i) / B09): Over-cap non-truncated b2_reg renders 0x13 inert / aborted_b2_invalid (NEVER incomplete)!
+        if not self._binding_history_ok_until(b2_nrec, check_until_h, check_cap=False):
             return "incomplete"
+        if self._binding_history_over_cap(b2_nrec, check_until_h):
+            return "invalid"
         raw_updates = b2_nrec.get("updates", [])
         updates = [u for u in raw_updates if u.get("confirmed_height") is not None and int(u["confirmed_height"]) <= check_until_h]
         if not self._name_updates_active_chain_ok(updates, chain):
@@ -5886,11 +5952,10 @@ class Tier1Verifier:
                 if u_spk_b is None or u_spk_b.hex() != b2_spk_hex:
                     return "invalid"
             cls_u = self._classify_name_update_authorship(updates, idx)
-            if idx > 0:
-                if cls_u["status"] == "unavailable":
-                    return "incomplete"
-                if cls_u["status"] != "ok" or cls_u["custody_broken"]:
-                    return "invalid"
+            if cls_u["status"] == "unavailable":
+                return "incomplete"
+            if cls_u["status"] != "ok" or cls_u["custody_broken"]:
+                return "invalid"
             try:
                 parsed_u = sl.parse_name_output_raw(bytes.fromhex(u["output_script_hex"]))
             except (ValueError, KeyError, TypeError):
@@ -5963,6 +6028,12 @@ class Tier1Verifier:
                     if link_u["origin"] != origin_id:
                         return False, None
                     if not activated:
+                        # D25-FIX-10 (M03a / F-18a): Enforce full schema/disjointness/SSRF validation uniformly
+                        # on the Step-3 activating update regardless of whether later renewals follow (idx != last_idx)!
+                        if idx != last_idx:
+                            vobj_act, verr_act = self._parse_update_value(u, b2_name)
+                            if verr_act is not None or vobj_act is None:
+                                return False, None
                         activated = True
                         if act_txid_out is not None and isinstance(u.get("txid"), str):
                             act_txid_out.append(u["txid"])
@@ -6106,7 +6177,16 @@ class Tier1Verifier:
                 return None, code_c
 
         eval_h = chain.tip_height if at_height is None else at_height
-        eval_t = self._decision_now(chain) if at_time is None else at_time
+        # D25-FIX-10 (M03b / F-18b): For historical at_height queries when at_time is omitted,
+        # derive historical eval_t from chain.block_times[str(at_height)] (BIP-113 MTP) rather than live-tip!
+        hist_at_time = at_time
+        if hist_at_time is None and at_height is not None:
+            bt_map_o = chain.raw.get("block_times", {})
+            if isinstance(bt_map_o, dict):
+                bt_h_o = bt_map_o.get(str(at_height))
+                if isinstance(bt_h_o, int) and not isinstance(bt_h_o, bool):
+                    hist_at_time = bt_h_o
+        eval_t = self._decision_now(chain) if hist_at_time is None else hist_at_time
 
         # Verify origin 0x09 anchor & active-chain confirmation depth + Witness Profile W (D17-B14, D18-DEC-4)
         origin_txid = origin_bundle.get("origin_anchor_txid")
@@ -6467,7 +6547,7 @@ class Tier1Verifier:
                     got_mc = None
                 if got_mc != op["claims"]["majority_commitment"]:
                     return None, "ORIGIN_UNVERIFIED"
-                if at_time is not None:
+                if hist_at_time is not None:
                     if eval_t >= opened_majority:
                         majority_cutoff_reached = True
                 else:
@@ -6890,8 +6970,11 @@ class Tier1Verifier:
             min_u_idx_at_h: int | None = None,
         ) -> str:
             nrec_c = chain.get_name_for_registration(bnd_name, bnd_reg, historical=True)
-            if not self._binding_history_ok_until(nrec_c, h_q):
+            if not self._binding_history_ok_until(nrec_c, h_q, check_cap=False):
                 return "INCOMPLETE"
+            # D25-FIX-10 (FORK #3 (ii)): Over-cap non-truncated binding forfeits its 0x10 cancellation veto!
+            if self._binding_history_over_cap(nrec_c, h_q):
+                return "NONE"
             assert nrec_c is not None
             ni = _get_name_index(bnd_name, bnd_reg)
             upds_c = ni["upds"]
@@ -7433,9 +7516,12 @@ class Tier1Verifier:
                 return None, False
             if (b2_name, _outpoint_key(b2_reg)) in seen_binding_regs:
                 return None, False
-            # D21-FIX-12: Even when b2_nrec is truncated, check whether ANY non-B_1 input of tx13 could possibly
+            # D25-FIX-10 (FORK #3 (i) / B09): Over-cap non-truncated b2_reg at h_13 renders 0x13 strictly inert (NEVER ORIGIN_STATUS_INCOMPLETE)!
+            if self._binding_history_over_cap(b2_nrec, h_13) and self._binding_history_ok_until(b2_nrec, h_13, check_cap=False):
+                return None, False
+            # D21-FIX-12: Even when b2_nrec is genuinely truncated, check whether ANY non-B_1 input of tx13 could possibly
             # come from a b2_name update tx BEFORE failing closed on truncation (handles ordinary fee inputs cleanly!)
-            if not self._binding_history_ok_until(b2_nrec, h_13):
+            if not self._binding_history_ok_until(b2_nrec, h_13, check_cap=False):
                 b2_known_txids = {
                     u_k.get("txid") for u_k in b2_nrec.get("updates", [])
                     if isinstance(u_k, dict) and isinstance(u_k.get("txid"), str)
@@ -7675,12 +7761,15 @@ class Tier1Verifier:
                     _add_cand(s3_hs[pos_s3], lo=lo_s3)
             if pending_rec is not None:
                 win_end = min(pending_rec["deadline"] - 1, eval_h)
-                if not awaiting_activation:
-                    nrec_pr = chain.get_name_for_registration(active_name, active_reg, historical=True)
-                    if not self._binding_history_ok_until(nrec_pr, win_end):
-                        return None, "ORIGIN_STATUS_INCOMPLETE"
-                    if _has_in_range(act_ni["unavail_hs"], 0, win_end):
-                        return None, "ORIGIN_STATUS_INCOMPLETE"
+                nrec_pr = chain.get_name_for_registration(active_name, active_reg, historical=True)
+                # D25-FIX-10 (B04 / F-04 & FORK #3 (ii) / B09):
+                # 1. Genuine history_truncated == True on BOTH active AND awaiting_activation B_2 fails closed ORIGIN_STATUS_INCOMPLETE!
+                # 2. Over-cap non-truncated B_1 forfeits its 0x10 cancellation veto rather than blocking 0x0c maturity!
+                if not self._binding_history_ok_until(nrec_pr, win_end, check_cap=False):
+                    return None, "ORIGIN_STATUS_INCOMPLETE"
+                if _has_in_range(act_ni["unavail_hs"], 0, win_end):
+                    return None, "ORIGIN_STATUS_INCOMPLETE"
+                if not awaiting_activation and not self._binding_history_over_cap(nrec_pr, win_end):
                     ev10_pr_l = act_ni["evs_10"].get(pending_rec["cand_id"], ())
                     pos_10 = bisect.bisect_left(ev10_pr_l, cur_h)
                     if pos_10 < len(ev10_pr_l):
@@ -7688,12 +7777,18 @@ class Tier1Verifier:
                 _add_cand(pending_rec["deadline"])
             if pending_reb is not None:
                 win_end_r = min(pending_reb["deadline"] - 1, eval_h)
-                # D20-FIX-02(a): NEVER eagerly fail on B_2 past an earlier 0x10 cancel or 0x0c intercept!
-                # Check B_1 truncation/unavail up to win_end_r, and schedule only next 0x10 on B_1 & B_2 + deadline.
+                # D20-FIX-02(a) & D25-FIX-10 (FORK #3): NEVER eagerly fail on B_2 past an earlier 0x10 cancel or 0x0c intercept!
+                # Fail closed only on genuine truncation (over-cap B_1 forfeits its 0x10 veto without blocking 0x0c intercept).
                 nrec_rb1 = chain.get_name_for_registration(active_name, active_reg, historical=True)
-                if not self._binding_history_ok_until(nrec_rb1, win_end_r):
+                if not self._binding_history_ok_until(nrec_rb1, win_end_r, check_cap=False):
                     return None, "ORIGIN_STATUS_INCOMPLETE"
-                for ni_rb in (act_ni, _get_name_index(pending_reb["b2_name"], pending_reb["b2_reg"])):
+                rb_cancel_sources: list[dict[str, Any]] = []
+                if not self._binding_history_over_cap(nrec_rb1, win_end_r):
+                    rb_cancel_sources.append(act_ni)
+                nrec_rb2_s = chain.get_name_for_registration(pending_reb["b2_name"], pending_reb["b2_reg"], historical=True)
+                if not self._binding_history_over_cap(nrec_rb2_s, win_end_r):
+                    rb_cancel_sources.append(_get_name_index(pending_reb["b2_name"], pending_reb["b2_reg"]))
+                for ni_rb in rb_cancel_sources:
                     ev10_rb_l = ni_rb["evs_10"].get(pending_reb["cand_id"], ())
                     pos_10r = bisect.bisect_left(ev10_rb_l, cur_h)
                     if pos_10r < len(ev10_rb_l):
@@ -7748,12 +7843,13 @@ class Tier1Verifier:
             next_h_bound = min(h_cands) if h_cands else eval_h
             if _has_in_range(cur_unavail_hs, cur_h, next_h_bound):
                 return None, "ORIGIN_STATUS_INCOMPLETE"
-            # D24-FIX-08 (F-03): Before resolving ANY H (including 0x0c intercept) while pending_reb is active,
-            # require complete B_2 history through min(H, deadline - 1) so truncated B_2 cannot hide an earlier 0x10 cancel!
+            # D24-FIX-08 (F-03) & D25-FIX-10 (FORK #3): Before resolving ANY H (including 0x0c intercept) while pending_reb is active,
+            # require non-truncated B_2 history through min(H, deadline - 1) so genuine truncation cannot hide an earlier 0x10 cancel
+            # (while over-cap B_2 forfeits its veto and aborts as aborted_b2_invalid at maturity without blocking 0x0c!).
             if pending_reb is not None:
                 b2_chk_h = min(next_h_bound, pending_reb["deadline"] - 1)
                 nrec_rb2 = chain.get_name_for_registration(pending_reb["b2_name"], pending_reb["b2_reg"], historical=True)
-                if not self._binding_history_ok_until(nrec_rb2, b2_chk_h):
+                if not self._binding_history_ok_until(nrec_rb2, b2_chk_h, check_cap=False):
                     return None, "ORIGIN_STATUS_INCOMPLETE"
                 b2_ni_chk = _get_name_index(pending_reb["b2_name"], pending_reb["b2_reg"])
                 if _has_in_range(b2_ni_chk["unavail_hs"], 0, b2_chk_h):
@@ -9039,7 +9135,16 @@ class Tier1Verifier:
                 return False, "GUARDIAN_QUORUM_UNMET", {}
 
         eval_h = chain.tip_height if at_height is None else at_height
-        eval_t = self._decision_now(chain) if at_time is None else at_time
+        # D25-FIX-10 (M03b / F-18b): For historical at_height queries when at_time is omitted,
+        # derive historical eval_t from chain.block_times[str(at_height)] (BIP-113 MTP) rather than live-tip!
+        hist_at_time = at_time
+        if hist_at_time is None and at_height is not None:
+            bt_map_o = chain.raw.get("block_times", {})
+            if isinstance(bt_map_o, dict):
+                bt_h_o = bt_map_o.get(str(at_height))
+                if isinstance(bt_h_o, int) and not isinstance(bt_h_o, bool):
+                    hist_at_time = bt_h_o
+        eval_t = self._decision_now(chain) if hist_at_time is None else hist_at_time
         recent_blk_h = (
             chain.raw.get("blocks", {}).get(payload["recent_block"])
             if (at_height is None and isinstance(payload.get("recent_block"), str))
@@ -10197,7 +10302,9 @@ class Tier1Verifier:
         lids_set = set(lids)
         min_hc: int | None = None
         raw_rec = chain.get_name_for_registration(issuer_pin["name"], issuer_pin["registration"], historical=True)
-        breaks, scan_err = self._scan_confirmed_0x0b_breaks(raw_rec, chain)
+        breaks, scan_err = self._scan_confirmed_0x0b_breaks(
+            raw_rec, chain, at_height=log_root_height if log_root_height is not None else at_height
+        )
         if scan_err:
             return None, scan_err
         pb_h_out: list[int | None] = []
@@ -14665,6 +14772,7 @@ class Tier1Verifier:
         at_height_h: int | None = None
         at_height_wv = False
         at_height_tvv = False
+        at_height_cb = False
         if expected_cursor is None:
             if has_cursor_fields:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
@@ -14726,11 +14834,14 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             req_cur_keys = (
                 "name", "registration", "txid", "vout", "height", "owner_policy",
-                "registration_height", "h_seg", "last_tx_index",
+                "registration_height", "h_seg", "last_block_hash", "last_tx_index",
                 "entries_seen", "writer_verified", "tip_value_validated", "custody_broken",
             )
+            opt_cur_keys = {"at_height_snapshot"}
+            cur_key_set = set(expected_cursor.keys())
             if (
-                set(expected_cursor.keys()) != set(req_cur_keys)
+                not set(req_cur_keys).issubset(cur_key_set)
+                or not cur_key_set.issubset(set(req_cur_keys) | opt_cur_keys)
                 or expected_cursor["name"] != pp["name"]
                 or expected_cursor["registration"] != pp["registration"]
                 or isinstance(expected_cursor["height"], bool)
@@ -14741,6 +14852,8 @@ class Tier1Verifier:
                 or not isinstance(expected_cursor["registration_height"], int)
                 or isinstance(expected_cursor["h_seg"], bool)
                 or not isinstance(expected_cursor["h_seg"], int)
+                or not isinstance(expected_cursor["last_block_hash"], str)
+                or not sl.HEX64_RE.fullmatch(expected_cursor["last_block_hash"])
                 or isinstance(expected_cursor["last_tx_index"], bool)
                 or not isinstance(expected_cursor["last_tx_index"], int)
                 or isinstance(expected_cursor["entries_seen"], bool)
@@ -14778,15 +14891,48 @@ class Tier1Verifier:
                     return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             expected_prev = (expected_cursor["txid"], expected_cursor["vout"])
             prev_h_u = expected_cursor["height"]
-            prev_bhash_u = header_hashes_by_h.get(prev_h_u)
+            # D25-FIX-12 (F-10): Bind same-height continuation block_hash strictly to verifier-carried expected_cursor.last_block_hash!
+            prev_bhash_u = expected_cursor["last_block_hash"]
+            if prev_h_u in header_hashes_by_h and header_hashes_by_h[prev_h_u] != prev_bhash_u:
+                return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             allow_fu_match = False
-            if at_height is not None and prev_h_u <= at_height:
-                at_height_seen = True
-                at_height_pol = copy.deepcopy(cur_owner_pol)
-                at_height_spk = cur_owner_spk
-                at_height_h = prev_h_u
-                at_height_wv = writer_verified
-                at_height_tvv = tip_value_validated
+            if at_height is not None:
+                if prev_h_u <= at_height:
+                    at_height_seen = True
+                    at_height_pol = copy.deepcopy(cur_owner_pol)
+                    at_height_spk = cur_owner_spk
+                    at_height_h = prev_h_u
+                    at_height_wv = writer_verified
+                    at_height_tvv = tip_value_validated
+                    at_height_cb = custody_broken
+                elif "at_height_snapshot" in expected_cursor:
+                    snap_ah = expected_cursor["at_height_snapshot"]
+                    snap_req = {"at_height", "height", "owner_policy", "writer_verified", "tip_value_validated", "custody_broken"}
+                    if not isinstance(snap_ah, dict) or set(snap_ah.keys()) != snap_req:
+                        return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                    snap_spk = _compile_t2_owner_spk(snap_ah.get("owner_policy"))
+                    if (
+                        isinstance(snap_ah["at_height"], bool)
+                        or not isinstance(snap_ah["at_height"], int)
+                        or isinstance(snap_ah["height"], bool)
+                        or not isinstance(snap_ah["height"], int)
+                        or not isinstance(snap_ah["writer_verified"], bool)
+                        or not isinstance(snap_ah["tip_value_validated"], bool)
+                        or not isinstance(snap_ah["custody_broken"], bool)
+                        or snap_ah["at_height"] != at_height
+                        or snap_spk is None
+                        or snap_ah["height"] < reg_h_t2
+                        or snap_ah["height"] > at_height
+                        or snap_ah["height"] > prev_h_u
+                    ):
+                        return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                    at_height_seen = True
+                    at_height_pol = copy.deepcopy(snap_ah["owner_policy"])
+                    at_height_spk = snap_spk
+                    at_height_h = snap_ah["height"]
+                    at_height_wv = snap_ah["writer_verified"]
+                    at_height_tvv = snap_ah["tip_value_validated"]
+                    at_height_cb = snap_ah["custody_broken"]
 
         # D20-DEC-5(4) / D24-FIX-10 (F-14): Enforce cumulative entries_seen <= max_history_steps (16384);
         # when historical at_height is set, enforce per-entry so a post-at_height custody break stops cleanly at h_seg!
@@ -14874,28 +15020,38 @@ class Tier1Verifier:
             if slnk_authorized:
                 slnk_b, bad_slnk = self._extract_slnk_bytes_strict({"opreturns": spv_res["opreturns"]})
                 if bad_slnk or slnk_b is not None:
+                    post_at_h = at_height is not None and uh > at_height
                     try:
                         dec_s = sl.decode_opreturn_with_criticality(b"" if (bad_slnk or slnk_b is None) else slnk_b)
                     except ValueError:
-                        return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-                    if dec_s.get("critical_scope") == "forward_only":
-                        if not owner_rotated:
+                        if not post_at_h:
+                            return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                        dec_s = None
+                    if dec_s is None:
+                        pass
+                    elif dec_s.get("critical_scope") == "forward_only":
+                        # D25-FIX-12 (B03 Vector 3): Forward-only 0x15..0x1f frames confirmed strictly AFTER at_height
+                        # are strictly forward-only per SPEC-02 §5.2 and MUST NOT retroactively poison at_height!
+                        if not owner_rotated and not post_at_h:
                             return VerifierResult("REFUSE", "ORIGIN_STATUS_INCOMPLETE")
                     elif dec_s.get("action") == "0x0b":
                         # D24-FIX-10 (CAA-1 Trap #3 / F-11 / M-20 / M-21): Outer framing & h_c <= uh FIRST;
                         # when custody_broken == True, h_c < h_seg_t2 is strictly inert BEFORE h_c < reg_h_t2!
                         if reg_h_t2 is None or h_seg_t2 is None or dec_s["h_c"] > uh:
-                            return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-                        if custody_broken:
+                            if not post_at_h:
+                                return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                        elif custody_broken:
                             if dec_s["h_c"] >= h_seg_t2:
                                 slnk_decoded = dec_s
                         else:
                             if dec_s["h_c"] < reg_h_t2:
-                                return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-                            slnk_decoded = dec_s
+                                if not post_at_h:
+                                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                            else:
+                                slnk_decoded = dec_s
                     elif dec_s.get("action") == "0x13":
                         if not owner_rotated:
-                            if not allow_unresolved_voluntary_rebind:
+                            if not allow_unresolved_voluntary_rebind and not post_at_h:
                                 return VerifierResult("REFUSE", "ORIGIN_STATUS_INCOMPLETE")
                             slnk_decoded = dec_s
                     else:
@@ -14934,22 +15090,35 @@ class Tier1Verifier:
             if at_height is not None:
                 if uh <= at_height:
                     at_height_seen = True
-                    at_height_pol = copy.deepcopy(cur_owner_pol)
+                    if cur_owner_spk == new_spk:
+                        at_height_pol = copy.deepcopy(cur_owner_pol)
+                    elif new_spk == init_owner_spk:
+                        at_height_pol = copy.deepcopy(expected_owner_policy)
+                    elif "next_cursor" in pp and _compile_t2_owner_spk(pp["next_cursor"].get("owner_policy")) == new_spk:
+                        at_height_pol = copy.deepcopy(pp["next_cursor"]["owner_policy"])
+                    elif "final_owner_policy" in pp and _compile_t2_owner_spk(pp["final_owner_policy"]) == new_spk:
+                        at_height_pol = copy.deepcopy(pp["final_owner_policy"])
+                    else:
+                        at_height_pol = None
                     at_height_spk = new_spk
                     at_height_h = uh
                     at_height_wv = writer_verified
                     at_height_tvv = tip_value_validated
+                    at_height_cb = custody_broken
                 elif is_cur_custody_break:
                     stopped_at_h_seg = h_seg_t2
                     break
 
         if stopped_at_h_seg is not None:
-            if not at_height_seen or at_height_h is None:
+            if not at_height_seen or at_height_h is None or reg_h_t2 is None or at_height < reg_h_t2:
                 return VerifierResult("REFUSE", "NAME_HISTORY_UNAVAILABLE")
-            # Note: L14571 already enforces at_height < uh_first_after < at_height_h + name_expiry, so non-expiry at at_height is guaranteed.
-            if at_height_spk != init_owner_spk:
+            if at_height >= at_height_h + name_expiry:
+                return VerifierResult("REFUSE", "NAME_EXPIRED")
+            if at_height_pol is None or at_height_spk != init_owner_spk:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             if require_writer and not at_height_wv:
+                return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
+            if require_custody_chain and at_height_cb:
                 return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
             if at_height_wv and not at_height_tvv:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
@@ -14975,16 +15144,27 @@ class Tier1Verifier:
         if prev_h_u is not None:
             if prev_h < prev_h_u:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-            if prev_h >= prev_h_u + name_expiry:
+            if at_height is None and prev_h >= prev_h_u + name_expiry:
                 return VerifierResult("REFUSE", "NAME_EXPIRED")
 
         final_owner_pol: dict[str, Any] | None = cur_owner_pol
         final_owner_spk: str | None = cur_owner_spk
+        computed_ah_snap: dict[str, Any] | None = None
+        if at_height is not None and at_height_seen and at_height_h is not None and at_height_pol is not None:
+            computed_ah_snap = {
+                "at_height": at_height,
+                "custody_broken": at_height_cb,
+                "height": at_height_h,
+                "owner_policy": copy.deepcopy(at_height_pol),
+                "tip_value_validated": at_height_tvv,
+                "writer_verified": at_height_wv,
+            }
         if "next_cursor" in pp:
             nc = pp["next_cursor"]
             if (
                 nc.get("registration_height") != reg_h_t2
                 or nc.get("h_seg") != h_seg_t2
+                or nc.get("last_block_hash") != prev_bhash_u
                 or nc.get("last_tx_index") != prev_tx_index_u
                 or nc.get("name") != pp["name"]
                 or nc.get("registration") != pp["registration"]
@@ -14992,6 +15172,7 @@ class Tier1Verifier:
                 or nc.get("writer_verified") is not writer_verified
                 or nc.get("tip_value_validated") is not tip_value_validated
                 or nc.get("custody_broken") is not custody_broken
+                or ("at_height_snapshot" in nc and nc["at_height_snapshot"] != computed_ah_snap)
             ):
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             if verified_updates:
@@ -15034,38 +15215,66 @@ class Tier1Verifier:
             final_owner_pol = copy.deepcopy(pp["final_owner_policy"])
             final_owner_spk = fp_spk
 
-        # D19-DEC-9A / D21-FIX-09: On terminal pages (has_more == False), enforce final_owner_policy == expected_owner_policy,
-        # require_writer, AND tip_value_validated on empty-tail terminal pages (refusing NAME_VALUE_INVALID)!
+        # D19-DEC-9A / D21-FIX-09 / D25-FIX-12 (B03 Vectors 1 & 2):
+        # On terminal pages (has_more == False):
+        #   - When at_height is set: evaluate registration_height, non-expiry, expected_owner_policy,
+        #     require_writer, require_custody_chain, AND tip_value_validated STRICTLY against the at_height snapshot!
+        #   - When at_height is None: evaluate against the tip state!
+        out_owner_pol = final_owner_pol
+        out_wv = writer_verified
+        out_tvv = tip_value_validated
+        out_cb = custody_broken
         if not pp.get("has_more"):
-            if final_owner_pol is None or final_owner_spk != init_owner_spk:
-                return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-            if require_writer and not writer_verified:
-                return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
-            if require_custody_chain and custody_broken:
-                return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
-            # D22-FIX-07 / D23-FIX-07a (R22-5 BLK-3): Enforce tip_value_validated on empty-tail terminal pages whenever writer_verified == True!
-            if not verified_updates and writer_verified and not tip_value_validated:
-                return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+            if at_height is not None:
+                if not at_height_seen or at_height_h is None or reg_h_t2 is None or at_height < reg_h_t2:
+                    return VerifierResult("REFUSE", "NAME_HISTORY_UNAVAILABLE")
+                if prev_h < at_height:
+                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                if at_height >= at_height_h + name_expiry:
+                    return VerifierResult("REFUSE", "NAME_EXPIRED")
+                if at_height_pol is None or at_height_spk != init_owner_spk:
+                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                if require_writer and not at_height_wv:
+                    return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
+                if require_custody_chain and at_height_cb:
+                    return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
+                if at_height_wv and not at_height_tvv:
+                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                out_owner_pol = at_height_pol
+                out_wv = at_height_wv
+                out_tvv = at_height_tvv
+                out_cb = at_height_cb
+            else:
+                if final_owner_pol is None or final_owner_spk != init_owner_spk:
+                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                if require_writer and not writer_verified:
+                    return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
+                if require_custody_chain and custody_broken:
+                    return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
+                # D22-FIX-07 / D23-FIX-07a (R22-5 BLK-3): Enforce tip_value_validated on empty-tail terminal pages whenever writer_verified == True!
+                if not verified_updates and writer_verified and not tip_value_validated:
+                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
 
         res_details: dict[str, Any] = {
-            "custody_broken": custody_broken,
+            "custody_broken": out_cb,
             "entries_seen": entries_seen,
-            "final_owner_policy": final_owner_pol,
+            "final_owner_policy": out_owner_pol,
             "name": pp["name"],
             "next_header_checkpoint": computed_nhc,
-            "tip_value_validated": tip_value_validated,
+            "tip_value_validated": out_tvv,
             "verified_tip_height": prev_h,
             "verified_updates": verified_updates,
-            "writer_verified": writer_verified,
+            "writer_verified": out_wv,
         }
-        # L4-01 / D18-DEC-5 / D20-DEC-5 / D20-DEC-9 / D21-FIX-09 / D23-FIX-07a / D24-FIX-10:
-        # Return verifier-computed next_cursor binding h_seg, last_tx_index, tip_value_validated & custody_broken!
-        if pp.get("has_more") and prev_h_u is not None and final_owner_pol is not None and reg_h_t2 is not None and h_seg_t2 is not None:
-            res_details["next_cursor"] = {
+        # L4-01 / D18-DEC-5 / D20-DEC-5 / D20-DEC-9 / D21-FIX-09 / D23-FIX-07a / D24-FIX-10 / D25-FIX-12:
+        # Return verifier-computed next_cursor binding h_seg, last_block_hash, last_tx_index, tip_value_validated, custody_broken & optional at_height_snapshot!
+        if pp.get("has_more") and prev_h_u is not None and prev_bhash_u is not None and final_owner_pol is not None and reg_h_t2 is not None and h_seg_t2 is not None:
+            nc_out: dict[str, Any] = {
                 "custody_broken": custody_broken,
                 "entries_seen": entries_seen,
                 "h_seg": h_seg_t2,
                 "height": prev_h_u,
+                "last_block_hash": prev_bhash_u,
                 "last_tx_index": prev_tx_index_u,
                 "name": pp["name"],
                 "owner_policy": copy.deepcopy(final_owner_pol),
@@ -15076,6 +15285,9 @@ class Tier1Verifier:
                 "vout": expected_prev[1],
                 "writer_verified": writer_verified,
             }
+            if computed_ah_snap is not None:
+                nc_out["at_height_snapshot"] = computed_ah_snap
+            res_details["next_cursor"] = nc_out
         return VerifierResult("ADMIT", None, outcome="executed", details=res_details)
 
     def _check_neutral_policy_disjoint_from_parties(
@@ -21512,8 +21724,9 @@ def self_test() -> None:
     _ch_b2["txs"][_su_sp_tx]["inputs"] = [{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "", "witness": [_sig_w01, "", _su_ws.hex()], "prevout_script_pubkey_hex": _su_spk.hex()}]
     assert _v0.evaluate_single_use_seal(_su_seal, _su_sp_tx, _h32("b2-inv-ca"), 1, _clean_ch(_ch_b2))[0] == "revoked"
     # _classify_name_update_authorship, resolve_name, resolve_role_policy, _first_role_change_height, _resolve_historical_role_policy, _policy_compromised_cutoff, _origin_bundle_references_reg
-    assert _v0._owner_authorship_status({"op": "NAME_UPDATE", "prev_input": {"txid": _h32("t1"), "vout": 1, "sighash_bytes": [1], "witness_policy": _k_b2o["owner_pol"]}}, {"txid": _h32("t1"), "vout": 0, "owner_policy": _k_b2o["owner_pol"]}) == "no"
-    assert _v0._classify_name_update_authorship([{"txid": _h32("t1"), "vout": 0, "owner_policy": _k_b2o["owner_pol"]}, {"op": "NAME_UPDATE", "owner_policy": _k_b2o["owner_pol"], "prev_input": {"txid": _h32("t1"), "vout": 1, "sighash_bytes": [1], "witness_policy": _k_b2o["owner_pol"]}}], 1)["owner_authored"] is False
+    assert _v0._owner_authorship_status({"op": "NAME_UPDATE", "prev_input": {"txid": _h32("t1"), "vout": 1, "sighash_bytes": [1], "witness_policy": _k_b2o["owner_pol"]}}, {"txid": _h32("t1"), "vout": 0, "owner_policy": _k_b2o["owner_pol"]}) == "unavailable"
+    assert _v0._owner_authorship_status({"op": "NAME_UPDATE"}, {"txid": _h32("t1"), "vout": 0, "owner_policy": _k_b2o["owner_pol"]}) == "unavailable"
+    assert _v0._classify_name_update_authorship([{"txid": _h32("t1"), "vout": 0, "owner_policy": _k_b2o["owner_pol"]}, {"op": "NAME_UPDATE", "owner_policy": _k_b2o["owner_pol"], "prev_input": {"txid": _h32("t1"), "vout": 1, "sighash_bytes": [1], "witness_policy": _k_b2o["owner_pol"]}}], 1)["status"] == "unavailable"
     _ch_rn = _make_chain()
     _ch_rn["names"]["id/trunc"] = {"registration": {"txid": _h32("tr"), "vout": 0}, "history_truncated": True, "updates": []}
     _assert_returns((None, "NAME_HISTORY_UNAVAILABLE"), _v0.resolve_name, "id/trunc", _clean_ch(_ch_rn))
@@ -23757,8 +23970,8 @@ def self_test() -> None:
     assert v_rt.verify_tier2_name_history_page(_t2_full_pg, kn["owner_pol"], current_time=1296688660).refusal_code == "TICKET_PROOF_INVALID"
     # D19-DEC-9B: Terminal tip staleness check -> CHAIN_TIP_STALE when current_time - nTime > max_tip_age_seconds (default 5400)!
     assert v_rt.verify_tier2_name_history_page(_t2_full_pg, _t2_ms_pol, current_time=1296688630 + 5401).refusal_code == "CHAIN_TIP_STALE"
-    # L9899 / D19-FIX-18 / D20-FIX-17 / D23-FIX-07a: next_cursor binds name + registration + registration_height + entries_seen + writer_verified + custody_broken
-    _t2_p1_cur = {"custody_broken": False, "entries_seen": 1, "height": 1, "name": "id/t2b5", "owner_policy": kn["owner_pol"], "registration": _t2_reg, "registration_height": 1, "h_seg": 1, "last_tx_index": 1, "tip_value_validated": True, "txid": _t2_fu_t["txid"], "vout": 0, "writer_verified": True}
+    # L9899 / D19-FIX-18 / D20-FIX-17 / D23-FIX-07a / D25-FIX-12: next_cursor binds name + registration + registration_height + h_seg + last_block_hash + last_tx_index + entries_seen + writer_verified + custody_broken
+    _t2_p1_cur = {"custody_broken": False, "entries_seen": 1, "height": 1, "last_block_hash": sl.dsha256(_t2_h1)[::-1].hex(), "name": "id/t2b5", "owner_policy": kn["owner_pol"], "registration": _t2_reg, "registration_height": 1, "h_seg": 1, "last_tx_index": 1, "tip_value_validated": True, "txid": _t2_fu_t["txid"], "vout": 0, "writer_verified": True}
     _t2_p1_more = {"genesis": rt_genesis, "has_more": True, "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": _t2_h1.hex(), "height": 1}], "limit": 10, "name": "id/t2b5", "network": "regtest", "next_cursor": {**_t2_p1_cur, "registration_height": 0}, "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": [_t2_u1]}
     assert v_rt.verify_tier2_name_history_page(_t2_p1_more, kn["owner_pol"]).refusal_code == "TICKET_PROOF_INVALID"
     # L9665..9667 (trusted_checkpoint at height=1), L9724..9725 (next_header_checkpoint), L9767..9770 (expected_cursor)
@@ -24223,7 +24436,7 @@ def self_test() -> None:
     _ch_q_later["clock_watermark"] = _now_l - 100
     assert v.admit_and_reserve(_inv_rec2, {"grants": [q_g], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_q_later), _j_rec, q_ecfg, actual_message_meta={"folder": "Invoices"}).refusal_code == "INVOKE_REPLAY"
 
-    # 16d. D19-FIX-13 & D19-DEC-5: Pre-registration grant anchor -> GRANT_WINDOW_CLOSED
+    # 16d. D19-FIX-13, D19-DEC-5 & D25-FIX-11 (H06 / F-10): Pre-registration grant anchor -> NAME_OWNER_MISMATCH at Step 7 (no baseline <= recent_block_height) & GRANT_WINDOW_CLOSED in _verify_issuance_anchor_live!
     _ch_prereg = copy.deepcopy(ch_q)
     _ch_prereg["names"]["id/qalice"]["updates"][0]["confirmed_height"] = 749993
     _ch_prereg["names"]["id/qalice"]["updates"][0]["block_hash"] = _bh(749993)
@@ -24232,7 +24445,8 @@ def self_test() -> None:
     _ch_prereg["names"]["id/qalice"]["updates"][1]["block_hash"] = _bh(749994)
     _ch_prereg["blocks"][_bh(749994)] = 749994
     _r_prereg = v._verify_backing_grant_chain(ppath=[{"grant_id": q_gid, "issuance_txid": q_itx}], grants_by_id={q_gid: q_g}, bundle={"grants": [q_g], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_prereg), journal=FencedJournal(_h32("d19-jpr"), chain_scope=j_scope), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None)
-    assert not _r_prereg[0] and _r_prereg[1] is not None and _r_prereg[1].refusal_code == "GRANT_WINDOW_CLOSED", _r_prereg
+    assert not _r_prereg[0] and _r_prereg[1] is not None and _r_prereg[1].refusal_code == "NAME_OWNER_MISMATCH", _r_prereg
+    assert v._verify_issuance_anchor_live(q_g, {"grant_id": q_gid, "issuance_txid": q_itx}, _clean_ch(_ch_prereg), recent_height=749991, nrec=_ch_prereg["names"]["id/qalice"]) == "GRANT_WINDOW_CLOSED"
 
     # 16e. D19-DEC-6 + D19-FIX-07 + D19-FIX-21 #8: verify_federation_disclosure trust_root_pin, canonical pii_disclosure_digest, missing chain/journal, zero pre-auth writes
     _fed_j = FencedJournal(_h32("d19-jfed"), chain_scope=j_scope)
@@ -24537,7 +24751,7 @@ def self_test() -> None:
     # resolve_role_policy: unsupported_script at target_upd_idx, at exact recent_block_height, and > recent_block_height (with/without baseline) + non-owner baseline_owner_spk update!
     _vobj_n1 = {"link": {"notary": kl_s["xonly"]}}
     _u_ok0 = {**_ch_1c["names"]["id/notary1"]["updates"][0], "output_script_hex": sl.encode_name_output("NAME_FIRSTUPDATE", sl.compile_script_policy(kl_o["owner_pol"])[0], name=b"id/notary1", rand=b"\x01" * 20, value=sl.jcs_encode(_vobj_n1)).hex()}
-    _u_uns = {**_u_ok0, "confirmed_height": 749010, "op": "NAME_UPDATE", "owner_policy": {"kind": "unsupported_script"}, "txid": _h32("rrp-uns")}
+    _u_uns = {**_u_ok0, "confirmed_height": 749010, "op": "NAME_UPDATE", "owner_policy": {"kind": "unsupported_script"}, "prev_input": {"sighash_bytes": [1], "txid": _u_ok0["txid"], "vout": 0, "witness_policy": kl_o["owner_pol"]}, "txid": _h32("rrp-uns")}
     assert v.resolve_role_policy({"_name": "id/notary1", "_target_update_idx": 1, "_value_obj": {}, "updates": [_u_ok0, _u_uns]}, "notary", recent_block_height=749005) == (None, "CHAIN_SCRIPT_UNSUPPORTED")
     _u_ok_nu_hex = sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kl_o["owner_pol"])[0], name=b"id/notary1", value=sl.jcs_encode(_vobj_n1)).hex()
     _u_ok2 = {**_u_ok0, "confirmed_height": 749010, "op": "NAME_UPDATE", "output_script_hex": _u_ok_nu_hex, "prev_input": {"sighash_bytes": [1], "txid": _u_uns["txid"], "vout": 0, "witness_policy": k_q_a["owner_pol"]}, "txid": _h32("rrp-ok2")}
@@ -24545,7 +24759,7 @@ def self_test() -> None:
     _u_ok4 = {**_u_ok2, "confirmed_height": 749020, "prev_input": {"sighash_bytes": [1], "txid": _u_ok3["txid"], "vout": 0, "witness_policy": kl_o["owner_pol"]}, "txid": _h32("rrp-ok4")}
     assert v.resolve_role_policy({"_name": "id/notary1", "_target_update_idx": 4, "_value_obj": _vobj_n1, "updates": [_u_ok0, _u_uns, _u_ok2, _u_ok3, _u_ok4]}, "notary", recent_block_height=749010)[0] is not None
     assert v.resolve_role_policy({"_name": "id/notary1", "_target_update_idx": 4, "_value_obj": _vobj_n1, "updates": [_u_ok0, _u_uns, _u_ok2, _u_ok3, _u_ok4]}, "notary", recent_block_height=749009) == (None, "NAME_OWNER_MISMATCH")
-    assert v.resolve_role_policy({"_name": "id/notary1", "_target_update_idx": 3, "_value_obj": _vobj_n1, "updates": [_u_uns, _u_ok2, _u_ok3, _u_ok4]}, "notary", recent_block_height=749005)[0] is not None
+    assert v.resolve_role_policy({"_name": "id/notary1", "_target_update_idx": 3, "_value_obj": _vobj_n1, "updates": [_u_uns, _u_ok2, _u_ok3, _u_ok4]}, "notary", recent_block_height=749005) == (None, "NAME_OWNER_MISMATCH")
     # Non-owner-authored ownership transfer at exact recent_block_height updates baseline_owner_spk (L3301 <= and or->and)
     _u_tr_hex = sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(k_q_a["owner_pol"])[0], name=b"id/notary1", value=sl.jcs_encode(_vobj_n1)).hex()
     _u_tr1 = {**_u_ok0, "confirmed_height": 749010, "op": "NAME_UPDATE", "output_script_hex": _u_tr_hex, "owner_policy": k_q_a["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _u_ok0["txid"], "vout": 0, "witness_policy": kl_o["owner_pol"]}, "txid": _h32("rrp-tr1")}
@@ -25925,7 +26139,7 @@ def self_test() -> None:
     _t2_nv_t = sl.parse_raw_tx(_t2_nv_raw)
     _t2_nv_h2, _t2_nv_u2 = _blk_spv_b5(_t2_h1, 2, 1296688620, _t2_fu_raw, _t2_nv_raw)
     # Non-terminal page ending at _t2_nv_u2 (has_more=True -> NOT is_final_terminal_upd -> ADMIT!), vs terminal page (has_more=False -> fails name-value schema -> TICKET_PROOF_INVALID!)
-    _t2_nv_cur = {"custody_broken": False, "entries_seen": 2, "height": 2, "name": "id/t2b5", "owner_policy": kn["owner_pol"], "registration": _t2_reg, "registration_height": 1, "h_seg": 1, "last_tx_index": 1, "tip_value_validated": False, "txid": _t2_nv_t["txid"], "vout": 0, "writer_verified": True}
+    _t2_nv_cur = {"custody_broken": False, "entries_seen": 2, "height": 2, "last_block_hash": sl.dsha256(_t2_nv_h2)[::-1].hex(), "name": "id/t2b5", "owner_policy": kn["owner_pol"], "registration": _t2_reg, "registration_height": 1, "h_seg": 1, "last_tx_index": 1, "tip_value_validated": False, "txid": _t2_nv_t["txid"], "vout": 0, "writer_verified": True}
     _t2_nv_more = {"genesis": rt_genesis, "has_more": True, "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": _t2_h1.hex(), "height": 1}, {"header_hex": _t2_nv_h2.hex(), "height": 2}], "limit": 10, "name": "id/t2b5", "network": "regtest", "next_cursor": _t2_nv_cur, "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": [_t2_u1, _t2_nv_u2]}
     assert v_rt.verify_tier2_name_history_page(_t2_nv_more, kn["owner_pol"]).verdict == "ADMIT"
     assert v_rt.verify_tier2_name_history_page({k: val for k, val in {**_t2_nv_more, "has_more": False}.items() if k != "next_cursor"}, kn["owner_pol"], current_time=1296688660).refusal_code == "TICKET_PROOF_INVALID"

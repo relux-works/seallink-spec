@@ -6759,6 +6759,9 @@
                   "allow_unresolved_voluntary_rebind": {
                     "type": "boolean"
                   },
+                  "at_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
                   "current_time": {
                     "$ref": "common.schema.json#/$defs/Uint53"
                   },
@@ -6770,6 +6773,22 @@
                   },
                   "expect_bridged_pre_registration": {
                     "type": "boolean"
+                  },
+                  "expect_slnk_frames": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "expect_stopped_at_h_seg": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "common.schema.json#/$defs/Uint53"
+                      }
+                    ]
                   },
                   "expect_final_owner_policy_is_none": {
                     "type": "boolean"

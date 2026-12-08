@@ -835,8 +835,8 @@ def add_cases(add: Callable[..., None]) -> None:
         "name_resolve",
         {"name": "id/oavout", "chain": ch_oa, "require_history": False, "require_writer": True},
         "REFUSE",
-        "NAME_WRITER_UNVERIFIED",
-        "NAME_UPDATE whose prev_input matches txid but mismatches vout MUST fail owner authorship (kills L2767 or->and).",
+        "NAME_HISTORY_UNAVAILABLE",
+        "NAME_UPDATE whose prev_input matches txid but mismatches vout MUST fail closed NAME_HISTORY_UNAVAILABLE before custody classification (SPEC-02 §3.3, D25-FIX-11 B08; kills or->and).",
     )
 
     # L2999 (or->and): updates[0].op == "NAME_UPDATE" while reg matches txid/vout

@@ -281,7 +281,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-CONT-009"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 102, "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "h_seg": 100, "last_tx_index": 1, "tip_value_validated": True, "txid": prev_0b_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 102, "last_block_hash": _h32("d18-t2-0b-bh102"), "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "h_seg": 100, "last_tx_index": 1, "tip_value_validated": True, "txid": prev_0b_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol,
             "page": p2_0b_low,
             "pinned_network": "regtest",

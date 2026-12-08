@@ -2535,7 +2535,7 @@ def add_cases(add: Callable[..., None]) -> None:
     )
     add(
         "d19-mc6-ial-pre-registration-anchor-refuse",
-        ["SL-GRNT-004"],
+        ["SL-GRNT-004", "SL-LDGR-007"],
         "invocation",
         {
             "actual_message_meta": {"folder": "Invoices"},
@@ -2546,8 +2546,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("ial-pr-j")},
         },
         "REFUSE",
-        "GRANT_WINDOW_CLOSED",
-        "Cluster C6 (_verify_issuance_anchor_live L14507): Grant anchored before issuer name firstupdate height refuses GRANT_WINDOW_CLOSED.",
+        "NAME_OWNER_MISMATCH",
+        "Cluster C6 (D25-FIX-11 / H06): Grant citing recent_block before issuer name firstupdate height has no baseline <= recent_block_height and refuses NAME_OWNER_MISMATCH at Step 7.",
     )
 
     # =========================================================================

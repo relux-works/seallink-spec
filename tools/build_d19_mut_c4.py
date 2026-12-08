@@ -1983,6 +1983,7 @@ def add_cases(add: Callable[..., None]) -> None:
     cur_2014 = {
         "custody_broken": False, "entries_seen": 1,
         "height": 2014,
+        "last_block_hash": _h32("tw-bh-2014"),
         "name": "id/mc4-t2-tw",
         "owner_policy": t2_p1,
         "registration": {"txid": _h32("tw-reg"), "vout": 0},
@@ -2035,6 +2036,7 @@ def add_cases(add: Callable[..., None]) -> None:
     nc_ok_u1 = {
         "custody_broken": False, "entries_seen": 1,
         "height": 750010,
+        "last_block_hash": u1_bhash,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
         "registration": {"txid": u1_txid, "vout": 0},
@@ -2175,6 +2177,7 @@ def add_cases(add: Callable[..., None]) -> None:
     cur_hi = {
         "custody_broken": False, "entries_seen": 1,
         "height": 750015,
+        "last_block_hash": _h32("cur-hi-bh"),
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
         "registration": {"txid": u1_txid, "vout": 0},
@@ -2214,6 +2217,7 @@ def add_cases(add: Callable[..., None]) -> None:
     nc_ok_u1 = {
         "custody_broken": False, "entries_seen": 1,
         "height": 750010,
+        "last_block_hash": u1_bhash,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
         "registration": {"txid": u1_txid, "vout": 0},
@@ -2256,6 +2260,7 @@ def add_cases(add: Callable[..., None]) -> None:
     cur_eq = {
         "custody_broken": False, "entries_seen": 1,
         "height": 750010,
+        "last_block_hash": u1_bhash,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
         "registration": {"txid": u1_txid, "vout": 0},

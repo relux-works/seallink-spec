@@ -2375,14 +2375,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749982, "last_block_hash": _h32("d14-br-bh749982"), "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "last_block_hash": _h32("d14-br-bh749982"), "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2397,14 +2397,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "h_seg": 749981, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749981, "last_block_hash": _h32("d14-br-bh749981"), "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "h_seg": 749981, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749981, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "h_seg": 749981, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749981, "last_block_hash": _h32("d14-br-bh749981"), "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "h_seg": 749981, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2419,14 +2419,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 749982, "last_block_hash": _h32("d14-br-bh749982"), "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol2, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
+                next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "last_block_hash": _h32("d14-br-bh749982"), "name": "id/t2-bridge", "owner_policy": t2_pol2, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2444,7 +2444,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     )
     tr_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_tr["prevout_tx_hex"]))["txid"]
     tr_reg = {"txid": tr_prev_txid, "vout": 0}
-    tr_exp_cur = {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": "id/t2-tr", "owner_policy": t2_pol1, "registration": tr_reg, "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": tr_prev_txid, "vout": 0, "writer_verified": True}
+    tr_exp_cur = {"custody_broken": False, "entries_seen": 1, "height": 750009, "last_block_hash": _h32("d14-tr-bh750009"), "name": "id/t2-tr", "owner_policy": t2_pol1, "registration": tr_reg, "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": tr_prev_txid, "vout": 0, "writer_verified": True}
     pg_tr_base = bd13._mk_t2_page(
         "id/t2-tr", [pr_tr], registration=tr_reg, headers=[{"header_hex": hdr_tr.hex(), "height": 750010}],
         cursor_height=750009, cursor_txid=tr_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
@@ -2495,7 +2495,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         cursor_height=750009, cursor_txid=m_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
         has_more=False,
     )
-    m_exp_cur = {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": pg_norot["name"], "owner_policy": t2_pol1, "registration": pg_norot["registration"], "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": m_prev_txid, "vout": 0, "writer_verified": True}
+    m_exp_cur = {"custody_broken": False, "entries_seen": 1, "height": 750009, "last_block_hash": _h32("d14-m-bh750009"), "name": pg_norot["name"], "owner_policy": t2_pol1, "registration": pg_norot["registration"], "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": m_prev_txid, "vout": 0, "writer_verified": True}
     add(
         "d14-b08-tier2-terminal-non-rotation-wrong-final-policy-refuse",
         ["SL-ARTF-005"],

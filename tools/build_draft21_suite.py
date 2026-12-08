@@ -962,7 +962,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     bad_tip_txid = sl.parse_raw_tx(bytes.fromhex(pr_bad_tip["tx_hex"]))["txid"]
     bad_tip_reg = {"txid": bad_tip_txid, "vout": 0}
     nc_spoof = {
-        "custody_broken": False, "entries_seen": 1, "height": 1, "name": "id/d21-tvv", "owner_policy": t2_pol,
+        "custody_broken": False, "entries_seen": 1, "height": 1, "last_block_hash": pr_bad_tip["block_hash"], "name": "id/d21-tvv", "owner_policy": t2_pol,
         "registration": bad_tip_reg, "registration_height": 1, "h_seg": 1, "last_tx_index": 1,
         "tip_value_validated": True,  # SPOOFED! Tip value is invalid schema '{"link":"bad"}' -> computed tip_value_validated is False!
         "txid": bad_tip_txid, "vout": 0, "writer_verified": True,
@@ -2871,7 +2871,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "height": 1, "nbits_hex": "207fffff", "recent_11_times": [1296688602, 1795220000],
     }
     cur_p1_ok = {
-        "custody_broken": False, "entries_seen": 1, "height": 1, "name": "id/d21-m7", "owner_policy": t2_pol,
+        "custody_broken": False, "entries_seen": 1, "height": 1, "last_block_hash": pr_sw["block_hash"], "name": "id/d21-m7", "owner_policy": t2_pol,
         "registration": sw_reg, "registration_height": 1, "h_seg": 1, "last_tx_index": 1, "tip_value_validated": True,
         "txid": sw_txid, "vout": 0, "writer_verified": True,
     }

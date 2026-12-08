@@ -851,7 +851,7 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
         ["SL-CONT-011"], "log_checkpoint",
         {"chain": ch_f11, "checkpoint": pre_log["checkpoint"], "checkpoint_txid": pre_log["checkpoint_txid"], "genesis_seal": pre_log["genesis_seal"]},
         "ADMIT", None,
-        "D24-FIX-07 (F-11): Across two custody breaks (749200 and 749220), h_seg locks to earliest break (749200) shielding pre-theft log -> ADMIT.",
+        "D24-FIX-07 (F-11): Across two custody breaks (749200 and 749220), per-segment latest h_seg (749220) shields pre-theft log (749000) -> ADMIT.",
     )
 
     pre_f13 = _mk_pre_theft_log_fixture("d24-f13-hc", log_root_height=749000, h_seg=749200, h_c=747999, h_cp=749000)
@@ -1152,7 +1152,7 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
         "D24-FIX-08 (M-8f / SPEC-04:245): 0x13 targeting a b2_reg FIRSTUPDATE with non-UTF-8 name bytes MUST stay inert, preserving B_1.",
     )
 
-    # (3e) D24-FIX-10 (F-19 / H-9): Tier-2 LegacyFirstUpdateProof with stripped SegWit witness -> TICKET_PROOF_INVALID!
+    # (3e) D24-FIX-10 (H-9): Tier-2 LegacyFirstUpdateProof with stripped SegWit witness -> TICKET_PROOF_INVALID!
     k_t2_1 = _kp("d24-f19-k1")
     pol_t2_1 = {"kind": "key", "pk": k_t2_1["comp"]}
     hdr_rt0 = bd13._mine_regtest_hdr(1, b"\x00" * 32, bytes.fromhex(GENESIS_REGTEST)[::-1], 1795219900)
@@ -1181,7 +1181,7 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
         ["SL-ARTF-005"], "tier2_name_history",
         {"current_time": 1795220120, "expected_owner_policy": pol_t2_1, "page": pg_f19, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest"},
         "REFUSE", "TICKET_PROOF_INVALID",
-        "D24-FIX-10 (F-19 / H-9): Stripping SegWit witness from NAME_FIRSTUPDATE spending SegWit NAME_NEW MUST refuse TICKET_PROOF_INVALID.",
+        "D24-FIX-10 (H-9): Stripping SegWit witness from NAME_FIRSTUPDATE spending SegWit NAME_NEW MUST refuse TICKET_PROOF_INVALID.",
         module="artifact-notarization",
     )
 

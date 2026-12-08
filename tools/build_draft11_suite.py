@@ -2634,7 +2634,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "name": pg_aux_ok["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_ok["registration"], "registration_height": 2014, "h_seg": 2014, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "last_block_hash": _h32("spv-cur-bh-2014"), "name": pg_aux_ok["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_ok["registration"], "registration_height": 2014, "h_seg": 2014, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": pg_aux_ok,
             "pinned_network": "regtest",
@@ -2655,7 +2655,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "name": pg_aux_bad["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_bad["registration"], "registration_height": 2014, "h_seg": 2014, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "last_block_hash": _h32("spv-cur-bh-2014"), "name": pg_aux_bad["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_bad["registration"], "registration_height": 2014, "h_seg": 2014, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": pg_aux_bad,
             "pinned_network": "regtest",
@@ -4359,12 +4359,12 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 1, "tip_value_validated": True, "txid": p0_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750010, "last_block_hash": p1_tc["block_hash"], "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 1, "tip_value_validated": True, "txid": p0_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": _mk_page(
                 "id/spv-chained", [spv_pair_upds[1]], limit=1, registration=spv_pair_reg,
                 cursor_height=750010, cursor_txid=p0_txid, cursor_vout=0, cursor_owner_policy=spv_p2wpkh,
-                next_cursor={"custody_broken": False, "entries_seen": 2, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 2, "tip_value_validated": True, "txid": p1_txid, "vout": 0, "writer_verified": True}, has_more=True,
+                next_cursor={"custody_broken": False, "entries_seen": 2, "height": 750010, "last_block_hash": p1_tc["block_hash"], "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 2, "tip_value_validated": True, "txid": p1_txid, "vout": 0, "writer_verified": True}, has_more=True,
             ),
             "pinned_network": "regtest",
             "trusted_checkpoint": p1_tc,
@@ -5449,7 +5449,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [False, True],
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": "id/spv-rot", "owner_policy": spv_p2wpkh, "registration": {"txid": rot1_prev_txid, "vout": 0}, "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": rot1_prev_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750009, "last_block_hash": _h32("spv-rot-bh-750009"), "name": "id/spv-rot", "owner_policy": spv_p2wpkh, "registration": {"txid": rot1_prev_txid, "vout": 0}, "registration_height": 750009, "h_seg": 750009, "last_tx_index": 1, "tip_value_validated": True, "txid": rot1_prev_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh_2,
             "page": _mk_page(
                 "id/spv-rot",
@@ -5477,7 +5477,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expected_owner_policy": spv_p2wpkh,
-            "page": _mk_page("id/spv-notary", [proof_low], next_cursor={"custody_broken": False, "entries_seen": 1, "height": 750010, "name": "id/spv-notary", "owner_policy": spv_p2wpkh, "registration": {"txid": sl.parse_raw_tx(bytes.fromhex(proof_low["tx_hex"]))["txid"], "vout": 0}, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("wrong-nc-tx"), "vout": 0, "writer_verified": False}, has_more=True),
+            "page": _mk_page("id/spv-notary", [proof_low], next_cursor={"custody_broken": False, "entries_seen": 1, "height": 750010, "last_block_hash": proof_low["block_hash"], "name": "id/spv-notary", "owner_policy": spv_p2wpkh, "registration": {"txid": sl.parse_raw_tx(bytes.fromhex(proof_low["tx_hex"]))["txid"], "vout": 0}, "registration_height": 750010, "h_seg": 750010, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("wrong-nc-tx"), "vout": 0, "writer_verified": False}, has_more=True),
             "pinned_network": "regtest",
         },
         "REFUSE",

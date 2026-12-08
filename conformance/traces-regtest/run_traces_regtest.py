@@ -4322,7 +4322,8 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         "limit": 3, "name": "id/t7-notary-1", "network": "regtest",
         "next_cursor": {
             "custody_broken": False, "entries_seen": 3, "h_seg": fu_spv["block_height"],
-            "height": rot1_spv["block_height"], "last_tx_index": rot1_spv["tx_index"],
+            "height": rot1_spv["block_height"], "last_block_hash": rot1_spv["block_hash"],
+            "last_tx_index": rot1_spv["tx_index"],
             "name": "id/t7-notary-1", "owner_policy": not_pol2, "registration": not_rec["registration"],
             "registration_height": fu_spv["block_height"], "tip_value_validated": False,
             "txid": rot_tx1, "vout": 0, "writer_verified": False,
