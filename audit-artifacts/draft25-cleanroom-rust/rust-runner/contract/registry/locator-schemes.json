@@ -1,0 +1,115 @@
+{
+  "$comment": "SealLink v1.0 Safe-by-Design Off-Chain Locator URI Scheme Registry (SPEC-00 §5, SPEC-01 §7, SPEC-03 §4). Sole SSOT enforced in Step 9b: forbidden_schemes and malformed allowed_schemes refuse WIRE_STRING; unrecognized future schemes pass wire validation but MUST NEVER be auto-fetched by older verifiers.",
+  "protocol": "SealLink",
+  "version": "1.0.0-draft.25",
+  "governance": "Registry Update (SPEC-00 §5)",
+  "syntax_invariants": {
+    "ascii_printable_only": true,
+    "forbid_userinfo_at_authority": true,
+    "forbid_backslash_and_delimiters_in_authority": true,
+    "forbid_control_chars_and_whitespace": true,
+    "max_uri_length": 512,
+    "require_content_hash_verification": true,
+    "display_only_exception": "Human-clicked seallink-card/1 links[] are display-only hyperlinks (NEVER auto-fetched by verifiers) and therefore do not carry a content SHA-256."
+  },
+  "ssrf_protection_rules": {
+    "policy": "deny_all_listed_non_globally_reachable_cidrs_sole_ssot",
+    "block_loopback": ["127.0.0.0/8", "::1/128"],
+    "block_private_rfc1918": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+    "block_link_local": ["169.254.0.0/16", "fe80::/10"],
+    "block_cgnat": ["100.64.0.0/10"],
+    "block_ula_ipv6": ["fc00::/7"],
+    "block_unspecified": ["0.0.0.0/8", "::/128"],
+    "block_documentation": ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "2001:db8::/32", "3fff::/20"],
+    "block_ipv4_mapped_and_translation_ipv6": ["::ffff:0:0/96", "::ffff:0:0:0/96", "::/96", "64:ff9b::/96", "64:ff9b:1::/48", "2002::/16", "2001::/32", "fec0::/10"],
+    "block_multicast_and_broadcast": ["224.0.0.0/4", "240.0.0.0/4", "255.255.255.255/32", "ff00::/8"],
+    "block_special_use_and_benchmark": ["192.0.0.0/24", "192.88.99.0/24", "198.18.0.0/15", "100::/64", "2001::/23", "2001:2::/48", "2001:10::/28", "2001:20::/28", "2001:30::/28", "5f00::/16"],
+    "require_ipv6_global_unicast_cidr": "2000::/3",
+    "block_nonpublic_dns_names": ["localhost", "home.arpa", "localdomain"],
+    "block_nonpublic_dns_suffixes": [".localhost", ".internal", ".local", ".localdomain", ".home.arpa", ".corp", ".lan"],
+    "public_dns_hostname_pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$",
+    "max_host_length": 253,
+    "forbid_trailing_dot_and_noncanonical_ipv4": true,
+    "unwrap_ipv4_mapped_ipv6_before_check": true,
+    "forbid_ipv6_zone_ids": true,
+    "pin_resolved_ip_on_connect": true,
+    "forbid_cross_scheme_redirects": true,
+    "revalidate_after_dns_and_redirects": true,
+    "max_redirects": 3,
+    "well_known_max_redirects": 0,
+    "apply_ssrf_rules_to_relay_service_and_embedded_urls": true,
+    "notes": "Authoritative sole-SSOT SSRF guard (D20-FIX-23, D23-FIX-07, D24-FIX-13) for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, transport-binding.endpoint, card.transports[].address, or profile-section locators. Every <public-host> MUST be EITHER a strict canonical dotted-decimal IPv4 / bracketed IPv6 literal inside Global Unicast 2000::/3 and outside ALL explicit CIDR tables above (plus IPv4-mapped/SIIT/6to4 IPv6 unwrapping — never language-runtime-dependent ipaddress.is_global heuristics!) OR a strict lowercase ASCII RFC-1035 multi-label DNS hostname (<= 253 chars, matching public_dns_hostname_pattern, no uppercase, no trailing '.', at least one internal '.', alphabetic-leading final TLD label, blocking trailing-dot FQDNs like 'localhost.' and octal/hex/decimal/shorthand IPv4 literals like '0177.0.0.1' / '0x7f.0.0.1' / '127.1' / '2130706433') outside block_nonpublic_dns_names and block_nonpublic_dns_suffixes (including .localdomain / localhost.localdomain). Verifiers MUST resolve DNS, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), validate wss:// in any LocatorUri field strictly via RelayUri rules (never treating wss:// as an unvalidated future scheme), reject embedded magnet tr=/ws=/xs=/as=/x.pe=/mt= parameters and '#' fragments on wire (Step 8 WIRE_MEMBER on HttpsUri/RelayUri schema patterns; Step 9b.2 WIRE_STRING on other LocatorUri fields), validate every magnet xt/xt.* parameter, enforce strict RFC 3986 RelayUri + SSRF rules on Nostr NIP-19 TLV relay hints and RelayUri fields, forbid dot-segment traversal on sftp://, enforce public-host SSRF rules on HttpsUri and transport endpoint/address fields, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
+  },
+  "allowed_schemes": [
+    {
+      "scheme": "https",
+      "status": "active",
+      "authority_forbids_userinfo": true,
+      "port_range": "1..65535 (no leading zero)",
+      "abnf": "https://<public-host>[:<port>][/<path-abempty>][?<query>]",
+      "description": "TLS-authenticated HTTPS fetch (optionally pinned with tls_spki_sha256); cleartext http://, userinfo, '#' fragments (Step 8 WIRE_MEMBER on HttpsUri; Step 9b.2 WIRE_STRING on LocatorUri), localhost/*.localhost, internal DNS suffixes, and all listed non-global IP literals (including IPv4-mapped IPv6, documentation ranges, and RFC 9374 2001:30::/28) are forbidden on wire."
+    },
+    {
+      "scheme": "blossom",
+      "status": "active",
+      "authority_forbids_userinfo": true,
+      "port_range": "1..65535 (no leading zero)",
+      "abnf": "blossom://<public-host>[:<port>]/<64-lower-hex>",
+      "description": "Content-addressed Blossom (BUD-01) blob server URI (strictly blossom://<public-host>[:<port>]/<64hex>, port 1..65535 with no leading zero); forbids localhost/*.localhost and RFC 6890 non-global IP literals on wire; dereferenced strictly over HTTPS/TLS (default port 443) with identical SSRF guards."
+    },
+    {
+      "scheme": "ipfs",
+      "status": "active",
+      "authority_forbids_userinfo": true,
+      "abnf": "ipfs://<cidv1-multibase-b-z-f>[/<path>]",
+      "description": "IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>]; multibase 'b' canonical unpadded base32lower, 'z' base58btc, or 'f' lowercase base16 decoding to minimal uvarint version==1, multicodec, multihash_code, multihash_length>=1, and exact digest length; forbids CIDv0 'Qm...', empty CID, or authority userinfo)."
+    },
+    {
+      "scheme": "magnet",
+      "status": "active",
+      "authority_forbids_userinfo": false,
+      "abnf": "magnet:?xt=urn:(btmh:1220<64-lower-hex>|btih:<40-hex-or-32-base32>)[&<non-ssrf-param>]*",
+      "description": "BitTorrent v2 (BEP 52) magnet URI requiring at least one valid xt=urn:btmh:1220<64hex> (or legacy xt=urn:btih:...) and validating every xt/xt.* parameter; embedded tr/ws/xs/as/x.pe/mt parameters (including indexed forms tr.0=, percent-encoded keys, ';' delimiters, and '#' fragments) are FORBIDDEN on wire (WIRE_STRING) to prevent SSRF tracker/webseed/manifest probing."
+    },
+    {
+      "scheme": "nostr",
+      "status": "active",
+      "authority_forbids_userinfo": false,
+      "abnf": "nostr:(nevent|naddr|note|npub|nprofile)1<bech32-payload-with-valid-bip173-checksum>",
+      "description": "NIP-19 Bech32 Nostr entity URI (nevent1, naddr1, note1, npub1, nprofile1) verified with BIP-173 Bech32 polymod checksum on wire (WIRE_STRING); every embedded NIP-19 TLV Type 1 relay hint MUST obey wss:// + public-host SSRF rules (WIRE_STRING)."
+    },
+    {
+      "scheme": "sftp",
+      "status": "active",
+      "authority_forbids_userinfo": true,
+      "port_range": "1..65535 (no leading zero)",
+      "abnf": "sftp://<public-host>[:<port>]/<non-empty-path>",
+      "description": "SSH File Transfer Protocol locator without embedded credentials (requires public host, non-empty /<path>, and forbids '?' and '#'; authentication is out-of-band; NEVER auto-fetched without explicit operator configuration to prevent SSH key/username probing)."
+    },
+    {
+      "scheme": "seallink",
+      "status": "active",
+      "authority_forbids_userinfo": true,
+      "abnf": "seallink://<ns>/<name>[/<path>]",
+      "description": "Logical SealLink identity/object reference URI requiring at least two path segments (<ns>/<name> matching NameStr, no empty/'.'/'..' segments or '@\\?#:' characters); resolved strictly via verified local ChainView + manifest cascade (never direct network fetch)."
+    }
+  ],
+  "forbidden_schemes": [
+    "http",
+    "ws",
+    "javascript",
+    "data",
+    "file",
+    "ftp",
+    "blob",
+    "vbscript",
+    "gopher",
+    "ldap",
+    "ldaps",
+    "dict",
+    "smb",
+    "ssh",
+    "filesystem",
+    "view-source"
+  ]
+}
