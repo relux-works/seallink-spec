@@ -25,7 +25,7 @@ Severity reflects impact on this checkpoint. A discrepancy in one runner is evid
 | **LOW L1** | The unqualified physical-realizability claim is stronger than the fixture evidence. | There are 18 non-exempt refusal snapshots with impossible median-time plateaus; none changes a positive outcome. All pass the enumerated Tier 1 structural relationships tested below. Seventeen were already non-exempt in draft.24; the eighteenth previously carried an exemption. Repair their timestamps or narrow the release claim to the specific Tier 1 properties. |
 | **LOW L2** | At least five current ADR Decision lines describe the wrong corpus, schema name or trust ref. | ADR-026:35 calls the proof `LogInclusionProof`; the schema defines `StateRecordInclusion`. ADR-034:30 names the removed monolith, ADR-037:30 and ADR-038:34 say nine suites, and ADR-038:35 still uses short `origin/main`. Update the Decision text or label the superseded wording explicitly. [38-section inventory](evidence/docs.json). |
 
-The two shared failures are sufficient for HOLD. The remaining eight distinct discrepancies are all accounted for in H1–H3. The known draft.24 `+57` editorial nit was excluded. The ranks are for findings in this build, not a claim that every affected row first appeared in draft.25.
+The two shared failures are sufficient for HOLD. The remaining eight distinct discrepancies are all accounted for in H1–H3. The known draft.24 `+57` editorial nit was excluded. A [comparison of the full case objects](evidence/discrepancy-history.json) against the draft.24 monolith found eight new IDs, one changed case (B2), and one unchanged case (shard 01:1002). B2’s lack of a parent quota predates the changed inputs.
 
 ## What was independently executed
 
@@ -50,7 +50,7 @@ Every row ID, suite and position agreed. The disagreements were confined to secu
 | `vectors_tree_sha256` | `9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d` | Eleven raw files, in agreement with the floor and per-suite inventory |
 | `live_traces_sha256` | `c02af398fbd201afb7ced3bf0fc88a754c3bcfe7f81169cb02d6c15cc56251f6` | Read from the allowed `SHA256SUMS` entry; independently rehashed from the observed JSON in the separate trace audit |
 
-It is impossible to independently hash the fourth preimage *inside* the stated allowlist: `observed-traces.json` is not on it. [CONFORMANCE §4.1](https://github.com/relux-works/seallink-spec/blob/93eb5971579f5acc0088fda1f06384f96fe53363/CONFORMANCE.md?plain=1#L78) explicitly permits reading its checksum. That is sufficient to construct the field, but reading a checksum and verifying its preimage are different operations.
+It is impossible to independently hash the fourth preimage *inside* the stated allowlist: `observed-traces.json` is not on it. [CONFORMANCE §4.1](https://github.com/relux-works/seallink-spec/blob/93eb5971579f5acc0088fda1f06384f96fe53363/CONFORMANCE.md?plain=1#L78) explicitly permits reading its checksum. That is sufficient to construct the field, but reading a checksum and verifying its preimage are different operations. We also built and ran the two language-specific digest programs inside the read-only, network-isolated 54-file environment; [Go and Rust each produced the four values above](evidence/implementation-digests.json).
 
 - All 12 requested normative documents plus `vectors/RUNNERS.md` have `Status: decided`. OQ-006 is **open**, with **chain-tested** evidence. All 38 ADR Decision sections were inspected. [Documentation ledger](evidence/docs.json).
 - Both GitHub's actual rendered GFM and the deployed conformance page preserved **10/10** double-backtick spans in the digest contract, including literal placeholders and intended LF escapes; no raw placeholder elements. Independently computed examples: `34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a` and `d9c2c21401c54067b494fbe5ad3c3626c35b190b6d318b64af3331d345e06af2`.
@@ -75,9 +75,9 @@ Both commands exited 0 with **zero errors**, 517 crypto/logic checks, 3,424 veri
 | Portable verifier, split by operator | 3,542/4,197 = **84.39%** | 0 / 0 | Both hosted executions; floor 83.8%. Counts: 1,238/1,553 refusal-return, 877/991 wrong-code, 423/476 boundary, 1,004/1,177 logic. |
 | Portable reference primitives, unified | 356/1,303 = **27.32%** | **38 / 0** | Both hosted executions; floor 26.9%. Exceptions were excluded from kills. The zero-exception claim for the **verifier** must not be extended to this population. |
 | Portable verifier, touched lines | 258/307 = **84.04%** | See per-site ledger | Git diff from peeled draft.24 to draft.25 intersected with verified downloadable per-site artifacts; above the 80% target. The denominator is mutant **sites on changed lines**, not distinct lines. |
-| Portable verifier, unified `--mode all` | In progress | No terminal result yet | A separate fresh run was launched locally; the sum of split CI results was not credited as its result. |
+| Portable verifier, unified `--mode all` | 3,542/4,197 = **84.39%** | **0 / 0** | Fresh CPython 3.12.16 run, four workers, exit 0. All **4,197 site identities and dispositions** matched hosted split CI, with 655 survivors and zero differences. [Local log summary](evidence/unified.log) · [independent site comparison](evidence/unified-evidence.json). |
 
-[Exact-head CI](https://github.com/relux-works/seallink-spec/actions/runs/48108029223) and [Release](https://github.com/relux-works/seallink-spec/actions/runs/48108040867) ran separately. Job URLs, exit summaries, artifact SHA-256s and touched-line counts are in [mutation evidence](evidence/mutation-evidence.json) and the [site ledger](evidence/touched-sites.tsv). Of 655 portable verifier survivors, 245 were executed but survived and 410 were uncovered; all remained in the denominator. The full verifier/reference populations above were verified from hosted job evidence; the adapter had an additional [local exhaustive run](evidence/local-adapter.log).
+[Exact-head CI](https://github.com/relux-works/seallink-spec/actions/runs/48108029223) and [Release](https://github.com/relux-works/seallink-spec/actions/runs/48108040867) ran separately. Job URLs, exit summaries, artifact SHA-256s and touched-line counts are in [mutation evidence](evidence/mutation-evidence.json) and the [site ledger](evidence/touched-sites.tsv). Of 655 portable verifier survivors, 245 were executed but survived and 410 were uncovered; all remained in the denominator. The local unified command was `python3 -P -s tools/mutation_audit.py --target verifier --mode all --strict-semantic --vectors-only --workers 4 --json-out "$scratch/unified-portable.json"` (1,785.9 seconds reported for the mutation phase). The full verifier/reference populations above were verified from hosted job evidence; the adapter had an additional [local exhaustive run](evidence/local-adapter.log).
 
 The valid floor passed in both CLIs. Rejected controls used duplicate top-level and nested keys, unknown top-level and nested keys, and a non-object `[]` in isolated copies. Duplicate detection used `object_pairs_hook`, before ordinary dict construction. The [per-CLI outcomes](evidence/floor-cases.json) record the named diagnostic; an additional [map-depth probe](evidence/floor-map-depths.json) exercised all ten maps in the genuine floor.
 
@@ -85,7 +85,7 @@ The valid floor passed in both CLIs. Rejected controls used duplicate top-level 
 
 The independent [snapshot scanner](checks/physical.py) opened all 11 JSON suites, inventoried 17 deliberately schema-invalid ABI specimens separately, traversed nested step chains, and materialized the six trace patches using JSON Merge Patch. It examined **3,002 snapshots + 6 patched states**, 78,526 transaction observations. All **47** case-level opt-outs were negative (none positive or `UNCERTAIN`). The three shards are **36,179,778 / 39,930,038 / 33,482,613 bytes**, each below 47,185,920 (45 MiB).
 
-No confirmed double spend, contradictory materialized spender backlink, future-funded spend, name/output collision, active-block or lineage confirmation conflict, self-funded name-script mismatch, bad tip bracket or contract/framework seal-after-assent was found under the tested Tier 1 relationships. Missing unrelated facts in negative fixtures were not treated as contradictions. For `log_root_height`, the scan reconciled 127 root groups with an independent height observation and compared 116 declaration-only groups. All 14 flagged disagreements occurred in refusal cases expecting `CHAIN_FRAME_INVALID`; none was an admitted or `UNCERTAIN` case. A height supported only by a declaration is not independently authenticated. [Results with denominators and case IDs](evidence/physical.json).
+No confirmed double spend, contradictory materialized spender backlink, future-funded spend, name/output collision, active-block or lineage confirmation conflict, self-funded name-script mismatch, bad tip bracket or contract/framework seal-after-assent was found under the tested Tier 1 relationships. The separate [Go physical audit](evidence/go-physical.log) also counted 3,008 observations, 47 exempt negative cases and zero findings under its structural rules. The independent scanner’s [instrument controls](evidence/physical-controls.json) accepted a consistent observation and separately detected duplicate active heights, a competing confirmed spend, and a mismatched bracket. Missing unrelated facts in negative fixtures were not treated as contradictions. For `log_root_height`, the scan reconciled 127 root groups with an independent height observation and compared 116 declaration-only groups. All 14 flagged disagreements occurred in refusal cases expecting `CHAIN_FRAME_INVALID`; none was an admitted or `UNCERTAIN` case. A height supported only by a declaration is not independently authenticated. [Results with denominators and case IDs](evidence/physical.json).
 
 For the broader question of physical realizability, 18 non-exempt `REFUSE` snapshots fail a distinct consensus time constraint. Example: the `CHAIN_CLOCK_ERROR` matrix case assigns MTP **1795219966** to confirmed heights **749971 and 749981**. Each new header must exceed the preceding median; six newer timestamps form a majority of an eleven-header window. The median must therefore increase at least once over ten blocks. [Namecoin median](https://github.com/namecoin/namecoin-core/blob/nc28.0/src/chain.h#L284-L299) · [header rule](https://github.com/namecoin/namecoin-core/blob/nc28.0/src/validation.cpp#L4304-L4305). This refutes a blanket “physically possible” reading, not the narrower UTXO/script/ordering assertions or real regtest evidence. [RUNNERS §2.3](https://github.com/relux-works/seallink-spec/blob/93eb5971579f5acc0088fda1f06384f96fe53363/vectors/RUNNERS.md?plain=1#L138) expressly reserves full consensus block rules for Tier 2 and live testing.
 
@@ -109,7 +109,7 @@ The positive RC and final raw normative-tree hashes differ (`e57368d4…` → `9
 
 ## Live supply chain and archive
 
-The public release API returned `immutable: true` for draft.25. Independent GETs of the [site](https://seallink.org/) and [GitHub assets](https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25) produced byte-for-byte identical bundles, including the HTML body. No edge injection was observed in the sampled responses.
+The public release API returned `immutable: true` for draft.25. Independent GETs of the [site](https://seallink.org/) and [GitHub assets](https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25) produced byte-for-byte identical bundles, including the HTML body. The [local rebuild from the tagged source](evidence/current-build.json), using the Release workflow’s Markdown and standalone HTML build commands, produced those same lengths and hashes. No edge injection was observed in the sampled responses.
 
 | Current bundle | Size | SHA-256 on both origins |
 |---|---:|---|
@@ -119,6 +119,21 @@ The public release API returned `immutable: true` for draft.25. Independent GETs
 All **17/17** live schemas, at their own canonical versioned URLs, and all ten registries matched the tagged files. Actual **curl, headless Chrome for Testing, Python requests, Go net/http and Rust reqwest** returned HTTP 200 on the homepage, each bundle and the GitHub release page. Chrome used its network service with credentials disabled in a separate OS sandbox; no user-agent spoofing. [Client versions, status, sizes and hashes](evidence/http-clients.json).
 
 For **draft.2–draft.24**, all 23 archive indexes, all 46 site bundle bodies and their sidecars were present. **43/46** bodies matched actual GitHub Release assets. The other three had no upstream asset comparator: draft.2 published Markdown only; the draft.17 tag exists, but its release API returned 404. The documented archive fallback, run afresh over historical inputs, reproduced the live draft.2 HTML and both draft.17 formats **byte for byte**. Across historical tags, **520/520** schema and registry files (325 schemas) matched Git blobs. [Per-tag HTTP/byte ledger](evidence/site-archive.json) · [fallback receipts](evidence/historical-fallback-01.tsv).
+
+## Replaying the independent checks
+
+Use a clean checkout of the tagged commit as the working directory. Let `audit` point to an absolute copy of this audit directory and `scratch` to an empty writable directory; use the pinned Python environment for schema validation. These commands produce measurements without running repository Python:
+
+```sh
+python "$audit/checks/reconstruct.py" "$PWD"
+python "$audit/checks/schema_probe.py" "$PWD"
+python "$audit/checks/adjudicate.py" "$PWD"
+python "$audit/checks/semantic.py" "$PWD" "$scratch/blind-subset.ndjson"
+python "$audit/checks/physical.py"
+python "$audit/checks/check_trace.py"
+```
+
+The last command reads the raw trace and bound artifacts, so it belongs to the systems audit, outside the blind reader's input set.
 
 ## Requalification
 

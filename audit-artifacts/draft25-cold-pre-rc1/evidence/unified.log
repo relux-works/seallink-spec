@@ -1,0 +1,5 @@
+Mutation audit [target=verifier, mode=all, strict_semantic=True, vectors_only=True] complete in 1785.9s (4 workers): 3542/4197 killed (84.4%) | semantic_fail=3542, exception=0, timeout=0, not_killed=655.
+  - boundary       :  423/ 476 ( 88.9%) [semantic_fail=423, exception=0, timeout=0, survived=53]
+  - logic          : 1004/1177 ( 85.3%) [semantic_fail=1004, exception=0, timeout=0, survived=173]
+  - refusal-return : 1238/1553 ( 79.7%) [semantic_fail=1238, exception=0, timeout=0, survived=315]
+  - wrong-code     :  877/ 991 ( 88.5%) [semantic_fail=877, exception=0, timeout=0, survived=114]

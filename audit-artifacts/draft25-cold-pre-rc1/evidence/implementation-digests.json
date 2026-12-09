@@ -1,0 +1,17 @@
+{
+  "independent_binaries": {
+    "go": {
+      "normative_tree_sha256": "a7f6e3658912cc9986f8bac73fc3e75563cbc76b057d2e4eabf2908e0764c155",
+      "normative_content_sha256": "bad465b92752a7a39d982e747e56816a0d6061346f13be23869372456af23094",
+      "vectors_tree_sha256": "9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "live_traces_sha256": "c02af398fbd201afb7ced3bf0fc88a754c3bcfe7f81169cb02d6c15cc56251f6"
+    },
+    "rust": {
+      "live_traces_sha256": "c02af398fbd201afb7ced3bf0fc88a754c3bcfe7f81169cb02d6c15cc56251f6",
+      "normative_content_sha256": "bad465b92752a7a39d982e747e56816a0d6061346f13be23869372456af23094",
+      "normative_tree_sha256": "a7f6e3658912cc9986f8bac73fc3e75563cbc76b057d2e4eabf2908e0764c155",
+      "vectors_tree_sha256": "9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d"
+    }
+  },
+  "inputs": "The same 54 files as the protocol run, read-only and network-isolated; the trace preimage was absent. Only the checksum manifest supplied the trace field."
+}

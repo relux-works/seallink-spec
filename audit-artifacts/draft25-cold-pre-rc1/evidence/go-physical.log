@@ -1,0 +1,5 @@
+=== RUN   TestPhysicalFixtures
+    physical_fixtures_test.go:455: snapshots=3008 exempt_negative_cases=47 findings=0
+--- PASS: TestPhysicalFixtures (2.71s)
+PASS
+ok  	seallink.local/cleanroom	2.755s
