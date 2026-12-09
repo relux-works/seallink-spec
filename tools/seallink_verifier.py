@@ -1017,8 +1017,12 @@ def compute_quota_debit(
                 break
         reserve = _parse_quota_uint(raw)
         if reserve is not None and actual_message_meta is not None and "size_bytes" in actual_message_meta:
-            actual_sz = actual_message_meta["size_bytes"]
-            if isinstance(actual_sz, bool) or not isinstance(actual_sz, int) or actual_sz < 0 or reserve < actual_sz:
+            raw_asz = actual_message_meta["size_bytes"]
+            if isinstance(raw_asz, int) and not isinstance(raw_asz, bool) and raw_asz >= 0:
+                actual_sz: int | None = raw_asz
+            else:
+                actual_sz = _parse_quota_uint(raw_asz)
+            if actual_sz is None or reserve < actual_sz:
                 return None
     elif kind == "seallink/duration":
         # D24-FIX-12 (F-42 / H5-12a): Emergency agent/session halt consumes 0 duration (never bricked when max_wall_sec is omitted or "1")!
@@ -1038,7 +1042,8 @@ def compute_quota_debit(
     elif kind == "seallink/coins":
         reserve = _parse_quota_uint(arguments.get("amount"))
     else:
-        reserve = 1
+        # D26-FIX-14 (H-XM-10): Fail closed on unrecognized custom reverse-DNS quota kinds (NEVER default to 1!)
+        return None
     if reserve is None:
         return None
     return reserve, reserve
@@ -1064,8 +1069,10 @@ class FencedJournal:
         external_witness: dict[str, Any] | None = None,
         write_token: int = 1,
         chain_scope: tuple[str, str] | None = None,
+        enabled_modules: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
     ) -> None:
         self.journal_id = journal_id
+        self.enabled_modules: frozenset[str] | None = frozenset(enabled_modules) if enabled_modules is not None else None
         if (
             chain_scope is None
             and isinstance(external_witness, dict)
@@ -1124,13 +1131,20 @@ class FencedJournal:
         self.recovery_boundary_height: int | None = None
         self.recovery_boundary_header_time: int | None = None
         self.recovery_boundary_cleared: bool = True
+        self._last_recovery_write_token: int | None = None
         self._explicit_witness_commitment: bool = False
         self._staged_entry: dict[str, Any] | None = None
         self._read_only_closures: bool = False
 
     @staticmethod
     def _validate_log_head_peaks(lh: dict[str, Any]) -> bool:
-        """Verify RFC 9162 checkpoints_peaks bag to checkpoints_root whenever present (D19-FIX-03)."""
+        """Verify RFC 9162 checkpoints_peaks bag to checkpoints_root (D19-FIX-03, D26-FIX-16 / H-XM-15).
+
+        Unconditionally bags peaks for mseq == 1, all power-of-two tree sizes popcount(mseq - 1) == 1
+        (where persisted_peaks is always [checkpoints_root]), and whenever peaks is non-empty.
+        Empty checkpoints_peaks == [] is permitted ONLY as the SPEC-05 §6 cold-start/jump sentinel
+        when popcount(mseq - 1) > 1 and checkpoints_root != EMPTY_CHECKPOINTS_ROOT.
+        """
         if not isinstance(lh, dict):
             return False
         peaks = lh.get("checkpoints_peaks")
@@ -1140,9 +1154,10 @@ class FencedJournal:
             return True
         if not isinstance(peaks, list) or isinstance(mseq, bool) or not isinstance(mseq, int) or mseq < 1:
             return False
-        if peaks or mseq == 1:
-            return sl.rfc9162_root_from_peaks(peaks, mseq - 1) == croot
-        return True
+        tree_sz = mseq - 1
+        if peaks or tree_sz == 0 or (tree_sz & (tree_sz - 1)) == 0:
+            return sl.rfc9162_root_from_peaks(peaks, tree_sz) == croot
+        return isinstance(croot, str) and croot != sl.EMPTY_CHECKPOINTS_ROOT
 
     @staticmethod
     def _validate_entry_fallback(kind: str, body: Any) -> None:
@@ -1150,7 +1165,7 @@ class FencedJournal:
         if not isinstance(body, dict):
             raise ValueError("WIRE_MEMBER")
         req_map: dict[str, tuple[str, ...]] = {
-            "closure": ("subject", "cause", "observed_at"),
+            "closure": ("subject", "cause", "observed_height", "observed_at"),
             "reservation": ("invocation_id", "grant_id", "action", "nonce", "expires_at", "recorded_at", "reservations"),
             "settlement": ("invocation_id", "grant_id", "outcome", "receipt_sha256", "recorded_at", "settlements"),
             "nonce": ("scope", "nonce", "invocation_id", "expires_at"),
@@ -1231,7 +1246,13 @@ class FencedJournal:
         return None if self.chain_scope == scope else "CHAIN_MISMATCH"
 
     @classmethod
-    def from_dict(cls, cfg: dict[str, Any], *, default_chain_scope: tuple[str, str] | None = None) -> "FencedJournal":
+    def from_dict(
+        cls,
+        cfg: dict[str, Any],
+        *,
+        default_chain_scope: tuple[str, str] | None = None,
+        enabled_modules: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
+    ) -> "FencedJournal":
         if "chain_scope" in cfg:
             raw_cs = cfg["chain_scope"]
             scope = (str(raw_cs[0]), str(raw_cs[1])) if isinstance(raw_cs, (list, tuple)) and len(raw_cs) == 2 else None
@@ -1244,6 +1265,7 @@ class FencedJournal:
             external_witness=copy.deepcopy(cfg.get("external_witness")),
             write_token=int(cfg.get("write_token", 1)),
             chain_scope=scope,
+            enabled_modules=enabled_modules,
         )
         j.witness_readable = cfg.get("witness_readable", True)
         j.store_readable = cfg.get("store_readable", True)
@@ -1252,7 +1274,13 @@ class FencedJournal:
         for k, v in cfg.get("receipt_store", {}).items():
             j.receipt_store[k] = copy.deepcopy(v)
         for item in cfg.get("initial_entries", []):
-            j.append(item["kind"], item["body"], check_external_witness=False)
+            try:
+                j.append(item["kind"], item["body"], check_external_witness=False)
+            except ValueError as exc:
+                if str(exc) == "ACTION_UNSUPPORTED":
+                    j.store_readable = False
+                    break
+                raise
         if "pos" in cfg:
             seed_pos = int(cfg["pos"])
             if seed_pos != j.pos:
@@ -1271,8 +1299,9 @@ class FencedJournal:
             if isinstance(cv, dict) and isinstance(cv.get("subject"), dict):
                 ck = _closure_subject_key(cv["subject"], cv.get("cause"))
                 j.closures[ck] = cv
+        # D26-FIX-15 (CL-5): Strictly parse JournalSeed.nonces as {"<scope>": "<nonce>"} -> (scope, nonce) matching RUNNERS.md:103!
         for k, v in cfg.get("nonces", {}).items():
-            j.nonces[k] = v
+            j.nonces[(str(k), str(v))] = str(v)
         for k, v in cfg.get("receipts", {}).items():
             j.receipts[k] = copy.deepcopy(v)
             try:
@@ -1370,6 +1399,7 @@ class FencedJournal:
         external_witness: dict[str, Any] | None = None,
         write_token: int = 1,
         session_token_map: dict[str, str] | None = None,
+        enabled_modules: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
     ) -> "FencedJournal":
         """Reconstruct a fresh FencedJournal strictly by replaying persisted wire-valid entries bound to (network, genesis) (D17-B11).
 
@@ -1386,7 +1416,7 @@ class FencedJournal:
             and isinstance(external_witness.get("genesis"), str)
         ):
             eff_scope = (external_witness["network"], external_witness["genesis"])
-        j = cls(journal_id, write_token=write_token, chain_scope=eff_scope)
+        j = cls(journal_id, write_token=write_token, chain_scope=eff_scope, enabled_modules=enabled_modules)
         j.witness_readable = witness_readable
         j.store_readable = store_readable
         j.witness_journal_id = witness_journal_id if witness_journal_id is not None else journal_id
@@ -1471,10 +1501,16 @@ class FencedJournal:
             return "JOURNAL_LOST"
         if not self.write_token_active:
             return "JOURNAL_FENCED"
-        # D24-FIX-12 (F-29 / NEW-S5-02): Complete a Pending 1-entry local commit BEFORE gating on
-        # recovery_boundary_cleared so a crash between local recovery append and external CAS advance
-        # never permanently deadlocks boundary clearance!
-        if self.pos == self.witness_pos + 1 and self.entries and self.entries[-1]["prev_commitment"] == self.witness_commitment:
+        # D24-FIX-12 (F-29 / NEW-S5-02) & D26-FIX-15 (H-S5-08): Cryptographically verify journal_commit_step(witness_commitment, entries[-1]) == self.commitment
+        # BEFORE advancing external CAS witness on Pending 1-entry catch-up!
+        if (
+            self.pos == self.witness_pos + 1
+            and self.entries
+            and self.entries[-1].get("pos") == self.pos
+            and self.entries[-1].get("journal_id") == self.journal_id
+            and self.entries[-1].get("prev_commitment") == self.witness_commitment
+            and sl.journal_commit_step(self.witness_commitment, self.entries[-1]) == self.commitment
+        ):
             self.witness_pos = self.pos
             self.witness_commitment = self.commitment
             if self.external_witness is not None:
@@ -1558,9 +1594,19 @@ class FencedJournal:
         *,
         validate_entry: bool = True,
         check_external_witness: bool = True,
+        chain: ChainView | None = None,
     ) -> dict[str, Any]:
         if self.chain_scope is None:
             raise RuntimeError("JOURNAL_LOST")
+        # D26-FIX-15 (CL-4): Enforce enabled_modules on optional-module FencedJournal entry kinds!
+        if validate_entry and self.enabled_modules is not None:
+            if (
+                kind in ("session-state", "session-use")
+                or (kind == "nonce" and isinstance(body, dict) and body.get("scope") == "session-open")
+            ) and "bearer-sessions" not in self.enabled_modules:
+                raise ValueError("ACTION_UNSUPPORTED")
+            if kind == "migration-applied" and "service-migration" not in self.enabled_modules:
+                raise ValueError("ACTION_UNSUPPORTED")
         c_before = self.commitment
         entry = {
             "body": copy.deepcopy(body),
@@ -1587,18 +1633,66 @@ class FencedJournal:
                 self._validate_entry_fallback(kind, body)
             if kind == "log-head" and not self._validate_log_head_peaks(body):
                 raise ValueError("WIRE_MEMBER")
-            # D20-FIX-24: Enforce stateful monotonicity & closed-session invariants strictly BEFORE CAS/pos mutation!
+            # D26-FIX-16 (H-XM-15): Enforce canonical non-leading-zero uint53 BucketIdStr even when jsonschema is disabled!
+            if kind in ("reservation", "session-use"):
+                _bkt_lines = body.get("reservations", []) if kind == "reservation" else body.get("debits", [])
+                for _bln in _bkt_lines if isinstance(_bkt_lines, list) else ():
+                    _bstr = _bln.get("bucket_id") if isinstance(_bln, dict) else None
+                    if not isinstance(_bstr, str) or not re.fullmatch(r"^(term|(blk|sec):(0|[1-9][0-9]{0,15}))$", _bstr):
+                        raise ValueError("WIRE_MEMBER")
+                    if _bstr != "term" and int(_bstr.split(":", 1)[1]) > 9007199254740991:
+                        raise ValueError("WIRE_MEMBER")
+            # D20-FIX-24 & D26-FIX-15 (H-S5-08 / P2-S5-01 / CL-3): Enforce stateful monotonicity, recovery token/ChainView proofs, & closed-session invariants strictly BEFORE CAS/pos mutation!
             if kind == "recovery":
                 if self.recovery_fenced_at is not None and int(body["fenced_at"]) < self.recovery_fenced_at:
                     raise ValueError("WIRE_INTEGER")
+                new_wt_r = int(body["new_write_token"])
+                prev_wt_r = int(body["prev_write_token"])
+                if new_wt_r <= prev_wt_r:
+                    raise ValueError("WIRE_INTEGER")
+                if self._last_recovery_write_token is not None and new_wt_r <= self._last_recovery_write_token:
+                    raise ValueError("WIRE_INTEGER")
+                if check_external_witness and int(body["boundary_header_time"]) > int(body["fenced_at"]) + 7200:
+                    bh_r = int(body["boundary_height"])
+                    bt_r = int(body["boundary_header_time"])
+                    if chain is None:
+                        raise ValueError("CHAIN_FRAME_INVALID")
+                    if self.chain_scope is not None and (chain.raw.get("network"), chain.raw.get("genesis")) != self.chain_scope:
+                        raise ValueError("CHAIN_MISMATCH")
+                    if bh_r > chain.tip_height or chain.raw.get("block_times", {}).get(str(bh_r)) != bt_r:
+                        raise ValueError("CHAIN_FRAME_INVALID")
+            elif kind == "boundary":
+                if (
+                    check_external_witness
+                    and self.recovery_fenced_at is not None
+                    and int(body["header_time"]) > self.recovery_fenced_at + 7200
+                ):
+                    bh_b = int(body["block_height"])
+                    bhash_b = body["block_hash"]
+                    bt_b = int(body["header_time"])
+                    if chain is None:
+                        raise ValueError("CHAIN_FRAME_INVALID")
+                    if self.chain_scope is not None and (chain.raw.get("network"), chain.raw.get("genesis")) != self.chain_scope:
+                        raise ValueError("CHAIN_MISMATCH")
+                    if (
+                        bh_b > chain.tip_height
+                        or chain.raw.get("blocks", {}).get(bhash_b) != bh_b
+                        or chain.raw.get("block_times", {}).get(str(bh_b)) != bt_b
+                    ):
+                        raise ValueError("CHAIN_FRAME_INVALID")
             elif kind == "session-state":
                 prev_ss_chk = self.sessions_by_id.get(body.get("session_id"))
                 op_ss_chk = body.get("op")
-                if isinstance(prev_ss_chk, dict):
-                    # D21-FIX-24 (R20-6 H-06): Reject duplicate op="open" on ANY existing session_id (open OR closed) BEFORE CAS mutation!
-                    if op_ss_chk == "open":
+                if op_ss_chk == "open":
+                    # CL-3: Enforce request_id == session_id on session-state op="open"!
+                    if body.get("request_id") != body.get("session_id"):
                         raise ValueError("SESSION_INVALID")
-                    if prev_ss_chk.get("closed") is True and op_ss_chk == "extend":
+                    # D21-FIX-24 (R20-6 H-06): Reject duplicate op="open" on ANY existing session_id (open OR closed) BEFORE CAS mutation!
+                    if isinstance(prev_ss_chk, dict):
+                        raise ValueError("SESSION_INVALID")
+                elif op_ss_chk in ("extend", "close"):
+                    # P2-S5-01: Require live non-closed prev_ss for BOTH extend AND close (blocking orphan extend/close & duplicate close)!
+                    if not isinstance(prev_ss_chk, dict) or prev_ss_chk.get("closed") is True:
                         raise ValueError("SESSION_INVALID")
                 # D23-FIX-07c (R22-4 F-05 + D23-A11): Reject closed/superseded/cross-session bearer token reuse BEFORE CAS mutation,
                 # while explicitly allowing idempotent op="extend" carrying the exact active current token of the SAME non-closed session!
@@ -1665,7 +1759,15 @@ class FencedJournal:
                     ew_pos = int(ew.get("pos", -1))
                     if ew_pos > self.pos:
                         raise PermissionError("JOURNAL_FENCED")
-                    if ew_pos + 1 == self.pos and self.entries and self.entries[-1]["prev_commitment"] == ew.get("commitment"):
+                    if (
+                        ew_pos + 1 == self.pos
+                        and self.entries
+                        and self.entries[-1].get("pos") == self.pos
+                        and self.entries[-1].get("journal_id") == self.journal_id
+                        and self.entries[-1].get("prev_commitment") == ew.get("commitment")
+                        and isinstance(ew.get("commitment"), str)
+                        and sl.journal_commit_step(ew["commitment"], self.entries[-1]) == c_before
+                    ):
                         ew["pos"] = self.pos
                         ew["commitment"] = c_before
                         ew_pos = self.pos
@@ -1679,8 +1781,18 @@ class FencedJournal:
                     if self.recovery_fenced_at is not None:
                         if not self.recovery_boundary_cleared and kind not in ("boundary", "recovery"):
                             raise PermissionError("JOURNAL_FENCED")
+                    # D26-FORK-4 (H-S5-08): Unify witness_pos > pos strictly to JOURNAL_FENCED even when external_witness is None!
+                    if self.witness_pos > self.pos:
+                        raise PermissionError("JOURNAL_FENCED")
                     if not (self.pos == self.witness_pos and self.commitment == self.witness_commitment):
-                        if not (self.pos == self.witness_pos + 1 and self.entries and self.entries[-1]["prev_commitment"] == self.witness_commitment):
+                        if not (
+                            self.pos == self.witness_pos + 1
+                            and self.entries
+                            and self.entries[-1].get("pos") == self.pos
+                            and self.entries[-1].get("journal_id") == self.journal_id
+                            and self.entries[-1].get("prev_commitment") == self.witness_commitment
+                            and sl.journal_commit_step(self.witness_commitment, self.entries[-1]) == c_before
+                        ):
                             raise RuntimeError("JOURNAL_LOST")
         except Exception:
             self._staged_entry = None
@@ -1746,6 +1858,8 @@ class FencedJournal:
             }
             if "action" in body:
                 res_rec["action"] = body["action"]
+            if "op" in body:
+                res_rec["op"] = body["op"]
             if body.get("single_use") is True:
                 res_rec["single_use"] = True
                 res_rec["use_txid"] = body["use_txid"]
@@ -1759,8 +1873,10 @@ class FencedJournal:
                 )
                 qkey = (ln["quota_kind"], ln["resource"], ln["unit"], ln["window"])
                 bkey = (scope, qkey, ln["bucket_id"])
+                # D26-FIX-16 (F-04 / H-S5-02): Key zero_debit_halt_counts strictly on explicit op == "halt" (never op == "start", max_wall_sec="0")!
                 if (
                     body.get("action") == "agent/session"
+                    and body.get("op") == "halt"
                     and int(ln["amount"]) == 0
                     and (
                         (ln["quota_kind"] == "seallink/count" and ln["unit"] == "starts")
@@ -1792,7 +1908,28 @@ class FencedJournal:
                     bkey = (scope, qkey, ln["bucket_id"])
                     self.quotas_used[bkey] = max(0, self.quotas_used.get(bkey, 0) - released)
             if outcome != "uncertain":
-                self.unsettled_reservations.pop(inv_id, None)
+                u_rec_pop = self.unsettled_reservations.pop(inv_id, None)
+                # D26-FIX-16 (H-S5-02): Decrement zero_debit_halt_counts on commit_result(outcome="refused") so transient halt refusal never permanently burns allowance!
+                if (
+                    outcome == "refused"
+                    and isinstance(u_rec_pop, dict)
+                    and u_rec_pop.get("action") == "agent/session"
+                    and u_rec_pop.get("op") == "halt"
+                ):
+                    for rln_p in u_rec_pop.get("reservations", []):
+                        if int(rln_p.get("amount", "1")) == 0 and (
+                            (rln_p.get("quota_kind") == "seallink/count" and rln_p.get("unit") == "starts")
+                            or rln_p.get("quota_kind") == "seallink/duration"
+                        ):
+                            scope_p = (
+                                f"row:{rln_p['grant_id']}:{rln_p['row_ordinal']}"
+                                if rln_p["account"] == "row"
+                                else f"{rln_p['account']}:{rln_p['grant_id']}"
+                            )
+                            qkey_p = (rln_p["quota_kind"], rln_p["resource"], rln_p["unit"], rln_p["window"])
+                            bkey_p = (scope_p, qkey_p, rln_p["bucket_id"])
+                            if self.zero_debit_halt_counts.get(bkey_p, 0) > 0:
+                                self.zero_debit_halt_counts[bkey_p] -= 1
                 self.terminal_invocations[inv_id] = {"outcome": outcome, "receipt_sha256": rsha}
             elif rsha:
                 u_rec_s = self.unsettled_reservations.get(inv_id)
@@ -1873,12 +2010,14 @@ class FencedJournal:
             }
             if "request_id" in body:
                 updated["request_id"] = body["request_id"]
-            # D20-FIX-13: opener_auth_seal is immutable across op="extend" once set on op="open"
+            # D20-FIX-13 & D26-FIX-15 (P2-S5-01): BOTH opener_auth_seal AND member_entry_seal are immutable across op="extend"!
             if op_s == "extend" and isinstance(prev.get("opener_auth_seal"), dict):
                 updated["opener_auth_seal"] = copy.deepcopy(prev["opener_auth_seal"])
             elif "opener_auth_seal" in body:
                 updated["opener_auth_seal"] = copy.deepcopy(body["opener_auth_seal"])
-            if "member_entry_seal" in body:
+            if op_s == "extend" and isinstance(prev.get("member_entry_seal"), dict):
+                updated["member_entry_seal"] = copy.deepcopy(prev["member_entry_seal"])
+            elif "member_entry_seal" in body:
                 updated["member_entry_seal"] = copy.deepcopy(body["member_entry_seal"])
             if "token_sha256" in body:
                 if (
@@ -1924,6 +2063,17 @@ class FencedJournal:
                 )
                 qkey = (ln["quota_kind"], ln["resource"], ln["unit"], ln["window"])
                 bkey = (scope, qkey, ln["bucket_id"])
+                # D26-FIX-16 (F-04 / H-S5-02): Track zero-debit agent/session op="halt" counts uniformly across reservation & session-use!
+                if (
+                    body.get("action") == "agent/session"
+                    and body.get("op") == "halt"
+                    and int(ln["amount"]) == 0
+                    and (
+                        (ln["quota_kind"] == "seallink/count" and ln["unit"] == "starts")
+                        or ln["quota_kind"] == "seallink/duration"
+                    )
+                ):
+                    self.zero_debit_halt_counts[bkey] = self.zero_debit_halt_counts.get(bkey, 0) + 1
                 self.quotas_used[bkey] = self.quotas_used.get(bkey, 0) + int(ln["amount"])
                 if ln["window"].startswith("seconds:") and rec_at is not None:
                     self.quota_watermarks[qkey] = max(self.quota_watermarks.get(qkey, 0), int(rec_at))
@@ -1936,9 +2086,10 @@ class FencedJournal:
         elif kind == "log-head":
             self.log_heads[body["log_id"]] = copy.deepcopy(body)
         elif kind == "recovery":
-            # D19-DEC-8A: Persist recovery epoch cutoff AND forcibly consume ALL pre-fencing unsettled reservations!
+            # D19-DEC-8A & D26-FIX-15 (H-S5-08): Persist recovery epoch cutoff, monotonic write_token watermark, & forcibly consume ALL pre-fencing unsettled reservations!
             fenced_at = int(body["fenced_at"])
             self.recovery_fenced_at = fenced_at
+            self._last_recovery_write_token = int(body["new_write_token"])
             b_h = int(body["boundary_height"])
             b_t = int(body["boundary_header_time"])
             if b_t > fenced_at + 7200:
@@ -1987,8 +2138,137 @@ def _append_journal_checked(
         return None, code_v if code_v in REGISTERED_REFUSAL_CODES else "WIRE_SIZE"
 
 
+class ReadOnlyJournalOverlay:
+    """Transactional read/buffer overlay over a FencedJournal (SPEC-06 §6, D26-FIX-15).
+
+    Reads observe `base` + buffered overlay state; ALL writes (`record_closure`, `append("log-head", ...)`)
+    buffer in memory with ZERO mutations to `base` or `base.external_witness` until `commit()` runs post-auth.
+    """
+
+    def __init__(self, base: FencedJournal) -> None:
+        self._base = base
+        self._read_only_closures: bool = base._read_only_closures
+        self._pending_closures: list[tuple[dict[str, Any], str, int, int | None, str | None]] = []
+        self._pending_appends: list[tuple[str, dict[str, Any]]] = []
+        self._overlay_closures: dict[str, dict[str, Any]] = {}
+        self._overlay_log_heads: dict[str, dict[str, Any]] = dict(base.log_heads)
+
+    @property
+    def log_heads(self) -> dict[str, dict[str, Any]]:
+        return self._overlay_log_heads
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._base, name)
+
+    def bind_chain(self, network: str, genesis: str) -> str | None:
+        return self._base.bind_chain(network, genesis)
+
+    def check_continuity(self) -> str | None:
+        return self._base.check_continuity()
+
+    def lookup_closure(
+        self,
+        subject: dict[str, Any],
+        legacy_key: str | None = None,
+        *,
+        cause: str | None = None,
+    ) -> dict[str, Any] | None:
+        ckey = _closure_subject_key(subject, cause)
+        if ckey in self._overlay_closures:
+            return self._overlay_closures[ckey]
+        if cause is not None:
+            uncaused = _closure_subject_key(subject, None)
+            hit = self._overlay_closures.get(uncaused)
+            if isinstance(hit, dict) and hit.get("cause") == cause:
+                return hit
+        if legacy_key is not None and legacy_key in self._overlay_closures:
+            return self._overlay_closures[legacy_key]
+        return self._base.lookup_closure(subject, legacy_key=legacy_key, cause=cause)
+
+    def record_closure(
+        self,
+        subject: dict[str, Any],
+        cause: str,
+        *,
+        observed_at: int,
+        observed_height: int | None = None,
+        spend_txid: str | None = None,
+    ) -> dict[str, Any] | None:
+        if self._read_only_closures:
+            return None
+        ckey = _closure_subject_key(subject, cause)
+        existing = self.lookup_closure(subject, cause=cause)
+        if existing is not None:
+            sk_cur = subject.get("subject_kind")
+            if sk_cur not in ("role", "log_seal"):
+                return None
+            if existing.get("cause") == cause:
+                ex_subj = existing.get("subject", {}) if isinstance(existing.get("subject"), dict) else {}
+                if sk_cur == "log_seal" or cause == "CRED_ISSUER_CLOSED":
+                    new_hc = subject.get("cutoff_height")
+                    old_hc = ex_subj.get("cutoff_height")
+                    if old_hc is None:
+                        return None
+                    if new_hc is not None and int(old_hc) <= int(new_hc):
+                        return None
+                elif cause == "NAME_ROLE_CHANGED":
+                    new_rbh = subject.get("retired_before_height")
+                    old_rbh = ex_subj.get("retired_before_height")
+                    if old_rbh is None or (new_rbh is not None and int(new_rbh) <= int(old_rbh)):
+                        return None
+                else:
+                    return None
+        body: dict[str, Any] = {
+            "cause": cause,
+            "observed_at": int(observed_at),
+            "subject": copy.deepcopy(subject),
+        }
+        if observed_height is not None:
+            body["observed_height"] = int(observed_height)
+        if spend_txid is not None:
+            body["spend_txid"] = spend_txid
+        self._overlay_closures[ckey] = body
+        self._pending_closures.append((copy.deepcopy(subject), cause, int(observed_at), observed_height, spend_txid))
+        return {"entry": {"kind": "closure", "body": body}}
+
+    def append(self, kind: str, body: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+        if kind in ("log-head", "manifest-head", "statement-head"):
+            b_copy = copy.deepcopy(body)
+            if kind == "log-head":
+                self._overlay_log_heads[b_copy["log_id"]] = b_copy
+            self._pending_appends.append((kind, b_copy))
+            return {"entry": {"kind": kind, "body": b_copy}}
+        raise RuntimeError(f"ReadOnlyJournalOverlay buffered unsupported kind: {kind}")
+
+    def commit(
+        self,
+        *,
+        closures_only: bool = False,
+        out_writes: list[dict[str, Any]] | None = None,
+    ) -> str | None:
+        """Atomically replay buffered closures & deferred heads onto base FencedJournal post-authentication."""
+        for subj, cause, obs_at, obs_h, sp_tx in self._pending_closures:
+            jw, err = _record_closure_checked(
+                self._base, subj, cause, observed_at=obs_at, observed_height=obs_h, spend_txid=sp_tx
+            )
+            if err is not None:
+                return err
+            if jw is not None and out_writes is not None:
+                out_writes.append(jw)
+        if not closures_only:
+            for kind, b_item in self._pending_appends:
+                jw, err = _append_journal_checked(self._base, kind, b_item)
+                if err is not None:
+                    return err
+                if jw is not None and out_writes is not None:
+                    out_writes.append(jw)
+        self._pending_closures.clear()
+        self._pending_appends.clear()
+        return None
+
+
 @contextlib.contextmanager
-def _journal_read_only_closures(journal: FencedJournal | None):
+def _journal_read_only_closures(journal: FencedJournal | ReadOnlyJournalOverlay | None):
     """Allow read-only continuity/closure/watermark lookups on journal while suppressing all closure writes (D25-FIX-07)."""
     if journal is None:
         yield
@@ -2801,6 +3081,14 @@ class Tier1Verifier:
                         return "WIRE_CONSTRAINT"
                 for g in payload["delegate"].get("groups", []):
                     if isinstance(g, dict):
+                        # D26-FIX-14 (H-S5-11): Normatively enforce first+count <= 2^32 AND stop_first+count <= 2^32 at Step 9b.5 (WIRE_CONSTRAINT)!
+                        for rng in g.get("ranges", []):
+                            if isinstance(rng, dict) and isinstance(rng.get("first"), int) and isinstance(rng.get("count"), int):
+                                if int(rng["first"]) + int(rng["count"]) > 0x100000000:
+                                    return "WIRE_CONSTRAINT"
+                                if "stop_first" in rng and isinstance(rng.get("stop_first"), int):
+                                    if int(rng["stop_first"]) + int(rng["count"]) > 0x100000000:
+                                        return "WIRE_CONSTRAINT"
                         all_caps.extend(c for c in g.get("template", {}).get("capabilities", []) if isinstance(c, dict))
             for cap in all_caps:
                 where = cap.get("where", {})
@@ -5510,7 +5798,6 @@ class Tier1Verifier:
             or rec.get("used", False)
             or rec.get("purpose") != "auth-challenge"
             or ("auth", nonce) in journal.nonces
-            or nonce in journal.nonces
             or rec.get("service_id") != service_id
             or p.get("audience") != exp_aud
             or p.get("channel_binding") != exp_cb
@@ -5748,7 +6035,6 @@ class Tier1Verifier:
             or not isinstance(eff_acc_id, str)
             or p["account_id"] != eff_acc_id
             or ("auth", nonce) in journal.nonces
-            or nonce in journal.nonces
         ):
             return VerifierResult("REFUSE", "AUTH_CHALLENGE_INVALID")
         if (
@@ -5961,7 +6247,7 @@ class Tier1Verifier:
         j_err = self._check_journal(journal)
         if j_err:
             return VerifierResult("REFUSE", j_err)
-        if ("owner-command", p["nonce"]) in journal.nonces or p["nonce"] in journal.nonces:
+        if ("owner-command", p["nonce"]) in journal.nonces:
             return VerifierResult("REFUSE", "INVOKE_REPLAY")
         # D19-DEC-8A: Attended recovery epoch cutoff permanently blocks pre-boundary replays
         if journal.recovery_boundary_header_time is not None and p["iat"] < journal.recovery_boundary_header_time:
@@ -6871,6 +7157,7 @@ class Tier1Verifier:
         at_time: int | None = None,
         historical_existence_only: bool = False,
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
+        collect_historical_guardians: bool = False,
         _visited_oids: frozenset[str] = frozenset(),
     ) -> tuple[dict[str, Any] | None, str | None]:
         """Walk origin/1, name-binding/1, status_seal, majority, name_recovery spine, roster_seal, and per-slot states."""
@@ -9274,6 +9561,7 @@ class Tier1Verifier:
             return None, "ORIGIN_UNVERIFIED"
 
         # D19-DEC-3C: Gate emancipation strictly on "guardian_policy" in op; State 4 is sticky and skips majority opening & credible_utc_interval!
+        auto_res: dict[str, Any] | None = None
         if "guardian_policy" in op:
             if not is_autonomous:
                 if majority_opening_missing:
@@ -9342,7 +9630,7 @@ class Tier1Verifier:
                     isinstance(emancipated_owner_policy, dict) and emancipated_owner_policy.get("kind") == "unknown_unspent_spk"
                 ):
                     eff_binding["owner_policy"] = copy.deepcopy(emancipated_owner_policy)
-                return {
+                auto_res = {
                     "origin_id": origin_id,
                     "capacity": "autonomous",
                     "binding": active_binding,
@@ -9352,7 +9640,9 @@ class Tier1Verifier:
                     "recovery_events": recovery_events,
                     "voluntary_rebind_events": voluntary_rebind_events,
                     "emancipated_by_majority": emancipated_by_majority,
-                }, None
+                }
+                if not collect_historical_guardians:
+                    return auto_res, None
 
         if "guardian_policy" not in op:
             if active_binding.get("binding_mode") == "voluntary":
@@ -9470,6 +9760,17 @@ class Tier1Verifier:
         def _is_allowed_guard_issuer(iss_pin: dict[str, Any]) -> bool:
             return any(_same_actor_reg(iss_pin, allow) for allow in allowed_guard_issuers)
 
+        historical_guardians: list[dict[str, Any]] = []
+        seen_hist_g: set[tuple[str, str]] = set()
+
+        def _record_hist_guard(gpin_h: dict[str, Any]) -> None:
+            if not isinstance(gpin_h, dict) or not isinstance(gpin_h.get("name"), str) or not isinstance(gpin_h.get("registration"), dict):
+                return
+            hk = (gpin_h["name"], _outpoint_key(gpin_h["registration"]))
+            if hk not in seen_hist_g:
+                seen_hist_g.add(hk)
+                historical_guardians.append(copy.deepcopy(gpin_h))
+
         def trace_slot(
             slot_num: int,
             st: dict[str, Any],
@@ -9542,10 +9843,14 @@ class Tier1Verifier:
                             return cur
                         grec = g_by_caddr.get(dec["commitment"])
                         if not grec:
+                            if collect_historical_guardians:
+                                return {"state": "_incomplete"}
                             cur["state"] = "contested_burned"
                             return cur
                         ok_gw, gw_res = self._verify_object_wire(grec, expected_type="seallink-guardian/1")
                         if not ok_gw:
+                            if collect_historical_guardians:
+                                return {"state": "_incomplete"}
                             cur["state"] = "contested_burned"
                             return cur
                         if gw_res["payload"].get("activation_mode") != "initial":
@@ -9602,6 +9907,8 @@ class Tier1Verifier:
                         except ValueError:
                             disc_ok = False
                         if not disc_ok:
+                            if collect_historical_guardians:
+                                return {"state": "_incomplete"}
                             cur["state"] = "contested_burned"
                             return cur
                         ap_pol = gp_rec["active_policy"]
@@ -9621,6 +9928,7 @@ class Tier1Verifier:
                         if not aout or aout.get("script_pubkey_hex") != exp_act_spk.hex():
                             cur["state"] = "contested_burned"
                             return cur
+                        _record_hist_guard(gp_rec["guardian"])
                         cur = {
                             "state": "active" if assent_ok_12 else "zero_authority",
                             "active_outpoint": act_op,
@@ -9640,10 +9948,14 @@ class Tier1Verifier:
                             return cur
                         grec = g_by_caddr.get(dec["commitment"])
                         if not grec:
+                            if collect_historical_guardians:
+                                return {"state": "_incomplete"}
                             cur["state"] = "contested_burned"
                             return cur
                         ok_gw, gw_res = self._verify_object_wire(grec, expected_type="seallink-guardian/1")
                         if not ok_gw:
+                            if collect_historical_guardians:
+                                return {"state": "_incomplete"}
                             cur["state"] = "contested_burned"
                             return cur
                         if gw_res["payload"].get("activation_mode") != "appointed":
@@ -9775,6 +10087,7 @@ class Tier1Verifier:
                             if not aout or aout.get("script_pubkey_hex") != exp_act_spk.hex():
                                 cur["state"] = "contested_burned"
                                 return cur
+                            _record_hist_guard(gp_rec["guardian"])
                             cur = {
                                 "state": "active" if cur.get("incoming_assent_ok", True) else "zero_authority",
                                 "active_outpoint": act_op,
@@ -10101,6 +10414,10 @@ class Tier1Verifier:
                 if slot_states[snum].get("state") in ("_walk_exhausted", "_incomplete"):
                     return None, "ORIGIN_STATUS_INCOMPLETE"
 
+        if auto_res is not None:
+            auto_res["historical_guardians"] = historical_guardians
+            return auto_res, None
+
         # D24-FIX-09 (F-17): Enforce active binding custody/expiry/alien-origin check & live rotated owner_policy for capacity == "ward"!
         ward_latest_pol: dict[str, Any] | None = None
         if isinstance(final_active_nrec, dict):
@@ -10135,6 +10452,7 @@ class Tier1Verifier:
             "recovery_events": recovery_events,
             "roster": active_roster,
             "slots": slot_states,
+            "historical_guardians": historical_guardians,
             "opened_majority_unix": opened_majority,
         }, None
 
@@ -10191,6 +10509,7 @@ class Tier1Verifier:
         )
         verified_slots: list[int] = []
         verified_guardians: list[str] = []
+        verified_guardian_pins: list[dict[str, Any]] = []
         seen_guardian_regs: set[str] = set()
         seen_signer_pks: set[str] = set()
         seen_guardian_policy_hashes: set[str] = set()
@@ -10318,10 +10637,54 @@ class Tier1Verifier:
             )
             if rb_err_g:
                 return False, "GUARDIAN_INACTIVE", {}
+            # D26-FIX-15 (H-S3-14): Check durable guardian role NAME_ROLE_CHANGED closure BEFORE resolve_role_policy!
+            item_sig_pol = item.get("signatures", {}).get("policy")
+            if at_height is None and journal is not None and isinstance(item_sig_pol, dict):
+                g_rot_subj_chk = {
+                    "name": gpin["name"],
+                    "policy_sha256": _policy_sha256(item_sig_pol),
+                    "registration": gpin["registration"],
+                    "role": "grant",
+                    "subject_kind": "role",
+                }
+                g_rot_cl = journal.lookup_closure(g_rot_subj_chk, cause="NAME_ROLE_CHANGED")
+                if g_rot_cl is not None:
+                    g_ex_rbh = g_rot_cl.get("subject", {}).get("retired_before_height")
+                    if g_ex_rbh is None or (recent_blk_h is not None and recent_blk_h < int(g_ex_rbh)):
+                        return False, "GUARDIAN_INACTIVE", {}
             gpol, rerr = self.resolve_role_policy(
-                gnrec, "grant", item["signatures"]["policy"], recent_block_height=recent_blk_h
+                gnrec, "grant", item_sig_pol, recent_block_height=recent_blk_h
             )
             if rerr and rerr != "WIRE_SIGNATURE":
+                # D26-FIX-15 (H-S3-14): On live NAME_ROLE_CHANGED (e.g. mempool rotation K_A -> K_B), verify K_A's cryptographic
+                # signature against hist_gpol BEFORE persisting durable role NAME_ROLE_CHANGED closure (blocking mempool-eviction resurrection)!
+                if rerr == "NAME_ROLE_CHANGED" and at_height is None and journal is not None:
+                    hist_gpol = self._resolve_historical_role_policy(gnrec, "grant", item_sig_pol, at_height=recent_blk_h)
+                    if hist_gpol is not None:
+                        slot_digest_h = sl.guardian_approval_digest(payload, sn, gpin["name"])
+                        ok_hs, _ = sl.verify_signature_set(
+                            slot_digest_h, item["signatures"], expected_policy=hist_gpol, obj_type="__guardian_approval__"
+                        )
+                        if ok_hs:
+                            rbh_g = self._first_role_change_height(gnrec, "grant", recent_blk_h, chain)
+                            rot_gsubj: dict[str, Any] = {
+                                "name": gpin["name"],
+                                "policy_sha256": _policy_sha256(hist_gpol),
+                                "registration": gpin["registration"],
+                                "role": "grant",
+                                "subject_kind": "role",
+                            }
+                            if rbh_g is not None:
+                                rot_gsubj["retired_before_height"] = rbh_g
+                            _, jw_grot = _record_closure_checked(
+                                journal,
+                                rot_gsubj,
+                                "NAME_ROLE_CHANGED",
+                                observed_at=chain.now,
+                                observed_height=chain.tip_height,
+                            )
+                            if jw_grot is not None:
+                                return False, jw_grot, {}
                 return False, "GUARDIAN_INACTIVE", {}
             # D24-FIX-09 (F-20 #3) & D26-FIX-10 (H-S3-10 Part 3): Disallow two guardian slots sharing overlapping link.grant policy pubkeys
             # (including inline link.grant policies even when presented signatures.policy failed WIRE_SIGNATURE!).
@@ -10397,6 +10760,7 @@ class Tier1Verifier:
                     return False, "GUARDIAN_INACTIVE", {}
             verified_slots.append(sn)
             verified_guardians.append(gpin["name"])
+            verified_guardian_pins.append(copy.deepcopy(gpin))
 
         derived_class = sl.derive_guardian_event_class(payload)
         if gc["event_class"] != derived_class:
@@ -10409,6 +10773,8 @@ class Tier1Verifier:
             "derived_event_class": derived_class,
             "verified_slots": verified_slots,
             "verified_guardians": verified_guardians,
+            "verified_guardian_pins": verified_guardian_pins,
+            "verified_guardian_pks": sorted(seen_guardian_policy_pks),
             "verified_revision": roster["revision"],
         }
 
@@ -10497,6 +10863,8 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
             if not self._tx_satisfies_witness_w(catx, chain):
                 return VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION")
+            if chain.tip_height - catx_h + 1 < self.operator_min_depth:
+                return VerifierResult("REFUSE", "CHAIN_DEPTH_INSUFFICIENT")
             catx_bt = int(catx["block_time"])
             if anchor_height is not None and int(anchor_height) != catx_h:
                 return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
@@ -10536,6 +10904,8 @@ class Tier1Verifier:
                     if self._decode_opreturn_tx(aatx, chain=chain, expected_action="0x01", expected_commitment=acaddr) is not None:
                         if not self._tx_satisfies_witness_w(aatx, chain):
                             return "CHAIN_TX_CONSTRUCTION"
+                        if chain.tip_height - aa_h + 1 < self.operator_min_depth:
+                            return "CHAIN_DEPTH_INSUFFICIENT"
                         return None
                     elif isinstance(assent_batch_proof, dict):
                         dec_ab = self._decode_opreturn_tx(aatx, chain=chain, expected_action="0x02")
@@ -10547,6 +10917,8 @@ class Tier1Verifier:
                         ):
                             if not self._tx_satisfies_witness_w(aatx, chain):
                                 return "CHAIN_TX_CONSTRUCTION"
+                            if chain.tip_height - aa_h + 1 < self.operator_min_depth:
+                                return "CHAIN_DEPTH_INSUFFICIENT"
                             return None
             return "CONTRACT_ASSENT_INVALID"
 
@@ -10665,6 +11037,9 @@ class Tier1Verifier:
             if rerr_p:
                 return VerifierResult("REFUSE", "CONTRACT_ASSENT_INVALID")
             assert rpol_p is not None
+            # D26-FIX-15 (H-S4-08 Exploit #3): Enforce WIRE_SIGNATURE strictly BEFORE CRED_ISSUER_CLOSED (SPEC-05 §4.2 Step 6f)!
+            if not ok_s:
+                return VerifierResult("REFUSE", scode)
             # D19-FIX-16: Honor durable journal CRED_ISSUER_CLOSED closure + on-chain 0x0b compromise break unconditionally at eval_h_a!
             if journal is not None:
                 role_subj_a = {
@@ -10701,8 +11076,9 @@ class Tier1Verifier:
         contract_anchor_txid: str | None = None,
         assent_anchors: dict[str, Any] | None = None,
         journal: FencedJournal | None = None,
+        manifests: dict[str, dict[str, Any]] | None = None,
     ) -> VerifierResult:
-        """Verify strict 1-to-1 signatory coverage across every distinct party_id & distinct party identity (L3-26, L4-11)."""
+        """Verify strict 1-to-1 signatory coverage across every distinct party_id & distinct party identity (L3-26, L4-11, D26-FIX-13)."""
         ok_c, c_res = self._verify_object_wire(contract_obj, expected_type="seallink-contract/1")
         if not ok_c:
             return VerifierResult("REFUSE", c_res)
@@ -10717,19 +11093,21 @@ class Tier1Verifier:
         obs_err = self.check_chain_observation(chain, risk_class=1)
         if obs_err:
             return VerifierResult("REFUSE", obs_err)
-        # L3-26 (SPEC-05:28) & D24-FIX-11 (F-24 / H4-06 #1): Enforce pairwise distinct party identities AND pairwise disjoint
-        # BIP-340 signing pubkeys across ALL parties carrying signing_policy (blocking 1-key named+key-only self-contracts)!
-        idents = [self._party_identity_key(pt) for pt in contract_obj["parties"]]
-        if len(idents) != len(set(idents)):
-            return VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH")
-        seen_party_pks_ca: set[str] = set()
+        # L3-26 / D24-FIX-11 / D26-FIX-13 (F-03 / H-S4-14): Universal party identity uniqueness across autonomous & ward parties + pairwise disjoint signing_policy.pks!
+        uniq_err = self._check_contract_parties_unique(contract_obj)
+        if uniq_err:
+            return VerifierResult("REFUSE", uniq_err)
+        auto_party_pks: set[str] = set()
+        auto_party_name_regs: set[tuple[str, str]] = set()
         for pt_ca in contract_obj["parties"]:
-            sp_ca = pt_ca.get("signing_policy")
-            if isinstance(sp_ca, dict):
-                pks_ca = set(sp_ca.get("pks", []))
-                if not seen_party_pks_ca.isdisjoint(pks_ca):
-                    return VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH")
-                seen_party_pks_ca |= pks_ca
+            if "ward_origin_id" not in pt_ca:
+                sp_ca = pt_ca.get("signing_policy")
+                if isinstance(sp_ca, dict):
+                    auto_party_pks |= set(sp_ca.get("pks", []))
+                np_ca = pt_ca.get("name_pin")
+                if isinstance(np_ca, dict):
+                    auto_party_pks |= self._extract_policy_pubkeys(np_ca.get("owner_policy"))
+                    auto_party_name_regs.add((np_ca["name"], _outpoint_key(np_ca["registration"])))
         expected_ids = {pt["party_id"] for pt in contract_obj["parties"]}
         covered: set[str] = set()
         for a in assents:
@@ -10768,12 +11146,46 @@ class Tier1Verifier:
                 ):
                     return VerifierResult("REFUSE", rc_a)
                 return VerifierResult("REFUSE", "CONTRACT_ASSENT_INVALID")
+            # D26-FIX-13 (H-S4-14): Enforce autonomous-party vs ward approving-guardian disjointness (preserving multi-ward sibling contracts)!
+            if "guardian_approvals" in a_res:
+                g_pks_ca = set(ares.details.get("verified_guardian_pks", []))
+                for ga_item in a_res.get("guardian_approvals", []):
+                    if isinstance(ga_item, dict):
+                        g_pks_ca |= set(ga_item.get("signatures", {}).get("policy", {}).get("pks", []))
+                if not auto_party_pks.isdisjoint(g_pks_ca):
+                    return VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH")
+                for gpin_ca in ares.details.get("verified_guardian_pins", []):
+                    if isinstance(gpin_ca, dict):
+                        if (gpin_ca["name"], _outpoint_key(gpin_ca["registration"])) in auto_party_name_regs:
+                            return VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH")
+                        if not auto_party_pks.isdisjoint(self._extract_policy_pubkeys(gpin_ca.get("owner_policy"))):
+                            return VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH")
             pid = a_res["payload"]["party_id"]
             if pid in covered:
                 return VerifierResult("REFUSE", "CONTRACT_ASSENT_INVALID")
             covered.add(pid)
         if covered != expected_ids:
             return VerifierResult("REFUSE", "CONTRACT_ASSENT_INVALID")
+        # D26-FIX-13 (D26-FORK-2): Enforce arbiter/moderator neutrality at h_formation whenever declared on contract!
+        neutral_pols_ca: list[dict[str, Any]] = []
+        if isinstance(contract_obj.get("arbiter_signing_policy"), dict):
+            neutral_pols_ca.append(contract_obj["arbiter_signing_policy"])
+        mod_ca = contract_obj.get("moderation")
+        if isinstance(mod_ca, dict) and isinstance(mod_ca.get("moderator_key"), str):
+            neutral_pols_ca.append({"m": 1, "pks": [mod_ca["moderator_key"]]})
+        for npol_ca in neutral_pols_ca:
+            disj_err_ca = self._check_neutral_policy_disjoint_from_parties(
+                contract_obj,
+                npol_ca,
+                chain,
+                origin_bundle=origin_bundle,
+                origin_bundles_by_oid=origin_bundles_by_oid,
+                manifests=manifests,
+                contract_anchor_txid=contract_anchor_txid,
+                anchor_height=anchor_height,
+            )
+            if disj_err_ca:
+                return VerifierResult("REFUSE", disj_err_ca)
         return VerifierResult("ADMIT", None, outcome="executed", details={"covered_party_ids": sorted(covered)})
 
     def verify_credential(
@@ -14048,6 +14460,7 @@ class Tier1Verifier:
             and fraud_gen_op == trusted_epoch_anchor["genesis_seal_outpoint"]
             and fraud_pred_lid == trusted_epoch_anchor.get("predecessor_log_id")
         )
+        lf_overlay = ReadOnlyJournalOverlay(journal) if journal is not None else None
         if fraud_pred_lid is not None:
             if anchor_matches_fraud_log and trusted_epoch_anchor is not None:
                 # D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Never walk below TEA when fraud log itself is on TEA!
@@ -14056,7 +14469,7 @@ class Tier1Verifier:
                 pred_term_dr = trusted_epoch_anchor.get("predecessor_terminal_denials_root")
                 fraud_log_root_h = int(trusted_epoch_anchor["log_root_height"])
             else:
-                # D19-FIX-03: Always pass journal into _authenticate_predecessor_chain!
+                # D19-FIX-03 / D26-FIX-15 (F-06(d)): Run predecessor walk against transactional ReadOnlyJournalOverlay so non-proven fraud writes 0 entries!
                 ok_pf, p_vr_f, pf_data = self._authenticate_predecessor_chain(
                     fraud_pred_lid,
                     fraud_gen_op,
@@ -14065,7 +14478,7 @@ class Tier1Verifier:
                     chain,
                     predecessor_chain=eff_pred_chain_f,
                     predecessor_terminal_checkpoint=eff_pred_term_f,
-                    journal=journal,
+                    journal=lf_overlay,
                     origin_bundle=origin_bundle,
                     origin_bundles_by_oid=origin_bundles_by_oid,
                     require_custody_chain=False,
@@ -15001,6 +15414,10 @@ class Tier1Verifier:
                         return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
 
         # Unified 100% CLOSE across all 3 modes upon proven fraud!
+        if lf_overlay is not None:
+            lf_cerr = lf_overlay.commit(closures_only=True)
+            if lf_cerr:
+                return VerifierResult("REFUSE", lf_cerr)
         if journal is not None:
             _, jw_err = _record_closure_checked(
                 journal,
@@ -15044,6 +15461,106 @@ class Tier1Verifier:
         _defer_log_heads: list[dict[str, Any]] | None = None,
         _extra_pre_tea_sri_lids: set[str] | frozenset[str] = frozenset(),
         _defer_pre_tea_trailing_check: bool = False,
+    ) -> tuple[bool, str | None, dict[str, Any]]:
+        """Transactional ReadOnlyJournalOverlay wrapper around _verify_log_tracked_item_impl (D26-FIX-15: H-S4-08, F-06(c))."""
+        if journal is None:
+            return self._verify_log_tracked_item_impl(
+                item_env,
+                log_id,
+                role,
+                issuer_pin,
+                denial_key,
+                log_ctx,
+                chain,
+                journal=None,
+                allow_reinstatement=allow_reinstatement,
+                proof_err=proof_err,
+                revoked_err=revoked_err,
+                heartbeat_max_blocks=heartbeat_max_blocks,
+                heartbeat_err=heartbeat_err,
+                expected_log_id=expected_log_id,
+                trusted_epoch_anchor=trusted_epoch_anchor,
+                origin_bundle=origin_bundle,
+                origin_bundles_by_oid=origin_bundles_by_oid,
+                require_custody_chain=require_custody_chain,
+                risk_class=risk_class,
+                _step_budget=_step_budget,
+                _defer_log_heads=_defer_log_heads,
+                _extra_pre_tea_sri_lids=_extra_pre_tea_sri_lids,
+                _defer_pre_tea_trailing_check=_defer_pre_tea_trailing_check,
+            )
+        lt_overlay = ReadOnlyJournalOverlay(journal)
+        auth_flags = {"item_auth": False}
+        local_defer_lh: list[dict[str, Any]] | None = [] if _defer_log_heads is not None else None
+        ok_lt, lt_err, lt_det = self._verify_log_tracked_item_impl(
+            item_env,
+            log_id,
+            role,
+            issuer_pin,
+            denial_key,
+            log_ctx,
+            chain,
+            journal=lt_overlay,  # type: ignore[arg-type]
+            allow_reinstatement=allow_reinstatement,
+            proof_err=proof_err,
+            revoked_err=revoked_err,
+            heartbeat_max_blocks=heartbeat_max_blocks,
+            heartbeat_err=heartbeat_err,
+            expected_log_id=expected_log_id,
+            trusted_epoch_anchor=trusted_epoch_anchor,
+            origin_bundle=origin_bundle,
+            origin_bundles_by_oid=origin_bundles_by_oid,
+            require_custody_chain=require_custody_chain,
+            risk_class=risk_class,
+            _step_budget=_step_budget,
+            _defer_log_heads=local_defer_lh,
+            _extra_pre_tea_sri_lids=_extra_pre_tea_sri_lids,
+            _defer_pre_tea_trailing_check=_defer_pre_tea_trailing_check,
+            _auth_flags=auth_flags,
+        )
+        if ok_lt:
+            c_err = lt_overlay.commit()
+            if c_err is not None:
+                return False, c_err, {}
+            if _defer_log_heads is not None and local_defer_lh:
+                _defer_log_heads.extend(local_defer_lh)
+            return True, None, lt_det
+        if lt_overlay._pending_closures and (
+            (auth_flags["item_auth"] and lt_err in ("CRED_ISSUER_CLOSED", "SUBJECT_ENDED", "LOG_COMPROMISED", "LOG_ENTRY_REVOKED"))
+            or (lt_err == "LOG_COMPROMISED" and any(c[1] == "LOG_COMPROMISED" for c in lt_overlay._pending_closures))
+        ):
+            c_err = lt_overlay.commit(closures_only=True)
+            if c_err is not None:
+                return False, c_err, {}
+        return False, lt_err, lt_det
+
+    def _verify_log_tracked_item_impl(
+        self,
+        item_env: dict[str, Any],
+        log_id: str,
+        role: str,
+        issuer_pin: dict[str, Any],
+        denial_key: str,
+        log_ctx: dict[str, Any] | None,
+        chain: ChainView,
+        *,
+        journal: FencedJournal | None = None,
+        allow_reinstatement: bool = True,
+        proof_err: str = "CHAIN_FRAME_INVALID",
+        revoked_err: str = "LOG_ENTRY_REVOKED",
+        heartbeat_max_blocks: int | None = None,
+        heartbeat_err: str = "CRED_WINDOW_CLOSED",
+        expected_log_id: str | None = None,
+        trusted_epoch_anchor: dict[str, Any] | None = None,
+        origin_bundle: dict[str, Any] | None = None,
+        origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
+        require_custody_chain: bool = True,
+        risk_class: int = 1,
+        _step_budget: list[int] | None = None,
+        _defer_log_heads: list[dict[str, Any]] | None = None,
+        _extra_pre_tea_sri_lids: set[str] | frozenset[str] = frozenset(),
+        _defer_pre_tea_trailing_check: bool = False,
+        _auth_flags: dict[str, bool] | None = None,
     ) -> tuple[bool, str | None, dict[str, Any]]:
         """Verify inclusion & SMT non-revocation of a log_tracked credential/release/notary act inside a 0x14 log (single-pass predecessor walk; returns item_height, head_height, & SMT state_seq)."""
         if journal is not None:
@@ -15183,6 +15700,8 @@ class Tier1Verifier:
                 require_custody_chain=eff_item_cc,
                 at_time=self._height_block_time(chain, h_cp, chain.get_tx(cp_txid)),
             )
+            if _auth_flags is not None and (i_err is None or i_err in ("CRED_ISSUER_CLOSED", "SUBJECT_ENDED")):
+                _auth_flags["item_auth"] = True
             if i_err:
                 return False, i_err, {}
             h_head = h_cp
@@ -15379,6 +15898,8 @@ class Tier1Verifier:
                 require_custody_chain=eff_item_cc,
                 at_time=self._height_block_time(chain, h_cp, chain.get_tx(cp_txid)),
             )
+            if _auth_flags is not None and (i_err is None or i_err in ("CRED_ISSUER_CLOSED", "SUBJECT_ENDED")):
+                _auth_flags["item_auth"] = True
             if i_err:
                 return False, i_err, {}
             anchor_target_cp: dict[str, Any] | None = None
@@ -17102,6 +17623,70 @@ class Tier1Verifier:
             res_details["next_cursor"] = nc_out
         return VerifierResult("ADMIT", None, outcome="executed", details=res_details)
 
+    def _resolve_contract_formation_height(
+        self,
+        c_res: dict[str, Any],
+        chain: ChainView,
+        *,
+        contract_anchor_txid: str | None = None,
+        anchor_height: int | None = None,
+    ) -> int:
+        """Exact deterministic D26-FORK-2 contract formation height cascade (identical across Python/Go/Rust)."""
+        if isinstance(contract_anchor_txid, str) and contract_anchor_txid:
+            catx = chain.get_tx(contract_anchor_txid)
+            catx_h = self._tx_confirmed_height(catx, chain)
+            if (
+                catx_h is not None
+                and self._decode_opreturn_tx(
+                    catx, chain=chain, expected_action="0x07", expected_commitment=sl.object_id(c_res)
+                )
+                is not None
+            ):
+                return catx_h
+        if anchor_height is not None:
+            return int(anchor_height)
+        c_seal = c_res.get("seal")
+        if isinstance(c_seal, dict) and isinstance(c_seal.get("txid"), str):
+            stx = chain.get_tx(c_seal["txid"])
+            stx_h = self._tx_confirmed_height(stx, chain)
+            if stx_h is not None:
+                return stx_h
+        win = c_res.get("window")
+        nb = int(win.get("not_before_height", 0)) if isinstance(win, dict) else 0
+        if nb > 0:
+            return min(nb, chain.tip_height)
+        return chain.tip_height
+
+    @classmethod
+    def _contract_seal_party_xonly_pks(cls, c_res: dict[str, Any]) -> set[str]:
+        """Extract 32-byte x-coordinates of party-controlled ECDSA keys in contract.seal.script_policy (D26-FORK-2 / H-S4-05)."""
+        c_seal = c_res.get("seal")
+        if not isinstance(c_seal, dict):
+            return set()
+        spol = c_seal.get("script_policy")
+        if not isinstance(spol, dict):
+            return set()
+        if spol.get("kind") == "branch" and spol.get("template") == "arbiter_or_both":
+            ks = spol.get("keys")
+            if isinstance(ks, dict):
+                return cls._extract_policy_pubkeys({"keys": {"a": ks.get("a"), "b": ks.get("b")}})
+            return set()
+        return cls._extract_policy_pubkeys(spol)
+
+    @staticmethod
+    def _designated_issuer_party(c_res: dict[str, Any]) -> dict[str, Any] | None:
+        """Deterministic designated issuer party for detached issuer_only termination (D26-FIX-13 / H-S4-14)."""
+        pts = c_res.get("parties", [])
+        if not pts:
+            return None
+        by_role = [pt for pt in pts if isinstance(pt, dict) and pt.get("role") == "issuer"]
+        if len(by_role) == 1:
+            return by_role[0]
+        by_id = [pt for pt in pts if isinstance(pt, dict) and pt.get("party_id") == "issuer"]
+        if len(by_id) == 1:
+            return by_id[0]
+        return pts[0]
+
     def _check_neutral_policy_disjoint_from_parties(
         self,
         c_res: dict[str, Any],
@@ -17111,36 +17696,48 @@ class Tier1Verifier:
         origin_bundle: dict[str, Any] | None = None,
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
         manifests: dict[str, dict[str, Any]] | None = None,
+        contract_anchor_txid: str | None = None,
+        anchor_height: int | None = None,
     ) -> str | None:
-        """Enforce SPEC-05 §2.3 / §3 strict disjointness of arbiter/moderator policy from ALL party, ward-guardian, and emancipated-ward keys — including dormant {"p": H} link.grant pins (D25-FIX-09 / H08 / F-12)."""
+        """Enforce SPEC-05 §2.3 / §3 strict D26-FORK-2 neutrality disjointness at h_formation (F-03 / H-S4-05 / H-XM-01)."""
+        uniq_err = self._check_contract_parties_unique(c_res)
+        if uniq_err:
+            return uniq_err
         all_party_pks: set[str] = set()
         for pt_ck in c_res.get("parties", []):
             sp_ck = pt_ck.get("signing_policy")
             if isinstance(sp_ck, dict):
-                pks_ck = set(sp_ck.get("pks", []))
-                if not all_party_pks.isdisjoint(pks_ck):
-                    return "CONTRACT_TERMS_MISMATCH"
-                all_party_pks |= pks_ck
+                all_party_pks |= set(sp_ck.get("pks", []))
+        all_party_pks |= self._contract_seal_party_xonly_pks(c_res)
         cand_pks_list = sorted(set(cand_pol.get("pks", [])))
         cand_pks_set = set(cand_pks_list)
         if not cand_pks_set.isdisjoint(all_party_pks):
             return "WIRE_SIGNATURE"
 
-        # Precompute candidate policy hashes (full policy, all 1-of-1 keys, and all 1..len threshold variants) to catch dormant {"p": H}
+        h_formation = self._resolve_contract_formation_height(
+            c_res, chain, contract_anchor_txid=contract_anchor_txid, anchor_height=anchor_height
+        )
+
+        # Precompute candidate policy hashes (full policy, all 1-of-1 keys, subsets & thresholds) to catch dormant {"p": H}
         cand_hashes: set[str] = {sl.sha256(sl.jcs_encode(_normalize_policy(cand_pol))).hex()}
-        for pk_c in cand_pks_list:
-            cand_hashes.add(sl.sha256(sl.jcs_encode({"m": 1, "pks": [pk_c]})).hex())
-        for m_alt in range(1, len(cand_pks_list) + 1):
-            cand_hashes.add(sl.sha256(sl.jcs_encode({"m": m_alt, "pks": cand_pks_list})).hex())
+        n_cpks = len(cand_pks_list)
+        if n_cpks <= 8:
+            for mask in range(1, 1 << n_cpks):
+                sub_pks = [cand_pks_list[i] for i in range(n_cpks) if (mask & (1 << i))]
+                for m_alt in range(1, len(sub_pks) + 1):
+                    cand_hashes.add(sl.sha256(sl.jcs_encode({"m": m_alt, "pks": sub_pks})).hex())
+        else:
+            for i_c, pk_c in enumerate(cand_pks_list):
+                cand_hashes.add(sl.sha256(sl.jcs_encode({"m": 1, "pks": [pk_c]})).hex())
+                for j_c in range(i_c + 1, n_cpks):
+                    pair_c = [pk_c, cand_pks_list[j_c]]
+                    cand_hashes.add(sl.sha256(sl.jcs_encode({"m": 1, "pks": pair_c})).hex())
+                    cand_hashes.add(sl.sha256(sl.jcs_encode({"m": 2, "pks": pair_c})).hex())
+            for m_alt in range(1, n_cpks + 1):
+                cand_hashes.add(sl.sha256(sl.jcs_encode({"m": m_alt, "pks": cand_pks_list})).hex())
 
         def _owner_policy_xonly_pks(opol: Any) -> set[str]:
-            if not isinstance(opol, dict):
-                return set()
-            if opol.get("kind") == "key" and isinstance(opol.get("pk"), str) and len(opol["pk"]) == 66:
-                return {opol["pk"][2:]}
-            if opol.get("kind") == "multisig" and isinstance(opol.get("pks"), list):
-                return {p[2:] for p in opol["pks"] if isinstance(p, str) and len(p) == 66}
-            return set()
+            return self._extract_policy_pubkeys(opol)
 
         def _check_name_pin_actor(pin: dict[str, Any], *, require_dormant_disclosure: bool) -> str | None:
             op_xs = _owner_policy_xonly_pks(pin.get("owner_policy"))
@@ -17151,13 +17748,20 @@ class Tier1Verifier:
                 chain,
                 expected_owner_policy=pin["owner_policy"],
                 expected_registration=pin["registration"],
+                at_height=h_formation,
                 allow_unresolved_voluntary_rebind=True,
             )
+            # D26-FORK-2: Fail closed if resolve_name(..., at_height=h_formation) fails for ANY name-mode party or historical guardian!
             if nerr_a or nrec_a is None:
-                return None
+                return nerr_a or "NAME_NOT_FOUND"
+            if not cand_pks_set.isdisjoint(_owner_policy_xonly_pks(nrec_a.get("owner_policy"))):
+                return "WIRE_SIGNATURE"
             raw_g = nrec_a.get("_value_obj", {}).get("link", {}).get("grant")
             if isinstance(raw_g, str):
                 if raw_g in cand_pks_set:
+                    return "WIRE_SIGNATURE"
+            elif isinstance(raw_g, dict) and isinstance(raw_g.get("pks"), list):
+                if not cand_pks_set.isdisjoint(set(raw_g["pks"])):
                     return "WIRE_SIGNATURE"
             elif isinstance(raw_g, dict) and isinstance(raw_g.get("p"), str):
                 h_dorm = raw_g["p"]
@@ -17179,30 +17783,46 @@ class Tier1Verifier:
                         return "WIRE_SIGNATURE"
             return None
 
-        # Check autonomous named parties' live link.grant (cleartext or dormant {"p": H})
+        # Check autonomous named parties' owner_policy & link.grant strictly at h_formation
         for pt_an in c_res.get("parties", []):
             if "name_pin" in pt_an and "ward_origin_id" not in pt_an:
                 an_err = _check_name_pin_actor(pt_an["name_pin"], require_dormant_disclosure=True)
                 if an_err:
                     return an_err
 
-        # Check ALL ward parties' guardians (active/historical slots) and emancipated/bound ward names
+        # Check ALL ward parties' complete historical guardians (active/replaced/pre-emancipation at <= h_formation) and ward binding at h_formation
         for pt_w in c_res.get("parties", []):
             if "ward_origin_id" not in pt_w:
                 continue
             ob_w = self._pick_origin_bundle_for_oid(pt_w["ward_origin_id"], origin_bundle, origin_bundles_by_oid)
             wst_w, oerr_w = self.verify_origin_and_status(
-                ob_w, chain, journal=None, origin_bundles_by_oid=origin_bundles_by_oid
+                ob_w,
+                chain,
+                journal=None,
+                at_height=h_formation,
+                origin_bundles_by_oid=origin_bundles_by_oid,
+                collect_historical_guardians=True,
             )
             if oerr_w:
                 return oerr_w
             assert wst_w is not None
+            checked_gkeys: set[tuple[str, str]] = set()
+            all_gpins: list[dict[str, Any]] = []
+            for hg_w in wst_w.get("historical_guardians", []):
+                if isinstance(hg_w, dict):
+                    all_gpins.append(hg_w)
             for st_w in (wst_w.get("slots") or {}).values():
                 gpin_w = st_w.get("guardian_pin") if isinstance(st_w, dict) else None
                 if isinstance(gpin_w, dict):
-                    g_err = _check_name_pin_actor(gpin_w, require_dormant_disclosure=True)
-                    if g_err:
-                        return g_err
+                    all_gpins.append(gpin_w)
+            for gpin_w in all_gpins:
+                gk_w = (gpin_w["name"], _outpoint_key(gpin_w["registration"]))
+                if gk_w in checked_gkeys:
+                    continue
+                checked_gkeys.add(gk_w)
+                g_err = _check_name_pin_actor(gpin_w, require_dormant_disclosure=True)
+                if g_err:
+                    return g_err
             eb_w = wst_w.get("effective_binding", wst_w.get("binding"))
             if isinstance(eb_w, dict):
                 w_err = _check_name_pin_actor(eb_w, require_dormant_disclosure=True)
@@ -17222,6 +17842,7 @@ class Tier1Verifier:
         origin_bundle: dict[str, Any] | None = None,
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
         manifests: dict[str, dict[str, Any]] | None = None,
+        contract_anchor_txid: str | None = None,
     ) -> VerifierResult:
         """Verify seallink-verdict/1 against contract.moderation, chained prev_verdict_env, ward-guardian/dormant disjointness, & confirmed Witness-W 0x03 frame (SPEC-05 §3, D25-FIX-09 / F-12 / F-19b)."""
         ok_v, v_res = self._verify_object_wire(verdict_env, expected_type="seallink-verdict/1")
@@ -17260,6 +17881,7 @@ class Tier1Verifier:
             origin_bundle=origin_bundle,
             origin_bundles_by_oid=origin_bundles_by_oid,
             manifests=manifests,
+            contract_anchor_txid=contract_anchor_txid,
         )
         if disj_err_v:
             return VerifierResult("REFUSE", disj_err_v)
@@ -17298,11 +17920,15 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", scode)
         if anchor_txid is not None:
             atx = chain.get_tx(anchor_txid)
-            # D25-FIX-09 (M04b / F-19b): Require active-chain confirmed 0x03 tx AND Witness Profile W!
+            # D25-FIX-09 (M04b / F-19b) & D26-FIX-13 (H-S4-16): Require active-chain confirmed 0x03 tx, Witness Profile W, AND operator_min_depth!
             if self._decode_opreturn_tx(atx, chain=chain, require_confirmed=True, expected_action="0x03", expected_commitment=sl.signing_digest(vp).hex()) is None:
                 return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
             if not self._tx_satisfies_witness_w(atx, chain):
                 return VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION")
+            atx_h_v = self._tx_confirmed_height(atx, chain)
+            assert atx_h_v is not None
+            if chain.tip_height - atx_h_v + 1 < self.operator_min_depth:
+                return VerifierResult("REFUSE", "CHAIN_DEPTH_INSUFFICIENT")
         return VerifierResult("ADMIT", None, outcome="executed", details={"verdict_id": sl.object_id(vp)})
 
     @staticmethod
@@ -17389,6 +18015,7 @@ class Tier1Verifier:
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
         journal: FencedJournal | None = None,
         manifests: dict[str, dict[str, Any]] | None = None,
+        contract_anchor_txid: str | None = None,
     ) -> VerifierResult:
         """Verify seallink-termination/1 (autonomous party, arbiter, or ward guardian_approvals[]) and optional 0x08 contract-seal spend frame (SPEC-05 §2.3, #6d, L3-17)."""
         ok_t, t_res = self._verify_object_wire(term_env, expected_type="seallink-termination/1")
@@ -17417,12 +18044,21 @@ class Tier1Verifier:
         if tp["contract_id"] != sl.object_id(c_res):
             return VerifierResult("REFUSE", "CONTRACT_ID_MISMATCH")
 
+        # D26-FIX-13 (F-03 / H-S4-14): Enforce universal party identity uniqueness & pairwise disjoint signing_policy.pks across ALL termination branches!
+        uniq_err_t = self._check_contract_parties_unique(c_res)
+        if uniq_err_t:
+            return VerifierResult("REFUSE", uniq_err_t)
+
         c_seal = c_res.get("seal")
         if isinstance(c_seal, dict):
             if not self._seal_allows_termination_branch(c_seal["script_policy"], tp["termination_branch"]):
                 return VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH")
         elif spend_txid is not None:
             return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+
+        # D26-FIX-13 (H-S4-14): Detached both_together cannot prove all-party mutual termination without on-chain 0x08 co-spend!
+        if spend_txid is None and tp["termination_branch"] == "both_together":
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
 
         def _verify_0x08_spend() -> str | None:
             if spend_txid is None:
@@ -17444,6 +18080,10 @@ class Tier1Verifier:
             if c_out.get("spent_by_txid") != spend_txid:
                 return "CHAIN_FRAME_INVALID"
             stx = chain.get_tx(spend_txid)
+            stx_h = self._tx_confirmed_height(stx, chain)
+            # D26-FIX-13 (H-S4-16): Require 0x08 spend_txid to be active-chain confirmed OR genuine mempool (forbid orphaned non-mempool)!
+            if stx is None or (stx_h is None and not self._is_genuine_mempool_tx(stx)):
+                return "CHAIN_FRAME_INVALID"
             if self._decode_opreturn_tx(stx, chain=chain, require_confirmed=False, expected_action="0x08", expected_commitment=sl.signing_digest(tp).hex()) is None:
                 return "CHAIN_FRAME_INVALID"
             if not self._tx_spends_outpoint(stx, c_seal):
@@ -17452,7 +18092,11 @@ class Tier1Verifier:
                 return "CHAIN_TX_CONSTRUCTION"
             if not self._verify_0x08_witness_branch(c_seal, stx, tp["termination_branch"], exp_c_ws):
                 return "CHAIN_FRAME_INVALID"
+            if stx_h is not None and (chain.tip_height - stx_h + 1) < self.operator_min_depth:
+                return "CHAIN_DEPTH_INSUFFICIENT"
             return None
+
+        desig_issuer_pt = self._designated_issuer_party(c_res) if (spend_txid is None and tp["termination_branch"] == "issuer_only") else None
 
         # Ward guardian_approvals[] termination path (forbid arbiter branch via ward guardians)
         if "guardian_approvals" in term_env:
@@ -17461,6 +18105,8 @@ class Tier1Verifier:
             gc = tp["guardian_context"]
             ward_pt = next((pt for pt in c_res.get("parties", []) if pt.get("ward_origin_id") == gc["origin_id"]), None)
             if ward_pt is None:
+                return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+            if desig_issuer_pt is not None and ward_pt.get("party_id") != desig_issuer_pt.get("party_id"):
                 return VerifierResult("REFUSE", "WIRE_SIGNATURE")
             ob_w = self._pick_origin_bundle_for_oid(gc["origin_id"], origin_bundle, origin_bundles_by_oid)
             # D22-FIX-05 (R21-3 H-01): Evaluate ward origin & guardian approvals read-only (journal=None) BEFORE persisting closures!
@@ -17528,6 +18174,7 @@ class Tier1Verifier:
                     origin_bundle=origin_bundle,
                     origin_bundles_by_oid=origin_bundles_by_oid,
                     manifests=manifests,
+                    contract_anchor_txid=contract_anchor_txid,
                 )
                 if disj_err_a:
                     return VerifierResult("REFUSE", disj_err_a)
@@ -17605,6 +18252,8 @@ class Tier1Verifier:
                         matched_emanc_nrec = enrec_wp
                         break
         if matched_pol is None:
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+        if desig_issuer_pt is not None and (matched_party is None or matched_party.get("party_id") != desig_issuer_pt.get("party_id")):
             return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         # Step 9b-4 (_verify_object_wire) already cryptographically verified term_env["signatures"] under sig_norm == _normalize_policy(matched_pol).
         # Emancipated ward party: persist origin closures post-auth and verify live link.grant 0x0b break!
@@ -17874,6 +18523,10 @@ class Tier1Verifier:
         j_err = self._check_journal(journal)
         if j_err:
             return VerifierResult("REFUSE", j_err)
+        # D26-FIX-15 (P2-S5-03): Enforce _persist_closures=False uniformly via ReadOnlyJournalOverlay across ALL branches (including default link.grant 0x0b & sp["seal"])!
+        base_journal_st = journal
+        if journal is not None and not _persist_closures:
+            journal = ReadOnlyJournalOverlay(journal)  # type: ignore[assignment]
         decision_now = self._decision_now(chain)
         if not (sp["not_before"] <= decision_now < sp["not_after"]):
             return VerifierResult("REFUSE", "INVOKE_TIME_INVALID")
@@ -17881,7 +18534,7 @@ class Tier1Verifier:
         # L5-M15 (SPEC-03:97, 101-102): Own-host-only statement kinds MUST be refused by foreign verifiers!
         if is_foreign_service and skind in self._OWN_HOST_ONLY_STATEMENT_KINDS:
             return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
-        # D20-FIX-22 / D22-FIX-08: Own-host statement host_id binding (fail-closed on root-cancel when omitted!)
+        # D20-FIX-22 / D22-FIX-08 / D26-FIX-16 (H-XM-13): Fail closed DEVICE_UNAUTHORIZED when local_host_id is omitted on ALL own-host-only statement kinds!
         eff_host_id = (
             expected_host_id
             if expected_host_id is not None
@@ -17891,11 +18544,8 @@ class Tier1Verifier:
                 else (executor_cfg.get("host_id") if isinstance(executor_cfg, dict) and isinstance(executor_cfg.get("host_id"), str) else None)
             )
         )
-        if skind == "root-cancel":
+        if skind in self._OWN_HOST_ONLY_STATEMENT_KINDS:
             if eff_host_id is None or sp["subject"].get("host_id") != eff_host_id:
-                return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
-        elif skind in self._OWN_HOST_ONLY_STATEMENT_KINDS and eff_host_id is not None:
-            if sp["subject"].get("host_id") != eff_host_id:
                 return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
         if (
             skind == "profile-section"
@@ -17998,12 +18648,12 @@ class Tier1Verifier:
                     expected_hosts=exp_hosts_st,
                     allow_http_localhost=self.allow_http_localhost,
                 )
-                # D24-FIX-12 (F-34 / H5-10): For root-cancel when the old pinned BIP-340 policy has been
-                # 0x0b(role="grant")-compromised, fall back to issuer's live rotated link.grant policy so the
-                # owner can still cancel a pending override without permanent custody deadlock!
+                # D24-FIX-12 (F-34 / H5-10) / D26-FIX-16 (H-XM-13): For BOTH root-cancel AND root-rotate when the old pinned BIP-340
+                # policy has been 0x0b(role="grant")-compromised, fall back to issuer's live rotated link.grant policy so the
+                # owner can rotate custody or cancel a pending override without permanent custody deadlock!
                 if (
                     not ok_sig
-                    and skind == "root-cancel"
+                    and skind in ("root-cancel", "root-rotate")
                     and ("alg" not in expected_policy or expected_policy.get("alg") == "bip340")
                 ):
                     old_ep_subj = {
@@ -18345,7 +18995,7 @@ class Tier1Verifier:
                     need_sh_write = False
         # D19-FIX-07: Commit deferred manifest-head and statement-head strictly AFTER all checks pass!
         if record_manifest_head and pending_mh is not None:
-            mh_err_st = self._commit_manifest_head(pending_mh[0], pending_mh[1], pending_mh[2], chain, journal)
+            mh_err_st = self._commit_manifest_head(pending_mh[0], pending_mh[1], pending_mh[2], chain, base_journal_st)
             if mh_err_st:
                 return VerifierResult("REFUSE", mh_err_st)
         sh_body = {
@@ -18357,8 +19007,8 @@ class Tier1Verifier:
             "statement_id": stmt_id,
             "statement_kind": skind,
         }
-        if record_statement_head and journal is not None and need_sh_write:
-            _, sh_jerr = _append_journal_checked(journal, "statement-head", sh_body)
+        if record_statement_head and base_journal_st is not None and need_sh_write:
+            _, sh_jerr = _append_journal_checked(base_journal_st, "statement-head", sh_body)
             if sh_jerr:
                 return VerifierResult("REFUSE", sh_jerr)
         st_details: dict[str, Any] = {
@@ -18424,15 +19074,49 @@ class Tier1Verifier:
 
     @staticmethod
     def _party_identity_key(party: dict[str, Any]) -> str:
-        """Canonical identity key for enforcing distinct contract parties (D-5 / R2-15)."""
-        if "ward_origin_id" in party:
-            return f"ward:{party['ward_origin_id']}"
+        """Canonical primary identity key for enforcing distinct contract parties (D-5 / R2-15 / D26-FIX-13 F-03)."""
         if "name_pin" in party:
             np = party["name_pin"]
             return f"name:{np['name']}:{_outpoint_key(np['registration'])}"
+        if "ward_origin_id" in party:
+            return f"ward:{party['ward_origin_id']}"
         if "signing_policy" in party:
             return f"pol:{sl.jcs_encode(_normalize_policy(party['signing_policy'])).decode('utf-8')}"
         return f"id:{party.get('party_id', '')}"
+
+    @staticmethod
+    def _party_identity_keys(party: dict[str, Any]) -> set[str]:
+        """All canonical identity keys of a contract party across autonomous & ward modes (D26-FIX-13 / F-03)."""
+        keys: set[str] = set()
+        if "ward_origin_id" in party:
+            keys.add(f"ward:{party['ward_origin_id']}")
+        if "name_pin" in party:
+            np = party["name_pin"]
+            keys.add(f"name:{np['name']}:{_outpoint_key(np['registration'])}")
+        if not keys:
+            if "signing_policy" in party:
+                keys.add(f"pol:{sl.jcs_encode(_normalize_policy(party['signing_policy'])).decode('utf-8')}")
+            else:
+                keys.add(f"id:{party.get('party_id', '')}")
+        return keys
+
+    @classmethod
+    def _check_contract_parties_unique(cls, c_res: dict[str, Any]) -> str | None:
+        """Enforce universal pairwise party identity uniqueness & pairwise disjoint signing_policy.pks (D26-FIX-13)."""
+        seen_idents: set[str] = set()
+        seen_pks: set[str] = set()
+        for pt in c_res.get("parties", []):
+            p_keys = cls._party_identity_keys(pt)
+            if not seen_idents.isdisjoint(p_keys):
+                return "CONTRACT_TERMS_MISMATCH"
+            seen_idents |= p_keys
+            sp = pt.get("signing_policy")
+            if isinstance(sp, dict):
+                pks = set(sp.get("pks", []))
+                if not seen_pks.isdisjoint(pks):
+                    return "CONTRACT_TERMS_MISMATCH"
+                seen_pks |= pks
+        return None
 
     def _check_target_authority(
         self,
@@ -18529,6 +19213,87 @@ class Tier1Verifier:
                 return "GRANT_TARGET_UNAUTHORIZED"
         return None
 
+    def _grant_targets_this_executor(
+        self,
+        root_gp: dict[str, Any],
+        leaf_gp: dict[str, Any],
+        nrec: dict[str, Any] | None,
+        bundle: dict[str, Any],
+        chain: ChainView,
+        executor_cfg: dict[str, Any] | None,
+    ) -> bool:
+        """Read-only verification that leaf_gp (concrete executor OR executor_ref) cryptographically targets executor_cfg (D26-FIX-15 / H-S5-03 Vectors B & C)."""
+        if not isinstance(executor_cfg, dict):
+            return True
+        if "executor" in leaf_gp:
+            ex = leaf_gp.get("executor")
+            return (
+                isinstance(ex, dict)
+                and ex.get("name") == executor_cfg.get("name")
+                and ex.get("key") == executor_cfg.get("key")
+            )
+        if "executor_ref" in leaf_gp:
+            eref = leaf_gp.get("executor_ref")
+            iss_pin = root_gp.get("issuer")
+            if (
+                not isinstance(eref, dict)
+                or not isinstance(iss_pin, dict)
+                or eref.get("provider_of") != iss_pin.get("name")
+            ):
+                return False
+            h_nrec = nrec
+            if h_nrec is None:
+                h_nrec, h_nerr = self.resolve_name(
+                    iss_pin["name"],
+                    chain,
+                    expected_owner_policy=iss_pin["owner_policy"],
+                    expected_registration=iss_pin["registration"],
+                    allow_unresolved_voluntary_rebind=True,
+                )
+                if h_nerr or h_nrec is None:
+                    return False
+            manifests_b = bundle.get("manifests", {}) if isinstance(bundle, dict) else {}
+            h_man, h_merr = self.resolve_manifest(eref["provider_of"], h_nrec, manifests_b, chain, None, record_head=False)
+            if h_merr or not isinstance(h_man, dict):
+                return False
+            mp_chk = next(
+                (
+                    p_c.get("provider")
+                    for p_c in h_man.get("providers", [])
+                    if isinstance(p_c, dict)
+                    and p_c.get("service_type") == eref.get("service_type")
+                    and p_c.get("label") == eref.get("label")
+                ),
+                None,
+            )
+            if not isinstance(mp_chk, dict):
+                return False
+            if isinstance(executor_cfg.get("pin"), dict):
+                if not _name_pin_equal(mp_chk, executor_cfg["pin"]):
+                    return False
+            elif mp_chk.get("name") != executor_cfg.get("name"):
+                return False
+            if (
+                not isinstance(mp_chk.get("name"), str)
+                or not isinstance(mp_chk.get("owner_policy"), dict)
+                or not isinstance(mp_chk.get("registration"), dict)
+            ):
+                return False
+            prov_rec, perr = self.resolve_name(
+                mp_chk["name"],
+                chain,
+                expected_owner_policy=mp_chk["owner_policy"],
+                expected_registration=mp_chk["registration"],
+                allow_unresolved_voluntary_rebind=True,
+            )
+            if perr or prov_rec is None:
+                return False
+            prov_man, pmerr = self.resolve_manifest(mp_chk["name"], prov_rec, manifests_b, chain, None, record_head=False)
+            if pmerr or not isinstance(prov_man, dict):
+                return False
+            return prov_man.get("service", {}).get("receipt_key") == executor_cfg.get("key")
+        return False
+
     def _backing_grant_preauth_ok(
         self,
         root_grant: dict[str, Any],
@@ -18537,20 +19302,34 @@ class Tier1Verifier:
         chain: ChainView,
         executor_cfg: dict[str, Any] | None,
     ) -> bool:
-        """Read-only pre-check that root_grant is genuinely authenticated by its issuer (or ward guardians) and targets executor_cfg (D24-FIX-12 / F-27)."""
+        """Read-only pre-check that root_grant (+ depth-2 delegate leaf_grant) is genuinely authenticated and targets executor_cfg (D24-FIX-12 / F-27, D26-FIX-15 / H-S5-03 & F-06(a))."""
         root_gp = root_grant.get("payload")
         leaf_gp = leaf_grant.get("payload")
         if not isinstance(root_gp, dict) or not isinstance(leaf_gp, dict):
             return False
-        if isinstance(executor_cfg, dict) and isinstance(leaf_gp.get("executor"), dict):
-            if (
-                leaf_gp["executor"].get("name") != executor_cfg.get("name")
-                or leaf_gp["executor"].get("key") != executor_cfg.get("key")
-            ):
-                return False
         iss_pin = root_gp.get("issuer")
         if not isinstance(iss_pin, dict):
             return False
+        # D26-FIX-15 (H-S5-03 Vector A / F-06(a)): On depth-2 grants, authenticate parent linkage + delegate signature strictly BEFORE persisting Step 5.5 closures!
+        is_depth2 = (leaf_grant is not root_grant) or ("parent" in leaf_gp)
+        if is_depth2:
+            del_obj = root_gp.get("delegate")
+            par_obj = leaf_gp.get("parent")
+            if (
+                not isinstance(del_obj, dict)
+                or not isinstance(del_obj.get("key"), str)
+                or not isinstance(par_obj, dict)
+                or par_obj.get("grant_id") != sl.object_id(root_gp)
+            ):
+                return False
+            ok_dl, _ = sl.verify_signature_set(
+                sl.signing_digest(leaf_gp),
+                leaf_grant.get("signatures", {}),
+                expected_policy={"m": 1, "pks": [del_obj["key"]]},
+                obj_type="seallink-grant/1",
+            )
+            if not ok_dl:
+                return False
         nrec, nerr = self.resolve_name(
             iss_pin["name"],
             chain,
@@ -18559,6 +19338,8 @@ class Tier1Verifier:
             allow_unresolved_voluntary_rebind=True,
         )
         if nerr or nrec is None:
+            return False
+        if not self._grant_targets_this_executor(root_gp, leaf_gp, nrec, bundle, chain, executor_cfg):
             return False
         if "guardian_approvals" in root_grant:
             origin_bundle = bundle.get("origin_bundle")
@@ -18996,12 +19777,11 @@ class Tier1Verifier:
         # D19-DEC-8A: Attended recovery epoch cutoff permanently blocks pre-boundary replays!
         if journal.recovery_boundary_header_time is not None and inv_p["iat"] < journal.recovery_boundary_header_time:
             return VerifierResult("REFUSE", "INVOKE_REPLAY")
-        # L5-L11 / D19-FIX-08: Nonce scoped per (leaf_grant_id, nonce) (+ ("invocation", nonce) & legacy bare nonce fallback)
+        # L5-L11 / D19-FIX-08 / D26-FIX-15 (CL-5): Strictly scoped nonces per (leaf_grant_id, nonce) or ("invocation", nonce) (zero unscoped fallback!)
         n_key = (leaf_gid, inv_p["nonce"])
         if (
             (n_key in journal.nonces and journal.nonces[n_key] != inv_id)
             or (("invocation", inv_p["nonce"]) in journal.nonces and journal.nonces[("invocation", inv_p["nonce"])] != inv_id)
-            or (inv_p["nonce"] in journal.nonces and journal.nonces[inv_p["nonce"]] != inv_id)
         ):
             return VerifierResult("REFUSE", "INVOKE_REPLAY")
 
@@ -19262,7 +20042,7 @@ class Tier1Verifier:
                     # (account, grant_id, [row_ordinal], resource, window, bucket_id) at max(1, starts_ceiling)
                     # when seallink/count(starts) is declared, and strictly 1 when only seallink/duration is declared!
                     if is_zero_debit_halt:
-                        if q["kind"] == "seallink/count":
+                        if q["kind"] == "seallink/count" and q["unit"] == "starts":
                             if journal.zero_debit_halt_counts.get(bkey, 0) + 1 > max(1, ceiling):
                                 cand_q_exceeded = True
                                 break
@@ -19326,6 +20106,8 @@ class Tier1Verifier:
             "recorded_at": decision_now,
             "reservations": res_lines,
         }
+        if action == "agent/session" and isinstance(inv_p.get("arguments"), dict) and inv_p["arguments"].get("op") == "halt":
+            res_body["op"] = "halt"
         if leaf_gp["revocation"].get("kind") == "single_use":
             res_body["single_use"] = True
             res_body["use_txid"] = resolved_use_txid
@@ -19357,13 +20139,13 @@ class Tier1Verifier:
         actual_message_meta: dict[str, Any] | None = None,
     ) -> bool:
         """Evaluate all 7-predicate `where` constraints + mandatory server-side mail/read metadata checks (H-9, H-15, L3-22)."""
-        # D24-FIX-12 (F-42 / H5-12b) & D25-FIX-08 (F-17A): On mail/read, unconditionally cross-check
-        # client-supplied folder, max_bytes, and sender_domain against actual_message_meta EVEN when cap["where"] == {}!
+        # D24-FIX-12 (F-42 / H5-12b), D25-FIX-08 (F-17A), & D26-FIX-16 (H-S5-12): On mail/read, unconditionally require
+        # "folder" in actual_message_meta and cross-check client-supplied folder, max_bytes, and sender_domain EVEN when cap["where"] == {}!
         if action == "mail/read":
             if (
-                actual_message_meta is not None
-                and "folder" in actual_message_meta
-                and arguments.get("folder") != actual_message_meta["folder"]
+                actual_message_meta is None
+                or "folder" not in actual_message_meta
+                or arguments.get("folder") != actual_message_meta["folder"]
             ):
                 return False
             if arguments.get("max_bytes") is not None:
@@ -19499,6 +20281,8 @@ class Tier1Verifier:
                 return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
             if not self._tx_satisfies_witness_w(c_atx, chain):
                 return False, VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION")
+            if chain.tip_height - c_atx_h + 1 < self.operator_min_depth:
+                return False, VerifierResult("REFUSE", "CHAIN_DEPTH_INSUFFICIENT")
             c_anchor_height = c_atx_h
             c_anchor_time = int(c_atx["block_time"])
             c_atx_resolved = True
@@ -19556,6 +20340,8 @@ class Tier1Verifier:
                     return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
                 if not self._tx_satisfies_witness_w(fw_atx, chain):
                     return False, VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION"), {}
+                if chain.tip_height - fw_atx_h + 1 < self.operator_min_depth:
+                    return False, VerifierResult("REFUSE", "CHAIN_DEPTH_INSUFFICIENT"), {}
                 fw_anchor_height = fw_atx_h
                 fw_anchor_time = int(fw_atx["block_time"])
             elif c_atxid:
@@ -19580,6 +20366,7 @@ class Tier1Verifier:
                 anchor_height=fw_anchor_height,
                 contract_anchor_txid=fw_atxid,
                 assent_anchors=bundle.get("framework_assent_anchors"),
+                manifests=bundle.get("manifests"),
                 journal=journal,
             )
             if fa_res.verdict != "ADMIT":
@@ -19638,6 +20425,7 @@ class Tier1Verifier:
             anchor_height=c_anchor_height,
             contract_anchor_txid=c_atxid,
             assent_anchors=bundle.get("assent_anchors"),
+            manifests=bundle.get("manifests"),
             journal=journal,
         )
         if ca_res.verdict != "ADMIT":
@@ -19839,6 +20627,85 @@ class Tier1Verifier:
         return None, req_cfg
 
     def _verify_backing_grant_chain(
+        self,
+        *,
+        ppath: list[dict[str, Any]],
+        grants_by_id: dict[str, dict[str, Any]],
+        bundle: dict[str, Any],
+        chain: ChainView,
+        journal: FencedJournal,
+        executor_cfg: dict[str, Any],
+        local_action_profiles: dict[str, dict[str, Any]],
+        act_meta: dict[str, Any] | None,
+        inv_action: str | None,
+        inv_arguments: dict[str, Any] | None,
+        inv_caddr: str | None,
+        use_txid: str | None,
+        for_session_open: bool = False,
+        risk_class: int = 1,
+        deferred_mhs: list[tuple[str, dict[str, Any], dict[str, Any]]] | None = None,
+    ) -> tuple[bool, VerifierResult | None, dict[str, Any]]:
+        """Transactional ReadOnlyJournalOverlay wrapper for SPEC-06 §4 Steps 6–10d backing-grant chain verification (D26-FIX-15: H-S5-03, F-06(a))."""
+        bg_overlay = ReadOnlyJournalOverlay(journal)
+        ok_bg, err_bg, bg = self._verify_backing_grant_chain_impl(
+            ppath=ppath,
+            grants_by_id=grants_by_id,
+            bundle=bundle,
+            chain=chain,
+            journal=bg_overlay,  # type: ignore[arg-type]
+            executor_cfg=executor_cfg,
+            local_action_profiles=local_action_profiles,
+            act_meta=act_meta,
+            inv_action=inv_action,
+            inv_arguments=inv_arguments,
+            inv_caddr=inv_caddr,
+            use_txid=use_txid,
+            for_session_open=for_session_open,
+            risk_class=risk_class,
+            deferred_mhs=deferred_mhs,
+        )
+        if ok_bg:
+            committed_writes: list[dict[str, Any]] = []
+            c_err = bg_overlay.commit(out_writes=committed_writes)
+            if c_err is not None:
+                return False, VerifierResult("REFUSE", c_err), {}
+            bg["journal_writes"] = committed_writes
+            return True, None, bg
+        if bg_overlay._pending_closures:
+            root_gid = ppath[0]["grant_id"]
+            leaf_gid = ppath[-1]["grant_id"]
+            root_grant = grants_by_id[root_gid]
+            leaf_grant = grants_by_id[leaf_gid]
+            root_gp = root_grant["payload"]
+            leaf_gp = leaf_grant["payload"]
+            depth2_ok = True
+            if len(ppath) == 2:
+                del_obj = root_gp.get("delegate")
+                par_obj = leaf_gp.get("parent")
+                depth2_ok = (
+                    isinstance(del_obj, dict)
+                    and isinstance(del_obj.get("key"), str)
+                    and isinstance(par_obj, dict)
+                    and par_obj.get("grant_id") == root_gid
+                    and sl.verify_signature_set(
+                        sl.signing_digest(leaf_gp),
+                        leaf_grant.get("signatures", {}),
+                        expected_policy={"m": 1, "pks": [del_obj["key"]]},
+                        obj_type="seallink-grant/1",
+                    )[0]
+                )
+            if depth2_ok and self._grant_targets_this_executor(root_gp, leaf_gp, None, bundle, chain, executor_cfg):
+                ref_writes: list[dict[str, Any]] = []
+                c_err = bg_overlay.commit(closures_only=True, out_writes=ref_writes)
+                if c_err is not None:
+                    return False, VerifierResult("REFUSE", c_err), {}
+                if err_bg is not None and ref_writes:
+                    err_bg = VerifierResult(err_bg.verdict, err_bg.refusal_code, journal_writes=ref_writes)
+        elif err_bg is not None and err_bg.journal_writes:
+            err_bg = VerifierResult(err_bg.verdict, err_bg.refusal_code)
+        return False, err_bg, bg
+
+    def _verify_backing_grant_chain_impl(
         self,
         *,
         ppath: list[dict[str, Any]],
@@ -20155,6 +21022,13 @@ class Tier1Verifier:
             active_not_after_unix.extend(cf_det.get("active_not_after_unix", []))
             resolved_contract_cfg = cf_det.get("contract_config_sha256")
 
+        # D26-FIX-14 (F-07 / D26-FORK-3(3)): Check concrete leaf.executor strictly BEFORE Step 9 R8.5!
+        if "executor" in leaf_gp and (
+            leaf_gp["executor"].get("name") != executor_cfg.get("name")
+            or leaf_gp["executor"].get("key") != executor_cfg.get("key")
+        ):
+            return False, VerifierResult("REFUSE", "GRANT_EXECUTOR_MISMATCH"), {}
+
         # Step 9: Depth-2 Re-delegation checks (R8.5, R8.6, row-coin spend, stop coin with operator_min_depth L3-36, notary B-4, recipient_rule B-6, narrowing)
         matched_parent_template: dict[str, Any] | None = None
         child_row_outpoint: tuple[str, int] | None = None
@@ -20420,25 +21294,9 @@ class Tier1Verifier:
                 # resurrection), and defer persistence for executor_ref grants until executor_ref binding is checked!
                 if rev["kind"] == "revocable":
                     rev_seal_subj = {"outpoint": {"txid": seal_obj["txid"], "vout": seal_obj["vout"]}, "subject_kind": "seal"}
-                    j_10c = journal if "executor" in leaf_gp else None
                     _, serr, jw = self.evaluate_seal(
-                        seal_obj, chain, required_depth=req_depth, journal=j_10c, closure_subject=rev_seal_subj
+                        seal_obj, chain, required_depth=req_depth, journal=journal, closure_subject=rev_seal_subj
                     )
-                    if serr == "SEAL_SPENT" and j_10c is None and "executor_ref" in leaf_gp:
-                        eref_chk = leaf_gp["executor_ref"]
-                        if eref_chk.get("provider_of") == iss_pin["name"]:
-                            hm_chk, hm_err_chk = self.resolve_manifest(
-                                eref_chk["provider_of"], nrec, bundle.get("manifests", {}), chain, journal, record_head=False
-                            )
-                            if not hm_err_chk and hm_chk is not None:
-                                mp_chk = next(
-                                    (p_c["provider"] for p_c in hm_chk.get("providers", []) if p_c["service_type"] == eref_chk["service_type"] and p_c["label"] == eref_chk["label"]),
-                                    None,
-                                )
-                                if mp_chk is not None and mp_chk.get("name") == executor_cfg.get("name"):
-                                    _, serr, jw = self.evaluate_seal(
-                                        seal_obj, chain, required_depth=req_depth, journal=journal, closure_subject=rev_seal_subj
-                                    )
                     if jw:
                         journal_writes.append(jw)
                     if serr:
@@ -20842,7 +21700,8 @@ class Tier1Verifier:
         cb_err = self._check_chain_binding(chain)
         if cb_err or sp["network"] != self.pinned_network or sp["genesis"] != self.pinned_genesis:
             return VerifierResult("REFUSE", "CHAIN_MISMATCH")
-        obs_err = self.check_chain_observation(chain, risk_class=1)
+        # D26-FORK-6(1) (C2-02 / SPEC-06 §5:180): Session open/extend/close uses Risk Class 2 (5400s)!
+        obs_err = self.check_chain_observation(chain, risk_class=2)
         if obs_err:
             return VerifierResult("REFUSE", obs_err)
         j_err = self._check_journal(journal)
@@ -20880,8 +21739,8 @@ class Tier1Verifier:
         grant_id = ppath[-1]["grant_id"]
         if root_gid not in grants_by_id or grant_id not in grants_by_id:
             return VerifierResult("REFUSE", "SESSION_INVALID")
-        # L5-L11: Per-grant nonce scoping (+ legacy bare nonce fallback)
-        if (grant_id, sp["nonce"]) in journal.nonces or sp["nonce"] in journal.nonces:
+        # L5-L11 / D26-FIX-15 (CL-5): Strictly scoped per-grant nonce (zero unscoped fallback!)
+        if (grant_id, sp["nonce"]) in journal.nonces:
             return VerifierResult("REFUSE", "INVOKE_REPLAY")
         root_gp = grants_by_id[root_gid]["payload"]
         leaf_gp = grants_by_id[grant_id]["payload"]
@@ -21104,11 +21963,32 @@ class Tier1Verifier:
                 k = (q["kind"], q["resource"], q["unit"], q["window"])
                 eff_max = max(0, int(q["max"]) - del_pool_res.get(k, 0))
                 grant_q_caps[k] = max(grant_q_caps.get(k, 0), eff_max)
-        quotas_ok = all(
-            (sq["kind"], sq["resource"], sq["unit"], sq["window"]) in grant_q_caps
-            and int(sq["max"]) <= grant_q_caps[(sq["kind"], sq["resource"], sq["unit"], sq["window"])]
-            for sq in sp.get("quotas", [])
-        )
+
+        def _sess_win_narrows(child_w: str, parent_w: str) -> bool:
+            if child_w == parent_w:
+                return True
+            if parent_w == "term":
+                return child_w.startswith(("seconds:", "blocks:"))
+            if child_w.startswith("seconds:") and parent_w.startswith("seconds:"):
+                return int(child_w.split(":", 1)[1]) <= int(parent_w.split(":", 1)[1])
+            if child_w.startswith("blocks:") and parent_w.startswith("blocks:"):
+                return int(child_w.split(":", 1)[1]) <= int(parent_w.split(":", 1)[1])
+            return False
+
+        def _sess_q_bounded(sq_item: dict[str, Any]) -> bool:
+            k4 = (sq_item["kind"], sq_item["resource"], sq_item["unit"], sq_item["window"])
+            sq_m = int(sq_item["max"])
+            if k4 in grant_q_caps:
+                return sq_m <= grant_q_caps[k4]
+            # D26-FIX-16 (P2-S5-02 Bug 1): Allow lawful stricter-window narrowing against a wider backing-grant quota!
+            return any(
+                (gk, gr, gu) == (sq_item["kind"], sq_item["resource"], sq_item["unit"])
+                and _sess_win_narrows(sq_item["window"], gw)
+                and sq_m <= gmax
+                for (gk, gr, gu, gw), gmax in grant_q_caps.items()
+            )
+
+        quotas_ok = all(_sess_q_bounded(sq) for sq in sp.get("quotas", []))
         state_ok = (
             (sid not in journal.sessions_by_id)
             if op == "open"
@@ -21179,10 +22059,11 @@ class Tier1Verifier:
             eff_opener_seal = opener_auth_seal
         if eff_opener_seal is not None and op in ("open", "extend"):
             body["opener_auth_seal"] = eff_opener_seal
-        # D20-FIX-23: Persist verified member_entry_seal for member_class fast-to-halt bearer sessions!
-        eff_member_seal = bg.get("member_entry_seal")
-        if eff_member_seal is None and op == "extend" and isinstance(existing, dict) and isinstance(existing.get("member_entry_seal"), dict):
+        # D20-FIX-23 / D26-FIX-15 (P2-S5-01): Lock existing member_entry_seal immutable across op == "extend" (identically to opener_auth_seal)!
+        if op == "extend" and isinstance(existing, dict) and isinstance(existing.get("member_entry_seal"), dict):
             eff_member_seal = copy.deepcopy(existing["member_entry_seal"])
+        else:
+            eff_member_seal = bg.get("member_entry_seal")
         if eff_member_seal is not None and op in ("open", "extend"):
             body["member_entry_seal"] = copy.deepcopy(eff_member_seal)
         if op == "open":
@@ -21287,6 +22168,10 @@ class Tier1Verifier:
         r_h = recent_height
         a_h = self._tx_confirmed_height(itx, chain)
         seal_obj = rev["seal"]
+        # D26-FIX-14 (F-14 / H-S5-01): Defense-in-depth SealVout ceiling (0 <= vout <= 0xFFFFFFFE so linkage vout+1 stays in uint32!)
+        s_vout = seal_obj.get("vout")
+        if isinstance(s_vout, bool) or not isinstance(s_vout, int) or not (0 <= s_vout <= 0xFFFFFFFE):
+            return "CHAIN_TX_CONSTRUCTION"
         seal_tx = chain.get_tx(seal_obj["txid"])
         linkage_op = (seal_obj["txid"], seal_obj["vout"] + 1)
         if a_h is not None:
@@ -21361,6 +22246,11 @@ class Tier1Verifier:
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
         proof_path: list[dict[str, Any]] | None = None,
         root_recent_height: int | None = None,
+        notary_act: dict[str, Any] | bytes | None = None,
+        notary_anchor_txid: str | None = None,
+        notary_log_ctx: dict[str, Any] | None = None,
+        executor_cfg: dict[str, Any] | None = None,
+        risk_class: int = 1,
     ) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None, dict[str, Any] | None, dict[str, Any] | None, dict[str, Any] | None, dict[str, Any] | None, dict[str, Any] | None, str | None]:
         """Online live SPEC-06 §4 re-check of a bearer session's backing grant (L3-18/19/21/33/36/50, D17-B02, D20-FIX-33)."""
         fail = (None, None, None, None, None, None, None, None, None)
@@ -21488,6 +22378,38 @@ class Tier1Verifier:
                     return (None, None, None, None, None, None, None, None, _sess_hard(serr_st))
             # L3-33: Return matched template so verify_bearer_session filters parent_row_caps strictly by (action, target)!
             matched_parent_template = matched_group["template"]
+            # D26-FIX-16 (H-XM-03 Seam A): Re-verify depth-2 required_act notary 0x05 / log_ctx on every bearer use!
+            if matched_parent_template.get("notary_mode") == "required_act":
+                if notary_act is None:
+                    return (None, None, None, None, None, None, None, None, "NOTARY_REQUIRED")
+                n_res_bs = self.verify_notary_act(
+                    notary_act,
+                    notary_anchor_txid,
+                    chain,
+                    journal=journal,
+                    allowed_notaries=parent_gp["delegate"].get("notaries"),
+                    expected_notary_name=matched_parent_template.get("notary_name"),
+                    expected_child_binding={"parent_grant_id": parent_gid, "child_grant_id": gid, "ordinal": row_ord},
+                    log_ctx=notary_log_ctx,
+                    trusted_epoch_anchor=executor_cfg.get("trusted_epoch_anchor") if isinstance(executor_cfg, dict) else None,
+                    origin_bundles_by_oid=origin_bundles_by_oid,
+                    risk_class=risk_class,
+                    _step_budget=[self.max_total_0x14_steps],
+                )
+                if n_res_bs.verdict != "ADMIT":
+                    n_rc_bs = n_res_bs.refusal_code or "NOTARY_REQUIRED"
+                    if n_rc_bs.startswith("CHAIN_") or n_rc_bs.startswith("JOURNAL_") or n_rc_bs in (
+                        "LOG_COMPROMISED",
+                        "LOG_ENTRY_REVOKED",
+                        "CRED_ISSUER_CLOSED",
+                        "CRED_REVOKED_FOR_CAUSE",
+                        "SEAL_SPENT",
+                        "SEAL_UNAVAILABLE",
+                        "SUBJECT_ENDED",
+                        "MANIFEST_ROLLBACK",
+                    ):
+                        return (None, None, None, None, None, None, None, None, n_rc_bs)
+                    return (None, None, None, None, None, None, None, None, "NOTARY_REQUIRED")
             root_env = rpg
             root_gp = parent_gp
 
@@ -21649,6 +22571,39 @@ class Tier1Verifier:
             if not ok_rs:
                 return fail
 
+        # D26-FIX-16 (H-XM-03 Seam B): On recipient.mode == "name", re-resolve recipient name & universal origin/end/ward gate on live ChainView!
+        rcpt_bs = gp.get("recipient")
+        if isinstance(rcpt_bs, dict) and rcpt_bs.get("mode") == "name":
+            r_ob_bs: dict[str, Any] | None = None
+            if origin_bundle is not None and self._origin_bundle_references_reg(origin_bundle, rcpt_bs["registration"]):
+                r_ob_bs = origin_bundle
+            elif isinstance(origin_bundles_by_oid, dict):
+                for _cob_rbs in origin_bundles_by_oid.values():
+                    if self._origin_bundle_references_reg(_cob_rbs, rcpt_bs["registration"]):
+                        r_ob_bs = _cob_rbs
+                        break
+            r_nrec_bs, r_nerr_bs = self.resolve_name(
+                rcpt_bs["name"],
+                chain,
+                expected_owner_policy=rcpt_bs["owner_policy"],
+                expected_registration=rcpt_bs["registration"],
+                allow_unresolved_voluntary_rebind=(r_ob_bs is not None or bool(origin_bundles_by_oid)),
+            )
+            if r_nerr_bs or r_nrec_bs is None:
+                return (None, None, None, None, None, None, None, None, _sess_hard(r_nerr_bs))
+            rb_err_rbs = self._verify_rebound_pin(
+                r_nrec_bs,
+                rcpt_bs,
+                r_ob_bs,
+                chain,
+                journal,
+                origin_bundles_by_oid=origin_bundles_by_oid,
+                enforce_origin_if_bound=True,
+                forbid_ward=True,
+            )
+            if rb_err_rbs is not None:
+                return (None, None, None, None, None, None, None, None, _sess_hard(rb_err_rbs))
+
         return gp, parent_gp, parent_gid, matched_parent_template, nrec, parsed_contract, parsed_framework, wstate, None
 
     def verify_bearer_session(
@@ -21676,6 +22631,9 @@ class Tier1Verifier:
         executor_cfg: dict[str, Any] | None = None,
         disclosed_clauses: dict[str, Any] | None = None,
         framework_disclosed_clauses: dict[str, Any] | None = None,
+        notary_act: dict[str, Any] | bytes | None = None,
+        notary_anchor_txid: str | None = None,
+        notary_log_ctx: dict[str, Any] | None = None,
     ) -> VerifierResult:
         """Per-use bearer session verification (D17-H21, D17-H01, D17-B12, L3-18/19/20/22/33/36/42/48/49/50, L5-M06)."""
         if "bearer-sessions" not in self.enabled_modules:
@@ -21742,6 +22700,11 @@ class Tier1Verifier:
                 origin_bundles_by_oid=origin_bundles_by_oid,
                 proof_path=sess.get("proof_path") if isinstance(sess, dict) else None,
                 root_recent_height=sess.get("root_recent_height") if isinstance(sess, dict) else None,
+                notary_act=notary_act,
+                notary_anchor_txid=notary_anchor_txid,
+                notary_log_ctx=notary_log_ctx,
+                executor_cfg=executor_cfg,
+                risk_class=risk_cls,
             )
             if (sess_ok and gid is not None)
             else (None, None, None, None, None, None, None, None, None)
@@ -21767,6 +22730,9 @@ class Tier1Verifier:
         # L3-48: Mechanical text ban across leaf AND parent grant!
         if act_meta.get("mechanical", True) and ("terms_text" in gp or (parent_gp is not None and "terms_text" in parent_gp)):
             return VerifierResult("REFUSE", "GRANT_TEXT_FORBIDDEN")
+        # D26-FIX-16 (P2-S5-02 Bug 2): Enforce requires_contract & agent/session mandatory contract_id symmetrically with admit_and_reserve & verify_session_open!
+        if (act_meta.get("requires_contract", False) or action == "agent/session") and "contract_id" not in gp:
+            return VerifierResult("REFUSE", "GRANT_CONTRACT_REQUIRED")
 
         eff_manifests = presented_manifests or {}
         deferred_mhs_bs: list[tuple[str, dict[str, Any], dict[str, Any]]] = []
@@ -21908,6 +22874,7 @@ class Tier1Verifier:
                     parsed_framework,
                     eff_fw_disclosed,
                     leaf_gp=gp,
+                    root_gp=parent_gp,
                     executor_cfg=executor_cfg,
                     inv_action=None,
                     inv_arguments=arguments,
@@ -21919,6 +22886,7 @@ class Tier1Verifier:
                 parsed_contract,
                 disclosed_clauses,
                 leaf_gp=gp,
+                root_gp=parent_gp,
                 executor_cfg=executor_cfg,
                 inv_action=action,
                 inv_arguments=arguments,
@@ -22012,9 +22980,15 @@ class Tier1Verifier:
                 (q["kind"], q["resource"], q["unit"])
                 for q in cand_cap_bs.get("quotas", [])
             }
-            # D25-FIX-08 (H17 / E-02 / F-31(b)): Exclude ONLY session.quotas 3-tuples belonging exclusively
-            # to capabilities for OTHER actions (ocap["action"] != action); NEVER suppress a same-action sibling's
-            # quota 3-tuple (e.g. cap[0] mail/read with quota vs cap[1] mail/read without quota)!
+            # D25-FIX-08 & D26-FIX-16 (H-S5-06 / F-31(b) all 3 quota filter bugs):
+            # (A) Suppress other_action_only_3tuples ONLY for seallink/count (NEVER suppress cross-action bytes/cost/tokens/duration/coins!);
+            # (B) Honor hierarchical mailbox:/station:/ward: prefix coverage via _resource_covers_target;
+            # (C) Include global seallink/coins AND same-action global seallink/count in clause (iii)!
+            def _resource_covers_target(res_s: str, tgt_s: str) -> bool:
+                if res_s == tgt_s:
+                    return True
+                return res_s.startswith(("mailbox:", "station:", "ward:")) and tgt_s.startswith(res_s + ":")
+
             same_action_3tuples = {
                 (oq["kind"], oq["resource"], oq["unit"])
                 for ocap in gp.get("capabilities", [])
@@ -22031,18 +23005,22 @@ class Tier1Verifier:
                 sq
                 for sq in sess.get("quotas", [])
                 if (sq["kind"], sq["resource"], sq["unit"], sq["window"]) not in matched_cap_qkeys
-                and (sq["kind"], sq["resource"], sq["unit"]) not in other_action_only_3tuples
+                and not (sq["kind"] == "seallink/count" and (sq["kind"], sq["resource"], sq["unit"]) in other_action_only_3tuples)
                 and (
                     (sq["kind"], sq["resource"], sq["unit"]) in matched_cap_3tuples
-                    or sq["resource"] == target
+                    or _resource_covers_target(sq["resource"], target)
                     or (
                         not sq["resource"].startswith(("mailbox:", "station:", "ward:"))
-                        and sq["kind"] in ("seallink/cost", "seallink/tokens", "seallink/bytes", "seallink/duration")
+                        and (
+                            sq["kind"] in ("seallink/cost", "seallink/tokens", "seallink/bytes", "seallink/duration", "seallink/coins")
+                            or (sq["kind"] == "seallink/count" and (sq["kind"], sq["resource"], sq["unit"]) in same_action_3tuples)
+                        )
                     )
                 )
             ]
             cand_wm_bs: dict[tuple[str, str, str, str], int] = {}
-            for q in list(cand_cap_bs.get("quotas", [])) + extra_sess_qs:
+            all_cand_qs_bs = list(cand_cap_bs.get("quotas", [])) + extra_sess_qs
+            for q in all_cand_qs_bs:
                 qk_t = (q["kind"], q["resource"], q["unit"], q["window"])
                 if q["window"].startswith("seconds:"):
                     if decision_now < journal.quota_watermarks.get(qk_t, 0):
@@ -22051,6 +23029,9 @@ class Tier1Verifier:
 
             cand_debits: list[dict[str, Any]] = []
             planned_delta: dict[tuple[str, tuple[str, str, str, str], str], int] = {}
+            is_halt_op_bs = action == "agent/session" and isinstance(arguments, dict) and arguments.get("op") == "halt"
+            has_starts_q_bs = any(qi["kind"] == "seallink/count" and qi["unit"] == "starts" for qi in all_cand_qs_bs)
+            planned_halt_delta: dict[tuple[str, tuple[str, str, str, str], str], int] = {}
 
             for q in cand_cap_bs.get("quotas", []):
                 qk_t = (q["kind"], q["resource"], q["unit"], q["window"])
@@ -22068,6 +23049,7 @@ class Tier1Verifier:
                     r_ord = int(gp["parent"]["ordinal"])
                     targets_for_q.append(("row", f"row:{parent_gid}:{r_ord}", parent_gid, r_ord, parent_row_caps[qk_t], parent_gp["not_before_height"]))
 
+                is_zd_halt_q = is_halt_op_bs and amt == 0
                 for acct_kind, scope_id, g_ref, r_ord_opt, ceiling, nb_h in targets_for_q:
                     b_id = _bucket_for(q["window"], nb_h)
                     bkey = (scope_id, qk_t, b_id)
@@ -22075,6 +23057,19 @@ class Tier1Verifier:
                     if used + amt > ceiling:
                         cand_bs_qexc = True
                         break
+                    # D26-FIX-16 (F-04 / H-S5-02): Enforce unified zero_debit_halt_counts cap identically to admit_and_reserve!
+                    if is_zd_halt_q:
+                        h_used = journal.zero_debit_halt_counts.get(bkey, 0) + planned_halt_delta.get(bkey, 0)
+                        if q["kind"] == "seallink/count" and q["unit"] == "starts":
+                            if h_used + 1 > max(1, ceiling):
+                                cand_bs_qexc = True
+                                break
+                            planned_halt_delta[bkey] = planned_halt_delta.get(bkey, 0) + 1
+                        elif q["kind"] == "seallink/duration" and not has_starts_q_bs:
+                            if h_used + 1 > 1:
+                                cand_bs_qexc = True
+                                break
+                            planned_halt_delta[bkey] = planned_halt_delta.get(bkey, 0) + 1
                     planned_delta[bkey] = planned_delta.get(bkey, 0) + amt
                     dln: dict[str, Any] = {
                         "account": acct_kind,
@@ -22108,6 +23103,18 @@ class Tier1Verifier:
                 if used_s + amt_s > ceil_s:
                     cand_bs_qexc = True
                     break
+                if is_halt_op_bs and amt_s == 0:
+                    h_used_s = journal.zero_debit_halt_counts.get(bkey_s, 0) + planned_halt_delta.get(bkey_s, 0)
+                    if sq["kind"] == "seallink/count" and sq["unit"] == "starts":
+                        if h_used_s + 1 > max(1, ceil_s):
+                            cand_bs_qexc = True
+                            break
+                        planned_halt_delta[bkey_s] = planned_halt_delta.get(bkey_s, 0) + 1
+                    elif sq["kind"] == "seallink/duration" and not has_starts_q_bs:
+                        if h_used_s + 1 > 1:
+                            cand_bs_qexc = True
+                            break
+                        planned_halt_delta[bkey_s] = planned_halt_delta.get(bkey_s, 0) + 1
                 planned_delta[bkey_s] = planned_delta.get(bkey_s, 0) + amt_s
                 cand_debits.append(
                     {
@@ -22136,17 +23143,16 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", mh_err_bs)
         journal_writes: list[dict[str, Any]] = []
         if debit_lines:
-            jw_u, j_aerr = _append_journal_checked(
-                journal,
-                "session-use",
-                {
-                    "action": action,
-                    "debits": debit_lines,
-                    "grant_id": gid,
-                    "recorded_at": decision_now,
-                    "session_id": sid,
-                },
-            )
+            su_body_bs: dict[str, Any] = {
+                "action": action,
+                "debits": debit_lines,
+                "grant_id": gid,
+                "recorded_at": decision_now,
+                "session_id": sid,
+            }
+            if action == "agent/session" and isinstance(arguments, dict) and arguments.get("op") == "halt":
+                su_body_bs["op"] = "halt"
+            jw_u, j_aerr = _append_journal_checked(journal, "session-use", su_body_bs)
             if j_aerr is not None:
                 return VerifierResult("REFUSE", j_aerr)
             assert jw_u is not None
@@ -22175,6 +23181,7 @@ class Tier1Verifier:
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
         mode: str = "activate",
         local_executor_pin: dict[str, Any] | None = None,
+        predecessor_seal_spend_hints: dict[str, str] | None = None,
     ) -> VerifierResult:
         """Verify exclusive service migration (`stage` vs mandatory-proof `activate`) per SPEC-07 §2 (#4, D17-B02/04/14, L3-25/40..43)."""
         ok_w, res = self._verify_object_wire(migration_env, expected_type="seallink-migration/1")
@@ -22205,9 +23212,61 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", j_err)
         decision_now = self._decision_now(chain)
         manifests = presented_manifests or {}
-        eff_journal = None if mode == "stage" else journal
+        mig_overlay: ReadOnlyJournalOverlay | None = ReadOnlyJournalOverlay(journal) if mode == "activate" else None
+        eff_journal: Any = None if mode == "stage" else mig_overlay
         deferred_mhs_m: list[tuple[str, dict[str, Any], dict[str, Any]]] = []
         deferred_shs_m: list[dict[str, Any]] = []
+        d_nrec_cached: list[dict[str, Any] | None] = [None]
+
+        def _dest_accept_preauth_ok_mig() -> bool:
+            d_stmt_pre = dest_accept_stmt if dest_accept_stmt is not None else export_bundle.get("dest_accept_stmt")
+            if d_stmt_pre is None:
+                return False
+            ok_ds_pre, d_sp_pre = self._verify_object_wire(d_stmt_pre, expected_type="seallink-statement/1")
+            if not ok_ds_pre or not isinstance(d_sp_pre, dict):
+                return False
+            dsp_pre = d_sp_pre.get("payload", {})
+            if (
+                not isinstance(dsp_pre, dict)
+                or dsp_pre.get("statement_kind") != "migration-accept"
+                or not _name_pin_equal(dsp_pre.get("issuer"), dest)
+                or dsp_pre.get("subject", {}).get("migration_id") != mp.get("migration_id")
+            ):
+                return False
+            dn = d_nrec_cached[0]
+            if dn is None:
+                dn, dn_err = self.resolve_name(
+                    dest["name"],
+                    chain,
+                    expected_owner_policy=dest["owner_policy"],
+                    expected_registration=dest["registration"],
+                    allow_unresolved_voluntary_rebind=(origin_bundle is not None or bool(origin_bundles_by_oid)),
+                )
+                if dn_err or dn is None:
+                    return False
+                d_nrec_cached[0] = dn
+            d_man_pre, d_merr_pre = self.resolve_manifest(dest["name"], dn, manifests, chain, None, record_head=False)
+            d_rkey_pre = d_man_pre.get("service", {}).get("receipt_key") if (d_merr_pre is None and isinstance(d_man_pre, dict)) else None
+            if not isinstance(d_rkey_pre, str):
+                return False
+            return sl.verify_signature_set(
+                sl.signing_digest(dsp_pre),
+                d_sp_pre.get("signatures", {}),
+                expected_policy={"m": 1, "pks": [d_rkey_pre]},
+                obj_type="seallink-statement/1",
+            )[0]
+
+        def _mig_refuse(code: str) -> VerifierResult:
+            if (
+                mig_overlay is not None
+                and mig_overlay._pending_closures
+                and code in ("SUBJECT_ENDED", "GUARDIAN_INACTIVE", "CRED_ISSUER_CLOSED", "NAME_ROLE_CHANGED", "SEAL_SPENT")
+                and _dest_accept_preauth_ok_mig()
+            ):
+                j_cerr = mig_overlay.commit(closures_only=True)
+                if j_cerr is not None:
+                    return VerifierResult("REFUSE", j_cerr)
+            return VerifierResult("REFUSE", code)
 
         # Validate export_bundle against closed MigrationExportBundle schema!
         if self.enforce_schemas:
@@ -22274,7 +23333,7 @@ class Tier1Verifier:
             forbid_ward=True,
         )
         if rb_err_s:
-            return VerifierResult("REFUSE", rb_err_s)
+            return _mig_refuse(rb_err_s)
         if mode != "stage":
             deferred_mhs_m.append((src["name"], s_nrec, s_man))
 
@@ -22320,6 +23379,7 @@ class Tier1Verifier:
         if d_nerr is not None:
             return VerifierResult("REFUSE", d_nerr)
         assert d_nrec is not None
+        d_nrec_cached[0] = d_nrec
         rb_err_d = self._verify_rebound_pin(
             d_nrec,
             dest,
@@ -22399,24 +23459,50 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
         if "_pending_sh" in f_res.details:
             deferred_shs_m.append(f_res.details["_pending_sh"])
+        eff_pred_hints = (
+            predecessor_seal_spend_hints
+            if isinstance(predecessor_seal_spend_hints, dict)
+            else (export_bundle.get("predecessor_seal_spend_hints") if isinstance(export_bundle.get("predecessor_seal_spend_hints"), dict) else {})
+        )
         for p_seal in fsubj.get("predecessor_grant_seals", []):
             p_spk, _ = sl.compile_script_policy(p_seal["script_policy"])
             p_cre = chain.get_tx(p_seal["txid"])
             p_cre_h = self._tx_confirmed_height(p_cre, chain)
             p_out = chain.get_output(p_seal["txid"], p_seal["vout"])
-            p_sp_id = p_out.get("spent_by_txid") if isinstance(p_out, dict) else None
-            p_sp_tx = chain.get_tx(p_sp_id) if isinstance(p_sp_id, str) else None
-            p_sp_h = self._tx_confirmed_height(p_sp_tx, chain)
             if (
                 not p_cre
                 or p_cre_h is None
                 or (p_out or {}).get("script_pubkey_hex") != p_spk.hex()
                 or not self._tx_satisfies_witness_w(p_cre, chain)
-                or not p_sp_tx
-                or p_sp_h is None
-                or (chain.tip_height - p_sp_h + 1) < self.operator_min_depth
-                or (p_sp_tx.get("inputs") and not self._tx_spends_outpoint(p_sp_tx, p_seal))
             ):
+                return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
+            p_op_key = f"{p_seal['txid']}:{p_seal['vout']}"
+            p_sp_id = p_out.get("spent_by_txid") if isinstance(p_out, dict) else None
+            from_hint = False
+            if not isinstance(p_sp_id, str) and isinstance(eff_pred_hints.get(p_op_key), str):
+                p_sp_id = eff_pred_hints[p_op_key]
+                from_hint = True
+            p_sp_tx = chain.get_tx(p_sp_id) if isinstance(p_sp_id, str) else None
+            p_sp_h = self._tx_confirmed_height(p_sp_tx, chain)
+            if p_sp_tx is not None and p_sp_h is not None:
+                if (
+                    (chain.tip_height - p_sp_h + 1) < self.operator_min_depth
+                    or (
+                        from_hint
+                        and (
+                            p_sp_h < p_cre_h
+                            or not self._tx_spends_outpoint(p_sp_tx, p_seal)
+                            or not self._tx_satisfies_witness_w(p_sp_tx, chain)
+                        )
+                    )
+                    or (not from_hint and p_sp_tx.get("inputs") and not self._tx_spends_outpoint(p_sp_tx, p_seal))
+                ):
+                    return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
+            elif isinstance(p_out, dict) and p_out.get("absent_from_utxo") is True:
+                # D26-FORK-8(3) (H-XM-07 / SL-LDGR-011): Accept confirmed UTXO absence when creation height is deep enough!
+                if (chain.tip_height - p_cre_h) < self.operator_min_depth:
+                    return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
+            else:
                 return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
 
         # Proof (b) [D19-FIX-06/16, D20-FIX-16]: Mandatory holder_assent enforcing 72h TTL, expires_at > issued_at, decision_now, durable CRED_ISSUER_CLOSED, & ward quorum!
@@ -22480,11 +23566,13 @@ class Tier1Verifier:
             ):
                 return VerifierResult("REFUSE", "ORIGIN_BINDING_INVALID")
             if wstate_h["capacity"] == "ward":
+                # D26-FIX-15 (P2-S3-02): Pass transactional eff_journal (ReadOnlyJournalOverlay) so authenticated halted guardian
+                # closures are buffered and committed iff dest_accept_stmt authenticates (blocking mempool-eviction resurrection AND unauth writes)!
                 ok_wg, wgerr, _ = self.verify_ward_approvals(
-                    ha_res, wstate_h, chain, journal=None, origin_bundles_by_oid=origin_bundles_by_oid, persist_halted_only=True
+                    ha_res, wstate_h, chain, journal=eff_journal, origin_bundles_by_oid=origin_bundles_by_oid, persist_halted_only=True
                 )
                 if not ok_wg:
-                    return VerifierResult("REFUSE", wgerr)
+                    return _mig_refuse(wgerr or "GUARDIAN_QUORUM_UNMET")
             holder_needs_origin_persist = True
         elif h_nrec.get("_voluntary_rebinds"):
             rb_err_h = self._verify_rebound_pin(
@@ -22514,44 +23602,25 @@ class Tier1Verifier:
                         return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
             h_min_hc = self._policy_compromised_cutoff(h_nrec, mp["holder"], "grant", hpol, chain)
             if h_min_hc is not None and chain.tip_height >= h_min_hc:
-                # D25-FIX-07 (B02 Vector B): Only persist holder CRED_ISSUER_CLOSED closure if dest_accept_stmt authenticates under dest_executor!
-                if h_sig_ok and journal is not None:
-                    d_stmt_pre = dest_accept_stmt if dest_accept_stmt is not None else export_bundle.get("dest_accept_stmt")
-                    ok_ds_pre, d_sp_pre = (
-                        self._verify_object_wire(d_stmt_pre, expected_type="seallink-statement/1")
-                        if d_stmt_pre is not None
-                        else (False, None)
+                # D25-FIX-07 / D26-FIX-15: Buffer holder CRED_ISSUER_CLOSED in mig_overlay; _mig_refuse commits iff dest_accept_stmt authenticates!
+                if h_sig_ok and eff_journal is not None:
+                    _, jh_cerr = _record_closure_checked(
+                        eff_journal,
+                        {
+                            "cutoff_height": h_min_hc,
+                            "name": mp["holder"]["name"],
+                            "policy_sha256": _policy_sha256(hpol),
+                            "registration": mp["holder"]["registration"],
+                            "role": "grant",
+                            "subject_kind": "role",
+                        },
+                        "CRED_ISSUER_CLOSED",
+                        observed_at=chain.now,
+                        observed_height=chain.tip_height,
                     )
-                    d_man_pre, d_merr_pre = self.resolve_manifest(dest["name"], d_nrec, manifests, chain, journal, record_head=False)
-                    d_rkey_pre = d_man_pre.get("service", {}).get("receipt_key") if (d_merr_pre is None and isinstance(d_man_pre, dict)) else None
-                    if (
-                        ok_ds_pre
-                        and isinstance(d_rkey_pre, str)
-                        and d_sp_pre["payload"].get("statement_kind") == "migration-accept"
-                        and sl.verify_signature_set(
-                            sl.signing_digest(d_sp_pre["payload"]),
-                            d_sp_pre.get("signatures", {}),
-                            expected_policy={"m": 1, "pks": [d_rkey_pre]},
-                            obj_type="seallink-statement/1",
-                        )[0]
-                    ):
-                        _, jh_cerr = _record_closure_checked(
-                            journal,
-                            {
-                                "cutoff_height": h_min_hc,
-                                "name": mp["holder"]["name"],
-                                "policy_sha256": _policy_sha256(hpol),
-                                "registration": mp["holder"]["registration"],
-                                "role": "grant",
-                                "subject_kind": "role",
-                            },
-                            "CRED_ISSUER_CLOSED",
-                            observed_at=chain.now,
-                            observed_height=chain.tip_height,
-                        )
-                        if jh_cerr is not None:
-                            return VerifierResult("REFUSE", jh_cerr)
-                return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
+                    if jh_cerr is not None:
+                        return VerifierResult("REFUSE", jh_cerr)
+                return _mig_refuse("CRED_ISSUER_CLOSED")
             if not h_sig_ok:
                 return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
 
@@ -22619,8 +23688,11 @@ class Tier1Verifier:
             deferred_shs_m.append(s_res.details["_pending_sh"])
         deferred_mhs_m.append((dest["name"], d_nrec, d_man))
 
-        # D24-FIX-09 (F-20 #2C / NEW-S5-04): Persist holder origin closures strictly AFTER all 4 proofs authenticate!
-        # (dest origin closures are already verified & persisted post-auth by verify_statement(d_stmt_parsed, ..., journal=journal) above!)
+        # D24-FIX-09 / D26-FIX-15: Commit authenticated buffered overlay closures & holder origin closures strictly AFTER all 4 proofs authenticate!
+        if mig_overlay is not None:
+            j_mig_cm = mig_overlay.commit(closures_only=True)
+            if j_mig_cm is not None:
+                return VerifierResult("REFUSE", j_mig_cm)
         if holder_needs_origin_persist:
             wstate_hj, woerr_hj = self.verify_origin_and_status(
                 ob_h, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
@@ -22676,7 +23748,7 @@ class Tier1Verifier:
         presented_manifests: dict[str, dict[str, Any]] | None = None,
         journal: FencedJournal | None = None,
     ) -> VerifierResult:
-        """Verify two-phase federated screening and L2-gated Contour A direct PII disclosure (SPEC-07 §3, D17-H20, L5-M11, L3-24/39/42/43, B1-21)."""
+        """Transactional ReadOnlyJournalOverlay wrapper for SPEC-07 §3 two-phase federated screening & L2 PII disclosure (D26-FIX-15: P2-XM-02)."""
         if "federated-screening" not in self.enabled_modules:
             return VerifierResult("REFUSE", "ACTION_UNSUPPORTED")
         if not isinstance(policy, dict) or not isinstance(peer_ctx, dict):
@@ -22698,6 +23770,164 @@ class Tier1Verifier:
         j_err = self._check_journal(journal)
         if j_err:
             return VerifierResult("REFUSE", j_err)
+        fed_overlay = ReadOnlyJournalOverlay(journal)
+        fed_meta: dict[str, Any] = {}
+        res = self._verify_federation_disclosure_impl(
+            policy,
+            peer_ctx,
+            g_res,
+            chain,
+            presented_manifests=presented_manifests,
+            journal=fed_overlay,  # type: ignore[arg-type]
+            base_journal=journal,
+            fed_meta=fed_meta,
+        )
+        if res.verdict == "ADMIT":
+            return res
+        if fed_overlay._pending_closures and self._fed_caller_preauth_ok(
+            policy, peer_ctx, g_res, chain, presented_manifests, journal, fed_meta
+        ):
+            c_err = fed_overlay.commit(closures_only=True)
+            if c_err is not None:
+                return VerifierResult("REFUSE", c_err)
+        return res
+
+    def _fed_caller_preauth_ok(
+        self,
+        policy: dict[str, Any],
+        peer_ctx: dict[str, Any],
+        g_res: dict[str, Any],
+        chain: ChainView,
+        presented_manifests: dict[str, dict[str, Any]] | None,
+        base_journal: FencedJournal,
+        fed_meta: dict[str, Any],
+    ) -> bool:
+        """Read-only caller-authorization check gating closure commits on verify_federation_disclosure refusals (D26-FIX-15 / P2-XM-02)."""
+        phase = peer_ctx.get("phase")
+        gp = g_res["payload"]
+        rcpt_f = gp.get("recipient")
+        if not isinstance(rcpt_f, dict):
+            return False
+        if phase == "screening":
+            peer_id = peer_ctx.get("peer_id")
+            if not isinstance(peer_id, str) or peer_id not in set(policy.get("trusted_peers", [])):
+                return False
+            if rcpt_f.get("mode") == "name":
+                return peer_id == rcpt_f.get("name")
+            tp_keys = policy.get("trusted_peer_keys")
+            return (
+                isinstance(tp_keys, dict)
+                and isinstance(tp_keys.get(peer_id), dict)
+                and _normalize_policy(_recipient_expected_policy(rcpt_f)[0]) == _normalize_policy(tp_keys[peer_id])
+            )
+        if phase == "pii_disclosure":
+            tr_pin = policy.get("trust_root_pin")
+            le_name_f = policy.get("local_executor_name") or (
+                policy.get("local_executor", {}).get("name") if isinstance(policy.get("local_executor"), dict) else None
+            ) or (
+                policy.get("executor_cfg", {}).get("name") if isinstance(policy.get("executor_cfg"), dict) else None
+            )
+            hops = peer_ctx.get("route_hops", [])
+            approval_cmd = peer_ctx.get("approval_command")
+            dev_proof = peer_ctx.get("device_proof")
+            peer_id_p2 = peer_ctx.get("peer_id")
+            forbidden_roles = {"screening_agent", "hub", "relay"}
+            if (
+                not isinstance(tr_pin, dict)
+                or not isinstance(le_name_f, str)
+                or not le_name_f
+                or rcpt_f.get("mode") != "name"
+                or not isinstance(peer_id_p2, str)
+                or peer_id_p2 != rcpt_f.get("name")
+                or ("trusted_peers" in policy and peer_id_p2 not in set(policy.get("trusted_peers") or []))
+                or not isinstance(hops, list)
+                or len(hops) != 1
+                or not isinstance(hops[0], dict)
+                or not isinstance(hops[0].get("role"), str)
+                or hops[0]["role"] in forbidden_roles
+                or hops[0].get("actor") != rcpt_f.get("name")
+                or approval_cmd is None
+            ):
+                return False
+            df_raw = policy.get("disclosure_fields")
+            try:
+                exp_fsha = sl.pii_disclosure_digest(tr_pin["name"], rcpt_f["name"], le_name_f, df_raw)  # type: ignore[arg-type]
+            except (ValueError, KeyError, TypeError):
+                return False
+            if "disclosure_fields" in peer_ctx and peer_ctx["disclosure_fields"] != df_raw:
+                return False
+            if "fields_sha256" in peer_ctx and peer_ctx["fields_sha256"] != exp_fsha:
+                return False
+            h_nrec = fed_meta.get("h_nrec")
+            if not isinstance(h_nrec, dict):
+                return False
+            manifests_raw = presented_manifests if presented_manifests is not None else peer_ctx.get("manifests")
+            if manifests_raw is not None and not isinstance(manifests_raw, dict):
+                return False
+            manifests = manifests_raw or {}
+            o_man, o_merr = self.resolve_manifest(tr_pin["name"], h_nrec, manifests, chain, None, record_head=False)
+            if o_merr or o_man is None:
+                return False
+            fed_ecfg = policy.get("executor_cfg") if isinstance(policy.get("executor_cfg"), dict) else None
+            eff_fed_origins = self._resolve_fido2_allowed_origins(fed_ecfg)
+            if isinstance(policy.get("allowed_fido2_origins"), list):
+                eff_fed_origins = (eff_fed_origins or frozenset()) | frozenset(
+                    o for o in policy["allowed_fido2_origins"] if isinstance(o, str)
+                )
+            ok_ac, ac_parsed = self._verify_object_wire(
+                approval_cmd,
+                expected_type="seallink-owner-command/1",
+                allowed_fido2_origins=eff_fed_origins,
+            )
+            if not ok_ac:
+                return False
+            cp = ac_parsed["payload"]
+            cargs = cp.get("arguments", {})
+            gid = sl.object_id(gp)
+            if (
+                cp.get("command") != "approve-pii-disclosure"
+                or cp.get("level") != 2
+                or cargs.get("grant_id") != gid
+                or cargs.get("route_mode") != "direct"
+                or cargs.get("recipient_name") != rcpt_f["name"]
+                or cargs.get("fields_sha256") != exp_fsha
+            ):
+                return False
+            ro_j = ReadOnlyJournalOverlay(base_journal)
+            with _journal_read_only_closures(ro_j):
+                cmd_res = self.verify_owner_command(
+                    ac_parsed,
+                    dev_proof,
+                    is_foreign_service=False,
+                    chain=chain,
+                    trust_root_pin=tr_pin,
+                    owner_manifest=o_man,
+                    journal=ro_j,  # type: ignore[arg-type]
+                    origin_bundle=fed_meta.get("ob_iss_f"),
+                    origin_bundles_by_oid=peer_ctx.get("origin_bundles_by_oid"),
+                    expected_target_executor=le_name_f,
+                    expected_rp_id=policy.get("expected_rp_id"),
+                    expected_hosts=policy.get("expected_hosts"),
+                    executor_cfg=fed_ecfg,
+                    record_nonce=False,
+                    record_manifest_head=False,
+                )
+            return cmd_res.verdict == "ADMIT"
+        return False
+
+    def _verify_federation_disclosure_impl(
+        self,
+        policy: dict[str, Any],
+        peer_ctx: dict[str, Any],
+        g_res: dict[str, Any],
+        chain: ChainView,
+        *,
+        presented_manifests: dict[str, dict[str, Any]] | None,
+        journal: ReadOnlyJournalOverlay,
+        base_journal: FencedJournal,
+        fed_meta: dict[str, Any],
+    ) -> VerifierResult:
+        gp = g_res["payload"]
         gid = sl.object_id(gp)
         if journal.lookup_closure({"subject_id": gid, "subject_kind": "grant"}, legacy_key=gid) is not None:
             return VerifierResult("REFUSE", "GRANT_CLOSED")
@@ -22714,7 +23944,7 @@ class Tier1Verifier:
             "not_after_unix" in gp and decision_now >= gp["not_after_unix"]
         ):
             return VerifierResult("REFUSE", "GRANT_WINDOW_CLOSED")
-        # D19-DEC-6: Mandatory local policy.trust_root_pin in BOTH phases & mandatory local_executor_name in Phase 2!
+        # D19-DEC-6 & D26-FIX-16 (H-XM-09 / H-S5-14): Mandatory local trust_root_pin, local executor name, AND local executor key in BOTH phases!
         tr_pin = policy.get("trust_root_pin")
         if (
             not isinstance(tr_pin, dict)
@@ -22723,10 +23953,36 @@ class Tier1Verifier:
             or not isinstance(tr_pin.get("owner_policy"), dict)
         ):
             return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
-        if phase == "pii_disclosure":
-            le_name_p2 = policy.get("local_executor_name")
-            if not isinstance(le_name_p2, str) or not le_name_p2:
-                return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+        le_dict_f = policy.get("local_executor") if isinstance(policy.get("local_executor"), dict) else None
+        ecfg_fed_top = policy.get("executor_cfg") if isinstance(policy.get("executor_cfg"), dict) else None
+        eff_le_name = (
+            policy.get("local_executor_name")
+            if isinstance(policy.get("local_executor_name"), str) and policy.get("local_executor_name")
+            else (
+                le_dict_f.get("name")
+                if le_dict_f is not None and isinstance(le_dict_f.get("name"), str) and le_dict_f.get("name")
+                else (
+                    ecfg_fed_top.get("name")
+                    if ecfg_fed_top is not None and isinstance(ecfg_fed_top.get("name"), str) and ecfg_fed_top.get("name")
+                    else None
+                )
+            )
+        )
+        eff_le_key = (
+            policy.get("local_executor_key")
+            if isinstance(policy.get("local_executor_key"), str) and sl.HEX64_RE.fullmatch(policy["local_executor_key"])
+            else (
+                le_dict_f.get("key")
+                if le_dict_f is not None and isinstance(le_dict_f.get("key"), str) and sl.HEX64_RE.fullmatch(le_dict_f["key"])
+                else (
+                    ecfg_fed_top.get("key")
+                    if ecfg_fed_top is not None and isinstance(ecfg_fed_top.get("key"), str) and sl.HEX64_RE.fullmatch(ecfg_fed_top["key"])
+                    else None
+                )
+            )
+        )
+        if not isinstance(eff_le_name, str) or not eff_le_name or not isinstance(eff_le_key, str):
+            return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
         if (
             gp["revocation"]["mode"] != "seal"
             or gp["revocation"].get("kind") != "revocable"
@@ -22735,21 +23991,23 @@ class Tier1Verifier:
             or not _name_pin_equal(gp["issuer"], tr_pin)
         ):
             return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
-        # L3-39 & D24-FIX-12 (F-33): Enforce local_executor, executor_cfg (including key!), AND local_executor_name across BOTH phases!
-        if isinstance(policy.get("local_executor"), dict):
-            le = policy["local_executor"]
-            if gp["executor"]["name"] != le.get("name") or (
-                "key" in le and gp["executor"]["key"] != le.get("key")
+        # L3-39, D24-FIX-12 (F-33), & D26-FIX-16 (H-XM-09): Enforce exact executor (name, key) across ALL configured fields in BOTH phases!
+        if gp["executor"]["name"] != eff_le_name or gp["executor"]["key"] != eff_le_key:
+            return VerifierResult("REFUSE", "GRANT_EXECUTOR_MISMATCH")
+        if le_dict_f is not None:
+            if gp["executor"]["name"] != le_dict_f.get("name") or (
+                "key" in le_dict_f and gp["executor"]["key"] != le_dict_f.get("key")
             ):
                 return VerifierResult("REFUSE", "GRANT_EXECUTOR_MISMATCH")
-        if isinstance(policy.get("executor_cfg"), dict):
-            ecfg_fed = policy["executor_cfg"]
+        if ecfg_fed_top is not None:
             if (
-                ("name" in ecfg_fed and gp["executor"]["name"] != ecfg_fed.get("name"))
-                or ("key" in ecfg_fed and gp["executor"]["key"] != ecfg_fed.get("key"))
+                ("name" in ecfg_fed_top and gp["executor"]["name"] != ecfg_fed_top.get("name"))
+                or ("key" in ecfg_fed_top and gp["executor"]["key"] != ecfg_fed_top.get("key"))
             ):
                 return VerifierResult("REFUSE", "GRANT_EXECUTOR_MISMATCH")
         if isinstance(policy.get("local_executor_name"), str) and gp["executor"]["name"] != policy["local_executor_name"]:
+            return VerifierResult("REFUSE", "GRANT_EXECUTOR_MISMATCH")
+        if isinstance(policy.get("local_executor_key"), str) and gp["executor"]["key"] != policy["local_executor_key"]:
             return VerifierResult("REFUSE", "GRANT_EXECUTOR_MISMATCH")
 
         # D20-FIX-14(a): Read-only durable seal closure lookup pre-auth; defer live evaluate_seal(..., journal=journal)
@@ -22775,6 +24033,7 @@ class Tier1Verifier:
         if h_nerr:
             return VerifierResult("REFUSE", h_nerr)
         assert h_nrec is not None
+        fed_meta["h_nrec"] = h_nrec
         # D17-B02 / D20-FIX-14(c): Separate issuer_origin_bundle from recipient_origin_bundle; fall back to origin_bundle ONLY when it references iss_pin!
         hist_oid_f = h_nrec.get("_historical_origin_id")
         ob_iss_f: dict[str, Any] | None = None
@@ -22796,6 +24055,7 @@ class Tier1Verifier:
                     if self._origin_bundle_references_reg(cob, iss_pin["registration"]):
                         ob_iss_f = cob
                         break
+        fed_meta["ob_iss_f"] = ob_iss_f
         wstate_f: dict[str, Any] | None = None
         f_recent_h = chain.raw.get("blocks", {}).get(gp["recent_block"])
         if f_recent_h is None:
@@ -23063,7 +24323,79 @@ class Tier1Verifier:
                 cap_bound_ok = all(int(q["max"]) <= max_scr_cap for c in fed_caps for q in c.get("quotas", []))
             caps_ok = all(bool(c.get("quotas")) for c in fed_caps) and cap_bound_ok
             if rcpt_ok and caps_ok:
-                return VerifierResult("ADMIT", None, outcome="executed")
+                # D26-FIX-16 (H-S5-14): Durably meter Phase-1 screening quotas & max_screening_cap in FencedJournal!
+                # Order-independent fail-closed aggregation: when multiple fed_caps share a 4-tuple, take min(int(q["max"])).
+                scr_by_q: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+                for c_sc in fed_caps:
+                    for q_sc in c_sc.get("quotas", []):
+                        qk_sc = (q_sc["kind"], q_sc["resource"], q_sc["unit"], q_sc["window"])
+                        if qk_sc not in scr_by_q or int(q_sc["max"]) < int(scr_by_q[qk_sc]["max"]):
+                            scr_by_q[qk_sc] = q_sc
+                scr_quotas: list[dict[str, Any]] = [scr_by_q[qk_sc] for qk_sc in sorted(scr_by_q.keys())]
+                scr_wm_upd: dict[tuple[str, str, str, str], int] = {}
+                for q_sc in scr_quotas:
+                    qk_sc = (q_sc["kind"], q_sc["resource"], q_sc["unit"], q_sc["window"])
+                    if q_sc["window"].startswith("seconds:"):
+                        if decision_now < base_journal.quota_watermarks.get(qk_sc, 0):
+                            return VerifierResult("REFUSE", "QUOTA_CLOCK_REGRESSION")
+                        scr_wm_upd[qk_sc] = decision_now
+                scr_res_lines: list[dict[str, Any]] = []
+                for q_sc in scr_quotas:
+                    qk_sc = (q_sc["kind"], q_sc["resource"], q_sc["unit"], q_sc["window"])
+                    if q_sc["window"].startswith("seconds:"):
+                        sec_sc = int(q_sc["window"].split(":", 1)[1])
+                        b_sc = f"sec:{(decision_now // sec_sc) * sec_sc}"
+                    elif q_sc["window"].startswith("blocks:"):
+                        blk_sc = int(q_sc["window"].split(":", 1)[1])
+                        k_sc = (chain.tip_height - gp["not_before_height"]) // blk_sc
+                        b_sc = f"blk:{gp['not_before_height'] + k_sc * blk_sc}"
+                    else:
+                        b_sc = "term"
+                    eff_ceil_sc = (
+                        min(int(q_sc["max"]), max_scr_cap)
+                        if (isinstance(max_scr_cap, int) and not isinstance(max_scr_cap, bool))
+                        else int(q_sc["max"])
+                    )
+                    if base_journal.quotas_used.get((f"own:{gid}", qk_sc, b_sc), 0) + 1 > eff_ceil_sc:
+                        return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
+                    scr_res_lines.append(
+                        {
+                            "account": "own",
+                            "amount": "1",
+                            "bucket_id": b_sc,
+                            "grant_id": gid,
+                            "quota_kind": q_sc["kind"],
+                            "resource": q_sc["resource"],
+                            "unit": q_sc["unit"],
+                            "window": q_sc["window"],
+                        }
+                    )
+                if len(scr_res_lines) > 64:
+                    return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
+                c_err_p1 = journal.commit()
+                if c_err_p1 is not None:
+                    return VerifierResult("REFUSE", c_err_p1)
+                scr_inv_id = sl.sha256(f"fed-screen:{gid}:{base_journal.pos}:{decision_now}".encode("utf-8")).hex()
+                scr_nonce = sl.sha256(f"fed-screen-n:{gid}:{base_journal.pos}:{decision_now}".encode("utf-8")).hex()
+                jw_scr, j_aerr_sc = _append_journal_checked(
+                    base_journal,
+                    "reservation",
+                    {
+                        "action": fed_caps[0]["action"],
+                        "expires_at": decision_now,
+                        "grant_id": gid,
+                        "invocation_id": scr_inv_id,
+                        "nonce": scr_nonce,
+                        "recorded_at": decision_now,
+                        "reservations": scr_res_lines,
+                    },
+                )
+                if j_aerr_sc is not None:
+                    return VerifierResult("REFUSE", j_aerr_sc)
+                assert jw_scr is not None
+                for wk_sc, wv_sc in scr_wm_upd.items():
+                    base_journal.quota_watermarks[wk_sc] = max(base_journal.quota_watermarks.get(wk_sc, 0), wv_sc)
+                return VerifierResult("ADMIT", None, outcome="executed", journal_writes=[jw_scr])
         else:
             # Strict single direct hop TO exact recipient_name + D20-FIX-14(d) mandatory peer_id == grant.recipient.name & verifier-local policy.disclosure_fields!
             hops = peer_ctx.get("route_hops", [])
@@ -23086,7 +24418,7 @@ class Tier1Verifier:
             ):
                 return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
             # D20-FIX-14(d): Compute canonical seallink-pii-disclosure/1 digest strictly from verifier-local policy.disclosure_fields (NEVER untrusted peer_ctx echo)!
-            le_name_f = policy["local_executor_name"]
+            le_name_f = eff_le_name
             df_raw = policy.get("disclosure_fields")
             try:
                 exp_fsha = sl.pii_disclosure_digest(tr_pin["name"], rcpt_f["name"], le_name_f, df_raw)  # type: ignore[arg-type]
@@ -23105,8 +24437,15 @@ class Tier1Verifier:
             if o_merr:
                 return VerifierResult("REFUSE", o_merr)
             assert o_man is not None
-            fed_ecfg = policy.get("executor_cfg") if isinstance(policy.get("executor_cfg"), dict) else None
-            eff_fed_origins = self._resolve_fido2_allowed_origins(fed_ecfg)
+            fed_ecfg = copy.deepcopy(policy["executor_cfg"]) if isinstance(policy.get("executor_cfg"), dict) else {}
+            if isinstance(policy.get("allowed_fido2_origins"), list):
+                fed_ecfg["allowed_fido2_origins"] = list(policy["allowed_fido2_origins"])
+            fed_exp_hosts = (
+                policy.get("expected_hosts")
+                if policy.get("expected_hosts") is not None
+                else fed_ecfg.get("expected_hosts")
+            )
+            eff_fed_origins = self._resolve_fido2_allowed_origins(fed_ecfg if fed_ecfg else None)
             ok_ac, ac_parsed = self._verify_object_wire(
                 approval_cmd,
                 expected_type="seallink-owner-command/1",
@@ -23139,21 +24478,24 @@ class Tier1Verifier:
                     origin_bundles_by_oid=peer_ctx.get("origin_bundles_by_oid"),
                     expected_target_executor=le_name_f,
                     expected_rp_id=policy.get("expected_rp_id"),
-                    expected_hosts=policy.get("expected_hosts"),
-                    executor_cfg=fed_ecfg,
+                    expected_hosts=fed_exp_hosts,
+                    executor_cfg=fed_ecfg if fed_ecfg else None,
                     record_nonce=False,
                     record_manifest_head=False,
                 )
             if cmd_res.verdict != "ADMIT":
                 return cmd_res
             if cmd_ok:
+                c_err_p2 = journal.commit()
+                if c_err_p2 is not None:
+                    return VerifierResult("REFUSE", c_err_p2)
                 if r_nrec_f is not None:
                     rb_err_rf_j = self._verify_rebound_pin(
                         r_nrec_f,
                         rcpt_f,
                         r_ob_f,
                         chain,
-                        journal,
+                        base_journal,
                         origin_bundles_by_oid=fed_obs_map,
                         enforce_origin_if_bound=True,
                         forbid_ward=True,
@@ -23162,11 +24504,11 @@ class Tier1Verifier:
                         return VerifierResult("REFUSE", rb_err_rf_j)
                 if "_pending_mh" in cmd_res.details:
                     pm_name, pm_nrec, pm_man = cmd_res.details["_pending_mh"]
-                    mh_err_f = self._commit_manifest_head(pm_name, pm_nrec, pm_man, chain, journal)
+                    mh_err_f = self._commit_manifest_head(pm_name, pm_nrec, pm_man, chain, base_journal)
                     if mh_err_f:
                         return VerifierResult("REFUSE", mh_err_f)
                 jw_n, j_aerr = _append_journal_checked(
-                    journal,
+                    base_journal,
                     "nonce",
                     {
                         "expires_at": cp["exp"],
@@ -23733,7 +25075,7 @@ def self_test() -> None:
         "nonce": "c" * 64,
         "op": "open",
         "recorded_at": 1770000000,
-        "request_id": _h32("req-s1"),
+        "request_id": sid_1,
         "session_id": sid_1,
         "slot_binding": "slot-1",
         "token_sha256": tok_real_h,
@@ -24810,6 +26152,8 @@ def self_test() -> None:
             r_ho65 = v.verify_log_checkpoint(cp_i_env, cp_i_tx, _clean_ch(ch_l), journal=jl_65)
             assert r_ho65.verdict == "ADMIT", r_ho65
         else:
+            if idx_ho == 0:
+                root_lid_65 = lid_i
             lh_i = {
                 "block_hash": _bh(749800 + idx_ho),
                 "checkpoint_id": sl.content_addr(cp_i_env),
@@ -24829,6 +26173,7 @@ def self_test() -> None:
                 "log_root_height": 749800,
                 "max_seq": 1,
                 "role": "notary",
+                "root_log_id": root_lid_65,
                 "terminal": True,
             }
             if prev_lid is not None:
@@ -25560,18 +26905,19 @@ def self_test() -> None:
     assert FencedJournal(jid_u, chain_scope=None).check_continuity() == "JOURNAL_LOST"
     assert FencedJournal(jid_u, external_witness=dict(_mk_ext(), network="regtest"), chain_scope=j_scope).check_continuity() == "JOURNAL_LOST"
     assert FencedJournal(jid_u, external_witness=dict(_mk_ext(), journal_id=_h32("other-jid")), chain_scope=j_scope).check_continuity() == "JOURNAL_LOST"
+    _ch_rb_gt = ChainView({"block_times": {"750000": 1795227201}, "blocks": {_h32("rb-h"): 750000}, "genesis": genesis, "network": "main", "tip_height": 750000})
     for r_mode, want_r in [("fenced", "JOURNAL_FENCED"), ("eq", "JOURNAL_FENCED"), ("gt", None), ("inline_eq", "JOURNAL_FENCED"), ("inline_gt", None)]:
         jr_c = FencedJournal(jid_u, chain_scope=j_scope)
         if r_mode == "inline_eq":
             jr_c.append("recovery", {"boundary_header_time": 1795227200, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
         elif r_mode == "inline_gt":
-            jr_c.append("recovery", {"boundary_header_time": 1795227201, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+            jr_c.append("recovery", {"boundary_header_time": 1795227201, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rb_gt)
         else:
             jr_c.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
             if r_mode == "eq":
                 jr_c.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227200})
             elif r_mode == "gt":
-                jr_c.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227201})
+                jr_c.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227201}, chain=_ch_rb_gt)
         assert jr_c.check_continuity() == want_r, (r_mode, jr_c.check_continuity())
     # (d) append on unbound journal & uncertain settlement with non-zero released
     try:
@@ -26003,7 +27349,9 @@ def self_test() -> None:
     _cb_dig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_c_bex), "grant_id": _cbex_gid, "type": "seallink-issuance/1"}).hex()
     _ch_cb["txs"][_dg_c_itx] = {"block_hash": _bh(749992), "block_time": ch_q["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(_dg_row_tx, 0, witness_extra=[_k_row["pk33"]], prevout_script_pubkey_hex=_dg_r_spk), make_segwit_input(_dg_cs_tx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, _cb_dig).hex(), "value_sat": 0}}}
     _ok_bgc, _err_bgc, _ = v._verify_backing_grant_chain(ppath=[{"grant_id": _dg_rgid, "issuance_txid": q_itx}, {"grant_id": _cbex_gid, "issuance_txid": _dg_c_itx}], grants_by_id={_dg_rgid: _dg_root, _cbex_gid: _c_bex}, bundle={"grants": [_dg_root, _c_bex], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_cb), journal=FencedJournal(_h32("b6-jcb"), chain_scope=j_scope), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None, for_session_open=False)
-    assert not _ok_bgc and _err_bgc is not None and _err_bgc.refusal_code == "GRANT_CHILD_WIDER"
+    assert not _ok_bgc and _err_bgc is not None and _err_bgc.refusal_code == "GRANT_EXECUTOR_MISMATCH"
+    _ok_bgc_w, _err_bgc_w, _ = v._verify_backing_grant_chain(ppath=[{"grant_id": _dg_rgid, "issuance_txid": q_itx}, {"grant_id": _cbex_gid, "issuance_txid": _dg_c_itx}], grants_by_id={_dg_rgid: _dg_root, _cbex_gid: _c_bex}, bundle={"grants": [_dg_root, _c_bex], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_cb), journal=FencedJournal(_h32("b6-jcbw"), chain_scope=j_scope), executor_cfg={**q_ecfg, "name": "id/otherhost"}, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None, for_session_open=False)
+    assert not _ok_bgc_w and _err_bgc_w is not None and _err_bgc_w.refusal_code == "GRANT_CHILD_WIDER"
     # L11757 (0x0b compromise + fenced journal), L11787 (role rotation + fenced journal), L11792 (non-NAME_ROLE_CHANGED rerr), L11902 (spent stop_outpoint + fenced journal), L11932 (child bad sig), L12135 (executor_ref provider bound to origin)
     _ch_q0b = copy.deepcopy(ch_q)
     _prev_qa_u = _ch_q0b["names"]["id/qalice"]["updates"][-1]
@@ -26089,14 +27437,14 @@ def self_test() -> None:
     # Direct bearer session R8.5 checks (L13387 depth-1 & L13393 depth-2) using pre-opened session state in journal
     _j_bs85 = FencedJournal(_h32("b6-jbs85"), chain_scope=j_scope)
     _tok_85 = "aa" * 32
-    _j_bs85.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _dg_r85_id, "nonce": _h32("b6-sn85"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("b6-rq85"), "root_recent_height": 749990, "session_id": _h32("b6-sid85"), "slot_binding": _h32("b6-sbr85"), "token_sha256": sl.sha256(_tok_85.encode("utf-8")).hex()})
+    _j_bs85.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _dg_r85_id, "nonce": _h32("b6-sn85"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("b6-sid85"), "root_recent_height": 749990, "session_id": _h32("b6-sid85"), "slot_binding": _h32("b6-sbr85"), "token_sha256": sl.sha256(_tok_85.encode("utf-8")).hex()})
     assert v.verify_bearer_session(_tok_85, _h32("b6-sbr85"), _clean_ch(_ch_r85), _j_bs85, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_dg_r_bad85, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "GRANT_CHILD_WIDER"
     _dg_c_85 = sl.sign_envelope({**_dg_child_base, "parent": {"grant_id": _dg_r85_id, "ordinal": 1}}, [_k_del["sk"]])
     _dg_c85_id = sl.object_id(_dg_c_85["payload"])
     _ch_r85["txs"][_dg_c_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_c_85), "grant_id": _dg_c85_id, "type": "seallink-issuance/1"}).hex()).hex()
     _j_bs85_2 = FencedJournal(_h32("b6-jbs852"), chain_scope=j_scope)
     _tok_85_2 = "bb" * 32
-    _j_bs85_2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _dg_c85_id, "nonce": _h32("b6-sn852"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}, {"grant_id": _dg_c85_id, "issuance_txid": _dg_c_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("b6-rq852"), "root_recent_height": 749990, "session_id": _h32("b6-sid852"), "slot_binding": _h32("b6-sbr852"), "token_sha256": sl.sha256(_tok_85_2.encode("utf-8")).hex()})
+    _j_bs85_2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _dg_c85_id, "nonce": _h32("b6-sn852"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}, {"grant_id": _dg_c85_id, "issuance_txid": _dg_c_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("b6-sid852"), "root_recent_height": 749990, "session_id": _h32("b6-sid852"), "slot_binding": _h32("b6-sbr852"), "token_sha256": sl.sha256(_tok_85_2.encode("utf-8")).hex()})
     assert v.verify_bearer_session(_tok_85_2, _h32("b6-sbr852"), _clean_ch(_ch_r85), _j_bs85_2, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_dg_c_85, parent_grant_env=_dg_r_bad85, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "GRANT_CHILD_WIDER"
     # L12581: verify_session_open op="close" signed by ward issuer's link.grant key -> WIRE_SIGNATURE!
     _ch_wsc = copy.deepcopy(ch_b06)
@@ -26129,7 +27477,7 @@ def self_test() -> None:
     _ch_wsc["txs"][_w_itx] = {"block_hash": _bh(749992), "block_time": _ch_wsc["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(_w_stx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, _w_idig).hex(), "value_sat": 0}}}
     _ch_wsc["blocks"][_bh(749992)] = 749992
     _j_wsc = FencedJournal(_h32("b6-jwsc"), chain_scope=j_scope)
-    _j_wsc.append("session-state", {"expires_at": _ch_wsc["now"] + 300, "grant_id": _w_gid, "nonce": _h32("b6-wsn0"), "op": "open", "proof_path": [{"grant_id": _w_gid, "issuance_txid": _w_itx}], "quotas": [], "recorded_at": _ch_wsc["now"], "request_id": _h32("b6-wrq0"), "root_recent_height": 749990, "session_id": _h32("b6-wsid"), "slot_binding": _h32("b6-wsb"), "token_sha256": _h32("b6-wtok")})
+    _j_wsc.append("session-state", {"expires_at": _ch_wsc["now"] + 300, "grant_id": _w_gid, "nonce": _h32("b6-wsn0"), "op": "open", "proof_path": [{"grant_id": _w_gid, "issuance_txid": _w_itx}], "quotas": [], "recorded_at": _ch_wsc["now"], "request_id": _h32("b6-wsid"), "root_recent_height": 749990, "session_id": _h32("b6-wsid"), "slot_binding": _h32("b6-wsb"), "token_sha256": _h32("b6-wtok")})
     _so_wcl = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": _ch_wsc["now"] + 300, "genesis": genesis, "iat": _ch_wsc["now"], "network": "main", "nonce": _h32("b6-sowcl"), "op": "close", "proof_path": [{"grant_id": _w_gid, "issuance_txid": _w_itx}], "quotas": [], "session_id": _h32("b6-wsid"), "slot_binding": _h32("b6-wsb"), "type": "seallink-session-open/1"}, [_kw_gr["sk"]])
     assert v_w6.verify_session_open(_so_wcl, {"grants": [_w_g_env], "manifests": {_w_man_qh: _w_man_q}, "origin_bundle": ob_b06}, _clean_ch(_ch_wsc), _j_wsc, {**q_ecfg, "mailbox_bindings": {"mailbox:id/ward-rec:work": {"origin_id": w_oid}}}).refusal_code == "WIRE_SIGNATURE"
 
@@ -26218,8 +27566,8 @@ def self_test() -> None:
         assert str(exc) == "WIRE_MEMBER"
     # Unbounded CRED_ISSUER_CLOSED cutoff_height=None MUST NOT be weakened by finite cutoff_height!
     _rs_d19 = {"name": "id/qalice", "policy_sha256": _policy_sha256({"m": 1, "pks": [k_q_g["xonly"]]}), "registration": q_reg, "role": "grant", "subject_kind": "role"}
-    assert _j_d19.record_closure(_rs_d19, "CRED_ISSUER_CLOSED", observed_at=ch_q["now"]) is not None
-    assert _j_d19.record_closure({**_rs_d19, "cutoff_height": 750000}, "CRED_ISSUER_CLOSED", observed_at=ch_q["now"]) is None
+    assert _j_d19.record_closure(_rs_d19, "CRED_ISSUER_CLOSED", observed_at=ch_q["now"], observed_height=750000) is not None
+    assert _j_d19.record_closure({**_rs_d19, "cutoff_height": 750000}, "CRED_ISSUER_CLOSED", observed_at=ch_q["now"], observed_height=750000) is None
     assert _j_d19.lookup_closure(_rs_d19, cause="CRED_ISSUER_CLOSED")["subject"].get("cutoff_height") is None  # type: ignore[index]
     # Recovery forcibly burns unsettled reservation (keeps quota debited, marks uncertain, sets iat/height cutoffs)
     _j_rec = FencedJournal(_h32("d19-jrec"), chain_scope=j_scope)
@@ -26233,7 +27581,8 @@ def self_test() -> None:
     assert _p1_rec.verdict == "ADMIT"
     _rec_inv_id = _p1_rec.details["invocation_id"]
     _q_before = dict(_j_rec.quotas_used)
-    _j_rec.append("recovery", {"boundary_header_time": ch_q["now"] + 7201, "boundary_height": 750010, "fenced_at": ch_q["now"], "new_write_token": 2, "prev_write_token": 1})
+    _ch_rec19 = ChainView({"block_times": {"750010": ch_q["now"] + 7201}, "blocks": {_h32("d19-rec-b"): 750010}, "genesis": genesis, "network": "main", "tip_height": 750010})
+    _j_rec.append("recovery", {"boundary_header_time": ch_q["now"] + 7201, "boundary_height": 750010, "fenced_at": ch_q["now"], "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rec19)
     assert _j_rec.unsettled_reservations == {}
     assert _j_rec.terminal_invocations[_rec_inv_id]["outcome"] == "uncertain"
     assert _j_rec.quotas_used == _q_before  # quota MUST remain permanently debited!
@@ -26462,21 +27811,22 @@ def self_test() -> None:
     _j_app_ew = FencedJournal(_h32("d20-b1-jew"), chain_scope=j_scope, external_witness={"active_write_token": 3, "commitment": sl.journal_commit_init(_h32("d20-b1-jew"), "main", genesis), "genesis": genesis, "journal_id": _h32("d20-b1-jew"), "network": "main", "pos": 0}, write_token=3)
     _assert_no_exc(_j_app_ew.append, "recovery", _rec_b1)
     _expect_exc(PermissionError, "JOURNAL_FENCED", _j_app_ew.append, "nonce", {"expires_at": 1795230000, "invocation_id": _h32("iv-f2"), "nonce": _h32("nn-f2"), "scope": "auth"})
-    _assert_no_exc(_j_app_ew.append, "boundary", {"block_hash": _bh(750001), "block_height": 750001, "header_time": 1795220100})
+    _ch_b1_bnd = ChainView({"block_times": {"750001": 1795220100}, "blocks": {_bh(750001): 750001}, "genesis": genesis, "network": "main", "tip_height": 750001})
+    _assert_no_exc(_j_app_ew.append, "boundary", {"block_hash": _bh(750001), "block_height": 750001, "header_time": 1795220100}, chain=_ch_b1_bnd)
     _assert_no_exc(_j_app_ew.append, "nonce", {"expires_at": 1795230000, "invocation_id": _h32("iv-f2ok"), "nonce": _h32("nn-f2ok"), "scope": "auth"})
-    # Recovery fenced_at monotonic: < refuses WIRE_INTEGER, == allowed!
-    _expect_exc(ValueError, "WIRE_INTEGER", _j_app.append, "recovery", {**_rec_b1, "fenced_at": 1795209999})
-    _assert_no_exc(_j_app.append, "recovery", {**_rec_b1, "fenced_at": 1795210000})
-    _assert_no_exc(_j_app.append, "boundary", {"block_hash": _bh(750001), "block_height": 750001, "header_time": 1795220100})
-    # After boundary cleared: normal nonce succeeds; closed session cannot open/extend (SESSION_INVALID), close ok
+    # Recovery fenced_at monotonic & strictly increasing new_write_token: < refuses WIRE_INTEGER, == fenced_at with > write_token allowed!
+    _expect_exc(ValueError, "WIRE_INTEGER", _j_app.append, "recovery", {**_rec_b1, "fenced_at": 1795209999, "new_write_token": 3, "prev_write_token": 2})
+    _assert_no_exc(_j_app.append, "recovery", {**_rec_b1, "fenced_at": 1795210000, "new_write_token": 3, "prev_write_token": 2})
+    _assert_no_exc(_j_app.append, "boundary", {"block_hash": _bh(750001), "block_height": 750001, "header_time": 1795220100}, chain=_ch_b1_bnd)
+    # After boundary cleared: normal nonce succeeds; closed session cannot open/extend/close (SESSION_INVALID, P2-S5-01)!
     _assert_no_exc(_j_app.append, "nonce", {"expires_at": 1795230000, "invocation_id": _h32("iv-ok"), "nonce": _h32("nn-ok"), "scope": "auth"})
     _sid_b1 = _h32("d20-b1-sid")
-    _ss_b1_base = {"expires_at": 1795230000, "grant_id": _h32("g1"), "nonce": _h32("sn1"), "op": "open", "recorded_at": 1795220200, "request_id": _h32("rq1"), "session_id": _sid_b1, "slot_binding": _h32("sb1")}
+    _ss_b1_base = {"expires_at": 1795230000, "grant_id": _h32("g1"), "nonce": _h32("sn1"), "op": "open", "recorded_at": 1795220200, "request_id": _sid_b1, "session_id": _sid_b1, "slot_binding": _h32("sb1")}
     _assert_no_exc(_j_app.append, "session-state", {**_ss_b1_base, "token_sha256": _h32("tk1")})
     _assert_no_exc(_j_app.append, "session-state", {**_ss_b1_base, "nonce": _h32("sn2"), "op": "extend", "request_id": _h32("rq2")})
     _assert_no_exc(_j_app.append, "session-state", {**_ss_b1_base, "nonce": _h32("sn3"), "op": "close", "request_id": _h32("rq3")})
     _expect_exc(ValueError, "SESSION_INVALID", _j_app.append, "session-state", {**_ss_b1_base, "nonce": _h32("sn4"), "op": "extend", "request_id": _h32("rq4")})
-    _assert_no_exc(_j_app.append, "session-state", {**_ss_b1_base, "nonce": _h32("sn5"), "op": "close", "request_id": _h32("rq5")})
+    _expect_exc(ValueError, "SESSION_INVALID", _j_app.append, "session-state", {**_ss_b1_base, "nonce": _h32("sn5"), "op": "close", "request_id": _h32("rq5")})
     # statement-head monotonic seq (< refuses, == different id refuses, == same id allowed!)
     _sh_b1 = {"issuer_name": "id/a", "issuer_registration": l_reg, "scope_key": "sc1", "seq": 2, "signer_class": "role", "statement_id": _h32("st-a"), "statement_kind": "config-section"}
     _assert_no_exc(_j_app.append, "statement-head", _sh_b1)
@@ -26484,7 +27834,7 @@ def self_test() -> None:
     _expect_exc(ValueError, "MANIFEST_ROLLBACK", _j_app.append, "statement-head", {**_sh_b1, "seq": 2, "statement_id": _h32("st-b")})
     _assert_no_exc(_j_app.append, "statement-head", {**_sh_b1, "seq": 2, "statement_id": _h32("st-a")})
     # log_seal closure min(cutoff_height): < replaces, == keeps existing without overwriting, None replaces
-    _ls_c1 = {"cause": "CRED_ISSUER_CLOSED", "observed_at": 1795220200, "subject": {"cutoff_height": 100, "log_id": lid0, "name": "id/notary1", "registration": l_reg, "subject_kind": "log_seal"}}
+    _ls_c1 = {"cause": "CRED_ISSUER_CLOSED", "observed_at": 1795220200, "observed_height": 750001, "subject": {"cutoff_height": 100, "log_id": lid0, "name": "id/notary1", "registration": l_reg, "subject_kind": "log_seal"}}
     _assert_no_exc(_j_app.append, "closure", _ls_c1)
     _assert_no_exc(_j_app.append, "closure", {**_ls_c1, "observed_at": 1795220201, "subject": {**_ls_c1["subject"], "cutoff_height": 100}})
     assert _j_app.lookup_closure(_ls_c1["subject"], cause="CRED_ISSUER_CLOSED")["observed_at"] == 1795220200
@@ -26694,7 +28044,7 @@ def self_test() -> None:
     assert _v0.verify_auth_challenge(_ac_ok, _clean_ch(_ch_m2), _j_fenced_g, "https://sub.example.org", {_man_m2_ca: _man_m2}, auth_proof=_ae_pf, expected_audience="aud-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "JOURNAL_FENCED"
     _j_bn = FencedJournal(_h32("d20-jbn"), chain_scope=j_scope)
     _j_bn.auth_nonces[_n_ac] = {"purpose": "auth-challenge", "service_id": "https://sub.example.org", "issued_at": _now_m2, "expires_at": _now_m2 + 60, "audience": "aud-1", "channel_binding": _h32("cb1")}
-    _j_bn.nonces[_n_ac] = "seen"
+    _j_bn.nonces[("auth", _n_ac)] = _n_ac
     assert _v0.verify_auth_challenge(_ac_ok, _clean_ch(_ch_m2), _j_bn, "https://sub.example.org", {_man_m2_ca: _man_m2}, auth_proof=_ae_pf, expected_audience="aud-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "AUTH_CHALLENGE_INVALID"
     # Upgraded nameless provisional auth refused by account_id in upgraded_accounts OR auth_pubkey in upgraded_accounts
     _ac_prov_p = {k: val for k, val in _ac_p_ok.items() if k != "name"}
@@ -26731,7 +28081,7 @@ def self_test() -> None:
     assert _v0.verify_auth_upgrade(_au_ok, "https://sub.example.org", _f2_pk_b2, _clean_ch(_ch_m2), _j_fenced_g, {_man_m2_ca: _man_m2}, expected_provisional_auth_alg="fido2-es256", auth_proof=_ae_pf, expected_audience="aud-1", expected_account_id="acct-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "JOURNAL_FENCED"
     _j_au_em = FencedJournal(_h32("d20-au-em"), chain_scope=j_scope); _j_au_em.auth_nonces[_n_au] = dict(_rec_au_ok)
     assert _v0.verify_auth_upgrade(_au_ok, "https://sub.example.org", _f2_pk_b2, _clean_ch(_ch_m2), _j_au_em, {_man_m2_ca: _man_m2}, expected_provisional_auth_alg="fido2-es256", auth_proof=_ae_pf, expected_audience="aud-1", expected_account_id="", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "AUTH_CHALLENGE_INVALID"
-    _j_au_bn = FencedJournal(_h32("d20-au-bn"), chain_scope=j_scope); _j_au_bn.auth_nonces[_n_au] = dict(_rec_au_ok); _j_au_bn.nonces[_n_au] = "seen"
+    _j_au_bn = FencedJournal(_h32("d20-au-bn"), chain_scope=j_scope); _j_au_bn.auth_nonces[_n_au] = dict(_rec_au_ok); _j_au_bn.nonces[("auth", _n_au)] = _n_au
     assert _v0.verify_auth_upgrade(_au_ok, "https://sub.example.org", _f2_pk_b2, _clean_ch(_ch_m2), _j_au_bn, {_man_m2_ca: _man_m2}, expected_provisional_auth_alg="fido2-es256", auth_proof=_ae_pf, expected_audience="aud-1", expected_account_id="acct-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "AUTH_CHALLENGE_INVALID"
     _au_http_ex = sl.sign_envelope({**_au_p_ok, "service_id": "http://example.org:8080"}, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="http://example.org:8080")
     _j_au_hl = FencedJournal(_h32("d20-au-hl"), chain_scope=j_scope); _j_au_hl.auth_nonces[_n_au] = {**_rec_au_ok, "service_id": "http://example.org:8080"}
@@ -26777,7 +28127,7 @@ def self_test() -> None:
         assert _v0.verify_owner_command(_pa_cmd, _de_c2_pf, False, _clean_ch(_ch_c2), journal=_FailAppendJ(_fk_oc, label="oc"), owner_manifest=_man_c2, expected_target_executor="id/host-m2", trust_root_pin=_tr_m2, expected_rp_id="example.org", paired_statement=_cs_st_env, paired_statement_device_proof=_de_c2_pf, expected_config_bytes=_cfg_bytes).refusal_code == "JOURNAL_FENCED"
     # session-terminate jw_sc_err
     _j_st_oc = _FailAppendJ("session-state", fail_after=1, label="oc-st")
-    _j_st_oc.append("session-state", {"expires_at": _now_m2 + 300, "grant_id": _h32("g-oc"), "nonce": _h32("n-oc-s"), "op": "open", "recorded_at": _now_m2, "request_id": _h32("rq-oc"), "session_id": _h32("sid-oc"), "slot_binding": _h32("sb-oc"), "token_sha256": _h32("tk-oc")})
+    _j_st_oc.append("session-state", {"expires_at": _now_m2 + 300, "grant_id": _h32("g-oc"), "nonce": _h32("n-oc-s"), "op": "open", "recorded_at": _now_m2, "request_id": _h32("sid-oc"), "session_id": _h32("sid-oc"), "slot_binding": _h32("sb-oc"), "token_sha256": _h32("tk-oc")})
     _st_cmd = sl.sign_envelope({**_pa_cmd_p, "arguments": {"reason": "owner_requested", "session_id": _h32("sid-oc")}, "command": "session-terminate", "nonce": _h32("d20-oc-n2")}, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://example.org")
     assert _v0.verify_owner_command(_st_cmd, _de_c2_pf, False, _clean_ch(_ch_c2), journal=_j_st_oc, owner_manifest=_man_c2, expected_target_executor="id/host-m2", trust_root_pin=_tr_m2, expected_rp_id="example.org").refusal_code == "JOURNAL_FENCED"
     # verify_owner_command has_ob via origin_bundles_by_oid
@@ -28162,9 +29512,10 @@ def self_test() -> None:
     assert v.admit_and_reserve(_q_inv_0, {"grants": [q_g], "manifests": {q_aman_h: q_aman}}, _clean_ch(ch_q), _CountContJ("j-2cont", fail_at=_n_cc_ar), q_ecfg, actual_message_meta={"folder": "Invoices"}).refusal_code == "JOURNAL_FENCED"
     assert v.admit_and_reserve(_q_inv_0, {"grants": [q_g], "manifests": {q_aman_h: q_aman}}, _clean_ch(ch_q), _FailAppendJ("manifest-head", label="ar-mh"), q_ecfg, actual_message_meta={"folder": "Invoices"}).refusal_code == "JOURNAL_FENCED"
     # _match_capability_where: bool size_bytes, non-uint64 str size_bytes, valid int size_bytes == 0!
-    assert v._match_capability_where("mail/read", {"where": {"max_bytes": {"eq": True}}}, {"max_bytes": True}, {"size_bytes": True}) is False
-    assert v._match_capability_where("mail/read", {"where": {"max_bytes": {"not_in": ["zzz"]}}}, {"max_bytes": "500"}, {"size_bytes": "abc"}) is False
-    assert v._match_capability_where("mail/read", {"where": {"max_bytes": {"range": ["0", "1000"]}}}, {"max_bytes": "500"}, {"size_bytes": 0}) is True
+    assert v._match_capability_where("mail/read", {"where": {"max_bytes": {"eq": True}}}, {"folder": "INBOX", "max_bytes": True}, {"folder": "INBOX", "size_bytes": True}) is False
+    assert v._match_capability_where("mail/read", {"where": {"max_bytes": {"not_in": ["zzz"]}}}, {"folder": "INBOX", "max_bytes": "500"}, {"folder": "INBOX", "size_bytes": "abc"}) is False
+    assert v._match_capability_where("mail/read", {"where": {"max_bytes": {"range": ["0", "1000"]}}}, {"folder": "INBOX", "max_bytes": "500"}, {"folder": "INBOX", "size_bytes": 0}) is True
+    assert v._match_capability_where("mail/read", {"where": {}}, {"folder": "INBOX"}, {"size_bytes": 0}) is False
     # _evaluate_contract_seal (L14449): missing out -> CONTRACT_SEAL_MISSING vs shallow depth (< operator_min_depth) -> SEAL_UNAVAILABLE!
     _ch_cs_no = copy.deepcopy(ch_q); _ch_cs_no["txs"][q_stx]["outputs"] = {}
     assert v._evaluate_contract_seal(_c_self["seal"], _clean_ch(_ch_cs_no), None, _c_self_id) == "CONTRACT_SEAL_MISSING"
@@ -28252,7 +29603,7 @@ def self_test() -> None:
     _j_bsc = FencedJournal(_h32("j-bsc"), chain_scope=j_scope)
     _bs_tok = _h32("bsc-tok")
     _bsc_qs = _bs_cg_p["capabilities"][0]["quotas"] + _bs_cg_p["capabilities"][1]["quotas"]
-    _j_bsc.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_cgid, "nonce": _h32("bsc-n0"), "op": "open", "proof_path": [{"grant_id": _bs_cgid, "issuance_txid": q_itx}], "quotas": _bsc_qs, "recorded_at": ch_q["now"], "request_id": _h32("bsc-r0"), "root_recent_height": 749990, "session_id": _h32("bsc-sid"), "slot_binding": _h32("bsc-sb"), "token_sha256": sl.sha256(_bs_tok.encode()).hex()})
+    _j_bsc.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_cgid, "nonce": _h32("bsc-n0"), "op": "open", "proof_path": [{"grant_id": _bs_cgid, "issuance_txid": q_itx}], "quotas": _bsc_qs, "recorded_at": ch_q["now"], "request_id": _h32("bsc-sid"), "root_recent_height": 749990, "session_id": _h32("bsc-sid"), "slot_binding": _h32("bsc-sb"), "token_sha256": sl.sha256(_bs_tok.encode()).hex()})
     assert v.verify_bearer_session(_bs_tok, _h32("bsc-sb"), _clean_ch(_ch_bsc), copy.deepcopy(_j_bsc), action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_bs_cg, contract_env=_ch_c_obj, framework_contract_env=_fw_c_obj, executor_cfg={**_at_ecfg, "mailbox_bindings": {"mailbox:id/qalice:work": {"owner": "id/other"}}}).refusal_code == "GRANT_TARGET_UNAUTHORIZED"
     assert v.verify_bearer_session(_bs_tok, _h32("bsc-sb"), _clean_ch(_ch_bsc), copy.deepcopy(_j_bsc), action="agent/tool", target=_at_tgt, arguments=_at_args, grant_env=_bs_cg, contract_env=_ch_c_obj, framework_contract_env=_fw_c_obj, executor_cfg=_at_ecfg).refusal_code == "INVOKE_CONSTRAINT_FAILED"
     assert v.verify_bearer_session(_bs_tok, _h32("bsc-sb"), _clean_ch(_ch_bsc), copy.deepcopy(_j_bsc), action="agent/tool", target=_at_tgt, arguments=_at_args, grant_env=_bs_cg, contract_env=_ch_c_obj, framework_contract_env=_fw_c_obj, executor_cfg=_at_ecfg, raw_input_bytes=b"wrong").refusal_code == "INVOKE_CONSTRAINT_FAILED"
@@ -28266,7 +29617,7 @@ def self_test() -> None:
     _bs_cg2_p = {**_bs_cg_p, "contract_id": _ch_same_id}; _bs_cg2 = sl.sign_envelope(_bs_cg2_p, [k_q_g["sk"]]); _bs_cg2_id = sl.object_id(_bs_cg2_p)
     _ch_bsc2 = copy.deepcopy(ch_q); _ch_bsc2["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"contract_id": _ch_same_id, "genesis": genesis, "grant_content_addr": sl.content_addr(_bs_cg2), "grant_id": _bs_cg2_id, "type": "seallink-issuance/1"}).hex()).hex()
     _j_bsc2 = FencedJournal(_h32("j-bsc2"), chain_scope=j_scope)
-    _j_bsc2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_cg2_id, "nonce": _h32("bsc2-n0"), "op": "open", "proof_path": [{"grant_id": _bs_cg2_id, "issuance_txid": q_itx}], "quotas": _bsc_qs, "recorded_at": ch_q["now"], "request_id": _h32("bsc2-r0"), "root_recent_height": 749990, "session_id": _h32("bsc2-sid"), "slot_binding": _h32("bsc-sb"), "token_sha256": sl.sha256(_bs_tok.encode()).hex()})
+    _j_bsc2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_cg2_id, "nonce": _h32("bsc2-n0"), "op": "open", "proof_path": [{"grant_id": _bs_cg2_id, "issuance_txid": q_itx}], "quotas": _bsc_qs, "recorded_at": ch_q["now"], "request_id": _h32("bsc2-sid"), "root_recent_height": 749990, "session_id": _h32("bsc2-sid"), "slot_binding": _h32("bsc-sb"), "token_sha256": sl.sha256(_bs_tok.encode()).hex()})
     assert v.verify_bearer_session(_bs_tok, _h32("bsc-sb"), _clean_ch(_ch_bsc2), copy.deepcopy(_j_bsc2), action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_bs_cg2, contract_env=_ch_c_same, framework_contract_env=_fw_c_obj, executor_cfg={**_at_ecfg, "runtime_config_sha256": _h32("fw-cfg-1")}, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "QUOTA_EXCEEDED"
     assert v.verify_bearer_session(_bs_tok, _h32("bsc-sb"), _clean_ch(_ch_bsc2), _clone_fail_j(_j_bsc2, "session-use", "bs-su"), action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "max_bytes": "10", "message_id": "m1"}, grant_env=_bs_cg2, contract_env=_ch_c_same, framework_contract_env=_fw_c_obj, executor_cfg={**_at_ecfg, "runtime_config_sha256": _h32("fw-cfg-1")}, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices", "size_bytes": 10}).refusal_code == "JOURNAL_FENCED"
     # 21e. verify_migration & _is_mig_propagate_err (all 27 sites!)
@@ -28378,7 +29729,7 @@ def self_test() -> None:
     _fp2_df = {"email": _h32("e-val")}
     _fp2_fsha = sl.pii_disclosure_digest("id/m2", "id/rcpt-f", "id/host-m2", _fp2_df)
     _mk_fp2_cmd = lambda **ov: sl.sign_envelope({"arguments": {"fields_sha256": _fp2_fsha, "grant_id": _fp2_gid, "recipient_name": "id/rcpt-f", "route_mode": "direct"}, "command": "approve-pii-disclosure", "exp": _now_m2 + 300, "genesis": genesis, "iat": _now_m2, "level": 2, "network": "main", "nonce": _h32(f"fp2-cmd-{ov}"), "owner": "id/m2", "target_executor": "id/host-m2", "type": "seallink-owner-command/1", **ov}, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://example.org")
-    _fp2_pol = {"disclosure_fields": _fp2_df, "expected_rp_id": "example.org", "local_executor_name": "id/host-m2", "trust_root_pin": _tr_m2, "trusted_peers": ["id/rcpt-f"]}
+    _fp2_pol = {"disclosure_fields": _fp2_df, "expected_rp_id": "example.org", "local_executor_key": k_q_r["xonly"], "local_executor_name": "id/host-m2", "trust_root_pin": _tr_m2, "trusted_peers": ["id/rcpt-f"]}
     _fp2_ctx = {"approval_command": _mk_fp2_cmd(), "device_proof": _de_c2_pf, "disclosure_fields": _fp2_df, "fields_sha256": _fp2_fsha, "issuance_txid": _fp2_itx, "manifests": {"id/m2": _man_c2}, "peer_id": "id/rcpt-f", "phase": "pii_disclosure", "route_hops": [{"actor": "id/rcpt-f", "role": "recipient"}]}
     assert v.verify_federation_disclosure(_fp2_pol, _fp2_ctx, _fp2_g, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("jf-ok"), chain_scope=j_scope)).verdict == "ADMIT"
     # Named recipient r_nerr_f (L17492) & rb_err_rf (L17505)
@@ -28847,9 +30198,9 @@ def self_test() -> None:
         except ValueError:
             pass
     _j_ap_t = FencedJournal(_h32("j-ap-t"), chain_scope=j_scope)
-    _j_ap_t.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": q_gid, "nonce": _h32("ap-n0"), "op": "open", "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("ap-r0"), "root_recent_height": 749990, "session_id": _h32("ap-sid"), "slot_binding": _h32("ap-sb"), "token_sha256": _h32("ap-tok")})
+    _j_ap_t.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": q_gid, "nonce": _h32("ap-n0"), "op": "open", "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("ap-sid"), "root_recent_height": 749990, "session_id": _h32("ap-sid"), "slot_binding": _h32("ap-sb"), "token_sha256": _h32("ap-tok")})
     try:
-        _j_ap_t.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": q_gid, "nonce": _h32("ap-n1"), "op": "open", "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("ap-r1"), "root_recent_height": 749990, "session_id": _h32("ap-sid"), "slot_binding": _h32("ap-sb"), "token_sha256": _h32("ap-tok2")})
+        _j_ap_t.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": q_gid, "nonce": _h32("ap-n1"), "op": "open", "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("ap-sid"), "root_recent_height": 749990, "session_id": _h32("ap-sid"), "slot_binding": _h32("ap-sb"), "token_sha256": _h32("ap-tok2")})
         raise AssertionError("Expected ValueError(SESSION_INVALID) on duplicate session open")
     except ValueError as _exc_dup:
         assert str(_exc_dup) == "SESSION_INVALID"
@@ -28887,7 +30238,7 @@ def self_test() -> None:
     _ch_nbp_exp = copy.deepcopy(ch_q); _ch_nbp_exp["now"] = _q_inv_0["payload"]["exp"] + 100
     assert _v_nobp.admit_and_reserve(_q_inv_0, {"grants": [q_g]}, _clean_ch(_ch_nbp_exp), FencedJournal(_h32("j-nbp"), chain_scope=j_scope), q_ecfg).refusal_code == "CHAIN_MISMATCH"
     _j_leg_n = FencedJournal(_h32("j-legn"), chain_scope=j_scope)
-    _j_leg_n.nonces[_q_inv_0["payload"]["nonce"]] = _h32("other-inv-id")
+    _j_leg_n.nonces[(q_gid, _q_inv_0["payload"]["nonce"])] = _h32("other-inv-id")
     assert v.admit_and_reserve(_q_inv_0, {"grants": [q_g]}, _clean_ch(ch_q), _j_leg_n, q_ecfg).refusal_code == "INVOKE_REPLAY"
     # (d) _resolve_child_0x07_anchor (L15232 bad child contract_anchor_txid when framework_anchor_txid is absent AND framework_assents=[] -> CHAIN_FRAME_INVALID, NOT CONTRACT_ASSENT_INVALID!)
     _cf_bad_c07 = v._verify_contract_and_framework(contract_id=_ch_cid, leaf_gp=q_g_p, iss_pin=q_g_p["issuer"], rcpt_spec=q_g_p["recipient"], wstate=None, ppath=None, bundle={"contract": _ch_c_obj, "contract_anchor_txid": _h32("miss-c07"), "contract_assents": _ch_as, "framework_assents": [], "framework_contract": _fw_c_obj}, chain=_clean_ch(ch_q), journal=None, executor_cfg=q_ecfg, require_runtime_config=False)
@@ -28919,7 +30270,7 @@ def self_test() -> None:
     _br_g = sl.sign_envelope(_br_g_p, [k_q_g["sk"]]); _br_gid = sl.object_id(_br_g_p)
     _ch_br = copy.deepcopy(ch_q); _ch_br["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_br_g), "grant_id": _br_gid, "type": "seallink-issuance/1"}).hex()).hex()
     _j_br = FencedJournal(_h32("j-br"), chain_scope=j_scope); _br_tok = _h32("br-tok")
-    _j_br.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _br_gid, "nonce": _h32("br-n0"), "op": "open", "proof_path": [{"grant_id": _br_gid, "issuance_txid": q_itx}], "quotas": _br_g_p["capabilities"][0]["quotas"], "recorded_at": ch_q["now"], "request_id": _h32("br-r0"), "root_recent_height": 749990, "session_id": _h32("br-sid"), "slot_binding": _h32("br-sb"), "token_sha256": sl.sha256(_br_tok.encode()).hex()})
+    _j_br.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _br_gid, "nonce": _h32("br-n0"), "op": "open", "proof_path": [{"grant_id": _br_gid, "issuance_txid": q_itx}], "quotas": _br_g_p["capabilities"][0]["quotas"], "recorded_at": ch_q["now"], "request_id": _h32("br-sid"), "root_recent_height": 749990, "session_id": _h32("br-sid"), "slot_binding": _h32("br-sb"), "token_sha256": sl.sha256(_br_tok.encode()).hex()})
     _br_ecfg = {**q_ecfg, "actions": ["agent/brief"], "station_slot_bindings": {_br_tgt: q_ecfg["mailbox_bindings"]["mailbox:id/qalice:work"]}}
     _br_args_ok = {"brief_sha256": sl.sha256(b"ok").hex(), "max_duration_sec": "60", "task_id": "t1"}
     assert v.verify_bearer_session(_br_tok, _h32("br-sb"), _clean_ch(_ch_br), copy.deepcopy(_j_br), action="agent/brief", target=_br_tgt, arguments=_br_args_ok, grant_env=_br_g, executor_cfg=_br_ecfg, raw_brief_bytes=b"wrong").refusal_code == "INVOKE_CONSTRAINT_FAILED"
@@ -28937,7 +30288,7 @@ def self_test() -> None:
     _w1_br_g = sl.sign_envelope(_w1_br_g_p, [k_q_g["sk"]]); _w1_br_gid = sl.object_id(_w1_br_g_p)
     _ch_sh_o["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_w1_br_g), "grant_id": _w1_br_gid, "type": "seallink-issuance/1"}).hex()).hex()
     _j_br2 = FencedJournal(_h32("j-br2"), chain_scope=j_scope)
-    _j_br2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _w1_br_gid, "nonce": _h32("br2-n0"), "op": "open", "proof_path": [{"grant_id": _w1_br_gid, "issuance_txid": q_itx}], "quotas": _br_g_p["capabilities"][0]["quotas"], "recorded_at": ch_q["now"], "request_id": _h32("br2-r0"), "root_recent_height": 749990, "session_id": _h32("br2-sid"), "slot_binding": _h32("br-sb"), "token_sha256": sl.sha256(_br_tok.encode()).hex()})
+    _j_br2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _w1_br_gid, "nonce": _h32("br2-n0"), "op": "open", "proof_path": [{"grant_id": _w1_br_gid, "issuance_txid": q_itx}], "quotas": _br_g_p["capabilities"][0]["quotas"], "recorded_at": ch_q["now"], "request_id": _h32("br2-sid"), "root_recent_height": 749990, "session_id": _h32("br2-sid"), "slot_binding": _h32("br-sb"), "token_sha256": sl.sha256(_br_tok.encode()).hex()})
     assert v_w6.verify_bearer_session(_br_tok, _h32("br-sb"), _clean_ch(_ch_sh_o), _j_br2, action="agent/brief", target=_br_tgt, arguments=_br_args_ok, grant_env=_w1_br_g, executor_cfg=_br_ecfg, raw_brief_bytes=b"ok", origin_bundle=ob_b06).refusal_code == "SESSION_INVALID"
     # (h) verify_migration (L17732 rb_err_s on ended origin-bound source executor id/b1 -> SUBJECT_ENDED)
     assert v_orig.verify_migration(_mig_o_env, {**eb_act, "dest_accept_stmt": _ds_o, "fencing_statement": _fs_o, "holder_assent": _ha_o}, FencedJournal(_h32("jm-src-end"), chain_scope=j_scope), _clean_ch(_ch_morg_end), {"id/b1": _b1_sman, "id/dst": d_man, "id/holder": h_man_ok}, origin_bundle={**ob_o, "end_record": _end_b1_e}, mode="activate", local_executor_pin=dst_pin).refusal_code == "SUBJECT_ENDED"
@@ -28956,7 +30307,7 @@ def self_test() -> None:
     assert v_w6.verify_statement(_st_cust_w, _clean_ch(ch_b06), journal=copy.deepcopy(_j_g1_cic), origin_bundle=ob_b06).refusal_code == "CRED_ISSUER_CLOSED"
     _ch_c2_oe = copy.deepcopy(_ch_c2)
     _add_name(_ch_c2_oe, "id/m2", _m2_reg, _k_b2o["owner_pol"], {"link": {"grant": _k_b2g["xonly"], "origin": oid}, "m": {"h": sl.content_addr(_man_c2), "s": 1}})
-    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_c2_oe), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org").refusal_code == "ORIGIN_UNVERIFIED"
+    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_c2_oe), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", local_host_id="id/host-m2").refusal_code == "ORIGIN_UNVERIFIED"
     assert v_orig.verify_statement(_fs_o, _clean_ch(_ch_morg_end), owner_manifest=_b1_sman, origin_bundle={**ob_o, "end_record": _end_b1_e}).refusal_code == "SUBJECT_ENDED"
     _st_ward_no_ga = sl.sign_envelope({k: val for k, val in _st_cust_w_p.items() if k != "guardian_context"}, [kg1_gr["sk"]])
     assert v_w6.verify_statement(_st_ward_no_ga, _clean_ch(ch_b06), origin_bundle=ob_b06).refusal_code == "WARD_AUTONOMOUS_FORBIDDEN"
@@ -28966,10 +30317,11 @@ def self_test() -> None:
     _w_fg_bad = sl.sign_guardian_envelope({**_w_fg_p, "guardian_context": {**_w_fg_p["guardian_context"], "revision": 99}}, [{"guardian_name": "id/g1", "revision": 99, "signers": [kg1_gr["sk"]], "slot": 1}])
     _m2_fg = sl.sign_guardian_envelope({**_fp2_g_p, "guardian_context": {"event_class": "effect_grant", "origin_id": w_oid, "revision": 1, "ward_name": "id/m2"}, "issuer": _tr_m2}, [{"guardian_name": "id/g1", "revision": 1, "signers": [kg1_gr["sk"]], "slot": 1}])
     # L18199 (ORIGIN_UNVERIFIED vs ORIGIN_STATUS_INCOMPLETE with _voluntary_rebinds)
-    assert v.verify_federation_disclosure({"trust_root_pin": _tr_m2}, {"phase": "screening"}, _m2_fg, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("jf-199a"), chain_scope=j_scope)).refusal_code == "ORIGIN_UNVERIFIED"
+    _le_m2_f = {"local_executor_key": k_q_r["xonly"], "local_executor_name": "id/host-m2"}
+    assert v.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _tr_m2}, {"phase": "screening"}, _m2_fg, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("jf-199a"), chain_scope=j_scope)).refusal_code == "ORIGIN_UNVERIFIED"
     _ch_fp2_13 = copy.deepcopy(_ch_fp2)
     _ch_fp2_13["names"]["id/m2"]["updates"].append({"block_hash": _ch_fp2_13["tip_hash"], "block_time": _ch_fp2_13["now"], "confirmed_height": _ch_fp2_13["tip_height"], "op": "NAME_UPDATE", "opreturn_hex": _m13_f, "output_script_hex": _ch_fp2_13["names"]["id/m2"]["updates"][-1]["output_script_hex"], "owner_policy": _k_b2o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_fp2_13["names"]["id/m2"]["updates"][-1]["txid"], "vout": 0, "witness_policy": _k_b2o["owner_pol"]}, "txid": _h32("fp2-13"), "vout": 0})
-    assert v.verify_federation_disclosure({"trust_root_pin": _tr_m2}, {"origin_bundle": ob_o, "phase": "screening"}, _m2_fg, _clean_ch(_ch_fp2_13), journal=FencedJournal(_h32("jf-199b"), chain_scope=j_scope)).refusal_code == "ORIGIN_STATUS_INCOMPLETE"
+    assert v.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _tr_m2}, {"origin_bundle": ob_o, "phase": "screening"}, _m2_fg, _clean_ch(_ch_fp2_13), journal=FencedJournal(_h32("jf-199b"), chain_scope=j_scope)).refusal_code == "ORIGIN_STATUS_INCOMPLETE"
     # L18207 (superseded id/ward1 binding mismatch -> ORIGIN_BINDING_INVALID) + L18209 (autonomous w/ guardian_approvals) + L18216/18221/18227!
     _ch_fb = copy.deepcopy(ch_b06)
     _add_name(_ch_fb, "id/m2", _m2_reg, _k_b2o["owner_pol"], {"link": {"grant": _k_b2g["xonly"]}})
@@ -28977,13 +30329,13 @@ def self_test() -> None:
     _ch_fb["blocks"][_bh(749990)] = 749990; _ch_fb["blocks"][_bh(749000)] = 749000
     _w1_pin_bare = {"name": "id/ward1", "owner_policy": kw_o["owner_pol"], "registration": w_reg}
     _w1_fg = sl.sign_guardian_envelope({**_w_fg_p, "guardian_context": {"event_class": "effect_grant", "origin_id": w_oid, "revision": 1, "ward_name": "id/ward1"}, "issuer": _w1_pin_bare}, [{"guardian_name": "id/g1", "revision": 1, "signers": [kg1_gr["sk"]], "slot": 1}])
-    assert v_w6.verify_federation_disclosure({"trust_root_pin": _w1_pin_bare}, {"origin_bundle": ob_b06, "phase": "screening"}, _w1_fg, _clean_ch(_ch_fb), journal=FencedJournal(_h32("jf-207"), chain_scope=j_scope)).refusal_code == "ORIGIN_BINDING_INVALID"
+    assert v_w6.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _w1_pin_bare}, {"origin_bundle": ob_b06, "phase": "screening"}, _w1_fg, _clean_ch(_ch_fb), journal=FencedJournal(_h32("jf-207"), chain_scope=j_scope)).refusal_code == "ORIGIN_BINDING_INVALID"
     _b1_fg = sl.sign_guardian_envelope({**_w_fg_p, "guardian_context": {"event_class": "effect_grant", "origin_id": oid, "revision": 1, "ward_name": "id/b1"}, "issuer": _b1_pin}, [{"guardian_name": "id/g1", "revision": 1, "signers": [kg1_gr["sk"]], "slot": 1}])
     _ch_fo = copy.deepcopy(_ch_morg); _add_name(_ch_fo, "id/rcpt-f", _fr_reg, _k_fr_o["owner_pol"], {"link": {"grant": _k_fr_s["xonly"]}}); _ch_fo["blocks"][_bh(749000)] = 749000
-    assert v_orig.verify_federation_disclosure({"trust_root_pin": _b1_pin}, {"origin_bundle": ob_o, "phase": "screening"}, _b1_fg, _clean_ch(_ch_fo), journal=FencedJournal(_h32("jf-209"), chain_scope=j_scope)).refusal_code == "GUARDIAN_QUORUM_UNMET"
-    assert v_w6.verify_federation_disclosure({"trust_root_pin": _w_fg_p["issuer"]}, {"origin_bundle": ob_b06, "phase": "screening"}, _w_fg_bad, _clean_ch(_ch_fb), journal=FencedJournal(_h32("jf-216"), chain_scope=j_scope)).refusal_code == "GUARDIAN_QUORUM_UNMET"
-    assert v_w6.verify_federation_disclosure({"trust_root_pin": _w_fg_p["issuer"]}, {"origin_bundle": ob_b06, "phase": "screening"}, _w_fg, _clean_ch(_ch_fb), journal=copy.deepcopy(_j_w_end)).refusal_code == "SUBJECT_ENDED"
-    assert v_w6.verify_federation_disclosure({"trust_root_pin": _w_fg_p["issuer"]}, {"origin_bundle": ob_b06, "phase": "screening"}, _w_fg, _clean_ch(_ch_fb), journal=copy.deepcopy(_j_g1_cic)).refusal_code == "CRED_ISSUER_CLOSED"
+    assert v_orig.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _b1_pin}, {"origin_bundle": ob_o, "phase": "screening"}, _b1_fg, _clean_ch(_ch_fo), journal=FencedJournal(_h32("jf-209"), chain_scope=j_scope)).refusal_code == "GUARDIAN_QUORUM_UNMET"
+    assert v_w6.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _w_fg_p["issuer"]}, {"origin_bundle": ob_b06, "phase": "screening"}, _w_fg_bad, _clean_ch(_ch_fb), journal=FencedJournal(_h32("jf-216"), chain_scope=j_scope)).refusal_code == "GUARDIAN_QUORUM_UNMET"
+    assert v_w6.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _w_fg_p["issuer"]}, {"origin_bundle": ob_b06, "phase": "screening"}, _w_fg, _clean_ch(_ch_fb), journal=copy.deepcopy(_j_w_end)).refusal_code == "SUBJECT_ENDED"
+    assert v_w6.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _w_fg_p["issuer"]}, {"origin_bundle": ob_b06, "phase": "screening"}, _w_fg, _clean_ch(_ch_fb), journal=copy.deepcopy(_j_g1_cic)).refusal_code == "CRED_ISSUER_CLOSED"
     # L18235 (iss_pin.role_policy=pol_A compromised on-chain, grant signed by pol_B -> WIRE_SIGNATURE + 0 closures), L18254 (unrelated ob_o on unauthentic grant -> WIRE_SIGNATURE)
     _k_alt_f = _kp("alt-f-key")
     _ch_fp2_0b = copy.deepcopy(_ch_fp2); _pu_f2 = _ch_fp2_0b["names"]["id/m2"]["updates"][-1]
@@ -28991,21 +30343,21 @@ def self_test() -> None:
     _ch_fp2_0b["names"]["id/m2"]["updates"].append({"block_hash": _ch_fp2_0b["tip_hash"], "block_time": _ch_fp2_0b["now"], "confirmed_height": _ch_fp2_0b["tip_height"], "op": "NAME_UPDATE", "opreturn_hex": _f0b_m2, "output_script_hex": _pu_f2["output_script_hex"], "owner_policy": _k_b2o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _pu_f2["txid"], "vout": 0, "witness_policy": _k_b2o["owner_pol"]}, "txid": _h32("fp2-0b-tx"), "vout": 0})
     _fp2_g_wrong = sl.sign_envelope(_fp2_g_p, [_k_alt_f["sk"]])
     _j_f235 = FencedJournal(_h32("jf-235"), chain_scope=j_scope)
-    assert v.verify_federation_disclosure({"trust_root_pin": _tr_m2}, {"phase": "screening"}, _fp2_g_wrong, _clean_ch(_ch_fp2_0b), journal=_j_f235).refusal_code == "WIRE_SIGNATURE"
+    assert v.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _tr_m2}, {"phase": "screening"}, _fp2_g_wrong, _clean_ch(_ch_fp2_0b), journal=_j_f235).refusal_code == "WIRE_SIGNATURE"
     assert len(_j_f235.closures) == 0
-    assert v_orig.verify_federation_disclosure({"trust_root_pin": _tr_m2}, {"issuer_origin_bundle": ob_o, "phase": "screening"}, _fp2_g_wrong, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("jf-254"), chain_scope=j_scope)).refusal_code == "WIRE_SIGNATURE"
+    assert v_orig.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _tr_m2}, {"issuer_origin_bundle": ob_o, "phase": "screening"}, _fp2_g_wrong, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("jf-254"), chain_scope=j_scope)).refusal_code == "WIRE_SIGNATURE"
     # L18262/18263/18264 (ended origin id/b1: unauthentic->WIRE_SIGNATURE, authentic->SUBJECT_ENDED; incomplete status_seal + unauthentic->ORIGIN_STATUS_INCOMPLETE) + L18270 (non-guardian grant on ward in pii_disclosure -> WARD_AUTONOMOUS_FORBIDDEN)
     _ch_fo_end = copy.deepcopy(_ch_fo); _add_name(_ch_fo_end, "id/b1", b1_reg, kb1_o["owner_pol"], {"link": {"grant": _k_b2g["xonly"], "origin": oid}}, first_h=748400, upd_h=748600)
     _ch_fo_end["txs"][sseal_tx]["outputs"]["0"]["spent_by_txid"] = _end_b1_tx
     _add_tx(_ch_fo_end, _end_b1_tx, 749100, {}, inputs=[_w_input(_ch_fo_end, sseal_tx, 0, key_info=k_ss)], opreturn_hex=sl.encode_opreturn(0x09, sl.content_addr(_end_b1_e)).hex())
     _b1_f_gp = {**_fp2_g_p, "issuer": {**_b1_pin, "role_policy": {"m": 1, "pks": [_k_b2g["xonly"]]}}, "not_before_height": 749000, "recent_block": _bh(749000)}
     _b1_f_ok = sl.sign_envelope(_b1_f_gp, [_k_b2g["sk"]]); _b1_f_bad = sl.sign_envelope(_b1_f_gp, [_k_alt_f["sk"]])
-    assert v_orig.verify_federation_disclosure({"trust_root_pin": _b1_pin}, {"origin_bundle": {**ob_o, "end_record": _end_b1_e}, "phase": "screening"}, _b1_f_bad, _clean_ch(_ch_fo_end), journal=FencedJournal(_h32("jf-262a"), chain_scope=j_scope)).refusal_code == "WIRE_SIGNATURE"
-    assert v_orig.verify_federation_disclosure({"trust_root_pin": _b1_pin}, {"origin_bundle": {**ob_o, "end_record": _end_b1_e}, "phase": "screening"}, _b1_f_ok, _clean_ch(_ch_fo_end), journal=FencedJournal(_h32("jf-262b"), chain_scope=j_scope)).refusal_code == "SUBJECT_ENDED"
+    assert v_orig.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _b1_pin}, {"origin_bundle": {**ob_o, "end_record": _end_b1_e}, "phase": "screening"}, _b1_f_bad, _clean_ch(_ch_fo_end), journal=FencedJournal(_h32("jf-262a"), chain_scope=j_scope)).refusal_code == "WIRE_SIGNATURE"
+    assert v_orig.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _b1_pin}, {"origin_bundle": {**ob_o, "end_record": _end_b1_e}, "phase": "screening"}, _b1_f_ok, _clean_ch(_ch_fo_end), journal=FencedJournal(_h32("jf-262b"), chain_scope=j_scope)).refusal_code == "SUBJECT_ENDED"
     _ch_fo_inc = copy.deepcopy(_ch_fo_end); _ch_fo_inc["txs"][sseal_tx]["outputs"]["0"]["spent_by_txid"] = _h32("miss-end-tx")
-    assert v_orig.verify_federation_disclosure({"trust_root_pin": _b1_pin}, {"origin_bundle": ob_o, "phase": "screening"}, _b1_f_bad, _clean_ch(_ch_fo_inc), journal=FencedJournal(_h32("jf-264"), chain_scope=j_scope)).refusal_code == "ORIGIN_STATUS_INCOMPLETE"
+    assert v_orig.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _b1_pin}, {"origin_bundle": ob_o, "phase": "screening"}, _b1_f_bad, _clean_ch(_ch_fo_inc), journal=FencedJournal(_h32("jf-264"), chain_scope=j_scope)).refusal_code == "ORIGIN_STATUS_INCOMPLETE"
     _w_f_noga = sl.sign_envelope({**{k: val for k, val in _w_fg_p.items() if k != "guardian_context"}, "issuer": {**_w_fg_p["issuer"], "role_policy": {"m": 1, "pks": [_k_alt_f["xonly"]]}}}, [_k_alt_f["sk"]])
-    _r_270 = v_w6.verify_federation_disclosure({"local_executor_name": "id/host-m2", "trust_root_pin": _w_fg_p["issuer"], "trusted_peers": ["id/rcpt-f"]}, {"origin_bundle": ob_b06, "peer_id": "id/rcpt-f", "phase": "pii_disclosure"}, _w_f_noga, _clean_ch(_ch_fb), journal=FencedJournal(_h32("jf-270"), chain_scope=j_scope))
+    _r_270 = v_w6.verify_federation_disclosure({**_le_m2_f, "trust_root_pin": _w_fg_p["issuer"], "trusted_peers": ["id/rcpt-f"]}, {"origin_bundle": ob_b06, "peer_id": "id/rcpt-f", "phase": "pii_disclosure"}, _w_f_noga, _clean_ch(_ch_fb), journal=FencedJournal(_h32("jf-270"), chain_scope=j_scope))
     assert _r_270.refusal_code == "WARD_AUTONOMOUS_FORBIDDEN", _r_270
     # (k) _verify_backing_grant_chain (all 13 D21-FIX-24 sites L15578..L15645!)
     def _bg_call(ver_i: Tier1Verifier, gr_e: dict[str, Any], ch_d: dict[str, Any], j_i: FencedJournal, *, ob_i: dict[str, Any] | None = None) -> VerifierResult:
@@ -29625,10 +30977,10 @@ def self_test() -> None:
     _j_tok23 = FencedJournal(_h32("d23-jtok"), chain_scope=j_scope)
     _tok23_a = _h32("d23-ta")
     _tok23_b = _h32("d23-tb")
-    _j_tok23.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn1"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-r1"), "session_id": _h32("d23-s1"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_a.encode()).hex()})
-    _j_tok23.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn2"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-r2"), "session_id": _h32("d23-s2"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_b.encode()).hex()})
+    _j_tok23.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn1"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-s1"), "session_id": _h32("d23-s1"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_a.encode()).hex()})
+    _j_tok23.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn2"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-s2"), "session_id": _h32("d23-s2"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_b.encode()).hex()})
     for _bad_ss_b in (
-        {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn3"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-r3"), "session_id": _h32("d23-s3"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_a.encode()).hex()},
+        {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn3"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-s3"), "session_id": _h32("d23-s3"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_a.encode()).hex()},
         {"expires_at": ch_q["now"] + 400, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn4"), "op": "extend", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-r4"), "session_id": _h32("d23-s1"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_b.encode()).hex()},
     ):
         try:
@@ -29723,12 +31075,12 @@ def self_test() -> None:
     _st_ds23 = _de_c2_pf["entry"]["seal"]
     _j_st_cl23 = FencedJournal(_h32("d23-st-cl"), chain_scope=j_scope)
     _j_st_cl23.record_closure({"outpoint": {"txid": _st_ds23["txid"], "vout": _st_ds23["vout"]}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=_ch_c2["now"], observed_height=_ch_c2["tip_height"])
-    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_c2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=_j_st_cl23).refusal_code == "SEAL_SPENT"
+    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_c2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", local_host_id="id/host-m2", journal=_j_st_cl23).refusal_code == "SEAL_SPENT"
     _ch_st_sp23 = copy.deepcopy(_ch_c2)
     _st_sptx23 = _h32("d23-st-sptx")
     _ch_st_sp23["txs"][_st_ds23["txid"]]["outputs"][str(_st_ds23["vout"])]["spent_by_txid"] = _st_sptx23
     _add_tx(_ch_st_sp23, _st_sptx23, 749990, {}, inputs=[_w_input(_ch_st_sp23, _st_ds23["txid"], _st_ds23["vout"])])
-    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_st_sp23), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=FencedJournal(_h32("d23-st-sp"), chain_scope=j_scope)).refusal_code == "SEAL_SPENT"
+    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_st_sp23), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", local_host_id="id/host-m2", journal=FencedJournal(_h32("d23-st-sp"), chain_scope=j_scope)).refusal_code == "SEAL_SPENT"
     assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override={**_ov_base, "started_height": _ch_m2["tip_height"], "effective_height": _ch_m2["tip_height"] + 1008}).verdict == "ADMIT"
 
     # 28. Wave 7A — D24 Batch 1 Mutation-Audit Strict-Semantic Closure (utility/wire/chain/name/auth)
@@ -30340,7 +31692,7 @@ def self_test() -> None:
     _st_rr_new = sl.sign_envelope({"genesis": genesis, "issuer": _tr_m2, "network": "main", "not_after": _now_m2 + 3600, "not_before": _now_m2 - 60, "seq": 1, "statement_kind": "root-rotate", "subject": {"host_id": "id/host-m2", "new_role_policy": {"m": 1, "pks": [_k_rc_new["xonly"]]}}, "type": "seallink-statement/1"}, [_k_rc_new["sk"]])
     _j_rc_tip = FencedJournal(_h32("d24-rc-tip"), chain_scope=j_scope)
     _j_rc_tip.record_closure({"cutoff_height": _ch_rc_rot["tip_height"], "name": "id/m2", "policy_sha256": _policy_sha256(_ep_b2g), "registration": _m2_reg, "role": "grant", "subject_kind": "role"}, "CRED_ISSUER_CLOSED", observed_at=_ch_rc_rot["now"], observed_height=_ch_rc_rot["tip_height"])
-    assert v.verify_statement(_st_rr_new, _clean_ch(_ch_rc_rot), expected_policy=_ep_b2g, local_host_id="id/host-m2", journal=copy.deepcopy(_j_rc_tip)).refusal_code == "WIRE_SIGNATURE"
+    assert v.verify_statement(_st_rr_new, _clean_ch(_ch_rc_rot), expected_policy=_ep_b2g, local_host_id="id/host-m2", journal=copy.deepcopy(_j_rc_tip)).verdict == "ADMIT"
     assert v.verify_statement(_st_rc_new, _clean_ch(_ch_rc_rot), expected_policy={"alg": "bip340", **_ep_b2g}, local_host_id="id/host-m2", pending_override=_ov_base, journal=copy.deepcopy(_j_rc_tip)).verdict == "ADMIT"
     assert v.verify_statement(_st_rc_new, _clean_ch(_ch_rc_rot), expected_policy={"alg": "ed25519", "m": 1, "pks": [sl.ed25519_pubkey(_ed_sk24)]}, local_host_id="id/host-m2", pending_override=_ov_base, journal=copy.deepcopy(_j_rc_tip)).refusal_code == "WIRE_SIGNATURE"
     _ch_rc_0b = copy.deepcopy(_ch_rc_rot)
@@ -30355,16 +31707,16 @@ def self_test() -> None:
     _st_r1_e = sl.sign_envelope(_cs_st_env["payload"], [_k_b2g["sk"]])
     _st_r2_c = sl.sign_envelope({**_st_r2_p, "body_sha256": _h32("d24-sh-r2c")}, [_k_b2g["sk"]])
     _st_d2_c = sl.sign_envelope({**_st_r2_p, "body_sha256": _h32("d24-sh-d2c")}, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://example.org")
-    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=_j_sh24).verdict == "ADMIT"
+    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", local_host_id="id/host-m2", journal=_j_sh24).verdict == "ADMIT"
     _pos_sh1 = _j_sh24.pos
-    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=_j_sh24).verdict == "ADMIT" and _j_sh24.pos == _pos_sh1
-    assert v.verify_statement(_st_d1_c, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
-    assert v.verify_statement(_st_r2_e, _clean_ch(_ch_fp2), trust_root_pin=_tr_m2, journal=_j_sh24).verdict == "ADMIT"
-    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
-    assert v.verify_statement(_st_d2_c, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
-    assert v.verify_statement(_st_r1_e, _clean_ch(_ch_fp2), trust_root_pin=_tr_m2, journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
-    assert v.verify_statement(_st_r2_c, _clean_ch(_ch_fp2), trust_root_pin=_tr_m2, journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
-    assert v.verify_statement(_st_r2_e, _clean_ch(_ch_fp2), trust_root_pin=_tr_m2, journal=_j_sh24).verdict == "ADMIT"
+    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", local_host_id="id/host-m2", journal=_j_sh24).verdict == "ADMIT" and _j_sh24.pos == _pos_sh1
+    assert v.verify_statement(_st_d1_c, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", local_host_id="id/host-m2", journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
+    assert v.verify_statement(_st_r2_e, _clean_ch(_ch_fp2), trust_root_pin=_tr_m2, local_host_id="id/host-m2", journal=_j_sh24).verdict == "ADMIT"
+    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", local_host_id="id/host-m2", journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
+    assert v.verify_statement(_st_d2_c, _clean_ch(_ch_fp2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", local_host_id="id/host-m2", journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
+    assert v.verify_statement(_st_r1_e, _clean_ch(_ch_fp2), trust_root_pin=_tr_m2, local_host_id="id/host-m2", journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
+    assert v.verify_statement(_st_r2_c, _clean_ch(_ch_fp2), trust_root_pin=_tr_m2, local_host_id="id/host-m2", journal=_j_sh24).refusal_code == "MANIFEST_ROLLBACK"
+    assert v.verify_statement(_st_r2_e, _clean_ch(_ch_fp2), trust_root_pin=_tr_m2, local_host_id="id/host-m2", journal=_j_sh24).verdict == "ADMIT"
     # (30d) _capability_narrows duplicate quota 4-tuples, _backing_grant_preauth_ok, & _verify_named_recipient_auth
     _q_d1 = {"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}
     _q_d2 = {**_q_d1, "max": "10"}
@@ -30458,11 +31810,11 @@ def self_test() -> None:
     _bs_g_nq = sl.sign_envelope(_bs_g_nq_p, [k_q_g["sk"]]); _bs_nq_gid = sl.object_id(_bs_g_nq_p)
     _ch_bs_nq = copy.deepcopy(ch_q); _ch_bs_nq["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_bs_g_nq), "grant_id": _bs_nq_gid, "type": "seallink-issuance/1"}).hex()).hex()
     _j_bs_nq1 = FencedJournal(_h32("d24-bsnq1"), chain_scope=j_scope); _tok_nq1 = _h32("d24-tnq1")
-    _j_bs_nq1.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_nq_gid, "nonce": _h32("bsnq-n1"), "op": "open", "proof_path": [{"grant_id": _bs_nq_gid, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}, {"kind": "seallink/count", "max": "0", "resource": "other", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("bsnq-r1"), "root_recent_height": 749990, "session_id": _h32("bsnq-s1"), "slot_binding": _h32("bsnq-sb"), "token_sha256": sl.sha256(_tok_nq1.encode()).hex()})
+    _j_bs_nq1.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_nq_gid, "nonce": _h32("bsnq-n1"), "op": "open", "proof_path": [{"grant_id": _bs_nq_gid, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}, {"kind": "seallink/count", "max": "0", "resource": "other", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("bsnq-s1"), "root_recent_height": 749990, "session_id": _h32("bsnq-s1"), "slot_binding": _h32("bsnq-sb"), "token_sha256": sl.sha256(_tok_nq1.encode()).hex()})
     assert v.verify_bearer_session(_tok_nq1, _h32("bsnq-sb"), _clean_ch(_ch_bs_nq), _j_bs_nq1, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_bs_g_nq, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).verdict == "ADMIT"
     assert v.verify_bearer_session(_tok_nq1, _h32("bsnq-sb"), _clean_ch(_ch_bs_nq), _j_bs_nq1, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m2"}, grant_env=_bs_g_nq, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "QUOTA_EXCEEDED"
     _j_bs_nq2 = FencedJournal(_h32("d24-bsnq2"), chain_scope=j_scope); _tok_nq2 = _h32("d24-tnq2")
-    _j_bs_nq2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_nq_gid, "nonce": _h32("bsnq-n2"), "op": "open", "proof_path": [{"grant_id": _bs_nq_gid, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/bytes", "max": "100", "resource": "bytes", "unit": "bytes", "window": "term"}, {"kind": "seallink/count", "max": "0", "resource": "other", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("bsnq-r2"), "root_recent_height": 749990, "session_id": _h32("bsnq-s2"), "slot_binding": _h32("bsnq-sb"), "token_sha256": sl.sha256(_tok_nq2.encode()).hex()})
+    _j_bs_nq2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_nq_gid, "nonce": _h32("bsnq-n2"), "op": "open", "proof_path": [{"grant_id": _bs_nq_gid, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/bytes", "max": "100", "resource": "bytes", "unit": "bytes", "window": "term"}, {"kind": "seallink/count", "max": "0", "resource": "other", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("bsnq-s2"), "root_recent_height": 749990, "session_id": _h32("bsnq-s2"), "slot_binding": _h32("bsnq-sb"), "token_sha256": sl.sha256(_tok_nq2.encode()).hex()})
     assert v.verify_bearer_session(_tok_nq2, _h32("bsnq-sb"), _clean_ch(_ch_bs_nq), _j_bs_nq2, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "max_bytes": "100", "message_id": "m1"}, grant_env=_bs_g_nq, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices", "size_bytes": 50}).verdict == "ADMIT"
     assert v.verify_bearer_session(_tok_nq2, _h32("bsnq-sb"), _clean_ch(_ch_bs_nq), _j_bs_nq2, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "max_bytes": "100", "message_id": "m2"}, grant_env=_bs_g_nq, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices", "size_bytes": 50}).refusal_code == "QUOTA_EXCEEDED"
     # (30h) verify_migration (all 8 fencing_statement fields L19991-19998 + 3 post-auth holder persistence error paths L20221/20228/20234!)
@@ -30506,16 +31858,18 @@ def self_test() -> None:
     _ds_w_ok = sl.sign_envelope({**d_stmt_env["payload"], "subject": {**d_stmt_env["payload"]["subject"], "fencing_statement_id": sl.object_id(_fs_w["payload"]), "holder": _w_hpin, "inventory_sha256": _mig_w_e["payload"]["inventory_sha256"]}}, [k_dst_r["sk"]])
     assert v_w6.verify_migration(_mig_w_e, {**eb_act, "dest_accept_stmt": _ds_w_ok, "fencing_statement": _fs_w, "holder_assent": _ha_w_ok, "inventory": _inv_w}, copy.deepcopy(_j_bg_gsl), _clean_ch(_ch_mw_ok), {"id/dst": d_man, "id/src": s_man, "id/ward-rec": _w_hman}, origin_bundles_by_oid={w_oid: ob_b06}, mode="activate", local_executor_pin=dst_pin).refusal_code == "GUARDIAN_INACTIVE"
     # (30i) verify_federation_disclosure (all 21 sites: executor_cfg name/key, fed_sig_hist ended origin, 0x0b/rot _FailAppendJ, removed/forged/missing role, delegate/external_mutation/terms_text, max_screening_cap == 5!)
-    _fed_p1_pol = {"max_screening_cap": 5, "trust_root_pin": _tr_m2, "trusted_peers": ["id/rcpt-f"]}
+    _fed_p1_pol = {"local_executor_key": k_q_r["xonly"], "local_executor_name": "id/host-m2", "max_screening_cap": 5, "trust_root_pin": _tr_m2, "trusted_peers": ["id/rcpt-f"]}
     _fed_p1_ctx = {"issuance_txid": _fp2_itx, "peer_id": "id/rcpt-f", "phase": "screening"}
     assert v.verify_federation_disclosure({**_fed_p1_pol, "executor_cfg": {"key": k_q_r["xonly"], "name": "id/wrong"}}, _fed_p1_ctx, _fp2_g, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("d24-fe1"), chain_scope=j_scope)).refusal_code == "GRANT_EXECUTOR_MISMATCH"
     assert v.verify_federation_disclosure({**_fed_p1_pol, "executor_cfg": {"key": _k_alt_f["xonly"], "name": "id/host-m2"}}, _fed_p1_ctx, _fp2_g, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("d24-fe2"), chain_scope=j_scope)).refusal_code == "GRANT_EXECUTOR_MISMATCH"
     assert v.verify_federation_disclosure({**_fed_p1_pol, "executor_cfg": {"name": "id/host-m2"}}, _fed_p1_ctx, _fp2_g, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("d24-fe3"), chain_scope=j_scope)).verdict == "ADMIT"
     assert v.verify_federation_disclosure({**_fed_p1_pol, "executor_cfg": {"key": k_q_r["xonly"]}}, _fed_p1_ctx, _fp2_g, _clean_ch(_ch_fp2), journal=FencedJournal(_h32("d24-fe4"), chain_scope=j_scope)).verdict == "ADMIT"
-    assert v_orig.verify_federation_disclosure({"trust_root_pin": _b1_pin}, {"origin_bundle": {**ob_o, "end_record": _end_b1_e}, "phase": "screening"}, _b1_f_ok, _clean_ch(_ch_fo_rot), journal=FencedJournal(_h32("d24-frot-e"), chain_scope=j_scope)).refusal_code == "SUBJECT_ENDED"
+    _b1_f_ex = _b1_f_ok["payload"]["executor"]
+    _b1_fed_pol = {"local_executor": {"key": _b1_f_ex["key"], "name": _b1_f_ex["name"]}, "trust_root_pin": _b1_pin, "trusted_peers": ["id/rcpt-f"], "trusted_peer_keys": {"id/rcpt-f": {"m": 1, "pks": [k_q_a["xonly"]]}}}
+    assert v_orig.verify_federation_disclosure(_b1_fed_pol, {"origin_bundle": {**ob_o, "end_record": _end_b1_e}, "peer_id": "id/rcpt-f", "phase": "screening"}, _b1_f_ok, _clean_ch(_ch_fo_rot), journal=FencedJournal(_h32("d24-frot-e"), chain_scope=j_scope)).refusal_code == "SUBJECT_ENDED"
     assert v.verify_federation_disclosure(_fed_p1_pol, _fed_p1_ctx, _fp2_g, _clean_ch(_ch_fp2_0b), journal=_FailAppendJ("closure", label="d24-f0b")).refusal_code == "JOURNAL_FENCED"
     _ch_fo_rot_l = copy.deepcopy(_ch_fo_rot); _ch_fo_rot_l["txs"][sseal_tx]["outputs"]["0"].pop("spent_by_txid", None)
-    assert v_orig.verify_federation_disclosure({"trust_root_pin": _b1_pin}, {"origin_bundle": ob_o, "phase": "screening"}, _b1_f_ok, _clean_ch(_ch_fo_rot_l), journal=_FailAppendJ("closure", label="d24-frot")).refusal_code == "JOURNAL_FENCED"
+    assert v_orig.verify_federation_disclosure(_b1_fed_pol, {"origin_bundle": ob_o, "peer_id": "id/rcpt-f", "phase": "screening"}, _b1_f_ok, _clean_ch(_ch_fo_rot_l), journal=_FailAppendJ("closure", label="d24-frot")).refusal_code == "JOURNAL_FENCED"
     _ch_fp2_nog = copy.deepcopy(_ch_fp2); _add_name(_ch_fp2_nog, "id/m2", _m2_reg, _k_b2o["owner_pol"], {})
     assert v.verify_federation_disclosure(_fed_p1_pol, _fed_p1_ctx, _fp2_g, _clean_ch(_ch_fp2_nog), journal=FencedJournal(_h32("d24-fnog"), chain_scope=j_scope)).refusal_code == "NAME_ROLE_CHANGED"
     _ch_fp2_mpo = copy.deepcopy(_ch_fp2)
@@ -30832,6 +32186,12 @@ def self_test() -> None:
     _ch_dual26 = copy.deepcopy(ch_q)
     _ch_dual26["txs"][_h32("d26-31o-dual")] = {"block_hash": _ch_dual26["tip_hash"], "confirmed_height": _ch_dual26["tip_height"], "in_mempool": True, "outputs": {"0": {"script_pubkey_hex": k_q_o["p2wpkh_spk"], "value_sat": 1000}}}
     assert v.check_chain_observation(_clean_ch(_ch_dual26)) == "CHAIN_OBSERVATION_VOID"
+    # (31p) D26 Wave 4: ReadOnlyJournalOverlay honors _journal_read_only_closures(overlay) (zero buffered closures!)
+    _j_ov_ro = FencedJournal(_h32("d26-31p-ovro"), chain_scope=j_scope)
+    _ov_ro = ReadOnlyJournalOverlay(_j_ov_ro)
+    with _journal_read_only_closures(_ov_ro):
+        assert _ov_ro.record_closure({"subject_id": _h32("d26-31p-g"), "subject_kind": "grant"}, "SEAL_SPENT", observed_at=1795220000, observed_height=750000) is None
+    assert _ov_ro._pending_closures == [] and _ov_ro.commit() is None and len(_j_ov_ro.entries) == 0
 
     print("seallink_verifier self_test PASS (31 Wave-2/4/6/7/8/D22/D23/D24/D25/D26 regression & 100% mutation-audit suites)")
 

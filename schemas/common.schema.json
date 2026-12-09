@@ -830,7 +830,7 @@
           "additionalProperties": false,
           "required": ["in"],
           "properties": {
-            "in": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "$ref": "#/$defs/SingleLine" } }
+            "in": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "type": "string", "maxLength": 512, "not": { "pattern": "\n" } } }
           }
         },
         {
@@ -838,7 +838,7 @@
           "additionalProperties": false,
           "required": ["not_in"],
           "properties": {
-            "not_in": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "$ref": "#/$defs/SingleLine" } }
+            "not_in": { "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": { "type": "string", "maxLength": 512, "not": { "pattern": "\n" } } }
           }
         },
         {

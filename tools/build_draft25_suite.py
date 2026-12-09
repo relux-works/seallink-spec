@@ -1073,7 +1073,13 @@ def _add_section2_grants_quotas_contracts_and_modules(add: Callable[..., None]) 
 
     # D25-FIX-09 (H08 & M04b): Ward guardian key as moderator_key, dormant {"p": H} arbiter overlap, & unconfirmed 0x03 verdict anchor!
     of_h08 = rm._base_origin_fixture()
+    ch_h08 = copy.deepcopy(of_h08["chain"])
     c_h08 = copy.deepcopy(of_h08["contract"])
+    _sch_p_h08 = c_h08["parties"][1]
+    ch_h08["names"]["id/school"] = sv.make_name_history(
+        "id/school", _sch_p_h08["name_pin"]["registration"], _sch_p_h08["name_pin"]["owner_policy"],
+        {"link": {"grant": _sch_p_h08["signing_policy"]["pks"][0]}}, first_height=748000, update_height=748500,
+    )
     g1_gr_k = of_h08["_keys"]["g1_gr"]
     c_h08["moderation"] = {"moderator_key": g1_gr_k["xonly"], "moderator_kind": "agent", "rules_sha256": _h32("d25-h08-r")}
     v_h08 = sl.sign_envelope(
@@ -1087,7 +1093,7 @@ def _add_section2_grants_quotas_contracts_and_modules(add: Callable[..., None]) 
     add(
         "d25-fix09-h08-verdict-ward-guardian-moderator-overlap-refuse",
         ["SL-CONT-006"], "verdict",
-        {"chain": copy.deepcopy(of_h08["chain"]), "contract": c_h08, "origin_bundle": of_h08["origin_bundle"], "trusted_origin_issuer_pins": of_h08["trusted_origin_issuer_pins"], "verdict": v_h08},
+        {"chain": ch_h08, "contract": c_h08, "origin_bundle": of_h08["origin_bundle"], "trusted_origin_issuer_pins": of_h08["trusted_origin_issuer_pins"], "verdict": v_h08},
         "REFUSE", "WIRE_SIGNATURE",
         "D25-FIX-09 (H08): Contract moderator_key overlapping active ward guardian's link.grant key MUST refuse WIRE_SIGNATURE.",
     )
@@ -1203,8 +1209,8 @@ def _add_section2_grants_quotas_contracts_and_modules(add: Callable[..., None]) 
         {
             "journal": {"chain_scope": ["main", GENESIS_MAIN], "journal_id": _h32("d25-g03-j1")},
             "steps": [
-                {"chain": copy.deepcopy(fx_g03["chain"]), "kind": "statement", "label": "role-seq10-admit", "manifests": g03_mans, "statement": st_r10, "want_verdict": "ADMIT"},
-                {"chain": copy.deepcopy(fx_g03["chain"]), "device_proof": g03_dp[0], "kind": "statement", "label": "device-seq5-rollback", "manifests": g03_mans, "statement": st_d5, "trust_root_pin": al_pin_g03, "want_refusal": "MANIFEST_ROLLBACK", "want_verdict": "REFUSE"},
+                {"chain": copy.deepcopy(fx_g03["chain"]), "kind": "statement", "label": "role-seq10-admit", "local_host_id": "id/host-a", "manifests": g03_mans, "statement": st_r10, "want_verdict": "ADMIT"},
+                {"chain": copy.deepcopy(fx_g03["chain"]), "device_proof": g03_dp[0], "kind": "statement", "label": "device-seq5-rollback", "local_host_id": "id/host-a", "manifests": g03_mans, "statement": st_d5, "trust_root_pin": al_pin_g03, "want_refusal": "MANIFEST_ROLLBACK", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT", None,
@@ -1216,9 +1222,9 @@ def _add_section2_grants_quotas_contracts_and_modules(add: Callable[..., None]) 
         {
             "journal": {"chain_scope": ["main", GENESIS_MAIN], "journal_id": _h32("d25-g03-j2")},
             "steps": [
-                {"chain": copy.deepcopy(fx_g03["chain"]), "kind": "statement", "label": "role-seq5-admit", "manifests": g03_mans, "statement": st_r5, "want_verdict": "ADMIT"},
-                {"chain": copy.deepcopy(fx_g03["chain"]), "device_proof": g03_dp[0], "kind": "statement", "label": "device-seq7-admit", "manifests": g03_mans, "statement": st_d7, "trust_root_pin": al_pin_g03, "want_verdict": "ADMIT"},
-                {"chain": copy.deepcopy(fx_g03["chain"]), "kind": "statement", "label": "role-seq5-replayed-after-device7", "manifests": g03_mans, "statement": st_r5, "want_refusal": "MANIFEST_ROLLBACK", "want_verdict": "REFUSE"},
+                {"chain": copy.deepcopy(fx_g03["chain"]), "kind": "statement", "label": "role-seq5-admit", "local_host_id": "id/host-a", "manifests": g03_mans, "statement": st_r5, "want_verdict": "ADMIT"},
+                {"chain": copy.deepcopy(fx_g03["chain"]), "device_proof": g03_dp[0], "kind": "statement", "label": "device-seq7-admit", "local_host_id": "id/host-a", "manifests": g03_mans, "statement": st_d7, "trust_root_pin": al_pin_g03, "want_verdict": "ADMIT"},
+                {"chain": copy.deepcopy(fx_g03["chain"]), "kind": "statement", "label": "role-seq5-replayed-after-device7", "local_host_id": "id/host-a", "manifests": g03_mans, "statement": st_r5, "want_refusal": "MANIFEST_ROLLBACK", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT", None,
@@ -1803,8 +1809,8 @@ def _add_section3_origin_names_and_tier2(add: Callable[..., None]) -> None:
         "d25-w05b-gatekeeper-dot-segment-release-floor-key-refuse",
         ["SL-ARTF-004"], "artifact_ticket",
         {"chain": copy.deepcopy(log_w5b_n["chain"]), "policy": gk_pol_w5b, "ticket": gk_tkt_w5b},
-        "REFUSE", "ARTIFACT_POLICY_DENIED",
-        "D25-FIX-16 (W-05b): Gatekeeper policy release_floor key containing '..' path segment MUST refuse ARTIFACT_POLICY_DENIED.",
+        "REFUSE", "WIRE_MEMBER",
+        "D25-FIX-16 (W-05b) & D26-FIX-16 (H-XM-15): Gatekeeper policy release_floor key containing '..' path segment is rejected at schema validation -> WIRE_MEMBER.",
         module="artifact-notarization",
     )
 
@@ -1857,6 +1863,7 @@ def _add_section4_wire_fido2_and_h18_precedence(add: Callable[..., None]) -> Non
         {
             "chain": copy.deepcopy(s_b05_oc["chain"]), "device_proof": s_b05_oc["dp"],
             "expected_rp_id": "seallink.example", "journal": {"journal_id": _h32("d25-b05-st-j")},
+            "local_host_id": "id/host-a",
             "manifests": s_b05_oc["mans"], "statement": st_b05, "trust_root_pin": s_b05_oc["pin"],
         },
         "REFUSE", "WIRE_SIGNATURE",

@@ -5500,7 +5500,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     ).hex()
     g8_seal = g8_p["revocation"]["seal"]
     g8_iss = g8_p["issuer"]
-    g8_pol_fed = {"trust_root_pin": {"name": g8_iss["name"], "owner_policy": g8_iss["owner_policy"], "registration": g8_iss["registration"]}, "trusted_peer_keys": {"id/peer-a": {"m": 1, "pks": [fx_g8["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-a"]}
+    g8_pol_fed = {"local_executor_key": g8_p["executor"]["key"], "local_executor_name": g8_p["executor"]["name"], "trust_root_pin": {"name": g8_iss["name"], "owner_policy": g8_iss["owner_policy"], "registration": g8_iss["registration"]}, "trusted_peer_keys": {"id/peer-a": {"m": 1, "pks": [fx_g8["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-a"]}
     g8_ctx = {"phase": "screening", "peer_id": "id/peer-a", "issuance_txid": g8_itx}
     add(
         "d12-mut-fed-journal-seal-closure-refuse",

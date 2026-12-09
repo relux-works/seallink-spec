@@ -219,7 +219,6 @@ _CONTINUATION_SEAL_KEYS = frozenset({
     "status_prev_outpoint",
     "prev_roster_outpoint",
     "prev_outpoint",
-    "predecessor_grant_seals",
     "slots",
     "consent_outpoint",
 })
@@ -2208,6 +2207,27 @@ class ColdNamecoinObserver:
             step4_discovered_txids: set[str] = set()
             utxo_rpc_failed = False
             spend_hints_map = dict(extra_spend_hints or {})
+            # D26-FORK-8(3) (H-XM-07): Harvest optional predecessor_seal_spend_hints from MigrationExportBundle wire objects for O(1) cold-node lookup!
+            def _harvest_pred_hints(node: Any, depth: int = 0) -> None:
+                if depth > 8:
+                    return
+                if isinstance(node, dict):
+                    psh = node.get("predecessor_seal_spend_hints")
+                    if isinstance(psh, dict):
+                        for op_k, sp_txid in psh.items():
+                            if isinstance(op_k, str) and ":" in op_k and _is_hex64(sp_txid):
+                                t_p, v_p = op_k.rsplit(":", 1)
+                                if _is_hex64(t_p) and v_p.isdigit():
+                                    spend_hints_map.setdefault((t_p, int(v_p)), sp_txid)
+                    for val in node.values():
+                        if isinstance(val, (dict, list)):
+                            _harvest_pred_hints(val, depth + 1)
+                elif isinstance(node, list):
+                    for item in node:
+                        if isinstance(item, (dict, list)):
+                            _harvest_pred_hints(item, depth + 1)
+            for wo_h in (wire_objects or []):
+                _harvest_pred_hints(wo_h)
             while queue:
                 op_txid, op_vout, hop, is_log_chain = queue.pop(0)
                 if (op_txid, op_vout) in visited_ops:
@@ -2991,10 +3011,12 @@ class ColdNamecoinObserver:
                     if sp_tv.get("block_time") is not None:
                         block_times_map[str(sp_tv["confirmed_height"])] = int(sp_tv["block_time"])
                 if tx_entry and str(op_vout) in tx_entry.get("outputs", {}):
+                    tx_entry["outputs"][str(op_vout)].pop("absent_from_utxo", None)
                     tx_entry["outputs"][str(op_vout)]["spent_by_txid"] = stxid
             elif absent:
                 absent_outpoints.add((op_txid, op_vout))
                 if tx_entry and str(op_vout) in tx_entry.get("outputs", {}):
+                    tx_entry["outputs"][str(op_vout)].pop("spent_by_txid", None)
                     tx_entry["outputs"][str(op_vout)]["absent_from_utxo"] = True
 
         # Re-check mempool OP_NAME_UPDATEs on all tracked names AND cold-discover unseen extra_names (A-5, A-6, R2-A-03, L4-20)

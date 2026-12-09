@@ -426,7 +426,7 @@
     },
     "BucketIdStr": {
       "type": "string",
-      "pattern": "^(term|blk:[0-9]+|sec:[0-9]+)$",
+      "pattern": "^(term|(blk|sec):(0|[1-9][0-9]{0,15}))$",
       "not": { "pattern": "\n" }
     },
     "ClosureSubject": {
@@ -492,11 +492,10 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["subject_kind", "origin_id", "outpoint"],
-          "description": "Guardian-slot durable closure keyed strictly by immutable (origin_id, outpoint) so 0x0f slot renumbering cannot resurrect a halted slot (D20-DEC-9, D20-FIX-06).",
+          "description": "Guardian-slot durable closure keyed strictly by immutable (origin_id, outpoint) so 0x0f slot renumbering cannot resurrect a halted slot (D20-DEC-9, D20-FIX-06, D26-FIX-15 / H-S3-12).",
           "properties": {
             "subject_kind": { "const": "guardian_slot" },
             "origin_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "slot": { "type": "integer", "minimum": 1, "maximum": 8 },
             "outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" }
           }
         },
@@ -575,7 +574,7 @@
             "body": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["subject", "cause", "observed_at"],
+              "required": ["subject", "cause", "observed_height", "observed_at"],
               "properties": {
                 "subject": { "$ref": "#/$defs/ClosureSubject" },
                 "cause": { "$ref": "#/$defs/ClosureCause" },
@@ -613,6 +612,7 @@
                   "items": { "$ref": "#/$defs/JournalReservationLine" }
                 },
                 "action": { "$ref": "common.schema.json#/$defs/ActionStr" },
+                "op": { "type": "string", "enum": ["start", "checkpoint", "halt"] },
                 "single_use": { "const": true },
                 "use_txid": { "$ref": "common.schema.json#/$defs/Hex64" }
               },
@@ -769,13 +769,13 @@
                 "op": { "type": "string", "enum": ["open", "extend", "close"] },
                 "request_id": {
                   "$ref": "common.schema.json#/$defs/Hex64",
-                  "description": "Exact object_id(session_open.payload) bound to (grant_id, nonce) for deterministic restart replay idempotency (D19-DEC-8B)."
+                  "description": "Exact object_id(session_open.payload) bound to (grant_id, nonce) for restart replay deduplication (duplicate (grant_id, nonce) always refuses INVOKE_REPLAY per SPEC-06 §5; D19-DEC-8B, D26-FIX-16 / H-S5-15)."
                 },
                 "token_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "nonce": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "opener_auth_seal": {
-                  "$ref": "common.schema.json#/$defs/Seal",
-                  "description": "Verified recipient_auth_proof.entry.seal stored when recipient.mode == 'name' for instant fast-to-halt bearer session revocation on seal spend (immutable across op='extend', D20-FIX-13)."
+                  "$ref": "common.schema.json#/$defs/RevocableSeal",
+                  "description": "Verified recipient_auth_proof.entry.seal stored when recipient.mode == 'name' for instant fast-to-halt bearer session revocation on seal spend (immutable across op='extend', D20-FIX-13, D26-FIX-15 / H-S5-09)."
                 },
                 "member_entry_seal": {
                   "$ref": "common.schema.json#/$defs/RevocableSeal",
@@ -824,6 +824,7 @@
                 "session_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "grant_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "action": { "$ref": "common.schema.json#/$defs/ActionStr" },
+                "op": { "type": "string", "enum": ["start", "checkpoint", "halt"] },
                 "recorded_at": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "debits": {
                   "type": "array",
@@ -959,7 +960,15 @@
                 },
                 "cumulative_entries_count": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "terminal": { "type": "boolean" },
-                "next_log_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+                "next_log_outpoint": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["txid", "vout"],
+                  "properties": {
+                    "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+                    "vout": { "type": "integer", "minimum": 0, "maximum": 1 }
+                  }
+                },
                 "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
                 "handover_next_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
                 "handover_next_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
@@ -969,12 +978,17 @@
                 }
               },
               "dependentRequired": {
+                "predecessor_log_id": ["root_log_id"],
                 "next_log_outpoint": ["next_log_policy"],
                 "next_log_policy": ["next_log_outpoint"],
                 "handover_next_outpoint": ["handover_next_policy"],
                 "handover_next_policy": ["handover_next_outpoint"]
               },
               "allOf": [
+                {
+                  "if": { "required": ["max_seq"], "properties": { "max_seq": { "const": 4096 } } },
+                  "then": { "required": ["terminal"], "properties": { "terminal": { "const": true } } }
+                },
                 {
                   "if": { "required": ["terminal"], "properties": { "terminal": { "const": false } } },
                   "then": {
@@ -1037,7 +1051,15 @@
             "additionalProperties": false,
             "required": ["path", "sha256", "size_bytes", "media_type"],
             "properties": {
-              "path": { "type": "string", "minLength": 1, "maxLength": 512, "not": { "pattern": "(^|/)\\.\\.(/|$)|\n" } },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "allOf": [
+                  { "not": { "pattern": "(^|/)\\.\\.(/|$)|\n" } },
+                  { "not": { "pattern": "^[./\\\\ \\t]+$" } }
+                ]
+              },
               "sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
               "size_bytes": { "$ref": "common.schema.json#/$defs/Uint64Str" },
               "media_type": { "type": "string", "minLength": 1, "maxLength": 128, "not": { "pattern": "\n" } }
@@ -1057,7 +1079,14 @@
         "source_journal_commitment": { "$ref": "common.schema.json#/$defs/Hex64" },
         "fencing_statement": { "$ref": "manifest.schema.json#/$defs/Statement" },
         "holder_assent": { "$ref": "contract.schema.json#/$defs/Assent" },
-        "dest_accept_stmt": { "$ref": "manifest.schema.json#/$defs/Statement" }
+        "dest_accept_stmt": { "$ref": "manifest.schema.json#/$defs/Statement" },
+        "predecessor_seal_spend_hints": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,9})$" },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" },
+          "description": "Optional non-normative outpoint ('<txid>:<vout>') -> spending txid hints enabling O(1) cold-node lookup for predecessor_grant_seals[] older than the bounded scan window without mutating the signed MigrationFenceSubject (SPEC-07 §2.2, D26-FORK-8(3))."
+        }
       }
     },
     "MigrationManifest": {

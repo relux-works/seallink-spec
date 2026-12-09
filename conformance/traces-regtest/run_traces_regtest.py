@@ -2529,7 +2529,7 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
         },
         [host_rcpt["sk"]],
     )
-    r_d_r1 = v.verify_invocation(inv_r1_1, del_bundle, ch, journal, exec_cfg, receipt_env_for_cache=rcpt_r1_1)
+    r_d_r1 = v.verify_invocation(inv_r1_1, del_bundle, ch, journal, exec_cfg, receipt_env_for_cache=rcpt_r1_1, actual_message_meta={"folder": "INBOX"})
     assert r_d_r1.verdict == "ADMIT", f"Trace 03 depth-2 row 1 failed: {r_d_r1}"
     inv_r2_1 = _mk_del_inv(c2_gid, iss_c2_txid, "r2-1")
     rcpt_r2_1 = sl.sign_envelope(
@@ -2540,12 +2540,12 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     )
     inv_r2_2 = _mk_del_inv(c2_gid, iss_c2_txid, "r2-2")
     rcpt_r2_2 = sl.sign_envelope({**rcpt_r2_1["payload"], "invocation_id": sl.object_id(inv_r2_2["payload"]), "result_sha256": sl.sha256(b"t3-r2-2-res").hex()}, [host_rcpt["sk"]])
-    r_d_r2_1 = v.verify_invocation(inv_r2_1, del_bundle, ch, journal, exec_cfg, receipt_env_for_cache=rcpt_r2_1)
-    r_d_r2_2 = v.verify_invocation(inv_r2_2, del_bundle, ch, journal, exec_cfg, receipt_env_for_cache=rcpt_r2_2)
+    r_d_r2_1 = v.verify_invocation(inv_r2_1, del_bundle, ch, journal, exec_cfg, receipt_env_for_cache=rcpt_r2_1, actual_message_meta={"folder": "INBOX"})
+    r_d_r2_2 = v.verify_invocation(inv_r2_2, del_bundle, ch, journal, exec_cfg, receipt_env_for_cache=rcpt_r2_2, actual_message_meta={"folder": "INBOX"})
     assert r_d_r2_1.verdict == "ADMIT" and r_d_r2_2.verdict == "ADMIT", f"Trace 03 row 2 calls failed: {r_d_r2_1}, {r_d_r2_2}"
     # Row 2 now at 2/2 -> next call on row 2 MUST refuse QUOTA_EXCEEDED with 0 writes!
     before_over = len(journal.entries)
-    r_d_over = v.verify_invocation(_mk_del_inv(c2_gid, iss_c2_txid, "r2-over"), del_bundle, ch, journal, exec_cfg)
+    r_d_over = v.verify_invocation(_mk_del_inv(c2_gid, iss_c2_txid, "r2-over"), del_bundle, ch, journal, exec_cfg, actual_message_meta={"folder": "INBOX"})
     assert (r_d_over.verdict, r_d_over.refusal_code) == ("REFUSE", "QUOTA_EXCEEDED") and len(journal.entries) == before_over
 
     # Persist journal + receipt_store to JSON, reconstruct fresh FencedJournal via witness-verified replay_persisted_entries!
@@ -2575,19 +2575,19 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     ch_back_dict["clock_watermark"] = ch.now - 1
     if isinstance(ch_back_dict.get("rebracket_tip"), dict):
         ch_back_dict["rebracket_tip"]["now"] = ch.now - 1
-    r_d_back = v.verify_invocation(_mk_del_inv(c1_gid, iss_c1_txid, "r1-back"), del_bundle, sv.ChainView(ch_back_dict), restarted_j, exec_cfg)
+    r_d_back = v.verify_invocation(_mk_del_inv(c1_gid, iss_c1_txid, "r1-back"), del_bundle, sv.ChainView(ch_back_dict), restarted_j, exec_cfg, actual_message_meta={"folder": "INBOX"})
     assert (r_d_back.verdict, r_d_back.refusal_code) == ("REFUSE", "QUOTA_CLOCK_REGRESSION"), f"Post-restart clock rollback got {r_d_back}"
 
     # Post-restart idempotent retry of row 1 call #1 MUST return exact cached signed receipt with 0 writes!
     before_retry = len(restarted_j.entries)
-    r_d_retry = v.verify_invocation(inv_r1_1, del_bundle, ch, restarted_j, exec_cfg)
+    r_d_retry = v.verify_invocation(inv_r1_1, del_bundle, ch, restarted_j, exec_cfg, actual_message_meta={"folder": "INBOX"})
     assert r_d_retry.verdict == "ADMIT" and len(restarted_j.entries) == before_retry
     assert r_d_retry.cached_receipt_content_addr == sl.content_addr(rcpt_r1_1)
 
     # Simulated crash before settlement on a fresh journal -> UNCERTAIN!
     crash_j = sv.FencedJournal(sl.sha256(b"t3-crash-j").hex())
     inv_crash = _mk_del_inv(c1_gid, iss_c1_txid, "r1-crash")
-    r_d_crash = v.verify_invocation(inv_crash, del_bundle, ch, crash_j, exec_cfg, simulate_crash_before_settlement=True)
+    r_d_crash = v.verify_invocation(inv_crash, del_bundle, ch, crash_j, exec_cfg, simulate_crash_before_settlement=True, actual_message_meta={"folder": "INBOX"})
     assert r_d_crash.verdict == "UNCERTAIN"
 
     # 2. Single-use #1 branch-0 0x11 -> two-phase ADMIT + commit_result(real receipt), then new-nonce replay -> INVOKE_REPLAY

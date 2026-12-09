@@ -966,8 +966,8 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         {
             "journal": {"journal_id": _h32("d20-sc-j")},
             "steps": [
-                {"chain": fx_sc["chain"], "device_proof": sc_dproofs[0], "kind": "statement", "label": "dev-max-seq", "owner_manifest": sc_man, "statement": st_dev_max, "trust_root_pin": {"name": "id/alice", "owner_policy": fx_sc["_alice_owner_pol"], "registration": fx_sc["_alice_reg"]}, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"chain": fx_sc["chain"], "kind": "statement", "label": "role-seq-1-succeeds", "owner_manifest": sc_man, "statement": st_role_1, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"chain": fx_sc["chain"], "device_proof": sc_dproofs[0], "kind": "statement", "label": "dev-max-seq", "local_host_id": "id/station-a", "owner_manifest": sc_man, "statement": st_dev_max, "trust_root_pin": {"name": "id/alice", "owner_policy": fx_sc["_alice_owner_pol"], "registration": fx_sc["_alice_reg"]}, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"chain": fx_sc["chain"], "kind": "statement", "label": "role-seq-1-succeeds", "local_host_id": "id/station-a", "owner_manifest": sc_man, "statement": st_role_1, "want_refusal": None, "want_verdict": "ADMIT"},
             ],
         },
         "ADMIT",
@@ -1184,7 +1184,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
     of_f06["origin_bundle"]["roster_records"] = [rost_f06]
     # Persisted closure recorded under slot=1 on immutable (origin_id, g1_op_f06) BEFORE 0x0f renumbered g1 to slot=2!
     j_f06 = sv.FencedJournal(_h32("d20-f06-j"), chain_scope=("main", GENESIS_MAIN))
-    j_f06.record_closure({"origin_id": of_f06["_origin_id"], "outpoint": g1_op_f06, "slot": 1, "subject_kind": "guardian_slot"}, "SEAL_SPENT", observed_at=now0 - 50, observed_height=749700)
+    j_f06.record_closure({"origin_id": of_f06["_origin_id"], "outpoint": g1_op_f06, "subject_kind": "guardian_slot"}, "SEAL_SPENT", observed_at=now0 - 50, observed_height=749700)
     wa_f06 = sl.sign_guardian_envelope(
         {"expires_at": now0 + 5000, "genesis": GENESIS_MAIN, "guardian_context": {"event_class": "contract_assent", "origin_id": of_f06["_origin_id"], "revision": 2, "ward_name": "id/child-leo"}, "issued_at": now0 - 50, "network": "main", "nonce": _h32("d20-f06-wa"), "party_id": "student-1", "party_name": "id/child-leo", "party_role": "student_ward", "target_id": sl.object_id(of_f06["contract"]), "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
         [{"guardian_name": "id/parent-a", "revision": 2, "signers": [of_f06["_keys"]["g1_gr"]["sk"]], "slot": 2}],
@@ -1566,6 +1566,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         "ADMIT",
         None,
         "D20-FIX-22: Own-host session-terminate command with valid L2 device proof and seeded active session admits cleanly.",
+        module="bearer-sessions",
     )
     oc_khalt = sl.sign_envelope(
         {
@@ -2473,6 +2474,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
                 "phase": "screening",
             },
             "policy": {
+                "local_executor_key": fx_w15["bundle"]["grants"][0]["payload"]["executor"]["key"],
                 "local_executor_name": "id/mail-host-a",
                 "trust_root_pin": {"name": w10["name"], "owner_policy": w10["pol"], "registration": w10["reg"]},
                 "trusted_peers": ["id/peer-b"],

@@ -985,7 +985,7 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         "target_executor": gf6_p["executor"]["name"], "type": "seallink-owner-command/1",
     }, [p256_f6_sk], alg="p256")
     f6_trp = {"name": "id/alice", "owner_policy": fx_f6["_alice_owner_pol"], "registration": fx_f6["_alice_reg"]}
-    f6_pol = {"disclosure_fields": f6_fields, "local_executor_name": gf6_p["executor"]["name"], "trust_root_pin": f6_trp, "trusted_peers": ["id/peer-b"]}
+    f6_pol = {"disclosure_fields": f6_fields, "local_executor_key": gf6_p["executor"]["key"], "local_executor_name": gf6_p["executor"]["name"], "trust_root_pin": f6_trp, "trusted_peers": ["id/peer-b"]}
     f6_ctx = {"approval_command": cmd_f6, "device_proof": dp_f6[0], "disclosure_fields": f6_fields, "fields_sha256": f6_digest, "issuance_txid": gf6_itx, "manifests": {am_f6_h: am_f6}, "peer_id": "id/peer-b", "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
     add("d19-dec6-federation-disclosure-fields-match-admit", ["SL-SERV-004"], "federation", {"chain": fx_f6["chain"], "grant": gf6_env, "journal": {"journal_id": _h32("d19-f6-j1")}, "peer_ctx": f6_ctx, "policy": f6_pol}, "ADMIT", None, "D19-DEC-6: Phase-2 PII disclosure with matching canonical seallink-pii-disclosure/1 disclosure_fields admits cleanly.", module="federated-screening")
     add("d19-dec6-federation-disclosure-fields-mismatch-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f6["chain"], "grant": gf6_env, "journal": {"journal_id": _h32("d19-f6-j2")}, "peer_ctx": {**f6_ctx, "disclosure_fields": {**f6_fields, "dob": _h32("d19-f6-tampered-dob")}}, "policy": f6_pol}, "REFUSE", "FEDERATION_POLICY_DENIED", "D19-DEC-6: Tampered disclosure_fields mismatching canonical seallink-pii-disclosure/1 fields_sha256 MUST refuse FEDERATION_POLICY_DENIED.", module="federated-screening")
@@ -1258,9 +1258,9 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         {
             "journal": {"journal_id": _h32("d19-st-rb-j")},
             "steps": [
-                {"chain": fx0["chain"], "kind": "statement", "label": "admit-seq2", "statement": st_s2, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"chain": fx0["chain"], "kind": "statement", "label": "admit-seq2", "local_host_id": "h1", "statement": st_s2, "want_refusal": None, "want_verdict": "ADMIT"},
                 {"kind": "replay_restart", "label": "restart"},
-                {"chain": fx0["chain"], "kind": "statement", "label": "rollback-seq1-refuse", "statement": st_s1, "want_refusal": "MANIFEST_ROLLBACK", "want_verdict": "REFUSE"},
+                {"chain": fx0["chain"], "kind": "statement", "label": "rollback-seq1-refuse", "local_host_id": "h1", "statement": st_s1, "want_refusal": "MANIFEST_ROLLBACK", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",

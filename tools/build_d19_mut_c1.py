@@ -623,11 +623,23 @@ def add_cases(add: Callable[..., None]) -> None:
 
     rec_fenced_exact = {"boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
     rec_cleared_exact = {"boundary_header_time": 1795220000 + 7201, "boundary_height": 749011, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
+    ch_cas_bnd = copy.deepcopy(fx0["chain"])
+    ch_cas_bnd["tip_header_time"] = 1795220000 + 8000
+    ch_cas_bnd["tip_median_time_past"] = 1795220000 + 8000
+    ch_cas_bnd["tip_first_sight"] = 1795220000 + 8000
+    ch_cas_bnd["now"] = 1795220000 + 8000
+    ch_cas_bnd["clock_watermark"] = 1795220000 + 7900
+    ch_cas_bnd.setdefault("blocks", {})[_h32("b7200")] = 749012
+    ch_cas_bnd["blocks"][_h32("b7201")] = 749013
+    ch_cas_bnd.setdefault("block_times", {})["749010"] = 1795220000 + 7200
+    ch_cas_bnd["block_times"]["749011"] = 1795220000 + 7201
+    ch_cas_bnd["block_times"]["749012"] = 1795220000 + 7200
+    ch_cas_bnd["block_times"]["749013"] = 1795220000 + 7201
     add(
         "d19-mc1-cas-rec-boundary-7200-still-fenced",
         ["SL-GRNT-008"],
         "journal_cas_fence",
-        {"journal_id": jid0, "initial_entries": [{"kind": "recovery", "body": rec_fenced_exact}], "append_kind": "nonce", "append_body": good_nonce_body},
+        {"chain": copy.deepcopy(ch_cas_bnd), "journal_id": jid0, "initial_entries": [{"kind": "recovery", "body": rec_fenced_exact}], "append_kind": "nonce", "append_body": good_nonce_body},
         "REFUSE",
         "JOURNAL_FENCED",
         "Recovery entry with boundary_header_time == fenced_at + 7200 remains fenced (L1439, L1241).",
@@ -636,16 +648,17 @@ def add_cases(add: Callable[..., None]) -> None:
         "d19-mc1-cas-rec-boundary-7201-cleared-admit",
         ["SL-GRNT-008"],
         "journal_cas_fence",
-        {"journal_id": jid0, "initial_entries": [{"kind": "recovery", "body": rec_cleared_exact}], "append_kind": "nonce", "append_body": good_nonce_body},
+        {"chain": copy.deepcopy(ch_cas_bnd), "journal_id": jid0, "initial_entries": [{"kind": "recovery", "body": rec_cleared_exact}], "append_kind": "nonce", "append_body": good_nonce_body},
         "ADMIT",
         None,
-        "Recovery entry with boundary_header_time == fenced_at + 7201 clears fencing (L1439).",
+        "Recovery entry with boundary_header_time == fenced_at + 7201 clears fencing when backed by confirmed ChainView header proof (D26-FIX-15 / H-S5-08).",
     )
     add(
         "d19-mc1-cas-bnd-entry-7200-still-fenced",
         ["SL-GRNT-008"],
         "journal_cas_fence",
         {
+            "chain": copy.deepcopy(ch_cas_bnd),
             "journal_id": jid0,
             "initial_entries": [
                 {"kind": "recovery", "body": rec_fenced_exact},
@@ -663,6 +676,7 @@ def add_cases(add: Callable[..., None]) -> None:
         ["SL-GRNT-008"],
         "journal_cas_fence",
         {
+            "chain": copy.deepcopy(ch_cas_bnd),
             "journal_id": jid0,
             "initial_entries": [
                 {"kind": "recovery", "body": rec_fenced_exact},
@@ -673,7 +687,7 @@ def add_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT",
         None,
-        "Boundary entry with header_time == fenced_at + 7201 clears recovery fence (L1461).",
+        "Boundary entry with header_time == fenced_at + 7201 clears recovery fence when backed by confirmed ChainView header proof (D26-FIX-15 / H-S5-08).",
     )
 
     add(
@@ -684,7 +698,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "journal_id": jid0,
             "external_witness": {**base_ew, "active_write_token": 2},
             "use_closure_helper": True,
-            "append_body": {"cause": "SEAL_SPENT", "observed_at": now0, "subject": {"subject_id": _h32("g-cl1"), "subject_kind": "grant"}},
+            "append_body": {"cause": "SEAL_SPENT", "observed_at": now0, "observed_height": 749010, "subject": {"subject_id": _h32("g-cl1"), "subject_kind": "grant"}},
         },
         "REFUSE",
         "JOURNAL_FENCED",
@@ -698,7 +712,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "journal_id": jid0,
             "external_witness": {**base_ew, "journal_id": _h32("wrong-j")},
             "use_closure_helper": True,
-            "append_body": {"cause": "SEAL_SPENT", "observed_at": now0, "subject": {"subject_id": _h32("g-cl2"), "subject_kind": "grant"}},
+            "append_body": {"cause": "SEAL_SPENT", "observed_at": now0, "observed_height": 749010, "subject": {"subject_id": _h32("g-cl2"), "subject_kind": "grant"}},
         },
         "REFUSE",
         "JOURNAL_LOST",
@@ -999,8 +1013,8 @@ def add_cases(add: Callable[..., None]) -> None:
         "FencedJournal.append('log-head') with mismatched checkpoints_peaks MUST refuse WIRE_MEMBER (L1219).",
     )
     # record_closure idempotent short-circuit for existing non-role closure with distinct cause (kills L1138!)
-    cl_idem_body = {"cause": "SEAL_SPENT", "observed_at": now0, "subject": {"subject_id": _h32("g-cl-idem"), "subject_kind": "grant"}}
-    cl_idem_body2 = {"cause": "GRANT_CLOSED", "observed_at": now0, "subject": {"subject_id": _h32("g-cl-idem"), "subject_kind": "grant"}}
+    cl_idem_body = {"cause": "SEAL_SPENT", "observed_at": now0, "observed_height": 749010, "subject": {"subject_id": _h32("g-cl-idem"), "subject_kind": "grant"}}
+    cl_idem_body2 = {"cause": "GRANT_CLOSED", "observed_at": now0, "observed_height": 749010, "subject": {"subject_id": _h32("g-cl-idem"), "subject_kind": "grant"}}
     add(
         "d19-mc1-cas-record-closure-idempotent-admit",
         ["SL-GRNT-008"],
@@ -1325,8 +1339,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "append_body": nonce_ok2,
         },
         "REFUSE",
-        "JOURNAL_LOST",
-        "external_witness=None with witness_pos ahead of pos MUST refuse JOURNAL_LOST (kills L1256).",
+        "JOURNAL_FENCED",
+        "D26-FORK-4: external_witness=None with witness_pos > pos MUST unify to JOURNAL_FENCED.",
     )
     add(
         "d19-mc1-jcf-noew-same-pos-bad-comm",

@@ -1015,9 +1015,9 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d9-m7-j1")},
             "steps": [
                 {"bundle": fx_m7["bundle"], "chain": fx_m7["chain"], "expect_bearer_token": True, "kind": "session_open", "label": "open-auto-tok", "session_open": so_m7_open, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m1"}, "chain": fx_m7["chain"], "grant_env": g_m7_env, "kind": "bearer_session", "label": "use-auto-tok", "slot_binding": "slot-m7", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "mail/read", "actual_message_meta": {"folder": "Inbox"}, "arguments": {"folder": "Inbox", "message_id": "m1"}, "chain": fx_m7["chain"], "grant_env": g_m7_env, "kind": "bearer_session", "label": "use-auto-tok", "slot_binding": "slot-m7", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
                 {"bundle": fx_m7["bundle"], "chain": fx_m7["chain"], "kind": "session_open", "label": "issuer-close", "session_open": so_m7_close_iss, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m2"}, "chain": fx_m7["chain"], "grant_env": g_m7_env, "kind": "bearer_session", "label": "post-close-refuse", "slot_binding": "slot-m7", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"action": "mail/read", "actual_message_meta": {"folder": "Inbox"}, "arguments": {"folder": "Inbox", "message_id": "m2"}, "chain": fx_m7["chain"], "grant_env": g_m7_env, "kind": "bearer_session", "label": "post-close-refuse", "slot_binding": "slot-m7", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",

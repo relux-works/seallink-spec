@@ -2337,7 +2337,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
                     "body": {
                         "expires_at": now0 + 500, "grant_id": bs_gid_did, "nonce": _h32("d16-bs-did-n"),
                         "op": "open", "proof_path": [{"grant_id": bs_gid_did, "issuance_txid": bs_itx_did}],
-                        "quotas": [], "recorded_at": now0, "request_id": _h32("d16-bs-did-req"), "root_recent_height": 749990,
+                        "quotas": [], "recorded_at": now0, "request_id": _h32("d16-bs-did-sid"), "root_recent_height": 749990,
                         "session_id": _h32("d16-bs-did-sid"), "slot_binding": "slot:did",
                         "token_sha256": sl.sha256(bs_tok_did.encode("utf-8")).hex(),
                     },

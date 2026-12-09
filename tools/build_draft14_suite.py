@@ -884,7 +884,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "d14-b06-statement-config-section-l2-presence-admit",
         ["SL-IDEN-011"],
         "statement",
-        {"chain": fx_s2["chain"], "device_proof": dps_s2[3], "owner_manifest": man_s2, "statement": sl.sign_envelope(st_cfg_p, [d_l2_ok["sk"]]), "trust_root_pin": st_base_iss},
+        {"chain": fx_s2["chain"], "device_proof": dps_s2[3], "local_host_id": "id/station-a", "owner_manifest": man_s2, "statement": sl.sign_envelope(st_cfg_p, [d_l2_ok["sk"]]), "trust_root_pin": st_base_iss},
         "ADMIT",
         None,
         "D14-B06: config-section statement signed by L2 presence=True device on owner's own host admits.",
@@ -1525,7 +1525,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         {
             "chain": fx_s2["chain"], "grant": gf14_env, "journal": {"journal_id": _h32("s3-fed-noitx-j")},
             "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"},
-            "policy": {"trust_root_pin": {"name": "id/alice", "owner_policy": fx_s2["_alice_owner_pol"], "registration": fx_s2["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
+            "policy": {"local_executor_key": gf14_p["executor"]["key"], "local_executor_name": gf14_p["executor"]["name"], "trust_root_pin": {"name": "id/alice", "owner_policy": fx_s2["_alice_owner_pol"], "registration": fx_s2["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
         },
         "REFUSE",
         "CHAIN_FRAME_INVALID",
@@ -1755,6 +1755,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         }
         if pred_lid is not None:
             body["predecessor_log_id"] = pred_lid
+            body["root_log_id"] = eco0["log_id"]
         if ho_vout1:
             body["handover_next_outpoint"] = {"txid": txid, "vout": 1}
             body["handover_next_policy"] = p["handover_next_policy"]

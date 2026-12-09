@@ -2647,6 +2647,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(fd_gr_ok), "grant_id": fd_gid_ok, "type": "seallink-issuance/1"}).hex()
     ).hex()
     fd_pol_base = {
+        "local_executor_key": fd_gr_p["executor"]["key"],
         "local_executor_name": fx_fd["executor_cfg"]["name"],
         "trust_root_pin": fd_holder_pin,
         "trusted_peer_keys": {"id/fd-peer": {"m": 1, "pks": [fd_rcpt_g["xonly"]]}},

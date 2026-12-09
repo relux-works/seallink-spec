@@ -1313,8 +1313,8 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
         "d24-fix11-f26-gatekeeper-dot-prefix-refuse",
         ["SL-ARTF-004"], "artifact_ticket",
         {"chain": copy.deepcopy(log_gk_na["chain"]), "policy": gk_pol_dot, "ticket": gk_tkt_ok},
-        "REFUSE", "ARTIFACT_POLICY_DENIED",
-        "D24-FIX-11 (F-26): Gatekeeper policy allowed_product_prefixes containing dot-segment ('..') MUST refuse ARTIFACT_POLICY_DENIED.",
+        "REFUSE", "WIRE_MEMBER",
+        "D24-FIX-11 (F-26) & D26-FIX-16 (H-XM-15): Gatekeeper policy allowed_product_prefixes containing dot-segment ('..') is rejected at schema validation -> WIRE_MEMBER.",
         module="artifact-notarization",
     )
     gk_pol_dup = copy.deepcopy(gk_pol_ok)

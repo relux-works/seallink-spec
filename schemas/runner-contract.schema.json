@@ -893,6 +893,27 @@
         "local_executor_name": {
           "type": "string"
         },
+        "local_executor_key": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "expected_rp_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_hosts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allowed_fido2_origins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "executor_cfg": {
           "$ref": "#/$defs/ExecutorCfg"
         },
@@ -1345,6 +1366,21 @@
               }
             ]
           }
+        },
+        "notary_act": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "notary_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "notary_log_ctx": {
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "origin_bundle": {
           "$ref": "#/$defs/OriginBundle"
@@ -2289,6 +2325,15 @@
                       ]
                     }
                   },
+                  "notary_act": {
+                    "type": "object"
+                  },
+                  "notary_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "notary_log_ctx": {
+                    "type": "object"
+                  },
                   "parent_grant_env": {
                     "type": "object"
                   },
@@ -2894,6 +2939,12 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "predecessor_seal_spend_hints": {
+                    "type": "object",
+                    "maxProperties": 64,
+                    "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,9})$" },
+                    "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" }
                   },
                   "trusted_origin_issuer_pins": {
                     "type": "array",
@@ -3932,6 +3983,15 @@
                       ]
                     }
                   },
+                  "notary_act": {
+                    "type": "object"
+                  },
+                  "notary_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "notary_log_ctx": {
+                    "type": "object"
+                  },
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
                   },
@@ -4322,6 +4382,19 @@
                   },
                   "journal": {
                     "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
                   },
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
@@ -4908,6 +4981,9 @@
                       "statement-head"
                     ]
                   },
+                  "chain": {
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                  },
                   "chain_scope": {
                     "$ref": "#/$defs/ChainScope"
                   },
@@ -5426,6 +5502,12 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "predecessor_seal_spend_hints": {
+                    "type": "object",
+                    "maxProperties": 64,
+                    "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,9})$" },
+                    "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" }
                   },
                   "trusted_origin_issuer_pins": {
                     "type": "array",
@@ -6807,6 +6889,9 @@
                   "spend_txid": {
                     "$ref": "common.schema.json#/$defs/Hex64"
                   },
+                  "contract_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
                   "termination": {
                     "type": "object"
                   },
@@ -7109,6 +7194,9 @@
                   },
                   "prev_verdict": {
                     "type": "object"
+                  },
+                  "contract_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
                   },
                   "trusted_origin_issuer_pins": {
                     "type": "array",
@@ -7700,6 +7788,9 @@
         },
         "opener_auth_seal": {
           "$ref": "common.schema.json#/$defs/RevocableSeal"
+        },
+        "member_entry_seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
         }
       }
     },
@@ -8092,6 +8183,7 @@
               "required": [
                 "subject",
                 "cause",
+                "observed_height",
                 "observed_at"
               ],
               "properties": {
@@ -8163,6 +8255,14 @@
                 },
                 "action": {
                   "$ref": "common.schema.json#/$defs/ActionStr"
+                },
+                "op": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "not": {
+                    "pattern": "\n"
+                  }
                 },
                 "single_use": {
                   "const": true
@@ -8467,7 +8567,7 @@
                 },
                 "request_id": {
                   "$ref": "common.schema.json#/$defs/Hex64",
-                  "description": "Exact object_id(session_open.payload) bound to (grant_id, nonce) for deterministic restart replay idempotency (D19-DEC-8B)."
+                  "description": "Exact object_id(session_open.payload) bound to (grant_id, nonce); duplicate nonces ALWAYS refuse INVOKE_REPLAY (SPEC-06 §5, H-S5-15)."
                 },
                 "token_sha256": {
                   "$ref": "common.schema.json#/$defs/Hex64"
@@ -8476,8 +8576,8 @@
                   "$ref": "common.schema.json#/$defs/Hex64"
                 },
                 "opener_auth_seal": {
-                  "$ref": "common.schema.json#/$defs/Seal",
-                  "description": "Verified recipient_auth_proof.entry.seal stored when recipient.mode == 'name' for instant fast-to-halt bearer session revocation on seal spend (immutable across op='extend', D20-FIX-13)."
+                  "$ref": "common.schema.json#/$defs/RevocableSeal",
+                  "description": "Verified recipient_auth_proof.entry.seal stored when recipient.mode == 'name' for instant fast-to-halt bearer session revocation on seal spend (immutable across op='extend', D20-FIX-13, H-S5-09)."
                 },
                 "member_entry_seal": {
                   "$ref": "common.schema.json#/$defs/RevocableSeal",
@@ -8580,6 +8680,14 @@
                 },
                 "action": {
                   "$ref": "common.schema.json#/$defs/ActionStr"
+                },
+                "op": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "not": {
+                    "pattern": "\n"
+                  }
                 },
                 "recorded_at": {
                   "$ref": "common.schema.json#/$defs/Uint53"
@@ -8842,7 +8950,22 @@
                   "type": "boolean"
                 },
                 "next_log_outpoint": {
-                  "$ref": "common.schema.json#/$defs/Outpoint"
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "txid",
+                    "vout"
+                  ],
+                  "properties": {
+                    "txid": {
+                      "$ref": "common.schema.json#/$defs/Hex64"
+                    },
+                    "vout": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
                 },
                 "next_log_policy": {
                   "$ref": "common.schema.json#/$defs/ScriptPolicy"
@@ -8852,9 +8975,15 @@
                 },
                 "handover_next_policy": {
                   "$ref": "common.schema.json#/$defs/ScriptPolicy"
+                },
+                "tea_verified_at": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
                 }
               },
               "dependentRequired": {
+                "predecessor_log_id": [
+                  "root_log_id"
+                ],
                 "next_log_outpoint": [
                   "next_log_policy"
                 ],
@@ -8869,6 +8998,28 @@
                 ]
               },
               "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "max_seq"
+                    ],
+                    "properties": {
+                      "max_seq": {
+                        "const": 4096
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "terminal"
+                    ],
+                    "properties": {
+                      "terminal": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
                 {
                   "if": {
                     "required": [

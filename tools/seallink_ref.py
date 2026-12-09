@@ -3482,7 +3482,7 @@ def check_whole_parent_budget_r85(
     delegate: dict[str, Any],
     parent_capabilities: list[dict[str, Any]] | None = None,
 ) -> tuple[bool, dict[str, int]]:
-    """Verify R8.5 aggregate budget across all groups with per-parent-capability narrowing & window conservation (SPEC-06 §3, D25-FIX-08 / H01)."""
+    """Verify R8.5 aggregate budget with deterministic canonical-sorted DP, max pool cap, & orphan rejection (SPEC-06 §3, D26-FORK-3)."""
     pools: dict[tuple[str, str, str, str], int] = {}
     for q in delegate.get("pools", []):
         key = (q["kind"], q["resource"], q["unit"], q["window"])
@@ -3493,7 +3493,7 @@ def check_whole_parent_budget_r85(
     totals: dict[tuple[str, str, str, str], int] = {}
     tcap_items: list[tuple[int, dict[str, Any], dict[tuple[str, str, str, str], int]]] = []
     for g in delegate["groups"]:
-        rows = sum(r["count"] for r in g["ranges"])
+        rows = sum(int(r["count"]) for r in g["ranges"])
         group_caps: dict[tuple[str, str, str, str], int] = {}
         for cap in g["template"]["capabilities"]:
             cap_qlist = cap.get("quotas", [])
@@ -3513,8 +3513,12 @@ def check_whole_parent_budget_r85(
     for key, needed in totals.items():
         if key not in pools or needed > pools[key]:
             return False, {"|".join(k): v for k, v in totals.items()}
+    # D26-FORK-3(1) / H-XM-10: Reject orphan & unmatched-window delegate.pools[] entries absent from all template capabilities!
+    if any(qk not in totals for qk in pools):
+        return False, {}
 
     if parent_capabilities is not None:
+        n_pcaps = len(parent_capabilities)
         pcap_quotas: list[dict[tuple[str, str, str, str], int]] = []
         pcap_windows: list[dict[tuple[str, str, str], set[str]]] = []
         for pcap in parent_capabilities:
@@ -3530,79 +3534,201 @@ def check_whole_parent_budget_r85(
             pcap_quotas.append(pqmap)
             pcap_windows.append(pwmap)
 
-        # Match every template capability strictly to parent capabilities it mechanically narrows (no cross-cap max() amplification or window contamination!)
-        item_cands: list[tuple[int, dict[tuple[str, str, str, str], int], list[int]]] = []
+        # D26-FORK-3(3): Compute candidate parent caps per template cap and collapse identical (tcap_qmap, cands) classes by summing rows!
+        collapsed: dict[tuple[tuple[tuple[tuple[str, str, str, str], int], ...], tuple[int, ...]], int] = {}
         for rows, tcap, tcap_qmap in tcap_items:
-            cands: list[int] = []
+            cands_l: list[int] = []
             for j, pcap in enumerate(parent_capabilities):
                 if not capability_narrows(tcap, pcap):
                     continue
-                # Row-weighted demand on every matched pcap quota must not exceed pcap ceiling (qk in pools already guaranteed via capability_narrows + L3418)
                 if all(
                     rows * tcap_qmap.get(qk, pmax + 1) <= pmax
                     for qk, pmax in pcap_quotas[j].items()
                 ):
-                    cands.append(j)
-            if not cands:
+                    cands_l.append(j)
+            if not cands_l:
                 return False, {}
-            item_cands.append((rows, tcap_qmap, cands))
+            qmap_key = tuple(sorted(tcap_qmap.items()))
+            ckey = (qmap_key, tuple(cands_l))
+            collapsed[ckey] = collapsed.get(ckey, 0) + rows
 
-        # Verify there exists a per-parent-capability assignment satisfying sum(rows * cap(g, q)) <= pcap_qmax AND pool_max <= matched parent budgets
-        used_by_p: list[dict[tuple[str, str, str, str], int]] = [{} for _ in parent_capabilities]
-        used_counts: list[int] = [0] * len(parent_capabilities)
+        rem_by_p: list[dict[tuple[str, str, str, str], int]] = [dict(pq) for pq in pcap_quotas]
+        matched_mask = 0
+        pending_multi: list[tuple[tuple[tuple[tuple[str, str, str, str], int], ...], dict[tuple[str, str, str, str], int], tuple[int, ...], int]] = []
 
-        def _pool_ok_against(qk: tuple[str, str, str, str], pval: int, scope: list[int]) -> bool:
-            kru = qk[:3]
-            js_q = [j for j in scope if qk in pcap_quotas[j]]
-            if js_q:
-                if pval > sum(pcap_quotas[j][qk] for j in js_q):
-                    return False
-                return all(
-                    (kru[0], kru[1], kru[2], w_r) in pools
-                    for j in js_q
-                    for w_r in pcap_windows[j].get(kru, ())
+        # Pass 1 (order-independent): Directly bind ALL initial |cands| == 1 classes first!
+        for (qmap_tuple, cands), total_rows in collapsed.items():
+            qmap_d = dict(qmap_tuple)
+            if len(cands) == 1:
+                j0 = cands[0]
+                rem_j = rem_by_p[j0]
+                for qk, rem_v in list(rem_j.items()):
+                    need_v = total_rows * qmap_d[qk]
+                    if need_v > rem_v:
+                        return False, {}
+                    rem_j[qk] = rem_v - need_v
+                matched_mask |= 1 << j0
+            else:
+                pending_multi.append((qmap_tuple, qmap_d, cands, total_rows))
+
+        # Pass 2 (order-independent confluent fixed-point unit propagation):
+        # Filter every remaining class against the current rem_by_p snapshot, fail if any has 0
+        # feasible candidates, bind all forced units (|feas_cands| == 1) in a round, and repeat
+        # until no new forced unit appears. The fixed point is mathematically invariant under any
+        # permutation of delegate["groups"] or template["capabilities"].
+        while True:
+            forced_units: list[tuple[dict[tuple[str, str, str, str], int], int, int]] = []
+            still_multi: list[tuple[tuple[tuple[tuple[str, str, str, str], int], ...], dict[tuple[str, str, str, str], int], tuple[int, ...], int]] = []
+            for qmap_tuple, qmap_d, cands, total_rows in pending_multi:
+                feas_cands = tuple(
+                    j for j in cands
+                    if all(total_rows * qmap_d[qk] <= rem_by_p[j][qk] for qk in pcap_quotas[j])
                 )
-            js_kru = [j for j in scope if kru in pcap_windows[j]]
-            if js_kru:
-                return any(
-                    all(
-                        (kru[0], kru[1], kru[2], w_r) in pools
-                        and pools[(kru[0], kru[1], kru[2], w_r)] <= pcap_quotas[j][(kru[0], kru[1], kru[2], w_r)]
-                        for w_r in pcap_windows[j][kru]
-                    )
-                    for j in js_kru
-                )
-            return True
+                if not feas_cands:
+                    return False, {}
+                if len(feas_cands) == 1:
+                    forced_units.append((qmap_d, feas_cands[0], total_rows))
+                else:
+                    still_multi.append((qmap_tuple, qmap_d, feas_cands, total_rows))
+            if not forced_units:
+                ambig = still_multi
+                break
+            for qmap_d, j0, total_rows in forced_units:
+                rem_j = rem_by_p[j0]
+                for qk, rem_v in list(rem_j.items()):
+                    need_v = total_rows * qmap_d[qk]
+                    if need_v > rem_v:
+                        return False, {}
+                    rem_j[qk] = rem_v - need_v
+                matched_mask |= 1 << j0
+            pending_multi = still_multi
 
-        def _pools_valid_for_matched() -> bool:
-            matched_js = [j for j, cnt in enumerate(used_counts) if cnt > 0]
-            all_js = list(range(len(parent_capabilities)))
+        # Canonical sort & normative structural cap <= 8 multi-candidate equivalence classes (ZERO heuristic node cutoff!)
+        ambig.sort(key=lambda x: (len(x[2]), x[2], x[0], x[3]))
+        if len(ambig) > 8:
+            return False, {}
+
+        sorted_pool_keys = sorted(pools.keys())
+
+        # Precompute pool-cap signature per pcap j (immutable across DP)
+        pcap_pool_sig: list[tuple[Any, ...]] = []
+        for j in range(n_pcaps):
+            pq = pcap_quotas[j]
+            pw = pcap_windows[j]
+            psig_parts: list[Any] = []
+            for qk in sorted_pool_keys:
+                if qk in pq:
+                    psig_parts.append((1, pq[qk]))
+                elif qk[:3] in pw:
+                    psig_parts.append((2, tuple(sorted((w_r, pq[(qk[0], qk[1], qk[2], w_r)]) for w_r in pw[qk[:3]]))))
+                else:
+                    psig_parts.append((0,))
+            pcap_pool_sig.append(tuple(psig_parts))
+
+        # Precompute future maximum demand per quota key from idx..len(ambig)-1
+        n_amb = len(ambig)
+        future_need: list[dict[tuple[str, str, str, str], int]] = [{} for _ in range(n_amb + 1)]
+        for i in range(n_amb - 1, -1, -1):
+            fn = dict(future_need[i + 1])
+            _, qmap_d, _, t_rows = ambig[i]
+            for qk, qv in qmap_d.items():
+                fn[qk] = fn.get(qk, 0) + t_rows * qv
+            future_need[i] = fn
+
+        # Precompute future candidate membership bitmask per pcap j at each idx
+        future_cmask: list[list[int]] = [[0] * n_pcaps for _ in range(n_amb + 1)]
+        for i in range(n_amb - 1, -1, -1):
+            row_m = list(future_cmask[i + 1])
+            for j in ambig[i][2]:
+                row_m[j] |= 1 << i
+            future_cmask[i] = row_m
+
+        def _pools_valid_for_mask(mmask: int) -> bool:
+            matched_js = [j for j in range(n_pcaps) if mmask & (1 << j)]
             for qk, pval in pools.items():
                 kru = qk[:3]
-                scope = matched_js if (matched_js and any(kru in pcap_windows[j] for j in matched_js)) else all_js
-                if not _pool_ok_against(qk, pval, scope):
-                    return False
+                js_q = [j for j in matched_js if qk in pcap_quotas[j]]
+                if js_q:
+                    # D26-FORK-3(2) / H-S5-05(B): Strictly max (NEVER sum!) across matched pcaps carrying qk!
+                    if pval > max(pcap_quotas[j][qk] for j in js_q):
+                        return False
+                    if not all(
+                        (kru[0], kru[1], kru[2], w_r) in pools
+                        for j in js_q
+                        for w_r in pcap_windows[j].get(kru, ())
+                    ):
+                        return False
+                else:
+                    js_kru = [j for j in matched_js if kru in pcap_windows[j]]
+                    if js_kru:
+                        if not any(
+                            all(
+                                (kru[0], kru[1], kru[2], w_r) in pools
+                                and pools[(kru[0], kru[1], kru[2], w_r)] <= pcap_quotas[j][(kru[0], kru[1], kru[2], w_r)]
+                                for w_r in pcap_windows[j][kru]
+                            )
+                            for j in js_kru
+                        ):
+                            return False
+                    # Else: D26-FORK-3(1) / CL-2 unbounded parent axis (no matched pcap constrains kru) -> allowed!
             return True
 
-        def _assign(idx: int) -> bool:
-            if idx == len(item_cands):
-                return _pools_valid_for_matched()
-            rows, tcap_qmap, cands = item_cands[idx]
+        seen_failed: set[tuple[int, tuple[Any, ...]]] = set()
+
+        def _pcap_desc(idx: int, j: int, mmask: int) -> tuple[Any, ...] | None:
+            mbit = 1 if (mmask & (1 << j)) else 0
+            fmask = future_cmask[idx][j]
+            if mbit == 0 and fmask == 0:
+                return None
+            fn = future_need[idx]
+            if fmask:
+                rem_j = rem_by_p[j]
+                capped = tuple(
+                    (qk, min(rem_j[qk], fn[qk]))
+                    for qk in sorted(rem_j.keys())
+                    if fn.get(qk, 0) > 0
+                )
+            else:
+                capped = ()
+            return (mbit, fmask, capped, pcap_pool_sig[j])
+
+        def _dp(idx: int, mmask: int) -> bool:
+            if idx == n_amb:
+                return _pools_valid_for_mask(mmask)
+            active_descs: list[tuple[Any, ...]] = []
+            desc_by_j: dict[int, tuple[Any, ...]] = {}
+            for j in range(n_pcaps):
+                d = _pcap_desc(idx, j, mmask)
+                if d is not None:
+                    active_descs.append(d)
+                    desc_by_j[j] = d
+            active_descs.sort()
+            state_key = (idx, tuple(active_descs))
+            if state_key in seen_failed:
+                return False
+
+            _, qmap_d, cands, t_rows = ambig[idx]
+            tried_descs: set[tuple[Any, ...]] = set()
             for j in cands:
+                dj = desc_by_j.get(j)
+                if dj is not None:
+                    if dj in tried_descs:
+                        continue
+                    tried_descs.add(dj)
                 pq = pcap_quotas[j]
-                ub = used_by_p[j]
-                if all(ub.get(qk, 0) + rows * tcap_qmap[qk] <= pmax for qk, pmax in pq.items()):
+                rem_j = rem_by_p[j]
+                if all(t_rows * qmap_d[qk] <= rem_j[qk] for qk in pq):
                     for qk in pq:
-                        ub[qk] = ub.get(qk, 0) + rows * tcap_qmap[qk]
-                    used_counts[j] += 1
-                    if _assign(idx + 1):
+                        rem_j[qk] -= t_rows * qmap_d[qk]
+                    if _dp(idx + 1, mmask | (1 << j)):
                         return True
-                    used_counts[j] -= 1
                     for qk in pq:
-                        ub[qk] -= rows * tcap_qmap[qk]
+                        rem_j[qk] += t_rows * qmap_d[qk]
+
+            seen_failed.add(state_key)
             return False
 
-        if not _assign(0):
+        if not _dp(0, matched_mask):
             return False, {}
 
     return True, {"|".join(k): v for k, v in totals.items()}
@@ -8769,15 +8895,29 @@ def _self_test_impl() -> None:
         {"groups": [{"ranges": [{"count": 2, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a], "target": "t"}]}}], "pools": [{"kind": "seallink/count", "max": "20", "resource": "r1", "unit": "calls", "window": "term"}]},
         parent_capabilities=[{"action": "a", "quotas": [{"kind": "seallink/count", "max": "8", "resource": "r1", "unit": "calls", "window": "term"}], "target": "t"}],
     ) == (False, {})
-    # Extra pool in narrower window seconds:60 with exact pools[term] == pcap[term] (kills L3474 <=-><!) + 2 parent caps where only j=0 is matched (kills L3482 >->= & L3486 or->and!)
+    # Extra pool in narrower window seconds:60 (declared on template cap) with exact pools[term] == pcap[term] + orphan pool rejected (D26-FORK-3 / H-XM-10)!
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a, _q_alt_w], "target": "t"}]}}], "pools": [_q_dup_b, _q_alt_w]},
+        parent_capabilities=[{"action": "a", "quotas": [_q_dup_b], "target": "t"}, {"action": "b", "quotas": [_q_dup_b], "target": "t2"}],
+    )[0] is True
     assert check_whole_parent_budget_r85(
         {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a], "target": "t"}]}}], "pools": [_q_dup_b, _q_alt_w]},
         parent_capabilities=[{"action": "a", "quotas": [_q_dup_b], "target": "t"}, {"action": "b", "quotas": [_q_dup_b], "target": "t2"}],
-    )[0] is True
+    ) == (False, {})
     assert check_whole_parent_budget_r85(
         {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q_dup_a], "target": "t"}]}}], "pools": [{"kind": "seallink/count", "max": "12", "resource": "r1", "unit": "calls", "window": "term"}]},
         parent_capabilities=[{"action": "a", "quotas": [_q_dup_b], "target": "t"}, {"action": "b", "quotas": [_q_dup_b], "target": "t2"}],
     ) == (False, {})
+    # D26-FORK-3(3) order-independent fixed-point unit propagation: permuting [g_unambig, g_ambig] vs [g_ambig, g_unambig] MUST yield identical True!
+    _p_perm = [
+        {"action": "agent/tool", "quotas": [{"kind": "seallink/count", "max": "10", "resource": "r1", "unit": "calls", "window": "term"}], "target": "t", "where": {"tool_name": {"in": ["a", "b"]}}},
+        {"action": "agent/tool", "quotas": [{"kind": "seallink/count", "max": "100", "resource": "r1", "unit": "calls", "window": "term"}], "target": "t", "where": {"tool_name": {"eq": "b"}}},
+    ]
+    _g_unambig = {"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "agent/tool", "quotas": [{"kind": "seallink/count", "max": "10", "resource": "r1", "unit": "calls", "window": "term"}], "target": "t", "where": {"tool_name": {"eq": "a"}}}]}}
+    _g_ambig = {"ranges": [{"count": 1, "first": 1, "txid": "11" * 32}], "template": {"capabilities": [{"action": "agent/tool", "quotas": [{"kind": "seallink/count", "max": str(i + 1), "resource": "r1", "unit": "calls", "window": "term"}], "target": "t", "where": {"tool_name": {"eq": "b"}}} for i in range(9)]}}
+    _pools_perm = [{"kind": "seallink/count", "max": "55", "resource": "r1", "unit": "calls", "window": "term"}]
+    assert check_whole_parent_budget_r85({"groups": [_g_unambig, _g_ambig], "pools": _pools_perm}, parent_capabilities=_p_perm)[0] is True
+    assert check_whole_parent_budget_r85({"groups": [_g_ambig, _g_unambig], "pools": _pools_perm}, parent_capabilities=_p_perm)[0] is True
     # _decode_uvarint_minimal & _validate_ipfs_cidv1 edge cases (kills all CIDv1/uvarint sites!)
     assert _decode_uvarint_minimal(b"\x00", 0) == (0, 1)
     assert _decode_uvarint_minimal(b"\x81\x00", 0) == (None, 2)

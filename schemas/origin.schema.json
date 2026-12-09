@@ -139,6 +139,10 @@
           "then": { "properties": { "claims": { "required": ["majority_commitment"] } } }
         },
         {
+          "if": { "not": { "required": ["guardian_policy"] } },
+          "then": { "properties": { "claims": { "not": { "required": ["majority_commitment"] } } } }
+        },
+        {
           "if": { "required": ["guardian_policy"] },
           "then": {
             "properties": {

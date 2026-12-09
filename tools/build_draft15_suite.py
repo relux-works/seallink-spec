@@ -309,7 +309,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-statement-fido2-up-admit",
         ["SL-WIRE-012", "SL-IDEN-006"],
         "statement",
-        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "owner_manifest": man_hw, "statement": st_cfg_ok, "trust_root_pin": hw_alice_pin},
+        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "local_host_id": "id/station-a", "owner_manifest": man_hw, "statement": st_cfg_ok, "trust_root_pin": hw_alice_pin},
         "ADMIT",
         None,
         "draft.15: Device-signed config-section statement via fido2-eddsa (UP=1) satisfying presence='up' admits.",
@@ -320,7 +320,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-statement-fido2-up-unmet-refuse",
         ["SL-WIRE-012", "SL-IDEN-006"],
         "statement",
-        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "owner_manifest": man_hw, "statement": st_cfg_noup, "trust_root_pin": hw_alice_pin},
+        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "local_host_id": "id/station-a", "owner_manifest": man_hw, "statement": st_cfg_noup, "trust_root_pin": hw_alice_pin},
         "REFUSE",
         "WIRE_SIGNATURE",
         "draft.16 (H-06): Device-signed statement with UP=0 MUST refuse WIRE_SIGNATURE when DeviceEntry requires presence='up'.",
@@ -632,7 +632,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     ch_mspent["txs"][_h32("d15-mspend")] = {"confirmed_height": 750000, "inputs": [sv.make_segwit_input(aseal_tx, 0)]}
     add("d15-member-entry-proof-seal-spent-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_mspent, "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "SEAL_SPENT", "draft.15: MemberEntryProof with spent revocation seal refuses SEAL_SPENT.")
     j_mcl = sv.FencedJournal(_h32("d15-j-mcl"), chain_scope=("main", GENESIS_MAIN))
-    j_mcl.record_closure({"outpoint": {"txid": aseal_tx, "vout": 0}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=now_hw)
+    j_mcl.record_closure({"outpoint": {"txid": aseal_tx, "vout": 0}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=now_hw, observed_height=ch_ms15["tip_height"])
     add("d15-member-entry-proof-journal-closed-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_ms15, "journal": {"closures": j_mcl.closures, "journal_id": j_mcl.journal_id}, "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "SEAL_SPENT", "draft.15: MemberEntryProof with durably journaled member seal closure refuses SEAL_SPENT.")
 
     # ========================================================================

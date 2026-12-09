@@ -2969,8 +2969,8 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
 
     # statement: CHAIN_MISMATCH, not_after == not_before, not_before == now ADMIT, device_list P-256 ADMIT & unauthorized REFUSE
     add("d7-stmt-chain-mismatch-refuse", ["SL-IDEN-006"], "statement", {"chain": fx_au2["chain"], "statement": sl.sign_envelope({**st_p2, "genesis": _h32("bad-sg")}, [fx_au2["_keys"]["alice_gr"]["sk"]])}, "REFUSE", "CHAIN_MISMATCH", "statement/1 with wrong genesis refuses CHAIN_MISMATCH.")
-    add("d7-bnd-stmt-not-before-eq-now-admit", ["SL-IDEN-006"], "statement", {"chain": fx_au2["chain"], "statement": sl.sign_envelope(st_p2, [fx_au2["_keys"]["alice_gr"]["sk"]])}, "ADMIT", None, "Exact boundary: statement at not_before == chain.now admits (kills <= -> <).")
-    add("d7-bnd-stmt-not-after-eq-not-before-refuse", ["SL-IDEN-006"], "statement", {"chain": fx_au2["chain"], "statement": sl.sign_envelope({**st_p2, "not_after": now_au - 10, "not_before": now_au - 10}, [fx_au2["_keys"]["alice_gr"]["sk"]])}, "REFUSE", "INVOKE_TIME_INVALID", "Exact boundary: statement with not_after == not_before refuses INVOKE_TIME_INVALID (kills <= -> <).")
+    add("d7-bnd-stmt-not-before-eq-now-admit", ["SL-IDEN-006"], "statement", {"chain": fx_au2["chain"], "local_host_id": "id/station-a", "statement": sl.sign_envelope(st_p2, [fx_au2["_keys"]["alice_gr"]["sk"]])}, "ADMIT", None, "Exact boundary: statement at not_before == chain.now admits (kills <= -> <).")
+    add("d7-bnd-stmt-not-after-eq-not-before-refuse", ["SL-IDEN-006"], "statement", {"chain": fx_au2["chain"], "local_host_id": "id/station-a", "statement": sl.sign_envelope({**st_p2, "not_after": now_au - 10, "not_before": now_au - 10}, [fx_au2["_keys"]["alice_gr"]["sk"]])}, "REFUSE", "INVOKE_TIME_INVALID", "Exact boundary: statement with not_after == not_before refuses INVOKE_TIME_INVALID (kills <= -> <).")
     stmt_dev_ok = sl.sign_envelope(st_p2, [p256_s2], alg="p256")
     ch_st_dl = copy.deepcopy(fx_au2["chain"])
     man_st_dl = rm.bind_sets_manifest(
@@ -2981,8 +2981,8 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         device_head=dh_ok,
         extra_link={"grant": fx_au2["_keys"]["alice_gr"]["xonly"]},
     )
-    add("d7-stmt-device-list-p256-admit", ["SL-IDEN-006", "SL-WIRE-012"], "statement", {"chain": ch_st_dl, "device_proof": dp_ok[0], "owner_manifest": man_st_dl, "statement": stmt_dev_ok, "trust_root_pin": oc_pin_d7}, "ADMIT", None, "config-section statement signed by enrolled P-256 device (bound via confirmed manifest sets.devices salted proof) admits.")
-    add("d7-stmt-device-list-unregistered-refuse", ["SL-IDEN-006"], "statement", {"chain": ch_oc_bob, "device_proof": dp_bob_ent[0], "owner_manifest": man_oc_bob, "statement": stmt_dev_ok, "trust_root_pin": oc_pin_d7}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: statement signed by device whose DeviceEntry.owner mismatches refuses MANIFEST_MISMATCH via unified verify_set_entry.")
+    add("d7-stmt-device-list-p256-admit", ["SL-IDEN-006", "SL-WIRE-012"], "statement", {"chain": ch_st_dl, "device_proof": dp_ok[0], "local_host_id": "id/station-a", "owner_manifest": man_st_dl, "statement": stmt_dev_ok, "trust_root_pin": oc_pin_d7}, "ADMIT", None, "config-section statement signed by enrolled P-256 device (bound via confirmed manifest sets.devices salted proof) admits.")
+    add("d7-stmt-device-list-unregistered-refuse", ["SL-IDEN-006"], "statement", {"chain": ch_oc_bob, "device_proof": dp_bob_ent[0], "local_host_id": "id/station-a", "owner_manifest": man_oc_bob, "statement": stmt_dev_ok, "trust_root_pin": oc_pin_d7}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: statement signed by device whose DeviceEntry.owner mismatches refuses MANIFEST_MISMATCH via unified verify_set_entry.")
 
     # --- Batch 5: Invocation (admit_and_reserve), commit_result, & Decision 6B Optional Modules ---
     # 5a. Invocation CHAIN_MISMATCH, iat == now ADMIT, grant CHAIN_MISMATCH, root_gp is child grant -> GRANT_NOT_DELEGABLE

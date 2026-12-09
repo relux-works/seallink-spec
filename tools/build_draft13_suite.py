@@ -2304,6 +2304,11 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     fx_m10 = copy.deepcopy(fx_h2)
     ch_m10 = fx_m10["chain"]
     c_m10_arb = copy.deepcopy(fx_m10["contract"])
+    _sch_p_m10 = c_m10_arb["parties"][1]
+    ch_m10["names"]["id/school"] = sv.make_name_history(
+        "id/school", _sch_p_m10["name_pin"]["registration"], _sch_p_m10["name_pin"]["owner_policy"],
+        {"link": {"grant": _sch_p_m10["signing_policy"]["pks"][0]}}, first_height=748000, update_height=748500,
+    )
     p_a_m10 = _kp("d13-m10-pa")
     p_b_m10 = _kp("d13-m10-pb")
     arb_seal_pol = {
@@ -2762,6 +2767,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                     "max_seq": 3,
                     "predecessor_log_id": eco_ho["log_id"],  # self-cycle!
                     "role": "notary",
+                    "root_log_id": eco_ho["log_id"],
                     "terminal": True,
                 },
                 "kind": "log-head",
@@ -3200,7 +3206,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
             "grant": fx_m8["bundle"]["grants"][0],
             "journal": {"journal_id": _h32("d13-mk-fed-j")},
             "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"},
-            "policy": {"trust_root_pin": {"name": "id/alice", "owner_policy": fx_m8["_alice_owner_pol"], "registration": fx_m8["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
+            "policy": {"local_executor_key": fx_m8["bundle"]["grants"][0]["payload"]["executor"]["key"], "local_executor_name": fx_m8["bundle"]["grants"][0]["payload"]["executor"]["name"], "trust_root_pin": {"name": "id/alice", "owner_policy": fx_m8["_alice_owner_pol"], "registration": fx_m8["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
         },
         "REFUSE",
         "CRED_ISSUER_CLOSED",

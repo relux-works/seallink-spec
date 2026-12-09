@@ -1627,7 +1627,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     )
     fd_iss_txid = fx_fd["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     fd_trp = {"name": "id/alice", "owner_policy": fx_fd["_alice_owner_pol"], "registration": fx_fd["_alice_reg"]}
-    fd_pol_base = {"disclosure_fields": fd_disc_fields, "local_executor_name": fd_exec_name, "trust_root_pin": fd_trp, "trusted_peers": ["id/agent-1"]}
+    fd_pol_base = {"disclosure_fields": fd_disc_fields, "local_executor_key": fx_fd["bundle"]["grants"][0]["payload"]["executor"]["key"], "local_executor_name": fd_exec_name, "trust_root_pin": fd_trp, "trusted_peers": ["id/agent-1"]}
     add(
         "d8-2a-federation-missing-holder-manifest-refuse",
         ["SL-SERV-004"],
@@ -2170,7 +2170,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
 
     # verify_ward_approvals: persisted guardian_slot closure & guardian missing link.grant (kills L3567, L3593!)
     j_gcl = sv.FencedJournal(_h32("d8-mk-gcl"), chain_scope=("main", GENESIS_MAIN))
-    j_gcl.record_closure({"origin_id": oid_sl, "outpoint": {"txid": rm._h32("og1-init-0x12"), "vout": 0}, "slot": 1, "subject_kind": "guardian_slot"}, "SEAL_SPENT", observed_at=of_sl_eq["chain"]["now"], observed_height=of_sl_eq["chain"]["tip_height"])
+    j_gcl.record_closure({"origin_id": oid_sl, "outpoint": {"txid": rm._h32("og1-init-0x12"), "vout": 0}, "subject_kind": "guardian_slot"}, "SEAL_SPENT", observed_at=of_sl_eq["chain"]["now"], observed_height=of_sl_eq["chain"]["tip_height"])
     add("d8-mk-ward-approvals-persisted-slot-closure", ["SL-ORIG-006"], "assent",
         {"assent": wa_sl, "chain": of_sl_eq["chain"], "contract": of_sl_eq["contract"], "journal": {"closures": j_gcl.closures, "journal_id": j_gcl.journal_id}, "origin_bundle": of_sl_eq["origin_bundle"], "trusted_origin_issuer_pins": of_sl_eq["trusted_origin_issuer_pins"]},
         "REFUSE", "GUARDIAN_INACTIVE", "Persisted guardian_slot closure in FencedJournal MUST refuse GUARDIAN_INACTIVE.")
@@ -2549,10 +2549,10 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     ch_fd_na = rm.sync_chain_tip(copy.deepcopy(fx_fd2["chain"]), height=gp_fd2["not_after_height"])
     fd2_iss_txid = fx_fd2["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     add("d8-mk-2a-federation-screening-exact-nb-admit", ["SL-SERV-004"], "federation",
-        {"chain": ch_fd_nb, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdnb-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trust_root_pin": fd2_trp, "trusted_peer_keys": {"id/peer-b": {"m": 1, "pks": [fx_fd2["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-b"]}},
+        {"chain": ch_fd_nb, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdnb-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"local_executor_key": gp_fd2["executor"]["key"], "local_executor_name": gp_fd2["executor"]["name"], "trust_root_pin": fd2_trp, "trusted_peer_keys": {"id/peer-b": {"m": 1, "pks": [fx_fd2["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-b"]}},
         "ADMIT", None, "Federation screening at exact tip_height == not_before_height MUST admit.")
     add("d8-mk-2a-federation-screening-exact-na-refuse", ["SL-SERV-004"], "federation",
-        {"chain": ch_fd_na, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdna-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trust_root_pin": fd2_trp, "trusted_peers": ["id/peer-b"]}},
+        {"chain": ch_fd_na, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdna-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"local_executor_key": gp_fd2["executor"]["key"], "local_executor_name": gp_fd2["executor"]["name"], "trust_root_pin": fd2_trp, "trusted_peers": ["id/peer-b"]}},
         "REFUSE", "GRANT_WINDOW_CLOSED", "Federation screening at exact tip_height == not_after_height MUST refuse GRANT_WINDOW_CLOSED.")
 
     # Schema leaf validator=='type' branches (kills _map_schema_error_to_refusal L302 on BOTH refusal-return & wrong-code!)

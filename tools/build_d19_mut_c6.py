@@ -430,6 +430,7 @@ def _mk_fed_fx(tag: str) -> dict[str, Any]:
         "journal": {"journal_id": _h32(f"fed-j-{tag}")},
         "peer_ctx": {"issuance_txid": itx_f, "peer_id": "id/peer-b", "phase": "screening"},
         "policy": {
+            "local_executor_key": gp_f["executor"]["key"],
             "local_executor_name": gp_f["executor"]["name"],
             "trust_root_pin": {"name": "id/alice", "owner_policy": fx_f["_alice_owner_pol"], "registration": fx_f["_alice_reg"]},
             "trusted_peers": ["id/peer-b"],
@@ -2130,7 +2131,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "session_lifecycle",
         {
             "executor_cfg": dfx_som["executor_cfg"],
-            "journal": {"journal_id": _h32("so-som-j"), "nonces": {n_som: _h32("used-so")}},
+            "journal": {"journal_id": _h32("so-som-j"), "nonces": {sl.object_id(cg_som["payload"]): n_som}},
             "steps": [{"bundle": {"grants": [rg_som]}, "chain": dfx_som["chain"], "kind": "session_open", "label": "miss-leaf", "session_open": so_som, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"}],
         },
         "ADMIT",

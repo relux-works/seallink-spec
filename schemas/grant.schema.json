@@ -193,7 +193,7 @@
                   "required": ["txid", "vout", "script_policy"],
                   "properties": {
                     "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
-                    "vout": { "$ref": "common.schema.json#/$defs/Vout" },
+                    "vout": { "$ref": "common.schema.json#/$defs/SealVout" },
                     "script_policy": { "$ref": "common.schema.json#/$defs/SingleUseScriptPolicy" }
                   }
                 }

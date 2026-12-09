@@ -7,12 +7,12 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 512,
-      "pattern": "^(/|(/[^/\\r\\n]+)+/?)$",
+      "pattern": "^(/|(/[^/\\\\\\r\\n]+)+)$",
       "not": { "pattern": "\n" },
       "allOf": [
         { "not": { "pattern": "(^|/)\\.\\.?(/|$)" } }
       ],
-      "description": "Canonical slash-rooted path forbidding '//', '.', and '..' path traversal segments."
+      "description": "Canonical slash-rooted path forbidding trailing '/' (except root '/'), '\\\\', '//', '.', and '..' path traversal segments."
     },
     "AuthorityFrame": {
       "type": "object",

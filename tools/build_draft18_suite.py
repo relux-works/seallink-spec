@@ -448,7 +448,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
                     "cumulative_entries_count": 0, "denials_root": l_prev_dr,
                     "handover_next_outpoint": {"txid": h_tx, "vout": 1}, "handover_next_policy": eco18["seal_pol"],
                     "issuer_name": eco18["iss_name"], "issuer_registration": eco18["iss_reg"],
-                    "log_id": h_lid, "log_root_height": 749200, "max_seq": 1, "predecessor_log_id": l_prev_lid, "role": "notary", "terminal": True,
+                    "log_id": h_lid, "log_root_height": 749200, "max_seq": 1, "predecessor_log_id": l_prev_lid, "role": "notary", "root_log_id": eco18["log_id"], "terminal": True,
                 },
             })
         l_prev_tx, l_prev_lid = h_tx, h_lid

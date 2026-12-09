@@ -198,6 +198,12 @@
         "value_sat": { "$ref": "https://seallink.org/releases/v1.0.0-draft.25/schemas/common.schema.json#/$defs/Uint53" },
         "spent_by_txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.25/schemas/common.schema.json#/$defs/Hex64" },
         "absent_from_utxo": { "type": "boolean" }
+      },
+      "not": {
+        "required": ["spent_by_txid", "absent_from_utxo"],
+        "properties": {
+          "absent_from_utxo": { "const": true }
+        }
       }
     },
     "ChainViewTx": {

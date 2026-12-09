@@ -106,7 +106,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
     _def_scope = (v.pinned_network, v.pinned_genesis)
 
     def _from_j(cfg_j: dict[str, Any]) -> sv.FencedJournal:
-        return sv.FencedJournal.from_dict(cfg_j, default_chain_scope=_def_scope)
+        return sv.FencedJournal.from_dict(cfg_j, default_chain_scope=_def_scope, enabled_modules=v.enabled_modules)
 
     def _check_zero_mut(
         j_obj: sv.FencedJournal | None, b_ent: int, b_cl: int, b_comm: str | None
@@ -243,6 +243,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             local_executor_pin=inp.get("local_executor_pin"),
             mode=inp.get("mode", "activate"),
+            predecessor_seal_spend_hints=inp.get("predecessor_seal_spend_hints"),
         )
         if inp.get("expect_zero_writes") and len(journal.entries) != before_n:
             return "REFUSE", f"UNEXPECTED_MIGRATION_WRITES:{len(journal.entries) - before_n}"
@@ -379,6 +380,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             chain_scope=journal.chain_scope or (v.pinned_network, v.pinned_genesis),
             witness_pos=journal.pos,
             witness_commitment=journal.commitment,
+            enabled_modules=v.enabled_modules,
         )
         if replayed.commitment != journal.commitment or replayed.pos != journal.pos:
             return "REFUSE", "REPLAY_COMMITMENT_MISMATCH"
@@ -511,6 +513,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             contract_anchor_txid=inp.get("contract_anchor_txid"),
             assent_anchors=inp.get("assent_anchors"),
             journal=j,
+            manifests=inp.get("manifests"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -543,6 +546,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             raw_brief_bytes=bytes.fromhex(inp["raw_brief_hex"]) if "raw_brief_hex" in inp else None,
             raw_input_bytes=bytes.fromhex(inp["raw_input_hex"]) if "raw_input_hex" in inp else None,
             executed_resource_path=inp.get("executed_resource_path"),
+            notary_act=inp.get("notary_act"),
+            notary_anchor_txid=inp.get("notary_anchor_txid"),
+            notary_log_ctx=inp.get("notary_log_ctx"),
         )
         if inp.get("expect_zero_writes") and len(journal.entries) != before_n:
             return "REFUSE", f"UNEXPECTED_BEARER_WRITES:{len(journal.entries) - before_n}"
@@ -551,7 +557,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         # Full executor restart verification: pre-restart admit -> persist entries + receipt_store ->
         # replay into brand-new FencedJournal -> verify watermarks, clock regression refusal,
         # exact boundary == watermark ADMIT, cached receipt idempotent replay (0 writes), and new-nonce replay refusal!
-        journal = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis))
+        journal = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis), enabled_modules=v.enabled_modules)
         for step in inp["pre_restart_steps"]:
             ch = sv.ChainView(step["chain"])
             raw_msg = bytes.fromhex(step["raw_message_hex"]) if "raw_message_hex" in step else None
@@ -578,6 +584,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             receipt_store=persisted_store,
             witness_pos=journal.pos,
             witness_commitment=journal.commitment,
+            enabled_modules=v.enabled_modules,
         )
         if restarted.commitment != journal.commitment or restarted.pos != journal.pos:
             return "REFUSE", "RESTART_COMMITMENT_MISMATCH"
@@ -749,6 +756,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 witness_pos=j.witness_pos,
                 witness_commitment=j.witness_commitment,
                 write_token_active=True,
+                enabled_modules=v.enabled_modules,
             )
             if j2.check_continuity() is not None or j2.log_heads != j.log_heads:
                 return "REFUSE", "LOG_HEAD_REPLAY_MISMATCH"
@@ -881,6 +889,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             manifests=inp.get("manifests"),
+            contract_anchor_txid=inp.get("contract_anchor_txid"),
         )
         return res.verdict, res.refusal_code
     if runner == "termination":
@@ -896,6 +905,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             journal=j,
             manifests=inp.get("manifests"),
+            contract_anchor_txid=inp.get("contract_anchor_txid"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -1003,6 +1013,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     witness_pos=j.witness_pos,
                     witness_commitment=j.witness_commitment,
                     write_token_active=True,
+                    enabled_modules=v.enabled_modules,
                 )
                 rep_err = j.check_continuity()
                 if rep_err is not None:
@@ -1049,6 +1060,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     raw_brief_bytes=bytes.fromhex(step["raw_brief_hex"]) if "raw_brief_hex" in step else None,
                     raw_input_bytes=bytes.fromhex(step["raw_input_hex"]) if "raw_input_hex" in step else None,
                     executed_resource_path=step.get("executed_resource_path"),
+                    notary_act=step.get("notary_act"),
+                    notary_anchor_txid=step.get("notary_anchor_txid"),
+                    notary_log_ctx=step.get("notary_log_ctx"),
                 )
             else:
                 raise ValueError(f"Unknown session_lifecycle step kind: {op_kind}")
@@ -1069,7 +1083,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
     if runner == "two_phase_commit":
         # Exercises R1-A atomic admit_and_reserve() -> optional retry while unsettled (UNCERTAIN) ->
         # commit_result(real_receipt_env) -> restart -> replay idempotency OR missing-blob INVOKE_REPLAY!
-        j = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis))
+        j = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis), enabled_modules=v.enabled_modules)
         ch = sv.ChainView(inp["chain"])
         raw_msg = bytes.fromhex(inp["raw_message_hex"]) if "raw_message_hex" in inp else None
         p1 = v.admit_and_reserve(
@@ -1122,6 +1136,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             witness_pos=j.witness_pos,
             witness_commitment=j.witness_commitment,
             write_token_active=True,
+            enabled_modules=v.enabled_modules,
         )
         rep_err = restarted.check_continuity()
         if rep_err is not None:
@@ -1161,11 +1176,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             write_token_active=inp.get("write_token_active", True),
             require_witness=inp.get("require_witness", True),
             session_token_map=inp.get("session_token_map"),
+            enabled_modules=v.enabled_modules,
         )
         rep_err = restarted.check_continuity()
         return ("REFUSE", rep_err) if rep_err else ("ADMIT", None)
     if runner == "commit_edge":
-        j = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis))
+        j = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis), enabled_modules=v.enabled_modules)
         ch = sv.ChainView(inp["chain"])
         if inp.get("skip_phase1"):
             rp = inp["receipt_env"]["payload"]
@@ -1201,6 +1217,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 witness_pos=j.witness_pos,
                 witness_commitment=j.witness_commitment,
                 write_token_active=True,
+                enabled_modules=v.enabled_modules,
             )
             rep_err = j.check_continuity()
             if rep_err is not None:
@@ -1254,6 +1271,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     witness_pos=j.witness_pos,
                     witness_commitment=j.witness_commitment,
                     write_token_active=True,
+                    enabled_modules=v.enabled_modules,
                 )
                 rep_err = j.check_continuity()
                 if rep_err is not None:
@@ -1305,6 +1323,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 receipt_store=json.loads(json.dumps(j.receipt_store)),
                 witness_pos=j.witness_pos,
                 witness_commitment=j.witness_commitment,
+                enabled_modules=v.enabled_modules,
             )
             r_new = v.admit_and_reserve(
                 inp["post_restart_new_invocation"],
@@ -1321,6 +1340,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         j = sv.FencedJournal.from_dict(
             inp.get("journal", {"journal_id": _h32("msj-j")}),
             default_chain_scope=None if inp.get("omit_chain_scope") else (v.pinned_network, v.pinned_genesis),
+            enabled_modules=v.enabled_modules,
         )
         for step in inp["steps"]:
             op = step["kind"]
@@ -1333,6 +1353,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     witness_pos=j.witness_pos,
                     witness_commitment=j.witness_commitment,
                     write_token_active=True,
+                    enabled_modules=v.enabled_modules,
                 )
                 rep_err = j.check_continuity()
                 if rep_err is not None:
@@ -1535,9 +1556,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 "active_write_token": 1,
             }
         wt = int(inp.get("write_token", 1))
-        ja = sv.FencedJournal(jid, external_witness=ext, write_token=wt, chain_scope=j_scope)
+        cas_chain = sv.ChainView(inp["chain"]) if "chain" in inp else None
+        ja = sv.FencedJournal(jid, external_witness=ext, write_token=wt, chain_scope=j_scope, enabled_modules=v.enabled_modules)
         for init_e in inp.get("initial_entries", []):
-            ja.append(init_e["kind"], init_e["body"])
+            ja.append(init_e["kind"], init_e["body"], chain=cas_chain)
         if "witness_readable" in inp:
             ja.witness_readable = bool(inp["witness_readable"])
         if "store_readable" in inp:
@@ -1552,14 +1574,14 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             ja.witness_commitment = str(inp["witness_commitment"])
         if "replica_b_advance" in inp and ext is not None:
             rb_op = inp["replica_b_advance"]
-            jb = sv.FencedJournal(jid, external_witness=ext, write_token=int(rb_op["new_write_token"]), chain_scope=j_scope)
+            jb = sv.FencedJournal(jid, external_witness=ext, write_token=int(rb_op["new_write_token"]), chain_scope=j_scope, enabled_modules=v.enabled_modules)
             jb.pos = ja.pos
             jb.commitment = ja.commitment
             ext["active_write_token"] = int(rb_op["new_write_token"])
-            jb.append(rb_op["append_kind"], rb_op["append_body"])
+            jb.append(rb_op["append_kind"], rb_op["append_body"], chain=cas_chain)
         elif "external_witness" not in inp and "append_kind" not in inp and ext is not None:
             # Default legacy two-replica fencing takeover
-            jb = sv.FencedJournal(jid, external_witness=ext, write_token=2, chain_scope=j_scope)
+            jb = sv.FencedJournal(jid, external_witness=ext, write_token=2, chain_scope=j_scope, enabled_modules=v.enabled_modules)
             ext["active_write_token"] = 2
             jb.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
         app_kind = inp.get("append_kind", "recovery")
@@ -1574,16 +1596,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             )
             return ("ADMIT", None) if cerr is None else ("REFUSE", cerr)
         try:
-            ja.append(app_kind, app_body)
+            ja.append(app_kind, app_body, chain=cas_chain)
             return "ADMIT", None
         except (PermissionError, RuntimeError, ValueError) as exc:
             return "REFUSE", str(exc)
-        except RuntimeError as exc:
-            return "REFUSE", str(exc)
-        except ValueError as exc:
-            return "REFUSE", str(exc)
     if runner == "journal_entry_wire":
-        j = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis))
+        j = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis), enabled_modules=v.enabled_modules)
         try:
             w = j.append(inp["kind"], inp["body"])
         except ValueError as exc:
@@ -1599,7 +1617,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return ("ADMIT", None) if ok_w else ("REFUSE", f"APPEND_MUTATED_INVALID:{code_w}")
     if runner == "single_use_anti_dos":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis))
+        j = sv.FencedJournal(inp["journal_id"], chain_scope=(v.pinned_network, v.pinned_genesis), enabled_modules=v.enabled_modules)
         r_bad = v.verify_invocation(inp["foreign_invocation"], inp["bundle"], ch, j, inp["executor_cfg"], use_txid=inp["foreign_use_txid"], actual_message_meta=inp.get("actual_message_meta"))
         if r_bad.verdict != "REFUSE" or r_bad.refusal_code != "SEAL_SPENT":
             return "REFUSE", f"FOREIGN_UNEXPECTED:{(r_bad.verdict, r_bad.refusal_code)}"
@@ -2370,6 +2388,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
             "policy": {
                 "disclosure_fields": fed_disc_fields,
                 "expected_target_executor": "id/mail-host-a",
+                "local_executor_key": fed_grant_env["payload"]["executor"]["key"],
                 "local_executor_name": "id/mail-host-a",
                 "trust_root_pin": {"name": "id/alice", "owner_policy": fx_fed_pos["_alice_owner_pol"], "registration": fx_fed_pos["_alice_reg"]},
                 "trusted_peers": ["id/peer-b"],

@@ -1816,7 +1816,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     cmd_f10 = sl.sign_envelope({"arguments": {"fields_sha256": d10_fsha, "grant_id": sl.object_id(gf_p), "recipient_name": "id/peer-b", "route_mode": "direct"}, "command": "approve-pii-disclosure", "exp": fx_f10["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_f10["chain"]["now"] - 10, "level": 2, "network": "main", "nonce": _h32("d10-fed-n"), "owner": "id/alice", "target_executor": gf_p["executor"]["name"], "type": "seallink-owner-command/1"}, [p256_f10_sk], alg="p256")
     base_fed_ctx = {"approval_command": cmd_f10, "device_proof": dp_f10[0], "fields_sha256": d10_fsha, "issuance_txid": gf_itx, "manifests": {am_f10_h: am_f10}, "peer_id": "id/peer-b", "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
     base_fed_trp = {"name": "id/alice", "owner_policy": fx_f10["_alice_owner_pol"], "registration": fx_f10["_alice_reg"]}
-    base_fed_pol = {"disclosure_fields": d10_disc_fields, "local_executor_name": gf_p["executor"]["name"], "trust_root_pin": base_fed_trp, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
+    base_fed_pol = {"disclosure_fields": d10_disc_fields, "local_executor_key": gf_p["executor"]["key"], "local_executor_name": gf_p["executor"]["name"], "trust_root_pin": base_fed_trp, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
 
     add("d10-h11-federation-wrong-hop-actor-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f10["chain"], "grant": gf_env, "journal": {"journal_id": _h32("d10-f-j1")}, "peer_ctx": {**base_fed_ctx, "route_hops": [{"actor": "id/wrong-peer", "role": "counterparty"}]}, "policy": base_fed_pol}, "REFUSE", "FEDERATION_POLICY_DENIED", "H-11: Contour A direct route hop actor MUST equal grant.recipient.name.", module="federated-screening")
     ch_f_exp = copy.deepcopy(fx_f10["chain"])
@@ -2286,11 +2286,11 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
                 {"bundle": fx_bs_l1["bundle"], "chain": fx_bs_l1["chain"], "kind": "session_open", "label": "open", "session_open": so_bs_l1, "want_refusal": None, "want_verdict": "ADMIT"},
                 {"kind": "replay_restart", "label": "restart-preserves-proof-path"},
                 # mail/read is risk_class=2 (5400s cutoff) -> 4000s tip age ADMITS!
-                {"action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m1"}, "chain": ch_bs_4000s, "grant_env": g_bs_l1, "kind": "bearer_session", "label": "class2-4000s-admit", "slot_binding": "slot-bs-l1", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "mail/read", "actual_message_meta": {"folder": "Inbox"}, "arguments": {"folder": "Inbox", "message_id": "m1"}, "chain": ch_bs_4000s, "grant_env": g_bs_l1, "kind": "bearer_session", "label": "class2-4000s-admit", "slot_binding": "slot-bs-l1", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
                 # Reorged-out issuance_txid in persisted proof_path -> SESSION_INVALID!
-                {"action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m2"}, "chain": ch_bs_reorg, "expect_zero_writes": True, "grant_env": g_bs_l1, "kind": "bearer_session", "label": "reorged-anchor-refuse", "slot_binding": "slot-bs-l1", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"action": "mail/read", "actual_message_meta": {"folder": "Inbox"}, "arguments": {"folder": "Inbox", "message_id": "m2"}, "chain": ch_bs_reorg, "expect_zero_writes": True, "grant_env": g_bs_l1, "kind": "bearer_session", "label": "reorged-anchor-refuse", "slot_binding": "slot-bs-l1", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
                 # Missing target -> SESSION_INVALID!
-                {"action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m3"}, "chain": fx_bs_l1["chain"], "expect_zero_writes": True, "grant_env": g_bs_l1, "kind": "bearer_session", "label": "missing-target-refuse", "slot_binding": "slot-bs-l1", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"action": "mail/read", "actual_message_meta": {"folder": "Inbox"}, "arguments": {"folder": "Inbox", "message_id": "m3"}, "chain": fx_bs_l1["chain"], "expect_zero_writes": True, "grant_env": g_bs_l1, "kind": "bearer_session", "label": "missing-target-refuse", "slot_binding": "slot-bs-l1", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",
@@ -2602,7 +2602,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     )
     w_fed_itx = _h32("l1-wfed-0x01")
     of_wfed["chain"]["txs"][w_fed_itx] = {"confirmed_height": 750096, "inputs": [rm.make_policy_input(w_seal_tx, 1, w_seal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(w_fed_env), "grant_id": sl.object_id(w_fed_gp), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
-    ward_fed_pol = {**base_fed_pol, "trust_root_pin": {"name": "id/child-leo", "owner_policy": w_op_f["claims"]["intended_owner_policy"], "registration": of_wfed["origin_bundle"]["name_binding"]["registration"]}}
+    ward_fed_pol = {**base_fed_pol, "local_executor_key": w_fed_gp["executor"]["key"], "local_executor_name": w_fed_gp["executor"]["name"], "trust_root_pin": {"name": "id/child-leo", "owner_policy": w_op_f["claims"]["intended_owner_policy"], "registration": of_wfed["origin_bundle"]["name_binding"]["registration"]}}
     add(
         "d10-l1-federation-ward-screening-admit",
         ["SL-SERV-004", "SL-ORIG-006"],

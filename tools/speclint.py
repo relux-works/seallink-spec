@@ -3107,7 +3107,7 @@ def main() -> int:
                 if isinstance(props, dict):
                     for pk, pv in props.items():
                         _ref_s = pv.get("$ref", "") if isinstance(pv, dict) else ""
-                        if pk in ("predecessor_grant_seals", "slots") or (
+                        if pk == "slots" or (
                             _sname in ("origin.schema.json", "guardian.schema.json")
                             and isinstance(_ref_s, str)
                             and ("#/$defs/Outpoint" in _ref_s or "#/$defs/Seal" in _ref_s or "#/$defs/RevocableSeal" in _ref_s)

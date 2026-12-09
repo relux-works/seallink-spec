@@ -529,14 +529,14 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     p256_sk_s = sl.deterministic_p256_privkey("d17m-stmt-f2")
     p256_pk_s = sl.p256_compressed_pubkey(p256_sk_s)
     st_f2 = sl.sign_envelope(st_cfg_p, [p256_sk_s], alg="fido2-es256", rp_id="station.example.org", origin="https://station.example.org", fido2_flags=0x05)
-    add("d17-mut-stmt-fido2-exppol-no-rp-refuse", ["SL-WIRE-012"], "statement", {"chain": fx0["chain"], "expected_policy": {"alg": "fido2-es256", "m": 1, "pks": [p256_pk_s], "rp_id": "station.example.org"}, "statement": st_f2}, "REFUSE", "WIRE_SIGNATURE", "draft.17 (verify_statement L10057): FIDO2 expected_policy statement without expected_rp_id refuses WIRE_SIGNATURE.", module="webauthn-fido2")
+    add("d17-mut-stmt-fido2-exppol-no-rp-refuse", ["SL-WIRE-012"], "statement", {"chain": fx0["chain"], "expected_policy": {"alg": "fido2-es256", "m": 1, "pks": [p256_pk_s], "rp_id": "station.example.org"}, "local_host_id": "h1", "statement": st_f2}, "REFUSE", "WIRE_SIGNATURE", "draft.17 (verify_statement L10057): FIDO2 expected_policy statement without expected_rp_id refuses WIRE_SIGNATURE.", module="webauthn-fido2")
     ch_st_dev = copy.deepcopy(fx0["chain"])
     st_seal_tx = _h32("d17m-st-dseal")
     st_seal_pol = {"kind": "key", "pk": _kp("st-dseal-k")["comp"]}
     ch_st_dev["txs"][st_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(st_seal_pol)}}}
     dh_st, dps_st = rm.make_salted_device_set("id/alice", [{"alg": "fido2-es256", "ceiling": 2, "key": p256_pk_s, "label": "st-yk", "presence": "uv", "rp_id": "station.example.org", "seal": {"script_policy": st_seal_pol, "txid": st_seal_tx, "vout": 0}}], salt_prefix="d17m-stdf")
     man_st_dev = rm.bind_sets_manifest(ch_st_dev, "id/alice", fx0["_alice_owner_pol"], fx0["_alice_reg"], device_head=dh_st, extra_link={"grant": fx0["_keys"]["alice_gr"]["xonly"]})
-    add("d17-mut-stmt-fido2-dev-no-rp-refuse", ["SL-WIRE-012"], "statement", {"chain": ch_st_dev, "device_proof": dps_st[0], "manifests": {sl.content_addr(man_st_dev): man_st_dev}, "statement": st_f2, "trust_root_pin": al_np}, "REFUSE", "WIRE_SIGNATURE", "draft.17 (verify_statement L10147): FIDO2 device_proof statement without expected_rp_id refuses WIRE_SIGNATURE.", module="webauthn-fido2")
+    add("d17-mut-stmt-fido2-dev-no-rp-refuse", ["SL-WIRE-012"], "statement", {"chain": ch_st_dev, "device_proof": dps_st[0], "local_host_id": "h1", "manifests": {sl.content_addr(man_st_dev): man_st_dev}, "statement": st_f2, "trust_root_pin": al_np}, "REFUSE", "WIRE_SIGNATURE", "draft.17 (verify_statement L10147): FIDO2 device_proof statement without expected_rp_id refuses WIRE_SIGNATURE.", module="webauthn-fido2")
     st_tb_p256 = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": al_np, "network": "main", "not_after": now0 + 3600, "not_before": now0 - 60, "seq": 1, "statement_kind": "transport-binding", "subject": {"endpoint": "https://a.example.org", "key_alg": "sha256-spki", "key_hex": _h32("spki-tb"), "transport": "https-tls-spki"}, "type": "seallink-statement/1"}, [p256_sk_s], alg="p256")
     add("d17-mut-stmt-default-non-bip340-no-devproof-refuse", ["SL-IDEN-011"], "statement", {"chain": fx0["chain"], "statement": st_tb_p256}, "REFUSE", "DEVICE_UNAUTHORIZED", "draft.17 (verify_statement L10155): Non-bip340 statement without device_proof refuses DEVICE_UNAUTHORIZED.")
     st_mig_p = {"genesis": GENESIS_MAIN, "issuer": al_np, "network": "main", "not_after": now0 + 3600, "not_before": now0 - 60, "seq": 1, "statement_kind": "migration-accept", "subject": {"fencing_statement_id": _h32("fid-s"), "holder": al_np, "inventory_sha256": _h32("inv-s"), "migration_id": _h32("mid-s"), "source_executor": al_np}, "type": "seallink-statement/1"}
@@ -1332,7 +1332,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     for lbl_wh, wh_d, arg_d, meta_d, ev_wh, ec_wh, act_wh in [
         ("maxbytes-arg-fails-pred", {"max_bytes": {"range": ["0", "1000"]}}, {"folder": "Invoices", "max_bytes": "2000", "message_id": "m1"}, {"size_bytes": 500}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/read"),
         ("maxbytes-arg-lt-actual-refuse", {"max_bytes": {"range": ["0", "1000"]}}, {"folder": "Invoices", "max_bytes": "499", "message_id": "m1"}, {"size_bytes": 500}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/read"),
-        ("maxbytes-arg-eq-actual-admit", {"max_bytes": {"range": ["0", "1000"]}}, {"folder": "Invoices", "max_bytes": "500", "message_id": "m1"}, {"size_bytes": 500}, "ADMIT", None, "mail/read"),
+        ("maxbytes-arg-eq-actual-admit", {"max_bytes": {"range": ["0", "1000"]}}, {"folder": "Invoices", "max_bytes": "500", "message_id": "m1"}, {"folder": "Invoices", "size_bytes": 500}, "ADMIT", None, "mail/read"),
         ("sender-domain-meta-fail", {"sender_domain": {"eq": "good.org"}}, {"folder": "Invoices", "message_id": "m1"}, {"sender_domain": "evil.org"}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/read"),
         ("nonmeta-arg-missing", {"sender_domain": {"eq": "good.org"}}, {"folder": "Invoices", "page": 0}, None, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/list"),
         ("nonmeta-arg-pred-fail", {"message_id": {"eq": "m1"}}, {"folder": "Invoices", "message_id": "m2"}, {"folder": "Invoices"}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/read"),
@@ -1756,7 +1756,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         return {
             "chain": fx_f["chain"], "grant": g_f, "journal": {"journal_id": _h32(f"f12f-j-{tag}")},
             "peer_ctx": {"issuance_txid": itx_f, "peer_id": "id/peer-b", "phase": "screening"},
-            "policy": {"local_executor_name": gp_f["executor"]["name"], "trust_root_pin": {"name": "id/alice", "owner_policy": fx_f["_alice_owner_pol"], "registration": fx_f["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
+            "policy": {"local_executor_key": gp_f["executor"]["key"], "local_executor_name": gp_f["executor"]["name"], "trust_root_pin": {"name": "id/alice", "owner_policy": fx_f["_alice_owner_pol"], "registration": fx_f["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
         }
     # (a) Non-dict policy -> FEDERATION_POLICY_DENIED
     ff_np = _mk_fed_f12("non-dict-pol")

@@ -1325,6 +1325,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "statement",
         {
             "chain": ch_ob,
+            "local_host_id": "h1",
             "statement": leo_stmt,
             "origin_bundle": fx_ob["origin_bundle"],
             "trusted_origin_issuer_pins": fx_ob["trusted_origin_issuer_pins"],
@@ -1370,6 +1371,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "statement",
         {
             "chain": ch_rp,
+            "local_host_id": "h1",
             "statement": rp_stmt,
             "origin_bundle": fx_rp["origin_bundle"],
             "trusted_origin_issuer_pins": fx_rp["trusted_origin_issuer_pins"],
