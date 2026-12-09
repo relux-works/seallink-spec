@@ -74,7 +74,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 enabled_modules=inp.get("enabled_modules"),
                 extra_binding_profiles=extra_bps,
                 allowed_fido2_origins=inp.get("allowed_fido2_origins"),
-                allow_http_localhost=bool(inp.get("allow_localhost_fido2", False)),
+                allow_localhost_fido2=bool(inp.get("allow_localhost_fido2", False)),
             )
             return "ADMIT", None
         except ValueError:
@@ -100,7 +100,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         enabled_modules=eff_mods,
         allowed_fido2_origins=inp.get("allowed_fido2_origins"),
         expected_rp_id=inp.get("expected_rp_id"),
-        allow_http_localhost=bool(inp.get("allow_localhost_fido2", False)),
+        allow_localhost_fido2=bool(inp.get("allow_localhost_fido2", False)),
     )
     _def_scope = (v.pinned_network, v.pinned_genesis)
 
@@ -2406,6 +2406,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd25.add_draft25_conformance_cases(add)
     import build_draft25_mut_pack as bd25m
     bd25m.add_draft25_mutation_closure_cases(add)
+    import build_draft26_suite as bd26
+    bd26.add_draft26_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

@@ -795,6 +795,11 @@ def build_wire_vectors() -> dict[str, Any]:
     _cd_native_c1 = ('{"challenge":"' + _f2_chal + '","origin":"android:apk-key-hash:abc\u0085def","type":"webauthn.get"}').encode("utf-8")
     _cd_native_unknown_prefix = json.dumps({"challenge": _f2_chal, "origin": "myapp:custom-origin", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
     _cd_native_ios_ok = json.dumps({"challenge": _f2_chal, "origin": "ios:bundle-id:org.seallink.app", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    # D26-FIX-02 (H-S1-09): exact decimal I-JSON float boundaries evaluated BEFORE float64 rounding + CBOR int64/uint64/bignum/Tag-6 vectors
+    _cd_float_exact_2p53m1 = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":9007199254740991.0}'
+    _cd_float_gt_2p53m1_half = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":9007199254740991.5}'
+    _cd_float_lt_neg_2p53m1_half = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":-9007199254740991.5}'
+    _cd_float_gt_2p53m1_below_half = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":9007199254740991.4999999999999999}'
     fido2_wire_checks = [
         _mk_f2_case("cbor-depth-16-admit", ext_cbor=_cbor_ok_16, expected_valid=True),
         _mk_f2_case("cbor-depth-17-refuse", ext_cbor=_cbor_bad_17, expected_valid=False),
@@ -847,6 +852,18 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("d25-localhost-https-8443-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "https://localhost:8443"), expected_hosts=["localhost:8443"], expected_valid=True),
         _mk_f2_case("d25-localhost-http-dev-flag-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "http://localhost:8080"), expected_hosts=["http://localhost:8080"], allow_localhost_fido2=True, expected_valid=True),
         _mk_f2_case("d25-localhost-http-dev-flag-off-refuse", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "http://localhost:8080"), expected_hosts=["http://localhost:8080"], allow_localhost_fido2=False, expected_valid=False),
+        # D26-FIX-02 (H-S1-09): CBOR cross-type numeric duplicates beyond int64/uint64 + Tag-6 depth-17/16 + exact decimal clientDataJSON float boundaries
+        _mk_f2_case("d26-cbor-neg-2p64-mt1-vs-f32-refuse", ext_cbor=bytes.fromhex("a23bffffffffffffffff01fadf80000002"), expected_valid=False),
+        _mk_f2_case("d26-cbor-pos-2p64-tag2-vs-f32-refuse", ext_cbor=bytes.fromhex("a2c24901000000000000000001fa5f80000002"), expected_valid=False),
+        _mk_f2_case("d26-cbor-neg-2p64-m4096-tag3-vs-f64-refuse", ext_cbor=bytes.fromhex("a2c349010000000000000fff01fbc3f000000000000102"), expected_valid=False),
+        _mk_f2_case("d26-cbor-tag6-depth-17-refuse", ext_cbor=bytes.fromhex("a100" + "c6" * 16 + "01"), expected_valid=False),
+        _mk_f2_case("d26-cbor-tag6-depth-16-admit", ext_cbor=bytes.fromhex("a100" + "c6" * 15 + "01"), expected_valid=True),
+        _mk_f2_case("d26-clientdata-float-exact-2p53m1-admit", cd_bytes=_cd_float_exact_2p53m1, expected_valid=True),
+        _mk_f2_case("d26-clientdata-float-gt-2p53m1-half-refuse", cd_bytes=_cd_float_gt_2p53m1_half, expected_valid=False),
+        _mk_f2_case("d26-clientdata-float-lt-neg-2p53m1-half-refuse", cd_bytes=_cd_float_lt_neg_2p53m1_half, expected_valid=False),
+        _mk_f2_case("d26-clientdata-float-gt-2p53m1-below-half-refuse", cd_bytes=_cd_float_gt_2p53m1_below_half, expected_valid=False),
+        # D26-FIX-04 (H-S1-07): scheme-less expected_hosts MUST NOT accept http:// even with allow_localhost_fido2=True
+        _mk_f2_case("d26-localhost-bare-expected-host-http-refuse", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "http://localhost:8443"), expected_hosts=["localhost:8443"], allow_localhost_fido2=True, expected_valid=False),
     ]
 
     # D20-FIX-20 / D21-DEC-10 (M-31): Canonical ClaimObject golden matching schemas/common.schema.json#/$defs/ClaimObject

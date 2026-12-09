@@ -38,7 +38,7 @@
     "max_redirects": 3,
     "well_known_max_redirects": 0,
     "apply_ssrf_rules_to_relay_service_and_embedded_urls": true,
-    "notes": "Authoritative sole-SSOT SSRF guard (D20-FIX-23, D23-FIX-07, D24-FIX-13) for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, transport-binding.endpoint, card.transports[].address, or profile-section locators. Every <public-host> MUST be EITHER a strict canonical dotted-decimal IPv4 / bracketed IPv6 literal inside Global Unicast 2000::/3 and outside ALL explicit CIDR tables above (plus IPv4-mapped/SIIT/6to4 IPv6 unwrapping — never language-runtime-dependent ipaddress.is_global heuristics!) OR a strict lowercase ASCII RFC-1035 multi-label DNS hostname (<= 253 chars, matching public_dns_hostname_pattern, no uppercase, no trailing '.', at least one internal '.', alphabetic-leading final TLD label, blocking trailing-dot FQDNs like 'localhost.' and octal/hex/decimal/shorthand IPv4 literals like '0177.0.0.1' / '0x7f.0.0.1' / '127.1' / '2130706433') outside block_nonpublic_dns_names and block_nonpublic_dns_suffixes (including .localdomain / localhost.localdomain). Verifiers MUST resolve DNS, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), validate wss:// in any LocatorUri field strictly via RelayUri rules (never treating wss:// as an unvalidated future scheme), reject embedded magnet tr=/ws=/xs=/as=/x.pe=/mt= parameters and '#' fragments on wire (Step 8 WIRE_MEMBER on HttpsUri/RelayUri schema patterns; Step 9b.2 WIRE_STRING on other LocatorUri fields), validate every magnet xt/xt.* parameter, enforce strict RFC 3986 RelayUri + SSRF rules on Nostr NIP-19 TLV relay hints and RelayUri fields, forbid dot-segment traversal on sftp://, enforce public-host SSRF rules on HttpsUri and transport endpoint/address fields, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
+    "notes": "Authoritative sole-SSOT SSRF guard (D20-FIX-23, D23-FIX-07, D24-FIX-13, D26-FIX-03) for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, transport-binding.endpoint, card.transports[].address, or profile-section locators. Every <public-host> MUST be EITHER a strict canonical dotted-decimal IPv4 / bracketed IPv6 literal inside Global Unicast 2000::/3 and outside ALL explicit CIDR tables above (plus IPv4-mapped/SIIT/6to4 IPv6 unwrapping — never language-runtime-dependent ipaddress.is_global heuristics!) OR a strict lowercase ASCII RFC-1035 multi-label DNS hostname (<= 253 chars, matching public_dns_hostname_pattern, no uppercase, no trailing '.', at least one internal '.', alphabetic-leading final TLD label, blocking trailing-dot FQDNs like 'localhost.' and octal/hex/decimal/shorthand IPv4 literals like '0177.0.0.1' / '0x7f.0.0.1' / '127.1' / '2130706433') outside block_nonpublic_dns_names and block_nonpublic_dns_suffixes (including .localdomain / localhost.localdomain). Verifiers MUST resolve DNS, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), validate wss:// in any LocatorUri field strictly via RelayUri rules (never treating wss:// as an unvalidated future scheme), reject embedded magnet tr=/ws=/xs=/as=/x.pe=/mt= parameters and '#' fragments on wire (Step 8 WIRE_MEMBER on HttpsUri/RelayUri schema patterns; Step 9b.2 WIRE_STRING on other LocatorUri fields, including unknown future schemes), validate every magnet xt/xt.* parameter, enforce strict RFC 3986 percent-encoding (%[0-9A-Fa-f]{2}), percent-decoded dot-segment ('.'/'..') and '//' path bans on HttpsUri/RelayUri/authority-bearing URIs, enforce strict RFC 3986 RelayUri + SSRF rules on Nostr NIP-19 TLV relay hints and RelayUri fields, forbid dot-segment traversal on sftp://, enforce public-host SSRF, no-'@', and no-'#' checks on unknown authority-bearing schemes and transport endpoint/address fields, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
   },
   "allowed_schemes": [
     {
@@ -46,7 +46,7 @@
       "status": "active",
       "authority_forbids_userinfo": true,
       "port_range": "1..65535 (no leading zero)",
-      "abnf": "https://<public-host>[:<port>][/<path-abempty>][?<query>]",
+      "abnf": "https://<public-host>[:<port>][/<path-abempty>[?<query>]]",
       "description": "TLS-authenticated HTTPS fetch (optionally pinned with tls_spki_sha256); cleartext http://, userinfo, '#' fragments (Step 8 WIRE_MEMBER on HttpsUri; Step 9b.2 WIRE_STRING on LocatorUri), localhost/*.localhost, internal DNS suffixes, and all listed non-global IP literals (including IPv4-mapped IPv6, documentation ranges, and RFC 9374 2001:30::/28) are forbidden on wire."
     },
     {
@@ -62,7 +62,7 @@
       "status": "active",
       "authority_forbids_userinfo": true,
       "abnf": "ipfs://<cidv1-multibase-b-z-f>[/<path>]",
-      "description": "IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>]; multibase 'b' canonical unpadded base32lower, 'z' base58btc, or 'f' lowercase base16 decoding to minimal uvarint version==1, multicodec, multihash_code, multihash_length>=1, and exact digest length; forbids CIDv0 'Qm...', empty CID, or authority userinfo)."
+      "description": "IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>]; multibase 'b' canonical unpadded RFC 4648 base32lower with zero trailing pad bits, 'z' base58btc, or 'f' lowercase base16 decoding to minimal <= 9-byte (<= 63-bit) unsigned-LEB128 uvarints version==1, multicodec, multihash_code, multihash_length>=1, and exact digest length; forbids CIDv0 'Qm...', empty CID, or authority userinfo)."
     },
     {
       "scheme": "magnet",
@@ -110,6 +110,10 @@
     "smb",
     "ssh",
     "filesystem",
-    "view-source"
+    "view-source",
+    "about",
+    "chrome-extension",
+    "moz-extension",
+    "redis"
   ]
 }

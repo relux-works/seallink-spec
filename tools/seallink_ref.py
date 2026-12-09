@@ -16,6 +16,7 @@ Implements normative primitives from SPEC-01, SPEC-02, SPEC-04, SPEC-05, SPEC-06
 from __future__ import annotations
 
 import base64
+import decimal
 import functools
 import hashlib
 import hmac
@@ -26,6 +27,7 @@ from pathlib import Path
 import re
 import struct
 from typing import Any
+import urllib.parse
 
 # ============================================================================
 # 1. Pure-Python RIPEMD-160 (OpenSSL 3 safe) & HASH160
@@ -931,6 +933,11 @@ def _ed_is_small_order(pt: tuple[int, int, int, int]) -> bool:
     return _ed_is_identity(p8)
 
 
+def _ed_is_prime_order(pt: tuple[int, int, int, int]) -> bool:
+    """Return True iff pt lies strictly in the prime-order Ed25519 subgroup (P != O and [L]P == O; D26-FIX-01 / H-S1-01)."""
+    return not _ed_is_identity(pt) and _ed_is_identity(_ed_mul(pt, _ED_L))
+
+
 def _ed_decode_point(b: bytes) -> tuple[int, int, int, int] | None:
     if len(b) != 32:
         return None
@@ -957,13 +964,52 @@ def ed25519_pubkey(seed32: bytes) -> str:
     return _ed_encode_point(_ed_mul(_ED_B, a)).hex()
 
 
-def is_valid_ed25519_pubkey(hex_pk: str) -> bool:
-    """Strict canonical non-small-order Ed25519 public key check (SPEC-01 §4.1)."""
-    if not isinstance(hex_pk, str) or not HEX64_RE.match(hex_pk):
-        return False
+@functools.lru_cache(maxsize=4096)
+def _is_valid_ed25519_pubkey_hex(hex_pk: str) -> bool:
     raw = bytes.fromhex(hex_pk)
     pt = _ed_decode_point(raw)
-    return pt is not None and not _ed_is_small_order(pt)
+    return pt is not None and _ed_is_prime_order(pt)
+
+
+def is_valid_ed25519_pubkey(hex_pk: str) -> bool:
+    """Strict canonical prime-order subgroup Ed25519 public key check (SPEC-01 §4.1: y < p, P != O, [L]P == O; D26-FIX-01)."""
+    if not isinstance(hex_pk, str) or not HEX64_RE.match(hex_pk):
+        return False
+    return _is_valid_ed25519_pubkey_hex(hex_pk)
+
+
+def has_distinct_canonical_device_pks(alg: str, pks: list[str]) -> bool:
+    """Return True iff DeviceThresholdPolicy.pks[] has pairwise-distinct canonical point identity (SPEC-01 §4.2, D26-FIX-01 / H-S1-01):
+    distinct Ed25519 255-bit y-coordinates (blocking +A/-A negation pairs) for ed25519/ssh-ed25519/fido2-eddsa,
+    and distinct compressed P-256 32-byte x-coordinates (blocking 02X/03X negation pairs) for p256/fido2-es256."""
+    seen: set[bytes] = set()
+    if alg in ("ed25519", "ssh-ed25519", "fido2-eddsa"):
+        for pk in pks:
+            if not isinstance(pk, str) or len(pk) != 64:
+                return False
+            try:
+                raw = bytes.fromhex(pk)
+            except ValueError:
+                return False
+            key_id = raw[:31] + bytes([raw[31] & 0x7F])
+            if key_id in seen:
+                return False
+            seen.add(key_id)
+        return True
+    if alg in ("p256", "fido2-es256"):
+        for pk in pks:
+            if not isinstance(pk, str) or len(pk) != 66:
+                return False
+            try:
+                raw = bytes.fromhex(pk)
+            except ValueError:
+                return False
+            key_id = raw[1:]
+            if key_id in seen:
+                return False
+            seen.add(key_id)
+        return True
+    return len(set(pks)) == len(pks)
 
 
 def ed25519_sign(msg: bytes, seed32: bytes) -> str:
@@ -995,7 +1041,7 @@ def ed25519_verify(msg: bytes, pubkey_hex: str, sig_hex: str) -> bool:
     sig_b = bytes.fromhex(sig_hex)
     a_pt = _ed_decode_point(pub_b)
     r_pt = _ed_decode_point(sig_b[:32])
-    if a_pt is None or r_pt is None or _ed_is_small_order(a_pt) or _ed_is_small_order(r_pt):
+    if a_pt is None or r_pt is None or not _ed_is_prime_order(a_pt) or not _ed_is_prime_order(r_pt):
         return False
     s = int.from_bytes(sig_b[32:], "little")
     if not _in_field(s, _ED_L):
@@ -1525,10 +1571,13 @@ def _expected_host_matches_origin(
     *,
     allow_http_localhost: bool = False,
 ) -> bool:
-    """Compare an expected_hosts entry against WebAuthn origin (scheme, host, effective_port) (D18-H01, D19-FIX-11)."""
+    """Compare an expected_hosts entry against WebAuthn origin (scheme, host, effective_port) (D18-H01, D19-FIX-11, D26-FIX-04 / H-S1-07)."""
     if entry.startswith("https://") or entry.startswith("http://"):
         parsed = _parse_webauthn_origin_tuple(entry, allow_http_localhost=allow_http_localhost)
         return parsed == (scheme, host, port)
+    # D26-FIX-04 (H-S1-07): Scheme-less expected_hosts entries match `https://` ONLY (dev HTTP requires explicit `http://localhost[:port]`).
+    if scheme != "https":
+        return False
     if ":" in entry:
         parts = entry.split(":")
         if len(parts) != 2:
@@ -1541,7 +1590,7 @@ def _expected_host_matches_origin(
             return False
     else:
         eh_host = entry
-        eh_port = 443 if scheme == "https" else 80
+        eh_port = 443
     return is_valid_rp_id(eh_host) and eh_host == host and eh_port == port
 
 
@@ -1630,13 +1679,22 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
         if not math.isfinite(v):
             raise ValueError("non-finite float in clientDataJSON")
         # D24-FIX-13 (H1-09): reject float underflow of non-zero tokens (e.g. 1e-9999 -> Go ErrRange)
-        # AND integral floats outside I-JSON safe integer bounds [-(2^53 - 1), 2^53 - 1] (e.g. 9007199254740992.0, 1e20)
         if v == 0.0:
             mant = s.split("e", 1)[0].split("E", 1)[0]
             if any(ch in "123456789" for ch in mant):
                 raise ValueError("underflowed float in clientDataJSON")
-        if v.is_integer() and not (-MAX_UINT53 <= v <= MAX_UINT53):
-            raise ValueError("integral float out of I-JSON safe range in clientDataJSON")
+            return v
+        # D26-FIX-02 (H-S1-09): Enforce exact decimal |d| <= 2^53 - 1 strictly BEFORE trusting float64 rounding!
+        # Rejects both integral and non-integral floats outside [-(2^53 - 1), 2^53 - 1] (e.g. 9007199254740991.5,
+        # 9007199254740991.4999999999999999, 9007199254740992.0, 1e20) deterministically across parsers.
+        if abs(v) > MAX_UINT53 + 2:
+            raise ValueError("float out of I-JSON safe range in clientDataJSON")
+        if abs(v) >= MAX_UINT53 - 2:
+            with decimal.localcontext() as ctx:
+                ctx.prec = max(64, len(s) + 16)
+                d_val = decimal.Decimal(s)
+                if d_val.copy_abs() > MAX_UINT53:
+                    raise ValueError("float out of I-JSON safe range in clientDataJSON")
         return v
 
     def _finite_int(s: str) -> int:
@@ -1926,6 +1984,8 @@ def verify_signature_set(
     for pk in pks:
         if not isinstance(pk, str) or not pk_ok_fn(pk):
             return False, "WIRE_KEY"
+    if not has_distinct_canonical_device_pks(alg, pks):
+        return False, "WIRE_SIGNATURE"
     if expected_policy is not None:
         exp_alg = expected_policy.get("alg", "bip340")
         if (
@@ -3298,7 +3358,7 @@ def match_predicate(pred: dict[str, Any], arg: Any) -> bool:
     if op == "suffix":
         return isinstance(arg, str) and arg.endswith(val)
     if op == "range":
-        if isinstance(arg, int) and not isinstance(arg, bool):
+        if isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= MAX_UINT53:
             v = arg
         elif isinstance(arg, str) and UINT64_STR_RE.match(arg):
             v = int(arg)
@@ -5228,6 +5288,35 @@ _BECH32_GEN = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
 
 
 _AUTHORITY_URI_RE = re.compile(r"^(?:https|wss)://[A-Za-z0-9._~:\[\]-]+(?:/[A-Za-z0-9._~:/?\[\]@!$&'()*+,;=%-]*)?$")
+_HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
+_LOCATOR_BARE_IP_LIKE_RE = re.compile(
+    r"^(?:[0-9]+|0[xX][0-9a-fA-F]+|(?:[0-9]+|0[xX][0-9a-fA-F]+)(?:\.(?:[0-9]+|0[xX][0-9a-fA-F]+)){1,3})$"
+)
+_LOCATOR_EXTRA_NONPUBLIC_HOSTS = frozenset({"metadata", "metadata.google.internal"})
+
+
+def _has_valid_percent_encoding(s: str) -> bool:
+    """Return True iff every '%' in s is followed by two ASCII hex digits (%[0-9A-Fa-f]{2}; D26-FIX-03 / H-S1-10)."""
+    idx = s.find("%")
+    while idx != -1:
+        if idx + 2 >= len(s) or s[idx + 1] not in _HEX_DIGITS or s[idx + 2] not in _HEX_DIGITS:
+            return False
+        idx = s.find("%", idx + 3)
+    return True
+
+
+def _is_safe_authority_path(path_part: str) -> bool:
+    """Reject malformed %XX, empty interior segments ('//'), and literal or percent-decoded dot-segments ('.', '..') (D26-FIX-03 / F-08 / H-S1-02)."""
+    if not _has_valid_percent_encoding(path_part):
+        return False
+    if "//" in ("/" + path_part):
+        return False
+    if not path_part:
+        return True
+    for seg in path_part.split("/"):
+        if urllib.parse.unquote(seg) in (".", ".."):
+            return False
+    return True
 
 
 def _load_locator_schemes_registry() -> tuple[
@@ -5393,13 +5482,18 @@ def _validate_authority_uri(uri: str, prefix: str) -> bool:
         or not uri.startswith(prefix)
         or len(uri) > 512
         or not _AUTHORITY_URI_RE.fullmatch(uri)
+        or not _has_valid_percent_encoding(uri)
     ):
         return False
     after = uri[len(prefix) :]
-    # D19-FIX-12 / D20-DEC-9 / D24-FIX-13 (NEW-S1-06): strict RFC 3986 HttpsUri/RelayUri syntax & public host
-    auth = after.partition("/")[0]
+    # D19-FIX-12 / D20-DEC-9 / D24-FIX-13 (NEW-S1-06) / D26-FIX-03 (F-08, H-S1-10): strict RFC 3986 HttpsUri/RelayUri syntax, public host, %XX, & path traversal ban
+    auth, slash, rest = after.partition("/")
     host, _port = split_authority_host_port(auth)
-    return host is not None and is_public_locator_host(host)
+    if host is None or not is_public_locator_host(host):
+        return False
+    if slash and not _is_safe_authority_path(rest.partition("?")[0]):
+        return False
+    return True
 
 
 def validate_https_uri(uri: str) -> bool:
@@ -5521,7 +5615,7 @@ def _validate_ipfs_cidv1(cid: str) -> bool:
     if mh_code is None:
         return False
     mh_len, pos = _decode_uvarint_minimal(raw, pos)
-    if mh_len is None:
+    if mh_len is None or mh_len < 1:
         return False
     return len(raw) - pos == mh_len
 
@@ -5612,7 +5706,60 @@ def validate_locator_uri(uri: str) -> bool:
         if not m_n:
             return False
         return _validate_nostr_nip19(m_n.group(1), m_n.group(2))
-    # Unrecognized non-forbidden future scheme: wire-valid (NEVER auto-fetched by older verifiers)
+    # Unrecognized non-forbidden future scheme: forbid '#', '\', '@', and invalid '%XX';
+    # for authority-bearing <scheme>:// apply SSRF + path-traversal hygiene while preserving
+    # single-label content-ID authorities such as ar://txid-example-future-scheme (D26-FIX-03 / H-S1-10).
+    if not rest or any(ch in rest for ch in "#\\@") or not _has_valid_percent_encoding(rest):
+        return False
+    if rest.startswith("//"):
+        after_u = rest[2:]
+        if not after_u:
+            return False
+        auth_u, slash_u, tail_u = after_u.partition("/")
+        if "?" in auth_u:
+            return False
+        host_u, port_u = split_authority_host_port(auth_u)
+        if host_u is None:
+            return False
+        h_low = host_u.lower()
+        if (
+            host_u.startswith("[")
+            or ":" in host_u
+            or port_u is not None
+            or "." in host_u
+            or host_u.endswith(".")
+            or h_low in LOCATOR_NONPUBLIC_DNS_NAMES
+            or h_low in _LOCATOR_EXTRA_NONPUBLIC_HOSTS
+            or h_low.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES)
+            or _LOCATOR_BARE_IP_LIKE_RE.fullmatch(host_u)
+        ):
+            if not is_public_locator_host(host_u):
+                return False
+        if slash_u and not _is_safe_authority_path(tail_u.partition("?")[0]):
+            return False
+        return True
+    # Non-authority unknown scheme: reject bare/compressed/uncompressed IPv6 literals, zone-IDs,
+    # and private host:port authorities (e.g. fe80::1, fc00::1, fe80:0:0:0:0:0:0:a/admin, localhost:80/admin) (D26-FIX-03 / H-S1-10)
+    cand_u = uri.split("/", 1)[0].split("?", 1)[0]
+    if "::" in cand_u:
+        return False
+    cand_no_zone = cand_u.split("%", 1)[0]
+    try:
+        ipaddress.ip_address(cand_no_zone)
+        return False
+    except ValueError:
+        pass
+    if (
+        ":" in cand_u
+        and cand_u.rsplit(":", 1)[1].isascii()
+        and cand_u.rsplit(":", 1)[1].isdigit()
+        and (
+            scheme in LOCATOR_NONPUBLIC_DNS_NAMES
+            or scheme in _LOCATOR_EXTRA_NONPUBLIC_HOSTS
+            or scheme.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES)
+        )
+    ):
+        return False
     return True
 
 
@@ -6534,7 +6681,8 @@ def _self_test_impl() -> None:
     assert validate_predicate({"range": ["0", str(MAX_UINT64)]}) and validate_predicate({"range": ["5", "5"]})
     assert not validate_predicate({"range": ["0", str(MAX_UINT64 + 1)]}) and not validate_predicate({"range": ["6", "5"]})
     assert not match_predicate({"bogus": "x"}, "x")
-    assert match_predicate({"range": ["0", str(MAX_UINT64)]}, 0) and match_predicate({"range": ["0", str(MAX_UINT64)]}, MAX_UINT64)
+    assert match_predicate({"range": ["0", str(MAX_UINT64)]}, 0) and match_predicate({"range": ["0", str(MAX_UINT64)]}, MAX_UINT53) and match_predicate({"range": ["0", str(MAX_UINT64)]}, str(MAX_UINT64))
+    assert not match_predicate({"range": ["0", str(MAX_UINT64)]}, MAX_UINT53 + 1) and not match_predicate({"range": ["0", str(MAX_UINT64)]}, MAX_UINT64)
     assert not match_predicate({"range": ["0", "5"]}, -1) and not match_predicate({"range": ["0", str(MAX_UINT64)]}, MAX_UINT64 + 1)
     assert not match_predicate({"range": ["0", "5"]}, True) and not match_predicate({"hash_eq": _h_hello}, 123)
     assert not narrows_predicate({"bogus": "x"}, {"eq": "x"})
@@ -7458,8 +7606,11 @@ def _self_test_impl() -> None:
     assert _fido2_origin_matches_rp_id("http://localhost:8080", "localhost", expected_hosts=("http://localhost:8080",)) is False
     assert _fido2_origin_matches_rp_id("http://localhost:8080", "localhost", expected_hosts=("http://localhost:8080",), allow_http_localhost=True) is True
     assert _fido2_origin_matches_rp_id("https://localhost:8080", "localhost", expected_hosts=("http://localhost:8080",), allow_http_localhost=True) is False
-    assert _fido2_origin_matches_rp_id("http://localhost:80", "localhost", expected_hosts=("localhost",), allow_http_localhost=True) is True
+    assert _fido2_origin_matches_rp_id("http://localhost:80", "localhost", expected_hosts=("localhost",), allow_http_localhost=True) is False
+    assert _fido2_origin_matches_rp_id("http://localhost:80", "localhost", expected_hosts=("http://localhost",), allow_http_localhost=True) is True
     assert _fido2_origin_matches_rp_id("http://localhost:8080", "localhost", expected_hosts=("localhost",), allow_http_localhost=True) is False
+    assert _fido2_origin_matches_rp_id("http://localhost:8443", "localhost", expected_hosts=("localhost:8443",), allow_http_localhost=True) is False
+    assert _fido2_origin_matches_rp_id("https://localhost:8443", "localhost", expected_hosts=("localhost:8443",), allow_http_localhost=True) is True
     # R181 H-12A: allowed_origins MUST reject http:// and https:// web origins AND reject invalid rp_id FIRST!
     assert _fido2_origin_matches_rp_id("https://app.example.org:443", "other.org", allowed_origins=("https://app.example.org:443", "https://app.example.org")) is False
     assert _fido2_origin_matches_rp_id("http://app.example.org", "other.org", allowed_origins=("http://app.example.org",)) is False
@@ -8488,6 +8639,11 @@ def _self_test_impl() -> None:
     assert validate_locator_uri("sftp://example.org/p\\x") is False
     assert validate_locator_uri("sftp://example.org/") is False
     assert validate_locator_uri("sftp://example.org") is False
+    # D26-FIX-03 (H-S1-10): Reject bare/uncompressed IPv6 literals & non-public host:port in unknown LocatorUri schemes
+    for _bad_loc26 in ("fe80::1", "fc00::1", "fe80:0:0:0:0:0:0:a/admin", "fe80:0:0:0:0:0:0:a%25eth0/x", "localhost:80/admin", "meta.internal:80/v1"):
+        assert validate_locator_uri(_bad_loc26) is False, _bad_loc26
+    assert validate_locator_uri("urn:isbn:0451450523") is True
+    assert validate_locator_uri("ar://txid-example-future-scheme") is True
 
     # (9h) D25-FIX-08 / D25-FIX-13 / D25-FIX-16: Exact 100% mutation closure for R8.5 per-cap narrowing & CIDv1 parser
     _q_dup_a = {"kind": "seallink/count", "max": "5", "resource": "r1", "unit": "calls", "window": "term"}

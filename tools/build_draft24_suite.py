@@ -2052,9 +2052,9 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
         first_height=748000, update_height=749000, firstupdate_self_funded=True,
     )
     add(
-        "d24-fix13-f10-nostr-other-shares-role-key-admit",
+        "d24-fix13-f10-nostr-other-shares-role-key-refuse",
         ["SL-IDEN-003"], "name_resolve",
         {"chain": ch_f10_ok, "expected_owner_policy": pol_10_o, "expected_registration": reg_10_ok, "name": nm_10_ok},
-        "ADMIT", None,
-        "D24-FIX-13 (F-10 / CAA-1 Trap #7 / SPEC-03:43): SL-IDEN-003 key disjointness applies strictly to nostr.names._ (valid on-curve nostr.names.<other> sharing role key MUST admit).",
+        "REFUSE", "NAME_VALUE_INVALID",
+        "D26-FIX-04 (H-S1-05, superseding D24-FIX-13): SL-IDEN-003 key disjointness applies to ALL nostr.names.* and nostr.relays keys (nostr.names.<other> sharing role key MUST refuse NAME_VALUE_INVALID).",
     )

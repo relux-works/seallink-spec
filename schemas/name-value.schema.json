@@ -63,6 +63,7 @@
             },
             "relays": {
               "type": "object",
+              "propertyNames": { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" },
               "additionalProperties": {
                 "type": "array",
                 "maxItems": 16,

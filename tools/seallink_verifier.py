@@ -26,6 +26,7 @@ import contextlib
 import copy
 import hmac
 import ipaddress
+import itertools
 import json
 import os
 import re
@@ -349,50 +350,61 @@ _TRANSPORT_URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]{1,15}:")
 _TRANSPORT_RFC3986_RE = re.compile(r"^[A-Za-z0-9._~:/?\[\]@!$&'()*+,;=%-]+$")
 _TRANSPORT_EMAIL_LOCAL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}$")
 _TRANSPORT_PRINTABLE_NO_BS_HASH_RE = re.compile(r"^[\x21-\x22\x24-\x5B\x5D-\x7E]+$")
+_AGE_RECIPIENT_RE = re.compile(r"^age1[a-z0-9]{1,256}$")
+_TRANSPORT_DEFAULT_PORTS: dict[str, int] = {
+    "https": 443,
+    "wss": 443,
+    "ssh": 22,
+    "sftp": 22,
+    "blossom": 443,
+}
 
 
 def _validate_transport_endpoint(transport: str, addr: str) -> bool:
-    """Enforce strict RFC 3986 / WHATWG SSRF & dangerous-scheme policy on TransportBindingSubject.endpoint & Card.transports[].address (SPEC-01 §7 Step 9b.2, D24-FIX-13 F-09, D25-FIX-13 H03)."""
+    """Enforce strict RFC 3986 / WHATWG SSRF & dangerous-scheme policy on TransportBindingSubject.endpoint & Card.transports[].address (SPEC-01 §7 Step 9b.2, D24-FIX-13 F-09, D25-FIX-13 H03, D26-FIX-03 F-08/H-S1-02)."""
     if not isinstance(transport, str) or not isinstance(addr, str) or not addr or len(addr) > 512:
         return False
     # Universal printable-ASCII / no whitespace / no control / no backslash / no fragment guard (FIRST!)
     if not _TRANSPORT_PRINTABLE_NO_BS_HASH_RE.fullmatch(addr):
         return False
-    if transport in ("https", "https-tls-spki"):
+    tr_l = transport.lower()
+    if tr_l in ("https", "https-tls-spki"):
         if "://" not in addr:
             return False
         sc_h, after_h = addr.split("://", 1)
         return sc_h.lower() == "https" and sl.validate_https_uri("https://" + after_h)
-    if transport == "nostr":
+    if tr_l == "nostr":
         if addr.lower().startswith("nostr:"):
             return sl.validate_locator_uri("nostr:" + addr[6:])
         if "://" in addr:
             sc_n, after_n = addr.split("://", 1)
             return sc_n.lower() == "wss" and sl.validate_relay_uri("wss://" + after_n)
         return False
+    if tr_l == "age":
+        return bool(_AGE_RECIPIENT_RE.fullmatch(addr))
     if "://" in addr:
         scheme, after = addr.split("://", 1)
         sc_l = scheme.lower()
         if not sl._LOCATOR_SCHEME_RE.match(sc_l):
             return False
         if sc_l == "ssh":
-            if transport != "ssh":
+            if tr_l != "ssh":
                 return False
-            if "@" in after or "?" in after or not _TRANSPORT_RFC3986_RE.fullmatch(after):
+            if "@" in after or "?" in after or not _TRANSPORT_RFC3986_RE.fullmatch(after) or not sl._has_valid_percent_encoding(after):
                 return False
             auth, slash, path_rest = after.partition("/")
-            if slash and any(seg in (".", "..") for seg in path_rest.split("/")):
+            if slash and not sl._is_safe_authority_path(path_rest):
                 return False
             host, _port = sl.split_authority_host_port(auth)
             return host is not None and sl.is_public_locator_host(host)
         if sc_l in ("https", "wss", "blossom", "sftp", "ipfs", "seallink") or sc_l in sl.LOCATOR_FORBIDDEN_SCHEMES:
             return sl.validate_locator_uri(sc_l + "://" + after)
-        # Other non-forbidden authority-bearing schemes (e.g. mls://, xmpp://): strict RFC 3986, no userinfo/traversal, public host
-        if "@" in after or not _TRANSPORT_RFC3986_RE.fullmatch(after):
+        # Other non-forbidden authority-bearing schemes (e.g. mls://, xmpp://): strict RFC 3986, valid %XX, no userinfo/traversal/empty-segments, public host
+        if "@" in after or not _TRANSPORT_RFC3986_RE.fullmatch(after) or not sl._has_valid_percent_encoding(after):
             return False
         auth, slash, path_rest = after.partition("/")
         path_only = path_rest.partition("?")[0]
-        if slash and any(seg in (".", "..") for seg in path_only.split("/")):
+        if slash and not sl._is_safe_authority_path(path_only):
             return False
         host, _port = sl.split_authority_host_port(auth)
         return host is not None and sl.is_public_locator_host(host)
@@ -403,41 +415,130 @@ def _validate_transport_endpoint(transport: str, addr: str) -> bool:
             return False
         if sc_l in ("magnet", "nostr"):
             return sl.validate_locator_uri(sc_l + ":" + rest)
-        # Bare [ipv6]:port or host:port (numeric port suffix) -> strict public-host + port check
-        if addr.startswith("[") or (rest.isascii() and rest.isdigit()):
-            host, port = sl.split_authority_host_port(addr)
-            return host is not None and port is not None and sl.is_public_locator_host(host)
-        # Opaque non-forbidden transport URI (e.g. signal:alice.42): forbid userinfo '@' and non-RFC3986 delimiters
-        if "@" in addr or not _TRANSPORT_URI_SCHEME_RE.match(addr) or not _TRANSPORT_RFC3986_RE.fullmatch(addr):
+        # D26-FIX-03 (F-08 / H-S1-02): Compute authority candidate before '/' or '?' FIRST so IPv6 zone-IDs ('%'/'%25'),
+        # bare/compressed/uncompressed IPv6 literals (incl. fe80:0:0:0:0:0:0:a/admin), and <host>:<port>[/path]
+        # authorities failing is_public_locator_host are rejected strictly BEFORE opaque <scheme>:<opaque> fallback!
+        auth_cand = addr.split("/", 1)[0].split("?", 1)[0]
+        if "%" in auth_cand:
+            return False
+        if "::" in auth_cand and not auth_cand.startswith("["):
+            return False
+        try:
+            ipaddress.ip_address(auth_cand)
+            return False
+        except ValueError:
+            pass
+        slash_idx = addr.find("/")
+        has_numeric_port = (
+            ":" in auth_cand
+            and auth_cand.rsplit(":", 1)[1].isascii()
+            and auth_cand.rsplit(":", 1)[1].isdigit()
+        )
+        if addr.startswith("[") or has_numeric_port:
+            host, port = sl.split_authority_host_port(auth_cand)
+            if host is None or port is None or not sl.is_public_locator_host(host):
+                return False
+            if slash_idx != -1:
+                tail_c = addr[slash_idx + 1 :]
+                if not _TRANSPORT_RFC3986_RE.fullmatch(tail_c) or not sl._has_valid_percent_encoding(tail_c):
+                    return False
+                if not sl._is_safe_authority_path(tail_c.partition("?")[0]):
+                    return False
+            elif "?" in addr:
+                return False
+            return True
+        # Opaque non-forbidden transport URI (e.g. signal:alice.42): forbid userinfo '@', invalid '%XX', and non-RFC3986 delimiters
+        if "@" in addr or not _TRANSPORT_URI_SCHEME_RE.match(addr) or not _TRANSPORT_RFC3986_RE.fullmatch(addr) or not sl._has_valid_percent_encoding(addr):
             return False
         return True
-    # Non-URI address without ':' (e.g. email/openpgp addr-spec 'alice@example.org', age recipient 'age1...')
+    # Non-URI address without ':' (e.g. email/openpgp addr-spec 'alice@example.org', or bare public DNS FQDN[/path])
     if "@" in addr:
-        if transport not in ("email", "openpgp", "xmpp"):
+        if tr_l not in ("email", "openpgp", "xmpp"):
             return False
         parts = addr.split("@")
         if len(parts) != 2:
             return False
         local_p, dom_p = parts
         return bool(_TRANSPORT_EMAIL_LOCAL_RE.fullmatch(local_p)) and sl.is_public_locator_host(dom_p)
-    low = addr.lower()
+    # D26-FIX-03 (F-08 / H-S1-02): Strip /path and trailing '.' and require a valid multi-label public DNS FQDN
+    # (blocking 169.254.169.254/latest/meta-data, 127.0.0.1/admin, localhost., foo.internal., localhost/admin, single-label metadata)
+    if not _TRANSPORT_RFC3986_RE.fullmatch(addr) or not sl._has_valid_percent_encoding(addr):
+        return False
+    host_raw, slash_5, path_5 = addr.partition("/")
+    if "?" in host_raw:
+        return False
+    host_stripped = host_raw.rstrip(".")
     if (
-        low in sl.LOCATOR_NONPUBLIC_DNS_NAMES
-        or low.endswith(sl.LOCATOR_NONPUBLIC_DNS_SUFFIXES)
-        or _TRANSPORT_BARE_IP_LIKE_RE.fullmatch(addr)
+        not host_raw
+        or host_raw != host_stripped
+        or "." not in host_stripped
+        or not sl.is_valid_rp_id(host_stripped)
+        or not sl.is_public_locator_host(host_stripped)
     ):
-        return sl.is_public_locator_host(addr)
-    return bool(_TRANSPORT_RFC3986_RE.fullmatch(addr))
+        return False
+    if slash_5 and not sl._is_safe_authority_path(path_5.partition("?")[0]):
+        return False
+    return True
+
+
+def _canonicalize_endpoint_host(host: str) -> str:
+    """RFC 3986 / RFC 5952 canonical host string (lowercase DNS or canonical compressed bracketed IPv6)."""
+    if host.startswith("[") and host.endswith("]"):
+        try:
+            return "[" + str(ipaddress.IPv6Address(host[1:-1])) + "]"
+        except ValueError:
+            return host.lower()
+    return host.lower()
+
+
+def _canonicalize_transport_endpoint(endpoint: str) -> str:
+    """RFC 3986 / RFC 5952 canonicalization of TransportBindingSubject.endpoint for anti-rollback scope_key (SPEC-03 §3.1, D26-FIX-03 / H-S1-08)."""
+    if not isinstance(endpoint, str):
+        return ""
+    if "://" in endpoint:
+        scheme, after = endpoint.split("://", 1)
+        sc_l = scheme.lower()
+        auth, slash, rest = after.partition("/")
+        host, port = sl.split_authority_host_port(auth)
+        if host is None:
+            return endpoint
+        c_host = _canonicalize_endpoint_host(host)
+        def_port = _TRANSPORT_DEFAULT_PORTS.get(sc_l)
+        c_auth = c_host if (port is None or (def_port is not None and port == def_port)) else f"{c_host}:{port}"
+        c_rest = "" if (not slash or rest == "") else ("/" + rest)
+        return f"{sc_l}://{c_auth}{c_rest}"
+    if ":" in endpoint:
+        auth_cand, slash, rest = endpoint.partition("/")
+        has_num_port = (
+            ":" in auth_cand
+            and auth_cand.rsplit(":", 1)[1].isascii()
+            and auth_cand.rsplit(":", 1)[1].isdigit()
+        )
+        if endpoint.startswith("[") or has_num_port:
+            host, port = sl.split_authority_host_port(auth_cand)
+            if host is not None and port is not None:
+                c_host = _canonicalize_endpoint_host(host)
+                c_rest = "" if (not slash or rest == "") else ("/" + rest)
+                return f"{c_host}:{port}{c_rest}"
+        sc_o, rest_o = endpoint.split(":", 1)
+        return f"{sc_o.lower()}:{rest_o}"
+    if "@" in endpoint:
+        local_p, dom_p = endpoint.split("@", 1)
+        return f"{local_p}@{_canonicalize_endpoint_host(dom_p)}"
+    host_p, slash_5, rest_5 = endpoint.partition("/")
+    c_rest_5 = "" if (not slash_5 or rest_5 == "") else ("/" + rest_5)
+    return f"{_canonicalize_endpoint_host(host_p)}{c_rest_5}"
 
 
 def _statement_subject_scope_key(sp: dict[str, Any]) -> str:
-    """Per-statement_kind canonical immutable subject scope key for anti-rollback seq tracking (SPEC-03 §3.1, D17-H08, D18-M05)."""
+    """Per-statement_kind canonical immutable subject scope key for anti-rollback seq tracking (SPEC-03 §3.1, D17-H08, D18-M05, D26-FIX-03 / H-S1-08)."""
     skind = sp["statement_kind"]
     subj = sp["subject"]
     if skind == "transport-binding":
-        scope_obj: Any = {"transport": subj["transport"]}
+        tr_v = subj["transport"].lower() if isinstance(subj.get("transport"), str) else subj.get("transport")
+        scope_obj: Any = {"transport": tr_v}
         if "endpoint" in subj:
-            scope_obj["endpoint"] = subj["endpoint"]
+            scope_obj["endpoint"] = _canonicalize_transport_endpoint(subj["endpoint"])
     elif skind == "identity-link":
         peer = subj["peer"]
         scope_obj = {
@@ -627,7 +728,14 @@ def _collect_curve_key_errors(
         m_val = obj.get("m")
         bad_key = fn is None or not isinstance(pks, list) or any(not isinstance(pk, str) or not fn(pk) for pk in pks)
         if not bad_key:
-            if not isinstance(m_val, int) or isinstance(m_val, bool) or m_val < 1 or m_val > len(pks) or pks != sorted(pks):
+            if (
+                not isinstance(m_val, int)
+                or isinstance(m_val, bool)
+                or m_val < 1
+                or m_val > len(pks)
+                or pks != sorted(set(pks))
+                or not sl.has_distinct_canonical_device_pks(alg_p, pks)
+            ):
                 bad_sig = True
         return bad_key, bad_sig, False
 
@@ -1073,7 +1181,16 @@ class FencedJournal:
             ):
                 raise ValueError("WIRE_MEMBER")
         elif kind == "statement-head":
-            if body["signer_class"] not in ("role", "device"):
+            if body["signer_class"] not in ("role", "device") or body["statement_kind"] not in (
+                "config-section",
+                "transport-binding",
+                "identity-link",
+                "profile-section",
+                "root-rotate",
+                "root-cancel",
+                "migration-accept",
+                "migration-fence",
+            ):
                 raise ValueError("WIRE_MEMBER")
         elif kind == "session-state":
             if body["op"] not in ("open", "extend", "close"):
@@ -2122,7 +2239,8 @@ class Tier1Verifier:
         allowed_fido2_origins: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
         expected_rp_id: str | None = None,
         extra_binding_profiles: dict[str, LedgerBindingProfile] | None = None,
-        allow_http_localhost: bool = False,
+        allow_localhost_fido2: bool = False,
+        allow_http_localhost: bool | None = None,
     ) -> None:
         self.pinned_network = pinned_network
         self.pinned_genesis = pinned_genesis
@@ -2186,7 +2304,15 @@ class Tier1Verifier:
         else:
             self.allowed_fido2_origins = frozenset()
         self.expected_rp_id: str | None = expected_rp_id
-        self.allow_http_localhost: bool = bool(allow_http_localhost)
+        # D26-FIX-04 (C2-04b): Canonical name `allow_localhost_fido2` (SPEC-01:93), keeping `allow_http_localhost` as backward-compat alias
+        if allow_http_localhost is not None:
+            if allow_localhost_fido2 and not allow_http_localhost:
+                raise ValueError("conflicting allow_localhost_fido2 and allow_http_localhost flags")
+            eff_allow_loc = bool(allow_localhost_fido2 or allow_http_localhost)
+        else:
+            eff_allow_loc = bool(allow_localhost_fido2)
+        self.allow_localhost_fido2: bool = eff_allow_loc
+        self.allow_http_localhost: bool = eff_allow_loc
         self.require_observation_bracket = require_observation_bracket
         self.lag_limit = int(lag_limit)
         self.future_bound_s = int(future_bound_s)
@@ -2302,6 +2428,22 @@ class Tier1Verifier:
         if obj_type is None:
             if not allow_untyped:
                 return False, "WIRE_TYPE"
+            # D26-FIX-02 / D26-FORK-6(2) (CL-1 / H-S1-04): Standalone untyped ClauseObject validation
+            # (<= 65536 bytes, closed ClauseObject schema, Step 9b.1/9b.5, bypassing envelope Step 6/7).
+            if len(raw) > 65536:
+                return False, "WIRE_SIZE"
+            if schema_validator_fn is not None:
+                err = schema_validator_fn("schemas/contract.schema.json#/$defs/ClauseObject", obj)
+                if err is not None:
+                    return False, err
+            elif self.enforce_schemas:
+                err = validate_against_schema(
+                    "schemas/contract.schema.json#/$defs/ClauseObject",
+                    obj,
+                    require_jsonschema=self.require_jsonschema,
+                )
+                if err is not None:
+                    return False, err
         else:
             if not isinstance(obj_type, str) or obj_type not in reg:
                 return False, "WIRE_TYPE"
@@ -2309,7 +2451,7 @@ class Tier1Verifier:
             type_max = reg[obj_type]["max_bytes"]
             if len(raw) > type_max:
                 return False, "WIRE_SIZE"
-            # Step 7b: Uniform disabled optional module rejection across ALL wire & domain entrypoints (D24-FIX-11 F-07: incl. journal/cert subtypes!)
+            # Step 7b: Uniform disabled optional module rejection across ALL wire & domain entrypoints (D24-FIX-11 F-07, D26-FIX-02 H-S1-11)
             req_mod = self._TYPE_REQUIRED_MODULE.get(obj_type)
             if req_mod is None and "payload" in obj and isinstance(obj["payload"], dict):
                 p_mod = obj["payload"]
@@ -2319,12 +2461,32 @@ class Tier1Verifier:
                     req_mod = "service-migration"
                 elif obj_type == "seallink-assent/1" and p_mod.get("target_type") == "seallink-migration/1":
                     req_mod = "service-migration"
+                elif obj_type == "seallink-receipt/1":
+                    r_settles = p_mod.get("settlements")
+                    if isinstance(r_settles, list) and any(isinstance(s, dict) and s.get("account") == "session" for s in r_settles):
+                        req_mod = "bearer-sessions"
             elif obj_type == "seallink-journal-entry/1":
                 j_kind_m = obj.get("kind")
                 j_body_m = obj.get("body") if isinstance(obj.get("body"), dict) else {}
-                if j_kind_m in ("session-state", "session-use") or (j_kind_m == "nonce" and j_body_m.get("scope") == "session-open"):
+                if (
+                    j_kind_m in ("session-state", "session-use")
+                    or (j_kind_m == "nonce" and j_body_m.get("scope") == "session-open")
+                    or (
+                        j_kind_m == "reservation"
+                        and isinstance(j_body_m.get("reservations"), list)
+                        and any(isinstance(r, dict) and r.get("account") == "session" for r in j_body_m["reservations"])
+                    )
+                    or (
+                        j_kind_m == "settlement"
+                        and isinstance(j_body_m.get("settlements"), list)
+                        and any(isinstance(s, dict) and s.get("account") == "session" for s in j_body_m["settlements"])
+                    )
+                ):
                     req_mod = "bearer-sessions"
-                elif j_kind_m == "migration-applied":
+                elif j_kind_m == "migration-applied" or (
+                    j_kind_m == "statement-head"
+                    and j_body_m.get("statement_kind") in ("migration-accept", "migration-fence")
+                ):
                     req_mod = "service-migration"
             elif obj_type == "seallink-cert-entry/1":
                 if obj.get("statement_kind") in ("migration-accept", "migration-fence"):
@@ -2507,6 +2669,15 @@ class Tier1Verifier:
             ok_gi, code_gi = sl.check_guardian_policy_integers(payload)
             if not ok_gi:
                 return code_gi
+        elif t is None and isinstance(payload.get("machine_terms"), dict):
+            # Standalone untyped ClauseObject Step 9b.1 window ordering (D26-FIX-02 / D26-FORK-6(2))
+            mt_c = payload["machine_terms"]
+            if (
+                "not_before_height" in mt_c
+                and "not_after_height" in mt_c
+                and mt_c["not_before_height"] >= mt_c["not_after_height"]
+            ):
+                return "WIRE_INTEGER"
 
         # 2. WIRE_STRING pass (LocatorUri, HttpsUri, and RelayUri against SSOT registry/locator-schemes.json, D18-H07)
         if t == "seallink-card/1":
@@ -2603,6 +2774,31 @@ class Tier1Verifier:
                 q_keys = [(q["kind"], q["resource"], q["unit"], q["window"]) for q in quotas if isinstance(q, dict) and all(f in q for f in ("kind", "resource", "unit", "window"))]
                 if len(q_keys) != len(set(q_keys)):
                     return "WIRE_CONSTRAINT"
+        elif t is None and isinstance(payload.get("machine_terms"), dict):
+            # Standalone untyped ClauseObject Step 9b.5 capability validation (D26-FIX-02 / D26-FORK-6(2))
+            for cap in payload["machine_terms"].get("capabilities", []):
+                if not isinstance(cap, dict):
+                    continue
+                where = cap.get("where", {})
+                act_prof = ACTION_PROFILES.get(cap.get("action", ""))
+                allowed_where = act_prof.get("allowed_where_predicates") if act_prof else None
+                if isinstance(where, dict):
+                    for arg_k, pred in where.items():
+                        if not isinstance(pred, dict) or not sl.validate_predicate(pred):
+                            return "WIRE_CONSTRAINT"
+                        if allowed_where is not None:
+                            op_k = next(iter(pred.keys()))
+                            if arg_k not in allowed_where or op_k not in allowed_where[arg_k]:
+                                return "WIRE_CONSTRAINT"
+                quotas = cap.get("quotas", [])
+                if isinstance(quotas, list):
+                    q_keys = [
+                        (q["kind"], q["resource"], q["unit"], q["window"])
+                        for q in quotas
+                        if isinstance(q, dict) and all(f in q for f in ("kind", "resource", "unit", "window"))
+                    ]
+                    if len(q_keys) != len(set(q_keys)):
+                        return "WIRE_CONSTRAINT"
         if bad_script:
             return "CHAIN_SCRIPT_UNSUPPORTED"
         if t == "seallink-tier2-name-history/1":
@@ -3357,9 +3553,65 @@ class Tier1Verifier:
         }
 
     @classmethod
+    def _dormant_pin_collides(
+        cls,
+        dormant_hashes: set[str],
+        key_sets: list[set[str]],
+        owner_policy: dict[str, Any] | None = None,
+    ) -> bool:
+        """Return True iff any dormant {"p": H} pin matches a singleton key, full/subset key-set threshold (1..len),
+        or nested BranchKeySpec m-of-n sub-clause threshold (SL-IDEN-003, D26-FIX-04 / H-S1-05 / F-18)."""
+        if not dormant_hashes:
+            return False
+
+        def _check_group(xs_sorted: list[str]) -> bool:
+            n = len(xs_sorted)
+            if n == 0:
+                return False
+            for k in xs_sorted:
+                if sl.sha256(sl.jcs_encode({"m": 1, "pks": [k]})).hex() in dormant_hashes:
+                    return True
+            if n < 2:
+                return False
+            # Check full set for every threshold 1..n
+            for m_p in range(1, n + 1):
+                if sl.sha256(sl.jcs_encode({"m": m_p, "pks": xs_sorted})).hex() in dormant_hashes:
+                    return True
+            # Check proper subsets of size 2..n-1 (exhaustive for n <= 8; size-2 & size-(n-1) for 9..15)
+            if n <= 8:
+                sizes: Any = range(2, n)
+            else:
+                sizes = (2, n - 1)
+            for sz in sizes:
+                for comb in itertools.combinations(xs_sorted, sz):
+                    sub_list = list(comb)
+                    for m_p in range(1, sz + 1):
+                        if sl.sha256(sl.jcs_encode({"m": m_p, "pks": sub_list})).hex() in dormant_hashes:
+                            return True
+            return False
+
+        for rset in key_sets:
+            if _check_group(sorted(rset)):
+                return True
+        # Explicitly check every nested BranchKeySpec m-of-n sub-clause in branch owner_policy
+        if isinstance(owner_policy, dict) and owner_policy.get("kind") == "branch":
+            b_keys = owner_policy.get("keys")
+            if isinstance(b_keys, dict):
+                for bv in b_keys.values():
+                    if isinstance(bv, dict) and isinstance(bv.get("pks"), list):
+                        sub_xs = sorted({pk[2:] for pk in bv["pks"] if isinstance(pk, str) and len(pk) == 66})
+                        if _check_group(sub_xs):
+                            return True
+        return False
+
+    @classmethod
     def _check_name_value_disjointness(cls, val_obj: dict[str, Any], owner_policy: dict[str, Any]) -> bool:
-        """Enforce SL-IDEN-003 & D24-FIX-13 (F-10 / CAA-1 Trap #7): owner_policy x-coordinates, link.* role keys, and nostr.names._ (NEVER arbitrary nostr.names.<other>, per SPEC-03:43!) MUST be disjoint, while ALL nostr.names.<k> keys MUST be valid secp256k1 x-only pubkeys and nostr.relays MUST pass RelayUri validation."""
-        used_keys: set[str] = set(cls._extract_policy_pubkeys(owner_policy))
+        """Enforce SL-IDEN-003 (D24-FIX-13, D25-FIX-13, D26-FIX-04 / H-S1-05 / F-18 / P2-S1-01):
+        owner_policy x-coordinates, link.* role keys, and ALL nostr.names.* / nostr.relays keys MUST be valid on-curve x-only pubkeys
+        and disjoint across roles (while nostr.names.* and nostr.relays share one combined nostr key set), and nostr.relays URLs MUST pass RelayUri validation."""
+        owner_xs: set[str] = set(cls._extract_policy_pubkeys(owner_policy))
+        used_keys: set[str] = set(owner_xs)
+        role_sets: list[set[str]] = [owner_xs] if owner_xs else []
         used_policy_hashes: set[str] = set()
         link = val_obj.get("link", {})
         if isinstance(link, dict):
@@ -3369,51 +3621,47 @@ class Tier1Verifier:
                     if not sl.is_valid_xonly_pubkey(rk) or rk in used_keys:
                         return False
                     used_keys.add(rk)
+                    role_sets.append({rk})
                 elif isinstance(rk, dict) and isinstance(rk.get("p"), str):
                     if rk["p"] in used_policy_hashes:
                         return False
                     used_policy_hashes.add(rk["p"])
         nostr = val_obj.get("nostr")
-        nostr_pks: list[str] = []
+        nostr_pks: set[str] = set()
         if isinstance(nostr, str):
-            nostr_pks.append(nostr)
+            if not sl.is_valid_xonly_pubkey(nostr):
+                return False
+            nostr_pks.add(nostr)
         elif isinstance(nostr, dict):
-            # D19-FIX: name-value.schema.json defines nostr.relays as dict[pubkey, list[RelayUri]]; validate EVERY relay URI!
+            # D19-FIX & D26-FIX-04 (P2-S1-01 / F-18): validate EVERY nostr.relays map key as on-curve XOnlyPubkey64 AND EVERY relay URI!
             n_relays = nostr.get("relays")
             if isinstance(n_relays, dict):
-                for r_list in n_relays.values():
+                for r_pk, r_list in n_relays.items():
+                    if not isinstance(r_pk, str) or not sl.is_valid_xonly_pubkey(r_pk):
+                        return False
+                    nostr_pks.add(r_pk)
                     if isinstance(r_list, list):
                         for r_url in r_list:
                             if not sl.validate_relay_uri(r_url):
                                 return False
             n_names = nostr.get("names")
             if isinstance(n_names, dict):
-                # D24-FIX-13 (F-10 / CAA-1 Trap #7): Validate secp256k1 x-only curve membership for ALL nostr.names.<k>,
-                # while keeping SL-IDEN-003 key disjointness strictly on nostr.names._ (SPEC-03:43)!
+                # D26-FIX-04 (H-S1-05): ALL nostr.names.<k> keys MUST be valid on-curve AND disjoint from owner_policy and link.*!
                 for _nk, _npk in n_names.items():
-                    if isinstance(_npk, str) and not sl.is_valid_xonly_pubkey(_npk):
+                    if not isinstance(_npk, str) or not sl.is_valid_xonly_pubkey(_npk):
                         return False
-                if isinstance(n_names.get("_"), str):
-                    nostr_pks.append(n_names["_"])
-        seen_nostr_pks: set[str] = set()
-        for npk in nostr_pks:
-            if not sl.is_valid_xonly_pubkey(npk) or npk in used_keys:
-                return False
-            seen_nostr_pks.add(npk)
-        used_keys.update(seen_nostr_pks)
-        if used_policy_hashes:
-            for k in used_keys:
-                if sl.sha256(sl.jcs_encode({"m": 1, "pks": [k]})).hex() in used_policy_hashes:
-                    return False
-            # D24-FIX-14 (H2-06 #5a) & D25-FIX-13 (M04d / M08 / F-19d / C2-07a):
-            # Strip 02/03 prefixes, re-sort x-only pubkeys lexicographically, and check ALL thresholds
-            # 1 <= m' <= len(op_xs) against dormant {"p": H} pins!
-            if isinstance(owner_policy, dict):
-                op_xs = sorted(cls._extract_policy_pubkeys(owner_policy))
-                if len(op_xs) >= 2:
-                    for m_prime in range(1, len(op_xs) + 1):
-                        if sl.sha256(sl.jcs_encode({"m": m_prime, "pks": op_xs})).hex() in used_policy_hashes:
-                            return False
+                    nostr_pks.add(_npk)
+        if not nostr_pks.isdisjoint(used_keys):
+            return False
+        if nostr_pks:
+            used_keys.update(nostr_pks)
+            role_sets.append(nostr_pks)
+        if used_policy_hashes and cls._dormant_pin_collides(
+            used_policy_hashes,
+            role_sets,
+            owner_policy=owner_policy if isinstance(owner_policy, dict) else None,
+        ):
+            return False
         return True
 
     def _parse_update_value_jcs_only(self, upd: dict[str, Any], expected_name: str) -> tuple[dict[str, Any] | None, str | None]:
@@ -3914,14 +4162,17 @@ class Tier1Verifier:
             nostr_v = name_rec.get("_value_obj", {}).get("nostr")
             if isinstance(nostr_v, str):
                 other_direct.add(nostr_v)
-            elif isinstance(nostr_v, dict) and isinstance(nostr_v.get("names"), dict):
-                nv_root = nostr_v["names"].get("_")
-                if isinstance(nv_root, str):
-                    other_direct.add(nv_root)
+            elif isinstance(nostr_v, dict):
+                if isinstance(nostr_v.get("names"), dict):
+                    for _nv_pk in nostr_v["names"].values():
+                        if isinstance(_nv_pk, str):
+                            other_direct.add(_nv_pk)
+                if isinstance(nostr_v.get("relays"), dict):
+                    for _nr_pk in nostr_v["relays"].keys():
+                        if isinstance(_nr_pk, str):
+                            other_direct.add(_nr_pk)
             rpks = resolved.get("pks", [])
-            if not set(rpks).isdisjoint(other_direct) or any(
-                sl.sha256(sl.jcs_encode({"m": 1, "pks": [k]})).hex() in other_pin_hashes for k in rpks
-            ):
+            if not set(rpks).isdisjoint(other_direct) or self._dormant_pin_collides(other_pin_hashes, [set(rpks)]):
                 return None, "NAME_VALUE_INVALID"
         if presented_role_policy is not None and _normalize_policy(presented_role_policy) != resolved:
             return None, "WIRE_SIGNATURE"
@@ -4413,7 +4664,7 @@ class Tier1Verifier:
 
     @staticmethod
     def _collect_role_key_sets(name_rec: dict[str, Any], man: dict[str, Any]) -> list[set[str]]:
-        """Collect BIP-340 x-only key sets across owner_policy, link.*, manifest.role_policies, and nostr (SL-IDEN-003, D14-H04)."""
+        """Collect BIP-340 x-only key sets across owner_policy, link.*, manifest.role_policies, manifest.service.receipt_key, and ALL nostr.names.*/nostr.relays keys (SL-IDEN-003, D14-H04, D26-FIX-04 / H-S1-05)."""
         vobj = name_rec.get("_value_obj", {})
         role_sets: list[set[str]] = []
         owner_xs = Tier1Verifier._extract_policy_pubkeys(name_rec.get("owner_policy"))
@@ -4428,13 +4679,24 @@ class Tier1Verifier:
             elif isinstance(rk, dict) and "p" in rk and isinstance(rp_map, dict) and rname in rp_map:
                 if sl.sha256(sl.jcs_encode(rp_map[rname])).hex() == rk["p"]:
                     role_sets.append(set(rp_map[rname].get("pks", [])))
+        svc = man.get("service")
+        if isinstance(svc, dict) and isinstance(svc.get("receipt_key"), str):
+            role_sets.append({svc["receipt_key"]})
         nostr = vobj.get("nostr")
+        nostr_xs: set[str] = set()
         if isinstance(nostr, str):
-            role_sets.append({nostr})
-        elif isinstance(nostr, dict) and isinstance(nostr.get("names"), dict):
-            nv_root = nostr["names"].get("_")
-            if isinstance(nv_root, str):
-                role_sets.append({nv_root})
+            nostr_xs.add(nostr)
+        elif isinstance(nostr, dict):
+            if isinstance(nostr.get("names"), dict):
+                for _nv_pk in nostr["names"].values():
+                    if isinstance(_nv_pk, str):
+                        nostr_xs.add(_nv_pk)
+            if isinstance(nostr.get("relays"), dict):
+                for _nr_pk in nostr["relays"].keys():
+                    if isinstance(_nr_pk, str):
+                        nostr_xs.add(_nr_pk)
+        if nostr_xs:
+            role_sets.append(nostr_xs)
         return role_sets
 
     @staticmethod
@@ -4786,9 +5048,10 @@ class Tier1Verifier:
             return None, "MANIFEST_MISMATCH"
         if man.get("owner") != name or man.get("network") != chain.network or man.get("seq") != target_s:
             return None, "MANIFEST_MISMATCH"
-        # Full role-key disjointness across owner_policy, link.*, manifest.role_policies, dormant {"p": H} pins, and nostr (SL-IDEN-003, L1-17)
+        # Full role-key disjointness across owner_policy, link.*, manifest.role_policies, manifest.service.receipt_key, dormant {"p": H} pins, and ALL nostr keys (SL-IDEN-003, L1-17, D26-FIX-04 / H-S1-05)
+        role_sets_m = self._collect_role_key_sets(name_rec, man)
         seen_all: set[str] = set()
-        for rset in self._collect_role_key_sets(name_rec, man):
+        for rset in role_sets_m:
             if not seen_all.isdisjoint(rset):
                 return None, "NAME_VALUE_INVALID"
             seen_all |= rset
@@ -4801,10 +5064,12 @@ class Tier1Verifier:
                 if isinstance(rk, dict) and isinstance(rk.get("p"), str):
                     if not (rname in rp_map_m and sl.sha256(sl.jcs_encode(rp_map_m[rname])).hex() == rk["p"]):
                         dormant_unrevealed.add(rk["p"])
-        if dormant_unrevealed:
-            for k in seen_all:
-                if sl.sha256(sl.jcs_encode({"m": 1, "pks": [k]})).hex() in dormant_unrevealed:
-                    return None, "NAME_VALUE_INVALID"
+        if dormant_unrevealed and self._dormant_pin_collides(
+            dormant_unrevealed,
+            role_sets_m,
+            owner_policy=name_rec.get("owner_policy") if isinstance(name_rec.get("owner_policy"), dict) else None,
+        ):
+            return None, "NAME_VALUE_INVALID"
 
         reg_key = _outpoint_key(name_rec["registration"])
         cur_sets = man.get("sets", {}) if isinstance(man.get("sets"), dict) else {}
@@ -16140,13 +16405,14 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
 
         iss = sp["issuer"]
-        # D20-FIX-12 / D21-FIX-23 (R20-5 H-8): Reject device_proof on guardian/privileged/non-device paths AND without explicit trust_root_pin!
+        # D20-FIX-12 / D21-FIX-23 / D26-FIX-04 (F-12): Unconditionally reject device_proof alongside ANY expected_policy,
+        # on guardian/privileged/non-device paths, or without explicit trust_root_pin!
         if device_proof is not None:
             if (
                 trust_root_pin is None
                 or "guardian_approvals" in stmt_env
                 or skind in self._PRIVILEGED_STATEMENT_KINDS
-                or (expected_policy is not None and expected_policy.get("alg") not in sl.FIDO2_ALGS)
+                or expected_policy is not None
             ):
                 return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
         if trust_root_pin is not None and not _name_pin_equal(iss, trust_root_pin):
@@ -16313,7 +16579,7 @@ class Tier1Verifier:
                             if jw_err_ep is not None:
                                 return VerifierResult("REFUSE", jw_err_ep)
                         return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
-                verified_signer_class = "device" if active_exp_pol.get("alg") in sl.FIDO2_ALGS else "role"
+                verified_signer_class = "role"
             elif device_proof is not None:
                 # Foreign verifiers MUST refuse ALL device-signed statements regardless of statement_kind!
                 if is_foreign_service:
@@ -17953,7 +18219,13 @@ class Tier1Verifier:
                 terms_ok = False
                 break
             try:
-                ok_cm = sl.clause_commit(d["salt_hex"], d["clause"]) == c_obj["clause_commitments"][idx]
+                clause_jcs = sl.jcs_encode(d["clause"], allow_lf_paths=sl.CLAUSE_LF_PATHS)
+                ok_cl_wire, _ = self.verify_wire_bytes(clause_jcs, allow_untyped=True)
+                ok_cm = (
+                    ok_cl_wire
+                    and len(clause_jcs) <= 65536
+                    and sl.clause_commit(d["salt_hex"], d["clause"]) == c_obj["clause_commitments"][idx]
+                )
             except (ValueError, TypeError, IndexError):
                 ok_cm = False
             cl_err = (
@@ -21360,6 +21632,7 @@ class Tier1Verifier:
                     origin_bundles_by_oid=peer_ctx.get("origin_bundles_by_oid"),
                     expected_target_executor=le_name_f,
                     expected_rp_id=policy.get("expected_rp_id"),
+                    expected_hosts=policy.get("expected_hosts"),
                     executor_cfg=fed_ecfg,
                     record_nonce=False,
                     record_manifest_head=False,
@@ -24645,9 +24918,10 @@ def self_test() -> None:
     _expect_exc(ValueError, "WIRE_MEMBER", FencedJournal._validate_entry_fallback, "manifest-head", {**_mh_fb, "sets": "bad"})
     _expect_exc(ValueError, "WIRE_MEMBER", FencedJournal._validate_entry_fallback, "manifest-head", {**_mh_fb, "removed_sets": {}})
     _expect_exc(ValueError, "WIRE_MEMBER", FencedJournal._validate_entry_fallback, "manifest-head", {**_mh_fb, "removed_sets": "bad"})
-    _sh_fb = {"issuer_name": "id/a", "issuer_registration": {"txid": "22" * 32, "vout": 0}, "scope_key": "k", "seq": 1, "signer_class": "role", "statement_id": "33" * 32, "statement_kind": "x"}
+    _sh_fb = {"issuer_name": "id/a", "issuer_registration": {"txid": "22" * 32, "vout": 0}, "scope_key": "k", "seq": 1, "signer_class": "role", "statement_id": "33" * 32, "statement_kind": "config-section"}
     _assert_no_exc(FencedJournal._validate_entry_fallback, "statement-head", _sh_fb)
     _expect_exc(ValueError, "WIRE_MEMBER", FencedJournal._validate_entry_fallback, "statement-head", {**_sh_fb, "signer_class": "bad"})
+    _expect_exc(ValueError, "WIRE_MEMBER", FencedJournal._validate_entry_fallback, "statement-head", {**_sh_fb, "statement_kind": "unregistered-kind"})
     _ss_fb = {"expires_at": 2, "grant_id": "g", "nonce": "n", "op": "open", "recorded_at": 1, "request_id": "r", "session_id": "s", "slot_binding": "b"}
     _assert_no_exc(FencedJournal._validate_entry_fallback, "session-state", _ss_fb)
     _expect_exc(ValueError, "WIRE_MEMBER", FencedJournal._validate_entry_fallback, "session-state", {**_ss_fb, "op": "bad"})
@@ -24681,7 +24955,7 @@ def self_test() -> None:
     _expect_exc(ValueError, "SESSION_INVALID", _j_app.append, "session-state", {**_ss_b1_base, "nonce": _h32("sn4"), "op": "extend", "request_id": _h32("rq4")})
     _assert_no_exc(_j_app.append, "session-state", {**_ss_b1_base, "nonce": _h32("sn5"), "op": "close", "request_id": _h32("rq5")})
     # statement-head monotonic seq (< refuses, == different id refuses, == same id allowed!)
-    _sh_b1 = {"issuer_name": "id/a", "issuer_registration": l_reg, "scope_key": "sc1", "seq": 2, "signer_class": "role", "statement_id": _h32("st-a"), "statement_kind": "k"}
+    _sh_b1 = {"issuer_name": "id/a", "issuer_registration": l_reg, "scope_key": "sc1", "seq": 2, "signer_class": "role", "statement_id": _h32("st-a"), "statement_kind": "config-section"}
     _assert_no_exc(_j_app.append, "statement-head", _sh_b1)
     _expect_exc(ValueError, "MANIFEST_ROLLBACK", _j_app.append, "statement-head", {**_sh_b1, "seq": 1, "statement_id": _h32("st-b")})
     _expect_exc(ValueError, "MANIFEST_ROLLBACK", _j_app.append, "statement-head", {**_sh_b1, "seq": 2, "statement_id": _h32("st-b")})
@@ -27915,10 +28189,29 @@ def self_test() -> None:
         assert _parse_service_origin(_bad_so) is None, _bad_so
     assert _parse_service_origin("https://example.org:1") == ("https", "example.org", 1)
     assert _parse_service_origin("https://example.org:65535") == ("https", "example.org", 65535)
-    assert _validate_transport_endpoint("custom", "a" * 512) is True and _validate_transport_endpoint("custom", "a" * 513) is False
+    assert _validate_transport_endpoint("custom", "signal:" + "a" * 505) is True and _validate_transport_endpoint("custom", "signal:" + "a" * 506) is False
+    assert _validate_transport_endpoint("custom", "a" * 512) is False and _validate_transport_endpoint("custom", "metadata") is False
     assert _validate_transport_endpoint("custom", "") is False and _validate_transport_endpoint(123, "a") is False  # type: ignore[arg-type]
     assert _validate_transport_endpoint("ssh", "ssh://example.org/!~") is True
-    for _bt_tr, _bt_ad in (("custom", "ssh://example.org"), ("ssh", "://example.org"), ("ssh", "ssh://example.org/a b"), ("ssh", "ssh://example.org/a\\b"), ("ssh", "ssh://example.org/a#b"), ("ssh", "ssh://example.org/\x7f"), ("custom", "javascript:alert(1)")):
+    assert _validate_transport_endpoint("custom", "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=hello%20world") is True
+    assert _validate_transport_endpoint("ssh", "[2606:4700:4700::1111]:22/repo%20name") is True
+    assert _validate_transport_endpoint("custom", "signal:alice/foo%20bar") is True
+    for _bt_tr, _bt_ad in (
+        ("custom", "ssh://example.org"),
+        ("ssh", "://example.org"),
+        ("ssh", "ssh://example.org/a b"),
+        ("ssh", "ssh://example.org/a\\b"),
+        ("ssh", "ssh://example.org/a#b"),
+        ("ssh", "ssh://example.org/\x7f"),
+        ("custom", "javascript:alert(1)"),
+        ("custom", "fe80:0:0:0:0:0:0:a/admin"),
+        ("custom", "fc00:0:0:0:0:0:0:a/x"),
+        ("custom", "fe80::1%eth0"),
+        ("custom", "fe80::1%25eth0"),
+        ("ssh", "[fe80::1%25eth0]:80"),
+        ("ssh", "[2606:4700:4700::1111]:22/repo%ZZ"),
+        ("custom", "signal:alice/foo%ZZ"),
+    ):
         assert _validate_transport_endpoint(_bt_tr, _bt_ad) is False, (_bt_tr, _bt_ad)
     assert _uses_webauthn_fido2({"authenticator_data_hex": "00"}) is True and _uses_webauthn_fido2({"client_data_hex": "00"}) is True
     assert _collect_curve_key_errors({"m": {"h": 1}}) == (False, False, False)
@@ -27929,7 +28222,7 @@ def self_test() -> None:
     _expect_exc(ValueError, "allowed_fido2_origins", Tier1Verifier, pinned_genesis=genesis, allowed_fido2_origins="")
     # (28b) append: device statement-head monotonicity & external_witness lag
     _j_d24a = FencedJournal(_h32("d24-app"), chain_scope=j_scope)
-    _sh_d24_d = {"issuer_name": "id/a", "issuer_registration": l_reg, "scope_key": "sc24", "seq": 1, "signer_class": "device", "statement_id": _h32("st24-d1"), "statement_kind": "k"}
+    _sh_d24_d = {"issuer_name": "id/a", "issuer_registration": l_reg, "scope_key": "sc24", "seq": 1, "signer_class": "device", "statement_id": _h32("st24-d1"), "statement_kind": "config-section"}
     _assert_no_exc(_j_d24a.append, "statement-head", _sh_d24_d)
     _assert_no_exc(_j_d24a.append, "statement-head", _sh_d24_d)
     _expect_exc(ValueError, "MANIFEST_ROLLBACK", _j_d24a.append, "statement-head", {**_sh_d24_d, "statement_id": _h32("st24-d1b")})
@@ -27951,7 +28244,9 @@ def self_test() -> None:
     # (28c) verify_wire_bytes (untyped clause LF, journal-entry optional module gate, auth-challenge sig alg mismatch)
     _v_core24 = Tier1Verifier(pinned_genesis=genesis, enabled_modules={"core"})
     assert _v_core24.verify_wire_bytes(b'{"text":"a\\nb"}', allow_untyped=False) == (False, "WIRE_STRING")
-    assert _v_core24.verify_wire_bytes(b'{"machine_terms":{"kind":"x"},"text":"a\\nb","title":"t"}', allow_untyped=True)[0] is True
+    assert _v_core24.verify_wire_bytes(b'{"machine_terms":{"capabilities":[{"action":"mail/send","target":"mailbox:id/alice"}]},"text":"a\\nb","title":"t"}', allow_untyped=True)[0] is True
+    assert _v_core24.verify_wire_bytes(b'{"machine_terms":{"kind":"x"},"text":"a\\nb","title":"t"}', allow_untyped=True) == (False, "WIRE_MEMBER")
+    assert _v_core24.verify_wire_bytes(b'{"machine_terms":{"capabilities":[{"action":"mail/send","target":"t"}],"not_after_height":100,"not_before_height":200},"text":"a\\nb"}', allow_untyped=True) == (False, "WIRE_INTEGER")
     _je_base = {"journal_id": _h32("je24"), "pos": 1, "prev_commitment": _h32("jep"), "type": "seallink-journal-entry/1"}
     _je_ss = {**_je_base, "body": _ss_b1_base, "kind": "session-state"}
     _je_ns = {**_je_base, "body": {"expires_at": 1795220300, "invocation_id": _h32("ji"), "nonce": _h32("jn"), "scope": "session-open"}, "kind": "nonce"}

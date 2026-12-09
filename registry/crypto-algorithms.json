@@ -31,10 +31,10 @@
       "family": "signature",
       "status": "mti_v1",
       "module": "core",
-      "standard": "RFC 8032 Ed25519 (strict canonical R/S, cofactorless [S]B == R + [k]A, non-small-order A/R rejection)",
+      "standard": "RFC 8032 Ed25519 (strict canonical R/S, prime-order subgroup P != O && [L]P == O for A/R, cofactorless [S]B == R + [k]A)",
       "pubkey_bytes": 32,
       "sig_bytes": 64,
-      "wire_encoding": "32-byte compressed Edwards public key; 64-byte signature.",
+      "wire_encoding": "32-byte canonical prime-order Edwards public key (y < p, P != O, [L]P == O); 64-byte signature.",
       "usage": ["auth", "devices", "owner_command", "statement", "grant_recipient", "invocation", "session_open", "transport_binding"]
     },
     {
@@ -45,7 +45,7 @@
       "standard": "OpenSSH PROTOCOL.sshsig deterministic wrapper (namespace='seallink-v1', reserved='', hash_alg='sha512', preimage=b'SSHSIG'||string('seallink-v1')||string('')||string('sha512')||string(SHA512(digest32)), 103 bytes) over strict RFC 8032 Ed25519",
       "pubkey_bytes": 32,
       "sig_bytes": 64,
-      "wire_encoding": "32-byte non-small-order Ed25519 public key; 64-byte raw Ed25519 signature over 103-byte SSHSIG preimage of SHA-512(signing_digest).",
+      "wire_encoding": "32-byte canonical prime-order Ed25519 public key (y < p, P != O, [L]P == O); 64-byte raw Ed25519 signature over 103-byte SSHSIG preimage of SHA-512(signing_digest).",
       "usage": ["auth", "devices", "owner_command", "statement", "grant_recipient", "invocation", "session_open"]
     },
     {
@@ -67,7 +67,7 @@
       "standard": "W3C WebAuthn / CTAP2 authenticator-asserted wrapper (rpIdHash + unconditional UP=1, optional UV=1, AT=0, strict ED=0 37B / ED=1 CBOR, strict I-JSON clientDataJSON with challenge=base64url(signing_digest), strict https:// origin or allowlist, crossOrigin!=true, no topOrigin) over strict RFC 8032 Ed25519",
       "pubkey_bytes": 32,
       "sig_bytes": 64,
-      "wire_encoding": "32-byte non-small-order Ed25519 public key + RFC-1035 rp_id + presence ('up'|'uv'); 64-byte Ed25519 signature paired with authenticator_data_hex and client_data_hex.",
+      "wire_encoding": "32-byte canonical prime-order Ed25519 public key (y < p, P != O, [L]P == O) + RFC-1035 rp_id + presence ('up'|'uv'); 64-byte Ed25519 signature paired with authenticator_data_hex and client_data_hex.",
       "usage": ["auth", "devices", "owner_command", "statement", "grant_recipient", "invocation", "session_open"]
     },
     {

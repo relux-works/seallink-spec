@@ -1001,7 +1001,10 @@
               "properties": {
                 "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
                 "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
-                "statement_kind": { "type": "string", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
+                "statement_kind": {
+                  "type": "string",
+                  "enum": ["config-section", "transport-binding", "identity-link", "profile-section", "root-rotate", "root-cancel", "migration-accept", "migration-fence"]
+                },
                 "signer_class": { "type": "string", "enum": ["role", "device"] },
                 "scope_key": { "type": "string", "minLength": 1, "maxLength": 256, "not": { "pattern": "\n" } },
                 "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
