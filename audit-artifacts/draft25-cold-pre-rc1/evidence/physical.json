@@ -1,0 +1,462 @@
+{
+  "suites": {
+    "constraints-and-schemas.json": {
+      "bytes": 147286,
+      "base_snapshots": 0,
+      "materialized_patches": 0,
+      "exempt_cases": 0,
+      "schema_invalid_chain_documents": 17
+    },
+    "ledger-scripts-and-opreturn.json": {
+      "bytes": 49133,
+      "base_snapshots": 0,
+      "materialized_patches": 0,
+      "exempt_cases": 0,
+      "schema_invalid_chain_documents": 0
+    },
+    "refusal-coverage-matrix.json": {
+      "bytes": 3848955,
+      "base_snapshots": 74,
+      "materialized_patches": 0,
+      "exempt_cases": 1,
+      "schema_invalid_chain_documents": 0
+    },
+    "security-conformance-01-wire-identity-origin.json": {
+      "bytes": 36179778,
+      "base_snapshots": 995,
+      "materialized_patches": 0,
+      "exempt_cases": 23,
+      "schema_invalid_chain_documents": 0
+    },
+    "security-conformance-02-logs-contracts-spv.json": {
+      "bytes": 39930038,
+      "base_snapshots": 930,
+      "materialized_patches": 0,
+      "exempt_cases": 18,
+      "schema_invalid_chain_documents": 0
+    },
+    "security-conformance-03-grants-sessions-modules.json": {
+      "bytes": 33482613,
+      "base_snapshots": 997,
+      "materialized_patches": 0,
+      "exempt_cases": 5,
+      "schema_invalid_chain_documents": 0
+    },
+    "trace-01-mail-offline-revoke.json": {
+      "bytes": 72404,
+      "base_snapshots": 1,
+      "materialized_patches": 3,
+      "exempt_cases": 0,
+      "schema_invalid_chain_documents": 0
+    },
+    "trace-02-guardian-succession-assent.json": {
+      "bytes": 319412,
+      "base_snapshots": 3,
+      "materialized_patches": 0,
+      "exempt_cases": 0,
+      "schema_invalid_chain_documents": 0
+    },
+    "trace-03-delegation-pool-single-use.json": {
+      "bytes": 123779,
+      "base_snapshots": 1,
+      "materialized_patches": 2,
+      "exempt_cases": 0,
+      "schema_invalid_chain_documents": 0
+    },
+    "trace-04-agent-guardian-intake.json": {
+      "bytes": 117221,
+      "base_snapshots": 1,
+      "materialized_patches": 1,
+      "exempt_cases": 0,
+      "schema_invalid_chain_documents": 0
+    },
+    "wire-jcs-and-hashes.json": {
+      "bytes": 203323,
+      "base_snapshots": 0,
+      "materialized_patches": 0,
+      "exempt_cases": 0,
+      "schema_invalid_chain_documents": 0
+    }
+  },
+  "counts": {
+    "tested:unique_active_heights": 3008,
+    "tested:active_tip": 3008,
+    "tested:observation_bracket": 3008,
+    "tested:header_tip": 3008,
+    "tested:one_mtp_per_height": 103865,
+    "tx_observations": 78526,
+    "tested:confirmed_active": 100356,
+    "tested:tx_lineage_height_hash": 100356,
+    "tested:spender_reverse": 56443,
+    "tested:confirmed_parent_order": 67258,
+    "tested:prevout_script": 56414,
+    "tested:spender_forward": 56430,
+    "tested:zero_slnk_value": 10218,
+    "tested:unique_name_outpoint": 21843,
+    "tested:lineage_order": 21843,
+    "tested:name_opreturn_collision": 14645,
+    "tested:name_script": 14645,
+    "tested:self_funded_script": 10348,
+    "tested:sighash_metadata": 4256,
+    "tested:unique_confirmed_spender": 63449,
+    "tested:mtp_chronology": 670714,
+    "tested:seal_before_assent": 311,
+    "tested:rebracket_tip": 12,
+    "spent_by_without_tx_body": 26,
+    "log_root_independently_bound": 127,
+    "log_root_declarations_only": 116,
+    "tested:indexed_opreturn": 1
+  },
+  "invalid_exemptions": [],
+  "log_disagreements": [
+    [
+      "d14-b07-journal-ancestor-cycle-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749200
+        ],
+        [
+          "root_checkpoint",
+          749996
+        ]
+      ]
+    ],
+    [
+      "d19-mc4-tea-issuer-reg-mismatch-handover-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749200
+        ],
+        [
+          "root_checkpoint",
+          749970
+        ]
+      ]
+    ],
+    [
+      "d25-fix05-c02-tea-log-root-height-mismatch-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749000
+        ],
+        [
+          "declared",
+          749001
+        ]
+      ]
+    ],
+    [
+      "d25m-f-pred-warm-lrh-mismatch-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749000
+        ],
+        [
+          "root_checkpoint",
+          749000
+        ],
+        [
+          "declared",
+          749111
+        ]
+      ]
+    ],
+    [
+      "d25m-f-pred-cold-tea-lrh-mismatch-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "root_checkpoint",
+          749000
+        ],
+        [
+          "declared",
+          749001
+        ]
+      ]
+    ],
+    [
+      "d25m-h-lc-root-seq4-tea-wrong-lrh-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749901
+        ],
+        [
+          "root_spend",
+          749900
+        ],
+        [
+          "root_checkpoint",
+          749900
+        ]
+      ]
+    ],
+    [
+      "d25m-h-lc-root-seq1-tea-wrong-lrh-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "root_checkpoint",
+          749900
+        ],
+        [
+          "declared",
+          749901
+        ],
+        [
+          "root_spend",
+          749900
+        ],
+        [
+          "root_checkpoint",
+          749900
+        ]
+      ]
+    ],
+    [
+      "d25m-h-pred-warm-l1-vs-tea-lrh-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749111
+        ],
+        [
+          "declared",
+          749000
+        ],
+        [
+          "root_spend",
+          749000
+        ],
+        [
+          "root_checkpoint",
+          749000
+        ]
+      ]
+    ],
+    [
+      "d25m-h-pred-warm-l0-bad-root-lrh-1hop-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749111
+        ],
+        [
+          "root_checkpoint",
+          749000
+        ]
+      ]
+    ],
+    [
+      "d25m-h-pred-warm-l0-bad-root-lrh-2hop-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749111
+        ],
+        [
+          "root_checkpoint",
+          749000
+        ],
+        [
+          "declared",
+          749000
+        ]
+      ]
+    ],
+    [
+      "d25m-h-fraud-tea-wrong-lrh-cp1-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "root_checkpoint",
+          749200
+        ],
+        [
+          "declared",
+          749201
+        ],
+        [
+          "root_spend",
+          749200
+        ],
+        [
+          "root_checkpoint",
+          749200
+        ]
+      ]
+    ],
+    [
+      "d25m-h-fraud-tea-wrong-lrh-cp2-utxo-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749201
+        ],
+        [
+          "root_spend",
+          749200
+        ],
+        [
+          "root_checkpoint",
+          749200
+        ]
+      ]
+    ],
+    [
+      "d25m-h-fraud-exhead-wrong-lrh-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "root_checkpoint",
+          749200
+        ],
+        [
+          "declared",
+          749201
+        ],
+        [
+          "root_checkpoint",
+          749200
+        ]
+      ]
+    ],
+    [
+      "d25m-j-pred-2hop-warm-tea-lrh-refuse",
+      "REFUSE",
+      "CHAIN_FRAME_INVALID",
+      [
+        [
+          "declared",
+          749000
+        ],
+        [
+          "root_checkpoint",
+          749000
+        ],
+        [
+          "declared",
+          749000
+        ],
+        [
+          "declared",
+          749111
+        ],
+        [
+          "root_spend",
+          749000
+        ],
+        [
+          "root_checkpoint",
+          749000
+        ]
+      ]
+    ]
+  ],
+  "errors": {
+    "mtp_chronology": {
+      "count": 18,
+      "observations": [
+        [
+          "refusal-coverage-matrix.json:CHAIN_CLOCK_ERROR /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "refusal-coverage-matrix.json:CHAIN_UNHEALTHY /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:branch-obs-header-lag /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:branch-obs-peer-higher-same-hash /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:branch-obs-peer-same-height-diff-hash /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:branch-obs-future-header-time /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:branch-rebracket-tip-stale /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:bnd-chain-obs-rc1-tip-age-3601-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:bnd-chain-obs-rc2-tip-age-5401-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:d7-a09-regtest-clock-source-on-main-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:d10-h1-divergent-comparison-peer-canonical-abi-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:d17-mut-chain-obs-network-mismatch-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:d17-mut-rebracket-now-lt-watermark-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:d19-dec10b-boundary-lag-2-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:d19-dec10b-boundary-future-s-601-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:d19-dec10b-boundary-class1-3601-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-01-wire-identity-origin.json:d19-dec10b-boundary-class2-5401-refuse /chain",
+          "(749971, 749981)"
+        ],
+        [
+          "security-conformance-02-logs-contracts-spv.json:d23-fix07f-f08-missing-anchor-blocktime-zero-authority-refuse /chain",
+          "(748980, 748990)"
+        ]
+      ]
+    }
+  }
+}

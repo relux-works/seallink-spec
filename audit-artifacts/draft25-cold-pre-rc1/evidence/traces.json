@@ -1,0 +1,185 @@
+{
+  "manifest": {
+    "observed-traces.json": "c02af398fbd201afb7ced3bf0fc88a754c3bcfe7f81169cb02d6c15cc56251f6",
+    "trace-07-tier2-spv-fixture.json": "ae1af5465921d31d26d431309dcbfd07f65ed628ae52abdbd16cb946f9dedac8"
+  },
+  "raw_21": {
+    "conformance/schemas/chainview.schema.json": "939a948e9aefbfc55e0cccef4628d903b49dfe32bffb30ff442effc2f3e051b8",
+    "conformance/traces-regtest/run_traces_regtest.py": "ac0477fadf9b4b34d1f63b6d984279be94a580ca95f0bb1b009ce66b1d6ecd5e",
+    "registry/opreturn-actions.json": "be1aca4c813d820395c370d8bd3bce97753801e3298ff00c576852f5219b8081",
+    "schemas/card.schema.json": "ac185118fb07d3b8ab71581c962c3cec68a95194f7919d3ba831ceae9b79fe50",
+    "schemas/common.schema.json": "36366e908fcbab16cbe6eaead3d40857f2eca24f84bb65c58bb391419428ed7f",
+    "schemas/contract.schema.json": "588e6602cce15787c1c99ebda5261b7b333cc3799f92ff837a1d74089e0db8e3",
+    "schemas/credential.schema.json": "151b8b49c20fa9af35598335b8fbc09b0c39995592703dc2ffdf2a005fe419aa",
+    "schemas/grant.schema.json": "0d15ba47bdf3b3e4dbaad6454812d27559f8bd67aa23d96db0f0175b02e668ea",
+    "schemas/guardian.schema.json": "ea145b5322539a0ce8268c0283d2e6f45e45eb5153299e16208cef8888e55a3a",
+    "schemas/invocation.schema.json": "ebeb28c71ac03571fd395d7f08e7d4b5d47d3cde9a1fa6671225353071dfb716",
+    "schemas/log.schema.json": "9ddf34dc0313572d4da1a455f94b7185d18479357f022f6b146e31d164de437d",
+    "schemas/manifest.schema.json": "484f35a426e40ef094b66ec0d1e64fb6176250aaddb80ed22ed72c1dbcc7cced",
+    "schemas/name-value.schema.json": "2a790f449c32fc57170e41642fe1bf5071eb1546317ba0064f77f77ef3a6b79b",
+    "schemas/origin.schema.json": "24ea324e7a46096e7f16f87099ef34f7d2719f7d62c1905e9702f9099b5aad7b",
+    "schemas/profile-agent.schema.json": "5c5ba19492bdaa5b7decad55a9ebb1e8c1e71c4dae0e302b26685c3ad2123467",
+    "schemas/profile-artifact.schema.json": "6a7ba04af80f89c620b78388d269ab1175149746c7a8f0e7bcd49d442c8234f2",
+    "schemas/profile-mail.schema.json": "3be2c8d31e49f3f5b18f7805bbac1845f0d2e8570ab36e997e23d5cc77e7c4b6",
+    "schemas/runner-contract.schema.json": "681d7a542fe30ff78776bada25e9b73f907866f7408047d3c7d152c437506eae",
+    "tools/nc_rpc_adapter.py": "192598fa3a9384f0a02a47c4ce02ac7a408681efeac9b024fb44b09fccdc37c4",
+    "tools/seallink_ref.py": "c9b4a7ae6305e7d3b8d52bfef0f602c6ca38fa05e84d2a46c12bbc50ddba58e0",
+    "tools/seallink_verifier.py": "6ac640eeff9217919b581b34a0b7c1bdf8769fd769c1e7dd8377b27076fcd277"
+  },
+  "content_21": {
+    "conformance/schemas/chainview.schema.json": "698038bbc66ebe51fc1a84b2a0fa6300177de4a41ab0a8ea6b8d88ddf85986ce",
+    "conformance/traces-regtest/run_traces_regtest.py": "ac0477fadf9b4b34d1f63b6d984279be94a580ca95f0bb1b009ce66b1d6ecd5e",
+    "registry/opreturn-actions.json": "908b529702c2d5eb03f8b45d40da4203349d9b5105b9983d98f8a0c9b0d6675b",
+    "schemas/card.schema.json": "930f66b9745dbe35f00f937afc2867edea342451b4f26e819033fe74a5fb75d4",
+    "schemas/common.schema.json": "b98d204883c04d16b189692f0746ce5f799fc2ebb909bb92339f66e47a51d8f6",
+    "schemas/contract.schema.json": "ee1022533d3922606f94eebb977c4f876955ea1c027021c974c09f0164c4a639",
+    "schemas/credential.schema.json": "17dfa1d93438c2335ce9c95f66fc0bd96447d3375e5b910681c2c5b734b793c1",
+    "schemas/grant.schema.json": "8111b648e59aee940da54f1e866a30067669f68f69d129dc062d59c374fc90f6",
+    "schemas/guardian.schema.json": "7d0431091b9bfc96175c2a1debc51017894b4b3c0d7875b6702b656726c70d65",
+    "schemas/invocation.schema.json": "1e0c21228f2304df4e6c5ba9c098ead0ccc61794ea4ed654069cadaf2f0506e1",
+    "schemas/log.schema.json": "f8288f3390c46bcab6a22eda029f23738a46a68ea764d3c7ade5e790d2124853",
+    "schemas/manifest.schema.json": "4ccd5e64a6ae750ad229bfbed40e9c9d162652452c608d202ecef26baf28b49b",
+    "schemas/name-value.schema.json": "e0127decfffbe7eb2b1f2750feb9bda83ad0073f73e3dd8f268eb90bb3f35196",
+    "schemas/origin.schema.json": "2a0b35799153876f5cb00c7ca1934c151cab77c01a60ff44db6867f36d22f427",
+    "schemas/profile-agent.schema.json": "9059493bc9f752fbc4a9b3d6f3341553fec8afab52578fa36f3b007fab8116e4",
+    "schemas/profile-artifact.schema.json": "b51dd4c334c213eb2e85d2b0bafcc7d13a3ba6d42a3297fb4d13a33fef758734",
+    "schemas/profile-mail.schema.json": "41be63d330801b178bb2f4034501fd09feec511cfca34e83b94e7d4c5fa54936",
+    "schemas/runner-contract.schema.json": "3813aa82f21fb25567be0afa508d6ada26d2fcaefcf94debf0e68beaf06698da",
+    "tools/nc_rpc_adapter.py": "192598fa3a9384f0a02a47c4ce02ac7a408681efeac9b024fb44b09fccdc37c4",
+    "tools/seallink_ref.py": "c9b4a7ae6305e7d3b8d52bfef0f602c6ca38fa05e84d2a46c12bbc50ddba58e0",
+    "tools/seallink_verifier.py": "6ac640eeff9217919b581b34a0b7c1bdf8769fd769c1e7dd8377b27076fcd277"
+  },
+  "opreturn_evidence": [
+    {
+      "action": "0x01",
+      "txid": "35a87bb2d7279f1506bf9ac19841644bbbed6c13a576e6402dd58ad41e03f028",
+      "vout": 0,
+      "block_height": 212
+    },
+    {
+      "action": "0x02",
+      "txid": "869bd60c25c3ff054b4278a16b1dd818d3164ebf36f53693eb6513ad5e973494",
+      "vout": 0,
+      "block_height": 1110
+    },
+    {
+      "action": "0x03",
+      "txid": "4c2b81971ed188eb278da33f68d613e88b76622167721e17db323f285b529618",
+      "vout": 0,
+      "block_height": 1111
+    },
+    {
+      "action": "0x04",
+      "txid": "a73f54b256450191fa35dc3745f24a50eef4c4c1753ea3423163829487e43d40",
+      "vout": 0,
+      "block_height": 1122
+    },
+    {
+      "action": "0x05",
+      "txid": "7903e33e654294db9f4a040f2674297b60cacd39662199530d2c0f6a8f94f2f2",
+      "vout": 0,
+      "block_height": 1123
+    },
+    {
+      "action": "0x07",
+      "txid": "2a004f84aae72450959c74602fa8ea6e749c9a3383e17301b915b979c2698e21",
+      "vout": 0,
+      "block_height": 258
+    },
+    {
+      "action": "0x08",
+      "txid": "4deb340baa08459876f71850359cfb376cafcc135f4e22d6ae16f76a5d8db1af",
+      "vout": 0,
+      "block_height": 1123
+    },
+    {
+      "action": "0x09",
+      "txid": "84f7ee5ec2e18a064c4a79ab8734e818b378e1ed250569694342f2e4da19924a",
+      "vout": 0,
+      "block_height": 232
+    },
+    {
+      "action": "0x0a",
+      "txid": "4c9dc0e03ff3906424ed3d6b4d90e29454157c4defe17c1ac3e72598d12ffa36",
+      "vout": 0,
+      "block_height": 1123
+    },
+    {
+      "action": "0x0b",
+      "txid": "f7cbf68e04f6d3aff29f753774f7e6c7ce218b0fbf57be7608e14b4f0c939277",
+      "vout": 1,
+      "block_height": 1061
+    },
+    {
+      "action": "0x0c",
+      "txid": "ef13acaea26d0e7fc3d76ff8b61477f96a5a712bac36c825ad1d4e3991e3e3ab",
+      "vout": 0,
+      "block_height": 256
+    },
+    {
+      "action": "0x0d",
+      "txid": "d285ec6d6daea2e5db7755262c0610f552a32690c3a344a7cb0cad911c079840",
+      "vout": 0,
+      "block_height": 265
+    },
+    {
+      "action": "0x0e",
+      "txid": "045b97cde1839dbe232aa5c8c49df7c3633d825488ea5143b5e1704e64fc0a66",
+      "vout": 1,
+      "block_height": 268
+    },
+    {
+      "action": "0x0f",
+      "txid": "c266ab08762b60a87ddd488fd129adbc2b6af6671168dbf756de4ee8fbeb89cf",
+      "vout": 2,
+      "block_height": 261
+    },
+    {
+      "action": "0x10",
+      "txid": "d1164f587e012fa7053f75c4e626e41680004fd761902d49739eb25b9344811e",
+      "vout": 1,
+      "block_height": 272
+    },
+    {
+      "action": "0x11",
+      "txid": "f81540345bc6688826a2fa0fdd283d23c8f5d9ff7b00809dfa0f5bbd85bd2d73",
+      "vout": 0,
+      "block_height": 319
+    },
+    {
+      "action": "0x12",
+      "txid": "58ea94b2a3d62ee9c4bc7ada739a3c82350aa829b9392d535cb8bed54ed8cd45",
+      "vout": 1,
+      "block_height": 257
+    },
+    {
+      "action": "0x13",
+      "txid": "a2814e7778796166b911d7ddf16ce3d9fae830b49e41e701d53dd597f370a9e8",
+      "vout": 2,
+      "block_height": 477
+    },
+    {
+      "action": "0x14",
+      "txid": "aadd2b206b5f91f9c90ed23dad5505d793f7e1a0e496bc5810faa5d05a009ac6",
+      "vout": 0,
+      "block_height": 826
+    }
+  ],
+  "declared_action_occurrences": 78,
+  "decoded_representatives": 19,
+  "op_nop": {
+    "txid": "d02ce7f7aa155a4251ba0f29d06ed27f6899a2bd3b5172e4463dc95014cbb619",
+    "output_indices": [
+      0
+    ]
+  },
+  "tip": 1375,
+  "node": {
+    "initial_tip_height": 175,
+    "regtest_genesis_hash": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+    "subversion": "/Satoshi:28.0.0/",
+    "version": 280000
+  },
+  "traces": 9,
+  "fresh_mining": false
+}

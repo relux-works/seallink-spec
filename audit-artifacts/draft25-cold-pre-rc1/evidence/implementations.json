@@ -1,0 +1,406 @@
+{
+  "commit": "93eb5971579f5acc0088fda1f06384f96fe53363",
+  "Go_source": "569389621d4316befe53bc5541793b8b43180cd6",
+  "Rust_source": "96ee3dde439fb315e7fd27949d8434614bae5f08",
+  "Go_toolchain": "go1.26.8 linux/amd64, CGO_ENABLED=0",
+  "Rust_toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09), cargo 1.100.0, linux/x86_64, --release --locked",
+  "methods": "Independent existing published runners compiled in task scratch, then each run again in separate bwrap --unshare-all filesystem/network namespaces. Protocol input contained only the 54 allowed tagged regular files; Rust\u2019s 27 vendored schema/registry/floor files were byte-compared with the target. Both commands exited 1 after producing complete transcripts. Outputs from each language were identical across its two runs.",
+  "streams": {
+    "Python": {
+      "sha256": "03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9",
+      "bytes": 654135,
+      "rows": 3845,
+      "ok_true": 3845
+    },
+    "Go": {
+      "sha256": "f3386199a9590b1815c0e52efa647284684e964acddc31d87fa8cc61724d8539",
+      "bytes": 654182,
+      "rows": 3845,
+      "ok_true": 3842
+    },
+    "Rust": {
+      "sha256": "f3e261b6ea7d538a844211bef8c90c266b4f929b85687a39c8b84fb81f7b5ca0",
+      "bytes": 654127,
+      "rows": 3845,
+      "ok_true": 3836
+    }
+  },
+  "suites": {
+    "constraints-and-schemas.json": {
+      "Python": {
+        "ok": 131,
+        "total": 131
+      },
+      "Go": {
+        "ok": 131,
+        "total": 131
+      },
+      "Rust": {
+        "ok": 131,
+        "total": 131
+      }
+    },
+    "ledger-scripts-and-opreturn.json": {
+      "Python": {
+        "ok": 101,
+        "total": 101
+      },
+      "Go": {
+        "ok": 101,
+        "total": 101
+      },
+      "Rust": {
+        "ok": 101,
+        "total": 101
+      }
+    },
+    "refusal-coverage-matrix.json": {
+      "Python": {
+        "ok": 90,
+        "total": 90
+      },
+      "Go": {
+        "ok": 90,
+        "total": 90
+      },
+      "Rust": {
+        "ok": 90,
+        "total": 90
+      }
+    },
+    "security-conformance-01-wire-identity-origin.json": {
+      "Python": {
+        "ok": 1272,
+        "total": 1272
+      },
+      "Go": {
+        "ok": 1271,
+        "total": 1272
+      },
+      "Rust": {
+        "ok": 1268,
+        "total": 1272
+      }
+    },
+    "security-conformance-02-logs-contracts-spv.json": {
+      "Python": {
+        "ok": 1158,
+        "total": 1158
+      },
+      "Go": {
+        "ok": 1158,
+        "total": 1158
+      },
+      "Rust": {
+        "ok": 1158,
+        "total": 1158
+      }
+    },
+    "security-conformance-03-grants-sessions-modules.json": {
+      "Python": {
+        "ok": 877,
+        "total": 877
+      },
+      "Go": {
+        "ok": 875,
+        "total": 877
+      },
+      "Rust": {
+        "ok": 872,
+        "total": 877
+      }
+    },
+    "trace-01-mail-offline-revoke.json": {
+      "Python": {
+        "ok": 4,
+        "total": 4
+      },
+      "Go": {
+        "ok": 4,
+        "total": 4
+      },
+      "Rust": {
+        "ok": 4,
+        "total": 4
+      }
+    },
+    "trace-02-guardian-succession-assent.json": {
+      "Python": {
+        "ok": 8,
+        "total": 8
+      },
+      "Go": {
+        "ok": 8,
+        "total": 8
+      },
+      "Rust": {
+        "ok": 8,
+        "total": 8
+      }
+    },
+    "trace-03-delegation-pool-single-use.json": {
+      "Python": {
+        "ok": 9,
+        "total": 9
+      },
+      "Go": {
+        "ok": 9,
+        "total": 9
+      },
+      "Rust": {
+        "ok": 9,
+        "total": 9
+      }
+    },
+    "trace-04-agent-guardian-intake.json": {
+      "Python": {
+        "ok": 4,
+        "total": 4
+      },
+      "Go": {
+        "ok": 4,
+        "total": 4
+      },
+      "Rust": {
+        "ok": 4,
+        "total": 4
+      }
+    },
+    "wire-jcs-and-hashes.json": {
+      "Python": {
+        "ok": 191,
+        "total": 191
+      },
+      "Go": {
+        "ok": 191,
+        "total": 191
+      },
+      "Rust": {
+        "ok": 191,
+        "total": 191
+      }
+    }
+  },
+  "disagreements": [
+    {
+      "row": 1318,
+      "suite": "security-conformance-01-wire-identity-origin.json",
+      "case": "d20-fix22-own-host-session-terminate-admit",
+      "outcomes": {
+        "Python": [
+          true,
+          "ADMIT",
+          ""
+        ],
+        "Go": [
+          true,
+          "ADMIT",
+          ""
+        ],
+        "Rust": [
+          false,
+          "REFUSE",
+          "JOURNAL_LOST"
+        ]
+      }
+    },
+    {
+      "row": 1528,
+      "suite": "security-conformance-01-wire-identity-origin.json",
+      "case": "d25m-d-ac-nonce-in-journal-nonces-refuse",
+      "outcomes": {
+        "Python": [
+          true,
+          "REFUSE",
+          "AUTH_CHALLENGE_INVALID"
+        ],
+        "Go": [
+          true,
+          "REFUSE",
+          "AUTH_CHALLENGE_INVALID"
+        ],
+        "Rust": [
+          false,
+          "ADMIT",
+          ""
+        ]
+      }
+    },
+    {
+      "row": 1532,
+      "suite": "security-conformance-01-wire-identity-origin.json",
+      "case": "d25m-d-au-nonce-in-journal-refuse",
+      "outcomes": {
+        "Python": [
+          true,
+          "REFUSE",
+          "AUTH_CHALLENGE_INVALID"
+        ],
+        "Go": [
+          true,
+          "REFUSE",
+          "AUTH_CHALLENGE_INVALID"
+        ],
+        "Rust": [
+          false,
+          "ADMIT",
+          ""
+        ]
+      }
+    },
+    {
+      "row": 1551,
+      "suite": "security-conformance-01-wire-identity-origin.json",
+      "case": "d25m-g-wire-untyped-clause-exact3-admit",
+      "outcomes": {
+        "Python": [
+          true,
+          "ADMIT",
+          ""
+        ],
+        "Go": [
+          false,
+          "REFUSE",
+          "WIRE_TYPE"
+        ],
+        "Rust": [
+          false,
+          "REFUSE",
+          "WIRE_TYPE"
+        ]
+      }
+    },
+    {
+      "row": 2825,
+      "suite": "security-conformance-03-grants-sessions-modules.json",
+      "case": "bnd-delegation-exact-ordinal-upper-and-window-bounds-admit",
+      "outcomes": {
+        "Python": [
+          true,
+          "ADMIT",
+          ""
+        ],
+        "Go": [
+          false,
+          "REFUSE",
+          "GRANT_CHILD_WIDER"
+        ],
+        "Rust": [
+          false,
+          "REFUSE",
+          "GRANT_CHILD_WIDER"
+        ]
+      }
+    },
+    {
+      "row": 3579,
+      "suite": "security-conformance-03-grants-sessions-modules.json",
+      "case": "d25m-g-j-ss-dup-open-refuse",
+      "outcomes": {
+        "Python": [
+          true,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Go": [
+          true,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Rust": [
+          false,
+          "REFUSE",
+          "JOURNAL_LOST"
+        ]
+      }
+    },
+    {
+      "row": 3580,
+      "suite": "security-conformance-03-grants-sessions-modules.json",
+      "case": "d25m-g-j-ss-open-reused-tok-refuse",
+      "outcomes": {
+        "Python": [
+          true,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Go": [
+          true,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Rust": [
+          false,
+          "REFUSE",
+          "JOURNAL_LOST"
+        ]
+      }
+    },
+    {
+      "row": 3581,
+      "suite": "security-conformance-03-grants-sessions-modules.json",
+      "case": "d25m-g-j-ss-extend-closed-refuse",
+      "outcomes": {
+        "Python": [
+          true,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Go": [
+          true,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Rust": [
+          false,
+          "REFUSE",
+          "JOURNAL_LOST"
+        ]
+      }
+    },
+    {
+      "row": 3582,
+      "suite": "security-conformance-03-grants-sessions-modules.json",
+      "case": "d25m-g-j-ss-extend-reused-tok-refuse",
+      "outcomes": {
+        "Python": [
+          true,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Go": [
+          true,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Rust": [
+          false,
+          "REFUSE",
+          "JOURNAL_LOST"
+        ]
+      }
+    },
+    {
+      "row": 3629,
+      "suite": "security-conformance-03-grants-sessions-modules.json",
+      "case": "d25m-l-bearer-extra-count-other-max0-admit",
+      "outcomes": {
+        "Python": [
+          true,
+          "ADMIT",
+          ""
+        ],
+        "Go": [
+          false,
+          "REFUSE",
+          "SESSION_INVALID"
+        ],
+        "Rust": [
+          true,
+          "ADMIT",
+          ""
+        ]
+      }
+    }
+  ]
+}

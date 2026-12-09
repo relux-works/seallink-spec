@@ -1,0 +1,63 @@
+{
+  "draft24_commit": "58ab5b5af4d1a8c1994647e9202e23e1111e4b3e",
+  "draft25_commit": "93eb5971579f5acc0088fda1f06384f96fe53363",
+  "from": "vectors/security-conformance.json",
+  "comparison": "Full case JSON object, matched by stable ID across the monolith/shard boundary. This dates the fixture, not the introduction of a software defect.",
+  "cases": [
+    {
+      "case": "d20-fix22-own-host-session-terminate-admit",
+      "status": "identical",
+      "changed_input_keys": []
+    },
+    {
+      "case": "d25m-d-ac-nonce-in-journal-nonces-refuse",
+      "status": "new",
+      "changed_input_keys": []
+    },
+    {
+      "case": "d25m-d-au-nonce-in-journal-refuse",
+      "status": "new",
+      "changed_input_keys": []
+    },
+    {
+      "case": "d25m-g-wire-untyped-clause-exact3-admit",
+      "status": "new",
+      "changed_input_keys": []
+    },
+    {
+      "case": "bnd-delegation-exact-ordinal-upper-and-window-bounds-admit",
+      "status": "changed",
+      "changed_input_keys": [
+        "actual_message_meta",
+        "bundle",
+        "chain",
+        "invocation"
+      ]
+    },
+    {
+      "case": "d25m-g-j-ss-dup-open-refuse",
+      "status": "new",
+      "changed_input_keys": []
+    },
+    {
+      "case": "d25m-g-j-ss-open-reused-tok-refuse",
+      "status": "new",
+      "changed_input_keys": []
+    },
+    {
+      "case": "d25m-g-j-ss-extend-closed-refuse",
+      "status": "new",
+      "changed_input_keys": []
+    },
+    {
+      "case": "d25m-g-j-ss-extend-reused-tok-refuse",
+      "status": "new",
+      "changed_input_keys": []
+    },
+    {
+      "case": "d25m-l-bearer-extra-count-other-max0-admit",
+      "status": "new",
+      "changed_input_keys": []
+    }
+  ]
+}

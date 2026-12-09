@@ -1,0 +1,20 @@
+{
+  "commit": "93eb5971579f5acc0088fda1f06384f96fe53363",
+  "python": "3.12.16",
+  "commands": [
+    "python -I tools/build_bundle.py --version v1.0.0-draft.25 --out dist/seallink-spec-v1.0.0-draft.25.md --sha256-out dist/seallink-spec-v1.0.0-draft.25.md.sha256",
+    "python -I tools/build_site.py --version v1.0.0-draft.25 --archive-tags none --out site"
+  ],
+  "bundles": {
+    "md": {
+      "size": 1736007,
+      "sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16",
+      "matches_live_and_release": true
+    },
+    "html": {
+      "size": 2367520,
+      "sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557",
+      "matches_live_and_release": true
+    }
+  }
+}

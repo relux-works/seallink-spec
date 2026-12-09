@@ -1,0 +1,50 @@
+{
+  "target": "verifier",
+  "mode": "all",
+  "vectors_only": true,
+  "strict_semantic": true,
+  "total": 4197,
+  "killed": 3542,
+  "semantic_fail": 3542,
+  "exception": 0,
+  "timeout": 0,
+  "survived": 655,
+  "kill_pct": 84.39,
+  "by_operator": {
+    "boundary": {
+      "total": 476,
+      "semantic_fail": 423,
+      "exception": 0,
+      "timeout": 0,
+      "survived": 53,
+      "killed": 423
+    },
+    "logic": {
+      "total": 1177,
+      "semantic_fail": 1004,
+      "exception": 0,
+      "timeout": 0,
+      "survived": 173,
+      "killed": 1004
+    },
+    "refusal-return": {
+      "total": 1553,
+      "semantic_fail": 1238,
+      "exception": 0,
+      "timeout": 0,
+      "survived": 315,
+      "killed": 1238
+    },
+    "wrong-code": {
+      "total": 991,
+      "semantic_fail": 877,
+      "exception": 0,
+      "timeout": 0,
+      "survived": 114,
+      "killed": 877
+    }
+  },
+  "split_site_set_equals_unified": true,
+  "different_site_verdicts": 0,
+  "raw_local_json_sha256": "e581d72fbff12348cda3f379b04b21249a190abc7c43067cfb2161e0fe1eecae"
+}

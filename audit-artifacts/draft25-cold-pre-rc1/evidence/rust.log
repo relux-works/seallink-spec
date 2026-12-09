@@ -1,0 +1,12 @@
+constraints-and-schemas.json: 131/131 matched, 0 failed, 0 incomplete, 0 without a protocol row
+ledger-scripts-and-opreturn.json: 101/101 matched, 0 failed, 0 incomplete, 0 without a protocol row
+refusal-coverage-matrix.json: 90/90 matched, 0 failed, 0 incomplete, 0 without a protocol row
+security-conformance-01-wire-identity-origin.json: 1268/1272 matched, 4 failed, 0 incomplete, 0 without a protocol row
+security-conformance-02-logs-contracts-spv.json: 1158/1158 matched, 0 failed, 0 incomplete, 0 without a protocol row
+security-conformance-03-grants-sessions-modules.json: 872/877 matched, 5 failed, 0 incomplete, 0 without a protocol row
+trace-01-mail-offline-revoke.json: 4/4 matched, 0 failed, 0 incomplete, 0 without a protocol row
+trace-02-guardian-succession-assent.json: 8/8 matched, 0 failed, 0 incomplete, 0 without a protocol row
+trace-03-delegation-pool-single-use.json: 9/9 matched, 0 failed, 0 incomplete, 0 without a protocol row
+trace-04-agent-guardian-intake.json: 4/4 matched, 0 failed, 0 incomplete, 0 without a protocol row
+wire-jcs-and-hashes.json: 191/191 matched, 0 failed, 0 incomplete, 0 without a protocol row
+matched=3836 checks=3845 rows=3845 sha256=f3e261b6ea7d538a844211bef8c90c266b4f929b85687a39c8b84fb81f7b5ca0

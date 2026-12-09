@@ -1,0 +1,4 @@
+Mutation audit [target=adapter, mode=all, strict_semantic=True, vectors_only=False] complete in 59.6s (2 workers): 180/180 killed (100.0%) | semantic_fail=180, exception=0, timeout=0, not_killed=0.
+  - boundary       :   64/  64 (100.0%) [semantic_fail=64, exception=0, timeout=0, survived=0]
+  - logic          :   77/  77 (100.0%) [semantic_fail=77, exception=0, timeout=0, survived=0]
+  - refusal-return :   39/  39 (100.0%) [semantic_fail=39, exception=0, timeout=0, survived=0]

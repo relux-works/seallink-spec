@@ -1,0 +1,29 @@
+{
+  "validator": "Draft202012Validator, local-only registry",
+  "schemas": 17,
+  "accepted_by_schema": {
+    "exact_11_digests": true,
+    "extra_12th_digest": false,
+    "missing_11th_digest": false,
+    "no_prev_seq1": true,
+    "no_prev_seq2": false,
+    "cursor_with_block_hash": true,
+    "cursor_without_block_hash": false,
+    "at_height_0": true,
+    "at_height_-1": false,
+    "expect_stopped_at_h_seg_None": true,
+    "expect_stopped_at_h_seg_1": true,
+    "expect_stopped_at_h_seg_-1": false,
+    "SealVout_4294967294": true,
+    "SealVout_4294967295": false,
+    "inclusion_pred_root_hex64": true,
+    "inclusion_pred_root_bad_hex": false,
+    "direct_PASS": true,
+    "direct_ADMIT": false,
+    "trace_PASS": false,
+    "unknown_suite": false,
+    "REFUSE_without_code": false,
+    "PASS_with_code": false,
+    "row_with_extra": false
+  }
+}

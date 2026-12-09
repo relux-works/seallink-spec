@@ -1,0 +1,12 @@
+{
+  "sane": [],
+  "duplicate-height": [
+    "unique_active_heights"
+  ],
+  "foreign-spender": [
+    "unique_confirmed_spender"
+  ],
+  "bracket": [
+    "observation_bracket"
+  ]
+}
