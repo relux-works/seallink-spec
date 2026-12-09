@@ -1,0 +1,300 @@
+<string>:1: DeprecationWarning: Accessing jsonschema.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for jsonschema's version.
+========================================================================
+SealLink v1.0.0-draft.25 Cold-Start Adversarial Audit — Full PoC Suite
+========================================================================
+Target Commit   : 93eb5971579f5acc0088fda1f06384f96fe53363
+Phase-1 Commit  : dff38e67992fffef19fed3a143aac7ec368b9baa
+Current HEAD    : dff38e67992fffef19fed3a143aac7ec368b9baa
+Python Runtime  : python3 (3.14.4)
+JSON Schema     : jsonschema 4.19.2 (Draft 2020-12 strict ON)
+Total PoCs      : 94
+UTC Start       : 2026-12-09T11:37:46Z
+========================================================================
+
+[01/94] PASS (  0.33s)  poc_s1_h_s1_01.py
+    | PASS H-S1-01: 16-for-1 Ed25519 (ed25519/ssh-ed25519/fido2-eddsa), 2-for-1 P-256 (p256/fido2-es256), subgroup split, and negative controls verified.
+[02/94] PASS (  0.16s)  poc_s1_h_s1_02.py
+    | PASS H-S1-02: 17 Card + 7 transport-binding SSRF/zone-ID/traversal bypasses and 14 negative controls verified.
+[03/94] PASS (  0.53s)  poc_s1_h_s1_04.py
+    | PASS H-S1-04: ClauseObject/name-value overlap, schema-invalid untyped ClauseObject bypass, 1090816-byte (>1 MiB) disclosed clause admission, and negative controls verified.
+[04/94] PASS (  0.10s)  poc_s1_h_s1_05.py
+    | PASS H-S1-05: dormant subset/branch pin bypass, receipt_key reuse in manifest & sets.auth, dormant m=1/2 overlap, nostr.names.<other> loophole, Class-II contrast, and negative controls verified.
+[05/94] PASS (  0.11s)  poc_s1_h_s1_06.py
+    | PASS H-S1-06: ArtifactTicket forged embedded sig wire bypass, Mode 3 LogFraud literal-Step-9b.4 contradiction, and negative controls verified.
+[06/94] PASS (  0.12s)  poc_s1_h_s1_07.py
+    | PASS H-S1-07: bare expected_hosts plaintext HTTP downgrade, Step 9b.4 wire-vs-domain RP/origin/UV trap, and negative controls verified.
+[07/94] PASS (  0.19s)  poc_s1_h_s1_08.py
+    | PASS H-S1-08: End-to-end statement-head anti-rollback bypass across 4 DNS + 4 IPv6 equivalent URI variants and MANIFEST_ROLLBACK negative control verified.
+[08/94] PASS (  0.12s)  poc_s1_h_s1_09.py
+    | PASS H-S1-09: clientDataJSON 9007199254740991.5 float64-vs-decimal split (Class I), CBOR cross-type bignum/int64/float & Tag-6 depth clean-room contrast (Class II), and negative controls verified.
+[09/94] PASS (  0.09s)  poc_s1_h_s1_10.py
+    | PASS H-S1-10: LocatorUri denylist/unknown-scheme SSRF+fragment bypass, malformed % escapes, https?q ABNF clash, CIDv1 9B-vs-10B & base32 pad-bit split, and negative controls verified.
+[10/94] PASS (  0.09s)  poc_s1_h_s1_11.py
+    | PASS H-S1-11: Core-only Step 7b bypasses (statement-head migration/open-enum, reservation/settlement/receipt session account), bare-vs-envelope contrast, and negative controls verified.
+[11/94] PASS (  0.08s)  poc_s1_p2_s1_01.py
+    | PASS P2-S1-01: Unconstrained NameValue.nostr.relays map keys (empty, non-pubkey, off-curve, owner_xonly) and negative controls verified.
+[12/94] PASS (  0.10s)  poc_s2_h_s2_01.py
+    | PASS H-S2-01 (Class II, HIGH): All 3 CNameScript unspendable/lockout seals match SPEC-02 §6.1 trailing script & pass Draft 2020-12 schema, while tools/seallink_verifier.py:3062 rejects them via undocumented exact full-script equality.
+[13/94] PASS (  0.12s)  poc_s2_h_s2_02.py
+    | PASS H-S2-02 (Class I + Class II, HIGH): Confirmed Class I premature CHAIN_TIP_STALE on terminal stopped_at_h_seg page (L14772-14774) + Class II PROFILE-artifact-v1 §3:70 tip-expiry/final_owner_policy clean-room deadlock.
+[14/94] PASS (  0.09s)  poc_s2_h_s2_03.py
+    | PASS H-S2-03 (Class II, HIGH): Truncated headers[-1].height=3 < at_height=5 passes Draft 2020-12 schema & all written PROFILE-artifact-v1 §3 predicates; tools/seallink_verifier.py:15158 blocks it only via undocumented guard.
+[15/94] PASS (  0.10s)  poc_s2_h_s2_05.py
+    | PASS H-S2-05 (Class I + Class II, HIGH): Confirmed Class I Step 9b.6 branch-ban bypass on next_cursor.at_height_snapshot.owner_policy (L2608-2615) + Class II PROFILE-artifact-v1 §3:68,70 omission.
+[16/94] PASS (  0.10s)  poc_s2_h_s2_06.py
+    | PASS H-S2-06 (Class I, HIGH): Confirmed Tier-2 SPV refuses TICKET_PROOF_INVALID on post-at_height P2PKH theft (seallink_ref.py:4640-4641) while Tier-1 ADMITS via stop-at-h_seg.
+[17/94] PASS (  7.63s)  poc_s2_h_s2_07.py
+    | PASS H-S2-07 (Class I, HIGH): Confirmed Tier-2 SPV retroactively bricks historical at_height=2 at update #16,385 (L14987-14988 & schema cap 16384), while Tier-1 ADMITS 16,385 updates non-retroactively.
+[18/94] PASS (  0.10s)  poc_s2_h_s2_08.py
+    | PASS H-S2-08 (Class I, HIGH): Confirmed >256-block single_use_1_of_2 spend is misclassified absent_from_utxo=True by BOTH build_chain_view (unhinted) and pre_effect_recheck (even when hinted!), writing an irreversible SEAL_SPENT closure in FencedJournal.
+[19/94] PASS (  0.10s)  poc_s2_h_s2_09.py
+    | PASS H-S2-09 (Class I, HIGH): Confirmed stale baseline_entry carryover across custody break at h<=recent_block (L3796-3802) AND same-block K1->K2->K1 rollback bypass at h==recent_block (L3812-3815).
+[20/94] PASS (  0.09s)  poc_s2_h_s2_10.py
+    | PASS H-S2-10 (Class I, HIGH): Confirmed all 5 SLNK/ChainView bugs (empty opreturns:[] shadow, ignored chain.txs[u.txid], omitted value_sat->0, advisory loc_type=0x02, non-minimal SLNK push).
+[21/94] PASS (  0.09s)  poc_s2_h_s2_11.py
+    | PASS H-S2-11 (Class I, MEDIUM): Confirmed best_header_height < tip_height bypass (L2777), dual confirmed+in_mempool acceptance (L2218), rebracket_tip same-hash timestamp override bypassing CHAIN_TIP_STALE (L2845-2868), plus Class II schema traps.
+[22/94] PASS (  0.09s)  poc_s2_h_s2_12.py
+    | PASS H-S2-12 (Class I, HIGH): Confirmed unseeded regtest headers[0].height>0 genesis bypass (L14709-14725), Page-2 cursor-fork bypass (L14940), and Class II uint32 actual_timespan 16x target split.
+[23/94] PASS (  0.10s)  poc_s2_h_s2_13.py
+    | PASS H-S2-13 (Class I, MEDIUM): Confirmed 0x0b on self-funded OP_NAME_FIRSTUPDATE falls back to impossible self-txid name_input (L3710, L4119, nc_rpc_adapter:1790), silently bypassing compromise revocation.
+[24/94] PASS (  0.09s)  poc_s2_h_s2_14.py
+    | PASS H-S2-14 (Class I + Class II, MEDIUM): Confirmed SL-IDEN-003 dormant 2-key subset & cross-threshold pin bypasses (L3404-3417, L3921-3925) + Class II either_of_2(a=2-of-2) & superseded-value contradictions.
+[25/94] PASS ( 30.55s)  poc_s2_p2_s2_01.py
+    | PASS P2-S2-01 (NEW Class I, HIGH): Confirmed public verify_log_checkpoint returns ADMIT when confirmed 0x0b(role='log_seal') is at idx=16384 vs REFUSE CRED_ISSUER_CLOSED at idx=16383 (ChainView Draft 2020-12 validated).
+[26/94] PASS (  0.12s)  poc_s2_p2_s2_02.py
+    | PASS P2-S2-02 (NEW Class I, HIGH): Confirmed Tier-2 SPV misses post_at_h guard on value parsing (L15041-15050), retroactively bricking at_height=2 on post-at_height non-JSON/non-UTF-8/non-canonical/alias values while Tier-1 ADMITS.
+[27/94] PASS (  0.10s)  poc_s2_p2_s2_03.py
+    | PASS P2-S2-03 (NEW Class I, MEDIUM): Confirmed multi-page Tier-2 SPV deadlock on post-at_height lawful cold rotation to unspent P2WPKH/P2WSH (NameHistoryCursor lacks unknown_unspent_spk).
+[28/94] PASS (  0.15s)  poc_s3_h_s3_01.py
+    | [PASS] Negative control: clean post-majority 0x0c emancipation -> autonomous on id/adult1
+    | [EXPLOIT CONFIRMED — Variant A] Pre-trigger SegWit burn on B_1 permanently bricks post-majority 0x0c emancipation -> ORIGIN_STATUS_INCOMPLETE
+    | [EXPLOIT CONFIRMED — Variant B] Unspent childhood 0x0c target (D21-FIX-13) permanently bricks adult emancipation -> ORIGIN_STATUS_INCOMPLETE
+    | [CONFIRMED — Variant C] Legacy P2PKH unsupported_script on B_1 bypasses F-16 -> autonomous (asymmetry vs SegWit unknown_unspent_spk)
+    | ALL H-S3-01 ASSERTIONS PASSED (Class I — BLOCKER).
+[29/94] PASS (  2.35s)  poc_s3_h_s3_02.py
+    | [CLASS II CONFIRMED] 1,025 exact-match State-3 locked-out 0x10(H_rec) + 200 stray 0x10 updates (> MAX_AUTOMATON_STEPS=1024) ADMITTED in Tier1Verifier ONLY via undocumented L8251 step_changed_state guard & L7796 32x outer loop bound!
+    | [PROOF OF SCHEDULING] With max_automaton_steps=30 (max_loop_iters=1024), the 1,025 locked-out 0x10(H_rec) heights exhaust the loop -> ORIGIN_STATUS_INCOMPLETE (proving every locked-out 0x10 IS scheduled at L7838-7840, contradicting spec prose that charges 1,024 to scheduled heights!)
+    | ALL H-S3-02 ASSERTIONS PASSED (Class II — HIGH Spec-Only / Clean-Room Divergence).
+[30/94] PASS ( 63.19s)  poc_s3_h_s3_03.py
+    | [PASS] Negative control A1: <=16,384 updates -> victim 0x10 cancels rogue 0x13, preserving id/b1
+    | [EXPLOIT CONFIRMED — Facet A1] Over-cap B_1 (16,385 updates) SILENCES victim's 0x10 (#16,386) on rogue 0x13 -> thief's id/b2 PROMOTED!
+    | [EXPLOIT CONFIRMED — Facet A2] Dead 16,385-update B_1 (NAME_HISTORY_UNAVAILABLE at 748999) launches fresh 0x13 (#16,386) and ESCAPES permanent 16,384 cliff onto id/b2!
+    | [EXPLOIT CONFIRMED — Facet B] Update #16,385 at h=749020 RETROACTIVELY ERASED Alice's valid #16,384 0x10 veto (cancelled at 749015) and PROMOTED rogue id/b2!
+    | [EXPLOIT CONFIRMED — Facet C1] Over-cap 0x0c target_reg (16,385 updates) BRICKS origin -> ORIGIN_STATUS_INCOMPLETE (instead of aborted_rec_invalid preserving B_1)!
+    | [EXPLOIT CONFIRMED — Facet C2] Exact 16,384-update 0x13 b2_reg promotes (superseding B_1 -> ORIGIN_BINDING_INVALID), then Step-3 #16,385 self-bricks mode='none' -> ORIGIN_STATUS_INCOMPLETE!
+    | ALL H-S3-03 ASSERTIONS PASSED AT EXACT 16,384/16,385 BOUNDARY (Class I — BLOCKER).
+[31/94] PASS (  0.13s)  poc_s3_h_s3_04.py
+    | [CLASS II CONFIRMED] tools/seallink_verifier.py:8158-8165 refuses RECOVERY_FORBIDDEN at h=749050 and PROMOTES id/b2 at tip=750000 with recovery_burned=True — directly contradicting SPEC-04 §6 Table L230 ('active binding B_k preserved; B_k continues admitting normally')!
+    | ALL H-S3-04 ASSERTIONS PASSED (Class II — HIGH Direct Spec Prose-vs-Table Contradiction).
+[32/94] PASS (  0.16s)  poc_s3_h_s3_05.py
+    | [PASS] Negative control: unactivated B_2 0x10 denied (D20-FIX-05) -> emergency 0x0c rescues onto id/b3
+    | [EXPLOIT CONFIRMED — Bypass 1] Phase-1 Step-3 activation DURING open pending_rec clears awaiting_activation and CANCELS pre-existing emergency 0x0c -> attacker retains id/b2!
+    | [CLASS II SUB-CHECK] Same-tx Phase-1 Step-3+0x10 IS blocked by undocumented L7722-7730 guard -> id/b3 promotes (SPEC-04 §6.1(3) omits step3_u_idx from Phase 1 & Phase 4b).
+    | ALL H-S3-05 ASSERTIONS PASSED (Class I — HIGH).
+[33/94] PASS (  0.17s)  poc_s3_h_s3_06.py
+    | [PASS] Negative control: clean B_2 Step-3 -> chained 0x13 B_2->B_3 succeeds on id/b3
+    | [CLASS II CONFIRMED] tools/seallink_verifier.py:6082-6093 keeps awaiting_activation=True on open-gap alien link.origin without aborting automaton (blocking chained 0x13 laundering -> ORIGIN_BINDING_INVALID, blocking 0x10 veto, and allowing 0x0c rescue -> id/b4) — automaton transition semantics undocumented in SPEC-04 §6.1(2)!
+    | ALL H-S3-06 ASSERTIONS PASSED (Class II — HIGH Spec-Only / Clean-Room Divergence).
+[34/94] PASS (  0.27s)  poc_s3_h_s3_07.py
+    | [CLASS II — Catch-22(a)] Forged ward statement on mempool-halted slot writes 0 journal entries (undocumented L16174/L8899/L9235-9274 guard vs SPEC-04 §3.4 immediate Pass-1 persistence)
+    | [CLASS II — Catch-22(b)] Authentic ward statement on mempool-halted slot persists SEAL_SPENT via undocumented _pending_slot_closure L9235-9274 -> mempool eviction does NOT resurrect guardian!
+    | ALL H-S3-07 ASSERTIONS PASSED (Class II — HIGH Spec-vs-Spec Catch-22; see P2-S3-02 for Class I break in verify_migration_activation).
+[35/94] PASS (  0.15s)  poc_s3_h_s3_08.py
+    | [CLASS II — Part A] Non-truncated B_1 with 0x15 + first_error_height=749050 < 749144 PROMOTES id/b2 via L5969 (honoring §6(2) over contradictory unqualified §6.1(4) text)!
+    | [CLASS II — Part B] b2_reg with 0x15 forward-only frame during [h_13, h_13+D) fails closed -> ORIGIN_STATUS_INCOMPLETE via L8037 (unspecified in SPEC-04 §6.1(2))!
+    | ALL H-S3-08 ASSERTIONS PASSED (Class II — HIGH Spec Contradiction & Clean-Room Gap).
+[36/94] PASS (  0.26s)  poc_s3_h_s3_09.py
+    | [EXPLOIT CONFIRMED — Part A1] Pre-origin 0x0d (748300) -> 0x0e (748444) before h_origin=748500 installs arbitrary id/gevil immediately active at h_bind=748520 (0-block post-origin challenger delay, bypassing initial_guardian_commitment & valid_from_height)!
+    | [EXPLOIT CONFIRMED — Part A2] Pre-origin 0x0f (748300 < h_origin=748500) immediately replaces Rev 1 -> Rev 2 at h_bind=748520 with 0 post-origin notice delay!
+    | [PASS] Negative control Part B: h_cap=748510 > h_bind=748500 -> valid 0x13 at 748600 PROMOTES id/b2-b
+    | [EXPLOIT CONFIRMED — Part B] Pre-h_bind capacity/1 (748450 < h_bind=748500) + handover (748460/748470) is skipped by cur_h=h_bind automaton loop -> valid post-emancipation 0x13 at 748600 SILENTLY DROPPED (returns id/ward-b instead of id/b2-b)!
+    | ALL H-S3-09 ASSERTIONS PASSED (Class I — HIGH).
+[37/94] PASS (  0.38s)  poc_s3_h_s3_10.py
+    | [CLASS II CONFIRMED] Overlapping hashed gpol.pks (K_shared) with disjoint signers (K1 != K2) -> GUARDIAN_INACTIVE via L9325-9329 (omitted in SPEC-01 §4.2(5), SPEC-06 §4 Step 7b, PROFILE-agent-v1 §5(3)!)
+    | [PASS] Negative control: disjoint hashed gpol.pks -> ADMIT
+    | [CONFIRMED — Pass-1/Pass-2 Precedence Edge] Both slots share inline link.grant=K_shared, yet Slot 1 policy mismatch skips L9325 -> emits WIRE_SIGNATURE instead of Pass-1 GUARDIAN_INACTIVE!
+    | ALL H-S3-10 ASSERTIONS PASSED (Class II — HIGH).
+[38/94] PASS (  0.12s)  poc_s3_h_s3_11.py
+    | [PASS] Negative control: non-rotated T_offer enters pending_reb -> RECOVERY_FORBIDDEN
+    | [CLASS II CONFIRMED] Stale pre-rotation T_offer (rotated at 748900 < h_13=749000) is defended ONLY by undocumented L7686-7701 pre_inv_ok -> rejected/inert, ADMIT id/b1 (SPEC-04 §6.1(2)(1)(iii) omits [h_offer, h_13] invariance)!
+    | ALL H-S3-11 ASSERTIONS PASSED (Class II — HIGH Spec-Only / Clean-Room Gap).
+[39/94] PASS (  0.22s)  poc_s3_h_s3_12.py
+    | [EXPLOIT CONFIRMED — Defect 1] invocation.schema.json L499 permits mutable 'slot' on guardian_slot closure -> strict Draft 2020-12 ACCEPTS it and produces DIVERGENT journal_commitment (d720ca6004f3 != 7a8ddffd26e9)!
+    | [EXPLOIT CONFIRMED — Defect 2] Schema-valid guardian_slot SEAL_SPENT omitting optional observed_height (invocation.schema.json L578) BURNS 0x0f retain_active to contested_burned at L8934 (vs 'halted' when observed_height=749500 > eff_h(2))!
+    | [CLASS II SUB-CHECKS] Spend-first L8865 handles RBF T_halt_2 cleanly (-> vacant) and L8930 isolates at_height=748800 from live closures (-> active)!
+    | ALL H-S3-12 ASSERTIONS PASSED (Class I — HIGH).
+[40/94] PASS (  0.15s)  poc_s3_h_s3_13.py
+    | [CLASS II — 0x0c Replay] Replaying IDENTICAL 0x0c binding_id H after 0x10(H) cancel PROMOTES id/b2 in Tier1Verifier (contradicting SPEC-04 §6 Table L227 'H permanently aborted')!
+    | [CLASS II — 0x13 Replay] Replaying IDENTICAL 0x13 cand_id H after 0x10(H) cancel PROMOTES id/b2 in Tier1Verifier!
+    | ALL H-S3-13 ASSERTIONS PASSED (Class II — MEDIUM Spec Prose-vs-Table Contradiction).
+[41/94] PASS (  0.27s)  poc_s3_h_s3_14.py
+    | [EXPLOIT CONFIRMED — Mempool Resurrection] Guardian G_1 mempool link.grant rotation K_A->K_B refused GUARDIAN_INACTIVE with 0 closures (journal.pos==0); after mempool eviction, stolen K_A RESURRECTS and ADMITS ward grant!
+    | [PASS] Negative control (autonomous issuer): mempool rotation persists durable NAME_ROLE_CHANGED (journal.pos==1) and stays REFUSED after eviction!
+    | [CONFIRMED — 3-Way Refusal Code Split] Guardian link.grant rotation returns GUARDIAN_INACTIVE (post-recent_block) vs WIRE_SIGNATURE (pre-recent_block) vs NAME_ROLE_CHANGED (autonomous)!
+    | ALL H-S3-14 ASSERTIONS PASSED (Class I — HIGH).
+[42/94] PASS (  0.22s)  poc_s3_h_s3_15.py
+    | [EXPLOIT CONFIRMED — 1] Depth-1 0x10 at tip=749143 (depth 1 < operator_min_depth=6) IMMEDIATELY restores & admits id/b1!
+    | [EXPLOIT CONFIRMED — 2] Depth-1 0x13 Step-3 activation at tip=749144 (depth 1 < operator_min_depth=6) IMMEDIATELY admits id/b2!
+    | [EXPLOIT CONFIRMED — 3] Depth-1 State-4 handover u_self at tip=748800 (depth 1 < operator_min_depth=6) IMMEDIATELY admits autonomous!
+    | [EXPLOIT CONFIRMED — 4] Depth-1 future-dated 0x0f (effective at tip+1000!) freezes entire ward with CHAIN_DEPTH_INSUFFICIENT at L9010 before L9053!
+    | [PASS] Negative control: depth-1 binding_seal properly refuses CHAIN_DEPTH_INSUFFICIENT under operator_min_depth=6
+    | ALL H-S3-15 ASSERTIONS PASSED (Class I — MEDIUM).
+[43/94] PASS (  0.34s)  poc_s3_h_s3_16.py
+    | [CLASS II — Gap C] Incoming guardian assent evaluated strictly at h_init=748700 (L8638) -> survives later link.grant K1->K2 rotation!
+    | [CLASS II — Gap B] Withheld Slot 3 guardian_record OR tampered initial_guardian_disclosures['3'] silently marks Slot 3 contested_burned (L8595/L8654) and ADMITS 2-of-3 statement (contradicting SPEC-04 §2.1(5) ORIGIN_UNVERIFIED)!
+    | [CLASS II — Gap A] 0x0f retain_vacant spent pre-eff_h marks ONLY Slot 3 contested_burned (L9109) while Slots 1 & 2 stay active (unspecified in SPEC-04 §3.5(4))!
+    | ALL H-S3-16 ASSERTIONS PASSED (Class II — MEDIUM).
+[44/94] PASS (  0.19s)  poc_s3_h_s3_17.py
+    | [CLASS II — Part A] Path-2 0x0c with self-funded FIRSTUPDATE only refuses GUARDIAN_TRANSFER_PENDING (L5816 mandates explicit j>=1 OP_NAME_UPDATE — unspecified in SPEC-04 §5.1)!
+    | [CLASS II — Part B] 0x13 B_2.owner_policy MUST match consent_utxo P_1 (L8317; rejecting both updates[0] P_0 and live tip P_2 with ORIGIN_BINDING_INVALID) while effective_binding tracks live P_2 (undocumented in SPEC-04 §6.1(2))!
+    | ALL H-S3-17 ASSERTIONS PASSED (Class II — MEDIUM).
+[45/94] PASS (  0.87s)  poc_s3_h_s3_18.py
+    | [CLASS II CONFIRMED] Civil-registry diamond DAG + 8-guardian origin-certified ward (10 distinct origin_ids > 8!) ADMITS via L6273-6275 per-branch frozenset (contradicting global-visited-set reading of SPEC-04 §3.4(4))!
+    | [PASS] Negative control: linear depth-8 chain ADMITS, linear depth-9 chain refuses ORIGIN_UNVERIFIED
+    | ALL H-S3-18 ASSERTIONS PASSED (Class II — MEDIUM).
+[46/94] PASS (  0.19s)  poc_s3_h_s3_19.py
+    | [EXPLOIT CONFIRMED — Part A] Calendar-term guardian ADMITTED despite t_high=T_term+100 > T_term AND tip_median_time_past=T_term+50 > T_term (L9212 uses chain.now instead of t_high/MTP)!
+    | [CLASS II — Part B] Untrusted origin issuer unconditionally refuses ORIGIN_UNVERIFIED at L6265 (no constraints-only mode implemented)
+    | [CLASS II — Part C] origin.schema.json ACCEPTS autonomous person with claims.majority_commitment (no guardian_policy); Tier1Verifier admits ONLY via undocumented L6602 guard!
+    | ALL H-S3-19 ASSERTIONS PASSED (Class I — MEDIUM).
+[47/94] PASS (  0.13s)  poc_s3_h_s3_20.py
+    | [CONFIRMED — Part A] 2-of-2 disposer_pk + 3-of-3 BranchKeySpec guardian_seal_pk passes origin.schema.json & guardian.schema.json, yet either_of_2 is unencodable -> CHAIN_SCRIPT_UNSUPPORTED (seallink_ref.py:2508)!
+    | [CONFIRMED — Part B] guardian_slot_pending rejects BranchKeySpec keys.guardian (common.schema.json:480 & seallink_ref.py:2560 vs SPEC-04 §3.2 L90)
+    | [CONFIRMED — Part C] seallink-guardian-roster/1 with prev_revision=1, revision=99 PASSES strict schema & _verify_object_wire (Step 9b.1 omits revision == prev_revision + 1)!
+    | ALL H-S3-20 ASSERTIONS PASSED (Class I — LOW).
+[48/94] PASS ( 61.18s)  poc_s3_p2_s3_01.py
+    | [PASS] Negative control: 16,385 SPK-flipping updates on ward B_1 (>16,384 cap, <32,768) -> 0x0c rescues onto id/b2
+    | [EXPLOIT CONFIRMED — Vector B (Ward)] 32,768 SPK-alternating updates on B_1 (emanc_hs L6938-6947/L7816-7819) exhaust max_loop_iters=32768 BEFORE rec_spend_h=749000 -> ORIGIN_STATUS_INCOMPLETE (permanently bricks 0x0c recovery!)
+    | [EXPLOIT CONFIRMED — Vector A (Autonomous)] 32,768 junk 0x13 updates on B_1 (bypassing F-18 & FORK #3!) exhaust max_loop_iters=32768 BEFORE rec_spend_h=749000 -> ORIGIN_STATUS_INCOMPLETE (permanently bricks 0x0c recovery!)
+    | ALL P2-S3-01 ASSERTIONS PASSED AT EXACT DEFAULT SETTINGS (Class I — BLOCKER).
+[49/94] PASS (  0.33s)  poc_s3_p2_s3_02.py
+    | [EXPLOIT CONFIRMED] verify_migration L20704-20705 passes journal=None with persist_halted_only=True -> Call #1 refused GUARDIAN_INACTIVE with 0 closures; after mempool eviction, revoked G_1 RESURRECTS and ADMITS unauthorized migration!
+    | [PASS] Negative control: verify_statement (L16185 journal=journal) persists SEAL_SPENT (pos==1) and blocks resurrection after eviction!
+    | ALL P2-S3-02 ASSERTIONS PASSED (Class I — HIGH).
+[50/94] PASS (  0.15s)  poc_s3_p2_s3_03.py
+    | [PASS] Negative control: already-rescued id/b2 (seq=2) verifies cleanly via ColdNamecoinObserver -> ADMIT!
+    | [EXPLOIT CONFIRMED] Just 64 same-block consented 0x13 updates on DEAD already-superseded B_1 (after B_2 already promoted!) exhaust ColdNamecoinObserver max_hint_names=64 -> node_reachable=False -> Tier1Verifier PERMANENTLY REFUSES CHAIN_UNHEALTHY on rescued id/b2!
+    | ALL P2-S3-03 ASSERTIONS PASSED (Class I — BLOCKER).
+[51/94] PASS (  0.17s)  poc_s4_h_s4_01.py
+    | PASS H-S4-01 (Class II): Branch (i) dust 0x14 re-anchoring passes all written SPEC-05 §6 L155 predicates (shifting h_anchor 749002 -> 749008 > h_TEA=749003), while tools/seallink_verifier.py blocks it ONLY via an undocumented full pre-TEA UTXO walk (L10474/L11840) that breaks pruned-chain TEA verification.
+[52/94] PASS (  0.18s)  poc_s4_h_s4_02.py
+    | PASS H-S4-02 (Class I BLOCKER): Post-TEA L0 zombie checkpoint (h_zombie=749010 > h_TEA=749004, signed by post-TEA rotated K_new) spliced onto L1's UTXO spine was ADMITTED by tools/seallink_verifier.py under pinned TEA, whereas negative control without TEA refused CHAIN_FRAME_INVALID.
+[53/94] PASS (  0.17s)  poc_s4_h_s4_03.py
+    | PASS H-S4-03 (Class II BLOCKER): 100% schema-valid Mode 3 fraud proof on honest handover log L1 has seq_intro=2 == seq_a(1)+1, triggering false LOG_COMPROMISED under literal SPEC-05 §6 L212 while tools/seallink_verifier.py refuses CHAIN_FRAME_INVALID via undocumented _compute_cross_log_delta (L13133).
+[54/94] PASS (  0.15s)  poc_s4_h_s4_04.py
+    | PASS H-S4-04 (Class I HIGH): Cold-started poisoned prev_head (max_seq=5, rewritten checkpoints_root erasing cp_3) bypassed subsequently-pinned TEA (seq=3) and ADMITTED cp_6 in tools/seallink_verifier.py, whereas fresh verifier with identical TEA refused CHAIN_FRAME_INVALID.
+[55/94] PASS (  0.40s)  poc_s4_h_s4_05.py
+    | PASS H-S4-05 (Class I HIGH, incl. H-XM-01): Confirmed (A) ward guardian disjointness bypass via link.grant rotation, (B) bypass via guardian name expiry (L15385 return None), (C) contract.seal ECDSA key reuse, AND (D) unilateral permanent WIRE_SIGNATURE DoS of honest verdicts & arbiter terminations via zero-PoP link.grant=K_mod and undisclosed dormant {'p': H}; negative controls verified.
+[56/94] PASS (  0.20s)  poc_s4_h_s4_06.py
+    | PASS H-S4-06 (Class II HIGH): SPEC-05 §6 L209-220 omits 0x0b(log_seal) freeze & L0 log_root_height propagation in Mode 2/3/4-genesis (leaving clean-room impls vulnerable to post-freeze destruction or L1 fraud immunity), whereas tools/seallink_verifier.py defends both scenarios via _auth_cp L12731-12770.
+[57/94] PASS (  0.15s)  poc_s4_h_s4_07.py
+    | PASS H-S4-07 (Class II HIGH, incl. H-XM-05): GatekeeperPolicy missing `log_id` with `trusted_epoch_anchor` and `heartbeat_max_blocks` PASSES strict Draft 2020-12 schema; clean-room impls following PROFILE-artifact-v1 §2 bypass hardened absent-notary vetoes & eternal downgrade bans, while tools/seallink_verifier.py defends ONLY via undocumented `_eff_log_id_for_pin` (L14071-14077).
+[58/94] PASS (  0.19s)  poc_s4_h_s4_08.py
+    | PASS H-S4-08 (Class I HIGH, incl. H-XM-02 Seam C): Unauthenticated zero-key forged log_tracked credential, notary act, AND release each mutated FencedJournal (pos 0->1, log-head persisted) BEFORE rejecting batch_proof/signature; verify_assent also inverted CRED_ISSUER_CLOSED before WIRE_SIGNATURE; negative control (eternal forged cred) left journal.pos == 0.
+[59/94] PASS (  0.13s)  poc_s4_h_s4_09.py
+    | PASS H-S4-09 (Class II HIGH): Cross-issuer log-hijacked credential (id/uni cred batched inside id/attacker's 0x14 log) passes every step written in SPEC-05 §4.2 (bypassing id/uni's log_seal HSM & 0x0b(log_seal) freeze!), while tools/seallink_verifier.py rejects it ONLY via undocumented L13605 check.
+[60/94] PASS (  0.18s)  poc_s4_h_s4_10.py
+    | PASS H-S4-10 (Class I HIGH): Warm handover same-txid reorg caused permanent stateful (ADMIT, stale log_root_height=749001) vs cold (REFUSE CRED_ISSUER_CLOSED, active log_root_height=749004) split-brain via unchecked orphaned ex_pred['block_hash'] in _authenticate_predecessor_chain (L10671); also confirmed root seq==1 reorg updates log_root_height contradicting SPEC-05 §6 L198.
+[61/94] PASS (  0.24s)  poc_s4_h_s4_11.py
+    | PASS H-S4-11 (Class I HIGH): Empty-batch (batch_count==0) garbage denials_root on BOTH root genesis and continuation ADMITTED in verify_log_checkpoint and remained 100% unprovable across Mode 4 genesis, structured, and raw; 4 credentials in depth-2 batch_root with batch_count=1 ALL ADMITTED; control convicted.
+[62/94] PASS (  0.19s)  poc_s4_h_s4_12.py
+    | PASS H-S4-12 (Class II HIGH): All 4 traps (lawful rec_b_raw_hex, unchanged rec_b_raw_hex, handover L1 seq==1 with cp_a omitted, Mode 2 absent+rec_b) PASS strict Draft 2020-12 LogFraudProof schema, while tools/seallink_verifier.py refuses all 4 ONLY via undocumented code guards (L12793, L13053, L13187, L12989).
+[63/94] PASS (  0.17s)  poc_s4_h_s4_13.py
+    | PASS H-S4-13 (Class I MEDIUM): 0x0b(log_seal) rollback left journal.log_heads[L0] stuck at max_seq=3, allowing BOTH cp_2 and equivocated cp_2_evil to ADMIT on the same journal without LOG_COMPROMISED (control persisted max_seq=2 and closed LOG_COMPROMISED); cold start also silently accepted garbage reorg_prev_*.
+[64/94] PASS (  0.20s)  poc_s4_h_s4_14.py
+    | PASS H-S4-14 (Class I MEDIUM): Single party P2 unilaterally forged detached both_together & issuer_only terminations (ADMIT); sole guardian G1 signed BOTH autonomous & ward contract assents with 1 single key K_g1 (ADMIT), while autonomous+autonomous control refused CONTRACT_TERMS_MISMATCH.
+[65/94] PASS (  0.17s)  poc_s4_h_s4_15.py
+    | PASS H-S4-15 (Class I HIGH): Validly link.notary-signed emergency provisional gossip malware veto on successor epoch L1_new was SILENTLY DROPPED in BOTH standard & hardened modes (ADMIT!) during L1->L1_new mempool handover grace (L14588), while same-epoch control refused ARTIFACT_POLICY_DENIED; also confirmed duplicate claim_id schema gap in NotaryAct.details.claims[].
+[66/94] PASS (  0.14s)  poc_s4_h_s4_16.py
+    | PASS H-S4-16 (Class I MEDIUM, incl. H-XM-14): Under operator_min_depth=6, depth-1 0x07, 0x01, and 0x03 anchors ALL ADMITTED (control 0x09 refused CHAIN_DEPTH_INSUFFICIENT); verify_termination also ADMITTED an orphaned non-mempool 0x08 spend (control 0x03 refused CHAIN_FRAME_INVALID).
+[67/94] PASS (  0.25s)  poc_s4_p2_s4_01.py
+    | PASS P2-S4-01 (Class I HIGH — NEW CODE BUG): _verify_state_record_inclusion_height (L10982-11039) leaks child predecessor_chain=[L1_term] into verify_log_checkpoint(cp_L0_3), falsely refusing CHAIN_FRAME_INVALID on 100% honest cross-handover StateRecordInclusion under BOTH warm FencedJournal AND terminal TrustedEpochAnchor, while full cold 2-hop control ADMITS cleanly.
+[68/94] PASS (  0.15s)  poc_s5_01.py
+    | PASS H-S5-01 (Class I, HIGH): single_use vout=0xFFFFFFFF accepted by grant.schema.json + verify_wire_bytes, rejected by migration-fence SealVout, overflows uint32 vout+1.
+[69/94] PASS (  0.48s)  poc_s5_02.py
+    | PASS H-S5-02 (Class I, HIGH): verify_bearer_session floods +25 zero-debit op=halt session-use entries uncapped; refused halt permanently burns allowance; op=start max_wall_sec=0 miscounted as halt.
+[70/94] PASS (  0.24s)  poc_s5_03.py
+    | PASS H-S5-03 (Class I, HIGH): Forged depth-2 leaf_grant (Step 5.5), foreign-executor grant (Step 7), and spoofed executor_ref provider name (Step 10c) all write closures to victim FencedJournal & CAS.
+[71/94] PASS (  0.17s)  poc_s5_04.py
+    | PASS H-S5-04 (Class I, HIGH): verify_migration(mode='activate') mutates victim dest_executor FencedJournal & CAS at Proof (a2) L20487 with ZERO holder_assent/fencing_statement/dest_accept_stmt.
+[72/94] PASS (  0.57s)  poc_s5_05.py
+    | PASS H-S5-05 (Class I, HIGH): R8.5 backtracking blow-up m=3:0.26ms -> m=4:6.45ms -> m=5:336.99ms (52.2x jump, m=8 schema-valid) AND 2x shared-quota pool amplification (200 > 100) passes R8.5.
+[73/94] PASS (  0.32s)  poc_s5_06.py
+    | PASS H-S5-06 (Class I, HIGH): All 3 F-31(b) bearer-session quota filter bypasses (cross-action, mailbox: prefix dead zone, global seallink/count) confirmed live.
+[74/94] PASS (  0.17s)  poc_s5_07.py
+    | PASS H-S5-07 (Class II, MEDIUM): SPEC-06 §5 L189 omits arguments.config_sha256 == contract.config_sha256 (contradicting PROFILE-agent-v1 §6 L104), while reference seallink_verifier.py:20139-20147 defends it.
+[75/94] PASS (  0.09s)  poc_s5_08.py
+    | PASS H-S5-08 (Class I, HIGH): Unverified Pending catch-up poisons external CAS witness; witness_pos>pos splits JOURNAL_FENCED/JOURNAL_LOST; recovery/boundary accept regressed write_token & forged ChainView-free clearance.
+[76/94] PASS (  0.09s)  poc_s5_09.py
+    | PASS H-S5-09 (Class II, HIGH): SPEC-06 §6 L216 & SessionSeed schema omit member_entry_seal (clean-room post-restart revocation bypass) while reference replay preserves it; opener_auth_seal accepts single_use_1_of_2.
+[77/94] PASS (  0.03s)  poc_s5_10.py
+    | PASS H-S5-10 (Class II, MEDIUM): CONFORMANCE.md §4.1 `count == 1` breaks on real conformance/schemas (56 & 17 refs) vs verify_rc1_gate.py:412 unbounded replace(); §4 omits ALLOWED_SIGNERS/script pinning documented in workflows.
+[78/94] PASS (  0.12s)  poc_s5_11.py
+    | PASS H-S5-11 (Class II, MEDIUM): stop_first=0xFFFFFFFF, count=2 passes grant.schema.json + verify_wire_bytes and is omitted from SPEC-06 §3, while seallink_ref.py:3540 rejects via undocumented code guard.
+[79/94] PASS (  0.20s)  poc_s5_12.py
+    | PASS H-S5-12 (Class I, MEDIUM): Inverted mail/read folder guard fails open on omitted meta.folder; NormalizedResourcePath trailing-slash/backslash bypasses not_in; max_bytes refusal code clashes with SPEC-06 §2.2.
+[80/94] PASS (  0.08s)  poc_s5_13.py
+    | PASS H-S5-13 (Class II, MEDIUM): MigrationInventory accepts '.', '/', '   ', '././'; literal SPEC-07 §2.1 L30 yields segments=[] (panic on segments[-1]), defended only by undocumented seallink_verifier.py:130.
+[81/94] PASS (  0.20s)  poc_s5_14.py
+    | PASS H-S5-14 (Class I, MEDIUM): Phase-2 verify_federation_disclosure admits attacker executor.key without optional key pin; Phase-1 max_screening_cap=1 allows 10x replay with 0 debits; Class II member_proof/SPV gaps verified.
+[82/94] PASS (  0.11s)  poc_s5_15.py
+    | PASS H-S5-15 (Class II, MEDIUM): All 4 cross-spec clean-room divergences (SEAL_SPENT vs GRANT_CLOSED, duplicate settlement keys, depth-2 contract_id, session-open nonce idempotency) verified.
+[83/94] PASS (  0.24s)  poc_s5_p2_01.py
+    | PASS P2-S5-01 (Class I, HIGH): Orphan op='extend' materializes live session, duplicate op='close' accepted, and verify_session_open(op='extend') overwrites member_entry_seal defeating Operator A revocation.
+[84/94] PASS (  0.17s)  poc_s5_p2_02.py
+    | PASS P2-S5-02 (Class I, MEDIUM): verify_session_open rejects lawful stricter-window session.quotas (breaking SPEC-06 §5 L191(i)); verify_bearer_session omits requires_contract (admitting unilateral agent/session) and omits root_gp=parent_gp on _verify_contract_disclosed_clauses.
+[85/94] PASS (  0.12s)  poc_s5_p2_03.py
+    | PASS P2-S5-03 (Class I, MEDIUM): verify_statement(..., _persist_closures=False) still persists CRED_ISSUER_CLOSED (L16497) and SEAL_SPENT on sp['seal'] (L16513) and advances external CAS witness; negative control expected_policy (L16305) writes 0 entries.
+[86/94] PASS (  0.34s)  poc_xm_03.py
+    | [PASS] H-XM-03 (Class I, HIGH) verified with Draft 2020-12 schemas ON:
+    |   Seam A (required_act notary revoked): admit_and_reserve=REFUSE/CRED_REVOKED_FOR_CAUSE vs verify_bearer_session=ADMIT
+    |   Seam B1 (recipient SUBJECT_ENDED):    admit_and_reserve=REFUSE/SUBJECT_ENDED vs verify_bearer_session=ADMIT
+    |   Seam B2 (recipient owner transfer):   admit_and_reserve=REFUSE/NAME_OWNER_MISMATCH vs verify_bearer_session=ADMIT
+[87/94] PASS (  0.20s)  poc_xm_06.py
+    | [PASS] H-XM-06 (Class I, HIGH) verified with Draft 2020-12 schemas ON:
+    |   verify_log_checkpoint (default / TEA):      ADMIT / ADMIT
+    |   verify_log_checkpoint (require_custody):    REFUSE/NAME_WRITER_UNVERIFIED
+    |   D24-FIX-07 control (thief 0x0b on pre-L0):  ADMIT (0x0b isolated, yet cp2 hijacked L0!)
+    |   verify_credential (no custody param):       ADMIT
+    |   verify_notary_act (default vs strict):      ADMIT vs REFUSE/NAME_WRITER_UNVERIFIED
+    |   verify_release (default vs strict):         ADMIT vs REFUSE/NAME_WRITER_UNVERIFIED
+[88/94] PASS (  0.24s)  poc_xm_07.py
+    | [PASS] H-XM-07 (Class I, HIGH) verified end-to-end with ColdNamecoinObserver + Draft 2020-12 schemas ON:
+    |   Path A (h_create=100, h_spend=400, >256 blks): adapter node_reachable=False -> verify_migration=REFUSE/CHAIN_UNHEALTHY (PERMANENT LOCKOUT)
+    |   Path B (SL-LDGR-011 absent_from_utxo=True):    verify_migration=REFUSE/SERVICE_MIGRATION_INVALID (PERMANENT LOCKOUT)
+    |   Control (h_create=350, h_spend=450, <=256):    adapter spent_by_txid=c93c2fe3d3db.. -> verify_migration=ADMIT
+[89/94] PASS (  0.21s)  poc_xm_08.py
+    | [PASS] H-XM-08 (Class I, MEDIUM) verified with Draft 2020-12 schemas ON:
+    |   Without assent (control):          slot[1].state = zero_authority
+    |   Backdated leaked K_old (EXPLOIT):  slot[1].state = active (flipped zero_authority -> active!)
+    |   Non-backdated K_old (control):     slot[1].state = zero_authority
+    |   0x0b-compromised K_old (control):  slot[1].state = zero_authority
+[90/94] PASS (  0.16s)  poc_xm_09.py
+    | [PASS] H-XM-09 (Class I, MEDIUM) verified with Draft 2020-12 schemas ON:
+    |   Phase 1 foreign executor (omitted local_executor_name vs set): ADMIT vs REFUSE/GRANT_EXECUTOR_MISMATCH
+    |   Phase 2 rogue executor.key (omitted key vs executor_cfg.key):  ADMIT vs REFUSE/GRANT_EXECUTOR_MISMATCH
+[91/94] PASS (  0.12s)  poc_xm_10.py
+    | [PASS] H-XM-10 (Class I + Class II, MEDIUM) verified with Draft 2020-12 schemas ON:
+    |   R8.5 unmatched/orphan pools (2^64-1): Case 1A=True, Case 1B=True, Case 1C=True (control 101>100 -> False)
+    |   Custom reverse-DNS quota `com.example/gpu-units` with amount=5000 -> compute_quota_debit=(1, 1) (control coins=5000)
+    |   Class II: AgentToolArgs omits max_tokens/max_cost -> verifier fails closed (None), SPEC-06 §2.2 L69 omits fail-closed prose
+[92/94] PASS (  0.18s)  poc_xm_13.py
+    | [PASS] H-XM-13 (Class I, MEDIUM) verified with Draft 2020-12 schemas ON:
+    |   Seam A (0x0b on K_old): root-rotate(K_old)=CRED_ISSUER_CLOSED, root-rotate(K_new)=WIRE_SIGNATURE [DEADLOCK], vs root-cancel(K_new)=ADMIT
+    |   Seam B (omitted local_host_id): foreign root-rotate=ADMIT, config-section=ADMIT, vs root-cancel=DEVICE_UNAUTHORIZED (with local_host_id: both DEVICE_UNAUTHORIZED)
+[93/94] PASS (  0.13s)  poc_xm_15.py
+    | [PASS] H-XM-15 (Class I, MEDIUM) verified across all 8 schema + FencedJournal enforcement gaps:
+    |   1. BucketIdStr: 'blk:100', 'blk:000100', 'blk:'+'9'*100 -> 3 distinct FencedJournal quota buckets!
+    |   2. log-head: max_seq=4096/terminal=False + empty checkpoints_peaks=[] (L1027 bypass!) + vout=2 + missing root_log_id -> ACCEPTED!
+    |   3. session-state.opener_auth_seal: single_use_1_of_2 Seal -> ACCEPTED by schema & FencedJournal (vs RevocableSeal/member_entry_seal WIRE_MEMBER control)!
+    |   4. SingleLine(5000), 5. Adult Origin majority_commitment, 6. GatekeeperPolicy '../', 7. chainview contradictions, 8. SshArmoredSig/SemverTagStr -> ALL ACCEPTED!
+[94/94] PASS (  0.13s)  poc_xm_p2_02.py
+    | [PASS] P2-XM-02 (Class I, HIGH) verified with Draft 2020-12 schemas ON:
+    |   Phase 2 (approval_command=None, spent seal):    REFUSE/SEAL_SPENT -> POLLUTED journal pos=1, CAS witness pos=1!
+    |   Phase 1 (untrusted peer_id, spent seal):        REFUSE/SEAL_SPENT -> POLLUTED journal pos=1, CAS witness pos=1!
+    |   Control (approval_command=None, unspent seal):  REFUSE/FEDERATION_POLICY_DENIED -> journal pos=0, CAS witness pos=0
+
+========================================================================
+Summary: 94/94 PASSED, 0 FAILED (elapsed 183s)
+UTC End: 2026-12-09T11:40:49Z
+========================================================================
