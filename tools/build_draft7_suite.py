@@ -2713,27 +2713,27 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         [of_r_d["_keys"]["g1_gr"]["sk"]],
     )
     of_r_d["chain"]["txs"][gp_rd["roster_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = rtx_rd
-    of_r_d["chain"]["txs"][rtx_rd] = {"confirmed_height": tip_md, "opreturn_hex": sl.encode_opreturn(0x0F, sl.content_addr(rost_rd)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(vac_rd)}, "1": {"script_pubkey_hex": _spk_hex(vac_rd)}}}
+    of_r_d["chain"]["txs"][rtx_rd] = {"confirmed_height": tip_md - dly_rd, "opreturn_hex": sl.encode_opreturn(0x0F, sl.content_addr(rost_rd)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(vac_rd)}, "1": {"script_pubkey_hex": _spk_hex(vac_rd)}}}
     of_r_d["origin_bundle"]["roster_records"] = [rost_rd]
     add(
         "d7-bnd-roster-spend-depth-1-lt-2-refuse",
         ["SL-ORIG-015", "SL-LDGR-008"],
         "origin_status",
-        {"chain": of_r_d["chain"], "operator_min_depth": 2, "origin_bundle": of_r_d["origin_bundle"], "trusted_origin_issuer_pins": of_r_d["trusted_origin_issuer_pins"]},
+        {"chain": of_r_d["chain"], "operator_min_depth": dly_rd + 2, "origin_bundle": of_r_d["origin_bundle"], "trusted_origin_issuer_pins": of_r_d["trusted_origin_issuer_pins"]},
         "REFUSE",
         "CHAIN_DEPTH_INSUFFICIENT",
-        "Exact boundary: roster 0x0f spend at depth 1 with operator_min_depth=2 refuses CHAIN_DEPTH_INSUFFICIENT.",
+        "Exact boundary (H-S3-15): effective roster 0x0f spend at depth dly+1 with operator_min_depth=dly+2 refuses CHAIN_DEPTH_INSUFFICIENT.",
     )
     of_r_d2 = copy.deepcopy(of_r_d)
-    of_r_d2["chain"]["txs"][rtx_rd]["confirmed_height"] = tip_md - 1  # depth == 2 (not yet effective -> ADMIT_WARD!)
+    of_r_d2["chain"]["txs"][rtx_rd]["confirmed_height"] = tip_md - dly_rd - 1  # depth == dly_rd + 2 == operator_min_depth -> ADMIT_WARD!
     add(
         "d7-bnd-roster-spend-depth-eq-2-admit",
         ["SL-ORIG-015", "SL-LDGR-008"],
         "origin_status",
-        {"chain": of_r_d2["chain"], "operator_min_depth": 2, "origin_bundle": of_r_d2["origin_bundle"], "trusted_origin_issuer_pins": of_r_d2["trusted_origin_issuer_pins"]},
+        {"chain": of_r_d2["chain"], "operator_min_depth": dly_rd + 2, "origin_bundle": of_r_d2["origin_bundle"], "trusted_origin_issuer_pins": of_r_d2["trusted_origin_issuer_pins"]},
         "ADMIT_WARD",
         None,
-        "Exact boundary: roster 0x0f spend at depth == operator_min_depth (2) admits (kills < -> <=).",
+        "Exact boundary (H-S3-15): effective roster 0x0f spend at depth == operator_min_depth admits (kills < -> <=).",
     )
     # B-15 exact h_0x0d == roster_eff_h (min_appoint_height) -> ADMIT, and slot 0x0e at depth 1 vs 2 with operator_min_depth=2!
     of_pe_ok = copy.deepcopy(of_r_d)

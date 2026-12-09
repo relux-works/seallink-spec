@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import struct
 from typing import Any
 
 import build_refusal_matrix as rm
@@ -1639,6 +1640,43 @@ def build_security_conformance_suite() -> dict[str, Any]:
         preserve_bad_wit = inputs.get("_preserve_bad_witness_txids", ()) if isinstance(inputs, dict) else ()
         preserve_blocks_int = bool(inputs.get("_preserve_blocks_integrity", False)) if isinstance(inputs, dict) else False
         clean_inputs = rm._strip_private(inputs)
+        # D26-FORK-5 (H-XM-08): Idempotently anchor legacy guardian assents before chain normalization!
+        if isinstance(clean_inputs, dict) and not cid.startswith("d26-"):
+            rm.ensure_guardian_assent_anchors_in_inputs(clean_inputs, preserve_missing_block_time_txids=preserve_no_bt)
+        # D26-FIX-12 (H-S2-12): Provide deterministic TrustedHeaderCheckpoint for legacy regtest Tier-2 pages starting at height > 0!
+        if (
+            runner == "tier2_name_history"
+            and isinstance(clean_inputs, dict)
+            and not cid.startswith("d26-")
+            and "trusted_checkpoint" not in clean_inputs
+            and clean_inputs.get("pinned_network") == "regtest"
+            and isinstance(clean_inputs.get("page"), dict)
+            and isinstance(clean_inputs["page"].get("headers"), list)
+            and clean_inputs["page"]["headers"]
+        ):
+            _t2_h0 = clean_inputs["page"]["headers"][0]
+            if (
+                isinstance(_t2_h0, dict)
+                and isinstance(_t2_h0.get("height"), int)
+                and not isinstance(_t2_h0.get("height"), bool)
+                and int(_t2_h0["height"]) > 0
+                and isinstance(_t2_h0.get("header_hex"), str)
+                and len(_t2_h0["header_hex"]) == 160
+            ):
+                _h0_b = bytes.fromhex(_t2_h0["header_hex"])
+                _h0_h = int(_t2_h0["height"])
+                _h0_t = struct.unpack("<I", _h0_b[68:72])[0]
+                _h0_bits = struct.unpack("<I", _h0_b[72:76])[0]
+                _nhc_p = clean_inputs["page"].get("next_header_checkpoint")
+                _ep_t = int(_nhc_p["epoch_start_time"]) if isinstance(_nhc_p, dict) and isinstance(_nhc_p.get("epoch_start_time"), int) else _h0_t
+                _r11_len = min(_h0_h + 1, 11)
+                clean_inputs["trusted_checkpoint"] = {
+                    "block_hash": sl.dsha256(_h0_b)[::-1].hex(),
+                    "epoch_start_time": _ep_t,
+                    "height": _h0_h,
+                    "nbits_hex": f"{_h0_bits:08x}",
+                    "recent_11_times": [_h0_t - (_r11_len - 1 - _i) for _i in range(_r11_len)],
+                }
         # D22-FIX-17: Treat UNCERTAIN alongside ADMIT* for physical chain normalization (D-4)!
         is_admit_case = str(expected_verdict).startswith("ADMIT") or str(expected_verdict) == "UNCERTAIN"
         want_upgrade_w = is_admit_case or (

@@ -2621,7 +2621,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     def _mk_hdr_only_page(hdrs: list[dict[str, Any]]) -> dict[str, Any]:
         return _mk_page(
             "id/spv-notary", [], headers=hdrs, network="regtest",
-            cursor_height=2014, cursor_txid=_h32("spv-cur-2014"), cursor_vout=0,
+            cursor_height=2015, cursor_txid=_h32("spv-cur-2014"), cursor_vout=0,
             cursor_owner_policy=spv_p2wpkh,
         )
 
@@ -2634,7 +2634,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2014, "last_block_hash": _h32("spv-cur-bh-2014"), "name": pg_aux_ok["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_ok["registration"], "registration_height": 2014, "h_seg": 2014, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 2015, "last_block_hash": prev_hash_2015_le[::-1].hex(), "name": pg_aux_ok["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_ok["registration"], "registration_height": 2014, "h_seg": 2014, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": pg_aux_ok,
             "pinned_network": "regtest",

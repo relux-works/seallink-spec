@@ -2731,7 +2731,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         first_height=748000,
         update_height=749000,
         extra_updates=[
-            {"confirmed_height": 749995, "txid": _h32("l1-sb-rot-b"), "value": alice_val_b},
+            {"confirmed_height": 749994, "txid": _h32("l1-sb-rot-b"), "value": alice_val_b},
             {"confirmed_height": 749995, "txid": _h32("l1-sb-rot-a2"), "value": alice_val_a},
         ],
     )

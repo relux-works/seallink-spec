@@ -121,6 +121,158 @@ def attach_assent_anchors(
     return anchors
 
 
+def ensure_guardian_assent_anchors(
+    origin_bundle: dict[str, Any],
+    chain: dict[str, Any],
+    *,
+    preserve_missing_block_time_txids: set[str] | tuple[str, ...] = (),
+) -> None:
+    """D26-FORK-5 (H-XM-08): Idempotently anchor incoming guardian assents via confirmed 0x01 at <= h_init/h_app."""
+    if not isinstance(origin_bundle, dict) or not isinstance(chain, dict):
+        return
+    if "guardian_assent_anchors" in origin_bundle:
+        return
+    g_assents = origin_bundle.get("guardian_assents")
+    if not isinstance(g_assents, list) or not g_assents:
+        return
+    no_bt_set = set(preserve_missing_block_time_txids)
+    txs = chain.setdefault("txs", {})
+    rec_caddr_to_id: dict[str, str] = {}
+    for g_rec in origin_bundle.get("guardian_records", []):
+        if isinstance(g_rec, dict) and isinstance(g_rec.get("payload"), dict):
+            try:
+                rec_caddr_to_id[sl.content_addr(g_rec)] = sl.object_id(g_rec["payload"])
+            except Exception:
+                pass
+    rec_h_by_id: dict[str, int] = {}
+    for tx_id_k, tx_d in txs.items():
+        if not isinstance(tx_d, dict):
+            continue
+        ch_t = tx_d.get("confirmed_height")
+        if not isinstance(ch_t, int) or isinstance(ch_t, bool) or ch_t < 0:
+            continue
+        op_hexes: list[str] = []
+        if isinstance(tx_d.get("opreturn_hex"), str):
+            op_hexes.append(tx_d["opreturn_hex"])
+        if isinstance(tx_d.get("outputs"), dict):
+            for vo in tx_d["outputs"].values():
+                if isinstance(vo, dict) and isinstance(vo.get("script_pubkey_hex"), str) and vo["script_pubkey_hex"].startswith("6a"):
+                    op_hexes.append(vo["script_pubkey_hex"])
+        if isinstance(tx_d.get("opreturns"), list):
+            for oh in tx_d["opreturns"]:
+                if isinstance(oh, str):
+                    op_hexes.append(oh)
+        for oh in op_hexes:
+            try:
+                dec = sl.decode_opreturn(bytes.fromhex(oh))
+            except Exception:
+                continue
+            if dec.get("action") in ("0x12", "0x0d"):
+                rid = rec_caddr_to_id.get(dec.get("commitment", ""))
+                eff_h = max(1, ch_t - 1) if tx_id_k in no_bt_set else ch_t
+                if rid is not None and (rid not in rec_h_by_id or eff_h < rec_h_by_id[rid]):
+                    rec_h_by_id[rid] = eff_h
+    orig_atx = origin_bundle.get("origin_anchor_txid")
+    h_fb: int = max(1, int(chain.get("tip_height", 750000)) - 20)
+    if isinstance(orig_atx, str) and isinstance(txs.get(orig_atx), dict):
+        oh_i = txs[orig_atx].get("confirmed_height")
+        if isinstance(oh_i, int) and not isinstance(oh_i, bool) and oh_i >= 1:
+            h_fb = oh_i
+    ga_pol = {"kind": "key", "pk": _kp("guardian-assent-anchor-funder")["comp"]}
+    ga_spk = _spk_hex(ga_pol)
+    blocks_map = chain.setdefault("blocks", {})
+    h_to_bh: dict[int, str] = {}
+    if isinstance(blocks_map, dict):
+        for bhk, bhv in blocks_map.items():
+            if isinstance(bhv, int) and not isinstance(bhv, bool) and bhv not in h_to_bh:
+                h_to_bh[bhv] = bhk
+
+    def _bh_for(h_val: int) -> str:
+        if h_val not in h_to_bh:
+            bh_new = _h32(f"ga-blk-{h_val}")
+            h_to_bh[h_val] = bh_new
+            if isinstance(blocks_map, dict):
+                blocks_map[bh_new] = h_val
+        return h_to_bh[h_val]
+
+    anchors: dict[str, str] = {}
+    for g_ass in g_assents:
+        if not isinstance(g_ass, dict) or not isinstance(g_ass.get("payload"), dict):
+            continue
+        tid = g_ass["payload"].get("target_id")
+        if not isinstance(tid, str) or len(tid) != 64:
+            continue
+        try:
+            caddr = sl.content_addr(g_ass)
+        except Exception:
+            continue
+        h_anc = rec_h_by_id.get(tid, h_fb)
+        h_fund = max(1, int(h_anc) - 1)
+        anc_txid = _h32(f"ga-anc-{tid[:16]}-{caddr[:16]}")
+        fund_txid = _h32(f"ga-fund-{tid[:16]}-{caddr[:16]}")
+        opret_hex = sl.encode_opreturn(0x01, caddr).hex()
+        if fund_txid not in txs:
+            txs[fund_txid] = {
+                "block_hash": _bh_for(h_fund),
+                "confirmed_height": h_fund,
+                "outputs": {"0": {"script_pubkey_hex": ga_spk, "spent_by_txid": anc_txid, "value_sat": 10000}},
+            }
+        if anc_txid not in txs:
+            bt_map_ga = chain.get("block_times", {})
+            anc_bt_val = bt_map_ga.get(str(int(h_anc))) if isinstance(bt_map_ga, dict) else None
+            if not isinstance(anc_bt_val, int) or isinstance(anc_bt_val, bool):
+                tip_h_ga = int(chain.get("tip_height", 750100)) if isinstance(chain.get("tip_height"), int) else 750100
+                tip_mtp_ga = int(chain.get("tip_median_time_past", 1795219995)) if isinstance(chain.get("tip_median_time_past"), int) else 1795219995
+                anc_bt_val = max(0, tip_mtp_ga - max(0, tip_h_ga - int(h_anc)))
+            txs[anc_txid] = {
+                "block_hash": _bh_for(int(h_anc)),
+                "block_time": anc_bt_val,
+                "confirmed_height": int(h_anc),
+                "inputs": [make_policy_input(fund_txid, 0, ga_pol)],
+                "outputs": {"0": {"script_pubkey_hex": opret_hex, "value_sat": 0}},
+            }
+        anchors[tid] = anc_txid
+    if anchors:
+        origin_bundle["guardian_assent_anchors"] = anchors
+
+
+def ensure_guardian_assent_anchors_in_inputs(
+    inputs: dict[str, Any],
+    *,
+    preserve_missing_block_time_txids: set[str] | tuple[str, ...] = (),
+) -> None:
+    """Recursively ensure guardian_assent_anchors across all (origin_bundle, chain) pairs in a conformance case."""
+    if not isinstance(inputs, dict):
+        return
+
+    def _visit(container: dict[str, Any], chain_d: dict[str, Any] | None) -> None:
+        if not isinstance(container, dict) or not isinstance(chain_d, dict):
+            return
+        for bk in ("origin_bundle", "issuer_origin_bundle", "recipient_origin_bundle", "subject_origin_bundle"):
+            ob_v = container.get(bk)
+            if isinstance(ob_v, dict):
+                ensure_guardian_assent_anchors(ob_v, chain_d, preserve_missing_block_time_txids=preserve_missing_block_time_txids)
+        ob_map = container.get("origin_bundles_by_oid")
+        if isinstance(ob_map, dict):
+            for ob_v in ob_map.values():
+                if isinstance(ob_v, dict):
+                    ensure_guardian_assent_anchors(ob_v, chain_d, preserve_missing_block_time_txids=preserve_missing_block_time_txids)
+        for sub_k in ("bundle", "export_bundle", "peer_ctx"):
+            sub_v = container.get(sub_k)
+            if isinstance(sub_v, dict):
+                _visit(sub_v, chain_d)
+
+    top_ch = inputs.get("chain") if isinstance(inputs.get("chain"), dict) else None
+    _visit(inputs, top_ch)
+    for list_k in ("steps", "pre_restart_steps", "post_restart_steps"):
+        items = inputs.get(list_k)
+        if isinstance(items, list):
+            for st_item in items:
+                if isinstance(st_item, dict):
+                    st_ch = st_item.get("chain") if isinstance(st_item.get("chain"), dict) else top_ch
+                    _visit(st_item, st_ch)
+
+
 def _policy_witness_for_spk(policy: dict[str, Any], *, sighash: int = 0x01) -> list[str] | None:
     """Build a valid prevout-bound Profile W witness stack for a known ScriptPolicy (incl. NULLDUMMY for CHECKMULTISIG)."""
     sig_hex = "30440220" + ("11" * 32) + "0220" + ("22" * 32) + f"{sighash:02x}"
@@ -2641,6 +2793,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
         preserve_no_bt = inputs.get("_preserve_missing_block_time_txids", ()) if isinstance(inputs, dict) else ()
         preserve_bad_wit = inputs.get("_preserve_bad_witness_txids", ()) if isinstance(inputs, dict) else ()
         clean_inputs = _strip_private(inputs)
+        ensure_guardian_assent_anchors_in_inputs(clean_inputs, preserve_missing_block_time_txids=preserve_no_bt)
         if normalize_chain and "chain" in clean_inputs and isinstance(clean_inputs["chain"], dict):
             normalize_chain_fixture(
                 clean_inputs["chain"],

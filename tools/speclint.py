@@ -397,6 +397,11 @@ def execute_traces_and_matrix(
                 t2["stage_0_initial_activation"]["guardian_assent"]["object"],
                 t2["stage_1_appointment"]["guardian_assent"]["object"],
             ],
+            **(
+                {"guardian_assent_anchors": t2["guardian_assent_anchors"]}
+                if isinstance(t2.get("guardian_assent_anchors"), dict)
+                else {}
+            ),
             "roster_records": [t2["roster_transition"]["roster_record"]["object"]],
             "initial_guardian_disclosures": {"1": t2["initial_guardian_1_disclosure"]},
             "opened_majority_unix": t2["majority_disclosure"]["majority_obj"]["majority_unix"],
@@ -648,6 +653,11 @@ def execute_traces_and_matrix(
             "name_binding_txid": t4["name_binding_txid"],
             "guardian_records": [g["object"] for g in t4["guardian_records"]],
             "guardian_assents": [ga["object"] for ga in t4["guardian_assents"]],
+            **(
+                {"guardian_assent_anchors": t4["guardian_assent_anchors"]}
+                if isinstance(t4.get("guardian_assent_anchors"), dict)
+                else {}
+            ),
             "roster_records": [],
             "initial_guardian_disclosures": t4["initial_guardian_disclosures"],
         }

@@ -8,6 +8,10 @@
     "name": "id/station-nova",
     "pinned_ward_origin_id": "5bb73547e103a8b6e4f7de55eea8cf05c2ab764c975ca4650cc8b0f98f0cdce5"
   },
+  "guardian_assent_anchors": {
+    "28d288476161e83df76bf994602489414e32f578d287d4f2586d3613232b9e7b": "3453eb09270b9007ebcb42b7c32ac887f8e480d5d110f08d3c6ea0da37ca09d4",
+    "53caa1369fad0c1c32a854105223f4df8925e78cf7a335e729fc569bb8b1f6c9": "a15ab514fa70373b07259da49de175e4fbd57de801f39883ba0bf6e3ed44eea4"
+  },
   "guardian_assents": [
     {
       "canonical_jcs": "{\"payload\":{\"expires_at\":1795400000,\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"issued_at\":1795220000,\"network\":\"main\",\"nonce\":\"9e64b873a0d0d5ba4953213c97440045340ed0108f28f10b0af06e0b320aa2e6\",\"party_id\":\"slot-1\",\"party_name\":\"id/guardian-a\",\"party_role\":\"guardian\",\"target_id\":\"28d288476161e83df76bf994602489414e32f578d287d4f2586d3613232b9e7b\",\"target_type\":\"seallink-guardian/1\",\"type\":\"seallink-assent/1\"},\"signatures\":{\"policy\":{\"m\":1,\"pks\":[\"11b67dd92e87f1f7e0c66877029988b8380e45097e4fb766498552900d0bbe2c\"]},\"sigs\":[{\"pk\":\"11b67dd92e87f1f7e0c66877029988b8380e45097e4fb766498552900d0bbe2c\",\"sig\":\"84b48a158da5eec82d34336f680aa03b52300775fa7a3407b5871b5dc194e625794d0cd803f5f1892e6d1542d986eb08b2780784a7a3a037897b468f174e5d63\"}]}}",
@@ -680,6 +684,41 @@
           }
         }
       },
+      "3001523b8a4b3b433368f95e5de38894cff1c3de9a95a89d2839125feae82da0": {
+        "block_hash": "86ff8da75d4ed0cdad60ad8902680b36cd8439af6a1265d1941c107ff8c69e01",
+        "block_time": 1795218980,
+        "confirmed_height": 748990,
+        "outputs": {
+          "0": {
+            "script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+            "spent_by_txid": "3453eb09270b9007ebcb42b7c32ac887f8e480d5d110f08d3c6ea0da37ca09d4",
+            "value_sat": 10000000
+          }
+        }
+      },
+      "3453eb09270b9007ebcb42b7c32ac887f8e480d5d110f08d3c6ea0da37ca09d4": {
+        "block_hash": "076623d26ab4613948f05b82d17b28e2944427ce6277e4975fcbed2ad8c22203",
+        "block_time": 1795219010,
+        "confirmed_height": 749020,
+        "inputs": [
+          {
+            "prev_txid": "3001523b8a4b3b433368f95e5de38894cff1c3de9a95a89d2839125feae82da0",
+            "prev_vout": 0,
+            "prevout_script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+            "script_sig_hex": "",
+            "witness": [
+              "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+              "03d29d1f78894a22443ec52b919f79b360d6db65d12746d9338e079f098d238bc9"
+            ]
+          }
+        ],
+        "outputs": {
+          "0": {
+            "script_pubkey_hex": "6a05534c4e4b01220134bf135550d9c4de4c7577165b7f9bebf21ffe2c614b7917e31e87194425907100",
+            "value_sat": 0
+          }
+        }
+      },
       "3babc2d37b66eb46c0f3b68aaf21b4c2cfb41e54e69f785d2891244e5bd83148": {
         "block_hash": "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7",
         "block_time": 1795219988,
@@ -1082,6 +1121,29 @@
         },
         "version": 28928
       },
+      "a15ab514fa70373b07259da49de175e4fbd57de801f39883ba0bf6e3ed44eea4": {
+        "block_hash": "076623d26ab4613948f05b82d17b28e2944427ce6277e4975fcbed2ad8c22203",
+        "block_time": 1795219010,
+        "confirmed_height": 749020,
+        "inputs": [
+          {
+            "prev_txid": "bed30e4f1ea6153f2fbaafd7ea47ae1eb673377559b0de78526038655f73faed",
+            "prev_vout": 0,
+            "prevout_script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+            "script_sig_hex": "",
+            "witness": [
+              "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+              "03d29d1f78894a22443ec52b919f79b360d6db65d12746d9338e079f098d238bc9"
+            ]
+          }
+        ],
+        "outputs": {
+          "0": {
+            "script_pubkey_hex": "6a05534c4e4b012201fd6fd60cfd30955b5e6b8b72806667353865b76593290ec4575f1b0d8689ab3900",
+            "value_sat": 0
+          }
+        }
+      },
       "a6fa6b7dbc098b242a0082059f75ab7bafd8be8bc2b69d043382823c46116c4c": {
         "block_hash": "86ff8da75d4ed0cdad60ad8902680b36cd8439af6a1265d1941c107ff8c69e01",
         "block_time": 1795218980,
@@ -1090,6 +1152,18 @@
           "0": {
             "script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
             "spent_by_txid": "29201c768ff1f5aa6440ab4e75aa1e26d6c86e6354cbacdb29eec2326d01b0bd",
+            "value_sat": 10000000
+          }
+        }
+      },
+      "bed30e4f1ea6153f2fbaafd7ea47ae1eb673377559b0de78526038655f73faed": {
+        "block_hash": "86ff8da75d4ed0cdad60ad8902680b36cd8439af6a1265d1941c107ff8c69e01",
+        "block_time": 1795218980,
+        "confirmed_height": 748990,
+        "outputs": {
+          "0": {
+            "script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+            "spent_by_txid": "a15ab514fa70373b07259da49de175e4fbd57de801f39883ba0bf6e3ed44eea4",
             "value_sat": 10000000
           }
         }

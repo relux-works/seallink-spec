@@ -1374,7 +1374,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     ])
 
     # Pre-fund origin seals in a single confirmed setup tx (binding=0, status=1, recovery=2, roster=3, slot1_vacant=4)
-    f_orig = cl.split_funding(7, each_sat=5_000_000)
+    f_orig = cl.split_funding(8, each_sat=5_000_000)
     seals_txid, seals_raw = build_signed_tx(
         [f_orig[0]],
         [
@@ -1537,6 +1537,11 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
             (f_orig[3]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
         ],
     )
+    g1_assent_anc_txid, g1_assent_anc_raw = build_signed_tx(
+        [f_orig[7]],
+        [(0, op_return_spk(0x01, sl.content_addr(g1_assent))), (f_orig[7]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(g1_assent_anc_raw)
     cl.broadcast_and_wait_peer(init12_raw)
     cl.mine(1)
 
@@ -1607,6 +1612,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     # (c) After split_funding mines 1 more block (depth 2 >= 2, before 0x0f), SAME journal cleanly advances rev-1 slot 1 -> 'vacant'!
     reg_pin_t2_pre = {k: origin_env["payload"]["issuer"][k] for k in ("name", "registration")}
     ob_halt_d19 = {
+        "guardian_assent_anchors": {sl.object_id(g1_rec_p): g1_assent_anc_txid},
         "guardian_assents": [g1_assent],
         "guardian_records": [g1_rec],
         "initial_guardian_disclosures": {"1": {"salt_hex": g1_salt}},
@@ -1641,7 +1647,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     cl.mine(1)  # halt_txid depth = 1 (< 2)
 
     # 0x0f Roster transition to revision 2 (effective_delay_blocks == appointment_delay_blocks per B-15!)
-    f_more = cl.split_funding(6, each_sat=2_000_000)  # mines 1 block -> halt_txid depth == 2 >= 2!
+    f_more = cl.split_funding(7, each_sat=2_000_000)  # mines 1 block -> halt_txid depth == 2 >= 2!
     ch_halt_d6 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[ob_halt_d19]))
     st_halt_d6, err_halt_d6 = v_halt_d2.verify_origin_and_status(ob_halt_d19, ch_halt_d6, journal=j_halt_d19)
     assert err_halt_d6 is None and st_halt_d6 is not None and st_halt_d6["slots"][1]["state"] == "vacant", (
@@ -1729,6 +1735,11 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
             (SEAL_SAT, pend_spk),
         ],
     )
+    g2_assent_anc_txid, g2_assent_anc_raw = build_signed_tx(
+        [f_more[6]],
+        [(0, op_return_spk(0x01, sl.content_addr(g2_assent))), (f_more[6]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(g2_assent_anc_raw)
     cl.broadcast_and_wait_peer(pend0d_raw)
     cl.mine(1)  # Pending depth = 1 (< delay_blocks = 3!)
 
@@ -1831,6 +1842,10 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
 
     # Build LIVE ChainView via fresh ColdNamecoinObserver (ZERO writer state!) and verify ALL assents (incl. R1 #1 historical survival)!
     origin_bundle = {
+        "guardian_assent_anchors": {
+            sl.object_id(g1_rec_p): g1_assent_anc_txid,
+            sl.object_id(g2_rec_p): g2_assent_anc_txid,
+        },
         "guardian_assents": [g1_assent, g2_assent],
         "guardian_records": [g1_rec, g2_rec],
         "initial_guardian_disclosures": {"1": {"salt_hex": g1_salt}},
@@ -2773,7 +2788,7 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
         {"name": "id/t4-guardian-b", "owner_policy": gb_pol, "owner_kp": gb_own, "value_obj": {"link": {"grant": gb_gr["xonly"]}}, "rand_label": "t4-gb"},
     ])
 
-    f = cl.split_funding(7, each_sat=10_000_000)
+    f = cl.split_funding(9, each_sat=10_000_000)
     seals_txid, seals_raw = build_signed_tx(
         [f[0]],
         [
@@ -2886,7 +2901,7 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
     cl.broadcast_and_wait_peer(anc0c_raw)
 
     # Activate BOTH slots 1 and 2 via real 0x12 both_of_2 spends!
-    def _activate_slot(slot: int, pin: dict[str, Any], salt_h: str, act_pol: dict[str, Any], act_spk: bytes, vac_vout: int, g_gr: dict[str, Any], f_u: dict[str, Any]):
+    def _activate_slot(slot: int, pin: dict[str, Any], salt_h: str, act_pol: dict[str, Any], act_spk: bytes, vac_vout: int, g_gr: dict[str, Any], f_u: dict[str, Any], f_ass: dict[str, Any]):
         gp = {
             "activation_mode": "initial",
             "active_policy": act_pol,
@@ -2930,11 +2945,16 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
                 (f_u["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
             ],
         )
+        ass_anc_txid, ass_anc_raw = build_signed_tx(
+            [f_ass],
+            [(0, op_return_spk(0x01, sl.content_addr(gass))), (f_ass["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        )
+        cl.broadcast_and_wait_peer(ass_anc_raw)
         cl.broadcast_and_wait_peer(raw_h)
-        return grec, gass, txid, raw_h
+        return grec, gass, ass_anc_txid, txid, raw_h
 
-    ga_rec, ga_ass, act1_txid, act1_raw = _activate_slot(1, ga_pin, sa, ga_act_pol, ga_act_spk, 3, ga_gr, f[3])
-    gb_rec, gb_ass, act2_txid, act2_raw = _activate_slot(2, gb_pin, sb, gb_act_pol, gb_act_spk, 4, gb_gr, f[4])
+    ga_rec, ga_ass, ga_ass_anc_txid, act1_txid, act1_raw = _activate_slot(1, ga_pin, sa, ga_act_pol, ga_act_spk, 3, ga_gr, f[3], f[7])
+    gb_rec, gb_ass, gb_ass_anc_txid, act2_txid, act2_raw = _activate_slot(2, gb_pin, sb, gb_act_pol, gb_act_spk, 4, gb_gr, f[4], f[8])
 
     exec_cfg = {"key": station_rcpt["xonly"], "name": "id/t4-station", "pinned_ward_origin_id": origin_id}
     raw_msg = b"Homework reminder: math worksheet by 18:00."
@@ -2983,6 +3003,10 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
     cl.mine(1)
 
     origin_bundle = {
+        "guardian_assent_anchors": {
+            sl.object_id(ga_rec["payload"]): ga_ass_anc_txid,
+            sl.object_id(gb_rec["payload"]): gb_ass_anc_txid,
+        },
         "guardian_assents": [ga_ass, gb_ass],
         "guardian_records": [ga_rec, gb_rec],
         "initial_guardian_disclosures": {"1": {"salt_hex": sa}, "2": {"salt_hex": sb}},

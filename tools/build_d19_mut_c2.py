@@ -976,13 +976,14 @@ def add_cases(add: Callable[..., None]) -> None:
     pol_rtA = {"kind": "key", "pk": k_rtA["comp"]}
     pol_rtB = {"kind": "key", "pk": k_rtB["comp"]}
     ch_rt = _mk_chain("role-xfer-eq")
-    rt_u0, rt_u1, rt_u2 = _h32("rt-u0"), _h32("rt-u1"), _h32("rt-u2")
+    rt_u0, rt_u1, rt_u1b, rt_u2 = _h32("rt-u0"), _h32("rt-u1"), _h32("rt-u1b"), _h32("rt-u2")
     ch_rt["names"]["id/rtxfer"] = {
         "registration": {"txid": rt_u0, "vout": 0},
         "updates": [
             _mk_upd("id/rtxfer", "NAME_FIRSTUPDATE", rt_u0, 0, 750000, pol_rtA, {"link": {"grant": k_rtG["xonly"]}}, firstupdate_self_funded=True),
             _mk_upd("id/rtxfer", "NAME_UPDATE", rt_u1, 0, 750002, pol_rtB, {}, prev_input={"txid": rt_u0, "vout": 0, "witness_policy": pol_rtA, "sighash_bytes": [1]}),
-            _mk_upd("id/rtxfer", "NAME_UPDATE", rt_u2, 0, 750003, pol_rtB, {"link": {"grant": k_rtG["xonly"]}}, prev_input={"txid": rt_u1, "vout": 0, "witness_policy": pol_rtB, "sighash_bytes": [1]}),
+            _mk_upd("id/rtxfer", "NAME_UPDATE", rt_u1b, 0, 750002, pol_rtB, {"link": {"grant": k_rtG["xonly"]}}, prev_input={"txid": rt_u1, "vout": 0, "witness_policy": pol_rtB, "sighash_bytes": [1]}),
+            _mk_upd("id/rtxfer", "NAME_UPDATE", rt_u2, 0, 750003, pol_rtB, {"link": {"grant": k_rtG["xonly"]}}, prev_input={"txid": rt_u1b, "vout": 0, "witness_policy": pol_rtB, "sighash_bytes": [1]}),
         ],
     }
     add(

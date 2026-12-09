@@ -422,6 +422,30 @@
             "type": "object"
           }
         },
+        "guardian_assent_anchors": {
+          "type": "object",
+          "description": "Map from guardian record object_id (or incoming guardian seallink-assent/1 content_addr) to on-chain 0x01/0x02 anchor txid or {txid, batch_proof?} descriptor confirmed at <= h_init / <= h_app (D26-FORK-5 / H-XM-08).",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "common.schema.json#/$defs/Hex64"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["txid"],
+                "properties": {
+                  "txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "batch_proof": {
+                    "$ref": "common.schema.json#/$defs/MerkleProof"
+                  }
+                }
+              }
+            ]
+          }
+        },
         "roster_records": {
           "oneOf": [
             {

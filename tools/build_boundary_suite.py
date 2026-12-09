@@ -368,7 +368,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         add(f"bnd-chain-obs-rc{rc}-tip-age-{cut+1}-refuse", ["SL-LDGR-008"], "chain_obs",
             {"chain": ch_age_bad, "risk_class": rc}, "REFUSE", "CHAIN_TIP_STALE",
             f"Risk Class {rc} tip_age == {cut+1}s MUST refuse CHAIN_TIP_STALE.")
-        ch_rb_ok = copy.deepcopy(fx0["chain"])
+        ch_rb_ok = copy.deepcopy(ch_age_ok)
         ch_rb_ok["rebracket_tip"] = {"hash": ch_rb_ok["tip_hash"], "header_time": ch_rb_ok["now"] - cut, "first_sight": ch_rb_ok["now"] - cut, "height": ch_rb_ok["tip_height"], "now": ch_rb_ok["now"]}
         add(f"bnd-rebracket-rc{rc}-tip-age-exact-{cut}-admit", ["SL-LDGR-008"], "chain_obs",
             {"chain": ch_rb_ok, "rebracket": True, "risk_class": rc}, "ADMIT", None,
@@ -628,8 +628,10 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         of_cal["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(grec_cal)).hex()
         rm.sync_chain_tip(of_cal["chain"], height=750000)
         of_cal["chain"]["now"] = 1795220010
-        of_cal["chain"]["tip_header_time"] = 1795220000
-        of_cal["chain"]["tip_first_sight"] = 1795220000
+        of_cal["chain"]["tip_header_time"] = 1795220010
+        of_cal["chain"]["tip_median_time_past"] = 1795220010
+        of_cal["chain"]["tip_first_sight"] = 1795220010
+        of_cal["chain"]["credible_utc_interval"] = [1795220010, 1795220015]
         add(f"bnd-guardian-calendar-term-exact-{tag_t}-refuse", ["SL-ORIG-005"], "assent",
             {"assent": wa_1of2_b, "contract": c_1of2_b, "origin_bundle": of_cal["origin_bundle"], "chain": of_cal["chain"], "trusted_origin_issuer_pins": of_cal["trusted_origin_issuer_pins"]},
             "REFUSE", "GUARDIAN_INACTIVE", f"Calendar guardian term at exact {tag_t} boundary MUST refuse GUARDIAN_INACTIVE.")

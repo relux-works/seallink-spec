@@ -3068,8 +3068,20 @@ def decode_opreturn(script: bytes) -> dict[str, Any]:
 
 
 def is_slnk_opreturn(script: bytes) -> bool:
-    """Return True if script starts with OP_RETURN + PUSH5 + 'SLNK' magic."""
-    return len(script) >= 6 and script[0] == 0x6A and script[1] == 0x05 and script[2:6] == SLNK_MAGIC
+    """Return True if script starts with OP_RETURN + canonical or non-minimal PUSH5 + 'SLNK' magic (H-S2-10)."""
+    if len(script) < 6 or script[0] != 0x6A:
+        return False
+    # Canonical OP_RETURN PUSH5 'SLNK' [<action> ...]
+    if script[1] == 0x05 and script[2:6] == SLNK_MAGIC:
+        return True
+    # Non-minimal OP_PUSHDATA1/2/4 pushing 5-byte 'SLNK<action>' (detected so duplicate-SLNK & framing checks catch it!)
+    if len(script) >= 7 and script[1] == 0x4C and script[2] == 0x05 and script[3:7] == SLNK_MAGIC:
+        return True
+    if len(script) >= 8 and script[1] == 0x4D and script[2:4] == b"\x05\x00" and script[4:8] == SLNK_MAGIC:
+        return True
+    if len(script) >= 10 and script[1] == 0x4E and script[2:6] == b"\x05\x00\x00\x00" and script[6:10] == SLNK_MAGIC:
+        return True
+    return False
 
 
 def decode_opreturn_with_criticality(script: bytes) -> dict[str, Any]:
@@ -3104,7 +3116,8 @@ def decode_opreturn_with_criticality(script: bytes) -> dict[str, Any]:
         loc = payload[33]
         if loc == 0x00 and len(payload) == 34:
             return {"action": f"0x{action:02x}", "advisory": True, "version": 1, "commitment": comm, "loc_type": "0x00"}
-        if loc in _ALL_32B_LOCS and len(payload) == 66:
+        # H-S2-10: loc_type=0x02 (batch_manifest_sha256) is strictly restricted to action 0x02 (BATCH_ANCHOR).
+        if loc in (_ALL_32B_LOCS - {0x02}) and len(payload) == 66:
             return {
                 "action": f"0x{action:02x}",
                 "advisory": True,
@@ -3668,6 +3681,16 @@ def required_guardian_slots(quorum: dict[str, int], revision_size: int) -> int:
 
 def check_guardian_policy_integers(policy: dict[str, Any]) -> tuple[bool, str]:
     """Validate Step 9b.1 WIRE_INTEGER / structural integer bounds on origin.guardian_policy or GuardianRoster.payload."""
+    # H-S3-20: GuardianRoster MUST satisfy revision == prev_revision + 1 at Step 9b.1.
+    if "prev_revision" in policy:
+        prev_rev = policy.get("prev_revision")
+        rev = policy.get("revision")
+        if (
+            not isinstance(prev_rev, int) or isinstance(prev_rev, bool)
+            or not isinstance(rev, int) or isinstance(rev, bool)
+            or rev != prev_rev + 1
+        ):
+            return False, "WIRE_INTEGER"
     rev_size = policy.get("revision_size", 0)
     if not isinstance(rev_size, int) or isinstance(rev_size, bool) or not (1 <= rev_size <= 8):
         return False, "WIRE_INTEGER"
@@ -4593,17 +4616,32 @@ def verify_segwit_name_update_proof(
     proof: dict[str, Any],
     expected_owner_policy: dict[str, Any],
     expected_name: str,
+    *,
+    allow_unsupported_new_spk: bool = False,
+    allow_unknown_prev_spk: bool = False,
 ) -> tuple[bool, dict[str, Any] | str]:
-    """Verify all 7 consensus-exact P0-CONS-1 checks on a Tier-2 SegWitNameUpdateProof (OP_NAME_FIRSTUPDATE & OP_NAME_UPDATE, key/multisig, plus D19-DEC-9A legacy registrar OP_NAME_NEW parity)."""
+    """Verify all 7 consensus-exact P0-CONS-1 checks on a Tier-2 SegWitNameUpdateProof (OP_NAME_FIRSTUPDATE & OP_NAME_UPDATE, key/multisig, plus D19-DEC-9A legacy registrar OP_NAME_NEW parity, F-11/H-S2-06 post-at_height unsupported_script stop, and P2-S2-03 unknown_unspent_spk continuation)."""
     if not isinstance(expected_owner_policy, dict):
         return False, "TICKET_PROOF_INVALID"
     kind = expected_owner_policy.get("kind")
     if kind == "branch":
         return False, "CHAIN_SCRIPT_UNSUPPORTED"
-    try:
-        exp_spk, exp_ws = compile_script_policy(expected_owner_policy)
-    except (ValueError, KeyError, TypeError):
-        return False, "TICKET_PROOF_INVALID"
+    if kind == "unknown_unspent_spk":
+        if not allow_unknown_prev_spk:
+            return False, "TICKET_PROOF_INVALID"
+        spk_hex_u = expected_owner_policy.get("spk_hex")
+        if not isinstance(spk_hex_u, str) or not (
+            (len(spk_hex_u) == 44 and spk_hex_u.startswith("0014") and HEX_EVEN_LOWER_RE.match(spk_hex_u))
+            or (len(spk_hex_u) == 68 and spk_hex_u.startswith("0020") and HEX_EVEN_LOWER_RE.match(spk_hex_u))
+        ):
+            return False, "TICKET_PROOF_INVALID"
+        exp_spk = bytes.fromhex(spk_hex_u)
+        exp_ws = None
+    else:
+        try:
+            exp_spk, exp_ws = compile_script_policy(expected_owner_policy)
+        except (ValueError, KeyError, TypeError):
+            return False, "TICKET_PROOF_INVALID"
 
     try:
         bh_hex = proof["block_header_hex"]
@@ -4720,7 +4758,10 @@ def verify_segwit_name_update_proof(
             if op_n not in ("NAME_FIRSTUPDATE", "NAME_UPDATE"):
                 return False, "TICKET_PROOF_INVALID"
             t_spk_hex = pn_raw["trailing_script_pubkey"]
-            if not ((len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startswith("0020"))):
+            t_spk_is_sw_v0 = (len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (
+                len(t_spk_hex) == 68 and t_spk_hex.startswith("0020")
+            )
+            if not t_spk_is_sw_v0 and not (allow_unsupported_new_spk and op_n == "NAME_UPDATE"):
                 return False, "TICKET_PROOF_INVALID"
             nb_o = pn_raw["name_bytes"]
             vb_o = pn_raw["value_bytes"]
@@ -4743,6 +4784,7 @@ def verify_segwit_name_update_proof(
                     "value_bytes": vb_o,
                     "value_utf8_valid": val_utf8_ok,
                     "trailing_script_pubkey": t_spk_hex,
+                    "new_spk_unsupported": not t_spk_is_sw_v0,
                     "minimal_pushes": bool(pn_raw.get("minimal_pushes", True)),
                 }
                 if op_n == "NAME_FIRSTUPDATE":
@@ -4865,6 +4907,33 @@ def verify_segwit_name_update_proof(
         else:
             # D19-DEC-9A: legacy / non-SegWit-v0 registrar OP_NAME_NEW input
             prev_owner_sighash_all = False
+    elif kind == "unknown_unspent_spk":
+        prev_spk_u = exp_spk.hex()
+        if len(prev_spk_u) == 44 and prev_spk_u.startswith("0014"):
+            if len(wit) != 2 or not is_valid_compressed_pubkey(wit[1].hex()) or hash160(wit[1]).hex() != prev_spk_u[4:]:
+                return False, "TICKET_PROOF_INVALID"
+            ok_w, is_all = _verify_p2wpkh_witness(wit[1].hex(), wit)
+            if not ok_w:
+                return False, "TICKET_PROOF_INVALID"
+            prev_owner_sighash_all = is_all
+            if not is_all:
+                owner_authored = False
+        elif len(prev_spk_u) == 68 and prev_spk_u.startswith("0020"):
+            if len(wit) < 2 or sha256(wit[-1]).hex() != prev_spk_u[4:]:
+                return False, "TICKET_PROOF_INVALID"
+            prev_ms = parse_p2wsh_multisig_script(wit[-1])
+            if prev_ms is not None:
+                ok_w, is_all = _verify_p2wsh_multisig_witness(prev_ms, wit[-1], wit)
+                if not ok_w:
+                    return False, "TICKET_PROOF_INVALID"
+                prev_owner_sighash_all = is_all
+                if not is_all:
+                    owner_authored = False
+            else:
+                owner_authored = False
+                prev_owner_sighash_all = False
+        else:
+            return False, "TICKET_PROOF_INVALID"
     elif kind == "key":
         ok_w, is_all = _verify_p2wpkh_witness(expected_owner_policy["pk"], wit)
         if not ok_w:
@@ -4892,6 +4961,7 @@ def verify_segwit_name_update_proof(
         "spent_prev_txid": tx["vin"][name_in_idx]["prev_txid"],
         "spent_prev_vout": tx["vin"][name_in_idx]["prev_vout"],
         "new_trailing_script_pubkey": parsed_new["trailing_script_pubkey"],
+        "new_spk_unsupported": bool(parsed_new.get("new_spk_unsupported", False)),
         "opreturns": opreturns,
         "owner_authored": owner_authored,
         "prev_owner_sighash_all": prev_owner_sighash_all,
@@ -5069,13 +5139,19 @@ def namecoin_retarget_ancestor_height(height: int, *, network: str = "main") -> 
 
 
 def bits_to_target(nbits: int) -> int:
+    """Decode Bitcoin/Namecoin compact nBits matching arith_uint256::SetCompact (C2-04 256-bit overflow guard)."""
     exp = (nbits >> 24) & 0xFF
     mant = nbits & 0x007FFFFF
-    if nbits & 0x00800000:
+    if mant == 0 or (nbits & 0x00800000) != 0:
+        return 0
+    if exp > 34 or (mant > 0xFF and exp > 33) or (mant > 0xFFFF and exp > 32):
         return 0
     if exp in (0, 1, 2):
         return mant >> (8 * (3 - exp))
-    return mant << (8 * (exp - 3))
+    target = mant << (8 * (exp - 3))
+    if target >= (1 << 256):
+        return 0
+    return target
 
 
 def target_to_bits(target: int) -> int:

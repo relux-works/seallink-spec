@@ -147,7 +147,7 @@ The `origin_bundle` object passed to origin-aware entry points uses these exact 
 - `origin_anchor_txid`: 64-hex txid of the confirmed `0x09` anchor transaction
 - `name_binding`: initial `seallink-name-binding/1` object (REQUIRED when `active_seq == 1`; optional and MAY be omitted whenever `active_seq > 1` using 78-byte self-describing `0x0c`, `D20-DEC-8`)
 - `name_binding_txid`: 64-hex txid of the confirmed 78-byte `0x0c` anchor transaction
-- `guardian_records[]`, `guardian_assents[]`, `roster_records[]`: optional lists of governance envelopes
+- `guardian_records[]`, `guardian_assents[]`, `guardian_assent_anchors` (`{ "<guardian_record_id_or_assent_addr>": Hex64 | { "txid": Hex64, "batch_proof"?: MerkleProof } }`, carrying the mandatory on-chain `0x01`/`0x02` Witness-W anchor confirmed at `<= h_init` / `<= h_app` for every incoming guardian `seallink-assent/1`, `D26-FORK-5` / `H-XM-08`), `roster_records[]`: optional governance envelopes and anchor descriptors
 - `recovery_bindings[]`, `voluntary_rebind_bindings[]`: optional candidate `seallink-name-binding/1` objects
 - `capacity_record`, `end_record`: optional `seallink-capacity/1` / `seallink-end/1` envelopes
 - `card`: optional `seallink-card/1` envelope (`card.kind == origin_class`, `card.name == bound_name`)

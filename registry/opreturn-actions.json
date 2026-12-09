@@ -70,7 +70,7 @@
       "commitment": "typed_digest(seallink-issuance/1) | content_addr(seallink-assent/1)",
       "allowed_locators": ["0x00", "0x01", "0x03", "0x04", "0x05"],
       "owning_spec": "SPEC-06",
-      "description": "Anchors a root or child grant issuance (unilateral or contract-bound), or content_addr(seallink-assent/1) for any party's (autonomous or ward) assent to an anchored contract (0x07 or contract-bound grant anchor) at h_assent <= h_anchor (SPEC-05 §2). Mandatory for every depth-2 child grant spending a delegation row coin."
+      "description": "Anchors a root or child grant issuance (unilateral or contract-bound), or content_addr(seallink-assent/1) for any party's (autonomous or ward) assent to an anchored contract (0x07 or contract-bound grant anchor) at h_assent <= h_anchor (SPEC-05 §2) or an incoming guardian's seallink-assent/1 at h_assent <= h_init / <= h_app (SPEC-04 §3.4, D26-FORK-5). Mandatory for every depth-2 child grant spending a delegation row coin."
     },
     {
       "code": "0x02",
@@ -80,7 +80,7 @@
       "commitment": "seallink_merkle_root_sha256(typed_digest(seallink-issuance/1) | content_addr(seallink-assent/1))",
       "allowed_locators": ["0x00", "0x01", "0x02", "0x03", "0x04", "0x05"],
       "owning_spec": "SPEC-02",
-      "description": "Anchors a domain-separated SHA-256 Merkle root of typed_digest(seallink-issuance/1) leaves (ROOT grants ONLY; FORBIDDEN for depth-2 child grants spending delegation row coins) or content_addr(seallink-assent/1) leaves for any party's (autonomous or ward) assent to an anchored contract (0x07 or contract-bound grant anchor) at h_assent <= h_anchor (SPEC-02 §5.3, SPEC-05 §2)."
+      "description": "Anchors a domain-separated SHA-256 Merkle root of typed_digest(seallink-issuance/1) leaves (ROOT grants ONLY; FORBIDDEN for depth-2 child grants spending delegation row coins) or content_addr(seallink-assent/1) leaves for any party's (autonomous or ward) assent to an anchored contract (0x07 or contract-bound grant anchor) at h_assent <= h_anchor (SPEC-02 §5.3, SPEC-05 §2) or incoming guardian seallink-assent/1 leaves at h_assent <= h_init / <= h_app (SPEC-04 §3.4, D26-FORK-5)."
     },
     {
       "code": "0x03",

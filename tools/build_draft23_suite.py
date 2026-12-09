@@ -1986,7 +1986,7 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     ch_ac_rb["clock_watermark"] = now0
     ch_ac_rb["rebracket_tip"] = {
         "clock_watermark": now0,
-        "first_sight": ch_ac_rb.get("tip_first_seen_unix", ch_ac_rb["tip_header_time"]),
+        "first_sight": ch_ac_rb["tip_first_sight"],
         "hash": ch_ac_rb["tip_hash"],
         "header_time": ch_ac_rb["tip_header_time"],
         "height": ch_ac_rb["tip_height"],

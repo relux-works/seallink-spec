@@ -368,7 +368,8 @@ def _add_sec_c_names_and_0x0b(add: Callable[..., None]) -> None:
     ch_rrp = copy.deepcopy(fx["chain"])
     u_rrp = ch_rrp["names"]["id/alice"]["updates"]
     u_rrp.append(_name_upd("id/alice", pol_o2, {"link": {"grant": al_gr}}, txid=_h32("d25m-rrp-nonown"), height=749500, prev_txid=u_rrp[-1]["txid"], prev_pol=al_pol, sighash=[0x02]))
-    u_rrp.append(_name_upd("id/alice", pol_o2, {"link": {"grant": al_gr}}, txid=_h32("d25m-rrp-self"), height=749510, prev_txid=_h32("d25m-rrp-nonown"), prev_pol=pol_o2))
+    u_rrp.append(_name_upd("id/alice", pol_o2, {"link": {"grant": al_gr}}, txid=_h32("d25m-rrp-self-rb"), height=749500, prev_txid=_h32("d25m-rrp-nonown"), prev_pol=pol_o2))
+    u_rrp.append(_name_upd("id/alice", pol_o2, {"link": {"grant": al_gr}}, txid=_h32("d25m-rrp-self"), height=749510, prev_txid=_h32("d25m-rrp-self-rb"), prev_pol=pol_o2))
     add(
         "d25m-c-rrp-nonowner-at-recent-height-baseline-admit",
         ["SL-IDEN-003"], "name_resolve",
@@ -1710,6 +1711,8 @@ def _add_sec_i_extra_closure(add: Callable[..., None]) -> None:
     ch_fut_ok["tip_first_sight"] = now_c + 600
     add("d25m-i-chainobs-exact-future-600-admit", ["SL-LDGR-008"], "chain_obs", {"chain": ch_fut_ok, "risk_class": 1}, "ADMIT", None, "D25-FIX-16: check_chain_observation admits exact hdr_time-now == first_sight-now == 600 (kills L2811 > boundary).")
     ch_rb_ok = copy.deepcopy(ch_b)
+    ch_rb_ok["tip_first_sight"] = now_c + 600
+    ch_rb_ok["tip_header_time"] = now_c + 600
     ch_rb_ok["rebracket_tip"] = {"clock_watermark": ch_b["clock_watermark"], "first_sight": now_c + 600, "hash": ch_b["tip_hash"], "header_time": now_c + 600, "height": ch_b["tip_height"], "now": now_c}
     add("d25m-i-rebracket-exact-future-600-admit", ["SL-LDGR-008"], "chain_obs", {"chain": ch_rb_ok, "rebracket": True, "risk_class": 1}, "ADMIT", None, "D25-FIX-16: check_rebracket admits exact first_sight-now == 600 (kills L2860 > boundary).")
     ch_rb_void = copy.deepcopy(ch_b)

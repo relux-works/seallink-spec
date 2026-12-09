@@ -1570,11 +1570,11 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     ch_rb_wm = copy.deepcopy(fx0["chain"])
     ch_rb_wm["now"] = now0 - 100
     ch_rb_wm["clock_watermark"] = now0
-    ch_rb_wm["rebracket_tip"] = {"first_sight": now0 - 50, "hash": ch_rb_wm["tip_hash"], "header_time": ch_rb_wm["tip_header_time"], "height": ch_rb_wm["tip_height"], "now": now0 - 50}
+    ch_rb_wm["rebracket_tip"] = {"first_sight": ch_rb_wm["tip_first_sight"], "hash": ch_rb_wm["tip_hash"], "header_time": ch_rb_wm["tip_header_time"], "height": ch_rb_wm["tip_height"], "now": now0 - 50}
     add("d17-mut-rebracket-now-lt-watermark-refuse", ["SL-LDGR-015"], "chain_obs", {"chain": ch_rb_wm, "rebracket": True}, "REFUSE", "CHAIN_CLOCK_ERROR", "draft.17 (L2239): rebracket_tip.now < clock_watermark (even when >= chain.now) MUST refuse CHAIN_CLOCK_ERROR.")
     ch_rb_eq = copy.deepcopy(fx0["chain"])
     ch_rb_eq["clock_watermark"] = now0
-    ch_rb_eq["rebracket_tip"] = {"first_sight": now0, "hash": ch_rb_eq["tip_hash"], "header_time": ch_rb_eq["tip_header_time"], "height": ch_rb_eq["tip_height"], "now": now0}
+    ch_rb_eq["rebracket_tip"] = {"first_sight": ch_rb_eq["tip_first_sight"], "hash": ch_rb_eq["tip_hash"], "header_time": ch_rb_eq["tip_header_time"], "height": ch_rb_eq["tip_height"], "now": now0}
     add("d17-mut-rebracket-now-eq-watermark-admit", ["SL-LDGR-015"], "chain_obs", {"chain": ch_rb_eq, "rebracket": True}, "ADMIT", None, "draft.17 (L2237): rebracket_tip.now == clock_watermark admits cleanly.")
     # Physically valid regtest seal at height 1 funded by regtest genesis block (height 0) coinbase without mainnet genesis spend (R19-5 H3)
     ch_h0_s = copy.deepcopy(fx0["chain"])

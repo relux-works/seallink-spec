@@ -123,7 +123,25 @@
                 },
                 "active_policy": {
                   "$ref": "common.schema.json#/$defs/ScriptPolicy",
-                  "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk)."
+                  "if": {
+                    "type": "object",
+                    "required": ["kind", "template"],
+                    "properties": {
+                      "kind": { "const": "branch" },
+                      "template": { "const": "either_of_2" }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "keys": {
+                        "type": "object",
+                        "properties": {
+                          "a": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" }
+                        }
+                      }
+                    }
+                  },
+                  "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk) where guardian_seal_pk is a single CompressedPubkey66 (canonical keys.a is always CompressedPubkey66; H-S3-20)."
                 },
                 "term": { "$ref": "#/$defs/GuardianTerm" }
               }
@@ -157,7 +175,25 @@
                 },
                 "active_policy": {
                   "$ref": "common.schema.json#/$defs/ScriptPolicy",
-                  "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk) created at vout 0 by Stage 2 activation (0x0e)."
+                  "if": {
+                    "type": "object",
+                    "required": ["kind", "template"],
+                    "properties": {
+                      "kind": { "const": "branch" },
+                      "template": { "const": "either_of_2" }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "keys": {
+                        "type": "object",
+                        "properties": {
+                          "a": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" }
+                        }
+                      }
+                    }
+                  },
+                  "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk) where guardian_seal_pk is a single CompressedPubkey66 (canonical keys.a is always CompressedPubkey66; H-S3-20), created at vout 0 by Stage 2 activation (0x0e)."
                 },
                 "term": { "$ref": "#/$defs/GuardianTerm" },
                 "effective_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535 }

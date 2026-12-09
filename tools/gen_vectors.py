@@ -2984,8 +2984,10 @@ def build_trace_02_guardian() -> dict[str, Any]:
             h32("t2-slot1-vac0"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy), "spent_by_txid": init_txid}}},
             h32("t2-slot2-vac0"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy)}}},
             init_txid: {"confirmed_height": 749020, "inputs": [rm.make_policy_input(h32("t2-slot1-vac0"), 0, vacant_policy)], "opreturn_hex": init_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(init_active_policy), "spent_by_txid": halt_txid}}},
+            h32("t2-init-ga-anc"): {"confirmed_height": 749020, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(init_guardian_assent)).hex(), "outputs": {}},
             halt_txid: {"confirmed_height": 749100, "inputs": [rm.make_policy_input(init_txid, 0, init_active_policy)], "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy), "spent_by_txid": app_txid}}},
             app_txid: {"confirmed_height": 749110, "inputs": [rm.make_policy_input(halt_txid, 0, vacant_policy)], "opreturn_hex": app_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(pending_policy), "spent_by_txid": act_txid}}},
+            h32("t2-app-ga-anc"): {"confirmed_height": 749110, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(guardian_assent)).hex(), "outputs": {}},
             act_txid: {"confirmed_height": 749260, "inputs": [sv.make_guardian_csv_input(app_txid, 0, pending_policy, sequence=144)], "opreturn_hex": act_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(active_policy)}}},
             roster_txid: {"confirmed_height": 749300, "inputs": [rm.make_policy_input(h32("t2-roster-seal-tx"), 0, vacant_policy)], "opreturn_hex": roster_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy)}}},
             contract_obj["seal"]["txid"]: {"confirmed_height": 749310, "outputs": {"0": {"script_pubkey_hex": spk_hex(contract_obj["seal"]["script_policy"])}}},
@@ -2994,6 +2996,10 @@ def build_trace_02_guardian() -> dict[str, Any]:
     t2_wctx = {"origin": origin_env, "name_binding": binding, "guardian_records": [init_guardian_env, guardian_env], "roster_records": [roster_env]}
     rm.normalize_chain_fixture(chain_state, wire_context=t2_wctx, upgrade_witness_w=True, strip_bare_opreturn=True)
 
+    t2_ga_anchors = {
+        sl.object_id(init_guardian_env["payload"]): h32("t2-init-ga-anc"),
+        sl.object_id(guardian_env["payload"]): h32("t2-app-ga-anc"),
+    }
     origin_bundle = {
         "origin": origin_env,
         "origin_anchor_txid": origin_txid,
@@ -3001,6 +3007,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
         "name_binding_txid": binding_txid,
         "guardian_records": [init_guardian_env, guardian_env],
         "guardian_assents": [init_guardian_assent, guardian_assent],
+        "guardian_assent_anchors": t2_ga_anchors,
         "roster_records": [roster_env],
         "initial_guardian_disclosures": {"1": {"salt_hex": salt_g1, "name_pin": p_old_pin}},
         "opened_majority_unix": maj_unix,
@@ -3190,6 +3197,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
         "name_binding": unsigned_record(binding, "schemas/guardian.schema.json#/$defs/NameBinding"),
         "name_binding_txid": binding_txid,
         "name_binding_opreturn_hex": binding_opreturn_hex,
+        "guardian_assent_anchors": t2_ga_anchors,
         "stage_0_initial_activation": {
             "guardian_record": envelope_record(init_guardian_env, "schemas/guardian.schema.json#/$defs/GuardianRecord"),
             "guardian_assent": envelope_record(init_guardian_assent, "schemas/contract.schema.json#/$defs/Assent"),
@@ -4250,6 +4258,8 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
             h32("t4-s1-vac"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol), "spent_by_txid": ga_init_tx}}},
             h32("t4-s2-vac"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol)}}},
             ga_init_tx: {"confirmed_height": 749020, "inputs": [rm.make_policy_input(h32("t4-s1-vac"), 0, vac_pol)], "opreturn_hex": sl.encode_opreturn(0x12, sl.content_addr(ga_rec)).hex(), "outputs": {"0": {"script_pubkey_hex": spk_hex(act_pol_a)}}},
+            h32("t4-ga-ass-anc"): {"confirmed_height": 749020, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(ga_assent)).hex(), "outputs": {}},
+            h32("t4-gb-ass-anc"): {"confirmed_height": 749020, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(gb_assent)).hex(), "outputs": {}},
             grant_seal_tx: {
                 "confirmed_height": 749995,
                 "inputs": [sv.make_segwit_input(h32("t4-gseal-fund"), 0)],
@@ -4308,6 +4318,10 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         "actions": ["agent/guardian-message"],
         "pinned_ward_origin_id": origin_id,
     }
+    t4_ga_anchors = {
+        sl.object_id(ga_rec["payload"]): h32("t4-ga-ass-anc"),
+        sl.object_id(gb_rec["payload"]): h32("t4-gb-ass-anc"),
+    }
     origin_bundle = {
         "origin": origin_env,
         "origin_anchor_txid": origin_txid,
@@ -4315,6 +4329,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         "name_binding_txid": binding_txid,
         "guardian_records": [ga_rec, gb_rec],
         "guardian_assents": [ga_assent, gb_assent],
+        "guardian_assent_anchors": t4_ga_anchors,
         "roster_records": [],
         "initial_guardian_disclosures": {
             "1": {"salt_hex": salt_ga, "name_pin": ga_pin},
@@ -4370,6 +4385,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
             envelope_record(ga_assent, "schemas/contract.schema.json#/$defs/Assent"),
             envelope_record(gb_assent, "schemas/contract.schema.json#/$defs/Assent"),
         ],
+        "guardian_assent_anchors": t4_ga_anchors,
         "ward_grant_valid": envelope_record(ward_grant_ok, "schemas/grant.schema.json"),
         "ward_grant_downgraded": envelope_record(ward_grant_down, "schemas/grant.schema.json"),
         "steps": [

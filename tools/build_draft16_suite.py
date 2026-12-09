@@ -945,7 +945,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     )
     ch_h04_rb = copy.deepcopy(fx_h04["chain"])
     ch_h04_rb["rebracket_tip"] = {
-        "first_sight": now0 + 40, "hash": ch_h04_rb["tip_hash"], "header_time": now0 + 40,
+        "first_sight": ch_h04_rb["tip_first_sight"], "hash": ch_h04_rb["tip_hash"], "header_time": ch_h04_rb["tip_header_time"],
         "height": ch_h04_rb["tip_height"], "now": now0 + 100,
     }
     add(
@@ -1314,7 +1314,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     fx_rb_wm = rm._base_invocation_fixture()
     fx_rb_wm["chain"]["clock_watermark"] = now0
     fx_rb_wm["chain"]["rebracket_tip"] = {
-        "first_sight": now0 - 60, "hash": fx_rb_wm["chain"]["tip_hash"], "header_time": now0 - 60,
+        "first_sight": fx_rb_wm["chain"]["tip_first_sight"], "hash": fx_rb_wm["chain"]["tip_hash"], "header_time": fx_rb_wm["chain"]["tip_header_time"],
         "height": fx_rb_wm["chain"]["tip_height"], "now": now0 - 1,
     }
     add(
@@ -1327,8 +1327,9 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "draft.16 (H-13 #10): Step 12 rebracket_tip.now < clock_watermark MUST refuse CHAIN_CLOCK_ERROR.",
     )
     fx_rb_fut = rm._base_invocation_fixture()
+    fx_rb_fut["chain"]["tip_header_time"] = now0 + 10000
     fx_rb_fut["chain"]["rebracket_tip"] = {
-        "first_sight": now0 - 60, "hash": fx_rb_fut["chain"]["tip_hash"], "header_time": now0 + 10000,
+        "first_sight": fx_rb_fut["chain"]["tip_first_sight"], "hash": fx_rb_fut["chain"]["tip_hash"], "header_time": now0 + 10000,
         "height": fx_rb_fut["chain"]["tip_height"], "now": now0,
     }
     add(
@@ -1621,6 +1622,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     # 6.5 check_rebracket exact future_bound_s == 600 ADMIT (L1833)
     fx_rb_eq = rm._base_invocation_fixture()
     rb_now = fx_rb_eq["chain"]["now"]
+    fx_rb_eq["chain"]["tip_first_sight"] = rb_now - 60
+    fx_rb_eq["chain"]["tip_header_time"] = rb_now + 600
     fx_rb_eq["chain"]["rebracket_tip"] = {
         "first_sight": rb_now - 60, "hash": fx_rb_eq["chain"]["tip_hash"], "header_time": rb_now + 600,
         "height": fx_rb_eq["chain"]["tip_height"], "now": rb_now,

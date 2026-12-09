@@ -1518,7 +1518,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "outputs": {"0": {"script_pubkey_hex": op04_hex, "value_sat": 0}},
     }
     rm.normalize_chain_fixture(ch_op)
-    ch_op["txs"][op_anc_tx]["opreturn_hex"] = sl.encode_opreturn(0x04, _h32("wrong-opret-2176")).hex()
+    ch_op["txs"][op_anc_tx]["opreturn_hex"] = op04_hex
     add(
         "d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse",
         ["SL-LDGR-005"],
@@ -1535,7 +1535,6 @@ def add_cases(add: Callable[..., None]) -> None:
     ch_ht = copy.deepcopy(ch_op)
     ht_hi = int(ch_ht["tip_height"]) + 1
     ht_bh = _h32("ht-gt-tip-bh")
-    ch_ht["blocks"][ht_bh] = ht_hi
     ch_ht["txs"][op_anc_tx]["confirmed_height"] = ht_hi
     ch_ht["txs"][op_anc_tx]["block_hash"] = ht_bh
     add(

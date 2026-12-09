@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import struct
 from typing import Any, Callable
 
+import build_draft11_suite as bd11
+import build_draft13_suite as bd13
 import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
@@ -1305,6 +1308,1090 @@ def _add_wave2_log_cases(add: Callable[..., None]) -> None:
     )
 
 
+def _add_wave3_origin_chain_spv_cases(add: Callable[..., None]) -> None:
+    """Wave 3 (D26-FIX-09..12): Origin Automaton, Ward Emancipation (D26-FORK-1/5), Namecoin Consensus & Tier-2 SPV."""
+    def _spk(pol: dict[str, Any]) -> str:
+        return sl.compile_script_policy(pol)[0].hex()
+
+    # =========================================================================
+    # 1. D26-FIX-09: D26-FORK-1 (H-S3-01 / C2-03), F-01, H-S3-03, F-02
+    # =========================================================================
+    of_f1 = rm._base_origin_fixture()
+    rm.ensure_guardian_assent_anchors(of_f1["origin_bundle"], of_f1["chain"])
+    # Open majority so we can test post-majority Path-2 (0x0c) & Path-1 emancipation under D26-FORK-1
+    orig_p_f1 = copy.deepcopy(of_f1["origin_bundle"]["origin"]["payload"])
+    maj_salt_f1 = _h32("d26-f1-maj-salt")
+    maj_u_f1 = int(of_f1["chain"]["tip_median_time_past"]) - 200
+    orig_p_f1["claims"]["majority_commitment"] = sl.clause_commit(maj_salt_f1, {"majority_unix": maj_u_f1})
+    orig_e_f1 = sl.sign_envelope(orig_p_f1, [of_f1["_keys"]["reg_cred"]["sk"]])
+    oid_f1 = sl.object_id(orig_p_f1)
+    of_f1["origin_bundle"]["origin"] = orig_e_f1
+    of_f1["origin_bundle"]["majority_salt_hex"] = maj_salt_f1
+    of_f1["origin_bundle"]["opened_majority_unix"] = maj_u_f1
+    of_f1["origin_bundle"]["name_binding"]["origin_id"] = oid_f1
+    of_f1["origin_bundle"]["guardian_records"] = []
+    of_f1["origin_bundle"]["guardian_assents"] = []
+    of_f1["origin_bundle"].pop("guardian_assent_anchors", None)
+    of_f1["chain"]["txs"][of_f1["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(orig_e_f1)).hex()
+    of_f1["chain"]["txs"][of_f1["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_f1["origin_bundle"]["name_binding"]).hex()
+    rm.sync_ward_origin_link(of_f1, oid_f1)
+
+    k_em_f1 = _kp("d26-f1-em-adult")
+    pol_em_f1 = {"kind": "key", "pk": k_em_f1["comp"]}
+    spk_em_f1 = _spk(pol_em_f1)
+    rec_reg_f1 = {"txid": _h32("d26-f1-rec-reg"), "vout": 0}
+    rec_pol_f1 = orig_p_f1["name_recovery"]["recovery_seal"]["script_policy"]
+    rec_obj_f1 = {
+        "binding_mode": "recovery",
+        "genesis": GENESIS_MAIN,
+        "name": "id/leo-adult-d26",
+        "network": "main",
+        "next_recovery_policy": rec_pol_f1,
+        "next_recovery_vout": 1,
+        "origin_id": oid_f1,
+        "owner_policy": pol_em_f1,
+        "registration": rec_reg_f1,
+        "seq": 2,
+        "supersedes_binding_id": sl.object_id(of_f1["origin_bundle"]["name_binding"]),
+        "type": "seallink-name-binding/1",
+    }
+    rec_tx_f1 = _h32("d26-f1-rec-0c")
+    ch_f1_p2 = copy.deepcopy(of_f1["chain"])
+    rseal_tx_f1 = orig_p_f1["name_recovery"]["recovery_seal"]["txid"]
+    ch_f1_p2["txs"][rseal_tx_f1]["outputs"]["0"]["spent_by_txid"] = rec_tx_f1
+    ch_f1_p2["txs"][rec_tx_f1] = {
+        "confirmed_height": 749900,
+        "inputs": [rm.make_policy_input(rseal_tx_f1, 0, rec_pol_f1)],
+        "opreturn_hex": rm.encode_0c(rec_obj_f1).hex(),
+        "outputs": {
+            "0": {"script_pubkey_hex": rm.encode_0c(rec_obj_f1).hex(), "value_sat": 0},
+            "1": {"script_pubkey_hex": _spk(rec_pol_f1), "value_sat": 1000},
+        },
+    }
+    # Maturity height 749900 + 144 = 750044 <= 750100; give block_times[750044] >= maj_u_f1
+    ch_f1_p2["names"]["id/leo-adult-d26"] = sv.make_name_history(
+        "id/leo-adult-d26", rec_reg_f1, pol_em_f1, {"link": {"origin": oid_f1}},
+        first_height=749850, update_height=750050, firstupdate_self_funded=True,
+    )
+    ob_f1_p2 = {**copy.deepcopy(of_f1["origin_bundle"]), "recovery_bindings": [rec_obj_f1]}
+
+    def _with_b1_pretrigger_upd(base_ch: dict[str, Any], spk_hex_u: str, pol_u: dict[str, Any], tag: str) -> dict[str, Any]:
+        c2 = copy.deepcopy(base_ch)
+        u_b1 = c2["names"]["id/child-leo"]["updates"]
+        prev_u = u_b1[-1]
+        u_b1.append({
+            "confirmed_height": 749500,
+            "op": "NAME_UPDATE",
+            "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(spk_hex_u), name=b"id/child-leo", value=b"{}").hex(),
+            "owner_policy": pol_u,
+            "prev_input": {"sighash_bytes": [1], "txid": prev_u["txid"], "vout": 0, "witness_policy": prev_u["owner_policy"]},
+            "txid": _h32(f"d26-f1-pre-{tag}"),
+            "vout": 0,
+        })
+        return c2
+
+    # 1a. D26-FORK-1: Path-2 with disjoint unspent pre-trigger P2WPKH -> ADMIT_AUTONOMOUS
+    spk_disj_wpkh = "0014" + "88" * 20
+    add(
+        "d26-fix09-fork1-p2wpkh-disjoint-admit",
+        ["SL-ORIG-011"],
+        "origin_status",
+        {
+            "chain": _with_b1_pretrigger_upd(ch_f1_p2, spk_disj_wpkh, {"kind": "unknown_unspent_spk", "spk_hex": spk_disj_wpkh}, "wpkh-disj"),
+            "origin_bundle": copy.deepcopy(ob_f1_p2),
+            "trusted_origin_issuer_pins": of_f1["trusted_origin_issuer_pins"],
+        },
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D26-FORK-1 (H-S3-01): Unspent pre-trigger P2WPKH provably disjoint from emancipated owner_policy via HASH160(02/03||x) != h20 ADMITS.",
+    )
+    # 1b. D26-FORK-1: Pre-trigger unspent P2WPKH colliding with emancipated key -> GUARDIAN_TRANSFER_PENDING
+    add(
+        "d26-fix09-fork1-p2wpkh-collision-refuse",
+        ["SL-ORIG-011"],
+        "origin_status",
+        {
+            "chain": _with_b1_pretrigger_upd(ch_f1_p2, spk_em_f1, {"kind": "unknown_unspent_spk", "spk_hex": spk_em_f1}, "wpkh-coll"),
+            "origin_bundle": copy.deepcopy(ob_f1_p2),
+            "trusted_origin_issuer_pins": of_f1["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "GUARDIAN_TRANSFER_PENDING",
+        "D26-FORK-1 (H-S3-01 / C2-03): Unspent pre-trigger P2WPKH colliding with emancipated key HASH160 MUST refuse GUARDIAN_TRANSFER_PENDING.",
+    )
+    # 1c. D26-FORK-1 (C2-03): Pre-trigger legacy P2PKH (unsupported_script) hiding emancipated key -> GUARDIAN_TRANSFER_PENDING
+    p2pkh_em_f1 = "76a914" + sl.hash160(bytes.fromhex(k_em_f1["comp"])).hex() + "88ac"
+    add(
+        "d26-fix09-fork1-p2pkh-collision-refuse",
+        ["SL-ORIG-011"],
+        "origin_status",
+        {
+            "chain": _with_b1_pretrigger_upd(ch_f1_p2, p2pkh_em_f1, {"kind": "unsupported_script"}, "p2pkh-coll"),
+            "origin_bundle": copy.deepcopy(ob_f1_p2),
+            "trusted_origin_issuer_pins": of_f1["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "GUARDIAN_TRANSFER_PENDING",
+        "D26-FORK-1 (C2-03): Pre-trigger legacy P2PKH (unsupported_script) hiding emancipated key HASH160 MUST refuse GUARDIAN_TRANSFER_PENDING.",
+    )
+    # 1d. D26-FORK-1: Path-2 (0x0c) with pre-trigger unspent burn P2WSH on superseded B_1 -> ADMIT_AUTONOMOUS (immune to guardian burn DoS!)
+    spk_burn_wsh = "0020" + "77" * 32
+    add(
+        "d26-fix09-fork1-path2-p2wsh-exempt-admit",
+        ["SL-ORIG-011"],
+        "origin_status",
+        {
+            "chain": _with_b1_pretrigger_upd(ch_f1_p2, spk_burn_wsh, {"kind": "unknown_unspent_spk", "spk_hex": spk_burn_wsh}, "wsh-p2"),
+            "origin_bundle": copy.deepcopy(ob_f1_p2),
+            "trusted_origin_issuer_pins": of_f1["trusted_origin_issuer_pins"],
+        },
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D26-FORK-1 (H-S3-01): Path-2 governed 0x0c recovery is exempt from failing closed on unspent pre-trigger burn P2WSH on superseded B_1 -> ADMIT_AUTONOMOUS.",
+    )
+    # 1e. D26-FORK-1: Path-1 (unilateral handover without 0x0c) with unspent pre-trigger P2WSH -> ORIGIN_STATUS_INCOMPLETE
+    add(
+        "d26-fix09-fork1-path1-p2wsh-failclosed-refuse",
+        ["SL-ORIG-011"],
+        "origin_status",
+        {
+            "chain": _with_b1_pretrigger_upd(of_f1["chain"], spk_burn_wsh, {"kind": "unknown_unspent_spk", "spk_hex": spk_burn_wsh}, "wsh-p1"),
+            "origin_bundle": copy.deepcopy(of_f1["origin_bundle"]),
+            "trusted_origin_issuer_pins": of_f1["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "D26-FORK-1 (H-S3-01): Path-1 without 0x0c MUST remain strictly fail-closed ORIGIN_STATUS_INCOMPLETE on unspent pre-trigger P2WSH.",
+    )
+
+    # 1f. F-01: Pre-cap #4 0x10 cancellation survives #5 over-cap update (never retroactively erased!)
+    of_f01 = rm._base_origin_fixture()
+    rm.ensure_guardian_assent_anchors(of_f01["origin_bundle"], of_f01["chain"])
+    ch_f01 = copy.deepcopy(of_f01["chain"])
+    ob_f01 = copy.deepcopy(of_f01["origin_bundle"])
+    rseal_f01 = ob_f01["origin"]["payload"]["name_recovery"]["recovery_seal"]
+    rec_pol_01 = rseal_f01["script_policy"]
+    k_rec01 = _kp("d26-f01-rec-k")
+    pol_rec01 = {"kind": "key", "pk": k_rec01["comp"]}
+    reg_rec01 = {"txid": _h32("d26-f01-rec-reg"), "vout": 0}
+    rec_obj_01 = {
+        "binding_mode": "recovery",
+        "genesis": GENESIS_MAIN,
+        "name": "id/leo-f01-rec",
+        "network": "main",
+        "next_recovery_policy": rec_pol_01,
+        "next_recovery_vout": 1,
+        "origin_id": of_f01["_origin_id"],
+        "owner_policy": pol_rec01,
+        "registration": reg_rec01,
+        "seq": 2,
+        "supersedes_binding_id": sl.object_id(ob_f01["name_binding"]),
+        "type": "seallink-name-binding/1",
+    }
+    rec_id_01 = sl.object_id(rec_obj_01)
+    tx_0c_01 = _h32("d26-f01-0c")
+    ch_f01["txs"][rseal_f01["txid"]]["outputs"]["0"]["spent_by_txid"] = tx_0c_01
+    ch_f01["txs"][tx_0c_01] = {
+        "confirmed_height": 749700,
+        "inputs": [rm.make_policy_input(rseal_f01["txid"], 0, rec_pol_01)],
+        "outputs": {
+            "0": {"script_pubkey_hex": rm.encode_0c(rec_obj_01).hex(), "value_sat": 0},
+            "1": {"script_pubkey_hex": _spk(rec_pol_01), "value_sat": 1000},
+        },
+    }
+    ch_f01["names"]["id/leo-f01-rec"] = sv.make_name_history(
+        "id/leo-f01-rec", reg_rec01, pol_rec01, {"link": {"origin": of_f01["_origin_id"]}},
+        first_height=749650, update_height=749660, firstupdate_self_funded=True,
+    )
+    # Build 5 updates on id/child-leo with max_history_steps=4: idx 0 (FU), 1 (upd), 2 (upd), 3 (#4 pre-cap 0x10 cancel!), 4 (#5 post-cap noise!)
+    b1_upds = ch_f01["names"]["id/child-leo"]["updates"]
+    b1_pol_01 = b1_upds[-1]["owner_policy"]
+    b1_spk_01 = bytes.fromhex(_spk(b1_pol_01))
+    tx_u2_01, tx_u3_10, tx_u4_01 = _h32("d26-f01-u2"), _h32("d26-f01-u3-10"), _h32("d26-f01-u4-postcap")
+    op10_01 = sl.encode_opreturn(0x10, rec_id_01).hex()
+    b1_upds.extend([
+        {"confirmed_height": 749600, "op": "NAME_UPDATE", "output_script_hex": sl.encode_name_output("NAME_UPDATE", b1_spk_01, name=b"id/child-leo", value=b"{}").hex(), "owner_policy": b1_pol_01, "prev_input": {"sighash_bytes": [1], "txid": b1_upds[-1]["txid"], "vout": 0, "witness_policy": b1_pol_01}, "txid": tx_u2_01, "vout": 0},
+        {"confirmed_height": 749750, "op": "NAME_UPDATE", "opreturn_hex": op10_01, "output_script_hex": sl.encode_name_output("NAME_UPDATE", b1_spk_01, name=b"id/child-leo", value=b"{}").hex(), "owner_policy": b1_pol_01, "prev_input": {"sighash_bytes": [1], "txid": tx_u2_01, "vout": 0, "witness_policy": b1_pol_01}, "txid": tx_u3_10, "vout": 0},
+        {"confirmed_height": 749900, "op": "NAME_UPDATE", "output_script_hex": sl.encode_name_output("NAME_UPDATE", b1_spk_01, name=b"id/child-leo", value=b"{}").hex(), "owner_policy": b1_pol_01, "prev_input": {"sighash_bytes": [1], "txid": tx_u3_10, "vout": 0, "witness_policy": b1_pol_01}, "txid": tx_u4_01, "vout": 0},
+    ])
+    ob_f01["recovery_bindings"] = [rec_obj_01]
+    add(
+        "d26-fix09-f01-precap-0x10-survives-overcap-no-hijack-refuse",
+        ["SL-ORIG-013"],
+        "origin_status",
+        {
+            "chain": copy.deepcopy(ch_f01),
+            "max_history_steps": 4,
+            "origin_bundle": copy.deepcopy(ob_f01),
+            "trusted_origin_issuer_pins": of_f01["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "D26-FIX-09 (F-01 / H-S3-03): #5 over-cap update MUST NOT retroactively erase confirmed pre-cap #4 0x10 cancellation to promote rogue 0x0c (fails closed ORIGIN_STATUS_INCOMPLETE on over-cap B_1 instead of hijacking).",
+    )
+    add(
+        "d26-fix09-f01-precap-0x10-survives-overcap-hist-admit",
+        ["SL-ORIG-013"],
+        "origin_status",
+        {
+            "at_height": 749850,
+            "chain": copy.deepcopy(ch_f01),
+            "expect_active_name": "id/child-leo",
+            "expect_recovery_outcome": "cancelled_restored",
+            "max_history_steps": 4,
+            "origin_bundle": copy.deepcopy(ob_f01),
+            "trusted_origin_issuer_pins": of_f01["trusted_origin_issuer_pins"],
+        },
+        "ADMIT_WARD",
+        None,
+        "D26-FIX-09 (F-01 / H-S3-03): At historical height 749850 past 0x0c maturity (with #5 post-cap update at 749900 present in updates[]), pre-cap #4 0x10 cancels 0x0c and preserves id/child-leo.",
+    )
+
+    # 1g. H-S3-03: Non-truncated over-cap 0x0c target_reg deterministically aborts as aborted_rec_invalid
+    ch_oc_tgt = copy.deepcopy(of_f01["chain"])
+    ch_oc_tgt["txs"][rseal_f01["txid"]]["outputs"]["0"]["spent_by_txid"] = tx_0c_01
+    ch_oc_tgt["txs"][tx_0c_01] = copy.deepcopy(ch_f01["txs"][tx_0c_01])
+    ch_oc_tgt["names"]["id/leo-f01-rec"] = sv.make_name_history(
+        "id/leo-f01-rec", reg_rec01, pol_rec01, {"link": {"origin": of_f01["_origin_id"]}},
+        first_height=749650, update_height=749660, firstupdate_self_funded=True,
+        extra_updates=[
+            {"confirmed_height": 749670, "txid": _h32("d26-oct-u2"), "value": {}},
+            {"confirmed_height": 749680, "txid": _h32("d26-oct-u3"), "value": {}},
+            {"confirmed_height": 749690, "txid": _h32("d26-oct-u4"), "value": {}},
+        ],
+    )
+    add(
+        "d26-fix09-hs303-overcap-0x0c-target-aborts-admit",
+        ["SL-ORIG-013"],
+        "origin_status",
+        {
+            "chain": ch_oc_tgt,
+            "expect_active_name": "id/child-leo",
+            "expect_recovery_outcome": "aborted_rec_invalid",
+            "max_history_steps": 4,
+            "origin_bundle": copy.deepcopy(ob_f01),
+            "trusted_origin_issuer_pins": of_f01["trusted_origin_issuer_pins"],
+        },
+        "ADMIT_WARD",
+        None,
+        "D26-FIX-09 (H-S3-03): Non-truncated over-cap 0x0c target registration (5 > 4) aborts deterministically as aborted_rec_invalid without promoting.",
+    )
+
+    # 1h. F-02: 0x13 targeting a legacy P2PKH (non-SegWit-v0) NAME_FIRSTUPDATE b2_reg is strictly inert
+    rb_f02 = bd11._build_autonomous_origin_rebind_fixture("d26-f02-p2pkh")
+    ch_f02 = copy.deepcopy(rb_f02["chain"])
+    ob_f02 = copy.deepcopy(rb_f02["origin_bundle"])
+    b2_reg_tx_f02 = rb_f02["_b2"]["registration"]["txid"]
+    p2pkh_b2 = "76a914" + ("44" * 20) + "88ac"
+    ch_f02["names"].pop(rb_f02["_b2"]["name"], None)
+    ch_f02["txs"][b2_reg_tx_f02] = {
+        "confirmed_height": 749400,
+        "outputs": {
+            "0": {
+                "script_pubkey_hex": sl.encode_name_output("NAME_FIRSTUPDATE", bytes.fromhex(p2pkh_b2), name=b"id/d26-f02-b2", rand=b"\x22" * 20, value=b"{}").hex(),
+                "value_sat": 1000,
+            }
+        },
+    }
+    add(
+        "d26-fix09-f02-non-swv0-b2-reg-0x13-inert-admit",
+        ["SL-ORIG-014"],
+        "origin_status",
+        {
+            "chain": ch_f02,
+            "expect_active_name": rb_f02["_b1"]["name"],
+            "expect_rebind_outcome": "rejected",
+            "origin_bundle": ob_f02,
+            "trusted_origin_issuer_pins": rb_f02["trusted_origin_issuer_pins"],
+        },
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D26-FIX-09 (F-02): 0x13 targeting a non-SegWit-v0 (legacy P2PKH) NAME_FIRSTUPDATE b2_reg MUST be strictly inert (B_1 survives).",
+    )
+
+    # =========================================================================
+    # 2. D26-FIX-10: D26-FORK-5 (H-XM-08), H-S3-19, H-S3-20
+    # =========================================================================
+    of_f5 = rm._base_origin_fixture()
+    # Build a 1-of-1 quorum ward so slot 1 alone controls ADMIT vs GUARDIAN_INACTIVE!
+    orig_f5_p = copy.deepcopy(of_f5["origin_bundle"]["origin"]["payload"])
+    orig_f5_p["guardian_policy"]["quorums"] = {k: {"den": 2, "min": 1, "num": 1} for k in orig_f5_p["guardian_policy"]["quorums"]}
+    orig_f5_e = sl.sign_envelope(orig_f5_p, [of_f5["_keys"]["reg_cred"]["sk"]])
+    oid_f5 = sl.object_id(orig_f5_p)
+    g1_f5_p = {**of_f5["origin_bundle"]["guardian_records"][0]["payload"], "origin_id": oid_f5}
+    g1_f5_e = sl.sign_envelope(g1_f5_p, [of_f5["_keys"]["reg_cred"]["sk"]])
+    g1_f5_id = sl.object_id(g1_f5_p)
+    g1_f5_ass = sl.sign_envelope({**of_f5["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": g1_f5_id}, [of_f5["_keys"]["g1_gr"]["sk"]])
+    of_f5["origin_bundle"]["origin"] = orig_f5_e
+    of_f5["origin_bundle"]["name_binding"]["origin_id"] = oid_f5
+    of_f5["origin_bundle"]["guardian_records"] = [g1_f5_e]
+    of_f5["origin_bundle"]["guardian_assents"] = [g1_f5_ass]
+    of_f5["chain"]["txs"][of_f5["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(orig_f5_e)).hex()
+    of_f5["chain"]["txs"][of_f5["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_f5["origin_bundle"]["name_binding"]).hex()
+    rm.sync_ward_origin_link(of_f5, oid_f5)
+    tx12_f5 = rm._h32("og1-init-0x12")
+    h12_f5 = int(of_f5["chain"]["txs"][tx12_f5]["confirmed_height"])
+    of_f5["chain"]["txs"][tx12_f5]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_f5_e)).hex()
+    c_f5 = copy.deepcopy(of_f5["contract"])
+    c_f5["parties"][0]["ward_origin_id"] = oid_f5
+    wa_f5 = sl.sign_guardian_envelope(
+        {
+            "expires_at": 1795400000, "genesis": GENESIS_MAIN,
+            "guardian_context": {"event_class": "contract_assent", "origin_id": oid_f5, "revision": 1, "ward_name": "id/child-leo"},
+            "issued_at": 1795220000, "network": "main", "nonce": _h32("d26-f5-wa"),
+            "party_id": "student-1", "party_name": "id/child-leo", "party_role": "student_ward",
+            "target_id": sl.object_id(c_f5), "target_type": "seallink-contract/1", "type": "seallink-assent/1",
+        },
+        [{"guardian_name": "id/parent-a", "revision": 1, "signers": [of_f5["_keys"]["g1_gr"]["sk"]], "slot": 1}],
+    )
+    # 2a. D26-FORK-5: Missing guardian_assent_anchors -> GUARDIAN_INACTIVE
+    add(
+        "d26-fix10-fork5-missing-assent-anchor-refuse",
+        ["SL-ORIG-005"],
+        "assent",
+        {
+            "assent": wa_f5, "chain": copy.deepcopy(of_f5["chain"]), "contract": c_f5,
+            "origin_bundle": copy.deepcopy(of_f5["origin_bundle"]),
+            "trusted_origin_issuer_pins": of_f5["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "GUARDIAN_INACTIVE",
+        "D26-FORK-5 (H-XM-08): Incoming guardian assent lacking on-chain 0x01/0x02 anchor leaves slot in zero_authority -> GUARDIAN_INACTIVE.",
+    )
+    # 2b. D26-FORK-5: Late anchor h_assent == h_init + 1 > h_init -> GUARDIAN_INACTIVE
+    ch_f5_late = copy.deepcopy(of_f5["chain"])
+    ga_fund_pol = {"kind": "key", "pk": _kp("d26-f5-ga-funder")["comp"]}
+    tx_ga_late, tx_ga_lfund = _h32("d26-f5-ga-late"), _h32("d26-f5-ga-lfund")
+    ch_f5_late["txs"][tx_ga_lfund] = {"confirmed_height": h12_f5 - 2, "outputs": {"0": {"script_pubkey_hex": _spk(ga_fund_pol), "spent_by_txid": tx_ga_late, "value_sat": 10000}}}
+    ch_f5_late["txs"][tx_ga_late] = {"confirmed_height": h12_f5 + 1, "inputs": [rm.make_policy_input(tx_ga_lfund, 0, ga_fund_pol)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, sl.content_addr(g1_f5_ass)).hex(), "value_sat": 0}}}
+    add(
+        "d26-fix10-fork5-late-assent-anchor-refuse",
+        ["SL-ORIG-005"],
+        "assent",
+        {
+            "assent": wa_f5, "chain": ch_f5_late, "contract": c_f5,
+            "origin_bundle": {**copy.deepcopy(of_f5["origin_bundle"]), "guardian_assent_anchors": {g1_f5_id: tx_ga_late}},
+            "trusted_origin_issuer_pins": of_f5["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "GUARDIAN_INACTIVE",
+        "D26-FORK-5 (H-XM-08): Incoming guardian assent anchored at h_assent == h_init + 1 (> h_init) MUST fail closed -> GUARDIAN_INACTIVE.",
+    )
+    # 2c. D26-FORK-5: Valid 0x01 anchor at exact h_assent == h_init -> ADMIT
+    ch_f5_ok1 = copy.deepcopy(of_f5["chain"])
+    tx_ga_ok1, tx_ga_f1 = _h32("d26-f5-ga-ok1"), _h32("d26-f5-ga-f1")
+    ch_f5_ok1["txs"][tx_ga_f1] = {"confirmed_height": h12_f5 - 2, "outputs": {"0": {"script_pubkey_hex": _spk(ga_fund_pol), "spent_by_txid": tx_ga_ok1, "value_sat": 10000}}}
+    ch_f5_ok1["txs"][tx_ga_ok1] = {"confirmed_height": h12_f5, "inputs": [rm.make_policy_input(tx_ga_f1, 0, ga_fund_pol)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, sl.content_addr(g1_f5_ass)).hex(), "value_sat": 0}}}
+    add(
+        "d26-fix10-fork5-valid-0x01-assent-anchor-admit",
+        ["SL-ORIG-005"],
+        "assent",
+        {
+            "assent": wa_f5, "chain": ch_f5_ok1, "contract": c_f5,
+            "origin_bundle": {**copy.deepcopy(of_f5["origin_bundle"]), "guardian_assent_anchors": {g1_f5_id: tx_ga_ok1}},
+            "trusted_origin_issuer_pins": of_f5["trusted_origin_issuer_pins"],
+        },
+        "ADMIT",
+        None,
+        "D26-FORK-5 (H-XM-08): Incoming guardian assent anchored via confirmed 0x01 at exact h_assent == h_init ADMITS.",
+    )
+    # 2d. D26-FORK-5: Valid 0x02 batch Merkle anchor at h_assent <= h_init -> ADMIT
+    ga_caddr_f5 = sl.content_addr(g1_f5_ass)
+    ga_broot, ga_bproofs = sl.build_merkle_tree([ga_caddr_f5, _h32("d26-f5-batch-sib")])
+    ch_f5_ok2 = copy.deepcopy(of_f5["chain"])
+    tx_ga_ok2, tx_ga_f2 = _h32("d26-f5-ga-ok2"), _h32("d26-f5-ga-f2")
+    ch_f5_ok2["txs"][tx_ga_f2] = {"confirmed_height": h12_f5 - 3, "outputs": {"0": {"script_pubkey_hex": _spk(ga_fund_pol), "spent_by_txid": tx_ga_ok2, "value_sat": 10000}}}
+    ch_f5_ok2["txs"][tx_ga_ok2] = {"confirmed_height": h12_f5 - 1, "inputs": [rm.make_policy_input(tx_ga_f2, 0, ga_fund_pol)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x02, ga_broot).hex(), "value_sat": 0}}}
+    add(
+        "d26-fix10-fork5-valid-0x02-batch-assent-anchor-admit",
+        ["SL-ORIG-005"],
+        "assent",
+        {
+            "assent": wa_f5, "chain": ch_f5_ok2, "contract": c_f5,
+            "origin_bundle": {**copy.deepcopy(of_f5["origin_bundle"]), "guardian_assent_anchors": {g1_f5_id: {"batch_proof": ga_bproofs[ga_caddr_f5], "txid": tx_ga_ok2}}},
+            "trusted_origin_issuer_pins": of_f5["trusted_origin_issuer_pins"],
+        },
+        "ADMIT",
+        None,
+        "D26-FORK-5 (H-XM-08): Incoming guardian assent anchored via confirmed 0x02 batch Merkle proof at h_assent <= h_init ADMITS.",
+    )
+    # 2e. H-S3-19: Calendar-term guardian straddled by credible_utc_interval -> GUARDIAN_TIME_BOUNDARY
+    g1_cal_p = {**g1_f5_p, "term": {"ceiling_height": 760000, "mode": "calendar", "not_after_unix": 1795220010}}
+    g1_cal_e = sl.sign_envelope(g1_cal_p, [of_f5["_keys"]["reg_cred"]["sk"]])
+    g1_cal_id = sl.object_id(g1_cal_p)
+    g1_cal_ass = sl.sign_envelope({**g1_f5_ass["payload"], "target_id": g1_cal_id}, [of_f5["_keys"]["g1_gr"]["sk"]])
+    ch_s319 = copy.deepcopy(of_f5["chain"])
+    ch_s319["txs"][tx12_f5]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_cal_e)).hex()
+    tx_ga_s19, tx_ga_s19f = _h32("d26-s319-ga"), _h32("d26-s319-gaf")
+    ch_s319["txs"][tx_ga_s19f] = {"confirmed_height": h12_f5 - 2, "outputs": {"0": {"script_pubkey_hex": _spk(ga_fund_pol), "spent_by_txid": tx_ga_s19, "value_sat": 10000}}}
+    ch_s319["txs"][tx_ga_s19] = {"confirmed_height": h12_f5, "inputs": [rm.make_policy_input(tx_ga_s19f, 0, ga_fund_pol)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, sl.content_addr(g1_cal_ass)).hex(), "value_sat": 0}}}
+    ch_s319["now"] = 1795220010
+    ch_s319["tip_header_time"] = 1795220005
+    ch_s319["tip_median_time_past"] = 1795220005
+    ch_s319["tip_first_sight"] = 1795220005
+    ch_s319["credible_utc_interval"] = [1795220005, 1795220015]
+    add(
+        "d26-fix10-hs319-calendar-term-straddle-refuse",
+        ["SL-ORIG-005"],
+        "assent",
+        {
+            "assent": wa_f5, "chain": ch_s319, "contract": c_f5,
+            "origin_bundle": {
+                **copy.deepcopy(of_f5["origin_bundle"]),
+                "guardian_assent_anchors": {g1_cal_id: tx_ga_s19},
+                "guardian_assents": [g1_cal_ass],
+                "guardian_records": [g1_cal_e],
+            },
+            "trusted_origin_issuer_pins": of_f5["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "GUARDIAN_TIME_BOUNDARY",
+        "D26-FIX-10 (H-S3-19): Calendar-term guardian whose not_after_unix is straddled by credible_utc_interval MUST refuse GUARDIAN_TIME_BOUNDARY.",
+    )
+    # 2f. H-S3-20: guardian_seal_pk restricted to single CompressedPubkey66 (reject multisig active_policy.keys.a!)
+    s320_pks = [_kp(f"d26-s320-k{i}")["comp"] for i in range(4)]
+    s320_m1 = {"m": 1, "pks": sorted(s320_pks[:2])}
+    s320_m2 = {"m": 1, "pks": sorted(s320_pks[2:])}
+    g_bad_gsp_p = {
+        **copy.deepcopy(g1_f5_p),
+        "active_policy": {"keys": sl.canonical_branch_pair(s320_m1, s320_m2), "kind": "branch", "template": "either_of_2"},
+    }
+    g_bad_gsp = sl.sign_envelope(g_bad_gsp_p, [of_f5["_keys"]["reg_cred"]["sk"]])
+    add(
+        "d26-fix10-hs320-guardian-seal-pk-non-compressed-refuse",
+        ["SL-ORIG-005", "SL-WIRE-005"],
+        "raw_wire",
+        {"object": g_bad_gsp},
+        "REFUSE",
+        "WIRE_MEMBER",
+        "D26-FIX-10 (H-S3-20): GuardianRecord active_policy guardian_seal_pk MUST be a single CompressedPubkey66 (reject multisig keys.a -> WIRE_MEMBER).",
+    )
+    # 2g. H-S3-20: RosterRecord revision != prev_revision + 1 -> WIRE_INTEGER
+    gp_f5 = orig_f5_p["guardian_policy"]
+    rost_gap_p = {
+        "arbiter_pk": gp_f5["arbiter_pk"],
+        "challenger_pk": gp_f5["challenger_pk"],
+        "disposer_pk": gp_f5["disposer_pk"],
+        "effective_delay_blocks": gp_f5["appointment_delay_blocks"],
+        "genesis": GENESIS_MAIN,
+        "issuer": orig_f5_p["issuer"],
+        "network": "main",
+        "next_roster_policy": gp_f5["roster_seal"]["script_policy"],
+        "next_roster_vout": 0,
+        "origin_id": oid_f5,
+        "prev_revision": 1,
+        "prev_roster_outpoint": {"txid": gp_f5["roster_seal"]["txid"], "vout": 0},
+        "quorums": gp_f5["quorums"],
+        "revision": 3,
+        "revision_size": 1,
+        "slots": [{"action": "new_vacant", "new_vacant_policy": gp_f5["roster_seal"]["script_policy"], "new_vacant_vout": 1, "slot": 1}],
+        "type": "seallink-guardian-roster/1",
+    }
+    add(
+        "d26-fix10-hs320-roster-revision-gap-refuse",
+        ["SL-ORIG-005", "SL-WIRE-007"],
+        "raw_wire",
+        {"object": sl.sign_envelope(rost_gap_p, [of_f5["_keys"]["reg_cred"]["sk"]])},
+        "REFUSE",
+        "WIRE_INTEGER",
+        "D26-FIX-10 (H-S3-20 / SPEC-01 §7 Step 9b.1): RosterRecord with revision != prev_revision + 1 MUST refuse WIRE_INTEGER.",
+    )
+
+    # =========================================================================
+    # 3. D26-FIX-11: F-09, F-10, H-S2-11, H-S2-09, F-17, H-S2-10
+    # =========================================================================
+    fx_n11 = rm._base_invocation_fixture()
+    k_not11 = _kp("d26-not11")
+    not_pol11 = {"kind": "key", "pk": k_not11["comp"]}
+    not_reg11 = {"txid": _h32("d26-not11-reg"), "vout": 0}
+    not_art11 = {"digest": _h32("d26-not11-art"), "scheme": "sha256"}
+    not_env11 = sl.sign_envelope(
+        {
+            "act_kind": "artifact-notarization",
+            "attested_at": fx_n11["chain"]["now"] - 10,
+            "details": {"artifact_identity": not_art11, "claims": [{"claim_id": "seallink.org/build-repro", "verdict": "pass"}], "kind": "artifact-notarization"},
+            "genesis": GENESIS_MAIN,
+            "lifecycle": "eternal",
+            "network": "main",
+            "notary": {"name": "id/d26-not11", "owner_policy": not_pol11, "registration": not_reg11, "role_policy": {"m": 1, "pks": [k_not11["xonly"]]}},
+            "target_sha256": sl.artifact_target_id(not_art11),
+            "tip_hash": fx_n11["chain"]["tip_hash"],
+            "tip_height": fx_n11["chain"]["tip_height"],
+            "type": "seallink-notary/1",
+        },
+        [k_not11["sk"]],
+    )
+    not_caddr11 = sl.content_addr(not_env11)
+    op04_11 = sl.encode_opreturn(0x04, not_caddr11)
+    ch_not_base = copy.deepcopy(fx_n11["chain"])
+    ch_not_base["names"]["id/d26-not11"] = sv.make_name_history(
+        "id/d26-not11", not_reg11, not_pol11, {"link": {"notary": k_not11["xonly"]}},
+        first_height=748000, update_height=749000, firstupdate_self_funded=True,
+    )
+    rm.normalize_chain_fixture(ch_not_base)
+    bh_749800 = _h32("d26-bh-749800")
+    bh_749900 = _h32("d26-bh-749900")
+    bh_749905 = _h32("d26-bh-749905")
+    ch_not_base["blocks"][bh_749800] = 749800
+    ch_not_base["blocks"][bh_749900] = 749900
+    ch_not_base["blocks"][bh_749905] = 749905
+    anc11_tx, par11_tx = _h32("d26-f09-anc"), _h32("d26-f09-par")
+
+    # 3a. F-09: Confirmed Witness-W anchor tx spending in_mempool parent -> CHAIN_TX_CONSTRUCTION
+    ch_f09_mp = copy.deepcopy(ch_not_base)
+    ch_f09_mp["txs"][par11_tx] = {"in_mempool": True, "outputs": {"0": {"script_pubkey_hex": _spk(not_pol11), "spent_by_txid": anc11_tx, "value_sat": 10000}}}
+    ch_f09_mp["txs"][anc11_tx] = {"block_hash": bh_749900, "confirmed_height": 749900, "inputs": [rm.make_policy_input(par11_tx, 0, not_pol11)], "outputs": {"0": {"script_pubkey_hex": op04_11.hex(), "value_sat": 0}}}
+    add(
+        "d26-fix11-f09-mempool-parent-witness-w-refuse",
+        ["SL-LDGR-005"],
+        "notary_act",
+        {"_preserve_orphan_txids": (par11_tx,), "anchor_txid": anc11_tx, "chain": ch_f09_mp, "notary": not_env11},
+        "REFUSE",
+        "CHAIN_TX_CONSTRUCTION",
+        "D26-FIX-11 (F-09): Confirmed Witness Profile W tx spending an unconfirmed in_mempool parent MUST refuse CHAIN_TX_CONSTRUCTION.",
+        normalize_chain=False,
+        allow_malformed_chain=True,
+    )
+    # 3b. F-09: Confirmed Witness-W anchor tx spending future parent (prev_h > h_tx) -> CHAIN_TX_CONSTRUCTION
+    ch_f09_fut = copy.deepcopy(ch_not_base)
+    ch_f09_fut["txs"][par11_tx] = {"block_hash": bh_749905, "confirmed_height": 749905, "outputs": {"0": {"script_pubkey_hex": _spk(not_pol11), "spent_by_txid": anc11_tx, "value_sat": 10000}}}
+    ch_f09_fut["txs"][anc11_tx] = {"block_hash": bh_749900, "confirmed_height": 749900, "inputs": [rm.make_policy_input(par11_tx, 0, not_pol11)], "outputs": {"0": {"script_pubkey_hex": op04_11.hex(), "value_sat": 0}}}
+    add(
+        "d26-fix11-f09-future-parent-witness-w-refuse",
+        ["SL-LDGR-005"],
+        "notary_act",
+        {"anchor_txid": anc11_tx, "chain": ch_f09_fut, "notary": not_env11},
+        "REFUSE",
+        "CHAIN_TX_CONSTRUCTION",
+        "D26-FIX-11 (F-09): Confirmed Witness Profile W tx spending a future-height parent (prev_h > h_tx) MUST refuse CHAIN_TX_CONSTRUCTION.",
+        normalize_chain=False,
+        allow_malformed_chain=True,
+    )
+    # 3c. F-10: Bijective blocks[] rejects two distinct block hashes at the same height -> CHAIN_OBSERVATION_VOID
+    ch_f10_dup = copy.deepcopy(fx_n11["chain"])
+    ch_f10_dup["blocks"][_h32("d26-f10-fork-a")] = 749500
+    ch_f10_dup["blocks"][_h32("d26-f10-fork-b")] = 749500
+    add(
+        "d26-fix11-f10-blocks-duplicate-height-refuse",
+        ["SL-LDGR-015"],
+        "chain_obs",
+        {"_preserve_blocks_integrity": True, "chain": ch_f10_dup},
+        "REFUSE",
+        "CHAIN_OBSERVATION_VOID",
+        "D26-FIX-11 (F-10): Equivocating blocks[] mapping two distinct block hashes to the same height MUST refuse CHAIN_OBSERVATION_VOID.",
+        allow_malformed_chain=True,
+    )
+    # 3d. F-05: history_truncated=True with omitted first_error_height fails closed NAME_HISTORY_UNAVAILABLE!
+    ch_trunc_nfeh = copy.deepcopy(fx_n11["chain"])
+    ch_trunc_nfeh["names"]["id/alice"]["history_truncated"] = True
+    ch_trunc_nfeh["names"]["id/alice"].pop("first_error_height", None)
+    add(
+        "d26-fix11-f05-history-truncated-no-feh-refuse",
+        ["SL-LDGR-006"],
+        "name_resolve",
+        {"at_height": 749000, "chain": ch_trunc_nfeh, "name": "id/alice"},
+        "REFUSE",
+        "NAME_HISTORY_UNAVAILABLE",
+        "D26-FIX-11 (F-05): history_truncated=True without first_error_height MUST fail closed NAME_HISTORY_UNAVAILABLE even for historical at_height queries.",
+    )
+    # 3e. H-S2-11: rebracket_tip with hash == tip_hash but mismatched header_time -> CHAIN_OBSERVATION_VOID
+    ch_rb_mm = copy.deepcopy(fx_n11["chain"])
+    ch_rb_mm["rebracket_tip"] = {
+        "first_sight": ch_rb_mm["tip_first_sight"],
+        "hash": ch_rb_mm["tip_hash"],
+        "header_time": ch_rb_mm["tip_header_time"] + 1,
+        "height": ch_rb_mm["tip_height"],
+        "now": ch_rb_mm["now"],
+    }
+    add(
+        "d26-fix11-hs211-rebracket-same-hash-time-mismatch-refuse",
+        ["SL-LDGR-015"],
+        "chain_obs",
+        {"chain": ch_rb_mm, "rebracket": True},
+        "REFUSE",
+        "CHAIN_OBSERVATION_VOID",
+        "D26-FIX-11 (H-S2-11): rebracket_tip matching tip_hash with altered header_time != tip_header_time MUST refuse CHAIN_OBSERVATION_VOID.",
+    )
+    # 3f. H-S2-09: Same-block K1 -> K2 -> K1 role bounce at uh == recent_block_height -> NAME_ROLE_CHANGED (admits at uh + 1!)
+    ch_aba26 = copy.deepcopy(fx_n11["chain"])
+    k_g1_26 = fx_n11["_keys"]["alice_gr"]["xonly"]
+    k_g2_26 = _kp("d26-aba-g2")["xonly"]
+    al_pol26 = fx_n11["_alice_owner_pol"]
+    ch_aba26["names"]["id/alice"] = sv.make_name_history(
+        "id/alice", fx_n11["_alice_reg"], al_pol26, {"link": {"grant": k_g1_26}},
+        first_height=748000, update_height=749000, firstupdate_self_funded=True,
+        extra_updates=[
+            {"confirmed_height": 749500, "txid": _h32("d26-aba-to-k2"), "value": {"link": {"grant": k_g2_26}}},
+            {"confirmed_height": 749500, "txid": _h32("d26-aba-back-k1"), "value": {"link": {"grant": k_g1_26}}},
+        ],
+    )
+    add(
+        "d26-fix11-hs209-same-block-aba-refuse",
+        ["SL-IDEN-003"],
+        "name_resolve",
+        {"chain": copy.deepcopy(ch_aba26), "check_role": "grant", "name": "id/alice", "presented_role_policy": {"m": 1, "pks": [k_g1_26]}, "recent_block_height": 749500},
+        "REFUSE",
+        "NAME_ROLE_CHANGED",
+        "D26-FIX-11 (H-S2-09): Same-block K1->K2->K1 role bounce at uh == recent_block_height MUST refuse NAME_ROLE_CHANGED.",
+    )
+    add(
+        "d26-fix11-hs209-same-block-aba-next-height-admit",
+        ["SL-IDEN-003"],
+        "name_resolve",
+        {"chain": copy.deepcopy(ch_aba26), "check_role": "grant", "name": "id/alice", "presented_role_policy": {"m": 1, "pks": [k_g1_26]}, "recent_block_height": 749501},
+        "ADMIT",
+        None,
+        "D26-FIX-11 (H-S2-09): Post-bounce recent_block_height == uh + 1 (after K1 restored at uh) ADMITS cleanly.",
+    )
+    # 3g. F-17: Non-owner transfer at uh == recent_block_height resets baseline_entry -> NAME_ROLE_CHANGED until new owner self-updates!
+    k_o2_26 = _kp("d26-f17-o2")
+    pol_o2_26 = {"kind": "key", "pk": k_o2_26["comp"]}
+    ch_f17 = copy.deepcopy(fx_n11["chain"])
+    u_f17 = ch_f17["names"]["id/alice"]["updates"]
+    u_f17.append({
+        "confirmed_height": 749500, "op": "NAME_UPDATE",
+        "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk(pol_o2_26)), name=b"id/alice", value=sl.jcs_encode({"link": {"grant": k_g1_26}})).hex(),
+        "owner_policy": pol_o2_26,
+        "prev_input": {"sighash_bytes": [1], "txid": u_f17[-1]["txid"], "vout": 0, "witness_policy": al_pol26},
+        "txid": _h32("d26-f17-xfer"), "vout": 0,
+    })
+    u_f17.append({
+        "confirmed_height": 749510, "op": "NAME_UPDATE",
+        "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk(pol_o2_26)), name=b"id/alice", value=sl.jcs_encode({"link": {"grant": k_g1_26}})).hex(),
+        "owner_policy": pol_o2_26,
+        "prev_input": {"sighash_bytes": [1], "txid": _h32("d26-f17-xfer"), "vout": 0, "witness_policy": pol_o2_26},
+        "txid": _h32("d26-f17-self"), "vout": 0,
+    })
+    add(
+        "d26-fix11-f17-stale-pre-transfer-baseline-refuse",
+        ["SL-IDEN-003"],
+        "name_resolve",
+        {"chain": ch_f17, "check_role": "grant", "name": "id/alice", "presented_role_policy": {"m": 1, "pks": [k_g1_26]}, "recent_block_height": 749500},
+        "REFUSE",
+        "NAME_ROLE_CHANGED",
+        "D26-FIX-11 (F-17): Non-owner transfer at uh == recent_block_height resets baseline_entry so pre-transfer role value cannot survive into new owner epoch -> NAME_ROLE_CHANGED.",
+    )
+    # 3h. H-S2-10: SLNK OP_RETURN with value_sat != 0 & non-minimal OP_PUSHDATA1 rejected!
+    ch_nz = copy.deepcopy(ch_not_base)
+    ch_nz["txs"][par11_tx] = {"block_hash": bh_749800, "confirmed_height": 749800, "outputs": {"0": {"script_pubkey_hex": _spk(not_pol11), "spent_by_txid": anc11_tx, "value_sat": 10000}}}
+    ch_nz["txs"][anc11_tx] = {"block_hash": bh_749900, "confirmed_height": 749900, "inputs": [rm.make_policy_input(par11_tx, 0, not_pol11)], "outputs": {"0": {"script_pubkey_hex": op04_11.hex(), "value_sat": 1}}}
+    add(
+        "d26-fix11-hs210-opreturn-nonzero-value-sat-refuse",
+        ["SL-LDGR-005"],
+        "notary_act",
+        {"anchor_txid": anc11_tx, "chain": ch_nz, "notary": not_env11},
+        "REFUSE",
+        "CRED_ANCHOR_MISSING",
+        "D26-FIX-11 (H-S2-10): SLNK OP_RETURN output with value_sat != 0 MUST be rejected as non-canonical -> CRED_ANCHOR_MISSING.",
+        normalize_chain=False,
+        allow_malformed_chain=True,
+    )
+    # Non-minimal OP_PUSHDATA1 (6a 4c 28 <40B SLNK payload>) -> ignored / rejected!
+    raw_payload_04 = op04_11[2:]
+    nonmin_opret = (b"\x6a\x4c" + bytes([len(raw_payload_04)]) + raw_payload_04).hex()
+    ch_nm = copy.deepcopy(ch_nz)
+    ch_nm["txs"][anc11_tx]["outputs"]["0"] = {"script_pubkey_hex": nonmin_opret, "value_sat": 0}
+    add(
+        "d26-fix11-hs210-nonminimal-pushdata1-slnk-refuse",
+        ["SL-LDGR-005"],
+        "notary_act",
+        {"anchor_txid": anc11_tx, "chain": ch_nm, "notary": not_env11},
+        "REFUSE",
+        "CRED_ANCHOR_MISSING",
+        "D26-FIX-11 (H-S2-10): Non-minimal OP_PUSHDATA1 SLNK OP_RETURN push MUST be rejected -> CRED_ANCHOR_MISSING.",
+        normalize_chain=False,
+        allow_malformed_chain=True,
+    )
+
+    # =========================================================================
+    # 4. D26-FIX-12: Tier-2 SPV Parity (H-S2-12, H-S2-06/F-11, H-S2-02, P2-S2-02, H-S2-07)
+    # =========================================================================
+    rt_gen_hdr = bytes.fromhex(
+        "0100000000000000000000000000000000000000000000000000000000000000000000003ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4adae5494dffff7f2002000000"
+    )
+    rt_genesis = sl.dsha256(rt_gen_hdr)[::-1].hex()
+    t2_k = _kp("d26-t2-own")
+    t2_pol = {"kind": "key", "pk": t2_k["comp"]}
+    t2_spk = bytes.fromhex(_spk(t2_pol))
+    t2_pk_b = bytes.fromhex(t2_k["comp"])
+    t2_sc = b"\x76\xa9\x14" + sl.hash160(t2_pk_b) + b"\x88\xac"
+    t2_nm = "id/d26-spv"
+    t2_nm_b = t2_nm.encode("utf-8")
+    t2_rand = b"\x41" * 20
+
+    def _mk_blk_proof(prev_hdr: bytes, height: int, ntime: int, prevout_raw: bytes, tx_raw: bytes) -> tuple[bytes, dict[str, Any]]:
+        tp = sl.parse_raw_tx(tx_raw)
+        wroot_le, w_br = bd11._btc_merkle_root_and_branches([b"\x00" * 32, tp["wtxid_le"]])
+        wit_res = b"\x00" * 32
+        cb_raw = bd11._encode_raw_tx(
+            2,
+            [{"prev_txid": "00" * 32, "prev_vout": 0xFFFFFFFF, "script_sig": b"\x03" + struct.pack("<I", height)[:3] + b"d26t2"}],
+            [(5_000_000_000, b"\x00\x14" + b"\x33" * 20), (0, b"\x6a\x24\xaa\x21\xa9\xed" + sl.dsha256(wroot_le + wit_res))],
+            witnesses=[[wit_res]],
+        )
+        cb_p = sl.parse_raw_tx(cb_raw)
+        troot_le, t_br = bd11._btc_merkle_root_and_branches([cb_p["txid_le"], tp["txid_le"]])
+        hdr = bd13._mine_regtest_hdr(0x00010004, sl.dsha256(prev_hdr), troot_le, ntime, 0x207FFFFF)
+        bhash = sl.dsha256(hdr)[::-1].hex()
+        return hdr, {
+            "block_hash": bhash, "block_header_hex": hdr.hex(), "block_height": height,
+            "coinbase_merkle_branch": t_br[0], "coinbase_tx_hex": cb_raw.hex(),
+            "prevout_tx_hex": prevout_raw.hex(), "tx_hex": tx_raw.hex(), "tx_index": 1,
+            "txid_branch": t_br[1], "wtxid_branch": w_br[1], "wtxid_coinbase_branch": w_br[0],
+        }
+
+    # Build genesis (h=0) -> h=1 (NAME_FIRSTUPDATE) -> h=2 (valid NAME_UPDATE) -> h=3 (post-at_height P2PKH / malformed value!)
+    t2_new_raw = bd11._encode_raw_tx(
+        0x7100,
+        [{"prev_txid": _h32("d26-t2-nn-fund"), "prev_vout": 0, "script_sig": b"\x01\x01"}],
+        [(1000, sl.encode_name_output("NAME_NEW", t2_spk, hash20=sl.hash160(t2_rand + t2_nm_b)))],
+    )
+    t2_new_p = sl.parse_raw_tx(t2_new_raw)
+    t2_fu_vins = [{"prev_txid": t2_new_p["txid"], "prev_vout": 0, "script_sig": b"", "sequence": 0xFFFFFFFF}]
+    t2_fu_vouts = [(1000, sl.encode_name_output("NAME_FIRSTUPDATE", t2_spk, name=t2_nm_b, rand=t2_rand, value=b"{}"))]
+    t2_fu_u = sl.parse_raw_tx(bd11._encode_raw_tx(0x7100, t2_fu_vins, t2_fu_vouts))
+    t2_fu_sig = bd11._ecdsa_sign_bip66(sl.compute_bip143_sighash(t2_fu_u, 0, t2_sc, 1000, 0x01), t2_k["sk"])
+    t2_fu_raw = bd11._encode_raw_tx(0x7100, t2_fu_vins, t2_fu_vouts, witnesses=[[t2_fu_sig, t2_pk_b]])
+    t2_fu_p = sl.parse_raw_tx(t2_fu_raw)
+    t2_h1, t2_u1 = _mk_blk_proof(rt_gen_hdr, 1, 1296688610, t2_new_raw, t2_fu_raw)
+    t2_reg_d26 = {"txid": t2_fu_p["txid"], "vout": 0}
+
+    # h=2: post-at_height rotation to legacy P2PKH (unsupported_script) with non-JSON junk value!
+    t2_p2pkh_spk = b"\x76\xa9\x14" + (b"\x55" * 20) + b"\x88\xac"
+    t2_u2_vins = [{"prev_txid": t2_fu_p["txid"], "prev_vout": 0, "script_sig": b"", "sequence": 0xFFFFFFFF}]
+    t2_u2_vouts = [(1000, sl.encode_name_output("NAME_UPDATE", t2_p2pkh_spk, name=t2_nm_b, value=b"NOT_JSON_POST_AT_HEIGHT"))]
+    t2_u2_u = sl.parse_raw_tx(bd11._encode_raw_tx(0x7100, t2_u2_vins, t2_u2_vouts))
+    t2_u2_sig = bd11._ecdsa_sign_bip66(sl.compute_bip143_sighash(t2_u2_u, 0, t2_sc, 1000, 0x01), t2_k["sk"])
+    t2_u2_raw = bd11._encode_raw_tx(0x7100, t2_u2_vins, t2_u2_vouts, witnesses=[[t2_u2_sig, t2_pk_b]])
+    t2_h2, t2_u2 = _mk_blk_proof(t2_h1, 2, 1296688620, t2_fu_raw, t2_u2_raw)
+
+    # 4a. H-S2-12: Regtest page with trusted_checkpoint=None and headers[0].height == 1 > 0 -> TICKET_PROOF_INVALID
+    pg_t2_float = {
+        "genesis": rt_genesis, "has_more": False,
+        "headers": [{"header_hex": t2_h1.hex(), "height": 1}],
+        "limit": 10, "name": t2_nm, "network": "regtest", "registration": t2_reg_d26,
+        "type": "seallink-tier2-name-history/1", "updates": [t2_u1],
+    }
+    add(
+        "d26-fix12-hs212-regtest-floating-headers-no-checkpoint-refuse",
+        ["SL-ARTF-006"],
+        "tier2_name_history",
+        {"expected_owner_policy": t2_pol, "page": pg_t2_float, "pinned_genesis": rt_genesis, "pinned_network": "regtest"},
+        "REFUSE",
+        "TICKET_PROOF_INVALID",
+        "D26-FIX-12 (H-S2-12): Unseeded Tier-2 page with trusted_checkpoint=None and headers[0].height > 0 MUST refuse TICKET_PROOF_INVALID even on regtest.",
+        module="artifact-notarization",
+    )
+    # 4b. H-S2-06/F-11 + H-S2-02 + P2-S2-02: Post-at_height SegWit->P2PKH with malformed value & stale tip (current_time >> tip) -> ADMIT at at_height=1!
+    pg_t2_p2pkh = {
+        "genesis": rt_genesis, "has_more": False,
+        "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": t2_h1.hex(), "height": 1}, {"header_hex": t2_h2.hex(), "height": 2}],
+        "limit": 10, "name": t2_nm, "network": "regtest", "registration": t2_reg_d26,
+        "type": "seallink-tier2-name-history/1", "updates": [t2_u1, t2_u2],
+    }
+    add(
+        "d26-fix12-hs206-p2s202-post-at-height-p2pkh-malformed-stale-tip-admit",
+        ["SL-ARTF-005"],
+        "tier2_name_history",
+        {"at_height": 1, "current_time": 1296688620 + 999999, "expected_owner_policy": t2_pol, "page": pg_t2_p2pkh, "pinned_genesis": rt_genesis, "pinned_network": "regtest"},
+        "ADMIT",
+        None,
+        "D26-FIX-12 (H-S2-02, H-S2-06/F-11, P2-S2-02): Post-at_height SegWit->P2PKH rotation with non-JSON value and stale tip stops cleanly at h_seg -> ADMIT.",
+        module="artifact-notarization",
+    )
+    # 4c. H-S2-07: entries_seen bounded strictly to confirmed_height <= at_height (3 updates, max_history_steps=2 -> ADMIT at at_height=1, REFUSE at at_height=3!)
+    t2_v2_vouts = [(1000, sl.encode_name_output("NAME_UPDATE", t2_spk, name=t2_nm_b, value=b"{}"))]
+    t2_v2_u = sl.parse_raw_tx(bd11._encode_raw_tx(0x7100, t2_u2_vins, t2_v2_vouts))
+    t2_v2_sig = bd11._ecdsa_sign_bip66(sl.compute_bip143_sighash(t2_v2_u, 0, t2_sc, 1000, 0x01), t2_k["sk"])
+    t2_v2_raw = bd11._encode_raw_tx(0x7100, t2_u2_vins, t2_v2_vouts, witnesses=[[t2_v2_sig, t2_pk_b]])
+    t2_v2_p = sl.parse_raw_tx(t2_v2_raw)
+    t2_vh2, t2_vu2 = _mk_blk_proof(t2_h1, 2, 1296688620, t2_fu_raw, t2_v2_raw)
+    t2_v3_vins = [{"prev_txid": t2_v2_p["txid"], "prev_vout": 0, "script_sig": b"", "sequence": 0xFFFFFFFF}]
+    t2_v3_u = sl.parse_raw_tx(bd11._encode_raw_tx(0x7100, t2_v3_vins, t2_v2_vouts))
+    t2_v3_sig = bd11._ecdsa_sign_bip66(sl.compute_bip143_sighash(t2_v3_u, 0, t2_sc, 1000, 0x01), t2_k["sk"])
+    t2_v3_raw = bd11._encode_raw_tx(0x7100, t2_v3_vins, t2_v2_vouts, witnesses=[[t2_v3_sig, t2_pk_b]])
+    t2_vh3, t2_vu3 = _mk_blk_proof(t2_vh2, 3, 1296688630, t2_v2_raw, t2_v3_raw)
+    pg_t2_3u = {
+        "genesis": rt_genesis, "has_more": False,
+        "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": t2_h1.hex(), "height": 1}, {"header_hex": t2_vh2.hex(), "height": 2}, {"header_hex": t2_vh3.hex(), "height": 3}],
+        "limit": 10, "name": t2_nm, "network": "regtest", "registration": t2_reg_d26,
+        "type": "seallink-tier2-name-history/1", "updates": [t2_u1, t2_vu2, t2_vu3],
+    }
+    add(
+        "d26-fix12-hs207-post-at-height-updates-uncounted-admit",
+        ["SL-ARTF-005"],
+        "tier2_name_history",
+        {"at_height": 1, "current_time": 1296688660, "expected_owner_policy": t2_pol, "max_history_steps": 2, "page": pg_t2_3u, "pinned_genesis": rt_genesis, "pinned_network": "regtest"},
+        "ADMIT",
+        None,
+        "D26-FIX-12 (H-S2-07): Post-at_height updates MUST NOT count toward entries_seen against max_history_steps -> ADMIT at at_height=1.",
+        module="artifact-notarization",
+    )
+    add(
+        "d26-fix12-hs207-at-height-exceeds-cap-refuse",
+        ["SL-ARTF-005"],
+        "tier2_name_history",
+        {"at_height": 3, "current_time": 1296688660, "expected_owner_policy": t2_pol, "max_history_steps": 2, "page": pg_t2_3u, "pinned_genesis": rt_genesis, "pinned_network": "regtest"},
+        "REFUSE",
+        "NAME_HISTORY_UNAVAILABLE",
+        "D26-FIX-12 (H-S2-07): 3 updates confirmed <= at_height=3 with max_history_steps=2 exceeds cap -> NAME_HISTORY_UNAVAILABLE.",
+        module="artifact-notarization",
+    )
+
+    # =========================================================================
+    # 5. Wave 3 Deep-Audit Targeted Regressions (P1b, P2b, P3, P4a, P5, P6, P7b, P8a/b)
+    # =========================================================================
+    # 5a. Defect #1 (P1b): cap_confirmed_height == h_bind (cap_pre=True) + pre-trigger unspent burn P2WSH on B_1 + post-h_bind Path-2 0x0c -> ADMIT_AUTONOMOUS
+    of_p1b = rm._base_origin_fixture()
+    rm.ensure_guardian_assent_anchors(of_p1b["origin_bundle"], of_p1b["chain"])
+    ob_p1b = copy.deepcopy(of_p1b["origin_bundle"])
+    ch_p1b = copy.deepcopy(of_p1b["chain"])
+    op_p1b = ob_p1b["origin"]["payload"]
+    oid_p1b = of_p1b["_origin_id"]
+    btx_p1b = ob_p1b["name_binding_txid"]
+    b1u_p1b = ch_p1b["names"]["id/child-leo"]["updates"]
+    hb_p1b = max(int(ch_p1b["txs"][btx_p1b]["confirmed_height"]), int(b1u_p1b[-1]["confirmed_height"]) + 20)
+    ch_p1b["txs"][btx_p1b]["confirmed_height"] = hb_p1b
+    ch_p1b["txs"][btx_p1b].pop("block_hash", None)
+    ss_p1b = op_p1b["status_seal"]
+    cap_tx_p1b = _h32("d26-p1b-cap-tx")
+    k_cap_p1b = _kp("d26-p1b-cap-subj")
+    cap_e_p1b = sl.sign_envelope({
+        "basis_sha256": _h32("d26-p1b-basis"), "genesis": GENESIS_MAIN, "issued_at": ch_p1b["now"] - 300,
+        "issuer": op_p1b["issuer"], "network": "main", "next_status_policy": ss_p1b["script_policy"],
+        "next_status_vout": 1, "origin_id": oid_p1b, "status_prev_outpoint": {"txid": ss_p1b["txid"], "vout": ss_p1b["vout"]},
+        "subject_new_owner_policy": {"kind": "key", "pk": k_cap_p1b["comp"]}, "type": "seallink-capacity/1",
+    }, [of_p1b["_keys"]["reg_cred"]["sk"]])
+    ch_p1b["txs"][ss_p1b["txid"]]["outputs"][str(ss_p1b["vout"])]["spent_by_txid"] = cap_tx_p1b
+    ch_p1b["txs"][cap_tx_p1b] = {
+        "confirmed_height": hb_p1b,
+        "inputs": [rm.make_policy_input(ss_p1b["txid"], ss_p1b["vout"], ss_p1b["script_policy"])],
+        "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x09, sl.content_addr(cap_e_p1b)).hex(), "value_sat": 0}, "1": {"script_pubkey_hex": _spk(ss_p1b["script_policy"]), "value_sat": 1000}},
+    }
+    ob_p1b["capacity_record"] = cap_e_p1b
+    b1u_p1b.append({
+        "confirmed_height": hb_p1b - 5, "op": "NAME_UPDATE",
+        "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(spk_burn_wsh), name=b"id/child-leo", value=b"{}").hex(),
+        "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": spk_burn_wsh},
+        "prev_input": {"sighash_bytes": [1], "txid": b1u_p1b[-1]["txid"], "vout": 0, "witness_policy": b1u_p1b[-1]["owner_policy"]},
+        "txid": _h32("d26-p1b-burn"), "vout": 0,
+    })
+    k_em_p1b = _kp("d26-p1b-adult")
+    pol_em_p1b = {"kind": "key", "pk": k_em_p1b["comp"]}
+    reg_p1b = {"txid": _h32("d26-p1b-rec-reg"), "vout": 0}
+    rpol_p1b = op_p1b["name_recovery"]["recovery_seal"]["script_policy"]
+    rec_p1b = {
+        "binding_mode": "recovery", "genesis": GENESIS_MAIN, "name": "id/leo-p1b-d26", "network": "main",
+        "next_recovery_policy": rpol_p1b, "next_recovery_vout": 1, "origin_id": oid_p1b,
+        "owner_policy": pol_em_p1b, "registration": reg_p1b, "seq": 2,
+        "supersedes_binding_id": sl.object_id(ob_p1b["name_binding"]), "type": "seallink-name-binding/1",
+    }
+    rtx_p1b = _h32("d26-p1b-0c")
+    rseal_p1b = op_p1b["name_recovery"]["recovery_seal"]["txid"]
+    ch_p1b["txs"][rseal_p1b]["outputs"]["0"]["spent_by_txid"] = rtx_p1b
+    ch_p1b["txs"][rtx_p1b] = {
+        "confirmed_height": hb_p1b + 10,
+        "inputs": [rm.make_policy_input(rseal_p1b, 0, rpol_p1b)],
+        "outputs": {"0": {"script_pubkey_hex": rm.encode_0c(rec_p1b).hex(), "value_sat": 0}, "1": {"script_pubkey_hex": _spk(rpol_p1b), "value_sat": 1000}},
+    }
+    ch_p1b["names"]["id/leo-p1b-d26"] = sv.make_name_history(
+        "id/leo-p1b-d26", reg_p1b, pol_em_p1b, {"link": {"origin": oid_p1b}},
+        first_height=hb_p1b + 5, update_height=hb_p1b + 200, firstupdate_self_funded=True,
+    )
+    ob_p1b["recovery_bindings"] = [rec_p1b]
+    add(
+        "d26-fix09-fork1-cap-pre-hbind-p2wsh-path2-admit",
+        ["SL-ORIG-011"],
+        "origin_status",
+        {"chain": ch_p1b, "origin_bundle": ob_p1b, "trusted_origin_issuer_pins": of_p1b["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D26-FORK-1 + H-S3-09: cap_confirmed_height == h_bind with pre-trigger burn P2WSH on B_1 MUST NOT abort pre-h_bind before post-h_bind Path-2 0x0c promotes -> ADMIT_AUTONOMOUS.",
+    )
+
+    # 5b. Defect #2 (P2b): Path-1 with pre-trigger non-P2PKH unsupported_script (P2SH) fails closed ORIGIN_STATUS_INCOMPLETE
+    p2sh_burn = "a914" + ("66" * 20) + "87"
+    add(
+        "d26-fix09-fork1-path1-p2sh-unsupported-failclosed-refuse",
+        ["SL-ORIG-011"],
+        "origin_status",
+        {
+            "chain": _with_b1_pretrigger_upd(of_f1["chain"], p2sh_burn, {"kind": "unsupported_script"}, "p2sh-p1"),
+            "origin_bundle": copy.deepcopy(of_f1["origin_bundle"]),
+            "trusted_origin_issuer_pins": of_f1["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "D26-FORK-1 (C2-03 / SPEC-04 §5.1): Path-1 without 0x0c MUST fail closed ORIGIN_STATUS_INCOMPLETE on pre-trigger non-P2PKH unsupported_script (P2SH).",
+    )
+
+    # 5c. Defect #3 (P3): D26-FORK-5 incoming guardian assent anchor missing block_time fails closed -> GUARDIAN_INACTIVE
+    ch_p3 = copy.deepcopy(ch_f5_ok1)
+    h_p3_anc = h12_f5 - 5
+    ch_p3["txs"][tx_ga_ok1]["confirmed_height"] = h_p3_anc
+    ch_p3["txs"][tx_ga_ok1].pop("block_time", None)
+    ch_p3.get("block_times", {}).pop(str(h_p3_anc), None)
+    ch_p3["txs"][tx_ga_f1]["confirmed_height"] = h_p3_anc - 2
+    add(
+        "d26-fix10-fork5-missing-anchor-blocktime-refuse",
+        ["SL-ORIG-005"],
+        "assent",
+        {
+            "_preserve_missing_block_time_txids": (tx_ga_ok1,),
+            "assent": wa_f5, "chain": ch_p3, "contract": c_f5,
+            "origin_bundle": {**copy.deepcopy(of_f5["origin_bundle"]), "guardian_assent_anchors": {g1_f5_id: tx_ga_ok1}},
+            "trusted_origin_issuer_pins": of_f5["trusted_origin_issuer_pins"],
+        },
+        "REFUSE",
+        "GUARDIAN_INACTIVE",
+        "D26-FORK-5 (H-XM-08 / SPEC-04 §3.4): Missing block_time on incoming guardian assent 0x01 anchor MUST fail closed to zero_authority -> GUARDIAN_INACTIVE.",
+    )
+
+    # 5d. Defect #4 (P5): Same-block inert 0x81 sandwich K2 -> inert -> K1 at uh == recent_block_height -> NAME_ROLE_CHANGED
+    ch_p5 = copy.deepcopy(fx_n11["chain"])
+    u_p5 = ch_p5["names"]["id/alice"]["updates"]
+    t_p5_1, t_p5_2, t_p5_3 = _h32("d26-p5-k2"), _h32("d26-p5-inert"), _h32("d26-p5-k1")
+    al_spk26 = bytes.fromhex(_spk(al_pol26))
+    u_p5.extend([
+        {"confirmed_height": 749500, "op": "NAME_UPDATE", "output_script_hex": sl.encode_name_output("NAME_UPDATE", al_spk26, name=b"id/alice", value=sl.jcs_encode({"link": {"grant": k_g2_26}})).hex(), "owner_policy": al_pol26, "prev_input": {"sighash_bytes": [1], "txid": u_p5[-1]["txid"], "vout": 0, "witness_policy": al_pol26}, "txid": t_p5_1, "vout": 0},
+        {"confirmed_height": 749500, "op": "NAME_UPDATE", "output_script_hex": sl.encode_name_output("NAME_UPDATE", al_spk26, name=b"id/alice", value=sl.jcs_encode({"link": {"grant": k_g2_26}})).hex(), "owner_policy": al_pol26, "prev_input": {"sighash_bytes": [0x81], "txid": t_p5_1, "vout": 0, "witness_policy": al_pol26}, "txid": t_p5_2, "vout": 0},
+        {"confirmed_height": 749500, "op": "NAME_UPDATE", "output_script_hex": sl.encode_name_output("NAME_UPDATE", al_spk26, name=b"id/alice", value=sl.jcs_encode({"link": {"grant": k_g1_26}})).hex(), "owner_policy": al_pol26, "prev_input": {"sighash_bytes": [1], "txid": t_p5_2, "vout": 0, "witness_policy": al_pol26}, "txid": t_p5_3, "vout": 0},
+    ])
+    add(
+        "d26-fix11-hs209-same-block-inert-sandwich-refuse",
+        ["SL-IDEN-003"],
+        "name_resolve",
+        {"chain": ch_p5, "check_role": "grant", "name": "id/alice", "presented_role_policy": {"m": 1, "pks": [k_g1_26]}, "recent_block_height": 749500},
+        "REFUSE",
+        "NAME_ROLE_CHANGED",
+        "D26-FIX-11 (H-S2-09): Same-block non-SIGHASH_ALL inert sandwich (K2 -> 0x81 -> K1) at uh == recent_block_height MUST NOT mask role change -> NAME_ROLE_CHANGED.",
+    )
+
+    # 5e. Defect #6 (P4a): block_times[h] > tip_median_time_past -> CHAIN_CLOCK_ERROR
+    ch_p4a = copy.deepcopy(fx_n11["chain"])
+    rm.normalize_chain_fixture(ch_p4a)
+    ch_p4a.setdefault("block_times", {})[str(int(ch_p4a["tip_height"]) - 1)] = int(ch_p4a["tip_median_time_past"]) + 50
+    add(
+        "d26-fix11-f10-block-times-exceeds-mtp-refuse",
+        ["SL-LDGR-015"],
+        "chain_obs",
+        {"_preserve_blocks_integrity": True, "chain": ch_p4a},
+        "REFUSE",
+        "CHAIN_CLOCK_ERROR",
+        "D26-FIX-11 (F-10 / SPEC-02 §2.2): block_times[h <= tip_height] > tip_median_time_past MUST refuse CHAIN_CLOCK_ERROR.",
+        normalize_chain=False,
+        allow_malformed_chain=True,
+    )
+
+    # 5f. Defect #7 (P6): H-S3-19 live calendar-term guardian admits via credible_utc_interval + mtp < not_after_unix even when raw chain.now >= not_after_unix
+    ch_p6 = copy.deepcopy(ch_s319)
+    ch_p6["now"] = 1795220012  # raw chain.now > not_after_unix (1795220010), while credible_utc_interval & mtp are strictly < not_after_unix!
+    ch_p6["tip_header_time"] = 1795220005
+    ch_p6["tip_median_time_past"] = 1795220005
+    ch_p6["tip_first_sight"] = 1795220005
+    ch_p6["credible_utc_interval"] = [1795220000, 1795220005]
+    add(
+        "d26-fix10-hs319-drifted-raw-now-calendar-admit",
+        ["SL-ORIG-005"],
+        "assent",
+        {
+            "assent": wa_f5, "chain": ch_p6, "contract": c_f5,
+            "origin_bundle": {
+                **copy.deepcopy(of_f5["origin_bundle"]),
+                "guardian_assent_anchors": {g1_cal_id: tx_ga_s19},
+                "guardian_assents": [g1_cal_ass],
+                "guardian_records": [g1_cal_e],
+            },
+            "trusted_origin_issuer_pins": of_f5["trusted_origin_issuer_pins"],
+        },
+        "ADMIT",
+        None,
+        "D26-FIX-10 (H-S3-19 / SPEC-04 §3.2): Live calendar-term guardian MUST evaluate credible_utc_interval + tip_median_time_past (never raw chain.now) -> ADMIT.",
+    )
+
+    # 5g. Defect #8b (P7b): Conflicting SLNK frames across outputs['0'] and opreturn_hex MUST merge and reject (never shadow opreturn_hex!)
+    ch_p7b = copy.deepcopy(ch_nz)
+    ch_p7b["txs"][anc11_tx]["outputs"]["0"] = {"script_pubkey_hex": op04_11.hex(), "value_sat": 0}
+    ch_p7b["txs"][anc11_tx]["opreturn_hex"] = sl.encode_opreturn(0x04, _h32("d26-p7b-second-slnk")).hex()
+    add(
+        "d26-fix11-hs210-conflicting-outputs-and-opreturn-hex-refuse",
+        ["SL-LDGR-005"],
+        "notary_act",
+        {"anchor_txid": anc11_tx, "chain": ch_p7b, "notary": not_env11},
+        "REFUSE",
+        "CRED_ANCHOR_MISSING",
+        "D26-FIX-11 (H-S2-10 / SPEC-02 §2.2): Distinct SLNK frames across outputs{} and opreturn_hex MUST merge and fail <=1 SLNK rule -> CRED_ANCHOR_MISSING.",
+        normalize_chain=False,
+        allow_malformed_chain=True,
+    )
+
+    # 5h. Defect #5 (P8a + P8b): Multi-page Tier-2 Page 2 carrying cursor_owner_policy=unknown_unspent_spk (P2-S2-03) + 0x0b(h_c=1) extraction -> ADMIT
+    p8_k2 = _kp("d26-p8-rot-own")
+    p8_pol2 = {"kind": "key", "pk": p8_k2["comp"]}
+    p8_spk2 = bytes.fromhex(_spk(p8_pol2))
+    p8_pk2_b = bytes.fromhex(p8_k2["comp"])
+    p8_sc2 = b"\x76\xa9\x14" + sl.hash160(p8_pk2_b) + b"\x88\xac"
+    p8_u2_vins = [{"prev_txid": t2_fu_p["txid"], "prev_vout": 0, "script_sig": b"", "sequence": 0xFFFFFFFF}]
+    p8_u2_vouts = [(1000, sl.encode_name_output("NAME_UPDATE", p8_spk2, name=t2_nm_b, value=b"{}"))]
+    p8_u2_sig = bd11._ecdsa_sign_bip66(sl.compute_bip143_sighash(sl.parse_raw_tx(bd11._encode_raw_tx(0x7100, p8_u2_vins, p8_u2_vouts)), 0, t2_sc, 1000, 0x01), t2_k["sk"])
+    p8_u2_raw = bd11._encode_raw_tx(0x7100, p8_u2_vins, p8_u2_vouts, witnesses=[[p8_u2_sig, t2_pk_b]])
+    p8_u2_p = sl.parse_raw_tx(p8_u2_raw)
+    p8_h2, p8_u2 = _mk_blk_proof(t2_h1, 2, 1296688620, t2_fu_raw, p8_u2_raw)
+    p8_op0b = sl.encode_opreturn(0x0B, _h32("d26-p8-0b-comm"), h_c=1)
+    p8_u3_vins = [{"prev_txid": p8_u2_p["txid"], "prev_vout": 0, "script_sig": b"", "sequence": 0xFFFFFFFF}]
+    p8_u3_vouts = [(1000, sl.encode_name_output("NAME_UPDATE", p8_spk2, name=t2_nm_b, value=b"{}")), (0, p8_op0b)]
+    p8_u3_sig = bd11._ecdsa_sign_bip66(sl.compute_bip143_sighash(sl.parse_raw_tx(bd11._encode_raw_tx(0x7100, p8_u3_vins, p8_u3_vouts)), 0, p8_sc2, 1000, 0x01), p8_k2["sk"])
+    p8_u3_raw = bd11._encode_raw_tx(0x7100, p8_u3_vins, p8_u3_vouts, witnesses=[[p8_u3_sig, p8_pk2_b]])
+    p8_h3, p8_u3 = _mk_blk_proof(p8_h2, 3, 1296688630, p8_u2_raw, p8_u3_raw)
+    p8_nc = {
+        "at_height_snapshot": {"at_height": 1, "custody_broken": False, "height": 1, "owner_policy": t2_pol, "tip_value_validated": True, "writer_verified": True},
+        "custody_broken": False, "entries_seen": 1, "h_seg": 1, "height": 2,
+        "last_block_hash": p8_u2["block_hash"], "last_tx_index": 1,
+        "name": t2_nm, "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": p8_spk2.hex()},
+        "registration": t2_reg_d26, "registration_height": 1,
+        "tip_value_validated": False, "txid": p8_u2_p["txid"], "vout": 0, "writer_verified": False,
+    }
+    p8_nhc = {
+        "block_hash": p8_u2["block_hash"], "epoch_start_time": 1296688602, "height": 2,
+        "nbits_hex": "207fffff", "recent_11_times": [1296688602, 1296688610, 1296688620],
+    }
+    pg_p8_p1 = {
+        "genesis": rt_genesis, "has_more": True,
+        "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": t2_h1.hex(), "height": 1}, {"header_hex": p8_h2.hex(), "height": 2}],
+        "limit": 2, "name": t2_nm, "network": "regtest", "next_cursor": p8_nc,
+        "registration": t2_reg_d26, "type": "seallink-tier2-name-history/1", "updates": [t2_u1, p8_u2],
+    }
+    pg_p8_p2 = {
+        "cursor_height": 2, "cursor_owner_policy": p8_nc["owner_policy"],
+        "cursor_txid": p8_u2_p["txid"], "cursor_vout": 0,
+        "genesis": rt_genesis, "has_more": False,
+        "headers": [{"header_hex": p8_h2.hex(), "height": 2}, {"header_hex": p8_h3.hex(), "height": 3}],
+        "limit": 2, "name": t2_nm, "network": "regtest", "registration": t2_reg_d26,
+        "type": "seallink-tier2-name-history/1", "updates": [p8_u3],
+    }
+    add(
+        "d26-fix12-p2s203-multipage-page1-unknown-spk-cursor-admit",
+        ["SL-ARTF-005"],
+        "tier2_name_history",
+        {"at_height": 1, "current_time": 1296688660, "expected_owner_policy": t2_pol, "page": pg_p8_p1, "pinned_genesis": rt_genesis, "pinned_network": "regtest"},
+        "ADMIT",
+        None,
+        "D26-FIX-12 (P2-S2-03): Page 1 post-at_height rotation emits next_cursor.owner_policy=unknown_unspent_spk alongside at_height_snapshot -> ADMIT.",
+        module="artifact-notarization",
+    )
+    add(
+        "d26-fix12-p2s203-multipage-page2-cursor-unknown-spk-0x0b-admit",
+        ["SL-ARTF-005"],
+        "tier2_name_history",
+        {"at_height": 1, "current_time": 1296688660, "expected_cursor": p8_nc, "expected_owner_policy": t2_pol, "page": pg_p8_p2, "pinned_genesis": rt_genesis, "pinned_network": "regtest", "trusted_checkpoint": p8_nhc},
+        "ADMIT",
+        None,
+        "D26-FIX-12 (P2-S2-03): Page 2 carrying cursor_owner_policy=unknown_unspent_spk validates against schema, verifies P2WPKH witness, and extracts post-at_height 0x0b(h_c=1) -> ADMIT.",
+        module="artifact-notarization",
+    )
+
+
 def add_draft26_conformance_cases(add: Callable[..., None]) -> None:
     _add_wave1_core_cases(add)
     _add_wave2_log_cases(add)
+    _add_wave3_origin_chain_spv_cases(add)

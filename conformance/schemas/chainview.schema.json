@@ -233,7 +233,14 @@
         }
       },
       "if": { "required": ["confirmed_height"] },
-      "then": { "required": ["block_hash"] }
+      "then": { "required": ["block_hash"] },
+      "not": {
+        "required": ["confirmed_height", "in_mempool"],
+        "properties": {
+          "confirmed_height": { "type": "integer" },
+          "in_mempool": { "const": true }
+        }
+      }
     },
     "ObservationBracketInitialSnapshot": {
       "type": "object",
