@@ -1,0 +1,17 @@
+{
+  "fixture": "d25m-g-wire-untyped-clause-exact3-admit",
+  "expected_verdict": "ADMIT",
+  "top_level_type_present": false,
+  "payload_present": false,
+  "validator": "Draft 2020-12: ClauseObject",
+  "golden_errors": [
+    {
+      "path": [
+        "machine_terms"
+      ],
+      "validator": "required",
+      "message": "'capabilities' is a required property"
+    }
+  ],
+  "adjacent_control_dropping_optional_machine_terms_valid": true
+}

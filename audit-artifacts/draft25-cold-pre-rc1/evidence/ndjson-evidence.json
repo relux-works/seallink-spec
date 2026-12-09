@@ -1,0 +1,42 @@
+{
+  "full": {
+    "bytes": 654135,
+    "cases": 3845,
+    "suites": {
+      "constraints-and-schemas.json": 131,
+      "ledger-scripts-and-opreturn.json": 101,
+      "refusal-coverage-matrix.json": 90,
+      "security-conformance-01-wire-identity-origin.json": 1272,
+      "security-conformance-02-logs-contracts-spv.json": 1158,
+      "security-conformance-03-grants-sessions-modules.json": 877,
+      "trace-01-mail-offline-revoke.json": 4,
+      "trace-02-guardian-succession-assent.json": 8,
+      "trace-03-delegation-pool-single-use.json": 9,
+      "trace-04-agent-guardian-intake.json": 4,
+      "wire-jcs-and-hashes.json": 191
+    },
+    "sha256": "03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9",
+    "true_rows": 3845,
+    "contradictory": 0
+  },
+  "vo": {
+    "bytes": 654135,
+    "cases": 3845,
+    "suites": {
+      "constraints-and-schemas.json": 131,
+      "ledger-scripts-and-opreturn.json": 101,
+      "refusal-coverage-matrix.json": 90,
+      "security-conformance-01-wire-identity-origin.json": 1272,
+      "security-conformance-02-logs-contracts-spv.json": 1158,
+      "security-conformance-03-grants-sessions-modules.json": 877,
+      "trace-01-mail-offline-revoke.json": 4,
+      "trace-02-guardian-succession-assent.json": 8,
+      "trace-03-delegation-pool-single-use.json": 9,
+      "trace-04-agent-guardian-intake.json": 4,
+      "wire-jcs-and-hashes.json": 191
+    },
+    "sha256": "03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9",
+    "true_rows": 3845,
+    "contradictory": 0
+  }
+}

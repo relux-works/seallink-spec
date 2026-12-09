@@ -1,0 +1,142 @@
+{
+  "versions": {
+    "curl": "8.18.0",
+    "Chrome": "HeadlessChrome/159.0.8154.59 (Chrome for Testing, CDP Network.loadNetworkResource, no credentials; externally sandboxed with bubblewrap)",
+    "requests": "Python requests 2.32.5",
+    "Go": "net/http, go1.26.8",
+    "reqwest": "Rust reqwest 0.12.28 with rustls-tls"
+  },
+  "body_hashes": "HTTP response entity bytes; the public GitHub HTML itself is dynamic. curl reports the final URL after redirects.",
+  "clients": {
+    "curl": [
+      {
+        "url": "https://seallink.org/",
+        "status": 200,
+        "bytes": 42450,
+        "sha256": "0424e4674bd051241169fe364489729461f027ad2cd8c1296cb75a34843a4585"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md",
+        "status": 200,
+        "bytes": 1736007,
+        "sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25",
+        "status": 200,
+        "bytes": 2367520,
+        "sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557"
+      },
+      {
+        "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25",
+        "status": 200,
+        "bytes": 166745,
+        "sha256": "5ee7fd25e10c2db0476204509933ffc40fde0d8a6748cba5197e608beadcacab"
+      }
+    ],
+    "Chrome": [
+      {
+        "url": "https://seallink.org/",
+        "status": 200,
+        "bytes": 42450,
+        "sha256": "0424e4674bd051241169fe364489729461f027ad2cd8c1296cb75a34843a4585"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md",
+        "status": 200,
+        "bytes": 1736007,
+        "sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.html",
+        "status": 200,
+        "bytes": 2367520,
+        "sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557"
+      },
+      {
+        "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25",
+        "status": 200,
+        "bytes": 166714,
+        "sha256": "0ccab7a560ec26eb3efc238c68d4b28067999ffe887135f86c619f898739fb23"
+      }
+    ],
+    "requests": [
+      {
+        "url": "https://seallink.org/",
+        "status": 200,
+        "bytes": 42450,
+        "sha256": "0424e4674bd051241169fe364489729461f027ad2cd8c1296cb75a34843a4585"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md",
+        "status": 200,
+        "bytes": 1736007,
+        "sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.html",
+        "status": 200,
+        "bytes": 2367520,
+        "sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557"
+      },
+      {
+        "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25",
+        "status": 200,
+        "bytes": 166744,
+        "sha256": "90849c77d3a3b5763f30fe76a38d09f5cebbf1285614f2fd5edab894730dc936"
+      }
+    ],
+    "Go": [
+      {
+        "url": "https://seallink.org/",
+        "status": 200,
+        "bytes": 42450,
+        "sha256": "0424e4674bd051241169fe364489729461f027ad2cd8c1296cb75a34843a4585"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md",
+        "status": 200,
+        "bytes": 1736007,
+        "sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.html",
+        "status": 200,
+        "bytes": 2367520,
+        "sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557"
+      },
+      {
+        "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25",
+        "status": 200,
+        "bytes": 166745,
+        "sha256": "f7e3ab832a4cd970dc2ccf686694b964b58548285c2897ad10389ba375f5ca62"
+      }
+    ],
+    "reqwest": [
+      {
+        "url": "https://seallink.org/",
+        "status": 200,
+        "bytes": 42450,
+        "sha256": "0424e4674bd051241169fe364489729461f027ad2cd8c1296cb75a34843a4585"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md",
+        "status": 200,
+        "bytes": 1736007,
+        "sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16"
+      },
+      {
+        "url": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.html",
+        "status": 200,
+        "bytes": 2367520,
+        "sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557"
+      },
+      {
+        "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25",
+        "status": 200,
+        "bytes": 166743,
+        "sha256": "2c4e11d10990bb8cf6c1ff541b13f5b989f87e022480176d38724d69307d66cb"
+      }
+    ]
+  }
+}

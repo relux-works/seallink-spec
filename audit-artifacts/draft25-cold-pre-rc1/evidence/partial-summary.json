@@ -1,0 +1,12 @@
+{
+  "computed": 213,
+  "matches": 213,
+  "by_suite": {
+    "constraints-and-schemas.json": 81,
+    "ledger-scripts-and-opreturn.json": 9,
+    "wire-jcs-and-hashes.json": 49,
+    "refusal-coverage-matrix.json": 9,
+    "security-conformance-01-wire-identity-origin.json": 65
+  },
+  "exceptions_to_expected": []
+}

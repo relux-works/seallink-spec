@@ -1,0 +1,308 @@
+artifact_id	operator	line	start_col	end_col	outcome	covered
+16192602160	logic	133	49	51	semantic_fail	1
+16192602160	logic	133	66	68	semantic_fail	1
+16192602160	logic	365	39	42	semantic_fail	1
+16192602160	logic	371	41	44	semantic_fail	1
+16192602160	logic	381	28	30	semantic_fail	1
+16192602160	logic	381	44	46	semantic_fail	1
+16192602160	logic	384	21	24	semantic_fail	1
+16192602160	logic	388	75	77	semantic_fail	1
+16192602160	logic	391	24	26	semantic_fail	1
+16192602160	logic	395	17	20	semantic_fail	1
+16192602160	logic	402	48	50	semantic_fail	1
+16192602160	logic	407	32	34	semantic_fail	1
+16192602160	logic	407	51	54	semantic_fail	1
+16192602160	logic	411	23	25	semantic_fail	1
+16192602160	logic	411	67	69	semantic_fail	1
+16192602160	logic	422	66	69	semantic_fail	1
+16192602160	logic	426	8	10	semantic_fail	1
+16192602160	logic	427	8	10	semantic_fail	1
+16192602160	logic	1505	47	49	semantic_fail	1
+16192602160	logic	1505	72	75	semantic_fail	1
+16192602160	logic	1634	20	23	semantic_fail	1
+16192602160	logic	1635	20	23	semantic_fail	1
+16192602160	logic	1636	62	65	survived	1
+16192602160	logic	1637	24	26	semantic_fail	1
+16192602160	logic	2278	31	34	semantic_fail	1
+16192602160	logic	3214	19	22	survived	1
+16192602160	logic	3526	31	34	semantic_fail	1
+16192602160	logic	3549	73	76	semantic_fail	1
+16192602160	logic	3555	35	38	semantic_fail	1
+16192602160	logic	3960	34	36	semantic_fail	1
+16192602160	logic	4093	63	66	semantic_fail	1
+16192602160	logic	5014	44	47	semantic_fail	1
+16192602160	logic	5240	44	47	semantic_fail	1
+16192602160	logic	5966	21	24	semantic_fail	1
+16192602160	logic	6021	39	41	semantic_fail	1
+16192602160	logic	7584	61	64	semantic_fail	1
+16192602160	logic	10723	51	54	survived	1
+16192602160	logic	10780	28	30	semantic_fail	1
+16192602160	logic	10781	28	30	semantic_fail	1
+16192602160	logic	10782	28	30	semantic_fail	1
+16192602160	logic	10799	59	62	semantic_fail	1
+16192602160	logic	10994	59	62	semantic_fail	1
+16192602160	logic	11011	78	81	semantic_fail	1
+16192602160	logic	11013	90	92	survived	0
+16192602160	logic	11013	125	128	survived	0
+16192602160	logic	11419	51	54	semantic_fail	1
+16192602160	logic	11643	49	51	survived	1
+16192602160	logic	11686	55	58	semantic_fail	1
+16192602160	logic	11764	41	44	semantic_fail	1
+16192602160	logic	11804	45	48	semantic_fail	1
+16192602160	logic	11865	49	52	semantic_fail	1
+16192602160	logic	11871	60	63	semantic_fail	1
+16192602160	logic	11872	41	44	semantic_fail	1
+16192602160	logic	11872	71	74	semantic_fail	1
+16192602160	logic	12200	43	46	semantic_fail	1
+16192602160	logic	12201	46	49	semantic_fail	1
+16192602160	logic	12202	12	14	semantic_fail	1
+16192602160	logic	12202	51	54	semantic_fail	1
+16192602160	logic	12671	20	22	semantic_fail	1
+16192602160	logic	12672	20	22	semantic_fail	1
+16192602160	logic	12707	69	72	survived	1
+16192602160	logic	12738	47	50	semantic_fail	1
+16192602160	logic	12743	47	50	semantic_fail	1
+16192602160	logic	12749	57	60	semantic_fail	1
+16192602160	logic	12750	43	46	semantic_fail	1
+16192602160	logic	12750	70	73	semantic_fail	1
+16192602160	logic	12776	50	53	semantic_fail	1
+16192602160	logic	13446	48	51	semantic_fail	1
+16192602160	logic	13458	48	51	semantic_fail	1
+16192602160	logic	13697	77	80	semantic_fail	1
+16192602160	logic	13702	20	22	semantic_fail	1
+16192602160	logic	13702	54	57	semantic_fail	1
+16192602160	logic	14888	16	18	survived	1
+16192602160	logic	14966	24	26	semantic_fail	1
+16192602160	logic	15097	69	72	semantic_fail	1
+16192602160	logic	15158	31	34	semantic_fail	1
+16192602160	logic	15162	37	39	semantic_fail	1
+16192602160	logic	15166	37	40	semantic_fail	1
+16192602160	logic	15198	33	36	semantic_fail	1
+16192602160	logic	15218	16	18	semantic_fail	1
+16192602160	logic	15226	16	18	semantic_fail	1
+16192602160	logic	15288	43	45	semantic_fail	1
+16192602160	logic	15290	34	37	semantic_fail	1
+16192602160	logic	15292	41	44	semantic_fail	1
+16192602160	logic	15295	40	43	semantic_fail	1
+16192602160	logic	15295	60	63	semantic_fail	1
+16192602160	logic	15945	16	18	semantic_fail	1
+16192602160	logic	15946	16	18	semantic_fail	1
+16192602160	logic	15947	16	18	semantic_fail	1
+16192602160	logic	17496	62	65	semantic_fail	1
+16192602160	logic	17609	92	94	semantic_fail	1
+16192602160	logic	18338	68	70	semantic_fail	1
+16192602160	logic	20255	16	19	semantic_fail	1
+16192602160	logic	20258	20	22	semantic_fail	1
+16192602160	logic	20261	24	27	semantic_fail	1
+16192602160	logic	20595	23	25	survived	1
+16192602160	logic	20608	36	39	semantic_fail	1
+16192602160	logic	20751	24	27	semantic_fail	1
+16192602160	logic	20752	24	27	semantic_fail	1
+16190318736	refusal-return	360			semantic_fail	1
+16190318736	refusal-return	363			semantic_fail	1
+16190318736	refusal-return	372			semantic_fail	1
+16190318736	refusal-return	377			semantic_fail	1
+16190318736	refusal-return	380			semantic_fail	1
+16190318736	refusal-return	382			semantic_fail	1
+16190318736	refusal-return	385			semantic_fail	1
+16190318736	refusal-return	412			semantic_fail	1
+16190318736	refusal-return	417			semantic_fail	1
+16190318736	refusal-return	420			semantic_fail	1
+16190318736	refusal-return	1356			semantic_fail	1
+16190318736	refusal-return	1506			semantic_fail	1
+16190318736	refusal-return	3416			semantic_fail	1
+16190318736	refusal-return	3527			semantic_fail	1
+16190318736	refusal-return	4061			survived	0
+16190318736	refusal-return	4081			survived	1
+16190318736	refusal-return	4084			survived	1
+16190318736	refusal-return	4132			survived	1
+16190318736	refusal-return	4138			survived	0
+16190318736	refusal-return	4140			survived	0
+16190318736	refusal-return	4634			semantic_fail	1
+16190318736	refusal-return	5277			semantic_fail	1
+16190318736	refusal-return	5297			semantic_fail	1
+16190318736	refusal-return	5300			semantic_fail	1
+16190318736	refusal-return	5469			semantic_fail	1
+16190318736	refusal-return	5497			semantic_fail	1
+16190318736	refusal-return	5513			semantic_fail	1
+16190318736	refusal-return	5522			semantic_fail	1
+16190318736	refusal-return	5952			survived	0
+16190318736	refusal-return	5965			survived	0
+16190318736	refusal-return	5967			survived	0
+16190318736	refusal-return	6100			semantic_fail	1
+16190318736	refusal-return	7833			semantic_fail	1
+16190318736	refusal-return	7835			semantic_fail	1
+16190318736	refusal-return	10555			survived	0
+16190318736	refusal-return	10695			semantic_fail	1
+16190318736	refusal-return	10721			survived	0
+16190318736	refusal-return	10724			semantic_fail	1
+16190318736	refusal-return	10743			semantic_fail	1
+16190318736	refusal-return	10745			semantic_fail	1
+16190318736	refusal-return	10777			semantic_fail	1
+16190318736	refusal-return	10784			semantic_fail	1
+16190318736	refusal-return	10798			semantic_fail	1
+16190318736	refusal-return	10800			semantic_fail	1
+16190318736	refusal-return	10829			survived	1
+16190318736	refusal-return	11644			survived	0
+16190318736	refusal-return	11649			survived	0
+16190318736	refusal-return	11687			survived	0
+16190318736	refusal-return	11701			semantic_fail	1
+16190318736	refusal-return	11765			survived	0
+16190318736	refusal-return	11805			semantic_fail	1
+16190318736	refusal-return	11866			survived	0
+16190318736	refusal-return	11873			semantic_fail	1
+16190318736	refusal-return	12224			semantic_fail	1
+16190318736	refusal-return	12240			semantic_fail	1
+16190318736	refusal-return	12243			semantic_fail	1
+16190318736	refusal-return	12674			semantic_fail	1
+16190318736	refusal-return	12739			semantic_fail	1
+16190318736	refusal-return	12744			survived	0
+16190318736	refusal-return	12751			semantic_fail	1
+16190318736	refusal-return	12777			semantic_fail	1
+16190318736	refusal-return	13447			semantic_fail	1
+16190318736	refusal-return	13459			semantic_fail	1
+16190318736	refusal-return	13583			survived	1
+16190318736	refusal-return	13677			semantic_fail	1
+16190318736	refusal-return	13704			semantic_fail	1
+16190318736	refusal-return	13706			semantic_fail	1
+16190318736	refusal-return	14941			semantic_fail	1
+16190318736	refusal-return	14956			survived	0
+16190318736	refusal-return	14971			semantic_fail	1
+16190318736	refusal-return	15071			semantic_fail	1
+16190318736	refusal-return	15085			semantic_fail	1
+16190318736	refusal-return	15092			semantic_fail	1
+16190318736	refusal-return	15159			semantic_fail	1
+16190318736	refusal-return	15161			semantic_fail	1
+16190318736	refusal-return	15167			semantic_fail	1
+16190318736	refusal-return	15289			semantic_fail	1
+16190318736	refusal-return	15291			semantic_fail	1
+16190318736	refusal-return	15293			semantic_fail	1
+16190318736	refusal-return	15296			semantic_fail	1
+16190318736	refusal-return	15350			semantic_fail	1
+16190318736	refusal-return	15355			semantic_fail	1
+16190318736	refusal-return	15376			semantic_fail	1
+16190318736	refusal-return	15389			semantic_fail	1
+16190318736	refusal-return	15393			semantic_fail	1
+16190318736	refusal-return	15405			semantic_fail	1
+16190318736	refusal-return	15407			semantic_fail	1
+16190318736	refusal-return	15493			semantic_fail	1
+16190318736	refusal-return	15533			semantic_fail	1
+16190318736	refusal-return	15761			semantic_fail	1
+16190318736	refusal-return	15773			semantic_fail	1
+16190318736	refusal-return	15949			semantic_fail	1
+16190318736	refusal-return	15996			survived	0
+16190318736	refusal-return	16047			survived	0
+16190318736	refusal-return	17595			semantic_fail	1
+16190318736	refusal-return	17599			semantic_fail	1
+16190318736	refusal-return	17602			semantic_fail	1
+16190318736	refusal-return	17608			semantic_fail	1
+16190318736	refusal-return	17610			semantic_fail	1
+16190318736	refusal-return	17613			semantic_fail	1
+16190318736	refusal-return	17615			semantic_fail	1
+16190318736	refusal-return	18339			semantic_fail	1
+16190318736	refusal-return	18347			semantic_fail	1
+16190318736	refusal-return	20596			semantic_fail	1
+16190318736	refusal-return	20609			semantic_fail	1
+16190318736	refusal-return	20774			survived	0
+16190318736	refusal-return	20804			semantic_fail	1
+16190318736	refusal-return	21342			semantic_fail	1
+16190318736	refusal-return	21382			survived	0
+16190258412	wrong-code	1356	20	34	semantic_fail	1
+16190258412	wrong-code	1506	46	63	semantic_fail	1
+16190258412	wrong-code	3527	30	54	semantic_fail	1
+16190258412	wrong-code	4061	25	49	survived	0
+16190258412	wrong-code	4081	32	56	semantic_fail	1
+16190258412	wrong-code	4084	28	52	semantic_fail	1
+16190258412	wrong-code	4132	28	52	semantic_fail	1
+16190258412	wrong-code	4138	36	60	survived	0
+16190258412	wrong-code	4140	36	60	survived	0
+16190258412	wrong-code	5300	45	59	semantic_fail	1
+16190258412	wrong-code	5469	45	64	semantic_fail	1
+16190258412	wrong-code	5513	45	55	semantic_fail	1
+16190258412	wrong-code	7833	34	58	semantic_fail	1
+16190258412	wrong-code	7835	34	58	semantic_fail	1
+16190258412	wrong-code	10555	64	83	survived	0
+16190258412	wrong-code	10695	64	83	semantic_fail	1
+16190258412	wrong-code	10724	57	76	semantic_fail	1
+16190258412	wrong-code	10743	68	87	semantic_fail	1
+16190258412	wrong-code	10745	68	83	semantic_fail	1
+16190258412	wrong-code	10777	68	87	semantic_fail	1
+16190258412	wrong-code	10784	68	87	semantic_fail	1
+16190258412	wrong-code	10798	72	91	semantic_fail	1
+16190258412	wrong-code	10800	72	91	semantic_fail	1
+16190258412	wrong-code	11644	53	72	survived	0
+16190258412	wrong-code	11649	57	76	survived	0
+16190258412	wrong-code	11687	57	76	survived	0
+16190258412	wrong-code	11701	45	64	semantic_fail	1
+16190258412	wrong-code	11765	49	68	survived	0
+16190258412	wrong-code	11805	53	72	semantic_fail	1
+16190258412	wrong-code	11866	57	76	survived	0
+16190258412	wrong-code	11873	49	68	semantic_fail	1
+16190258412	wrong-code	12224	49	68	semantic_fail	1
+16190258412	wrong-code	12240	53	72	semantic_fail	1
+16190258412	wrong-code	12243	53	72	semantic_fail	1
+16190258412	wrong-code	12674	34	53	semantic_fail	1
+16190258412	wrong-code	12739	38	57	semantic_fail	1
+16190258412	wrong-code	12744	38	57	survived	0
+16190258412	wrong-code	12751	34	53	semantic_fail	1
+16190258412	wrong-code	12777	34	49	semantic_fail	1
+16190258412	wrong-code	13447	57	76	semantic_fail	1
+16190258412	wrong-code	13459	57	76	semantic_fail	1
+16190258412	wrong-code	14941	49	69	semantic_fail	1
+16190258412	wrong-code	14956	57	77	survived	0
+16190258412	wrong-code	14971	57	77	semantic_fail	1
+16190258412	wrong-code	15071	61	81	semantic_fail	1
+16190258412	wrong-code	15085	65	85	semantic_fail	1
+16190258412	wrong-code	15092	69	89	semantic_fail	1
+16190258412	wrong-code	15159	49	69	semantic_fail	1
+16190258412	wrong-code	15161	49	61	semantic_fail	1
+16190258412	wrong-code	15167	49	71	semantic_fail	1
+16190258412	wrong-code	15289	53	73	semantic_fail	1
+16190258412	wrong-code	15291	53	75	semantic_fail	1
+16190258412	wrong-code	15293	53	75	semantic_fail	1
+16190258412	wrong-code	15296	53	73	semantic_fail	1
+16190258412	wrong-code	15350	28	51	semantic_fail	1
+16190258412	wrong-code	15355	20	34	semantic_fail	1
+16190258412	wrong-code	15376	24	38	semantic_fail	1
+16190258412	wrong-code	15389	28	42	semantic_fail	1
+16190258412	wrong-code	15393	28	42	semantic_fail	1
+16190258412	wrong-code	15405	32	46	semantic_fail	1
+16190258412	wrong-code	15407	32	46	semantic_fail	1
+16190258412	wrong-code	15533	49	70	semantic_fail	1
+16190258412	wrong-code	15949	24	41	semantic_fail	1
+16190258412	wrong-code	18339	56	75	semantic_fail	1
+16190258412	wrong-code	20596	45	70	semantic_fail	1
+16190258412	wrong-code	20804	45	70	semantic_fail	1
+16190258412	wrong-code	21342	49	73	semantic_fail	1
+16189953758	boundary	1355	28	29	semantic_fail	1
+16189953758	boundary	1505	35	36	semantic_fail	1
+16189953758	boundary	2288	50	52	semantic_fail	1
+16189953758	boundary	3214	15	16	survived	1
+16189953758	boundary	3413	30	32	semantic_fail	1
+16189953758	boundary	3524	94	96	semantic_fail	1
+16189953758	boundary	3526	46	47	semantic_fail	1
+16189953758	boundary	3786	26	28	survived	1
+16189953758	boundary	3797	26	28	semantic_fail	1
+16189953758	boundary	3812	22	24	semantic_fail	1
+16189953758	boundary	3950	27	29	survived	1
+16189953758	boundary	3957	23	25	semantic_fail	1
+16189953758	boundary	4078	19	21	survived	1
+16189953758	boundary	4098	51	52	semantic_fail	1
+16189953758	boundary	4099	121	123	semantic_fail	1
+16189953758	boundary	5959	12	13	semantic_fail	1
+16189953758	boundary	12212	29	30	semantic_fail	1
+16189953758	boundary	13458	64	66	semantic_fail	1
+16189953758	boundary	14944	28	30	semantic_fail	1
+16189953758	boundary	14968	45	46	semantic_fail	1
+16189953758	boundary	14969	45	46	semantic_fail	1
+16189953758	boundary	15066	61	62	semantic_fail	1
+16189953758	boundary	15156	90	91	semantic_fail	1
+16189953758	boundary	15158	42	43	semantic_fail	1
+16189953758	boundary	15160	25	27	semantic_fail	1
+16189953758	boundary	15198	44	46	semantic_fail	1
+16189953758	boundary	17485	42	43	semantic_fail	1
+16189953758	boundary	17493	79	80	semantic_fail	1
+16189953758	boundary	17497	79	80	survived	0
+16189953758	boundary	17609	109	110	semantic_fail	1
+16189953758	boundary	20296	34	35	semantic_fail	1
+16189953758	boundary	20329	34	35	semantic_fail	1

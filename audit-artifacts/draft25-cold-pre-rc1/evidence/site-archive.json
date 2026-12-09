@@ -1,0 +1,3523 @@
+{
+  "observed_utc": "2026-12-09T10:08:28.893660+00:00",
+  "releases": [
+    {
+      "tag": "v1.0.0-draft.2",
+      "commit": "4ff84e225a03c2b82c507de822f473dfb379c1eb",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 441383,
+          "site_sha256": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 441383,
+          "release_sha256": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+          "api_digest": "sha256:1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 637042,
+          "site_sha256": "8851f734fb6abb1585d20b22354004737cb169ae386b29299ed3d41bda16934e",
+          "site_checksum_matches": true,
+          "release_http": null,
+          "byte_identical": null
+        }
+      },
+      "files": [
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.3",
+      "commit": "3874e972d9236ae29ea8cadf72274f5d377187ca",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 480389,
+          "site_sha256": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 480389,
+          "release_sha256": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+          "api_digest": "sha256:56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 693268,
+          "site_sha256": "0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 693268,
+          "release_sha256": "0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1",
+          "api_digest": "sha256:0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.4",
+      "commit": "b0500722d1dd683b50c3506ea4ff1e6601b5a4cb",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 484730,
+          "site_sha256": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 484730,
+          "release_sha256": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+          "api_digest": "sha256:fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 698115,
+          "site_sha256": "69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 698115,
+          "release_sha256": "69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068",
+          "api_digest": "sha256:69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.5",
+      "commit": "d7022b09fa2d76f3cdb90bb481425d6d530ef24c",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 487867,
+          "site_sha256": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 487867,
+          "release_sha256": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+          "api_digest": "sha256:25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 701850,
+          "site_sha256": "f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 701850,
+          "release_sha256": "f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071",
+          "api_digest": "sha256:f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.6",
+      "commit": "b027a4956ee6a36a41016ef181dc1974e1ad8073",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 490276,
+          "site_sha256": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 490276,
+          "release_sha256": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+          "api_digest": "sha256:28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 704921,
+          "site_sha256": "5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 704921,
+          "release_sha256": "5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7",
+          "api_digest": "sha256:5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.7",
+      "commit": "6a5ab8107fcf0be8091252a26c11529fe60a5ee6",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 592638,
+          "site_sha256": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 592638,
+          "release_sha256": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+          "api_digest": "sha256:63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 839491,
+          "site_sha256": "ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 839491,
+          "release_sha256": "ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe",
+          "api_digest": "sha256:ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.8",
+      "commit": "540cb60afa5252806ce58af4dc843e89c2b222cc",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 636128,
+          "site_sha256": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 636128,
+          "release_sha256": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+          "api_digest": "sha256:a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 897271,
+          "site_sha256": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 897271,
+          "release_sha256": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+          "api_digest": "sha256:ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.9",
+      "commit": "952b84017edbe97d97735425b23f59c53a4b5cde",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 642878,
+          "site_sha256": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 642878,
+          "release_sha256": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+          "api_digest": "sha256:e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 905908,
+          "site_sha256": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 905908,
+          "release_sha256": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+          "api_digest": "sha256:a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.10",
+      "commit": "1b8443e8aec7d1226be9edbb4d570b87b686fc24",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 665732,
+          "site_sha256": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 665732,
+          "release_sha256": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+          "api_digest": "sha256:5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 935956,
+          "site_sha256": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 935956,
+          "release_sha256": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+          "api_digest": "sha256:b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.11",
+      "commit": "e2306b7263b1e3d90f3dd8d9b5c5d74dd38345f1",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 768478,
+          "site_sha256": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 768478,
+          "release_sha256": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+          "api_digest": "sha256:73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1076672,
+          "site_sha256": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1076672,
+          "release_sha256": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+          "api_digest": "sha256:d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.12",
+      "commit": "32bd26b15d9309ded04852c4b2e64c655e117f51",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 802645,
+          "site_sha256": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 802645,
+          "release_sha256": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+          "api_digest": "sha256:3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1121927,
+          "site_sha256": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1121927,
+          "release_sha256": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+          "api_digest": "sha256:90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.13",
+      "commit": "95cf20a722257a89747dd10891049fd18006621d",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 882105,
+          "site_sha256": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 882105,
+          "release_sha256": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+          "api_digest": "sha256:31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1226517,
+          "site_sha256": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1226517,
+          "release_sha256": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+          "api_digest": "sha256:a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.14",
+      "commit": "8d08c46b5f67b79e04981178014232029ef2b47f",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 921925,
+          "site_sha256": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 921925,
+          "release_sha256": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+          "api_digest": "sha256:d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1276619,
+          "site_sha256": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1276619,
+          "release_sha256": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+          "api_digest": "sha256:ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.15",
+      "commit": "ed8ac808c62cd380fcb0415bc10ba14edbf5dbe0",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1002235,
+          "site_sha256": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1002235,
+          "release_sha256": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+          "api_digest": "sha256:b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1383521,
+          "site_sha256": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1383521,
+          "release_sha256": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+          "api_digest": "sha256:39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/payment-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.16",
+      "commit": "7b5236449cb53394e60ce0643bd79f3cc3486078",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 962811,
+          "site_sha256": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 962811,
+          "release_sha256": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+          "api_digest": "sha256:e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1331788,
+          "site_sha256": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1331788,
+          "release_sha256": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+          "api_digest": "sha256:cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.17",
+      "commit": "42cffe8ab9d2e207ffaab8b6b9e406068df43995",
+      "release_http": 404,
+      "immutable": null,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1157165,
+          "site_sha256": "30e81a23cba7a1a86d938e5212e6abb5511f5a8f3e1b09f66b5416e432b0ac55",
+          "site_checksum_matches": true,
+          "release_http": null,
+          "byte_identical": null
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1602932,
+          "site_sha256": "b70a73f2581718b03142cab6d8670e5e404433771b947adf732ce548ab5451eb",
+          "site_checksum_matches": true,
+          "release_http": null,
+          "byte_identical": null
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.18",
+      "commit": "4522c4baa63ca309034258e32f49db1fb4e2ef15",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1042171,
+          "site_sha256": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1042171,
+          "release_sha256": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+          "api_digest": "sha256:4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1442622,
+          "site_sha256": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1442622,
+          "release_sha256": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+          "api_digest": "sha256:77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.19",
+      "commit": "fe8cc226fa1f4105bb15206e7299936c70227b0c",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1325925,
+          "site_sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1325925,
+          "release_sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+          "api_digest": "sha256:fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1825689,
+          "site_sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1825689,
+          "release_sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+          "api_digest": "sha256:193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.20",
+      "commit": "e28f381ac290cb6ac3a0d2368449585fa0393f85",
+      "release_http": 200,
+      "immutable": false,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1425974,
+          "site_sha256": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1425974,
+          "release_sha256": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+          "api_digest": "sha256:91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 1958056,
+          "site_sha256": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1958056,
+          "release_sha256": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+          "api_digest": "sha256:e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.21",
+      "commit": "bd4e015af0be5502baa41aeaeeb1e22023d1cf54",
+      "release_http": 200,
+      "immutable": true,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1505440,
+          "site_sha256": "ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1505440,
+          "release_sha256": "ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79",
+          "api_digest": "sha256:ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 2066254,
+          "site_sha256": "d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 2066254,
+          "release_sha256": "d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5",
+          "api_digest": "sha256:d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.22",
+      "commit": "20750efe02d677e7ec7922bb781577bebe9f4c81",
+      "release_http": 200,
+      "immutable": true,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1575966,
+          "site_sha256": "9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1575966,
+          "release_sha256": "9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+          "api_digest": "sha256:9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 2157130,
+          "site_sha256": "99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 2157130,
+          "release_sha256": "99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef",
+          "api_digest": "sha256:99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "conformance/schemas/independent-verification.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.23",
+      "commit": "945e99c2f0dc4c0b10bc331a743aeabff2cf267f",
+      "release_http": 200,
+      "immutable": true,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1628898,
+          "site_sha256": "bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1628898,
+          "release_sha256": "bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34",
+          "api_digest": "sha256:bc187f93ad610705a3bfa7ddee2d6b90c588f6d546d5b938ff2fa01d6da22b34",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 2226390,
+          "site_sha256": "83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 2226390,
+          "release_sha256": "83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361",
+          "api_digest": "sha256:83e963fa95f91efcfbf1b7b0e289cebd311fa48362b7b29849225016dc114361",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "conformance/schemas/independent-verification.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.24",
+      "commit": "58ab5b5af4d1a8c1994647e9202e23e1111e4b3e",
+      "release_http": 200,
+      "immutable": true,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1688321,
+          "site_sha256": "3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1688321,
+          "release_sha256": "3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+          "api_digest": "sha256:3be9777b9e07c8f098eb6e11f211e9ff8052f39d24dd96d15ea595ea751000d5",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 2303421,
+          "site_sha256": "c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 2303421,
+          "release_sha256": "c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+          "api_digest": "sha256:c338aeb368cf22e0bea290c252daf714c3e98c80b01972e7c77046a36b8eec68",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "conformance/schemas/independent-verification.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-draft.25",
+      "commit": "93eb5971579f5acc0088fda1f06384f96fe53363",
+      "release_http": 200,
+      "immutable": true,
+      "archive_index": 200,
+      "assets": {
+        "md": {
+          "site_http": 200,
+          "site_bytes": 1736007,
+          "site_sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 1736007,
+          "release_sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16",
+          "api_digest": "sha256:175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16",
+          "byte_identical": true
+        },
+        "html": {
+          "site_http": 200,
+          "site_bytes": 2367520,
+          "site_sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557",
+          "site_checksum_matches": true,
+          "release_http": 200,
+          "release_bytes": 2367520,
+          "release_sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557",
+          "api_digest": "sha256:71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557",
+          "byte_identical": true
+        }
+      },
+      "files": [
+        {
+          "path": "conformance/schemas/chainview.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "conformance/schemas/independent-verification.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/artifact-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/constraints.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/crypto-algorithms.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/key-roles.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/locator-schemes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/object-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/opreturn-actions.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/refusal-codes.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "registry/service-types.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/card.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/common.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/credential.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/grant.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/guardian.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/invocation.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/log.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/manifest.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/name-value.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/origin.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-agent.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-artifact.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/profile-mail.schema.json",
+          "status": 200,
+          "byte_identical": true
+        },
+        {
+          "path": "schemas/runner-contract.schema.json",
+          "status": 200,
+          "byte_identical": true
+        }
+      ]
+    }
+  ]
+}

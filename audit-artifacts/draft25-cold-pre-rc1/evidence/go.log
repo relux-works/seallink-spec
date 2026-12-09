@@ -1,0 +1,12 @@
+constraints-and-schemas: 131/131 passed, 0 failed, 0 unimplemented
+ledger-scripts-and-opreturn: 101/101 passed, 0 failed, 0 unimplemented
+refusal-coverage-matrix: 90/90 passed, 0 failed, 0 unimplemented
+security-conformance-01-wire-identity-origin: 1271/1272 passed, 1 failed, 0 unimplemented
+security-conformance-02-logs-contracts-spv: 1158/1158 passed, 0 failed, 0 unimplemented
+security-conformance-03-grants-sessions-modules: 875/877 passed, 2 failed, 0 unimplemented
+trace-01-mail-offline-revoke: 4/4 passed, 0 failed, 0 unimplemented
+trace-02-guardian-succession-assent: 8/8 passed, 0 failed, 0 unimplemented
+trace-03-delegation-pool-single-use: 9/9 passed, 0 failed, 0 unimplemented
+trace-04-agent-guardian-intake: 4/4 passed, 0 failed, 0 unimplemented
+wire-jcs-and-hashes: 191/191 passed, 0 failed, 0 unimplemented
+canonical_ndjson_sha256=f3386199a9590b1815c0e52efa647284684e964acddc31d87fa8cc61724d8539 target_match=false

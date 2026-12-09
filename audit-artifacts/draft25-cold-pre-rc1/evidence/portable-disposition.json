@@ -1,0 +1,20 @@
+{
+  "method": "Exact-head CI granular verifier report; tail == uncovered_in_vectors_only records skipped execution because oracle coverage did not reach enclosing statement",
+  "rows": [
+    {
+      "outcome": "semantic_fail",
+      "classified_uncovered": false,
+      "sites": 3542
+    },
+    {
+      "outcome": "survived",
+      "classified_uncovered": false,
+      "sites": 245
+    },
+    {
+      "outcome": "survived",
+      "classified_uncovered": true,
+      "sites": 410
+    }
+  ]
+}

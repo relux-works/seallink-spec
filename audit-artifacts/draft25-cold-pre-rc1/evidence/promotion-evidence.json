@@ -1,0 +1,1064 @@
+{
+  "audited_git_commit": "93eb5971579f5acc0088fda1f06384f96fe53363",
+  "method": "Fresh local clones of the exact 167 tracked files for trusted tools, RC and final. No publication or deployment. Kept all 11 tagged vector files verbatim in both phases. Replaced only documented normative version metadata and GUIDE-01 header; set synthetic RC observed-traces.spec_version, recomputed 21 raw artifact bindings and its SHA256SUMS entry; copied unchanged to final. Computed manifests/digests and signed independently of gate code using two disposable, distinct OpenSSH Ed25519 keys/identities and explicit signer files. Synthetic toolchain values clearly labeled. Test keys deleted after signing. No fresh Go/Rust implementation, network observation or production RC/final tag is claimed.",
+  "commands": {
+    "self_test": "python3.{11,12} -I -B <trusted>/tools/verify_rc1_gate.py --self-test",
+    "phase_lint": "SEALLINK_ROOT=$PWD <pinned-3.12> -B -P -s tools/speclint.py --strict --require-jsonschema --emit-ndjson <phase>.ndjson",
+    "phase_trace": "<pinned-3.12> -I -B conformance/traces-regtest/run_traces_regtest.py --self-check",
+    "gate": "<pinned-3.12> -I -B <trusted>/tools/verify_rc1_gate.py --root . --tag <phase-tag> --ndjson <phase>.ndjson --implementer-signers <fixture-signers> --release-signers <trusted>/ALLOWED_SIGNERS --require-explicit-signers; for final also --promoted-from <rc-root> --promoted-from-tag v1.0.0-rc1",
+    "whole_tree": "<pinned-3.12> -I -B <trusted>/tools/verify_rc1_gate.py --root <final> --tag v1.0.0 --promotion-only --promoted-from <rc-root> --promoted-from-tag v1.0.0-rc1; one isolated byte or empty file at a time, checking both exit and intended diagnostic.",
+    "workflow": "Extract YAML run block, remove only 10/14-column YAML block indentation; bash --noprofile --norc -e -o pipefail; local clones, no remote hosting mutation."
+  },
+  "self_tests": {
+    "python3.11": [
+      "Python 3.11.18",
+      "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, 41/11 pinned)"
+    ],
+    "python3.12": [
+      "Python 3.12.16",
+      "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, 41/11 pinned)"
+    ]
+  },
+  "phases": {
+    "rc": {
+      "case_count": 3845,
+      "ndjson_sha256": "03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9",
+      "digests": {
+        "live_traces_sha256": "ad5b03b39e032b31e8b4c8bd6f9f179e3131ec4bfd4dcadf08529babd300b06f",
+        "normative_content_sha256": "bad465b92752a7a39d982e747e56816a0d6061346f13be23869372456af23094",
+        "normative_tree_sha256": "4abc7d98dd1ffcf22955d6aa1dd21b5faa3033c909d4868a3ef22d2c0052ffeb",
+        "tag": "v1.0.0-rc1",
+        "vector_suite_sha256": {
+          "constraints-and-schemas.json": "bd2b99109ec5fdf7a190868f51237542c553d27f447b2407178d025d24e8550b",
+          "ledger-scripts-and-opreturn.json": "83c39a5c7f0feb95ecb81dd8dde2b24691da32226dd342d3c068737731b98485",
+          "refusal-coverage-matrix.json": "5a05dd0dd09298dff4a4510b6bf906942b0cfb2e01005d4ba2f55ea9aef180b1",
+          "security-conformance-01-wire-identity-origin.json": "f576b46dd1ffb4b3960cc7f4f4c89fde67e2c8eefaa6361f988f001744d451dd",
+          "security-conformance-02-logs-contracts-spv.json": "746d1d1dbe37701a3f402119bfdd74248c012151369a1d1a997a7becfc4db2c8",
+          "security-conformance-03-grants-sessions-modules.json": "a9ff6fc10b6d4409b285981339bbdf00fdf37d43e124f1c1f194b1eeaef9766d",
+          "trace-01-mail-offline-revoke.json": "b303c853ac45d2524cdac3eba1a3913ca24683026dd6341117267d5639b4e5e8",
+          "trace-02-guardian-succession-assent.json": "90eba350282035d86e39eb86c36e8899a4e8e1f3030541a136d9c38a0f793162",
+          "trace-03-delegation-pool-single-use.json": "840df320006e1815535ba289e4b66da42e897f741c7ac4784155af080712e944",
+          "trace-04-agent-guardian-intake.json": "f6b05ae824be6ea98f9d8216114f9cd27106c78eb9bfac4fec1f03d8a02e03a0",
+          "wire-jcs-and-hashes.json": "cdb74a8005bf8d304600592d4071f8597128fe072fd3cb3e4795088ea45d5bb9"
+        },
+        "vectors_tree_sha256": "9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d"
+      },
+      "strict_lint_exit": 0,
+      "strict_lint": [
+        "SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (517 crypto/logic checks, 3424 live verifier checks, 10/10 verifier mutations killed, 21764 Draft 2020-12 schema checks) | NDJSON: 3845 rows -> <scratch>/rc.ndjson (sha256=03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9)",
+        "PASS: 0 errors."
+      ],
+      "trace_self_check_exit": 0,
+      "trace_self_check": "run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)",
+      "signed_gate_exit": 0,
+      "signed_gate": "OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go@audit.invalid, rust=rust@audit.invalid)"
+    },
+    "final": {
+      "case_count": 3845,
+      "ndjson_sha256": "03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9",
+      "digests": {
+        "live_traces_sha256": "ad5b03b39e032b31e8b4c8bd6f9f179e3131ec4bfd4dcadf08529babd300b06f",
+        "normative_content_sha256": "bad465b92752a7a39d982e747e56816a0d6061346f13be23869372456af23094",
+        "normative_tree_sha256": "e398e21455aa6a86b0ac4ffba50a6173b7d8957de43c73bf7183a86a247cd00b",
+        "tag": "v1.0.0",
+        "vector_suite_sha256": {
+          "constraints-and-schemas.json": "bd2b99109ec5fdf7a190868f51237542c553d27f447b2407178d025d24e8550b",
+          "ledger-scripts-and-opreturn.json": "83c39a5c7f0feb95ecb81dd8dde2b24691da32226dd342d3c068737731b98485",
+          "refusal-coverage-matrix.json": "5a05dd0dd09298dff4a4510b6bf906942b0cfb2e01005d4ba2f55ea9aef180b1",
+          "security-conformance-01-wire-identity-origin.json": "f576b46dd1ffb4b3960cc7f4f4c89fde67e2c8eefaa6361f988f001744d451dd",
+          "security-conformance-02-logs-contracts-spv.json": "746d1d1dbe37701a3f402119bfdd74248c012151369a1d1a997a7becfc4db2c8",
+          "security-conformance-03-grants-sessions-modules.json": "a9ff6fc10b6d4409b285981339bbdf00fdf37d43e124f1c1f194b1eeaef9766d",
+          "trace-01-mail-offline-revoke.json": "b303c853ac45d2524cdac3eba1a3913ca24683026dd6341117267d5639b4e5e8",
+          "trace-02-guardian-succession-assent.json": "90eba350282035d86e39eb86c36e8899a4e8e1f3030541a136d9c38a0f793162",
+          "trace-03-delegation-pool-single-use.json": "840df320006e1815535ba289e4b66da42e897f741c7ac4784155af080712e944",
+          "trace-04-agent-guardian-intake.json": "f6b05ae824be6ea98f9d8216114f9cd27106c78eb9bfac4fec1f03d8a02e03a0",
+          "wire-jcs-and-hashes.json": "cdb74a8005bf8d304600592d4071f8597128fe072fd3cb3e4795088ea45d5bb9"
+        },
+        "vectors_tree_sha256": "9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d"
+      },
+      "strict_lint_exit": 0,
+      "strict_lint": [
+        "SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (517 crypto/logic checks, 3424 live verifier checks, 10/10 verifier mutations killed, 21764 Draft 2020-12 schema checks) | NDJSON: 3845 rows -> <scratch>/final.ndjson (sha256=03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9)",
+        "PASS: 0 errors."
+      ],
+      "trace_self_check_exit": 0,
+      "trace_self_check": "run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)",
+      "signed_gate_exit": 0,
+      "signed_gate": "OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go@audit.invalid, rust=rust@audit.invalid)"
+    }
+  },
+  "rc_final_ndjson_byte_identical": true,
+  "workflow_staging": {
+    "columns": [
+      "workflow",
+      "shell_body_sha256",
+      "fixture",
+      "exit",
+      "files_staged",
+      "last_diagnostic"
+    ],
+    "rows": [
+      [
+        "release",
+        "7290a1446794293096218efb7b6dae76565ecd87b52b9cd6fef0c5e02669f12a",
+        "clean",
+        "0",
+        "10",
+        " * [new branch]      main       -> origin/main"
+      ],
+      [
+        "release",
+        "7290a1446794293096218efb7b6dae76565ecd87b52b9cd6fef0c5e02669f12a",
+        "shadow",
+        "1",
+        "0",
+        "ERROR: shadow tag under refs/tags/origin/* detected"
+      ],
+      [
+        "deploy-site",
+        "96e8ae1ac21ded01460720990e012a1adebe857cfd5b78ce81f86628174b6c2a",
+        "clean",
+        "0",
+        "12",
+        " * [new branch]      main       -> refs/seallink/trusted-main"
+      ],
+      [
+        "deploy-site",
+        "96e8ae1ac21ded01460720990e012a1adebe857cfd5b78ce81f86628174b6c2a",
+        "shadow",
+        "1",
+        "0",
+        "ERROR: shadow tag under refs/tags/origin/* detected"
+      ]
+    ]
+  },
+  "workflow_refetch_guard": {
+    "columns": [
+      "workflow",
+      "shell_fragment_sha256",
+      "fixture",
+      "exit",
+      "last_diagnostic"
+    ],
+    "rows": [
+      [
+        "release",
+        "abe91431a6f0b58c91fa9c1d74aff0b7e59e49fb80610ef587b0dde32dda51d4",
+        "clean",
+        "0",
+        "OK"
+      ],
+      [
+        "deploy-site",
+        "abe91431a6f0b58c91fa9c1d74aff0b7e59e49fb80610ef587b0dde32dda51d4",
+        "clean",
+        "0",
+        "OK"
+      ],
+      [
+        "release",
+        "abe91431a6f0b58c91fa9c1d74aff0b7e59e49fb80610ef587b0dde32dda51d4",
+        "shadow-upstream",
+        "1",
+        "ERROR: shadow tag under refs/tags/origin/* detected"
+      ],
+      [
+        "deploy-site",
+        "abe91431a6f0b58c91fa9c1d74aff0b7e59e49fb80610ef587b0dde32dda51d4",
+        "shadow-upstream",
+        "1",
+        "ERROR: shadow tag under refs/tags/origin/* detected"
+      ]
+    ]
+  },
+  "upstream_action_metadata": [
+    {
+      "action": "actions/checkout",
+      "pin": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "references_across_three_workflows": 11,
+      "runs_using": "node24",
+      "http_fetch_exit": 0,
+      "metadata_url": "https://raw.githubusercontent.com/actions/checkout/3d3c42e5aac5ba805825da76410c181273ba90b1/action.yml"
+    },
+    {
+      "action": "actions/download-artifact",
+      "pin": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+      "references_across_three_workflows": 3,
+      "runs_using": "node24",
+      "http_fetch_exit": 0,
+      "metadata_url": "https://raw.githubusercontent.com/actions/download-artifact/9000827ccba6bdab643e8b6fd33ac0654aef8333/action.yml"
+    },
+    {
+      "action": "actions/setup-python",
+      "pin": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "references_across_three_workflows": 11,
+      "runs_using": "node24",
+      "http_fetch_exit": 0,
+      "metadata_url": "https://raw.githubusercontent.com/actions/setup-python/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/action.yml"
+    },
+    {
+      "action": "actions/upload-artifact",
+      "pin": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "references_across_three_workflows": 3,
+      "runs_using": "node24",
+      "http_fetch_exit": 0,
+      "metadata_url": "https://raw.githubusercontent.com/actions/upload-artifact/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml"
+    },
+    {
+      "action": "cloudflare/wrangler-action",
+      "pin": "953926a2e2182532811c01a25e53647d93bf07c0",
+      "references_across_three_workflows": 1,
+      "runs_using": "node24",
+      "http_fetch_exit": 0,
+      "metadata_url": "https://raw.githubusercontent.com/cloudflare/wrangler-action/953926a2e2182532811c01a25e53647d93bf07c0/action.yml"
+    }
+  ],
+  "short_origin_main_references": {
+    "ci.yml": 0,
+    "release.yml": 0,
+    "deploy-site.yml": 0
+  },
+  "pure_torsion_cases": [
+    [
+      "order-1",
+      "REJECT",
+      "Ed25519 identity point is forbidden as an SSH signing key"
+    ],
+    [
+      "order-2",
+      "REJECT",
+      "Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)"
+    ],
+    [
+      "order-4",
+      "REJECT",
+      "Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)"
+    ],
+    [
+      "order-4",
+      "REJECT",
+      "Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)"
+    ],
+    [
+      "order-8",
+      "REJECT",
+      "Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)"
+    ],
+    [
+      "order-8",
+      "REJECT",
+      "Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)"
+    ],
+    [
+      "order-8",
+      "REJECT",
+      "Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)"
+    ],
+    [
+      "order-8",
+      "REJECT",
+      "Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)"
+    ],
+    [
+      "standard base point",
+      "PASS"
+    ]
+  ],
+  "additional_signer_coverage": "Self-test explicitly covers K+T2 in plain and security-key wrappers, RSA, noncanonical y=p, sk alias equivalence, 15 signer grammar rejects including all six separators. Distinct in-group test point accepted; all eight pure torsion fixtures checked independently through gate point parser. The general mixed-order property is also a source check at verify_rc1_gate.py:570–590 (multiply by prime subgroup order and test identity); did not enumerate all mixed points. Allowed sk key types are not categorically forbidden; disjointness compares underlying cryptographic material.",
+  "stale_signature_cases": [
+    [
+      "rc",
+      "go",
+      "wrong-tag signature",
+      "1",
+      "ERROR: SSH implementer attestation verification failed for 'go' (principal='go@audit.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    ],
+    [
+      "rc",
+      "rust",
+      "wrong-tag signature",
+      "1",
+      "ERROR: SSH implementer attestation verification failed for 'rust' (principal='rust@audit.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    ],
+    [
+      "final",
+      "go",
+      "wrong-tag signature",
+      "1",
+      "ERROR: SSH implementer attestation verification failed for 'go' (principal='go@audit.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    ],
+    [
+      "final",
+      "rust",
+      "wrong-tag signature",
+      "1",
+      "ERROR: SSH implementer attestation verification failed for 'rust' (principal='rust@audit.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    ]
+  ],
+  "whole_tree_controls": [
+    {
+      "case": "clean-before",
+      "diagnostic": "OK: Promotion verified (v1.0.0-rc1 -> v1.0.0, 41 normative files zero-diff outside release labels, normative_content_sha256=bad465b92752a7a3...)",
+      "exit": 0,
+      "matched": true,
+      "property": "positive"
+    },
+    {
+      "case": "CONFORMANCE.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['CONFORMANCE.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "OPEN-QUESTIONS.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['OPEN-QUESTIONS.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/schemas/chainview.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['conformance/schemas/chainview.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/schemas/independent-verification.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['conformance/schemas/independent-verification.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "profiles/PROFILE-agent-v1.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-agent-v1.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "profiles/PROFILE-artifact-v1.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-artifact-v1.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "profiles/PROFILE-mail-v1.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-mail-v1.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/actions.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/actions.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/artifact-schemes.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/artifact-schemes.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/constraints.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/constraints.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/crypto-algorithms.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/crypto-algorithms.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/key-roles.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/key-roles.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/locator-schemes.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/locator-schemes.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/object-types.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/object-types.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/opreturn-actions.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/opreturn-actions.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/refusal-codes.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/refusal-codes.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "registry/service-types.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/service-types.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/card.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/card.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/common.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/common.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/contract.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/contract.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/credential.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/credential.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/grant.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/grant.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/guardian.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/guardian.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/invocation.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/invocation.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/log.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/log.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/manifest.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/manifest.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/name-value.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/name-value.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/origin.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/origin.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/profile-agent.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-agent.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/profile-artifact.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-artifact.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/profile-mail.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-mail.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "schemas/runner-contract.schema.json",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/runner-contract.schema.json']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "spec/SPEC-00-architecture.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-00-architecture.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "spec/SPEC-01-wire-and-crypto.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-01-wire-and-crypto.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "spec/SPEC-02-ledger-and-names.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-02-ledger-and-names.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "spec/SPEC-03-identity-and-custody.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-03-identity-and-custody.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "spec/SPEC-04-origin-and-guardianship.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-04-origin-and-guardianship.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "spec/SPEC-05-contracts-and-credentials.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-05-contracts-and-credentials.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "spec/SPEC-06-grants-and-delegation.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-06-grants-and-delegation.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "spec/SPEC-07-services-and-portability.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-07-services-and-portability.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/RUNNERS.md",
+      "diagnostic": "ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['vectors/RUNNERS.md']",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/constraints-and-schemas.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): f16db0af9be44b0eba7a978771ac9f29766df6dbe653ef42bb60e0fd01a7c010 != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/ledger-scripts-and-opreturn.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): d4e6a281b2eac5640a45da83f3b9ab7508e84b49604b8e0020542dce46ad82ca != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/refusal-coverage-matrix.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): f08355a80e6bfa663467ec1bb67a4189487372894fae2793a577f2847c79d991 != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/security-conformance-01-wire-identity-origin.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): 1182d48f147c9686c5e3b74c7c5a20ede4d4511359a3700ff96d391ed800f10e != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/security-conformance-02-logs-contracts-spv.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): 0357241c12f5a5bc15f00f4bf46dc544084738425e01ac9bd9a82c599dd345cc != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/security-conformance-03-grants-sessions-modules.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): 2a2cc31da1771aeadc7d6cff2ee5519cce2b2831be05576275ec21886a210cdc != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/trace-01-mail-offline-revoke.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): 80f2cce91a4d75ec1a7a8ba721eaa73b69b3f892cb6e13f6f04b246e682904fd != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/trace-02-guardian-succession-assent.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): 44b55c6b3acbfcac40b28644a00c5283f002257ef96f8fd4cddeab573e9b798c != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/trace-03-delegation-pool-single-use.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): 083a5898d9ec88321d02c5599e9c02c869c82ece5d830896452333777c21ad1e != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/trace-04-agent-guardian-intake.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): a4dae996a35d4de70a1b19be65061dd7f88999261c3fcda861b5f032e1618d87 != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "vectors/wire-jcs-and-hashes.json",
+      "diagnostic": "ERROR: Promotion vectors_tree_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): b1051fd24f0ce0f4d9dc813f2d149d23e2bc130c2f721ff2749425d13b6739f4 != 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/floor.json",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['conformance/floor.json'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "tools/requirements-ci.txt",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['tools/requirements-ci.txt'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "ALLOWED_SIGNERS",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['ALLOWED_SIGNERS'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-036-canonical-device-key-specs-and-local-time-constants.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-036-canonical-device-key-specs-and-local-time-constants.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-019-guardianship-in-core-and-one-way-capacity.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-019-guardianship-in-core-and-one-way-capacity.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-013-portable-three-stage-wire-pipeline.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-013-portable-three-stage-wire-pipeline.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-009-restricted-jcs-canonical-wire-encoding.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-009-restricted-jcs-canonical-wire-encoding.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-001-namecoin-utxo-ledger-and-multichain.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-001-namecoin-utxo-ledger-and-multichain.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-012-strict-key-role-separation-and-bip340-authority.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-012-strict-key-role-separation-and-bip340-authority.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/README.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/README.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-002-institutional-neutrality-and-no-global-ca.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-002-institutional-neutrality-and-no-global-ca.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/p2a-regtest/observed-result.json",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['conformance/p2a-regtest/observed-result.json'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/p2a-regtest/README.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['conformance/p2a-regtest/README.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/p2a-regtest/SHA256SUMS",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['conformance/p2a-regtest/SHA256SUMS'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/p2a-regtest/p2a_peer.py",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['conformance/p2a-regtest/p2a_peer.py'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/traces-regtest/observed-traces.json",
+      "diagnostic": "ERROR: Promotion live_traces_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): c8bfb6c86097ae22637e6b1c63d5fbed214f94d96927b328dfff9aa5bc13ea25 != ad5b03b39e032b31e8b4c8bd6f9f179e3131ec4bfd4dcadf08529babd300b06f",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/traces-regtest/run_traces_regtest.py",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['conformance/traces-regtest/run_traces_regtest.py'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/traces-regtest/trace-07-tier2-spv-fixture.json",
+      "diagnostic": "ERROR: Promotion file conformance/traces-regtest/trace-07-tier2-spv-fixture.json differs between v1.0.0-rc1 and v1.0.0 (M-26)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/traces-regtest/README.md",
+      "diagnostic": "ERROR: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['conformance/traces-regtest/README.md'] (D25-FIX-02 / FORK #5 / H09 / L22)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "conformance/traces-regtest/SHA256SUMS",
+      "diagnostic": "ERROR: Promotion conformance/traces-regtest/SHA256SUMS differs between v1.0.0-rc1 and v1.0.0 (M-26)",
+      "exit": 1,
+      "matched": true,
+      "property": "individual-byte"
+    },
+    {
+      "case": "tools/inert-audit.so",
+      "diagnostic": "ERROR: Forbidden binary/extension/bytecode file under tools/ in target v1.0.0: tools/inert-audit.so (D25-FIX-02 / H09)",
+      "exit": 1,
+      "matched": true,
+      "property": "empty-file"
+    },
+    {
+      "case": "tools/inert-audit-package/__init__.py",
+      "diagnostic": "ERROR: Subdirectory/package shadowing forbidden under tools/ in target v1.0.0: tools/inert-audit-package (D25-FIX-02 / H09)",
+      "exit": 1,
+      "matched": true,
+      "property": "empty-file"
+    },
+    {
+      "case": "guides/GUIDE-01-custody-and-signers.md",
+      "diagnostic": "ERROR: guides/GUIDE-01-custody-and-signers.md version mismatch in v1.0.0: found '1.0.0-rc1', expected '1.0.0' (L04)",
+      "exit": 1,
+      "matched": true,
+      "property": "missing-bump"
+    },
+    {
+      "case": "v1.0.0",
+      "diagnostic": "ERROR: Final semver tag 'v1.0.0' MUST provide --promoted-from <rc_root> proving RC-to-Final promotion (D25-FIX-02 / L23)",
+      "exit": 1,
+      "matched": true,
+      "property": "no-source"
+    },
+    {
+      "case": "clean-after",
+      "diagnostic": "OK: Promotion verified (v1.0.0-rc1 -> v1.0.0, 41 normative files zero-diff outside release labels, normative_content_sha256=bad465b92752a7a3...)",
+      "exit": 0,
+      "matched": true,
+      "property": "positive"
+    }
+  ],
+  "whole_tree_control_notes": "103 individual trailing LF changes (41 normative, 11 vector, 38 ADRs plus decisions index, 4 P2A files, 5 trace files, floor, requirements and release signers), 2 inert shadow files, stale GUIDE-01, final without RC; two unchanged positive controls. In the first pass, the auditor matched uppercase Version in a lowercase diagnostic for GUIDE-01: an assertion error in the harness, not a gate success. The corrected expectation was rerun for GUIDE-01 and both remaining tests."
+}

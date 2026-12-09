@@ -1,0 +1,42 @@
+[
+  {
+    "path": "<root>",
+    "diagnostic": "conformance/floor.json: unknown top-level keys ['unexpected-member']"
+  },
+  {
+    "path": "mutation_min_sites",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_sites target 'unexpected-member'"
+  },
+  {
+    "path": "mutation_min_sites.ref",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_sites.ref op 'unexpected-member'"
+  },
+  {
+    "path": "mutation_min_sites.verifier",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_sites.verifier op 'unexpected-member'"
+  },
+  {
+    "path": "mutation_min_sites.adapter",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_sites.adapter op 'unexpected-member'"
+  },
+  {
+    "path": "mutation_min_kill_pct",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_kill_pct bucket 'unexpected-member'"
+  },
+  {
+    "path": "mutation_min_kill_pct.full",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_kill_pct.full target 'unexpected-member'"
+  },
+  {
+    "path": "mutation_min_kill_pct.vectors_only",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_kill_pct.vectors_only target 'unexpected-member'"
+  },
+  {
+    "path": "mutation_min_kill_pct.vectors_only.verifier",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_kill_pct.vectors_only.verifier.unexpected-member"
+  },
+  {
+    "path": "mutation_min_kill_pct.vectors_only.ref",
+    "diagnostic": "conformance/floor.json: unknown mutation_min_kill_pct.vectors_only.ref.unexpected-member"
+  }
+]

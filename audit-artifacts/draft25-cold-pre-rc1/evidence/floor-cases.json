@@ -1,0 +1,106 @@
+[
+  {
+    "case": "control",
+    "tool": "mutation_audit",
+    "exit": 0,
+    "diagnostics": [],
+    "matched": true
+  },
+  {
+    "case": "control",
+    "tool": "speclint",
+    "exit": 0,
+    "diagnostics": [],
+    "matched": true
+  },
+  {
+    "case": "duplicate-top",
+    "tool": "mutation_audit",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: invalid JSON (duplicate JSON key 'min_normative_docs')"
+    ],
+    "matched": true
+  },
+  {
+    "case": "duplicate-top",
+    "tool": "speclint",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: invalid JSON (duplicate JSON key 'min_normative_docs')"
+    ],
+    "matched": true
+  },
+  {
+    "case": "duplicate-nested",
+    "tool": "mutation_audit",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: invalid JSON (duplicate JSON key 'refusal-return')"
+    ],
+    "matched": true
+  },
+  {
+    "case": "duplicate-nested",
+    "tool": "speclint",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: invalid JSON (duplicate JSON key 'refusal-return')"
+    ],
+    "matched": true
+  },
+  {
+    "case": "unknown-top",
+    "tool": "mutation_audit",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: unknown top-level keys ['unexpected-member']"
+    ],
+    "matched": true
+  },
+  {
+    "case": "unknown-top",
+    "tool": "speclint",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: unknown top-level keys ['unexpected-member']"
+    ],
+    "matched": true
+  },
+  {
+    "case": "unknown-nested",
+    "tool": "mutation_audit",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: unknown mutation_min_sites.ref op 'unexpected-op'"
+    ],
+    "matched": true
+  },
+  {
+    "case": "unknown-nested",
+    "tool": "speclint",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: unknown mutation_min_sites.ref op 'unexpected-op'"
+    ],
+    "matched": true
+  },
+  {
+    "case": "non-object",
+    "tool": "mutation_audit",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: top-level must be a JSON object"
+    ],
+    "matched": true
+  },
+  {
+    "case": "non-object",
+    "tool": "speclint",
+    "exit": 1,
+    "diagnostics": [
+      "ERROR: conformance/floor.json: top-level must be a JSON object"
+    ],
+    "matched": true
+  }
+]

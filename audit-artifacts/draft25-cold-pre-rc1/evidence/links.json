@@ -1,0 +1,10 @@
+{
+  "markdown_files": 75,
+  "counts": {
+    "local": 697,
+    "fragment_target_.md": 169,
+    "local_fragments": 169
+  },
+  "broken_paths": [],
+  "unmatched_pandoc_fragments": []
+}
