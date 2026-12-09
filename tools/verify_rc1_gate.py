@@ -15,7 +15,7 @@ Enforces fail-closed verification of `conformance/independent-verification.json`
        - `normative_content_sha256`: release-label-normalized SHA-256 normalizing ONLY exact
          release-label metadata fields across all 41 files (validating normalized JSON, zero
          stray backslashes, enabling zero-diff `vX.Y.Z-rcN -> vX.Y.Z` promotion audits).
-  3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 9
+  3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 11
      `vectors/*.json` files.
   4. Exact `live_traces_sha256` over `conformance/traces-regtest/observed-traces.json`.
   5. Live Python canonical NDJSON non-empty (`py_total > 0`) and byte-exact `canonical_ndjson_sha256`
@@ -63,6 +63,10 @@ PRINCIPAL_ASCII_RE = re.compile(r"^[A-Za-z0-9._@+-]+$")
 NAMESPACES_OPT_RE = re.compile(r'^namespaces="([A-Za-z0-9._-]+)"$')
 
 MD_VERSION_LINE_RE = re.compile(r"^(- \*\*Version:\*\*\s*`)([^`\n]+)(`)$", re.MULTILINE)
+MD_MATURITY_LINE_RE = re.compile(
+    r"^(- \*\*Evidence / Maturity:\*\*[ \t]+`)([^`\n]+)(`)(?: \([^)\n]+\))?$",
+    re.MULTILINE,
+)
 RUNNERS_TITLE_RE = re.compile(r"^(# SealLink Conformance Vector Runner Contract \(`)([^`\n]+)(`\))$")
 REG_VERSION_LINE_RE = re.compile(r'^(\s*"version"\s*:\s*")([^"\n]+)("(?:,)?)$', re.MULTILINE)
 SCHEMA_ID_LINE_RE = re.compile(
@@ -151,6 +155,21 @@ PINNED_NORMATIVE_FILES: tuple[str, ...] = (
     "spec/SPEC-06-grants-and-delegation.md",
     "spec/SPEC-07-services-and-portability.md",
     "vectors/RUNNERS.md",
+)
+
+# Exact pinned 11 decided SPEC/PROFILE documents requiring `Evidence / Maturity: dual-impl` on non-draft tags (D26-FORK-7 / M1).
+PINNED_MATURITY_DOCS: tuple[str, ...] = (
+    "profiles/PROFILE-agent-v1.md",
+    "profiles/PROFILE-artifact-v1.md",
+    "profiles/PROFILE-mail-v1.md",
+    "spec/SPEC-00-architecture.md",
+    "spec/SPEC-01-wire-and-crypto.md",
+    "spec/SPEC-02-ledger-and-names.md",
+    "spec/SPEC-03-identity-and-custody.md",
+    "spec/SPEC-04-origin-and-guardianship.md",
+    "spec/SPEC-05-contracts-and-credentials.md",
+    "spec/SPEC-06-grants-and-delegation.md",
+    "spec/SPEC-07-services-and-portability.md",
 )
 
 # Exact pinned 11-file conformance vector corpus (CONFORMANCE.md §4.1, D25-FIX-15 S=3 sharding).
@@ -409,6 +428,11 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
         norm = SCHEMA_ID_LINE_RE.sub(r'\1<RELEASE_TAG>\3"\4', text, count=1)
         if rel.startswith("conformance/schemas/"):
             ref_prefix = f'"https://seallink.org/releases/{tag}/schemas/'
+            ref_count = norm.count(ref_prefix)
+            if ref_count < 1:
+                raise RuntimeError(
+                    f"Expected at least 1 release-tagged $ref prefix {ref_prefix!r} in {rel}, found 0 (D26-FIX-17 / H-S5-10)"
+                )
             norm = norm.replace(ref_prefix, '"https://seallink.org/releases/<RELEASE_TAG>/schemas/')
         norm_doc = json.loads(norm)
         exp_norm_id = f"https://seallink.org/releases/<RELEASE_TAG>/{rel}"
@@ -1018,6 +1042,14 @@ def _scan_whole_tree(base: Path, label: str) -> dict[str, tuple[str, bytes]]:
             mode = meta.split()[0] if meta.split() else ""
             if mode == "120000":
                 raise RuntimeError(f"Git symlink entry forbidden in {label}: {path_part}")
+            if mode == "160000":
+                raise RuntimeError(
+                    f"Git submodule/gitlink entry (mode 160000) forbidden in {label}: {path_part} (D26-FIX-17 / F-20)"
+                )
+            if mode not in {"100644", "100755"}:
+                raise RuntimeError(
+                    f"Unsupported Git index mode {mode!r} forbidden in {label}: {path_part} (D26-FIX-17 / F-20)"
+                )
             if "__pycache__" in Path(path_part).parts or path_part.endswith((".pyc", ".pyo")):
                 raise RuntimeError(f"Tracked bytecode forbidden in {label}: {path_part}")
             git_modes[path_part] = mode
@@ -1057,7 +1089,51 @@ def _scan_whole_tree(base: Path, label: str) -> dict[str, tuple[str, bytes]]:
             else:
                 eff_mode = "100755" if (st.st_mode & 0o111) else "100644"
             entries[rel_f] = (eff_mode, fp.read_bytes())
+    if has_git:
+        missing_tracked = sorted(set(git_modes.keys()) - set(entries.keys()))
+        if missing_tracked:
+            raise RuntimeError(
+                f"Git index entries missing from working-tree scan in {label}: {missing_tracked} (D26-FIX-17 / F-20)"
+            )
     return entries
+
+
+def _verify_maturity_headers(root: Path, tag: str) -> dict[str, str]:
+    """On non-draft (RC and final) tags, enforce exact `- **Evidence / Maturity:** `dual-impl``
+    across all 11 decided SPEC-00..07 and PROFILE-* documents (D26-FORK-7 / R25-3 M1).
+    Draft tags (`-draft.N`) retain draft maturity values and skip this check."""
+    if DRAFT_TAG_RE.fullmatch(tag):
+        return {}
+    root = root.resolve()
+    verified: dict[str, str] = {}
+    failures: list[str] = []
+    for rel in PINNED_MATURITY_DOCS:
+        fp = _assert_path_chain_no_symlink(root, rel)
+        if not fp.is_file():
+            failures.append(f"{rel}: missing file")
+            continue
+        try:
+            text = fp.read_bytes().decode("utf-8")
+        except UnicodeDecodeError as exc:
+            failures.append(f"{rel}: non-UTF-8 ({exc})")
+            continue
+        matches = list(MD_MATURITY_LINE_RE.finditer(text))
+        if len(matches) != 1:
+            failures.append(f"{rel}: expected exactly 1 Evidence / Maturity header, found {len(matches)}")
+            continue
+        tok = matches[0].group(2)
+        if tok != "dual-impl":
+            failures.append(f"{rel}: found {tok!r} (expected 'dual-impl')")
+            continue
+        verified[rel] = tok
+    if failures:
+        passed = len(PINNED_MATURITY_DOCS) - len(failures)
+        raise RuntimeError(
+            f"Non-draft tag {tag!r} requires '- **Evidence / Maturity:** `dual-impl`' across all "
+            f"{len(PINNED_MATURITY_DOCS)} decided SPEC/PROFILE docs "
+            f"({passed}/{len(PINNED_MATURITY_DOCS)} passed; D26-FORK-7 / M1): " + "; ".join(failures)
+        )
+    return verified
 
 
 def _normalize_guide01_version(raw: bytes, expected_bare: str, label: str) -> bytes:
@@ -1118,6 +1194,10 @@ def verify_promoted_from(
         raise RuntimeError(
             f"Promotion semver core mismatch: RC {eff_rc_tag!r} (core {m_rc.group(1)!r}) != target {tag!r} (core {m_fin.group(1)!r})"
         )
+
+    # D26-FORK-7 / M1: Both RC and promoted final trees MUST carry 11/11 `dual-impl` maturity headers.
+    _verify_maturity_headers(rc_root, eff_rc_tag)
+    _verify_maturity_headers(root, tag)
 
     cur_content_sha, cur_map = compute_normative_content_digests(root, tag)
     rc_content_sha, rc_map = compute_normative_content_digests(rc_root, eff_rc_tag)
@@ -1315,6 +1395,12 @@ def verify_rc1_gate(
         raise RuntimeError(
             f"Final semver tag {tag!r} MUST provide --promoted-from <rc_root> proving RC-to-Final promotion (D25-FIX-02 / L23)"
         )
+    # D26-FIX-17 (F-20): Scan whole tree on ALL non-draft (RC and final) tags so 160000 gitlinks/submodules,
+    # 120000 symlinks, forbidden tool shadows, and missing tracked index entries fail closed at RC entry too.
+    if not DRAFT_TAG_RE.fullmatch(tag):
+        _scan_whole_tree(root, f"tag {tag}")
+    # D26-FORK-7 / M1: Enforce 11/11 `Evidence / Maturity: dual-impl` on all non-draft (RC and final) tags.
+    _verify_maturity_headers(root, tag)
     if require_explicit_signers and (implementer_signers_path is None or release_signers_path is None):
         raise RuntimeError(
             "--require-explicit-signers requires BOTH --implementer-signers and --release-signers from refs/heads/main"
@@ -1753,7 +1839,7 @@ def run_self_test() -> int:
                     g1_dst.parent.mkdir(parents=True, exist_ok=True)
                     g1_txt = MD_VERSION_LINE_RE.sub(rf"\g<1>{dst_bare}\g<3>", g1_src.read_text(encoding="utf-8"), count=1)
                     g1_dst.write_text(g1_txt, encoding="utf-8")
-                # Copy 9 vectors (minimal valid stubs for fast unit check — exact same bytes in rc1 and v1.0.0!)
+                # Copy 11 vectors (minimal valid stubs for fast unit check — exact same bytes in rc1 and v1.0.0!)
                 (dst_d / "vectors").mkdir(parents=True, exist_ok=True)
                 for vn in PINNED_VECTOR_SUITES:
                     (dst_d / "vectors" / vn).write_bytes(f'{{"suite":"{vn}","version":"1.0.0-rc1"}}\n'.encode("utf-8"))
@@ -1779,6 +1865,80 @@ def run_self_test() -> int:
                     shutil.copy2(tp, dst_d / "tools" / tp.name)
                 if (ROOT / "tools" / "requirements-ci.txt").is_file():
                     shutil.copy2(ROOT / "tools" / "requirements-ci.txt", dst_d / "tools" / "requirements-ci.txt")
+
+            # D26-FORK-7 / M1 paired maturity controls: draft skips; 0/11 & 10/11 FAIL; 11/11 PASS!
+            if DRAFT_TAG_RE.fullmatch(src_tag):
+                assert _verify_maturity_headers(ROOT, src_tag) == {}
+                # (a) 0/11 negative control (copied draft headers on RC & Final MUST FAIL!)
+                for _m_root, _m_tag in ((rc_dir, "v1.0.0-rc1"), (fin_dir, "v1.0.0")):
+                    try:
+                        _verify_maturity_headers(_m_root, _m_tag)
+                    except RuntimeError as exc_m0:
+                        assert "0/11 passed" in str(exc_m0), str(exc_m0)
+                    else:
+                        raise AssertionError(f"D26-FORK-7 0/11 stale maturity headers NOT rejected on {_m_tag}")
+                try:
+                    verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
+                except RuntimeError as exc_pm0:
+                    assert "dual-impl" in str(exc_pm0), str(exc_pm0)
+                else:
+                    raise AssertionError("D26-FORK-7 0/11 stale maturity headers NOT rejected in verify_promoted_from")
+
+            def _set_doc_maturity(doc_path: Path, tok: str) -> None:
+                raw_m = doc_path.read_text(encoding="utf-8")
+                new_m = MD_MATURITY_LINE_RE.sub(
+                    lambda m: m.group(1) + tok + m.group(3) + m.group(0)[m.end(3) - m.start(0) :],
+                    raw_m,
+                    count=1,
+                )
+                doc_path.write_bytes(new_m.encode("utf-8"))
+
+            # (b) Upgrade 10/11 docs to dual-impl (leaving SPEC-00 stale) -> MUST FAIL (10/11)!
+            for _mrel in PINNED_MATURITY_DOCS:
+                if _mrel == "spec/SPEC-00-architecture.md":
+                    continue
+                _set_doc_maturity(rc_dir / _mrel, "dual-impl")
+                _set_doc_maturity(fin_dir / _mrel, "dual-impl")
+            if DRAFT_TAG_RE.fullmatch(src_tag):
+                try:
+                    _verify_maturity_headers(rc_dir, "v1.0.0-rc1")
+                except RuntimeError as exc_m10:
+                    assert "10/11 passed" in str(exc_m10) and "SPEC-00" in str(exc_m10), str(exc_m10)
+                else:
+                    raise AssertionError("D26-FORK-7 10/11 partial maturity headers (SPEC-00 stale) NOT rejected")
+            # (c) Flip SPEC-00 to dual-impl (now 11/11!) and briefly revert PROFILE-mail-v1 -> MUST FAIL (10/11)!
+            _set_doc_maturity(rc_dir / "spec/SPEC-00-architecture.md", "dual-impl")
+            _set_doc_maturity(fin_dir / "spec/SPEC-00-architecture.md", "dual-impl")
+            _set_doc_maturity(rc_dir / "profiles/PROFILE-mail-v1.md", "vectors")
+            try:
+                _verify_maturity_headers(rc_dir, "v1.0.0-rc1")
+            except RuntimeError as exc_mp10:
+                assert "10/11 passed" in str(exc_mp10) and "PROFILE-mail-v1" in str(exc_mp10), str(exc_mp10)
+            else:
+                raise AssertionError("D26-FORK-7 10/11 partial maturity headers (PROFILE-mail-v1 stale) NOT rejected")
+            _set_doc_maturity(rc_dir / "profiles/PROFILE-mail-v1.md", "dual-impl")
+            # (c2) Multi-line split header (`- **Evidence / Maturity:**\n`dual-impl``) MUST FAIL!
+            _s0_rc_p = rc_dir / "spec/SPEC-00-architecture.md"
+            _orig_s0_rc = _s0_rc_p.read_bytes()
+            _s0_rc_p.write_text(
+                _s0_rc_p.read_text(encoding="utf-8").replace(
+                    "- **Evidence / Maturity:** `dual-impl`",
+                    "- **Evidence / Maturity:**\n`dual-impl`",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            try:
+                _verify_maturity_headers(rc_dir, "v1.0.0-rc1")
+            except RuntimeError as exc_ml:
+                assert "10/11 passed" in str(exc_ml) and "SPEC-00" in str(exc_ml), str(exc_ml)
+            else:
+                raise AssertionError("D26-FORK-7 multi-line split Evidence / Maturity header was NOT rejected")
+            _s0_rc_p.write_bytes(_orig_s0_rc)
+            # (d) 11/11 positive control: BOTH rc_dir and fin_dir MUST PASS!
+            assert len(_verify_maturity_headers(rc_dir, "v1.0.0-rc1")) == 11
+            assert len(_verify_maturity_headers(fin_dir, "v1.0.0")) == 11
+
             # Clean synthetic promotion MUST PASS!
             p_ok = verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
             assert p_ok["normative_files_checked"] == 41
@@ -1891,9 +2051,95 @@ def run_self_test() -> int:
             else:
                 raise AssertionError("L23 final tag without --promoted-from was NOT rejected")
 
+        # 3e. D26-FIX-17 (F-20 & H-S5-10): _scan_whole_tree gitlink (160000) / symlink (120000) / missing-tracked-file & $ref count>=1 controls!
+        _cs_zero_ref = b'{\n  "$id": "https://seallink.org/releases/v1.0.0-rc1/conformance/schemas/chainview.schema.json"\n}\n'
+        try:
+            normalize_normative_file("conformance/schemas/chainview.schema.json", _cs_zero_ref, "v1.0.0-rc1")
+        except RuntimeError as exc_zr:
+            assert "at least 1 release-tagged $ref" in str(exc_zr), str(exc_zr)
+        else:
+            raise AssertionError("H-S5-10 conformance schema with 0 release $ref prefixes was NOT rejected")
+        _cs_two_refs = (
+            b'{\n'
+            b'  "$id": "https://seallink.org/releases/v1.0.0-rc1/conformance/schemas/chainview.schema.json",\n'
+            b'  "a": {"$ref": "https://seallink.org/releases/v1.0.0-rc1/schemas/common.schema.json#/$defs/Hex64"},\n'
+            b'  "b": {"$ref": "https://seallink.org/releases/v1.0.0-rc1/schemas/common.schema.json#/$defs/Hex64"}\n'
+            b'}\n'
+        )
+        _cs_norm = normalize_normative_file("conformance/schemas/chainview.schema.json", _cs_two_refs, "v1.0.0-rc1")
+        assert _cs_norm.count(b'"https://seallink.org/releases/<RELEASE_TAG>/schemas/') == 2
+
+        _g_sub = Path(td) / "f20-sub"
+        _g_sub.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=str(_g_sub), check=True)
+        subprocess.run(["git", "config", "user.email", "t@example.invalid"], cwd=str(_g_sub), check=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=str(_g_sub), check=True)
+        (_g_sub / "evil.txt").write_text("sub\n", encoding="utf-8")
+        subprocess.run(["git", "add", "evil.txt"], cwd=str(_g_sub), check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "sub"], cwd=str(_g_sub), check=True)
+        _sub_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(_g_sub), text=True).strip()
+
+        def _mk_f20_repo(rname: str) -> Path:
+            rp = Path(td) / rname
+            rp.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=str(rp), check=True)
+            subprocess.run(["git", "config", "user.email", "t@example.invalid"], cwd=str(rp), check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=str(rp), check=True)
+            (rp / "README.md").write_text("ok\n", encoding="utf-8")
+            subprocess.run(["git", "add", "README.md"], cwd=str(rp), check=True)
+            subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=str(rp), check=True)
+            return rp
+
+        _g_clean = _mk_f20_repo("f20-clean")
+        _e_clean = _scan_whole_tree(_g_clean, "f20-clean")
+        assert "README.md" in _e_clean
+
+        _g_link = _mk_f20_repo("f20-gitlink")
+        subprocess.run(
+            ["git", "update-index", "--add", "--cacheinfo", f"160000,{_sub_sha},vendor/sub"],
+            cwd=str(_g_link),
+            check=True,
+        )
+        (_g_link / "vendor" / "sub").mkdir(parents=True)
+        try:
+            _scan_whole_tree(_g_link, "f20-gitlink")
+        except RuntimeError as exc_gl:
+            assert "160000" in str(exc_gl), str(exc_gl)
+        else:
+            raise AssertionError("F-20 mode 160000 gitlink/submodule was NOT rejected by _scan_whole_tree")
+        # Also verify verify_rc1_gate(tag="v1.0.0-rc1", ...) directly rejects 160000 gitlink on RC tags!
+        try:
+            verify_rc1_gate(tag="v1.0.0-rc1", ndjson_path=Path(td) / "dummy.ndjson", root=_g_link)
+        except RuntimeError as exc_rc_gl:
+            assert "160000" in str(exc_rc_gl), str(exc_rc_gl)
+        else:
+            raise AssertionError("F-20 mode 160000 gitlink/submodule was NOT rejected by verify_rc1_gate on RC tag")
+
+        _g_sym = _mk_f20_repo("f20-symlink")
+        (_g_sym / "badlink").symlink_to("README.md")
+        subprocess.run(["git", "add", "badlink"], cwd=str(_g_sym), check=True)
+        try:
+            _scan_whole_tree(_g_sym, "f20-symlink")
+        except RuntimeError as exc_sy:
+            assert "symlink" in str(exc_sy).lower(), str(exc_sy)
+        else:
+            raise AssertionError("F-20 mode 120000 symlink was NOT rejected by _scan_whole_tree")
+
+        _g_miss = _mk_f20_repo("f20-missing-tracked")
+        (_g_miss / "README.md").unlink()
+        try:
+            _scan_whole_tree(_g_miss, "f20-missing-tracked")
+        except RuntimeError as exc_ms:
+            assert "missing from working-tree scan" in str(exc_ms), str(exc_ms)
+        else:
+            raise AssertionError("F-20 deleted tracked index file was NOT rejected by _scan_whole_tree")
+
     # 4. Pinned corpus count & live-repo existence check
     assert len(PINNED_NORMATIVE_FILES) == 41 and len(set(PINNED_NORMATIVE_FILES)) == 41
     assert list(PINNED_NORMATIVE_FILES) == sorted(PINNED_NORMATIVE_FILES)
+    assert len(PINNED_MATURITY_DOCS) == 11 and len(set(PINNED_MATURITY_DOCS)) == 11
+    assert list(PINNED_MATURITY_DOCS) == sorted(PINNED_MATURITY_DOCS)
+    assert set(PINNED_MATURITY_DOCS) < set(PINNED_NORMATIVE_FILES)
     assert len(PINNED_VECTOR_SUITES) == 11 and list(PINNED_VECTOR_SUITES) == sorted(PINNED_VECTOR_SUITES)
     if (ROOT / "CONFORMANCE.md").is_file():
         assert _collect_normative_files(ROOT) == list(PINNED_NORMATIVE_FILES)
@@ -1904,7 +2150,8 @@ def run_self_test() -> int:
         "verify_rc1_gate --self-test PASS "
         "(stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, "
         "BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, "
-        "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, 41/11 pinned)"
+        "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, "
+        "D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, 41/11 pinned)"
     )
     return 0
 

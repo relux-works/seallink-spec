@@ -2263,14 +2263,18 @@ def main() -> int:
         mtp_by_height: dict[int, int] = {}
         tx_block_loc: dict[str, tuple[int, str]] = {}
         raw_btimes = ch_d.get("block_times")
-        if is_positive and isinstance(raw_btimes, dict):
+        if (is_positive or not allow_malformed) and isinstance(raw_btimes, dict):
             for hk_bt, hv_bt in raw_btimes.items():
                 if isinstance(hv_bt, int) and not isinstance(hv_bt, bool):
                     try:
                         h_bt_int = int(hk_bt)
-                        if not allow_malformed and valid_tip_h and h_bt_int > th_h:
+                        if is_positive and not allow_malformed and valid_tip_h and h_bt_int > th_h:
                             errors.append(f"D21-FIX-20 physical consistency ({ctx}): block_times height {h_bt_int} > tip_height={th_h}")
-                        mtp_by_height[h_bt_int] = hv_bt
+                        prev_bt_m = mtp_by_height.get(h_bt_int)
+                        if prev_bt_m is not None and prev_bt_m != hv_bt:
+                            errors.append(f"D20-FIX-19 physical consistency ({ctx}): conflicting block_times MTP at h={h_bt_int} ({hv_bt} != {prev_bt_m})")
+                        else:
+                            mtp_by_height[h_bt_int] = hv_bt
                     except ValueError:
                         pass
         tip_mtp = ch_d.get("tip_median_time_past")
@@ -2285,7 +2289,7 @@ def main() -> int:
                 and tip_mtp > tip_ht
             ):
                 errors.append(f"D21-FIX-20 physical consistency ({ctx}): tip_median_time_past={tip_mtp} > tip_header_time={tip_ht}")
-        if is_positive and valid_tip_h and isinstance(tip_mtp, int) and not isinstance(tip_mtp, bool):
+        if (is_positive or not allow_malformed) and valid_tip_h and isinstance(tip_mtp, int) and not isinstance(tip_mtp, bool):
             prev_tmtp = mtp_by_height.get(th_h)
             if prev_tmtp is not None and prev_tmtp != tip_mtp:
                 errors.append(f"D20-FIX-19 physical consistency ({ctx}): conflicting tip_median_time_past at h={th_h} ({tip_mtp} != {prev_tmtp})")
@@ -2299,13 +2303,14 @@ def main() -> int:
             tx_bh = tx_v.get("block_hash")
             if is_positive and "opreturn_hex" in tx_v:
                 errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): positive fixture MUST use indexed outputs[] instead of bare opreturn_hex")
-            if is_positive and tx_confirmed:
-                if not allow_malformed and valid_tip_h and tx_h > th_h:
-                    errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): confirmed_height={tx_h} > tip_height={th_h}")
-                if isinstance(tx_bh, str):
-                    tx_block_loc[txid_k] = (tx_h, tx_bh)
-                    if not allow_malformed and isinstance(blocks, dict) and blocks.get(tx_bh) != tx_h:
-                        errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): block_hash not bound to confirmed_height={tx_h} in blocks")
+            if tx_confirmed and (is_positive or not allow_malformed):
+                if is_positive:
+                    if not allow_malformed and valid_tip_h and tx_h > th_h:
+                        errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): confirmed_height={tx_h} > tip_height={th_h}")
+                    if isinstance(tx_bh, str):
+                        tx_block_loc[txid_k] = (tx_h, tx_bh)
+                        if not allow_malformed and isinstance(blocks, dict) and blocks.get(tx_bh) != tx_h:
+                            errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): block_hash not bound to confirmed_height={tx_h} in blocks")
                 tx_bt = tx_v.get("block_time")
                 if isinstance(tx_bt, int) and not isinstance(tx_bt, bool):
                     prev_bt = mtp_by_height.get(tx_h)
@@ -2662,31 +2667,55 @@ def main() -> int:
                                 )
                         except ValueError:
                             pass
-            # Monotonic & physically realizable BIP-113 MTP(11): mtp[h2] - mtp[h1] >= floor((h2 - h1) / 6) for ALL h1 < h2 (D21-FIX-20)
-            if len(mtp_by_height) >= 2:
-                sorted_hs = sorted(mtp_by_height.keys())
-                _mtp_err_hit = False
-                for lo_idx in range(len(sorted_hs)):
-                    h_lo = sorted_hs[lo_idx]
-                    for hi_idx in range(lo_idx + 1, len(sorted_hs)):
-                        h_hi = sorted_hs[hi_idx]
-                        if mtp_by_height[h_lo] > mtp_by_height[h_hi]:
+        elif not allow_malformed:
+            # D26-FIX-18 (R25-3 L1): Collect name_history MTPs on non-exempt negative snapshots too.
+            _neg_nrecs: list[dict[str, Any]] = []
+            if isinstance(ch_d.get("names"), dict):
+                _neg_nrecs.extend(nr for nr in ch_d["names"].values() if isinstance(nr, dict))
+            if isinstance(ch_d.get("name_registrations"), dict):
+                for _nlins in ch_d["name_registrations"].values():
+                    if isinstance(_nlins, list):
+                        _neg_nrecs.extend(nr for nr in _nlins if isinstance(nr, dict))
+            for _nnr in _neg_nrecs:
+                for _nu in _nnr.get("updates", []):
+                    if not isinstance(_nu, dict):
+                        continue
+                    _nuh = _nu.get("confirmed_height")
+                    _nubt = _nu.get("block_time")
+                    if isinstance(_nuh, int) and not isinstance(_nuh, bool) and isinstance(_nubt, int) and not isinstance(_nubt, bool):
+                        _prev_nbt = mtp_by_height.get(_nuh)
+                        if _prev_nbt is not None and _prev_nbt != _nubt:
                             errors.append(
-                                f"D20-FIX-19 physical consistency ({ctx}): non-monotonic MTP(11) at h={h_lo} ({mtp_by_height[h_lo]}) > h={h_hi} ({mtp_by_height[h_hi]})"
+                                f"D20-FIX-19 physical consistency ({ctx} name tx {str(_nu.get('txid'))[:12]}): conflicting MTP at h={_nuh} ({_nubt} != {_prev_nbt})"
+                            )
+                        else:
+                            mtp_by_height[_nuh] = _nubt
+        # Monotonic & physically realizable BIP-113 MTP(11): mtp[h2] - mtp[h1] >= floor((h2 - h1) / 6)
+        # across ALL non-exempt snapshots (positive AND non-exempt negative, D21-FIX-20 + D26-FIX-18 / R25-3 L1).
+        if (is_positive or not allow_malformed) and len(mtp_by_height) >= 2:
+            sorted_hs = sorted(mtp_by_height.keys())
+            _mtp_err_hit = False
+            for lo_idx in range(len(sorted_hs)):
+                h_lo = sorted_hs[lo_idx]
+                for hi_idx in range(lo_idx + 1, len(sorted_hs)):
+                    h_hi = sorted_hs[hi_idx]
+                    if mtp_by_height[h_lo] > mtp_by_height[h_hi]:
+                        errors.append(
+                            f"D20-FIX-19 physical consistency ({ctx}): non-monotonic MTP(11) at h={h_lo} ({mtp_by_height[h_lo]}) > h={h_hi} ({mtp_by_height[h_hi]})"
+                        )
+                        _mtp_err_hit = True
+                        break
+                    if not allow_malformed:
+                        min_dt = (h_hi - h_lo) // 6
+                        if mtp_by_height[h_hi] - mtp_by_height[h_lo] < min_dt:
+                            errors.append(
+                                f"D21-FIX-20 physical consistency ({ctx}): unrealizable MTP(11) stall h={h_lo}->{h_hi}: "
+                                f"dt={mtp_by_height[h_hi] - mtp_by_height[h_lo]} < floor(({h_hi}-{h_lo})/6)={min_dt}"
                             )
                             _mtp_err_hit = True
                             break
-                        if not allow_malformed:
-                            min_dt = (h_hi - h_lo) // 6
-                            if mtp_by_height[h_hi] - mtp_by_height[h_lo] < min_dt:
-                                errors.append(
-                                    f"D21-FIX-20 physical consistency ({ctx}): unrealizable MTP(11) stall h={h_lo}->{h_hi}: "
-                                    f"dt={mtp_by_height[h_hi] - mtp_by_height[h_lo]} < floor(({h_hi}-{h_lo})/6)={min_dt}"
-                                )
-                                _mtp_err_hit = True
-                                break
-                    if _mtp_err_hit:
-                        break
+                if _mtp_err_hit:
+                    break
 
     for tname_i in (
         "trace-01-mail-offline-revoke.json",

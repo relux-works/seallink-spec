@@ -3253,7 +3253,11 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
     ch_reg_4a["tip_first_sight"] = 1795220000 + 8000
     ch_reg_4a["now"] = 1795220000 + 8000
     ch_reg_4a["clock_watermark"] = 1795220000 + 7900
-    ch_reg_4a.setdefault("block_times", {})["749011"] = 1795220000 + 7201
+    ch_reg_4a["txs"] = {}
+    ch_reg_4a["names"] = {}
+    ch_reg_4a.pop("name_registrations", None)
+    ch_reg_4a["blocks"] = {ch_reg_4a["tip_hash"]: ch_reg_4a["tip_height"]}
+    ch_reg_4a["block_times"] = {"749011": 1795220000 + 7201}
     add(
         "d26-fix15-hs508-recovery-foreign-chain-refuse",
         ["SL-GRNT-008"], "journal_cas_fence",

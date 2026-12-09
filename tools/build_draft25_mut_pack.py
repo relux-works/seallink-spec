@@ -2398,10 +2398,21 @@ def _add_sec_k_final_85pct_closure(add: Callable[..., None]) -> None:
     add("d25m-k-term-dup-party-pk-refuse", ["SL-CONT-005"], "termination", {"chain": copy.deepcopy(cfx_tk["chain"]), "contract": c_dup_p, "termination": t_dup_p}, "REFUSE", "CONTRACT_TERMS_MISMATCH", "D25-FIX-16: verify_termination refuses contract with overlapping party signing pubkeys (L15742).")
     of_tk = rm._base_origin_fixture()
     c_wa = copy.deepcopy(cfx_tk["bundle"]["contract"])
-    c_wa.pop("seal", None)
+    # D26-FIX-18 (R25-2 S2:1146-1151): Attach compatible confirmed arbiter_or_both contract seal so
+    # termination_branch="arbiter" isolates the ward origin check cleanly per SPEC-05 §2.3:69.
+    k_wa_sa = _kp("d25mk-wa-seal-a"); k_wa_sb = _kp("d25mk-wa-seal-b"); k_wa_sarb = _kp("d25mk-wa-seal-arb")
+    wa_seal_pol = {
+        "kind": "branch",
+        "template": "arbiter_or_both",
+        "keys": {**sl.canonical_branch_pair(k_wa_sa["comp"], k_wa_sb["comp"]), "arbiter": k_wa_sarb["comp"]},
+    }
+    wa_seal_tx = _h32("d25mk-wa-seal-tx")
+    c_wa["seal"] = {"script_policy": wa_seal_pol, "txid": wa_seal_tx, "vout": 0}
     c_wa["parties"][0] = {"name_pin": {"name": "id/child-leo", "owner_policy": of_tk["origin_bundle"]["name_binding"]["owner_policy"], "registration": of_tk["origin_bundle"]["name_binding"]["registration"]}, "party_id": "p0", "role": "principal", "ward_origin_id": of_tk["_origin_id"]}
-    t_wa = sl.sign_envelope({"contract_id": sl.object_id(c_wa), "genesis": GENESIS_MAIN, "issued_at": cfx_tk["chain"]["now"] - 10, "network": "main", "reason": "dispute", "termination_branch": "arbiter", "type": "seallink-termination/1"}, [_kp("d25mk-arb-stranger")["sk"]])
-    add("d25m-k-term-arbiter-ward-no-ob-refuse", ["SL-CONT-005"], "termination", {"chain": copy.deepcopy(cfx_tk["chain"]), "contract": c_wa, "termination": t_wa}, "REFUSE", "ORIGIN_UNVERIFIED", "D25-FIX-16: verify_termination arbiter branch with unmatched sig still enforces ward origin verification (kills L15782).")
+    ch_wa = copy.deepcopy(cfx_tk["chain"])
+    ch_wa["txs"][wa_seal_tx] = {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(wa_seal_pol), "value_sat": 10000}}}
+    t_wa = sl.sign_envelope({"contract_id": sl.object_id(c_wa), "genesis": GENESIS_MAIN, "issued_at": ch_wa["now"] - 10, "network": "main", "reason": "dispute", "termination_branch": "arbiter", "type": "seallink-termination/1"}, [_kp("d25mk-arb-stranger")["sk"]])
+    add("d25m-k-term-arbiter-ward-no-ob-refuse", ["SL-CONT-005"], "termination", {"chain": ch_wa, "contract": c_wa, "termination": t_wa}, "REFUSE", "ORIGIN_UNVERIFIED", "D25-FIX-16/D26-FIX-18: verify_termination arbiter branch with compatible arbiter_or_both seal and unmatched sig enforces ward origin verification (kills L15782).")
     # Emancipated ward (autonomous origin_bundle from bd11) terminating pre-emancipation contract naming ward_origin_id!
     of_emk = bd11._build_autonomous_origin_rebind_fixture("d25mk-em")
     ch_emk = copy.deepcopy(of_emk["chain"])
@@ -2412,7 +2423,13 @@ def _add_sec_k_final_85pct_closure(add: Callable[..., None]) -> None:
     u_em2 = ch_emk["names"]["id/alice-v2"]["updates"]
     u_em2.append(_name_upd("id/alice-v2", b2_pol_e, {"link": {"grant": k_em_gr["xonly"], "origin": of_emk["_oid"]}}, txid=_h32("d25mk-em-grtx"), height=u_em2[-1]["confirmed_height"] + 5, prev_txid=u_em2[-1]["txid"], prev_pol=b2_pol_e))
     c_em = copy.deepcopy(cfx_tk["bundle"]["contract"])
-    c_em.pop("seal", None)
+    # D26-FIX-18 (R25-2 S2:1146-1151): Attach compatible confirmed either_of_2 contract seal at h=749020
+    # (after id/alice-v1 reg 749005/749015 and before emancipation 749600, clean under D26-FORK-2 h_formation).
+    k_em_sa = _kp("d25mk-em-seal-a"); k_em_sb = _kp("d25mk-em-seal-b")
+    em_seal_pol = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(k_em_sa["comp"], k_em_sb["comp"])}
+    em_seal_tx = _h32("d25mk-em-seal-tx")
+    c_em["seal"] = {"script_policy": em_seal_pol, "txid": em_seal_tx, "vout": 0}
+    ch_emk["txs"][em_seal_tx] = {"confirmed_height": 749020, "outputs": {"0": {"script_pubkey_hex": _spk_hex(em_seal_pol), "value_sat": 10000}}}
     c_em["parties"][0] = {"name_pin": b1_pin_em, "party_id": "p0", "role": "principal", "ward_origin_id": of_emk["_oid"]}
     t_em = sl.sign_envelope({"contract_id": sl.object_id(c_em), "genesis": GENESIS_MAIN, "issued_at": ch_emk["now"] - 10, "network": "main", "reason": "mutual", "termination_branch": "either_party", "type": "seallink-termination/1"}, [k_em_gr["sk"]])
     role_em_subj = {"cutoff_height": ch_emk["tip_height"], "name": "id/alice-v2", "policy_sha256": sv._policy_sha256({"m": 1, "pks": [k_em_gr["xonly"]]}), "registration": b2_reg_e, "role": "grant", "subject_kind": "role"}

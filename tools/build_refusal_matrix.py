@@ -593,10 +593,14 @@ def normalize_chain_fixture(
             if ph >= ch and next_p is None:
                 next_p = (ph, pt)
                 break
-        if not preserve_blocks_integrity:
-            if prev_p is not None and next_p is not None and next_p[0] > prev_p[0]:
-                ph_lo, pt_lo = prev_p
-                ph_hi, pt_hi = next_p
+        # D26-FIX-18 (R25-3 L1): Synthesize physically realizable increasing MTP(11) for unpinned
+        # newly generated heights even when preserve_blocks_integrity=True (preventing 10-block
+        # constant MTP plateaus on ancestor funding stubs while keeping explicit existing_bt intact
+        # and skipping tip_t clamping on intentionally stale chain_obs snapshots).
+        if prev_p is not None and next_p is not None and next_p[0] > prev_p[0]:
+            ph_lo, pt_lo = prev_p
+            ph_hi, pt_hi = next_p
+            if pt_hi - pt_lo >= (ph_hi - ph_lo) // 6:
                 calc = pt_lo + ((pt_hi - pt_lo) * (ch - ph_lo)) // (ph_hi - ph_lo)
                 # Ensure exact BIP-113 lower bound against BOTH endpoints
                 lo_b = pt_lo + ((ch - ph_lo) // 6)
@@ -605,27 +609,19 @@ def normalize_chain_fixture(
                     calc = lo_b
                 if calc > hi_b:
                     calc = hi_b
-            elif next_p is not None:
-                ph_hi, pt_hi = next_p
-                # 1 second/block strictly satisfies MTP(h2)-MTP(h1) >= floor((h2-h1)/6) AND MTP(h) < tip_header_time!
-                calc = pt_hi - (ph_hi - ch)
-            elif prev_p is not None:
-                ph_lo, pt_lo = prev_p
-                calc = pt_lo + (ch - ph_lo)
             else:
-                calc = _base_default_t - max(0, tip_h - ch)
-            if ch < tip_h and calc >= tip_t:
-                calc = tip_t - 1
-            calc = max(0, calc)
-            mtp_by_h[ch] = calc
-            return calc
-        prev_t = prev_p[1] if prev_p is not None else None
-        next_t = next_p[1] if next_p is not None else None
-        calc = _base_default_t
-        if next_t is not None:
-            calc = min(calc, next_t)
-        if prev_t is not None:
-            calc = max(calc, prev_t)
+                calc = max(pt_lo, min(pt_hi, _base_default_t))
+        elif next_p is not None:
+            ph_hi, pt_hi = next_p
+            # 1 second/block strictly satisfies MTP(h2)-MTP(h1) >= floor((h2-h1)/6) AND MTP(h) < tip_header_time!
+            calc = pt_hi - (ph_hi - ch)
+        elif prev_p is not None:
+            ph_lo, pt_lo = prev_p
+            calc = pt_lo + (ch - ph_lo)
+        else:
+            calc = _base_default_t - max(0, tip_h - ch)
+        if not preserve_blocks_integrity and ch < tip_h and calc >= tip_t:
+            calc = tip_t - 1
         calc = max(0, calc)
         mtp_by_h[ch] = calc
         return calc
