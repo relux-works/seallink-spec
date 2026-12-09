@@ -301,7 +301,24 @@
         "reorg_prev_checkpoint_txid": ["reorg_prev_checkpoint", "reorg_prev_checkpoints_proof"],
         "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"],
         "reorg_prev_consistency_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"]
-      }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["predecessor_terminal_denials_root"] },
+          "then": {
+            "required": ["notary_act", "checkpoint", "checkpoint_txid"],
+            "properties": {
+              "notary_act": {
+                "properties": {
+                  "payload": {
+                    "properties": { "lifecycle": { "const": "log_tracked" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "AbsentNotaryProof": {
       "type": "object",
@@ -384,12 +401,28 @@
         "release_reorg_prev_checkpoint": ["release_reorg_prev_checkpoint_txid", "release_reorg_prev_checkpoints_proof"],
         "release_reorg_prev_checkpoint_txid": ["release_reorg_prev_checkpoint", "release_reorg_prev_checkpoints_proof"],
         "release_reorg_prev_checkpoints_proof": ["release_reorg_prev_checkpoint", "release_reorg_prev_checkpoint_txid"],
-        "release_reorg_prev_consistency_proof": ["release_reorg_prev_checkpoint", "release_reorg_prev_checkpoint_txid", "release_reorg_prev_checkpoints_proof"]
+        "release_reorg_prev_consistency_proof": ["release_reorg_prev_checkpoint", "release_reorg_prev_checkpoint_txid", "release_reorg_prev_checkpoints_proof"],
+        "release_predecessor_terminal_denials_root": ["release", "release_checkpoint", "release_checkpoint_txid"]
       },
       "allOf": [
         {
           "if": { "required": ["notarizations"], "properties": { "notarizations": { "maxItems": 0 } } },
           "then": { "required": ["release"] }
+        },
+        {
+          "if": { "required": ["release_predecessor_terminal_denials_root"] },
+          "then": {
+            "required": ["release", "release_checkpoint", "release_checkpoint_txid"],
+            "properties": {
+              "release": {
+                "properties": {
+                  "payload": {
+                    "properties": { "lifecycle": { "const": "log_tracked" } }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -414,6 +447,10 @@
               "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
               "trusted_epoch_anchor": { "$ref": "log.schema.json#/$defs/TrustedEpochAnchor" },
               "heartbeat_max_blocks": { "type": "integer", "minimum": 1, "maximum": 525600 }
+            },
+            "dependentRequired": {
+              "trusted_epoch_anchor": ["log_id"],
+              "heartbeat_max_blocks": ["log_id"]
             }
           }
         },
@@ -445,6 +482,10 @@
               "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
               "trusted_epoch_anchor": { "$ref": "log.schema.json#/$defs/TrustedEpochAnchor" },
               "heartbeat_max_blocks": { "type": "integer", "minimum": 1, "maximum": 525600 }
+            },
+            "dependentRequired": {
+              "trusted_epoch_anchor": ["log_id"],
+              "heartbeat_max_blocks": ["log_id"]
             }
           }
         },

@@ -281,6 +281,7 @@ Action `0x02` (`BATCH_ANCHOR`, permitted for **root grants ONLY** — never dept
 5. **Proof verification (`MerkleProof`):** Starting with `cur = H_tag("seallink-merkle-leaf/1", leaf_digest)`, for each step `{side, hash}` in `steps[]` (`len <= 16`):
    - If `side == "L"`, `cur = node(hash, cur)`.
    - If `side == "R"`, `cur = node(cur, hash)`.
+   - Whenever the tree leaf count `N` (`batch_count`) is committed in the anchor (as in `0x14 LOG_CHECKPOINT` `batch_count`), verifiers MUST additionally enforce `1 <= N <= 65536`, `len(steps) <= ceil(log2(max(1, N)))`, and exact odd-node-promoted leaf-index bounds (`0 <= index < N`, verified top-down over `reversed(steps)` so the branch terminates at a single leaf of size `1` with zero extra or truncated steps, `D26-FIX-06` / `H-S4-11`).
    Verify `cur == proof.root` and `proof.root == op_return.commitment` (`CHAIN_FRAME_INVALID` on mismatch). Reference 5-leaf odd-promotion vector is published in `vectors/ledger-scripts-and-opreturn.json`.
 
 ---

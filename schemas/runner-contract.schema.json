@@ -2383,6 +2383,9 @@
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
                   },
+                  "require_custody_chain": {
+                    "type": "boolean"
+                  },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   },
@@ -2687,6 +2690,9 @@
                   },
                   "required_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "require_custody_chain": {
+                    "type": "boolean"
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
@@ -4383,6 +4389,9 @@
                   "pinned_network": {
                     "$ref": "common.schema.json#/$defs/Network"
                   },
+                  "require_custody_chain": {
+                    "type": "boolean"
+                  },
                   "supported_kinds": {
                     "type": "array",
                     "items": {
@@ -5108,6 +5117,9 @@
                   "replay_restart_check": {
                     "type": "boolean"
                   },
+                  "require_custody_chain": {
+                    "type": "boolean"
+                  },
                   "required_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
                   },
@@ -5624,6 +5636,9 @@
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
                   },
+                  "require_custody_chain": {
+                    "type": "boolean"
+                  },
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
@@ -6079,6 +6094,9 @@
                   },
                   "release": {
                     "type": "object"
+                  },
+                  "require_custody_chain": {
+                    "type": "boolean"
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
@@ -7748,6 +7766,9 @@
         },
         "handover_next_policy": {
           "$ref": "common.schema.json#/$defs/ScriptPolicy"
+        },
+        "tea_verified_at": {
+          "$ref": "common.schema.json#/$defs/Hex64"
         }
       }
     },

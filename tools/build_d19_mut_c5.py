@@ -2546,8 +2546,8 @@ def add_cases(add: Callable[..., None]) -> None:
             },
         },
         "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "C5 L9856/9857/10017: Genesis-mode illegal_reversion (no cp_a) on handover successor with predecessor_log_id refuses CHAIN_FRAME_INVALID.",
+        "WIRE_MEMBER",
+        "C5 / D26-FIX-08 (H-S4-12): Genesis-mode illegal_reversion (no cp_a) on handover successor with predecessor_log_id refuses WIRE_MEMBER at Step 8 schema check.",
     )
     # (b) spb["root"] != cp_b["denials_root"] -> kills L9857 & L9858!
     add(

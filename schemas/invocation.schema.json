@@ -962,7 +962,11 @@
                 "next_log_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
                 "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
                 "handover_next_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
-                "handover_next_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
+                "handover_next_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+                "tea_verified_at": {
+                  "$ref": "common.schema.json#/$defs/Hex64",
+                  "description": "Optional checkpoint_state_id of the TrustedEpochAnchor that this persisted log-head has been cryptographically verified to descend from via UTXO spine and RFC 9162 inclusion/consistency (SPEC-05 §6, D26-FIX-05)."
+                }
               },
               "dependentRequired": {
                 "next_log_outpoint": ["next_log_policy"],

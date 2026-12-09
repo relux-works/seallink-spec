@@ -825,9 +825,9 @@ def add_draft24_conformance_cases(add_raw: Callable[..., None]) -> None:
     add(
         "d24-fix07-post-break-log-0x0b-freezes-refuse",
         ["SL-CONT-011"], "log_checkpoint",
-        {"chain": post_log["chain"], "checkpoint": post_log["checkpoint"], "checkpoint_txid": post_log["checkpoint_txid"], "genesis_seal": post_log["genesis_seal"]},
+        {"chain": post_log["chain"], "checkpoint": post_log["checkpoint"], "checkpoint_txid": post_log["checkpoint_txid"], "genesis_seal": post_log["genesis_seal"], "require_custody_chain": False},
         "REFUSE", "CRED_ISSUER_CLOSED",
-        "D24-FIX-07 (F-05): Post-custody-break log (log_root_height=749210 >= h_seg=749200) MUST be frozen by post-break 0x0b(log_seal) -> CRED_ISSUER_CLOSED.",
+        "D24-FIX-07 / D26-FIX-05 (D26-FORK-8(2)): Opt-in require_custody_chain=false post-custody-break log (log_root_height=749210 >= h_seg=749200) MUST be frozen by post-break 0x0b(log_seal) -> CRED_ISSUER_CLOSED.",
     )
 
     ch_f11 = copy.deepcopy(pre_log["chain"])

@@ -306,8 +306,8 @@ def _add_section1_logs_and_fork1(add: Callable[..., None]) -> None:
         "d25-fix04-fork1-pre-tea-0x0b-uses-tea-root-height-admit",
         ["SL-CONT-011", "SL-CONT-012"], "credential",
         {"chain": copy.deepcopy(pt_brk["chain"]), "credential": pt_brk["cred"], "log_ctx": copy.deepcopy(pt_brk["log_ctx"]), "trusted_epoch_anchor": copy.deepcopy(pt_brk["tea_l2"])},
-        "ADMIT", None,
-        "D25-FIX-04 (FORK #1): Pre-TEA epoch L1 (h_cp1=749210 >= h_seg=749200) whose root TEA.log_root_height=749000 < h_seg survives post-break 0x0b(log_seal) -> ADMIT.",
+        "REFUSE", "NAME_WRITER_UNVERIFIED",
+        "D26-FIX-05 (D26-FORK-8(2) / H-XM-06): Post-custody-break checkpoint/credential on pre-h_seg TEA lineage (TEA.log_root_height=749000 < h_seg=749200 <= h_cp) MUST unconditionally refuse NAME_WRITER_UNVERIFIED.",
     )
 
     # D25-FIX-05 (C-02): TEA with mismatched log_root_height vs persisted log-head / L0 -> CHAIN_FRAME_INVALID!
@@ -640,15 +640,15 @@ def _add_section1_logs_and_fork1(add: Callable[..., None]) -> None:
         "d25-d04-pre-theft-hcp-ge-hc-cold-admit",
         ["SL-CONT-011"], "log_checkpoint",
         {"chain": copy.deepcopy(d04_pre["chain"]), "checkpoint": d04_pre["cp2"], "checkpoint_txid": d04_pre["cp2_tx"], "genesis_seal": d04_pre["genesis_seal"]},
-        "ADMIT", None,
-        "D25-FIX-16 (D-04): Non-vacuous pre-theft log (log_root_height=749000 < h_seg=749200) with h_cp2=749260 >= h_c=749250 survives post-break 0x0b on cold walk -> ADMIT.",
+        "REFUSE", "NAME_WRITER_UNVERIFIED",
+        "D26-FIX-05 (D26-FORK-8(2) / H-XM-06): Post-custody-break checkpoint hijacking pre-h_seg log (log_root_height=749000 < h_seg=749200 <= h_cp2=749260) on cold walk MUST unconditionally refuse NAME_WRITER_UNVERIFIED.",
     )
     add(
         "d25-d04-pre-theft-hcp-ge-hc-tea-admit",
         ["SL-CONT-011"], "log_checkpoint",
         {"chain": copy.deepcopy(d04_pre["chain"]), "checkpoint": d04_pre["cp2"], "checkpoint_txid": d04_pre["cp2_tx"], "trusted_epoch_anchor": d04_pre["tea"]},
-        "ADMIT", None,
-        "D25-FIX-16 (D-04): Non-vacuous pre-theft log with h_cp2=749260 >= h_c=749250 survives post-break 0x0b via TEA.log_root_height -> ADMIT.",
+        "REFUSE", "NAME_WRITER_UNVERIFIED",
+        "D26-FIX-05 (D26-FORK-8(2) / H-XM-06): Post-custody-break checkpoint hijacking pre-h_seg log via TEA MUST unconditionally refuse NAME_WRITER_UNVERIFIED.",
     )
     add(
         "d25-d04-pre-theft-hcp-ge-hc-warm-admit",
@@ -657,8 +657,8 @@ def _add_section1_logs_and_fork1(add: Callable[..., None]) -> None:
             "chain": copy.deepcopy(d04_pre["chain"]), "checkpoint": d04_pre["cp2"], "checkpoint_txid": d04_pre["cp2_tx"],
             "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"kind": "log-head", "body": d04_pre["lh_cp1"]}], "journal_id": _h32("d25-d04-warm-j")},
         },
-        "ADMIT", None,
-        "D25-FIX-16 (D-04): Non-vacuous pre-theft log with h_cp2=749260 >= h_c=749250 survives post-break 0x0b via warm persisted log-head.log_root_height -> ADMIT.",
+        "REFUSE", "NAME_WRITER_UNVERIFIED",
+        "D26-FIX-05 (D26-FORK-8(2) / H-XM-06): Post-custody-break checkpoint hijacking pre-h_seg log via warm journal MUST unconditionally refuse NAME_WRITER_UNVERIFIED.",
     )
     # Divergent window [h_seg1=749200, h_seg2=749220): log rooted at 749210 with h_cp2=749260 >= h_c=749250 on segment 3 -> ADMIT (per-segment latest h_seg=749220)!
     d04_mid_base = bd24._mk_pre_theft_log_fixture("d25-d04-mid", log_root_height=749210, h_seg=749200, h_c=749250, h_cp=749210)
@@ -678,17 +678,17 @@ def _add_section1_logs_and_fork1(add: Callable[..., None]) -> None:
         "d25-d04-between-hseg1-hseg2-per-segment-latest-admit",
         ["SL-CONT-011"], "log_checkpoint",
         {"chain": d04_mid["chain"], "checkpoint": d04_mid["cp2"], "checkpoint_txid": d04_mid["cp2_tx"], "genesis_seal": d04_mid["genesis_seal"]},
-        "ADMIT", None,
-        "D25-FIX-16 (D-04 / M16): Log rooted at 749210 in [h_seg1=749200, h_seg2=749220) with h_cp2=749260 >= h_c=749250 on segment 3 is shielded by per-segment latest h_seg=749220 -> ADMIT.",
+        "REFUSE", "NAME_WRITER_UNVERIFIED",
+        "D26-FIX-05 (D26-FORK-8(2) / H-XM-06): Log rooted at 749210 < h_seg2=749220 <= h_cp2=749260 MUST unconditionally refuse NAME_WRITER_UNVERIFIED.",
     )
-    # W-05c: Post-break log on TEA path (TEA.log_root_height=749210 >= h_seg=749200) freezes -> CRED_ISSUER_CLOSED!
+    # W-05c: Opt-in require_custody_chain=false post-break log on TEA path (TEA.log_root_height=749210 >= h_seg=749200) freezes -> CRED_ISSUER_CLOSED!
     w05c_post = bd24._mk_pre_theft_log_fixture("d25-w05c-post", log_root_height=749210, h_seg=749200, h_c=749210, h_cp=749210)
     add(
         "d25-w05c-tea-post-break-log-0x0b-freezes-refuse",
         ["SL-CONT-011"], "log_checkpoint",
-        {"chain": w05c_post["chain"], "checkpoint": w05c_post["checkpoint"], "checkpoint_txid": w05c_post["checkpoint_txid"], "trusted_epoch_anchor": w05c_post["tea"]},
+        {"chain": w05c_post["chain"], "checkpoint": w05c_post["checkpoint"], "checkpoint_txid": w05c_post["checkpoint_txid"], "require_custody_chain": False, "trusted_epoch_anchor": w05c_post["tea"]},
         "REFUSE", "CRED_ISSUER_CLOSED",
-        "D25-FIX-16 (W-05c): Post-custody-break log (TEA.log_root_height=749210 >= h_seg=749200) MUST freeze with CRED_ISSUER_CLOSED on the TEA path.",
+        "D25-FIX-16 / D26-FIX-05 (W-05c / D26-FORK-8(2)): Opt-in require_custody_chain=false post-custody-break log (TEA.log_root_height=749210 >= h_seg=749200) MUST freeze with CRED_ISSUER_CLOSED on the TEA path.",
     )
 
 

@@ -325,6 +325,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             heartbeat_max_blocks=inp.get("heartbeat_max_blocks"),
             expected_log_id=inp.get("expected_log_id"),
             trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
+            require_custody_chain=inp.get("require_custody_chain", True),
         )
         zm = _check_zero_mut(journal, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -680,6 +681,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             contract_obj=inp.get("contract_obj"),
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            require_custody_chain=inp.get("require_custody_chain", True),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -704,6 +706,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             is_head=inp.get("is_head", True),
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            require_custody_chain=inp.get("require_custody_chain", True),
             expected_log_id=inp.get("expected_log_id"),
             trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
             head_inclusion_proof=inp.get("head_inclusion_proof"),
@@ -791,6 +794,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            require_custody_chain=inp.get("require_custody_chain", True),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:

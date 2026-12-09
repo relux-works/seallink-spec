@@ -3162,7 +3162,9 @@ def build_merkle_tree(item_digests: list[str]) -> tuple[str, dict[str, dict[str,
     return root_hex, proofs
 
 
-def verify_merkle_proof(proof: dict[str, Any], *, max_steps: int = 16) -> bool:
+def verify_merkle_proof(
+    proof: dict[str, Any], *, max_steps: int = 16, batch_count: int | None = None
+) -> bool:
     if not isinstance(proof, dict):
         return False
     steps = proof.get("steps")
@@ -3176,6 +3178,27 @@ def verify_merkle_proof(proof: dict[str, Any], *, max_steps: int = 16) -> bool:
         or not HEX64_RE.match(root)
     ):
         return False
+    if batch_count is not None:
+        if isinstance(batch_count, bool) or not isinstance(batch_count, int) or batch_count < 1 or batch_count > 65536:
+            return False
+        if len(steps) > (batch_count - 1).bit_length():
+            return False
+        lo = 0
+        size = batch_count
+        for step in reversed(steps):
+            if size <= 1 or not isinstance(step, dict):
+                return False
+            left_size = 1 << ((size - 1).bit_length() - 1)
+            side = step.get("side")
+            if side == "R":
+                size = left_size
+            elif side == "L":
+                lo += left_size
+                size = size - left_size
+            else:
+                return False
+        if size != 1 or not (0 <= lo < batch_count):
+            return False
     try:
         cur = merkle_leaf(leaf)
         for step in steps:

@@ -394,7 +394,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
             "checkpoint_txid": eco18["cp3_tx"],
             "checkpoints_peaks": [eco18["cp3_env"]["payload"]["checkpoints_root"]],
             "checkpoints_root": eco18["cp3_env"]["payload"]["checkpoints_root"],
-            "confirmed_height": 749995,
+            "confirmed_height": int(ch_ho65["txs"][eco18["cp3_tx"]]["confirmed_height"]),
             "cumulative_entries_count": eco18["cp3_env"]["payload"]["cumulative_entries_count"],
             "denials_root": l_prev_dr,
             "handover_next_outpoint": {"txid": eco18["cp3_tx"], "vout": 1},
@@ -453,6 +453,13 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
             })
         l_prev_tx, l_prev_lid = h_tx, h_lid
     rm.sync_chain_tip(ch_ho65, height=750100)
+    rm.normalize_chain_fixture(ch_ho65)
+    # D26-FIX-07 (H-S4-10): Keep persisted log-head (block_hash, confirmed_height) synchronized with active chain.blocks after normalize_chain_fixture!
+    for _ent65 in ho65_entries:
+        _b65 = _ent65["body"]
+        _tx65 = ch_ho65["txs"][_b65["checkpoint_txid"]]
+        _b65["block_hash"] = _tx65["block_hash"]
+        _b65["confirmed_height"] = int(_tx65["confirmed_height"])
     add("d18-dec3-65th-stateful-handover-o1-admit", ["SL-CONT-012"], "log_checkpoint", {"chain": ch_ho65, "checkpoint": ho65_cp_env, "checkpoint_txid": ho65_cp_tx, "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": ho65_entries, "journal_id": _h32("d18-ho65-j")}}, "ADMIT", None, "draft.18 (D18-DEC-3): 65th stateful handover executes in O(1) via persisted terminal log-head without tripping the 64-hop cold stateless cap.")
 
     # Cross-handover equivocation on predecessor (is_head=False) -> LOG_COMPROMISED (D18-B08)

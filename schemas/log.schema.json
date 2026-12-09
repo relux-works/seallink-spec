@@ -501,7 +501,17 @@
               "items": { "$ref": "#/$defs/PredecessorTerminalCheckpoint" }
             }
           },
-          "not": { "required": ["rec_b", "rec_b_raw_hex"] }
+          "not": { "required": ["rec_b", "rec_b_raw_hex"] },
+          "allOf": [
+            {
+              "if": { "required": ["smt_proof"], "properties": { "smt_proof": { "properties": { "state": { "const": "absent" } } } } },
+              "then": { "not": { "anyOf": [{ "required": ["rec_b"] }, { "required": ["rec_b_raw_hex"] }, { "required": ["rec_b_inclusion"] }] } }
+            },
+            {
+              "if": { "required": ["smt_proof"], "properties": { "smt_proof": { "properties": { "state": { "const": "included" } } } } },
+              "then": { "anyOf": [{ "required": ["rec_b"] }, { "required": ["rec_b_raw_hex"] }] }
+            }
+          ]
         },
         {
           "type": "object",
@@ -554,12 +564,28 @@
             {
               "if": { "not": { "required": ["cp_a"] } },
               "then": {
+                "not": { "required": ["predecessor_log_id"] },
                 "anyOf": [{ "required": ["rec_b"] }, { "required": ["rec_b_raw_hex"] }],
                 "properties": {
                   "smt_proof_b": { "properties": { "state": { "const": "included" } } },
-                  "cp_b": { "properties": { "payload": { "properties": { "seq": { "const": 1 } } } } }
+                  "cp_b": {
+                    "properties": {
+                      "payload": {
+                        "not": { "required": ["predecessor_log_id"] },
+                        "properties": { "seq": { "const": 1 } }
+                      }
+                    }
+                  }
                 }
               }
+            },
+            {
+              "if": { "required": ["smt_proof_b"], "properties": { "smt_proof_b": { "properties": { "state": { "const": "absent" } } } } },
+              "then": { "not": { "anyOf": [{ "required": ["rec_b"] }, { "required": ["rec_b_raw_hex"] }, { "required": ["rec_b_inclusion"] }] } }
+            },
+            {
+              "if": { "required": ["smt_proof_b"], "properties": { "smt_proof_b": { "properties": { "state": { "const": "included" } } } } },
+              "then": { "anyOf": [{ "required": ["rec_b"] }, { "required": ["rec_b_raw_hex"] }] }
             },
             {
               "if": {

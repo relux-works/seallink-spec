@@ -982,9 +982,9 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     add(
         "d23-fix07b-post-theft-0x0b-cred-after-hseg-active-refuse",
         ["SL-LDGR-007", "SL-CONT-009"], "credential",
-        {"anchor_txid": cr_post_hs_atx, "chain": ch_hs, "credential": cr_post_hs},
+        {"anchor_txid": cr_post_hs_atx, "chain": ch_hs, "credential": cr_post_hs, "require_custody_chain": False},
         "REFUSE", "CRED_ISSUER_CLOSED",
-        "D23-FIX-07b (FORK #4 Option A / SPEC-05 §4.1): Post-custody-break 0x0b(cred) with h_c >= h_seg remains active for post-break credentials -> CRED_ISSUER_CLOSED.",
+        "D23-FIX-07b / D26-FIX-05 (FORK #4 Option A / D26-FORK-8(2)): Opt-in require_custody_chain=false post-custody-break 0x0b(cred) with h_c >= h_seg remains active for post-break credentials -> CRED_ISSUER_CLOSED.",
     )
     # Post-break 0x0b(log_seal) targeting a log whose L0 seq==1 confirmed BEFORE h_seg cannot freeze even post-h_seg checkpoints (h_cp2 >= h_c) -> ADMIT!
     eco_ls_hs = bd11._build_log_ecosystem("d23-hs-log", role="notary", with_4_checkpoints=True)
@@ -1012,8 +1012,8 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         "d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit",
         ["SL-LDGR-007", "SL-CONT-009", "SL-CONT-012"], "log_checkpoint",
         {"chain": ch_ls_hs, "checkpoint": cp2_ls_hs_env, "checkpoint_txid": eco_ls_hs["cp2_tx"], "genesis_seal": eco_ls_hs["gen_seal"]},
-        "ADMIT", None,
-        "D23-FIX-07b / D24-FIX-07 (FORK #4 Option A / SPEC-05 §6): Post-custody-break 0x0b(log_seal, h_c >= h_seg) MUST NOT freeze a log whose L0 seq==1 confirmed before h_seg (even for cp2 at h_cp2 >= h_c).",
+        "REFUSE", "NAME_WRITER_UNVERIFIED",
+        "D26-FIX-05 (D26-FORK-8(2) / H-XM-06): Post-custody-break checkpoint hijacking a pre-h_seg log (log_root_height < h_seg <= h_cp2) MUST unconditionally refuse NAME_WRITER_UNVERIFIED.",
     )
 
     # (7c) D23-FIX-07c + D23-A11 (R22-4 F-05): Bearer token reuse ban (closed, superseded, active cross-session) + idempotent extend!
@@ -1885,9 +1885,9 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     add(
         "d23-fix07b-post-theft-0x0b-log-seal-exact-hseg-root-freezes-refuse",
         ["SL-LDGR-007", "SL-CONT-009", "SL-CONT-012"], "log_checkpoint",
-        {"chain": ch_ls_eq, "checkpoint": cp1_ls_eq_env, "checkpoint_txid": eco_ls_hs["cp1_tx"], "genesis_seal": eco_ls_hs["gen_seal"]},
+        {"chain": ch_ls_eq, "checkpoint": cp1_ls_eq_env, "checkpoint_txid": eco_ls_hs["cp1_tx"], "genesis_seal": eco_ls_hs["gen_seal"], "require_custody_chain": False},
         "REFUSE", "CRED_ISSUER_CLOSED",
-        "D23-FIX-07b / D24-FIX-07 (FORK #4 Option A / SPEC-05 §6): Post-custody-break 0x0b(log_seal) freezes a log whose L0 seq==1 height (log_root_height) equals h_seg (exact == boundary).",
+        "D23-FIX-07b / D24-FIX-07 / D26-FIX-05 (D26-FORK-8(2)): Opt-in require_custody_chain=false post-custody-break 0x0b(log_seal) freezes a log whose L0 seq==1 height (log_root_height) equals h_seg (exact == boundary).",
     )
     j_ls_cl_lt = sv.FencedJournal(_h32("d23-lscl-lt"), chain_scope=("main", GENESIS_MAIN))
     j_ls_cl_lt.record_closure({"cutoff_height": h_ls_cp1, "log_id": eco_ls_hs["log_id"], "min_log_root_height": h_ls_cp1 + 1, "name": eco_ls_hs["iss_name"], "registration": eco_ls_hs["iss_reg"], "subject_kind": "log_seal"}, "CRED_ISSUER_CLOSED", observed_at=now0, observed_height=h_ls_cp1 + 2)
