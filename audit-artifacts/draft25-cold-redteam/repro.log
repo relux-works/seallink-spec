@@ -1,0 +1,69 @@
+======================================================================
+SealLink v1.0.0-draft.25 Cold-Start Red-Team Audit — PoC Suite Run
+======================================================================
+UTC Timestamp : 2026-12-09T11:23:04Z
+Target Tag    : v1.0.0-draft.25 (tag object c18fb6a2e79845b2a6e60fe7b95ec7bc87451548)
+Base Commit   : 93eb5971579f5acc0088fda1f06384f96fe53363
+Base Tree     : a974ab2ebef14acd141e7d84697e9a1edb97a81c
+Audit HEAD    : 98da67ef07bd206191d860b105e911cead252441
+Python        : Python 3.14.4
+jsonschema    : 4.19.2
+Strict Schema : enforce_schemas=True, require_jsonschema=True (Draft 2020-12)
+======================================================================
+
+[RUN  1/17] poc_f01_origin_0x0c_cap_and_hijack.py
+PASS F-01: Confirmed BOTH exploits (A: retroactive 0x10 erasure hijacked id/b1 -> id/b2; B: over-cap B_2 bricked B_1 with ORIGIN_STATUS_INCOMPLETE) + negative controls.
+
+[RUN  2/17] poc_f02_0x13_p2pkh_b2_brick.py
+PASS F-02: Confirmed real end-to-end ColdNamecoinObserver + Tier1Verifier permanent B_1 bricking via P2PKH b2_reg 0x13 (ORIGIN_STATUS_INCOMPLETE) + SegWit negative control.
+
+[RUN  3/17] poc_f03_contract_disjointness_and_party_bypass.py
+PASS F-03: Confirmed ALL 4 contract disjointness/uniqueness bypasses (branch owner_policy, fail-open resolve_name, historical/emancipated ward guardian, duplicate party identity) + negative controls.
+
+[RUN  4/17] poc_f04_bearer_halt_journal_flood.py
+PASS F-04: Confirmed unbounded bearer-session agent/session op='halt' journal flooding (starts.max='0': 25/25 ADMITs, journal.pos 1 -> 26) + admit_and_reserve negative control.
+
+[RUN  5/17] poc_f05_history_truncation_and_0x0b_erasure.py
+PASS F-05: Confirmed ALL 3 historical custody/0x0b exploits (A: omitted first_error_height bypass; B: 0x0b(log_seal) freeze erased past cap; C: missing prev_input ignored past cap) + negative controls.
+
+[RUN  6/17] poc_f06_preauth_journal_mutations.py
+PASS F-06: Confirmed 3 unauthenticated/pre-refusal FencedJournal write bypasses: (a) admit_and_reserve forged depth-2 leaf -> SEAL_SPENT closure, (b) verify_migration(activate) rogue ended source -> SUBJECT_ENDED closure, (c) verify_credential forged credential + public 0x14 checkpoint -> log-head commit + 3 zero-write negative controls.
+
+[RUN  7/17] poc_f07_r85_exponential_dos.py
+PASS F-07: Confirmed exponential backtracking CPU DoS in check_whole_parent_budget_r85 (schema-valid 4854B grant; n=11:0.63ms, n=13:2.23ms, n=15:8.14ms [x3.66], n=17:31.04ms [x3.81]; extrapolated n=63 > 10^12x slower) + fast n=63 satisfiable negative control (0.20ms).
+
+[RUN  8/17] poc_f08_transport_ssrf_and_dispatch.py
+PASS F-08: Confirmed all 4 transport endpoint SSRF/case-dispatch/traversal bypasses on both seallink-card/1 and seallink-statement/1(transport-binding) + 8 negative controls.
+
+[RUN  9/17] poc_f09_witness_w_parent_causality.py
+PASS F-09: Confirmed _tx_satisfies_witness_w() & evaluate_seal() accept confirmed Witness-W seal txs spending in_mempool, future-height (h=120 > h=105), and orphan-block parents + non-Witness-W negative control.
+
+[RUN  10/17] poc_f10_chainview_fork_and_provisional_clock.py
+PASS F-10: Confirmed check_chain_observation accepts conflicting fork blocks={H_A:100, H_B:100} & far-future block_times AND _check_provisional_auth_clock skips rebracket_tip header_time & bracket checks + negative controls.
+
+[RUN  11/17] poc_f11_tier2_spv_at_height_bricking.py
+PASS F-11: Confirmed all 3 Tier-2 SPV historical at_height=1 bricking exploits (post-at_height P2PKH theft -> TICKET_PROOF_INVALID, post-at_height non-JCS value -> TICKET_PROOF_INVALID, post-at_height cap overflow -> NAME_HISTORY_UNAVAILABLE) + clean ADMIT negative control.
+
+[RUN  12/17] poc_f12_statement_fido2_device_bypass.py
+PASS F-12: Confirmed verify_statement() skips ALL device_proof/manifest/seal/ceiling/is_foreign_service checks when expected_policy is FIDO2 while stamping signer_class='device' + 2 negative controls.
+
+[RUN  13/17] poc_f13_log_fraud_mode4b_deadzone.py
+PASS F-13: Confirmed structured Mode 4b verify_log_fraud() dead zone refuses valid root L_0 seq 1 -> seq 1 reset across blocks (CHAIN_FRAME_INVALID, 0 closures), while identical cp_next via cp_next_raw_hex convicts cleanly (ADMIT, LOG_COMPROMISED).
+
+[RUN  14/17] poc_f14_single_use_seal_vout_overflow.py
+PASS F-14: Confirmed single_use revocation.seal.vout=4294967295 passes strict Draft 2020-12 schema & _verify_object_wire() (linkage_vout=4294967296 overflows uint32 -> 0) + revocable WIRE_MEMBER negative control.
+
+[RUN  15/17] poc_f15_0x0c_unspent_auton_and_ward_clobber.py
+PASS F-15: Confirmed autonomous 0x0c false ORIGIN_STATUS_INCOMPLETE bricking on unspent self-funded B_2 AND ward 0x0c clobber of effective_binding.owner_policy with unknown_unspent_spk + 2 negative controls.
+
+[RUN  16/17] poc_f16_to_f20_medium_class1.py
+PASS F-16..F-20: Confirmed all 5 MEDIUM Class I findings (F-16 0x14/TicketLogContext superfluous inputs, F-17 stale O1 baseline on transfer, F-18 nostr.relays/range(2**53)/nested BranchKeySpec dormant hash, F-19 opener_auth_seal/orphan extend/JOURNAL_LOST/mail/read size_bytes, F-20 verify_rc1_gate mode 160000 gitlink bypass) + negative controls.
+
+[RUN  17/17] poc_c2_01_to_c2_04_class2_divergences.py
+PASS C2-01..C2-04: Confirmed all 4 Class II Spec-Only / Clean-Room Divergences (C2-01 SPEC-05 §6:198 vs :186 L_0 seq=1 reorg contradiction, C2-02 verify_session_open Risk Class 1 vs 2 mismatch, C2-03 F-16 missing pre-trigger unsupported_script check, C2-04 bits_to_target 256-bit overflow & allow_localhost_fido2/expected_hosts/pre_effect_recheck) + negative controls.
+
+======================================================================
+SUMMARY: 17/17 standalone PoC scripts PASSED (exit 0).
+  - Class I  : 20 confirmed findings (4 BLOCKER, 11 HIGH, 5 MEDIUM)
+  - Class II :  4 confirmed Spec/Clean-Room divergences (1 HIGH, 3 MEDIUM)
+======================================================================
