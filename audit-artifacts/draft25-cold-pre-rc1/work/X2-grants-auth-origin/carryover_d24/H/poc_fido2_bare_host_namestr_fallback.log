@@ -1,0 +1,7 @@
+DIVERGE  attack: bare host != rp -> apex fallback      service_id='login.example.com' origin='https://example.org' rp=expected_rp_id='example.org': reference=('REFUSE', 'AUTH_CHALLENGE_INVALID') text-literal=('ADMIT', None) NameStr=True
+same     attack: bare host:port != rp                  service_id='login.example.com:8443' origin='https://example.org' rp=expected_rp_id='example.org': reference=('REFUSE', 'AUTH_CHALLENGE_INVALID') text-literal=('REFUSE', 'AUTH_CHALLENGE_INVALID') NameStr=False
+same     control: real NameStr service_id              service_id='id/sso-host' origin='https://example.org' rp=expected_rp_id='example.org': reference=('ADMIT', None) text-literal=('ADMIT', None) NameStr=True
+same     control: URI service_id (not a NameStr)       service_id='https://login.example.com' origin='https://example.org' rp=expected_rp_id='example.org': reference=('REFUSE', 'AUTH_CHALLENGE_INVALID') text-literal=('REFUSE', 'AUTH_CHALLENGE_INVALID') NameStr=False
+same     control: honest bare subdomain                service_id='sso.example.org' origin='https://sso.example.org' rp=expected_rp_id='example.org': reference=('ADMIT', None) text-literal=('ADMIT', None) NameStr=True
+text anchors present: SPEC-03:178 branch order=False; bare host form allowed=True
+RESULT: NOT-CONFIRMED -- no divergence between text-literal derivation and reference

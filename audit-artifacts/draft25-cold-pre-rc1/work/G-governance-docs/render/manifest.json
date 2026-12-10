@@ -1,0 +1,179 @@
+{
+ "checkout_head": "93eb5971579f5acc0088fda1f06384f96fe53363",
+ "files": {
+  "gfm__CONFORMANCE.md.html": {
+   "bytes": 55947,
+   "fetched": "2026-12-09T10:12:39Z",
+   "sha256": "fa13de4b7221c81ddf9013df74f2e52d54a13e9fdd7501253fb80bc2775242ea",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:CONFORMANCE.md"
+  },
+  "gfm__OPEN-QUESTIONS.md.html": {
+   "bytes": 18653,
+   "fetched": "2026-12-09T10:12:40Z",
+   "sha256": "2ed02b90274d4261ab2972709e17d3acc7aa23b26330e7f0475d4d2626620199",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:OPEN-QUESTIONS.md"
+  },
+  "gfm__profiles__PROFILE-agent-v1.md.html": {
+   "bytes": 32872,
+   "fetched": "2026-12-09T10:12:54Z",
+   "sha256": "3b7f9f3e13fa949b3e4202e14c3104469c6e010080c246b8e64a354a9f060711",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:profiles/PROFILE-agent-v1.md"
+  },
+  "gfm__profiles__PROFILE-artifact-v1.md.html": {
+   "bytes": 104154,
+   "fetched": "2026-12-09T10:12:56Z",
+   "sha256": "9f5e7c32a844d65e4c3ee4ff535a42ff9821b8ed189e42e5d87e30fcd38e3ada",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:profiles/PROFILE-artifact-v1.md"
+  },
+  "gfm__profiles__PROFILE-mail-v1.md.html": {
+   "bytes": 27880,
+   "fetched": "2026-12-09T10:12:57Z",
+   "sha256": "b430eec8ec30a85bf1902859ef3ff18a70489bd94bcda459953542b6b99d4a42",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:profiles/PROFILE-mail-v1.md"
+  },
+  "gfm__spec__SPEC-00-architecture.md.html": {
+   "bytes": 47547,
+   "fetched": "2026-12-09T10:12:41Z",
+   "sha256": "1317f585dde511bc1a0e0461b179a5c859587b11983cb2425e32fdf9ab3acc10",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-00-architecture.md"
+  },
+  "gfm__spec__SPEC-01-wire-and-crypto.md.html": {
+   "bytes": 132586,
+   "fetched": "2026-12-09T10:12:43Z",
+   "sha256": "98cae58e95f593ac5d60204fe8dc19ad41573b4c1ca583c9dbd8fc58c9737c91",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-01-wire-and-crypto.md"
+  },
+  "gfm__spec__SPEC-02-ledger-and-names.md.html": {
+   "bytes": 144019,
+   "fetched": "2026-12-09T10:12:45Z",
+   "sha256": "dd940074ae6a963678d2f4371514859513aefe6f2177efca0d5ef96379d02bc8",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-02-ledger-and-names.md"
+  },
+  "gfm__spec__SPEC-03-identity-and-custody.md.html": {
+   "bytes": 124083,
+   "fetched": "2026-12-09T10:12:46Z",
+   "sha256": "3745f10a45602189562f2130a8b44a17bf5f96c829b98dadc5fd9133191910ec",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-03-identity-and-custody.md"
+  },
+  "gfm__spec__SPEC-04-origin-and-guardianship.md.html": {
+   "bytes": 188807,
+   "fetched": "2026-12-09T10:12:48Z",
+   "sha256": "c55d2abe1c6cb2bd4051b9b192e9f2cae0f0953026462db88674ae80532433e0",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-04-origin-and-guardianship.md"
+  },
+  "gfm__spec__SPEC-05-contracts-and-credentials.md.html": {
+   "bytes": 211564,
+   "fetched": "2026-12-09T10:12:50Z",
+   "sha256": "9d28012df76f8c24c46ed3884d51be90f60511a1971244ce99662326d4ace87c",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-05-contracts-and-credentials.md"
+  },
+  "gfm__spec__SPEC-06-grants-and-delegation.md.html": {
+   "bytes": 145964,
+   "fetched": "2026-12-09T10:12:52Z",
+   "sha256": "1d47b2125f40759c76b62b7c0683147db451afc477ecaa20542fbf20cb21bacd",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-06-grants-and-delegation.md"
+  },
+  "gfm__spec__SPEC-07-services-and-portability.md.html": {
+   "bytes": 56680,
+   "fetched": "2026-12-09T10:12:53Z",
+   "sha256": "3bc253514cfed01f6c7c6cff55473f17366f83ee70098b6fea61c134957fd50d",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-07-services-and-portability.md"
+  },
+  "gfm__vectors__RUNNERS.md.html": {
+   "bytes": 227642,
+   "fetched": "2026-12-09T10:12:59Z",
+   "sha256": "886519210257cb456af32515968af4390c41fa0172e9d1ad21398264799e4ffe",
+   "source": "gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:vectors/RUNNERS.md"
+  },
+  "site__CONFORMANCE.md.html": {
+   "bytes": 45729,
+   "fetched": "2026-12-09T10:12:39Z",
+   "sha256": "40551c36b9633502464ca421187d5deaedb71dc12599e1a663da96d7f5e13a61",
+   "source": "https://seallink.org/docs/CONFORMANCE"
+  },
+  "site__OPEN-QUESTIONS.md.html": {
+   "bytes": 16587,
+   "fetched": "2026-12-09T10:12:40Z",
+   "sha256": "4940b18231a9cd5dc34f1caedf9960c4785475a7540b625e0588f05f6413f91e",
+   "source": "https://seallink.org/docs/OPEN-QUESTIONS"
+  },
+  "site__bundle-draft.25.html": {
+   "bytes": 2367520,
+   "fetched": "2026-12-09T10:13:00Z",
+   "sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557",
+   "source": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25"
+  },
+  "site__bundle-draft.25.md": {
+   "bytes": 1736007,
+   "fetched": "2026-12-09T10:13:00Z",
+   "sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16",
+   "source": "https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md"
+  },
+  "site__profiles__PROFILE-agent-v1.md.html": {
+   "bytes": 27060,
+   "fetched": "2026-12-09T10:12:55Z",
+   "sha256": "1d1b6ce31c8a86df46193697d631b5a76b8eb122ee3e8659c1103e168169f63b",
+   "source": "https://seallink.org/profiles/PROFILE-agent-v1"
+  },
+  "site__profiles__PROFILE-artifact-v1.md.html": {
+   "bytes": 80607,
+   "fetched": "2026-12-09T10:12:56Z",
+   "sha256": "493665850983cb62c94290565ca425d337219eaba9de76cdae0be86222cc04eb",
+   "source": "https://seallink.org/profiles/PROFILE-artifact-v1"
+  },
+  "site__profiles__PROFILE-mail-v1.md.html": {
+   "bytes": 23765,
+   "fetched": "2026-12-09T10:12:58Z",
+   "sha256": "00ab36fcfed4f6e384a281721c2a613c27a8dc0b53a10bf757de23791d199b85",
+   "source": "https://seallink.org/profiles/PROFILE-mail-v1"
+  },
+  "site__spec__SPEC-00-architecture.md.html": {
+   "bytes": 42569,
+   "fetched": "2026-12-09T10:12:41Z",
+   "sha256": "07a7e4fb01b00aa0a4517ac5c36a8371a34b5368a6cb33d2951d3ffe152bbc6b",
+   "source": "https://seallink.org/spec/SPEC-00-architecture"
+  },
+  "site__spec__SPEC-01-wire-and-crypto.md.html": {
+   "bytes": 101023,
+   "fetched": "2026-12-09T10:12:43Z",
+   "sha256": "023d013ca112105fa6675f2fa2cf62425dede9fa4a5fa8cea9644fcb61e0332f",
+   "source": "https://seallink.org/spec/SPEC-01-wire-and-crypto"
+  },
+  "site__spec__SPEC-02-ledger-and-names.md.html": {
+   "bytes": 115093,
+   "fetched": "2026-12-09T10:12:45Z",
+   "sha256": "76f0e1f21a1b17b5eecf9f2e86010c11c2625e7ba6a5688a7b2a6a696b27c64f",
+   "source": "https://seallink.org/spec/SPEC-02-ledger-and-names"
+  },
+  "site__spec__SPEC-03-identity-and-custody.md.html": {
+   "bytes": 96606,
+   "fetched": "2026-12-09T10:12:47Z",
+   "sha256": "e32905ec22f5355b36a2a2a5b853e243072792c441525b428f32a7f4c402a8d0",
+   "source": "https://seallink.org/spec/SPEC-03-identity-and-custody"
+  },
+  "site__spec__SPEC-04-origin-and-guardianship.md.html": {
+   "bytes": 146613,
+   "fetched": "2026-12-09T10:12:48Z",
+   "sha256": "3b7c0882e82eb97421cf394b3a8ecd50c3f09666b6a3fa4b8c73b7cdd8b17053",
+   "source": "https://seallink.org/spec/SPEC-04-origin-and-guardianship"
+  },
+  "site__spec__SPEC-05-contracts-and-credentials.md.html": {
+   "bytes": 163274,
+   "fetched": "2026-12-09T10:12:50Z",
+   "sha256": "3d3d4693930c1415bd045deeb23038f9e52ea91ac80282bc0e4f7a840e65c495",
+   "source": "https://seallink.org/spec/SPEC-05-contracts-and-credentials"
+  },
+  "site__spec__SPEC-06-grants-and-delegation.md.html": {
+   "bytes": 114223,
+   "fetched": "2026-12-09T10:12:52Z",
+   "sha256": "f25921b9384d5f864860110fdc68d66f9775272dbcc00b46b642aa9137b311be",
+   "source": "https://seallink.org/spec/SPEC-06-grants-and-delegation"
+  },
+  "site__spec__SPEC-07-services-and-portability.md.html": {
+   "bytes": 46953,
+   "fetched": "2026-12-09T10:12:53Z",
+   "sha256": "d66ce5f68d77ff7a126f13dca0b47f054339f42c44728def7aa70efb8b837583",
+   "source": "https://seallink.org/spec/SPEC-07-services-and-portability"
+  }
+ }
+}

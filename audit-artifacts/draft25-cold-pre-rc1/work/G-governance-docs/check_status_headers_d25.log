@@ -1,0 +1,80 @@
+== 1a. Status: decided on the 12 decided docs
+[PASS] CONFORMANCE.md:4 Status `decided` :: got 'decided'
+[PASS] spec/SPEC-00-architecture.md:4 Status `decided` :: got 'decided'
+[PASS] spec/SPEC-01-wire-and-crypto.md:4 Status `decided` :: got 'decided'
+[PASS] spec/SPEC-02-ledger-and-names.md:4 Status `decided` :: got 'decided'
+[PASS] spec/SPEC-03-identity-and-custody.md:4 Status `decided` :: got 'decided'
+[PASS] spec/SPEC-04-origin-and-guardianship.md:4 Status `decided` :: got 'decided'
+[PASS] spec/SPEC-05-contracts-and-credentials.md:4 Status `decided` :: got 'decided'
+[PASS] spec/SPEC-06-grants-and-delegation.md:4 Status `decided` :: got 'decided'
+[PASS] spec/SPEC-07-services-and-portability.md:4 Status `decided` :: got 'decided'
+[PASS] profiles/PROFILE-agent-v1.md:5 Status `decided` :: got 'decided'
+[PASS] profiles/PROFILE-artifact-v1.md:4 Status `decided` :: got 'decided'
+[PASS] profiles/PROFILE-mail-v1.md:5 Status `decided` :: got 'decided'
+== 1b. vectors/RUNNERS.md
+[PASS] vectors/RUNNERS.md:4 Status `decided`
+[PASS] vectors/RUNNERS.md:1 heading tag (`v1.0.0-draft.25`) :: '# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.25`)'
+== 1c. Version header == 1.0.0-draft.25, exactly one '- **Version:** `' line (CONFORMANCE §4.1 count==1)
+[PASS] CONFORMANCE.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] spec/SPEC-00-architecture.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] spec/SPEC-01-wire-and-crypto.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] spec/SPEC-02-ledger-and-names.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] spec/SPEC-03-identity-and-custody.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] spec/SPEC-04-origin-and-guardianship.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] spec/SPEC-05-contracts-and-credentials.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] spec/SPEC-06-grants-and-delegation.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] spec/SPEC-07-services-and-portability.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] profiles/PROFILE-agent-v1.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] profiles/PROFILE-artifact-v1.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] profiles/PROFILE-mail-v1.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] OPEN-QUESTIONS.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+[PASS] vectors/RUNNERS.md Version 1.0.0-draft.25 x1 :: version='1.0.0-draft.25' lines=1
+   OPEN-QUESTIONS.md Status line present: None
+== 1d. Evidence / Maturity values (informational, see item 8)
+   spec/SPEC-00-architecture.md: prose
+   spec/SPEC-01-wire-and-crypto.md: vectors
+   spec/SPEC-02-ledger-and-names.md: vectors
+   spec/SPEC-03-identity-and-custody.md: vectors
+   spec/SPEC-04-origin-and-guardianship.md: vectors
+   spec/SPEC-05-contracts-and-credentials.md: vectors
+   spec/SPEC-06-grants-and-delegation.md: vectors
+   spec/SPEC-07-services-and-portability.md: vectors
+   profiles/PROFILE-agent-v1.md: vectors
+   profiles/PROFILE-artifact-v1.md: vectors
+   profiles/PROFILE-mail-v1.md: vectors
+== 1e. No leftover 'Status: draft'/'pending' on normative headers; drafts stay exploratory
+[PASS] no normative md with Status other than decided :: []
+[PASS] 12 profiles/drafts are exploratory-draft (non-normative)
+   drafts version/target lines: [('- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.25`)',)]
+== 1f. README.md / profiles/README.md status tables vs headers
+[PASS] README.md:43 SPEC-00 status/maturity = header :: table=(decided,prose) header=(decided,prose)
+[PASS] README.md:44 SPEC-01 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] README.md:45 SPEC-02 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] README.md:46 SPEC-03 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] README.md:47 SPEC-04 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] README.md:48 SPEC-05 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] README.md:49 SPEC-06 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] README.md:50 SPEC-07 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] profiles/README.md:8 PROFILE-agent-v1 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] profiles/README.md:9 PROFILE-artifact-v1 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+[PASS] profiles/README.md:7 PROFILE-mail-v1 status/maturity = header :: table=(decided,vectors) header=(decided,vectors)
+== 1g. OPEN-QUESTIONS.md
+   OPEN-QUESTIONS.md:12 OQ-001 status=open blocks=post-1.0
+   OPEN-QUESTIONS.md:13 OQ-002 status=open blocks=post-1.0
+   OPEN-QUESTIONS.md:14 OQ-003 status=open blocks=post-1.0
+   OPEN-QUESTIONS.md:15 OQ-004 status=open blocks=post-1.0
+   OPEN-QUESTIONS.md:16 OQ-006 status=open blocks=chain-tested
+   OPEN-QUESTIONS.md:17 OQ-007 status=open blocks=post-1.0
+   OPEN-QUESTIONS.md:29 OQ-010 status=decided-constant blocks=-
+   OPEN-QUESTIONS.md:30 OQ-011 status=decided-constant blocks=-
+   OPEN-QUESTIONS.md:31 OQ-012 status=decided-constant blocks=-
+   OPEN-QUESTIONS.md:32 OQ-013 status=decided-constant blocks=-
+   OPEN-QUESTIONS.md:33 OQ-014 status=decided-constant blocks=-
+   OPEN-QUESTIONS.md:34 OQ-015 status=decided-constant blocks=-
+[PASS] OQ-006 row: status `open`, Blocks `chain-tested` :: [{'line': 16, 'id': 'OQ-006', 'status': 'open', 'blocks': 'chain-tested'}]
+[PASS] 0 open OQ rows block v1.0.0 / rc1 :: open=6 blocks-values=['chain-tested', 'post-1.0'] offending=[]
+   note: the rc1 dual-impl gate blockquote (not an OQ row) carries 'Blocks: rc1' at OPEN-QUESTIONS.md:[21] (pre-rc1 gate, expected)
+   conformance/independent-verification.json tracked: False (expected absent before rc1)
+[PASS] no Evidence/Maturity header claims chain-tested :: ['prose', 'vectors']
+   'OQ-006 -> chain-tested' headline phrasings in tracked files: ['CHANGELOG.md:31'] (draft.24 G-08(a))
+SUMMARY: 44/44 checks pass

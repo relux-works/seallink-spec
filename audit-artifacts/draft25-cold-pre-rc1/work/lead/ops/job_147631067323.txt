@@ -1,0 +1,320 @@
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	﻿2026-12-08T16:44:44.2289491Z Current runner version: '2.338.2'
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2310649Z ##[group]Runner Image Provisioner
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2311348Z Hosted Compute Agent
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2311808Z Version: 20261111.635
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2312219Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2312664Z Build Date: 2026-11-11T01:49:01Z
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2313303Z Worker ID: {d8e50a81-9e56-444c-86a6-e052c0b161c4}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2313743Z Region: centralus
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2314115Z Cloud: Azure
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2314497Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2315365Z ##[group]Operating System
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2315783Z Ubuntu
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2316160Z 26.04.1
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2316506Z LTS
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2316873Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2317310Z ##[group]Runner Image
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2317725Z Image: ubuntu-26.04
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2318096Z Version: 20261129.15.1
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2319337Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2320297Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2320969Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2321758Z ##[group]GITHUB_TOKEN Permissions
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2323551Z Contents: read
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2323943Z Metadata: read
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2324298Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2325933Z Secret source: Actions
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2326575Z Cache mode: write
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2327108Z Prepare workflow directory
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2575463Z Prepare all required actions
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.2626729Z Getting action download info
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.5232720Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.5958996Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.7415535Z Complete job name: Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8022818Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8023563Z with:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8023848Z   ref: 93eb5971579f5acc0088fda1f06384f96fe53363
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8024192Z   persist-credentials: false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8024495Z   repository: relux-works/seallink-spec
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8026626Z   token: ***
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8026866Z   ssh-strict: true
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8027118Z   ssh-user: git
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8027357Z   clean: true
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8027624Z   sparse-checkout-cone-mode: true
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8027924Z   fetch-depth: 1
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8028169Z   fetch-tags: false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8028424Z   show-progress: true
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8028698Z   lfs: false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8028935Z   submodules: false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8029195Z   set-safe-directory: true
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8029488Z   allow-unsafe-pr-checkout: false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:44.8029878Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0780580Z Syncing repository: relux-works/seallink-spec
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0782590Z ##[group]Getting Git version info
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0783291Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0784274Z [command]/usr/bin/git version
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0784774Z git version 2.56.1
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0801160Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0811335Z Temporarily overriding HOME='/home/runner/work/_temp/9517b7c7-ecc3-4088-a92d-3190fd15b119' before making global git config changes
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0812976Z Adding repository directory to the temporary git global config as a safe directory
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0834220Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0890099Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0893436Z ##[group]Determining repository object format
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0894958Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0896326Z ##[group]Initializing the repository
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.0900256Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1015902Z hint: Using 'master' as the name for the initial branch. This default branch name
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1017770Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1019182Z hint: to use in all of your new repositories, which will suppress this warning,
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1020203Z hint: call:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1020723Z hint:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1021350Z hint: 	git config --global init.defaultBranch <name>
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1022161Z hint:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1023378Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1024380Z hint: 'development'. The just-created branch can be renamed via this command:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1025170Z hint:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1025602Z hint: 	git branch -m <name>
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1026179Z hint:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1026867Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1035331Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1047312Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1118041Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1119247Z ##[group]Disabling automatic garbage collection
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1120190Z [command]/usr/bin/git config --local gc.auto 0
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1186304Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1195149Z ##[group]Setting up auth
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1195839Z Removing SSH command configuration
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1196603Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1220914Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1662440Z Removing HTTP extra header
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1667932Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1698624Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1936841Z Removing includeIf entries pointing to credentials config files
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1940452Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.1972669Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.2220801Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.2258686Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path /home/runner/work/_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.2291852Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.2329001Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.2362210Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.2393563Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.2394106Z ##[group]Fetching the repository
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:45.2400167Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 93eb5971579f5acc0088fda1f06384f96fe53363
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9064705Z From https://github.com/relux-works/seallink-spec
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9066180Z  * branch            93eb5971579f5acc0088fda1f06384f96fe53363 -> FETCH_HEAD
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9072002Z [command]/usr/bin/git rev-parse --verify --quiet 93eb5971579f5acc0088fda1f06384f96fe53363^{object}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9097431Z 93eb5971579f5acc0088fda1f06384f96fe53363
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9101785Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9102347Z ##[group]Determining the checkout info
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9102880Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9105337Z [command]/usr/bin/git sparse-checkout disable
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9153515Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9181071Z ##[group]Checking out the ref
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:46.9183340Z [command]/usr/bin/git checkout --progress --force 93eb5971579f5acc0088fda1f06384f96fe53363
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1609337Z Note: switching to '93eb5971579f5acc0088fda1f06384f96fe53363'.
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1609816Z 
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1610081Z You are in 'detached HEAD' state. You can look around, make experimental
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1610411Z changes and commit them, and you can discard any commits you make in this
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1610727Z state without impacting any branches by switching back to a branch.
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1610888Z 
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1611001Z If you want to create a new branch to retain commits you create, you may
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1611270Z do so (now or later) by using -c with the switch command. Example:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1611479Z 
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1611562Z   git switch -c <new-branch-name>
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1611693Z 
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1611768Z Or undo this operation with:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1611871Z 
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1611925Z   git switch -
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1612005Z 
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1612137Z Turn off this advice by setting config variable advice.detachedHead to false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1612337Z 
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1612866Z HEAD is now at 93eb597 Wave 6 (D25-FIX-15..18): S=3 sharded vectors, 84.4% portable & 100% full mutation, draft.25 bump & live nc28.0 regtest
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1624140Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1674279Z [command]/usr/bin/git log -1 --format=%H
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1701753Z 93eb5971579f5acc0088fda1f06384f96fe53363
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1709779Z ##[group]Removing auth
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1710074Z Removing SSH command configuration
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1712597Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1744510Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1991475Z Removing HTTP extra header
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.1994346Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2027418Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2330582Z Removing includeIf entries pointing to credentials config files
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2332996Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2358885Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2359516Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2359866Z includeif.gitdir:/github/workspace/.git.path
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2360101Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2368026Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2397532Z /home/runner/work/_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2406892Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a7f9c9e3\-5ea4\-4bd3\-83e1\-6c654a7e1b96\.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2472624Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2501186Z /home/runner/work/_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2510563Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a7f9c9e3\-5ea4\-4bd3\-83e1\-6c654a7e1b96\.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2555592Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2584275Z /github/runner_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2589686Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a7f9c9e3\-5ea4\-4bd3\-83e1\-6c654a7e1b96\.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2627405Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2652474Z /github/runner_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2658642Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a7f9c9e3\-5ea4\-4bd3\-83e1\-6c654a7e1b96\.config
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.2694891Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3164088Z Removing credentials config '/home/runner/work/_temp/git-credentials-a7f9c9e3-5ea4-4bd3-83e1-6c654a7e1b96.config'
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3164993Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3458448Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3458736Z with:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3458872Z   python-version: 3.12
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3459021Z   check-latest: false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3460509Z   token: ***
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3460711Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3460951Z   update-environment: true
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3461102Z   allow-prereleases: false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3461248Z   freethreaded: false
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.3461397Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4322485Z ##[group]Installed versions
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4408444Z Successfully set up CPython (3.12.16)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4408959Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4529306Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4529818Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4577501Z shell: /usr/bin/bash -e {0}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4577707Z env:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4577905Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4578197Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4578460Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4578690Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4578931Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4579162Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:47.4579363Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9061424Z ##[group]Run python3 -I tools/speclint.py --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9061951Z ^[[36;1mpython3 -I tools/speclint.py --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9062427Z ^[[36;1mpython3 -I tools/speclint.py --strict --require-jsonschema --vectors-only --emit-ndjson "${RUNNER_TEMP}/sl-rel-vo.ndjson"^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9063835Z ^[[36;1mcmp -s "${RUNNER_TEMP}/sl-rel-py.ndjson" "${RUNNER_TEMP}/sl-rel-vo.ndjson"^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9064249Z ^[[36;1mrm -f "${RUNNER_TEMP}/sl-rel-py.ndjson" "${RUNNER_TEMP}/sl-rel-vo.ndjson"^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9107919Z shell: /usr/bin/bash -e {0}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9108082Z env:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9108256Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9108515Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9109010Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9109424Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9109657Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9109885Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:44:48.9110085Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:47:27.7656376Z seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:47:27.7657506Z seallink_verifier self_test PASS (31 Wave-2/4/6/7/8/D22/D23/D24/D25 regression & 100% mutation-audit suites)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:47:27.7658679Z SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (517 crypto/logic checks, 3424 live verifier checks, 10/10 verifier mutations killed, 21764 Draft 2020-12 schema checks) | NDJSON: 3845 rows -> /home/runner/work/_temp/sl-rel-py.ndjson (sha256=03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:47:27.7659457Z PASS: 0 errors.
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9130886Z SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (517 crypto/logic checks, 3424 live verifier checks, verifier meta-mutations skipped (--vectors-only), 21764 Draft 2020-12 schema checks) | NDJSON: 3845 rows -> /home/runner/work/_temp/sl-rel-vo.ndjson (sha256=03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9133814Z PASS: 0 errors.
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9662898Z ##[group]Run python3 -I tools/verify_rc1_gate.py --self-test
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9663349Z ^[[36;1mpython3 -I tools/verify_rc1_gate.py --self-test^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9691290Z shell: /usr/bin/bash -e {0}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9691431Z env:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9691588Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9691834Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9692078Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9692301Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9692535Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9692752Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:38.9692940Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0041102Z verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, 41/11 pinned)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0173441Z ##[group]Run H1=$(PYTHONHASHSEED=1 python3 -P -s -c 'print(hash("seallink-seed-probe"))')
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0173835Z ^[[36;1mH1=$(PYTHONHASHSEED=1 python3 -P -s -c 'print(hash("seallink-seed-probe"))')^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0174160Z ^[[36;1mH42=$(PYTHONHASHSEED=42 python3 -P -s -c 'print(hash("seallink-seed-probe"))')^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0174400Z ^[[36;1mif [[ "${H1}" == "${H42}" ]]; then^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0174795Z ^[[36;1m  echo "ERROR: PYTHONHASHSEED had no effect (H1=${H1} == H42=${H42})" >&2^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0175010Z ^[[36;1m  exit 1^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0175128Z ^[[36;1mfi^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0175289Z ^[[36;1mPYTHONHASHSEED=1 python3 -P -s tools/gen_vectors.py^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0175535Z ^[[36;1msha256sum vectors/*.json > "${RUNNER_TEMP}/sl-rel-seed1.sha"^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0175749Z ^[[36;1mgit diff --exit-code -- vectors/^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0175945Z ^[[36;1mPYTHONHASHSEED=42 python3 -P -s tools/gen_vectors.py^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0176213Z ^[[36;1msha256sum vectors/*.json > "${RUNNER_TEMP}/sl-rel-seed42.sha"^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0176487Z ^[[36;1mdiff -u "${RUNNER_TEMP}/sl-rel-seed1.sha" "${RUNNER_TEMP}/sl-rel-seed42.sha"^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0176722Z ^[[36;1mgit diff --exit-code -- vectors/^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0176937Z ^[[36;1mrm -f "${RUNNER_TEMP}/sl-rel-seed1.sha" "${RUNNER_TEMP}/sl-rel-seed42.sha"^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0205314Z shell: /usr/bin/bash -e {0}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0205467Z env:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0205627Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0205868Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0206108Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0206331Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0206548Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0206767Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:49:40.0206962Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5946814Z seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5947773Z Wrote vectors/wire-jcs-and-hashes.json (203323 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5948132Z Wrote vectors/ledger-scripts-and-opreturn.json (49133 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5948537Z Wrote vectors/constraints-and-schemas.json (147286 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5948887Z Wrote vectors/trace-01-mail-offline-revoke.json (72404 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5949265Z Wrote vectors/trace-02-guardian-succession-assent.json (319412 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5949687Z Wrote vectors/trace-03-delegation-pool-single-use.json (123779 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5950107Z Wrote vectors/trace-04-agent-guardian-intake.json (117221 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5950484Z Wrote vectors/refusal-coverage-matrix.json (3848955 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5950918Z Wrote vectors/security-conformance-01-wire-identity-origin.json (36179778 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5951425Z Wrote vectors/security-conformance-02-logs-contracts-spv.json (39930038 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:51:59.5951940Z Wrote vectors/security-conformance-03-grants-sessions-modules.json (33482613 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5070816Z seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5071858Z Wrote vectors/wire-jcs-and-hashes.json (203323 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5072214Z Wrote vectors/ledger-scripts-and-opreturn.json (49133 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5072564Z Wrote vectors/constraints-and-schemas.json (147286 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5072907Z Wrote vectors/trace-01-mail-offline-revoke.json (72404 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5074040Z Wrote vectors/trace-02-guardian-succession-assent.json (319412 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5074472Z Wrote vectors/trace-03-delegation-pool-single-use.json (123779 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5074865Z Wrote vectors/trace-04-agent-guardian-intake.json (117221 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5075238Z Wrote vectors/refusal-coverage-matrix.json (3848955 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5075655Z Wrote vectors/security-conformance-01-wire-identity-origin.json (36179778 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5076379Z Wrote vectors/security-conformance-02-logs-contracts-spv.json (39930038 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.5076875Z Wrote vectors/security-conformance-03-grants-sessions-modules.json (33482613 bytes)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9594475Z ##[group]Run python3 -I tools/nc_rpc_adapter.py
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9594702Z ^[[36;1mpython3 -I tools/nc_rpc_adapter.py^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9622087Z shell: /usr/bin/bash -e {0}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9622224Z env:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9622379Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9622627Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9622867Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9623222Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9623435Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9623653Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:16.9623846Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4124015Z nc_rpc_adapter self_test PASS (D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + D21-FIX-08/13/27 + D22-FIX-03/06 + D23-FIX-02)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4330341Z ##[group]Run python3 -I conformance/traces-regtest/run_traces_regtest.py --self-check
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4330693Z ^[[36;1mpython3 -I conformance/traces-regtest/run_traces_regtest.py --self-check^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4358272Z shell: /usr/bin/bash -e {0}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4358411Z env:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4358565Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4358807Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4359042Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4359255Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4359470Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4359685Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:17.4359878Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1632504Z run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1882250Z ##[group]Run (cd conformance/traces-regtest && sha256sum -c SHA256SUMS)
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1882552Z ^[[36;1m(cd conformance/traces-regtest && sha256sum -c SHA256SUMS)^[[0m
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1910935Z shell: /usr/bin/bash -e {0}
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1911077Z env:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1911235Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1911478Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1911716Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1911936Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1912153Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1912384Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1912568Z ##[endgroup]
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1979189Z observed-traces.json: OK
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.1979451Z trace-07-tier2-spv-fixture.json: OK
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.2049739Z Post job cleanup.
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.2910218Z Post job cleanup.
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3520106Z [command]/usr/bin/git version
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3591722Z git version 2.56.1
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3617142Z Temporarily overriding HOME='/home/runner/work/_temp/c725e9a8-0cff-4760-bef0-7fc9e25e7a30' before making global git config changes
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3617685Z Adding repository directory to the temporary git global config as a safe directory
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3620411Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3653799Z Removing SSH command configuration
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3658783Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3694087Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3983791Z Removing HTTP extra header
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.3984349Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.4024178Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.4305827Z Removing includeIf entries pointing to credentials config files
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.4313626Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.4347844Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)	UNKNOWN STEP	2026-12-08T16:54:18.4701446Z Cleaning up orphan processes

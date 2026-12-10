@@ -1,0 +1,25 @@
+# real-client probes 2026-12-09T10:13:45Z
+## Go net/http (go1.26.8, default UA Go-http-client/1.1)
+200 42450 0424e4674bd051241169fe364489729461f027ad2cd8c1296cb75a34843a4585 https://seallink.org/
+200 1736007 175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16 https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md
+200 2367520 71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557 https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.html
+200 38246 36366e908fcbab16cbe6eaead3d40857f2eca24f84bb65c58bb391419428ed7f https://seallink.org/releases/v1.0.0-draft.25/schemas/common.schema.json
+200 6716 58d70591228bb6b3485757504ad11f3e6047f553298b603b40443d235ef80e7b https://seallink.org/releases/v1.0.0-draft.25/conformance/schemas/independent-verification.schema.json
+200 166714 48ed16b81d2069258fd78e426f2472b406113ab956a83e7566a8180bfaa89117 https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25
+200 1736007 175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16 https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md
+## Rust reqwest 0.12 (rustls)
+200 42450 0424e4674bd051241169fe364489729461f027ad2cd8c1296cb75a34843a4585 https://seallink.org/
+200 1736007 175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16 https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md
+200 2367520 71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557 https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.html
+200 38246 36366e908fcbab16cbe6eaead3d40857f2eca24f84bb65c58bb391419428ed7f https://seallink.org/releases/v1.0.0-draft.25/schemas/common.schema.json
+200 6716 58d70591228bb6b3485757504ad11f3e6047f553298b603b40443d235ef80e7b https://seallink.org/releases/v1.0.0-draft.25/conformance/schemas/independent-verification.schema.json
+200 166718 6df206508f0c9282e8ad2c67faf3aa523d8a3edddb48b0797368b5eb9fd60b7c https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25
+200 1736007 175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16 https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md
+## Python requests-like: stdlib urllib with python-requests UA (requests not installed in pinned venv)
+200 42450 0424e4674bd051241169fe364489729461f027ad2cd8c1296cb75a34843a4585 https://seallink.org/
+200 1736007 175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16 https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md
+200 2367520 71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557 https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.html
+200 38246 36366e908fcbab16cbe6eaead3d40857f2eca24f84bb65c58bb391419428ed7f https://seallink.org/releases/v1.0.0-draft.25/schemas/common.schema.json
+200 6716 58d70591228bb6b3485757504ad11f3e6047f553298b603b40443d235ef80e7b https://seallink.org/releases/v1.0.0-draft.25/conformance/schemas/independent-verification.schema.json
+200 166714 81152e1ca9854922529eb0d2cb9b889e1aa071357e98ddcdf448e0c07cff3c70 https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25
+200 1736007 175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16 https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md

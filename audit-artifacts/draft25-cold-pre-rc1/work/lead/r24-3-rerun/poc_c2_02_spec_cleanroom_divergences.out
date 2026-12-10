@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c2_02_spec_cleanroom_divergences.py", line 269, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c2_02_spec_cleanroom_divergences.py", line 185, in main
+    assert sv.validate_against_schema("schemas/grant.schema.json", grant_max_vout, require_jsonschema=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

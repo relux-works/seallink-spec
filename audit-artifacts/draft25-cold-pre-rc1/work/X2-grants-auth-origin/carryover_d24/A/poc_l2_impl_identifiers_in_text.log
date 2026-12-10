@@ -1,0 +1,5 @@
+_party_matches_actor: draft.23 files=[] draft.24 lines=[]
+_rp_id_matches_service: draft.23 files=['spec/SPEC-03-identity-and-custody.md'] draft.24 lines=[]
+_verify_rebound_pin: draft.23 files=['spec/SPEC-05-contracts-and-credentials.md'] draft.24 lines=[]
+ignore_role_break: draft.23 files=['spec/SPEC-05-contracts-and-credentials.md'] draft.24 lines=['spec/SPEC-05-contracts-and-credentials.md:121', 'vectors/RUNNERS.md:183']
+RESULT: NOT-CONFIRMED - identifier census differs from the claim

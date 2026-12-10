@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_11_ward_arbiter_moderator_bypass.py", line 591, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_11_ward_arbiter_moderator_bypass.py", line 503, in main
+    assert res_v1.verdict == "ADMIT", f"Vector 1 expected ADMIT, got {res_v1}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Vector 1 expected ADMIT, got VerifierResult(verdict='REFUSE', refusal_code='ORIGIN_UNVERIFIED', outcome='refused', cached_receipt_content_addr=None, journal_writes=[], details={})

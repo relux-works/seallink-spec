@@ -1,0 +1,29 @@
+gfm__CONFORMANCE.md.html: 55947 B fa13de4b7221c81d <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:CONFORMANCE.md
+gfm__OPEN-QUESTIONS.md.html: 18653 B 2ed02b90274d4261 <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:OPEN-QUESTIONS.md
+gfm__profiles__PROFILE-agent-v1.md.html: 32872 B 3b7f9f3e13fa949b <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:profiles/PROFILE-agent-v1.md
+gfm__profiles__PROFILE-artifact-v1.md.html: 104154 B 9f5e7c32a844d65e <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:profiles/PROFILE-artifact-v1.md
+gfm__profiles__PROFILE-mail-v1.md.html: 27880 B b430eec8ec30a85b <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:profiles/PROFILE-mail-v1.md
+gfm__spec__SPEC-00-architecture.md.html: 47547 B 1317f585dde511bc <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-00-architecture.md
+gfm__spec__SPEC-01-wire-and-crypto.md.html: 132586 B 98cae58e95f593ac <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-01-wire-and-crypto.md
+gfm__spec__SPEC-02-ledger-and-names.md.html: 144019 B dd940074ae6a9636 <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-02-ledger-and-names.md
+gfm__spec__SPEC-03-identity-and-custody.md.html: 124083 B 3745f10a45602189 <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-03-identity-and-custody.md
+gfm__spec__SPEC-04-origin-and-guardianship.md.html: 188807 B c55d2abe1c6cb2bd <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-04-origin-and-guardianship.md
+gfm__spec__SPEC-05-contracts-and-credentials.md.html: 211564 B 9d28012df76f8c24 <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-05-contracts-and-credentials.md
+gfm__spec__SPEC-06-grants-and-delegation.md.html: 145964 B 1d47b2125f40759c <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-06-grants-and-delegation.md
+gfm__spec__SPEC-07-services-and-portability.md.html: 56680 B 3bc253514cfed01f <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:spec/SPEC-07-services-and-portability.md
+gfm__vectors__RUNNERS.md.html: 227642 B 886519210257cb45 <- gh api POST /markdown mode=gfm context=relux-works/seallink-spec text=HEAD:vectors/RUNNERS.md
+site__CONFORMANCE.md.html: 45729 B 40551c36b9633502 <- https://seallink.org/docs/CONFORMANCE
+site__OPEN-QUESTIONS.md.html: 16587 B 4940b18231a9cd5d <- https://seallink.org/docs/OPEN-QUESTIONS
+site__bundle-draft.25.html: 2367520 B 71bfd2916cbdf2a7 <- https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25
+site__bundle-draft.25.md: 1736007 B 175d23f08d31c5d9 <- https://seallink.org/releases/v1.0.0-draft.25/seallink-spec-v1.0.0-draft.25.md
+site__profiles__PROFILE-agent-v1.md.html: 27060 B 1d1b6ce31c8a86df <- https://seallink.org/profiles/PROFILE-agent-v1
+site__profiles__PROFILE-artifact-v1.md.html: 80607 B 493665850983cb62 <- https://seallink.org/profiles/PROFILE-artifact-v1
+site__profiles__PROFILE-mail-v1.md.html: 23765 B 00ab36fcfed4f6e3 <- https://seallink.org/profiles/PROFILE-mail-v1
+site__spec__SPEC-00-architecture.md.html: 42569 B 07a7e4fb01b00aa0 <- https://seallink.org/spec/SPEC-00-architecture
+site__spec__SPEC-01-wire-and-crypto.md.html: 101023 B 023d013ca112105f <- https://seallink.org/spec/SPEC-01-wire-and-crypto
+site__spec__SPEC-02-ledger-and-names.md.html: 115093 B 76f0e1f21a1b17b5 <- https://seallink.org/spec/SPEC-02-ledger-and-names
+site__spec__SPEC-03-identity-and-custody.md.html: 96606 B e32905ec22f5355b <- https://seallink.org/spec/SPEC-03-identity-and-custody
+site__spec__SPEC-04-origin-and-guardianship.md.html: 146613 B 3b7c0882e82eb974 <- https://seallink.org/spec/SPEC-04-origin-and-guardianship
+site__spec__SPEC-05-contracts-and-credentials.md.html: 163274 B 3d3d4693930c1415 <- https://seallink.org/spec/SPEC-05-contracts-and-credentials
+site__spec__SPEC-06-grants-and-delegation.md.html: 114223 B f25921b9384d5f86 <- https://seallink.org/spec/SPEC-06-grants-and-delegation
+site__spec__SPEC-07-services-and-portability.md.html: 46953 B d66ce5f68d77ff7a <- https://seallink.org/spec/SPEC-07-services-and-portability

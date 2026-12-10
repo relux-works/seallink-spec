@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_01_pre_tea_shadow_log.py", line 437, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_01_pre_tea_shadow_log.py", line 369, in main
+    assert res_a.verdict == "ADMIT", f"Expected Variant A ADMIT, got {res_a}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Expected Variant A ADMIT, got VerifierResult(verdict='REFUSE', refusal_code='CHAIN_FRAME_INVALID', outcome='refused', cached_receipt_content_addr=None, journal_writes=[], details={})

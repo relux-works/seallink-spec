@@ -1,0 +1,108 @@
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	﻿2026-12-09T09:51:56.8590085Z Current runner version: '2.338.2'
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8606610Z ##[group]Runner Image Provisioner
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8607281Z Hosted Compute Agent
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8607719Z Version: 20261111.635
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8608206Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8608740Z Build Date: 2026-11-11T01:49:01Z
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8609305Z Worker ID: {15bcfee1-1ab6-401f-ba74-db95c8d35f41}
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8609854Z Region: us-west-2
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8610241Z Cloud: AWS
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8610655Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8611554Z ##[group]Operating System
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8612006Z Ubuntu
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8612422Z 26.04.1
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8612790Z LTS
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8613197Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8613884Z ##[group]Runner Image
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8614376Z Image: ubuntu-26.04
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8614793Z Version: 20261129.15.1
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8615736Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8616844Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8617548Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8618448Z ##[group]GITHUB_TOKEN Permissions
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8620350Z Contents: read
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8620796Z Deployments: write
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8621217Z Metadata: read
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8621611Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8623076Z Secret source: Actions
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8623989Z Cache mode: write
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8624492Z Prepare workflow directory
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8843815Z Prepare all required actions
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:56.8892560Z Getting action download info
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:57.4054353Z Download action repository 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:51:59.9282901Z Download action repository 'cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0' (SHA:953926a2e2182532811c01a25e53647d93bf07c0)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.2666954Z Uses: relux-works/seallink-spec/.github/workflows/deploy-site.yml@refs/tags/v1.0.0-draft.25 (93eb5971579f5acc0088fda1f06384f96fe53363)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.2669801Z ##[group] Inputs
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.2670143Z   version: v1.0.0-draft.25
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.2670487Z   tag_commit: 93eb5971579f5acc0088fda1f06384f96fe53363
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.2670848Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.2671293Z Complete job name: Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3199235Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3199794Z with:
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3200176Z   name: seallink-site
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3200452Z   path: site
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3200735Z   merge-multiple: false
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3201043Z   repository: relux-works/seallink-spec
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3201357Z   run-id: 48108040867
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3201709Z   skip-decompress: false
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3202020Z   digest-mismatch: error
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:00.3202381Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:03.6015602Z Downloading single artifact
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:03.9582598Z Preparing to download the following artifacts:
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:03.9583409Z - seallink-site (ID: 16195927750, Size: 27551866, Expected Digest: sha256:c12f50b2504d97fce5b55a003003c8dbcefb7d10c0b28240c86d218831e2170f)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:04.5792485Z Redirecting to blob download url: https://productionresultssa14.blob.core.windows.net/actions-results/eb8e0c4d-e943-8553-865f-7682a8a24773/workflow-job-run-10f0f82e-e254-54d0-ac03-0cf7100b6733/artifacts/bda9545c346d4751427e7da1424f10bb731d414e472da7a4221580f1bc6686a4.zip
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:04.5793703Z Starting download of artifact to: /home/runner/work/seallink-spec/seallink-spec/site
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:04.9834101Z (node:2250) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:04.9835352Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.2982182Z SHA256 digest of downloaded artifact is c12f50b2504d97fce5b55a003003c8dbcefb7d10c0b28240c86d218831e2170f
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.2983041Z Artifact download completed successfully.
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.2983852Z Total of 1 artifact(s) downloaded
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.2986413Z Download artifact has finished successfully
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.3164665Z ##[group]Run cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.3165148Z with:
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.3165673Z   apiToken: ***
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.3165983Z   accountId: ***
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.3166316Z   command: pages deploy site --project-name=seallink-org --branch=main
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.3166661Z   quiet: false
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.3166933Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.4296707Z ##[group]🔍 Checking for existing Wrangler installation
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:07.4297397Z [command]/usr/local/bin/npx --no-install wrangler --version
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:12.8595986Z npm error npx canceled due to missing packages and no YES option: ["wrangler@4.172.1"]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:12.8597730Z npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-09T09_52_10_815Z-debug-0.log
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:12.8808807Z ⚠️ Wrangler not found or version is incompatible. Installing...
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:12.8809818Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:12.8810821Z ##[group]📥 Installing Wrangler
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:12.8836279Z [command]/usr/local/bin/npm i wrangler@4
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:18.6349215Z npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1744302Z 
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1745145Z added 80 packages in 8s
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1745587Z 
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1745980Z 16 packages are looking for funding
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1746431Z   run `npm fund` for details
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1750032Z npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1750781Z npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1751329Z npm warn install-scripts   workerd@1.20261207.1 (postinstall: node install.js)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1751810Z npm warn install-scripts
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1752432Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1888630Z ✅ Wrangler installed
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1889446Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:21.1899394Z [command]/usr/local/bin/npx --no-install wrangler --version
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:22.1781269Z 4.172.1
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:22.1998712Z ##[group]🚀 Running Wrangler Commands
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:22.2006439Z [command]/usr/local/bin/npx wrangler pages deploy site --project-name=seallink-org --branch=main
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:22.9994682Z 
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:22.9995458Z  ⛅️ wrangler 4.172.1
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:22.9995975Z ────────────────────
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:25.4167917Z Uploading... (856/1049)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:26.5658321Z Uploading... (920/1049)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:26.6632386Z Uploading... (984/1049)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:27.1939312Z Uploading... (1049/1049)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:27.1940536Z ✨ Success! Uploaded 193 files (856 already uploaded) (2.30 sec)
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:27.1940908Z 
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:27.5369158Z ✨ Uploading _headers
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:28.1587006Z ✨ Uploading _redirects
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:28.1587840Z 🌎 Deploying...
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:29.6245646Z ✨ Deployment complete! Take a peek over at https://4fdc7c16.seallink-org.pages.dev
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:29.7019188Z ##[endgroup]
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:29.7019744Z 🏁 Wrangler Action completed
+Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	UNKNOWN STEP	2026-12-09T09:52:29.7134813Z Cleaning up orphan processes

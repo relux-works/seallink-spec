@@ -1,0 +1,101 @@
+ChainView physics checker (clean-room) — snapshots: 3085
+JSON duplicate keys per file: none
+
+Per file (snapshot counts by scope; viol = snapshots with >=1 STATED-invariant violation):
+file                                           snapshots  positive uncertain  negative negative- schema-ne | v:positiv v:uncerta v:negativ v:negativ v:schema-
+wire-jcs-and-hashes.json                               0         0         0         0         0         0 |         0         0         0         0         0
+ledger-scripts-and-opreturn.json                       0         0         0         0         0         0 |         0         0         0         0         0
+constraints-and-schemas.json                          17         0         0         0         0        17 |         0         0         0         0         9
+trace-01-mail-offline-revoke.json                      4         1         0         3         0         0 |         0         0         0         0         0
+trace-02-guardian-succession-assent.json               8         4         0         4         0         0 |         0         0         0         0         0
+trace-03-delegation-pool-single-use.json               9         2         1         6         0         0 |         0         0         0         0         0
+trace-04-agent-guardian-intake.json                    4         1         0         3         0         0 |         0         0         0         0         0
+refusal-coverage-matrix.json                          75         0         0        74         1         0 |         0         0         0         1         0
+security-conformance-01-wire-identity-origin.json      1018       349         0       646        23         0 |         0         0         0        14         0
+security-conformance-02-logs-contracts-spv.json       948       230         0       700        18         0 |         0         0         0        11         0
+security-conformance-03-grants-sessions-modules.json      1002       266         1       730         5         0 |         0         0         0         3         0
+
+Per invariant: snapshots (instances) by scope
+inv   positive       uncertain      negative       negative-exempt  schema-negative  description
+I1    0 (0)          0 (0)          0 (0)          5 (86)         0 (0)           zero competing confirmed spends (RUNNERS:134)
+I2    0 (0)          0 (0)          0 (0)          6 (405)        0 (0)           valid spent_by_txid (RUNNERS:134)
+I3    0 (0)          0 (0)          0 (0)          1 (1)          0 (0)           zero vout name+OP_RETURN collisions (RUNNERS:134)
+I4    0 (0)          0 (0)          0 (0)          3 (5)          0 (0)           parent confirmed_height <= spender; never spend in_mempool parent (RUNNERS:134, SPEC-02:68)
+I5    0 (0)          0 (0)          0 (0)          1 (1)          0 (0)           NAME_NEW==FIRSTUPDATE trailing SPK on firstupdate_self_funded==true (RUNNERS:134)
+I6    0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           zero bare opreturn_hex on positive snapshots / exclusively malformed-frame negatives (RUNNERS:134, :129)
+I7    0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           contract/framework seal MTP <= assent issued_at (RUNNERS:134, SPEC-05:63)
+I8    0 (0)          0 (0)          0 (0)          11 (13)        7 (7)           active blocks[bh] <= tip, 1-to-1, every confirmed record mapped, lineage-vs-tx parity (RUNNERS:134, :133, SPEC-02:68)
+I9    0 (0)          0 (0)          0 (0)          7 (10)         2 (2)           tip-matched observation_bracket (RUNNERS:134, SPEC-02:66)
+I10   0 (0)          0 (0)          0 (0)          2 (2)          0 (0)           SLNK OP_RETURN materialized as zero-value indexed output agreeing with opreturns[] (RUNNERS:129)
+I11   0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           prev_input.sighash_bytes consistent with materialized witness (RUNNERS:130, H-5)
+I12   0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           names[].expired == (tip >= last_update + D) (RUNNERS:132)
+I13   0 (0)          0 (0)          0 (0)          1 (1)          0 (0)           MTP lock: block_time/block_times non-decreasing, one MTP per height, <= tip MTP (SPEC-02:68)
+I14   0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           positive snapshot admissible observation: health/LAG/peers/clock (SPEC-02:63-67) [positives only]
+I15   0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           absent_txids disjoint from known txids (SPEC-02:68)
+S1    0 (0)          0 (0)          1 (1)          1 (1)          0 (0)           Namecoin name-tx consensus facts: 0x7100, <=1 name in/out, FU spends 1 NAME_NEW, HASH160(rand||name), >=12 blocks (SPEC-02:51, SPEC-04:234)
+S2    0 (0)          0 (0)          12 (13)        13 (15)        1 (1)           lineage structure: FU first, ordered heights, registration==updates[0], prev_input continuity, name/op bytes, live-at-update (SPEC-02:51,:69)
+S3    4 (4)          0 (0)          31 (31)        3 (3)          0 (0)           witness binds prevout scriptPubKey (pk hash / witnessScript hash) (SPEC-02 §5.1)
+S4    0 (0)          0 (0)          2 (2)          2 (2)          0 (0)           prev_input.witness_policy compiles to the spent prevout trailing SPK (RUNNERS:130)
+S5    0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           lineage output_script / SLNK vs materialized tx output parity
+S6    8 (13)         0 (0)          0 (0)          0 (0)          0 (0)           materialization completeness of referenced txs (positives)
+S7    0 (0)          0 (0)          0 (0)          0 (0)          0 (0)           firstupdate_self_funded false/omitted although FU tx is self-funded SIGHASH_ALL (SPEC-02:149)
+S8    0 (0)          0 (0)          0 (0)          1 (1)          0 (0)           mempool conflicts with confirmed spends / double mempool spends
+S9    0 (0)          0 (0)          21 (21)        0 (0)          0 (0)           tip_median_time_past <= tip_header_time; peer hash==tip but height!=tip
+S10   0 (0)          0 (0)          142 (144)      0 (0)          0 (0)           value conservation: known outputs > all listed inputs with every prevout amount materialized (consensus; NOT in RUNNERS:134 list)
+
+Info counters: {'arith_expired_without_flag': 75, 'confirmed_spend_unmarked': 6660, 'expired_flag_checked': 2, 'fu_checked': 10489, 'input_spends_unmaterialized_vout': 1, 'lineage_tx_not_materialized': 7396, 'name_new_commitment_ok': 10488, 'opreturn_hex_with_outputs': 2, 'positive_tip_age_class2_only': 5, 'prev_input_not_an_input_of_materialized_tx': 0, 'seal_assent_pairs': 420, 'selffunded_flag_checked': 10485, 'selffunded_flag_unverifiable': 273, 'selffunded_flag_unverifiable:exempt': 49, 'selffunded_flag_unverifiable:negative': 224, 'sighash_compared': 4300, 'sighash_extract_failed': 3, 'sighash_list_differs_set_equal': 247, 'spend_edges': 69405, 'spent_by_dangling': 25, 'spent_by_markers': 57554, 'spent_by_spender_inputs_unmaterialized': 1, 'spent_by_verified': 57527, 'witness_inputs_checked': 57946, 'witness_policy_compared': 11434}
+
+NON-EXEMPT snapshots with >=1 stated-invariant violation: 0
+
+Non-exempt snapshots with stated violations (I1..I15):
+
+Exempt (allow_malformed_chain: true) cases:
+  EXEMPT refusal-coverage-matri line=None  CHAIN_OBSERVATION_VOID#10                                                        case=REFUSE/CHAIN_OBSERVATION_VOID steps=1 I1-9=['I9'] other=-
+  EXEMPT security-conformance-0 line=140   bnd-chain-obs-bracket-tip-mismatch-refuse                                        case=REFUSE/CHAIN_OBSERVATION_VOID steps=1 I1-9=['I9'] other=-
+  EXEMPT security-conformance-0 line=211   d7-r1b-bracket-void-precedes-peer-disagreement-refuse                            case=REFUSE/CHAIN_OBSERVATION_VOID steps=1 I1-9=['I9'] other=-
+  EXEMPT security-conformance-0 line=241   d8-mk-resolve-name-corrupt-hist-script                                           case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=['I3', 'I5'] other=-
+  EXEMPT security-conformance-0 line=269   d9-m1-canonical-observation-bracket-start-end-mismatch-refuse                    case=REFUSE/CHAIN_OBSERVATION_VOID steps=1 I1-9=['I9'] other=-
+  EXEMPT security-conformance-0 line=270   d9-m1-canonical-observation-bracket-tip-mismatch-refuse                          case=REFUSE/CHAIN_OBSERVATION_VOID steps=1 I1-9=['I9'] other=-
+  EXEMPT security-conformance-0 line=640   d17-mut-chain-obs-tip-blocks-height-mismatch-refuse                              case=REFUSE/CHAIN_OBSERVATION_VOID steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=781   d19-mc2-bracket-rebracket-hash-mismatch                                          case=REFUSE/CHAIN_OBSERVATION_VOID steps=1 I1-9=['I9'] other=-
+  EXEMPT security-conformance-0 line=817   d19-mc2-name-orphan-update-block                                                 case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=864   d19-mc3-em-state3-lockout-uncompilable-latest-owner                              case=REFUSE/ORIGIN_BINDING_INVALID steps=1 I1-9=['I4'] other=-
+  EXEMPT security-conformance-0 line=910   d19-mc3-v13-tx13-height-mismatch-rejected                                        case=REFUSE/ORIGIN_STATUS_INCOMPLETE steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=999   d20-fix32-missing-blocks-hash-on-status-seal-spend-refuse                        case=REFUSE/ORIGIN_STATUS_INCOMPLETE steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=1051  d21-fix28-orig-b1-missing-block-hash-refuse                                      case=REFUSE/ORIGIN_STATUS_INCOMPLETE steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=1061  d21-fix28-bnd-orig-b1-active-chain-at-exact-max-h-refuse                         case=REFUSE/ORIGIN_STATUS_INCOMPLETE steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=1198  d25m-c-rn-empty-truncated-updates-refuse                                         case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1199  d25m-c-rn-broken-prev-input-link-refuse                                          case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1248  d25m-i-rebracket-bracket-void-refuse                                             case=REFUSE/CHAIN_OBSERVATION_VOID steps=1 I1-9=['I9'] other=-
+  EXEMPT security-conformance-0 line=1252  d25m-i-origin-reg-mismatch-refuse                                                case=REFUSE/ORIGIN_BINDING_INVALID steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1265  d25m-j-rn-broken-prev-idx1-refuse                                                case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1268  d25m-j-witw-single-use-short-stack-refuse                                        case=REFUSE/CHAIN_TX_CONSTRUCTION steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1270  d25m-k-rn-at-height-broken-prev-refuse                                           case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1271  d25m-k-rn-at-height-break-at-target-idx-refuse                                   case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1272  d25m-k-rn-bad-output-script-refuse                                               case=REFUSE/CHAIN_SCRIPT_UNSUPPORTED steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1273  d25m-k-rn-wrong-name-bytes-refuse                                                case=REFUSE/CHAIN_SCRIPT_UNSUPPORTED steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=547   d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse                                 case=REFUSE/CHAIN_DEPTH_INSUFFICIENT steps=1 I1-9=- other=['I10']   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=548   d19-mc1-tx-confirmed-height-gt-tip-refuse                                        case=REFUSE/CRED_ANCHOR_MISSING steps=1 I1-9=['I8'] other=['I10']
+  EXEMPT security-conformance-0 line=646   d19-mc5-utxo-cycle-path-txids-refuse                                             case=REFUSE/CHAIN_FRAME_INVALID steps=1 I1-9=['I1', 'I2'] other=-
+  EXEMPT security-conformance-0 line=681   d19-mc5-fraud-anc-m2-same-seq-diff-sid-refuse                                    case=REFUSE/CHAIN_FRAME_INVALID steps=1 I1-9=['I1', 'I2'] other=-
+  EXEMPT security-conformance-0 line=682   d19-mc5-fraud-anc-m3-same-seq-seal-desc-refuse                                   case=REFUSE/CHAIN_FRAME_INVALID steps=1 I1-9=['I1', 'I2'] other=-
+  EXEMPT security-conformance-0 line=715   d19-mc5-lti-nonhead-same-seq-diff-sid-refuse                                     case=REFUSE/CHAIN_FRAME_INVALID steps=1 I1-9=['I1', 'I2'] other=-
+  EXEMPT security-conformance-0 line=724   d19-mc5-fraud-anc-exact-budget-zero-refuse                                       case=REFUSE/CHAIN_FRAME_INVALID steps=1 I1-9=['I1', 'I2'] other=-
+  EXEMPT security-conformance-0 line=735   d19-mc6-term-0x08-input-not-spending-seal-refuse                                 case=REFUSE/CHAIN_FRAME_INVALID steps=1 I1-9=['I2'] other=['I13']
+  EXEMPT security-conformance-0 line=1045  d25m-c-0bscan-broken-prev-input-refuse                                           case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1046  d25m-c-0bscan-orphan-block-hash-refuse                                           case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=1057  d25m-d-verdict-anchor-bad-witness-w-refuse                                       case=REFUSE/CHAIN_TX_CONSTRUCTION steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1077  d25m-g-0bscan-post-hcp-broken-prev-refuse                                        case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1078  d25m-g-0bscan-post-hcp-orphan-bh-refuse                                          case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=1116  d25m-j-0bscan-fraud-broken-prev-refuse                                           case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1117  d25m-j-0bscan-fraud-orphan-bh-refuse                                             case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=1119  d25m-j-0bscan-fraud-bad-u0-op-refuse                                             case=REFUSE/NAME_HISTORY_UNAVAILABLE steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1127  d25m-j-witw-either-of-2-short-stack-refuse                                       case=REFUSE/CHAIN_TX_CONSTRUCTION steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=1128  d25m-j-witw-either-of-2-bad-sel-refuse                                           case=REFUSE/CHAIN_TX_CONSTRUCTION steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=202   d8-mk-h6-linkage-future-block-refuse                                             case=REFUSE/CHAIN_TX_CONSTRUCTION steps=1 I1-9=['I4'] other=-
+  EXEMPT security-conformance-0 line=416   d17-bs4-orphan-issuance-block-hash-refuse                                        case=REFUSE/CHAIN_DEPTH_INSUFFICIENT steps=1 I1-9=['I8'] other=-
+  EXEMPT security-conformance-0 line=628   d19-mc6-ial-linkage-after-anchor-height-refuse                                   case=REFUSE/CHAIN_TX_CONSTRUCTION steps=1 I1-9=['I4'] other=-
+  EXEMPT security-conformance-0 line=857   d25m-i-iss-anchor-bad-witness-w-refuse                                           case=REFUSE/CHAIN_TX_CONSTRUCTION steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+  EXEMPT security-conformance-0 line=858   d25m-i-iss-anchor-spends-own-seal-refuse                                         case=REFUSE/CHAIN_TX_CONSTRUCTION steps=1 I1-9=- other=-   <-- NO listed-invariant violation
+exempt cases: 47; non-REFUSE case/step verdict among them: 0 []; exempt cases violating none of the 9 listed invariants: 19
+details -> /home/agent/seallink-spec-d25-cold-1fd89b/audit-artifacts/draft25-cold-pre-rc1/work/D-chainview-physics/check_chainview_physics_results.json.gz

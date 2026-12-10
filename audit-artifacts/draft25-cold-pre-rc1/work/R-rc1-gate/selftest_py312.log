@@ -1,0 +1,3 @@
+verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, 41/11 pinned)
+time=0.80 s rss=86868 KB
+exit=0

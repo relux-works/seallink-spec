@@ -1,0 +1,12 @@
+OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)
+0.51 s
+py3.11 rc1 exit=0
+OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)
+1.07 s
+py3.11 final exit=0
+OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)
+0.31 s
+py3.12 rc1 exit=0
+OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)
+1.17 s
+py3.12 final exit=0

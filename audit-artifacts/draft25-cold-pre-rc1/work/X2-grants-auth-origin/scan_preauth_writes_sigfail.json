@@ -1,0 +1,1214 @@
+{
+ "d10-l1-role-closure-idempotency-and-monotonic-tightening": {
+  "appends": [
+   [
+    "closure",
+    "?",
+    []
+   ],
+   [
+    "closure",
+    "?",
+    []
+   ],
+   [
+    "closure",
+    "?",
+    []
+   ],
+   [
+    "closure",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "multi_step_journal",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d14-b11-manifest-per-set-rollback-and-removed-sets-replay": {
+  "appends": [
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ],
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ],
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ],
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "multi_step_journal",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d16-mut-journal-uncertain-settlement-released-nonzero-refuse": {
+  "appends": [
+   [
+    "settlement",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d17-dec3-record-head-default-catches-manifest-rollback": {
+  "appends": [
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "multi_step_journal",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d17-mut-manifest-readd-removed-set-gt-seq-admit": {
+  "appends": [
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "name_resolve",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d18-b09-manifest-removed-sets-reorg-monotonic-refuse": {
+  "appends": [
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ],
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ],
+   [
+    "manifest-head",
+    "_commit_manifest_head:4747",
+    [
+     "resolve_manifest:4838",
+     "_commit_manifest_head:4747"
+    ]
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "multi_step_journal",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-dec10b-journal-cas-fence-declarative-admit": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-dec10b-journal-cas-fence-replica-b-fenced-refuse": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ]
+ },
+ "d19-mc1-cas-bnd-entry-7200-still-fenced": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "boundary",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ]
+ },
+ "d19-mc1-cas-bnd-entry-7201-cleared-admit": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "boundary",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc1-cas-closure-bad-schema": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "closure",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d19-mc1-cas-closure-fenced": {
+  "appends": [
+   [
+    "closure",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ]
+ },
+ "d19-mc1-cas-closure-lost": {
+  "appends": [
+   [
+    "closure",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-cas-ew-bad-commit": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-cas-ew-pos-ahead": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ]
+ },
+ "d19-mc1-cas-ew-wrong-gen": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-cas-ew-wrong-jid": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-cas-ew-wrong-net": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-cas-null-chain-scope-lost": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-cas-rec-boundary-7200-still-fenced": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ]
+ },
+ "d19-mc1-cas-rec-boundary-7201-cleared-admit": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc1-cas-record-closure-idempotent-admit": {
+  "appends": [
+   [
+    "closure",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc1-j-loghead-seq1-empty-peaks-admit": {
+  "appends": [
+   [
+    "log-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc1-j-loghead-seq1-empty-peaks-wrong-root": {
+  "appends": [
+   [
+    "log-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d19-mc1-j-loghead-seq1-nonempty-peaks": {
+  "appends": [
+   [
+    "log-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d19-mc1-j-loghead-seq2-wrong-root": {
+  "appends": [
+   [
+    "log-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d19-mc1-jcf-noew-lag-bad-comm": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-jcf-noew-lag-one-admit": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d19-mc1-jcf-noew-pos-mismatch": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-jcf-noew-recovery-fenced": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ]
+ },
+ "d19-mc1-jcf-noew-same-pos-bad-comm": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ],
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-jcf-noew-token-inactive": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ]
+ },
+ "d19-mc1-jcf-store-unreadable": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-jcf-witness-jid-mismatch": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-jcf-witness-unreadable": {
+  "appends": [
+   [
+    "nonce",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_LOST"
+  ]
+ },
+ "d19-mc1-jew-loghead-bad-peaks": {
+  "appends": [
+   [
+    "log-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d25m-d-journal-recovery-fenced-at-regression-refuse": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "recovery",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "WIRE_INTEGER"
+  ]
+ },
+ "d25m-g-j-cl-logseal-equal-hc-admit": {
+  "appends": [
+   [
+    "closure",
+    "?",
+    []
+   ],
+   [
+    "closure",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d25m-g-j-cl-role-0b-equal-hc-admit": {
+  "appends": [
+   [
+    "closure",
+    "?",
+    []
+   ],
+   [
+    "closure",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d25m-g-j-cl-role-rbh-equal-admit": {
+  "appends": [
+   [
+    "closure",
+    "?",
+    []
+   ],
+   [
+    "closure",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d25m-g-j-rec-equal-fenced-at-admit": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "recovery",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d25m-g-j-sh-dev-sameseq-diffid-refuse": {
+  "appends": [
+   [
+    "statement-head",
+    "?",
+    []
+   ],
+   [
+    "statement-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ]
+ },
+ "d25m-g-j-sh-dev-sameseq-sameid-admit": {
+  "appends": [
+   [
+    "statement-head",
+    "?",
+    []
+   ],
+   [
+    "statement-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d25m-g-j-sh-dev-seq-lt-refuse": {
+  "appends": [
+   [
+    "statement-head",
+    "?",
+    []
+   ],
+   [
+    "statement-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ]
+ },
+ "d25m-g-j-sh-role-sameseq-diffid-refuse": {
+  "appends": [
+   [
+    "statement-head",
+    "?",
+    []
+   ],
+   [
+    "statement-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ]
+ },
+ "d25m-g-j-sh-role-sameseq-sameid-admit": {
+  "appends": [
+   [
+    "statement-head",
+    "?",
+    []
+   ],
+   [
+    "statement-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ },
+ "d25m-g-j-sh-role-seq-lt-refuse": {
+  "appends": [
+   [
+    "statement-head",
+    "?",
+    []
+   ],
+   [
+    "statement-head",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "MANIFEST_ROLLBACK"
+  ]
+ },
+ "d25m-g-j-ss-dup-open-refuse": {
+  "appends": [
+   [
+    "session-state",
+    "?",
+    []
+   ],
+   [
+    "session-state",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ]
+ },
+ "d25m-g-j-ss-extend-closed-refuse": {
+  "appends": [
+   [
+    "session-state",
+    "?",
+    []
+   ],
+   [
+    "session-state",
+    "?",
+    []
+   ],
+   [
+    "session-state",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ]
+ },
+ "d25m-g-j-ss-extend-reused-tok-refuse": {
+  "appends": [
+   [
+    "session-state",
+    "?",
+    []
+   ],
+   [
+    "session-state",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ]
+ },
+ "d25m-g-j-ss-open-reused-tok-refuse": {
+  "appends": [
+   [
+    "session-state",
+    "?",
+    []
+   ],
+   [
+    "session-state",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "SESSION_INVALID"
+  ]
+ },
+ "d8-g7-11-concurrent-writer-cas-fenced-journal-fenced": {
+  "appends": [
+   [
+    "recovery",
+    "?",
+    []
+   ],
+   [
+    "recovery",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ],
+  "runner": "journal_cas_fence",
+  "verdict": [
+   "REFUSE",
+   "JOURNAL_FENCED"
+  ]
+ },
+ "d8-mk-journal-append-65537-wire-size": {
+  "appends": [
+   [
+    "reservation",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "REFUSE",
+   "WIRE_SIZE"
+  ]
+ },
+ "d8-mk-journal-append-exact-65536-not-wire-size": {
+  "appends": [
+   [
+    "reservation",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "REFUSE",
+   "WIRE_MEMBER"
+  ]
+ },
+ "d8-r1-3-journal-entry-64-lines-within-65536b-admit": {
+  "appends": [
+   [
+    "reservation",
+    "?",
+    []
+   ]
+  ],
+  "expected": [
+   "ADMIT",
+   null
+  ],
+  "runner": "journal_entry_wire",
+  "verdict": [
+   "ADMIT",
+   null
+  ]
+ }
+}

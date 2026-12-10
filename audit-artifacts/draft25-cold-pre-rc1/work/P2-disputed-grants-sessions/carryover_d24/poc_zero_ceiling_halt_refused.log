@@ -1,0 +1,9 @@
+Normative text (draft.24):
+  [ABSENT] profiles/PROFILE-agent-v1.md: 'so emergency `halt` is never bricked when `max_wall_sec` is omitted or `"1"` and wall-clock or start quotas are already exhausted'
+  spec/SPEC-06-grants-and-delegation.md:69: ...caps direct `own` usage at `max(0, root_cap - pool_max)`...
+  any corpus statement that a 0 ceiling refuses a 0-amount reservation: True
+
+  grant quotas seconds max '0', starts max '0'; halt wanting ADMIT          -> reference ('ADMIT', None)
+  same copy; halt wanting REFUSE QUOTA_EXCEEDED (what the reference does) -> reference ('REFUSE', "MSJ_MISMATCH:halt:('ADMIT', None)")
+  control: seconds max '100', starts max '1'; halt wanting ADMIT         -> reference ('ADMIT', None)
+RESULT: NOT-CONFIRMED not reproduced

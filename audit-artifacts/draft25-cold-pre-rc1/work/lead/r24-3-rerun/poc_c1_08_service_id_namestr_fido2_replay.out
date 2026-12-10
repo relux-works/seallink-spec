@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_08_service_id_namestr_fido2_replay.py", line 324, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_08_service_id_namestr_fido2_replay.py", line 251, in main
+    assert r_evil_path.verdict == "ADMIT", f"evil.other.com/login expected ADMIT, got {r_evil_path}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: evil.other.com/login expected ADMIT, got VerifierResult(verdict='REFUSE', refusal_code='AUTH_CHALLENGE_INVALID', outcome='refused', cached_receipt_content_addr=None, journal_writes=[], details={})

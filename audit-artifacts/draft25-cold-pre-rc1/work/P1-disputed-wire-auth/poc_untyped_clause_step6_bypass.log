@@ -1,0 +1,29 @@
+== Normative text
+  vectors/RUNNERS.md:206: ...If raw bytes/utf8: full `SPEC-01 §7` Steps 1–10 (passing `allow_untyped` [default `false`] to enable standalone untyped `ClauseObject` LF-in-`text` handling). If decoded `object`: canonicalizes to JCS b...
+  spec/SPEC-01-wire-and-crypto.md:21: ...load"` is present), and standalone untyped `ClauseObject` (`text` ONLY, when neither `"type"` nor `"payload"` is present and keys are a subset of `{"text", "title", "machine_terms"}`; `ClauseObject` carries no `terms_tex...
+  spec/SPEC-01-wire-and-crypto.md:213: ...root `"type"` read. Any missing, non-string, unregistered, or unexpected `type` refuses **`WIRE_TYPE`**....
+  schemas/contract.schema.json:9: ..."required": ["capabilities"]...
+  schemas/contract.schema.json:31: ..."machine_terms": { "$ref": "#/$defs/MachineClauseTerms" }...
+  tools/seallink_verifier.py:2302-2304: if obj_type is None: / if not allow_untyped: / return False, "WIRE_TYPE"   (else-branch = Steps 6/7/7b/8)
+  verify_wire_bytes(..., allow_untyped=True) call sites in seallink_verifier.py: lines [27954] (self-test assertions only); runner: build_security_suite.py raw_wire
+== Published rows through the reference
+  S1:1235 {"machine_terms":{},"text":"a\nb","title":"T"} allow_untyped=true expected ADMIT  -> ('ADMIT', None)
+  S1:1236 {"title":"T","text":"a\nb","machine_terms":{}} allow_untyped=true expected WIRE_NOT_CANONICAL -> ('REFUSE', 'WIRE_NOT_CANONICAL')
+== Single-field variants of S1:1235 (reference)
+  allow_untyped=false                                                    -> ('REFUSE', 'WIRE_STRING')
+  text 'a\nb' -> 'ab' (no LF: the LF exception is not exercised)         -> ('ADMIT', None)
+  root {"foo":"bar"} (not ClauseObject-shaped at all)                    -> ('ADMIT', None)
+  root {"machine_terms":{"x":1},"text":"ab"} (schema-invalid clause)     -> ('ADMIT', None)
+  root {"evil":"a\nb"} (LF outside clause path)                          -> ('REFUSE', 'WIRE_STRING')
+== Charitable reading: validate fixture object as contract.schema.json#/$defs/ClauseObject
+  ClauseObject errors for {'machine_terms': {}, 'text': 'a\nb', 'title': 'T'}: ["'capabilities' is a required property"]
+== Patched reference (bypass removed; allow_untyped only relaxes Step 4d) vs published, all raw_wire rows S1-S3
+  raw_wire rows: 228; published reference mismatches vs vector: []
+  rows whose verdict changes when the bypass is removed: ['S1:1235'] -> [['REFUSE', 'WIRE_TYPE']]
+  patched reference mismatches vs vector: ['S1:1235']
+  allow_untyped rows:
+    S1:1156 d25-fix13-m04c-clause-unsorted-with-lf-wire-not-canonical-refuse -> pub ['REFUSE', 'WIRE_NOT_CANONICAL'] / patched ['REFUSE', 'WIRE_NOT_CANONICAL']
+    S1:1235 d25m-g-wire-untyped-clause-exact3-admit -> pub ['ADMIT', None] / patched ['REFUSE', 'WIRE_TYPE']
+    S1:1236 d25m-g-wire-untyped-noncanon-refuse -> pub ['REFUSE', 'WIRE_NOT_CANONICAL'] / patched ['REFUSE', 'WIRE_NOT_CANONICAL']
+    S1:1277 d25m-l-wire-clause-lf-plus-tab-refuse -> pub ['REFUSE', 'WIRE_STRING'] / patched ['REFUSE', 'WIRE_STRING']
+RESULT: CONFIRMED S1:1235 is ADMIT only via an unstated allow_untyped Step-6/7/8 bypass that admits any type-less root (even {"foo":"bar"}); removing it (RUNNERS:206 reading) yields REFUSE/WIRE_TYPE = Go+Rust and changes no other raw_wire row

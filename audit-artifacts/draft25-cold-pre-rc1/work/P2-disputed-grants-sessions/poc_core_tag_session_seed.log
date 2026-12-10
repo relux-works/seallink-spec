@@ -1,0 +1,39 @@
+[1]+[2]+[3] disputed rows:
+  S1:1002 d20-fix22-own-host-session-terminate-admit: module=core runner=owner_command eff_modules=['core'] expected=('ADMIT', None)
+      reference=('ADMIT', None); Step-7b on seed entries under eff_modules=['ACTION_UNSUPPORTED'], with bearer-sessions=['OK']
+      text-faithful runner=('REFUSE', 'JOURNAL_LOST') (seed pos 1 kind=session-state: ACTION_UNSUPPORTED)
+      Rust fix module:="bearer-sessions": reference=('ADMIT', None); text-faithful=('ADMIT', None)
+  S3:833 d25m-g-j-ss-dup-open-refuse: module=core runner=journal_cas_fence eff_modules=['core'] expected=('REFUSE', 'SESSION_INVALID')
+      reference=('REFUSE', 'SESSION_INVALID'); Step-7b on seed entries under eff_modules=['ACTION_UNSUPPORTED'], with bearer-sessions=['OK']
+      text-faithful runner=('REFUSE', 'JOURNAL_LOST') (seed pos 1 kind=session-state: ACTION_UNSUPPORTED)
+      Rust fix module:="bearer-sessions": reference=('REFUSE', 'SESSION_INVALID'); text-faithful=('REFUSE', 'SESSION_INVALID')
+  S3:834 d25m-g-j-ss-open-reused-tok-refuse: module=core runner=journal_cas_fence eff_modules=['core'] expected=('REFUSE', 'SESSION_INVALID')
+      reference=('REFUSE', 'SESSION_INVALID'); Step-7b on seed entries under eff_modules=['ACTION_UNSUPPORTED'], with bearer-sessions=['OK']
+      text-faithful runner=('REFUSE', 'JOURNAL_LOST') (seed pos 1 kind=session-state: ACTION_UNSUPPORTED)
+      Rust fix module:="bearer-sessions": reference=('REFUSE', 'SESSION_INVALID'); text-faithful=('REFUSE', 'SESSION_INVALID')
+  S3:835 d25m-g-j-ss-extend-closed-refuse: module=core runner=journal_cas_fence eff_modules=['core'] expected=('REFUSE', 'SESSION_INVALID')
+      reference=('REFUSE', 'SESSION_INVALID'); Step-7b on seed entries under eff_modules=['ACTION_UNSUPPORTED', 'ACTION_UNSUPPORTED'], with bearer-sessions=['OK', 'OK']
+      text-faithful runner=('REFUSE', 'JOURNAL_LOST') (seed pos 1 kind=session-state: ACTION_UNSUPPORTED)
+      Rust fix module:="bearer-sessions": reference=('REFUSE', 'SESSION_INVALID'); text-faithful=('REFUSE', 'SESSION_INVALID')
+  S3:836 d25m-g-j-ss-extend-reused-tok-refuse: module=core runner=journal_cas_fence eff_modules=['core'] expected=('REFUSE', 'SESSION_INVALID')
+      reference=('REFUSE', 'SESSION_INVALID'); Step-7b on seed entries under eff_modules=['ACTION_UNSUPPORTED'], with bearer-sessions=['OK']
+      text-faithful runner=('REFUSE', 'JOURNAL_LOST') (seed pos 1 kind=session-state: ACTION_UNSUPPORTED)
+      Rust fix module:="bearer-sessions": reference=('REFUSE', 'SESSION_INVALID'); text-faithful=('REFUSE', 'SESSION_INVALID')
+[4] reference journal_entry_wire runner on the S3:833 session-state body: module=core -> ('REFUSE', 'APPEND_MUTATED_INVALID:ACTION_UNSUPPORTED'); module=bearer-sessions -> ('ADMIT', None)
+[5] sweep (3 shards + matrix): rows whose effective modules lack a module needed by a gated construct in inputs
+   S1:305   d10-h13-core-only-owner-command-pii-action-unsupported         module=core                   needs=['federated-screening'] expected=('REFUSE', 'ACTION_UNSUPPORTED') text-faithful=('REFUSE', 'ACTION_UNSUPPORTED') -> INTENDED core-only negative
+   S1:306   d10-h13-core-only-statement-migration-accept-action-unsupported module=core                   needs=['service-migration'] expected=('REFUSE', 'ACTION_UNSUPPORTED') text-faithful=('REFUSE', 'ACTION_UNSUPPORTED') -> INTENDED core-only negative
+   S1:307   d10-h13-core-only-statement-migration-fence-action-unsupported module=core                   needs=['service-migration'] expected=('REFUSE', 'ACTION_UNSUPPORTED') text-faithful=('REFUSE', 'ACTION_UNSUPPORTED') -> INTENDED core-only negative
+   S1:1002  d20-fix22-own-host-session-terminate-admit                     module=core                   needs=['bearer-sessions'] expected=('ADMIT', None) text-faithful=('REFUSE', 'JOURNAL_LOST') -> UNINTENDED (module tag defect)
+   S2:113   d10-h13-core-only-assent-migration-target-action-unsupported   module=core                   needs=['service-migration'] expected=('REFUSE', 'ACTION_UNSUPPORTED') text-faithful=('REFUSE', 'ACTION_UNSUPPORTED') -> INTENDED core-only negative
+   S2:150   d11-artf-core-only-ticket-action-unsupported                   module=core                   needs=['artifact-notarization'] expected=('REFUSE', 'ACTION_UNSUPPORTED') text-faithful=('REFUSE', 'ACTION_UNSUPPORTED') -> INTENDED core-only negative
+   S2:163   d11-tier2-core-only-action-unsupported                         module=core                   needs=['artifact-notarization'] expected=('REFUSE', 'ACTION_UNSUPPORTED') text-faithful=('REFUSE', 'ACTION_UNSUPPORTED') -> INTENDED core-only negative
+   S2:321   d13-m13-default-verifier-core-only-refuses-optional-module     module=core                   needs=['artifact-notarization'] expected=('REFUSE', 'ACTION_UNSUPPORTED') text-faithful=('REFUSE', 'ACTION_UNSUPPORTED') -> INTENDED core-only negative
+   S3:237   d9-b3-core-only-session-open-action-unsupported                module=core                   needs=['bearer-sessions'] expected=('ADMIT', None) text-faithful=('ADMIT', None) -> INTENDED core-only negative
+   S3:239   d9-b3-core-only-migration-action-unsupported                   module=core                   needs=['service-migration'] expected=('REFUSE', 'ACTION_UNSUPPORTED') text-faithful=('REFUSE', 'ACTION_UNSUPPORTED') -> INTENDED core-only negative
+   S3:833   d25m-g-j-ss-dup-open-refuse                                    module=core                   needs=['bearer-sessions'] expected=('REFUSE', 'SESSION_INVALID') text-faithful=('REFUSE', 'JOURNAL_LOST') -> UNINTENDED (module tag defect)
+   S3:834   d25m-g-j-ss-open-reused-tok-refuse                             module=core                   needs=['bearer-sessions'] expected=('REFUSE', 'SESSION_INVALID') text-faithful=('REFUSE', 'JOURNAL_LOST') -> UNINTENDED (module tag defect)
+   S3:835   d25m-g-j-ss-extend-closed-refuse                               module=core                   needs=['bearer-sessions'] expected=('REFUSE', 'SESSION_INVALID') text-faithful=('REFUSE', 'JOURNAL_LOST') -> UNINTENDED (module tag defect)
+   S3:836   d25m-g-j-ss-extend-reused-tok-refuse                           module=core                   needs=['bearer-sessions'] expected=('REFUSE', 'SESSION_INVALID') text-faithful=('REFUSE', 'JOURNAL_LOST') -> UNINTENDED (module tag defect)
+   total rows scanned=3397; mismatched=14; intended core-only negatives=9; unintended=5
+RESULT: CONFIRMED S1:1002 and S3:833-836 are tagged module=core but seed bearer-sessions journal entries; under RUNNERS.md:94 + SPEC-01:215 + SPEC-06:216 they refuse JOURNAL_LOST (Rust); reference passes only because FencedJournal seed replay is never module-gated; module:=bearer-sessions fixes all 5; no other unintended mismatches

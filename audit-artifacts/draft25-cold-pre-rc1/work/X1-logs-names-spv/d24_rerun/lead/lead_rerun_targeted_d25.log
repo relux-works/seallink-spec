@@ -1,0 +1,9 @@
+baseline log: 654 rows sha256=15c40e1e81faeed3
+baseline all: 3332 rows sha256=3634327862a8adc3
+[m4_del_role] set=log identical=True flipped=0 []
+[m4_del_prev_log_outpoint] set=log identical=True flipped=0 []
+[m4_del_seq_increase] set=log identical=True flipped=0 []
+[P1_cp_vout1_lawful_true] set=log identical=False flipped=8 [('d22-fix02-mode4-eol-non-p2a-vout1-convicts-admit', 'ADMIT', 'REFUSE', 'CHAIN_FRAME_INVALID'), ('d23-fix14-m8-mode4-nonterminal-wrong-vout1-admit', 'ADMIT', 'REFUSE', 'CHAIN_FRAME_INVALID'), ('d23-fix14-m8-mode4-handover-wrong-vout1-admit', 'ADMIT', 'REFUSE', 'CHAIN_FRAME_INVALID')] self_test=FAIL AssertionError
+[P2_backing_grant_preauth_true] set=all identical=True flipped=0 [] self_test=FAIL AssertionError
+[P3_transport_endpoint_true] set=all identical=False flipped=37 [('d25m-a-tb-bad-space-refuse', 'REFUSE', 'ADMIT', ''), ('d25m-a-tb-bad-backslash-refuse', 'REFUSE', 'ADMIT', ''), ('d25m-a-tb-bad-fragment-refuse', 'REFUSE', 'ADMIT', '')] self_test=FAIL AssertionError
+RESULT: CONFIRMED draft.24 lead mutants still invisible to the portable vectors on draft.25: ['m4_del_role', 'm4_del_prev_log_outpoint', 'm4_del_seq_increase', 'P2_backing_grant_preauth_true']

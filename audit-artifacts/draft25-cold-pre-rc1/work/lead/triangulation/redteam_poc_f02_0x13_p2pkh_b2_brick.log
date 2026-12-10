@@ -1,0 +1,1 @@
+PASS F-02: Confirmed real end-to-end ColdNamecoinObserver + Tier1Verifier permanent B_1 bricking via P2PKH b2_reg 0x13 (ORIGIN_STATUS_INCOMPLETE) + SegWit negative control.

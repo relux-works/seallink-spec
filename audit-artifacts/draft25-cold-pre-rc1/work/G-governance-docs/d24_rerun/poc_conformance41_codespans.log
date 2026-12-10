@@ -1,0 +1,31 @@
+== CONFORMANCE.md §4.1 lines whose intended code spans contain \` (CommonMark closes the span at the first \`)
+
+== Rendered (CommonMark inline model) excerpts
+
+== Placeholders: CommonMark raw-HTML open-tag test (tag name = ASCII letter + letters/digits/'-')
+   <bare>               -> RAW HTML TAG (not displayed)
+   <RELEASE_VERSION>    -> literal text
+   <RELEASE_TAG>        -> literal text
+   <Hex64>              -> RAW HTML TAG (not displayed)
+   <path>               -> RAW HTML TAG (not displayed)
+   lines where '<bare>' falls outside code and parses as raw HTML: []
+
+== Golden digests recomputed from the text (reading R1 = raw-intent: \` -> `, \n -> LF)
+   a.md R1                      0895f8d5024b2c9d... == text digest
+   a.md keep-backslashes        9c90a4cbac76670a... != text digest
+   a.md no trailing LF          b6cd69eba63fa391... != text digest
+   b.json R1                    667bcef1c970fd63... == text digest
+   mini-golden tree R1          34687cd653dd705a... == text digest
+   RUNNERS example R1           d9c2c21401c54067... == text digest
+   RUNNERS keep-backslashes     25b3fffac6c4129f... != text digest
+   RUNNERS no trailing LF       57be7436735800ac... != text digest
+   RUNNERS literal backslash-n  9639516ae3bfcbed... != text digest
+   raw-intent reading reproduces both digests: True; any alternative reading also matches: False
+
+== Sibling: GFM table rows with unescaped '|' inside a code span (GFM splits the cell before inline parsing)
+
+CHANGELOG.md D24-FIX-19 claims 'Fixed `CONFORMANCE.md §4.1` backticks/spacing': True
+
+== pandoc -f gfm cross-check (pandoc 3.7.0.2):
+   code spans ending in a backslash: 0 | raw '<bare>' passed through: 0
+RESULT: NOT-CONFIRMED no broken code spans in CONFORMANCE.md §4.1

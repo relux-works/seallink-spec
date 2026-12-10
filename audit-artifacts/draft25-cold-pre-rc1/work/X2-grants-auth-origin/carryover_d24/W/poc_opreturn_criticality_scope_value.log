@@ -1,0 +1,6 @@
+RUNNERS.md:319 asserts decoded critical_scope = 'forward_only'
+draft.23 bullet: - `opreturn_criticality[]`: (`id = "opreturn_criticality#<item.id>"`, `PASS`; asserts `expected_action`, `expected_criticality`, `expected_loc_type`).
+ledger vector: 5 critical-forward-only items, decoded.critical_scope values = ['forward_only']
+bare 'forward_only' token in the 41-file corpus: ['registry/opreturn-actions.json:18', 'vectors/RUNNERS.md:319', 'vectors/RUNNERS.md:319']
+canonical rows (diagnostic): []
+RESULT: NOT-CONFIRMED values agree or row count differs (forward_only vs ['forward_only'], 0 bad)

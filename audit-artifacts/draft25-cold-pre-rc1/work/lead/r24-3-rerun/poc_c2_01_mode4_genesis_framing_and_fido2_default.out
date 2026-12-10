@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c2_01_mode4_genesis_framing_and_fido2_default.py", line 225, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c2_01_mode4_genesis_framing_and_fido2_default.py", line 172, in main
+    assert sv.validate_against_schema("schemas/log.schema.json#/$defs/LogFraudProof", mode4_seq2_no_prev, require_jsonschema=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

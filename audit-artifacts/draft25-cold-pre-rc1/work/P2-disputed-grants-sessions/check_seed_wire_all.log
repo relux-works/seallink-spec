@@ -1,0 +1,8 @@
+rows with journal seed entries: 167 | rows with a seed entry failing SPEC-01 §7 wire validation under the case modules: 6
+  ('S1:1002', 'd20-fix22-own-host-session-terminate-admit', 'owner_command', 'core', ('ADMIT', None), [(1, 'session-state', 'ACTION_UNSUPPORTED')])
+  ('S3:276', 'd10-l9-replay-tampered-uncertain-nonzero-released-refuse', 'replay_journal_tamper', 'core', ('REFUSE', 'JOURNAL_LOST'), [(2, 'settlement', 'WIRE_MEMBER')])
+  ('S3:833', 'd25m-g-j-ss-dup-open-refuse', 'journal_cas_fence', 'core', ('REFUSE', 'SESSION_INVALID'), [(1, 'session-state', 'ACTION_UNSUPPORTED')])
+  ('S3:834', 'd25m-g-j-ss-open-reused-tok-refuse', 'journal_cas_fence', 'core', ('REFUSE', 'SESSION_INVALID'), [(1, 'session-state', 'ACTION_UNSUPPORTED')])
+  ('S3:835', 'd25m-g-j-ss-extend-closed-refuse', 'journal_cas_fence', 'core', ('REFUSE', 'SESSION_INVALID'), [(1, 'session-state', 'ACTION_UNSUPPORTED'), (2, 'session-state', 'ACTION_UNSUPPORTED')])
+  ('S3:836', 'd25m-g-j-ss-extend-reused-tok-refuse', 'journal_cas_fence', 'core', ('REFUSE', 'SESSION_INVALID'), [(1, 'session-state', 'ACTION_UNSUPPORTED')])
+RESULT: CONFIRMED 5 rows fail seed wire validation only through the module gate; the rest expect JOURNAL_LOST

@@ -1,0 +1,85 @@
+renderings: 29 files fetched for checkout 93eb5971579f (see render/manifest.json)
+
+== A. CONFORMANCE.md §4.1 (lines 72-97)
+   raw §4.1: 119 CommonMark code spans; intended literals not produced by the raw bytes: none
+   raw §4.1 code spans ending in a backslash (d24 G-04 symptom): 0
+   [GFM] <code> spans: 119 (raw CommonMark: 119; sequence equal: True); intended literals missing: 0/25 []
+   [GFM] placeholders raw {'<bare>': 7, '<RELEASE_VERSION>': 5, '<RELEASE_TAG>': 5, '<path>': 2} vs rendered-visible {'<bare>': 7, '<RELEASE_VERSION>': 5, '<RELEASE_TAG>': 5, '<path>': 2} -> swallowed: 0; raw HTML tags passed: 0
+   [GFM] backslashes in prose outside code: 0; code spans with a backslash other than the intended '\n' notation: 0
+   [site /docs/CONFORMANCE] <code> spans: 119 (raw CommonMark: 119; sequence equal: True); intended literals missing: 0/25 []
+   [site /docs/CONFORMANCE] placeholders raw {'<bare>': 7, '<RELEASE_VERSION>': 5, '<RELEASE_TAG>': 5, '<path>': 2} vs rendered-visible {'<bare>': 7, '<RELEASE_VERSION>': 5, '<RELEASE_TAG>': 5, '<path>': 2} -> swallowed: 0; raw HTML tags passed: 0
+   [site /docs/CONFORMANCE] backslashes in prose outside code: 0; code spans with a backslash other than the intended '\n' notation: 0
+   [site bundle draft.25] <code> spans: 119 (raw CommonMark: 119; sequence equal: True); intended literals missing: 0/25 []
+   [site bundle draft.25] placeholders raw {'<bare>': 7, '<RELEASE_VERSION>': 5, '<RELEASE_TAG>': 5, '<path>': 2} vs rendered-visible {'<bare>': 7, '<RELEASE_VERSION>': 5, '<RELEASE_TAG>': 5, '<path>': 2} -> swallowed: 0; raw HTML tags passed: 0
+   [site bundle draft.25] backslashes in prose outside code: 0; code spans with a backslash other than the intended '\n' notation: 0
+
+== B. Whole-document code-span parity (raw CommonMark/GFM-correct sequence vs each rendering)
+   CONFORMANCE.md                               [GFM      ] spans= 638 raw= 638 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   CONFORMANCE.md                               [site-page] spans= 638 raw= 638 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   CONFORMANCE.md                               [bundle   ] spans= 638 raw= 638 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   OPEN-QUESTIONS.md                            [GFM      ] spans= 222 raw= 222 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   OPEN-QUESTIONS.md                            [site-page] spans= 222 raw= 222 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   OPEN-QUESTIONS.md                            [bundle   ] spans= 222 raw= 222 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-00-architecture.md                 [GFM      ] spans= 434 raw= 434 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-00-architecture.md                 [site-page] spans= 434 raw= 434 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-00-architecture.md                 [bundle   ] spans= 434 raw= 434 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-01-wire-and-crypto.md              [GFM      ] spans=1753 raw=1753 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-01-wire-and-crypto.md              [site-page] spans=1753 raw=1753 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['exp > iat', 'expires_at > issued_at'] ; delete ['exp > iat', 'expires_at > issued_at']->[]
+   spec/SPEC-01-wire-and-crypto.md              [bundle   ] spans=1753 raw=1753 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['exp > iat', 'expires_at > issued_at'] ; delete ['exp > iat', 'expires_at > issued_at']->[]
+   spec/SPEC-02-ledger-and-names.md             [GFM      ] spans=1763 raw=1763 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-02-ledger-and-names.md             [site-page] spans=1763 raw=1763 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['cur == proof.root', 'proof.root == op_return.commitment'] ; delete ['cur == proof.root', 'proof.root == op_return.commitment']->[]
+   spec/SPEC-02-ledger-and-names.md             [bundle   ] spans=1763 raw=1763 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['cur == proof.root', 'proof.root == op_return.commitment'] ; delete ['cur == proof.root', 'proof.root == op_return.commitment']->[]
+   spec/SPEC-03-identity-and-custody.md         [GFM      ] spans=1550 raw=1550 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-03-identity-and-custody.md         [site-page] spans=1550 raw=1550 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: delete ['"config-section"', 'scope_obj = {"host_id": s.host_id, "section": s.section}']->[] ; insert []->['"config-section"', 'scope_obj = {"host_id": s.host_id, "section": s.section}']
+   spec/SPEC-03-identity-and-custody.md         [bundle   ] spans=1550 raw=1550 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: delete ['"config-section"', 'scope_obj = {"host_id": s.host_id, "section": s.section}']->[] ; insert []->['"config-section"', 'scope_obj = {"host_id": s.host_id, "section": s.section}']
+   spec/SPEC-04-origin-and-guardianship.md      [GFM      ] spans=2411 raw=2411 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-04-origin-and-guardianship.md      [site-page] spans=2411 raw=2411 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['origin.status_seal', '256'] ; delete ['origin.status_seal', '256']->[]
+   spec/SPEC-04-origin-and-guardianship.md      [bundle   ] spans=2411 raw=2411 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['origin.status_seal', '256'] ; delete ['origin.status_seal', '256']->[]
+   spec/SPEC-05-contracts-and-credentials.md    [GFM      ] spans=2720 raw=2720 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-05-contracts-and-credentials.md    [site-page] spans=2720 raw=2720 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['seallink-termination/1', 'termination_branch'] ; delete ['seallink-termination/1', 'termination_branch']->[]
+   spec/SPEC-05-contracts-and-credentials.md    [bundle   ] spans=2720 raw=2720 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['seallink-termination/1', 'termination_branch'] ; delete ['seallink-termination/1', 'termination_branch']->[]
+   spec/SPEC-06-grants-and-delegation.md        [GFM      ] spans=1897 raw=1897 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-06-grants-and-delegation.md        [site-page] spans=1897 raw=1897 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['receipt.payload.settlements[]', 'settlement.recorded_at = receipt.payload.recorded_at'] ; delete ['receipt.payload.settlements[]', 'settlement.recorded_at = receipt.payload.recorded_at']->[]
+   spec/SPEC-06-grants-and-delegation.md        [bundle   ] spans=1897 raw=1897 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['receipt.payload.settlements[]', 'settlement.recorded_at = receipt.payload.recorded_at'] ; delete ['receipt.payload.settlements[]', 'settlement.recorded_at = receipt.payload.recorded_at']->[]
+   spec/SPEC-07-services-and-portability.md     [GFM      ] spans= 678 raw= 678 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   spec/SPEC-07-services-and-portability.md     [site-page] spans= 678 raw= 678 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['dest_executor', 'migration-applied'] ; delete ['dest_executor', 'migration-applied']->[]
+   spec/SPEC-07-services-and-portability.md     [bundle   ] spans= 678 raw= 678 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['dest_executor', 'migration-applied'] ; delete ['dest_executor', 'migration-applied']->[]
+   profiles/PROFILE-agent-v1.md                 [GFM      ] spans= 445 raw= 445 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   profiles/PROFILE-agent-v1.md                 [site-page] spans= 445 raw= 445 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   profiles/PROFILE-agent-v1.md                 [bundle   ] spans= 445 raw= 445 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   profiles/PROFILE-artifact-v1.md              [GFM      ] spans=1368 raw=1368 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   profiles/PROFILE-artifact-v1.md              [site-page] spans=1368 raw=1368 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['kind ∈ {"key", "multisig"}', 'varint(len(scriptCode)) || scriptCode'] ; delete ['kind ∈ {"key", "multisig"}', 'varint(len(scriptCode)) || scriptCode']->[]
+   profiles/PROFILE-artifact-v1.md              [bundle   ] spans=1368 raw=1368 content-diff=  0 order-only=True  prose-'\'=  0 code-'\|'=0
+      order-only (same multiset), e.g.: insert []->['kind ∈ {"key", "multisig"}', 'varint(len(scriptCode)) || scriptCode'] ; delete ['kind ∈ {"key", "multisig"}', 'varint(len(scriptCode)) || scriptCode']->[]
+   profiles/PROFILE-mail-v1.md                  [GFM      ] spans= 358 raw= 358 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   profiles/PROFILE-mail-v1.md                  [site-page] spans= 358 raw= 358 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   profiles/PROFILE-mail-v1.md                  [bundle   ] spans= 358 raw= 358 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   vectors/RUNNERS.md                           [GFM      ] spans=3370 raw=3370 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+   vectors/RUNNERS.md [site-page] n/a
+   vectors/RUNNERS.md                           [bundle   ] spans=3370 raw=3370 content-diff=  0 order-only=False prose-'\'=  0 code-'\|'=0
+
+== B'. Details of every divergence (first 6 per doc/renderer)
+
+== C. SPEC-01 table cells containing '|' inside code (draft.24 G-04 sibling)
+   SPEC-01 table rows using '\|' inside cells: [(35, 1), (47, 4), (62, 2), (63, 4), (64, 10), (65, 6), (66, 2), (177, 2)]; unescaped '|' inside a code span in a table row: 0
+   GFM has <code>^(0|[1-9][0-9]{0,19})$</code>: True
+   GFM has <code>r || s</code>: True
+   '\|' on non-table lines (renders as a literal backslash in GFM code spans): 0
+
+== Summary per renderer: {'GFM/content_diff': 0, 'GFM/docs': 14, 'GFM/order_only_docs': 0, 'GFM/pipe_leak': 0, 'GFM/prose_bs': 0, 'GFM/spans': 19607, 'GFM/swallowed_placeholders': 0, 'bundle/content_diff': 0, 'bundle/docs': 14, 'bundle/order_only_docs': 8, 'bundle/pipe_leak': 0, 'bundle/prose_bs': 0, 'bundle/spans': 19607, 'bundle/swallowed_placeholders': 0, 'site-page/content_diff': 0, 'site-page/docs': 13, 'site-page/order_only_docs': 8, 'site-page/pipe_leak': 0, 'site-page/prose_bs': 0, 'site-page/spans': 16237, 'site-page/swallowed_placeholders': 0}
+RESULT: NOT-CONFIRMED CONFORMANCE §4.1 renders every intended literal under GFM and seallink.org (0 swallowed placeholders, 0 stray backslashes) and all 14 normative .md code-span sequences match

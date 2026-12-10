@@ -1,0 +1,4 @@
+SPEC-02:150 unresolved-unknown fail-closed rule present: True
+SPEC-02:137 never-unknown-when-spent rule present      : True
+RUNNERS.md:130 materialized witness authoritative       : False
+RESULT: ERROR IndexError list index out of range

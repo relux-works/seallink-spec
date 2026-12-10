@@ -1,0 +1,15 @@
+[1] published S3:883 d25m-l-bearer-extra-count-other-max0-admit module=bearer-sessions runner=session_lifecycle expected=ADMIT/None
+    seed entry kind=session-state op=open request_id=7b68b63cf993c715f9e091c6c72805ba93d37dfb3895019d51a6e86142c9cf29 session_id=dbdf66218b6ef28b96d91cecaa7a46d7939493cba34197bba298a70a42e0ac86
+    reference -> ('ADMIT', None); strict-replay (Go reading) -> ('REFUSE', 'SESSION_INVALID')
+[2] Go single-field correction (request_id := session_id): reference -> ('ADMIT', None); strict-replay -> ('ADMIT', None)
+[3] canonical rows with an op=open session-state seed/append whose request_id != session_id, under strict replay:
+     ('S3:401', 'd16-bnd-bearer-session-persisted-grant-not-after-unix-exact-eq-refuse', 'bearer-sessions', 'bearer_session', ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), 'passes by coincidence (strict id check fired first, same code)')
+     ('S3:663', 'd19-mc6-replay-session-token-map-seen-tok-refuse', 'bearer-sessions', 'replay_journal_tamper', ('REFUSE', 'JOURNAL_LOST'), ('REFUSE', 'JOURNAL_LOST'), ('REFUSE', 'JOURNAL_LOST'), 'passes by coincidence (strict id check fired first, same code)')
+     ('S3:833', 'd25m-g-j-ss-dup-open-refuse', 'core', 'journal_cas_fence', ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), 'passes by coincidence (strict id check fired first, same code)')
+     ('S3:834', 'd25m-g-j-ss-open-reused-tok-refuse', 'core', 'journal_cas_fence', ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), 'passes by coincidence (strict id check fired first, same code)')
+     ('S3:835', 'd25m-g-j-ss-extend-closed-refuse', 'core', 'journal_cas_fence', ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), 'passes by coincidence (strict id check fired first, same code)')
+     ('S3:836', 'd25m-g-j-ss-extend-reused-tok-refuse', 'core', 'journal_cas_fence', ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), ('REFUSE', 'SESSION_INVALID'), 'passes by coincidence (strict id check fired first, same code)')
+     ('S3:883', 'd25m-l-bearer-extra-count-other-max0-admit', 'bearer-sessions', 'session_lifecycle', ('ADMIT', None), ('ADMIT', None), ('REFUSE', 'SESSION_INVALID'), 'FLIPS (row fails under strict reading)')
+    rows: 7; flip: 1; pass by coincidence: 6
+[4] forged seed request_id == session_id == a60c6cc2b359ddff.. (object_id of no open payload): reference -> ('ADMIT', None); strict-replay -> ('ADMIT', None)
+RESULT: CONFIRMED S3:883 seed is unreachable (request_id != session_id, SPEC-06:183) and the reference never checks it; strict reading flips only S3:883 while 6 other rows with the same defect pass by coincident code; equality binds nothing (no security impact)

@@ -1,0 +1,12 @@
+vectors/RUNNERS.md:187: …| **`verify_migration` (`SPEC-07 §2`)** | Optional-module gate (`ACTION_UNSUPPORTED`) -> Wire -> `local_executor_pin` (`GRANT_EXECUTOR_MISMATCH`) -> `network`/`genesis` -> `check_chain_observation` -> `_check_journal` -> closed `MigrationExportBundle` -> source & dest `forbid_ward=true` + source `service.receipt_key` sig (zero pre-auth journal mutation) + `MigrationInventory` allowlist & `(migration_id, holder_name, service_type, label)` + `in…
+spec/SPEC-07-services-and-portability.md:36: …`dest_executor` while `source_executor` remains the active accounting authority: `mode = "stage"` verifies `seallink-migration/1` wire format, `network`/`genesis` (`CHAIN_MISMATCH`), `local_executor_pin` if supplied (`GRANT_EXECUTOR_MISMATCH`), closed `MigrationExportBundle` schema, signature against `source_executor`'s confirmed manifest `service.receipt_key` (unconditionally running the universal origin/end/ward gate with `forbid_ward = true` on BOTH `source_execut…
+baseline d8-2a-migration-stage-zero-writes-admit: ('ADMIT', None)
+  net       -> ('REFUSE', 'WIRE_SIGNATURE')
+  pin       -> ('REFUSE', 'GRANT_EXECUTOR_MISMATCH')
+  net+pin   -> ('REFUSE', 'WIRE_SIGNATURE')
+  dest      -> ('REFUSE', 'NAME_NOT_FOUND')
+  inv       -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  dest+inv  -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+P1 net+pin: reference WIRE_SIGNATURE; SPEC-07:36 list order -> WIRE_SIGNATURE; RUNNERS:187 -> GRANT_EXECUTOR_MISMATCH
+P2 dest+inv: reference SERVICE_MIGRATION_INVALID; RUNNERS:187 (dest forbid_ward gate before inventory) -> NAME_NOT_FOUND
+RESULT: CONFIRMED P2: (dest-gate fault, inventory fault) -> reference SERVICE_MIGRATION_INVALID (inventory first) while RUNNERS:187 lists the dest forbid_ward gate first (-> NAME_NOT_FOUND); the '+'-joined stage leaves the first refusal undetermined

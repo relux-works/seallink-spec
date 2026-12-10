@@ -1,0 +1,20 @@
+Normative text (draft.24):
+  [ABSENT] spec/SPEC-06-grants-and-delegation.md: '`seallink/count` -> `0` for `agent/session` `checkpoint`/`halt` **ONLY** when `unit == "starts"`, else `1`'
+  [ABSENT] spec/SPEC-06-grants-and-delegation.md: '`seallink/duration` -> `max_duration_sec -> max_wall_sec`, failing closed if absent'
+  registry/constraints.json seallink/count reserve_formula   : 0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') == 'halt') else 1
+  registry/constraints.json seallink/duration reserve_formula: 0 if (action == 'agent/session' and arguments.get('op') == 'halt') else parse_uint64_str(arguments['max_durati ...
+  [ABSENT] profiles/PROFILE-agent-v1.md: 'metering `checkpoint` to prevent zero-debit journal flooding'
+  -> SPEC-06 prose stale: False; registry meters checkpoint: True; registry halt duration=0: True; PROFILE agrees: False
+
+A. canonical d24-fix12-f42-12a-m11-session-halt-and-checkpoint-metered (NDJSON row 3189): reference -> ('ADMIT', None); per-step wants [('ADMIT', None), ('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')]
+   SPEC-06:69 literal per-step : ['ADMIT', 'QUOTA_EXCEEDED', 'QUOTA_EXCEEDED']
+   registry/PROFILE per-step   : ['ADMIT', 'ADMIT', 'QUOTA_EXCEEDED']
+
+B. step 3 (checkpoint, no max_wall_sec): SPEC-06 -> QUOTA_EXCEEDED, registry -> QUOTA_EXCEEDED (non-discriminating=True); cases containing an agent/session checkpoint: ['d24-fix12-f42-12a-m11-session-halt-and-checkpoint-metered', 'd25-fix08-fork4-checkpoint-metered-starts-exceeded-refuse']
+
+C. mutated copy (grant starts max '2'->'1'; steps start(10s), checkpoint(max_wall_sec='0'), both wanted ADMIT):
+   reference multi_step_journal -> ('REFUSE', "MSJ_MISMATCH:checkpoint-wall0:('REFUSE', 'QUOTA_EXCEEDED')")  (REFUSE = some step did not get its wanted ADMIT)
+   SPEC-06:69 literal per-step : ['ADMIT', 'ADMIT']
+   registry/PROFILE per-step   : ['ADMIT', 'QUOTA_EXCEEDED']
+   control (same copy, step 2 wants REFUSE QUOTA_EXCEEDED) -> ('ADMIT', None)
+RESULT: NOT-CONFIRMED the stale binding / conflict was not reproduced

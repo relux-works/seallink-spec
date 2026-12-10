@@ -1,0 +1,5 @@
+(a) d17-mut-fido2-service-host-port-1-admit: expected_rp_id unconfigured=True canonical=('ADMIT', None) reference=('ADMIT', None)
+(a) d17-mut-fido2-service-host-port-65535-admit: expected_rp_id unconfigured=True canonical=('ADMIT', None) reference=('ADMIT', None)
+(a) d19-mc1-svc-origin-port-65535-exact-admit: expected_rp_id unconfigured=True canonical=('ADMIT', None) reference=('ADMIT', None)
+(b) identifier occurrences in the 41-file corpus: {'_rp_id_matches_service': [], 'expected_provisional_rp_id': ['spec/SPEC-03-identity-and-custody.md:184', 'schemas/runner-contract.schema.json:1517', 'schemas/runner-contract.schema.json:3764', 'vectors/RUNNERS.md:180', 'vectors/RUNNERS.md:230']}
+RESULT: NOT-CONFIRMED -- (a)=False (b)=False

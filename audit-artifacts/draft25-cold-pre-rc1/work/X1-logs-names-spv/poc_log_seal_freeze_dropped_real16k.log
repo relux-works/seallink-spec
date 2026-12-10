@@ -1,0 +1,4 @@
+S2:540 d19-dec1d-0x0b-log-seal-post-hc-refuse-closed: published -> ('REFUSE', 'CRED_ISSUER_CLOSED') (expected REFUSE CRED_ISSUER_CLOSED)
+  inserted 16381: issuer entries=16384 (0x0b = entry #16384), entries <= h_cp(749990) = 16383, default cap 16384 -> ('REFUSE', 'CRED_ISSUER_CLOSED')  [13.0s]
+  inserted 16382: issuer entries=16385 (0x0b = entry #16385), entries <= h_cp(749990) = 16384, default cap 16384 -> ('ADMIT', None)  [13.1s]
+RESULT: CONFIRMED with a real 16,385-entry issuer history and the default cap, the owner's 0x0b(log_seal) freeze is dropped and the frozen checkpoint ADMITs (entry #16,384 control refuses CRED_ISSUER_CLOSED)

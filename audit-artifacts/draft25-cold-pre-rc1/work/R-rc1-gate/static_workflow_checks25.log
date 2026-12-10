@@ -1,0 +1,88 @@
+--- release.yml job `rc1_gate`: 6 steps up to the gate verdict
+OK      release.yml:18 'Checkout repository' python invocations use -I and no tag-tree script :: uses actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+OK      release.yml:18 checkout pinned by SHA, persist-credentials: false, no submodules/lfs :: fetch-depth: 0 persist-credentials: false 
+EXPOSED release.yml:18 checkout uses fetch-depth: 0 -> actions/checkout fetches +refs/tags/*:refs/tags/* (every tag, any name) :: fetch-depth: 0 persist-credentials: false 
+OK      release.yml:18 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:24 'Stage trusted gate/linter scripts, signers, and hash-pinned deps strictly from refs/heads/main (D25-FIX-01 / B11)' python invocations use -I and no tag-tree script :: shell/git only
+OK      release.yml:24 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:38 'Verify release tag signature, refs/heads/main ancestry, and Tag<->Schema equality' python invocations use -I and no tag-tree script :: python3 -I - "${TAG}" "${BARE_VER}" <<'PY'
+OK      release.yml:38 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:96 'Set up Python' python invocations use -I and no tag-tree script :: uses actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+OK      release.yml:96 setup-python pinned by SHA, python-version given, no cache/python-version-file :: python-version: "3.12" 
+OK      release.yml:96 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:101 'Install hash-pinned JSON Schema validator strictly from refs/heads/main' python invocations use -I and no tag-tree script :: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+OK      release.yml:101 pip installs --require-hashes from ${RUNNER_TEMP} (trusted-main) requirements :: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+OK      release.yml:101 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml:104 'Emit canonical Python NDJSON and enforce RC1/Final gate strictly via refs/heads/main tools (zero tag code execution, D25-FIX-01)' python invocations use -I and no tag-tree script :: python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"; python3 -I "${RUNNER_TEMP}/
+OK      release.yml:104 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      release.yml: staged from refs/seallink/trusted-main: speclint.py verify_rc1_gate.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py mutation_audit.py
+OK      release.yml: gate step speclint = trusted copy with SEALLINK_ROOT=$PWD
+OK      release.yml: non-draft branch passes refs/seallink/trusted-main implementer-signers + ALLOWED_SIGNERS + --require-explicit-signers
+OK      release.yml: final tags: RC selected via trusted `verify_rc1_gate.py --select-rc-tag`, `git tag -v`, embedded-name + ancestry checks, --promoted-from + --promoted-from-tag
+OK      release.yml: RC selection no longer uses git version sort (draft.23 M-25)
+OK      release.yml: empty RC selection exits 1 explicitly
+OK      release.yml: unified draft regex
+OK      release.yml: tag signature vs trusted-main ALLOWED_SIGNERS + embedded name + ancestry before checkout
+OK      release.yml: 0 short `origin/main` refs anywhere (incl. comments/names)
+OK      release.yml: every git show / merge-base trust read uses refs/seallink/trusted-main (6 reads)
+OK      release.yml: trust root fetched exactly via `git fetch --no-tags origin +refs/heads/main:refs/seallink/trusted-main` (once, in the stage step, before any trust read)
+OK      release.yml: shadow-tag guard is the FIRST command of the stage step, before the trusted-main fetch, and exits 1
+OK      release.yml: final path re-runs the shadow guard AFTER `git fetch 'refs/tags/*'` and BEFORE RC selection/verification
+OK      release.yml: no other ref-name shortcuts in git commands (HEAD/FETCH_HEAD/main/remotes)
+EXPOSED release.yml: guard matches only refs/tags/origin/* (other namespaces are harmless because every trust read is fully qualified) :: defense-in-depth only
+--- deploy-site.yml job `build`: 6 steps up to the gate verdict
+OK      deploy-site.yml:43 'Checkout repository' python invocations use -I and no tag-tree script :: uses actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+OK      deploy-site.yml:43 checkout pinned by SHA, persist-credentials: false, no submodules/lfs :: fetch-depth: 0 persist-credentials: false 
+EXPOSED deploy-site.yml:43 checkout uses fetch-depth: 0 -> actions/checkout fetches +refs/tags/*:refs/tags/* (every tag, any name) :: fetch-depth: 0 persist-credentials: false 
+OK      deploy-site.yml:43 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:49 'Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pinned deps strictly from refs/heads/main (D25-FIX-01 / B11)' python invocations use -I and no tag-tree script :: shell/git only
+OK      deploy-site.yml:49 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:63 'Resolve and cryptographically verify immutable release tag' python invocations use -I and no tag-tree script :: python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-latest-tag); python3 -I - "${TAG}" "${BARE_VER}" <<'PY'
+OK      deploy-site.yml:63 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:141 'Set up Python' python invocations use -I and no tag-tree script :: uses actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+OK      deploy-site.yml:141 setup-python pinned by SHA, python-version given, no cache/python-version-file :: python-version: "3.12" 
+OK      deploy-site.yml:141 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:146 'Install hash-pinned JSON Schema validator' python invocations use -I and no tag-tree script :: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+OK      deploy-site.yml:146 pip installs --require-hashes from ${RUNNER_TEMP} (trusted-main) requirements :: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+OK      deploy-site.yml:146 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml:149 'Validate tagged specification using refs/heads/main speclint & unified verify_rc1_gate.py (complete tag isolation, D25-FIX-01)' python invocations use -I and no tag-tree script :: python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson"; python3 -I "${RUNNER_TEMP}/t
+OK      deploy-site.yml:149 no `shell:` override (GitHub default for Linux: `bash -e {0}`, NO pipefail)
+OK      deploy-site.yml: staged from refs/seallink/trusted-main: speclint.py verify_rc1_gate.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py mutation_audit.py
+OK      deploy-site.yml: gate step speclint = trusted copy with SEALLINK_ROOT=$PWD
+OK      deploy-site.yml: non-draft branch passes refs/seallink/trusted-main implementer-signers + ALLOWED_SIGNERS + --require-explicit-signers
+OK      deploy-site.yml: final tags: RC selected via trusted `verify_rc1_gate.py --select-rc-tag`, `git tag -v`, embedded-name + ancestry checks, --promoted-from + --promoted-from-tag
+OK      deploy-site.yml: RC selection no longer uses git version sort (draft.23 M-25)
+OK      deploy-site.yml: empty RC selection exits 1 explicitly
+OK      deploy-site.yml: unified draft regex
+OK      deploy-site.yml: tag signature vs trusted-main ALLOWED_SIGNERS + embedded name + ancestry before checkout
+OK      deploy-site.yml: 0 short `origin/main` refs anywhere (incl. comments/names)
+OK      deploy-site.yml: every git show / merge-base trust read uses refs/seallink/trusted-main (6 reads)
+OK      deploy-site.yml: trust root fetched exactly via `git fetch --no-tags origin +refs/heads/main:refs/seallink/trusted-main` (once, in the stage step, before any trust read)
+OK      deploy-site.yml: shadow-tag guard is the FIRST command of the stage step, before the trusted-main fetch, and exits 1
+OK      deploy-site.yml: final path re-runs the shadow guard AFTER `git fetch 'refs/tags/*'` and BEFORE RC selection/verification
+OK      deploy-site.yml: no other ref-name shortcuts in git commands (HEAD/FETCH_HEAD/main/remotes)
+EXPOSED deploy-site.yml: guard matches only refs/tags/origin/* (other namespaces are harmless because every trust read is fully qualified) :: defense-in-depth only
+OK      release.yml: lint/mutation/publish need rc1_gate; deploy_site needs [rc1_gate, lint, publish]
+OK      release.yml: lint, mutation_audit, vectors_only_mutation_audit, vectors_only_aggregate all need rc1_gate
+OK      release.yml deploy_site: `secrets: inherit`
+OK      release.yml: tag code (tools/*.py) runs only in post-gate jobs (lint/mutation/publish)
+OK      release.yml: all post-gate checkouts pin ref: needs.rc1_gate.outputs.tag_commit with persist-credentials: false
+OK      release.yml: top-level permissions contents: read; only publish has contents: write
+OK      all `uses:` actions pinned by 40-hex SHA (release/deploy-site/ci) :: ./.github/workflows/deploy-site.yml, actions/checkout, actions/download-artifact, actions/setup-python, actions/upload-artifact, cloudflare/wrangler-action
+OK      job name 'Portable Verifier Aggregate Floor Gate' in ci.yml and release.yml
+OK      deploy-site.yml deploy job: secrets only in `deploy` (environment: production), build job has none
+OK      deploy-site.yml deploy: needs [build] and only downloads the artifact + wrangler (no checkout, no tag code)
+OK      deploy-site.yml: staged builder scripts (build_site.py, build_bundle.py) come from refs/seallink/trusted-main
+OK      deploy-site.yml: workflow_dispatch has only an optional `version` input (no tag_commit pin on dispatch)
+OK      ci.yml never invokes the non-draft gate path (only --self-test)
+OK      deploy-site.yml: workflow_dispatch default version = `git tag --list 'v*' | trusted verify_rc1_gate.py --select-latest-tag` (d24 R-03 / L15) :: TAG=$(git tag --list 'v*' | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-latest-tag)
+EXPOSED deploy-site.yml: git version sort remains only in the archived-assets loop (ordering of downloads, no selection) :: for T in $(git -c versionsort.suffix=- tag --list 'v*' --sort=v:refname); do
+OK      pin actions/checkout@3d3c42e5aac5… v7.0.1: major 7 >= first node24 major 5 (auditor knowledge; SHA<->tag not verifiable offline)
+OK      pin actions/download-artifact@9000827ccba6… v8.0.2: major 8 >= first node24 major 6 (auditor knowledge; SHA<->tag not verifiable offline)
+OK      pin actions/setup-python@6d4fd22b2046… v7.1.0: major 7 >= first node24 major 6 (auditor knowledge; SHA<->tag not verifiable offline)
+OK      pin actions/upload-artifact@cf430e030ddb… v7.0.2: major 7 >= first node24 major 5 (auditor knowledge; SHA<->tag not verifiable offline)
+INFO    pin cloudflare/wrangler-action@953926a2e218… v4.1.3: node runtime of this major NOT verifiable offline (v3.x action.yml: `using: node20`)
+OK      30 `uses:` lines: every external action pinned to a 40-hex SHA with a version comment
+EXPOSED deploy-site.yml deploy job: wrangler-action has no `wranglerVersion:` input -> the action runs `npm i wrangler@4` (floating) with CLOUDFLARE_API_TOKEN :: real CI log job_147683998515: `npm i wrangler@4` -> wrangler 4.172.1
+EXPOSED workflow files themselves are taken from the TAGGED commit (on: push: tags / uses: ./...); no in-workflow check can pin them (GitHub-side control)
+RESULT: properties OK=77 FAIL=0; EXPOSED weaknesses=7

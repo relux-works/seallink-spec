@@ -1,0 +1,7 @@
+d25m-j-witw-either-of-2-short-stack-refuse (S2:1127): spent witnessScript template = 1-of-2 CHECKMULTISIG; witness stack = ['01']
+d25m-j-witw-either-of-2-bad-sel-refuse (S2:1128): spent witnessScript template = 1-of-2 CHECKMULTISIG; witness stack = ['3044022011', '02']
+REFUSE security vectors executed under each mutant: 2375
+mutant E1 short-stack check removed                  flips: 0 []
+mutant E2 non-CastToBool selector accepted as TRUE   flips: 0 []
+mutant E3 whole either_of_2 branch accepts all       flips: 1 ["S1:796 d19-mc2-wit-either2-bad-clause -> ('ADMIT', None)"]
+RESULT: CONFIRMED both D25-FIX-16 'witw-either-of-2-*' vectors spend a 1-of-2 CHECKMULTISIG witnessScript (not either_of_2); mutants surviving every REFUSE vector: ['E1 short-stack check removed', 'E2 non-CastToBool selector accepted as TRUE']

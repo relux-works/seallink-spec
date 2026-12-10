@@ -1,0 +1,8 @@
+S1:1268 d25m-j-witw-single-use-short-stack-refuse            ref=('REFUSE', 'CHAIN_TX_CONSTRUCTION')  W-off=('REFUSE', 'SEAL_SPENT')  discriminates W
+S2:1057 d25m-d-verdict-anchor-bad-witness-w-refuse           ref=('REFUSE', 'CHAIN_TX_CONSTRUCTION')  W-off=('ADMIT', None)  discriminates W
+S2:1127 d25m-j-witw-either-of-2-short-stack-refuse           ref=('REFUSE', 'CHAIN_TX_CONSTRUCTION')  W-off=('REFUSE', 'CHAIN_FRAME_INVALID')  discriminates W
+S2:1128 d25m-j-witw-either-of-2-bad-sel-refuse               ref=('REFUSE', 'CHAIN_TX_CONSTRUCTION')  W-off=('REFUSE', 'CHAIN_FRAME_INVALID')  discriminates W
+S3:857 d25m-i-iss-anchor-bad-witness-w-refuse               ref=('REFUSE', 'CHAIN_TX_CONSTRUCTION')  W-off=('REFUSE', 'CHAIN_TX_CONSTRUCTION')  <-- does NOT discriminate W
+d25m-i-iss-anchor-bad-witness-w-refuse: 0x01 anchor 3342550417.. input spends ff5b249b31..:0 (spk 51024e73), witness=[]
+isolated twin (anchor input -> linkage output 13ba8c1099..:1, empty witness): ref=('REFUSE', 'CHAIN_TX_CONSTRUCTION')  W-off=('ADMIT', None)
+RESULT: CONFIRMED d25m-i-iss-anchor-bad-witness-w-refuse refuses CHAIN_TX_CONSTRUCTION even with Witness Profile W disabled (anchor does not spend (seal_txid, seal_vout+1)); a one-change isolated twin discriminates W

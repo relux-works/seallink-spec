@@ -1,0 +1,9 @@
+poc_nonce_seed_key_semantics exit=0 (5s): RESULT: CONFIRMED S1:1212/S1:1216 REFUSE only because the reference reads JournalSeed.nonces KEYS as scope-less bare nonces; with the RUNNERS:103 encoding {"aut
+poc_untyped_clause_step6_bypass exit=0 (12s): RESULT: CONFIRMED S1:1235 is ADMIT only via an unstated allow_untyped Step-6/7/8 bypass that admits any type-less root (even {"foo":"bar"}); removing it (RUNNER
+poc_auth_scoped_nonce_unpinned exit=0 (30s): RESULT: CONFIRMED dropping the scoped ('auth', nonce) journal check from both auth entry points (and `used` from auth_upgrade) kills 0 canonical rows; S1:1212/1
+poc_session_nonce_order_row_text_inert exit=0 (1s): RESULT: CONFIRMED S3:617 pins the SESSION_INVALID-before-INVOKE_REPLAY order only under the reference's bare-nonce-key reading; under the RUNNERS:103 reading it
+poc_clause_lf_exception_flag_vs_shape exit=0 (1s): RESULT: CONFIRMED the untyped-ClauseObject LF exception is shape-gated in SPEC-01:21 but flag-gated in RUNNERS:206/reference; S1:1237 is WIRE_STRING only under 
+poc_nonce_entry_scope_semantics_unstated exit=0 (1s): RESULT: CONFIRMED schema-valid nonce{scope:'invocation'} (no grant) is applied by the reference to every grant; 'assent'/'session-open' entries are never consul
+check_journalseed_schema exit=0 (6s): {<hex64>: <hex64>} as nonces valid: True
+d24_carryover/check_wire_precedence exit=0 (6s): 19/19 multi-violation probes match the text's first-failing step
+d24_carryover/reeval_H6_draft25_order exit=1 (6s): RESULT: NOT-CONFIRMED 0/9 probes diverge from the draft.25 SPEC-03 numbered order (d24 H-6 fixed)

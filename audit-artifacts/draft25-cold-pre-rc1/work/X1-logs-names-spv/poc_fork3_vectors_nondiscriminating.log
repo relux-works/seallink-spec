@@ -1,0 +1,10 @@
+S1:1137 d25-fix10-fork3-overcap-b1-forfeits-0x10-veto-0x0c-promotes-admit
+   B_1 0x10 frames: 0; row assertions: ['expect_active_name']
+   max_history_steps=4     -> row ('ADMIT_AUTONOMOUS', None) | active=id/alice-rec-f3b rebind=None recovery=promoted
+   max_history_steps=16384 -> row ('ADMIT_AUTONOMOUS', None) | active=id/alice-rec-f3b rebind=None recovery=promoted
+S1:1136 d25-fix10-fork3-overcap-b2-renders-0x13-inert-0x0c-promotes-admit
+   B_1 0x10 frames: 0; row assertions: ['expect_active_name']
+   max_history_steps=4     -> row ('ADMIT_AUTONOMOUS', None) | active=id/alice-rec-f3a rebind=rejected recovery=promoted
+   max_history_steps=16384 -> row ('ADMIT_AUTONOMOUS', None) | active=id/alice-rec-f3a rebind=intercepted_by_0x0c recovery=promoted
+S2:1001 shadow item checkpoint: seq=1 log_id=09f69fc16aee predecessor_log_id=yes pred_dr_in_payload=True
+RESULT: CONFIRMED both FORK #3 vectors produce the identical canonical row with the cap removed (no 0x10 to forfeit; 0x13 outcome not asserted)

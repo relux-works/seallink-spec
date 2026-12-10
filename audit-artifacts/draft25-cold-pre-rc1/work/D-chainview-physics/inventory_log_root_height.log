@@ -1,0 +1,155 @@
+cases carrying log_root_height: 235; declarations: 334; by source: {'log-head': 212, 'phys-known': 188, 'phys-unknown': 146, 'TEA': 122}
+
+POSITIVE S2:395 ADMIT/None named-lrh=False  d16-h02-honest-rbf-same-checkpoint-state-id-admit
+   note: draft.16 (H-02): Honest RBF fee-bump replacing prev_log_outpoint with identical checkpoint_state_id admits without LOG_COMPROMISED.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749200  log=a7562a70 root=a7562a70 proven=[] gspend=[749201] spine=None[txid-not-in-chain] ['decl!=genesis_spend_height[749201]']
+   PROBE inputs.journal.initial_entries[0].body: 749200 -> 749201 => ('ADMIT', None)
+
+negative S2:471 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d17-mut-log-reorg-missing-prev-refuse
+   note: draft.17 (verify_log_checkpoint): Orphaned head seq jump omitting reorg_prev_checkpoint refuses CHAIN_FRAME_INVALID.
+   inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82 log-head lrh=749200  log=db1c7836 root=db1c7836 proven=[] gspend=[749200] spine=None[txid-not-in-chain] ['root_seq1_head_confirmed_height(749990)!=lrh']
+   PROBE inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82: 749200 -> 749200 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:472 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d17-mut-log-reorg-bad-wire-prev-refuse
+   note: draft.17 (verify_log_checkpoint): Malformed reorg_prev_checkpoint refuses CHAIN_FRAME_INVALID.
+   inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82 log-head lrh=749200  log=db1c7836 root=db1c7836 proven=[] gspend=[749200] spine=None[txid-not-in-chain] ['root_seq1_head_confirmed_height(749990)!=lrh']
+   PROBE inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82: 749200 -> 749200 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:473 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d17-mut-log-reorg-wrong-seq-prev-refuse
+   note: draft.17 (verify_log_checkpoint): reorg_prev_checkpoint with seq=2 != ex_head.max_seq=1 refuses CHAIN_FRAME_INVALID even with valid cp2-in-cp3 proof.
+   inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82 log-head lrh=749200  log=db1c7836 root=db1c7836 proven=[] gspend=[749200] spine=None[txid-not-in-chain] ['root_seq1_head_confirmed_height(749990)!=lrh']
+   PROBE inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82: 749200 -> 749200 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:474 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d17-mut-log-reorg-unverified-prev-refuse
+   note: draft.17 (verify_log_checkpoint): Unverified reorg_prev_checkpoint tx refuses CHAIN_FRAME_INVALID.
+   inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82 log-head lrh=749200  log=db1c7836 root=db1c7836 proven=[749200] gspend=[749200] spine=None[txid-not-in-chain] ['root_seq1_head_confirmed_height(749990)!=lrh']
+   PROBE inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82: 749200 -> 749200 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:475 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d17-mut-log-reorg-bad-proof-refuse
+   note: draft.17 (verify_log_checkpoint): Invalid reorg_prev_checkpoints_proof refuses CHAIN_FRAME_INVALID.
+   inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82 log-head lrh=749200  log=db1c7836 root=db1c7836 proven=[749200] gspend=[749200] spine=None[txid-not-in-chain] ['root_seq1_head_confirmed_height(749990)!=lrh']
+   PROBE inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82: 749200 -> 749200 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:476 REFUSE/LOG_COMPROMISED named-lrh=False  d17-mut-log-reorg-equivocation-log-compromised-refuse
+   note: draft.17 (verify_log_checkpoint): Orphaned head checkpoint_state_id mismatch on winning fork closes log LOG_COMPROMISED.
+   inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82 log-head lrh=749200  log=db1c7836 root=db1c7836 proven=[749200] gspend=[749200] spine=None[txid-not-in-chain] ['root_seq1_head_confirmed_height(749990)!=lrh']
+   PROBE inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82: 749200 -> 749200 => ('REFUSE', 'LOG_COMPROMISED')
+
+POSITIVE S2:477 ADMIT/None named-lrh=False  d17-mut-log-reorg-same-state-id-admit
+   note: draft.17 (verify_log_checkpoint): Orphaned head matching winning-fork checkpoint_state_id admits cleanly.
+   inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82 log-head lrh=749200  log=db1c7836 root=db1c7836 proven=[749200] gspend=[749200] spine=None[txid-not-in-chain] ['root_seq1_head_confirmed_height(749990)!=lrh']
+   PROBE inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd82: 749200 -> 749200 => ('ADMIT', None)
+
+POSITIVE S2:528 ADMIT/None named-lrh=False  d19-dec1a-log-seq-4096-admit
+   note: D19-DEC-1A: Exact maximum checkpoint seq == 4096 admits cleanly and preserves checkpoints_peaks[] & cumulative_entries_count.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749985  log=83359f45 root=83359f45 proven=[] gspend=[749200] spine=749994[physical-root(uncommitted)] ['decl!=genesis_spend_height[749200]']
+   PROBE inputs.journal.initial_entries[0].body: 749985 -> 749200 => ('ADMIT', None)
+
+negative S2:529 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d19-dec1a-log-seq-4097-refuse
+   note: D19-DEC-1A: Checkpoint seq == 4097 (> 4096 hard cap) MUST refuse CHAIN_FRAME_INVALID on both cold and stateful paths.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749985  log=83359f45 root=83359f45 proven=[] gspend=[749200] spine=749994[physical-root(uncommitted)] ['decl!=genesis_spend_height[749200]']
+   PROBE inputs.journal.initial_entries[0].body: 749985 -> 749200 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+POSITIVE S2:542 ADMIT/None named-lrh=False  d19-fix02-honest-same-seq-rbf-preserves-peaks-admit
+   note: D19-FIX-02: Honest same-seq RBF (identical checkpoint_state_id) at seq=3 preserves authenticated checkpoints_peaks[] and cumulative_entries_count while updating physical anchor txid.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749985  log=83359f45 root=83359f45 proven=[] gspend=[749200] spine=None[txid-not-in-chain] ['decl!=genesis_spend_height[749200]']
+   PROBE inputs.journal.initial_entries[0].body: 749985 -> 749200 => ('ADMIT', None)
+
+POSITIVE S2:624 ADMIT/None named-lrh=False  d19-mc5-pred-hop-seq4096-admit
+   note: C5 SL-CONT-012: Handover predecessor terminal checkpoint at exact seq == 4096 admits cleanly via persisted seq=4095 journal head.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749985  log=36cd5073 root=36cd5073 proven=[] gspend=[749200] spine=749989[physical-root(uncommitted)] ['decl!=genesis_spend_height[749200]']
+   PROBE inputs.journal.initial_entries[0].body: 749985 -> 749200 => ('ADMIT', None)
+
+negative S2:644 REFUSE/JOURNAL_LOST named-lrh=False  d19-mc5-peaks-non32-byte-refuse
+   note: C5 (D21-FIX-02): Corrupt journal log_head (missing checkpoints_root / non-32-byte checkpoints_peaks element) MUST refuse local JOURNAL_LOST rather than falsely convicting the log.
+   inputs.journal.log_heads.36cd50731ef873777e4782a421fbecfde75 log-head lrh=749990  log=36cd5073 root=36cd5073 proven=[] gspend=[749200] spine=749200[physical-root(uncommitted)] ['decl!=genesis_spend_height[749200]']
+   PROBE inputs.journal.log_heads.36cd50731ef873777e4782a421fbecfde75: 749990 -> 749200 => ('REFUSE', 'JOURNAL_LOST')
+
+negative S2:648 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d19-mc5-utxo-exhead-alt-txid-refuse
+   note: C5 SL-CONT-012: Non-orphaned ex_head blocks advancing along a different same-seq txid (rem == max_seq, tid != checkpoint_txid).
+   inputs.journal.initial_entries[0].body                       log-head lrh=749200  log=36cd5073 root=36cd5073 proven=[] gspend=[749205] spine=None[txid-not-in-chain] ['decl!=genesis_spend_height[749205]']
+   PROBE inputs.journal.initial_entries[0].body: 749200 -> 749205 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+POSITIVE S2:665 ADMIT/None named-lrh=False  d19-mc5-fraud-m4b-seq4096-to-4097-admit
+   note: C5 SL-CONT-012/SL-CONT-012/SL-CONT-012: Mode 4b fraud cp_prev(seq=4096) -> cp_next(seq=4097 > 4096) admits LOG_COMPROMISED.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749985  log=36cd5073 root=36cd5073 proven=[] gspend=[749200] spine=749988[physical-root(uncommitted)] ['decl!=genesis_spend_height[749200]']
+   PROBE inputs.journal.initial_entries[0].body: 749985 -> 749200 => ('ADMIT', None)
+
+negative S2:666 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d19-mc5-fraud-m4b-honest-seq4095-to-4096-refuse
+   note: C5 SL-CONT-012 (> -> >=): Honest seq=4095 -> seq=4096 continuation is NOT fraud and MUST refuse CHAIN_FRAME_INVALID.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749985  log=36cd5073 root=36cd5073 proven=[] gspend=[749200] spine=749988[physical-root(uncommitted)] ['decl!=genesis_spend_height[749200]']
+   PROBE inputs.journal.initial_entries[0].body: 749985 -> 749200 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:841 REFUSE/CHAIN_FRAME_INVALID named-lrh=False  d21-fix28-tea-root-equals-log-with-predecessor-refuse
+   note: D21-FIX-28: TrustedEpochAnchor with predecessor_log_id set and root_log_id == log_id MUST refuse CHAIN_FRAME_INVALID.
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749200  log=3760e791 root=3760e791 proven=[] gspend=[749996] spine=749200[physical-root(uncommitted)] ['decl!=genesis_spend_height[749996]']
+   PROBE inputs.trusted_epoch_anchor: 749200 -> 749996 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:1004 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25-fix05-c02-tea-log-root-height-mismatch-refuse
+   note: D25-FIX-05 (C-02): TEA log_root_height contradicting persisted log-head log_root_height MUST refuse CHAIN_FRAME_INVALID.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749000  log=bc86d3e1 root=79dc4dce proven=[] gspend=[] spine=749000[physical-root(uncommitted)] ['cross-decl[749000, 749001]']
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749001  log=bc86d3e1 root=79dc4dce proven=[] gspend=[] spine=749000[physical-root(uncommitted)] ['cross-decl[749000, 749001]']
+
+negative S2:1065 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-f-pred-warm-lrh-mismatch-refuse
+   note: D25-FIX-16 (C-02): Warm predecessor handover with inconsistent log_root_height (749111 != 749000) refuses CHAIN_FRAME_INVALID.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749000  log=07247c21 root=07247c21 proven=[] gspend=[] spine=749000[physical-root(uncommitted)] ['cross-decl[749000, 749111]']
+   inputs.journal.initial_entries[1].body                       log-head lrh=749111  log=3f5bd617 root=07247c21 proven=[] gspend=[] spine=749000[physical-root(uncommitted)] ['cross-decl[749000, 749111]']
+
+negative S2:1066 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-f-pred-cold-tea-lrh-mismatch-refuse
+   note: D25-FIX-16 (C-02): Cold predecessor_chain whose root height disagrees with TEA.log_root_height refuses CHAIN_FRAME_INVALID.
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749001  log=3f5bd617 root=07247c21 proven=[749000] gspend=[749000] spine=749000[proven-root-seq1] ['decl!=proven_h_cp1[749000]', 'decl!=genesis_spend_height[749000]', 'decl!=spine_root_height(749000,proven-root-seq1)']
+   PROBE inputs.trusted_epoch_anchor: 749001 -> 749000 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:1088 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-h-lc-root-seq4-tea-wrong-lrh-refuse
+   note: D25-FIX-16 (B07): Root epoch seq=4 whose UTXO cp1 height != TEA(seq=1).log_root_height refuses CHAIN_FRAME_INVALID.
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749901  log=f46fc6ba root=f46fc6ba proven=[] gspend=[749900] spine=749900[physical-root(uncommitted)] ['decl!=genesis_spend_height[749900]']
+   PROBE inputs.trusted_epoch_anchor: 749901 -> 749900 => ('ADMIT', None)
+
+negative S2:1089 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-h-lc-root-seq1-tea-wrong-lrh-refuse
+   note: D25-FIX-16 (B07): Root epoch seq=1 whose confirmed height != TEA.log_root_height refuses CHAIN_FRAME_INVALID.
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749901  log=f46fc6ba root=f46fc6ba proven=[749900] gspend=[749900] spine=749900[proven-root-seq1] ['decl!=proven_h_cp1[749900]', 'decl!=genesis_spend_height[749900]', 'decl!=spine_root_height(749900,proven-root-seq1)']
+   PROBE inputs.trusted_epoch_anchor: 749901 -> 749900 => ('ADMIT', None)
+
+negative S2:1097 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-h-pred-warm-l1-vs-tea-lrh-refuse
+   note: D25-FIX-16 (C-02): Warm predecessor L1 with log_root_height=749111 walking to TEA(L0, 749000) refuses CHAIN_FRAME_INVALID.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749111  log=ab007d9d root=fc3a482e proven=[] gspend=[749000] spine=749000[physical-root(uncommitted)] ['decl!=genesis_spend_height[749000]', 'cross-decl[749000, 749111]']
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749000  log=fc3a482e root=fc3a482e proven=[] gspend=[749000] spine=749000[physical-root(uncommitted)] ['cross-decl[749000, 749111]']
+   PROBE inputs.journal.initial_entries[0].body: 749111 -> 749000 => ('ADMIT', None)
+   PROBE inputs.trusted_epoch_anchor: 749000 -> 749000 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+negative S2:1098 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-h-pred-warm-l0-bad-root-lrh-1hop-refuse
+   note: D25-FIX-16 (C-02): 1-hop warm L0 root ex_pred with log_root_height != confirmed_height refuses CHAIN_FRAME_INVALID.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749111  log=fc3a482e root=fc3a482e proven=[] gspend=[] spine=749000[physical-root(uncommitted)] ['root_seq1_head_confirmed_height(749000)!=lrh']
+   PROBE inputs.journal.initial_entries[0].body: 749111 -> 749000 => ('ADMIT', None)
+
+negative S2:1099 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-h-pred-warm-l0-bad-root-lrh-2hop-refuse
+   note: D25-FIX-16 (C-02): 2-hop warm ancestor L0 with log_root_height != confirmed_height refuses CHAIN_FRAME_INVALID.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749111  log=fc3a482e root=fc3a482e proven=[] gspend=[] spine=749000[physical-root(uncommitted)] ['root_seq1_head_confirmed_height(749000)!=lrh', 'cross-decl[749000, 749111]']
+   inputs.journal.initial_entries[1].body                       log-head lrh=749000  log=ab007d9d root=fc3a482e proven=[] gspend=[] spine=749000[physical-root(uncommitted)] ['cross-decl[749000, 749111]']
+   PROBE inputs.journal.initial_entries[0].body: 749111 -> 749000 => ('ADMIT', None)
+
+negative S2:1101 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-h-fraud-tea-wrong-lrh-cp1-refuse
+   note: D25-FIX-16 (F-14): verify_log_fraud _auth_cp refuses cp_prev(seq=1) whose confirmed height != TEA.log_root_height.
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749201  log=7edf2a77 root=7edf2a77 proven=[749200] gspend=[749200] spine=749200[proven-root-seq1] ['decl!=proven_h_cp1[749200]', 'decl!=genesis_spend_height[749200]', 'decl!=spine_root_height(749200,proven-root-seq1)']
+   PROBE inputs.trusted_epoch_anchor: 749201 -> 749200 => ('ADMIT', None)
+
+negative S2:1102 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-h-fraud-tea-wrong-lrh-cp2-utxo-refuse
+   note: D25-FIX-16 (F-14): verify_log_fraud _auth_cp refuses cp_prev(seq=2) whose UTXO cp1 height != TEA.log_root_height.
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749201  log=7edf2a77 root=7edf2a77 proven=[] gspend=[749200] spine=749200[physical-root(uncommitted)] ['decl!=genesis_spend_height[749200]']
+   PROBE inputs.trusted_epoch_anchor: 749201 -> 749200 => ('ADMIT', None)
+
+negative S2:1103 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-h-fraud-exhead-wrong-lrh-refuse
+   note: D25-FIX-16 (F-14): verify_log_fraud _auth_cp refuses persisted log-head with inconsistent log_root_height.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749201  log=7edf2a77 root=7edf2a77 proven=[749200] gspend=[749200] spine=749200[proven-root-seq1] ['decl!=proven_h_cp1[749200]', 'decl!=genesis_spend_height[749200]', 'decl!=spine_root_height(749200,proven-root-seq1)', 'root_seq1_head_confirmed_height(749200)!=lrh']
+   PROBE inputs.journal.initial_entries[0].body: 749201 -> 749200 => ('ADMIT', None)
+
+negative S2:1120 REFUSE/CHAIN_FRAME_INVALID named-lrh=True  d25m-j-pred-2hop-warm-tea-lrh-refuse
+   note: D25-FIX-16 (C-02): 2-hop warm L1->L0 joining TEA(L0) with mismatched log_root_height refuses CHAIN_FRAME_INVALID.
+   inputs.journal.initial_entries[0].body                       log-head lrh=749000  log=ebd78ba0 root=ebd78ba0 proven=[] gspend=[749000] spine=749000[physical-root(uncommitted)] ['cross-decl[749000, 749111]']
+   inputs.journal.initial_entries[1].body                       log-head lrh=749000  log=cbb12342 root=ebd78ba0 proven=[] gspend=[749000] spine=749000[physical-root(uncommitted)] ['cross-decl[749000, 749111]']
+   inputs.trusted_epoch_anchor                                  TEA      lrh=749111  log=ebd78ba0 root=ebd78ba0 proven=[] gspend=[749000] spine=749000[physical-root(uncommitted)] ['decl!=genesis_spend_height[749000]', 'cross-decl[749000, 749111]']
+   PROBE inputs.journal.initial_entries[0].body: 749000 -> 749000 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+   PROBE inputs.journal.initial_entries[1].body: 749000 -> 749000 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+   PROBE inputs.trusted_epoch_anchor: 749111 -> 749000 => ('ADMIT', None)
+
+inconsistent cases: 29 (positive/UNCERTAIN: 6, negative: 23)

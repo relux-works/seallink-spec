@@ -1,0 +1,6 @@
+draft.23 SPEC-05 has 'inclusion_height <= h_intro': True | draft.24 has '< h_intro' + same-block MUST NEVER convict: True
+log_fraud fixtures: with rec_b_inclusion=19, candidate-window=85
+0x0b confirmed exactly at an introduction/candidate height: [('d25-d03-0x0b-same-block-at-h-intro-refuse', 749998, 749998)]
+fixtures where '<=' (draft.23) and '<' (draft.24) disagree: ['d25-d03-0x0b-same-block-at-h-intro-refuse']
+anchor SPEC-05 line: 218
+RESULT: NOT-CONFIRMED draft.24 flipped the 0x0b back-date guard to strict '<' (same-block never convicts) but 0 of 104 log_fraud vectors place a 0x0b at h_intro / a candidate height, so the draft.23 '<=' rule passes every vector unchanged

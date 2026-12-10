@@ -1,0 +1,10 @@
+mutation=f02 runners=['bearer_session', 'invocation', 'session_lifecycle'] cases=469 flipped=1
+  FLIP ('d25-f06-f02-persisted-guardian-slot-closure-blocks-invocation-refuse', ('REFUSE', 'GUARDIAN_INACTIVE'), ('REFUSE', 'GRANT_WINDOW_CLOSED'))
+mutation=f03 runners=['origin_status'] cases=453 flipped=0
+mutation=f15 runners=['origin_status'] cases=453 flipped=0
+mutation=f16 runners=['origin_status'] cases=453 flipped=0
+mutation=f17 runners=['assent', 'bearer_session', 'invocation', 'origin_status', 'session_lifecycle', 'statement', 'termination'] cases=1198 flipped=1
+  FLIP ('d25-f06-f17-ward-binding-alien-origin-refuse', ('REFUSE', 'ORIGIN_BINDING_INVALID'), ('ADMIT_WARD', None))
+mutation=f20_3 runners=['assent', 'bearer_session', 'federation', 'invocation', 'migration', 'origin_status', 'session_lifecycle', 'statement', 'termination'] cases=1446 flipped=1
+  FLIP ('d25-fix10-m15-f05-guardian-policy-key-overlap-inactive-refuse', ('REFUSE', 'GUARDIAN_INACTIVE'), ('ADMIT', None))
+RESULT: NOT-CONFIRMED reverting any one of 6 draft.24 fixes flips 0 canonical rows: f02=1/469, f03=0/453, f15=0/453, f16=0/453, f17=1/1198, f20_3=1/1446

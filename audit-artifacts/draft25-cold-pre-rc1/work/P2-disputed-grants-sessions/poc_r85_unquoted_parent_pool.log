@@ -1,0 +1,23 @@
+[1] published S3:79 bnd-delegation-exact-ordinal-upper-and-window-bounds-admit: module=core expected=ADMIT/None
+    root capabilities: [{"action": "mail/read", "target": "mailbox:id/alice:work", "where": {"folder": {"in": ["Invoices"]}}}]
+    root delegate.pools: [{"kind": "seallink/count", "max": "10", "resource": "mail/read", "unit": "calls", "window": "term"}]
+    reference                      -> ('ADMIT', None)
+    text-literal R8.5 (empty sum=0) -> ('REFUSE', 'GRANT_CHILD_WIDER')  (= Go/Rust peers)
+[2] generator rebuild (pool=10, parent unquoted) byte-identical to published inputs: True
+[3] probes (full case, re-signed, re-anchored):
+    pool_max=                  10 parent_quota=None  reference=('ADMIT', None)  text-literal=('REFUSE', 'GRANT_CHILD_WIDER')
+    pool_max=                1000 parent_quota=None  reference=('ADMIT', None)  text-literal=('REFUSE', 'GRANT_CHILD_WIDER')
+    pool_max=    9007199254740991 parent_quota=None  reference=('ADMIT', None)  text-literal=('REFUSE', 'GRANT_CHILD_WIDER')
+    pool_max=18446744073709551615 parent_quota=None  reference=('ADMIT', None)  text-literal=('REFUSE', 'GRANT_CHILD_WIDER')
+    pool_max=                  10 parent_quota=   9  reference=('REFUSE', 'GRANT_CHILD_WIDER')  text-literal=('REFUSE', 'GRANT_CHILD_WIDER')
+    pool_max=                  10 parent_quota=  10  reference=('ADMIT', None)  text-literal=('ADMIT', None)
+    pool_max=                1000 parent_quota=  10  reference=('REFUSE', 'GRANT_CHILD_WIDER')  text-literal=('REFUSE', 'GRANT_CHILD_WIDER')
+[4] helper-level check_whole_parent_budget_r85(root.delegate, root.capabilities):
+    pool_max=                  10 -> True
+    pool_max=                1000 -> True
+    pool_max=18446744073709551615 -> True
+    unstated branch in tools/seallink_ref.py::_pool_ok_against: no matched pcap carries (kind,resource,unit) -> `return True` (pool unbounded): True
+[5] every canonical row with a delegating grant, reference vs text-literal R8.5:
+    rows with a delegating grant executed: 89; rows whose outcome differs under text-literal R8.5: 1
+      ('security-conformance-0', 79, 'bnd-delegation-exact-ordinal-upper-and-window-bounds-admit', 'ADMIT', None, ('ADMIT', None), ('REFUSE', 'GRANT_CHILD_WIDER'))
+RESULT: CONFIRMED S3:79 ADMITs only via an unstated R8.5 rule (no covering parent quota => pool unbounded, any pool up to 2^64-1 admits); SPEC-06:105 read literally (empty sum) refuses GRANT_CHILD_WIDER like Go+Rust; S3:79 is the only canonical row pinning that rule

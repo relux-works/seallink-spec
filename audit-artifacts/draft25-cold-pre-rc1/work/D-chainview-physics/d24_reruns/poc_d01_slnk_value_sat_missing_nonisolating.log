@@ -1,0 +1,14 @@
+d17-logic-log-cp-bad-prev-cp-id-refuse exempt=False expected=REFUSE CHAIN_FRAME_INVALID
+   prerequisite prev checkpoint tx e734b2bd96 outputs['0'] action 0x14 value_sat present: True
+   tested checkpoint            tx 55f3f6d735 outputs['0'] action 0x14 value_sat present: True
+d17-logic-log-cp-bad-cum-count-refuse exempt=False expected=REFUSE CHAIN_FRAME_INVALID
+   prerequisite prev checkpoint tx e734b2bd96 outputs['0'] action 0x14 value_sat present: True
+   tested checkpoint            tx 5253806276 outputs['0'] action 0x14 value_sat present: True
+d17-logic-log-cp-bad-prev-tx-0x14-refuse exempt=False expected=REFUSE CHAIN_FRAME_INVALID
+   prerequisite prev checkpoint tx e734b2bd96 outputs['0'] action 0x14 value_sat present: True
+   tested checkpoint            tx 34421da254 outputs['0'] action 0x14 value_sat present: True
+non-exempt REFUSE cases with SLNK outputs lacking value_sat: []
+positive/UNCERTAIN SLNK outputs lacking value_sat: 0
+RUNNERS.md:129 anchor line: 133
+SPEC-02 outer-envelope anchor line: 267
+RESULT: NOT-CONFIRMED 3 non-exempt d17-logic-log-cp-* negatives omit value_sat on both the tested and the prerequisite 0x14 output (RUNNERS.md:129 MUST); a strict outer-envelope runner (SPEC-02 §5.2 'strictly value_sat == 0', checked FIRST) reaches the expected CHAIN_FRAME_INVALID without testing the named condition; 0 positive SLNK outputs omit value_sat

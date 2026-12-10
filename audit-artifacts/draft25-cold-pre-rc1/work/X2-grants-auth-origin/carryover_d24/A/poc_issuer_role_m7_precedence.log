@@ -1,0 +1,10 @@
+X2 d25: SPEC-05 step 6 orders (6f) WIRE_SIGNATURE strictly BEFORE (6g) 0x0b: True | RUNNERS verify_issuer_role_at_height row present & ordered: True
+SPEC-05:121 (credential step 6) role_policy/WIRE_SIGNATURE listed before 0x0b/CRED_ISSUER_CLOSED: False
+SPEC-06:156 (invocation 7c) 0x0b/CRED_ISSUER_CLOSED BEFORE policy/WIRE_SIGNATURE: True
+SPEC-01:128 universal policy binding mismatch -> WIRE_SIGNATURE: True
+spec/profile files defining verify_issuer_role_at_height: ['spec/SPEC-05-contracts-and-credentials.md'] | RUNNERS row order stated: True
+issuer id/alice | role grant | anchor_height 749900 | link.grant at anchor = ff3dd5d92d9831dff3c35adc0cfb440815c951e995f8452a8e7b07f8697e2137 | envelope signatures.policy.pks = ['bd854f07ad3d0160640014e9dac323aaca77588b6827545e33f2822dac0fbe4b']
+confirmed 0x0b frame (block height, h_c): (749600, 749500) | h_c <= anchor_height: True
+other issuer_role vectors (none combines both defects; listed for reference): 8
+expected: REFUSE WIRE_SIGNATURE | expect_zero_writes/closures: True True
+RESULT: NOT-CONFIRMED - precedence ambiguity not established

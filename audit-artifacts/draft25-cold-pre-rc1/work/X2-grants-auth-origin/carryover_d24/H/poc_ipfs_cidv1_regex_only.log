@@ -1,0 +1,5 @@
+ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi       CIDv1-decodes=True validate_locator_uri=True card-wire=ADMIT
+ipfs://baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa               CIDv1-decodes=False validate_locator_uri=False card-wire=WIRE_STRING
+ipfs://b22222222222222222222222222222222222222222222222222               CIDv1-decodes=False validate_locator_uri=False card-wire=WIRE_STRING
+ipfs://f00000000000000000000000000000000000000000000000000000000000000   CIDv1-decodes=False validate_locator_uri=False card-wire=WIRE_STRING
+RESULT: NOT-CONFIRMED -- invalid CIDs are refused or text does not require CIDv1 validity

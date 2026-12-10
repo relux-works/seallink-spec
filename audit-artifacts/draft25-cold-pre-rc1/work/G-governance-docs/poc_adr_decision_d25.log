@@ -1,0 +1,58 @@
+[HOLDS] A1 ADR-007 forbidden-scheme enumeration != registry @ decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31
+    ADR: '**16 explicitly forbidden schemes**'
+    ok  ADR-007 list ['about', 'blob', 'data', 'file', 'ftp', 'ftps', 'gopher', 'http', 'javascript', 'ldap', 'ldaps', 'smb', 'telnet', 'vbscript', 'ws', 'wss']
+    ok  registry/locator-schemes.json:97 forbidden_schemes: ADR-only ['about', 'ftps', 'telnet', 'wss']; registry-only ['dict', 'filesystem', 'ssh', 'view-source']
+    ok  SPEC-01:235 enumerates the registry list
+    ok  vectors constraints-and-schemas.json negative_semantic_fixtures for registry-only schemes: {'d24-locator-scheme-dict': 'WIRE_STRING', 'd24-locator-scheme-ssh-forbidden-in-locator': 'WIRE_STRING', 'd24-locator-scheme-filesystem': 'WIRE_STRING', 'd24-locator-scheme-view-source': 'WIRE_STRING'}
+[HOLDS] A2 ADR-007 'wss:// ... remains forbidden in LocatorUri' @ decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31
+    ADR: '`wss://` is carved out strictly for `RelayUri` / `transport-binding` endpoints and remains forbidden in `LocatorUri`'
+    ok  spec/SPEC-01-wire-and-crypto.md:235 `wss://` appearing in any `LocatorUri` field MUST pass strict `RelayUri` + public-host SSRF validati...
+    ok  registry/locator-schemes.json:41 notes: 'validate wss:// in any LocatorUri field strictly via RelayUri rules (never treating wss:// as an unvalidated future scheme)'
+    ok  wss in registry forbidden_schemes: False (allowed: False)
+    ok  white-box reference Step 9b on d24-locator-wss-ssrf-private with locators[0] replaced (WIRE_SIGNATURE = passed URI checks, fixture signature no longer matches): {'wss://relay.example.org/relay': 'WIRE_SIGNATURE', 'wss://127.0.0.1/relay': 'WIRE_STRING', 'ftps://files.example.org/x': 'WIRE_SIGNATURE', 'telnet://host.example.org': 'WIRE_SIGNATURE', 'about:blank': 'WIRE_SIGNATURE', 'dict://dict.example.org/d:word': 'WIRE_STRING'}
+[HOLDS] A3 ADR-007 'ban on URI credentials (user@) ... uniform across ... transport-binding endpoints' + 'strict ssh:// / https:// / wss:// / host:port grammar' @ decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31
+    ADR: 'ban on URI credentials (`user@`) and `#` fragments (uniform across `HttpsUri`, `RelayUri`, `LocatorUri`, and `transport-binding` `endpoint`s — enforcing strict `ssh://` / `https://` / `wss://` / `host:port` grammar'
+    ok  spec/SPEC-01-wire-and-crypto.md:235 '(5) any colon-free endpoint with `@` is permitted strictly on `transport ∈ {"email", "openpgp", "xmpp"}` as `<local>@<public-host>`'
+    ok  spec/SPEC-01-wire-and-crypto.md:235 opaque `<scheme>:<opaque>` endpoints permitted
+    ok  vector S1:511 d15-transport-openpgp-sha256-fingerprint-admit transport-binding endpoint 'alice@example.org' ADMIT
+    ok  vectors S1:1194 d25m-a-tb-ok-email-public-admit ('alice@example.org'), S1:1193 d25m-a-tb-ok-opaque-signal-admit ('signal:alice.42') ADMIT
+[HOLDS] A4 ADR-020 contested_burned exception limited to a carried-over guardian that 'resigns / spends its active seal' @ decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md:30
+    ADR: 'plus the `0x0f` `retain_active` carry-over exception when a carried-over guardian resigns / spends its active seal during the `0x0f` transition window'
+    ok  spec/SPEC-04-origin-and-guardianship.md:130 '...plus ineligible `0x0f retain_active` carry-over at `eff_h(R + 1)` per `§3.5`...' (any INELIGIBLE carry-over)
+    ok  spec/SPEC-04-origin-and-guardianship.md:156 each carried-forward outpoint 'MAY be referenced at most once'
+    ok  vector S1:965 d19-mc3-roster-duplicate-retain-active-slot2-burned expect_slot_states={'1': 'active', '2': 'contested_burned'} (duplicate retain_active, no spend)
+    ok  vector S1:966 d19-mc3-roster-retain-active-wrong-guardian-id-present-burned expect_slot_states={'1': 'contested_burned', '2': 'vacant'}
+[HOLDS] A5 ADR-026 'permanent seal spend keeps CRED_REVOKED_FOR_CAUSE' (pre-dates draft.25) @ decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:34
+    ADR: 'permanent seal spend keeps **`CRED_REVOKED_FOR_CAUSE`**'
+    ok  spec/SPEC-05-contracts-and-credentials.md:101 'Spending the seal closes the credential (`SEAL_SPENT`); spending with `OP_RETURN 0x0a` ... refuses `CRED_REVOKED_FOR_CAUSE`'
+    ok  spec/SPEC-05-contracts-and-credentials.md:123 '(`0x0a` cause -> `CRED_REVOKED_FOR_CAUSE`; ... plain spend -> `SEAL_SPENT`'
+    ok  vectors S2:512 d18-neg-revocable-credential-seal-spent-refuse -> SEAL_SPENT; S2:54 d7-obj-credential-withdrawal-0x0a-refuse -> CRED_REVOKED_FOR_CAUSE
+[HOLDS] A6 ADR-031 recovery entries 'require ... boundary_header_time (> fenced_at + 7200s)' (pre-dates draft.25; d24 N-5 borderline) @ decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md:29
+    ADR: 'require `boundary_height` and `boundary_header_time` (`> fenced_at + 7200s`)'
+    ok  spec/SPEC-06-grants-and-delegation.md:212 'otherwise (`recovery.boundary_header_time <= recovery.fenced_at + 7200`), `recovery_boundary_cleared` remains `false`' (entry valid, wait not yet satisfied)
+    ok  vector S3:538 d19-mc1-cas-rec-boundary-7200-still-fenced: recovery entry at exactly fenced_at+7200 replays, next append -> JOURNAL_FENCED
+[HOLDS] A7 ADR-033 bearer-session debit 'every quota of the matched capability on own/row (plus mirrored session.quotas)' @ decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md:28
+    ADR: 'MUST debit **every** quota of the matched capability on `own`/`row` (plus mirrored `session.quotas`)'
+    ok  spec/SPEC-06-grants-and-delegation.md:191 'plus `session` whenever mirrored in `session.quotas` **AND every additional applicable `session.quotas` entry**' (D25-FIX-08 / F-31(b))
+    ok  CONFORMANCE.md:30 'mirrored and applicable session.quotas (including quota-free capabilities ...)'
+    ok  vector S3:789 d25-fix08-h17-f31b-quotafree-cap-debits-session-quota-refuse steps [('open-qfree', 'ADMIT', None), ('use-1-admit', 'ADMIT', None), ('use-2-quota-exceeded', 'REFUSE', 'QUOTA_EXCEEDED')]
+    ok  note: vectors/RUNNERS.md:271 keeps the same narrower 'mirrored `session` debit' summary (corpus-internal lag)
+[HOLDS] A8 ADR-033 'keeps member_class sessions without member_entry_seal bounded to <= 1 h' (fallback deleted in draft.25) @ decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md:28
+    ADR: 'keeps `member_class` sessions without `member_entry_seal` bounded to `<= 1 h`'
+    ok  spec/SPEC-06-grants-and-delegation.md:183 'AND **MANDATORY `member_entry_seal`** whenever the backing grant is a depth-2 `member_class` grant whose verified `MemberEntry` carries `seal`'
+    ok  schemas/manifest.schema.json MemberEntry.required includes 'seal' (so member_entry_seal is always mandatory): True
+    ok  draft.24 SPEC-06 'bounding member_class session lifetime to <= 3600s when omitted' removed in draft.25
+[HOLDS] A9 ADR-037 'all 9 vectors/*.json suites' @ decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:30
+    ADR: 'across all 9 `vectors/*.json` suites alongside live two-node'
+    ok  CONFORMANCE.md:64 'all 11 `vectors/*.json` suites'
+    ok  conformance/floor.json required_vector_suites = 11; independent-verification VectorSuiteDigests.required = 11
+[HOLDS] A10 ADR-038 'all 9 vectors/*.json suites' @ decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:34
+    ADR: 'produces 0-byte diff across all 9 `vectors/*.json` suites'
+    ok  CONFORMANCE.md:64 'all 11 `vectors/*.json` suites'
+    ok  conformance/floor.json required_vector_suites = 11; independent-verification VectorSuiteDigests.required = 11
+[HOLDS] A11 ADR-038 release trust root = short `origin/main` @ decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:35
+    ADR: 'strictly from `origin/main`'
+    ok  CONFORMANCE.md:68 'refs/heads/main trust root ... fetched via +refs/heads/main:refs/seallink/trusted-main ... NEVER short `origin/main`!'
+    ok  ADR-038 also: 'verified against `origin/main:ALLOWED_SIGNERS`' and 'git show origin/main:tools/...' at :35
+CHANGELOG D25-FIX-17 'Corrected all 9 contradicting ADR Decision lines': 26
+RESULT: CONFIRMED 11 ADR Decision contradiction(s) with the draft.25 corpus: A1 decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31; A2 decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31; A3 decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31; A4 decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md:30; A5 decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:34; A6 decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md:29; A7 decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md:28; A8 decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md:28; A9 decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:30; A10 decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:34; A11 decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:35

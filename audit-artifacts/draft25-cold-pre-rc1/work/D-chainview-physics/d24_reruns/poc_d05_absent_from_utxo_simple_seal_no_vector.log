@@ -1,0 +1,9 @@
+   ('security-conformance-01-wire-identity-origin.json', 'd7-status-seal-absent-from-utxo-refuse', 'ORIGIN_STATUS_INCOMPLETE', '5ba988437a:0', ['status_seal'])
+   ('security-conformance-01-wire-identity-origin.json', 'd7-roster-seal-absent-from-utxo-refuse', 'ORIGIN_STATUS_INCOMPLETE', '354bb06a96:0', ['roster_seal'])
+   ('security-conformance-01-wire-identity-origin.json', 'd8-mk-origin-recovery-seal-absent-from-utxo', 'ORIGIN_STATUS_INCOMPLETE', 'd4ac778ba4:0', ['recovery_seal'])
+   ('security-conformance-01-wire-identity-origin.json', 'd25-d05-absent-from-utxo-active-guardian-slot-halted-admit', None, '90ba9f9863:0', [])
+   ('security-conformance-02-logs-contracts-spv.json', 'd13-mk-checkpoint-head-vout1-absent-from-utxo-refuse', 'CHAIN_FRAME_INVALID', '2ba9c4dbe2:1', [])
+   ('security-conformance-03-grants-sessions-modules.json', 'd25-d05-absent-from-utxo-simple-grant-seal-refuse', 'SEAL_SPENT', '13ba8c1099:0', ['seal'])
+absent_from_utxo=true occurrences: 6; on simple revocable seals or active guardian slots: 1
+anchors: SPEC-02:297 (row b), SPEC-02:68 (D24-FIX-09 >256-block simple seal), SPEC-04:128 (absent active seal -> halted)
+RESULT: NOT-CONFIRMED absent_from_utxo=true appears in only 6 fixtures (status/roster/recovery seals, log head vout 1); 0 vectors exercise the simple-seal -> SEAL_SPENT (closing) mapping or the active-slot -> halted mapping, so a verifier ignoring the flag passes the suite

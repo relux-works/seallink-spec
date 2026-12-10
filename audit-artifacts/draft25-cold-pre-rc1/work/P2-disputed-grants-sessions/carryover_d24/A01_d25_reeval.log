@@ -1,0 +1,6 @@
+d10-m10 session.quotas [('seallink/count', 'mailbox:id/alice:work', 'reads', 'term'), ('seallink/count', 'mailbox:id/alice:work', 'lists', 'term')]
+ matched cap keys [('seallink/count', 'mailbox:id/alice:work', 'reads', 'term')]
+ d25 additional-applicable []
+ vector check_balances {('session', ('seallink/count', 'mailbox:id/alice:work', 'reads', 'term')): 1, ('own', ('seallink/count', 'mailbox:id/alice:work', 'reads', 'term')): 1, ('session', ('seallink/count', 'mailbox:id/alice:work', 'lists', 'term')): 0, ('own', ('seallink/count', 'mailbox:id/alice:work', 'lists', 'term')): 0}  contradictions under d25 text: []
+S3:883 F-31(b) positive row exists: True
+RESULT: NOT-CONFIRMED - d24 A-01/H-5 F-31 text-vs-vector contradiction under draft.25 SPEC-06:191 definition

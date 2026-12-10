@@ -1,0 +1,7 @@
+vector: d24-fix10-b05-tier2-forged-block-header-hex-refuse REFUSE TICKET_PROOF_INVALID
+  txid-branch fold = eb83c03e89592571  forged header merkle root = eb83c03e89592571  equal: True
+  F-05-vulnerable predicate on the vector -> ADMIT
+  F-05-shaped variant: vulnerable -> ADMIT, D24-FIX-10 text rule -> REFUSE
+  tier2 negatives with unbound-but-Merkle-consistent block_header_hex (would catch F-05): ['d24-fix10-b05-tier2-forged-block-header-hex-refuse', 'd25-d02-t2-legacy-forged-block-header-same-merkle-root-refuse']
+  anchors: PROFILE-artifact-v1.md:69
+RESULT: NOT-CONFIRMED d24-fix10-b05 is refused even by the F-05-vulnerable predicate (its forged header does not commit to the presented proof), while an F-05-shaped forgery is admitted by that predicate; 0 of 158 tier2 negatives discriminate the D24-FIX-10 header binding

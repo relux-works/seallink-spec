@@ -1,0 +1,12 @@
+Normative text / claims:
+  [spec/SPEC-06-grants-and-delegation.md:178] "...with `op == "close"` exempt from the `exp <= decision_now + 3600` ceiling!..."
+  [spec/SPEC-06-grants-and-delegation.md:185] "...(exempt from the `exp <= decision_now + 3600` upper bound)..."
+  [spec/SPEC-06-grants-and-delegation.md:184] "...enforces `iat <= decision_now < new_exp <= decision_now + 3600`..."
+  [CHANGELOG.md:75] "...`op="close"` `+3600` exemption..."
+  [CHANGELOG.md:76] "...`op="close"` clock bounds..."
+  close_exempt        : 1 [('d24-fix12-m10-session-close-after-expiry-plus3600-admit', 'close', -5, 7200, 'ADMIT', None)]
+  close_out_of_window : 1 [('d24-fix12-m10-session-close-clock-skew-refuse', 'close', 700, 1000, 'REFUSE', 'SESSION_INVALID')]
+  close_in_window     : 4 [('d7-obj-session-open-full-lifecycle-admit', 'close', -10, 1200, 'ADMIT', None), ('d9-m7-bearer-session-close-by-issuer-and-auto-token-admit', 'close', -10, 600, 'ADMIT', None), ('d19-mc6-so-ward-issuer-close-refuse', 'close', -10, 300, 'REFUSE', 'WIRE_SIGNATURE'), ('d23-fix07c-closed-bearer-token-resurrection-refuse', 'close', 0, 300, 'ADMIT', None)]
+  extend_over_3600    : 1 [('d24-fix12-m10-session-extend-plus3601-ceiling-refuse', 'extend', 0, 3601, 'REFUSE', 'SESSION_INVALID')]
+  open_over_3600      : 1 [('d7-bnd-6b-session-open-and-bearer-all-boundaries-admit', 'open', 0, 3601, 'REFUSE', 'SESSION_INVALID')]
+RESULT: NOT-CONFIRMED all close/extend clock branches have vectors

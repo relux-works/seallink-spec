@@ -1,0 +1,12 @@
+Normative text (draft.24 needles, re-checked on draft.25):
+  spec/SPEC-06-grants-and-delegation.md:142: ...(recording durable `SEAL_SPENT` closure only post-auth -> `SEAL_SPENT` / `SEAL_UNAVAILABLE`)...
+  CHANGELOG.md:45: ...non-vacuous 8-entrypoint zero-write vectors (`F-27`, `M-7`)...
+
+  base d16-q5-name-recipient-spent-auth-seal-refuse: reference ('REFUSE', 'SEAL_SPENT'), journal appends ['closure:seal']
+  copy (root grant signed by an unauthorized key, expect_zero_*): gate intact -> ('REFUSE', 'SEAL_SPENT'), appends []
+  same copy, gate neutralized (_backing_grant_preauth_ok -> True): ('REFUSE', 'UNEXPECTED_CLOSURES:1'), appends ['closure:seal']
+  base case with the gate neutralized (published expectation REFUSE/SEAL_SPENT): ('REFUSE', 'SEAL_SPENT')
+  published named-recipient units with an unauthenticated/foreign-executor grant: []
+  published named-recipient units asserting expect_zero_*: []
+  d25 sweep, gate neutralized: 3422 trace/matrix/security rows executed, flipped rows: []
+RESULT: CONFIRMED with the F-27 gate neutralized the forged-grant request persists a SEAL_SPENT closure (CAS advance) before grant authentication, yet every published vector (incl. the only spent-auth-seal invocation row) still passes: no vector pins the Step 5.5 zero-pre-auth-write rule claimed by D24-FIX-12

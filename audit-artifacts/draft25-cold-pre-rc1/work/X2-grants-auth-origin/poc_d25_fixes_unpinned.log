@@ -1,0 +1,78 @@
+[UNPINNED    ] D25-FIX-07 universal read-only closure context (_journal_read_only_closures -> no-op): ran 3307 cases (all runners); flips=0
+[pinned by 9 ] D25-FIX-07 B02 depth-2 delegate pre-auth before Step 8/9 closures (block removed): ran 706 cases (invocation,session_lifecycle,bearer_session,multi_step_journal…); flips=9
+      branch-delegation-wrong_parent: expected ['REFUSE', 'GRANT_NOT_DELEGABLE'] got ['REFUSE', 'INVOKE_CONSTRAINT_FAILED']
+      d19-mc6-bgc-depth2-root-no-delegate-refuse: expected ['REFUSE', 'GRANT_NOT_DELEGABLE'] got ['EXC', "KeyError: 'delegate'"]
+      d19-mc6-bgc-child-bad-delegate-sig-refuse: expected ['REFUSE', 'WIRE_SIGNATURE'] got ['REFUSE', 'INVOKE_CONSTRAINT_FAILED']
+      d25-fix07-b02-depth2-bad-delegate-sig-spent-contract-zero-write-refuse: expected ['REFUSE', 'WIRE_SIGNATURE'] got ['REFUSE', 'CONTRACT_ASSENT_INVALID']
+      d25m-e-depth2-root-without-delegate-refuse: expected ['REFUSE', 'GRANT_NOT_DELEGABLE'] got ['EXC', "KeyError: 'delegate'"]
+      d25m-e-depth2-parent-grant-id-mismatch-refuse: expected ['REFUSE', 'GRANT_NOT_DELEGABLE'] got ['REFUSE', 'INVOKE_CONSTRAINT_FAILED']
+[pinned by 5 ] D25-FIX-07 F-16B entry pin/statement binding before closures (block removed): ran 813 cases (set_entry,cert_entry_proof,member_entry_proof,auth_challenge…); flips=5
+      d15-member-entry-proof-wrong-member-refuse: expected ['REFUSE', 'MANIFEST_MISMATCH'] got ['ADMIT', None]
+      d16-mut-cert-entry-proof-statement-mismatch-refuse: expected ['REFUSE', 'MANIFEST_MISMATCH'] got ['ADMIT', None]
+      d19-mc6-cert-proof-bad-stmt-id-refuse: expected ['REFUSE', 'MANIFEST_MISMATCH'] got ['ADMIT', None]
+      d19-mc6-cert-proof-bad-stmt-ca-refuse: expected ['REFUSE', 'MANIFEST_MISMATCH'] got ['ADMIT', None]
+      d19-mc6-cert-proof-bad-seq-refuse: expected ['REFUSE', 'MANIFEST_MISMATCH'] got ['ADMIT', None]
+[UNPINNED    ] D25-FIX-07 F-16C gossip revocation role check read-only (journal=None -> journal): ran 258 cases (artifact_ticket,credential,notary_act,release); flips=0
+[UNPINNED    ] D25-FIX-07 F-16A verify_log_fraud 0x0b(log_seal) freeze read-only (persist_to_journal=True): ran 212 cases (log_fraud); flips=0
+[pinned by 1 ] D25-FIX-07 B02-B migration holder closure only after dest_accept auth (gate removed): ran 177 cases (migration,multi_step_journal); flips=1
+      d25m-e-mig-holder-0x0b-unauth-dest-zero-closure-refuse: expected ['REFUSE', 'CRED_ISSUER_CLOSED'] got ['REFUSE', 'UNEXPECTED_MIGRATION_WRITES:1']
+[UNPINNED    ] D25-FIX-07 M01d federation owner-command read-only until cmd_ok (always writable): ran 120 cases (federation); flips=0
+[pinned by 1 ] D25-FIX-07 M04a continuity witness ahead -> JOURNAL_FENCED (reverted to JOURNAL_LOST): ran 466 cases (continuity,journal_cas_fence,restart_recovery,two_phase_commit…); flips=1
+      d25-fix07-m04a-continuity-witness-ahead-journal-fenced-refuse: expected ['REFUSE', 'JOURNAL_FENCED'] got ['REFUSE', 'JOURNAL_LOST']
+[UNPINNED    ] D25-FIX-08 H01 R8.5 per-parent-capability narrowing (check_whole_parent_budget_r85 reverted to the verbatim draft.24 function): ran 706 cases (invocation,session_lifecycle,bearer_session,multi_step_journal…); flips=0
+[pinned by 4 ] D25-FIX-08 FORK#4 zero-debit halt anti-flood cap (cap check removed): ran 586 cases (invocation,session_lifecycle,bearer_session,multi_step_journal…); flips=4
+      d25-fix08-fork4-halt-antiflood-starts-ceiling-refuse: expected ['ADMIT', None] got ['REFUSE', "MSJ_MISMATCH:halt-3-antiflood-refuse:('ADMIT', None)"]
+      d25-fix08-fork4-halt-antiflood-zero-starts-large-duration-cap1-refuse: expected ['ADMIT', None] got ['REFUSE', "MSJ_MISMATCH:halt-2-cap1-refuse:('ADMIT', None)"]
+      d25m-g-fork4-start-then-halt-antiflood-independent-admit: expected ['ADMIT', None] got ['REFUSE', "MSJ_MISMATCH:halt-2-flood-refuse:('ADMIT', None)"]
+      d25m-j-fork4-halt-extra-count-unit-admit: expected ['ADMIT', None] got ['REFUSE', "MSJ_MISMATCH:halt-2-refuse:('ADMIT', None)"]
+[pinned by 3 ] D25-FIX-08 M-9 halt admitted when ceiling == 0 (d24 'ceiling == 0' refusal restored): ran 586 cases (invocation,session_lifecycle,bearer_session,multi_step_journal…); flips=3
+      d25-fix08-fork4-halt-zero-debit-when-max-zero-admit: expected ['ADMIT', None] got ['REFUSE', 'QUOTA_EXCEEDED']
+      d25-fix08-fork4-halt-antiflood-zero-starts-large-duration-cap1-refuse: expected ['ADMIT', None] got ['REFUSE', "MSJ_MISMATCH:halt-1-admit:('REFUSE', 'QUOTA_EXCEEDED')"]
+      d25m-l-fork4-starts2-msgs0-two-halts-admit: expected ['ADMIT', None] got ['REFUSE', "MSJ_MISMATCH:halt-1-admit:('REFUSE', 'QUOTA_EXCEEDED')"]
+[pinned by 1 ] D25-FIX-08 F-31(b) same-action sibling quota debited (d24 any-other-cap exclusion restored): ran 123 cases (session_lifecycle,bearer_session); flips=1
+      d25-fix08-h17-f31b-quotafree-cap-debits-session-quota-refuse: expected ['ADMIT', None] got ['REFUSE', "SESSION_STEP_MISMATCH:use-2-quota-exceeded:('ADMIT', None)"]
+[pinned by 5 ] D25-FIX-08 F-17A mail/read unconditional max_bytes check (removed): ran 706 cases (invocation,session_lifecycle,bearer_session,multi_step_journal…); flips=5
+      d17-mut-where-maxbytes-arg-lt-actual-refuse: expected ['REFUSE', 'INVOKE_CONSTRAINT_FAILED'] got ['ADMIT', None]
+      d25-fix08-m02-mail-read-unconditional-max-bytes-refuse: expected ['REFUSE', 'INVOKE_CONSTRAINT_FAILED'] got ['ADMIT', None]
+      d25m-e-mail-read-missing-actual-meta-refuse: expected ['REFUSE', 'INVOKE_CONSTRAINT_FAILED'] got ['ADMIT', None]
+      d25m-e-mail-read-missing-size-bytes-meta-refuse: expected ['REFUSE', 'INVOKE_CONSTRAINT_FAILED'] got ['ADMIT', None]
+      d25m-l-mail-read-nonuint-size-bytes-refuse: expected ['REFUSE', 'INVOKE_CONSTRAINT_FAILED'] got ['ADMIT', None]
+[pinned by 2 ] D25-FIX-08 F-17A mail/read unconditional sender_domain check (removed): ran 706 cases (invocation,session_lifecycle,bearer_session,multi_step_journal…); flips=2
+      d25-fix08-m02-mail-read-unconditional-sender-domain-refuse: expected ['REFUSE', 'INVOKE_CONSTRAINT_FAILED'] got ['ADMIT', None]
+      d25m-e-mail-read-missing-sender-domain-meta-refuse: expected ['REFUSE', 'INVOKE_CONSTRAINT_FAILED'] got ['ADMIT', None]
+[UNPINNED    ] D25-FIX-08/09 E-05 legacy 4-tuple MigrationAppliedSeed rejected (accepted again): ran 205 cases (migration,multi_step_journal,journal_entry_wire,continuity…); flips=0
+[pinned by 1 ] D25-FIX-09 ASCII-only lowercase of export path segments (Unicode str.lower restored): ran 128 cases (migration); flips=1
+      d25-fix08-m13-export-kelvin-ascii-lowercase-admit: expected ['ADMIT', None] got ['REFUSE', 'SERVICE_MIGRATION_INVALID']
+[pinned by 1 ] D25-FIX-09 .ssh/.gnupg reserved segments (removed from denylist): ran 128 cases (migration); flips=1
+      d25-fix08-m13-export-dotgnupg-segment-refuse: expected ['REFUSE', 'SERVICE_MIGRATION_INVALID'] got ['ADMIT', None]
+[UNPINNED    ] D25-FIX-09 M13 `.ssh` reserved segment alone (removed from denylist; `.gnupg` kept): ran 128 cases (migration); flips=0
+[pinned by 1 ] D25-FIX-09 M04b verify_verdict 0x03 Witness-W check (removed): ran 29 cases (verdict); flips=1
+      d25m-d-verdict-anchor-bad-witness-w-refuse: expected ['REFUSE', 'CHAIN_TX_CONSTRUCTION'] got ['ADMIT', None]
+[pinned by 1 ] D25-FIX-13 FORK#7 on-curve check for every nostr.names.<k> (loop removed): ran 1629 cases (name_resolve,origin_status,raw_wire,tier2_name_history…); flips=1
+      d24-fix13-f10-nostr-other-offcurve-refuse: expected ['REFUSE', 'NAME_VALUE_INVALID'] got ['ADMIT', None]
+[pinned by 3 ] D25-FIX-13 H04 NameStr-only {expected_rp_id} fallback (any service_id falls back to apex): ran 132 cases (auth_challenge,auth_upgrade); flips=3
+      d19-mc1-fido2-origin-bad-rp-host: expected ['REFUSE', 'AUTH_CHALLENGE_INVALID'] got ['ADMIT', None]
+      d25-fix13-h04-auth-challenge-non-namespace-slash-refuse: expected ['REFUSE', 'AUTH_CHALLENGE_INVALID'] got ['ADMIT', None]
+      d25-fix13-l12-auth-challenge-localhost-http-svc-dev-flag-off-refuse: expected ['REFUSE', 'AUTH_CHALLENGE_INVALID'] got ['ADMIT', None]
+[UNPINNED    ] D25-FIX-13 L11 binary CIDv1 validation (regex only): ran 1442 cases (raw_wire,statement,set_entry,name_resolve…); flips=0
+[pinned by 15] D25-FIX-14 H20 WIRE_SIGNATURE before 0x0b CRED_ISSUER_CLOSED in verify_issuer_role_at_height (moved after): ran 738 cases (issuer_role,credential,notary_act,release…); flips=15
+      d24-fix12-m7-preauth-zero-write-issuer-role-refuse: expected ['REFUSE', 'WIRE_SIGNATURE'] got ['REFUSE', 'UNEXPECTED_CLOSURES:1']
+      d13-blk1-adjacent-forged-rec-b-admit-fraud: expected ['ADMIT', None] got ['REFUSE', 'CHAIN_FRAME_INVALID']
+      d13-blk1-non-adjacent-forged-rec-b-with-valid-inclusion-admit-fraud: expected ['ADMIT', None] got ['REFUSE', 'CHAIN_FRAME_INVALID']
+      d13-mk-fraud-rec-b-inclusion-seq-eq-seq-b-admit: expected ['ADMIT', None] got ['REFUSE', 'CHAIN_FRAME_INVALID']
+      d16-h03-mode2-forged-rec-b-higher-seq-admit-fraud: expected ['ADMIT', None] got ['REFUSE', 'CHAIN_FRAME_INVALID']
+      d16-bnd-log-fraud-m2-rec-b-inc-seq-eq-seq-a-admit: expected ['ADMIT', None] got ['REFUSE', 'CHAIN_FRAME_INVALID']
+[pinned by 2 ] D25-FIX-13 B05 non-auth implicit expected_hosts = {expected_rp_id} (all 6 sites -> None): ran 790 cases (owner_command,statement,invocation,session_lifecycle…); flips=2
+      d25-fix13-b05-owner-cmd-fido2-sibling-subdomain-refuse: expected ['REFUSE', 'WIRE_SIGNATURE'] got ['ADMIT', None]
+      d25-fix13-b05-statement-fido2-cross-port-refuse: expected ['REFUSE', 'WIRE_SIGNATURE'] got ['ADMIT', None]
+
+8/24 neutralized fixes flip 0 canonical security verdicts (391s):
+   - D25-FIX-07 universal read-only closure context (_journal_read_only_closures -> no-op)
+   - D25-FIX-07 F-16C gossip revocation role check read-only (journal=None -> journal)
+   - D25-FIX-07 F-16A verify_log_fraud 0x0b(log_seal) freeze read-only (persist_to_journal=True)
+   - D25-FIX-07 M01d federation owner-command read-only until cmd_ok (always writable)
+   - D25-FIX-08 H01 R8.5 per-parent-capability narrowing (check_whole_parent_budget_r85 reverted to the verbatim draft.24 function)
+   - D25-FIX-08/09 E-05 legacy 4-tuple MigrationAppliedSeed rejected (accepted again)
+   - D25-FIX-09 M13 `.ssh` reserved segment alone (removed from denylist; `.gnupg` kept)
+   - D25-FIX-13 L11 binary CIDv1 validation (regex only)
+RESULT: CONFIRMED 8/24 X2-scope draft.25 fixes can be removed from the reference without changing any security-vector verdict

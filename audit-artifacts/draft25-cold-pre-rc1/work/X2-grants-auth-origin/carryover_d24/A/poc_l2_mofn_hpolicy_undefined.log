@@ -1,0 +1,8 @@
+[1] d24-fix14-f40-mofn-owner-dormant-hash-conflict-refuse: expected REFUSE/NAME_VALUE_INVALID; owner_policy kind=multisig m=2 n=3; value={"link": {"grant": {"p": "7d43bc8f68065ea5ab547a3a57c50c8a5fcc0b7f2966335ed47b55b6482313ef"}}}
+    R1 SHA256(JCS({m, pks:[xonly(pk)]}))  [derived ThresholdPolicy]: 7d43bc8f68065ea5... collides with dormant pin: True
+    R2 SHA256(JCS(owner_policy))           [literal H_policy(owner_policy)]: a2be9bf1def35d74... collides with dormant pin: False
+    R3 SHA256(JCS({m, pks:[compressed]}))  [no key mapping]: 12b581e8e097b167... collides with dormant pin: False
+[2] SPEC-03:43 per-key 1-of-1 rule SHA256(JCS({m:1,pks:[k]})) collides for some owner key: False
+[3] occurrences of 'H_policy' in the prose corpus: [('spec/SPEC-02-ledger-and-names.md', 138), ('spec/SPEC-03-identity-and-custody.md', 36), ('spec/SPEC-03-identity-and-custody.md', 43), ('profiles/PROFILE-artifact-v1.md', 71)] (no definition anywhere)
+[4] clause 'canonical `H_policy(owner_policy)` for `m-of-n` multisig' in draft.23 SPEC-02: False; in draft.24: False
+RESULT: NOT-CONFIRMED - readings {"R1": true, "R2": false, "R3": false}

@@ -1,0 +1,3 @@
+d25-d03-0x0b-same-block-at-h-intro-refuse (S2:1011): canonical REFUSE/CHAIN_FRAME_INVALID, reference ('REFUSE', 'CHAIN_FRAME_INVALID'); 0x0b 359ae1201d moved 749998->749997 => ('ADMIT', None)
+d25-d03-0x0b-prior-block-at-h-intro-minus1-admit (S2:1012): canonical ADMIT, reference ('ADMIT', None); 0x0b a8ae317d51 moved 749997->749998 => ('REFUSE', 'CHAIN_FRAME_INVALID')
+RESULT: NOT-CONFIRMED D-03 fixed: one-block move of the 0x0b flips both rows (h_intro boundary isolated; '<=' would convict the same-block row)

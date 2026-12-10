@@ -1,0 +1,10 @@
+vector d13-blk2-shadow-branch-via-vout2-refuse expected REFUSE CHAIN_FRAME_INVALID exempt=False
+   0x14 tx 44be9b0f25 h=749200 spends 82fdcd5b16:0 witness bound to prevout: True
+   0x14 tx 2ba9c4dbe2 h=749990 spends 44be9b0f25:1 witness bound to prevout: True
+   0x14 tx 9bf0bdd903 h=749994 spends 2ba9c4dbe2:2 witness bound to prevout: True
+   0x14 tx d12ce7ae4f h=749998 spends 9bf0bdd903:1 witness bound to prevout: True
+sibling d19-mc5-utxo-vout-not-1-refuse expected REFUSE CHAIN_FRAME_INVALID exempt=False
+   0x14 tx 5e59d698f6 h=749200 spends a5561350c9:0 witness bound to prevout: True
+   0x14 tx a1382a102d h=749990 spends 5e59d698f6:2 witness bound to prevout: True
+anchors: RUNNERS.md:None ('+ Profile `W` + UTXO spine induction'), SPEC-05:177 (vout == 1 walk), SPEC-02:203 (W zero waivers on 0x14)
+RESULT: NOT-CONFIRMED the tested vout-2 shadow spend in d13-blk2 fails Witness Profile W (unbound pubkey) while the isolated sibling's vout-2 spend is W-valid; with W-before-spine ordering (RUNNERS.md:180) a conforming verifier returns CHAIN_TX_CONSTRUCTION, not CHAIN_FRAME_INVALID

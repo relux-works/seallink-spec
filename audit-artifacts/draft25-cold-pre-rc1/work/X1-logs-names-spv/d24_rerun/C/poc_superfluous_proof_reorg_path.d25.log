@@ -1,0 +1,6 @@
+tagged                                           -> ADMIT None
+corrupt head_consistency_proof hash              -> REFUSE CHAIN_FRAME_INVALID
+head_consistency_proof wrong first size          -> REFUSE CHAIN_FRAME_INVALID
+corrupt head_inclusion_proof hash                -> REFUSE CHAIN_FRAME_INVALID
+control: corrupt reorg_prev_consistency_proof    -> REFUSE CHAIN_FRAME_INVALID
+RESULT: NOT-CONFIRMED  outcomes differ from the hypothesis

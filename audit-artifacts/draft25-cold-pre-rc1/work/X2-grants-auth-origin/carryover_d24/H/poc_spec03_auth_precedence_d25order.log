@@ -1,0 +1,15 @@
+anchor d25 RUNNERS auth row: (6) provisional BEFORE (7) expiry: True
+anchor d25 RUNNERS auth row: (10) ward gate strictly AFTER Step 9 auth: True
+anchor d25 RUNNERS auth row: (1) Step 9b.4 pks==[auth_pubkey] at wire: True
+anchor d25 RUNNERS owner row: (10) DeviceEntryProof, (11) ceiling, (12) ward gate, (13) seal: True
+same    P1 auth-challenge: ward subject + missing auth_proof: reference=('REFUSE', 'AUTH_KEY_UNPINNED') text=('REFUSE', 'AUTH_KEY_UNPINNED')  [SPEC-03:179 order; RUNNERS:176]
+same    P2 auth-upgrade (sibling of P1): ward subject + missing auth_proof: reference=('REFUSE', 'AUTH_KEY_UNPINNED') text=('REFUSE', 'AUTH_KEY_UNPINNED')  [RUNNERS:176 (same row as P1)]
+same    P3 owner-command: ward owner + missing device_proof: reference=('REFUSE', 'DEVICE_UNAUTHORIZED') text=('REFUSE', 'DEVICE_UNAUTHORIZED')  [SPEC-03:190 order; RUNNERS:177]
+same    P4 owner-command: level > ceiling + spent device seal: reference=('REFUSE', 'DEVICE_UNAUTHORIZED') text=('REFUSE', 'DEVICE_UNAUTHORIZED')  [SPEC-03:190 'strictly after ... ceiling ... succeed ... whose seal is unspent'; RUNNERS:177]
+same    P5 auth-upgrade: UV unmet + spent auth seal: reference=('REFUSE', 'WIRE_SIGNATURE') text=('REFUSE', 'WIRE_SIGNATURE')  [SPEC-03:179 presence before 'strictly after ... entry.seal'; RUNNERS:176]
+same    P6 auth-challenge (sibling of P5): UV unmet + spent auth seal: reference=('REFUSE', 'WIRE_SIGNATURE') text=('REFUSE', 'WIRE_SIGNATURE')  [RUNNERS:176 (same row as P5)]
+same    P7 auth-upgrade: provisional key mismatch + expired: reference=('REFUSE', 'AUTH_KEY_UNPINNED') text=('REFUSE', 'AUTH_KEY_UNPINNED')  [RUNNERS:176 expiry before key/signature auth]
+same    P8 auth-challenge: policy key != auth_pubkey + unknown nonce: reference=('REFUSE', 'WIRE_SIGNATURE') text=('REFUSE', 'WIRE_SIGNATURE')
+same    P9 auth-challenge: policy key != auth_pubkey + expired: reference=('REFUSE', 'WIRE_SIGNATURE') text=('REFUSE', 'WIRE_SIGNATURE')
+0/9 two-fault probes diverge from the stated order; sibling auth-challenge vs auth-upgrade disagree: False
+RESULT: NOT-CONFIRMED -- reference follows the stated order

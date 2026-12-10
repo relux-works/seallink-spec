@@ -1,0 +1,6 @@
+F1 GUIDE-01/guides references at lines [108, 1064, 1098, 1213, 1749, 1750, 1752, 1785, 1789, 1796, 1797, 1804, 1907]; run_self_test spans 1523-1911: all inside self-test = False
+   verify_promoted_from calls in self-test: 9, all require_rc_manifest=False; subprocess calls in self-test: 0
+F2a self-test bumps its own GUIDE-01 copy: True
+F3 self-test promotion = verify_promoted_from(require_rc_manifest=False) only, no speclint / --self-check: False
+F2b --self-test with the repository GUIDE-01 Version = `0.0.1-stale`: exit=0 :: verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 t
+RESULT: NOT-CONFIRMED -- f1=False selfbump=True f2=True f3=False

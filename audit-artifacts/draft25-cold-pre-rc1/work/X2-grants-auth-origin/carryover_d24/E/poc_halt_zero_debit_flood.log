@@ -1,0 +1,6 @@
+Normative text (draft.24):
+  [ABSENT] profiles/PROFILE-agent-v1.md: 'metering `checkpoint` to prevent zero-debit journal flooding'
+  registry/constraints.json:75: ...0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') == 'halt') else 1...
+
+  multi_step_journal: start, checkpoint (starts 2/2), checkpoint-2 REFUSE QUOTA_EXCEEDED, then 40 halts each wanting ADMIT + exactly 1 new journal entry -> reference ('REFUSE', "MSJ_MISMATCH:halt-2:('REFUSE', 'QUOTA_EXCEEDED')")
+RESULT: NOT-CONFIRMED halt flood not reproduced

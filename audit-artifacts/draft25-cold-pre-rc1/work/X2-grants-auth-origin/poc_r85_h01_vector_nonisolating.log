@@ -1,0 +1,5 @@
+published vector delegate.pools = []
+(0) rebuilt published shape (pools=[]) -> reference ('REFUSE', 'GRANT_CHILD_WIDER') (published expects REFUSE GRANT_CHILD_WIDER: ('REFUSE', 'GRANT_CHILD_WIDER'))
+(1) same fixture with pools=[K:1000] -> reference ('REFUSE', 'GRANT_CHILD_WIDER')
+(2) R8.5 reverted to draft.24: published vector flips=0 (still passes); rebuilt pools=[] -> ['REFUSE', 'GRANT_CHILD_WIDER']; pools=[K:1000] -> ['REFUSE', 'GRANT_TARGET_UNAUTHORIZED']
+RESULT: CONFIRMED H01 vector refuses for the empty pool (R8.5 (i)), not for per-capability narrowing; with pools=[K:1000] only the fixed reference refuses

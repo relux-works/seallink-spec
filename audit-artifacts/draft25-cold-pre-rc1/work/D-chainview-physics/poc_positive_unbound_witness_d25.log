@@ -1,0 +1,3 @@
+S2:1104 d25m-h-fraud-warm-exhead-cp23-admit [ADMIT]: confirmed tx a1a9abc630.. (h=749998, SLNK ['0x14']) spends 4dd0a74d61..:1 program 00140ea0884540d23bd5b492003964a3964fbf197aaf but HASH160(witness pk)=ba55c59611da120c..
+  reference verdict for d25m-h-fraud-warm-exhead-cp23-admit: ('ADMIT', None)
+RESULT: CONFIRMED 1 positive snapshot(s) materialize a confirmed tx whose P2WPKH witness is not bound to its prevout: ['d25m-h-fraud-warm-exhead-cp23-admit']

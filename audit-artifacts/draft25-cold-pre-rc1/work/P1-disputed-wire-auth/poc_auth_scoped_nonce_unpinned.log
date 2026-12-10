@@ -1,0 +1,24 @@
+  spec/SPEC-03-identity-and-custody.md:183: ...ch on `service_id`, stored nonce exists and unused with exact `purpose` (`"auth-challenge"` or `"auth-upgrade"`), not in `journal.nonces`, exact stored...
+  spec/SPEC-03-identity-and-custody.md:190: ...named/upgrade) and append the auth `nonce` entry (`scope: "auth"`)...
+  reference writes ('auth', nonce) tuples (seallink_verifier.py:5116 append, :1605 materialise); seeds are bare keys (:1144-1145)
+== none    : canonical auth rows run 137, killed 0: []
+   S1:1212                                                        rewritten with initial_entries[nonce{scope:'auth'}]  -> ['REFUSE', 'AUTH_CHALLENGE_INVALID']
+   S1:1216                                                        rewritten with initial_entries[nonce{scope:'auth'}]  -> ['REFUSE', 'AUTH_CHALLENGE_INVALID']
+   S3:349 published (restart between submits)                     multi_step_journal                                   -> ['ADMIT', None]
+   S3:349 without replay_restart (same-process replay)            multi_step_journal                                   -> ['ADMIT', None]
+== M_tuple : canonical auth rows run 137, killed 0: []
+   S1:1212                                                        rewritten with initial_entries[nonce{scope:'auth'}]  -> ['ADMIT', None]
+   S1:1216                                                        rewritten with initial_entries[nonce{scope:'auth'}]  -> ['ADMIT', None]
+   S3:349 published (restart between submits)                     multi_step_journal                                   -> ['ADMIT', None]
+   S3:349 without replay_restart (same-process replay)            multi_step_journal                                   -> ['ADMIT', None]
+== M_upg   : canonical auth rows run 137, killed 0: []
+   S1:1212                                                        rewritten with initial_entries[nonce{scope:'auth'}]  -> ['ADMIT', None]
+   S1:1216                                                        rewritten with initial_entries[nonce{scope:'auth'}]  -> ['ADMIT', None]
+   S3:349 published (restart between submits)                     multi_step_journal                                   -> ['ADMIT', None]
+   S3:349 without replay_restart (same-process replay)            multi_step_journal                                   -> ['REFUSE', "MSJ_MISMATCH:au-nonce-replay-refuse:('ADMIT', None)"]
+== M_bare  : canonical auth rows run 137, killed 2: ["S1:1212 d25m-d-ac-nonce-in-journal-nonces-refuse -> ['ADMIT', None]", "S1:1216 d25m-d-au-nonce-in-journal-refuse -> ['ADMIT', None]"]
+   S1:1212                                                        rewritten with initial_entries[nonce{scope:'auth'}]  -> ['REFUSE', 'AUTH_CHALLENGE_INVALID']
+   S1:1216                                                        rewritten with initial_entries[nonce{scope:'auth'}]  -> ['REFUSE', 'AUTH_CHALLENGE_INVALID']
+   S3:349 published (restart between submits)                     multi_step_journal                                   -> ['ADMIT', None]
+   S3:349 without replay_restart (same-process replay)            multi_step_journal                                   -> ['ADMIT', None]
+RESULT: CONFIRMED dropping the scoped ('auth', nonce) journal check from both auth entry points (and `used` from auth_upgrade) kills 0 canonical rows; S1:1212/1216 pin only the scope-less seed fallback; the schema-typed rewrite kills the mutant

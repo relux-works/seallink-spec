@@ -1,0 +1,11 @@
+cases carrying a 0x0b frame: 111; verdict flips under M1 (scoping removed): 7
+  FLIP S2:942 d23-fix07b-post-theft-0x0b-log-seal-pre-hseg-root-inert-admit          [log_checkpoint] ref=('ADMIT', None) M1=('REFUSE', 'CRED_ISSUER_CLOSED') path=cold
+  FLIP S2:1003 d25-fix04-fork1-pre-tea-0x0b-uses-tea-root-height-admit                [credential] ref=('ADMIT', None) M1=('REFUSE', 'CRED_ISSUER_CLOSED') path=TEA
+  FLIP S2:1008 d25-fix06-f14-fraud-handover-root-height-propagation-admit             [log_fraud] ref=('ADMIT', None) M1=('REFUSE', 'CRED_ISSUER_CLOSED') path=cold
+  FLIP S2:1013 d25-d04-pre-theft-hcp-ge-hc-cold-admit                                 [log_checkpoint] ref=('ADMIT', None) M1=('REFUSE', 'CRED_ISSUER_CLOSED') path=cold
+  FLIP S2:1014 d25-d04-pre-theft-hcp-ge-hc-tea-admit                                  [log_checkpoint] ref=('ADMIT', None) M1=('REFUSE', 'CRED_ISSUER_CLOSED') path=TEA
+  FLIP S2:1015 d25-d04-pre-theft-hcp-ge-hc-warm-admit                                 [log_checkpoint] ref=('ADMIT', None) M1=('REFUSE', 'CRED_ISSUER_CLOSED') path=+warm
+  FLIP S2:1016 d25-d04-between-hseg1-hseg2-per-segment-latest-admit                   [log_checkpoint] ref=('ADMIT', None) M1=('REFUSE', 'CRED_ISSUER_CLOSED') path=cold
+paths covered by discriminating vectors: ['+warm', 'TEA', 'cold']
+draft.24 D24-FIX-07 vectors among the flips: []
+RESULT: NOT-CONFIRMED TEA-path discriminating=True, warm-path discriminating=True, 7 flipping vectors

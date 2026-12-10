@@ -1,0 +1,13 @@
+  spec/SPEC-06-grants-and-delegation.md:212: watermark key arity []
+  spec/SPEC-07-services-and-portability.md:43: watermark key arity [6]
+  vectors/RUNNERS.md:181: watermark key arity []
+  vectors/RUNNERS.md:267: watermark key arity []
+  decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md:33: watermark key arity [6]
+  vectors/RUNNERS.md:107 MigrationAppliedSeed optional fields mention registrations: False
+  runner-contract MigrationAppliedSeed properties: ['holder_name', 'holder_registration', 'label', 'migration_id', 'service_type', 'source_journal_pos', 'source_name', 'source_registration']
+
+  base d21-fix28-migration-activate-full-admit: reference ('ADMIT', None); live source_journal_pos=20
+  (a) seed for the same name under ANOTHER holder_registration (pos 1000): reference ('ADMIT', None); SPEC 6-key -> ADMIT; RUNNERS:181/:267 4-key -> SERVICE_MIGRATION_INVALID
+  (b) seed with both live registrations (pos 1000)                       : reference ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  (c) RUNNERS:107-shaped seed without registrations (pos 1000)            : reference ('REFUSE', 'JOURNAL_LOST') (undocumented wildcard fallback)
+RESULT: NOT-CONFIRMED arity split not reproduced

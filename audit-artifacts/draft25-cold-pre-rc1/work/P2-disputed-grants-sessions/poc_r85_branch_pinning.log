@@ -1,0 +1,12 @@
+rows with a delegating grant: 89
+V1 no-cover->empty-sum          : canonical outcomes changed = 1
+      ('S3:79', 'bnd-delegation-exact-ordinal-upper-and-window-bounds-admit', ('ADMIT', None), ('REFUSE', 'GRANT_CHILD_WIDER'))
+V2 other-window->empty-sum      : canonical outcomes changed = 0
+V3 no-scope-widening            : canonical outcomes changed = 0
+V4 drop-sibling-window-pools    : canonical outcomes changed = 0
+V5 drop-branch1-sum             : canonical outcomes changed = 4
+      ('S3:454', 'd17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse', ('REFUSE', 'GRANT_CHILD_WIDER'), ('REFUSE', 'QUOTA_EXCEEDED'))
+      ('S3:622', 'd19-mc6-so-depth1-r85-pool-exceeds-cap-refuse', ('ADMIT', None), ('REFUSE', "SESSION_STEP_MISMATCH:d1-r85:('REFUSE', 'SESSION_INVALID')"))
+      ('S3:642', 'd19-mc6-bs-depth1-r85-pool-exceeds-cap-refuse', ('REFUSE', 'GRANT_CHILD_WIDER'), ('REFUSE', 'QUOTA_EXCEEDED'))
+      ('S3:643', 'd19-mc6-bs-depth2-parent-r85-pool-exceeds-cap-refuse', ('REFUSE', 'GRANT_CHILD_WIDER'), ('ADMIT', None))
+RESULT: CONFIRMED 3 of 5 R8.5 pool-check branches are pinned by no canonical row: V2 other-window->empty-sum, V3 no-scope-widening, V4 drop-sibling-window-pools

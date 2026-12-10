@@ -1,0 +1,8 @@
+L1 SealVout maximum=4294967294 (desc cites ['D25-FIX-08']); CHANGELOG bullet ['CHANGELOG.md:18'] is D25-FIX-09: True
+   prose files stating the general bound: none; parent-seal clause only: ['spec/SPEC-06-grants-and-delegation.md:101']; negative vectors: ['d25-seal-vout-0xffffffff-refuse']; vectors with vout == 4294967294: none
+L2 alternative-outcome clause: ['spec/SPEC-05-contracts-and-credentials.md:220']; all 'schema validation disabled' clauses in corpus: ['spec/SPEC-05-contracts-and-credentials.md:220']; SPEC-01 Step 8 mapping: ['spec/SPEC-01-wire-and-crypto.md:46']
+L3 normative unqualified labels: SPEC-05 ['spec/SPEC-05-contracts-and-credentials.md:205'], log.schema ['schemas/log.schema.json:385']; draft.25 FORK #5 ['CHANGELOG.md:11'], FORK #2 ['CHANGELOG.md:19']; ADR-027 ['decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:24']; FORK #5 variants in CHANGELOG: ['FORK #5', 'FORK #5a', 'FORK #5d', 'FORK #5e', 'FORK #5f']
+[L1] HOLDS
+[L2] HOLDS
+[L3] HOLDS
+RESULT: CONFIRMED 3/3 LOW text items hold: L1, L2, L3

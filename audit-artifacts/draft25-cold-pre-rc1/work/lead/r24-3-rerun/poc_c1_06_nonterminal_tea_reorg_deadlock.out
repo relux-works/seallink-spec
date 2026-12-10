@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_06_nonterminal_tea_reorg_deadlock.py", line 413, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_06_nonterminal_tea_reorg_deadlock.py", line 325, in main
+    assert res_a.verdict == "REFUSE" and res_a.refusal_code == "CHAIN_FRAME_INVALID", f"Vector A got {res_a}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Vector A got VerifierResult(verdict='ADMIT', refusal_code=None, outcome='executed', cached_receipt_content_addr=None, journal_writes=[], details={'checkpoint_id': 'f48c17a1be95da7061ee3908eb6295c2a6e35790f3288c912581a910b1ce3642', 'checkpoint_object_id': 'cdbe26702e63dffbda9fe3eb28d76109e1bf5b1a4fd4878f45d1c6f98975d838', 'checkpoint_state_id': 'f8c2d18e50d70eac7b8b281a0d5b397e36b28192e65727498549b60794bc6cb4', 'confirmed_height': 70, 'denials_root': 'eb70f696a4410a79b11b5d39d4ed57f16bf79a5dda3a630a98afcfc3caccdd16', 'frozen_by_log_seal': False, 'log_id': 'eb6870d18ff08e48facbc8a94f447f277c5d6eecaccba4b3ab6c4bda492c565d', 'log_root_height': 30, 'pred_cps_by_lid': {}, 'root_log_id': 'eb6870d18ff08e48facbc8a94f447f277c5d6eecaccba4b3ab6c4bda492c565d', 'seq': 5, 'terminal': False, 'valid_log_ids': ['eb6870d18ff08e48facbc8a94f447f277c5d6eecaccba4b3ab6c4bda492c565d']})

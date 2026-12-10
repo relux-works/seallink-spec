@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_04_b2_truncated_hijack.py", line 547, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_04_b2_truncated_hijack.py", line 499, in main
+    assert err_exp is None and st_exp is not None, f"Exploit expected hijacked ADMIT, got err={err_exp}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Exploit expected hijacked ADMIT, got err=ORIGIN_STATUS_INCOMPLETE

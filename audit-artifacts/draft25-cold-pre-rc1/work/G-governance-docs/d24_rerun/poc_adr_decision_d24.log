@@ -1,0 +1,43 @@
+[not reproduced] D1 forbidden-scheme count @ decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:None
+    ADR: '12 explicitly forbidden schemes'
+    ok  registry/locator-schemes.json forbidden_schemes = 16 (draft.23: 12; added ['filesystem', 'ldaps', 'ssh', 'view-source'])
+[HOLDS] D2 'unrecognized non-forbidden schemes pass' vs wss:// LocatorUri rule @ decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31
+    ADR: 'unrecognized non-forbidden RFC 3986 schemes pass wire validation without auto-fetch'
+    ok  spec/SPEC-01-wire-and-crypto.md:235 `wss://` appearing in any `LocatorUri` field MUST pass strict `RelayUri` + public-host SSR...
+    ok  wss in allowed_schemes=False, in forbidden=False
+    ok  vector constraints-and-schemas.json d24-locator-wss-ssrf-private expects WIRE_STRING
+    ok  draft.23 SPEC-01 had the LocatorUri wss rule: False
+[not reproduced] D3 0x0b height bounds without post-break inertness precedence @ decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md:None
+    ADR: 'Verifiers accept `0x0b` strictly when **`registration_height <= h_c <= confirmed_height`**; out-of-range `0x0b` frames refuse forward-only (`CHAIN_FRAME_INVALID`; Tier-2 `TICKET_PROOF_INVALID`)'
+    ok  spec/SPEC-02-ledger-and-names.md:153 '...NEVER refusing `CHAIN_FRAME_INVALID` / `TICKET_PROOF_INVALID` even when `h_c < registration_height <= current_h_seg`'
+    ok  vector security-conformance.json d24-fix07-f13-0x0b-hc-lt-regh-post-break-inert-admit -> ADMIT 
+[not reproduced] D4 Tier-2 cursor '0x0b enforces registration_height <= h_c <= update_height' @ decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:None
+    ADR: 'so `0x0b` enforces `registration_height <= h_c <= update_height`'
+    ok  spec/SPEC-02-ledger-and-names.md:153 '...NEVER refusing `CHAIN_FRAME_INVALID` / `TICKET_PROOF_INVALID` even when `h_c < registration_height <= current_h_seg`'
+    ok  vector security-conformance.json d24-fix07-f13-0x0b-hc-lt-regh-post-break-inert-admit -> ADMIT 
+[not reproduced] D5 TrustedEpochAnchor '10 required closed fields' @ decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:None
+    ADR: 'carrying the 10 required closed fields (`log_id`, `root_log_id`, `seq`, `terminal`, `issuer_name`, `issuer_registration`, `genesis_seal_outpoint`, `checkpoint_state_id`, `checkpoint_txid`, `denials_ro'
+    ok  schemas/log.schema.json TrustedEpochAnchor.required = 12 (draft.23: 10; added ['checkpoints_root', 'log_root_height'])
+    ok  spec/SPEC-05-contracts-and-credentials.md:156 'closed `TrustedEpochAnchor` schema (including required `checkpoints_root` and `log_root_height`)'
+[not reproduced] D6 allowed_origins: open class of native custom app schemes vs closed 2-prefix allowlist @ decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.md:None
+    ADR: 'with `allowed_origins` restricted exclusively to valid native custom app schemes such as `android:apk-key-hash:...` / `ios:bundle-id:...` and explicitly banning `https://`, `http://`, `file:`, `javasc'
+    ok  spec/SPEC-01-wire-and-crypto.md:92 closed allowlist 'strictly matching an allowlisted native prefix (`android:apk-key-hash:<non-empty...'
+    ok  draft.23 SPEC-01 used the open 'e.g.' list: True
+    ok  vector wire-jcs-and-hashes.json native-origin-unknown-prefix-refuse allowed_origins=['myapp:custom-origin'] expected_valid=False
+[not reproduced] D7 contested_burned 'reserved strictly for on-chain structural defects' @ decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md:None
+    ADR: '`contested_burned` is reserved strictly for on-chain UTXO/script structural defects'
+    ok  spec/SPEC-04-origin-and-guardianship.md:130 'reserving `contested_burned` strictly for confirmed on-chain UTXO/script structural defects (plus ineligible `0x0f retai...'
+    ok  draft.23 SPEC-04 had no carry-over exception: True
+    ok  vector d23-fix07f-f09-at-eff-h-evicted-halt-burns-retain-active-admit expects slot 1 contested_burned from a journal-only (evicted halt) closure: True
+[not reproduced] D8 termination party-branch signer = `signing_policy` (or guardian_approvals) @ decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.md:None
+    ADR: "or under the authorizing party's `signing_policy` (or ward `guardian_approvals[]`) for party branches"
+    ok  spec/SPEC-05-contracts-and-credentials.md:72 'signed EITHER under an autonomous party's live `link.grant` policy (matching `party.signing_policy` or — for a...' + retired keys refused NAME_ROLE_CHANGED/WIRE_SIGNATURE
+    ok  spec/SPEC-05-contracts-and-credentials.md:72 emancipated adult signs via effective_binding link.grant (neither signing_policy nor guardian_approvals)
+    ok  draft.23 SPEC-05 said 'signed EITHER under an autonomous party's `signing_policy`': True
+[not reproduced] D9 migration watermark 4-tuple vs 6-tuple @ decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md:None
+    ADR: 'per-`(holder_name, service_type, label, source_name)` monotonic `source_journal_pos` anti-replay'
+    ok  spec/SPEC-07-services-and-portability.md:43 'per-`(holder_name, holder_registration, service_type, label, source_name, source_registration)` monotonic `source_journal_pos`'
+    ok  spec/SPEC-06-grants-and-delegation.md:208 same 6-tuple
+    ok  draft.23 SPEC-07 used the 4-tuple: True
+CHANGELOG D24-FIX-17 'Fixed all contradicting ADR *Decision* lines': True
+RESULT: CONFIRMED 1 ADR Decision-section contradiction(s) with the draft.24 corpus: D2 decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31

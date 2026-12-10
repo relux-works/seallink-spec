@@ -1,0 +1,6 @@
+X2 d25: SPEC-05 scope bullet now exempts verify_assent explicitly: True
+SPEC-05:43 general MUST (new in d24): False True | SPEC-05:28 scope = verify_contract_assents + grant execution: False | per-assent order (1)-(7) contains it: True
+  assent row on a contract with overlapping party keys: ('d11-p01-verify-assent-active-b2-admit', 'ADMIT', None, True, False)
+  assent row on a contract with overlapping party keys: ('d12-h5-assent-mempool-role-rotation-without-rbh-refuse', 'REFUSE', 'CONTRACT_ASSENT_INVALID', True, False)
+  canonical NDJSON lines (diagnostic only): {}
+RESULT: NOT-CONFIRMED - not established

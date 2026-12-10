@@ -1,0 +1,17 @@
+S2:540   d19-dec1d-0x0b-log-seal-post-hc-refuse-closed
+    issuer id/d19-s1-op: 0x0b is update #3 @h=749996; h_cp=749990 (issuer entries <= h_cp: 2)
+    published -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=3 (0x0b = entry #cap) -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=2 (0x0b = entry #cap+1) -> ('ADMIT', None)
+S2:979   d24-fix07-post-break-log-0x0b-freezes-refuse
+    issuer id/d24-f07-post: 0x0b is update #5 @h=749215; h_cp=749210 (issuer entries <= h_cp: 4)
+    published -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=5 (0x0b = entry #cap) -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=4 (0x0b = entry #cap+1) -> ('ADMIT', None)
+S2:1017  d25-w05c-tea-post-break-log-0x0b-freezes-refuse
+    issuer id/d25-w05c-post: 0x0b is update #5 @h=749215; h_cp=749210 (issuer entries <= h_cp: 4)
+    published -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=5 (0x0b = entry #cap) -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=4 (0x0b = entry #cap+1) -> ('ADMIT', None)
+S2:748   d20-fix11-0x0b-log-seal-survives-name-expired-refuse
+    issuer id/d20-dec1-op: 0x0b is update #3 @h=749990; h_cp=None (issuer entries <= h_cp: 0)
+    published -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=3 (0x0b = entry #cap) -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=2 (0x0b = entry #cap+1) -> ('ADMIT', None)
+S2:791   d21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse
+    issuer id/d21-mh-l0-op: 0x0b is update #3 @h=750002; h_cp=750000 (issuer entries <= h_cp: 2)
+    published -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=3 (0x0b = entry #cap) -> ('REFUSE', 'CRED_ISSUER_CLOSED') | cap=2 (0x0b = entry #cap+1) -> ('ADMIT', None)
+control resolve_name('id/d19-s1-op', at_height=749990, cap=2): err=None compromise breaks seen=1 (0x0b at entry #3 is NOT dropped)
+RESULT: CONFIRMED 5/5 frozen-log vectors flip REFUSE CRED_ISSUER_CLOSED -> ADMIT when the owner's 0x0b(log_seal) is the issuer's 16,385th update (scan truncates at the index cap, no custody break, no fail-closed)

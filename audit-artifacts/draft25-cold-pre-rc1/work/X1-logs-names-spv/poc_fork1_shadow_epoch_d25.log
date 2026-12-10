@@ -1,0 +1,15 @@
+reference: draft.25 as tagged
+  [notary ] genuine_L1_seq2_with_pred_dr             -> ('ADMIT', None)
+  [notary ] shadow_L1_seq2_with_genuine_pred_dr      -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  [notary ] shadow_L1_seq2_no_pred_dr                -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  [release] genuine_L1_seq2_with_pred_dr             -> ('ADMIT', None)
+  [release] shadow_L1_seq2_with_genuine_pred_dr      -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  [release] shadow_L1_seq2_no_pred_dr                -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  --- same scenarios with D25-FIX-04 log_id recompute neutralized ---
+    [notary ] genuine_L1_seq2_with_pred_dr             -> ('ADMIT', None)
+    [notary ] shadow_L1_seq2_with_genuine_pred_dr      -> ('ADMIT', None)
+    [notary ] shadow_L1_seq2_no_pred_dr                -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+    [release] genuine_L1_seq2_with_pred_dr             -> ('ADMIT', None)
+    [release] shadow_L1_seq2_with_genuine_pred_dr      -> ('ADMIT', None)
+    [release] shadow_L1_seq2_no_pred_dr                -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+RESULT: NOT-CONFIRMED draft.25 refuses the seq-2 shadow epoch (genuine pre-TEA item admits=True); C-01 fixed

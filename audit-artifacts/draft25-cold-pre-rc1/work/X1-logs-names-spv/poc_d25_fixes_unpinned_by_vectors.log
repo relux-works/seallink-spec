@@ -1,0 +1,49 @@
+baseline log : 654 rows sha256=15c40e1e81faeed3 not-ok=0
+baseline name: 827 rows sha256=c4d4d55977111299 not-ok=0
+[f04_no_log_id_recompute_pre_tea] D25-FIX-04 FORK #1 log_id recompute for pre-TEA epochs at seq>=2 (pred_dr plumbing kept)
+    sets=['log'] -> killed by 1 row(s)
+      02 d25m-f-pretea-wrong-pred-dr-refuse: REFUSE/CHAIN_FRAME_INVALID -> ADMIT/-
+[f04_pre_tea_local_root_height] D25-FIX-04 0x0b(log_seal) freeze for pre-TEA items evaluated at TEA.log_root_height (mutant: item's own height)
+    sets=['log'] -> killed by 1 row(s)
+      02 d25-fix04-fork1-pre-tea-0x0b-uses-tea-root-height-admit: ADMIT/- -> REFUSE/CRED_ISSUER_CLOSED
+[f04_no_issuer_role_precheck] D25-FIX-04 (cp.issuer, cp.role) == (pin, expected_role) pre-check before pre-TEA branching
+    sets=['log'] -> killed by 2 row(s)
+      02 d19-mc5-lti-nonhead-wrong-role-refuse: REFUSE/CHAIN_FRAME_INVALID -> ADMIT/-
+      02 d19-mc5-lti-nonhead-wrong-issuer-refuse: REFUSE/CHAIN_FRAME_INVALID -> ADMIT/-
+[f05_no_superfluous_proof_check] D25-FIX-05 (C-08) superfluous head_inclusion/consistency proof rejection
+    sets=['log'] -> killed by 5 row(s)
+      02 d25-fix05-c08-superfluous-bogus-consistency-proof-cold-refuse: REFUSE/CHAIN_FRAME_INVALID -> ADMIT/-
+      02 d25m-f-lc-superfluous-bad-head-inclusion-refuse: REFUSE/CHAIN_FRAME_INVALID -> ADMIT/-
+      02 d25m-h-lc-cold-tea-seq3-bad-superfluous-inc-refuse: REFUSE/CHAIN_FRAME_INVALID -> ADMIT/-
+      02 d25m-h-lc-cold-tea-seq3-bad-superfluous-cons-refuse: REFUSE/CHAIN_FRAME_INVALID -> ADMIT/-
+[f05_fraud_no_same_seq_equivocation] D25-FIX-05 (SPEC-05:189) same-seq equivocation vs persisted head inside verify_log_fraud
+    sets=['log'] -> killed by 1 row(s)
+      02 d25m-f-fraud-exhead-same-seq-equivocation-refuse: REFUSE/LOG_COMPROMISED -> ADMIT/-
+[f05_no_tea_lrh_crosscheck] D25-FIX-05 (B07) TEA.log_root_height cross-check in verify_log_checkpoint (single site)
+    sets=['log'] -> SURVIVES (no row changes)
+[f06_structured_no_handover_first] D25-FIX-06 (C-04) handover-fields-first precedence on structured Mode 4
+    sets=['log'] -> killed by 1 row(s)
+      02 d25m-f-fraud-mode4-structured-permanent-eol-refuse: REFUSE/CHAIN_FRAME_INVALID -> REFUSE/CHAIN_TX_CONSTRUCTION
+[f06_structured_no_zombie_seq] D25-FIX-06 (C-04) structured L1_zombie requires seq > cp_prev.seq
+    sets=['log'] -> killed by 1 row(s)
+      02 d25m-f-fraud-mode4-structured-terminal-seq-le-prev-refuse: REFUSE/CHAIN_FRAME_INVALID -> ADMIT/-
+[f10_cap_ignored_in_automaton] D25-FIX-10 FORK #3 over-cap semantics (b2 inert / B_1 veto forfeit): _binding_history_over_cap -> False
+    sets=['name'] -> SURVIVES (no row changes)
+[f10_b1_keeps_veto_under_0x13] D25-FIX-10 FORK #3: B_1 0x10 veto forfeiture under pending 0x13 (mutant = text-literal SPEC-04:256(b), causal)
+    sets=['name'] -> SURVIVES (no row changes)
+[f10_b1_keeps_veto_under_0x0c] D25-FIX-10 FORK #3 (ii): over-cap B_1 forfeits 0x10 veto during pending 0x0c (mutant: veto kept, no INCOMPLETE)
+    sets=['name'] -> SURVIVES (no row changes)
+[f11_no_prev_input_chaining_classify] D25-FIX-11 (B08) prev_input chaining before authorship classification
+    sets=['name', 'log'] -> SURVIVES (no row changes)
+[f11_0b_scan_no_prev_input] D25-FIX-11 prev_input chaining inside _scan_confirmed_0x0b_breaks prefix
+    sets=['log'] -> SURVIVES (no row changes)
+[f11_count_all_updates] D25-FIX-11 (H05) historical cap counts only updates <= at_height (mutant: whole lineage)
+    sets=['name'] -> killed by 2 row(s)
+      01 d24-fix10-f14-at-height-before-hseg-survives-spam-admit: ADMIT/- -> REFUSE/NAME_HISTORY_UNAVAILABLE
+      01 d25-fix11-h05-historical-at-height-counts-only-le-at-height-admit: ADMIT/- -> REFUSE/NAME_HISTORY_UNAVAILABLE
+[f11_p2pkh_theft_not_hseg_stop] D25-FIX-11 (F-09A/B) unsupported_script theft as h_seg stop (resolve_name + 0x0b scan)
+    sets=['name', 'log'] -> SURVIVES (no row changes)
+[f12_no_cursor_last_block_hash] D25-FIX-12 (F-10) same-height continuation bound to expected_cursor.last_block_hash
+    sets=['name'] -> SURVIVES (no row changes)
+survivors: 8/16: ['f05_no_tea_lrh_crosscheck', 'f10_cap_ignored_in_automaton', 'f10_b1_keeps_veto_under_0x13', 'f10_b1_keeps_veto_under_0x0c', 'f11_no_prev_input_chaining_classify', 'f11_0b_scan_no_prev_input', 'f11_p2pkh_theft_not_hseg_stop', 'f12_no_cursor_last_block_hash']
+RESULT: CONFIRMED 8/16 neutralized draft.25 fixes leave every affected vectors-only row byte-identical: f05_no_tea_lrh_crosscheck, f10_cap_ignored_in_automaton, f10_b1_keeps_veto_under_0x13, f10_b1_keeps_veto_under_0x0c, f11_no_prev_input_chaining_classify, f11_0b_scan_no_prev_input, f11_p2pkh_theft_not_hseg_stop, f12_no_cursor_last_block_hash

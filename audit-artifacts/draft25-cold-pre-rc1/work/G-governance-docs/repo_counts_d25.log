@@ -1,0 +1,96 @@
+== Slice G repo_counts_d25: published claims vs repository (v1.0.0-draft.25) ==
+OK        registries = 10  @ CHANGELOG.md:7  claimed=10  observed=10
+OK        schemas/ = 15  @ CHANGELOG.md:7  claimed=15  observed=15
+OK        15 + 2 = 17 schemas  @ CHANGELOG.md:7  claimed=17  observed=17
+OK        41 pinned normative files  @ CHANGELOG.md:7  claimed=41  observed=41
+OK        floor.json min_schemas  @ conformance/floor.json:7  claimed=15  observed=15
+OK        README '17 closed Draft 2020-12 schemas'  @ README.md:5  claimed=17  observed=17
+OK        ADR count 38  @ decisions/README.md:23  claimed=38  observed=38
+OK        39/39 object types  @ CHANGELOG.md:7  claimed=39  observed=39
+OK        floor min_object_types  @ conformance/floor.json:5  claimed=39  observed=39
+OK        90/90 refusal codes  @ CHANGELOG.md:7  claimed=90  observed=90
+OK        README '16 forbidden schemes'  @ README.md:76  claimed=16  observed=16
+OK        CHANGELOG D25-FIX-18 '16 forbidden schemes'  @ CHANGELOG.md:27  claimed=16  observed=16
+OK        README allowed LocatorUri schemes (7)  @ README.md:76  claimed=7  observed=7
+OK        123 unique SL-* rules  @ CHANGELOG.md:7  claimed=123  observed=123
+OK        rule inventory == corpus rule set (123)  @ .github/workflows/release.yml:421  claimed=123  observed=123
+OK        floor min_unique_rule_ids  @ conformance/floor.json:4  claimed=123  observed=123
+OK        19 non-reserved OP_RETURN action bytes (registry decided)  @ CHANGELOG.md:7  claimed=19  observed=19
+OK        N = 11 suites  @ CHANGELOG.md:7  claimed=11  observed=11
+OK        security-conformance-01-wire-identity-origin.json cases  @ CHANGELOG.md:7  claimed=1272  observed=1272
+OK        security-conformance-01-wire-identity-origin.json MiB (2 d.p., MiB = 2^20 B)  @ CHANGELOG.md:7  claimed='34.50'  observed='34.50'
+OK        security-conformance-01-wire-identity-origin.json total_cases field  @ CHANGELOG.md:7  claimed=1272  observed=1272
+OK        security-conformance-02-logs-contracts-spv.json cases  @ CHANGELOG.md:7  claimed=1158  observed=1158
+OK        security-conformance-02-logs-contracts-spv.json MiB (2 d.p., MiB = 2^20 B)  @ CHANGELOG.md:7  claimed='38.08'  observed='38.08'
+OK        security-conformance-02-logs-contracts-spv.json total_cases field  @ CHANGELOG.md:7  claimed=1158  observed=1158
+OK        security-conformance-03-grants-sessions-modules.json cases  @ CHANGELOG.md:7  claimed=877  observed=877
+OK        security-conformance-03-grants-sessions-modules.json MiB (2 d.p., MiB = 2^20 B)  @ CHANGELOG.md:7  claimed='31.93'  observed='31.93'
+OK        security-conformance-03-grants-sessions-modules.json total_cases field  @ CHANGELOG.md:7  claimed=877  observed=877
+OK        every vector file <= 45 MiB  @ CHANGELOG.md:7  claimed=True  observed=38.08
+OK        3,307 security cases  @ CHANGELOG.md:7  claimed=3307  observed=3307
+OK        ids unique across shards  @ CHANGELOG.md:7  claimed=3307  observed=3307
+OK        security cases by module  @ CHANGELOG.md:7  claimed={'artifact-notarization': 297, 'bearer-sessions': 124, 'core': 2532, 'federated-screening': 120, 'service-migration': 131, 'webauthn-fido2': 103}  observed={'artifact-notarization': 297, 'bearer-sessions': 124, 'core': 2532, 'federated-screening': 120, 'service-migration': 131, 'webauthn-fido2': 103}
+OK        release notes module counts  @ .github/workflows/release.yml:421  claimed={'artifact-notarization': 297, 'bearer-sessions': 124, 'core': 2532, 'federated-screening': 120, 'service-migration': 131, 'webauthn-fido2': 103}  observed={'artifact-notarization': 297, 'bearer-sessions': 124, 'core': 2532, 'federated-screening': 120, 'service-migration': 131, 'webauthn-fido2': 103}
+OK        2,375 direct REFUSE  @ CHANGELOG.md:7  claimed=2375  observed=2375
+OK        floor min_security_cases / min_security_refuse_cases  @ conformance/floor.json:22  claimed=(3307, 2375)  observed=(3307, 2375)
+OK        D25-FIX-16 '416 new ... portable security cases' (id set delta vs draft.24)  @ CHANGELOG.md:25  claimed=416  observed=416
+INFO      draft.24 security cases / ids removed in draft.25  @ 58ab5b5:vectors/security-conformance.json  claimed=2891  observed=[]
+OK        '+9 standalone crypto/logic checks' == floor delta  @ CHANGELOG.md:25  claimed=9  observed=9
+OK        '+2,136 schema checks' == floor delta  @ CHANGELOG.md:25  claimed=2136  observed=2136
+OK        exec checks delta == 416 new cases  @ CHANGELOG.md:7  claimed=416  observed=416
+OK        matrix 90 cases / 90 covered codes  @ .github/workflows/release.yml:421  claimed=(90, ['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED', 'AUTH_CHALLENGE_EXPIRED', 'AUTH_CHALLENGE_INVALID', 'AUTH_KEY_UNPINNED', 'CHAIN_CLOCK_ERROR', 'CHAIN_DEPTH_INSUFFICIENT', 'CHAIN_FRAME_INVALID', 'CHAIN_MISMATCH', 'CHAIN_NODE_DISAGREEMENT', 'CHAIN_OBSERVATION_VOID', 'CHAIN_RECENCY_INVALID', 'CHAI  observed=(90, ['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED', 'AUTH_CHALLENGE_EXPIRED', 'AUTH_CHALLENGE_INVALID', 'AUTH_KEY_UNPINNED', 'CHAIN_CLOCK_ERROR', 'CHAIN_DEPTH_INSUFFICIENT', 'CHAIN_FRAME_INVALID', 'CHAIN_MISMATCH', 'CHAIN_NODE_DISAGREEMENT', 'CHAIN_OBSERVATION_VOID', 'CHAIN_RECENCY_INVALID', 'CHAIN_SCRIPT_UNSUPPORTED', 'CHAIN_TIP_STALE', 'CHAIN_TX_CONSTRUCTION', 'CHAIN_UNHEALTHY', 'CONTRACT_ASSE
+OK        vectors/*.json version labels all 1.0.0-draft.25  @ CHANGELOG.md:26  claimed=['1.0.0-draft.25']  observed=['1.0.0-draft.25']
+OK        verifier sites 1553/991/476/1177  @ CHANGELOG.md:7  claimed={'boundary': 476, 'logic': 1177, 'refusal-return': 1553, 'wrong-code': 991}  observed={'boundary': 476, 'logic': 1177, 'refusal-return': 1553, 'wrong-code': 991}
+OK        ref sites 527/186/339/251  @ CHANGELOG.md:7  claimed={'boundary': 339, 'logic': 251, 'refusal-return': 527, 'wrong-code': 186}  observed={'boundary': 339, 'logic': 251, 'refusal-return': 527, 'wrong-code': 186}
+OK        adapter sites 39/64/77  @ CHANGELOG.md:7  claimed={'boundary': 64, 'logic': 77, 'refusal-return': 39}  observed={'boundary': 64, 'logic': 77, 'refusal-return': 39}
+OK        4,197 / 1,303 / 180 / 5,680 sums  @ CHANGELOG.md:7  claimed=(4197, 1303, 180, 5680)  observed=(4197, 1303, 180, 5680)
+OK        verifier vectors-only floor 83.8  @ CHANGELOG.md:7  claimed=83.8  observed=83.8
+OK        ref vectors-only floor 26.9  @ CHANGELOG.md:7  claimed=26.9  observed=26.9
+ARITH     CHANGELOG vo verifier all 3542/4197 = 84.4%  @ CHANGELOG.md:7  claimed=84.4  observed=84.4
+ARITH     CHANGELOG vo verifier boundary 423/476 = 88.9%  @ CHANGELOG.md:7  claimed=88.9  observed=88.9
+ARITH     CHANGELOG vo verifier logic 1004/1177 = 85.3%  @ CHANGELOG.md:7  claimed=85.3  observed=85.3
+ARITH     CHANGELOG vo verifier wrong-code 877/991 = 88.5%  @ CHANGELOG.md:7  claimed=88.5  observed=88.5
+ARITH     CHANGELOG vo verifier refusal-return 1238/1553 = 79.7%  @ CHANGELOG.md:7  claimed=79.7  observed=79.7
+ARITH     CHANGELOG touched lines 258/307 = 84.0%  @ CHANGELOG.md:7  claimed=84.0  observed=84.0
+ARITH     CHANGELOG vo ref all 356/1303 = 27.3%  @ CHANGELOG.md:7  claimed=27.3  observed=27.3
+ARITH     CHANGELOG vo ref boundary 103/339 = 30.4%  @ CHANGELOG.md:7  claimed=30.4  observed=30.4
+ARITH     CHANGELOG vo ref logic 83/251 = 33.1%  @ CHANGELOG.md:7  claimed=33.1  observed=33.1
+ARITH     CHANGELOG vo ref refusal-return 129/527 = 24.5%  @ CHANGELOG.md:7  claimed=24.5  observed=24.5
+ARITH     CHANGELOG vo ref wrong-code 41/186 = 22.0%  @ CHANGELOG.md:7  claimed=22.0  observed=22.0
+ARITH     per-mode sums 3542 / 356  @ CHANGELOG.md:7  claimed=(3542, 356)  observed=(3542, 356)
+ARITH     claimed vo verifier/boundary 88.87% >= floor 88.3  @ conformance/floor.json  claimed=88.3  observed=88.87
+ARITH     claimed vo verifier/logic 85.30% >= floor 84.8  @ conformance/floor.json  claimed=84.8  observed=85.3
+ARITH     claimed vo verifier/wrong-code 88.50% >= floor 88.0  @ conformance/floor.json  claimed=88.0  observed=88.5
+ARITH     claimed vo verifier/refusal-return 79.72% >= floor 79.2  @ conformance/floor.json  claimed=79.2  observed=79.72
+ARITH     claimed vo verifier/all 84.39% >= floor 83.8  @ conformance/floor.json  claimed=83.8  observed=84.39
+ARITH     claimed vo ref/boundary 30.38% >= floor 29.8  @ conformance/floor.json  claimed=29.8  observed=30.38
+ARITH     claimed vo ref/logic 33.07% >= floor 32.5  @ conformance/floor.json  claimed=32.5  observed=33.07
+ARITH     claimed vo ref/wrong-code 22.04% >= floor 21.5  @ conformance/floor.json  claimed=21.5  observed=22.04
+ARITH     claimed vo ref/refusal-return 24.48% >= floor 23.9  @ conformance/floor.json  claimed=23.9  observed=24.48
+ARITH     claimed vo ref/all 27.32% >= floor 26.9  @ conformance/floor.json  claimed=26.9  observed=27.32
+OK        floor.json monotonic vs draft.24 (no numeric floor lowered)  @ CHANGELOG.md:27  claimed={}  observed={}
+INFO      floor.json keys added/removed vs draft.24  @ conformance/floor.json  claimed=[]  observed=[]
+OK        111 live verdicts  @ CHANGELOG.md:7  claimed=111  observed=111
+OK        4 offline checks  @ CHANGELOG.md:7  claimed=4  observed=4
+OK        9 traces  @ CHANGELOG.md:7  claimed=9  observed=9
+OK        19 live action bytes  @ CHANGELOG.md:7  claimed=19  observed=19
+OK        78 raw txs  @ CHANGELOG.md:7  claimed=78  observed=78
+OK        final_tip_height 1375  @ CHANGELOG.md:7  claimed=1375  observed=1375
+OK        elapsed 1413.89 s  @ CHANGELOG.md:7  claimed=1413.89  observed=1413.89
+OK        README elapsed 1413.89 s  @ README.md:5  claimed=1413.89  observed=1413.89
+OK        21 artifact_sha256 + 21 artifact_content_sha256  @ CHANGELOG.md:7  claimed=(21, 21)  observed=(21, 21)
+OK        observed-traces spec_version draft.25  @ CHANGELOG.md:7  claimed='1.0.0-draft.25'  observed='1.0.0-draft.25'
+OK        op_nop_raw_tx_hex persisted  @ CHANGELOG.md:7  claimed=True  observed=True
+OK        SHA256SUMS observed-traces.json  @ conformance/traces-regtest/SHA256SUMS:1  claimed='c02af398fbd201afb7ced3bf0fc88a754c3bcfe7f81169cb02d6c15cc56251f6'  observed='c02af398fbd201afb7ced3bf0fc88a754c3bcfe7f81169cb02d6c15cc56251f6'
+OK        SHA256SUMS trace-07-tier2-spv-fixture.json  @ conformance/traces-regtest/SHA256SUMS:2  claimed='ae1af5465921d31d26d431309dcbfd07f65ed628ae52abdbd16cb946f9dedac8'  observed='ae1af5465921d31d26d431309dcbfd07f65ed628ae52abdbd16cb946f9dedac8'
+OK        p2a-regtest tree id  @ CHANGELOG.md:7  claimed='2e513a722d7f0cd900a13aece0f31289349f2a5b'  observed='2e513a722d7f0cd900a13aece0f31289349f2a5b'
+OK        p2a-regtest unchanged since draft.24  @ CHANGELOG.md:7  claimed='2e513a722d7f0cd900a13aece0f31289349f2a5b'  observed='2e513a722d7f0cd900a13aece0f31289349f2a5b'
+INFO      R24 finding IDs cited in D25-FIX bullets (B/H/M/L two-digit)  @ CHANGELOG.md:9-27  claimed='12/20/19/16'  observed={'B': (12, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']), 'H': (20, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20']), 'L': (15, ['01', '03', '04', '05', '06', '07', '10', '11', '12', '14', '15', '16', '19', '22', '23']), 'M': (16, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '
+OK        all B01..B12 cited  @ CHANGELOG.md:7  claimed=['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']  observed=['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+OK        all H01..H20 cited  @ CHANGELOG.md:7  claimed=['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20']  observed=['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20']
+N/A       '19 MEDIUM' / '16 LOW' tallies: the consolidated R24 ID list is not in the repo; distinct cited M-IDs / L-IDs (max L-number)  @ CHANGELOG.md:7  claimed=(19, 16)  observed=(16, 15, 'max L23')
+OK        D25-FIX-01..18 bullets 1-to-1  @ CHANGELOG.md:7  claimed=['D25-FIX-01', 'D25-FIX-02', 'D25-FIX-03', 'D25-FIX-04', 'D25-FIX-05', 'D25-FIX-06', 'D25-FIX-07', 'D25-FIX-08', 'D25-FIX-09', 'D25-FIX-10', 'D25-FIX-11', 'D25-FIX-12', 'D25-FIX-13', 'D25-FIX-14', 'D25-FIX-15', 'D25-FIX-16', 'D25-FIX-17', 'D25-FIX-18']  observed=['D25-FIX-01', 'D25-FIX-02', 'D25-FIX-03', 'D25-FIX-04', 'D25-FIX-05', 'D25-FIX-06', 'D25-FIX-07', 'D25-FIX-08', 'D25-FIX-09', 'D25-FIX-10', 'D25-FIX-11', 'D25-FIX-12', 'D25-FIX-13', 'D25-FIX-14', 'D25-FIX-15', 'D25-FIX-16', 'D25-FIX-17', 'D25-FIX-18']
+OK        informative version labels bumped to draft.25 (GUIDE-01, READMEs, 12 drafts, draft registry)  @ CHANGELOG.md:26  claimed={}  observed={}
+OK        decisions/README 'N draft iterations' == 25  @ decisions/README.md:7  claimed=25  observed=25
+SUMMARY: 89/89 hold; NEEDLE? rows (audit-side): 0
+RESULT: NOT-CONFIRMED all 89 mechanically checkable published claims hold

@@ -1,0 +1,14 @@
+session-state op=open entries found: 10  with request_id != session_id: 9
+  S1 1002 d20-fix22-own-host-session-terminate-admit owner_command core /journal/initial_entries pos 1 EQ ['ADMIT', None]
+  S3 401 d16-bnd-bearer-session-persisted-grant-not-after-unix-exact-eq-refuse bearer_session bearer-sessions /journal/initial_entries pos 1 MISMATCH ['REFUSE', 'SESSION_INVALID']
+  S3 663 d19-mc6-replay-session-token-map-seen-tok-refuse replay_journal_tamper bearer-sessions /entries pos 1 MISMATCH ['REFUSE', 'JOURNAL_LOST']
+  S3 833 d25m-g-j-ss-dup-open-refuse journal_cas_fence core /initial_entries pos 1 MISMATCH ['REFUSE', 'SESSION_INVALID']
+  S3 833 d25m-g-j-ss-dup-open-refuse journal_cas_fence core /append_body pos None MISMATCH ['REFUSE', 'SESSION_INVALID']
+  S3 834 d25m-g-j-ss-open-reused-tok-refuse journal_cas_fence core /initial_entries pos 1 MISMATCH ['REFUSE', 'SESSION_INVALID']
+  S3 834 d25m-g-j-ss-open-reused-tok-refuse journal_cas_fence core /append_body pos None MISMATCH ['REFUSE', 'SESSION_INVALID']
+  S3 835 d25m-g-j-ss-extend-closed-refuse journal_cas_fence core /initial_entries pos 1 MISMATCH ['REFUSE', 'SESSION_INVALID']
+  S3 836 d25m-g-j-ss-extend-reused-tok-refuse journal_cas_fence core /initial_entries pos 1 MISMATCH ['REFUSE', 'SESSION_INVALID']
+  S3 883 d25m-l-bearer-extra-count-other-max0-admit session_lifecycle bearer-sessions /journal/initial_entries pos 1 MISMATCH ['ADMIT', None]
+full-form seed entries with journal_id/pos/prev_commitment/type inconsistent with replay: 1
+  ('S3', 110, 'd7-h08-replay-tampered-journal-refuses-journal-lost', '/entries', 1, ['prev_commitment'])
+RESULT: CONFIRMED 9 op=open session-state entries (seed/replay/append) across 7 rows carry request_id != session_id

@@ -1,0 +1,7 @@
+baseline log : 654 rows sha256=15c40e1e81faeed3 not-ok=0
+baseline name: 827 rows sha256=c4d4d55977111299 not-ok=0
+[f11_b08_full_revert] D25-FIX-11 (B08) full revert: missing/mismatched prev_input -> 'no' (custody break) in _owner_authorship_status AND no pre-classification check
+    sets=['name', 'log'] -> killed by 1 row(s)
+      01 d19-mc2-auth-prev-vout-mismatch: REFUSE/NAME_HISTORY_UNAVAILABLE -> REFUSE/NAME_WRITER_UNVERIFIED
+survivors: 0/1: []
+RESULT: NOT-CONFIRMED every neutralized fix changes at least one portable row

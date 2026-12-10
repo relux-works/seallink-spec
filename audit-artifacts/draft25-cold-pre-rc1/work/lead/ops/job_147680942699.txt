@@ -1,0 +1,280 @@
+Bundle & Publish Release	UNKNOWN STEP	﻿2026-12-08T17:53:48.5465747Z Current runner version: '2.338.2'
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5503538Z ##[group]Runner Image Provisioner
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5504085Z Hosted Compute Agent
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5504505Z Version: 20261111.635
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5504880Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5505298Z Build Date: 2026-11-11T01:49:01Z
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5505813Z Worker ID: {0a061886-a770-4bcc-94c9-9ef48b38daba}
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5506229Z Region: centralus
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5506598Z Cloud: Azure
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5506923Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5507690Z ##[group]Operating System
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5508481Z Ubuntu
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5508797Z 26.04.1
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5509128Z LTS
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5509444Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5509772Z ##[group]Runner Image
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5510211Z Image: ubuntu-26.04
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5510547Z Version: 20261129.15.1
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5511339Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5512231Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5513092Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5513738Z ##[group]GITHUB_TOKEN Permissions
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5515249Z Contents: write
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5515600Z Metadata: read
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5516003Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5517602Z Secret source: Actions
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5518206Z Cache mode: write
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5518747Z Prepare workflow directory
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5736565Z Prepare all required actions
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.5797993Z Getting action download info
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.8387135Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:48.9101390Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.0627432Z Complete job name: Bundle & Publish Release
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1178421Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1178953Z with:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1179228Z   ref: 93eb5971579f5acc0088fda1f06384f96fe53363
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1179573Z   persist-credentials: false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1179879Z   repository: relux-works/seallink-spec
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1182031Z   token: ***
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1182404Z   ssh-strict: true
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1182653Z   ssh-user: git
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1182893Z   clean: true
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1183150Z   sparse-checkout-cone-mode: true
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1183450Z   fetch-depth: 1
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1183699Z   fetch-tags: false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1183951Z   show-progress: true
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1184211Z   lfs: false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1184447Z   submodules: false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1184702Z   set-safe-directory: true
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1184999Z   allow-unsafe-pr-checkout: false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.1185365Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3507578Z Syncing repository: relux-works/seallink-spec
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3509442Z ##[group]Getting Git version info
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3509879Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3510466Z [command]/usr/bin/git version
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3531057Z git version 2.56.1
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3545086Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3553298Z Temporarily overriding HOME='/home/runner/work/_temp/257d7e2d-5924-4c35-91ef-2451abc92082' before making global git config changes
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3554621Z Adding repository directory to the temporary git global config as a safe directory
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3556538Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3620764Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3621959Z ##[group]Determining repository object format
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3622829Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3623818Z ##[group]Initializing the repository
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3624454Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3721359Z hint: Using 'master' as the name for the initial branch. This default branch name
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3722087Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3722784Z hint: to use in all of your new repositories, which will suppress this warning,
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3723191Z hint: call:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3723414Z hint:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3723731Z hint: 	git config --global init.defaultBranch <name>
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3724072Z hint:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3724390Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3724892Z hint: 'development'. The just-created branch can be renamed via this command:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3725295Z hint:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3725533Z hint: 	git branch -m <name>
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3725797Z hint:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3726203Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3737477Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3748223Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3812641Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3813459Z ##[group]Disabling automatic garbage collection
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3815617Z [command]/usr/bin/git config --local gc.auto 0
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3860902Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3861849Z ##[group]Setting up auth
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3862173Z Removing SSH command configuration
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3862941Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.3893773Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4279909Z Removing HTTP extra header
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4285626Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4313170Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4531287Z Removing includeIf entries pointing to credentials config files
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4535860Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4571236Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4799143Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4833587Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path /home/runner/work/_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4860301Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4891689Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4917780Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4971081Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4971552Z ##[group]Fetching the repository
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:49.4975909Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 93eb5971579f5acc0088fda1f06384f96fe53363
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2214829Z From https://github.com/relux-works/seallink-spec
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2215944Z  * branch            93eb5971579f5acc0088fda1f06384f96fe53363 -> FETCH_HEAD
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2222797Z [command]/usr/bin/git rev-parse --verify --quiet 93eb5971579f5acc0088fda1f06384f96fe53363^{object}
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2257483Z 93eb5971579f5acc0088fda1f06384f96fe53363
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2262821Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2263547Z ##[group]Determining the checkout info
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2264272Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2265320Z [command]/usr/bin/git sparse-checkout disable
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2311886Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2340882Z ##[group]Checking out the ref
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.2344390Z [command]/usr/bin/git checkout --progress --force 93eb5971579f5acc0088fda1f06384f96fe53363
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4726169Z Note: switching to '93eb5971579f5acc0088fda1f06384f96fe53363'.
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4727034Z 
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4727685Z You are in 'detached HEAD' state. You can look around, make experimental
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4729027Z changes and commit them, and you can discard any commits you make in this
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4730175Z state without impacting any branches by switching back to a branch.
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4730829Z 
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4731304Z If you want to create a new branch to retain commits you create, you may
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4732528Z do so (now or later) by using -c with the switch command. Example:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4733199Z 
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4733477Z   git switch -c <new-branch-name>
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4733963Z 
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4734224Z Or undo this operation with:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4734615Z 
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4734898Z   git switch -
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4735313Z 
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4735954Z Turn off this advice by setting config variable advice.detachedHead to false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4736889Z 
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4738289Z HEAD is now at 93eb597 Wave 6 (D25-FIX-15..18): S=3 sharded vectors, 84.4% portable & 100% full mutation, draft.25 bump & live nc28.0 regtest
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4742112Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4789325Z [command]/usr/bin/git log -1 --format=%H
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4812905Z 93eb5971579f5acc0088fda1f06384f96fe53363
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4824802Z ##[group]Removing auth
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4826115Z Removing SSH command configuration
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4827590Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.4864319Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5113893Z Removing HTTP extra header
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5117042Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5147329Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5373365Z Removing includeIf entries pointing to credentials config files
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5376366Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5399609Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5400187Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5400684Z includeif.gitdir:/github/workspace/.git.path
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5401061Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5409567Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5434541Z /home/runner/work/_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5442555Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-bb505c88\-0730\-44bb\-b84d\-e0491e56ec51\.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5473036Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5493275Z /home/runner/work/_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5500357Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-bb505c88\-0730\-44bb\-b84d\-e0491e56ec51\.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5534059Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5562741Z /github/runner_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5564055Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-bb505c88\-0730\-44bb\-b84d\-e0491e56ec51\.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5593088Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5613599Z /github/runner_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5619058Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-bb505c88\-0730\-44bb\-b84d\-e0491e56ec51\.config
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5648989Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5875412Z Removing credentials config '/home/runner/work/_temp/git-credentials-bb505c88-0730-44bb-b84d-e0491e56ec51.config'
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.5883187Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6084459Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6084737Z with:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6084893Z   python-version: 3.12
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6085057Z   check-latest: false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6086791Z   token: ***
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6087011Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6087275Z   update-environment: true
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6087453Z   allow-prereleases: false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6087621Z   freethreaded: false
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6087786Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.6958167Z ##[group]Installed versions
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7035585Z Successfully set up CPython (3.12.16)
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7036194Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7146474Z ##[group]Run python3 -I tools/build_bundle.py \
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7146806Z ^[[36;1mpython3 -I tools/build_bundle.py \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7147047Z ^[[36;1m  --version "${TAG}" \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7147254Z ^[[36;1m  --out "dist/seallink-spec-${TAG}.md" \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7147524Z ^[[36;1m  --sha256-out "dist/seallink-spec-${TAG}.md.sha256"^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7147844Z ^[[36;1mpython3 -I tools/build_site.py --version "${TAG}" --archive-tags none --out site^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7148230Z ^[[36;1mcp "site/releases/${TAG}/seallink-spec-${TAG}.html" "dist/seallink-spec-${TAG}.html"^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7148624Z ^[[36;1mcp "site/releases/${TAG}/seallink-spec-${TAG}.html.sha256" "dist/seallink-spec-${TAG}.html.sha256"^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7148920Z ^[[36;1mls -lh dist/^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7149104Z ^[[36;1mcat "dist/seallink-spec-${TAG}.md.sha256"^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7149331Z ^[[36;1mcat "dist/seallink-spec-${TAG}.html.sha256"^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7189587Z shell: /usr/bin/bash -e {0}
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7189801Z env:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7189998Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7190304Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7190582Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7191007Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7191264Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7191525Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7191744Z   TAG: v1.0.0-draft.25
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:51.7191912Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:52.6610146Z Wrote dist/seallink-spec-v1.0.0-draft.25.md (1736007 bytes, sha256=175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16)
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7343957Z Built seallink.org static site (146 files, version=v1.0.0-draft.25, archived=0, header_rules=41, externalized_vectors=3, max_file=3,848,955 B [releases/v1.0.0-draft.25/vectors/refusal-coverage-matrix.json], bundle_sha256=175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16) -> site
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7556631Z total 4.0M
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7557127Z -rw-r--r-- 1 runner runner 2.3M Dec  8 17:53 seallink-spec-v1.0.0-draft.25.html
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7557779Z -rw-r--r-- 1 runner runner  101 Dec  8 17:53 seallink-spec-v1.0.0-draft.25.html.sha256
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7558240Z -rw-r--r-- 1 runner runner 1.7M Dec  8 17:53 seallink-spec-v1.0.0-draft.25.md
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7558675Z -rw-r--r-- 1 runner runner   99 Dec  8 17:53 seallink-spec-v1.0.0-draft.25.md.sha256
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7584056Z 175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16  seallink-spec-v1.0.0-draft.25.md
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7608564Z 71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557  seallink-spec-v1.0.0-draft.25.html
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7648915Z ##[group]Run if [[ "${TAG}" == *-* ]]; then
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7649150Z ^[[36;1mif [[ "${TAG}" == *-* ]]; then^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7649339Z ^[[36;1m  echo "prerelease=true" >> "$GITHUB_OUTPUT"^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7649515Z ^[[36;1melse^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7649663Z ^[[36;1m  echo "prerelease=false" >> "$GITHUB_OUTPUT"^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7649842Z ^[[36;1mfi^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7680230Z shell: /usr/bin/bash -e {0}
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7680377Z env:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7680537Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7680793Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7681040Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7681261Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7681481Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7681737Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7681941Z   TAG: v1.0.0-draft.25
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7682074Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7779657Z ##[group]Run SHA_MD=$(awk '{print $1}' "dist/seallink-spec-${TAG}.md.sha256")
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7779992Z ^[[36;1mSHA_MD=$(awk '{print $1}' "dist/seallink-spec-${TAG}.md.sha256")^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7780259Z ^[[36;1mSHA_HTML=$(awk '{print $1}' "dist/seallink-spec-${TAG}.html.sha256")^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7780611Z ^[[36;1mFLAGS=(--title "SealLink Specification ${TAG}" --target "93eb5971579f5acc0088fda1f06384f96fe53363")^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7780938Z ^[[36;1mif [[ "${PRERELEASE}" == "true" ]]; then^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7781150Z ^[[36;1m  FLAGS+=(--prerelease)^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7781297Z ^[[36;1mfi^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7781422Z ^[[36;1mgh release create "${TAG}" \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7781597Z ^[[36;1m  "dist/seallink-spec-${TAG}.md" \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7781783Z ^[[36;1m  "dist/seallink-spec-${TAG}.md.sha256" \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7781976Z ^[[36;1m  "dist/seallink-spec-${TAG}.html" \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7782178Z ^[[36;1m  "dist/seallink-spec-${TAG}.html.sha256" \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7782619Z ^[[36;1m  "${FLAGS[@]}" \^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7782775Z ^[[36;1m  --notes "$(cat <<EOF^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7782950Z ^[[36;1m## SealLink Protocol Specification \`${TAG}\`^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7783123Z ^[[36;1m^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7783813Z ^[[36;1mCompiled single-file Markdown and standalone Print-to-PDF HTML editions (also published live with canonical \`\$id\` JSON Schemas at [seallink.org](https://seallink.org/); for byte-exact SHA-256 verification of the standalone HTML bundle, verify the GitHub Release asset below, as CDN edge proxies may inject telemetry/optimization tags on HTML responses):^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7784835Z ^[[36;1m- Normative Core Specifications (\`SPEC-00\` through \`SPEC-07\`, including \`## Why SealLink\`)^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7785344Z ^[[36;1m- Standard Decided Profiles (\`PROFILE-mail-v1\`, \`PROFILE-agent-v1\`, \`PROFILE-artifact-v1\`) + 12 Non-Normative Exploratory Draft Profiles (\`profiles/drafts/\`)^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7785903Z ^[[36;1m- Conformance Requirements (5 Optional Modules incl. \`webauthn-fido2\`), Open Questions (\`OQ-005\` closed), and SLIP Template^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7786433Z ^[[36;1m- Machine-Readable Registries (\`registry/*.json\`: exact 10 normative SSOT registries + exploratory \`profiles/drafts/registry/payment-schemes.json\`)^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7787354Z ^[[36;1m- Formal Draft 2020-12 Wire JSON Schemas (\`schemas/*.schema.json\`: 14 closed wire schemas + companion conformance harness \`runner-contract.schema.json\`, plus \`conformance/schemas/{chainview,independent-verification}.schema.json\` — 17 schemas across 41 normative files) — live at \`https://seallink.org/releases/${TAG}/schemas/\`^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7792880Z ^[[36;1m- Informative Guides (\`GUIDE-01\`), Clean-Room Conformance Runner Contract (\`vectors/RUNNERS.md\`), Complete 123-Rule Inventory (mechanically checked against \`registry/refusal-codes.json\`), and Conformance Vector Manifest (11 deterministic suites with \`S = 3\` balanced \`security-conformance-01..03\` shards all \`<= 45 MiB\` verified byte-identical across real \`PYTHONHASHSEED=1\` vs \`42\` under \`python3 -P -s\` with global \`ChainView\` Physical-Coherence Gate [\`0\` non-exempt violations across all 11 suites], canonical \`--emit-ndjson\` parity with zero contradictory \`ok=true\` rows & sorted \`device_signature_algorithms\` [\`3845\` rows], exact 10 normative SSOT registries, all 8 unanimously ratified \`draft.25\` Governance Forks [#1–#4, #6, #7 Option A; #5 Option B dropping \`ssh-rsa\` + whole-tree allowlist; #8 2-step pre-rc1 split] & 18 traceable fixes [\`D25-FIX-01\`–\`D25-FIX-18\`] closing 100% of all 6 \`draft.24\` audit & clean-room tracks [\`R24-1\`–\`R24-6\`, incl. 17/17 \`R24-3\` Red-Team PoCs], explicit tag-immune \`refs/seallink/trusted-main\` trust root + shadow-tag guard, canonical prime-order Ed25519 subgroup + \`ssh-rsa\` drop + whole-tree \`--promoted-from\` allowlist, 517 standalone crypto/logic checks, 3424 live verifier checks across 3307 module-tagged sharded \`security-conformance-*.json\` cases [\`core\`: 2532, \`artifact-notarization\`: 297, \`service-migration\`: 131, \`bearer-sessions\`: 124, \`federated-screening\`: 120, \`webauthn-fido2\`: 103] and 90/90 module-tagged \`refusal-coverage-matrix.json\` cases, 21764 Draft 2020-12 schema checks, 39/39 exercised object types, hardened cold-observer RPC adapter \`tools/nc_rpc_adapter.py\`, full 4-mode [\`verifier\`, \`ref\`] / 3-mode [\`adapter\`] strict-semantic AST mutation audits via \`tools/mutation_audit.py --target all --mode all --strict-semantic --min-kill-pct 100\`: \`seallink_verifier.py\` \`1553/1553\` \`refusal-return\` + \`991/991\` \`wrong-code\` + \`476/476\` \`boundary\` + \`1177/1177\` \`logic\` = \`4197/4197\` [100.0%], \`seallink_ref.py\` \`527/527\` \`refusal-return\` + \`186/186\` \`wrong-code\` + \`339/339\` \`boundary\` + \`251/251\` \`logic\` = \`1303/1303\` [100.0%], and \`nc_rpc_adapter.py\` \`39/39\` \`refusal-return\` + \`64/64\` \`boundary\` + \`77/77\` \`logic\` = \`180/180\` [100.0%] — \`5680/5680\` total, \`0\` exceptions, \`0\` survivors, \`0\` timeouts, PLUS honest unmodified-baseline-verified portable \`--vectors-only\` 4-mode strict-semantic audits including 85 direct trace checks: \`seallink_verifier.py\` \`3542/4197\` [84.4%, \`0\` exceptions under both split and unified modes, \`0\` timeouts, aggregate \`>= 83.8%\` enforced in CI] & \`seallink_ref.py\` \`356/1303\` [27.3%, \`0\` timeouts, aggregate \`>= 26.9%\` enforced in CI])^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7800358Z ^[[36;1m- Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`conformance/p2a-regtest/\`, untouched) and live **9-trace** cold-observer end-to-end proof (\`conformance/traces-regtest/\`: **111 live cold-observed \`Tier1Verifier\` verdicts** + **4 cleanly separated \`offline_supplementary_checks\`**, **19/19 non-reserved v1.0 \`OP_RETURN\` action bytes [\`0x01\`–\`0x14\` excl. \`0x06\`, 78 raw txs dynamically decoded from Node B with full \`live_opreturn_provenance\` & persisted \`op_nop_raw_tx_hex\` verified in \`--self-check\`]**, exact **\`240 sat\` P2A dust floor** with live \`239 sat\` \`dust\` rejection, \`final_tip_height: 1375\`, \`1413.89 s\`, Traces 01–09 covering all \`draft.25\` upgrades incl. Trace 03 rollback \`JOURNAL_FENCED\`, Trace 07 Tier-2 \`last_block_hash\` cursor + mandatory RFC 9162 \`head_consistency_proof\` + \`TrustedEpochAnchor\` \`checkpoints_root\`/\`log_root_height\`, Trace 01 durable \`subject_kind="seal"\` closure, Trace 09 \`migration-accept.subject.fencing_statement_id\` & persisted \`op_nop_raw_tx_hex\` for live mainnet-standard \`OP_NOP\`-only \`CNameScript\` accepted under \`-acceptnonstdtxn=0\` and observed cold without truncation, live consensus non-canonical \`OP_DROP*3\` + non-UTF-8 \`SIGHASH_NONE\` inert update, and live 100% unspent self-funded P2WSH 2-of-2 \`B_1\` & unspent self-funded \`0x0c\` \`B_2\` deriving concrete \`owner_policy\` from \`NAME_NEW\` spend witness, with \`SHA256SUMS\` and dual 21-file \`artifact_sha256\` & \`artifact_content_sha256\` verified)^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7803306Z ^[[36;1m^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7803483Z ^[[36;1m**SHA-256 (\`seallink-spec-${TAG}.md\`):** \`${SHA_MD}\`  ^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7803729Z ^[[36;1m**SHA-256 (\`seallink-spec-${TAG}.html\`):** \`${SHA_HTML}\`^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7803933Z ^[[36;1mEOF^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7804052Z ^[[36;1m)"^[[0m
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7829989Z shell: /usr/bin/bash -e {0}
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7830134Z env:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7830295Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7830546Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7830792Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7831016Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7831238Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7831469Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7833553Z   GH_TOKEN: ***
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7833686Z   TAG: v1.0.0-draft.25
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7833825Z   PRERELEASE: true
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:54.7833957Z ##[endgroup]
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.2929324Z https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.25
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.3039896Z Post job cleanup.
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4014818Z Post job cleanup.
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4643243Z [command]/usr/bin/git version
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4679206Z git version 2.56.1
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4703470Z Temporarily overriding HOME='/home/runner/work/_temp/9288b931-d191-4314-9a6c-3014f96164a6' before making global git config changes
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4704208Z Adding repository directory to the temporary git global config as a safe directory
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4706562Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4739458Z Removing SSH command configuration
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4744055Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.4776904Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.5051367Z Removing HTTP extra header
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.5064856Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.5143766Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.5441667Z Removing includeIf entries pointing to credentials config files
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.5450433Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.5487155Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Bundle & Publish Release	UNKNOWN STEP	2026-12-08T17:53:59.5875228Z Cleaning up orphan processes

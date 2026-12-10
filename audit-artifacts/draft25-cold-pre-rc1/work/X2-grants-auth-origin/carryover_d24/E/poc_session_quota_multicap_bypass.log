@@ -1,0 +1,11 @@
+Normative text (draft.24):
+  [ABSENT] spec/SPEC-06-grants-and-delegation.md: '**AND any additional applicable `session.quotas` entry matching `target` (or non-target-scoped cost/token/byte/duration resource) even when the matched capability itself declares no quotas (`D24-FIX-12` / `F-31`)**'
+  CHANGELOG.md:45: ...committed `session-state(op="close")` atomically & enforced `session.quotas` (`F-31`, `M-10`, `L-15`)...
+
+(1) published F-31 vector: 1 capability(ies), session quota mirrors it -> reference ('ADMIT', None)
+(2) two-capability copy, steps wanting the SPEC-06:195 outcome [('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED'), ('REFUSE', 'QUOTA_EXCEEDED')]: reference -> ('ADMIT', None)
+    same copy, steps wanting 3x ADMIT: reference -> ('REFUSE', "SESSION_STEP_MISMATCH:use-2:('REFUSE', 'QUOTA_EXCEEDED')")
+    direct reference run: open=ADMIT, uses=[('ADMIT', None, 1), ('REFUSE', 'QUOTA_EXCEEDED', 0), ('REFUSE', 'QUOTA_EXCEEDED', 0)], journal pos 2->3, session-use entries=1
+(3) control, single capability (cap[0] widened to folder in [Invoices, Vault]): steps wanting the text outcome -> reference ('ADMIT', None)
+    diagnostic: published F-31 vector on the draft.23 reference (/home/agent/seallink-spec-d23-cold-cc2b6a85, pre-fix) -> ('ADMIT', None)
+RESULT: NOT-CONFIRMED bypass not reproduced

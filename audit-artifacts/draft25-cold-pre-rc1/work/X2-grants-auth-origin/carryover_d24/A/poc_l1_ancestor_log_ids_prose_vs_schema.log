@@ -1,0 +1,8 @@
+RUNNERS:105 LogHeadSeed prose lists ancestor_log_ids: False
+RUNNERS:180 persisted log-head prose lists ancestor_log_ids: False
+LogHeadSeed closed: True has ancestor_log_ids: False
+log-head body closed: True has ancestor_log_ids: False
+SPEC-06:212 persisted log-head fields: 
+handover log-head entry from d13-mk-handover-predecessor-cycle-refuse: valid as-is=True; with ancestor_log_ids -> 1 schema error(s)
+LogHeadSeed minimal valid=True; with ancestor_log_ids -> 1 schema error(s): ["Additional properties are not allowed ('ancestor_log_ids' was unexpected)"]
+RESULT: NOT-CONFIRMED - prose and schemas agree

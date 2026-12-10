@@ -1,0 +1,8 @@
+draft.22 deploy-site.yml: workflow_dispatch=True environment_production=True passes_--promoted-from=False
+CONTROL current deploy-site.yml stage (lines 51-61): exit=0 ::  * [new branch]      main       -> refs/seallink/trusted-main
+CONTROL current deploy-site.yml resolve (lines 69-139): exit=0 :: HEAD is now at 89c24e3 v1.0.0 = rc1 + labels + normative change (no rc2) + fresh valid attestations
+CONTROL current deploy-site.yml gate (lines 153-202): exit=1 :: ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-02-ledger-and-names.md']
+OLD draft.22 deploy-site.yml stage (lines 50-56): exit=0 ::  * branch            main       -> FETCH_HEAD
+OLD draft.22 deploy-site.yml resolve (lines 64-130): exit=0 :: HEAD is now at 89c24e3 v1.0.0 = rc1 + labels + normative change (no rc2) + fresh valid attestations
+OLD draft.22 deploy-site.yml gate (lines 144-161): exit=1 :: ERROR: Final semver tag 'v1.0.0' MUST provide --promoted-from <rc_root> proving RC-to-Final promotion (D25-FIX-02 / L23)
+RESULT: NOT-CONFIRMED -- control_fails_on_promotion=True old_workflow_passes=False

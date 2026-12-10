@@ -1,0 +1,14 @@
+S2:1066 d25m-f-pred-cold-tea-lrh-mismatch-refuse expected REFUSE/CHAIN_FRAME_INVALID
+  note: D25-FIX-16 (C-02): Cold predecessor_chain whose root height disagrees with TEA.log_root_height refuses CHAIN_FRAME_INVALID.
+  TEA: log_id=3f5bd617.. seq=2 terminal=True root_log_id=07247c21.. log_root_height=749001 checkpoint_txid=b7cbe061..
+  predecessor_chain[0]: log_id=3f5bd617.. seq=2 terminal=True txid=b7cbe061.. confirmed_height=749260   <- matches TEA (stop here)
+  predecessor_chain[1]: log_id=07247c21.. seq=1 terminal=True txid=c9cc72c4.. confirmed_height=749000   <- trailing hop past the TEA
+  predecessor_chain as shipped             TEA.log_root_height=749001  -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  predecessor_chain as shipped             TEA.log_root_height=749000  -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  predecessor_chain as shipped             TEA.log_root_height=1       -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  predecessor_chain as shipped             TEA.log_root_height=749999  -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  predecessor_chain without [1] (L0 hop)   TEA.log_root_height=749001  -> ('ADMIT', None)
+  predecessor_chain without [1] (L0 hop)   TEA.log_root_height=749000  -> ('ADMIT', None)
+  predecessor_chain without [1] (L0 hop)   TEA.log_root_height=1       -> ('ADMIT', None)
+  predecessor_chain without [1] (L0 hop)   TEA.log_root_height=749999  -> ('ADMIT', None)
+RESULT: CONFIRMED refusal is independent of TEA.log_root_height (4/4 values refuse) and disappears when the trailing post-TEA hop is removed (ADMIT with the mismatching 749001 too): the vector tests stop-at-TEA, not the named lrh cross-check

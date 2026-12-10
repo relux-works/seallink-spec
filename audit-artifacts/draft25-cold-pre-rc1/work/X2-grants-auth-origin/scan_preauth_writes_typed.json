@@ -1,0 +1,1631 @@
+{
+ "seallink-assent/1": {
+  "d14-h05-journaled-guardian-slot-reappointment-admit": {
+   "appends": [
+    [
+     "closure",
+     "trace_slot:8878",
+     [
+      "verify_origin_and_status:9130",
+      "trace_slot:8878"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "multi_step_journal",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d19-dec4-guardian-durable-halted-eviction-and-confirmed-vacant": {
+   "appends": [
+    [
+     "closure",
+     "trace_slot:8878",
+     [
+      "verify_origin_and_status:9130",
+      "trace_slot:8878"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "multi_step_journal",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d19-mc6-stmt-deferred-sh-idempotent-via-migration-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "verify_statement:16575",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "statement-head",
+     "verify_statement:16588",
+     [
+      "verify_statement:16588"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "multi_step_journal",
+   "verdict": [
+    "REFUSE",
+    "MSJ_MISMATCH:mig-activate-no-dup-sh:('REFUSE', 'SERVICE_MIGRATION_INVALID')"
+   ]
+  }
+ },
+ "seallink-log-reinstatement/1": {
+  "d13-blk1-adjacent-forged-rec-b-admit-fraud": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d13-blk1-non-adjacent-forged-rec-b-with-valid-inclusion-admit-fraud": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d13-blk1-non-adjacent-rotated-key-without-rec-b-inclusion-refuse": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "REFUSE",
+    "UNEXPECTED_FRAUD_CLOSURES:1"
+   ]
+  },
+  "d13-mk-fraud-rec-b-inclusion-seq-eq-seq-b-admit": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d16-bnd-log-fraud-m2-rec-b-inc-seq-eq-seq-a-admit": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d16-bnd-log-fraud-m2-rec-b-inc-seq-eq-seq-b-admit": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d16-h03-mode2-forged-rec-b-higher-seq-admit-fraud": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d16-h03-mode3-queued-rotation-window-honest-not-fraud-refuse": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "REFUSE",
+    "UNEXPECTED_FRAUD_CLOSURES:1"
+   ]
+  },
+  "d17-b101-mode3-absent-slot-non-adjacent-honest-cycle-refuse": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "REFUSE",
+    "UNEXPECTED_FRAUD_CLOSURES:1"
+   ]
+  },
+  "d19-mc5-sri-cross-handover-journal-head-admit": {
+   "appends": [
+    [
+     "log-head",
+     "verify_log_checkpoint:12411",
+     [
+      "verify_notary_act:10062",
+      "_verify_log_tracked_item:13639",
+      "verify_log_checkpoint:12411"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "notary_act",
+   "verdict": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ]
+  },
+  "d19-mc5-sri-wrong-role-isolated-refuse": {
+   "appends": [
+    [
+     "log-head",
+     "verify_log_checkpoint:12411",
+     [
+      "verify_notary_act:10062",
+      "_verify_log_tracked_item:13639",
+      "verify_log_checkpoint:12411"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "runner": "notary_act",
+   "verdict": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ]
+  },
+  "d21-fix05-mode3-post-hb-backdated-0x0b-non-convicting-refuse": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "REFUSE",
+    "UNEXPECTED_FRAUD_CLOSURES:1"
+   ]
+  },
+  "d21-fix05-mode3-pre-hb-0x0b-convicting-admit": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d21-fix06-mode3-cross-handover-l0-l1-l2-exact-delta-valid-refuse": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "REFUSE",
+    "UNEXPECTED_FRAUD_CLOSURES:1"
+   ]
+  },
+  "d22-fix01-mode3-omitted-rec-b-incl-post-hb-0x0b-non-convicting-refuse": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "REFUSE",
+    "UNEXPECTED_FRAUD_CLOSURES:1"
+   ]
+  }
+ },
+ "seallink-log-revocation/1": {
+  "d17-mut-fraud-genesis-rec-b-h0g-eq-hb-admit": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d20-fix15-gatekeeper-gossip-superseded-and-4site-catchup-admit": {
+   "appends": [
+    [
+     "log-head",
+     "verify_artifact_ticket:14617",
+     [
+      "verify_artifact_ticket:14617"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "artifact_ticket",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d25-d03-0x0b-prior-block-at-h-intro-minus1-admit": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "ADMIT",
+    null
+   ]
+  },
+  "d25-d03-0x0b-same-block-at-h-intro-refuse": {
+   "appends": [
+    [
+     "closure",
+     "verify_log_fraud:13486",
+     [
+      "verify_log_fraud:13486"
+     ],
+     "after"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "runner": "log_fraud",
+   "verdict": [
+    "REFUSE",
+    "UNEXPECTED_FRAUD_CLOSURES:1"
+   ]
+  }
+ },
+ "seallink-migration/1": {
+  "d19-mc6-stmt-deferred-sh-idempotent-via-migration-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "verify_statement:16575",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "statement-head",
+     "verify_statement:16588",
+     [
+      "verify_statement:16588"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "multi_step_journal",
+   "verdict": [
+    "REFUSE",
+    "MSJ_MISMATCH:mig-activate-no-dup-sh:('REFUSE', 'WIRE_SIGNATURE')"
+   ]
+  }
+ },
+ "seallink-receipt/1": {
+  "accept-restart-recovery-quota-free-guardian-message-receipt": {
+   "appends": [
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "verify_invocation:18985",
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "restart_recovery",
+   "verdict": [
+    "REFUSE",
+    "PRE_STEP_MISMATCH:pre-gm:('REFUSE', 'WIRE_SIGNATURE')"
+   ]
+  },
+  "accept-restart-recovery-restores-watermarks-and-cached-receipts": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "verify_invocation:18985",
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "verify_invocation:18985",
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "restart_recovery",
+   "verdict": [
+    "REFUSE",
+    "PRE_STEP_MISMATCH:pre-sec-mail-read:('REFUSE', 'WIRE_SIGNATURE')"
+   ]
+  },
+  "bnd-quota-settle-zero-releases-full-reservation-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "verify_invocation:18985",
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "verify_invocation:18985",
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "restart_recovery",
+   "verdict": [
+    "REFUSE",
+    "PRE_STEP_MISMATCH:call1-settle-zero:('REFUSE', 'WIRE_SIGNATURE')"
+   ]
+  },
+  "d10-l11-single-use-uncertain-then-executed-single-closure": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d10-l12-extra-actual-quota-usage-key-wire-member": {
+   "appends": [
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d10-l12-own-vs-row-different-settled-wire-member": {
+   "appends": [
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d10-m2-mixed-defect-receipt-overrun-beats-wire-member": {
+   "appends": [
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "QUOTA_EXCEEDED"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d10-m4-uncertain-admit-replay-returns-uncertain-then-reconciles": {
+   "appends": [
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d10-m5-settlement-recorded-at-equals-receipt-recorded-at": {
+   "appends": [
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d17-bs2-single-use-named-recipient-retry-cached-receipt": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d17-mut-commit-result-ambiguous-pipe-collision-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d17-mut-commit-result-bad-4tuple-key-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d17-mut-quota-debit-zero-bytes-eq-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d19-mc6-commit-settlement-count-mismatch-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d19-mc6-commit-unparseable-actual-quota-key-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d7-b07-missing-receipt-blob-on-restart-refuses-replay": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "INVOKE_REPLAY"
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d7-bnd-commit-result-actual-eq-reserve-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d7-bnd-commit-result-actual-gt-reserve-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "QUOTA_EXCEEDED"
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d7-r1a-commit-result-wrong-grant-id-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d7-r1a-commit-result-wrong-receipt-key-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d7-r1a-two-phase-late-receipt-restart-idempotent-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "two_phase_commit",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-mk-commit-actual-usage-mismatch": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-mk-commit-reserved-mismatch-settled-eq-res": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-mk-commit-unknown-settlement-key": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-mk-commit-wrong-action": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-mk-commit-wrong-executor": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "GRANT_EXECUTOR_MISMATCH"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-mk-commit-wrong-grant-id": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-mk-commit-wrong-network": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "CHAIN_MISMATCH"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-mk-commit-wrong-settlement-len": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-r1-2-commit-result-conflicting-receipt-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "INVOKE_REPLAY"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-r1-2-commit-result-idempotent-same-receipt-zero-writes-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-r1-2-commit-result-receipt-reserved-mismatch-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "QUOTA_EXCEEDED"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d8-r3-b2-single-use-unified-one-entry-terminal-and-restart-replay": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "INVOKE_REPLAY"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d9-b2-crossed-order-settlements-golden-order-admit": {
+   "appends": [
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d9-b2-uncertain-idempotent-retry-conflict-and-reconcile": {
+   "appends": [
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "ADMIT",
+    null
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d9-m3-commit-action-mismatch-from-reservation-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d9-m3-commit-mismatched-grant-id-refuse": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d9-m3-single-use-auto-derived-use-txid-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "INVOKE_REPLAY"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  },
+  "d9-m3-single-use-self-contained-restart-commit-admit": {
+   "appends": [
+    [
+     "manifest-head",
+     "_commit_manifest_head:4747",
+     [
+      "admit_and_reserve:17525",
+      "_commit_manifest_head:4747"
+     ],
+     "before"
+    ],
+    [
+     "reservation",
+     "admit_and_reserve:17559",
+     [
+      "admit_and_reserve:17559"
+     ],
+     "before"
+    ]
+   ],
+   "expected": [
+    "REFUSE",
+    "INVOKE_REPLAY"
+   ],
+   "runner": "commit_edge",
+   "verdict": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ]
+  }
+ }
+}

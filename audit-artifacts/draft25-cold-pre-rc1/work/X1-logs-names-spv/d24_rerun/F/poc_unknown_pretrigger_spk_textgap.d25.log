@@ -1,0 +1,7 @@
+SPEC-04 State-4 disjointness rule present: True | any normative unknown_unspent_spk rule near pre-trigger/emancipation text: True
+adult key K_a = 0279541efb6e4757b2... | hidden P2WSH contains K_a: True
+published fixture                                   -> ('ADMIT_AUTONOMOUS', None)
++ pre-trigger transfer to KNOWN disjoint 2-of-3        -> ('ADMIT_AUTONOMOUS', None)
++ pre-trigger transfer to KNOWN 2-of-3 containing K_a  -> ('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
++ same output labelled unknown_unspent_spk (unspent)   -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+RESULT: NOT-CONFIRMED behaviour differs

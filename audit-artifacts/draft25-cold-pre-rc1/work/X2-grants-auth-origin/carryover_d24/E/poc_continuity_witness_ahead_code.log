@@ -1,0 +1,7 @@
+Normative text (draft.24):
+  spec/SPEC-06-grants-and-delegation.md:211: ...(6) on external CAS witness checks, if the external CAS witness `pos` is strictly ahead of local `store.pos` (concurrent replica advance) -> `JOURNAL_FENCED`...
+
+  base d24-fix01-agent-tool-no-resource-path-admit: reference ('ADMIT', None)
+  + external_witness.pos = 1 ahead of the empty store (same journal_id/scope/token): reference ('REFUSE', 'JOURNAL_FENCED'); text (4)(6) -> JOURNAL_FENCED
+  journal_cas_fence d19-mc1-cas-ew-pos-ahead (append path): expected REFUSE/JOURNAL_FENCED, reference ('REFUSE', 'JOURNAL_FENCED')
+RESULT: NOT-CONFIRMED not reproduced

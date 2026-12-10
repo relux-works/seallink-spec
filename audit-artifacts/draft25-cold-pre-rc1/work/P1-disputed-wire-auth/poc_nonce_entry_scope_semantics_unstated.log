@@ -1,0 +1,13 @@
+  schemas/invocation.schema.json JournalEntry kind=nonce body: required=['scope', 'nonce', 'invocation_id', 'expires_at'] scope.enum=['invocation', 'auth', 'assent', 'owner-command', 'session-open'] additionalProperties=False
+  spec/SPEC-06-grants-and-delegation.md:84: ...*`INVOKE_REPLAY`**. Nonce deduplication is scoped per **`(leaf_grant_id, nonce)`** so one grant's nonce cannot brick an unrelated grant, while...
+  spec/SPEC-06-grants-and-delegation.md:69: ...OTA_EXCEEDED`), and appends **ONE single atomic `reservation` journal entry** binding `(invocation_id, grant_id, action, nonce, expires_at, recor...
+  spec/SPEC-03-identity-and-custody.md:190: ...named/upgrade) and append the auth `nonce` entry (`scope: "auth"`)...
+  spec/SPEC-03-identity-and-custody.md:202: ...ession-terminate`), and `nonce` (`scope: "owner-command"`)...
+  seallink_verifier.py:1604: scope_k = body["grant_id"] if "grant_id" in body else body["scope"]
+  seallink_verifier.py:17230: or (("invocation", inv_p["nonce"]) in journal.nonces and journal.nonces[("invocation", inv_p["nonce"])] != inv_id)
+  seallink_verifier.py:19105: if (grant_id, sp["nonce"]) in journal.nonces or sp["nonce"] in journal.nonces:
+  non-test reference lines reading ('assent', n) / ('session-open', n): {'assent': [], 'session-open': []}
+  S3:90 invocation (leaf 492b5584a401..) + persisted nonce entry scope=None       -> ('ADMIT', None)
+  S3:90 invocation (leaf 492b5584a401..) + persisted nonce entry scope=invocation -> ('REFUSE', 'INVOKE_REPLAY')
+  S3:90 invocation (leaf 492b5584a401..) + persisted nonce entry scope=auth       -> ('ADMIT', None)
+RESULT: CONFIRMED schema-valid nonce{scope:'invocation'} (no grant) is applied by the reference to every grant; 'assent'/'session-open' entries are never consulted; the corpus states neither rule

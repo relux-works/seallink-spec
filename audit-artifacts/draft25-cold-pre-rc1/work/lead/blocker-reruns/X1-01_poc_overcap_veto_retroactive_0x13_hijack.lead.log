@@ -1,0 +1,14 @@
+base d11-0x13-voluntary-rebind-mode-none-exact-maturity-step3-admit (S1:312) expected=ADMIT_AUTONOMOUS active=id/alice-v2 mode=none
+  A published (no cancel)                                    -> ADMIT_AUTONOMOUS None                       active=id/alice-v2 rebind=promoted
+  B owner 0x10 @h13+10                                       -> ADMIT_AUTONOMOUS None                       active=id/alice-v1 rebind=cancelled_restored
+  C owner 0x10 @h13+10, cap=4 (B_1 exactly at cap)           -> ADMIT_AUTONOMOUS None                       active=id/alice-v1 rebind=cancelled_restored
+  D owner 0x10 @h13+10, +2 thief updates, cap=16384          -> ADMIT_AUTONOMOUS None                       active=id/alice-v1 rebind=cancelled_restored
+  E owner 0x10 @h13+10, +2 thief updates, cap=4 [ATTACK]     -> ADMIT_AUTONOMOUS None                       active=id/alice-v2 rebind=promoted
+  F = E evaluated historically at_height=749615 (after cancel) -> ADMIT_AUTONOMOUS None                       active=id/alice-v1 rebind=cancelled_restored
+  execute_security_case(E) with base assertions expect_active_name=id/alice-v2 expect_rebind_outcome=promoted -> ('ADMIT_AUTONOMOUS', None)
+variant 2: d19-mc3-0x10-post-emancipation-cancels-0x0c-despite-init-rotation (S1:891) 0x0c h_rec=750010 D=144, owner 0x10 @750015
+  G published (adult 0x10 cancels rogue 0x0c)                -> ADMIT_AUTONOMOUS None                       active=id/child-leo recovery=cancelled_restored
+  H cap=6 (B_1 at cap when cancel confirms)                  -> ADMIT_AUTONOMOUS None                       active=id/child-leo recovery=cancelled_restored
+  I +2 later B_1 updates, cap=16384                          -> ADMIT_AUTONOMOUS None                       active=id/child-leo recovery=cancelled_restored
+  J +2 later B_1 updates, cap=6 [rogue 0x0c wins]            -> ADMIT_AUTONOMOUS None                       active=id/leo-rec-50 recovery=promoted
+RESULT: CONFIRMED thief pushes B_1 past the history cap AFTER the owner's valid 0x10 cancel -> cancel retroactively dropped, 0x13 matures, origin ADMITs with thief-owned B_2 active (hijack); same non-causal forfeiture lets a cancelled rogue 0x0c promote (variant 2); B_1 forfeiture under pending 0x13 is code-only

@@ -1,0 +1,5 @@
+predecessor_chain entries in vector: 1 (TEA cut) -> cannot persist L0..L3 from this fixture alone
+predecessor_chain entries in vector: 1 (TEA cut) -> cannot persist L0..L3 from this fixture alone
+d22-fix04-tea-6epoch-interior-l1-0x0b-fr warm, only L4 head  -> REFUSE CHAIN_FRAME_INVALID
+d22-fix04-tea-interior-l1-closure-behind warm, only L4 head  -> REFUSE CHAIN_FRAME_INVALID
+RESULT: CONFIRMED  (regression check passes) warm walk with an absent interior head fails closed CHAIN_FRAME_INVALID; draft.23 BLK-3 false ADMIT closed in reference and text (SPEC-05:186)

@@ -1,0 +1,66 @@
+== A. 11-suite pins
+[PASS] vectors/*.json on disk: 11 names == disk :: n=11 extra=[] missing=[]
+[PASS] independent-verification VectorSuiteDigests.required: 11 names == disk :: n=11 extra=[] missing=[]
+[PASS] independent-verification VectorSuiteDigests.properties: 11 names == disk :: n=11 extra=[] missing=[]
+[PASS] runner-contract CanonicalNdjsonRow.suite.enum: 11 names == disk :: n=11 extra=[] missing=[]
+[PASS] conformance/floor.json required_vector_suites: 11 names == disk :: n=11 extra=[] missing=[]
+[PASS] CONFORMANCE.md §4.1 item 2: 11 names == disk :: n=11 extra=[] missing=[]
+[PASS] VectorSuiteDigests closed (additionalProperties:false)
+[PASS] CanonicalNdjsonRow closed
+[PASS] SecurityConformanceDocument.suite enum == 3 shard stems on disk :: ['security-conformance-01-wire-identity-origin', 'security-conformance-02-logs-contracts-spv', 'security-conformance-03-grants-sessions-modules']
+[PASS] RefusalMatrixDocument.suite const == refusal-coverage-matrix
+[PASS] every suite file's own 'suite' == file stem :: {}
+[PASS] every suite file version == 1.0.0-draft.25
+[PASS] total_cases == len(cases) where total_cases present :: {'refusal-coverage-matrix.json': (None, 90), 'security-conformance-01-wire-identity-origin.json': (1272, 1272), 'security-conformance-02-logs-contracts-spv.json': (1158, 1158), 'security-conformance-03-grants-sessions-modules.json': (877, 877)}
+   RUNNERS.md §1 inventory lines naming suites: 8
+
+== B. vector scan (all 11 suites)
+   hit counts: {'cursor': 93, 'm4_noprev_seq1': 8, 'm4_noprev_seqne1': 6, 'ptdr:LogCheckpoint.payload': 236, 'ptdr:LogCtx': 8, 'ptdr:TrustedEpochAnchor': 48, 'seal_vout_ok': 4832, 'seal_vout_over': 1, 'snapshot': 8, 't2_at_height': 25, 't2_stopped': 1}
+
+== B1. predecessor_terminal_denials_root (D25-FIX-04 / FORK #1)
+[PASS] log StateRecordInclusion.predecessor_terminal_denials_root present (Hex64) and object closed :: {"$ref": "common.schema.json#/$defs/Hex64"}
+[PASS] runner-contract LogCtx.predecessor_terminal_denials_root present (Hex64) and object closed :: {"$ref": "common.schema.json#/$defs/Hex64"}
+[PASS] profile-artifact NotarizationTicketEntry.predecessor_terminal_denials_root present (Hex64) and object closed :: {"$ref": "common.schema.json#/$defs/Hex64"}
+[PASS] profile-artifact ArtifactTicket.release_predecessor_terminal_denials_root present (Hex64) and object closed :: {"$ref": "common.schema.json#/$defs/Hex64"}
+   'LogInclusionProof' type defined in any schema: False
+   prose: ['spec/SPEC-05-contracts-and-credentials.md:155'] ['vectors/RUNNERS.md:113']
+   vectors carrying the field on LogCtx: 8 (ADMIT 2: ['d25-fix04-fork1-pre-tea-nonroot-seq2-valid-with-pred-dr-admit', 'd25-fix04-fork1-pre-tea-0x0b-uses-tea-root-height-admit']; REFUSE 6: ['d25m-f-pretea-wrong-pred-dr-refuse/CHAIN_FRAME_INVALID', 'd25m-f-non-pretea-forbids-pred-dr-refuse/CHAIN_FRAME_INVALID', 'd25m-f-log-tracked-head-wrong-role-refuse/CHAIN_FRAME_INVALID', 'd25m-j-pretea-journal-l0-bad-ctx-pdr-refuse/CHAIN_FRAME_INVALID'])
+[PASS] LogCtx: >=1 positive and >=1 negative vector carry the field :: pos=2 neg=6
+   vectors carrying the field on StateRecordInclusion: 0 (ADMIT 0: []; REFUSE 0: [])
+[GAP ] StateRecordInclusion: >=1 positive and >=1 negative vector carry the field :: pos=0 neg=0
+   vectors carrying the field on NotarizationTicketEntry: 0 (ADMIT 0: []; REFUSE 0: [])
+[GAP ] NotarizationTicketEntry: >=1 positive and >=1 negative vector carry the field :: pos=0 neg=0
+   vectors carrying the field on ArtifactTicket: 0 (ADMIT 0: []; REFUSE 0: [])
+[GAP ] ArtifactTicket: >=1 positive and >=1 negative vector carry the field :: pos=0 neg=0
+
+== B2. LogFraudProof invalid_checkpoint_chain: cp_prev omitted => cp_next.payload.seq == 1 (D25-FIX-06 / H12)
+[PASS] schema: oneOf[2] (invalid_checkpoint_chain) if not cp_prev then required cp_next & seq const 1; closed :: {"required": ["cp_next"], "properties": {"cp_next": {"properties": {"payload": {"properties": {"seq": {"const": 1}}}}}}}
+[PASS] schema: dependentRequired cp_next_raw_hex -> cp_prev, cp_prev_txid
+[PASS] prose states the rule (SPEC-05, RUNNERS) :: ['spec/SPEC-05-contracts-and-credentials.md:220'] ['vectors/RUNNERS.md:186']
+   note: SPEC-05 names an alternative outcome 'CHAIN_FRAME_INVALID if schema validation is disabled' at ['spec/SPEC-05-contracts-and-credentials.md:220']
+   vectors cp_prev omitted, structured seq==1: 8 (5 ADMIT); seq!=1 or raw: [('log-fraud-bare-cp-next-raw-hex-without-cp-prev', 'WIRE_MEMBER', None, 'raw'), ('d11-mut-fraud-chain-seq2-missing-prev-frame-invalid', 'WIRE_MEMBER', 2, 'struct'), ('d19-mc5-fraud-pred-no-target-cp-refuse', 'WIRE_MEMBER', None, 'raw'), ('d19-mc5-fraud-m4raw-gen-bad-witness-refuse', 'WIRE_MEMBER', None, 'raw'), ('d20-dec1-mode4-bare-genesis-cp-next-raw-hex-refuse', 'WIRE_MEMBER', None, 'raw'), ('d25-fix06-h12-mode4-omit-cp-prev-seq2-wire-member-refuse', 'WIRE_MEMBER', 2, 'struct')]
+[PASS] positive (seq==1) and negative (seq!=1 -> WIRE_MEMBER) vectors
+
+== B3. NameHistoryCursor.last_block_hash (D25-FIX-11/12 / B03)
+[PASS] schema: last_block_hash Hex64, required, cursor closed
+[PASS] prose: PROFILE-artifact same-height continuation rule :: ['profiles/PROFILE-artifact-v1.md:68']
+[PASS] positive and last_block_hash-specific negative vectors :: pos=24 neg=['d25-fix12-b03-t2-same-height-last-block-hash-mismatch-refuse', 'd25m-b-t2-next-cursor-bad-last-block-hash-refuse']
+
+== B4. tier2_name_history at_height / at_height_snapshot / stopped_at_h_seg
+[PASS] schema: NameHistoryCursor.at_height_snapshot closed with required at_height
+[PASS] runner-contract tier2_name_history inputs closed, declare at_height + expect_stopped_at_h_seg
+   'stopped_at_h_seg' in schemas/profile-artifact.schema.json: False (it is a verifier return value, only the runner expectation is schematized)
+[PASS] prose: PROFILE-artifact at_height stop-at-h_seg rule :: ['profiles/PROFILE-artifact-v1.md:71']
+[PASS] tier2 at_height positive and negative vectors :: ADMIT=10 REFUSE=15
+[PASS] stop-at-h_seg asserted by >=1 vector (expect_stopped_at_h_seg) :: [('d25-fix12-b03-t2-at-height-stop-at-hseg-admit', 103)]
+[PASS] at_height_snapshot positive and negative vectors :: [('d25m-b-t2-p2-at-height-snapshot-valid-admit', 'ADMIT'), ('d25m-b-t2-p2-snap-wrong-at-height-refuse', 'REFUSE'), ('d25m-b-t2-p2-snap-height-lt-reg-refuse', 'REFUSE'), ('d25m-b-t2-p2-snap-height-gt-at-refuse', 'REFUSE'), ('d25m-g-t2-cursor-snap-eq-prevh-admit', 'ADMIT'), ('d25m-k-t2-p2-bad-snap-height-refuse', 'REFUSE'), ('d25m-k-t2-p2-bad-hseg-refuse', 'REFUSE'), ('d25m-k-t2-p2-snap-owner-mismatch-refuse', 'REFUSE')]
+
+== B5. Seal.vout <= 4294967294 (SealVout)
+[PASS] schema: SealVout integer 0..4294967294
+[PASS] schema: Seal/RevocableSeal/P2wpkhSeal use SealVout and are closed :: ['Seal', 'RevocableSeal', 'P2wpkhSeal']
+   SealVout description cites: ['D25-FIX-08']; CHANGELOG lists it under: ['CHANGELOG.md:18'] (D25-FIX-09 bullet)
+[GAP ] prose states the bound :: only SPEC-06 parent-seal clause ['spec/SPEC-06-grants-and-delegation.md:101']; universal SealVout bound in prose files: none
+   vectors vout >= 2^32-1: [('constraints-and-schemas.json:negative_schema_fixtures', 'd25-seal-vout-0xffffffff-refuse', 'WIRE_MEMBER')]; vout == 4294967294 (boundary admit): 0; ordinary seals: 4832
+[GAP ] negative (0xFFFFFFFF -> WIRE_MEMBER) and boundary positive (0xFFFFFFFE accepted) vectors :: neg=1 boundary-pos=0
+
+SUMMARY: 33/38 PASS; not-pass: ['StateRecordInclusion: >=1 positive and >=1 negative vector carry the field', 'NotarizationTicketEntry: >=1 positive and >=1 negative vector carry the field', 'ArtifactTicket: >=1 positive and >=1 negative vector carry the field', 'prose states the bound', 'negative (0xFFFFFFFF -> WIRE_MEMBER) and boundary positive (0xFFFFFFFE accepted) vectors']

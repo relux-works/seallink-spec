@@ -1,0 +1,6 @@
+security-conformance-01-wire-identity-origin.json        36179778 B  (34.504 MiB, headroom 11006142 B = 23.3 %)
+security-conformance-02-logs-contracts-spv.json          39930038 B  (38.080 MiB, headroom 7255882 B = 15.4 %)
+security-conformance-03-grants-sessions-modules.json     33482613 B  (31.932 MiB, headroom 13703307 B = 29.0 %)
+candidate size-enforcement lines:
+   tools/gen_vectors.py:4451: print(f"Wrote vectors/{fname} ({len(text.encode('utf-8'))} bytes)")
+RESULT: CONFIRMED no tool or workflow enforces the 45 MiB per-shard ceiling (1 candidate lines, none a shard-size gate)

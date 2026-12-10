@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_02_preauth_journal_exhaustion.py", line 732, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_02_preauth_journal_exhaustion.py", line 387, in main
+    assert res_i.verdict == "REFUSE" and res_i.refusal_code == "SEAL_SPENT", f"A1[{i}] got {res_i}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: A1[0] got VerifierResult(verdict='REFUSE', refusal_code='GRANT_NOT_DELEGABLE', outcome='refused', cached_receipt_content_addr=None, journal_writes=[], details={})

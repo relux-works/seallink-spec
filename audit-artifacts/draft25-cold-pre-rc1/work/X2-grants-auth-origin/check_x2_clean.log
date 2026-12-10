@@ -1,0 +1,4 @@
+(1) export denylist: 56 variants, 0 reference/text divergences
+(2) CIDv1 binary edge cases: 36 encodings, 0 divergences from SPEC-01:237
+(3) FIDO2 origin vs default expected_hosts={rp_id}: 12 origins, 0 unexpected
+RESULT: CONFIRMED export denylist 56 variants / CIDv1 36 encodings / 12 FIDO2 origins: 0 divergences

@@ -1,0 +1,7 @@
+RUNNERS.md:288 three_hashes bullet mentions module enablement: True
+RUNNERS.md:289 device_signature_algorithms: True; :291 fido2_wire_checks: True
+RUNNERS.md:92 §2.1 scope: Every runner-dispatched case carries `case.module ∈ {"core", "bearer-sessions", "service-m
+sigset-fido2-es256-tampered-sig               core-only=('REFUSE', 'ACTION_UNSUPPORTED')  with-module=('REFUSE', 'WIRE_SIGNATURE')  expected=WIRE_SIGNATURE
+sigset-fido2-eddsa-tampered-sig               core-only=('REFUSE', 'ACTION_UNSUPPORTED')  with-module=('REFUSE', 'WIRE_SIGNATURE')  expected=WIRE_SIGNATURE
+sigset-fido2-eddsa-origin-outside-rpid        core-only=('REFUSE', 'ACTION_UNSUPPORTED')  with-module=('REFUSE', 'WIRE_SIGNATURE')  expected=WIRE_SIGNATURE
+RESULT: NOT-CONFIRMED (3 tagged, 3 flips)

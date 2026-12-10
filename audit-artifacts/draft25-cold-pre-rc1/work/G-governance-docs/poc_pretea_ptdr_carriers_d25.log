@@ -1,0 +1,20 @@
+1. schema carriers present: {'LogCtx': True, 'StateRecordInclusion': True, 'NotarizationTicketEntry': True, 'ArtifactTicket': True}; prose SPEC-05:[155] names all four carriers
+2. vectors carrying the field, by carrier: {'LogCtx': 8, 'StateRecordInclusion': 0, 'NotarizationTicketEntry': 0, 'ArtifactTicket': 0}
+3. probe: 153 cases (TEA or inclusion), reference verdict mismatches vs expected: 0
+   (carrier, caller, pre_tea, need, present) ('LogCtx', 'verify_artifact_ticket', False, False, False): 4
+   (carrier, caller, pre_tea, need, present) ('LogCtx', 'verify_credential', False, False, False): 3
+   (carrier, caller, pre_tea, need, present) ('LogCtx', 'verify_credential', True, False, False): 1
+   (carrier, caller, pre_tea, need, present) ('LogCtx', 'verify_credential', True, True, False): 2
+   (carrier, caller, pre_tea, need, present) ('LogCtx', 'verify_credential', True, True, True): 4
+   (carrier, caller, pre_tea, need, present) ('LogCtx', 'verify_notary_act', False, False, False): 14
+   (carrier, caller, pre_tea, need, present) ('LogCtx', 'verify_release', False, False, False): 3
+   (carrier, caller, pre_tea, need, present) ('StateRecordInclusion', '-', False, False, False): 28
+   pre-TEA branch reached via ('LogCtx', 'verify_credential'): 7
+      S2:999 d25-fix04-fork1-pre-tea-nonroot-seq2-valid-with-pred-dr-admit -> ADMIT None need=True present=True
+      S2:1000 d25-fix04-fork1-pre-tea-nonroot-seq2-omit-pred-dr-refuse -> REFUSE CHAIN_FRAME_INVALID need=True present=False
+      S2:1001 d25-fix04-fork1-pre-tea-shadow-0x14-forgery-refuse -> REFUSE CHAIN_FRAME_INVALID need=False present=False
+      S2:1003 d25-fix04-fork1-pre-tea-0x0b-uses-tea-root-height-admit -> ADMIT None need=True present=True
+      S2:1067 d25m-f-pretea-wrong-pred-dr-refuse -> REFUSE CHAIN_FRAME_INVALID need=True present=True
+      S2:1100 d25m-h-pretea-missing-pred-dr-refuse -> REFUSE CHAIN_FRAME_INVALID need=True present=False
+      S2:1126 d25m-j-pretea-journal-l0-bad-ctx-pdr-refuse -> REFUSE CHAIN_FRAME_INVALID need=True present=True
+RESULT: CONFIRMED D25-FIX-04 pre-TEA predecessor_terminal_denials_root rule is pinned only via LogCtx/['verify_credential']: 0 vectors carry the field on StateRecordInclusion/NotarizationTicketEntry/ArtifactTicket, the StateRecordInclusion pre-TEA branch is reached 0 times, and ['verify_notary_act', 'verify_release', 'verify_artifact_ticket'] never reach the pre-TEA branch

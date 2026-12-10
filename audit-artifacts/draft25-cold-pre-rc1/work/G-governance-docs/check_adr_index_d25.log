@@ -1,0 +1,6 @@
+ADR files: 38; index rows: 38; Decision sections found: 38
+ADR Status values: {'`Accepted (v1.0)`': 38}
+Index Timeline endpoints: ['draft.16', 'draft.17', 'draft.18', 'draft.21', 'draft.22', 'draft.23', 'draft.24']
+ADRs whose History reaches draft.24: ['ADR-005', 'ADR-021', 'ADR-037', 'ADR-038']
+PROBLEM decisions/README.md:96: ADR-032 Timeline `draft.7 -> draft.22` vs ADR History endpoints draft.7 -> draft.25 (decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md:5)
+RESULT: CONFIRMED 1 index/header inconsistency(ies)

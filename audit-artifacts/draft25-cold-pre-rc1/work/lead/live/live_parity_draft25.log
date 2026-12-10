@@ -1,0 +1,71 @@
+{
+ "release": {
+  "immutable": true,
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-08T17:53:58Z",
+  "assets": [
+   {
+    "name": "seallink-spec-v1.0.0-draft.25.html",
+    "size": 2367520,
+    "digest": "sha256:71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557",
+    "download_sha256": "71bfd2916cbdf2a79e434c04f227145f26dd96e05b5457b26423f40e393f3557",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.25.html.sha256",
+    "size": 101,
+    "digest": "sha256:a242c5badd2002571b50e213e3ca03deea9fbaf22be49ea1cc0fe909e03399f8",
+    "download_sha256": "a242c5badd2002571b50e213e3ca03deea9fbaf22be49ea1cc0fe909e03399f8",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.25.md",
+    "size": 1736007,
+    "digest": "sha256:175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16",
+    "download_sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.25.md.sha256",
+    "size": 99,
+    "digest": "sha256:8aaad9202ef7d27a8275f542d4e2598f4106e349596e516bef0d7aa2726d8702",
+    "download_sha256": "8aaad9202ef7d27a8275f542d4e2598f4106e349596e516bef0d7aa2726d8702",
+    "download_matches_api_digest": true
+   }
+  ],
+  "local_build_md_sha256": "175d23f08d31c5d9dee812e3b550d092b2e53c92f77f9f9c33a6a5af0fc81e16",
+  "local_build_md_bytes": 1736007
+ }
+}
+v1.0.0-draft.1     md:404 parity=False | html:404 parity=None | release=True immutable=False
+v1.0.0-draft.2     md:200 parity=True | html:200 parity=None | release=True immutable=False
+v1.0.0-draft.3     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.4     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.5     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.6     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.7     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.8     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.9     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.10    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.11    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.12    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.13    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.14    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.15    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.16    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.17    md:200 parity=None | html:200 parity=None | release=False immutable=None
+v1.0.0-draft.18    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.19    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.20    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.21    md:200 parity=True | html:200 parity=True | release=True immutable=True
+v1.0.0-draft.22    md:200 parity=True | html:200 parity=True | release=True immutable=True
+v1.0.0-draft.23    md:200 parity=True | html:200 parity=True | release=True immutable=True
+v1.0.0-draft.24    md:200 parity=True | html:200 parity=True | release=True immutable=True
+schemas: 17 / 17 | registry: 10 / 10 | decisions ADR pages: 38
+injection hits: []
+UA: [('curl(default)', 200), ('Chrome/131', 200), ('python-requests/2.32.3', 200), ('Go-http-client/1.1', 200), ('reqwest/0.12', 200), ('Python-urllib (stdlib, platform-layer note)', 403)]
+requests: 157
+PROBLEM: archive v1.0.0-draft.1 .md: live 404 7f3b4e7ef841 != release 4017e9af71f4
+RESULT: CONFIRMED 1 live parity/availability problems
+exit=0

@@ -1,0 +1,18 @@
+worked examples OK: mini-golden -> 34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a; RUNNERS line-1 -> d9c2c21401c54067b494fbe5ad3c3626c35b190b6d318b64af3331d345e06af2
+§4.1 lists parsed: 41 normative, 11 vector files; sorted=True/True
+normative_tree_sha256    = a7f6e3658912cc9986f8bac73fc3e75563cbc76b057d2e4eabf2908e0764c155
+normative_content_sha256 = bad465b92752a7a39d982e747e56816a0d6061346f13be23869372456af23094   (tag=v1.0.0-draft.25)
+vectors_tree_sha256      = 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d
+live_traces_sha256       = c02af398fbd201afb7ced3bf0fc88a754c3bcfe7f81169cb02d6c15cc56251f6   (SHA256SUMS lists: c02af398fbd201afb7ced3bf0fc88a754c3bcfe7f81169cb02d6c15cc56251f6)
+residual '1.0.0-draft.25' occurrences after normalization: 0
+  vector_suite_sha256 vectors/constraints-and-schemas.json = bd2b99109ec5fdf7a190868f51237542c553d27f447b2407178d025d24e8550b
+  vector_suite_sha256 vectors/ledger-scripts-and-opreturn.json = 83c39a5c7f0feb95ecb81dd8dde2b24691da32226dd342d3c068737731b98485
+  vector_suite_sha256 vectors/refusal-coverage-matrix.json = 5a05dd0dd09298dff4a4510b6bf906942b0cfb2e01005d4ba2f55ea9aef180b1
+  vector_suite_sha256 vectors/security-conformance-01-wire-identity-origin.json = f576b46dd1ffb4b3960cc7f4f4c89fde67e2c8eefaa6361f988f001744d451dd
+  vector_suite_sha256 vectors/security-conformance-02-logs-contracts-spv.json = 746d1d1dbe37701a3f402119bfdd74248c012151369a1d1a997a7becfc4db2c8
+  vector_suite_sha256 vectors/security-conformance-03-grants-sessions-modules.json = a9ff6fc10b6d4409b285981339bbdf00fdf37d43e124f1c1f194b1eeaef9766d
+  vector_suite_sha256 vectors/trace-01-mail-offline-revoke.json = b303c853ac45d2524cdac3eba1a3913ca24683026dd6341117267d5639b4e5e8
+  vector_suite_sha256 vectors/trace-02-guardian-succession-assent.json = 90eba350282035d86e39eb86c36e8899a4e8e1f3030541a136d9c38a0f793162
+  vector_suite_sha256 vectors/trace-03-delegation-pool-single-use.json = 840df320006e1815535ba289e4b66da42e897f741c7ac4784155af080712e944
+  vector_suite_sha256 vectors/trace-04-agent-guardian-intake.json = f6b05ae824be6ea98f9d8216114f9cd27106c78eb9bfac4fec1f03d8a02e03a0
+  vector_suite_sha256 vectors/wire-jcs-and-hashes.json = cdb74a8005bf8d304600592d4071f8597128fe072fd3cb3e4795088ea45d5bb9

@@ -1,0 +1,6 @@
+spec/SPEC-06-grants-and-delegation.md:191: …p.quotas`, whose 3-tuple `(kind, resource, unit)` does NOT appear exclusively on capabilities for a **different** action (`ocap.action != action` and absent from all `grant.capabilities[]` with `action`), AND which satisfies ANY of: (i) `(sq.kind, sq.resource, sq.unit)` appears in `matched_cap.quotas` (different window…
+control (F-31(b) vector shape): use 1 ADMIT, use 2 QUOTA_EXCEEDED -> ('ADMIT', None)
+V1 session quotas=[count on target, max 1]; grant caps = [mail/read quota-free, mail/list quota on target]: 5 mail/read uses all ADMIT -> ('ADMIT', None)
+V5 session quotas=[count on mailbox:id/alice:all, max 1]; same-action sibling quotes it: 1 Work + 4 Inbox uses all ADMIT -> ('ADMIT', None)
+V5 sanity: the same session quota DOES bind Work uses (2nd Work use QUOTA_EXCEEDED) -> ('ADMIT', None)
+RESULT: CONFIRMED session.quotas max=1 is exceeded 5x (V1 other-action quota on the target; V5 same-action sibling quota on a non-target resource) while the published F-31(b) shape refuses

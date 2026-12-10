@@ -1,0 +1,9 @@
+poc_session_halt_checkpoint_debit: exit=1 :: RESULT: NOT-CONFIRMED
+poc_adr_decision_d24: exit=0 :: RESULT: CONFIRMED 1 ADR Decision-section contradiction(s) with the draft.24 corpus: D2 decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31
+poc_statement_head_crossclass: exit=1 :: RESULT: NOT-CONFIRMED anchors or divergence not reproduced
+poc_conformance41_codespans: exit=1 :: RESULT: NOT-CONFIRMED no broken code spans in CONFORMANCE.md §4.1
+poc_maturity_header_freeze: exit=0 :: RESULT: CONFIRMED 11/11 Evidence/Maturity headers are pre-dual-impl (`prose`/`vectors`), are outside the §4.1 label set, and changing one changes normative_content_sha256 (forces rc(N+1)); a v1.0.0 promoted from an rc cut from this text cannot state the `dual-impl` maturity its own gate certifies
+poc_guide01_promotion_text: exit=2 :: RESULT: NOT-CONFIRMED error: 'NoneType' object has no attribute 'group'
+poc_cleanroom_allowlist: exit=1 :: RESULT: NOT-CONFIRMED all enumerations agree
+poc_published_claims_d24: exit=0 :: RESULT: CONFIRMED 2/5 published-wording drifts hold: a, d
+poc_changelog_r23_traceability: exit=0 :: RESULT: CONFIRMED 62 of 63 R23-6 BLK/H/M/L IDs are cited by no draft.24 CHANGELOG bullet (BLK-2, BLK-3, BLK-4, H-1, H-2, H-3, H-4, H-5, H-6, H-7, H-8, H-9, H-10, M-1, M-2, M-3, M-4, M-5, M-6, M-7, M-8, M-9, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17, M-18, M-19, M-20, M-21, M-22, M-23, M-24, M-2

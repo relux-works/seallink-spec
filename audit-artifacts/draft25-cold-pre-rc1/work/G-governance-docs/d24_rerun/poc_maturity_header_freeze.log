@@ -1,0 +1,6 @@
+Evidence / Maturity headers in the 41 files: 11 -> ['prose', 'vectors'] {'profiles/PROFILE-agent-v1.md': 'vectors', 'profiles/PROFILE-artifact-v1.md': 'vectors', 'profiles/PROFILE-mail-v1.md': 'vectors', 'spec/SPEC-00-architecture.md': 'prose', 'spec/SPEC-01-wire-and-crypto.md': 'vectors', 'spec/SPEC-02-ledger-and-names.md': 'vectors', 'spec/SPEC-03-identity-and-custody.md': 'vectors', 'spec/SPEC-04-origin-and-guardianship.md': 'vectors', 'spec/SPEC-05-contracts-and-credentials.md': 'vectors', 'spec/SPEC-06-grants-and-delegation.md': 'vectors', 'spec/SPEC-07-services-and-portability.md': 'vectors'}
+§4.1 item 4 label set mentions Evidence/Maturity or Status lines: False
+SPEC-00 §5.1(4) 'each document independently tracks its empirical maturity': True; dual-impl = rc1 gate: True
+normative_content_sha256 (clean-room §4.1 implementation) at draft.24: bad465b92752a7a39d982e747e56816a0d6061346f13be23869372456af23094
+... after flipping SPEC-01 maturity `vectors` -> `dual-impl`:          49dc55c487e18b3c512bec18477d80834dc0ce7cb0289c29a81f572f997324eb  (changed: True)
+RESULT: CONFIRMED 11/11 Evidence/Maturity headers are pre-dual-impl (`prose`/`vectors`), are outside the §4.1 label set, and changing one changes normative_content_sha256 (forces rc(N+1)); a v1.0.0 promoted from an rc cut from this text cannot state the `dual-impl` maturity its own gate certifies

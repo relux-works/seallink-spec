@@ -1,0 +1,3 @@
+NONE: 79 verdict/termination cases, mismatches=[], probe={'H4-06(3) verify_verdict party-as-moderator': 'REFUSE WIRE_SIGNATURE', 'NEW-S4-03 verify_termination after rotation (LIVE K_new)': 'ADMIT None'}
+V2: 79 verdict/termination cases, mismatches=[], probe={'H4-06(3) verify_verdict party-as-moderator': 'REFUSE WIRE_SIGNATURE', 'NEW-S4-03 verify_termination after rotation (LIVE K_new)': 'REFUSE WIRE_SIGNATURE'}
+RESULT: CONFIRMED V2 live-rotated link.grant termination (NEW-S4-03) neutralized -> 0/79 verdict/termination cases change, red-team probe flips ADMIT->REFUSE: still unpinned (liveness rule)

@@ -1,0 +1,10 @@
+CONTROL release.yml gate (no shadow ref): exit=1 :: ERROR: Non-draft tag v1.0.0-rc1 requires /tmp/claude-1001/s/813929563205/scratchpad/R/d24rerun-poc-shadow/h/wf/shadow/runner-control/conformance/independent-verification.json proving independent Go + 
+origin refs after attack:
+  refs/heads/main 1583e94
+  refs/tags/origin/main b92266e
+  refs/tags/v1.0.0-rc1 65328a1
+ATTACK release.yml stage (lines 26-36): exit=1 :: ERROR: shadow tag under refs/tags/origin/* detected
+  git ambiguity warning printed: False; staged trusted gate is attacker code: False; marker: False
+ATTACK deploy-site.yml stage (lines 51-61): exit=1 :: ERROR: shadow tag under refs/tags/origin/* detected
+  deploy-site: shadow gate marker=False shadow build_site marker=False site/index.html=None
+RESULT: NOT-CONFIRMED -- control_fails_closed=True release_bypass=False deploy_bypass=False

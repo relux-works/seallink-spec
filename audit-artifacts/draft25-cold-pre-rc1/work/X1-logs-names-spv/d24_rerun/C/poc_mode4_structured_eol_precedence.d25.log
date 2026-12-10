@@ -1,0 +1,3 @@
+raw path (canonical vector)        -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+structured sibling (same P2A spend) -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+RESULT: NOT-CONFIRMED  outcomes differ from the hypothesis

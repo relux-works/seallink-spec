@@ -1,0 +1,17 @@
+== Slice G check_links: every git-tracked *.md (SealLink v1.0.0-draft.25) ==
+files 75; links 544 (local 537, external 7, same-file anchors 6, with fragment 8, ref defs 0, html attrs 0, autolinks 0, own-repo absolute 1)
+external hosts: {'github.com': 3, 'seallink.org': 4}
+-- L1 BROKEN-PATH: 0
+-- L2 ESCAPES-REPO: 0
+-- L3 UNTRACKED: 0
+-- L4 BROKEN-ANCHOR: 0
+-- L5 LINE-ANCHOR-INTO-RENDERED-MD: 0
+-- L6 BAD-LINE-ANCHOR: 0
+-- L7 BAD-JSON-POINTER: 0
+-- info I-OWNREPO: 1
+   conformance/p2a-regtest/README.md:3: (https://github.com/relux-works/seallink-spec/blob/b15a9cbb443f2a982e2e34e217626eda040d7d1a/OPEN-QUESTIONS.md#L17) absolute link into own repo (ref `b15a9cbb443f2a982e2e34e217626eda040d7d1a`), path `OPEN-QUESTIONS.md` exists in HEAD
+scope nonarchive: files-with-links 48; links 544 (local 537, external 7, local-with-fragment 8); broken 0
+scope archive: files-with-links 0; links 0 (local 0, external 0, local-with-fragment 0); broken 0
+tracked .md files: 75 (non-archive 74, archive 1)
+broken links inside decisions/: 0
+RESULT: NOT-CONFIRMED 0 broken local links across 75 tracked Markdown files (537 local links checked)

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_07_transport_endpoint_xss_ssrf.py", line 165, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_07_transport_endpoint_xss_ssrf.py", line 115, in main
+    assert ok_c is True, f"Card bypass {label} unexpectedly failed: {res_c}"
+           ^^^^^^^^^^^^
+AssertionError: Card bypass leading-space javascript: unexpectedly failed: WIRE_STRING

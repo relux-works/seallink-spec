@@ -1,0 +1,5 @@
+RUNNERS.md:109 documents LogHeadSeed ancestor_log_ids: False; closed schema properties include it: False; vector seed valid=False, +ancestor_log_ids valid=False
+RUNNERS.md:185 says persisted log-head carries ancestor_log_ids + O(1) handover: False; JournalEntry(log-head) vector instance valid=True, +body.ancestor_log_ids valid=False; SPEC-05:186 recursive warm walk; SPEC-05:189 persisted field list mentions ancestor_log_ids: False
+RUNNERS.md:111 MigrationAppliedSeed prose omits schema members: []
+RUNNERS.md:154 specifies initial_guardian_disclosures members {salt_hex, name_pin?, commitment_hex?}; schema: {"type": "object"}
+RESULT: NOT-CONFIRMED

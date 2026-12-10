@@ -1,0 +1,1 @@
+PASS F-05: Confirmed ALL 3 historical custody/0x0b exploits (A: omitted first_error_height bypass; B: 0x0b(log_seal) freeze erased past cap; C: missing prev_input ignored past cap) + negative controls.

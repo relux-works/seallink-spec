@@ -1,0 +1,16 @@
+(a) CONFORMANCE.md:70 exception (1) for the 41 pinned files: True; vectors/RUNNERS.md is one of the 41 (§4.1 item 1): True
+    CONFORMANCE.md:70 'Zero changes are permitted anywhere under `vectors/**`': True
+    vectors/RUNNERS.md:1 = '# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.25`)'; :3 = '- **Version:** `1.0.0-draft.25`'
+    §4.1 item 4 on an UNCHANGED rc1 RUNNERS.md at tag v1.0.0: label counts (0, 0) (count==1 required -> digest fails closed)
+    §4.1 item 4 on a relabelled RUNNERS.md at tag v1.0.0: label counts (1, 1); bytes differ from rc1: True
+(b) SPEC-00:121 errata carve-out present: True; SPEC-00:121 mentions the whole-tree allowlist / decisions/** / README / GUIDE-01: False
+    CONFORMANCE.md:70 forbids ['`decisions/**`', '`tools/**`', '`.github/**`', '`ALLOWED_SIGNERS`', '(zero prose edits)']; non-normative exceptions limited to README/CHANGELOG: True
+    draft.24 CONFORMANCE.md:70 had the matching 'MAY land' errata clause (removed in draft.25): True
+(c) CONFORMANCE.md:70 lists the GUIDE-01 bump as an allowed exception: True; states it is REQUIRED: False; gate (white-box) refuses an un-bumped GUIDE-01: True
+(d) CONFORMANCE.md:70 maturity transition rule: True; SPEC-00:[116] 'independently tracks' unchanged, SPEC-00 states the rule: False
+    current headers: ['prose', 'vectors'] on 11 files; tools checking header value == dual-impl: none (speclint only checks presence)
+[a] HOLDS
+[b] HOLDS
+[c] HOLDS
+[d] HOLDS
+RESULT: CONFIRMED promotion text conflicts: a, b, c, d — CONFORMANCE.md:70 freezes all of vectors/** while §4.1 forces RUNNERS.md labels to change; SPEC-00:121 keeps an errata carve-out the draft.25 whole-tree allowlist forbids

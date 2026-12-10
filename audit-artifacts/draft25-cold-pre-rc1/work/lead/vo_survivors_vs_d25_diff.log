@@ -1,0 +1,62 @@
+# Portable (--vectors-only) kill rate: draft.24-touched lines (D24) vs unchanged lines (OLD)
+verifier  D24: 319/377 killed = 84.6%  (survived 58)
+verifier  OLD: 3223/3820 killed = 84.4%  (survived 597)
+
+# per mode
+verifier  boundary        D24: 45/52 = 86.5%
+verifier  boundary        OLD: 378/424 = 89.2%
+verifier  logic           D24: 133/149 = 89.3%
+verifier  logic           OLD: 871/1028 = 84.7%
+verifier  refusal-return  D24: 85/109 = 78.0%
+verifier  refusal-return  OLD: 1153/1444 = 79.8%
+verifier  wrong-code      D24: 56/67 = 83.6%
+verifier  wrong-code      OLD: 821/924 = 88.9%
+
+# D24-touched functions with the most vector-unpinned mutants (survived/total in D24 lines)
+verifier  verify_log_checkpoint                                   survived   11 /   24
+verifier  _scan_confirmed_0x0b_breaks                             survived   10 /   16
+verifier  _memoize_stack                                          survived    4 /    7
+verifier  _compile_t2_owner_spk                                   survived    3 /   36
+verifier  _join_warm_tea                                          survived    3 /   21
+verifier  _auth_cp                                                survived    3 /   19
+verifier  _classify_name_update_authorship                        survived    2 /    2
+verifier  _binding_history_over_cap                               survived    2 /    3
+verifier  _is_mig_propagate_err                                   survived    2 /   20
+verifier  _binding_history_ok_until                               survived    2 /    3
+verifier  _verify_state_record_inclusion_height                   survived    2 /    7
+verifier  _authenticate_predecessor_chain                         survived    2 /    4
+verifier  append                                                  survived    1 /    9
+verifier  resolve_role_policy                                     survived    1 /    3
+verifier  _first_role_change_height                               survived    1 /    3
+verifier  _valid_consistency_proof                                survived    1 /   15
+verifier  _handover_successor_lid_from_tea                        survived    1 /    4
+verifier  verify_statement                                        survived    1 /    3
+verifier  admit_and_reserve                                       survived    1 /    4
+verifier  _owner_authorship_status                                survived    1 /    1
+verifier  _verify_log_tracked_item                                survived    1 /    7
+verifier  _cert_entry_matches                                     survived    1 /    6
+verifier  verify_member_entry_proof                               survived    1 /    1
+verifier  verify_federation_disclosure                            survived    1 /    3
+verifier  check_continuity                                        survived    0 /    3
+verifier  verify_wire_bytes                                       survived    0 /    4
+verifier  _check_name_value_disjointness                          survived    0 /    2
+verifier  resolve_name                                            survived    0 /    8
+verifier  verify_issuer_role_at_height                            survived    0 /    1
+verifier  verify_owner_command                                    survived    0 /    7
+verifier  _check_b2_step3_activated_onchain                       survived    0 /    3
+verifier  _cp_vout1_lawful                                        survived    0 /    7
+verifier  _validate_at_height_snap                                survived    0 /   37
+verifier  _match_capability_where                                 survived    0 /   10
+verifier  _bucket_for                                             survived    0 /    7
+verifier  _is_forbidden_export_item                               survived    0 /    4
+verifier  _validate_transport_endpoint                            survived    0 /   26
+verifier  verify_auth_challenge                                   survived    0 /    1
+verifier  verify_auth_upgrade                                     survived    0 /    5
+verifier  _check_b2_onchain_invariant                             survived    0 /    1
+verifier  _tx_bt                                                  survived    0 /    1
+verifier  _validate_0x13_onchain                                  survived    0 /    1
+verifier  _verify_backing_grant_chain                             survived    0 /    4
+verifier  verify_set_entry                                        survived    0 /    1
+verifier  _add_cand                                               survived    0 /    4
+
+D24-line survivors written: 58

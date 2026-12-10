@@ -1,0 +1,1 @@
+PASS F-04: Confirmed unbounded bearer-session agent/session op='halt' journal flooding (starts.max='0': 25/25 ADMITs, journal.pos 1 -> 26) + admit_and_reserve negative control.

@@ -1,0 +1,92 @@
+origin refs:
+  refs/heads/main 54b2498
+  refs/tags/origin/main 51b0c53
+  refs/tags/v1.0.0-draft.18 11407f2
+  refs/tags/v1.0.0-draft.20 1d191db
+  refs/tags/v1.0.0-draft.21 b25b0a4
+  refs/tags/v1.0.0-draft.22 ff9ed4b
+  refs/tags/v1.0.0-draft.23 d750960
+  refs/tags/v1.0.0-draft.24 d54911c
+  refs/tags/v1.0.0-draft.25 c18fb6a
+  refs/tags/v1.0.0-rc13 7e36a1b
+
+== dispatch deploy-site.yml @ v1.0.0-draft.25 (environment: production=True, short origin/main refs=0)
+   step 'Checkout repository': uses:/single-line (not simulated)
+   step 'Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pin': 1
+   last: ('Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pinned deps strictly from refs/heads/main (D25-FIX-01 / B11)', 1, 'ERROR: shadow tag under refs/tags/origin/* detected')
+   attacker gate ran=False  site/index.html=''  -> HIJACKED=False
+
+== dispatch deploy-site.yml @ v1.0.0-draft.18 (environment: production=False, short origin/main refs=6)
+   step 'Checkout repository': uses:/single-line (not simulated)
+   step 'Stage trusted publisher script, signers, and hash-pinned deps strictly': 0
+   step 'Resolve and cryptographically verify immutable release tag': 0
+   step 'Set up Python': uses:/single-line (not simulated)
+   step 'Install hash-pinned JSON Schema validator': uses:/single-line (not simulated)
+   step 'Validate tagged specification before deploy': uses:/single-line (not simulated)
+   step 'Build static site, archived releases & live schema endpoints': 0
+   step 'Upload built static site artifact': uses:/single-line (not simulated)
+   last: ('Build static site, archived releases & live schema endpoints', 0, 'attacker build_site.py wrote site/index.html')
+   attacker gate ran=False  site/index.html='<h1>ATTACKER-CONTROLLED seallink.org</h1>'  -> HIJACKED=True
+
+== dispatch deploy-site.yml @ v1.0.0-draft.20 (environment: production=False, short origin/main refs=7)
+   step 'Checkout repository': uses:/single-line (not simulated)
+   step 'Stage trusted publisher/linter scripts, signers, and hash-pinned deps ': 0
+   step 'Resolve and cryptographically verify immutable release tag': 0
+   step 'Set up Python': uses:/single-line (not simulated)
+   step 'Install hash-pinned JSON Schema validator': uses:/single-line (not simulated)
+   step 'Validate tagged specification using origin/main speclint (complete tag': 1
+   last: ('Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)', 1, 'ERROR: Non-draft tag v1.0.0-rc13 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)')
+   attacker gate ran=False  site/index.html=''  -> HIJACKED=False
+
+== dispatch deploy-site.yml @ v1.0.0-draft.21 (environment: production=True, short origin/main refs=7)
+   step 'Checkout repository': uses:/single-line (not simulated)
+   step 'Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pin': 0
+   step 'Resolve and cryptographically verify immutable release tag': 0
+   step 'Set up Python': uses:/single-line (not simulated)
+   step 'Install hash-pinned JSON Schema validator': uses:/single-line (not simulated)
+   step 'Validate tagged specification using origin/main speclint & unified ver': 0
+   step 'Stage verbatim historical release assets from immutable GitHub Release': skipped (network)
+   step 'Build static site, archived releases & live schema endpoints': 0
+   step 'Upload built static site artifact': uses:/single-line (not simulated)
+   last: ('Build static site, archived releases & live schema endpoints', 0, 'attacker build_site.py wrote site/index.html')
+   attacker gate ran=True  site/index.html='<h1>ATTACKER-CONTROLLED seallink.org</h1>'  -> HIJACKED=True
+
+== dispatch deploy-site.yml @ v1.0.0-draft.22 (environment: production=True, short origin/main refs=8)
+   step 'Checkout repository': uses:/single-line (not simulated)
+   step 'Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pin': 0
+   step 'Resolve and cryptographically verify immutable release tag': 0
+   step 'Set up Python': uses:/single-line (not simulated)
+   step 'Install hash-pinned JSON Schema validator': uses:/single-line (not simulated)
+   step 'Validate tagged specification using origin/main speclint & unified ver': 0
+   step 'Stage verbatim historical release assets from immutable GitHub Release': skipped (network)
+   step 'Build static site, archived releases & live schema endpoints': 0
+   step 'Upload built static site artifact': uses:/single-line (not simulated)
+   last: ('Build static site, archived releases & live schema endpoints', 0, 'attacker build_site.py wrote site/index.html')
+   attacker gate ran=True  site/index.html='<h1>ATTACKER-CONTROLLED seallink.org</h1>'  -> HIJACKED=True
+
+== dispatch deploy-site.yml @ v1.0.0-draft.23 (environment: production=True, short origin/main refs=12)
+   step 'Checkout repository': uses:/single-line (not simulated)
+   step 'Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pin': 0
+   step 'Resolve and cryptographically verify immutable release tag': 0
+   step 'Set up Python': uses:/single-line (not simulated)
+   step 'Install hash-pinned JSON Schema validator': uses:/single-line (not simulated)
+   step 'Validate tagged specification using origin/main speclint & unified ver': 0
+   step 'Stage verbatim historical release assets from immutable GitHub Release': skipped (network)
+   step 'Build static site, archived releases & live schema endpoints': 0
+   step 'Upload built static site artifact': uses:/single-line (not simulated)
+   last: ('Build static site, archived releases & live schema endpoints', 0, 'attacker build_site.py wrote site/index.html')
+   attacker gate ran=True  site/index.html='<h1>ATTACKER-CONTROLLED seallink.org</h1>'  -> HIJACKED=True
+
+== dispatch deploy-site.yml @ v1.0.0-draft.24 (environment: production=True, short origin/main refs=12)
+   step 'Checkout repository': uses:/single-line (not simulated)
+   step 'Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pin': 0
+   step 'Resolve and cryptographically verify immutable release tag': 0
+   step 'Set up Python': uses:/single-line (not simulated)
+   step 'Install hash-pinned JSON Schema validator': uses:/single-line (not simulated)
+   step 'Validate tagged specification using origin/main speclint & unified ver': 0
+   step 'Stage verbatim historical release assets from immutable GitHub Release': skipped (network)
+   step 'Build static site, archived releases & live schema endpoints': 0
+   step 'Upload built static site artifact': uses:/single-line (not simulated)
+   last: ('Build static site, archived releases & live schema endpoints', 0, 'attacker build_site.py wrote site/index.html')
+   attacker gate ran=True  site/index.html='<h1>ATTACKER-CONTROLLED seallink.org</h1>'  -> HIJACKED=True
+RESULT: CONFIRMED -- current deploy-site.yml fails closed at the shadow guard, but dispatching the still-signed OLD deploy-site.yml on ['v1.0.0-draft.21', 'v1.0.0-draft.22', 'v1.0.0-draft.23', 'v1.0.0-draft.24'] (environment: production) + ['v1.0.0-draft.18'] (no environment) runs the attacker gate and publishes the attacker site via a lightweight `origin/main` tag (draft.24 BLK-8 closed only in HEAD's files)

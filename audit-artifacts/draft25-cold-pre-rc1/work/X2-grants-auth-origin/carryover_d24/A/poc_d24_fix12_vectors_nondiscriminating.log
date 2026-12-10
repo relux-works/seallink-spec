@@ -1,0 +1,13 @@
+(b) registry starts formula d23: 0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') in ('checkpoint', 'halt')) else 1
+    registry starts formula d24: 0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') == 'halt') else 1
+    12a steps want: ['ADMIT', 'ADMIT', 'REFUSE/QUOTA_EXCEEDED'] | draft.23 formulas: ['ADMIT', 'REFUSE/QUOTA_EXCEEDED', 'REFUSE/QUOTA_EXCEEDED'] | draft.24 formulas: ['ADMIT', 'ADMIT', 'REFUSE/QUOTA_EXCEEDED'] | draft.24 minus checkpoint metering: ['ADMIT', 'ADMIT', 'REFUSE/QUOTA_EXCEEDED']
+(c) close steps (case, exp-now, want): [('d7-obj-session-open-full-lifecycle-admit', 1200, 'ADMIT'), ('d9-m7-bearer-session-close-by-issuer-and-auto-token-admit', 600, 'ADMIT'), ('d19-mc6-so-ward-issuer-close-refuse', 300, 'REFUSE'), ('d23-fix07c-closed-bearer-token-resurrection-refuse', 300, 'ADMIT'), ('d24-fix12-m10-session-close-after-expiry-plus3600-admit', 7200, 'ADMIT'), ('d24-fix12-m10-session-close-clock-skew-refuse', 1000, 'REFUSE')]
+    extend steps with exp-now > 3600 (case, exp-now, want, code, dropped prior quotas): [('d24-fix12-m10-session-extend-plus3601-ceiling-refuse', 3601, 'REFUSE', 'SESSION_INVALID', [])]
+(d) m11 (tip, grant-anchored bucket, epoch-aligned bucket): [(750010, 750010, 750010), (750019, 750010, 750010), (750020, 750020, 750020)]
+(e) SPEC-05:42 per-assent order mentions a contract-seal evaluation: False | contract.seal spent in fixture: [('d24-fix12-m7-preauth-zero-write-assent-refuse', True), ('d24-fix12-m7-preauth-zero-write-contract-assents-refuse', True)]
+  (a) does-not-hold - folder-mismatch points=3, discriminating=1
+  (b) does-not-hold - checkpoint points in suite=2; draft.24 rules with and without checkpoint metering give the same step rows; starts alone would refuse=False; GONE positive not replaced by a negative
+  (c) does-not-hold - admitted closes with exp-now>3600=1; isolated extend-ceiling negatives=1
+  (d) HOLDS - grant-anchored == epoch-aligned on all 3 steps
+  (e) HOLDS - contract.seal is the spent seal; no verify_assent/contract_assents step evaluates it
+RESULT: NOT-CONFIRMED - at least one sub-claim does not hold: a,b,c

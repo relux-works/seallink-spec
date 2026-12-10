@@ -1,0 +1,13 @@
+== Text
+  spec/SPEC-06-grants-and-delegation.md:179: ...`CHAIN_MISMATCH`), `proof_path` lookup (missing `proof_path` grant -> `SESSION_INVALID`), per-grant `(grant_id, nonce)` replay (`INVOKE_REPLAY`; `...
+  vectors/RUNNERS.md:103: ...- `nonces`: map `{ "<scope>": Hex64 }` (for invocations, `<scope>` is `leaf_grant_id`; for non-invocation scopes, `"auth"` / `"owner-command"`);...
+== S3:617 module=bearer-sessions step want=REFUSE/SESSION_INVALID
+   request nonce c301850f31268811.. ; proof_path = ['8774a823e92c', '04876066c8c9'] ; bundle grants = ['8774a823e92c']
+   journal.nonces = {c301850f31268811..: f14eadd91482437b..}: key==request nonce True, key==leaf grant False, value==request nonce False
+   correct  reference, published                                  -> ('ADMIT', None)
+   correct  reference, seed removed                               -> ('ADMIT', None)
+   correct  reference, {leaf_grant_id: nonce} (RUNNERS:103)       -> ('ADMIT', None)
+   mutant   reference, published                                  -> ('REFUSE', "SESSION_STEP_MISMATCH:miss-leaf:('REFUSE', 'INVOKE_REPLAY')")
+   mutant   reference, seed removed                               -> ('ADMIT', None)
+   mutant   reference, {leaf_grant_id: nonce} (RUNNERS:103)       -> ('ADMIT', None)
+RESULT: CONFIRMED S3:617 pins the SESSION_INVALID-before-INVOKE_REPLAY order only under the reference's bare-nonce-key reading; under the RUNNERS:103 reading its nonce seed is inert and the order mutant survives

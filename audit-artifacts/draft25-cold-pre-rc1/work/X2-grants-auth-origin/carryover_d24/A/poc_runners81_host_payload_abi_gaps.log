@@ -1,0 +1,25 @@
+RUNNERS:83 runners: ['invocation', 'two_phase_commit', 'commit_edge', 'bearer_session', 'session_lifecycle', 'sibling_rows_replay', 'multi_step_journal', 'restart_recovery', 'single_use_anti_dos']
+X2 d25: the row now declares an explicit supported (runner, action, host_field) matrix (D25-FIX-14 / L07):
+     `(runner, action, host_field)` matrix in the closed ABI: `invocation` & `two_phase_commit` support ALL 5 fields (`agent/tool` -> `raw_input_hex` + `executed_resource_path` when `arguments.resource_path` present; `mail/send` -> `raw_body_hex`; `agent/brief` -> `raw_brief_hex`; `agent/guardian-message` -> `raw_message_hex`); `commit_edge`, `bearer_session`, `session_lifecycle`, & `multi_step_journal` support `raw_input_hex`, `executed_resource_path`, `raw_body_hex`, `raw_brief_hex` (`agent/guardian-message` is out-of-scope / forbidden on bearer sessions); `sibling_rows_replay` supports `raw_input_hex` & `executed_resource_path` (`agent/tool` sibling rows); `restart_recovery` supports `raw_input_hex`, `executed_resource_path`, & `raw_message_hex`; `single_use_anti_dos` exercises `mail/read` (`actual_message_meta`). 
+  cannot carry: ('commit_edge', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('bearer_session', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('session_lifecycle', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('sibling_rows_replay', 'mail/send', 'raw_body_hex', True)
+  cannot carry: ('sibling_rows_replay', 'agent/brief', 'raw_brief_hex', True)
+  cannot carry: ('sibling_rows_replay', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('multi_step_journal', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('restart_recovery', 'mail/send', 'raw_body_hex', True)
+  cannot carry: ('restart_recovery', 'agent/brief', 'raw_brief_hex', True)
+  cannot carry: ('single_use_anti_dos', 'agent/tool', 'raw_input_hex', True)
+  cannot carry: ('single_use_anti_dos', 'mail/send', 'raw_body_hex', True)
+  cannot carry: ('single_use_anti_dos', 'agent/brief', 'raw_brief_hex', True)
+  cannot carry: ('single_use_anti_dos', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('multi_step_journal', 'agent/guardian-message', 'raw_message_hex', True)
+  cannot carry: ('restart_recovery', 'mail/send', 'raw_body_hex', True)
+  cannot carry: ('restart_recovery', 'agent/brief', 'raw_brief_hex', True)
+  cannot carry: ('single_use_anti_dos', 'agent/tool', 'raw_input_hex', True)
+  cannot carry: ('single_use_anti_dos', 'mail/send', 'raw_body_hex', True)
+  cannot carry: ('single_use_anti_dos', 'agent/brief', 'raw_brief_hex', True)
+  cannot carry: ('single_use_anti_dos', 'agent/guardian-message', 'raw_message_hex', True)
+vectors exercising an inexpressible runner x action pair: []
+RESULT: NOT-CONFIRMED - gap not established

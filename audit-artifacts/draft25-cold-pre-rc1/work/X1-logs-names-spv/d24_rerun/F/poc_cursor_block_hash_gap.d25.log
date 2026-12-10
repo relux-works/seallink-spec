@@ -1,0 +1,4 @@
+PROFILE:68 same-height identical block_hash requirement: False
+NameHistoryCursor properties: ['at_height_snapshot', 'custody_broken', 'entries_seen', 'h_seg', 'height', 'last_block_hash', 'last_tx_index', 'name', 'owner_policy', 'registration', 'registration_height', 'tip_value_validated', 'txid', 'vout', 'writer_verified'] | additionalProperties = False | any *hash* field: True
+reference takes the comparison hash from the current page headers (header_hashes_by_h): False
+RESULT: NOT-CONFIRMED cursor carries the block hash

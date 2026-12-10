@@ -1,0 +1,52 @@
+== Normative text
+  vectors/RUNNERS.md:103: ...- `nonces`: map `{ "<scope>": Hex64 }` (for invocations, `<scope>` is `leaf_grant_id`; for non-invocation scopes, `"auth"` / `"owner-command"`);...
+  vectors/RUNNERS.md:104: ...- `auth_nonces`: map keyed strictly by **bare `Hex64` nonce** -> `AuthNonceSeed` (required `service_id`, `issued_at`, `ex...
+  spec/SPEC-03-identity-and-custody.md:183: ...ch on `service_id`, stored nonce exists and unused with exact `purpose` (`"auth-challenge"` or `"auth-upgrade"`), not in `journal.nonces`, exact stored `issued_at`/`expires_at` with `expires_...
+  spec/SPEC-03-identity-and-custody.md:190: ...named/upgrade) and append the auth `nonce` entry (`scope: "auth"`), returning the verified `(name, registr...
+  spec/SPEC-06-grants-and-delegation.md:84: ...*`INVOKE_REPLAY`**. Nonce deduplication is scoped per **`(leaf_grant_id, nonce)`** so one grant's nonce cannot brick an unrelated grant, while reusing `nonce` within the same `leaf_grant_id` for a diffe...
+  schemas/runner-contract.schema.json JournalSeed.nonces = {"type": "object", "additionalProperties": {"$ref": "common.schema.json#/$defs/Hex64"}}  (no propertyNames: key may be a scope OR a nonce)
+== Reference (tools/seallink_verifier.py)
+  seallink_verifier.py:1144: for k, v in cfg.get("nonces", {}).items():
+  seallink_verifier.py:1145: j.nonces[k] = v
+  seallink_verifier.py:1605: self.nonces[(scope_k, body["nonce"])] = body["invocation_id"]
+  seallink_verifier.py:4952: or ("auth", nonce) in journal.nonces
+  seallink_verifier.py:4953: or nonce in journal.nonces
+  seallink_verifier.py:5404: if ("owner-command", p["nonce"]) in journal.nonces or p["nonce"] in journal.nonces:
+  seallink_verifier.py:17231: or (inv_p["nonce"] in journal.nonces and journal.nonces[inv_p["nonce"]] != inv_id)
+  -> seed keys are stored as bare strings; live entries as (scope, nonce) tuples; auth/owner/invocation/session
+     checks look up the BARE nonce as a key (scope-less, matched in every scope); the seed value is never read
+     except as the invocation_id idempotency comparator. A RUNNERS-literal {"auth": n} key is never matched.
+== Disputed rows: published vs single-field variants
+S1:1212 d25m-d-ac-nonce-in-journal-nonces-refuse: expected REFUSE/AUTH_CHALLENGE_INVALID
+   request nonce a5d79cc4fdfb253c..; journal.nonces = {a5d79cc4fdfb253c..: a34ec237d3ab402e..} (key==request nonce: True; value==nonce: False); auth_nonces[nonce].used = False
+   published {nonce: digest}                                            -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   {"auth": nonce}            [RUNNERS:103 literal = Rust fix]          -> ('ADMIT', None)
+   nonces removed             [text-literal view of published seed]     -> ('ADMIT', None)
+   {<other 64-hex scope>: nonce}  [nonce as value, other scope]         -> ('ADMIT', None)
+   {"owner-command": nonce}   [nonce spent in another scope]            -> ('ADMIT', None)
+   auth_nonces[n].used=true, nonces removed                             -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   initial_entries [nonce{scope:"auth"}], nonces removed                -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   initial_entries [nonce{scope:"invocation"}] (other scope)            -> ('ADMIT', None)
+S1:1216 d25m-d-au-nonce-in-journal-refuse: expected REFUSE/AUTH_CHALLENGE_INVALID
+   request nonce e437d06e8904251e..; journal.nonces = {e437d06e8904251e..: b8a106b6e15180d5..} (key==request nonce: True; value==nonce: False); auth_nonces[nonce].used = False
+   published {nonce: digest}                                            -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   {"auth": nonce}            [RUNNERS:103 literal = Rust fix]          -> ('ADMIT', None)
+   nonces removed             [text-literal view of published seed]     -> ('ADMIT', None)
+   {<other 64-hex scope>: nonce}  [nonce as value, other scope]         -> ('ADMIT', None)
+   {"owner-command": nonce}   [nonce spent in another scope]            -> ('ADMIT', None)
+   auth_nonces[n].used=true, nonces removed                             -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   initial_entries [nonce{scope:"auth"}], nonces removed                -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   initial_entries [nonce{scope:"invocation"}] (other scope)            -> ('ADMIT', None)
+== Same seed contradiction on other nonce consumers (no canonical row seeds these; outcome-changing)
+   owner_command S1:15 published                                        -> ('ADMIT', None)
+     nonces={"owner-command": nonce} [RUNNERS literal]                  -> ('ADMIT', None)
+     nonces={nonce: <hex64>}        [reference reading]                 -> ('REFUSE', 'INVOKE_REPLAY')
+   invocation S3:90 published                                           -> ('ADMIT', None)
+     nonces={leaf_grant_id: nonce} [RUNNERS literal]                    -> ('ADMIT', None)
+     nonces={nonce: <other inv id>} [reference reading]                 -> ('REFUSE', 'INVOKE_REPLAY')
+     nonces={nonce: <this inv id>}  [reference reading, idempotent]     -> ('ADMIT', None)
+== Seeded-`nonces` census (all 3 shards): rows that seed journal.nonces
+   S1:1212 d25m-d-ac-nonce-in-journal-nonces-refuse (auth_challenge, REFUSE/AUTH_CHALLENGE_INVALID)
+   S1:1216 d25m-d-au-nonce-in-journal-refuse (auth_upgrade, REFUSE/AUTH_CHALLENGE_INVALID)
+   S3:617 d19-mc6-so-missing-leaf-grant-before-nonce-refuse (session_lifecycle, ADMIT/None)
+RESULT: CONFIRMED S1:1212/S1:1216 REFUSE only because the reference reads JournalSeed.nonces KEYS as scope-less bare nonces; with the RUNNERS:103 encoding {"auth": nonce} the reference ADMITs both (and owner_command/invocation replays), so the text and the reference disagree on the only 3 rows that seed `nonces`

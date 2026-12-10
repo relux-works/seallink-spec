@@ -1,0 +1,6 @@
+(a) HOLDS: OQ-006 status=`open` Blocks=`chain-tested`; headlines ['CHANGELOG.md:31']
+(b) not reproduced: README.md:76 says '12 forbidden schemes'; registry has 16
+(c) not reproduced: decisions/README.md:7 '23 draft iterations'; decisions/README.md:3 '- **Baseline Specification:** `1.0.0-draft.25`'; README.md:24 says draft.1–draft.24
+(d) HOLDS: R23-6 M-4 (The default for an omitted top-level `chain_scope` in `journal_cas_fence`/`replay_journal_tamper` is unstated, and 12 ro...) cited in draft.24 entry: False; the fix is present in RUNNERS.md omission table: True
+(e) not reproduced: D24-FIX-13 claim present: False; d24 SSRF/locator/transport vector ids in constraints-and-schemas.json: 34, in wire-jcs-and-hashes.json: 0
+RESULT: CONFIRMED 2/5 published-wording drifts hold: a, d

@@ -1,0 +1,466 @@
+[
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_classify_name_update_authorship",
+  "line": 3214,
+  "code": ">->>=",
+  "text": "if idx > 0 and u.get(\"op\") == \"NAME_UPDATE\":"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "resolve_role_policy",
+  "line": 3786,
+  "code": "<=-><",
+  "text": "if uh <= recent_block_height:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_first_role_change_height",
+  "line": 3950,
+  "code": "<=-><",
+  "text": "if int(uh) <= recent_block_height:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4078,
+  "code": ">=->>",
+  "text": "if idx >= 1:"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_binding_history_over_cap",
+  "line": 5957,
+  "code": "<=-><",
+  "text": "if isinstance(u, dict) and u.get(\"confirmed_height\") is not None and int(u[\"confirmed_height\"]) <= cutoff_h"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "_valid_consistency_proof",
+  "line": 12171,
+  "code": "<-><=",
+  "text": "and ex_head_live_seq < int(trusted_epoch_anchor[\"seq\"])"
+ },
+ {
+  "target": "verifier",
+  "op": "boundary",
+  "function": "admit_and_reserve",
+  "line": 17497,
+  "code": ">->>=",
+  "text": "if journal.zero_debit_halt_counts.get(bkey, 0) + 1 > 1:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "append",
+  "line": 1636,
+  "code": "and->or",
+  "text": "(ln[\"quota_kind\"] == \"seallink/count\" and ln[\"unit\"] == \"starts\")"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_owner_authorship_status",
+  "line": 3174,
+  "code": "or->and",
+  "text": "if pinp.get(\"txid\") != prev_upd.get(\"txid\") or pinp.get(\"vout\") != prev_upd.get(\"vout\"):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_classify_name_update_authorship",
+  "line": 3214,
+  "code": "and->or",
+  "text": "if idx > 0 and u.get(\"op\") == \"NAME_UPDATE\":"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_join_warm_tea",
+  "line": 10723,
+  "code": "and->or",
+  "text": "if tail_log_root_h is not None and tail_log_root_h != int(trusted_epoch_anchor[\"log_root_height\"]):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_verify_state_record_inclusion_height",
+  "line": 11013,
+  "code": "or->and",
+  "text": "if not isinstance(sri_pred_dr, str) or not sl.HEX64_RE.fullmatch(sri_pred_dr) or (inc_preverified_dr is not No"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_verify_state_record_inclusion_height",
+  "line": 11013,
+  "code": "and->or",
+  "text": "if not isinstance(sri_pred_dr, str) or not sl.HEX64_RE.fullmatch(sri_pred_dr) or (inc_preverified_dr is not No"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_memoize_stack",
+  "line": 11387,
+  "code": "or->and",
+  "text": "if ex_head is not None and (rem == ex_head[\"max_seq\"] or tid == ex_head[\"checkpoint_txid\"]):"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_memoize_stack",
+  "line": 11445,
+  "code": "and->or",
+  "text": "and rem == anc_stop_seq"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_memoize_stack",
+  "line": 11446,
+  "code": "and->or",
+  "text": "and (not _enforce_prev_sid_on_anc or exp_sid is None or exp_sid == anc_stop_sid)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_memoize_stack",
+  "line": 11447,
+  "code": "and->or",
+  "text": "and (anc_next_spk is None or v1_out.get(\"script_pubkey_hex\") == anc_next_spk)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_log_checkpoint",
+  "line": 11643,
+  "code": "or->and",
+  "text": "if log_id not in valid_pred_lids or (trusted_epoch_anchor is not None and log_id == trusted_epoch_anchor[\"log_"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_auth_cp",
+  "line": 12707,
+  "code": "and->or",
+  "text": "if ex_f is not None and not ex_f.get(\"terminal\") and not ex_f_orphaned:"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_handover_successor_lid_from_tea",
+  "line": 14187,
+  "code": "or->and",
+  "text": "or (rel_p[\"lifecycle\"] != \"log_tracked\" and tr_has_log_pin)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_compile_t2_owner_spk",
+  "line": 14888,
+  "code": "or->and",
+  "text": "or not cur_key_set.issubset(set(req_cur_keys) | opt_cur_keys)"
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "verify_statement",
+  "line": 16288,
+  "code": "and->or",
+  "text": "if (\"alg\" not in active_exp_pol or active_exp_pol.get(\"alg\") == \"bip340\") and skind not in (\"migration-accept\""
+ },
+ {
+  "target": "verifier",
+  "op": "logic",
+  "function": "_is_mig_propagate_err",
+  "line": 20595,
+  "code": "or->and",
+  "text": "if not ok_fs_w or fsp.get(\"statement_kind\") != \"migration-fence\":"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4061,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return ([], \"NAME_HISTORY_UNAVAILABLE\") if trunc_r else ([], None)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4081,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return [], \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4084,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return [], \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4132,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return [], \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4138,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return [], \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4140,
+  "code": "NAME_HISTORY_UNAVAILABLE",
+  "text": "return [], \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_binding_history_over_cap",
+  "line": 5952,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_binding_history_ok_until",
+  "line": 5965,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_binding_history_ok_until",
+  "line": 5967,
+  "code": "return False",
+  "text": "return False"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_authenticate_predecessor_chain",
+  "line": 10555,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_join_warm_tea",
+  "line": 10721,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", anc_cl_err_w)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_join_warm_tea",
+  "line": 10829,
+  "code": "return (False, ...)",
+  "text": "return False, warm_tea_err, {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_log_checkpoint",
+  "line": 11644,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_log_checkpoint",
+  "line": 11649,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_log_checkpoint",
+  "line": 11687,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_log_checkpoint",
+  "line": 11765,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_log_checkpoint",
+  "line": 11866,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_auth_cp",
+  "line": 12744,
+  "code": "CHAIN_FRAME_INVALID",
+  "text": "return None, \"CHAIN_FRAME_INVALID\""
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_verify_log_tracked_item",
+  "line": 13583,
+  "code": "return (False, ...)",
+  "text": "return False, proof_err, {}"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_compile_t2_owner_spk",
+  "line": 14956,
+  "code": "TICKET_PROOF_INVALID",
+  "text": "return VerifierResult(\"REFUSE\", \"TICKET_PROOF_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_cert_entry_matches",
+  "line": 15996,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", mh_err_ce)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_member_entry_proof",
+  "line": 16047,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", mh_err_me)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "_is_mig_propagate_err",
+  "line": 20774,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", jh_cerr)"
+ },
+ {
+  "target": "verifier",
+  "op": "refusal-return",
+  "function": "verify_federation_disclosure",
+  "line": 21382,
+  "code": "REFUSE(dynamic)",
+  "text": "return VerifierResult(\"REFUSE\", rb_err_rf_j)"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4061,
+  "code": "NAME_HISTORY_UNAVAILABLE->WIRE_JSON",
+  "text": "return ([], \"NAME_HISTORY_UNAVAILABLE\") if trunc_r else ([], None)"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4138,
+  "code": "NAME_HISTORY_UNAVAILABLE->WIRE_JSON",
+  "text": "return [], \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_scan_confirmed_0x0b_breaks",
+  "line": 4140,
+  "code": "NAME_HISTORY_UNAVAILABLE->WIRE_JSON",
+  "text": "return [], \"NAME_HISTORY_UNAVAILABLE\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_authenticate_predecessor_chain",
+  "line": 10555,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_log_checkpoint",
+  "line": 11644,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_log_checkpoint",
+  "line": 11649,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_log_checkpoint",
+  "line": 11687,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_log_checkpoint",
+  "line": 11765,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "verify_log_checkpoint",
+  "line": 11866,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")"
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_auth_cp",
+  "line": 12744,
+  "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+  "text": "return None, \"CHAIN_FRAME_INVALID\""
+ },
+ {
+  "target": "verifier",
+  "op": "wrong-code",
+  "function": "_compile_t2_owner_spk",
+  "line": 14956,
+  "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+  "text": "return VerifierResult(\"REFUSE\", \"TICKET_PROOF_INVALID\")"
+ }
+]

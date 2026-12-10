@@ -1,0 +1,12 @@
+2026-12-09T10:10:19Z
+Mutation audit [target=all, mode=all, strict_semantic=True, vectors_only=False] complete in 4998.3s (5 workers): 5680/5680 killed (100.0%) | semantic_fail=5680, exception=0, timeout=0, not_killed=0.
+  * tools/nc_rpc_adapter.py     :  180/ 180 (100.0%) [semantic_fail=180, exception=0, timeout=0, survived=0]
+  * tools/seallink_ref.py       : 1303/1303 (100.0%) [semantic_fail=1303, exception=0, timeout=0, survived=0]
+  * tools/seallink_verifier.py  : 4197/4197 (100.0%) [semantic_fail=4197, exception=0, timeout=0, survived=0]
+  - boundary       :  879/ 879 (100.0%) [semantic_fail=879, exception=0, timeout=0, survived=0]
+  - logic          : 1505/1505 (100.0%) [semantic_fail=1505, exception=0, timeout=0, survived=0]
+  - refusal-return : 2119/2119 (100.0%) [semantic_fail=2119, exception=0, timeout=0, survived=0]
+  - wrong-code     : 1177/1177 (100.0%) [semantic_fail=1177, exception=0, timeout=0, survived=0]
+5140.89 s elapsed, 1314420 KB maxrss
+exit=0
+2026-12-09T11:36:00Z

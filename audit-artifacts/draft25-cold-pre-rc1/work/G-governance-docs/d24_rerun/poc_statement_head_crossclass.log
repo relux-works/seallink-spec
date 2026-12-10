@@ -1,0 +1,12 @@
+SPEC-03:102 (draft.24) cross-class device rule: True; role equal-seq-vs-latest-head rule: True; key without signer_class: True
+SPEC-03:102 (draft.23) per-signer_class key: True
+RUNNERS.md:178 per-(issuer,kind,signer_class,scope) monotonic seq: False; RUNNERS.md:217 'per signer_class': False
+schemas/invocation.schema.json statement-head description per (..., signer_class, ...): False; GUIDE-01:101 same wording: False
+S1 role seq=10 committed, then device seq=5: RUNNERS:178 -> ADMIT | SPEC-03:102 -> REFUSE MANIFEST_ROLLBACK
+S2 role 5(A), device 7(B), role 5(A) re-presented: RUNNERS:178 -> ADMIT | SPEC-03:102 -> REFUSE MANIFEST_ROLLBACK
+vector scan: 3307 security cases; 6 cases with >=2 statement steps; 3 same-scope groups mixing role+device; groups where the two rules diverge: 2
+(b) SPEC-07 6-tuple watermark: True; SPEC-06 6-tuple: True; draft.23 SPEC-07 had the 4-tuple: True
+(b) RUNNERS.md lines still stating the 4-tuple: []
+(b) vector scan: 11 migration cases carry registrations; same 4-tuple with different registrations (would discriminate): 0
+echoes: ADR-022 keeps 'signer-class-partitioned `statement-head`': False; ADR-032 keeps the 4-tuple: False
+RESULT: NOT-CONFIRMED anchors or divergence not reproduced

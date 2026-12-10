@@ -1,0 +1,12 @@
+OK   CHANGED d9-m5 (vec:613 / ndjson:918) :: SPEC-04:217 text present=True; published=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'); block_time<T control=('ADMIT_WARD', None)
+OK   chainwork d16-b09-tier2-mainnet-height0-insufficient-work-refuse :: headers=1 work(all)=2199090366464 work(headers[1:])=0 minimum=1 -> text(new)=REFUSE, text(draft.23 all-headers)=ADMIT; ref=('REFUSE', 'TICKET_PROOF_INVALID')
+OK   chainwork d17-mut-t2-min-chainwork-plus1-refuse :: headers=2 work(all)=4 work(headers[1:])=2 minimum=3 -> text(new)=REFUSE, text(draft.23 all-headers)=ADMIT; ref=('REFUSE', 'TICKET_PROOF_INVALID')
+OK   16-cap row (vec:2848) :: 0x13 frames=17, 0x10 cancels=16, text=True, ref=('ADMIT_AUTONOMOUS', None)
+OK   Tier-2 d24-fix10-b05-tier2-forged-block-header-hex-refuse :: PROFILE:69 text present; ref=('REFUSE', 'TICKET_PROOF_INVALID')
+OK   Tier-2 d24-fix10-f19-tier2-legacy-fu-witness-strip-refuse :: PROFILE:75 text present; ref=('REFUSE', 'TICKET_PROOF_INVALID')
+OK   prior F-01 d21-fix28-orig-auto-conflicting-link-origin-refuse :: SPEC-04:62=True ref=('REFUSE', 'ORIGIN_BINDING_INVALID')
+OK   prior F-01 d21-fix28-orig-auto-non-owner-last-upd-refuse :: SPEC-04:62=True ref=('REFUSE', 'ORIGIN_BINDING_INVALID')
+OK   M-8 vectors :: 6 rows, all assert expect_active_name=id/alice-v1 and reproduce
+OK   either_of_2 a=2-of-2 forbidden (SPEC-02:97) :: CHAIN_SCRIPT_UNSUPPORTED
+OK   trace-02/04 assent windows :: 10 assents, 0 inverted, 0 > 72h
+RESULT: CONFIRMED slice-F verified-clean checks

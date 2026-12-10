@@ -1,0 +1,30 @@
+2026-12-09T10:06:32Z
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+seallink_verifier self_test PASS (31 Wave-2/4/6/7/8/D22/D23/D24/D25 regression & 100% mutation-audit suites)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (517 crypto/logic checks, 3424 live verifier checks, 10/10 verifier mutations killed, 21764 Draft 2020-12 schema checks) | NDJSON: 3845 rows -> /tmp/claude-1001/s/813929563205/scratchpad/full.ndjson (sha256=03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9)
+PASS: 0 errors.
+	Command being timed: "env PYTHONHASHSEED=1 /tmp/claude-1001/s/813929563205/scratchpad/venv3.12/bin/python -P -s tools/speclint.py --strict --require-jsonschema --emit-ndjson /tmp/claude-1001/s/813929563205/scratchpad/full.ndjson"
+	User time (seconds): 117.56
+	System time (seconds): 1.14
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:58.87
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 554380
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 789200
+	Voluntary context switches: 20
+	Involuntary context switches: 6251
+	Swaps: 0
+	File system inputs: 216
+	File system outputs: 6328
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit=0
+2026-12-09T10:08:31Z

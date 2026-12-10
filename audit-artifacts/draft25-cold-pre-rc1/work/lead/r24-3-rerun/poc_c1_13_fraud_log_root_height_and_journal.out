@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_13_fraud_log_root_height_and_journal.py", line 900, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_13_fraud_log_root_height_and_journal.py", line 512, in main
+    assert res_f14.verdict == "REFUSE" and res_f14.refusal_code == "CRED_ISSUER_CLOSED", f"F-14 got {res_f14}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: F-14 got VerifierResult(verdict='ADMIT', refusal_code=None, outcome='executed', cached_receipt_content_addr=None, journal_writes=[], details={'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'illegal_reversion', 'fraud_proven': True, 'log_id': '92fb2f738f5ed1c232a7263bc19083d7529432b4b94ed6ce1f003c286703b1fd'})

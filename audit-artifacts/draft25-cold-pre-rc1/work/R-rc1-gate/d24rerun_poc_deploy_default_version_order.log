@@ -1,0 +1,13 @@
+deploy-site.yml:69-75 (verbatim):
+if [[ -n "${INPUT_VERSION}" ]]; then
+TAG="${INPUT_VERSION}"
+elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+TAG="${GITHUB_REF_NAME}"
+else
+TAG=$(git tag --list 'v*' | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-latest-tag)
+fi
+
+tags=['v1.0.0-draft.25', 'v1.0.0-rc9', 'v1.0.0-rc.10']: deploy-site default TAG='v1.0.0-rc.10'; numeric ranking (gate --select-rc-tag)='v1.0.0-rc.10'
+tags=['v1.0.0-draft.25', 'v1.0.0-rc1', 'v1.0.0-rc.2']: deploy-site default TAG='v1.0.0-rc.2'; numeric ranking (gate --select-rc-tag)='v1.0.0-rc.2'
+tags=['v1.0.0-rc2', 'v1.0.0-rc10']: deploy-site default TAG='v1.0.0-rc10'; numeric ranking (gate --select-rc-tag)='v1.0.0-rc10'
+RESULT: NOT-CONFIRMED -- default version resolution matches numeric RC ranking

@@ -1,0 +1,19 @@
+S2:528 d19-dec1a-log-seq-4096-admit [ADMIT] initial_entries[0]: persisted log_root_height=749985, max_seq=4095, head confirmed_height=749994, head tx on active chain (non-orphaned); confirmed 0x14 spend of genesis seal e2d7cd0814:0 (root seq==1) at [749200]
+      reference verdict with log_root_height = declared/physical/1: [('ADMIT', None), ('ADMIT', None), ('ADMIT', None)]
+S2:624 d19-mc5-pred-hop-seq4096-admit [ADMIT] initial_entries[0]: persisted log_root_height=749985, max_seq=4095, head confirmed_height=749989, head tx on active chain (non-orphaned); confirmed 0x14 spend of genesis seal a5561350c9:0 (root seq==1) at [749200]
+      reference verdict with log_root_height = declared/physical/1: [('ADMIT', None), ('ADMIT', None), ('ADMIT', None)]
+S2:665 d19-mc5-fraud-m4b-seq4096-to-4097-admit [ADMIT] initial_entries[0]: persisted log_root_height=749985, max_seq=4094, head confirmed_height=749988, head tx on active chain (non-orphaned); confirmed 0x14 spend of genesis seal a5561350c9:0 (root seq==1) at [749200]
+      reference verdict with log_root_height = declared/physical/1: [('ADMIT', None), ('ADMIT', None), ('ADMIT', None)]
+S2:542 d19-fix02-honest-same-seq-rbf-preserves-peaks-admit [ADMIT] initial_entries[0]: persisted log_root_height=749985, max_seq=3, head confirmed_height=749994, head tx ORPHANED/replaced; confirmed 0x14 spend of genesis seal e2d7cd0814:0 (root seq==1) at [749200]
+      reference verdict with log_root_height = declared/physical/1: [('ADMIT', None), ('ADMIT', None), ('ADMIT', None)]
+S2:395 d16-h02-honest-rbf-same-checkpoint-state-id-admit [ADMIT] initial_entries[0]: persisted log_root_height=749200, max_seq=2, head confirmed_height=749990, head tx ORPHANED/replaced; confirmed 0x14 spend of genesis seal 73579f6f43:0 (root seq==1) at [749201]
+      reference verdict with log_root_height = declared/physical/1: [('ADMIT', None), ('ADMIT', None), ('ADMIT', None)]
+S2:477 d17-mut-log-reorg-same-state-id-admit [ADMIT] log_heads[db1c7836..]: persisted log_root_height=749200, max_seq=1, head confirmed_height=749990, head tx ORPHANED/replaced; confirmed 0x14 spend of genesis seal 4c46e0c99a:0 (root seq==1) at [749200]; root seq-1 head with confirmed_height != log_root_height
+      reference verdict with log_root_height = declared/physical/1: [('ADMIT', None), ('ADMIT', None), ('ADMIT', None)]
+  d19-dec1a-log-seq-4096-admit                            ('ADMIT', None): persisted head log_root_height before=749985 after=749985 (head seq 4096)
+  d19-mc5-pred-hop-seq4096-admit                          ('ADMIT', None): persisted head log_root_height before=None after=749985 (head seq 1)
+  d19-fix02-honest-same-seq-rbf-preserves-peaks-admit     ('ADMIT', None): persisted head log_root_height before=749985 after=749200 (head seq 3)
+  d16-h02-honest-rbf-same-checkpoint-state-id-admit       ('ADMIT', None): persisted head log_root_height before=749200 after=749201 (head seq 2)
+  d17-mut-log-reorg-same-state-id-admit                   ('ADMIT', None): persisted head log_root_height before=749200 after=None (head seq None)
+anchors: SPEC-05:105 (definition), :189 (cross-check 'whenever prev_head is non-orphaned'), :198 (RBF preserves lrh)
+RESULT: CONFIRMED 6 positive log-head declarations contradict the confirmed root seq-1 tx in their own ChainView (3 on a non-orphaned head, where SPEC-05:189 mandates the cross-check); the reference ADMITs with any value

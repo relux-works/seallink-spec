@@ -1,0 +1,5 @@
+(1) SPEC-04:265 uses `_party_matches_actor` (new in d24): False | SPEC-03:181 uses `_rp_id_matches_service`: False
+(2) PROFILE-mail-v1 cites "Step 11e": False | SPEC-06 defines 11e: False
+    X2 d25: RUNNERS JournalSeed bullet carries 4 classification lists
+(3) RUNNERS journal classification names 43 entrypoints; unclassified security runners: [] | their rows without journal: 0 of 0
+RESULT: NOT-CONFIRMED - not all items hold

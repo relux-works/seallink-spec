@@ -1,0 +1,12 @@
+spec/SPEC-01-wire-and-crypto.md:237: …...` is **FORBIDDEN**, matching `registry/locator-schemes.json`) whose decoded binary payload parses cleanly as minimal unsigned-LEB128 varints `version == 1`, `multicodec`, `multihash_code`, and `multihash_length >= 1` followed by **exact `multihash_length` digest bytes** with zero trailing bytes (`D25-FIX-13` / `L11`), forbids userinfo (`@`), `?`, `#`, and `\`, and any optional `/<path>` MUST have…
+registry/locator-schemes.json:65: …"description": "IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>]; multibase 'b' canonical unpadded base32lower, 'z' base58btc, or 'f' lowercase base16 decoding to minimal uvarint version==1, multicodec, multihash_code, multihash_length>=1, and exact digest length; forbids CIDv0 'Qm...', empty CID, or authority userinfo)."…
+  control raw+sha2-256 (36 B)              f015512202d711642b726b…  len= 73 text-valid=True  reference=True 
+  control raw+sha2-256 (36 B)              bafkreibnoelefnzgwbcac…  len= 59 text-valid=True  reference=True 
+  git-raw+sha1 (24 B)                      f01781114b6fc4c620b67d…  len= 49 text-valid=True  reference=False   <-- DIVERGES
+  git-raw+sha1 (24 B)                      baf4bcffw7rggec3h3fpzk…  len= 40 text-valid=True  reference=False   <-- DIVERGES
+  raw+identity 4 B (8 B)                   f0155000461626364…       len= 17 text-valid=True  reference=False   <-- DIVERGES
+  raw+identity 4 B (8 B)                   bafkqabdbmjrwi…          len= 14 text-valid=True  reference=False   <-- DIVERGES
+  dag-pb+sha2-256 truncated 16 B (20 B)    f01701210a1fce4363854f…  len= 41 text-valid=True  reference=False   <-- DIVERGES
+  dag-pb+sha2-256 truncated 16 B (20 B)    bafybeefb7tsdmocu76eiz…  len= 33 text-valid=True  reference=False   <-- DIVERGES
+  reference regex: ^(?:b[a-z2-7]{50,}|z[1-9A-HJ-NP-Za-km-z]{46,}|f[0-9a-f]{64,})$
+RESULT: CONFIRMED 6 text-valid CIDv1 locator encodings are refused by the reference's unstated minimum-length regex

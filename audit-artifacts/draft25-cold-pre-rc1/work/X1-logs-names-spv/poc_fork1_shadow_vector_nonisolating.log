@@ -1,0 +1,5 @@
+[tagged] S2:1001 d25-fix04-fork1-pre-tea-shadow-0x14-forgery-refuse -> ('REFUSE', 'CHAIN_FRAME_INVALID'); innermost REFUSE sites: [('CHAIN_FRAME_INVALID', 11701, 'verify_log_checkpoint'), ('CHAIN_FRAME_INVALID', 9829, 'verify_credential')]
+[tagged] S2:1067 d25m-f-pretea-wrong-pred-dr-refuse -> ('REFUSE', 'CHAIN_FRAME_INVALID'); innermost REFUSE sites: [('CHAIN_FRAME_INVALID', 11701, 'verify_log_checkpoint'), ('CHAIN_FRAME_INVALID', 9829, 'verify_credential')]
+[MUTANT] S2:1001 d25-fix04-fork1-pre-tea-shadow-0x14-forgery-refuse -> ('REFUSE', 'CHAIN_FRAME_INVALID'); innermost REFUSE sites: [('CHAIN_FRAME_INVALID', 11701, 'verify_log_checkpoint'), ('CHAIN_FRAME_INVALID', 9829, 'verify_credential')]
+[MUTANT] S2:1067 d25m-f-pretea-wrong-pred-dr-refuse -> ('ADMIT', None); innermost REFUSE sites: []
+RESULT: CONFIRMED S2:1001 refuses even with log_id recomputation removed (non-isolating); only S2:1067 pins the FORK #1 fix

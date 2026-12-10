@@ -1,0 +1,7 @@
+C1: exit=1 :: ERROR: Go and Rust clean-room attestations MUST be signed by distinct cryptographic SSH public keys (D24-FIX-18 / BLK-4)
+C2: exit=1 :: ERROR: Go and Rust clean-room attestations MUST be signed by distinct cryptographic SSH public keys (D24-FIX-18 / BLK-4)
+A1: exit=1 :: ERROR: Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)
+A2: exit=1 :: ERROR: Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)
+A3: exit=1 :: ERROR: Forbidden or unsupported SSH key type in conformance/implementer-signers at line 1: 'ssh-rsa'
+evidence: {"ed25519_K": "e31285ace59f9adf240451fbef2b9d13ff774860c5df8ab94cadbcfadb7072fb", "ed25519_K+T2": "0aed7a531a606520dbfbae0410d462ec0088b79f3a207546b3524305248f8d04", "canon_go_vs_rust_A1": ["('ed25519', b'\\xe3\\x12\\x85\\xac\\xe5\\x9f\\x", "REJECTED: Ed25519 public key is not in the prime-order subgroup (torsion/mixed-order alias rejected)"], "rsa_e": 65537, "rsa_alias_e_bits": 3069, "rsa_signature_tail_identical": true}
+RESULT: NOT-CONFIRMED -- controls_ok=True passing_attacks=[]

@@ -1,0 +1,8 @@
+RUNNERS.md:291 (draft.24) REFUSE code source: literal "WIRE_SIGNATURE" ; draft.23: `"WIRE_SIGNATURE"`
+fido2_wire_checks: 49 items, 37 expected_valid=false, 0 carry expected_refusal
+other <expected_refusal> sections carry the member: {'namecoin_prefix_scripts.negative': True, 'opreturn_negative': True, 'script_policies_negative': True, 'negative_guardian_consistency_fixtures': True}
+SPEC-01:72 'WIRE_SIGNATURE on any failure'; SPEC-01:92 'verifier initialization MUST fail closed' (no code); RUNNERS.md:214 init_verifier: 'ANY constructor configuration validation failure maps uniformly to REFUSE / ORIGIN_UNVERIFIED in this harness runner'
+rows whose failure is a verifier-initialization failure: [('native-allowlist-web-scheme-rejected-refuse', "allowed_origins entry 'http://evil.example' is not an allowlisted native prefix"), ('native-origin-c1-control-refuse', "allowed_origins entry 'android:apk-key-hash:abc\\x85def' contains control/whitespace/surrog"), ('native-origin-unknown-prefix-refuse', "allowed_origins entry 'myapp:custom-origin' is not an allowlisted native prefix")]
+canonical codes of the init rows (diagnostic): [None, None, None]
+X2 d25: RUNNERS states the init-failure rows refuse WIRE_SIGNATURE in this suite vs ORIGIN_UNVERIFIED in init_verifier: True
+RESULT: NOT-CONFIRMED (literal "WIRE_SIGNATURE" `"WIRE_SIGNATURE"` 37 0 3)

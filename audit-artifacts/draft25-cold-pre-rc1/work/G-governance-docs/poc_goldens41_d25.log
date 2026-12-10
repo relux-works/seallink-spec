@@ -1,0 +1,32 @@
+located: schema snippet CONFORMANCE.md:93, md header :94, manifest :95, RUNNERS example :97
+spans:
+  ['tag = "v0.0.0-example.1"', '{"$id":"https://seallink.org/releases/v0.0.0-example.1/schemas/common.schema.json"}\\n', '{"$id":"https://seallink.org/releases/<RELEASE_TAG>/schemas/common.schema.json"}\\n', 'sha256 = 667bcef1c970fd639de40546bf12eea68470b17cf239604f4b6661f4b717d8a0']
+  ['tag = "v0.0.0-example.1"', '- **Version:** `0.0.0-example.1`\\n', '- **Version:** `<RELEASE_VERSION>`\\n', 'sha256 = 0895f8d5024b2c9dcca5497dd78d9e18721a7efd25c3a0ee32d4a6a7311aee3f']
+  ['a.md:0895f8d5024b2c9dcca5497dd78d9e18721a7efd25c3a0ee32d4a6a7311aee3f\\nb.json:667bcef1c970fd639de40546bf12eea68470b17cf239604f4b6661f4b717d8a0\\n', '34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a']
+  ['tag = "v0.0.0-example.1"', '# SealLink Conformance Vector Runner Contract (`v0.0.0-example.1`)\\n- **Version:** `0.0.0-example.1`\\n', '# SealLink Conformance Vector Runner Contract (`<RELEASE_TAG>`)\\n- **Version:** `<RELEASE_VERSION>`\\n', 'sha256 = d9c2c21401c54067b494fbe5ad3c3626c35b190b6d318b64af3331d345e06af2']
+[PASS] schema rule applied to stated input == stated normalized output
+[PASS] md rule applied to stated input == stated normalized output
+[PASS] RUNNERS rules applied to stated input == stated normalized output
+[PASS] R0 b.json digest == 667bcef1… :: 667bcef1c970fd639de40546bf12eea68470b17cf239604f4b6661f4b717d8a0
+[PASS] R0 a.md digest == 0895f8d5… :: 0895f8d5024b2c9dcca5497dd78d9e18721a7efd25c3a0ee32d4a6a7311aee3f
+[PASS] R0 manifest bytes == stated manifest text (\n -> LF)
+[PASS] R0 tree digest == 34687cd6… :: 34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a
+[PASS] R0 RUNNERS example == d9c2c214… :: d9c2c21401c54067b494fbe5ad3c3626c35b190b6d318b64af3331d345e06af2
+   alt 'literal backslash-n': tree==34687cd6 False, RUNNERS==d9c2c214 False
+   alt 'no trailing LF': tree==34687cd6 False, RUNNERS==d9c2c214 False
+   alt 'CRLF': tree==34687cd6 False, RUNNERS==d9c2c214 False
+   alt 'keep CommonMark padding space': tree==34687cd6 False, RUNNERS==d9c2c214 False
+   alt 'RUNNERS tag without backticks': RUNNERS==d9c2c214 False
+   alt 'RUNNERS heading only (Version line untouched)': RUNNERS==d9c2c214 False
+   alt 'RUNNERS <RELEASE_TAG> -> <RELEASE_VERSION>': RUNNERS==d9c2c214 False
+   alt 'manifest without final LF': tree==34687cd6 False
+   alt 'uppercase hex': tree==34687cd6 False
+   alt '': ' separator': tree==34687cd6 False
+   alt 'reverse order': tree==34687cd6 False
+[PASS] no alternative reading reproduces either digest :: []
+[PASS] clean-room §4.1 at draft.24 == slice-G d24 value 0f0a2648…f167df (algorithm unchanged) :: 0f0a264802b61644853257fdb64af826cea7eaee9d8c1fd43c82f879d6f167df
+   clean-room normative_content_sha256 at HEAD (v1.0.0-draft.25): bad465b92752a7a39d982e747e56816a0d6061346f13be23869372456af23094
+   clean-room normative_tree_sha256 at HEAD: a7f6e3658912cc9986f8bac73fc3e75563cbc76b057d2e4eabf2908e0764c155; vectors_tree_sha256 (11 suites): 9a24a29550f56699044978f04ca9876d7a09e71cee6e438f55f536d4e549965d
+   (Go clean-room peer REPORT: normative_tree a7f6e365…, normative_content bad465b9…, vectors_tree 9a24a295…; Rust peer: normative_content bad465b9…)
+[PASS] white-box: tools/verify_rc1_gate.compute_normative_content_sha256 == clean-room value :: bad465b92752a7a39d982e747e56816a0d6061346f13be23869372456af23094
+RESULT: NOT-CONFIRMED both §4.1 worked examples (34687cd6…, d9c2c214…) reproduce from the text only under the intended reading (0/15 alternatives match); §4.1 algorithm unchanged since draft.24

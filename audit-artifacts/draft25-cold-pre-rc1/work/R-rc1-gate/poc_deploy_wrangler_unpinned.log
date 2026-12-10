@@ -1,0 +1,22 @@
+deploy-site.yml:259-265:
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=seallink-org --branch=main
+
+wranglerVersion input present: False
+CI log evidence:
+  Download action repository 'cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0' (SHA:953926a2e2182532811c01a25e53647d93bf07c0)
+  ##[group]Run cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0
+  npm error npx canceled due to missing packages and no YES option: ["wrangler@4.172.1"]
+  [command]/usr/local/bin/npm i wrangler@4
+  npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+  npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+  npm warn install-scripts   workerd@1.20261207.1 (postinstall: node install.js)
+  npm warn install-scripts
+  npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+   ⛅️ wrangler 4.172.1
+  ✨ Deployment complete! Take a peek over at https://4fdc7c16.seallink-org.pages.dev
+RESULT: CONFIRMED -- the secrets-bearing deploy job installs a floating `wrangler@4` (resolved 4.172.1 on 2026-12-09) and deploys with it; only the action wrapper is SHA-pinned

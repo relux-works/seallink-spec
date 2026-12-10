@@ -1,0 +1,42 @@
+# built compat dir /tmp/x2compat-pqfbcbt5
+E	poc_continuity_witness_ahead_code	exit=1	4s	RESULT: NOT-CONFIRMED not reproduced
+E	poc_f24_contract_hardening_unpinned	exit=1	23s	RESULT: NOT-CONFIRMED see output
+E	poc_f24_residual_v2_live_rotated_termination	exit=0	8s	RESULT: CONFIRMED V2 live-rotated link.grant termination (NEW-S4-03) neutralized -> 0/79 verdict/termination cases change, red-team probe flips ADMIT->REFUSE: still unpinned (liveness rule)
+E	poc_f27_named_recipient_gate_unpinned	exit=0	138s	RESULT: CONFIRMED with the F-27 gate neutralized the forged-grant request persists a SEAL_SPENT closure (CAS advance) before grant authentication, yet every published vector (incl. the only spent-auth-seal invocation row) still passes: no vector pins the Step 5.5 zero-pre-auth-write rule claimed by 
+E	poc_halt_zero_debit_flood	exit=1	5s	RESULT: NOT-CONFIRMED halt flood not reproduced
+E	poc_migration_watermark_key_arity	exit=1	7s	RESULT: NOT-CONFIRMED arity split not reproduced
+E	poc_session_quota_multicap_bypass	exit=1	7s	RESULT: NOT-CONFIRMED bypass not reproduced
+E	poc_spec06_quota_binding_stale	exit=1	9s	RESULT: NOT-CONFIRMED the stale binding / conflict was not reproduced
+E	poc_zero_ceiling_halt_refused	exit=1	2s	RESULT: NOT-CONFIRMED not reproduced
+E	prior_d23_E/poc_session_close_clock_unvectored	exit=1	4s	RESULT: NOT-CONFIRMED all close/extend clock branches have vectors
+H	poc_fido2_bare_host_namestr_fallback	exit=1	1s	RESULT: NOT-CONFIRMED -- no divergence between text-literal derivation and reference
+H	poc_fido2_nonauth_implicit_hosts	exit=1	4s	RESULT: NOT-CONFIRMED -- reference and text-literal agree
+H	poc_fido2_rp_text_editorial	exit=1	5s	RESULT: NOT-CONFIRMED -- (a)=False (b)=False
+H	poc_ipfs_cidv1_regex_only	exit=1	0s	RESULT: NOT-CONFIRMED -- invalid CIDs are refused or text does not require CIDv1 validity
+H	poc_localhost_positive_coverage	exit=1	6s	RESULT: NOT-CONFIRMED -- a positive localhost vector exists
+H	poc_nostr_names_other_curve_unstated	exit=1	4s	RESULT: NOT-CONFIRMED -- row outcome is derivable from the corpus or the reference does not depend on the rule
+H	poc_spec03_auth_precedence	exit=1	5s	RESULT: NOT-CONFIRMED -- reference follows the stated order
+H	poc_spec03_auth_precedence_d25order	exit=1	6s	RESULT: NOT-CONFIRMED -- reference follows the stated order
+H	poc_spec07_unicode_lowercase	exit=1	0s	RESULT: NOT-CONFIRMED -- no divergence
+H	poc_transport_endpoint_unstated_rules	exit=1	1s	RESULT: NOT-CONFIRMED -- reference matches text-literal outcomes
+A	poc_assent_selfcontract_disjointness_scope	exit=1	2s	RESULT: NOT-CONFIRMED - not established
+A	poc_d24_fix12_vectors_nondiscriminating	exit=1	2s	RESULT: NOT-CONFIRMED - at least one sub-claim does not hold: a,b,c
+A	poc_editorial_residue_d24	exit=1	2s	RESULT: NOT-CONFIRMED - not all items hold
+A	poc_f31_session_quota_debit_contradiction	exit=1	1s	RESULT: NOT-CONFIRMED - no contradiction derived
+A	poc_issuer_role_m7_precedence	exit=1	1s	RESULT: NOT-CONFIRMED - precedence ambiguity not established
+A	poc_l1_ancestor_log_ids_prose_vs_schema	exit=1	2s	RESULT: NOT-CONFIRMED - prose and schemas agree
+A	poc_l1_d24_log_vectors_nondiscriminating	exit=0	3s	RESULT: CONFIRMED - rows 3140, 3143, 3144, 3145, 3147 and 3130 return their canonical outcome without the rule each is named after
+A	poc_l1_mode4_eol_p2a_vs_profile_w	exit=1	1s	RESULT: NOT-CONFIRMED - single defect or explicit order row exists
+A	poc_l1_warm_pred_head_persistence_unstated	exit=1	2s	RESULT: NOT-CONFIRMED - a persistence rule for predecessor heads exists or the warm steps are self-contained
+A	poc_l2_d24_vectors_not_discriminating	exit=0	2s	RESULT: CONFIRMED - (a) m8-b, (b) 3155, (c) 3147 and (d) 3172 each pass/refuse without exercising the rule they cite (non-minimal 0x0c target push, stop-at-h_seg, multi-break h_seg, Gatekeeper custody_broken)
+A	poc_l2_impl_identifiers_in_text	exit=1	1s	RESULT: NOT-CONFIRMED - identifier census differs from the claim
+A	poc_l2_mofn_hpolicy_undefined	exit=1	2s	RESULT: NOT-CONFIRMED - readings {"R1": true, "R2": false, "R3": false}
+A	poc_l2_nostr_other_offcurve_unstated	exit=1	2s	RESULT: NOT-CONFIRMED - checks: fixture=True schema=True text=False diff/claim=True
+A	poc_runners81_host_payload_abi_gaps	exit=1	2s	RESULT: NOT-CONFIRMED - gap not established
+A	poc_runners84_vs_266_step_executor_cfg_null	exit=1	1s	RESULT: NOT-CONFIRMED - contradiction not established
+W	poc_fido2_wire_refusal_code_source	exit=1	0s	RESULT: NOT-CONFIRMED (literal "WIRE_SIGNATURE" `"WIRE_SIGNATURE"` 37 0 3)
+W	poc_new_closed_field_coverage	exit=1	3s	RESULT: NOT-CONFIRMED a pinning vector exists: a=[('d25-fix12-b03-t2-same-height-last-block-hash-mismatch-refuse', 'REFUSE', 'TICKET_PROOF_INVALID', 1, 1), ('d25-w05a-t2-same-height-tx-index-not-ascending-refuse', 'REFUSE', 'TICKET_PROOF_INVALID', 1, 1)] b=[('d25-w05b-gatekeeper-dot-segment-release-
+W	poc_opreturn_criticality_scope_value	exit=1	0s	RESULT: NOT-CONFIRMED values agree or row count differs (forward_only vs ['forward_only'], 0 bad)
+W	poc_predicate_invalid_operand_match	exit=1	0s	RESULT: NOT-CONFIRMED (registry=False spec=False schema_ok=False stated=True)
+W	poc_runner_contract_parity_d24	exit=1	2s	RESULT: NOT-CONFIRMED
+W	poc_sigset_module_gating	exit=1	0s	RESULT: NOT-CONFIRMED (3 tagged, 3 flips)

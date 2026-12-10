@@ -1,0 +1,7 @@
+baseline label-only promotion: exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go-cleanroom@seallink.invalid, 
+CONTROL final adds decisions/vendored.md: exit=1 :: ERROR: Promotion whole-tree file set mismatch (v1.0.0-rc1 -> v1.0.0): added=['decisions/vendored.md'], removed=[] (D25-FIX-02 / H09)
+P1 final adds gitlink decisions/vendored (160000 -> 1111...): exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)
+   git diff --raw rc1..v1.0.0 -- decisions: :000000 160000 0000000 1111111 A	decisions/vendored
+P2 rc1 gate with gitlink vendored->aaaa: exit=0; final re-points vendored -> bbbb: exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3845, ndjson=03dd2f10a5aea95b..., normative_content=bad465b92752a7a3..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)
+   git diff --raw rc1..v1.0.0 -- vendored: :160000 160000 aaaaaaa bbbbbbb M	vendored
+RESULT: CONFIRMED -- gitlink additions/retargets between rc1 and v1.0.0 pass the 'whole-tree' --promoted-from allowlist (walk of the working tree sees only an empty directory); the equivalent regular-file change fails closed

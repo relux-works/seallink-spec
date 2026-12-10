@@ -1,0 +1,72 @@
+### prims_golden_check.py
+golden checks ok=35 bad=0
+exit=0
+### checker_selftest.py
+RESULT: NOT-CONFIRMED checker detects all 16 injected defects (one per invariant I1-I15) and the baseline is clean
+exit=1
+### check_chainview_physics.py
+details -> /home/agent/seallink-spec-d25-cold-1fd89b/audit-artifacts/draft25-cold-pre-rc1/work/D-chainview-physics/check_chainview_physics_results.json.gz
+exit=0
+### size_and_counts_check.py
+RESULT: VERIFIED every suite <= 45 MiB and shard case counts match CHANGELOG (3307)
+exit=0
+### inventory_log_root_height.py
+inconsistent cases: 29 (positive/UNCERTAIN: 6, negative: 23)
+exit=0
+### isolation_probes.py
+negatives probed through the reference: 119
+exit=0
+### probe_d03_boundary_pair.py
+RESULT: NOT-CONFIRMED D-03 fixed: one-block move of the 0x0b flips both rows (h_intro boundary isolated; '<=' would convict the same-block row)
+exit=1
+### probe_d04_lrh_scoping_mutant.py
+RESULT: NOT-CONFIRMED TEA-path discriminating=True, warm-path discriminating=True, 7 flipping vectors
+exit=1
+### probe_either_of_2_mutants.py
+RESULT: INFO both 'witw-either-of-2-*' vectors spend the single-key either_of_2 form (1-of-2 CHECKMULTISIG, SPEC-02:111); BranchKeySpec-branch mutants surviving: ['E1 short-stack check removed', 'E2 non-CastToBool selector accepted as TRUE'
+exit=0
+### poc_lrh_positive_fixtures_contradict_root_seq1.py
+RESULT: CONFIRMED 6 positive log-head declarations contradict the confirmed root seq-1 tx in their own ChainView (3 on a non-orphaned head, where SPEC-05:189 mandates the cross-check); the reference ADMITs with any value
+exit=0
+### poc_d25m_f_pred_cold_tea_lrh_nonisolating.py
+RESULT: CONFIRMED refusal is independent of TEA.log_root_height (4/4 values refuse) and disappears when the trailing post-TEA hop is removed (ADMIT with the mismatching 749001 too): the vector tests stop-at-TEA, not the named lrh cross-chec
+exit=0
+### poc_iss_anchor_w_vector_nondiscriminating.py
+RESULT: CONFIRMED d25m-i-iss-anchor-bad-witness-w-refuse refuses CHAIN_TX_CONSTRUCTION even with Witness Profile W disabled (anchor does not spend (seal_txid, seal_vout+1)); a one-change isolated twin discriminates W
+exit=0
+### poc_exempt_flags_without_listed_invariant.py
+RESULT: CONFIRMED 19 of 47 exempt fixtures violate none of the RUNNERS.md:138 invariants (18 new in draft.25; 7 violate no checked property at all)
+exit=0
+### poc_positive_unbound_witness_d25.py
+RESULT: CONFIRMED 1 positive snapshot(s) materialize a confirmed tx whose P2WPKH witness is not bound to its prevout: ['d25m-h-fraud-warm-exhead-cp23-admit']
+exit=0
+### poc_shard_size_ceiling_ungated.py
+RESULT: CONFIRMED no tool or workflow enforces the 45 MiB per-shard ceiling (1 candidate lines, none a shard-size gate)
+exit=0
+### d24_reruns/poc_d01_slnk_value_sat_missing_nonisolating.py
+RESULT: NOT-CONFIRMED 3 non-exempt d17-logic-log-cp-* negatives omit value_sat on both the tested and the prerequisite 0x14 output (RUNNERS.md:129 MUST); a strict outer-envelope runner (SPEC-02 §5.2 'strictly value_sat == 0', checked FIRST)
+exit=1
+### d24_reruns/poc_d02_tier2_forged_header_vector_nondiscriminating.py
+RESULT: NOT-CONFIRMED d24-fix10-b05 is refused even by the F-05-vulnerable predicate (its forged header does not commit to the presented proof), while an F-05-shaped forgery is admitted by that predicate; 0 of 158 tier2 negatives discrimina
+exit=1
+### d24_reruns/poc_d03_fix06_same_block_0x0b_no_vector.py
+RESULT: NOT-CONFIRMED draft.24 flipped the 0x0b back-date guard to strict '<' (same-block never convicts) but 0 of 104 log_fraud vectors place a 0x0b at h_intro / a candidate height, so the draft.23 '<=' rule passes every vector unchanged
+exit=1
+### d24_reruns/poc_d04_fix07_log_root_scoping_vacuous.py
+RESULT: NOT-CONFIRMED all 4 D24-FIX-07 scoping vectors give the same outcome with or without log_root_height scoping (only draft.23 cold d23-fix07b discriminates; TEA/warm propagation untested), and F-11's 'earliest h_seg' rule exists only 
+exit=1
+### d24_reruns/poc_d05_absent_from_utxo_simple_seal_no_vector.py
+RESULT: NOT-CONFIRMED absent_from_utxo=true appears in only 6 fixtures (status/roster/recovery seals, log head vout 1); 0 vectors exercise the simple-seal -> SEAL_SPENT (closing) mapping or the active-slot -> halted mapping, so a verifier i
+exit=1
+### d24_reruns/poc_d06_shadow_branch_vout2_unbound_witness.py
+RESULT: NOT-CONFIRMED the tested vout-2 shadow spend in d13-blk2 fails Witness Profile W (unbound pubkey) while the isolated sibling's vout-2 spend is W-valid; with W-before-spine ordering (RUNNERS.md:180) a conforming verifier returns CHAI
+exit=1
+### d24_reruns/poc_d07_positive_lineage_slnk_not_materialized.py
+RESULT: NOT-CONFIRMED 0 positive fixture(s) carry lineage SLNK frames absent from the materialized tx outputs: []
+exit=1
+### d24_reruns/poc_d08_positive_unbound_witnesses.py
+RESULT: NOT-CONFIRMED 1 positive fixtures hold confirmed inputs whose witness cannot spend the prevout (incl. the 0x12 W-anchor of d7-6a): ['d25m-h-fraud-warm-exhead-cp23-admit']
+exit=1
+### d24_reruns/poc_d09_exemption_flag_without_invariant_violation.py
+RESULT: NOT-CONFIRMED 19 of 47 exempt fixtures violate none of the 9 listed invariants; d23-fix07f-f08 (missing optional block_time, defined by SPEC-04 §3.4) violates no invariant at all yet carries allow_malformed_chain
+exit=1

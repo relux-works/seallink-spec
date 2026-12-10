@@ -1,0 +1,37 @@
+bytes 654135 sha256 03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9
+rows 3845 non-canonical-lines 0
+  constraints-and-schemas.json                            131
+  ledger-scripts-and-opreturn.json                        101
+  refusal-coverage-matrix.json                            90
+  security-conformance-01-wire-identity-origin.json       1272
+  security-conformance-02-logs-contracts-spv.json         1158
+  security-conformance-03-grants-sessions-modules.json    877
+  trace-01-mail-offline-revoke.json                       4
+  trace-02-guardian-succession-assent.json                8
+  trace-03-delegation-pool-single-use.json                9
+  trace-04-agent-guardian-intake.json                     4
+  wire-jcs-and-hashes.json                                191
+duplicate (suite,id): 0
+ok:false rows: 0
+security+matrix rows matched to vector expectations: 3397; contradictory ok:true: 0; unmatched ids: 0
+security cases in vectors: 3307 matrix: 90
+
+peer /tmp/claude-1001/s/813929563205/scratchpad/peers/go.ndjson: rows 3845 sha256 f3386199a9590b1815c0e52efa647284684e964acddc31d87fa8cc61724d8539
+  same (suite,id) order: True
+  DIFF security-conformance-01-wire-identity-origin.json d25m-g-wire-untyped-clause-exact3-admit peer: REFUSE WIRE_TYPE ok= False | canonical: ADMIT 
+  DIFF security-conformance-03-grants-sessions-modules.json bnd-delegation-exact-ordinal-upper-and-window-bounds-admit peer: REFUSE GRANT_CHILD_WIDER ok= False | canonical: ADMIT 
+  DIFF security-conformance-03-grants-sessions-modules.json d25m-l-bearer-extra-count-other-max0-admit peer: REFUSE SESSION_INVALID ok= False | canonical: ADMIT 
+  differing rows: 3
+
+peer /tmp/claude-1001/s/813929563205/scratchpad/peers/rust.ndjson: rows 3845 sha256 f3e261b6ea7d538a844211bef8c90c266b4f929b85687a39c8b84fb81f7b5ca0
+  same (suite,id) order: True
+  DIFF security-conformance-01-wire-identity-origin.json d20-fix22-own-host-session-terminate-admit peer: REFUSE JOURNAL_LOST ok= False | canonical: ADMIT 
+  DIFF security-conformance-01-wire-identity-origin.json d25m-d-ac-nonce-in-journal-nonces-refuse peer: ADMIT  ok= False | canonical: REFUSE AUTH_CHALLENGE_INVALID
+  DIFF security-conformance-01-wire-identity-origin.json d25m-d-au-nonce-in-journal-refuse peer: ADMIT  ok= False | canonical: REFUSE AUTH_CHALLENGE_INVALID
+  DIFF security-conformance-01-wire-identity-origin.json d25m-g-wire-untyped-clause-exact3-admit peer: REFUSE WIRE_TYPE ok= False | canonical: ADMIT 
+  DIFF security-conformance-03-grants-sessions-modules.json bnd-delegation-exact-ordinal-upper-and-window-bounds-admit peer: REFUSE GRANT_CHILD_WIDER ok= False | canonical: ADMIT 
+  DIFF security-conformance-03-grants-sessions-modules.json d25m-g-j-ss-dup-open-refuse peer: REFUSE JOURNAL_LOST ok= False | canonical: REFUSE SESSION_INVALID
+  DIFF security-conformance-03-grants-sessions-modules.json d25m-g-j-ss-open-reused-tok-refuse peer: REFUSE JOURNAL_LOST ok= False | canonical: REFUSE SESSION_INVALID
+  DIFF security-conformance-03-grants-sessions-modules.json d25m-g-j-ss-extend-closed-refuse peer: REFUSE JOURNAL_LOST ok= False | canonical: REFUSE SESSION_INVALID
+  DIFF security-conformance-03-grants-sessions-modules.json d25m-g-j-ss-extend-reused-tok-refuse peer: REFUSE JOURNAL_LOST ok= False | canonical: REFUSE SESSION_INVALID
+  differing rows: 9

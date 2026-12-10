@@ -1,0 +1,17 @@
+anchor SPEC-03 '(6) Provisional key continuity': True
+anchor SPEC-03 '(7) Challenge TTL & wall-clock window': True
+anchor SPEC-03 '(9) Named-mode / upgrade chain & set-entry authentication': True
+anchor SPEC-03 '(10) Universal origin / rebind / end / ward gate (post-auth)': True
+anchor SPEC-03 'Step 9b.4 payload-to-envelope policy binding': True
+anchor SPEC-03 '(10) resolve `owner` against `trust_root_pin`': True
+anchor SPEC-03 '(12) run the universal origin/rebind/end gate': True
+OK  P1: reference=AUTH_KEY_UNPINNED draft.25-order=AUTH_KEY_UNPINNED  [step 9 (missing auth_proof) before step 10 (ward gate)]
+OK  P2: reference=AUTH_KEY_UNPINNED draft.25-order=AUTH_KEY_UNPINNED  [step 9 before step 10]
+OK  P3: reference=DEVICE_UNAUTHORIZED draft.25-order=DEVICE_UNAUTHORIZED  [owner step 10 (device proof) before step 12 (ward gate)]
+OK  P4: reference=DEVICE_UNAUTHORIZED draft.25-order=DEVICE_UNAUTHORIZED  [owner step 11 (ceiling) before step 13 (seal)]
+OK  P5: reference=WIRE_SIGNATURE draft.25-order=WIRE_SIGNATURE  [step 8/9 presence before step 11 seal]
+OK  P6: reference=WIRE_SIGNATURE draft.25-order=WIRE_SIGNATURE  [step 8/9 presence before step 11 seal]
+OK  P7: reference=AUTH_KEY_UNPINNED draft.25-order=AUTH_KEY_UNPINNED  [step 6 (provisional key) before step 7 (expiry)]
+OK  P8: reference=WIRE_SIGNATURE draft.25-order=WIRE_SIGNATURE  [step 1 (9b.4 policy binding) before step 5 (nonce)]
+OK  P9: reference=WIRE_SIGNATURE draft.25-order=WIRE_SIGNATURE  [step 1 (9b.4 policy binding) before step 7 (expiry)]
+RESULT: NOT-CONFIRMED 0/9 probes diverge from the draft.25 SPEC-03 numbered order (d24 H-6 fixed)

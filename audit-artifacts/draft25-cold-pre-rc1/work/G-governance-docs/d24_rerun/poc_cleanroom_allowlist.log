@@ -1,0 +1,6 @@
+CONFORMANCE.md:64 (dual-impl gate): ['conformance/floor.json', 'conformance/traces-regtest/SHA256SUMS', 'vectors/*.json']
+CONFORMANCE.md:78 (§4.1 reader allowlist): ['conformance/floor.json', 'conformance/traces-regtest/SHA256SUMS', 'vectors/*.json']
+OPEN-QUESTIONS.md:21 (rc1 gate): ['conformance/floor.json', 'conformance/traces-regtest/SHA256SUMS', 'vectors/*.json']
+vectors/RUNNERS.md:8 (runner contract): ['conformance/floor.json', 'conformance/traces-regtest/SHA256SUMS', 'vectors/*.json']
+draft.23 CONFORMANCE.md:78 extras: ['conformance/traces-regtest/SHA256SUMS', 'vectors/*.json']
+RESULT: NOT-CONFIRMED all enumerations agree

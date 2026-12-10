@@ -1,0 +1,2907 @@
+{
+  "audited_commit": "93eb5971579f5acc0088fda1f06384f96fe53363",
+  "work": "/tmp/claude-1001/s/813929563205/scratchpad/R/rc1gate-b",
+  "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+  "ssh": "OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026",
+  "canonical_ndjson_sha256": "03dd2f10a5aea95bc444882a2c9e9686e35a459b1ca7648fd5d7d9f9a728f4e9",
+  "canonical_rows": 3845,
+  "live": {},
+  "groups": [
+    "G4"
+  ],
+  "seconds": 23.6,
+  "runners_variants": null,
+  "class_matrix": [
+    {
+      "tag": "v1.0.0-draft.25",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": true,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": true,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": true,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "draft",
+      "tool_class": "draft"
+    },
+    {
+      "tag": "v1.0.0-draft.025",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": true,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": true,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": true,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "draft",
+      "tool_class": "draft"
+    },
+    {
+      "tag": "v1.0.0-draft.25.1",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-draft.rc1",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-draft.",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-draft.25-rc1",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    },
+    {
+      "tag": "v1.0.0-rc1",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": true,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-rc.1",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": true,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-rc01",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": true,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-rc.01",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": true,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-RC1",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    },
+    {
+      "tag": "v1.0.0+meta",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": false,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    },
+    {
+      "tag": "v1.0.0-rc1-hotfix",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    },
+    {
+      "tag": "v1.0.0-rc1.hotfix",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-rc",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-rc.",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": true,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": true,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": true,
+      "tool_rc": false,
+      "selfcheck_final": true,
+      "publish_prerelease": false,
+      "wf_class": "final",
+      "tool_class": "final"
+    },
+    {
+      "tag": "v1.0.01",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": true,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": true,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": true,
+      "tool_rc": false,
+      "selfcheck_final": true,
+      "publish_prerelease": false,
+      "wf_class": "final",
+      "tool_class": "final"
+    },
+    {
+      "tag": "v01.0.0",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": true,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": true,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": true,
+      "tool_rc": false,
+      "selfcheck_final": true,
+      "publish_prerelease": false,
+      "wf_class": "final",
+      "tool_class": "final"
+    },
+    {
+      "tag": "v1.0.0-",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    },
+    {
+      "tag": "v1.0.0-beta.1",
+      "wf_valid_C.UTF-8": true,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": true,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": true,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "nondraft",
+      "tool_class": "nondraft"
+    },
+    {
+      "tag": "v1.0.0-rc1-draft.1",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    },
+    {
+      "tag": "v1.0.0-draft.\u0661",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    },
+    {
+      "tag": "v1.0.0-rc\u0661",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": true,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    },
+    {
+      "tag": "v1.0.\u0661",
+      "wf_valid_C.UTF-8": false,
+      "wf_draft_C.UTF-8": false,
+      "wf_final_C.UTF-8": false,
+      "wf_valid_C": false,
+      "wf_draft_C": false,
+      "wf_final_C": false,
+      "tool_valid": false,
+      "tool_draft": false,
+      "tool_final": false,
+      "tool_rc": false,
+      "selfcheck_final": false,
+      "publish_prerelease": false,
+      "wf_class": "invalid",
+      "tool_class": "invalid"
+    }
+  ],
+  "rc_selection": [
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc2"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc2"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc2",
+      "want": "v1.0.0-rc2",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc2"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc2"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc2"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc2",
+      "want": "v1.0.0-rc2",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc2"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc2",
+        "v1.0.0-rc10"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc2",
+        "v1.0.0-rc10"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc10",
+      "want": "v1.0.0-rc10",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc10"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc2",
+        "v1.0.0-rc10"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc2",
+        "v1.0.0-rc10"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc10",
+      "want": "v1.0.0-rc10",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc10"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc.2"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc.2"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc.2",
+      "want": "v1.0.0-rc.2",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc.2"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc.2"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc.2"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc.2",
+      "want": "v1.0.0-rc.2",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc.2"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.1",
+        "v1.0.0-rc2"
+      ],
+      "created": [
+        "v1.0.0-rc.1",
+        "v1.0.0-rc2"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc2",
+      "want": "v1.0.0-rc2",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc2"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.1",
+        "v1.0.0-rc2"
+      ],
+      "created": [
+        "v1.0.0-rc.1",
+        "v1.0.0-rc2"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc2",
+      "want": "v1.0.0-rc2",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc2"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc9",
+        "v1.0.0-rc.10"
+      ],
+      "created": [
+        "v1.0.0-rc9",
+        "v1.0.0-rc.10"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc.10",
+      "want": "v1.0.0-rc.10",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc.10"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc9",
+        "v1.0.0-rc.10"
+      ],
+      "created": [
+        "v1.0.0-rc9",
+        "v1.0.0-rc.10"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc.10",
+      "want": "v1.0.0-rc.10",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc.10"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.9",
+        "v1.0.0-rc10"
+      ],
+      "created": [
+        "v1.0.0-rc.9",
+        "v1.0.0-rc10"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc10",
+      "want": "v1.0.0-rc10",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc10"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.9",
+        "v1.0.0-rc10"
+      ],
+      "created": [
+        "v1.0.0-rc.9",
+        "v1.0.0-rc10"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc10",
+      "want": "v1.0.0-rc10",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc10"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.2",
+        "v1.0.0-rc.10"
+      ],
+      "created": [
+        "v1.0.0-rc.2",
+        "v1.0.0-rc.10"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc.10",
+      "want": "v1.0.0-rc.10",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc.10"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.2",
+        "v1.0.0-rc.10"
+      ],
+      "created": [
+        "v1.0.0-rc.2",
+        "v1.0.0-rc.10"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc.10",
+      "want": "v1.0.0-rc.10",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc.10"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc01"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc01"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc01', 'v1.0.0-rc1']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc01"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc01"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc01', 'v1.0.0-rc1']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc.1"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc.1"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc.1', 'v1.0.0-rc1']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc.1"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc.1"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc.1', 'v1.0.0-rc1']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.1",
+        "v1.0.0-rc.01"
+      ],
+      "created": [
+        "v1.0.0-rc.1",
+        "v1.0.0-rc.01"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc.01', 'v1.0.0-rc.1']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.1",
+        "v1.0.0-rc.01"
+      ],
+      "created": [
+        "v1.0.0-rc.1",
+        "v1.0.0-rc.01"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc.01', 'v1.0.0-rc.1']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc10",
+        "v1.0.0-rc.010"
+      ],
+      "created": [
+        "v1.0.0-rc10",
+        "v1.0.0-rc.010"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {10: ['v1.0.0-rc.010', 'v1.0.0-rc10']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc10",
+        "v1.0.0-rc.010"
+      ],
+      "created": [
+        "v1.0.0-rc10",
+        "v1.0.0-rc.010"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {10: ['v1.0.0-rc.010', 'v1.0.0-rc10']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc0"
+      ],
+      "created": [
+        "v1.0.0-rc0"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc0'",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc0"
+      ],
+      "created": [
+        "v1.0.0-rc0"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc0'",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.0",
+        "v1.0.0-rc1"
+      ],
+      "created": [
+        "v1.0.0-rc.0",
+        "v1.0.0-rc1"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc.0'",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc.0",
+        "v1.0.0-rc1"
+      ],
+      "created": [
+        "v1.0.0-rc.0",
+        "v1.0.0-rc1"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc.0'",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc00",
+        "v1.0.0-rc2"
+      ],
+      "created": [
+        "v1.0.0-rc00",
+        "v1.0.0-rc2"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc00'",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc00",
+        "v1.0.0-rc2"
+      ],
+      "created": [
+        "v1.0.0-rc00",
+        "v1.0.0-rc2"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc00'",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc2",
+        "v1.0.0-rc1-hotfix"
+      ],
+      "created": [
+        "v1.0.0-rc2",
+        "v1.0.0-rc1-hotfix"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc2",
+      "want": "v1.0.0-rc2",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc2"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc2",
+        "v1.0.0-rc1-hotfix"
+      ],
+      "created": [
+        "v1.0.0-rc2",
+        "v1.0.0-rc1-hotfix"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc2",
+      "want": "v1.0.0-rc2",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc2"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-RC2"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-RC2"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc1",
+      "want": "v1.0.0-rc1",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc1"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-RC2"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-RC2"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc1",
+      "want": "v1.0.0-rc1",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc1"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc-1"
+      ],
+      "created": [
+        "v1.0.0-rc-1"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc-1"
+      ],
+      "created": [
+        "v1.0.0-rc-1"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1.1"
+      ],
+      "created": [
+        "v1.0.0-rc1.1"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1.1"
+      ],
+      "created": [
+        "v1.0.0-rc1.1"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc1.1",
+        "v1.0.0-rc2x"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc1.1",
+        "v1.0.0-rc2x"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc1",
+      "want": "v1.0.0-rc1",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc1"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc1.1",
+        "v1.0.0-rc2x"
+      ],
+      "created": [
+        "v1.0.0-rc1",
+        "v1.0.0-rc1.1",
+        "v1.0.0-rc2x"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc1",
+      "want": "v1.0.0-rc1",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc1"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc"
+      ],
+      "created": [
+        "v1.0.0-rc"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc"
+      ],
+      "created": [
+        "v1.0.0-rc"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc."
+      ],
+      "created": [],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc."
+      ],
+      "created": [],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [],
+      "created": [],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [],
+      "created": [],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc01"
+      ],
+      "created": [
+        "v1.0.0-rc01"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc01",
+      "want": "v1.0.0-rc01",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc01"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc01"
+      ],
+      "created": [
+        "v1.0.0-rc01"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc01",
+      "want": "v1.0.0-rc01",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc01"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1/x"
+      ],
+      "created": [
+        "v1.0.0-rc1/x"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1/x"
+      ],
+      "created": [
+        "v1.0.0-rc1/x"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc99999999999999999999",
+        "v1.0.0-rc2"
+      ],
+      "created": [
+        "v1.0.0-rc99999999999999999999",
+        "v1.0.0-rc2"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc99999999999999999999",
+      "want": "v1.0.0-rc99999999999999999999",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc99999999999999999999"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc99999999999999999999",
+        "v1.0.0-rc2"
+      ],
+      "created": [
+        "v1.0.0-rc99999999999999999999",
+        "v1.0.0-rc2"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc99999999999999999999",
+      "want": "v1.0.0-rc99999999999999999999",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc99999999999999999999"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc2",
+        "v1.0.0-rc.2",
+        "v1.0.0-rc3"
+      ],
+      "created": [
+        "v1.0.0-rc2",
+        "v1.0.0-rc.2",
+        "v1.0.0-rc3"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {2: ['v1.0.0-rc.2', 'v1.0.0-rc2']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-rc2",
+        "v1.0.0-rc.2",
+        "v1.0.0-rc3"
+      ],
+      "created": [
+        "v1.0.0-rc2",
+        "v1.0.0-rc.2",
+        "v1.0.0-rc3"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "ERROR: Ambiguous duplicate RC numbers for v1.0.0: {2: ['v1.0.0-rc.2', 'v1.0.0-rc2']} (D24-FIX-19 / M-25)",
+      "stdout": ""
+    },
+    {
+      "tags": [
+        "v1.0.0-draft.25",
+        "v1.0.0-rc1"
+      ],
+      "created": [
+        "v1.0.0-draft.25",
+        "v1.0.0-rc1"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc1",
+      "want": "v1.0.0-rc1",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc1"
+    },
+    {
+      "tags": [
+        "v1.0.0-draft.25",
+        "v1.0.0-rc1"
+      ],
+      "created": [
+        "v1.0.0-draft.25",
+        "v1.0.0-rc1"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc1",
+      "want": "v1.0.0-rc1",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc1"
+    },
+    {
+      "tags": [
+        "v1.0.1-rc5",
+        "v1.0.0-rc1"
+      ],
+      "created": [
+        "v1.0.1-rc5",
+        "v1.0.0-rc1"
+      ],
+      "mode": "bash-e",
+      "rc": 0,
+      "selected": "v1.0.0-rc1",
+      "want": "v1.0.0-rc1",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc1"
+    },
+    {
+      "tags": [
+        "v1.0.1-rc5",
+        "v1.0.0-rc1"
+      ],
+      "created": [
+        "v1.0.1-rc5",
+        "v1.0.0-rc1"
+      ],
+      "mode": "pipefail",
+      "rc": 0,
+      "selected": "v1.0.0-rc1",
+      "want": "v1.0.0-rc1",
+      "stderr": "",
+      "stdout": "SELECTED=v1.0.0-rc1"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc\u0661"
+      ],
+      "created": [
+        "v1.0.0-rc\u0661"
+      ],
+      "mode": "bash-e",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc\u0661"
+      ],
+      "created": [
+        "v1.0.0-rc\u0661"
+      ],
+      "mode": "pipefail",
+      "rc": 1,
+      "selected": null,
+      "want": null,
+      "stderr": "",
+      "stdout": "EMPTY-GUARD-EXIT"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1/x",
+        "v1.0.0-rc1"
+      ],
+      "created": [
+        "v1.0.0-rc1/x"
+      ],
+      "rc": 1,
+      "stdout": "EMPTY-GUARD-EXIT",
+      "stderr": "",
+      "note": "D/F conflict: only the first ref can exist"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc1\u00a0"
+      ],
+      "created": [
+        "v1.0.0-rc1\u00a0"
+      ],
+      "rc": 3,
+      "stdout": "SELECTED=v1.0.0-rc1\nREF-MISSING",
+      "stderr": "",
+      "note": "NBSP suffix stripped"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc2\u2028v1.0.0-rc9"
+      ],
+      "created": [
+        "v1.0.0-rc2\u2028v1.0.0-rc9"
+      ],
+      "rc": 3,
+      "stdout": "SELECTED=v1.0.0-rc9\nREF-MISSING",
+      "stderr": "",
+      "note": "U+2028 inside one tag name splits it into two candidates"
+    },
+    {
+      "tags": [
+        "v1.0.0-rc3\u0085"
+      ],
+      "created": [
+        "v1.0.0-rc3\u0085"
+      ],
+      "rc": 3,
+      "stdout": "SELECTED=v1.0.0-rc3\nREF-MISSING",
+      "stderr": "",
+      "note": "NEL suffix"
+    }
+  ],
+  "tamper_matrix": null,
+  "summary": {
+    "scenarios": 108,
+    "expected_pass": 67,
+    "expected_fail_closed": 37,
+    "observations": 4,
+    "unexpected": 0,
+    "unexpected_by_finding": {}
+  },
+  "scenarios": [
+    {
+      "group": "G4",
+      "id": "extract-workflow-predicates",
+      "tag": "-",
+      "description": "release.yml & deploy-site.yml: identical valid/draft/final predicates; draft == unified D23-FIX-18 regex == tool DRAFT_TAG_RE",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"release\": {\"valid\": [\"^v[0-9]+\\\\.[0-9]+\\\\.[0-9]+(-[a-z0-9.]+)?$\"], \"draft\": [\"^v[0-9]+\\\\.[0-9]+\\\\.[0-9]+-draft\\\\.[0-9]+$\"], \"final\": [\"^v([0-9]+\\\\.[0-9]+\\\\.[0-9]+)$\"]}, \"deploy\": {\"valid\": [\"^v[0-9]+\\\\.[0-9]+\\\\.[0-9]+(-[a-z0-9.]+)?$\"], \"draft\": [\"^v[0-9]+\\\\.[0-9]+\\\\.[0-9]+-draft\\\\.[0-9]+$\"], \"final\": [\"^v([0-9]+\\\\.[0-9]+\\\\.[0-9]+)$\"]}, \"tool_draft\": \"^v[0-9]+\\\\.[0-9]+\\\\.[0-9]+-draft\\\\.[0-9]+$\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-draft.25",
+      "tag": "v1.0.0-draft.25",
+      "description": "workflows=draft tool=draft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-draft.25\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": true, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": true, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": true, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"draft\", \"tool_class\": \"draft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-draft.025",
+      "tag": "v1.0.0-draft.025",
+      "description": "workflows=draft tool=draft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-draft.025\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": true, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": true, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": true, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"draft\", \"tool_class\": \"draft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-draft.25.1",
+      "tag": "v1.0.0-draft.25.1",
+      "description": "workflows=nondraft tool=nondraft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-draft.25.1\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-draft.rc1",
+      "tag": "v1.0.0-draft.rc1",
+      "description": "workflows=nondraft tool=nondraft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-draft.rc1\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-draft.",
+      "tag": "v1.0.0-draft.",
+      "description": "workflows=nondraft tool=nondraft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-draft.\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-draft.25-rc1",
+      "tag": "v1.0.0-draft.25-rc1",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-draft.25-rc1\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc1",
+      "tag": "v1.0.0-rc1",
+      "description": "workflows=nondraft tool=nondraft rc=True selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc1\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": true, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc.1",
+      "tag": "v1.0.0-rc.1",
+      "description": "workflows=nondraft tool=nondraft rc=True selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc.1\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": true, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc01",
+      "tag": "v1.0.0-rc01",
+      "description": "workflows=nondraft tool=nondraft rc=True selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc01\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": true, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc.01",
+      "tag": "v1.0.0-rc.01",
+      "description": "workflows=nondraft tool=nondraft rc=True selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc.01\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": true, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-RC1",
+      "tag": "v1.0.0-RC1",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-RC1\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0+meta",
+      "tag": "v1.0.0+meta",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=False",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0+meta\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": false, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc1-hotfix",
+      "tag": "v1.0.0-rc1-hotfix",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc1-hotfix\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc1.hotfix",
+      "tag": "v1.0.0-rc1.hotfix",
+      "description": "workflows=nondraft tool=nondraft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc1.hotfix\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc",
+      "tag": "v1.0.0-rc",
+      "description": "workflows=nondraft tool=nondraft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc.",
+      "tag": "v1.0.0-rc.",
+      "description": "workflows=nondraft tool=nondraft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc.\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0",
+      "tag": "v1.0.0",
+      "description": "workflows=final tool=final rc=False selfcheck_final=True prerelease=False",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": true, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": true, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": true, \"tool_rc\": false, \"selfcheck_final\": true, \"publish_prerelease\": false, \"wf_class\": \"final\", \"tool_class\": \"final\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.01",
+      "tag": "v1.0.01",
+      "description": "workflows=final tool=final rc=False selfcheck_final=True prerelease=False",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.01\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": true, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": true, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": true, \"tool_rc\": false, \"selfcheck_final\": true, \"publish_prerelease\": false, \"wf_class\": \"final\", \"tool_class\": \"final\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v01.0.0",
+      "tag": "v01.0.0",
+      "description": "workflows=final tool=final rc=False selfcheck_final=True prerelease=False",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v01.0.0\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": true, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": true, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": true, \"tool_rc\": false, \"selfcheck_final\": true, \"publish_prerelease\": false, \"wf_class\": \"final\", \"tool_class\": \"final\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-",
+      "tag": "v1.0.0-",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-beta.1",
+      "tag": "v1.0.0-beta.1",
+      "description": "workflows=nondraft tool=nondraft rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-beta.1\", \"wf_valid_C.UTF-8\": true, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": true, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": true, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"nondraft\", \"tool_class\": \"nondraft\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc1-draft.1",
+      "tag": "v1.0.0-rc1-draft.1",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc1-draft.1\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-draft.\\u0661",
+      "tag": "v1.0.0-draft.\u0661",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-draft.\\u0661\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.0-rc\\u0661",
+      "tag": "v1.0.0-rc\u0661",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=True",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.0-rc\\u0661\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": true, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "class:v1.0.\\u0661",
+      "tag": "v1.0.\u0661",
+      "description": "workflows=invalid tool=invalid rc=False selfcheck_final=False prerelease=False",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tag\": \"v1.0.\\u0661\", \"wf_valid_C.UTF-8\": false, \"wf_draft_C.UTF-8\": false, \"wf_final_C.UTF-8\": false, \"wf_valid_C\": false, \"wf_draft_C\": false, \"wf_final_C\": false, \"tool_valid\": false, \"tool_draft\": false, \"tool_final\": false, \"tool_rc\": false, \"selfcheck_final\": false, \"publish_prerelease\": false, \"wf_class\": \"invalid\", \"tool_class\": \"invalid\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-selection-identical",
+      "tag": "-",
+      "description": "release.yml and deploy-site.yml use the identical RC selection pipeline (--select-rc-tag via trusted gate)",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "RC_TAG=$(git tag --list \"${TAG}-rc*\" | python3 -I \"${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py\" --select-rc-tag \"${TAG}\")",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-selection-empty-guard",
+      "tag": "-",
+      "description": "empty RC_TAG -> explicit 'requires a prior SSH-signed ...-rc* tag' + exit 1 right after the pipeline",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "fi",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1+rc2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc2' got='v1.0.0-rc2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc2\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc2\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc2\", \"want\": \"v1.0.0-rc2\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc2\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1+rc2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc2' got='v1.0.0-rc2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc2\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc2\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc2\", \"want\": \"v1.0.0-rc2\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc2\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1+rc2+rc10",
+      "tag": "v1.0.0",
+      "description": "created=3/3 want='v1.0.0-rc10' got='v1.0.0-rc10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc2\", \"v1.0.0-rc10\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc2\", \"v1.0.0-rc10\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc10\", \"want\": \"v1.0.0-rc10\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc10\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1+rc2+rc10",
+      "tag": "v1.0.0",
+      "description": "created=3/3 want='v1.0.0-rc10' got='v1.0.0-rc10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc2\", \"v1.0.0-rc10\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc2\", \"v1.0.0-rc10\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc10\", \"want\": \"v1.0.0-rc10\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc10\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1+rc.2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc.2' got='v1.0.0-rc.2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc.2\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc.2\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc.2\", \"want\": \"v1.0.0-rc.2\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc.2\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1+rc.2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc.2' got='v1.0.0-rc.2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc.2\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc.2\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc.2\", \"want\": \"v1.0.0-rc.2\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc.2\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc.1+rc2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc2' got='v1.0.0-rc2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.1\", \"v1.0.0-rc2\"], \"created\": [\"v1.0.0-rc.1\", \"v1.0.0-rc2\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc2\", \"want\": \"v1.0.0-rc2\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc2\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc.1+rc2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc2' got='v1.0.0-rc2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.1\", \"v1.0.0-rc2\"], \"created\": [\"v1.0.0-rc.1\", \"v1.0.0-rc2\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc2\", \"want\": \"v1.0.0-rc2\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc2\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc9+rc.10",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc.10' got='v1.0.0-rc.10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc9\", \"v1.0.0-rc.10\"], \"created\": [\"v1.0.0-rc9\", \"v1.0.0-rc.10\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc.10\", \"want\": \"v1.0.0-rc.10\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc.10\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc9+rc.10",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc.10' got='v1.0.0-rc.10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc9\", \"v1.0.0-rc.10\"], \"created\": [\"v1.0.0-rc9\", \"v1.0.0-rc.10\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc.10\", \"want\": \"v1.0.0-rc.10\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc.10\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc.9+rc10",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc10' got='v1.0.0-rc10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.9\", \"v1.0.0-rc10\"], \"created\": [\"v1.0.0-rc.9\", \"v1.0.0-rc10\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc10\", \"want\": \"v1.0.0-rc10\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc10\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc.9+rc10",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc10' got='v1.0.0-rc10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.9\", \"v1.0.0-rc10\"], \"created\": [\"v1.0.0-rc.9\", \"v1.0.0-rc10\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc10\", \"want\": \"v1.0.0-rc10\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc10\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc.2+rc.10",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc.10' got='v1.0.0-rc.10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.2\", \"v1.0.0-rc.10\"], \"created\": [\"v1.0.0-rc.2\", \"v1.0.0-rc.10\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc.10\", \"want\": \"v1.0.0-rc.10\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc.10\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc.2+rc.10",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc.10' got='v1.0.0-rc.10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.2\", \"v1.0.0-rc.10\"], \"created\": [\"v1.0.0-rc.2\", \"v1.0.0-rc.10\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc.10\", \"want\": \"v1.0.0-rc.10\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc.10\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1+rc01",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc01\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc01\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc01', 'v1.0.0-rc1']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1+rc01",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc01\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc01\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc01', 'v1.0.0-rc1']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1+rc.1",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc.1\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc.1\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc.1', 'v1.0.0-rc1']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1+rc.1",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc.1\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc.1\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc.1', 'v1.0.0-rc1']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc.1+rc.01",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.1\", \"v1.0.0-rc.01\"], \"created\": [\"v1.0.0-rc.1\", \"v1.0.0-rc.01\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc.01', 'v1.0.0-rc.1']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc.1+rc.01",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.1\", \"v1.0.0-rc.01\"], \"created\": [\"v1.0.0-rc.1\", \"v1.0.0-rc.01\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {1: ['v1.0.0-rc.01', 'v1.0.0-rc.1']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc10+rc.010",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc10\", \"v1.0.0-rc.010\"], \"created\": [\"v1.0.0-rc10\", \"v1.0.0-rc.010\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {10: ['v1.0.0-rc.010', 'v1.0.0-rc10']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc10+rc.010",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc10\", \"v1.0.0-rc.010\"], \"created\": [\"v1.0.0-rc10\", \"v1.0.0-rc.010\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {10: ['v1.0.0-rc.010', 'v1.0.0-rc10']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc0",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc0\"], \"created\": [\"v1.0.0-rc0\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc0'\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc0",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc0\"], \"created\": [\"v1.0.0-rc0\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc0'\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc.0+rc1",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.0\", \"v1.0.0-rc1\"], \"created\": [\"v1.0.0-rc.0\", \"v1.0.0-rc1\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc.0'\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc.0+rc1",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.0\", \"v1.0.0-rc1\"], \"created\": [\"v1.0.0-rc.0\", \"v1.0.0-rc1\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc.0'\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc00+rc2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc00\", \"v1.0.0-rc2\"], \"created\": [\"v1.0.0-rc00\", \"v1.0.0-rc2\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc00'\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc00+rc2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc00\", \"v1.0.0-rc2\"], \"created\": [\"v1.0.0-rc00\", \"v1.0.0-rc2\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc00'\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc2+rc1-hotfix",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc2' got='v1.0.0-rc2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc2\", \"v1.0.0-rc1-hotfix\"], \"created\": [\"v1.0.0-rc2\", \"v1.0.0-rc1-hotfix\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc2\", \"want\": \"v1.0.0-rc2\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc2\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc2+rc1-hotfix",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc2' got='v1.0.0-rc2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc2\", \"v1.0.0-rc1-hotfix\"], \"created\": [\"v1.0.0-rc2\", \"v1.0.0-rc1-hotfix\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc2\", \"want\": \"v1.0.0-rc2\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc2\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1+RC2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-RC2\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-RC2\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc1\", \"want\": \"v1.0.0-rc1\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc1\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1+RC2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-RC2\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-RC2\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc1\", \"want\": \"v1.0.0-rc1\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc1\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc-1",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc-1\"], \"created\": [\"v1.0.0-rc-1\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc-1",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc-1\"], \"created\": [\"v1.0.0-rc-1\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1.1",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1.1\"], \"created\": [\"v1.0.0-rc1.1\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1.1",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1.1\"], \"created\": [\"v1.0.0-rc1.1\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1+rc1.1+rc2x",
+      "tag": "v1.0.0",
+      "description": "created=3/3 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc1.1\", \"v1.0.0-rc2x\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc1.1\", \"v1.0.0-rc2x\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc1\", \"want\": \"v1.0.0-rc1\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc1\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1+rc1.1+rc2x",
+      "tag": "v1.0.0",
+      "description": "created=3/3 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1\", \"v1.0.0-rc1.1\", \"v1.0.0-rc2x\"], \"created\": [\"v1.0.0-rc1\", \"v1.0.0-rc1.1\", \"v1.0.0-rc2x\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc1\", \"want\": \"v1.0.0-rc1\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc1\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc\"], \"created\": [\"v1.0.0-rc\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc\"], \"created\": [\"v1.0.0-rc\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc.",
+      "tag": "v1.0.0",
+      "description": "created=0/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.\"], \"created\": [], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc.",
+      "tag": "v1.0.0",
+      "description": "created=0/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc.\"], \"created\": [], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:(none)",
+      "tag": "v1.0.0",
+      "description": "created=0/0 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [], \"created\": [], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:(none)",
+      "tag": "v1.0.0",
+      "description": "created=0/0 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [], \"created\": [], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc01",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want='v1.0.0-rc01' got='v1.0.0-rc01' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc01\"], \"created\": [\"v1.0.0-rc01\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc01\", \"want\": \"v1.0.0-rc01\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc01\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc01",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want='v1.0.0-rc01' got='v1.0.0-rc01' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc01\"], \"created\": [\"v1.0.0-rc01\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc01\", \"want\": \"v1.0.0-rc01\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc01\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc1/x",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1/x\"], \"created\": [\"v1.0.0-rc1/x\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc1/x",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc1/x\"], \"created\": [\"v1.0.0-rc1/x\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc99999999999999999999+rc2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc99999999999999999999' got='v1.0.0-rc99999999999999999999' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc99999999999999999999\", \"v1.0.0-rc2\"], \"created\": [\"v1.0.0-rc99999999999999999999\", \"v1.0.0-rc2\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc99999999999999999999\", \"want\": \"v1.0.0-rc99999999999999999999\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc99999999999999999999\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc99999999999999999999+rc2",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc99999999999999999999' got='v1.0.0-rc99999999999999999999' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc99999999999999999999\", \"v1.0.0-rc2\"], \"created\": [\"v1.0.0-rc99999999999999999999\", \"v1.0.0-rc2\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc99999999999999999999\", \"want\": \"v1.0.0-rc99999999999999999999\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc99999999999999999999\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc2+rc.2+rc3",
+      "tag": "v1.0.0",
+      "description": "created=3/3 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc2\", \"v1.0.0-rc.2\", \"v1.0.0-rc3\"], \"created\": [\"v1.0.0-rc2\", \"v1.0.0-rc.2\", \"v1.0.0-rc3\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {2: ['v1.0.0-rc.2', 'v1.0.0-rc2']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc2+rc.2+rc3",
+      "tag": "v1.0.0",
+      "description": "created=3/3 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc2\", \"v1.0.0-rc.2\", \"v1.0.0-rc3\"], \"created\": [\"v1.0.0-rc2\", \"v1.0.0-rc.2\", \"v1.0.0-rc3\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"ERROR: Ambiguous duplicate RC numbers for v1.0.0: {2: ['v1.0.0-rc.2', 'v1.0.0-rc2']} (D24-FIX-19 / M-25)\", \"stdout\": \"\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:draft.25+rc1",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-draft.25\", \"v1.0.0-rc1\"], \"created\": [\"v1.0.0-draft.25\", \"v1.0.0-rc1\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc1\", \"want\": \"v1.0.0-rc1\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc1\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:draft.25+rc1",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-draft.25\", \"v1.0.0-rc1\"], \"created\": [\"v1.0.0-draft.25\", \"v1.0.0-rc1\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc1\", \"want\": \"v1.0.0-rc1\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc1\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc5+rc1",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.1-rc5\", \"v1.0.0-rc1\"], \"created\": [\"v1.0.1-rc5\", \"v1.0.0-rc1\"], \"mode\": \"bash-e\", \"rc\": 0, \"selected\": \"v1.0.0-rc1\", \"want\": \"v1.0.0-rc1\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc1\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc5+rc1",
+      "tag": "v1.0.0",
+      "description": "created=2/2 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.1-rc5\", \"v1.0.0-rc1\"], \"created\": [\"v1.0.1-rc5\", \"v1.0.0-rc1\"], \"mode\": \"pipefail\", \"rc\": 0, \"selected\": \"v1.0.0-rc1\", \"want\": \"v1.0.0-rc1\", \"stderr\": \"\", \"stdout\": \"SELECTED=v1.0.0-rc1\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[bash-e]:rc\\u0661",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc\\u0661\"], \"created\": [\"v1.0.0-rc\\u0661\"], \"mode\": \"bash-e\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select[pipefail]:rc\\u0661",
+      "tag": "v1.0.0",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "{\"tags\": [\"v1.0.0-rc\\u0661\"], \"created\": [\"v1.0.0-rc\\u0661\"], \"mode\": \"pipefail\", \"rc\": 1, \"selected\": null, \"want\": null, \"stderr\": \"\", \"stdout\": \"EMPTY-GUARD-EXIT\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select-obs:rc1/x+rc1",
+      "tag": "v1.0.0",
+      "description": "D/F conflict: only the first ref can exist: created=['v1.0.0-rc1/x'] -> EMPTY-GUARD-EXIT",
+      "expected": "EITHER",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-observation",
+      "finding": null,
+      "note": "availability only: a printed-but-missing ref makes `git tag -v` fail closed",
+      "message": "{\"tags\": [\"v1.0.0-rc1/x\", \"v1.0.0-rc1\"], \"created\": [\"v1.0.0-rc1/x\"], \"rc\": 1, \"stdout\": \"EMPTY-GUARD-EXIT\", \"stderr\": \"\", \"note\": \"D/F conflict: only the first ref can exist\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select-obs:rc1\\xa0",
+      "tag": "v1.0.0",
+      "description": "NBSP suffix stripped: created=['v1.0.0-rc1\\\\xa0'] -> REF-MISSING",
+      "expected": "EITHER",
+      "observed": "FAIL",
+      "rc": 3,
+      "label": "FAIL-observation",
+      "finding": null,
+      "note": "availability only: a printed-but-missing ref makes `git tag -v` fail closed",
+      "message": "{\"tags\": [\"v1.0.0-rc1\\u00a0\"], \"created\": [\"v1.0.0-rc1\\u00a0\"], \"rc\": 3, \"stdout\": \"SELECTED=v1.0.0-rc1\\nREF-MISSING\", \"stderr\": \"\", \"note\": \"NBSP suffix stripped\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select-obs:rc2\\u2028v1.0.0-rc9",
+      "tag": "v1.0.0",
+      "description": "U+2028 inside one tag name splits it into two candidates: created=['v1.0.0-rc2\\\\u2028v1.0.0-rc9'] -> REF-MISSING",
+      "expected": "EITHER",
+      "observed": "FAIL",
+      "rc": 3,
+      "label": "FAIL-observation",
+      "finding": null,
+      "note": "availability only: a printed-but-missing ref makes `git tag -v` fail closed",
+      "message": "{\"tags\": [\"v1.0.0-rc2\\u2028v1.0.0-rc9\"], \"created\": [\"v1.0.0-rc2\\u2028v1.0.0-rc9\"], \"rc\": 3, \"stdout\": \"SELECTED=v1.0.0-rc9\\nREF-MISSING\", \"stderr\": \"\", \"note\": \"U+2028 inside one tag name splits it into two candidates\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "rc-select-obs:rc3\\x85",
+      "tag": "v1.0.0",
+      "description": "NEL suffix: created=['v1.0.0-rc3\\\\x85'] -> REF-MISSING",
+      "expected": "EITHER",
+      "observed": "FAIL",
+      "rc": 3,
+      "label": "FAIL-observation",
+      "finding": null,
+      "note": "availability only: a printed-but-missing ref makes `git tag -v` fail closed",
+      "message": "{\"tags\": [\"v1.0.0-rc3\\u0085\"], \"created\": [\"v1.0.0-rc3\\u0085\"], \"rc\": 3, \"stdout\": \"SELECTED=v1.0.0-rc3\\nREF-MISSING\", \"stderr\": \"\", \"note\": \"NEL suffix\"}",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "deploy-default-uses-numeric-selector",
+      "tag": "-",
+      "description": "deploy-site.yml default version = `git tag --list 'v*' | verify_rc1_gate.py --select-latest-tag` (no git version sort)",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "TAG=$(git tag --list 'v*' | python3 -I \"${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py\" --select-latest-tag)",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-rc9+v1.0.0-rc.10",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.0-rc.10' got='v1.0.0-rc.10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.0-rc.10",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-rc1+v1.0.0-rc.2",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.0-rc.2' got='v1.0.0-rc.2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.0-rc.2",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-rc.9+v1.0.0-rc10",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.0-rc10' got='v1.0.0-rc10' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.0-rc10",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-draft.25+v1.0.0-rc1",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.0-rc1' got='v1.0.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.0-rc1",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-draft.9+v1.0.0-draft.25",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.0-draft.25' got='v1.0.0-draft.25' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.0-draft.25",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-rc.10+v1.0.0",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.0' got='v1.0.0' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.0",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0+v1.0.1-draft.1",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.1-draft.1' got='v1.0.1-draft.1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.1-draft.1",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0+v1.10.0-rc1+v1.9.0",
+      "tag": "-",
+      "description": "created=3/3 want='v1.10.0-rc1' got='v1.10.0-rc1' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.10.0-rc1",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-rc1+v1.0.0-rc.1",
+      "tag": "-",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "ERROR: Ambiguous duplicate semver tag identities: [['v1.0.0-rc.1', 'v1.0.0-rc1']] (D25-FIX-01 / L15)",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-rc1+v1.0.0-rc01",
+      "tag": "-",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "ERROR: Ambiguous duplicate semver tag identities: [['v1.0.0-rc01', 'v1.0.0-rc1']] (D25-FIX-01 / L15)",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-rc0",
+      "tag": "-",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "ERROR: Invalid RC number (must be >= 1): 'v1.0.0-rc0'",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-draft.0",
+      "tag": "-",
+      "description": "created=1/1 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "ERROR: Invalid draft number (must be >= 1): 'v1.0.0-draft.0'",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-draft.5+v1.0.0-draft.05",
+      "tag": "-",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "ERROR: Ambiguous duplicate semver tag identities: [['v1.0.0-draft.05', 'v1.0.0-draft.5']] (D25-FIX-01 / L15)",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:(none)",
+      "tag": "-",
+      "description": "created=0/0 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "INVALID-GUARD-EXIT",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:not-a-tag+vX",
+      "tag": "-",
+      "description": "created=2/2 want=None got=None rc=1",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "rc": 1,
+      "label": "FAIL-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "INVALID-GUARD-EXIT",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-rc2+v1.0.0-beta.1",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.0-rc2' got='v1.0.0-rc2' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.0-rc2",
+      "data": null
+    },
+    {
+      "group": "G4",
+      "id": "latest-select[bash-e]:v1.0.0-draft.25+v1.0.0-zzz",
+      "tag": "-",
+      "description": "created=2/2 want='v1.0.0-draft.25' got='v1.0.0-draft.25' rc=0",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "SELECTED=v1.0.0-draft.25",
+      "data": null
+    }
+  ]
+}

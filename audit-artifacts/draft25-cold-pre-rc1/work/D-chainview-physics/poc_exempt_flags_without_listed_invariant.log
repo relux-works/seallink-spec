@@ -1,0 +1,22 @@
+exempt fixtures: 47 (verdicts ['REFUSE']); positive/UNCERTAIN exempt: 0
+  S1:1198 d25m-c-rn-empty-truncated-updates-refuse                       stated=- unlisted=NONE
+  S1:1199 d25m-c-rn-broken-prev-input-link-refuse                        stated=- unlisted=['S2:prev_input_discontinuity_without_truncation']
+  S1:1252 d25m-i-origin-reg-mismatch-refuse                              stated=- unlisted=['S2:registration_ne_updates0']
+  S1:1265 d25m-j-rn-broken-prev-idx1-refuse                              stated=- unlisted=['S2:prev_input_discontinuity_without_truncation']
+  S1:1268 d25m-j-witw-single-use-short-stack-refuse                      stated=- unlisted=NONE
+  S1:1270 d25m-k-rn-at-height-broken-prev-refuse                         stated=- unlisted=['S2:prev_input_discontinuity_without_truncation']
+  S1:1271 d25m-k-rn-at-height-break-at-target-idx-refuse                 stated=- unlisted=['S4:witness_policy_not_prevout_spk']
+  S1:1272 d25m-k-rn-bad-output-script-refuse                             stated=- unlisted=['S2:output_script_not_cnamescript']
+  S1:1273 d25m-k-rn-wrong-name-bytes-refuse                              stated=- unlisted=['S2:name_push_ne_lineage_key']
+  S2:547 d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse               stated=['I10'] unlisted=NONE
+  S2:1045 d25m-c-0bscan-broken-prev-input-refuse                         stated=- unlisted=['S2:prev_input_discontinuity_without_truncation']
+  S2:1057 d25m-d-verdict-anchor-bad-witness-w-refuse                     stated=- unlisted=NONE
+  S2:1077 d25m-g-0bscan-post-hcp-broken-prev-refuse                      stated=- unlisted=['S2:prev_input_discontinuity_without_truncation']
+  S2:1116 d25m-j-0bscan-fraud-broken-prev-refuse                         stated=- unlisted=['S2:prev_input_discontinuity_without_truncation', 'S3:p2wpkh_witness_not_bound_to_prevout']
+  S2:1119 d25m-j-0bscan-fraud-bad-u0-op-refuse                           stated=- unlisted=['S2:op_byte_ne_op_field', 'S2:updates0_not_firstupdate', 'S3:p2wpkh_witness_not_bound_to_prevout']
+  S2:1127 d25m-j-witw-either-of-2-short-stack-refuse                     stated=- unlisted=NONE
+  S2:1128 d25m-j-witw-either-of-2-bad-sel-refuse                         stated=- unlisted=NONE
+  S3:857 d25m-i-iss-anchor-bad-witness-w-refuse                         stated=- unlisted=NONE
+  S3:858 d25m-i-iss-anchor-spends-own-seal-refuse                       stated=- unlisted=NONE
+violating none of the 9 listed invariants: 19 (draft.25-new: 18); violating no check at all: 7 ['d25m-c-rn-empty-truncated-updates-refuse', 'd25m-j-witw-single-use-short-stack-refuse', 'd25m-d-verdict-anchor-bad-witness-w-refuse', 'd25m-j-witw-either-of-2-short-stack-refuse', 'd25m-j-witw-either-of-2-bad-sel-refuse', 'd25m-i-iss-anchor-bad-witness-w-refuse', 'd25m-i-iss-anchor-spends-own-seal-refuse']
+RESULT: CONFIRMED 19 of 47 exempt fixtures violate none of the RUNNERS.md:138 invariants (18 new in draft.25; 7 violate no checked property at all)

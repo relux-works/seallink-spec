@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_12_rc1_promotion_gate_bypass.py", line 181, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/audit-artifacts/draft24-cold-redteam/poc_c1_12_rc1_promotion_gate_bypass.py", line 147, in main
+    res_tampered = gate.verify_promoted_from(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/tools/verify_rc1_gate.py", line 1196, in verify_promoted_from
+    cur_tree = _scan_whole_tree(root, f"target {tag}")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/tools/verify_rc1_gate.py", line 1004, in _scan_whole_tree
+    _assert_clean_tools_dir(base, label)
+  File "/home/agent/seallink-spec-d25-cold-1fd89b-r243/tools/verify_rc1_gate.py", line 985, in _assert_clean_tools_dir
+    raise RuntimeError(
+RuntimeError: Subdirectory/package shadowing forbidden under tools/ in target v1.0.0: tools/seallink_verifier (D25-FIX-02 / H09)

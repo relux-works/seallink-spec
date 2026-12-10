@@ -1,0 +1,4 @@
+   ('d25m-h-fraud-warm-exhead-cp23-admit', 'a1a9abc630', 749998, 'P2WPKH', ['0x14'])
+d7-6a: compile(both_of_2(disposer 2-of-3, arbiter 2-of-3)) = 0020bb69e64ce48beb24 | prevout = 0020bb69e64ce48beb24 | sha256(witnessScript) = bb69e64ce48beb24 | witnessScript keys: ['02309a3da9', '02ac693594', '035aecf835', '023b985f9e', '03648a85b0', '03e692da53']
+anchor RUNNERS.md:138; SPEC-02:203
+RESULT: NOT-CONFIRMED 1 positive fixtures hold confirmed inputs whose witness cannot spend the prevout (incl. the 0x12 W-anchor of d7-6a): ['d25m-h-fraud-warm-exhead-cp23-admit']

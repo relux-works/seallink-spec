@@ -1,0 +1,17 @@
+suites: 11
+constraints-and-schemas.json                                  147286 B     0.140 MiB  headroom    47038634 B  sha256 bd2b99109ec5fdf7
+ledger-scripts-and-opreturn.json                               49133 B     0.047 MiB  headroom    47136787 B  sha256 83c39a5c7f0feb95
+refusal-coverage-matrix.json                                 3848955 B     3.671 MiB  headroom    43336965 B  sha256 5a05dd0dd09298df
+security-conformance-01-wire-identity-origin.json           36179778 B    34.504 MiB  headroom    11006142 B  sha256 f576b46dd1ffb4b3
+   cases=1272 total_cases=1272 CHANGELOG=1272 one-case-lines=1272 non-compact-lines=0  MiB(2dp)=34.50 CHANGELOG=34.50 OK
+security-conformance-02-logs-contracts-spv.json             39930038 B    38.080 MiB  headroom     7255882 B  sha256 746d1d1dbe37701a
+   cases=1158 total_cases=1158 CHANGELOG=1158 one-case-lines=1158 non-compact-lines=0  MiB(2dp)=38.08 CHANGELOG=38.08 OK
+security-conformance-03-grants-sessions-modules.json        33482613 B    31.932 MiB  headroom    13703307 B  sha256 a9ff6fc10b6d4409
+   cases=877 total_cases=877 CHANGELOG=877 one-case-lines=877 non-compact-lines=0  MiB(2dp)=31.93 CHANGELOG=31.93 OK
+trace-01-mail-offline-revoke.json                              72404 B     0.069 MiB  headroom    47113516 B  sha256 b303c853ac45d252
+trace-02-guardian-succession-assent.json                      319412 B     0.305 MiB  headroom    46866508 B  sha256 90eba350282035d8
+trace-03-delegation-pool-single-use.json                      123779 B     0.118 MiB  headroom    47062141 B  sha256 840df320006e1815
+trace-04-agent-guardian-intake.json                           117221 B     0.112 MiB  headroom    47068699 B  sha256 f6b05ae824be6ea9
+wire-jcs-and-hashes.json                                      203323 B     0.194 MiB  headroom    46982597 B  sha256 cdb74a8005bf8d30
+security cases total: 3307 (CHANGELOG 1,272+1,158+877 = 3307)
+RESULT: VERIFIED every suite <= 45 MiB and shard case counts match CHANGELOG (3307)

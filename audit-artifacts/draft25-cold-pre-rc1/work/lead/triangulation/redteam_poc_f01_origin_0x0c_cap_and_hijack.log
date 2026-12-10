@@ -1,0 +1,1 @@
+PASS F-01: Confirmed BOTH exploits (A: retroactive 0x10 erasure hijacked id/b1 -> id/b2; B: over-cap B_2 bricked B_1 with ORIGIN_STATUS_INCOMPLETE) + negative controls.

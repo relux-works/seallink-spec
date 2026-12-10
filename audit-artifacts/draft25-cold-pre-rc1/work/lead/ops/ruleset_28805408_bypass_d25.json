@@ -1,0 +1,1 @@
+{"bypass_actors":null,"current_user_can_bypass":"never","rules":[{"parameters":null,"type":"deletion"},{"parameters":null,"type":"non_fast_forward"},{"parameters":null,"type":"creation"},{"parameters":null,"type":"update"},{"parameters":null,"type":"required_signatures"},{"parameters":null,"type":"required_linear_history"}]}
