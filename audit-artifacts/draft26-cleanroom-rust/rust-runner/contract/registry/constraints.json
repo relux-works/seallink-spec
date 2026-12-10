@@ -1,0 +1,109 @@
+{
+  "$comment": "SealLink v1.0 Structured Capability & Constraint Algebra Registry (SPEC-01, SPEC-06). All 7 predicates have linear-time decidable conservative subsumption (child <= parent) with zero Turing-completeness. Standard quota kinds define exact deterministic reservation and settlement rules.",
+  "protocol": "SealLink",
+  "version": "1.0.0-draft.26",
+  "comparison_semantics": "conservative_pairwise",
+  "predicates": [
+    {
+      "op": "eq",
+      "operand_types": ["string", "uint64_str", "boolean"],
+      "arg_types": ["string", "boolean", "uint53"],
+      "match_rule": "isinstance(operand, (str, bool)) and ((type(arg) == type(operand) and arg == operand) or (isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 and is_canonical_uint64_str(operand) and arg == int(operand)))",
+      "narrowing_rule": "child.op == 'eq' and type(child.operand) == type(parent.operand) and child.operand == parent.operand",
+      "description": "Exact equality against a scalar argument value (unified canonical uint64_str coercion for non-negative uint53 JSON integer arguments; no bool/int or leading-zero coercion)."
+    },
+    {
+      "op": "in",
+      "operand_types": ["array<string | uint64_str> (nonempty, sorted, distinct, max 256)"],
+      "arg_types": ["string", "uint53"],
+      "match_rule": "(isinstance(arg, str) and arg in operand) or (isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 and any(is_canonical_uint64_str(v) and arg == int(v) for v in operand))",
+      "narrowing_rule": "(child.op == 'in' and set(child.operand) <= set(parent.operand)) or (child.op == 'eq' and isinstance(child.operand, str) and child.operand in set(parent.operand))",
+      "description": "Finite allowlist of exact permitted string or canonical decimal uint53 values."
+    },
+    {
+      "op": "not_in",
+      "operand_types": ["array<string | uint64_str> (nonempty, sorted, distinct, max 256)"],
+      "arg_types": ["string", "uint53"],
+      "match_rule": "(isinstance(arg, str) and arg not in operand) or (isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 and not any(is_canonical_uint64_str(v) and arg == int(v) for v in operand))",
+      "narrowing_rule": "(child.op == 'not_in' and set(parent.operand) <= set(child.operand)) or (child.op == 'in' and set(child.operand).isdisjoint(set(parent.operand))) or (child.op == 'eq' and isinstance(child.operand, str) and child.operand not in set(parent.operand))",
+      "description": "Finite denylist of forbidden string or canonical decimal uint53 values (rejects booleans and non-uint53/non-string arguments)."
+    },
+    {
+      "op": "prefix",
+      "operand_types": ["string (nonempty, max 512)"],
+      "arg_types": ["string"],
+      "match_rule": "isinstance(arg, str) and arg.startswith(operand)",
+      "narrowing_rule": "(child.op == 'prefix' and child.operand.startswith(parent.operand)) or (child.op == 'eq' and isinstance(child.operand, str) and child.operand.startswith(parent.operand)) or (child.op == 'in' and all(v.startswith(parent.operand) for v in child.operand))",
+      "description": "Exact code-point prefix match (canonical normalized paths, git refs, URI hierarchies)."
+    },
+    {
+      "op": "suffix",
+      "operand_types": ["string (nonempty, max 512)"],
+      "arg_types": ["string"],
+      "match_rule": "isinstance(arg, str) and arg.endswith(operand)",
+      "narrowing_rule": "(child.op == 'suffix' and child.operand.endswith(parent.operand)) or (child.op == 'eq' and isinstance(child.operand, str) and child.operand.endswith(parent.operand)) or (child.op == 'in' and all(v.endswith(parent.operand) for v in child.operand))",
+      "description": "Exact code-point suffix match (lowercase DNS domains, single addr-spec email/XMPP addresses)."
+    },
+    {
+      "op": "range",
+      "operand_types": ["[uint64_str min, uint64_str max] with 0 <= min <= max <= 2^64-1"],
+      "arg_types": ["uint64_str (canonical unsigned 64-bit decimal string) or uint53 JSON integer"],
+      "match_rule": "(isinstance(arg, int) and not isinstance(arg, bool) and 0 <= arg <= 2^53-1 or is_canonical_uint64_str(arg)) and int(min) <= int(arg) <= int(max)",
+      "narrowing_rule": "(child.op == 'range' and int(parent.min) <= int(child.min) <= int(child.max) <= int(parent.max)) or (child.op == 'eq' and is_canonical_uint64_str(child.operand) and int(parent.min) <= int(child.operand) <= int(parent.max)) or (child.op == 'in' and all(is_canonical_uint64_str(v) and int(parent.min) <= int(v) <= int(parent.max) for v in child.operand))",
+      "description": "Closed unsigned 64-bit integer interval [min, max] over canonical uint64_str or non-negative uint53 integer argument values (no booleans, no floats, no leading zeros, no trailing newlines)."
+    },
+    {
+      "op": "hash_eq",
+      "operand_types": ["hex64 (lowercase SHA-256)"],
+      "arg_types": ["string (raw UTF-8 string whose SHA-256 equals operand; literal hex digest pass-through is FORBIDDEN)"],
+      "match_rule": "isinstance(arg, str) and SHA256(arg.encode('utf-8')).hex() == operand",
+      "narrowing_rule": "child.op == 'hash_eq' and child.operand == parent.operand",
+      "description": "Exact 32-byte SHA-256 preimage match over raw UTF-8 argument bytes (never literal hex equality; use 'eq' for pre-hashed *_sha256 digest arguments)."
+    }
+  ],
+  "reserved_extension_field": "extensions",
+  "reserved_extension_policy": "fail_closed_WIRE_MEMBER",
+  "quota_windows": [
+    {"pattern": "^term$", "bucket_id_format": "term", "description": "Cumulative ceiling across the entire grant validity window."},
+    {"pattern": "^blocks:[1-9][0-9]{0,8}$", "bucket_id_format": "blk:<bucket_start_height>", "description": "Half-open block windows [anchor + k*N, anchor + (k+1)*N) where own account uses leaf grant not_before_height and row account uses parent grant not_before_height."},
+    {"pattern": "^seconds:[1-9][0-9]{0,9}$", "bucket_id_format": "sec:<epoch_bucket_start>", "description": "UTC epoch-aligned fixed clock windows with durable regression watermark."}
+  ],
+  "standard_quota_kinds": [
+    {
+      "kind": "seallink/count",
+      "units": ["requests", "messages", "operations", "starts", "calls", "reads"],
+      "reserve_formula": "0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') == 'halt') else 1",
+      "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
+    },
+    {
+      "kind": "seallink/bytes",
+      "units": ["bytes"],
+      "reserve_formula": "parse_uint64_str(arguments['size_bytes'] or arguments['max_output_bytes'] or arguments['max_bytes']) — missing argument refuses fail-closed QUOTA_EXCEEDED (no default fallback)",
+      "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
+    },
+    {
+      "kind": "seallink/duration",
+      "units": ["seconds"],
+      "reserve_formula": "0 if (action == 'agent/session' and arguments.get('op') == 'halt') else parse_uint64_str(arguments['max_duration_sec'] or arguments['max_wall_sec']) — missing argument on non-halt ops refuses fail-closed QUOTA_EXCEEDED (no default fallback)",
+      "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
+    },
+    {
+      "kind": "seallink/coins",
+      "units": ["atomic"],
+      "reserve_formula": "parse_uint64_str(arguments['amount'])",
+      "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
+    },
+    {
+      "kind": "seallink/cost",
+      "units": ["<currency>/<scale>"],
+      "reserve_formula": "parse_uint64_str(arguments['max_cost'])",
+      "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
+    },
+    {
+      "kind": "seallink/tokens",
+      "units": ["input-token", "output-token"],
+      "reserve_formula": "parse_uint64_str(arguments['max_tokens'])",
+      "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
+    }
+  ]
+}
