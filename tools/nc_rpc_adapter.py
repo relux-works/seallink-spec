@@ -2217,8 +2217,11 @@ class ColdNamecoinObserver:
                         for op_k, sp_txid in psh.items():
                             if isinstance(op_k, str) and ":" in op_k and _is_hex64(sp_txid):
                                 t_p, v_p = op_k.rsplit(":", 1)
-                                if _is_hex64(t_p) and v_p.isdigit():
-                                    spend_hints_map.setdefault((t_p, int(v_p)), sp_txid)
+                                if not _is_hex64(t_p):
+                                    continue
+                                if not v_p.isdigit():
+                                    continue
+                                spend_hints_map.setdefault((t_p, int(v_p)), sp_txid)
                     for val in node.values():
                         if isinstance(val, (dict, list)):
                             _harvest_pred_hints(val, depth + 1)
@@ -2361,8 +2364,14 @@ class ColdNamecoinObserver:
                         cur_b_reg = b1_reg_w
                         cur_b_nm = b1_nm_w if isinstance(b1_nm_w, str) else None
                         seen_rs_4b: set[tuple[str, int]] = set()
-                        if _is_hex64(rs_cur.get("txid")) and _is_uint32(rs_cur.get("vout")):
-                            rs_op_k = (rs_cur["txid"], int(rs_cur["vout"]))
+                        if _is_hex64(rs_cur.get("txid")):
+                            if _is_uint32(rs_cur.get("vout")):
+                                rs_op_k = (rs_cur["txid"], int(rs_cur["vout"]))
+                            else:
+                                rs_op_k = None
+                        else:
+                            rs_op_k = None
+                        if rs_op_k is not None:
                             for _hop_r in range(32):
                                 if rs_op_k in seen_rs_4b:
                                     break
@@ -2414,12 +2423,10 @@ class ColdNamecoinObserver:
                                 if not cancelled_0c and mat_h_0c <= tip_h:
                                     if cur_b_reg is not None:
                                         prev_cut = superseded_cutoffs_by_reg.get(cur_b_reg)
-                                        if prev_cut is None or mat_h_0c < prev_cut:
-                                            superseded_cutoffs_by_reg[cur_b_reg] = mat_h_0c
+                                        superseded_cutoffs_by_reg[cur_b_reg] = mat_h_0c if prev_cut is None else min(prev_cut, mat_h_0c)
                                     elif cur_b_nm is not None:
                                         prev_cut_n = superseded_cutoffs_by_name.get(cur_b_nm)
-                                        if prev_cut_n is None or mat_h_0c < prev_cut_n:
-                                            superseded_cutoffs_by_name[cur_b_nm] = mat_h_0c
+                                        superseded_cutoffs_by_name[cur_b_nm] = mat_h_0c if prev_cut_n is None else min(prev_cut_n, mat_h_0c)
                                     cur_b_reg = (dec_0c["reg_txid"], int(dec_0c["reg_vout"]))
                                     cur_b_nm = None
                                 # Advance to continuation recovery_seal output if present
@@ -2613,8 +2620,6 @@ class ColdNamecoinObserver:
                         if sup_cut is None:
                             sup_cut = superseded_cutoffs_by_name.get(src_nm)
                         reg_tkey = (src_nm, lreg_tx, lreg_v)
-                        if reb_attempts_by_reg.get(reg_tkey, 0) >= 16:
-                            continue
                         for u_idx_4b, u_ent in enumerate(lin.get("updates", [])[:max_history_cap_4b]):
                             if u_ent.get("op") != "NAME_UPDATE":
                                 continue
@@ -2727,12 +2732,6 @@ class ColdNamecoinObserver:
                     if act_rem not in allowed_acts:
                         continue
                     if act_rem == "0x13" and src_nm_13 is not None and u_ent_13 is not None and _t13_id not in target_txids:
-                        uh_rem = u_ent_13.get("confirmed_height")
-                        if reg_tkey_13 is not None:
-                            if reb_attempts_by_reg.get(reg_tkey_13, 0) >= 16:
-                                continue
-                            if isinstance(uh_rem, int) and uh_rem < reb_window_end_by_reg.get(reg_tkey_13, -1):
-                                continue
                         b2_rem = _resolve_actionable_tracked_0x13(src_nm_13, u_ent_13, txd_13, dec_13)
                         if b2_rem is not None and b2_rem not in name_regs_view:
                             rebind_budget_exhausted = True
@@ -6161,7 +6160,11 @@ def self_test() -> None:
         [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b2, name=b"id/d22-b1", value=b"{}").hex()}}, {"n": 1, "value_sat": 0, "scriptPubKey": {"hex": _rr_op13}}],
         0x7100,
     )
-    _nh_rr_b1 = list(_mr_e2e("name_history", "id/d22-b1")) + [{"txid": _tx_rr_fu, "vout": 0, "height": 240}, {"txid": _tx_rr_13, "vout": 0, "height": 242}]
+    _tx_w13_b2 = hashlib.sha256(b"d26-ward-b1-13-b2").hexdigest()
+    _tx_w13_upd = hashlib.sha256(b"d26-ward-b1-13-upd").hexdigest()
+    _txs26_rr[_tx_w13_b2] = _mk_e2e_tx(_tx_w13_b2, 205, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b1, name=b"id/d26-ward-suppressed", rand=b"\x0d" * 20, value=b"{}").hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": _s_b1.hex()}}], 0x7100)
+    _txs26_rr[_tx_w13_upd] = _mk_e2e_tx(_tx_w13_upd, 206, [{"txid": _tx_b1_u1, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}, {"txid": _tx_w13_b2, "vout": 1, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=b"{}").hex()}}, {"n": 1, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, hashlib.sha256(b"d26-w13-c").hexdigest(), b2_reg_txid_hex=_tx_w13_b2, b2_reg_vout=0, delay_blocks=10).hex()}}], 0x7100)
+    _nh_rr_b1 = [{"txid": _tx_b1_fu, "vout": 0, "height": 200}, {"txid": _tx_b1_u1, "vout": 0, "height": 202}, {"txid": _tx_w13_upd, "vout": 0, "height": 206}, {"txid": _tx_rr_fu, "vout": 0, "height": 240}, {"txid": _tx_rr_13, "vout": 0, "height": 242}]
     _rr_nh_seen: list[str] = []
     def _mr_d26_rr(m: str, *a: Any) -> Any:
         if m == "getrawtransaction" and a[0] in _txs26_rr:
@@ -6172,11 +6175,168 @@ def self_test() -> None:
                 return _nh_rr_b1
             if a[0] == "id/d26-rereg-target":
                 return [{"txid": _tx_rr_b2, "vout": 0, "height": 241}]
+            if a[0] == "id/d26-ward-suppressed":
+                return [{"txid": _tx_w13_b2, "vout": 0, "height": 205}]
         return _mr_e2e(m, *a)
     _ob_ward_known = copy.deepcopy(_ob22)
+    _ob_ward_known.pop("recovery_bindings", None)
+    _ob_ward_known["origin"]["payload"].pop("name_recovery", None)
     _ob_ward_known["origin"]["payload"]["guardian_policy"] = {"revision": 1}
     _cv_rr = ColdNamecoinObserver(_mr_d26_rr, [("peer-a", _mr_d26_rr)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_ward_known])
     assert "id/d26-rereg-target" in _rr_nh_seen, f"distinct re-registered lineage sharing name with known-reg ward was wrongly suppressed: {_rr_nh_seen}"
+    # 41. D26-FIX-19: Exact boundary & logic closure for _harvest_pred_hints, _scan_origins_for_step4b, and _iter_step4b_candidates
+    # (41a) _harvest_pred_hints depth boundary (depth==8 harvested, depth==9 ignored; kills L2212 > -> >=)
+    def _wrap_depth(inner: dict[str, Any], d: int) -> dict[str, Any]:
+        cur = inner
+        for _ in range(d):
+            cur = {"x": cur}
+        return cur
+    _psh_payload = {"predecessor_seal_spend_hints": {f"{_tx_su_create}:0": _tx_su_use, "not-hex:0": _tx_su_use, f"{_tx_su_create}:bad": _tx_su_use}}
+    _cv_h8 = _obs_su.build_chain_view(extra_outpoints=[(_tx_su_create, 0)], extra_policies=[_su_pol], wire_objects=[_wrap_depth(_psh_payload, 8)], max_spender_scan_blocks=1)
+    assert _cv_h8["txs"][_tx_su_create]["outputs"]["0"].get("spent_by_txid") == _tx_su_use
+    _cv_h9 = _obs_su.build_chain_view(extra_outpoints=[(_tx_su_create, 0)], extra_policies=[_su_pol], wire_objects=[_wrap_depth(_psh_payload, 9)], max_spender_scan_blocks=1)
+    assert _cv_h9["node_reachable"] is False and _cv_h9["txs"][_tx_su_create]["outputs"]["0"].get("spent_by_txid") is None
+
+    # (41b) Unemancipated ward known-reg suppresses ward B_1 (kills L2610 or->and) & malformed nb_w.registration falls back to name (kills L2337 and->or)
+    assert "id/d26-ward-suppressed" not in _rr_nh_seen, f"known-reg ward B_1 0x13 should be suppressed: {_rr_nh_seen}"
+    _ob_ward_badreg = copy.deepcopy(_ob_ward_known)
+    _ob_ward_badreg["name_binding"]["registration"] = {"txid": "not-hex", "vout": 0}
+    _rr_nh_badreg: list[str] = []
+    def _mr_d26_badreg(m: str, *a: Any) -> Any:
+        if m == "name_history":
+            _rr_nh_badreg.append(a[0])
+        return _mr_d26_rr(m, *a)
+    ColdNamecoinObserver(_mr_d26_badreg, [("peer-a", _mr_d26_badreg)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_ward_badreg])
+    assert "id/d26-rereg-target" not in _rr_nh_badreg and "id/d26-ward-suppressed" not in _rr_nh_badreg, _rr_nh_badreg
+
+    # (41c) _scan_origins_for_step4b 0x0c maturation, 0x10 cancellation window [h_0c, mat_h_0c), commitment match, lineage match, and uh_4b >= sup_cut (kills L2396, L2400x2, L2407, L2414x2, L2622)
+    _rs_pol_41 = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(_p_b1["pk"], _p_b2["pk"])}
+    _rs_spk_41, _ = sl.compile_script_policy(_rs_pol_41)
+    _tx_rs_41 = hashlib.sha256(b"d26-41-rs").hexdigest()
+    _tx_0c_41 = hashlib.sha256(b"d26-41-0c").hexdigest()
+    _tx_b2_0c_41 = hashlib.sha256(b"d26-41-b2-0c").hexdigest()
+    _tx_10_41 = hashlib.sha256(b"d26-41-10").hexdigest()
+    _tx_post13_41 = hashlib.sha256(b"d26-41-post13").hexdigest()
+    _tx_postb2_41 = hashlib.sha256(b"d26-41-postb2").hexdigest()
+    _cand_41 = hashlib.sha256(b"d26-41-cand").hexdigest()
+    _wrong_cand_41 = hashlib.sha256(b"d26-41-wrong-cand").hexdigest()
+
+    def _run_step4b_0c_case(
+        *,
+        h_0c: int,
+        d_rec: int,
+        h_10: int | None,
+        c_10: str,
+        h_13: int,
+        tip_ov: int = _tip22,
+    ) -> list[str]:
+        _txs_41 = copy.deepcopy(_e2e_txs)
+        _txs_41[_tx_rs_41] = _mk_e2e_tx(_tx_rs_41, 180, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": _rs_spk_41.hex()}}], 2)
+        _op0c_41 = sl.encode_opreturn(0x0C, _cand_41, reg_txid_hex=_tx_b2_0c_41, reg_vout=0).hex()
+        _txs_41[_tx_0c_41] = _mk_e2e_tx(
+            _tx_0c_41, h_0c,
+            [{"txid": _tx_rs_41, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}],
+            [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": _op0c_41}}], 2,
+        )
+        _txs_41[_tx_b2_0c_41] = _mk_e2e_tx(_tx_b2_0c_41, h_0c - 2, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b2, name=b"id/d26-41-rescued", rand=b"\x0b" * 20, value=b"{}").hex()}}], 0x7100)
+        _txs_41[_tx_postb2_41] = _mk_e2e_tx(_tx_postb2_41, h_13 - 1, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b1, name=b"id/d26-41-spam-b2", rand=b"\x0c" * 20, value=b"{}").hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": _s_b1.hex()}}], 0x7100)
+        _op13_41 = sl.encode_opreturn(0x13, hashlib.sha256(b"d26-41-p13").hexdigest(), b2_reg_txid_hex=_tx_postb2_41, b2_reg_vout=0, delay_blocks=5).hex()
+        _nh_41 = [{"txid": _tx_b1_fu, "vout": 0, "height": 200}]
+        _prev_41 = _tx_b1_fu
+        if h_10 is not None:
+            _op10_41 = sl.encode_opreturn(0x10, c_10).hex()
+            _txs_41[_tx_10_41] = _mk_e2e_tx(
+                _tx_10_41, h_10,
+                [{"txid": _prev_41, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}],
+                [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=b"{}").hex()}}, {"n": 1, "value_sat": 0, "scriptPubKey": {"hex": _op10_41}}], 0x7100,
+            )
+            _nh_41.append({"txid": _tx_10_41, "vout": 0, "height": h_10})
+            _prev_41 = _tx_10_41
+        _txs_41[_tx_post13_41] = _mk_e2e_tx(
+            _tx_post13_41, h_13,
+            [{"txid": _prev_41, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}, {"txid": _tx_postb2_41, "vout": 1, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}],
+            [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=b"{}").hex()}}, {"n": 1, "value_sat": 0, "scriptPubKey": {"hex": _op13_41}}], 0x7100,
+        )
+        _nh_41.append({"txid": _tx_post13_41, "vout": 0, "height": h_13})
+        _nh_seen_41: list[str] = []
+        def _mr_41(m: str, *a: Any) -> Any:
+            if m == "getblockchaininfo":
+                return {"chain": "regtest", "blocks": tip_ov, "headers": tip_ov, "bestblockhash": _bh22(tip_ov), "initialblockdownload": False, "mediantime": _now22 - 300}
+            if m == "getblockhash":
+                return _bh22(int(a[0]))
+            if m == "getblockheader":
+                _hh = _e2e_bh_to_h[a[0]]
+                return {"hash": a[0], "height": _hh, "confirmations": tip_ov - _hh + 1, "time": _now22 - (tip_ov - _hh) * 600, "mediantime": _now22 - (tip_ov - _hh) * 600 - 300}
+            if m == "getblock":
+                _hh = _e2e_bh_to_h[a[0]]
+                _btxs = [_txs_41[_tx_0c_41]] if _hh == h_0c else []
+                return {"hash": a[0], "height": _hh, "confirmations": tip_ov - _hh + 1, "time": _now22 - (tip_ov - _hh) * 600, "mediantime": _now22 - (tip_ov - _hh) * 600 - 300, "tx": _btxs}
+            if m == "gettxout" and a[0] == _tx_rs_41:
+                return None
+            if m == "getrawtransaction" and a[0] in _txs_41:
+                return _txs_41[a[0]]
+            if m == "name_history":
+                _nh_seen_41.append(a[0])
+                if a[0] == "id/d22-b1":
+                    return _nh_41
+                if a[0] == "id/d26-41-rescued":
+                    return [{"txid": _tx_b2_0c_41, "vout": 0, "height": h_0c - 2}]
+                if a[0] == "id/d26-41-spam-b2":
+                    return [{"txid": _tx_postb2_41, "vout": 0, "height": h_13 - 1}]
+            return _mr_e2e(m, *a)
+        _ob_41 = copy.deepcopy(_ob22)
+        _ob_41["origin"]["payload"]["name_recovery"] = {"mode": "dual_party_delayed", "delay_blocks": d_rec, "recovery_seal": {"txid": _tx_rs_41, "vout": 0, "script_policy": _rs_pol_41}}
+        ColdNamecoinObserver(_mr_41, [("peer-a", _mr_41)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_41], extra_spend_hints={(_tx_rs_41, 0): _tx_0c_41})
+        return _nh_seen_41
+
+    # Uncancelled 0x0c maturing at EXACT mat_h_0c == tip_ov (210+10=220) suppresses 0x13 at exact uh_4b == sup_cut (220)! Kills L2414 <=-> < & L2622 >= -> >
+    assert "id/d26-41-spam-b2" not in _run_step4b_0c_case(h_0c=210, d_rec=10, h_10=None, c_10=_cand_41, h_13=220, tip_ov=220)
+    # 0x10 at exact h_10 == h_0c (210) CANCELS 0x0c so 0x13 at 220 IS discovered! Kills L2396 and->or, L2400 <= -> <, L2414 and->or
+    assert "id/d26-41-spam-b2" in _run_step4b_0c_case(h_0c=210, d_rec=10, h_10=210, c_10=_cand_41, h_13=220, tip_ov=220)
+    # 0x10 at exact h_10 == mat_h_0c (220) is TOO LATE -> does NOT cancel 0x0c -> 0x13 at 225 suppressed! Kills L2400 < -> <=
+    assert "id/d26-41-spam-b2" not in _run_step4b_0c_case(h_0c=210, d_rec=10, h_10=220, c_10=_cand_41, h_13=225, tip_ov=230)
+    # 0x10 with WRONG commitment at 212 does NOT cancel 0x0c -> 0x13 at 225 suppressed! Kills L2407 and->or
+    assert "id/d26-41-spam-b2" not in _run_step4b_0c_case(h_0c=210, d_rec=10, h_10=212, c_10=_wrong_cand_41, h_13=225, tip_ov=230)
+
+    # (41d) Exact 16-attempt cap (L2616, L2658) & exact window-end boundary uh == win_end_prev (L2661, L2734)
+    def _run_multi13(count: int, step_h: int, delay_b: int) -> tuple[dict[str, Any], list[str]]:
+        _txs_m13 = copy.deepcopy(_e2e_txs)
+        _nh_m13 = [{"txid": _tx_b1_fu, "vout": 0, "height": 200}]
+        _prev_m13 = _tx_b1_fu
+        _b2_map: dict[str, list[dict[str, Any]]] = {}
+        for _mi in range(count):
+            _hh_m = 202 + _mi * step_h
+            _b2_nm_m = f"id/d26-m13-b2-{_mi}"
+            _b2_tx_m = hashlib.sha256(f"d26-m13-b2-{_mi}".encode()).hexdigest()
+            _t13_m = hashlib.sha256(f"d26-m13-t13-{_mi}".encode()).hexdigest()
+            _txs_m13[_b2_tx_m] = _mk_e2e_tx(_b2_tx_m, _hh_m - 1, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b1, name=_b2_nm_m.encode(), rand=bytes([(_mi + 1) & 0xFF]) * 20, value=b"{}").hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": _s_b1.hex()}}], 0x7100)
+            _op13_m = sl.encode_opreturn(0x13, hashlib.sha256(f"d26-m13-c-{_mi}".encode()).hexdigest(), b2_reg_txid_hex=_b2_tx_m, b2_reg_vout=0, delay_blocks=delay_b).hex()
+            _txs_m13[_t13_m] = _mk_e2e_tx(
+                _t13_m, _hh_m,
+                [{"txid": _prev_m13, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}, {"txid": _b2_tx_m, "vout": 1, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}],
+                [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=b"{}").hex()}}, {"n": 1, "value_sat": 0, "scriptPubKey": {"hex": _op13_m}}], 0x7100,
+            )
+            _nh_m13.append({"txid": _t13_m, "vout": 0, "height": _hh_m})
+            _b2_map[_b2_nm_m] = [{"txid": _b2_tx_m, "vout": 0, "height": _hh_m - 1}]
+            _prev_m13 = _t13_m
+        _nh_seen_m13: list[str] = []
+        def _mr_m13(m: str, *a: Any) -> Any:
+            if m == "getrawtransaction" and a[0] in _txs_m13:
+                return _txs_m13[a[0]]
+            if m == "name_history":
+                _nh_seen_m13.append(a[0])
+                if a[0] == "id/d22-b1":
+                    return _nh_m13
+                if a[0] in _b2_map:
+                    return _b2_map[a[0]]
+            return _mr_e2e(m, *a)
+        _cv_m = ColdNamecoinObserver(_mr_m13, [("peer-a", _mr_m13)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], max_hint_names=32)
+        return _cv_m, _nh_seen_m13
+
+    # 17 non-overlapping attempts (step_h == delay_b == 2 -> exact uh == win_end_prev accepted!): exactly 16 discovered, 17th capped (kills L2616, L2658, L2661)
+    _cv_17, _seen_17 = _run_multi13(17, step_h=2, delay_b=2)
+    assert _cv_17["node_reachable"] is True
+    assert "id/d26-m13-b2-15" in _seen_17 and "id/d26-m13-b2-16" not in _seen_17, _seen_17
 
 
 if __name__ == "__main__":

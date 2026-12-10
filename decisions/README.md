@@ -1,6 +1,6 @@
 # SealLink Architecture Decision Records (ADR)
 
-- **Baseline Specification:** `1.0.0-draft.25`
+- **Baseline Specification:** `1.0.0-draft.26`
 - **Status:** **Informative (Non-Normative)** — excluded from the normative release bundle (`tools/build_bundle.py`) and from `spec/`, `schemas/`, `registry/`, and `profiles/`.
 - **Web Edition:** **[seallink.org/decisions/](https://seallink.org/decisions/)**
 

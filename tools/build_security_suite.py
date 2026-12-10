@@ -21,7 +21,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.25"
+VERSION = "1.0.0-draft.26"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -1558,8 +1558,11 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         wt = int(inp.get("write_token", 1))
         cas_chain = sv.ChainView(inp["chain"]) if "chain" in inp else None
         ja = sv.FencedJournal(jid, external_witness=ext, write_token=wt, chain_scope=j_scope, enabled_modules=v.enabled_modules)
-        for init_e in inp.get("initial_entries", []):
-            ja.append(init_e["kind"], init_e["body"], chain=cas_chain)
+        try:
+            for init_e in inp.get("initial_entries", []):
+                ja.append(init_e["kind"], init_e["body"], chain=cas_chain)
+        except (PermissionError, RuntimeError, ValueError) as exc:
+            return "REFUSE", f"SETUP_{exc}"
         if "witness_readable" in inp:
             ja.witness_readable = bool(inp["witness_readable"])
         if "store_readable" in inp:
@@ -1572,18 +1575,21 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             ja.witness_pos = int(inp["witness_pos"])
         if "witness_commitment" in inp:
             ja.witness_commitment = str(inp["witness_commitment"])
-        if "replica_b_advance" in inp and ext is not None:
-            rb_op = inp["replica_b_advance"]
-            jb = sv.FencedJournal(jid, external_witness=ext, write_token=int(rb_op["new_write_token"]), chain_scope=j_scope, enabled_modules=v.enabled_modules)
-            jb.pos = ja.pos
-            jb.commitment = ja.commitment
-            ext["active_write_token"] = int(rb_op["new_write_token"])
-            jb.append(rb_op["append_kind"], rb_op["append_body"], chain=cas_chain)
-        elif "external_witness" not in inp and "append_kind" not in inp and ext is not None:
-            # Default legacy two-replica fencing takeover
-            jb = sv.FencedJournal(jid, external_witness=ext, write_token=2, chain_scope=j_scope, enabled_modules=v.enabled_modules)
-            ext["active_write_token"] = 2
-            jb.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+        try:
+            if "replica_b_advance" in inp and ext is not None:
+                rb_op = inp["replica_b_advance"]
+                jb = sv.FencedJournal(jid, external_witness=ext, write_token=int(rb_op["new_write_token"]), chain_scope=j_scope, enabled_modules=v.enabled_modules)
+                jb.pos = ja.pos
+                jb.commitment = ja.commitment
+                ext["active_write_token"] = int(rb_op["new_write_token"])
+                jb.append(rb_op["append_kind"], rb_op["append_body"], chain=cas_chain)
+            elif "external_witness" not in inp and "append_kind" not in inp and ext is not None:
+                # Default legacy two-replica fencing takeover
+                jb = sv.FencedJournal(jid, external_witness=ext, write_token=2, chain_scope=j_scope, enabled_modules=v.enabled_modules)
+                ext["active_write_token"] = 2
+                jb.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+        except (PermissionError, RuntimeError, ValueError) as exc:
+            return "REFUSE", f"SETUP_{exc}"
         app_kind = inp.get("append_kind", "recovery")
         app_body = inp.get("append_body", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": wt, "prev_write_token": max(0, wt - 1)})
         if inp.get("use_closure_helper"):
@@ -2469,6 +2475,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd25m.add_draft25_mutation_closure_cases(add)
     import build_draft26_suite as bd26
     bd26.add_draft26_conformance_cases(add)
+    import build_draft26_mut_pack as bd26m
+    bd26m.add_draft26_mutation_closure_cases(add)
 
     return {
         "suite": "security-conformance",

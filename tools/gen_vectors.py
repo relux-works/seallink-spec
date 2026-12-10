@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.25.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.26.
 
 Produces eleven executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
@@ -34,7 +34,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.25"
+VERSION = "1.0.0-draft.26"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -864,6 +864,25 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("d26-clientdata-float-gt-2p53m1-below-half-refuse", cd_bytes=_cd_float_gt_2p53m1_below_half, expected_valid=False),
         # D26-FIX-04 (H-S1-07): scheme-less expected_hosts MUST NOT accept http:// even with allow_localhost_fido2=True
         _mk_f2_case("d26-localhost-bare-expected-host-http-refuse", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "http://localhost:8443"), expected_hosts=["localhost:8443"], allow_localhost_fido2=True, expected_valid=False),
+        # D26-FIX-19: Portable CBOR deterministic-encoding + IEEE 754 NaN/Inf + native origin hygiene checks
+        _mk_f2_case("d26-cbor-noncanonical-ai26-refuse", ext_cbor=bytes.fromhex("a1616b1a0000ffff"), expected_valid=False),
+        _mk_f2_case("d26-cbor-canonical-ai26-65536-admit", ext_cbor=bytes.fromhex("a1616b1a00010000"), expected_valid=True),
+        _mk_f2_case("d26-cbor-noncanonical-ai27-refuse", ext_cbor=bytes.fromhex("a1616b1b00000000ffffffff"), expected_valid=False),
+        _mk_f2_case("d26-cbor-canonical-ai27-2p32-admit", ext_cbor=bytes.fromhex("a1616b1b0000000100000000"), expected_valid=True),
+        _mk_f2_case("d26-cbor-f16-noncanonical-nan-refuse", ext_cbor=bytes.fromhex("a1616bf97e01"), expected_valid=False),
+        _mk_f2_case("d26-cbor-f16-canonical-nan-admit", ext_cbor=bytes.fromhex("a1616bf97e00"), expected_valid=True),
+        _mk_f2_case("d26-cbor-f32-nan-refuse", ext_cbor=bytes.fromhex("a1616bfa7fc00000"), expected_valid=False),
+        _mk_f2_case("d26-cbor-f32-inf-refuse", ext_cbor=bytes.fromhex("a1616bfa7f800000"), expected_valid=False),
+        _mk_f2_case("d26-cbor-f64-nan-refuse", ext_cbor=bytes.fromhex("a1616bfb7ff8000000000000"), expected_valid=False),
+        _mk_f2_case("d26-cbor-f64-inf-refuse", ext_cbor=bytes.fromhex("a1616bfb7ff0000000000000"), expected_valid=False),
+        _mk_f2_case("d26-cbor-tag3-small-bignum-refuse", ext_cbor=bytes.fromhex("a1616bc34100"), expected_valid=False),
+        _mk_f2_case("d26-cbor-f16-int-dup-map-key-refuse", ext_cbor=bytes.fromhex("a20101f93c0002"), expected_valid=False),
+        _mk_f2_case("d26-cbor-f16-nonint-map-key-admit", ext_cbor=bytes.fromhex("a20101f93e0002"), expected_valid=True),
+        _mk_f2_case("d26-native-origin-space-refuse", cd_bytes=json.dumps({"challenge": _f2_chal, "origin": "ios:bundle-id:org.sea link.app", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8"), allowed_origins=["ios:bundle-id:org.sea link.app"], expected_valid=False),
+        _mk_f2_case("d26-native-origin-del-refuse", cd_bytes=json.dumps({"challenge": _f2_chal, "origin": "ios:bundle-id:org.sea\x7flink.app", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8"), allowed_origins=["ios:bundle-id:org.sea\x7flink.app"], expected_valid=False),
+        _mk_f2_case("d26-native-origin-nonchar-refuse", cd_bytes=('{"challenge":"' + _f2_chal + '","origin":"ios:bundle-id:org.sea\ufffelink.app","type":"webauthn.get"}').encode("utf-8"), allowed_origins=["ios:bundle-id:org.sea\ufffelink.app"], expected_valid=False),
+        _mk_f2_case("d26-clientdata-exact-2048b-admit", cd_bytes=(b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","p":"' + (b"a" * (2048 - len(b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","p":"","type":"webauthn.get"}'))) + b'","type":"webauthn.get"}'), expected_valid=True),
+        _mk_f2_case("d26-clientdata-over-2048b-refuse", cd_bytes=(b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","p":"' + (b"a" * (2049 - len(b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","p":"","type":"webauthn.get"}'))) + b'","type":"webauthn.get"}'), expected_valid=False),
     ]
 
     # D20-FIX-20 / D21-DEC-10 (M-31): Canonical ClaimObject golden matching schemas/common.schema.json#/$defs/ClaimObject
@@ -1218,6 +1237,7 @@ def build_ledger_vectors() -> dict[str, Any]:
         (0x1B, "forward_only", bytes([0x01]) + bytes.fromhex(h32("crit-1b")) + bytes([0x00])),
         (0x1C, "forward_only", b"\xaa" * 74),  # exact 83-byte max OP_RETURN script (6a 05 SLNK 1c 4a <74B>)!
         (0x1F, "forward_only", bytes([0x01]) + bytes.fromhex(h32("crit-1f")) + bytes([0x00])),
+        (0x1E, "forward_only", bytes([0x01]) + bytes.fromhex(h32("crit-1e")) + bytes([0x01]) + bytes.fromhex(h32("crit-1e-loc"))),
         (0x20, "advisory", bytes([0x01]) + bytes.fromhex(h32("crit-20")) + bytes([0x00])),
         (0x2F, "advisory", bytes([0x01]) + bytes.fromhex(h32("crit-2f")) + bytes([0x00])),
     ]:
@@ -1287,6 +1307,55 @@ def build_ledger_vectors() -> dict[str, Any]:
                 "policy": bad_either_2of2_canonical_order_pol,
                 "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
                 "note": "D24-FIX-14 (M-17): Isolated either_of_2 with 2-of-2 on branch 'a' and 2-of-3 on branch 'b' (strictly satisfying canonical a < b ordering) MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+            {
+                "id": "d26-either-of-2-bad-branch-b",
+                "rule": "SL-LDGR-004",
+                "policy": {"kind": "branch", "template": "either_of_2", "keys": {"a": ka["compressed_pk"], "b": "not-a-pubkey"}},
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D26-FIX-19: either_of_2 with invalid branch b key spec MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+            {
+                "id": "d26-arbiter-or-both-bad-arbiter",
+                "rule": "SL-LDGR-004",
+                "policy": {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": min(ka["compressed_pk"], kb["compressed_pk"]), "arbiter": "not-a-pubkey", "b": max(ka["compressed_pk"], kb["compressed_pk"])}},
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D26-FIX-19: arbiter_or_both with invalid arbiter key spec MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+            {
+                "id": "d26-arbiter-or-both-negated-ab",
+                "rule": "SL-LDGR-004",
+                "policy": {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": "02" + ka["compressed_pk"][2:], "arbiter": kc["compressed_pk"], "b": "03" + ka["compressed_pk"][2:]}},
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D26-FIX-19: arbiter_or_both with negated x-coordinate pair a/b (02X/03X) MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+            {
+                "id": "d26-guardian-slot-pending-bad-challenger",
+                "rule": "SL-LDGR-004",
+                "policy": {"delay_blocks": 144, "kind": "branch", "template": "guardian_slot_pending", "keys": {"challenger": "not-a-pubkey", "disposer": ka["compressed_pk"], "guardian": kb["compressed_pk"]}},
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D26-FIX-19: guardian_slot_pending with invalid challenger key spec MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+            {
+                "id": "d26-guardian-slot-pending-disposer-eq-challenger",
+                "rule": "SL-LDGR-004",
+                "policy": {"delay_blocks": 144, "kind": "branch", "template": "guardian_slot_pending", "keys": {"challenger": ka["compressed_pk"], "disposer": ka["compressed_pk"], "guardian": kb["compressed_pk"]}},
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D26-FIX-19: guardian_slot_pending with disposer == challenger MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+            {
+                "id": "d26-guardian-slot-pending-guardian-in-disposer",
+                "rule": "SL-LDGR-004",
+                "policy": {"delay_blocks": 144, "kind": "branch", "template": "guardian_slot_pending", "keys": {"challenger": kc["compressed_pk"], "disposer": ka["compressed_pk"], "guardian": ka["compressed_pk"]}},
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D26-FIX-19: guardian_slot_pending with guardian overlapping disposer MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+            {
+                "id": "d26-guardian-slot-pending-guardian-in-challenger",
+                "rule": "SL-LDGR-004",
+                "policy": {"delay_blocks": 144, "kind": "branch", "template": "guardian_slot_pending", "keys": {"challenger": ka["compressed_pk"], "disposer": kc["compressed_pk"], "guardian": ka["compressed_pk"]}},
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D26-FIX-19: guardian_slot_pending with guardian overlapping challenger MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
             },
         ],
         "namecoin_prefix_scripts": {

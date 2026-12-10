@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.25/schemas/runner-contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.26/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
   "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and the three domain-sharded vectors/security-conformance-*.json suites (see vectors/RUNNERS.md).",
   "oneOf": [
@@ -2334,6 +2334,9 @@
                   "notary_log_ctx": {
                     "type": "object"
                   },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
                   "parent_grant_env": {
                     "type": "object"
                   },
@@ -3991,6 +3994,9 @@
                   },
                   "notary_log_ctx": {
                     "type": "object"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
                   },
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
@@ -6877,6 +6883,9 @@
                       "type": "object"
                     }
                   },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
                   },
@@ -7182,6 +7191,9 @@
                     "additionalProperties": {
                       "type": "object"
                     }
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
                   },
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"

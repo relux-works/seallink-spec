@@ -4735,6 +4735,10 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
         },
     )
     assert (r_q7f_rev.verdict, r_q7f_rev.refusal_code) == ("REFUSE", "LOG_ENTRY_REVOKED"), f"Trace 08 Q7f expected LOG_ENTRY_REVOKED, got {r_q7f_rev}"
+    # D26-FIX-15 (ReadOnlyJournalOverlay): REFUSE / LOG_ENTRY_REVOKED MUST NOT advance j_cred.log_heads; advance explicitly via verify_log_checkpoint(cp2)!
+    assert j_cred.log_heads[cred_log_id]["max_seq"] == 1, f"Trace 08 D26-FIX-15 expected zero log-head advance on REFUSE, got {j_cred.log_heads[cred_log_id]}"
+    r_cp2_adv = v_core.verify_log_checkpoint(cp2, cp2_tx, ch_rev, journal=j_cred)
+    assert r_cp2_adv.verdict == "ADMIT" and j_cred.log_heads[cred_log_id]["max_seq"] == 2, f"Trace 08 cp2 advance failed: {r_cp2_adv}"
 
     # cp3 (seq=3): reinstate dip_dkey (state_seq=2) -> ADMIT again!
     reinst2 = sl.sign_envelope({
@@ -5022,8 +5026,8 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
             "inputs": [sv.make_segwit_input(prev_op_1005["txid"], prev_op_1005["vout"], witness_extra=[univ_seal["comp"]])],
             "opreturn_hex": opr_hex,
             "outputs": {
-                "0": {"script_pubkey_hex": opr_hex},
-                "1": {"script_pubkey_hex": univ_seal["p2wpkh_spk"].hex()},
+                "0": {"script_pubkey_hex": opr_hex, "value_sat": 0},
+                "1": {"script_pubkey_hex": univ_seal["p2wpkh_spk"].hex(), "value_sat": 10000},
             },
         }
         prev_op_1005 = {"txid": cur_tx, "vout": 1}
@@ -6535,7 +6539,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     for s_i in range(1, 1005):
         ct = sl.sha256(f"sc-iter-{s_i}".encode()).hex()
         op_h = op_return_spk(0x14, sl.sha256(f"sc-ca-{s_i}".encode()).hex()).hex()
-        txs_1005[ct] = {"confirmed_height": 2 + s_i, "inputs": [sv.make_segwit_input(prev_op["txid"], prev_op["vout"], witness_extra=[u_seal["comp"]])], "opreturn_hex": op_h, "outputs": {"0": {"script_pubkey_hex": op_h}, "1": {"script_pubkey_hex": u_seal["p2wpkh_spk"].hex()}}}
+        txs_1005[ct] = {"confirmed_height": 2 + s_i, "inputs": [sv.make_segwit_input(prev_op["txid"], prev_op["vout"], witness_extra=[u_seal["comp"]])], "opreturn_hex": op_h, "outputs": {"0": {"script_pubkey_hex": op_h, "value_sat": 0}, "1": {"script_pubkey_hex": u_seal["p2wpkh_spk"].hex(), "value_sat": 10000}}}
         prev_op = {"txid": ct, "vout": 1}
     assert v_core._verify_0x14_utxo_chain(1005, prev_op, sl.sha256(b"sc-ca-1004").hex(), {"txid": g0_tx, "vout": 0}, sv.ChainView(_base_ch({}, txs_1005, tip_h_val=2000))) is True
 
@@ -6627,10 +6631,11 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     na_gid = sl.object_id(na_gp)
     na_inv = sl.sign_envelope({"action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m1"}, "executor": {"key": na_r["xonly"], "name": "id/t8-na-host"}, "exp": now0 + 300, "genesis": reg_gen, "iat": now0 - 5, "network": "regtest", "nonce": sl.sha256(b"sc-na-inv").hex(), "proof_path": [{"grant_id": na_gid, "issuance_txid": na_itx}], "target": "mailbox:id/t8-org:inbox", "type": "seallink-invocation/1"}, [na_k["sk"]])
     na_fund_tx = sl.sha256(b"sc-na-fund").hex()
+    na_itx_op = op_return_spk(0x01, sl.signing_digest({"genesis": reg_gen, "grant_content_addr": sl.content_addr(na_ge), "grant_id": na_gid, "type": "seallink-issuance/1"}).hex()).hex()
     na_txs = {
-        na_fund_tx: {"confirmed_height": tip_h - 6, "inputs": [], "outputs": {"0": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex()}}},
-        na_stx: {"confirmed_height": tip_h - 4, "inputs": [sv.make_segwit_input(na_fund_tx, 0, witness_extra=[na_s["comp"]])], "outputs": {"0": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex()}, "1": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex()}}},
-        na_itx: {"confirmed_height": tip_h - 2, "inputs": [sv.make_segwit_input(na_stx, 1, witness_extra=[na_s["comp"]])], "opreturn_hex": op_return_spk(0x01, sl.signing_digest({"genesis": reg_gen, "grant_content_addr": sl.content_addr(na_ge), "grant_id": na_gid, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}},
+        na_fund_tx: {"confirmed_height": tip_h - 6, "inputs": [], "outputs": {"0": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex(), "value_sat": 10000}}},
+        na_stx: {"confirmed_height": tip_h - 4, "inputs": [sv.make_segwit_input(na_fund_tx, 0, witness_extra=[na_s["comp"]])], "outputs": {"0": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex(), "value_sat": 10000}, "1": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex(), "value_sat": 10000}}},
+        na_itx: {"confirmed_height": tip_h - 2, "inputs": [sv.make_segwit_input(na_stx, 1, witness_extra=[na_s["comp"]])], "opreturn_hex": na_itx_op, "outputs": {"0": {"script_pubkey_hex": na_itx_op, "value_sat": 0}}},
     }
     ch_na_ok = _base_ch(names_sc, na_txs, blocks={na_blk: tip_h - 3, tip_hash: tip_h})
     na_ecfg = {
@@ -6642,7 +6647,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     na_bun = {"grants": [na_ge], "manifests": {na_man_ca: na_man, org_man_ca: org_man}}
     r_na_ok = v_core.admit_and_reserve(na_inv, na_bun, sv.ChainView(ch_na_ok), sv.FencedJournal(sl.sha256(b"sc-na-j0").hex()), na_ecfg, actual_message_meta={"folder": "Inbox"})
     assert r_na_ok.verdict == "ADMIT", f"sc na_ok failed: {r_na_ok}"
-    ch_na_rb = {**copy.deepcopy(ch_na_ok), "rebracket_tip": {"first_sight": now0 + 125, "hash": tip_hash, "header_time": ch_na_ok["tip_header_time"], "height": tip_h, "now": now0 + 125}}
+    ch_na_rb = {**copy.deepcopy(ch_na_ok), "rebracket_tip": {"first_sight": ch_na_ok["tip_first_sight"], "hash": tip_hash, "header_time": ch_na_ok["tip_header_time"], "height": tip_h, "now": now0 + 125}}
     r_na_rb = v_core.admit_and_reserve(na_inv, na_bun, sv.ChainView(ch_na_rb), sv.FencedJournal(sl.sha256(b"sc-na-j1").hex()), na_ecfg, actual_message_meta={"folder": "Inbox"})
     assert (r_na_rb.verdict, r_na_rb.refusal_code) == ("REFUSE", "GRANT_WINDOW_CLOSED"), r_na_rb
 

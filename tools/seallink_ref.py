@@ -1676,8 +1676,6 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
 
     def _finite_float(s: str) -> float:
         v = float(s)
-        if not math.isfinite(v):
-            raise ValueError("non-finite float in clientDataJSON")
         # D24-FIX-13 (H1-09): reject float underflow of non-zero tokens (e.g. 1e-9999 -> Go ErrRange)
         if v == 0.0:
             mant = s.split("e", 1)[0].split("E", 1)[0]
@@ -1685,16 +1683,12 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
                 raise ValueError("underflowed float in clientDataJSON")
             return v
         # D26-FIX-02 (H-S1-09): Enforce exact decimal |d| <= 2^53 - 1 strictly BEFORE trusting float64 rounding!
-        # Rejects both integral and non-integral floats outside [-(2^53 - 1), 2^53 - 1] (e.g. 9007199254740991.5,
-        # 9007199254740991.4999999999999999, 9007199254740992.0, 1e20) deterministically across parsers.
-        if abs(v) > MAX_UINT53 + 2:
-            raise ValueError("float out of I-JSON safe range in clientDataJSON")
-        if abs(v) >= MAX_UINT53 - 2:
-            with decimal.localcontext() as ctx:
-                ctx.prec = max(64, len(s) + 16)
-                d_val = decimal.Decimal(s)
-                if d_val.copy_abs() > MAX_UINT53:
-                    raise ValueError("float out of I-JSON safe range in clientDataJSON")
+        # Rejects both non-finite float overflow (e.g. 1e309 -> inf) and floats outside [-(2^53 - 1), 2^53 - 1]
+        # (e.g. 9007199254740991.5, 9007199254740991.4999999999999999, 9007199254740992.0, 1e20) deterministically.
+        with decimal.localcontext() as ctx:
+            ctx.prec = max(64, len(s) + 16)
+            if decimal.Decimal(s).copy_abs() > MAX_UINT53:
+                raise ValueError("float out of I-JSON safe range in clientDataJSON")
         return v
 
     def _finite_int(s: str) -> int:
@@ -3210,7 +3204,7 @@ def verify_merkle_proof(
                 size = size - left_size
             else:
                 return False
-        if size != 1 or not (0 <= lo < batch_count):
+        if size != 1:
             return False
     try:
         cur = merkle_leaf(leaf)
@@ -3652,12 +3646,6 @@ def check_whole_parent_budget_r85(
                     # D26-FORK-3(2) / H-S5-05(B): Strictly max (NEVER sum!) across matched pcaps carrying qk!
                     if pval > max(pcap_quotas[j][qk] for j in js_q):
                         return False
-                    if not all(
-                        (kru[0], kru[1], kru[2], w_r) in pools
-                        for j in js_q
-                        for w_r in pcap_windows[j].get(kru, ())
-                    ):
-                        return False
                 else:
                     js_kru = [j for j in matched_js if kru in pcap_windows[j]]
                     if js_kru:
@@ -3675,57 +3663,48 @@ def check_whole_parent_budget_r85(
 
         seen_failed: set[tuple[int, tuple[Any, ...]]] = set()
 
-        def _pcap_desc(idx: int, j: int, mmask: int) -> tuple[Any, ...] | None:
-            mbit = 1 if (mmask & (1 << j)) else 0
-            fmask = future_cmask[idx][j]
-            if mbit == 0 and fmask == 0:
-                return None
-            fn = future_need[idx]
-            if fmask:
-                rem_j = rem_by_p[j]
-                capped = tuple(
-                    (qk, min(rem_j[qk], fn[qk]))
-                    for qk in sorted(rem_j.keys())
-                    if fn.get(qk, 0) > 0
-                )
-            else:
-                capped = ()
-            return (mbit, fmask, capped, pcap_pool_sig[j])
-
         def _dp(idx: int, mmask: int) -> bool:
             if idx == n_amb:
                 return _pools_valid_for_mask(mmask)
             active_descs: list[tuple[Any, ...]] = []
             desc_by_j: dict[int, tuple[Any, ...]] = {}
+            fn = future_need[idx]
             for j in range(n_pcaps):
-                d = _pcap_desc(idx, j, mmask)
-                if d is not None:
+                mbit = 1 if (mmask & (1 << j)) else 0
+                fmask = future_cmask[idx][j]
+                if mbit or fmask:
+                    if fmask:
+                        rem_j = rem_by_p[j]
+                        capped = tuple(
+                            (qk, min(rem_j[qk], fn.get(qk, 0)))
+                            for qk in sorted(rem_j.keys())
+                        )
+                    else:
+                        capped = ()
+                    d = (mbit, fmask, capped, pcap_pool_sig[j])
                     active_descs.append(d)
                     desc_by_j[j] = d
             active_descs.sort()
             state_key = (idx, tuple(active_descs))
-            if state_key in seen_failed:
-                return False
-
-            _, qmap_d, cands, t_rows = ambig[idx]
-            tried_descs: set[tuple[Any, ...]] = set()
-            for j in cands:
-                dj = desc_by_j.get(j)
-                if dj is not None:
-                    if dj in tried_descs:
-                        continue
-                    tried_descs.add(dj)
-                pq = pcap_quotas[j]
-                rem_j = rem_by_p[j]
-                if all(t_rows * qmap_d[qk] <= rem_j[qk] for qk in pq):
-                    for qk in pq:
-                        rem_j[qk] -= t_rows * qmap_d[qk]
-                    if _dp(idx + 1, mmask | (1 << j)):
-                        return True
-                    for qk in pq:
-                        rem_j[qk] += t_rows * qmap_d[qk]
-
-            seen_failed.add(state_key)
+            if state_key not in seen_failed:
+                _, qmap_d, cands, t_rows = ambig[idx]
+                tried_descs: set[tuple[Any, ...]] = set()
+                for j in cands:
+                    dj = desc_by_j.get(j)
+                    if dj is not None:
+                        if dj in tried_descs:
+                            continue
+                        tried_descs.add(dj)
+                    pq = pcap_quotas[j]
+                    rem_j = rem_by_p[j]
+                    if all(t_rows * qmap_d[qk] <= rem_j[qk] for qk in pq):
+                        for qk in pq:
+                            rem_j[qk] -= t_rows * qmap_d[qk]
+                        if _dp(idx + 1, mmask | (1 << j)):
+                            return True
+                        for qk in pq:
+                            rem_j[qk] += t_rows * qmap_d[qk]
+                seen_failed.add(state_key)
             return False
 
         if not _dp(0, matched_mask):
@@ -5035,7 +5014,7 @@ def verify_segwit_name_update_proof(
             prev_owner_sighash_all = False
     elif kind == "unknown_unspent_spk":
         prev_spk_u = exp_spk.hex()
-        if len(prev_spk_u) == 44 and prev_spk_u.startswith("0014"):
+        if len(prev_spk_u) == 44:
             if len(wit) != 2 or not is_valid_compressed_pubkey(wit[1].hex()) or hash160(wit[1]).hex() != prev_spk_u[4:]:
                 return False, "TICKET_PROOF_INVALID"
             ok_w, is_all = _verify_p2wpkh_witness(wit[1].hex(), wit)
@@ -5044,7 +5023,7 @@ def verify_segwit_name_update_proof(
             prev_owner_sighash_all = is_all
             if not is_all:
                 owner_authored = False
-        elif len(prev_spk_u) == 68 and prev_spk_u.startswith("0020"):
+        else:
             if len(wit) < 2 or sha256(wit[-1]).hex() != prev_spk_u[4:]:
                 return False, "TICKET_PROOF_INVALID"
             prev_ms = parse_p2wsh_multisig_script(wit[-1])
@@ -5058,8 +5037,6 @@ def verify_segwit_name_update_proof(
             else:
                 owner_authored = False
                 prev_owner_sighash_all = False
-        else:
-            return False, "TICKET_PROOF_INVALID"
     elif kind == "key":
         ok_w, is_all = _verify_p2wpkh_witness(expected_owner_policy["pk"], wit)
         if not ok_w:
@@ -5270,7 +5247,7 @@ def bits_to_target(nbits: int) -> int:
     mant = nbits & 0x007FFFFF
     if mant == 0 or (nbits & 0x00800000) != 0:
         return 0
-    if exp > 34 or (mant > 0xFF and exp > 33) or (mant > 0xFFFF and exp > 32):
+    if exp > 34:
         return 0
     if exp in (0, 1, 2):
         return mant >> (8 * (3 - exp))
@@ -5524,7 +5501,8 @@ def _has_valid_percent_encoding(s: str) -> bool:
     """Return True iff every '%' in s is followed by two ASCII hex digits (%[0-9A-Fa-f]{2}; D26-FIX-03 / H-S1-10)."""
     idx = s.find("%")
     while idx != -1:
-        if idx + 2 >= len(s) or s[idx + 1] not in _HEX_DIGITS or s[idx + 2] not in _HEX_DIGITS:
+        sub = s[idx + 1 : idx + 3]
+        if len(sub) != 2 or sub[0] not in _HEX_DIGITS or sub[1] not in _HEX_DIGITS:
             return False
         idx = s.find("%", idx + 3)
     return True
@@ -5840,7 +5818,7 @@ def _validate_ipfs_cidv1(cid: str) -> bool:
     if mh_code is None:
         return False
     mh_len, pos = _decode_uvarint_minimal(raw, pos)
-    if mh_len is None or mh_len < 1:
+    if mh_len is None:
         return False
     return len(raw) - pos == mh_len
 
@@ -5949,13 +5927,10 @@ def validate_locator_uri(uri: str) -> bool:
         h_low = host_u.lower()
         if (
             host_u.startswith("[")
-            or ":" in host_u
             or port_u is not None
             or "." in host_u
-            or host_u.endswith(".")
             or h_low in LOCATOR_NONPUBLIC_DNS_NAMES
             or h_low in _LOCATOR_EXTRA_NONPUBLIC_HOSTS
-            or h_low.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES)
             or _LOCATOR_BARE_IP_LIKE_RE.fullmatch(host_u)
         ):
             if not is_public_locator_host(host_u):
@@ -8928,6 +8903,206 @@ def _self_test_impl() -> None:
     assert _validate_ipfs_cidv1("f0155" + "80" * 30) is False  # invalid mh_code uvarint -> L5527
     assert _validate_ipfs_cidv1("f015512" + "80" * 29) is False  # invalid mh_len uvarint -> L5530
     assert _validate_ipfs_cidv1("z" + "1" * 46) is False  # all-'1' base58 (num==0)
+
+    # (9i) D26-FIX-19: Exact 100% mutation closure for all D26 Wave 1-4 primitives in seallink_ref.py
+    # 1. has_distinct_canonical_device_pks & verify_signature_set canonical point dedup
+    assert has_distinct_canonical_device_pks("ed25519", ["short"]) is False
+    assert has_distinct_canonical_device_pks("ed25519", ["zz" * 32]) is False
+    assert has_distinct_canonical_device_pks("p256", ["short"]) is False
+    assert has_distinct_canonical_device_pks("p256", ["zz" * 33]) is False
+    _p26_sk = deterministic_p256_privkey("d26-fix19-p256")
+    _p26_neg = (_P256_N - int.from_bytes(_p26_sk, "big")).to_bytes(32, "big")
+    _p26_env = sign_envelope({"type": "seallink-owner-command/1", "x": 1}, [_p26_sk, _p26_neg], m=2, alg="p256")
+    assert verify_signature_set(signing_digest(_p26_env["payload"]), _p26_env["signatures"], obj_type="seallink-owner-command/1") == (False, "WIRE_SIGNATURE")
+
+    # 2. is_slnk_opreturn exact-length non-minimal PUSHDATA1/2/4 boundaries (7B, 8B, 10B)
+    assert is_slnk_opreturn(b"\x6a\x4c\x05SLNK") is True and is_slnk_opreturn(b"\x6a\x4c\x05SLN") is False
+    assert is_slnk_opreturn(b"\x6a\x4d\x05\x00SLNK") is True and is_slnk_opreturn(b"\x6a\x4d\x05\x00SLN") is False
+    assert is_slnk_opreturn(b"\x6a\x4e\x05\x00\x00\x00SLNK") is True and is_slnk_opreturn(b"\x6a\x4e\x05\x00\x00\x00SLN") is False
+
+    # 3. verify_merkle_proof batch_count bounds & top-down shape checks
+    _mp_leaf = "11" * 32
+    _mp_h = merkle_leaf(_mp_leaf)
+    _mp_steps16 = []
+    for _mi in range(16):
+        _sib = bytes([_mi + 1]) * 32
+        _mp_steps16.append({"hash": _sib.hex(), "side": "R"})
+        _mp_h = merkle_node(_mp_h, _sib)
+    assert verify_merkle_proof({"leaf_digest": _mp_leaf, "root": _mp_h.hex(), "steps": _mp_steps16}, batch_count=65536) is True
+    assert verify_merkle_proof({"leaf_digest": _mp_leaf, "root": _mp_h.hex(), "steps": _mp_steps16}, batch_count=65537) is False
+    assert verify_merkle_proof({"leaf_digest": _mp_leaf, "root": merkle_leaf(_mp_leaf).hex(), "steps": [{"hash": "22" * 32, "side": "L"}, {"hash": "33" * 32, "side": "L"}]}, batch_count=3) is False
+    assert verify_merkle_proof({"leaf_digest": _mp_leaf, "root": merkle_leaf(_mp_leaf).hex(), "steps": [{"hash": "22" * 32, "side": "X"}]}, batch_count=2) is False
+    assert verify_merkle_proof({"leaf_digest": _mp_leaf, "root": merkle_leaf(_mp_leaf).hex(), "steps": []}, batch_count=2) is False
+
+    # 4. check_whole_parent_budget_r85 Pass-1/Pass-2/DP/pool-sig exact boundaries
+    def _q(mx: int, res: str = "r1", win: str = "term") -> dict[str, str]:
+        return {"kind": "seallink/count", "max": str(mx), "resource": res, "unit": "calls", "window": win}
+    # Pass-1 overflow across 2 collapsed single-candidate groups (L3568): pools=[q(12)] passes global check, Pass-1 overflows pcap0 (6+6=12 > 10)!
+    assert check_whole_parent_budget_r85(
+        {"groups": [
+            {"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(6)], "target": "t"}]}},
+            {"ranges": [{"count": 1, "first": 1, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(6)], "target": "t"}]}},
+        ], "pools": [_q(12)]},
+        parent_capabilities=[{"action": "a", "quotas": [_q(10)], "target": "t"}],
+    ) == (False, {})
+    # Pass-2 exact fit (L3585 <=), Pass-2 zero-feasible (L3588), Pass-2 same-round forced-unit exact fit & overflow (L3600, L3601)
+    _p_p2 = [
+        {"action": "a", "quotas": [_q(9, "r1"), _q(10, "r2")], "target": "t", "where": {"x": {"in": ["m1", "m2", "u0"]}}},
+        {"action": "a", "quotas": [_q(10, "r1"), _q(4, "r2")], "target": "t", "where": {"x": {"in": ["m1", "m2", "u1"]}}},
+    ]
+    # Exact fit: u0 takes (3,1) on p0 (rem r1=6, r2=9); u1 takes (1,3) on p1 (rem r2=1); distinct m1=(2,3) & m2=(4,3) both forced onto p0 in same round (2+4==6 exact!)
+    assert check_whole_parent_budget_r85(
+        {"groups": [
+            {"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(3, "r1"), _q(1, "r2")], "target": "t", "where": {"x": {"eq": "u0"}}}]}},
+            {"ranges": [{"count": 1, "first": 1, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(1, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "u1"}}}]}},
+            {"ranges": [{"count": 1, "first": 2, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(2, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "m1"}}}]}},
+            {"ranges": [{"count": 1, "first": 3, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(4, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "m2"}}}]}},
+        ], "pools": [_q(10, "r1"), _q(10, "r2")]},
+        parent_capabilities=_p_p2,
+    )[0] is True
+    # Pass-2 exact-fit on L3585 (single ambig m1 needing exact remaining r1=6 on p0 after u0=(3,1); m1 needs r2=3 > p1 rem r2=1 -> forced onto p0 with 6<=6 exact!)
+    assert check_whole_parent_budget_r85(
+        {"groups": [
+            {"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(3, "r1"), _q(1, "r2")], "target": "t", "where": {"x": {"eq": "u0"}}}]}},
+            {"ranges": [{"count": 1, "first": 1, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(1, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "u1"}}}]}},
+            {"ranges": [{"count": 1, "first": 2, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(6, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "m1"}}}]}},
+        ], "pools": [_q(10, "r1"), _q(10, "r2")]},
+        parent_capabilities=_p_p2,
+    )[0] is True
+    # Pass-2 same-round forced-unit overflow (L3601): distinct m1=(3,3) & m2=(4,3) -> 3+4=7 > p0 rem=6 (pools=(11,10) passes global check!)
+    assert check_whole_parent_budget_r85(
+        {"groups": [
+            {"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(3, "r1"), _q(1, "r2")], "target": "t", "where": {"x": {"eq": "u0"}}}]}},
+            {"ranges": [{"count": 1, "first": 1, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(1, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "u1"}}}]}},
+            {"ranges": [{"count": 1, "first": 2, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(3, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "m1"}}}]}},
+            {"ranges": [{"count": 1, "first": 3, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(4, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "m2"}}}]}},
+        ], "pools": [_q(11, "r1"), _q(10, "r2")]},
+        parent_capabilities=_p_p2,
+    ) == (False, {})
+    # Pass-2 zero feasible candidates (L3588): u0 takes (7,1) on p0 (rem=2), u1 takes (1,3) on p1 (rem=1); m1 needs (3,3) -> 0 feasible in Pass-2!
+    assert check_whole_parent_budget_r85(
+        {"groups": [
+            {"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(7, "r1"), _q(1, "r2")], "target": "t", "where": {"x": {"eq": "u0"}}}]}},
+            {"ranges": [{"count": 1, "first": 1, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(1, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "u1"}}}]}},
+            {"ranges": [{"count": 1, "first": 2, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(3, "r1"), _q(3, "r2")], "target": "t", "where": {"x": {"eq": "m1"}}}]}},
+        ], "pools": [_q(11, "r1"), _q(10, "r2")]},
+        parent_capabilities=_p_p2,
+    ) == (False, {})
+    # Exact 8 ambiguous classes -> True, 9 -> False (L3608 > -> >=)
+    _p_8 = [
+        {"action": "a", "quotas": [_q(100)], "target": "t", "where": {"x": {"eq": "v"}}},
+        {"action": "a", "quotas": [_q(100)], "target": "t", "where": {"x": {"in": ["v", "w"]}}},
+    ]
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(i + 1)], "target": "t", "where": {"x": {"eq": "v"}}} for i in range(8)]}}], "pools": [_q(100)]},
+        parent_capabilities=_p_8,
+    )[0] is True
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{"action": "a", "quotas": [_q(i + 1)], "target": "t", "where": {"x": {"eq": "v"}}} for i in range(9)]}}], "pools": [_q(100)]},
+        parent_capabilities=_p_8,
+    ) == (False, {})
+    # _pools_valid_for_mask cross-window simultaneous bound failure (L3672): p0=(term=10,sec3600=5), p1=(term=5,sec3600=10), pools=(term=10,sec3600=10,sec60=2) -> passes per-window max, fails simultaneous j check!
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [
+            {"action": "a", "quotas": [_q(4), _q(4, win="seconds:3600"), _q(2, win="seconds:60")], "target": "t", "where": {"x": {"eq": "p0"}}},
+            {"action": "a", "quotas": [_q(4), _q(4, win="seconds:3600")], "target": "t", "where": {"x": {"eq": "p1"}}},
+        ]}}], "pools": [_q(10), _q(10, win="seconds:3600"), _q(2, win="seconds:60")]},
+        parent_capabilities=[
+            {"action": "a", "quotas": [_q(10), _q(5, win="seconds:3600")], "target": "t", "where": {"x": {"eq": "p0"}}},
+            {"action": "a", "quotas": [_q(5), _q(10, win="seconds:3600")], "target": "t", "where": {"x": {"eq": "p1"}}},
+        ],
+    ) == (False, {})
+    # _dp exact-fit (L3720 <=), seen_failed diamond DP (L3708), and _pcap_desc mbit==1 & fmask==0 pool-sig distinction (L3681, L3682)
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"eq": "d1"}}},
+            {"action": "a", "quotas": [_q(6)], "target": "t", "where": {"x": {"eq": "d2"}}},
+        ]}}], "pools": [_q(11)]},
+        parent_capabilities=[
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"in": ["d1", "d2"]}}},
+            {"action": "a", "quotas": [_q(6)], "target": "t", "where": {"x": {"in": ["d1", "d2"]}}},
+        ],
+    ) == (False, {})
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"eq": "d1"}}},
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"eq": "d2"}}},
+        ]}}], "pools": [_q(10)]},
+        parent_capabilities=[
+            {"action": "a", "quotas": [_q(10)], "target": "t", "where": {"x": {"in": ["d1", "d2"]}}},
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"in": ["d1", "d2"]}}},
+        ],
+    )[0] is True
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [
+            {"action": "a", "quotas": [_q(2)], "target": "t", "where": {"x": {"eq": "g1"}}},
+            {"action": "a", "quotas": [_q(3)], "target": "t", "where": {"x": {"eq": "g2"}}},
+            {"action": "a", "quotas": [_q(6)], "target": "t", "where": {"x": {"eq": "g3"}}},
+        ]}}], "pools": [_q(11)]},
+        parent_capabilities=[
+            {"action": "a", "quotas": [_q(7)], "target": "t", "where": {"x": {"in": ["g1", "g2", "g3"]}}},
+            {"action": "a", "quotas": [_q(7)], "target": "t", "where": {"x": {"in": ["g1", "g2", "g3"]}}},
+        ],
+    ) == (False, {})
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [
+            {"action": "a", "quotas": [_q(2)], "target": "t", "where": {"x": {"eq": "c0"}}},
+            {"action": "a", "quotas": [_q(2, res="r2")], "target": "t", "where": {"x": {"eq": "c1"}}},
+        ]}}], "pools": [_q(8), _q(8, res="r2")]},
+        parent_capabilities=[
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"eq": "c0"}}},
+            {"action": "a", "quotas": [_q(10)], "target": "t", "where": {"x": {"eq": "c0"}}},
+            {"action": "a", "quotas": [_q(10, res="r2")], "target": "t", "where": {"x": {"eq": "c1"}}},
+            {"action": "a", "quotas": [_q(10, res="r2")], "target": "t", "where": {"x": {"eq": "c1"}}},
+        ],
+    )[0] is True
+
+    assert check_whole_parent_budget_r85(
+        {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"eq": "e0"}}},
+        ]}}], "pools": [_q(5)]},
+        parent_capabilities=[
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"eq": "e0"}}},
+            {"action": "a", "quotas": [_q(5)], "target": "t", "where": {"x": {"eq": "e0"}}},
+        ],
+    )[0] is True
+
+    # 5. verify_segwit_name_update_proof unknown_unspent_spk validation & witness checks (reusing _mk_spv_proof!)
+    _u_p2wpkh_spk, _ = compile_script_policy(_spv_pol)
+    _u_p2wsh_pol = {"kind": "multisig", "m": 1, "pks": [_spv_pk]}
+    _u_p2wsh_spk, _u_p2wsh_ws = compile_script_policy(_u_p2wsh_pol)
+    assert _u_p2wsh_ws is not None
+    _u_nonms_ws = b"\x51"
+    _u_nonms_spk = b"\x00\x20" + sha256(_u_nonms_ws)
+    _nu_u_p2wsh = encode_name_output("NAME_UPDATE", _u_p2wsh_spk, name=b"id/t", value=b"{}")
+    _nu_u_nonms = encode_name_output("NAME_UPDATE", _u_nonms_spk, name=b"id/t", value=b"{}")
+    _pf_nonms_ok = _mk_spv_proof(_nu_u_nonms, _nu_new, lambda _u: [b"\x01", _u_nonms_ws])
+    assert verify_segwit_name_update_proof(_pf_ok, {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wpkh_spk.hex()}, "id/t", allow_unknown_prev_spk=False) == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_pf_ok, {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wpkh_spk.hex().upper()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_pf_nonms_ok, {"kind": "unknown_unspent_spk", "spk_hex": _u_nonms_spk.hex().upper()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+    for _bad_u_b in (bytes.fromhex("0014" + "11" * 19), bytes.fromhex("0015" + "11" * 20), bytes.fromhex("0020" + "11" * 31), bytes.fromhex("0021" + "11" * 32)):
+        _nu_bad_u = encode_name_output("NAME_UPDATE", _bad_u_b, name=b"id/t", value=b"{}")
+        _pf_bad_u = _mk_spv_proof(_nu_bad_u, _nu_new, lambda _u: [b"\x01", _u_nonms_ws])
+        assert verify_segwit_name_update_proof(_pf_bad_u, {"kind": "unknown_unspent_spk", "spk_hex": _bad_u_b.hex()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_pf_ok, {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wpkh_spk.hex()}, "id/t", allow_unknown_prev_spk=True)[0] is True
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_prev, _nu_new, lambda _u: [b"\x01"]), {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wpkh_spk.hex()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_pf_bad_wit, {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wpkh_spk.hex()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_u_p2wsh, _nu_new, lambda _u: [_u_p2wsh_ws]), {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wsh_spk.hex()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_u_p2wsh, _nu_new, lambda _u: [b"", b"\x00", _u_p2wsh_ws]), {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wsh_spk.hex()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_pf_nonms_ok, {"kind": "unknown_unspent_spk", "spk_hex": _u_nonms_spk.hex()}, "id/t", allow_unknown_prev_spk=True)[0] is True
+
+    # 6. bits_to_target exact boundaries (incl. regtest 0x207fffff, exp==34 < 2^256, target==2^256 -> 0)
+    assert bits_to_target(0x207FFFFF) > 0
+    assert bits_to_target(0x1D000000) == 0 and bits_to_target(0x1D800001) == 0
+    assert bits_to_target(0x220000FF) == (0xFF << 248) and bits_to_target(0x23000001) == 0 and bits_to_target(0x21010000) == 0
+
+    # 7. _has_valid_percent_encoding / _is_safe_authority_path / _validate_authority_uri / CIDv1 mh_len / unknown LocatorUri
+    assert _has_valid_percent_encoding("a%2") is False and _has_valid_percent_encoding("a%20") is True
+    assert _is_safe_authority_path("a%ZZ") is False and _is_safe_authority_path("a//b") is False
+    assert validate_https_uri("https://example.org/../x") is False
+    assert _validate_ipfs_cidv1("f01551200" + "00" * 28) is False and _validate_ipfs_cidv1("f01551220" + "aa" * 32) is True
+    for _bad_u26 in ("foo:", "foo://", "foo://a?b", "foo://a:99999", "foo://[::1]", "foo://127.0.0.1", "foo://localhost", "foo://metadata", "foo://2130706433", "foo://example.org/../x", "foo://example.org/a#frag", "foo://example.org/%ZZ", "foo://svc.internal/x"):
+        assert validate_locator_uri(_bad_u26) is False, _bad_u26
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 

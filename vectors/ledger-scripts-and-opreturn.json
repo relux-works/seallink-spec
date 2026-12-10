@@ -487,6 +487,14 @@
     },
     {
       "decoded": {
+        "action": "0x1e",
+        "critical_scope": "forward_only"
+      },
+      "id": "future-0x1e-forward_only",
+      "script_hex": "6a05534c4e4b1e42019d14092b8b8ef28188bfa0276cf903cbe326f4d2cd0f38eb5dde38ea552e86c9010147a025a422a5374e67a61fc4ce725f86158b18c252c6a0e6f168093c43aeb3"
+    },
+    {
+      "decoded": {
         "action": "0x20",
         "advisory": true,
         "commitment": "0bd9ff9466ad64be3650ac9cb8c0217fc97ac863f37077360d6ddd0efe31f738",
@@ -1156,8 +1164,116 @@
         "template": "either_of_2"
       },
       "rule": "SL-LDGR-004"
+    },
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "d26-either-of-2-bad-branch-b",
+      "note": "D26-FIX-19: either_of_2 with invalid branch b key spec MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "keys": {
+          "a": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b",
+          "b": "not-a-pubkey"
+        },
+        "kind": "branch",
+        "template": "either_of_2"
+      },
+      "rule": "SL-LDGR-004"
+    },
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "d26-arbiter-or-both-bad-arbiter",
+      "note": "D26-FIX-19: arbiter_or_both with invalid arbiter key spec MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "keys": {
+          "a": "0369e5deb1493971e5a903489ace178570c135b0c2099e70659654915f5ada1a82",
+          "arbiter": "not-a-pubkey",
+          "b": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b"
+        },
+        "kind": "branch",
+        "template": "arbiter_or_both"
+      },
+      "rule": "SL-LDGR-004"
+    },
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "d26-arbiter-or-both-negated-ab",
+      "note": "D26-FIX-19: arbiter_or_both with negated x-coordinate pair a/b (02X/03X) MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "keys": {
+          "a": "02b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b",
+          "arbiter": "03ea62569de04b55f92d5b24d083d3af186a77cebfcbed75e5530182a36c114546",
+          "b": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b"
+        },
+        "kind": "branch",
+        "template": "arbiter_or_both"
+      },
+      "rule": "SL-LDGR-004"
+    },
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "d26-guardian-slot-pending-bad-challenger",
+      "note": "D26-FIX-19: guardian_slot_pending with invalid challenger key spec MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "delay_blocks": 144,
+        "keys": {
+          "challenger": "not-a-pubkey",
+          "disposer": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b",
+          "guardian": "0369e5deb1493971e5a903489ace178570c135b0c2099e70659654915f5ada1a82"
+        },
+        "kind": "branch",
+        "template": "guardian_slot_pending"
+      },
+      "rule": "SL-LDGR-004"
+    },
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "d26-guardian-slot-pending-disposer-eq-challenger",
+      "note": "D26-FIX-19: guardian_slot_pending with disposer == challenger MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "delay_blocks": 144,
+        "keys": {
+          "challenger": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b",
+          "disposer": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b",
+          "guardian": "0369e5deb1493971e5a903489ace178570c135b0c2099e70659654915f5ada1a82"
+        },
+        "kind": "branch",
+        "template": "guardian_slot_pending"
+      },
+      "rule": "SL-LDGR-004"
+    },
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "d26-guardian-slot-pending-guardian-in-disposer",
+      "note": "D26-FIX-19: guardian_slot_pending with guardian overlapping disposer MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "delay_blocks": 144,
+        "keys": {
+          "challenger": "03ea62569de04b55f92d5b24d083d3af186a77cebfcbed75e5530182a36c114546",
+          "disposer": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b",
+          "guardian": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b"
+        },
+        "kind": "branch",
+        "template": "guardian_slot_pending"
+      },
+      "rule": "SL-LDGR-004"
+    },
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "d26-guardian-slot-pending-guardian-in-challenger",
+      "note": "D26-FIX-19: guardian_slot_pending with guardian overlapping challenger MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "delay_blocks": 144,
+        "keys": {
+          "challenger": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b",
+          "disposer": "03ea62569de04b55f92d5b24d083d3af186a77cebfcbed75e5530182a36c114546",
+          "guardian": "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b"
+        },
+        "kind": "branch",
+        "template": "guardian_slot_pending"
+      },
+      "rule": "SL-LDGR-004"
     }
   ],
   "suite": "ledger-scripts-and-opreturn",
-  "version": "1.0.0-draft.25"
+  "version": "1.0.0-draft.26"
 }
