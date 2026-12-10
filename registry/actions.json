@@ -21,6 +21,13 @@
       "mechanical": true,
       "quota_consuming": false,
       "required_quotas": [],
+      "arg_types": {
+        "folder": "string",
+        "sender_domain": "string",
+        "max_bytes": "string",
+        "snapshot_id": "string",
+        "page": "uint53"
+      },
       "allowed_where_predicates": {
         "folder": ["eq", "in", "not_in", "prefix", "hash_eq"],
         "sender_domain": ["eq", "in", "not_in", "suffix", "hash_eq"],
@@ -46,6 +53,12 @@
       "mechanical": true,
       "quota_consuming": false,
       "required_quotas": [],
+      "arg_types": {
+        "folder": "string",
+        "message_id": "string",
+        "sender_domain": "string",
+        "max_bytes": "string"
+      },
       "allowed_where_predicates": {
         "folder": ["eq", "in", "not_in", "prefix", "hash_eq"],
         "message_id": ["eq", "in", "hash_eq"],
@@ -78,6 +91,12 @@
           "unit": "messages"
         }
       ],
+      "arg_types": {
+        "to": "string",
+        "subject": "string",
+        "body_sha256": "string",
+        "size_bytes": "string"
+      },
       "allowed_where_predicates": {
         "to": ["eq", "in", "not_in", "suffix", "hash_eq"],
         "subject": ["eq", "prefix", "hash_eq"],
@@ -110,6 +129,12 @@
           "unit": "starts"
         }
       ],
+      "arg_types": {
+        "task_id": "string",
+        "brief_sha256": "string",
+        "max_duration_sec": "string",
+        "artifact_channel": "string"
+      },
       "allowed_where_predicates": {
         "task_id": ["eq", "in", "prefix", "hash_eq"],
         "brief_sha256": ["eq", "in"],
@@ -142,6 +167,14 @@
           "unit": "calls"
         }
       ],
+      "arg_types": {
+        "tool_name": "string",
+        "input_sha256": "string",
+        "resource_path": "string",
+        "max_output_bytes": "string",
+        "max_tokens": "string",
+        "max_cost": "string"
+      },
       "allowed_where_predicates": {
         "tool_name": ["eq", "in", "not_in"],
         "input_sha256": ["eq", "in"],
@@ -176,6 +209,12 @@
           "unit": "starts"
         }
       ],
+      "arg_types": {
+        "op": "string",
+        "session_slot": "string",
+        "config_sha256": "string",
+        "max_wall_sec": "string"
+      },
       "allowed_where_predicates": {
         "op": ["eq", "in"],
         "session_slot": ["eq", "in", "prefix", "hash_eq"],
@@ -202,6 +241,14 @@
       "mechanical": true,
       "quota_consuming": false,
       "required_quotas": [],
+      "arg_types": {
+        "origin_id": "string",
+        "subject_ward_name": "string",
+        "revision": "uint53",
+        "message_sha256": "string",
+        "channel": "string",
+        "delivery_mode": "string"
+      },
       "allowed_where_predicates": {
         "origin_id": ["eq"],
         "subject_ward_name": ["eq"],

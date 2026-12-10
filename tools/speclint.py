@@ -1269,7 +1269,7 @@ def verify_all_vectors(
             _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_matches#{c['id']}", ok_pm, "PASS" if got_pm else "FAIL")
             checked += 1
         for c in v["predicate_narrowing"]:
-            got_pn = sl.narrows_predicate(c["child"], c["parent"])
+            got_pn = sl.narrows_predicate(c["child"], c["parent"], arg_type=c.get("arg_type", "string"))
             ok_pn = got_pn is c["expected"]
             if not ok_pn:
                 errors.append(f"constraint narrowing '{c['id']}' failed")

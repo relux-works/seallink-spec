@@ -10172,13 +10172,13 @@ class Tier1Verifier:
                         return cur
                     # No spend visible in ChainView (unspent OR mempool/shallow halt tx evicted/reorged):
                     # durable journal SEAL_SPENT holds the slot permanently in halted (NEVER resurrecting revoked guardian!).
-                    # D23-FIX-07f (R22-4 F-09): When snapshotting Rev R at max_h = roster_eff_h, ignore closures observed strictly AFTER max_h
-                    # so a post-eff_h evicted mempool halt does not falsely burn retain_active eligibility (applied cleanly on Rev R+1 tip trace!).
-                    if not is_hist_cutoff and journal is not None:
+                    # D23-FIX-07f / D27-FIX-04.5 (SBUG-013): On live tip (not has_cutoff), any durable guardian_slot closure halts the slot;
+                    # on historical at_height or 0x0f max_h cutoffs, scope durable guardian_slot closure lookup strictly to observed_height <= limit_h!
+                    if journal is not None:
                         scl = journal.lookup_closure(slot_subj)
                         if scl is not None:
                             scl_h = scl.get("observed_height")
-                            if max_h is None or not (isinstance(scl_h, int) and not isinstance(scl_h, bool) and scl_h > max_h):
+                            if not has_cutoff or (isinstance(scl_h, int) and not isinstance(scl_h, bool) and scl_h <= limit_h):
                                 cur = {
                                     "state": "halted",
                                     "prev_active_outpoint": aop,
@@ -13610,13 +13610,13 @@ class Tier1Verifier:
                         )
                     )
                 )
-            # L2-08: Require cp_txid == ex_head["checkpoint_txid"] so decoy TX cannot bypass UTXO walk / vout-1 liveness!
+            # L2-08 / D27-FIX-04.4 (SBUG-021): Require exact active (cp_txid, block_hash, confirmed_height) match so a re-anchored tx never short-circuits UTXO walk!
             same_as_journal_head = (
                 ex_head is not None
                 and p["seq"] == ex_head["max_seq"]
                 and cp_state_id == ex_state_id_chk
-                and cp_txid == ex_head["checkpoint_txid"]
-                and not ex_head_orphaned
+                and (cp_txid, cp_tx["block_hash"], h_cp)
+                == (ex_head.get("checkpoint_txid"), ex_head.get("block_hash"), ex_head.get("confirmed_height"))
                 and ex_head_tea_verified
             )
             if same_as_journal_head:
@@ -14249,17 +14249,24 @@ class Tier1Verifier:
                 ):
                     return True
                 cur_ex_sid = cur_ex.get("checkpoint_state_id", cur_ex.get("checkpoint_object_id"))
-                cur_ex_bh = cur_ex.get("block_hash")
-                cur_ex_orph = isinstance(cur_ex_bh, str) and not (
-                    isinstance(blocks_map, dict)
-                    and cur_ex_bh in blocks_map
-                    and (cur_ex.get("confirmed_height") is None or blocks_map[cur_ex_bh] == cur_ex["confirmed_height"])
+                # D27-FIX-04.4 (SBUG-021): Persist updated log-head on ANY physical anchor or root log_root_height change (incl. orphaned re-anchor and root seq==1 re-anchor)!
+                cur_ex_anchor = (
+                    cur_ex.get("checkpoint_txid"),
+                    cur_ex.get("block_hash"),
+                    cur_ex.get("confirmed_height"),
+                    cur_ex.get("log_root_height"),
+                )
+                cand_anchor = (
+                    cand_b.get("checkpoint_txid"),
+                    cand_b.get("block_hash"),
+                    cand_b.get("confirmed_height"),
+                    cand_b.get("log_root_height"),
                 )
                 if (
                     cand_b["max_seq"] == cur_ex["max_seq"]
                     and cand_b["checkpoint_state_id"] == cur_ex_sid
                     and (
-                        cur_ex_orph
+                        cand_anchor != cur_ex_anchor
                         or (
                             cand_b.get("tea_verified_at") is not None
                             and cur_ex.get("tea_verified_at") != cand_b.get("tea_verified_at")
@@ -18917,13 +18924,13 @@ class Tier1Verifier:
                 )
                 if sp["seq"] < floor_v or (sp["seq"] == floor_v and latest_sid_v != stmt_id):
                     return VerifierResult("REFUSE", "MANIFEST_ROLLBACK")
-                if sp["seq"] == floor_v:
-                    need_sh_write = False
             elif prev_role_v is not None:
                 if sp["seq"] < prev_role_v["seq"] or (sp["seq"] == prev_role_v["seq"] and latest_sid_v != stmt_id):
                     return VerifierResult("REFUSE", "MANIFEST_ROLLBACK")
-                if sp["seq"] == prev_role_v["seq"]:
-                    need_sh_write = False
+            # D27-FIX-03 (SBUG-004): Gate idempotent statement-head write-skip strictly on same signer_class's own persisted head!
+            prev_own_v = prev_dev_v if signer_class == "device" else prev_role_v
+            if prev_own_v is not None and (int(prev_own_v["seq"]), prev_own_v.get("statement_id")) == (sp["seq"], stmt_id):
+                need_sh_write = False
         # D19-FIX-07: Commit deferred manifest-head and statement-head strictly AFTER all checks pass!
         if record_manifest_head and pending_mh is not None:
             mh_err_st = self._commit_manifest_head(pending_mh[0], pending_mh[1], pending_mh[2], chain, base_journal_st)
@@ -18969,9 +18976,31 @@ class Tier1Verifier:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _capability_narrows(ccap: dict[str, Any], pcap: dict[str, Any]) -> bool:
-        """Check SL-WIRE-017 mechanical capability attenuation (ccap <= pcap)."""
-        return sl.capability_narrows(ccap, pcap)
+    def _arg_types_by_action(local_action_profiles: dict[str, dict[str, Any]] | None = None) -> dict[str, dict[str, str]]:
+        """Build per-action argument schema type map (registry/actions.json authoritative over local overrides, D27-FORK-2)."""
+        out: dict[str, dict[str, str]] = {}
+        if isinstance(local_action_profiles, dict):
+            for act_k, prof_v in local_action_profiles.items():
+                if isinstance(prof_v, dict):
+                    at_m = prof_v.get("arg_types")
+                    if isinstance(at_m, dict):
+                        out[act_k] = at_m
+        for act_k, prof_v in ACTION_PROFILES.items():
+            at_m = prof_v.get("arg_types")
+            if isinstance(at_m, dict):
+                out[act_k] = at_m
+        return out
+
+    @staticmethod
+    def _capability_narrows(
+        ccap: dict[str, Any],
+        pcap: dict[str, Any],
+        *,
+        local_action_profiles: dict[str, dict[str, Any]] | None = None,
+    ) -> bool:
+        """Check SL-WIRE-017 mechanical capability attenuation (ccap <= pcap) with schema-type-aware narrowing (D27-FORK-2)."""
+        at_by_act = Tier1Verifier._arg_types_by_action(local_action_profiles)
+        return sl.capability_narrows(ccap, pcap, arg_types=at_by_act.get(ccap.get("action", ""), {}))
 
     @staticmethod
     def _party_matches_actor(
@@ -19853,7 +19882,11 @@ class Tier1Verifier:
         if "delegate" in leaf_gp:
             del_d = leaf_gp.get("delegate")
             if isinstance(del_d, dict):
-                ok_r85_d, _ = sl.check_whole_parent_budget_r85(del_d, parent_capabilities=leaf_gp["capabilities"])
+                ok_r85_d, _ = sl.check_whole_parent_budget_r85(
+                    del_d,
+                    parent_capabilities=leaf_gp["capabilities"],
+                    arg_types_by_action=self._arg_types_by_action(local_action_profiles),
+                )
                 if not ok_r85_d:
                     return VerifierResult("REFUSE", "GRANT_CHILD_WIDER")
                 for pq_d in del_d.get("pools", []):
@@ -19871,7 +19904,7 @@ class Tier1Verifier:
             parent_row_caps: dict[tuple[str, str, str, str], int] = {}
             if len(ppath) == 2 and matched_parent_template is not None:
                 for pcap in matched_parent_template.get("capabilities", []):
-                    if self._capability_narrows(cand_cap, pcap):
+                    if self._capability_narrows(cand_cap, pcap, local_action_profiles=local_action_profiles):
                         for pq in pcap.get("quotas", []):
                             pk_t = (pq["kind"], pq["resource"], pq["unit"], pq["window"])
                             parent_row_caps[pk_t] = max(parent_row_caps.get(pk_t, 0), int(pq["max"]))
@@ -20496,10 +20529,12 @@ class Tier1Verifier:
             if "config_sha256" in mterms:
                 clause_cfg_hashes.add(mterms["config_sha256"])
 
+        local_ap_cl = executor_cfg.get("action_profiles") if isinstance(executor_cfg, dict) else None
+
         def _cap_authorized_by_clauses(gcap: dict[str, Any], gp_win: dict[str, Any]) -> bool:
             """D24-FIX-11 (H4-09 #1): Check capability narrowing AND clause window containment strictly against clauses authorizing gcap!"""
             for mt in disclosed_clauses_terms:
-                if not any(self._capability_narrows(gcap, mcap) for mcap in mt.get("capabilities", [])):
+                if not any(self._capability_narrows(gcap, mcap, local_action_profiles=local_ap_cl) for mcap in mt.get("capabilities", [])):
                     continue
                 if "not_before_height" in mt and gp_win["not_before_height"] < mt["not_before_height"]:
                     continue
@@ -20523,7 +20558,11 @@ class Tier1Verifier:
                     for tcap_c in grp_c.get("template", {}).get("capabilities", [])
                 ):
                     return "CONTRACT_TERMS_MISMATCH", None
-            ok_r85_c, _ = sl.check_whole_parent_budget_r85(del_c, parent_capabilities=declared_machine_caps)
+            ok_r85_c, _ = sl.check_whole_parent_budget_r85(
+                del_c,
+                parent_capabilities=declared_machine_caps,
+                arg_types_by_action=self._arg_types_by_action(local_ap_cl),
+            )
             if not ok_r85_c:
                 return "CONTRACT_TERMS_MISMATCH", None
         req_cfg = c_obj.get("config_sha256")
@@ -20944,7 +20983,15 @@ class Tier1Verifier:
         matched_member_entry_seal: dict[str, Any] | None = None
         if len(ppath) == 2:
             del_spec = root_gp["delegate"]
-            ok_r85, _ = sl.check_whole_parent_budget_r85(del_spec, parent_capabilities=root_gp["capabilities"]) if isinstance(del_spec, dict) else (False, "GRANT_NOT_DELEGABLE")
+            ok_r85, _ = (
+                sl.check_whole_parent_budget_r85(
+                    del_spec,
+                    parent_capabilities=root_gp["capabilities"],
+                    arg_types_by_action=self._arg_types_by_action(local_action_profiles),
+                )
+                if isinstance(del_spec, dict)
+                else (False, "GRANT_NOT_DELEGABLE")
+            )
             if not ok_r85:
                 return False, VerifierResult("REFUSE", "GRANT_CHILD_WIDER"), {}
             if not sl.check_disjoint_ranges_r86(root_gp):
@@ -21141,7 +21188,10 @@ class Tier1Verifier:
                 (c_spol.get("kind") == "key" and c_spol.get("pk") == del_spec["child_seal_key"])
                 or (c_spol.get("kind") == "branch" and c_spol.get("template") == "single_use_1_of_2" and c_spol.get("keys", {}).get("issuer") == del_spec["child_seal_key"])
             )
-            caps_ok = all(any(self._capability_narrows(ccap, pcap) for pcap in tpl["capabilities"]) for ccap in leaf_gp["capabilities"])
+            caps_ok = all(
+                any(self._capability_narrows(ccap, pcap, local_action_profiles=local_action_profiles) for pcap in tpl["capabilities"])
+                for ccap in leaf_gp["capabilities"]
+            )
             if not (rcpt_ok and seal_key_ok and caps_ok):
                 return False, VerifierResult("REFUSE", "GRANT_CHILD_WIDER"), {}
 
@@ -21799,7 +21849,7 @@ class Tier1Verifier:
             parent_qkeys_so: set[tuple[str, str, str, str]] = set()
             if len(ppath) == 2 and matched_tpl_so is not None:
                 for pcap_so in matched_tpl_so.get("capabilities", []):
-                    if self._capability_narrows(cap, pcap_so):
+                    if self._capability_narrows(cap, pcap_so, local_action_profiles=local_action_profiles):
                         for pq_so in pcap_so.get("quotas", []):
                             parent_qkeys_so.add((pq_so["kind"], pq_so["resource"], pq_so["unit"], pq_so["window"]))
             for rq in c_meta.get("required_quotas", []):
@@ -21849,7 +21899,11 @@ class Tier1Verifier:
         if "delegate" in leaf_gp:
             del_so = leaf_gp.get("delegate")
             if isinstance(del_so, dict):
-                ok_r85_so, _ = sl.check_whole_parent_budget_r85(del_so, parent_capabilities=leaf_gp["capabilities"])
+                ok_r85_so, _ = sl.check_whole_parent_budget_r85(
+                    del_so,
+                    parent_capabilities=leaf_gp["capabilities"],
+                    arg_types_by_action=self._arg_types_by_action(local_action_profiles),
+                )
                 if not ok_r85_so:
                     return VerifierResult("REFUSE", "GRANT_CHILD_WIDER")
                 for pq_d in del_so.get("pools", []):
@@ -22362,27 +22416,28 @@ class Tier1Verifier:
         if nerr or nrec is None:
             return fail
 
-        if isinstance(proof_path, list) and proof_path:
-            exp_chain = (
-                [(parent_gid, root_env, True, nrec, None), (gid, rg, False, None, sess_row_op)]
-                if ("parent" in gp and parent_gid is not None)
-                else [(gid, rg, True, nrec, None)]
+        # D27-FIX-04.2 (SBUG-028 / D27-FORK-4): Unconditionally require non-empty persisted proof_path matching exp_chain for all revocation.mode == "seal" backing grants!
+        exp_chain = (
+            [(parent_gid, root_env, True, nrec, None), (gid, rg, False, None, sess_row_op)]
+            if ("parent" in gp and parent_gid is not None)
+            else [(gid, rg, True, nrec, None)]
+        )
+        if not isinstance(proof_path, list) or len(proof_path) != len(exp_chain) or any(
+            not isinstance(pe, dict)
+            or pe.get("grant_id") != e_gid
+            or self._verify_issuance_anchor_live(
+                e_env,
+                pe,
+                chain,
+                recent_height=recent_heights_by_gid[e_gid],
+                allow_batch=allow_b,
+                nrec=e_nrec,
+                row_outpoint=e_row_op,
             )
-            if len(proof_path) != len(exp_chain) or any(
-                pe.get("grant_id") != e_gid
-                or self._verify_issuance_anchor_live(
-                    e_env,
-                    pe,
-                    chain,
-                    recent_height=recent_heights_by_gid[e_gid],
-                    allow_batch=allow_b,
-                    nrec=e_nrec,
-                    row_outpoint=e_row_op,
-                )
-                is not None
-                for pe, (e_gid, e_env, allow_b, e_nrec, e_row_op) in zip(proof_path, exp_chain)
-            ):
-                return fail
+            is not None
+            for pe, (e_gid, e_env, allow_b, e_nrec, e_row_op) in zip(proof_path, exp_chain)
+        ):
+            return fail
 
         # D17-B02 / D21-FIX-14 (R20-6 B-06): Detect origin from history OR _origin_bundle_references_reg across origin_bundle & origin_bundles_by_oid!
         hist_oid = nrec.get("_historical_origin_id")
@@ -22812,13 +22867,21 @@ class Tier1Verifier:
         if "delegate" in gp:
             del_bs = gp.get("delegate")
             if isinstance(del_bs, dict):
-                ok_r85_bs, _ = sl.check_whole_parent_budget_r85(del_bs, parent_capabilities=gp["capabilities"])
+                ok_r85_bs, _ = sl.check_whole_parent_budget_r85(
+                    del_bs,
+                    parent_capabilities=gp["capabilities"],
+                    arg_types_by_action=self._arg_types_by_action(local_action_profiles),
+                )
                 if not ok_r85_bs:
                     return VerifierResult("REFUSE", "GRANT_CHILD_WIDER")
                 for pq_d in del_bs.get("pools", []):
                     del_pool_res_bs[(pq_d["kind"], pq_d["resource"], pq_d["unit"], pq_d["window"])] = int(pq_d["max"])
         elif "parent" in gp and parent_gp is not None and "delegate" in parent_gp:
-            ok_r85_bs2, _ = sl.check_whole_parent_budget_r85(parent_gp["delegate"], parent_capabilities=parent_gp["capabilities"])
+            ok_r85_bs2, _ = sl.check_whole_parent_budget_r85(
+                parent_gp["delegate"],
+                parent_capabilities=parent_gp["capabilities"],
+                arg_types_by_action=self._arg_types_by_action(local_action_profiles),
+            )
             if not ok_r85_bs2:
                 return VerifierResult("REFUSE", "GRANT_CHILD_WIDER")
 
@@ -22837,7 +22900,7 @@ class Tier1Verifier:
             parent_row_caps: dict[tuple[str, str, str, str], int] = {}
             if "parent" in gp and matched_parent_template is not None:
                 for pcap in matched_parent_template.get("capabilities", []):
-                    if self._capability_narrows(cand_cap_bs, pcap):
+                    if self._capability_narrows(cand_cap_bs, pcap, local_action_profiles=local_action_profiles):
                         for pq in pcap.get("quotas", []):
                             pk_t = (pq["kind"], pq["resource"], pq["unit"], pq["window"])
                             parent_row_caps[pk_t] = max(parent_row_caps.get(pk_t, 0), int(pq["max"]))
@@ -32593,11 +32656,12 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
         _sd_g = sl.sign_envelope(_sd_gp, [ctx["k_q_g"]["sk"]])
         _sd_gid = sl.object_id(_sd_gp)
         _ch_sd = copy.deepcopy(ctx["_ch_do"])
-        _sd_itx = _h("sd-itx32")
-        _sd_opr = sl.encode_opreturn(0x01, sl.content_addr(_sd_g)).hex()
-        _ch_sd["txs"][_sd_itx] = {"confirmed_height": 749990, "inputs": [make_segwit_input(_h("sd-f"), 0)], "opreturn_hex": _sd_opr, "outputs": {"0": {"script_pubkey_hex": _sd_opr, "value_sat": 0}}}
+        _sd_iss_d = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_sd_g), "grant_id": _sd_gid, "type": "seallink-issuance/1"}).hex()
+        _sd_opr = sl.encode_opreturn(0x01, _sd_iss_d).hex()
+        _ch_sd["txs"][ctx["q_itx"]]["opreturn_hex"] = _sd_opr
+        _ch_sd["txs"][ctx["q_itx"]]["outputs"]["0"] = {"script_pubkey_hex": _sd_opr, "value_sat": 0}
         _j_bsdo3 = FencedJournal(_h("jbsdo32c"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
-        _j_bsdo3.append("session-state", {"expires_at": _now_q + 600, "grant_id": _sd_gid, "op": "open", "proof_path": [], "quotas": _dq_do_x, "recorded_at": _now_q - 5, "root_recent_height": _do_rr_h, "session_id": _sid_do, "slot_binding": ctx["_do_tgt"], "token_sha256": _th_do}, validate_entry=False)
+        _j_bsdo3.append("session-state", {"expires_at": _now_q + 600, "grant_id": _sd_gid, "op": "open", "proof_path": [{"grant_id": _sd_gid, "issuance_txid": ctx["q_itx"]}], "quotas": _dq_do_x, "recorded_at": _now_q - 5, "root_recent_height": _do_rr_h, "session_id": _sid_do, "slot_binding": ctx["_do_tgt"], "token_sha256": _th_do}, validate_entry=False)
         assert v.verify_bearer_session(_tok_do, ctx["_do_tgt"], _cc(_ch_sd), _j_bsdo3, action="agent/session", target=ctx["_do_tgt"], arguments={"config_sha256": ctx["_ecfg_do"]["runtime_config_sha256"], "op": "halt", "session_slot": "s1"}, grant_env=_sd_g, executor_cfg=ctx["_ecfg_do"]).verdict == "ADMIT"
         assert v.verify_bearer_session(_tok_do, ctx["_do_tgt"], _cc(_ch_sd), _j_bsdo3, action="agent/session", target=ctx["_do_tgt"], arguments={"config_sha256": ctx["_ecfg_do"]["runtime_config_sha256"], "op": "halt", "session_slot": "s1"}, grant_env=_sd_g, executor_cfg=ctx["_ecfg_do"]).verdict == "ADMIT"
     finally:
@@ -33318,6 +33382,146 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     _opr_vm = sl.encode_opreturn(0x01, _iss_vm_d).hex()
     _ch_q_vout["txs"][ctx["q_itx"]]["outputs"]["0"]["script_pubkey_hex"] = _opr_vm
     assert v._verify_issuance_anchor_live(_g_vout_max, {"grant_id": sl.object_id(_g_vout_max["payload"]), "issuance_txid": ctx["q_itx"]}, _cc(_ch_q_vout), recent_height=749990) == "CHAIN_TX_CONSTRUCTION"
+
+    # (d27-w2) Wave 2 regression & 100% mutation-audit tests (D27-FIX-03, 04.1, 04.2, 04.4, 04.5)
+    # 1. D27-FIX-04.1 (SBUG-001 / D27-FORK-2): _arg_types_by_action + _capability_narrows
+    _at_d27 = Tier1Verifier._arg_types_by_action({"custom/x": {"arg_types": {"k": "string", "n": "uint53"}}, "mail/list": {"arg_types": {"page": "string"}}})
+    assert _at_d27["mail/list"]["page"] == "uint53" and _at_d27["custom/x"]["k"] == "string" and _at_d27["custom/x"]["n"] == "uint53"
+    assert Tier1Verifier._capability_narrows({"action": "mail/list", "quotas": [], "target": "mailbox:id/qalice:work", "where": {"page": {"eq": "10"}}}, {"action": "mail/list", "quotas": [], "target": "mailbox:id/qalice:work", "where": {"page": {"prefix": "1"}}}) is False
+    assert Tier1Verifier._capability_narrows({"action": "mail/list", "quotas": [], "target": "mailbox:id/qalice:work", "where": {"folder": {"eq": "Invoices"}}}, {"action": "mail/list", "quotas": [], "target": "mailbox:id/qalice:work", "where": {"folder": {"prefix": "Inv"}}}) is True
+    assert Tier1Verifier._capability_narrows({"action": "custom/x", "quotas": [], "target": "t", "where": {"k": {"eq": "ab"}}}, {"action": "custom/x", "quotas": [], "target": "t", "where": {"k": {"prefix": "a"}}}) is False
+    assert Tier1Verifier._capability_narrows({"action": "custom/x", "quotas": [], "target": "t", "where": {"k": {"eq": "ab"}}}, {"action": "custom/x", "quotas": [], "target": "t", "where": {"k": {"prefix": "a"}}}, local_action_profiles={"custom/x": {"arg_types": {"k": "string", "n": "uint53"}}}) is True
+    assert Tier1Verifier._capability_narrows({"action": "custom/x", "quotas": [], "target": "t", "where": {"n": {"eq": "10"}}}, {"action": "custom/x", "quotas": [], "target": "t", "where": {"n": {"prefix": "1"}}}, local_action_profiles={"custom/x": {"arg_types": {"k": "string", "n": "uint53"}}}) is False
+
+    # 2. D27-FIX-04.2 (SBUG-028 / D27-FORK-4): Mandatory non-empty proof_path on verify_bearer_session
+    _tok_pp27 = _h("tok-pp27")
+    _th_pp27 = sl.sha256(_tok_pp27.encode("utf-8")).hex()
+    _rr_q27 = int(ctx["ch_q"]["blocks"][ctx["q_g_p"]["recent_block"]])
+    for _bad_pp27 in (None, [], [{"grant_id": _h("wrong-gid-27"), "issuance_txid": ctx["q_itx"]}], ["not-a-dict"]):
+        _j_pp27 = FencedJournal(_h(f"jpp27-{_bad_pp27}"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+        _ss_pp27: dict[str, Any] = {"expires_at": _now_q + 600, "grant_id": ctx["q_gid"], "op": "open", "quotas": [], "recorded_at": _now_q - 5, "root_recent_height": _rr_q27, "session_id": _h("sid-pp27"), "slot_binding": "slot:pp27", "token_sha256": _th_pp27}
+        if _bad_pp27 is not None:
+            _ss_pp27["proof_path"] = _bad_pp27
+        _j_pp27.append("session-state", _ss_pp27, validate_entry=False)
+        assert v.verify_bearer_session(_tok_pp27, "slot:pp27", _ch_q_cc, _j_pp27, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=ctx["q_g"], executor_cfg=ctx["q_ecfg"], actual_message_meta={"folder": "Invoices"}).refusal_code == "SESSION_INVALID"
+
+    # 3. D27-FIX-03 (SBUG-004): statement-head write-skip gated strictly on same signer_class own head
+    _k_dev27 = _kp32("d27-dev-st")
+    _qa_reg27 = ctx["ch_q"]["names"]["id/qalice"]["registration"]
+    _qa_opol27 = ctx["ch_q"]["names"]["id/qalice"]["updates"][0]["owner_policy"]
+    _qa_pin27 = {"name": "id/qalice", "owner_policy": _qa_opol27, "registration": _qa_reg27}
+    _dev_seal_tx27 = _h("d27-dev-seal-tx")
+    _ch_st27 = copy.deepcopy(ctx["ch_q"])
+    _ch_st27["txs"][_dev_seal_tx27] = {"block_hash": _ch_st27["txs"][ctx["q_itx"]]["block_hash"], "confirmed_height": _ch_st27["txs"][ctx["q_itx"]]["confirmed_height"], "inputs": [make_segwit_input(_h("d27-ds-f"), 0)], "outputs": {"0": {"script_pubkey_hex": sl.compile_script_policy(_qa_opol27)[0].hex(), "value_sat": 10000}}}
+    _dev_ent27 = {"ceiling": 2, "key": _k_dev27["xonly"], "label": "d27", "network": "main", "owner": "id/qalice", "presence": "declared", "salt": _h("d27-dsalt"), "seal": {"script_policy": _qa_opol27, "txid": _dev_seal_tx27, "vout": 0}, "type": "seallink-device-entry/1"}
+    _dev_root27, _dev_pfs27 = sl.build_salted_set_merkle([_dev_ent27], depth=16, mask_seed=b"\x27" * 32)
+    _dev_head27 = {"merkle_root": _dev_root27, "network": "main", "owner": "id/qalice", "seq": 1, "set_kind": "devices", "type": "seallink-set-head/1"}
+    _dev_hca27 = sl.content_addr(_dev_head27)
+    _dp27 = {"entry": _dev_ent27, "head": _dev_head27, "proof": _dev_pfs27[sl.signing_digest(_dev_ent27).hex()]}
+    _man_d27 = {"network": "main", "owner": "id/qalice", "seq": 2, "sets": {"devices": {"seq": 1, "sha256": _dev_hca27}}, "type": "seallink-manifest/1"}
+    _man_d27_h = sl.content_addr(_man_d27)
+    _qa_lu27 = _ch_st27["names"]["id/qalice"]["updates"][-1]
+    _qa_np27 = sl.parse_name_output_raw(bytes.fromhex(_qa_lu27["output_script_hex"]))
+    _qa_nv27 = json.loads(_qa_np27["value_bytes"].decode("utf-8"))
+    _qa_nv27["m"] = {"h": _man_d27_h, "s": 2}
+    _qa_lu27["output_script_hex"] = sl.encode_name_output(_qa_np27["op"], bytes.fromhex(_qa_np27["trailing_script_pubkey"]), name=b"id/qalice", value=sl.jcs_encode(_qa_nv27)).hex()
+    _st27_b_p = {"body_sha256": _h("st27-b"), "genesis": genesis, "issuer": _qa_pin27, "network": "main", "not_after": _now_q + 600, "not_before": _now_q - 60, "seq": 5, "statement_kind": "profile-section", "subject": {"section_kind": "org.example/bio", "visibility": "public"}, "type": "seallink-statement/1"}
+    _st27_a_p = {**_st27_b_p, "body_sha256": _h("st27-a")}
+    _st27_role_b = sl.sign_envelope(_st27_b_p, [ctx["k_q_g"]["sk"]])
+    _st27_dev_b = sl.sign_envelope(_st27_b_p, [_k_dev27["sk"]])
+    _st27_dev_a = sl.sign_envelope(_st27_a_p, [_k_dev27["sk"]])
+    # (3a) Role writes (5, S_b), then Device signs (5, S_b) -> MUST persist device head (NOT skip!), then repeat Device/Role both skip!
+    _j_st27a = FencedJournal(_h("jst27-a"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    assert v.verify_statement(_st27_role_b, _cc(_ch_st27), journal=_j_st27a).verdict == "ADMIT"
+    _n_st27a_1 = len(_j_st27a.entries)
+    assert v.verify_statement(_st27_dev_b, _cc(_ch_st27), journal=_j_st27a, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).verdict == "ADMIT"
+    assert len(_j_st27a.entries) == _n_st27a_1 + 2  # manifest-head + statement-head(device)!
+    _sh_k27 = ("id/qalice", _outpoint_key(_qa_reg27), _statement_subject_scope_key(_st27_b_p))
+    assert _j_st27a.statement_heads[(*_sh_k27, "device")]["seq"] == 5 and _j_st27a.statement_heads[(*_sh_k27, "device")]["statement_id"] == sl.object_id(_st27_b_p)
+    _n_st27a_2 = len(_j_st27a.entries)
+    assert v.verify_statement(_st27_dev_b, _cc(_ch_st27), journal=_j_st27a, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).verdict == "ADMIT"
+    assert v.verify_statement(_st27_role_b, _cc(_ch_st27), journal=_j_st27a).verdict == "ADMIT"
+    assert len(_j_st27a.entries) == _n_st27a_2
+    # (3b) Device writes (5, S_a), Role supersedes at (5, S_b) (prev_role was None), then Device signs (5, S_b) -> updates device head S_a -> S_b!
+    _j_st27b = FencedJournal(_h("jst27-b"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    assert v.verify_statement(_st27_dev_a, _cc(_ch_st27), journal=_j_st27b, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).verdict == "ADMIT"
+    assert v.verify_statement(_st27_role_b, _cc(_ch_st27), journal=_j_st27b).verdict == "ADMIT"
+    _n_st27b_2 = len(_j_st27b.entries)
+    assert v.verify_statement(_st27_dev_b, _cc(_ch_st27), journal=_j_st27b, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).verdict == "ADMIT"
+    assert len(_j_st27b.entries) == _n_st27b_2 + 1
+    assert _j_st27b.statement_heads[(*_sh_k27, "device")]["statement_id"] == sl.object_id(_st27_b_p)
+
+    # 4. D27-FIX-04.4 (SBUG-021): Honest same-state re-anchor updates (checkpoint_txid, block_hash, confirmed_height) + root seq==1 log_root_height!
+    _j_lh27 = FencedJournal(_h("jlh27-r1"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    _ch_lh27_1 = copy.deepcopy(_ch_u32)
+    _ch_lh27_1["txs"][_e0_32["tx1"]]["outputs"]["1"].pop("spent_by_txid", None)
+    _ch_lh27_1["txs"].pop(_e0_32["tx2"], None)
+    _r_lh27_1 = v.verify_log_checkpoint(_e0_32["cp1"], _e0_32["tx1"], _cc(_ch_lh27_1), journal=_j_lh27)
+    assert _r_lh27_1.verdict == "ADMIT", _r_lh27_1
+    _n_lh27_1 = len(_j_lh27.entries)
+    # Idempotent re-verification skips redundant log-head write
+    _r_lh27_1b = v.verify_log_checkpoint(_e0_32["cp1"], _e0_32["tx1"], _cc(_ch_lh27_1), journal=_j_lh27)
+    assert _r_lh27_1b.verdict == "ADMIT", _r_lh27_1b
+    assert len(_j_lh27.entries) == _n_lh27_1
+    # Re-mine exact same root seq==1 tx into a new block/height (old block orphaned) -> updates block_hash, confirmed_height, AND log_root_height!
+    _ch_lh27_2 = copy.deepcopy(_ch_lh27_1)
+    _old_bh27 = _ch_lh27_2["txs"][_e0_32["tx1"]]["block_hash"]
+    _old_h27 = int(_ch_lh27_2["txs"][_e0_32["tx1"]]["confirmed_height"])
+    _new_bh27 = _h("d27-reorg-r1-bh")
+    _new_h27 = _old_h27 + 2
+    _ch_lh27_2["blocks"] = {bk: bh for bk, bh in _ch_lh27_2["blocks"].items() if bk != _old_bh27 and bh != _new_h27}
+    _ch_lh27_2["blocks"][_new_bh27] = _new_h27
+    _ch_lh27_2["block_times"][str(_new_h27)] = _ch_lh27_2["block_times"].get(str(_old_h27), _now_q - 600) + 1200
+    _ch_lh27_2["txs"][_e0_32["tx1"]]["block_hash"] = _new_bh27
+    _ch_lh27_2["txs"][_e0_32["tx1"]]["confirmed_height"] = _new_h27
+    _r_lh27_2 = v.verify_log_checkpoint(_e0_32["cp1"], _e0_32["tx1"], _cc(_ch_lh27_2), journal=_j_lh27)
+    assert _r_lh27_2.verdict == "ADMIT", _r_lh27_2
+    assert len(_j_lh27.entries) == _n_lh27_1 + 1
+    assert _j_lh27.log_heads[_e0_32["lid"]]["block_hash"] == _new_bh27
+    assert _j_lh27.log_heads[_e0_32["lid"]]["confirmed_height"] == _new_h27
+    assert _j_lh27.log_heads[_e0_32["lid"]]["log_root_height"] == _new_h27
+    # seq==2 same-txid re-mined into a new block/height while old block stays in blocks (tests same_as_journal_head & _should_persist_lh physical anchor check!)
+    _j_lh27_s2 = FencedJournal(_h("jlh27-s2"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    _ch_lh27_s2a = copy.deepcopy(_ch_u32)
+    _ch_lh27_s2a["txs"][_e0_32["tx2"]]["outputs"]["1"].pop("spent_by_txid", None)
+    _ch_lh27_s2a["txs"].pop(_e1_32["tx1"], None)
+    _r_lh27_s2a = v.verify_log_checkpoint(ctx["_u31_e0_cp2"], _e0_32["tx2"], _cc(_ch_lh27_s2a), journal=_j_lh27_s2)
+    assert _r_lh27_s2a.verdict == "ADMIT", _r_lh27_s2a
+    _n_s2_1 = len(_j_lh27_s2.entries)
+    _ch_lh27_s2b = copy.deepcopy(_ch_lh27_s2a)
+    _s2_h_old = int(_ch_lh27_s2b["txs"][_e0_32["tx2"]]["confirmed_height"])
+    _s2_bh_new = _h("d27-s2-new-bh")
+    _s2_h_new = _s2_h_old + 2
+    _ch_lh27_s2b["blocks"] = {bk: bh for bk, bh in _ch_lh27_s2b["blocks"].items() if bh != _s2_h_new}
+    _ch_lh27_s2b["blocks"][_s2_bh_new] = _s2_h_new
+    _ch_lh27_s2b["block_times"][str(_s2_h_new)] = _ch_lh27_s2b["block_times"].get(str(_s2_h_old), _now_q - 600) + 1200
+    _ch_lh27_s2b["txs"][_e0_32["tx2"]]["block_hash"] = _s2_bh_new
+    _ch_lh27_s2b["txs"][_e0_32["tx2"]]["confirmed_height"] = _s2_h_new
+    _r_lh27_s2b = v.verify_log_checkpoint(ctx["_u31_e0_cp2"], _e0_32["tx2"], _cc(_ch_lh27_s2b), journal=_j_lh27_s2)
+    assert _r_lh27_s2b.verdict == "ADMIT", _r_lh27_s2b
+    assert len(_j_lh27_s2.entries) == _n_s2_1 + 1
+    assert _j_lh27_s2.log_heads[_e0_32["lid"]]["block_hash"] == _s2_bh_new
+    assert _j_lh27_s2.log_heads[_e0_32["lid"]]["confirmed_height"] == _s2_h_new
+
+    # 5. D27-FIX-04.5 (SBUG-013): Pass-1 durable guardian_slot closure scoped by observed_height <= limit_h on historical at_height!
+    _s1_aop27 = ctx["wst_b06"]["slots"][1]["active_outpoint"]
+    _s1_oid27 = ctx["wst_b06"]["origin_id"]
+    _h_hist27 = int(ctx["ch_b06"]["tip_height"]) - 5
+    _j_g27_after = FencedJournal(_h("jg27-after"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    _j_g27_after.record_closure({"origin_id": _s1_oid27, "outpoint": _s1_aop27, "subject_kind": "guardian_slot"}, "SEAL_SPENT", observed_at=_now_q, observed_height=_h_hist27 + 1)
+    _ws_after27, _we_after27 = _v_orig32.verify_origin_and_status(ctx["ob_b06"], _cc(ctx["ch_b06"]), at_height=_h_hist27, journal=_j_g27_after)
+    assert _we_after27 is None and _ws_after27 is not None and _ws_after27["slots"][1]["state"] == "active"
+    _j_g27_eq = FencedJournal(_h("jg27-eq"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    _j_g27_eq.record_closure({"origin_id": _s1_oid27, "outpoint": _s1_aop27, "subject_kind": "guardian_slot"}, "SEAL_SPENT", observed_at=_now_q, observed_height=_h_hist27)
+    _ws_eq27, _we_eq27 = _v_orig32.verify_origin_and_status(ctx["ob_b06"], _cc(ctx["ch_b06"]), at_height=_h_hist27, journal=_j_g27_eq)
+    assert _we_eq27 is None and _ws_eq27 is not None and _ws_eq27["slots"][1]["state"] == "halted"
+    # Live tip (at_height=None) halts even if observed_height > tip_height or omitted; historical at_height ignores both!
+    _j_g27_noh = FencedJournal(_h("jg27-noh"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    _j_g27_noh.record_closure({"origin_id": _s1_oid27, "outpoint": _s1_aop27, "subject_kind": "guardian_slot"}, "SEAL_SPENT", observed_at=_now_q, observed_height=int(ctx["ch_b06"]["tip_height"]) + 1)
+    _ws_noh_h, _ = _v_orig32.verify_origin_and_status(ctx["ob_b06"], _cc(ctx["ch_b06"]), at_height=_h_hist27, journal=_j_g27_noh)
+    assert _ws_noh_h is not None and _ws_noh_h["slots"][1]["state"] == "active"
+    _ws_noh_live, _ = _v_orig32.verify_origin_and_status(ctx["ob_b06"], _cc(ctx["ch_b06"]), journal=_j_g27_noh)
+    assert _ws_noh_live is not None and _ws_noh_live["slots"][1]["state"] == "halted"
 
 
 if __name__ == "__main__":

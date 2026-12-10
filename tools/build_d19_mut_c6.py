@@ -2556,9 +2556,10 @@ def add_cases(add: Callable[..., None]) -> None:
     #             & verify_bearer_session / _bucket_for (L14855, L14877, L14919, L14934,
     #             L15050, L15094, L15100)
     # =========================================================================
-    # 13.1 L14546 (and->or): ok_g==True, sl.object_id(rg.payload) != gid (omit proof_path in session seed so mutant ADMITS with 0 exceptions!)
+    # 13.1 L14546 (and->or): ok_g==True, sl.object_id(rg.payload) != gid (include valid proof_path so L22210 and->or mutant ADMITS cleanly under D27-FORK-4!)
     fx_bsgid = rm._base_invocation_fixture()
     g_bsgid = fx_bsgid["bundle"]["grants"][0]
+    itx_bsgid = fx_bsgid["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     tok_bsgid = _h32("bs-gid-mis-tok")
     j_bsgid = {
         "journal_id": _h32("bs-gid-mis-j"),
@@ -2567,6 +2568,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": _h32("different-sess-gid"),
+                "proof_path": [{"grant_id": _h32("different-sess-gid"), "issuance_txid": itx_bsgid}],
                 "quotas": [],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(fx_bsgid["chain"]["blocks"][g_bsgid["payload"]["recent_block"]]),
@@ -2838,6 +2840,7 @@ def add_cases(add: Callable[..., None]) -> None:
     fx_bact = rm._base_invocation_fixture()
     g_bact = fx_bact["bundle"]["grants"][0]
     gid_bact = sl.object_id(g_bact["payload"])
+    itx_bact = fx_bact["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     tok_bact = _h32("bs-act-tok")
     j_bact = {
         "journal_id": _h32("bs-act-j"),
@@ -2846,6 +2849,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": gid_bact,
+                "proof_path": [{"grant_id": gid_bact, "issuance_txid": itx_bact}],
                 "quotas": [],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(fx_bact["chain"]["blocks"][g_bact["payload"]["recent_block"]]),
@@ -2887,6 +2891,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": eref_bs["gid"],
+                "proof_path": [{"grant_id": eref_bs["gid"], "issuance_txid": eref_bs["itx"]}],
                 "quotas": [],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(eref_bs["fx"]["chain"]["blocks"][eref_bs["g"]["payload"]["recent_block"]]),
@@ -2933,6 +2938,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": gid_bsq,
+                "proof_path": [{"grant_id": gid_bsq, "issuance_txid": itx_bsq}],
                 "quotas": [],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(fx_bsq["chain"]["blocks"][gp_bsq["recent_block"]]),
@@ -2974,6 +2980,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": rgid_sr85,
+                "proof_path": [{"grant_id": rgid_sr85, "issuance_txid": itx_sr85}],
                 "quotas": [{**rg_sr85_p["capabilities"][0]["quotas"][0], "max": "5"}],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(dfx_sr85["chain"]["blocks"][rg_sr85_p["recent_block"]]),
@@ -3016,6 +3023,10 @@ def add_cases(add: Callable[..., None]) -> None:
     cg_b2p["parent"]["grant_id"] = rgid_b2
     cg_b2 = sl.sign_envelope(cg_b2p, [rm._kp("del-key")["sk"]])
     cgid_b2 = sl.object_id(cg_b2p)
+    itx_b2_r = dfx_br85_2["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    itx_b2_c = dfx_br85_2["invocation"]["payload"]["proof_path"][1]["issuance_txid"]
+    dfx_br85_2["chain"]["txs"][itx_b2_r]["opreturn_hex"] = sl.encode_opreturn(0x01, _iss_digest(rg_b2)).hex()
+    dfx_br85_2["chain"]["txs"][itx_b2_c]["opreturn_hex"] = sl.encode_opreturn(0x01, _iss_digest(cg_b2)).hex()
     tok_br85_2 = _h32("bs-r85-2-tok")
     j_br85_2 = {
         "journal_id": _h32("bs-r85-2-j"),
@@ -3024,6 +3035,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": cgid_b2,
+                "proof_path": [{"grant_id": rgid_b2, "issuance_txid": itx_b2_r}, {"grant_id": cgid_b2, "issuance_txid": itx_b2_c}],
                 "quotas": cg_b2p["capabilities"][0]["quotas"],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(dfx_br85_2["chain"]["blocks"][rg_b2p["recent_block"]]),

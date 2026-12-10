@@ -3401,7 +3401,7 @@ def match_predicate(pred: dict[str, Any], arg: Any) -> bool:
         return sha256(arg.encode("utf-8")).hex() == val
 
 
-def narrows_predicate(child: dict[str, Any], parent: dict[str, Any]) -> bool:
+def narrows_predicate(child: dict[str, Any], parent: dict[str, Any], *, arg_type: str | None = "string") -> bool:
     if not (validate_predicate(child) and validate_predicate(parent)):
         return False
     cop, cval = next(iter(child.items()))
@@ -3427,6 +3427,8 @@ def narrows_predicate(child: dict[str, Any], parent: dict[str, Any]) -> bool:
     elif pop == "prefix":
         if cop == "prefix":
             return cval.startswith(pval)
+        if arg_type != "string":
+            return False
         if cop == "eq":
             return isinstance(cval, str) and cval.startswith(pval)
         if cop == "in":
@@ -3435,6 +3437,8 @@ def narrows_predicate(child: dict[str, Any], parent: dict[str, Any]) -> bool:
     elif pop == "suffix":
         if cop == "suffix":
             return cval.endswith(pval)
+        if arg_type != "string":
+            return False
         if cop == "eq":
             return isinstance(cval, str) and cval.endswith(pval)
         if cop == "in":
@@ -3454,13 +3458,19 @@ def narrows_predicate(child: dict[str, Any], parent: dict[str, Any]) -> bool:
         return cop == "hash_eq" and cval == pval
 
 
-def capability_narrows(ccap: dict[str, Any], pcap: dict[str, Any]) -> bool:
+def capability_narrows(
+    ccap: dict[str, Any],
+    pcap: dict[str, Any],
+    *,
+    arg_types: dict[str, str] | None = None,
+) -> bool:
     """Check SL-WIRE-017 mechanical capability attenuation (ccap <= pcap)."""
     if ccap.get("action") != pcap.get("action") or ccap.get("target") != pcap.get("target"):
         return False
     for pk_name, ppred in pcap.get("where", {}).items():
         cpred = ccap.get("where", {}).get(pk_name)
-        if cpred is None or not narrows_predicate(cpred, ppred):
+        pk_arg_type = arg_types.get(pk_name) if arg_types is not None else "string"
+        if cpred is None or not narrows_predicate(cpred, ppred, arg_type=pk_arg_type):
             return False
     p_qlist = pcap.get("quotas", [])
     c_qlist = ccap.get("quotas", [])
@@ -3475,6 +3485,8 @@ def capability_narrows(ccap: dict[str, Any], pcap: dict[str, Any]) -> bool:
 def check_whole_parent_budget_r85(
     delegate: dict[str, Any],
     parent_capabilities: list[dict[str, Any]] | None = None,
+    *,
+    arg_types_by_action: dict[str, dict[str, str]] | None = None,
 ) -> tuple[bool, dict[str, int]]:
     """Verify R8.5 aggregate budget with deterministic canonical-sorted DP, max pool cap, & orphan rejection (SPEC-06 §3, D26-FORK-3)."""
     pools: dict[tuple[str, str, str, str], int] = {}
@@ -3532,8 +3544,13 @@ def check_whole_parent_budget_r85(
         collapsed: dict[tuple[tuple[tuple[tuple[str, str, str, str], int], ...], tuple[int, ...]], int] = {}
         for rows, tcap, tcap_qmap in tcap_items:
             cands_l: list[int] = []
+            t_arg_types = (
+                arg_types_by_action.get(tcap.get("action", ""), {})
+                if arg_types_by_action is not None
+                else None
+            )
             for j, pcap in enumerate(parent_capabilities):
-                if not capability_narrows(tcap, pcap):
+                if not capability_narrows(tcap, pcap, arg_types=t_arg_types):
                     continue
                 if all(
                     rows * tcap_qmap.get(qk, pmax + 1) <= pmax
@@ -9103,6 +9120,29 @@ def _self_test_impl() -> None:
     assert _validate_ipfs_cidv1("f01551200" + "00" * 28) is False and _validate_ipfs_cidv1("f01551220" + "aa" * 32) is True
     for _bad_u26 in ("foo:", "foo://", "foo://a?b", "foo://a:99999", "foo://[::1]", "foo://127.0.0.1", "foo://localhost", "foo://metadata", "foo://2130706433", "foo://example.org/../x", "foo://example.org/a#frag", "foo://example.org/%ZZ", "foo://svc.internal/x"):
         assert validate_locator_uri(_bad_u26) is False, _bad_u26
+
+    # 8. D27-FORK-2 (SBUG-001): Schema-type-aware eq/in <= prefix/suffix narrowing (strictly "string", fail-closed on "uint53" / None)
+    assert narrows_predicate({"eq": "10"}, {"prefix": "1"}, arg_type="string") is True
+    assert narrows_predicate({"in": ["10", "12"]}, {"prefix": "1"}, arg_type="string") is True
+    assert narrows_predicate({"eq": "10"}, {"suffix": "0"}, arg_type="string") is True
+    assert narrows_predicate({"in": ["10", "20"]}, {"suffix": "0"}, arg_type="string") is True
+    assert narrows_predicate({"eq": "10"}, {"prefix": "1"}, arg_type="uint53") is False
+    assert narrows_predicate({"in": ["10", "12"]}, {"prefix": "1"}, arg_type="uint53") is False
+    assert narrows_predicate({"eq": "10"}, {"suffix": "0"}, arg_type="uint53") is False
+    assert narrows_predicate({"in": ["10", "20"]}, {"suffix": "0"}, arg_type="uint53") is False
+    assert narrows_predicate({"eq": "10"}, {"prefix": "1"}, arg_type=None) is False
+    assert narrows_predicate({"eq": "10"}, {"suffix": "0"}, arg_type=None) is False
+    assert narrows_predicate({"prefix": "10"}, {"prefix": "1"}, arg_type="uint53") is True
+    assert narrows_predicate({"suffix": "10"}, {"suffix": "0"}, arg_type="uint53") is True
+    _cn_p = {"action": "mail/list", "quotas": [], "target": "mailbox:id/a:w", "where": {"page": {"prefix": "1"}}}
+    _cn_c = {"action": "mail/list", "quotas": [], "target": "mailbox:id/a:w", "where": {"page": {"eq": "10"}}}
+    assert capability_narrows(_cn_c, _cn_p, arg_types={"page": "uint53"}) is False
+    assert capability_narrows(_cn_c, _cn_p, arg_types={}) is False
+    assert capability_narrows(_cn_c, _cn_p, arg_types={"page": "string"}) is True
+    _r85_d27 = {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{**_cn_c, "quotas": [_q(1)]}]}}], "pools": [_q(1)]}
+    assert check_whole_parent_budget_r85(_r85_d27, parent_capabilities=[{**_cn_p, "quotas": [_q(1)]}], arg_types_by_action={"mail/list": {"page": "uint53"}}) == (False, {})
+    assert check_whole_parent_budget_r85(_r85_d27, parent_capabilities=[{**_cn_p, "quotas": [_q(1)]}], arg_types_by_action={}) == (False, {})
+    assert check_whole_parent_budget_r85(_r85_d27, parent_capabilities=[{**_cn_p, "quotas": [_q(1)]}], arg_types_by_action={"mail/list": {"page": "string"}})[0] is True
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 

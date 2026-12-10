@@ -9210,6 +9210,16 @@
         "allows_executor_ref": {
           "type": "boolean"
         },
+        "arg_types": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "string",
+              "uint53"
+            ]
+          }
+        },
         "args_schema": {
           "oneOf": [
             {

@@ -1547,6 +1547,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "sessions": {
             sl.sha256(tok_bs21.encode("utf-8")).hex(): {
                 "closed": False, "exp": now0 + 600, "grant_id": gid_bs21,
+                "proof_path": [{"grant_id": gid_bs21, "issuance_txid": itx_bs21}],
                 "quotas": g_bs21_p["capabilities"][0]["quotas"],
                 "recorded_at": now0 - 5, "root_recent_height": int(fx_bs21["chain"]["blocks"][g_bs21_p["recent_block"]]),
                 "session_id": _h32("d21-bs-sid"), "slot_binding": "slot:d21",
