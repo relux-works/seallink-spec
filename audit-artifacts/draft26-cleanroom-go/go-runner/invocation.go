@@ -522,19 +522,9 @@ func invocation(in M, mods []string, root string, j *FencedJournal) (result Resu
 				if r.Refusal == "SEAL_SPENT" {
 					rev := Obj(gp["revocation"])
 					seal := Obj(rev["seal"])
-					txs := Obj(ch["txs"])
-					output := lOut(Obj(txs[Str(seal["txid"])]), seal["vout"])
-					spendID := Str(output["spent_by_txid"])
-					if rev["kind"] == "single_use" && spendID != "" {
-						spend := Obj(txs[spendID])
-						frame, _ := txFrame(spend)
-						for _, item := range Arr(spend["inputs"]) {
-							input := Obj(item)
-							witness := Arr(input["witness"])
-							if input["prev_txid"] == seal["txid"] && lNum(input["prev_vout"]) == lNum(seal["vout"]) && len(witness) == 3 && selectorIs(witness[1], false) && frame["action"] == "0x11" {
-								return r // A foreign grantee attempt cannot close the backing grant.
-							}
-						}
+					spendID := observedSpender(ch, Str(seal["txid"]), lNum(seal["vout"]))
+					if rev["kind"] == "single_use" && foreignSingleUse(ch, seal, spendID, Str(i["use_txid"]), contentID(i["invocation"])) {
+						return r
 					}
 					body := M{"subject": M{"subject_kind": "grant", "subject_id": contentID(gp)}, "cause": "SEAL_SPENT", "observed_at": ch["now"], "observed_height": ch["tip_height"]}
 					if rev["kind"] == "revocable" {

@@ -16,6 +16,7 @@ func TestSingleUseRecoverySpendAttribution(t *testing.T) {
 	}{
 		{"matching spend at boundary", "INVOKE_REPLAY", func(in, spend M) {}, false},
 		{"issuer spend at boundary", "SEAL_SPENT", func(in, spend M) { Arr(Obj(Arr(spend["inputs"])[0])["witness"])[1] = "01" }, true},
+		{"invalid witness at boundary", "SEAL_SPENT", func(in, spend M) { Arr(Obj(Arr(spend["inputs"])[0])["witness"])[0] = "00" }, true},
 		{"foreign use transaction", "SEAL_SPENT", func(in, spend M) { in["use_txid"] = Obj(in["chain"])["tip_hash"] }, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

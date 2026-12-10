@@ -703,21 +703,53 @@ func sealCodeAt(in M, single bool, anchorHeight int64) string {
 	if !single {
 		return "SEAL_SPENT"
 	}
-	witness := lList(input["witness"])
-	if len(witness) != 3 || input["script_sig_hex"] != "" || !selectorIs(witness[1], false) || witness[2] != lHex(ws) || !strictSigBytes(witness[0]) {
-		return "SEAL_SPENT"
-	}
-	if c := CheckWitness(ch, spend); c != "" {
+	frame, c := granteeUseFrame(ch, spend, input, ws)
+	if c != "" {
 		return c
 	}
-	frame, c := txFrame(spend)
-	if c != "" || frame["action"] != "0x11" || frame["commitment"] != lStr(in["invocation_content_addr"]) || in["use_txid"] != spendID {
+	if frame["commitment"] != lStr(in["invocation_content_addr"]) || in["use_txid"] != spendID {
 		return "SEAL_SPENT"
 	}
 	if sh < 0 || tip-sh+1 < floor {
 		return "CHAIN_DEPTH_INSUFFICIENT"
 	}
 	return ""
+}
+
+// SPEC-02 §6.2. A valid grantee 0x11 for a different invocation
+// is a non-closing refusal. An issuer spend or invalid spend revokes the grant.
+func granteeUseFrame(chain, spend, input M, script []byte) (M, string) {
+	witness := Arr(input["witness"])
+	if len(witness) != 3 || input["script_sig_hex"] != "" || !selectorIs(witness[1], false) || witness[2] != lHex(script) || !strictSigBytes(witness[0]) {
+		return nil, "SEAL_SPENT"
+	}
+	if code := CheckWitness(chain, spend); code != "" {
+		return nil, code
+	}
+	frame, code := txFrame(spend)
+	if code != "" || frame["action"] != "0x11" {
+		return nil, "SEAL_SPENT"
+	}
+	return frame, ""
+}
+
+func foreignSingleUse(chain, seal M, spendID, useID, address string) bool {
+	if spendID == "" {
+		return false
+	}
+	spend := Obj(Obj(chain["txs"])[spendID])
+	_, ws, code := CompilePolicy(Obj(seal["script_policy"]))
+	if code != "" {
+		return false
+	}
+	for _, raw := range Arr(spend["inputs"]) {
+		input := Obj(raw)
+		if input["prev_txid"] == seal["txid"] && lNum(input["prev_vout"]) == lNum(seal["vout"]) {
+			frame, code := granteeUseFrame(chain, spend, input, ws)
+			return code == "" && (useID != spendID || address != Str(frame["commitment"]))
+		}
+	}
+	return false
 }
 func strictSigBytes(v any) bool { b, ok := lBytes(v); return ok && strictSig(b) }
 func ledgerVerdict(c string) Result {
