@@ -496,7 +496,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
                 "checkpoint_id": _h32("d18-xho-other-ca"), "checkpoint_object_id": _h32("d18-xho-other-oid"),
                 "checkpoint_state_id": _h32("d18-xho-other-sid"), "checkpoint_txid": eco18["cp3_tx"],
                 "checkpoints_peaks": [ho_term_p["checkpoints_root"]], "checkpoints_root": ho_term_p["checkpoints_root"],
-                "confirmed_height": 749995, "cumulative_entries_count": ho_term_p["cumulative_entries_count"],
+                "confirmed_height": ch_xho["txs"][eco18["cp3_tx"]]["confirmed_height"], "cumulative_entries_count": ho_term_p["cumulative_entries_count"],
                 "denials_root": ho_term_p["denials_root"], "issuer_name": eco18["iss_name"], "issuer_registration": eco18["iss_reg"],
                 "log_id": eco18["log_id"], "log_root_height": 749200, "max_seq": 3, "next_log_outpoint": {"txid": eco18["cp3_tx"], "vout": 1},
                 "next_log_policy": eco18["seal_pol"], "role": "notary", "terminal": False,

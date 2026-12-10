@@ -256,10 +256,12 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     # Pre-compute golden journal commitment by running reference verifier once cleanly
     _v_tmp = sv.Tier1Verifier(require_jsonschema=True)
     _j_tmp = sv.FencedJournal(_h32("d9-co-j"), chain_scope=("main", GENESIS_MAIN))
+    _ch_co_tmp = copy.deepcopy(fx_co["chain"])
+    rm.normalize_chain_fixture(_ch_co_tmp)
     _p1_tmp = _v_tmp.admit_and_reserve(
         fx_co["invocation"],
         fx_co["bundle"],
-        sv.ChainView(fx_co["chain"]),
+        sv.ChainView(_ch_co_tmp),
         _j_tmp,
         fx_co["executor_cfg"],
         raw_input_bytes=bytes.fromhex(fx_co["raw_input_hex"]),

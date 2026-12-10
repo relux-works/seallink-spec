@@ -1505,7 +1505,7 @@ def _add_sec_h_logs_tea_fed_grants_stmt(add: Callable[..., None]) -> None:
         "checkpoint_id": sl.content_addr(pt["l1_cp2"]), "checkpoint_object_id": sl.object_id(pt["l1_cp2"]["payload"]),
         "checkpoint_state_id": sl.checkpoint_state_id(pt["l1_cp2"]["payload"]), "checkpoint_txid": pt["l1_cp2_tx"],
         "checkpoints_peaks": [sl.ckpt_leaf(1, sl.checkpoint_state_id(pt["l1_cp1"]["payload"])).hex()],
-        "checkpoints_root": pt["l1_cp2"]["payload"]["checkpoints_root"], "confirmed_height": 749050,
+        "checkpoints_root": pt["l1_cp2"]["payload"]["checkpoints_root"], "confirmed_height": pt["chain"]["txs"][pt["l1_cp2_tx"]]["confirmed_height"],
         "cumulative_entries_count": 0, "denials_root": sl.SMT_EMPTY_ROOT,
         "handover_next_outpoint": {"txid": pt["l1_cp2_tx"], "vout": 1}, "handover_next_policy": pt["seal_pol"],
         "issuer_name": pt["iss_name"], "issuer_registration": pt["iss_reg"],

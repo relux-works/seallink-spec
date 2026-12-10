@@ -71,6 +71,36 @@ def _fenced_journal_seed(tag: str) -> dict[str, Any]:
     }
 
 
+def _materialize_opreturn_outputs(chain: dict[str, Any]) -> None:
+    """D27-FIX-02: Materialize any legacy tx opreturn_hex into an indexed value_sat=0 output and remove bare opreturn_hex."""
+    for tx in (chain.get("txs") or {}).values():
+        if not isinstance(tx, dict):
+            continue
+        opret = tx.get("opreturn_hex")
+        if not isinstance(opret, str) or not opret:
+            continue
+        outs = tx.setdefault("outputs", {})
+        if not isinstance(outs, dict):
+            continue
+        slnk_vk = next(
+            (
+                vk
+                for vk, ov in outs.items()
+                if isinstance(ov, dict) and isinstance(ov.get("script_pubkey_hex"), str) and ov["script_pubkey_hex"].lower().startswith("6a")
+            ),
+            None,
+        )
+        if slnk_vk is not None:
+            outs[slnk_vk]["script_pubkey_hex"] = opret
+            outs[slnk_vk]["value_sat"] = 0
+        else:
+            i = 0
+            while str(i) in outs:
+                i += 1
+            outs[str(i)] = {"script_pubkey_hex": opret, "value_sat": 0}
+        tx.pop("opreturn_hex", None)
+
+
 def _add_sec1_wire_transport_cl1_identity(add: Callable[..., None]) -> None:
     """Section 1: CL-1, CL-2, Wire Steps 7b/8/9b, Transport SSRF & Canonicalization, LocatorUri, SL-IDEN-003, F-12, H-S1-06."""
     # --- 1a. CL-1 paired controls: standalone allow_untyped ClauseObject exact 65536 vs 65537 + Step 9b.1/9b.5 ---
@@ -1710,6 +1740,7 @@ def _add_sec4_logs_pretea_checkpoints(add: Callable[..., None]) -> None:
     # Direct terminal negative: TEA checkpoint_txid missing from chain -> h_tea is None -> CHAIN_FRAME_INVALID (L11988)
     ch_no_tea = copy.deepcopy(ch)
     ch_no_tea["txs"].pop(l2_t1)
+    _materialize_opreturn_outputs(ch_no_tea)
     add(
         "d26m-s4-pretea-tea-tx-missing-refuse",
         ["SL-CONT-012"], "credential",
@@ -1739,6 +1770,7 @@ def _add_sec4_logs_pretea_checkpoints(add: Callable[..., None]) -> None:
     l1_cp2_no_hnp = sl.sign_envelope({k: v for k, v in l1_cp2["payload"].items() if k not in ("handover_next_policy", "handover_next_vout")}, [k_r["sk"]])
     ch_no_hnp = copy.deepcopy(ch)
     ch_no_hnp["txs"][l1_t2]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(l1_cp2_no_hnp)).hex()
+    _materialize_opreturn_outputs(ch_no_hnp)
     add(
         "d26m-s4-pretea-direct-no-hnp-refuse",
         ["SL-CONT-012"], "credential",
@@ -1809,6 +1841,7 @@ def _add_sec4_logs_pretea_checkpoints(add: Callable[..., None]) -> None:
     ch_hop_gt["txs"][l0_t2]["outputs"]["1"].pop("spent_by_txid", None)
     ch_hop_gt["txs"][l0_t2]["confirmed_height"] = 749905  # > cur_h_max (749904) from jh_l1!
     ch_hop_gt["txs"][l0_t2]["block_hash"] = next(bh for bh, h in ch_hop_gt["blocks"].items() if h == 749905)
+    _materialize_opreturn_outputs(ch_hop_gt)
     jh_l1_for_gt = _mk_jhead(l1, l1_cp2, l1_t2, 749904, pred_lid=l0, term=True)
     ctx_l0_gt = {**copy.deepcopy(ctx_l0_2hop), "predecessor_chain": [{"checkpoint": l0_cp2, "checkpoint_txid": l0_t2}]}
     add(
@@ -1869,6 +1902,7 @@ def _add_sec4_logs_pretea_checkpoints(add: Callable[..., None]) -> None:
     # Hop fails verify_log_checkpoint (bad 0x14 commitment on l1_t2 -> L12104)
     ch_hop_bad14 = copy.deepcopy(ch)
     ch_hop_bad14["txs"][l1_t2]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, _h32("d26m-bad-14")).hex()
+    _materialize_opreturn_outputs(ch_hop_bad14)
     add(
         "d26m-s4-pretea-hop-bad-commit-refuse",
         ["SL-CONT-012"], "credential",
@@ -1937,11 +1971,16 @@ def _add_sec4_logs_pretea_checkpoints(add: Callable[..., None]) -> None:
         "smt_proof": sl.smt_prove({}, dk_l1),
     }
     jh_l1_eq_tea = {**copy.deepcopy(jh_l1), "confirmed_height": 749905, "block_hash": bh_by_h[749905]}
+    ch_l1_eq = copy.deepcopy(ch)
+    ch_l1_eq["txs"][l1_t2]["confirmed_height"] = 749905
+    ch_l1_eq["txs"][l1_t2]["block_hash"] = bh_by_h[749905]
+    if "749905" in ch_l1_eq.get("block_times", {}):
+        ch_l1_eq["txs"][l1_t2]["block_time"] = ch_l1_eq["block_times"]["749905"]
     add(
         "d26m-s4-pretea-journal-1hop-h-eq-tea-admit",
         ["SL-CONT-012"], "credential",
         {
-            "chain": copy.deepcopy(ch), "credential": cred_l1, "log_ctx": copy.deepcopy(ctx_l1_no_pt),
+            "chain": ch_l1_eq, "credential": cred_l1, "log_ctx": copy.deepcopy(ctx_l1_no_pt),
             "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": jh_l1_eq_tea, "kind": "log-head"}], "journal_id": _h32("d26m-pt-jh-eq")},
             "trusted_epoch_anchor": copy.deepcopy(tea_l2),
         },
@@ -1964,16 +2003,23 @@ def _add_sec4_logs_pretea_checkpoints(add: Callable[..., None]) -> None:
             jh_m.pop("handover_next_outpoint", None)
             jh_m.pop("handover_next_policy", None)
         jh_m.update(mut_jh)
+        ch_m = copy.deepcopy(ch)
+        norm_m = True
+        if tag == "h-gt-tea":
+            ch_m["txs"].pop(l1_t2, None)
+            _materialize_opreturn_outputs(ch_m)
+            norm_m = False
         add(
             f"d26m-s4-pretea-jh-{tag}-refuse",
             ["SL-CONT-012"], "credential",
             {
-                "chain": copy.deepcopy(ch), "credential": cred_l1, "log_ctx": copy.deepcopy(ctx_l1_no_pt),
+                "chain": ch_m, "credential": cred_l1, "log_ctx": copy.deepcopy(ctx_l1_no_pt),
                 "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": jh_m, "kind": "log-head"}], "journal_id": _h32(f"d26m-pt-jh-{tag}")},
                 "trusted_epoch_anchor": copy.deepcopy(tea_l2),
             },
             "REFUSE", "CHAIN_FRAME_INVALID",
             f"D26-FIX-05: Warm journal pre-TEA terminal log_head with {note} MUST refuse CHAIN_FRAME_INVALID.",
+            normalize_chain=norm_m,
         )
 
     # 4d. _verify_log_tracked_item_impl & _verify_log_tracked_item (L15524..15534, L15631..15941)
@@ -2078,6 +2124,7 @@ def _add_sec4_logs_pretea_checkpoints(add: Callable[..., None]) -> None:
     l2_cp2_bad_dr = sl.sign_envelope({**copy.deepcopy(l2_cp2["payload"]), "denials_root": _h32("d26m-bad-empty-dr")}, [k_r["sk"]])
     ch_bad_dr = copy.deepcopy(ch)
     ch_bad_dr["txs"][l2_t2]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(l2_cp2_bad_dr)).hex()
+    _materialize_opreturn_outputs(ch_bad_dr)
     add(
         "d26m-s4-cp-empty-batch-dr-change-refuse",
         ["SL-CONT-012"], "log_checkpoint",
@@ -3116,6 +3163,7 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
         gp_k = copy.deepcopy(d["_fx"]["_gp"])
         gp_k["recipient"] = {"key": d["_fx"]["_pb_gr"]["xonly"], "mode": "key"}
         g_k, _ = _reanchor_fed_grant(d["_fx"], gp_k, "rcptk")
+        _materialize_opreturn_outputs(d["chain"])
         d["grant"] = g_k
 
     for tag_m, mut_f2, note_m in [
@@ -3285,6 +3333,7 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
         sp_bh = next((bh for bh, hh in fx["chain"]["blocks"].items() if hh == 749999), _h32(f"bh-{sp_tx}"))
         fx["chain"]["blocks"][sp_bh] = 749999
         fx["chain"]["txs"][sp_tx] = {"block_hash": sp_bh, "block_time": 1795219984, "confirmed_height": 749999, "inputs": [rm.make_policy_input(sp_op["txid"], sp_op["vout"], sp_op["script_policy"])], "outputs": {}}
+        _materialize_opreturn_outputs(fx["chain"])
         return fx
 
     # Valid executor_ref + spent seal on fenced journal -> JOURNAL_FENCED (L20671!)
@@ -3329,6 +3378,7 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
     ]:
         fxe = _mk_eref_spent_fx(tag_er)
         mut_er(fxe)
+        _materialize_opreturn_outputs(fxe["chain"])
         add(
             f"d26m-s7-grant-eref-preauth-{tag_er}-0w",
             ["SL-GRNT-003"], "invocation",
@@ -3348,6 +3398,7 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
         sp_bh = next((bh for bh, hh in fx["chain"]["blocks"].items() if hh == 749999), _h32(f"bh-{sp_tx}"))
         fx["chain"]["blocks"][sp_bh] = 749999
         fx["chain"]["txs"][sp_tx] = {"block_hash": sp_bh, "block_time": 1795219984, "confirmed_height": 749999, "inputs": [rm.make_policy_input(sp_op["txid"], sp_op["vout"], sp_op["script_policy"])], "outputs": {}}
+        _materialize_opreturn_outputs(fx["chain"])
         return fx
 
     fx_d2_f = _mk_d2_spent_fx("fenced")
@@ -3546,7 +3597,10 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
                     "body": {
                         "grant_id": sfx_sr["gid"], "invocation_id": prev_inv_id, "outcome": "refused",
                         "receipt_sha256": _h32(f"d26m-sr-rcpt-{tag_sr}"), "recorded_at": now_sr - 4,
-                        "settlements": [],
+                        "settlements": [
+                            {"account": "own", "bucket_id": "term", "grant_id": sfx_sr["gid"], "quota_kind": qx["kind"], "released": "0", "resource": qx["resource"], "settled": "0", "unit": qx["unit"], "window": "term"}
+                            for qx in rlines_sr
+                        ],
                     },
                     "kind": "settlement",
                 },
@@ -3612,7 +3666,7 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
             "body": {
                 "expires_at": now_bn + 300, "grant_id": cg_nid, "nonce": _h32("d26m-bs-not-sn"),
                 "op": "open", "proof_path": [{"grant_id": rg_nid, "issuance_txid": ritx_n}, {"grant_id": cg_nid, "issuance_txid": citx_n}],
-                "recorded_at": now_bn - 10, "request_id": sid_bn, "root_recent_height": 749995,
+                "recorded_at": now_bn - 10, "request_id": sid_bn, "root_recent_height": 749990,
                 "session_id": sid_bn, "slot_binding": "slot:notary", "token_sha256": tok_bn_sha,
             },
             "kind": "session-state",
@@ -4040,7 +4094,7 @@ def _add_sec8_closures_wire_custody_t2_origin_pocs(add: Callable[..., None]) -> 
             "body": {
                 "expires_at": now_f19 + 300, "grant_id": gid_f19, "nonce": _h32("d26m-f19-sn"),
                 "op": "open", "proof_path": [{"grant_id": gid_f19, "issuance_txid": itx_f19}],
-                "recorded_at": now_f19 - 10, "request_id": sid_f19, "root_recent_height": 749995,
+                "recorded_at": now_f19 - 10, "request_id": sid_f19, "root_recent_height": 749990,
                 "session_id": sid_f19, "slot_binding": "station:id/mail-host-a:slot1", "token_sha256": sl.sha256(tok_f19.encode()).hex(),
             },
             "kind": "session-state",
@@ -4056,8 +4110,8 @@ def _add_sec8_closures_wire_custody_t2_origin_pocs(add: Callable[..., None]) -> 
             "journal": j_f19, "manifests": fx_f19["bundle"]["manifests"],
             "slot_binding": "station:id/mail-host-a:slot1", "target": "station:id/mail-host-a:slot1", "token": tok_f19,
         },
-        "REFUSE", "SESSION_INVALID",
-        "D26-FIX-16 (H-S5-09 / F-19): verify_bearer_session for agent/session on a contractless grant MUST refuse SESSION_INVALID.",
+        "REFUSE", "GRANT_CONTRACT_REQUIRED",
+        "D26-FIX-16 (H-S5-09 / F-19): verify_bearer_session for agent/session on a contractless grant MUST refuse GRANT_CONTRACT_REQUIRED.",
         module="bearer-sessions",
     )
 
@@ -4766,6 +4820,7 @@ def _add_sec10_depth_journal_sessions_fed_locators(add: Callable[..., None]) -> 
     sp_wr_bh = next((bh for bh, hh in fx_wr["chain"]["blocks"].items() if hh == 749999), _h32("d26m-s10-wr-bh"))
     fx_wr["chain"]["blocks"][sp_wr_bh] = 749999
     fx_wr["chain"]["txs"][sp_wr_tx] = {"block_hash": sp_wr_bh, "block_time": 1795219984, "confirmed_height": 749999, "inputs": [rm.make_policy_input(sp_wr_op["txid"], sp_wr_op["vout"], sp_wr_op["script_policy"])], "outputs": {}}
+    _materialize_opreturn_outputs(fx_wr["chain"])
     j_wr_id = _h32("d26m-s10-wr-j")
     ew_wr = {"active_write_token": 1, "commitment": sl.journal_commit_init(j_wr_id, "main", GENESIS_MAIN), "journal_id": j_wr_id, "pos": 0}
     add("d26m-s10-inv-spent-seal-write-race-fence-refuse", ["SL-GRNT-008"], "invocation", {"actual_message_meta": fx_wr["actual_message_meta"], "bundle": fx_wr["bundle"], "chain": fx_wr["chain"], "executor_cfg": fx_wr["executor_cfg"], "external_witness": ew_wr, "invocation": fx_wr["invocation"], "journal": {"journal_id": j_wr_id}, "write_race": "fence", "write_token": 1}, "REFUSE", "JOURNAL_FENCED", "D26-FIX-15: Authenticated invocation committing buffered SEAL_SPENT closure against fenced external CAS witness MUST refuse JOURNAL_FENCED.", normalize_chain=False)
@@ -6387,7 +6442,7 @@ def _add_sec12e_r4_boundary_logic_closure(add: Callable[..., None]) -> None:
     nh_lg0 = sv.make_name_history(eco_lg["iss_name"], eco_lg["iss_reg"], eco_lg["iss_pol"], val_hc, first_height=749000, update_height=749100, firstupdate_self_funded=True)
     ch_lg2_frz = copy.deepcopy(ch_lg2)
     cp2_lg_p0 = eco_lg["cp2_env"]["payload"]
-    lh_lg2_tv = {"block_hash": ch_lg2["txs"][eco_lg["cp2_tx"]]["block_hash"], "checkpoint_id": sl.content_addr(eco_lg["cp2_env"]), "checkpoint_object_id": sl.object_id(cp2_lg_p0), "checkpoint_state_id": eco_lg["cp2_sid"], "checkpoint_txid": eco_lg["cp2_tx"], "checkpoints_peaks": [sl.ckpt_leaf(1, eco_lg["cp1_sid"]).hex()], "checkpoints_root": cp2_lg_p0["checkpoints_root"], "confirmed_height": cp2_lg_h0 + 5, "cumulative_entries_count": cp2_lg_p0["cumulative_entries_count"], "denials_root": sl.SMT_EMPTY_ROOT, "issuer_name": eco_lg["iss_name"], "issuer_registration": eco_lg["iss_reg"], "log_id": eco_lg["log_id"], "log_root_height": cp1_lg_h, "max_seq": 2, "next_log_outpoint": {"txid": eco_lg["cp2_tx"], "vout": 1}, "next_log_policy": eco_lg["seal_pol"], "role": "notary", "root_log_id": eco_lg["log_id"], "tea_verified_at": eco_lg["cp1_sid"], "terminal": False}
+    lh_lg2_tv = {"block_hash": _h32("d26m-s12e-tv2-old-blk"), "checkpoint_id": sl.content_addr(eco_lg["cp2_env"]), "checkpoint_object_id": sl.object_id(cp2_lg_p0), "checkpoint_state_id": eco_lg["cp2_sid"], "checkpoint_txid": eco_lg["cp2_tx"], "checkpoints_peaks": [sl.ckpt_leaf(1, eco_lg["cp1_sid"]).hex()], "checkpoints_root": cp2_lg_p0["checkpoints_root"], "confirmed_height": cp2_lg_h0 + 5, "cumulative_entries_count": cp2_lg_p0["cumulative_entries_count"], "denials_root": sl.SMT_EMPTY_ROOT, "issuer_name": eco_lg["iss_name"], "issuer_registration": eco_lg["iss_reg"], "log_id": eco_lg["log_id"], "log_root_height": cp1_lg_h, "max_seq": 2, "next_log_outpoint": {"txid": eco_lg["cp2_tx"], "vout": 1}, "next_log_policy": eco_lg["seal_pol"], "role": "notary", "root_log_id": eco_lg["log_id"], "tea_verified_at": eco_lg["cp1_sid"], "terminal": False}
     brk_tv2 = {"genesis": GENESIS_MAIN, "h_c": cp2_lg_h0 + 5, "issuer": {"name": eco_lg["iss_name"], "registration": eco_lg["iss_reg"]}, "name_input": {"txid": nh_lg0["updates"][-1]["txid"], "vout": 0}, "role": "log_seal", "type": "seallink-credential-break/1"}
     ch_lg2_frz["names"][eco_lg["iss_name"]] = sv.make_name_history(eco_lg["iss_name"], eco_lg["iss_reg"], eco_lg["iss_pol"], val_hc, first_height=749000, update_height=749100, firstupdate_self_funded=True, extra_updates=[{"confirmed_height": cp2_lg_h0 + 6, "opreturn_hex": sl.encode_opreturn(0x0B, sl.signing_digest(brk_tv2).hex(), 0x00, h_c=cp2_lg_h0 + 5).hex(), "txid": _h32("d26m-s12e-tv2-brk"), "value": val_hc}])
     rm.normalize_chain_fixture(ch_lg2_frz)
@@ -7455,7 +7510,7 @@ def _add_sec12f_r5_portable_closure(add: Callable[..., None]) -> None:
 
     # 3) L12070: Pre-TEA hop failing verify_log_checkpoint with propagatable CHAIN_TX_CONSTRUCTION -> propagates CHAIN_TX_CONSTRUCTION!
     pt3 = _mk_pt_notary_fx("l12081", item_ep_idx=0, head_ep_idx=3)
-    pt3["ch"]["txs"][pt3["eps"][1]["cp_tx"]]["inputs"] = []
+    pt3["ch"]["txs"][pt3["eps"][1]["cp_tx"]]["inputs"] = [{"prev_txid": pt3["eps"][0]["cp_tx"], "prev_vout": 1, "script_sig_hex": "00", "witness": []}]
     ep2_p3 = pt3["eps"][2]["cp_env"]["payload"]
     lh_ep2_pt3 = {"block_hash": pt3["ch"]["txs"][pt3["eps"][2]["cp_tx"]]["block_hash"], "checkpoint_id": sl.content_addr(pt3["eps"][2]["cp_env"]), "checkpoint_object_id": sl.object_id(ep2_p3), "checkpoint_state_id": pt3["eps"][2]["sid"], "checkpoint_txid": pt3["eps"][2]["cp_tx"], "checkpoints_peaks": [], "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "confirmed_height": int(pt3["ch"]["txs"][pt3["eps"][2]["cp_tx"]]["confirmed_height"]), "cumulative_entries_count": 0, "denials_root": sl.SMT_EMPTY_ROOT, "handover_next_outpoint": {"txid": pt3["eps"][2]["cp_tx"], "vout": 1}, "handover_next_policy": pt3["ho"]["seal_pol"], "issuer_name": pt3["ho"]["iss_name"], "issuer_registration": pt3["ho"]["iss_reg"], "log_id": pt3["eps"][2]["log_id"], "log_root_height": pt3["l0_h"], "max_seq": 1, "predecessor_log_id": pt3["eps"][1]["log_id"], "role": "notary", "root_log_id": pt3["eps"][0]["log_id"], "tea_verified_at": pt3["eps"][2]["sid"], "terminal": True}
     lctx_pt3 = {"batch_proof": pt3["bp_na"], "checkpoint": pt3["eps"][0]["cp_env"], "checkpoint_txid": pt3["eps"][0]["cp_tx"], "head_checkpoint": pt3["eps"][3]["cp_env"], "head_checkpoint_txid": pt3["eps"][3]["cp_tx"], "predecessor_chain": [{"checkpoint": pt3["eps"][1]["cp_env"], "checkpoint_txid": pt3["eps"][1]["cp_tx"]}, {"checkpoint": pt3["eps"][0]["cp_env"], "checkpoint_txid": pt3["eps"][0]["cp_tx"]}], "smt_proof": sl.smt_prove({}, pt3["dk_na"])}
@@ -8053,6 +8108,7 @@ def _add_sec12g_r6_touched_closure(add: Callable[..., None]) -> None:
     ch_sr["txs"][decoy_ep0_tx]["outputs"]["1"].pop("spent_by_txid", None)
     ch_sr["txs"][eps_sr[0]["gen_op"]["txid"]]["outputs"][str(eps_sr[0]["gen_op"]["vout"])]["spent_by_txid"] = decoy_ep0_tx
     rm.normalize_chain_fixture(ch_sr)
+    ch_sr["txs"].pop(eps_sr[0]["cp_tx"], None)
     tea_sr = {"ancestor_log_ids": [eps_sr[0]["log_id"], eps_sr[1]["log_id"]], "checkpoint_state_id": eps_sr[2]["sid"], "checkpoint_txid": eps_sr[2]["cp_tx"], "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "denials_root": dr_sr, "genesis_seal_outpoint": eps_sr[2]["gen_op"], "handover_next_policy": ho_sr["seal_pol"], "handover_next_vout": 1, "issuer_name": ho_sr["iss_name"], "issuer_registration": ho_sr["iss_reg"], "log_id": eps_sr[2]["log_id"], "log_root_height": l0_sr_h, "predecessor_log_id": eps_sr[1]["log_id"], "predecessor_terminal_denials_root": dr_sr, "root_log_id": eps_sr[0]["log_id"], "seq": 1, "terminal": True}
     tkt_sr_decoy = {"artifact_identity": art_sr, "genesis": GENESIS_MAIN, "network": "main", "notarizations": [{"act_smt_proof": sl.smt_prove(smt_sr, f"act:{sl.object_id(na_sr_p)}|*"), "batch_proof": bps_na_sr[lf_na_sr], "checkpoint": eps_sr[2]["cp_env"], "checkpoint_txid": eps_sr[2]["cp_tx"], "notary_act": na_sr_e, "target_smt_proof": sl.smt_prove(smt_sr, dk_sr), "target_state_inclusion": {"batch_proof": bps_sr[lf_sr], "checkpoint": eps_sr[0]["cp_env"], "checkpoint_txid": decoy_ep0_tx}, "target_state_record": rev_sr_e}], "target_sha256": tid_sr, "type": "seallink-ticket/1"}
     pol_sr = {"allow_reinstatement": False, "mode": "standard", "quorum_m": 1, "required_claims": ["seallink.org/build-repro"], "trusted_notaries": [{"log_id": eps_sr[0]["log_id"], "notary_pin": {"name": ho_sr["iss_name"], "registration": ho_sr["iss_reg"]}, "trusted_epoch_anchor": tea_sr}]}
@@ -8112,6 +8168,7 @@ def _add_sec12h_r6_margin_closure(add: Callable[..., None]) -> None:
     # =========================================================================
     fx_jh = rm._base_invocation_fixture()
     ch_jh = copy.deepcopy(fx_jh["chain"])
+    _materialize_opreturn_outputs(ch_jh)
     now_jh = int(ch_jh["now"])
     mig_app_body = {
         "holder_name": "id/alice", "holder_registration": fx_jh["_alice_reg"], "label": "work",
@@ -8277,6 +8334,7 @@ def _add_sec12h_r6_margin_closure(add: Callable[..., None]) -> None:
     ch_l4h = copy.deepcopy(log4_h["chain"])
     ch_l4h["txs"][log4_h["cp_txs"][2]]["outputs"]["1"].pop("spent_by_txid", None)
     ch_l4h["txs"].pop(log4_h["cp_txs"][3], None)
+    _materialize_opreturn_outputs(ch_l4h)
     for tag_tea, mut_tea in [
         ("wrong-reg", lambda t: t.__setitem__("issuer_registration", {"txid": _h32("d26m-s12h-twr"), "vout": 0})),
     ]:
@@ -8293,6 +8351,7 @@ def _add_sec12h_r6_margin_closure(add: Callable[..., None]) -> None:
     # =========================================================================
     of_st_h = rm._base_origin_fixture()
     rm.ensure_guardian_assent_anchors(of_st_h["origin_bundle"], of_st_h["chain"])
+    _materialize_opreturn_outputs(of_st_h["chain"])
     oid_st_h = sl.object_id(of_st_h["origin_bundle"]["origin"]["payload"])
     wb_st_h = of_st_h["origin_bundle"]["name_binding"]
     gr0_st_h = of_st_h["origin_bundle"]["guardian_records"][0]["payload"]

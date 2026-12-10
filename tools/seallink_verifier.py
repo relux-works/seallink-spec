@@ -1273,11 +1273,9 @@ class FencedJournal:
         for item in cfg.get("initial_entries", []):
             try:
                 j.append(item["kind"], item["body"], check_external_witness=False)
-            except ValueError as exc:
-                if str(exc) == "ACTION_UNSUPPORTED":
-                    j.store_readable = False
-                    break
-                raise
+            except ValueError:
+                j.store_readable = False
+                break
         if "pos" in cfg:
             seed_pos = int(cfg["pos"])
             if seed_pos != j.pos:
@@ -1713,6 +1711,41 @@ class FencedJournal:
                         or (seq_chk == int(prev_role_chk["seq"]) and latest_sid_chk != sid_chk)
                     ):
                         raise ValueError("MANIFEST_ROLLBACK")
+            elif kind == "settlement":
+                # D27-FIX-01(4): Enforce 1-to-1 reservation <-> settlement reconciliation (SPEC-06:76-82,219).
+                inv_chk = body.get("invocation_id")
+                u_res_chk = self.unsettled_reservations.get(inv_chk) if isinstance(inv_chk, str) else None
+                if isinstance(u_res_chk, dict):
+                    rlines_chk = u_res_chk.get("reservations", [])
+                    slines_chk = body["settlements"] if "settlements" in body else ([body] if "quota_kind" in body else [])
+                    r_map_chk = {
+                        (
+                            rln["account"],
+                            rln["grant_id"],
+                            rln.get("row_ordinal") if rln["account"] == "row" else None,
+                            rln["quota_kind"],
+                            rln["resource"],
+                            rln["unit"],
+                            rln["window"],
+                            rln["bucket_id"],
+                        ): int(rln["amount"])
+                        for rln in rlines_chk
+                    }
+                    s_map_chk = {
+                        (
+                            sln["account"],
+                            sln["grant_id"],
+                            sln.get("row_ordinal") if sln["account"] == "row" else None,
+                            sln["quota_kind"],
+                            sln["resource"],
+                            sln["unit"],
+                            sln["window"],
+                            sln["bucket_id"],
+                        ): int(sln["settled"]) + int(sln["released"])
+                        for sln in slines_chk
+                    }
+                    if len(slines_chk) != len(r_map_chk) or s_map_chk != r_map_chk:
+                        raise ValueError("WIRE_MEMBER")
 
         c_after = sl.journal_commit_step(c_before, entry)
         # D18-H09 & D19-FIX-08: Always enforce continuity (even when external_witness is None!) before advancing state!
@@ -3233,7 +3266,8 @@ class Tier1Verifier:
                     seen_vout_spk.add((vo_o, spk_lo))
 
         opret_hex = rec.get("opreturn_hex")
-        if isinstance(opret_hex, str) and opret_hex:
+        # D27-FIX-01(1): Forbid legacy opreturn_hex fallback when outputs is explicitly present and empty (RUNNERS.md:133).
+        if isinstance(opret_hex, str) and opret_hex and outs_d != {}:
             oh_lo = opret_hex.lower()
             if not any(c["script_pubkey_hex"].lower() == oh_lo for c in collected):
                 collected.append({
@@ -22239,38 +22273,6 @@ class Tier1Verifier:
                     return (None, None, None, None, None, None, None, None, _sess_hard(serr_st))
             # L3-33: Return matched template so verify_bearer_session filters parent_row_caps strictly by (action, target)!
             matched_parent_template = matched_group["template"]
-            # D26-FIX-16 (H-XM-03 Seam A): Re-verify depth-2 required_act notary 0x05 / log_ctx on every bearer use!
-            if matched_parent_template.get("notary_mode") == "required_act":
-                if notary_act is None:
-                    return (None, None, None, None, None, None, None, None, "NOTARY_REQUIRED")
-                n_res_bs = self.verify_notary_act(
-                    notary_act,
-                    notary_anchor_txid,
-                    chain,
-                    journal=journal,
-                    allowed_notaries=parent_gp["delegate"].get("notaries"),
-                    expected_notary_name=matched_parent_template.get("notary_name"),
-                    expected_child_binding={"parent_grant_id": parent_gid, "child_grant_id": gid, "ordinal": row_ord},
-                    log_ctx=notary_log_ctx,
-                    trusted_epoch_anchor=executor_cfg.get("trusted_epoch_anchor") if isinstance(executor_cfg, dict) else None,
-                    origin_bundles_by_oid=origin_bundles_by_oid,
-                    risk_class=risk_class,
-                    _step_budget=[self.max_total_0x14_steps],
-                )
-                if n_res_bs.verdict != "ADMIT":
-                    n_rc_bs = n_res_bs.refusal_code or "NOTARY_REQUIRED"
-                    if n_rc_bs.startswith("CHAIN_") or n_rc_bs.startswith("JOURNAL_") or n_rc_bs in (
-                        "LOG_COMPROMISED",
-                        "LOG_ENTRY_REVOKED",
-                        "CRED_ISSUER_CLOSED",
-                        "CRED_REVOKED_FOR_CAUSE",
-                        "SEAL_SPENT",
-                        "SEAL_UNAVAILABLE",
-                        "SUBJECT_ENDED",
-                        "MANIFEST_ROLLBACK",
-                    ):
-                        return (None, None, None, None, None, None, None, None, n_rc_bs)
-                    return (None, None, None, None, None, None, None, None, "NOTARY_REQUIRED")
             root_env = rpg
             root_gp = parent_gp
 
@@ -22285,8 +22287,47 @@ class Tier1Verifier:
                 return fail
             recent_heights_by_gid[g_id_chk] = int(g_rh)
         root_recent_h = recent_heights_by_gid[parent_gid if ("parent" in gp and parent_gid is not None) else gid]
+        # D27-FIX-01(3): Enforce root_recent_height consistency strictly BEFORE required_act notary verification (SPEC-06:189-192).
         if root_recent_height is not None and root_recent_h != int(root_recent_height):
             return fail
+        if (
+            "parent" in gp
+            and parent_gid is not None
+            and parent_gp is not None
+            and matched_parent_template is not None
+            and matched_parent_template.get("notary_mode") == "required_act"
+        ):
+            # D26-FIX-16 (H-XM-03 Seam A): Re-verify depth-2 required_act notary 0x05 / log_ctx on every bearer use!
+            if notary_act is None:
+                return (None, None, None, None, None, None, None, None, "NOTARY_REQUIRED")
+            n_res_bs = self.verify_notary_act(
+                notary_act,
+                notary_anchor_txid,
+                chain,
+                journal=journal,
+                allowed_notaries=parent_gp["delegate"].get("notaries"),
+                expected_notary_name=matched_parent_template.get("notary_name"),
+                expected_child_binding={"parent_grant_id": parent_gid, "child_grant_id": gid, "ordinal": gp["parent"]["ordinal"]},
+                log_ctx=notary_log_ctx,
+                trusted_epoch_anchor=executor_cfg.get("trusted_epoch_anchor") if isinstance(executor_cfg, dict) else None,
+                origin_bundles_by_oid=origin_bundles_by_oid,
+                risk_class=risk_class,
+                _step_budget=[self.max_total_0x14_steps],
+            )
+            if n_res_bs.verdict != "ADMIT":
+                n_rc_bs = n_res_bs.refusal_code or "NOTARY_REQUIRED"
+                if n_rc_bs.startswith("CHAIN_") or n_rc_bs.startswith("JOURNAL_") or n_rc_bs in (
+                    "LOG_COMPROMISED",
+                    "LOG_ENTRY_REVOKED",
+                    "CRED_ISSUER_CLOSED",
+                    "CRED_REVOKED_FOR_CAUSE",
+                    "SEAL_SPENT",
+                    "SEAL_UNAVAILABLE",
+                    "SUBJECT_ENDED",
+                    "MANIFEST_ROLLBACK",
+                ):
+                    return (None, None, None, None, None, None, None, None, n_rc_bs)
+                return (None, None, None, None, None, None, None, None, "NOTARY_REQUIRED")
         presented_rpol = iss_pin.get("role_policy") or (
             root_env.get("signatures", {}).get("policy")
             if isinstance(root_env.get("signatures"), dict)
@@ -32188,6 +32229,9 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert Tier1Verifier._extract_slnk_bytes_strict({"outputs": {"0": {"script_pubkey_hex": "zzzz", "value_sat": 1000}}}) == (None, False)
     assert Tier1Verifier._extract_slnk_bytes_strict({"opreturn_hex": "zzzz"}) == (None, True)
     assert Tier1Verifier._extract_slnk_bytes_strict({"outputs": {"0": {"script_pubkey_hex": "6a04534c4e4bzz", "value_sat": 0}}}) == (None, True)
+    # D27-FIX-01(1): explicit empty outputs={} MUST NOT fall back to legacy opreturn_hex (RUNNERS.md:133)
+    assert Tier1Verifier._extract_slnk_bytes_strict({"opreturn_hex": _slnk32, "outputs": {}}) == (None, False)
+    assert Tier1Verifier._extract_slnk_bytes_strict({"opreturn_hex": _slnk32}) == (bytes.fromhex(_slnk32), False)
 
     # 32d: Journal replay_persisted_entries (L1473) & zero_debit_halt_counts (L1859, L1861, L1899, L1900, L1910, L2049, L2051)
     class _RepJ32(FencedJournal):
@@ -32223,6 +32267,22 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     _j_zd.zero_debit_halt_counts[_bk_st] = 0
     _j_zd.append("settlement", {"grant_id": _g_zd, "invocation_id": _inv_z2, "outcome": "refused", "receipt_sha256": _h("rz2"), "recorded_at": _now_q + 3, "settlements": [{"account": "own", "bucket_id": "term", "grant_id": _g_zd, "quota_kind": "seallink/count", "released": "0", "resource": "station:s:1", "settled": "0", "unit": "starts", "window": "term"}]})
     assert _j_zd.zero_debit_halt_counts[_bk_st] == 0
+    # D27-FIX-01(4): settlement MUST reconcile 1-to-1 with prior reservation on both live append (WIRE_MEMBER) and replay/from_dict (JOURNAL_LOST)!
+    _inv_z4 = _h("iz4")
+    _j_zd.append("reservation", {"action": "agent/session", "expires_at": _now_q + 60, "grant_id": _g_zd, "invocation_id": _inv_z4, "nonce": _h("nz4"), "op": "halt", "recorded_at": _now_q + 3, "reservations": [_r_st_z]})
+    for _bad_slines in ([], [{"account": "own", "bucket_id": "term", "grant_id": _g_zd, "quota_kind": "seallink/count", "released": "1", "resource": "station:s:1", "settled": "0", "unit": "starts", "window": "term"}]):
+        try:
+            _j_zd.append("settlement", {"grant_id": _g_zd, "invocation_id": _inv_z4, "outcome": "refused", "receipt_sha256": _h("rz4"), "recorded_at": _now_q + 4, "settlements": _bad_slines})
+            raise AssertionError("expected ValueError WIRE_MEMBER on mismatched settlement")
+        except ValueError as _ve_s:
+            assert str(_ve_s) == "WIRE_MEMBER", str(_ve_s)
+    _j_zd_bad = FencedJournal.from_dict({"chain_scope": list(j_scope), "initial_entries": [{"body": {"action": "agent/session", "expires_at": _now_q + 60, "grant_id": _g_zd, "invocation_id": _inv_z4, "nonce": _h("nz4"), "op": "halt", "recorded_at": _now_q + 3, "reservations": [_r_st_z]}, "kind": "reservation"}, {"body": {"grant_id": _g_zd, "invocation_id": _inv_z4, "outcome": "refused", "receipt_sha256": _h("rz4"), "recorded_at": _now_q + 4, "settlements": []}, "kind": "settlement"}], "journal_id": _h("jzd-bad-set")})
+    assert _j_zd_bad.store_readable is False and _j_zd_bad.check_continuity() == "JOURNAL_LOST"
+    _j_zd_rpl_bad = _RepJ32(_h("jzd-rpl"), chain_scope=j_scope)
+    _j_zd_rpl_bad.append("reservation", {"action": "agent/session", "expires_at": _now_q + 60, "grant_id": _g_zd, "invocation_id": _inv_z4, "nonce": _h("nz4"), "op": "halt", "recorded_at": _now_q + 3, "reservations": [_r_st_z]})
+    _j_zd_rpl_bad.append("settlement", {"grant_id": _g_zd, "invocation_id": _inv_z4, "outcome": "refused", "receipt_sha256": _h("rz4"), "recorded_at": _now_q + 4, "settlements": []})
+    _j_zd_rpl_chk = FencedJournal.replay_persisted_entries(_j_zd_rpl_bad.journal_id, _j_zd_rpl_bad.entries, chain_scope=j_scope, require_witness=False)
+    assert _j_zd_rpl_chk.store_readable is False and _j_zd_rpl_chk.check_continuity() == "JOURNAL_LOST"
     _j_zd.append("session-state", {"expires_at": _now_q + 600, "grant_id": _g_zd, "op": "open", "proof_path": [{"grant_id": _g_zd, "issuance_txid": ctx["q_itx"]}], "quotas": [], "recorded_at": _now_q + 4, "session_id": _h("szd"), "slot_binding": "station:s:1", "token_sha256": _h("tzd")}, validate_entry=False)
     _j_zd.zero_debit_halt_counts.clear()
     _j_zd.append("session-use", {"action": "agent/session", "debits": [_r_st_nz, _r_msg_z], "op": "halt", "recorded_at": _now_q + 5, "session_id": _h("szd")}, validate_entry=False)

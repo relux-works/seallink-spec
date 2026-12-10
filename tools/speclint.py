@@ -2319,6 +2319,25 @@ def main() -> int:
                     else:
                         mtp_by_height[tx_h] = tx_bt
             outs_m = tx_v.get("outputs") if isinstance(tx_v.get("outputs"), dict) else {}
+            opret_tx = tx_v.get("opreturn_hex")
+            if not allow_malformed and isinstance(opret_tx, str) and opret_tx:
+                has_match_zero = any(
+                    isinstance(ov_m, dict)
+                    and ov_m.get("script_pubkey_hex") == opret_tx
+                    and ov_m.get("value_sat") == 0
+                    for ov_m in outs_m.values()
+                )
+                if not has_match_zero:
+                    errors.append(
+                        f"D27-FIX-01(1) physical consistency ({ctx} tx {txid_k[:12]}): non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{{}}"
+                    )
+                if outs_m and not any(
+                    isinstance(ov_m, dict) and ov_m.get("script_pubkey_hex") == opret_tx
+                    for ov_m in outs_m.values()
+                ):
+                    errors.append(
+                        f"D27-FIX-01(2) physical consistency ({ctx} tx {txid_k[:12]}): opreturn_hex conflicts with non-empty outputs{{}}"
+                    )
             if not allow_malformed and isinstance(tx_v.get("opreturns"), list) and outs_m:
                 for op_it in tx_v["opreturns"]:
                     if isinstance(op_it, dict) and isinstance(op_it.get("vout"), int) and not isinstance(op_it.get("vout"), bool):
@@ -2350,7 +2369,7 @@ def main() -> int:
                             f"D20-FIX-19 physical consistency ({ctx} {txid_k[:12]}:{vk_o}): temporal ORPHAN_SPENT_BY h_spender={sp_h} < h_output={tx_h}"
                         )
                     sp_inps = sp_tx.get("inputs")
-                    if isinstance(sp_inps, list) and len(sp_inps) > 0:
+                    if isinstance(sp_inps, list):
                         try:
                             vk_int = int(vk_o)
                         except ValueError:
@@ -2717,6 +2736,151 @@ def main() -> int:
                 if _mtp_err_hit:
                     break
 
+    # 7d. D27-FIX-01(3),(4),(6): Persisted Journal & Seeded Session/Settlement/Log-Head Invariants across ALL 11 suites!
+    def _audit_journal_integrity(
+        jr_d: dict[str, Any] | None,
+        ch_d: dict[str, Any] | None,
+        ctx: str,
+        *,
+        allow_malformed: bool = False,
+        case_inp: dict[str, Any] | None = None,
+    ) -> None:
+        if allow_malformed:
+            return
+        # Find root grant payload if present in case inputs for Check (3)
+        root_gp_j: dict[str, Any] | None = None
+        if isinstance(case_inp, dict):
+            for _gk in ("parent_grant_env", "parent_grant", "grant_env", "grant"):
+                _g = case_inp.get(_gk)
+                if isinstance(_g, dict):
+                    _gp = _g.get("payload") if isinstance(_g.get("payload"), dict) else _g
+                    if isinstance(_gp, dict) and "issuer" in _gp and "recent_block" in _gp:
+                        root_gp_j = _gp
+                        break
+            if root_gp_j is None and isinstance(case_inp.get("bundle"), dict):
+                _gs = case_inp["bundle"].get("grants")
+                _glist = list(_gs.values()) if isinstance(_gs, dict) else (_gs if isinstance(_gs, list) else [])
+                for _g in _glist:
+                    if isinstance(_g, dict):
+                        _gp = _g.get("payload") if isinstance(_g.get("payload"), dict) else _g
+                        if isinstance(_gp, dict) and "issuer" in _gp and "recent_block" in _gp:
+                            root_gp_j = _gp
+                            break
+        blks_j = ch_d.get("blocks") if (isinstance(ch_d, dict) and isinstance(ch_d.get("blocks"), dict)) else {}
+        txs_j = ch_d.get("txs") if (isinstance(ch_d, dict) and isinstance(ch_d.get("txs"), dict)) else {}
+        root_rb_h: int | None = None
+        if root_gp_j is not None and isinstance(root_gp_j.get("recent_block"), str):
+            _rb_val = blks_j.get(root_gp_j["recent_block"])
+            if isinstance(_rb_val, int) and not isinstance(_rb_val, bool):
+                root_rb_h = _rb_val
+
+        def _audit_entry_list(entries_l: list[Any], src_lbl: str) -> None:
+            res_by_inv: dict[str, list[dict[str, Any]]] = {}
+            for _ei, _e in enumerate(entries_l):
+                if not isinstance(_e, dict):
+                    continue
+                _ek = _e.get("kind")
+                _eb = _e.get("body") if isinstance(_e.get("body"), dict) else _e
+                # Check (3): session-state.root_recent_height == chain.blocks[root_grant.recent_block]
+                if _ek == "session-state" and "root_recent_height" in _eb and root_rb_h is not None:
+                    _rrh = _eb.get("root_recent_height")
+                    if isinstance(_rrh, int) and not isinstance(_rrh, bool) and _rrh != root_rb_h:
+                        errors.append(
+                            f"D27-FIX-01(3) journal consistency ({ctx} {src_lbl}[{_ei}]): session-state.root_recent_height={_rrh} != chain.blocks[root_grant.recent_block]={root_rb_h}"
+                        )
+                # Check (4): 1-to-1 reservation <-> settlement reconciliation
+                if _ek == "reservation" and isinstance(_eb.get("invocation_id"), str):
+                    _rl = _eb.get("reservations") if "reservations" in _eb else [_eb]
+                    if isinstance(_rl, list):
+                        res_by_inv[_eb["invocation_id"]] = [x for x in _rl if isinstance(x, dict)]
+                elif _ek == "settlement" and isinstance(_eb.get("invocation_id"), str):
+                    _iid = _eb["invocation_id"]
+                    if _iid in res_by_inv and len(res_by_inv[_iid]) > 0:
+                        _rlines = res_by_inv[_iid]
+                        _slines = _eb.get("settlements") if "settlements" in _eb else ([_eb] if "quota_kind" in _eb else [])
+                        if not isinstance(_slines, list):
+                            _slines = []
+                        def _rkey(ln: dict[str, Any]) -> tuple[Any, ...]:
+                            acct = ln.get("account")
+                            return (
+                                acct,
+                                ln.get("grant_id"),
+                                ln.get("row_ordinal") if acct == "row" else None,
+                                ln.get("quota_kind"),
+                                ln.get("resource"),
+                                ln.get("unit"),
+                                ln.get("window"),
+                                ln.get("bucket_id"),
+                            )
+                        try:
+                            _rmap = {_rkey(x): int(x["amount"]) for x in _rlines}
+                            _smap = {_rkey(x): int(x["settled"]) + int(x["released"]) for x in _slines if isinstance(x, dict)}
+                            _ok_rec = len(_slines) == len(_rlines) and len(_rmap) == len(_rlines) and _smap == _rmap
+                        except (KeyError, TypeError, ValueError):
+                            _ok_rec = False
+                        if not _ok_rec:
+                            errors.append(
+                                f"D27-FIX-01(4) journal consistency ({ctx} {src_lbl}[{_ei}]): settlement does not reconcile 1-to-1 with prior reservation for {_iid[:12]}"
+                            )
+                # Check (6): cached log-head active-chain height & block_hash consistency
+                if _ek == "log-head":
+                    _cptx = _eb.get("checkpoint_txid")
+                    _lh_h = _eb.get("confirmed_height")
+                    _lh_bh = _eb.get("block_hash")
+                    if isinstance(_cptx, str) and _cptx in txs_j and isinstance(txs_j[_cptx], dict):
+                        _txo = txs_j[_cptx]
+                        _tx_h = _txo.get("confirmed_height")
+                        _tx_bh = _txo.get("block_hash")
+                        _tx_active = (
+                            isinstance(_tx_h, int)
+                            and not isinstance(_tx_h, bool)
+                            and isinstance(_tx_bh, str)
+                            and blks_j.get(_tx_bh) == _tx_h
+                        )
+                        if _tx_active and isinstance(_lh_bh, str) and _lh_bh in blks_j:
+                            if _lh_h != _tx_h or _lh_bh != _tx_bh:
+                                errors.append(
+                                    f"D27-FIX-01(6) journal consistency ({ctx} {src_lbl}[{_ei}]): cached log-head ({_lh_h},{_lh_bh[:12]}) disagrees with active chain tx {_cptx[:12]} ({_tx_h},{_tx_bh[:12]})"
+                                )
+
+        if isinstance(jr_d, dict):
+            if isinstance(jr_d.get("initial_entries"), list):
+                _audit_entry_list(jr_d["initial_entries"], "initial_entries")
+            if isinstance(jr_d.get("sessions"), dict) and root_rb_h is not None:
+                for _sk, _sv in jr_d["sessions"].items():
+                    if isinstance(_sv, dict) and "root_recent_height" in _sv:
+                        _rrh_s = _sv["root_recent_height"]
+                        if isinstance(_rrh_s, int) and not isinstance(_rrh_s, bool) and _rrh_s != root_rb_h:
+                            errors.append(
+                                f"D27-FIX-01(3) journal consistency ({ctx} sessions[{str(_sk)[:12]}]): root_recent_height={_rrh_s} != chain.blocks[root_grant.recent_block]={root_rb_h}"
+                            )
+            if isinstance(jr_d.get("log_heads"), dict):
+                for _lhk, _lhv in jr_d["log_heads"].items():
+                    if not isinstance(_lhv, dict):
+                        continue
+                    _cptx = _lhv.get("checkpoint_txid")
+                    _lh_h = _lhv.get("confirmed_height")
+                    _lh_bh = _lhv.get("block_hash")
+                    if isinstance(_cptx, str) and _cptx in txs_j and isinstance(txs_j[_cptx], dict):
+                        _txo = txs_j[_cptx]
+                        _tx_h = _txo.get("confirmed_height")
+                        _tx_bh = _txo.get("block_hash")
+                        _tx_active = (
+                            isinstance(_tx_h, int)
+                            and not isinstance(_tx_h, bool)
+                            and isinstance(_tx_bh, str)
+                            and blks_j.get(_tx_bh) == _tx_h
+                        )
+                        if _tx_active and isinstance(_lh_bh, str) and _lh_bh in blks_j:
+                            if _lh_h != _tx_h or _lh_bh != _tx_bh:
+                                errors.append(
+                                    f"D27-FIX-01(6) journal consistency ({ctx} log_heads[{str(_lhk)[:12]}]): cached log-head ({_lh_h},{_lh_bh[:12]}) disagrees with active chain tx {_cptx[:12]} ({_tx_h},{_tx_bh[:12]})"
+                                )
+        if isinstance(case_inp, dict):
+            for _ek_top in ("entries", "persisted_entries"):
+                if isinstance(case_inp.get(_ek_top), list):
+                    _audit_entry_list(case_inp[_ek_top], _ek_top)
+
     for tname_i in (
         "trace-01-mail-offline-revoke.json",
         "trace-02-guardian-succession-assent.json",
@@ -2773,6 +2937,13 @@ def main() -> int:
                     bundle_ctx=b_ctx_i,
                     extra_contract_assents=extra_ca_i or None,
                 )
+            _audit_journal_integrity(
+                inp_i.get("journal") if isinstance(inp_i.get("journal"), dict) else None,
+                inp_i.get("chain") if isinstance(inp_i.get("chain"), dict) else None,
+                f"sec[{cid_i}]",
+                allow_malformed=allow_mal_i,
+                case_inp=inp_i,
+            )
             for lk_i in ("steps", "pre_restart_steps", "post_restart_steps"):
                 for st_idx_i, st_i in enumerate(inp_i.get(lk_i, []) if isinstance(inp_i.get(lk_i), list) else []):
                     if isinstance(st_i, dict) and isinstance(st_i.get("chain"), dict):
@@ -2784,6 +2955,14 @@ def main() -> int:
                             is_positive=st_pos,
                             allow_malformed=allow_mal_i,
                             bundle_ctx=(st_i.get("bundle") if isinstance(st_i.get("bundle"), dict) else b_ctx_i),
+                        )
+                    if isinstance(st_i, dict):
+                        _audit_journal_integrity(
+                            st_i.get("journal") if isinstance(st_i.get("journal"), dict) else (inp_i.get("journal") if isinstance(inp_i.get("journal"), dict) else None),
+                            st_i.get("chain") if isinstance(st_i.get("chain"), dict) else (inp_i.get("chain") if isinstance(inp_i.get("chain"), dict) else None),
+                            f"sec[{cid_i}].{lk_i}[{st_idx_i}]",
+                            allow_malformed=allow_mal_i,
+                            case_inp=st_i,
                         )
     if "refusal-coverage-matrix.json" in vectors:
         for mc_i in vectors["refusal-coverage-matrix.json"].get("cases", []):
@@ -2805,6 +2984,13 @@ def main() -> int:
                     bundle_ctx=(inp_m.get("bundle") if isinstance(inp_m.get("bundle"), dict) else None),
                     extra_contract_assents=extra_ca_m or None,
                 )
+            _audit_journal_integrity(
+                inp_m.get("journal") if isinstance(inp_m.get("journal"), dict) else None,
+                inp_m.get("chain") if isinstance(inp_m.get("chain"), dict) else None,
+                f"matrix[{code_m}]",
+                allow_malformed=allow_mal_m,
+                case_inp=inp_m,
+            )
 
     ndjson_rows: list[dict[str, Any]] | None = [] if not args.fail_fast or args.emit_ndjson else None
     vector_checks, exec_checks, covered_cnt, mutations_killed = verify_all_vectors(

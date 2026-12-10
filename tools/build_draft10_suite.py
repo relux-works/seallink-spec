@@ -1763,7 +1763,9 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     _, gid_h8 = _reanchor(fx_h8, gp_h8)
     _v_h8 = sv.Tier1Verifier(require_jsonschema=True)
     _j_h8 = sv.FencedJournal(_h32("d10-h8-j"), chain_scope=("main", GENESIS_MAIN))
-    _r_h8 = _v_h8.verify_invocation(fx_h8["invocation"], fx_h8["bundle"], sv.ChainView(fx_h8["chain"]), _j_h8, fx_h8["executor_cfg"], actual_message_meta={"folder": "Invoices"})
+    _ch_h8_tmp = copy.deepcopy(fx_h8["chain"])
+    rm.normalize_chain_fixture(_ch_h8_tmp)
+    _r_h8 = _v_h8.verify_invocation(fx_h8["invocation"], fx_h8["bundle"], sv.ChainView(_ch_h8_tmp), _j_h8, fx_h8["executor_cfg"], actual_message_meta={"folder": "Invoices"})
     assert _r_h8.verdict == "ADMIT", _r_h8
     _res_ent_h8 = [e for e in _j_h8.entries if e["kind"] == "reservation"][0]
     assert _res_ent_h8["body"]["reservations"][0]["bucket_id"] == f"blk:{(fx_h8['chain']['tip_height'] // 10) * 10}"
