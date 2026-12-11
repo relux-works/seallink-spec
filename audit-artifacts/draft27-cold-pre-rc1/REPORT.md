@@ -265,7 +265,7 @@ The lead's raw evidence is in `work/lead/`, and each slice's evidence is in `wor
 
 ### 2.4 Live supply-chain and site parity
 
-See §5. The immutable GitHub Release (published 18:16:24Z) matches the local deterministic builds byte-for-byte (`.md` `a2f8bd66…` / 1,845,140 B; `.html` `8f33ec8d…` / 2,514,862 B). Historical archives match their Release assets 24/24. The live seallink.org draft.27 deploy was still waiting on the `production` reviewer at push time. The multi-client probe (`work/lead/live/multi_client_probe_d27.sh`: curl, Chrome UA, node fetch, Python `requests`, Go `net/http`, Rust `reqwest`) is ready for that point.
+See §5. The immutable GitHub Release (published 18:16:24Z) matches the local deterministic builds byte-for-byte (`.md` `a2f8bd66…` / 1,845,140 B; `.html` `8f33ec8d…` / 2,514,862 B). The live seallink.org deploy (18:33:57Z) serves all 42 release-directory files byte-identical to the local build, with 0 edge injection (3 `.html` paths go through one Pages `308`). All 17 schemas are live and identical. Six HTTP clients get 200 and identical bytes. Historical archives match their Release assets 24/24; draft.17 has no Release (L-25).
 
 ---
 
@@ -311,7 +311,11 @@ Harness: `work/lead/live/live_parity_d27.py` (output in `live_parity_d27.json`) 
 | `.md` asset vs local deterministic build (py3.11 == py3.12) | **Byte-identical:** 1,845,140 B, `a2f8bd668b296160966b884fe43bd29bd5b9a345c6afba803da5430738208986`. The `.md.sha256` asset agrees, and so does GitHub's server-side `digest` field. |
 | `.html` asset vs local build | **Byte-identical:** 2,514,862 B, `8f33ec8dad0f58aa5add00e360c35f0d49931f4c02577dc16061ba1f2f0e0007`. The `.sha256` asset and `digest` agree. (Its §4.1 rendering defect is M-25.) |
 | Historical archive (draft.2–draft.26) | **24/24** drafts that have a GitHub Release serve a live `/releases/<tag>/seallink-spec-<tag>.md` byte-identical to the Release asset's recorded SHA-256. `v1.0.0-draft.17` has **no GitHub Release**. The site serves a bundle re-rendered by the current builder from `git archive` (`30e81a23…`, self-consistent `.sha256`), which differs from the draft.17-era builder's own output (`c7378991…`), so no signed asset backs it (L-25). 6 of the 25 historical releases are `immutable: true` (the setting postdates the older drafts). |
-| Live `https://seallink.org/` for draft.27 | **Not yet deployed at the time of the follow-up push.** Release run `48813133797` was in the job "Deploy seallink.org (Post-Gate) / Verify Signed Tag & Build seallink.org Static Site (No Secrets)", and the Cloudflare `deploy` job is bound to the `production` environment's required reviewer. `/releases/v1.0.0-draft.27/*` returned HTTP 404, and `/` (HTTP 200) still listed draft.26. The live-HTML zero-edge-injection check, the 17 live schemas and the multi-client 200 checks stay open. A background watcher reruns the harness once the deploy lands, and any result is appended in a follow-up commit. |
+| Live `https://seallink.org/` for draft.27 | **Deployed.** Release run `48813133797` finished `success` at 2026-12-11T18:33:57Z, after the `production` reviewer approved the Cloudflare job. Checked at 18:35Z (`live_parity_d27_deployed.json`). |
+| Live release directory vs local deterministic build | **42/42 files byte-identical.** 39 are served directly. The 3 `.html` paths (`seallink-spec-v1.0.0-draft.27.html`, `index.html`, `schemas/index.html`) answer with exactly one Cloudflare Pages "pretty URL" `308` to the extension-less path, and the body served there is byte-identical. The live `.md` (`content-type: text/markdown`, `cache-control: public, max-age=31536000, immutable`) and the live `.html` hash to exactly the Release assets (`a2f8bd66…`, `8f33ec8d…`). **Zero edge injection:** no `cdn-cgi`, beacon, Rocket-Loader or email-obfuscation bytes. |
+| 17 live schemas under `/releases/v1.0.0-draft.27/` | **17/17** HTTP 200 and byte-identical to the tagged `schemas/*.schema.json` and `conformance/schemas/*.schema.json` |
+| HTTP 200 across clients | **6 clients × 4 URLs** (`/`, the `.md`, the `.html`, `schemas/common.schema.json`): `curl`, `curl` with a Chrome 141 UA, Node 22 `fetch`, Python `requests` 2.34.2, Go `net/http`, Rust `reqwest` 0.12 (rustls). All return 200 with identical SHA-256 per URL (`050ddd43…`, `a2f8bd66…`, `8f33ec8d…`, `29d1e3cd…` = the repo file). There is no bot challenge. (`multi_client_probe_d27.out`) |
+| Live index | HTTP 200; draft.27 is the current release (49 mentions) |
 
 **L-25 (LOW, added after publication):** the site's archive for `v1.0.0-draft.17` is not backed by any signed GitHub Release asset. `deploy-site.yml:209-219` downloads assets only for tags that have a Release; `build_site.py:851-860` falls back to re-rendering from `git archive` with the current builder. The site footer advises byte-exact verification against "the signed GitHub Release asset", which does not exist for this tag. Fix: publish a release for draft.17, or label re-rendered archives as such.
 
@@ -341,7 +345,7 @@ Harness: `work/lead/live/live_parity_d27.py` (output in `live_parity_d27.json`) 
 | `verify_rc1_gate.py` + workflows | **Needs Fix** | H-9, M-22, L-14..L-16, L-23 |
 | ADRs / docs / release metadata | Minor Issue | M-25, M-26, M-28, L-17..L-19 |
 | GitHub Release assets | Verified Clean | §5 (immutable, byte-identical to local builds) |
-| Live seallink.org draft.27 | Pending deploy approval | §5; archive L-25 |
+| Live seallink.org draft.27 | Verified Clean | §5 (42/42 byte-identical, 17/17 schemas, 6 clients); archive L-25 |
 
 ---
 
