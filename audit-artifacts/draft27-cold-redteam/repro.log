@@ -1,0 +1,495 @@
+========================================================================
+SealLink v1.0.0-draft.27 Cold Red-Team PoC Suite
+========================================================================
+Timestamp (UTC): 2026-12-11T18:20:59Z
+Repo Root:       /home/agent/seallink-spec
+Git HEAD:        b40ca74752d4f0e9f0b531a671a80f9a057eaf03
+Git Branch:      audit/draft27-cold-redteam
+Python Bin:      /home/agent/.cache/seallink-py312/bin/python3
+Python Version:  3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]
+jsonschema:      4.23.0
+Schema Guard:    seallink_verifier.jsonschema_available() == True
+Discovered PoCs: 80
+
+------------------------------------------------------------------------
+[RUN 1/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H01_statement_head_rollback_and_brick.py
+PASS [positive-1a]: MITM replayed stale unseen role seq=1 after device seq=5 -> ADMIT (head rolled back 5 -> 1)
+PASS [positive-1b]: MITM replayed stale role seq=2 (> prev_role=1) after device seq=5 -> ADMIT (head rolled back 5 -> 2)
+PASS [positive-2]: Compromised dev1 seq=2^53-1 permanently bricks clean dev2 after role seq=2 recovery (MANIFEST_ROLLBACK at seq=3 and seq=2^53-1)
+PASS [negative-control]: Replaying already-observed role seq=1 after device seq=5 is refused (MANIFEST_ROLLBACK)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H01_statement_head_rollback_and_brick.py (541ms)
+------------------------------------------------------------------------
+[RUN 2/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H02_constraint_algebra_divergence.py
+PASS [positive-1]: registry/constraints.json L36/L44 omits arg_type=='string' guard AND seallink_ref.capability_narrows() defaults unsafe 'string' (admits eq('10') <= prefix('1') on mail/list.page, widening integer 10)
+PASS [positive-2]: seallink_ref.validate_predicate() & narrows_predicate() admit >512-char and LF-bearing operands on eq/in/not_in/prefix/suffix
+PASS [positive-3]: schemas/runner-contract.schema.json ActionProfileOverride.arg_types omits 'boolean' (enum=['string','uint53'])
+PASS [negative-control]: Tier1Verifier._capability_narrows(mail/list.page) and explicit arg_type='uint53'/None refuse eq('10') <= prefix('1'), and malformed operands are rejected
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H02_constraint_algebra_divergence.py (396ms)
+------------------------------------------------------------------------
+[RUN 3/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H03_ssrf_and_encoded_traversal.py
+PASS [positive-1]: Percent-encoded %2F/%5C traversal URIs admitted across https/wss/ssh/custom LocatorUri & transport endpoints (full verify_wire_bytes ADMIT)
+PASS [positive-2]: Opaque-scheme internal IP/non-public host smuggling & unlisted cloud hosts (instance-data, kubernetes) admitted end-to-end via verify_wire_bytes
+PASS [negative-control]: Literal '../', '%2e%2e/', '127.0.0.1', 'custom://metadata/latest', and 'magnet:...&x.pe=' are refused WIRE_STRING
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H03_ssrf_and_encoded_traversal.py (406ms)
+------------------------------------------------------------------------
+[RUN 4/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H04_canonicalize_endpoint_rollback.py
+PASS [positive-1]: https unreserved %61 vs a produced distinct scope_keys; stale seq=1 replayed after seq=2 -> ADMIT
+PASS [positive-2]: https pct-hex %2A vs %2a produced distinct scope_keys; stale seq=1 replayed after seq=2 -> ADMIT
+PASS [positive-3]: ssh:// vs host:22 produced distinct scope_keys; stale seq=1 replayed after seq=2 -> ADMIT
+PASS [positive-4]: ssh host:22 vs bare host produced distinct scope_keys; stale seq=1 replayed after seq=2 -> ADMIT
+PASS [positive-5]: xmpp :5222 vs bare produced distinct scope_keys; stale seq=1 replayed after seq=2 -> ADMIT
+PASS [negative-control]: HTTPS://example.com:443/ (seq=2) -> https://example.com (seq=1) shares scope_key and refuses MANIFEST_ROLLBACK
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H04_canonicalize_endpoint_rollback.py (533ms)
+------------------------------------------------------------------------
+[RUN 5/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H05_fido2_localhost_and_clientdata.py
+PASS [positive-1]: allow_localhost_fido2=False still ADMITS https://sub.localhost, https://evil.sub.localhost (subdomain under sub.localhost!), and https://localhost
+PASS [positive-2]: _parse_fido2_client_data() admits extreme-exponent zero token 0e99999999999999999999
+PASS [negative-control]: http://localhost (allow_localhost_fido2=False), expected_hosts=[] web origin, CBOR Tag2/float duplicates, and non-zero extreme exponents are refused
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H05_fido2_localhost_and_clientdata.py (459ms)
+------------------------------------------------------------------------
+[RUN 6/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H06_clause_allow_untyped_divergence.py
+PASS [positive-divergence]: SPEC-01 omits allow_untyped; clean-room subset-dispatch ADMITS {'extra':1,'text':'ok'}, {'extra':1,'machine_terms':<invalid>}, and {'a':1} where tools/ refuses WIRE_MEMBER
+PASS [negative-control]: Valid ClauseObject passes both; tools/ cleanly rejects {}, non-string allow-lf array, bad machine_terms window (WIRE_INTEGER), and >65536B ClauseObject (WIRE_SIZE)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H06_clause_allow_untyped_divergence.py (399ms)
+------------------------------------------------------------------------
+[RUN 7/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H07_dormant_pin_disjointness.py
+PASS [positive-1]: Dormant link.cred={p: H(1-of-2 [k_owner, k_grant])} (both keys public on-chain!) bypasses resolve_name SL-IDEN-003 check -> ADMIT
+PASS [positive-2]: Dormant link.cred={p: H(2-of-3 subset of 9-key owner_policy)} bypasses _dormant_pin_collides (n>=9 checks only sizes 1,2,n-1,n) -> ADMIT
+PASS [negative-control]: Size-2 subset of 9-key owner_policy, orphan nostr.relays key collision, and revealed resolve_role_policy are all refused NAME_VALUE_INVALID
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H07_dormant_pin_disjointness.py (434ms)
+------------------------------------------------------------------------
+[RUN 8/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H08_age_endpoint_and_wire_crypto_probes.py
+PASS [positive-1]: End-to-end verify_statement ADMITS transport='age' with non-Bech32/short/unbound endpoints 'age1b' and 'age1invalidbech32bio1'
+PASS [positive-2]: runner-contract.schema.json SecurityCase(runner='cert_entry_proof').inputs omits enabled_modules, allow_localhost_fido2, and local_host_id
+PASS [negative-control]: Step 7b non-dict safety, UTF-16 sorting, 5000-digit int, Ed25519 subgroup/R=O, grant negation-pair WIRE_SIGNATURE, P-256 low-S, SSHSIG namespace, & X25519 low-order all defended cleanly
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H08_age_endpoint_and_wire_crypto_probes.py (450ms)
+------------------------------------------------------------------------
+[RUN 9/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H09_origin_issuer_custody_default.py
+PASS [positive/Class II]: verify_issuer_role_at_height default (require_custody_chain=False per SPEC-05 §4.2(6b)) ADMITS post-custody-break TrustedOriginIssuerPin forged origin
+PASS [negative control]: require_custody_chain=True / verify_origin_and_status rejects broken custody (ORIGIN_UNVERIFIED) and admits clean SIGHASH_ALL rotation
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H09_origin_issuer_custody_default.py (435ms)
+------------------------------------------------------------------------
+[RUN 10/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H10_mempool_role_closure_bypass.py
+PASS [positive/Class I]: evicted mempool NAME_ROLE_CHANGED(retired_before_height=101) bypassed by fresh compromised-K1 grant at recent_block=101 -> ADMIT
+PASS [negative control]: compromised-K1 grant at recent_block=100 (< 101) refused NAME_ROLE_CHANGED
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H10_mempool_role_closure_bypass.py (490ms)
+------------------------------------------------------------------------
+[RUN 11/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H11_segwit_to_p2pkh_custody_contradiction.py
+PASS [positive/Class II]: BOTH Tier-1 & Tier-2 mark P1->P2PKH (SIGHASH_ALL) as custody_broken/stopped_at_h_seg, contradicting SPEC-02 §3.3(2),(5) Sentence 1 ('prior unsupported_script hop')
+PASS [negative control]: unbroken SegWit transfer + truncation refuses NAME_HISTORY_UNAVAILABLE, and Break #1@150 preserves Segment-2 0x0b@220
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H11_segwit_to_p2pkh_custody_contradiction.py (495ms)
+------------------------------------------------------------------------
+[RUN 12/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H12_post_at_height_value_spec_gap.py
+PASS [positive/Class II]: tools/ skips all 4 post-at_height defects (incl. Tier-2 non-minimal push) and rejects superseded Tier-2 {'Link':1}, diverging from SPEC-02 §3.2(3), SPEC-03 §1.2, and PROFILE-artifact-v1 §3 L71
+PASS [negative control]: all 4 defects at confirmed_height <= at_height are refused in both Tier-1 and Tier-2
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H12_post_at_height_value_spec_gap.py (496ms)
+------------------------------------------------------------------------
+[RUN 13/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H13_dormant_pin_9of9_subset_bypass.py
+PASS [positive/Class I]: 9-of-9 owner_policy with size-3 proper-subset dormant {'p': H} pin ADMITTED by resolve_name (SL-IDEN-003 bypass)
+PASS [negative control]: size-2 subset, nostr.names.bob==grant, and nostr.relays==grant all refused NAME_VALUE_INVALID (exposing Class II spec contradiction in SPEC-02 §3.2(3) & PROFILE-artifact-v1 §3)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H13_dormant_pin_9of9_subset_bypass.py (422ms)
+------------------------------------------------------------------------
+[RUN 14/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H14_semi_expired_0x13_permanent_brick.py
+PASS [positive/Class I]: semi-expired 0x13 maturity H=36099 (h_offer+D-1) permanently kills B_1 (ORIGIN_BINDING_INVALID) and bricks origin in unactivatable awaiting_activation (ORIGIN_STATUS_INCOMPLETE)
+PASS [negative control]: maturity H=36100 (h_offer+D) aborts as aborted_b2_invalid and B_1 survives
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H14_semi_expired_0x13_permanent_brick.py (453ms)
+------------------------------------------------------------------------
+[RUN 15/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H15_tier2_multipage_spv_exploits.py
+PASS [positive/Class I]: confirmed H-15(1) P2WSH(OP_TRUE) 1-item brick & 2-item same-SPK missed break, H-15(3) entries_seen==0 deadlock, and H-15(4) cross-fork Page-2 ADMIT
+PASS [negative control]: 2-item rotating P2WSH(OP_TRUE) stops at h_seg=4, Fork B starting at h=2 refuses TICKET_PROOF_INVALID, and at_height_snapshot mismatch refuses TICKET_PROOF_INVALID
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H15_tier2_multipage_spv_exploits.py (417ms)
+------------------------------------------------------------------------
+[RUN 16/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H16_cold_observer_step4b_reorg_dos.py
+PASS [positive/Class I]: confirmed H-16(1) >256-blk uncited Slot 1 & single_use_1_of_2 DoS, H-16(3a) A->B->A double-reorg bracket bypass & cache poison, and H-16(3b) orphaned b2_reg_txid missing from both txs & absent_txids
+PASS [negative control]: explicit spend_txid_hint restores node_reachable=True, and RPC -5 non-existent b2_reg_txid is properly recorded in absent_txids
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H16_cold_observer_step4b_reorg_dos.py (440ms)
+------------------------------------------------------------------------
+[RUN 17/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H17_witness_profile_w_bypasses.py
+PASS [positive/Class I]: Profile W & public evaluate_seal accept non-name OP_NAME_UPDATE prevout stripping (H-17(2)), CSV spend omitting version/sequence (H-17(3)), and unmaterialized parent via prevout_script_pubkey_hex (H-17(4))
+PASS [negative control]: materialized future parent rejected by Profile W, 0x0e rejects missing version/sequence, and branch-1 legacy-fee revocation closes SEAL_SPENT
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H17_witness_profile_w_bypasses.py (411ms)
+------------------------------------------------------------------------
+[RUN 18/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H18_slnk_opreturn_valuesat_dedup_bypass.py
+PASS [positive/Class I]: _collect_rec_opreturns & public resolve_name drop conflicting value_sat=546 SLNK output in outputs['1'] (both with and without vout) -> ADMITS instead of CHAIN_FRAME_INVALID
+PASS [negative control]: lone 546-sat SLNK, duplicate vout 0/1 SLNK, and opreturns[]+outputs['1'] merge all return frame_invalid=True
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H18_slnk_opreturn_valuesat_dedup_bypass.py (396ms)
+------------------------------------------------------------------------
+[RUN 19/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H19_tier2_minimum_chainwork_flaws.py
+PASS [positive/Class I]: mainnet 1-block work (2.31e23) overflows Uint53 schema by 2.57e7x; 1-header terminal page refuses TICKET_PROOF_INVALID for any minimum_chainwork>=1; regtest H=2016 preserves genesis epoch_start_time
+PASS [negative control]: 2-header page ADMITS at minimum_chainwork=1; H-19(2) 2-CNameScript tx refuses TICKET_PROOF_INVALID and vin[1]=NAME_NEW(vout=1) succeeds
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H19_tier2_minimum_chainwork_flaws.py (422ms)
+------------------------------------------------------------------------
+[RUN 20/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H20_sighash_threshold_and_clock_bypasses.py
+PASS [positive/Class I]: confirmed H-20(1) 2-of-3 under-threshold sighash_bytes=[1] -> 'yes' & updates[0] ignores sighash_bytes=[0x81]; H-20(2) tip_median_time_past=now+86400 & tx.block_time=now+86400 pass check_chain_observation and override block_times['190']
+PASS [negative control]: sighash_bytes=[] -> 'no', unknown_unspent_spk -> 'unavailable', block_times['190']=now+86400 -> CHAIN_CLOCK_ERROR, and block_times['210'] -> CHAIN_OBSERVATION_VOID
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H20_sighash_threshold_and_clock_bypasses.py (405ms)
+------------------------------------------------------------------------
+[RUN 21/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H21_namestr_bare_observer_drop_and_bounce.py
+PASS [positive/Class I]: NameStr schema admits bare 'alice'/'bob' (and 'id/', 'id//a', 'id/../b'), while nc_rpc_adapter._collect_wire_hints silently drops bare 'alice'/'bob'
+PASS [negative control]: 'id/carol' is collected, H-21(1) P1->P2->P1 bounce refuses NAME_OWNER_MISMATCH, and standalone BranchKeySpec challenger_pk m=3/dup-x refuses CHAIN_SCRIPT_UNSUPPORTED
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H21_namestr_bare_observer_drop_and_bounce.py (438ms)
+------------------------------------------------------------------------
+[RUN 22/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H22_0x13_b2_fwd_origin_bricking.py
+PASS [positive-exploit-A]: Last-block H==h_13+D 0x15 on b2_reg permanently bricks post-maturity 0x0c rescue -> ORIGIN_STATUS_INCOMPLETE
+PASS [positive-exploit-B]: Pre-h_13 0x15 on b2_reg (h=748950) still opens 0x13 and bricks origin at maturity -> ORIGIN_STATUS_INCOMPLETE
+PASS [negative-control-1]: Early 0x0c intercept at h=749100 (< h_13+D) rescues cleanly -> active=id/b3
+PASS [negative-control-2]: Clean b2_reg without 0x15 promotes & activates -> active=id/b2
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H22_0x13_b2_fwd_origin_bricking.py (483ms)
+------------------------------------------------------------------------
+[RUN 23/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H23_0x13_laundering_and_0x0c_target_custody_break.py
+PASS [Class-I exploit-4a]: Alien link.origin & bad SLNK on B_1 (refused ORIGIN_BINDING_INVALID/CHAIN_FRAME_INVALID) 100% laundered via 0x13 -> ADMIT on id/b2
+PASS [Class-I exploit-4b]: Critical forward-only 0x15 on B_1 in (h_13, h_13+D] 100% laundered via 0x13 -> ADMIT (control pre-h_13 -> ORIGIN_STATUS_INCOMPLETE)
+PASS [Class-I exploit-3]: Custody-broken 0x0c target_reg promoted instead of aborted_rec_invalid, killing honest B_1 -> ORIGIN_BINDING_INVALID (clean target -> ADMIT)
+PASS [Class-II sub-parts 1/2/5]: tools/ defends B_1 custody-break 0x13 (ORIGIN_BINDING_INVALID), broken-custody 0x10 (id/rec-hijacked), same-block Phase-1 alien (ORIGIN_BINDING_INVALID) — omitted from SPEC-04 §6.1!
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H23_0x13_laundering_and_0x0c_target_custody_break.py (590ms)
+------------------------------------------------------------------------
+[RUN 24/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H24_path2_unsupported_script_spec_divergence.py
+PASS [Class-II divergence P2SH(a914..87)]: tools/ exempts Path-2 0x0c -> ADMIT (capacity=autonomous), diverging from SPEC-04 §5.1 Rule (3) which exempts only unspent P2WSH!
+PASS [Class-II divergence spent-P2WSH(OP_TRUE)]: tools/ exempts Path-2 0x0c -> ADMIT (capacity=autonomous), diverging from SPEC-04 §5.1 Rule (3) which exempts only unspent P2WSH!
+PASS [negative-control]: Same pre-trigger P2SH on Path-1 fails closed -> ORIGIN_STATUS_INCOMPLETE
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H24_path2_unsupported_script_spec_divergence.py (489ms)
+------------------------------------------------------------------------
+[RUN 25/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H25_state3_guardian_key_reuse_emancipation.py
+PASS [Class-I exploit-A]: Path-2 0x0c ADMITS State-4 emancipation under State-3 guardian key pg2 (owner_policy=023ae84d7594...)
+PASS [Class-I exploit-B]: Path-1 capacity/1 ADMITS State-4 emancipation under State-3 guardian key pg2
+PASS [negative-control-1]: Pre-trigger pg1->pg2 rotation properly blocks pg2 emancipation -> GUARDIAN_TRANSFER_PENDING
+PASS [negative-control-2 / sub-part-1]: Pre-maturity B_rec rotation ptmp->pg1 blocked by tools/ L6735 -> GUARDIAN_TRANSFER_PENDING
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H25_state3_guardian_key_reuse_emancipation.py (513ms)
+------------------------------------------------------------------------
+[RUN 26/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H26_childhood_0x0c_key_reuse_and_backup_break.py
+PASS [Class-I exploit-A]: Omitting superseded B_2 JSON (D20-DEC-8) ADMITS childhood guardian key pg1 on Path-2 (with B_2 JSON -> GUARDIAN_TRANSFER_PENDING)
+PASS [Class-I exploit-B]: Omitting superseded B_2 JSON bricks honest Path-1 emancipation -> ORIGIN_STATUS_INCOMPLETE (with B_2 JSON -> ADMIT)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H26_childhood_0x0c_key_reuse_and_backup_break.py (511ms)
+------------------------------------------------------------------------
+[RUN 27/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H27_guardian_slot_mempool_historical_repudiation.py
+PASS [Class-I exploit]: Evicted mempool halt observed at tip==h_anchor (749000) splits historical block-749000 ward contract -> Stateful=GUARDIAN_INACTIVE vs Cold=ADMIT!
+PASS [negative-control-1]: Closure with observed_height=h_anchor+1 (749001) properly ADMITS historical block-749000 contract
+PASS [Class-II sub-part]: Confirmed tx_halt at h_anchor+1 passes tools/ L10109 spend-first -> ADMIT (omitted from SPEC-04 §3.3(4) L104)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H27_guardian_slot_mempool_historical_repudiation.py (652ms)
+------------------------------------------------------------------------
+[RUN 28/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H28_0x0f_overlapping_roster_spec_contradiction.py
+PASS [Class-II divergence]: tools/ ADMITS overlapping corrective Rev 3 (h_roster=748850 < eff_h(2)=749808) -> active revision=3, contradicting SPEC-04 §3.5(4) L161 `h_roster >= eff_h(R)`!
+PASS [negative-control-1]: Prior to eff_h(2)=749808 (at_height=749500), Rev 1 stays active -> revision=1
+PASS [negative-control-2]: 0x0f confirmed < h_origin fails closed -> ORIGIN_STATUS_INCOMPLETE
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H28_0x0f_overlapping_roster_spec_contradiction.py (506ms)
+------------------------------------------------------------------------
+[RUN 29/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H29_0x0f_retain_active_zero_authority_spec_gap.py
+PASS [Class-II proof-1]: tools/ L10356 preserves zero_authority across 0x0f retain_active (slot state=zero_authority, ward grant->GUARDIAN_INACTIVE) — unwritten in SPEC-04 §3.5(2) L157!
+PASS [Class-II proof-2]: tools/ L10350 burns retain_active with mismatched guardian_id (state=contested_burned) — unwritten in SPEC-04 §3.5(2) L157!
+PASS [negative-control]: Valid active slot retained via 0x0f stays active and ADMITS Rev-2 ward grant
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H29_0x0f_retain_active_zero_authority_spec_gap.py (529ms)
+------------------------------------------------------------------------
+[RUN 30/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H30_same_block_0x0c_chain_and_0x13_0x10_ordering.py
+PASS [Class-I part-2a]: Same-block u_1=0x13(A), u_2=0x10(A), u_3=0x13(B) silently drops u_3 (active=id/b1; H+1 control->id/bb)
+PASS [Class-I part-2b]: Earlier same-block u_1=0x10(A) retroactively cancels later u_2=0x13(A) (active=id/b1; H-1 control->id/ba)
+PASS [Class-II part-1]: Same-block T_rec1->T_rec2 handled by undocumented tools/ L9448-9454 re-loop -> active=id/rec1, recovery_burned=True (omitted from SPEC-04 §6.1(3))
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H30_same_block_0x0c_chain_and_0x13_0x10_ordering.py (521ms)
+------------------------------------------------------------------------
+[RUN 31/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H31_guardian_schema_multisig_seal_bypass.py
+PASS [Class-I wire/schema exploit 2-of-2]: 0x12 GuardianRecord with forbidden 2-of-2 multisig guardian_seal_pk in keys.b PASSES schemas/guardian.schema.json + Step 9b.1 + Step 9b.6!
+PASS [Class-I wire/schema exploit 2-of-3]: 0x12 GuardianRecord with forbidden 2-of-3 multisig guardian_seal_pk in keys.b PASSES schemas/guardian.schema.json + Step 9b.1 + Step 9b.6!
+PASS [negative-control]: Multisig placed in keys.a is rejected by schema/Step 9b.1 -> WIRE_MEMBER
+PASS [Class-II origin_status check]: tools/ L9891-9894 catches bypassed 0x12 multisig -> slots[1].state='contested_burned'
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H31_guardian_schema_multisig_seal_bypass.py (501ms)
+------------------------------------------------------------------------
+[RUN 32/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H32_0x0f_raised_delay_bypass.py
+PASS [Class-I exploit-A]: Rev-2 0x0d->0x0e bypasses Rev-2's raised effective_delay_blocks=1008 and activates in 10 blocks -> state=active!
+PASS [Class-I exploit-B]: Rev-3 0x0f drops effective_delay_blocks back down from 1008 -> 10 -> ADMIT (revision=3)!
+PASS [negative-control]: Rev-2 0x0d with delay=9 (< origin's 10) properly rejected -> state=contested_burned
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H32_0x0f_raised_delay_bypass.py (553ms)
+------------------------------------------------------------------------
+[RUN 33/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H33_0x13_cap_boundary_and_truncation_order.py
+PASS [Class-I defect-1]: b2_reg #cap same-height Step-3 at H==h_13+D falsely aborted (aborted_b2_invalid; H+1 control -> ADMIT on id/b2)
+PASS [Class-I defect-2]: B_1 0x13 at u_idx=cap-1 locks out 0x10 cancel (RECOVERY_FORBIDDEN mid-window) & permanently bricks mode=none origin (ORIGIN_STATUS_INCOMPLETE)
+PASS [Class-I defect-3]: Post-deadline B_1 #(cap+1) at H==h_13+D falsely aborts 0x13 & bricks origin (ORIGIN_STATUS_INCOMPLETE; H+1 control -> ADMIT on id/b2)
+PASS [Class-I defect-4]: Truncated legacy-P2PKH b2_reg in chain.names fails closed (ORIGIN_STATUS_INCOMPLETE) before inertness check (untruncated control -> inert, active=id/b1)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H33_0x13_cap_boundary_and_truncation_order.py (540ms)
+------------------------------------------------------------------------
+[RUN 34/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H34_status_seal_edge_spec_divergences.py
+PASS [Class-II sub-part-2]: Cold-rotated end_authority (ki_o1->ki_o2) accepted by tools/ L7491 -> SUBJECT_ENDED (contradicts §2.1(6) L52-53 'exact NamePin')
+PASS [Class-II sub-part-1]: Matching mempool end/1 -> ORIGIN_STATUS_INCOMPLETE, shallow depth=1 end/1 -> CHAIN_DEPTH_INSUFFICIENT (cell undefined in SPEC-04 §2.1(6) table)
+PASS [Class-II sub-part-4]: Historical at_height=749200 ignores future confirmed (h=749500) & mempool end/1 -> ADMIT (omitted from SPEC-04 §2.1(6))
+PASS [negative-control & sub-part-3]: Guardian-less person capacity/1 -> ORIGIN_STATUS_INCOMPLETE; live unspent status_seal -> ADMIT
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H34_status_seal_edge_spec_divergences.py (515ms)
+------------------------------------------------------------------------
+[RUN 35/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H35_0x0c_shallow_maturity_reorg_window.py
+PASS [Class-I exploit-1]: Autonomous 0x0c promotes at tip==h_promo (depth=1 < operator_min_depth=6!) -> ADMIT on id/b2 (while 0x10 at h_promo-1 -> CHAIN_DEPTH_INSUFFICIENT)
+PASS [sub-part-2]: Post-cancel next_recovery_vout preserved (B_2.next_recovery_vout=1 vs active_recovery_seal.vout=2 -> ADMIT)
+PASS [sub-part-3]: Cross-mode voluntary NameBinding in 0x0c properly rejected -> ORIGIN_BINDING_INVALID
+PASS [Class-II sub-part-4]: guardian_assent_anchors gid-first precedence shadows valid content_addr -> zero_authority (content_addr-only -> active)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H35_0x0c_shallow_maturity_reorg_window.py (560ms)
+------------------------------------------------------------------------
+[RUN 36/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H36_path2_rebind_barrier_and_b2_rotated_0x10.py
+PASS [Class-II sub-part-1]: Phase-2 u_self==T_rebind co-loading blocked by tools/ L8420/L9392 (active=id/adult-rec; separate u_self+T_rebind -> active=id/b3) — omitted from SPEC-04 §6.1(3)
+PASS [Class-II sub-part-2]: Rotated-key 0x10 on b2_reg ignored by L8839 (RECOVERY_FORBIDDEN until h_13+D), whereas on B_1 cancels immediately -> ADMIT (omitted from SPEC-04 §6.1(2) L256)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H36_path2_rebind_barrier_and_b2_rotated_0x10.py (510ms)
+------------------------------------------------------------------------
+[RUN 37/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H37_h_formation_neutrality_cascade.py
+[PASS] H-37 Vector 1 (EXPLOIT): Pre-funded seal (h=749050) bypassed D26-FORK-2 — G2 signed Ward assent AND was ADMITTED as neutral moderator & arbiter!
+[PASS] H-37 Vector 2a (EXPLOIT + NEG CONTROL): With 0x07 txid -> REFUSE WIRE_SIGNATURE; omitting optional contract_anchor_txid -> ADMIT!
+[PASS] H-37 Vector 2b (EXPLOIT): Grant-anchored pre-funded seal contract ADMITS in verify_contract_assents (Step 2) but permanently bricks verify_verdict & verify_termination (Step 3 -> NAME_HISTORY_UNAVAILABLE)!
+[PASS] H-37 Vector 3 (EXPLOIT + NEG CONTROL): At h_seal=749100 -> REFUSE WIRE_SIGNATURE; unauthenticated depth-1 non-Profile-W late 0x07 -> ADMIT!
+[PASS] H-37 Vector 4 (EXPLOIT + NEG CONTROL): not_before_height==0 & unconfirmed-seal fallthrough resurrect H-XM-01 DoS (REFUSE WIRE_SIGNATURE); positive not_before_height=749000 ADMITS!
+ALL H-37 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H37_h_formation_neutrality_cascade.py (1013ms)
+------------------------------------------------------------------------
+[RUN 38/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H38_revocable_0x0b_cutoff_bypass.py
+[PASS] H-38 Exploit 1 (EXPLOIT): Pre-reg revocable cred & notary act anchored at h=748999 < reg_h=749000 ADMIT despite 0x0b(h_c=749000), and h_c=748999 is illegal (CHAIN_FRAME_INVALID)!
+[PASS] H-38 Neg Control 1: Same revocable cred & notary act anchored at h_anchor == h_c == 749000 REFUSE CRED_ISSUER_CLOSED!
+[PASS] H-38 Exploit 2 + Neg Control 2: Pre-rotation K2 act at h=748800 ADMITS despite 0x0b(K2, h_c=749000); h=749000 REFUSES CRED_ISSUER_CLOSED!
+ALL H-38 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H38_revocable_0x0b_cutoff_bypass.py (496ms)
+------------------------------------------------------------------------
+[RUN 39/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H39_mode4_raw_hex_hseg_wipe.py
+[PASS] H-39 Neg Control: Honest cp_3 on clean chain -> verify_log_fraud REFUSE CHAIN_FRAME_INVALID (0 closures)!
+[PASS] H-39 Exploit A (EXPLOIT): Post-theft Mode 4 cp_next_raw_hex on honest in-flight cp_3 CONVICTED L (LOG_COMPROMISED), wiping 100% of pre-theft log history!
+[PASS] H-39 Exploit B (EXPLOIT): Even accidental non-SIGHASH_ALL self-renewal (same owner!) lets Mode 4 cp_next_raw_hex permanently convict honest L (LOG_COMPROMISED)!
+ALL H-39 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H39_mode4_raw_hex_hseg_wipe.py (475ms)
+------------------------------------------------------------------------
+[RUN 40/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H40_mode3_retired_0x0b_smuggling.py
+[PASS] H-40 Exploit 1 (EXPLOIT): Genesis seq==1 at h_b=749000 smuggled retired+0x0b K1 SMT record; Mode 3 REFUSED CHAIN_FRAME_INVALID (0 closures)!
+[PASS] H-40 Neg Control 1: Genesis seq==1 with never-active key CONVICTS LOG_COMPROMISED!
+[PASS] H-40 Exploit 2 (EXPLOIT): Adjacent delta==1 (h_a=748200 -> h_b=749000) smuggled retired+0x0b(h_c=748000!) K1 SMT record; Mode 3 REFUSED CHAIN_FRAME_INVALID (0 closures)!
+[PASS] H-40 Neg Control 2: With rec_b_inclusion (exact intro height h_b=749000), Mode 3 CONVICTS LOG_COMPROMISED!
+ALL H-40 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H40_mode3_retired_0x0b_smuggling.py (547ms)
+------------------------------------------------------------------------
+[RUN 41/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H41_warm_handover_tea_bypass.py
+[PASS] H-41 Neg Controls: Same-log cp4 & cold handover L_1 both REFUSE CHAIN_FRAME_INVALID when TEA (S2_real) is pinned!
+[PASS] H-41 Exploit 1 (EXPLOIT): Warm handover L_0 -> L_1 bypassed missing tea_verified_at on rewritten L_0 and ADMITTED L_1 under pinned TEA!
+[PASS] H-41 Exploit 2 (EXPLOIT): 2-hop warm handover L_0 -> L_1 -> L_2 bypassed even a TERMINAL TEA with completely mismatched checkpoint_state_id / denials_root / txid (ADMIT)!
+ALL H-41 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H41_warm_handover_tea_bypass.py (543ms)
+------------------------------------------------------------------------
+[RUN 42/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H42_tea_pre_tea_spec_divergence.py
+[PASS] H-42 Part 1 (CLASS II SPEC CONTRADICTION): Direct verify_log_checkpoint REFUSES [L_1, L_0] per L164, while cold verify_credential ADMITS via undocumented _split_predecessor_chain_at_tea()!
+[PASS] H-42 Part 2 (CLASS II SPEC GAP): Non-terminal TEA (L_0 seq=2) + L_1 head: omitting checkpoints_proof REFUSES (tools/ requires anchor_target_cp=L_0_term, undefined in L162)!
+[PASS] H-42 Part 3 (CLASS II SPEC OMISSION): tools/ enforces Witness Profile W (CHAIN_TX_CONSTRUCTION) & operator_min_depth (CHAIN_DEPTH_INSUFFICIENT) on cp_item.seq == TEA.seq, though L162 prose omits both!
+ALL H-42 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H42_tea_pre_tea_spec_divergence.py (637ms)
+------------------------------------------------------------------------
+[RUN 43/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H43_release_gossip_handover_bypass.py
+[PASS] H-43 Exploit 1 + Neg Control 1 (CLASS I): Release gossip with handover log_id=L_1 during maturation was DROPPED (ADMITS malware!), while log_id=L_0 REFUSES ARTIFACT_POLICY_DENIED!
+[PASS] H-43 Exploit 2a + Neg Control 2a (CLASS I): Notary gossip from unrelated L_other (state_seq=1) permanently vetoes despite L_prod reinstatement (state_seq=2); same gossip on L_prod is superseded (ADMIT)!
+[PASS] H-43 Part 2b (CLASS II SPEC OMISSIONS): tools/ ignores cross-network, stranger-signed, and malformed gossip (ADMIT), which PROFILE-artifact-v1 L30 omits!
+ALL H-43 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H43_release_gossip_handover_bypass.py (714ms)
+------------------------------------------------------------------------
+[RUN 44/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H44_dormant_subset_spec_divergence.py
+[PASS] H-44 (CLASS II SPEC-ONLY DoS & DIVERGENCE): 3370B 32-key contract requires 68,719,476,736 hashes under SPEC-05 §2.3 L76, while tools/ L17711-17722 skips subset enumeration and completes in 9.3ms (ADMIT with manifest, REFUSE WIRE_SIGNATURE without)!
+[PASS] H-44 Neg Control: Dormant manifest.role_policies.grant sharing 1 key with 32-key arbiter REFUSES WIRE_SIGNATURE!
+ALL H-44 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H44_dormant_subset_spec_divergence.py (556ms)
+------------------------------------------------------------------------
+[RUN 45/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H45_rollback_ratchet_and_reanchor_spec.py
+[PASS] H-45 Part 1 (CLASS II SPEC GAP): tools/ persists log_seal closure during h_cp < h_c ratchet, replays max_seq 3->2 cleanly, and detects post-restart seq=2 equivocation (LOG_COMPROMISED)!
+[PASS] H-45 Part 2 (CLASS II SPEC AMBIGUITY): Disconnected-spine cp3_fake has identical checkpoint_state_id==s3; tools/ walks UTXO spine and REFUSES CHAIN_FRAME_INVALID, while real-spine re-anchor ADMITS!
+ALL H-45 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H45_rollback_ratchet_and_reanchor_spec.py (517ms)
+------------------------------------------------------------------------
+[RUN 46/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H46_mode4_handover_and_preauth_spec.py
+[PASS] H-46 Part 1 (CLASS II SPEC AMBIGUITY): tools/ L15294 scopes Mode 4a-4d to !terminal (REFUSES honest L_1->L_2 with 0 closures; CONVICTS corrupted denials_root)!
+[PASS] H-46 Part 2 (CLASS II SPEC CONTRADICTION): tools/ ReadOnlyJournalOverlay prevents all pre-auth log-head writes across cred/notary/release & shadow absent_notary_proof (pos==0), diverging from SPEC-05 §4.2 L126/§5 L148!
+ALL H-46 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H46_mode4_handover_and_preauth_spec.py (599ms)
+------------------------------------------------------------------------
+[RUN 47/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H47_termination_verdict_notary_gaps.py
+[PASS] H-47 Part 1 (CLASS I EXPLOIT + NEG CONTROL): verify_termination ADMITTED mempool 0x08 with ZERO closure (resurrected after eviction) AND bypassed operator_min_depth on shallow depth-1 contract.seal!
+[PASS] H-47 Part 2 (CLASS I EXPLOIT + NEG CONTROL): 1-of-1 moderation.moderator_key unilaterally ADMITTED detached arbiter termination bypassing 2-of-3 arbiter_signing_policy!
+[PASS] H-47 Part 3a (CLASS I EXPLOIT): Confirmed 0x08 at h=749100 ADMITTED before rotation, then BROKE (REFUSE WIRE_SIGNATURE) after Alice rotated link.grant at h=749500!
+[PASS] H-47 Part 3b (CLASS II SPEC OMISSION): tools/ enforces Profile W on 0x04 (CHAIN_TX_CONSTRUCTION) & withdrawal_doc.genesis on 0x05 (CHAIN_FRAME_INVALID)!
+[PASS] H-47 Part 4 (CLASS I/II/III): verify_verdict ADMITTED future tip_height=999999999 & regressing tip_height=1; ordinal=2 without prev REFUSED CONTRACT_TERMS_MISMATCH; CastToBool airtight!
+ALL H-47 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H47_termination_verdict_notary_gaps.py (604ms)
+------------------------------------------------------------------------
+[RUN 48/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H48_key_separation_and_notary_target_veto.py
+[PASS] H-48 Part 1a (CLASS I EXPLOIT + NEG CONTROL): Party A's own cleartext link.notary ADMITTED as neutral moderator_key (link.grant REFUSED WIRE_SIGNATURE)!
+[PASS] H-48 Part 1b (CLASS I EXPLOIT + NEG CONTROL): Party A's owner ECDSA key accepted in seal.keys.arbiter AND moderator_key == xonly(seal.keys.arbiter) ADMITTED (xonly(seal.keys.a) REFUSED WIRE_SIGNATURE)!
+[PASS] H-48 Part 2b (CLASS I EXPLOIT + NEG CONTROL): Standalone verify_notary_act ADMITTED artifact-notarization whose target:<id>|* is REVOKED in denials_root (Gatekeeper REFUSED ARTIFACT_POLICY_DENIED)!
+[PASS] H-48 Part 2a (CLASS II SPEC OMISSION): tools/ REFUSES log_tracked notarization when trusted_notaries[0] omits log_id (ARTIFACT_POLICY_DENIED), though PROFILE-artifact-v1 §2 L33 omits this rule!
+ALL H-48 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H48_key_separation_and_notary_target_veto.py (584ms)
+------------------------------------------------------------------------
+[RUN 49/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H49_mrh_assent_notary_edges.py
+[PASS] H-49 Part 1 (CLASS I/II): from_dict silently accepted malformed :mrh=abc & conflicting :mrh=50/100 keys (check_continuity()=None); _closure_subject_key preserves :mrh=0; multi-scope takes min()!
+[PASS] H-49 Part 2 (CLASS II/III): Named assent omitting party_name ADMITS (L41 vs L43); anchor_height==0 NOT falsy; issued_at=anchor_time+3600 (-3600 signed delta) ADMITS!
+[PASS] H-49 Part 3 (CLASS I ASYMMETRY): contract-ruling with mismatched target_sha256 REFUSES WIRE_MEMBER, while fact-attestation & child-within-parent ADMIT mismatched target_sha256!
+ALL H-49 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H49_mrh_assent_notary_edges.py (496ms)
+------------------------------------------------------------------------
+[RUN 50/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H50_migration_utxo_absence_bypass.py
+PASS [positive 1A]: absent_from_utxo=True (spent_by_txid=None, creation h=749500) ADMITted under operator_min_depth=6 -> ADMIT
+PASS [positive 1B]: unconfirmed mempool spend (confirmed_height=None) + absent_from_utxo=True ADMITted -> ADMIT
+PASS [positive 2]: 65-seal migration-fence is schema-valid (maxItems=256) yet 65 hints fail MigrationExportBundle maxProperties=64 (schema WIRE_MEMBER -> SERVICE_MIGRATION_INVALID), while 64 hints -> ADMIT
+PASS [negative control]: shallow confirmed spend (depth=1 < 6) properly refused -> REFUSE SERVICE_MIGRATION_INVALID
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H50_migration_utxo_absence_bypass.py (896ms)
+------------------------------------------------------------------------
+[RUN 51/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H51_r85_dp_spec_divergence.py
+PASS [positive A — spec non-confluence]: literal SPEC-06 §3(3) flips False vs True under parent.capabilities permutation
+PASS [positive C2 — uint64 wrap]: 2048 * 2^53 == 0 (mod 2^64) bypasses cap=100 in uint64 impl -> True
+PASS [negative control — tools/ divergence]: seallink_ref.check_whole_parent_budget_r85 is confluent (True, True) and rejects C2 (False)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H51_r85_dp_spec_divergence.py (418ms)
+------------------------------------------------------------------------
+[RUN 52/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H52_zero_debit_halt_spec_divergence.py
+PASS [positive A — literal spec bricks 1st halt]: 6-tuple collision on starts(max=1)+duration(max=3600) -> admit=False
+PASS [positive B — literal spec amplifies halts]: single starts_ceiling=100 admits 2nd halt in seconds:60(max=1) -> admit=True
+PASS [negative control — tools/ divergence]: 8-tuple keying ADMITs halt#1, refuses halt#2 (QUOTA_EXCEEDED), decrements on refused receipt, and ADMITs retry
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H52_zero_debit_halt_spec_divergence.py (561ms)
+------------------------------------------------------------------------
+[RUN 53/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H53_runtime_config_spoof_divergence.py
+PASS [positive — schema/spec spoofing trap]: Bundle & FederationPeerCtx schemas expose untrusted runtime_config_sha256; clean-room fallback accepts spoofed config
+PASS [negative control — tools/ defends]: admit_and_reserve ignores bundle.runtime_config_sha256 and refuses CONTRACT_CONFIG_MISMATCH for both omitted and mismatched executor_cfg
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H53_runtime_config_spoof_divergence.py (518ms)
+------------------------------------------------------------------------
+[RUN 54/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H54_session_open_risk_class_contradiction.py
+PASS [positive 1 + neg ctrl]: mail/send @ tip_age=4000s -> verify_session_open=ADMIT (bypasses 3600s Class-1 bound) vs admit_and_reserve=CHAIN_TIP_STALE
+PASS [positive 2 + neg ctrl]: contract-bound verify_session_open @ tip_age=4000s -> CHAIN_TIP_STALE (contradicts SPEC-06 §5(1)(1) risk_class=2) vs @ tip_age=60s -> ADMIT
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H54_session_open_risk_class_contradiction.py (597ms)
+------------------------------------------------------------------------
+[RUN 55/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H55_session_close_schema_contradiction.py
+PASS [positive 1]: op='close' omitting quotas (allowed by SPEC-06 §5(1)(6d)) rejected -> REFUSE WIRE_MEMBER
+PASS [positive 2]: op='close' on already-expired session (exp < decision_now) ADMITted -> ADMIT
+PASS [negative control]: identical op='close' with quotas=[] (root-issuer closing mode='name' w/o recipient_auth_proof) -> ADMIT
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H55_session_close_schema_contradiction.py (530ms)
+------------------------------------------------------------------------
+[RUN 56/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H56_bearer_session_notary_before_proof_path.py
+PASS [positive]: corrupted proof_path hits verify_notary_act BEFORE L22426 proof_path check -> REFUSE NOTARY_REQUIRED (outside SPEC-06 §5(2) exhaustive set)
+PASS [negative control]: mismatched root_recent_height (749499 != 749500) checked before notary -> REFUSE SESSION_INVALID
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H56_bearer_session_notary_before_proof_path.py (507ms)
+------------------------------------------------------------------------
+[RUN 57/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H57_overlay_spec_divergence.py
+PASS [positive — literal linear spec]: SPEC-06 §4 Step 7 before Step 9b writes closure (pos=1) on foreign-executor grant
+PASS [negative control A — tools/ defends]: foreign-executor grant -> NAME_ROLE_CHANGED with pos=0 (vs local grant -> NAME_ROLE_CHANGED pos=1)
+PASS [negative control B — tools/ defends]: verify_migration w/ invalid dest_accept_stmt -> SERVICE_MIGRATION_INVALID with pos=0
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H57_overlay_spec_divergence.py (572ms)
+------------------------------------------------------------------------
+[RUN 58/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H58_settlement_replay_reconciliation_bypass.py
+PASS [positive 1 — orphan settlement]: replay passes check_continuity()=None and drains quotas_used 10 -> 0
+PASS [positive 2 — double settlement]: 2nd settlement for inv_a drains inv_b's balance 10 -> 0
+PASS [positive 3 — post-recovery drain]: settling forcibly-burned pre-recovery reservation drains balance 20 -> 10
+PASS [negative control]: matched unsettled reservation with released=100 != reserved=10 properly rejected with WIRE_MEMBER
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H58_settlement_replay_reconciliation_bypass.py (456ms)
+------------------------------------------------------------------------
+[RUN 59/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H59_pending_tail_witness_poisoning.py
+PASS [positive 1]: check_continuity() returned None and POISONED external_witness pos 0 -> 1 with schema-invalid/disabled-module entry
+PASS [positive 2]: cold restart against poisoned witness permanently bricked with JOURNAL_LOST
+PASS [negative control]: corrupted hash-step commitment returns JOURNAL_LOST with external_witness pos=0 untouched
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H59_pending_tail_witness_poisoning.py (423ms)
+------------------------------------------------------------------------
+[RUN 60/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H60_recovery_boundary_7200s_bypass.py
+PASS [positive 1 — 7200s bypass @ now=fenced_at+1]: non-tip H-1 cleared recovery fence immediately (check_continuity=None)
+PASS [positive 2 — fenced_at=0 bypass]: recovery with fenced_at=0 cleared fence immediately (check_continuity=None)
+PASS [positive 3 — header_time vs MTP contradiction]: true tip_header_time rejected with CHAIN_FRAME_INVALID (L1657 checks block_times MTP)
+PASS [negative control]: boundary header_time == fenced_at + 7200 remains fenced -> check_continuity()=JOURNAL_FENCED
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H60_recovery_boundary_7200s_bypass.py (428ms)
+------------------------------------------------------------------------
+[RUN 61/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H61_federation_screening_quota_defects.py
+PASS [positive 1 — 66-quota lawful grant DoS]: schema-valid 3x22=66-quota grant refused on call #1 -> REFUSE QUOTA_EXCEEDED
+PASS [positive 2 — flat +1 bytes metering & unsettled leak]: seallink/bytes(max=10000) debits amount='1'/call; unsettled_reservations=2 after 2 calls
+PASS [negative control]: seallink/count(max=1) call #1=ADMIT, call #2=REFUSE QUOTA_EXCEEDED
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H61_federation_screening_quota_defects.py (500ms)
+------------------------------------------------------------------------
+[RUN 62/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H62_rc1_gate_unbound_commit_and_rc01.py
+PASS [positive 1 — unbound repo_commit]: verify_rc1_gate PASSED with go='0'*40, rust='f'*40 (real HEAD=dc38a8d443a3)
+PASS [positive 2 — leading-zero rc01]: verify_rc1_gate PASSED for 'v1.0.0-rc01' and select_latest_rc_tag returned 'v1.0.0-rc01'
+PASS [negative control]: tampered Rust SSH attestation cleanly rejected by verify_rc1_gate
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H62_rc1_gate_unbound_commit_and_rc01.py (3096ms)
+------------------------------------------------------------------------
+[RUN 63/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H63_mailbox_owner_policy_bypass.py
+PASS [positive H-63(i)]: mail/read ADMITted despite mailbox_bindings pinning different owner_policy (ao_old != ao_new) -> ADMIT
+PASS [negative control H-63(i)]: mismatched mailbox_bindings registration properly refused -> REFUSE GRANT_TARGET_UNAUTHORIZED
+PASS [negative control H-63(ii)]: verify_release enforces target_sha256 == artifact_target_id(artifact_identity) -> WIRE_MEMBER (Class II prose gap in PROFILE-artifact-v1 §2(3))
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H63_mailbox_owner_policy_bypass.py (496ms)
+------------------------------------------------------------------------
+[RUN 64/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H64_federation_phase2_escalation.py
+[PASS] POSITIVE EXPLOIT (H-64): Exhausted non-disclosure agent/brief grant (discloses_data=false, Phase-1 2nd call -> QUOTA_EXCEEDED) was escalated by compromised L2 device into 3 consecutive ADMITTED Phase-2 PII disclosures!
+[PASS] NEGATIVE CONTROL (H-64): external_mutation=true (mail/send) grant and mismatched fields_sha256 were both refused FEDERATION_POLICY_DENIED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H64_federation_phase2_escalation.py (581ms)
+------------------------------------------------------------------------
+[RUN 65/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H65_session_terminate_module_gate.py
+[PASS] POSITIVE EXPLOIT (H-65): Core-only verifier admitted session-terminate (mutated manifest-head before ACTION_UNSUPPORTED on live session, bricked core-only replay with JOURNAL_LOST on default journal), and FencedJournal(enabled_modules={'core'}) admitted reservation(session), settlement(session), and statement-head(migration-accept) that Step 7b refuses with ACTION_UNSUPPORTED!
+[PASS] NEGATIVE CONTROL (H-65): approve-pii-disclosure refused ACTION_UNSUPPORTED with 0 journal writes, and FencedJournal(enabled_modules={'core'}).append('session-state') raised ACTION_UNSUPPORTED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H65_session_terminate_module_gate.py (493ms)
+------------------------------------------------------------------------
+[RUN 66/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H66_root_rotate_spec_divergence.py
+[PASS] POSITIVE DIVERGENCE (H-66 / Class II): On confirmed 0x0b(grant) compromise of P1 + rotation to P2, Python seallink_verifier ADMITs P2-signed root-rotate (SPEC-03 §3.1 L102 MAY fallback) while strict SPEC-03 §6(3) L208 (SL-IDEN-012) clean-room verifier REFUSEs WIRE_SIGNATURE.
+[PASS] NEGATIVE CONTROL (H-66): Pre-0x0b P2-signed root-rotate -> WIRE_SIGNATURE (0 writes); post-0x0b P1-signed -> CRED_ISSUER_CLOSED; post-0x0b attacker P3-signed -> WIRE_SIGNATURE (0 writes).
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H66_root_rotate_spec_divergence.py (488ms)
+------------------------------------------------------------------------
+[RUN 67/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H67_runner_contract_missing_origin_pins.py
+[PASS] POSITIVE EXPLOIT (H-67): Confirmed all 7 origin-aware runner schemas + GatekeeperPolicy omit trusted_origin_issuer_pins under additionalProperties=false; origin-certified release case ADMITs runtime only WITH pins (rejected by schema -> WIRE_MEMBER) and passes schema only WITHOUT pins (refused -> ORIGIN_UNVERIFIED)!
+[PASS] NEGATIVE CONTROL (H-67): SecurityCase(runner='statement') WITH trusted_origin_issuer_pins passes runner-contract.schema.json.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H67_runner_contract_missing_origin_pins.py (716ms)
+------------------------------------------------------------------------
+[RUN 68/80] audit-artifacts/draft27-cold-redteam/pocs/poc_H68_cross_schema_holes.py
+[PASS] POSITIVE EXPLOIT (H-68): All 5 cross-schema holes confirmed under strict Draft 2020-12: (1) MigrationExportBundle trailing \n + vout>uint32 + broken SPEC-01 schema path; (2) JournalEntry(log-head) & FencedJournal.append vout=0/999999 + LogHeadSeed confirmed_height=0; (3) Manifest allowed_product_prefixes=['../'] + GatekeeperPolicy 1-seg release_floor; (4) OwnerCommand(keyholder-halt) run/device missing target_id & all with target_id; (5) SshArmoredSig double-LF \n\n.
+[PASS] NEGATIVE CONTROL (H-68): All 5 paired negative controls rejected cleanly by Draft 2020-12 schemas.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_H68_cross_schema_holes.py (499ms)
+------------------------------------------------------------------------
+[RUN 69/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S1_NEW1_fido2_executor_cfg_fallback.py
+PASS [positive]: verify_auth_challenge(executor_cfg={'expected_rp_id':'', 'allowed_fido2_origins':['https://evil.com','javascript:alert(1)']}) silently stripped forbidden origins, fell back to verifier.expected_rp_id='admin.example.com', and returned ADMIT
+PASS [negative-control]: Direct kwarg expected_rp_id='' refuses AUTH_CHALLENGE_INVALID and Tier1Verifier.__init__(allowed_fido2_origins=['https://evil.com']) fails closed with ValueError
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S1_NEW1_fido2_executor_cfg_fallback.py (432ms)
+------------------------------------------------------------------------
+[RUN 70/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S1_NEW2_receipt_key_dormant_grant_reuse.py
+PASS [positive]: resolve_name, resolve_manifest, AND verify_statement(owner_manifest=man) all ADMIT a statement signed directly by manifest.service.receipt_key under dormant link.grant={p: H([K_receipt, K_fresh])}
+PASS [negative-control]: Direct link.grant == manifest.service.receipt_key is refused NAME_VALUE_INVALID in resolve_manifest
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S1_NEW2_receipt_key_dormant_grant_reuse.py (442ms)
+------------------------------------------------------------------------
+[RUN 71/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S2_NEW1_step4b_cancelled_0x13_blinds_observer.py
+PASS [positive/Class I]: cancelled 0x13 #1 (delay=1000) poisoned reb_window_end_by_reg=1100 and blinded Step 4b to 0x13 #2 -> discovered=['id/b1', 'id/b2'] (id/b3 MISSING!)
+PASS [negative control]: short 0x13 #1 (delay=4, window_end=104<=105) allows Step 4b to discover id/b3 -> discovered=['id/b1', 'id/b2', 'id/b3']
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S2_NEW1_step4b_cancelled_0x13_blinds_observer.py (468ms)
+------------------------------------------------------------------------
+[RUN 72/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S2_NEW2_pre_effect_recheck_revocable_seal_dos.py
+PASS [positive/Class I]: pre_effect_recheck on spent >256-blk simple revocable seal returns node_reachable=False -> evaluate_seal=('unavailable', 'CHAIN_UNHEALTHY', None) with 0 SEAL_SPENT closures
+PASS [negative control]: build_chain_view on identical spent seal returns node_reachable=True, absent_from_utxo=True -> evaluate_seal=('revoked', 'SEAL_SPENT') with permanent journal closure
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S2_NEW2_pre_effect_recheck_revocable_seal_dos.py (486ms)
+------------------------------------------------------------------------
+[RUN 73/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S3_NEW1_state3_0x10_permanent_bricking_and_privacy_break.py
+PASS [Class-I S3-NEW1 Exploit-A]: ONE State-3 0x10 on B_2 (with pre-trigger unspent P2WSH on B_1, NO capacity/1) PERMANENTLY BRICKS origin (even past B_4!) -> ORIGIN_STATUS_INCOMPLETE (control without 0x10 -> ADMIT)
+PASS [Class-I S3-NEW1 Exploit-B]: ONE State-3 0x10 on B_1 (>= h_cap) permanently destroys Sticky Adult State-4 Privacy -> ORIGIN_STATUS_INCOMPLETE (control without 0x10 -> ADMIT)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S3_NEW1_state3_0x10_permanent_bricking_and_privacy_break.py (546ms)
+------------------------------------------------------------------------
+[RUN 74/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S3_NEW2_guardian_role_closure_bypass_no_recent_block.py
+PASS [Class-I S3-NEW2 Exploit-A]: Durable guardian NAME_ROLE_CHANGED closure (blocking ward grant -> GUARDIAN_INACTIVE) is 100% BYPASSED on live ward contract assent at SAME tip=750000 -> ADMIT!
+PASS [Class-I S3-NEW2 Exploit-B]: Observing mempool M1 on ward assent writes 0 closures (len=0) -> after M1 eviction, BOTH ward assent AND ward grant resurrect -> ADMIT!
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S3_NEW2_guardian_role_closure_bypass_no_recent_block.py (692ms)
+------------------------------------------------------------------------
+[RUN 75/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S4_NEW1_0x0b_ratchet_tea_bypass.py
+[PASS] S4-NEW1 Exploit A + Neg Control (CLASS I): 0x0b(log_seal) rollback ratchet ADMITTED rewritten cp_4_evil (missing TEA leaf C_2_real!), ratcheted max_seq 5->4, and stamped forged tea_verified_at (cold journal REFUSED CHAIN_FRAME_INVALID)!
+[PASS] S4-NEW1 Exploit B + Neg Control (CLASS I): Honest presenter supplying valid TEA->cp_4 RFC 9162 proofs during 0x0b(log_seal) rollback ratchet was REFUSED CHAIN_FRAME_INVALID (L14065 picks ex_head seq=5; cold journal ADMITS)!
+ALL S4-NEW1 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S4_NEW1_0x0b_ratchet_tea_bypass.py (571ms)
+------------------------------------------------------------------------
+[RUN 76/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S4_NEW2_nonterminal_tea_warm_pre_tea_deadlock.py
+[PASS] S4-NEW2 (CLASS I IMPL BUG + NEG CONTROL): Warm L_2_term + head=L_3 + pre-TEA suffix [L_1_term, L_0_term] REFUSED CHAIN_FRAME_INVALID under non-terminal TEA at L_2 (L11919 requires tea.terminal is True), while IDENTICAL call ADMITTED under terminal TEA at L_2!
+ALL S4-NEW2 ASSERTIONS PASSED.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S4_NEW2_nonterminal_tea_warm_pre_tea_deadlock.py (576ms)
+------------------------------------------------------------------------
+[RUN 77/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S5_NEW1_premature_bg_overlay_commit.py
+PASS [positive 1 — admit_and_reserve]: returned REFUSE INVOKE_CONSTRAINT_FAILED (journal_writes=0) YET committed log-head (j.pos=1, ew.pos=1)
+PASS [positive 2 — verify_session_open]: returned REFUSE SESSION_INVALID (journal_writes=0) YET committed log-head (j.pos=1, ew.pos=1)
+PASS [negative control]: refusal inside _verify_backing_grant_chain (NOTARY_REQUIRED) leaves j.pos=0, ew.pos=0
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S5_NEW1_premature_bg_overlay_commit.py (556ms)
+------------------------------------------------------------------------
+[RUN 78/80] audit-artifacts/draft27-cold-redteam/pocs/poc_S5_NEW2_bearer_session_raw_journal_mutation.py
+PASS [positive 1 — forged proof_path]: returned REFUSE SESSION_INVALID (journal_writes=0) YET committed log-head (pos 1 -> 2, ew.pos=2)
+PASS [positive 2 — refused where]: returned REFUSE INVOKE_CONSTRAINT_FAILED (journal_writes=0) YET committed log-head (pos 1 -> 2, ew.pos=2)
+PASS [negative control]: unknown bearer token refused (SESSION_INVALID) with 0 journal mutations (pos=1)
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_S5_NEW2_bearer_session_raw_journal_mutation.py (549ms)
+------------------------------------------------------------------------
+[RUN 79/80] audit-artifacts/draft27-cold-redteam/pocs/poc_XM_NEW1_cert_entry_reorg_resurrection.py
+[PASS] POSITIVE EXPLOIT (XM-NEW1): verify_cert_entry_proof observed SUBJECT_ENDED with 0 journal closures persisted (_persist_closures=False at L18326), then ADMITTED the ended subject after a 1-block reorg!
+[PASS] NEGATIVE CONTROL (XM-NEW1): Direct verify_statement persisted durable SUBJECT_ENDED closure (len(closures)==1) and continued refusing SUBJECT_ENDED after the identical 1-block reorg.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_XM_NEW1_cert_entry_reorg_resurrection.py (555ms)
+------------------------------------------------------------------------
+[RUN 80/80] audit-artifacts/draft27-cold-redteam/pocs/poc_XM_NEW2_overlay_bypass_reorg_resurrection.py
+[PASS] POSITIVE EXPLOIT (XM-NEW2): Both verify_migration(holder SUBJECT_ENDED @ L23524) and verify_federation_disclosure(phase='pii_disclosure', recipient SUBJECT_ENDED @ L24239) bypassed their ReadOnlyJournalOverlay (0 closures written) and ADMITTED ended subjects after a 1-block reorg!
+[PASS] NEGATIVE CONTROL (XM-NEW2): verify_migration(source_executor SUBJECT_ENDED @ L23291) and verify_federation_disclosure(phase='screening', recipient SUBJECT_ENDED @ L24239) both persisted durable SUBJECT_ENDED closures and blocked 1-block reorg resurrection.
+[PASS] audit-artifacts/draft27-cold-redteam/pocs/poc_XM_NEW2_overlay_bypass_reorg_resurrection.py (888ms)
+========================================================================
+SUMMARY: 80/80 passed, 0 failed (45.16s)
+tools/__pycache__ count: 0
+========================================================================
