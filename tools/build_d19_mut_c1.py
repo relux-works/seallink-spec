@@ -448,7 +448,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # -------------------------------------------------------------------------
     f2_sk_a = sl.deterministic_privkey("d19-mc1-f2-auth")
     for cid_s, svc_id, rp_use, orig_use, exp_v, exp_c, note_s in [
-        ("http-localhost-disallowed", "http://localhost:8080", "localhost", "https://localhost:8080", "REFUSE", "AUTH_CHALLENGE_INVALID", "http://localhost:8080 with allow_http_localhost=False MUST refuse AUTH_CHALLENGE_INVALID (kills L251 and->or)."),
+        ("http-localhost-disallowed", "http://localhost:8080", "localhost", "https://localhost:8080", "REFUSE", "WIRE_SIGNATURE", "http://localhost:8080 with allow_http_localhost=False MUST refuse WIRE_SIGNATURE at origin verification."),
         ("leading-zero-port", "https://svc.example.org:0443", "svc.example.org", "https://svc.example.org:443", "REFUSE", "AUTH_CHALLENGE_INVALID", "Leading-zero port :0443 MUST refuse AUTH_CHALLENGE_INVALID (kills L264/265)."),
         ("non-ascii-digit-port", "https://svc.example.org:\u0668\u0660", "svc.example.org", "https://svc.example.org:80", "REFUSE", "AUTH_CHALLENGE_INVALID", "Non-ASCII digit port MUST refuse AUTH_CHALLENGE_INVALID (kills L264 isascii)."),
         ("port-over-65535", "https://svc.example.org:65536", "svc.example.org", "https://svc.example.org", "REFUSE", "AUTH_CHALLENGE_INVALID", "Port 65536 MUST refuse AUTH_CHALLENGE_INVALID (kills L268)."),

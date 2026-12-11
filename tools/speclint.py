@@ -23,6 +23,8 @@ Validates:
 from __future__ import annotations
 
 import argparse
+import ast
+from types import SimpleNamespace
 import hashlib
 import json
 import os
@@ -757,6 +759,59 @@ def execute_traces_and_matrix(
     return exec_checks, len(covered_refusals), mutations_killed
 
 
+def _compile_predicate_rule(expr: str) -> Any:
+    """Compile the restricted expression grammar of the seven registry predicates."""
+    tree = ast.parse(expr, mode="eval")
+    for node in ast.walk(tree):
+        if not isinstance(node, (
+            ast.Expression, ast.Name, ast.Load, ast.Store, ast.Constant, ast.Tuple, ast.BoolOp,
+            ast.And, ast.Or, ast.Not, ast.UnaryOp, ast.Compare, ast.Eq, ast.LtE, ast.In,
+            ast.NotIn, ast.Call, ast.Attribute, ast.GeneratorExp, ast.comprehension,
+        )):
+            raise ValueError(f"unsupported rule syntax {type(node).__name__}")
+        if isinstance(node, ast.Attribute) and node.attr not in {
+            "op", "operand", "min", "max", "isdisjoint", "startswith", "endswith", "encode", "hex"
+        }:
+            raise ValueError("unsupported registry attribute")
+        if isinstance(node, ast.Name) and node.id not in {
+            "operand", "arg", "child", "parent", "arg_type", "v", "min", "max", "SHA256",
+            "is_canonical_uint64_str", "isinstance", "type", "int", "bool", "str", "set", "all", "any",
+        }:
+            raise ValueError("unsupported registry name")
+    return compile(tree, "constraints.json", "eval")
+
+
+def audit_predicate_rules(suite: dict[str, Any], errors: list[str]) -> None:
+    """D28-FIX-01. Evaluate registry expressions independently of the reference matchers."""
+    def record(pred: dict[str, Any]) -> SimpleNamespace:
+        op, operand = next(iter(pred.items()))
+        r = SimpleNamespace(op=op, operand=operand)
+        if op == "range":
+            r.min, r.max = operand
+        return r
+
+    def uint64(s: Any) -> bool:
+        return isinstance(s, str) and bool(re.fullmatch(r"0|[1-9][0-9]{0,19}", s)) and int(s) < 2**64
+
+    safe = dict(isinstance=isinstance, type=type, int=int, str=str, bool=bool, set=set, all=all, any=any,
+                SHA256=lambda b: hashlib.sha256(b).digest(), is_canonical_uint64_str=uint64)
+    try:
+        reg = json.loads((ROOT / "registry/constraints.json").read_text())
+        for suite_key, rule in (("predicate_matches", "match_rule"), ("predicate_narrowing", "narrowing_rule")):
+            rules = {p["op"]: _compile_predicate_rule(p[rule]) for p in reg["predicates"]}
+            for row in suite[suite_key]:
+                if rule == "match_rule":
+                    parent = record(row["pred"])
+                    args = dict(vars(parent), arg=row["arg"])
+                else:
+                    parent = record(row["parent"])
+                    args = dict(child=record(row["child"]), parent=parent, arg_type=row.get("arg_type"))
+                if eval(rules[parent.op], {"__builtins__": safe, **args}) is not row["expected"]:
+                    errors.append(f"D28-FIX-01 {rule} disagrees with {row['id']}")
+    except (SyntaxError, ValueError, TypeError, KeyError, AttributeError, NameError, IndexError) as exc:
+        errors.append(f"D28-FIX-01 invalid predicate rule or input: {exc}")
+
+
 def verify_all_vectors(
     vectors: dict[str, dict[str, Any]],
     registered_codes: set[str],
@@ -1261,6 +1316,7 @@ def verify_all_vectors(
     # 3. constraints-and-schemas.json (including LIVE semantic & SL-ORIG-016 checks!)
     if "constraints-and-schemas.json" in vectors:
         v = vectors["constraints-and-schemas.json"]
+        audit_predicate_rules(v, errors)
         for c in v["predicate_matches"]:
             got_pm = sl.match_predicate(c["pred"], c["arg"])
             ok_pm = got_pm is c["expected"]
@@ -1269,7 +1325,7 @@ def verify_all_vectors(
             _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_matches#{c['id']}", ok_pm, "PASS" if got_pm else "FAIL")
             checked += 1
         for c in v["predicate_narrowing"]:
-            got_pn = sl.narrows_predicate(c["child"], c["parent"], arg_type=c.get("arg_type", "string"))
+            got_pn = sl.narrows_predicate(c["child"], c["parent"], arg_type=c.get("arg_type"))
             ok_pn = got_pn is c["expected"]
             if not ok_pn:
                 errors.append(f"constraint narrowing '{c['id']}' failed")

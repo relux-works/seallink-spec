@@ -657,6 +657,14 @@
             }
           ]
         },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
         "action_profiles": {
           "type": "object",
           "additionalProperties": {
@@ -1993,6 +2001,12 @@
                   "ticket"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -2742,6 +2756,12 @@
                   "journal"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -3524,6 +3544,12 @@
                   "ticket"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -4083,8 +4109,31 @@
                   "statement"
                 ],
                 "properties": {
+                  "local_host_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
                   "cert_proof": {
                     "type": "object"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
@@ -4237,6 +4286,12 @@
                   "bundle": {
                     "$ref": "#/$defs/Bundle"
                   },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -4365,6 +4420,9 @@
                   "contract"
                 ],
                 "properties": {
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
                   "anchor_height": {
                     "$ref": "common.schema.json#/$defs/Uint53"
                   },
@@ -4647,6 +4705,12 @@
                   "pinned_network"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -4892,6 +4956,12 @@
                 "properties": {
                   "anchor_height": {
                     "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
@@ -5150,6 +5220,12 @@
                   "checkpoint_txid"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -6204,6 +6280,12 @@
                       }
                     ]
                   },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -6602,6 +6684,12 @@
                   "steps"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -7120,6 +7208,12 @@
                   },
                   "bundle": {
                     "$ref": "#/$defs/Bundle"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
@@ -8057,6 +8151,12 @@
       ],
       "description": "Closed monotonic statement-head seed entry (signer_class defaults to 'role').",
       "properties": {
+        "devices_set_head_seq": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "not_before": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
         "issuer_name": {
           "$ref": "common.schema.json#/$defs/NameStr"
         },
@@ -8995,8 +9095,7 @@
                     },
                     "vout": {
                       "type": "integer",
-                      "minimum": 0,
-                      "maximum": 1
+                      "const": 1
                     }
                   }
                 },
@@ -9130,6 +9229,12 @@
               ],
               "description": "Monotonic anti-rollback statement sequence watermark per (issuer_name, issuer_registration, statement_kind, signer_class, scope_key) preventing L1 devices from DoSing owner link.grant statements and enforcing MANIFEST_ROLLBACK on older seq (D20-DEC-9).",
               "properties": {
+                "devices_set_head_seq": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "not_before": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
                 "issuer_name": {
                   "$ref": "common.schema.json#/$defs/NameStr"
                 },
@@ -9237,6 +9342,7 @@
             "type": "string",
             "enum": [
               "string",
+              "boolean",
               "uint53"
             ]
           }

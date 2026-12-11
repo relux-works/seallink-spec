@@ -36,7 +36,8 @@
       "type": "string",
       "minLength": 64,
       "maxLength": 8192,
-      "pattern": "^-----BEGIN SSH SIGNATURE-----\\n(?:[A-Za-z0-9+/=]{1,76}\\n)+-----END SSH SIGNATURE-----\\n?$"
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\\n(?:[A-Za-z0-9+/=]{1,76}\\n)+-----END SSH SIGNATURE-----\\n?$",
+      "not": { "pattern": "\\n\\n$" }
     },
     "VectorSuiteDigests": {
       "type": "object",

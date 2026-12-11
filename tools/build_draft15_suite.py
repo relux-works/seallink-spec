@@ -870,7 +870,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "issuer": {"name": "id/alice", "owner_policy": fx_hw["_alice_owner_pol"], "registration": fx_hw["_alice_reg"]},
         "network": "main", "not_after": now_hw + 600, "not_before": now_hw, "seq": 3,
         "statement_kind": "transport-binding",
-        "subject": {"endpoint": "age1example", "key_alg": "x25519", "key_hex": "09" + ("00" * 31), "transport": "age"},
+        "subject": {"endpoint": sl.bech32_encode("age", b"\x09" + bytes(31)), "key_alg": "x25519", "key_hex": "09" + ("00" * 31), "transport": "age"},
         "type": "seallink-statement/1",
     }, [fx_hw["_keys"]["alice_gr"]["sk"]])
     add("d15-transport-age-admit", ["SL-IDEN-006"], "statement", {"chain": fx_hw["chain"], "statement": st_age}, "ADMIT", None, "draft.15: transport-binding with transport='age' admits.")

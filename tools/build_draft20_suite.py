@@ -954,7 +954,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         {
             "body_sha256": _h32("d20-sc-role-body"), "genesis": GENESIS_MAIN,
             "issuer": {"name": "id/alice", "owner_policy": fx_sc["_alice_owner_pol"], "registration": fx_sc["_alice_reg"]},
-            "network": "main", "not_after": now0 + 3600, "not_before": now0 - 100, "seq": 1,
+            "network": "main", "not_after": now0 + 3600, "not_before": now0 - 99, "seq": 1,
             "statement_kind": "config-section", "subject": {"host_id": "id/station-a", "section": "bio"}, "type": "seallink-statement/1",
         },
         [fx_sc["_keys"]["alice_gr"]["sk"]],
