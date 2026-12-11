@@ -1,0 +1,351 @@
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	﻿2026-12-11T06:05:16.4480281Z Current runner version: '2.338.2'
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4501423Z ##[group]Runner Image Provisioner
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4502126Z Hosted Compute Agent
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4502835Z Version: 20261111.635
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4503365Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4503979Z Build Date: 2026-11-11T01:49:01Z
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4504619Z Worker ID: {988fb6fe-a9f2-487a-93ca-b25856779fc9}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4505226Z Region: eastus2
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4505769Z Cloud: Azure
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4506226Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4507611Z ##[group]Operating System
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4508190Z Ubuntu
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4508653Z 26.04.1
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4509064Z LTS
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4509540Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4510003Z ##[group]Runner Image
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4510597Z Image: ubuntu-26.04
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4511310Z Version: 20261129.15.1
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4512368Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4513577Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4514466Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4515344Z ##[group]GITHUB_TOKEN Permissions
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4517184Z Contents: read
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4517677Z Metadata: read
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4518130Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4519891Z Secret source: Actions
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4520846Z Cache mode: write
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4522196Z Prepare workflow directory
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4778498Z Prepare all required actions
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.4833690Z Getting action download info
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:16.7857555Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.0167725Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.1798403Z Complete job name: Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2570080Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2571090Z with:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2571471Z   persist-credentials: false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2571922Z   repository: relux-works/seallink-spec
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2575220Z   token: ***
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2575593Z   ssh-strict: true
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2575960Z   ssh-user: git
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2576313Z   clean: true
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2576731Z   sparse-checkout-cone-mode: true
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2577164Z   fetch-depth: 1
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2577524Z   fetch-tags: false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2577891Z   show-progress: true
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2578269Z   lfs: false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2578607Z   submodules: false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2578975Z   set-safe-directory: true
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2579394Z   allow-unsafe-pr-checkout: false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.2579975Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5936257Z Syncing repository: relux-works/seallink-spec
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5938514Z ##[group]Getting Git version info
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5939702Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5941842Z [command]/usr/bin/git version
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5969663Z git version 2.56.1
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5986535Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5995674Z Temporarily overriding HOME='/home/runner/work/_temp/1a8ac374-59f7-4ee4-a8d6-8f35ae1616c2' before making global git config changes
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5997455Z Adding repository directory to the temporary git global config as a safe directory
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.5999343Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.6937034Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.6940112Z ##[group]Determining repository object format
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.6942518Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.6945075Z ##[group]Initializing the repository
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.6947765Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7021619Z hint: Using 'master' as the name for the initial branch. This default branch name
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7023040Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7024426Z hint: to use in all of your new repositories, which will suppress this warning,
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7025628Z hint: call:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7026636Z hint:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7027773Z hint: 	git config --global init.defaultBranch <name>
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7029087Z hint:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7030116Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7031731Z hint: 'development'. The just-created branch can be renamed via this command:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7033175Z hint:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7033972Z hint: 	git branch -m <name>
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7034756Z hint:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7035679Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7037110Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7040388Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7084208Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7085485Z ##[group]Disabling automatic garbage collection
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7087231Z [command]/usr/bin/git config --local gc.auto 0
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7119439Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7120573Z ##[group]Setting up auth
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7121749Z Removing SSH command configuration
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7123900Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7163276Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7554891Z Removing HTTP extra header
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7561618Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7597379Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7839326Z Removing includeIf entries pointing to credentials config files
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7843513Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.7874025Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.8111269Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.8145017Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path /home/runner/work/_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.8173868Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.8204255Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.8233838Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.8260838Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.8262545Z ##[group]Fetching the repository
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:17.8266725Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +096a408c14e6437b46a442c5718f928d133351c8:refs/remotes/pull/13/merge
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0364966Z From https://github.com/relux-works/seallink-spec
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0366602Z  * [new ref]         096a408c14e6437b46a442c5718f928d133351c8 -> pull/13/merge
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0369005Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0369970Z ##[group]Determining the checkout info
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0371260Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0374770Z [command]/usr/bin/git sparse-checkout disable
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0442392Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0472148Z ##[group]Checking out the ref
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.0475021Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/13/merge
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3552647Z Note: switching to 'refs/remotes/pull/13/merge'.
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3553364Z 
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3553854Z You are in 'detached HEAD' state. You can look around, make experimental
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3554874Z changes and commit them, and you can discard any commits you make in this
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3555752Z state without impacting any branches by switching back to a branch.
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3556193Z 
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3556566Z If you want to create a new branch to retain commits you create, you may
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3557205Z do so (now or later) by using -c with the switch command. Example:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3557563Z 
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3557735Z   git switch -c <new-branch-name>
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3557985Z 
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3558162Z Or undo this operation with:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3558395Z 
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3558545Z   git switch -
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3558762Z 
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3559074Z Turn off this advice by setting config variable advice.detachedHead to false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3559542Z 
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3560022Z HEAD is now at 096a408 Merge bff37882bcfdc0c13a3f72920d9c4699480a575b into 5008b12cd9009ea95a45027e8b82189ac7322012
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3591087Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3638391Z [command]/usr/bin/git log -1 --format=%H
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3662723Z 096a408c14e6437b46a442c5718f928d133351c8
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3670459Z ##[group]Removing auth
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3671026Z Removing SSH command configuration
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3674326Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3701336Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3936847Z Removing HTTP extra header
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3939775Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.3968278Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4199459Z Removing includeIf entries pointing to credentials config files
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4203180Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4285490Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4286354Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4286981Z includeif.gitdir:/github/workspace/.git.path
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4287378Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4288610Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4289356Z /home/runner/work/_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4291249Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-147183db\-3703\-41c7\-9ec0\-5d9671fc70fe\.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4303664Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4325364Z /home/runner/work/_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4332037Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-147183db\-3703\-41c7\-9ec0\-5d9671fc70fe\.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4363461Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4384342Z /github/runner_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4394940Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-147183db\-3703\-41c7\-9ec0\-5d9671fc70fe\.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4426623Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4446988Z /github/runner_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4453286Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-147183db\-3703\-41c7\-9ec0\-5d9671fc70fe\.config
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4481539Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4707882Z Removing credentials config '/home/runner/work/_temp/git-credentials-147183db-3703-41c7-9ec0-5d9671fc70fe.config'
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4716722Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4941232Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4941602Z with:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4941784Z   python-version: 3.12
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4941984Z   check-latest: false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4944153Z   token: ***
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4944445Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4944764Z   update-environment: true
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4944982Z   allow-prereleases: false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4945177Z   freethreaded: false
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.4945364Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.5870282Z ##[group]Installed versions
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.5941874Z Successfully set up CPython (3.12.16)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.5942401Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6142319Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6143218Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6198154Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6198488Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6198835Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6199389Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6199887Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6200367Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6201008Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6201484Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:23.6201901Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9093941Z 
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9094595Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9094967Z [notice] To update, run: pip install --upgrade pip
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9615839Z ##[group]Run python3 -I tools/speclint.py --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ci-full.ndjson"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9616544Z ^[[36;1mpython3 -I tools/speclint.py --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ci-full.ndjson"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9617154Z ^[[36;1mpython3 -I tools/speclint.py --strict --require-jsonschema --vectors-only --emit-ndjson "${RUNNER_TEMP}/sl-ci-vo.ndjson"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9617833Z ^[[36;1mcmp -s "${RUNNER_TEMP}/sl-ci-full.ndjson" "${RUNNER_TEMP}/sl-ci-vo.ndjson"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9618171Z ^[[36;1msha256sum "${RUNNER_TEMP}/sl-ci-full.ndjson"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9618492Z ^[[36;1mrm -f "${RUNNER_TEMP}/sl-ci-full.ndjson" "${RUNNER_TEMP}/sl-ci-vo.ndjson"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9647991Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9648207Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9648435Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9648801Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9649144Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9649449Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9649746Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9650059Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:05:24.9650318Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:09:29.6626437Z seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:09:29.6627896Z seallink_verifier self_test PASS (32 Wave-2/4/6/7/8/D22/D23/D24/D25/D26 regression & 100% mutation-audit suites)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:09:29.6631867Z SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, 10/10 verifier mutations killed, 25737 Draft 2020-12 schema checks) | NDJSON: 4584 rows -> /home/runner/work/_temp/sl-ci-full.ndjson (sha256=78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:09:29.6633596Z PASS: 0 errors.
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5301910Z SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, verifier meta-mutations skipped (--vectors-only), 25737 Draft 2020-12 schema checks) | NDJSON: 4584 rows -> /home/runner/work/_temp/sl-ci-vo.ndjson (sha256=78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5303753Z PASS: 0 errors.
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5925478Z 78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194  /home/runner/work/_temp/sl-ci-full.ndjson
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5974632Z ##[group]Run H1=$(PYTHONHASHSEED=1 python3 -P -s -c 'print(hash("seallink-seed-probe"))')
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5975157Z ^[[36;1mH1=$(PYTHONHASHSEED=1 python3 -P -s -c 'print(hash("seallink-seed-probe"))')^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5975617Z ^[[36;1mH42=$(PYTHONHASHSEED=42 python3 -P -s -c 'print(hash("seallink-seed-probe"))')^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5975963Z ^[[36;1mif [[ "${H1}" == "${H42}" ]]; then^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5976274Z ^[[36;1m  echo "ERROR: PYTHONHASHSEED had no effect (H1=${H1} == H42=${H42})" >&2^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5976595Z ^[[36;1m  exit 1^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5976766Z ^[[36;1mfi^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5976998Z ^[[36;1mPYTHONHASHSEED=1 python3 -P -s tools/gen_vectors.py^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5977337Z ^[[36;1msha256sum vectors/*.json > "${RUNNER_TEMP}/sl-ci-seed1.sha"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5977630Z ^[[36;1mgit diff --exit-code -- vectors/^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5977911Z ^[[36;1mPYTHONHASHSEED=42 python3 -P -s tools/gen_vectors.py^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5978274Z ^[[36;1msha256sum vectors/*.json > "${RUNNER_TEMP}/sl-ci-seed42.sha"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5978648Z ^[[36;1mdiff -u "${RUNNER_TEMP}/sl-ci-seed1.sha" "${RUNNER_TEMP}/sl-ci-seed42.sha"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5978961Z ^[[36;1mgit diff --exit-code -- vectors/^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.5979254Z ^[[36;1mrm -f "${RUNNER_TEMP}/sl-ci-seed1.sha" "${RUNNER_TEMP}/sl-ci-seed42.sha"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6008405Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6008631Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6008861Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6009445Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6009785Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6010089Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6010387Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6010879Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:12:45.6011159Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5262552Z seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5263460Z Wrote vectors/wire-jcs-and-hashes.json (236892 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5263792Z Wrote vectors/ledger-scripts-and-opreturn.json (53951 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5264177Z Wrote vectors/constraints-and-schemas.json (147970 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5264499Z Wrote vectors/trace-01-mail-offline-revoke.json (72404 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5264850Z Wrote vectors/trace-02-guardian-succession-assent.json (336757 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5265229Z Wrote vectors/trace-03-delegation-pool-single-use.json (123779 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5265590Z Wrote vectors/trace-04-agent-guardian-intake.json (120638 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5265930Z Wrote vectors/refusal-coverage-matrix.json (3881825 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5266317Z Wrote vectors/security-conformance-01-wire-identity-origin.json (42478688 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5266760Z Wrote vectors/security-conformance-02-logs-contracts-spv.json (50498614 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:16:18.5267207Z Wrote vectors/security-conformance-03-grants-sessions-modules.json (41266251 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1544276Z seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1545620Z Wrote vectors/wire-jcs-and-hashes.json (236892 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1546102Z Wrote vectors/ledger-scripts-and-opreturn.json (53951 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1546570Z Wrote vectors/constraints-and-schemas.json (147970 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1547046Z Wrote vectors/trace-01-mail-offline-revoke.json (72404 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1548161Z Wrote vectors/trace-02-guardian-succession-assent.json (336757 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1548689Z Wrote vectors/trace-03-delegation-pool-single-use.json (123779 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1549275Z Wrote vectors/trace-04-agent-guardian-intake.json (120638 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1552875Z Wrote vectors/refusal-coverage-matrix.json (3881825 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1553463Z Wrote vectors/security-conformance-01-wire-identity-origin.json (42478688 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1554177Z Wrote vectors/security-conformance-02-logs-contracts-spv.json (50498614 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.1554890Z Wrote vectors/security-conformance-03-grants-sessions-modules.json (41266251 bytes)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8212341Z ##[group]Run python3 -I tools/nc_rpc_adapter.py
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8212657Z ^[[36;1mpython3 -I tools/nc_rpc_adapter.py^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8242408Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8242623Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8242853Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8243202Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8243575Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8243884Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8244191Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8244499Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:50.8244756Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4671502Z nc_rpc_adapter self_test PASS (D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + D21-FIX-08/13/27 + D22-FIX-03/06 + D23-FIX-02 + D25 + D26-W3)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4923097Z ##[group]Run python3 -I tools/verify_rc1_gate.py --self-test
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4923480Z ^[[36;1mpython3 -I tools/verify_rc1_gate.py --self-test^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4952807Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4953026Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4953270Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4953619Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4954133Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4954461Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4954766Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4955061Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:51.4955323Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3219692Z verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, 6/6 D27-FIX-01 speclint/replay/runtime controls, 41/11 pinned)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3458004Z ##[group]Run python3 -I conformance/traces-regtest/run_traces_regtest.py --self-check
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3458515Z ^[[36;1mpython3 -I conformance/traces-regtest/run_traces_regtest.py --self-check^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3488090Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3488300Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3488522Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3488871Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3489224Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3489534Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3489832Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3490127Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:53.3490387Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2649018Z run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2898698Z ##[group]Run (cd conformance/traces-regtest && sha256sum -c SHA256SUMS)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2899134Z ^[[36;1m(cd conformance/traces-regtest && sha256sum -c SHA256SUMS)^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2928359Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2928574Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2928806Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2929187Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2929520Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2929829Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2930129Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2930430Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.2930866Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3001292Z observed-traces.json: OK
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3001710Z trace-07-tier2-spv-fixture.json: OK
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3055579Z ##[group]Run python3 -I tools/build_bundle.py --version "${GITHUB_SHA::7}" --check
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3056272Z ^[[36;1mpython3 -I tools/build_bundle.py --version "${GITHUB_SHA::7}" --check^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3088567Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3088882Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3089217Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3089999Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3090531Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3091079Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3091405Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3091723Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:54.3091989Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.1919536Z OK: bundle determinism check passed (2 independent builds identical: 1845132 bytes, sha256=b63d538500ccd9e7cc1ca822ab426245d447fff8d8a9b9b25444d1d8f830f594)
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2030347Z ##[group]Run python3 -I tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out "${RUNNER_TEMP}/seallink-site-smoke"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2031742Z ^[[36;1mpython3 -I tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out "${RUNNER_TEMP}/seallink-site-smoke"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2032585Z ^[[36;1mif grep -qE '(^|[^0-9])0/90' "${RUNNER_TEMP}/seallink-site-smoke/index.html"; then^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2033218Z ^[[36;1m  echo "ERROR: broken 0/90 metric rendered in smoke site" >&2^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2033663Z ^[[36;1m  exit 1^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2033925Z ^[[36;1mfi^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2034234Z ^[[36;1mrm -rf "${RUNNER_TEMP}/seallink-site-smoke"^[[0m
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2074960Z shell: /usr/bin/bash -e {0}
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2075283Z env:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2075649Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2076175Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2076780Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2077272Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2077758Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2078242Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:19:57.2078664Z ##[endgroup]
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.5108946Z Built seallink.org static site (146 files, version=096a408, archived=0, header_rules=41, externalized_vectors=3, max_file=3,881,825 B [releases/096a408/vectors/refusal-coverage-matrix.json], bundle_sha256=b63d538500ccd9e7cc1ca822ab426245d447fff8d8a9b9b25444d1d8f830f594) -> /home/runner/work/_temp/seallink-site-smoke
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.5358948Z Post job cleanup.
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.6518296Z Post job cleanup.
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7271669Z [command]/usr/bin/git version
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7312904Z git version 2.56.1
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7345251Z Temporarily overriding HOME='/home/runner/work/_temp/b46f9986-46ea-4b29-aa0c-77d9a33a5cb3' before making global git config changes
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7346248Z Adding repository directory to the temporary git global config as a safe directory
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7348243Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7380555Z Removing SSH command configuration
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7386907Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7420388Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7691309Z Removing HTTP extra header
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7691974Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.7731419Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.8023852Z Removing includeIf entries pointing to credentials config files
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.8024718Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.8044338Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	UNKNOWN STEP	2026-12-11T06:20:00.8431560Z Cleaning up orphan processes

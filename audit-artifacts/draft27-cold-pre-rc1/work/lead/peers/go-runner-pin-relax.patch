@@ -1,0 +1,53 @@
+diff -ru '--exclude=.run.*' draft26-cleanroom-go/go-runner/cmd/seallink/main.go /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-go/go-runner/cmd/seallink/main.go
+--- draft26-cleanroom-go/go-runner/cmd/seallink/main.go	2026-12-10 18:45:27.000000000 +0000
++++ /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-go/go-runner/cmd/seallink/main.go	2026-12-11 16:39:01.847437378 +0000
+@@ -124,7 +124,7 @@
+ 	// This comparison is strictly downstream of the verifier and encoder.
+ 	// The target cannot determine any row, and a mismatch preserves the file.
+ 	if qualify && status < 2 {
+-		const requestedDigest = "08e200020a124785159dcaa67097f87996e13fef77a49c6dee07b3d6d013f1ab"
++		const requestedDigest = "78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194"
+ 		observed := fmt.Sprintf("%x", digest.Sum(nil))
+ 		fmt.Fprintf(os.Stderr, "canonical_ndjson_sha256=%s target_match=%t\n", observed, observed == requestedDigest)
+ 		if observed != requestedDigest {
+diff -ru '--exclude=.run.*' draft26-cleanroom-go/go-runner/internal/attestation/corpus.go /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-go/go-runner/internal/attestation/corpus.go
+--- draft26-cleanroom-go/go-runner/internal/attestation/corpus.go	2026-12-10 18:45:27.000000000 +0000
++++ /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-go/go-runner/internal/attestation/corpus.go	2026-12-11 16:48:25.311596176 +0000
+@@ -11,7 +11,7 @@
+ 	"strings"
+ )
+ 
+-const Tag = "v1.0.0-draft.26"
++const Tag = "v1.0.0-draft.27"
+ 
+ const normativePaths = `CONFORMANCE.md
+ OPEN-QUESTIONS.md
+diff -ru '--exclude=.run.*' draft26-cleanroom-go/go-runner/runner.go /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-go/go-runner/runner.go
+--- draft26-cleanroom-go/go-runner/runner.go	2026-12-10 18:45:27.000000000 +0000
++++ /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-go/go-runner/runner.go	2026-12-11 16:39:48.400345831 +0000
+@@ -204,12 +204,12 @@
+ // Separate completeness guard for the pinned artifacts: aborted traces or a
+ // silently shortened primitive section must not publish a partial transcript.
+ var pinnedRows = map[string]int{
+-	"constraints-and-schemas":                         131,
++	"constraints-and-schemas":                         133,
+ 	"ledger-scripts-and-opreturn":                     109,
+ 	"refusal-coverage-matrix":                         90,
+-	"security-conformance-01-wire-identity-origin":    1515,
+-	"security-conformance-02-logs-contracts-spv":      1423,
+-	"security-conformance-03-grants-sessions-modules": 1060,
++	"security-conformance-01-wire-identity-origin":    1516,
++	"security-conformance-02-logs-contracts-spv":      1425,
++	"security-conformance-03-grants-sessions-modules": 1067,
+ 	"trace-01-mail-offline-revoke":                    4,
+ 	"trace-02-guardian-succession-assent":             8,
+ 	"trace-03-delegation-pool-single-use":             9,
+@@ -246,7 +246,7 @@
+ 	if err = dec.Decode(new(any)); err != io.EOF {
+ 		return nil, "", errors.New("trailing data in fixture file")
+ 	}
+-	if Str(doc["suite"]) != suite || Str(doc["version"]) != "1.0.0-draft.26" {
++	if Str(doc["suite"]) != suite || Str(doc["version"]) != "1.0.0-draft.27" {
+ 		return nil, "", errors.New("suite name/version mismatch")
+ 	}
+ 	return doc, hex.EncodeToString(digest.Sum(nil)), nil

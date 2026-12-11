@@ -1,0 +1,7 @@
+diff --git a/vectors/security-conformance-03-grants-sessions-modules.json b/vectors/security-conformance-03-grants-sessions-modules.json
+index ade1c18..0d8142b 100644
+--- a/vectors/security-conformance-03-grants-sessions-modules.json
++++ b/vectors/security-conformance-03-grants-sessions-modules.json
+@@ -989 +989 @@
+-    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d26m-s7-zd-halt-refused-settlement-releases-starts-admit","inputs":{"actual_message_meta":{"folder":"Invoices"},"bundle":{"assent_anchors":{"client-1":{"txid":"bd4dc23d8a66518e973192582e06fe9a00e07346e3f38bfff5f278017ecc47de"},"worker-1":{"txid":"4460bcd3ebb282ad082470f2343b214db7289bc6d99425fccda3a0d6c86be627"}},"contract":{"clause_co
++    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d26m-s7-zd-halt-refused-settlement-releases-starts-admit","inputs":{"actual_message_meta":{"folder":"Invoices"},"bundle":{"assent_anchors":{"client-1":{"txid":"bd4dc23d8a66518e973192582e06fe9a00e07346e3f38bfff5f278017ecc47de"},"worker-1":{"txid":"4460bcd3ebb282ad082470f2343b214db7289bc6d99425fccda3a0d6c86be627"}},"contract":{"clause_co

@@ -1,0 +1,63 @@
+No BLOCKERs. I found 12 issues: 2 HIGH, 4 MEDIUM and 6 LOW. None changes a pinned row's verdict and none is a security-relevant false ADMIT. D2-01 is the exception on rows: two pinned rows exist there and follow one of two readings the text allows.
+
+All 22 PoCs reproduce at the tag: `run_all_d2_pocs.py` reports "22 PoCs, 0 unexpected". The 12 PoCs for findings print CONFIRMED and the 10 verified-clean PoCs print REFUTED. The D2 worktree is unmodified and `tools/mutation_audit.py` was not run. A hook refused `FINDINGS.md`, so the write-up is in `FINDINGS.txt` as the brief allowed.
+
+| ID | Sev | Title | PoC | RESULT |
+|---|---|---|---|---|
+| D2-01 | HIGH | SBUG-027 residual: a committed `uncertain` receipt has two possible replay answers | `poc_s6_sbug027_uncertain_settlement.py` | CONFIRMED |
+| D2-02 | HIGH | Gatekeeper stage order: PROFILE-artifact-v1:29 says "`check_continuity()` MUST run FIRST", but the reference validates the ticket and policy schema first | `poc_s6_fix08_gatekeeper_order.py` | CONFIRMED |
+| D2-03 | MEDIUM | SBUG-016: the aggregate `verify_contract_assents` order never places the per-assent `(network, genesis)` check | `poc_sbug016_aggregate_assent_chain_binding.py` | CONFIRMED |
+| D2-04 | MEDIUM | FORK-3, 7 of 11 SBUG-016 propagation classes, and the SBUG-034 cached-before-cutoff branch have no discriminating row | `poc_cov_fork3_sbug016_undiscriminated.py`, `poc_cov_sbug034_fix08_undiscriminated.py` | CONFIRMED |
+| D2-05 | MEDIUM | SBUG-030: SPEC-06:213 says "check continuity -> validate wire", but `FencedJournal.append` validates first | `poc_s6_sbug030_append_order.py` | CONFIRMED |
+| D2-06 | MEDIUM | SPEC-05:43/:46 half-specified anchors must refuse; the reference admits when `contract_anchor_txid` is given (predates draft.27) | `poc_spec05_43_half_anchor_with_0x07.py` | CONFIRMED |
+| D2-07 | LOW | RUNNERS.md:185 lists "layout & spend" before W/min_depth, unlike SPEC-05:184; it also omits the custody stage | `poc_log_sbug032.py` (+ `poc_log_sbug032_scans.py`) | CONFIRMED (scan REFUTED) |
+| D2-08 | LOW | "Exact TEA match" has 6 fields at SPEC-05:162 but 4 at SPEC-05:165 | `poc_log_sbug019_exactdef.py` | CONFIRMED |
+| D2-09 | LOW | ADR-026 Decision 5 still requires RFC 9162 inclusion for same-epoch items (S2:1404 admits without it) | `poc_log_sbug019_exactdef.py` | CONFIRMED |
+| D2-10 | LOW | RUNNERS.md:269 omits the runner's hidden two-replica takeover | `poc_s6_runners269_hidden_takeover.py` | CONFIRMED |
+| D2-11 | LOW | SPEC-06:185 says `close` may omit `quotas`; the schema requires it on every op | `poc_s6_sbug033_close_exemptions.py` | CONFIRMED |
+| D2-12 | LOW | SBUG-025 leftovers: RUNNERS.md:179 lacks the concrete-executor step; 3 vector notes are stale | `poc_s6_sbug025_editorial.py` | CONFIRMED |
+
+**Key evidence**
+- **D2-01:**
+  - After `commit_result(outcome="uncertain")`, the journal holds a settlement entry and the verified receipt bytes, but the reservation stays unsettled and the receipt is not cached.
+  - PROFILE-agent-v1:58 and PROFILE-mail-v1:70, plus the "terminal settlement" wording at SPEC-06:74/82/84/219(d) and CONFORMANCE.md:56, read literally: return the stored receipt.
+  - The pinned rows say otherwise: S3:267 (`d10-m4-…`) expects `UNCERTAIN`, and S3:556 (`d19-mc1-inv-uncertain-settlement-not-cached-…`) expects `INVOKE_REPLAY`.
+  - Those answers are derivable only from SPEC-06:75/:83 and the Step 5.6 ordering. Upgrade to BLOCKER if you apply SL-ARCH-010 strictly to the profile wording.
+- **D2-02:**
+  - Starting from S2:984 (dot-segment policy, pinned `WIRE_MEMBER`), I added a fenced journal: the text gives `JOURNAL_FENCED`, the reference `WIRE_MEMBER`.
+  - With `in_ibd` instead: the text gives `CHAIN_UNHEALTHY`, the reference `WIRE_MEMBER`.
+  - Controls show both checks are live. None of the 101 `artifact_ticket` rows combines the two faults.
+- **D2-03:**
+  - From S2:21 with fresh keys, I re-signed one assent with a foreign `network`/`genesis`. The reference returns `CHAIN_MISMATCH` in both the aggregate and the standalone runner.
+  - The text allows three answers: no check (step 1 is outside "steps 2–7" and SPEC-01 §7 has no chain step, so ADMIT), `CONTRACT_ASSENT_INVALID`, or `CHAIN_MISMATCH`.
+- **D2-04:** each mutant below implements the rejected reading and was first shown to flip a constructed input.
+  - FORK-3 cutoff at tip: 0 of 28 revocable-object rows detect it. No row anywhere has a revocable object with a `0x0b` break.
+  - Aggregate collapsing guardian/origin/journal/issuer codes: 0 of 898 contract/assent rows detect it.
+  - Cutoff applied before the cached receipt: 0 of 9 rows detect it.
+  - A FIDO2 `device_proof` mutant was not live, so I make no claim for it.
+- **D2-05:** from S3:161 (fenced replica) with an invalid body, the reference returns `WIRE_INTEGER`, `WIRE_MEMBER` or `CHAIN_FRAME_INVALID` where the text gives `JOURNAL_FENCED`. Only the direct-append runner reaches this, with zero writes either way.
+- **D2-06:** with a confirmed `0x01` assent anchor added, `contract_anchor_txid` plus only `anchor_height` (or only `anchor_time`) is admitted by the reference; the text says `CHAIN_FRAME_INVALID`.
+
+**Grading.**
+- HIGH is used for D2-01 (rows depend on the ambiguity) and D2-02 (an explicit MUST-FIRST broken on a line draft.27 rewrote).
+- D2-03, D2-05 and D2-06 are also reference-versus-text divergences on reachable input. I graded them MEDIUM for limited impact. Read strictly, the rubric's "reference contradicts text on reachable input" would make them HIGH.
+
+**Verified clean:**
+- **SBUG-016 standalone order and propagation tuple:** the order matches the code step for step, and the code propagates exactly the 11 classes the text lists.
+- **D27-FORK-3 / SBUG-017:** text equals reference on 10 revocable-cutoff probes (credential and notary act, live break and durable closure).
+- **SBUG-018, 019, 020, 022, 023:** each closes as described. SBUG-020's lineage superset is outcome-equivalent.
+- **SBUG-032:** the pre-auth/post-auth closure split matches the reference.
+- **SBUG-025:** executor check order and buffering match.
+- **SBUG-030:** the crash-restart completion rule matches.
+- **SBUG-033 / SBUG-034:** both orders match the text.
+- **SPEC-06:203:** no remaining claim of whole-batch atomicity in SPEC-02/03/04/06/07, ADR-030/031 or CONFORMANCE.
+- **RUNNERS.md:182:** FIDO2 `expected_policy` with `device_proof` refuses `DEVICE_UNAUTHORIZED`.
+- **PROFILE-artifact-v1:29 refusal code:** `WIRE_MEMBER` holds.
+- **Not examined in depth:** SBUG-021, which is outside these three fixes.
+
+Files are in `/home/agent/seallink-spec-d27-cold-ced2a8/audit-artifacts/draft27-cold-pre-rc1/work/D-prose-forks/D2/`:
+- `FINDINGS.txt`
+- `run_all_d2_pocs.py`
+- `d2lib.py`
+- the 22 `poc_*.py` scripts
+- `FINDINGS-logs.part.txt` and `FINDINGS-spec06.part.txt`, longer write-ups whose IDs are mapped to D2-xx at the end of `FINDINGS.txt`

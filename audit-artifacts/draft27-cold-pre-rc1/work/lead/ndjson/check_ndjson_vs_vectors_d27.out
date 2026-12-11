@@ -1,0 +1,18 @@
+{
+ "rows": 4584,
+ "problems": {
+  "suite_order_ok": 1
+ },
+ "ok_false_rows": 0,
+ "contradictory_ok_true_runner_rows": [],
+ "n_contradictory": 0,
+ "verdict_hist": {
+  "REFUSE": 3244,
+  "PASS": 177,
+  "FAIL": 15,
+  "ADMIT_WARD": 96,
+  "ADMIT_AUTONOMOUS": 162,
+  "ADMIT": 888,
+  "UNCERTAIN": 2
+ }
+}

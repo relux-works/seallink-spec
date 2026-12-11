@@ -1,0 +1,1 @@
+production	branch_policy,required_reviewers	{"custom_branch_policies":true,"protected_branches":false}

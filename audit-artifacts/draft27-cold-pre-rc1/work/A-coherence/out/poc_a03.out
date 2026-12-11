@@ -1,0 +1,10 @@
+S3:959 d26m-s7-mig-hint-bad-wit-refuse pinned=('REFUSE', 'SERVICE_MIGRATION_INVALID') allow_malformed_chain=None
+  note: D26-FORK-8(3): Predecessor seal spend hint lacking witness-W MUST refuse SERVICE_MIGRATION_INVALID.
+  seal output dcb40c4a:0 -> spent_by_txid=None absent_from_utxo=None
+  materialized spender 7744ae28 confirmed_height=749995 inputs(prev,vout,#witness)=[('dcb40c4a', 0, 0)]
+  hint: {'dcb40c4a5196b892663432b21e5f98c28ad4f6743f591e4d3112ba5e5153c1ba:0': '7744ae28323bce319e81a795bf29c85b7e1a6854b79c755d8e92aac31f4a8710'}
+  pinned run:                         ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  + spent_by_txid=7744ae28 (back-link): ('ADMIT', None)
+  + absent_from_utxo=true:            ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  literal SPEC-07:40 (no W on hinted spend), pinned fixture: ('ADMIT', None)
+RESULT: CONFIRMED

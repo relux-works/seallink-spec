@@ -1,0 +1,55 @@
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/validators.py", line 463, in _validate_reference
+    resolved = self._resolver.lookup(ref)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/referencing/_core.py", line 674, in lookup
+    raise exceptions.Unresolvable(ref=ref) from None
+referencing.exceptions.Unresolvable: https://seallink.org/releases/v1.0.0-rc1/schemas/common.schema.json#/$defs/Hex64
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/run/wt-fesc/../trusted-fesc/tools/speclint.py", line 3437, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/run/wt-fesc/../trusted-fesc/tools/speclint.py", line 3050, in main
+    js_ok, schema_checks = verify_jsonschema(
+                           ^^^^^^^^^^^^^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/run/wt-fesc/../trusted-fesc/tools/speclint.py", line 1487, in verify_jsonschema
+    errs_ncv = list(val_ncv.iter_errors(neg_cv["object"]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/validators.py", line 384, in iter_errors
+    for error in errors:
+                 ^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/_keywords.py", line 275, in ref
+    yield from validator._validate_reference(ref=ref, instance=instance)
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/validators.py", line 432, in descend
+    for error in errors:
+                 ^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/_keywords.py", line 296, in properties
+    yield from validator.descend(
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/validators.py", line 432, in descend
+    for error in errors:
+                 ^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/_keywords.py", line 296, in properties
+    yield from validator.descend(
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/validators.py", line 432, in descend
+    for error in errors:
+                 ^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/_keywords.py", line 275, in ref
+    yield from validator._validate_reference(ref=ref, instance=instance)
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/validators.py", line 432, in descend
+    for error in errors:
+                 ^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/_keywords.py", line 296, in properties
+    yield from validator.descend(
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/validators.py", line 432, in descend
+    for error in errors:
+                 ^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/_keywords.py", line 275, in ref
+    yield from validator._validate_reference(ref=ref, instance=instance)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/lib/python3.12/site-packages/jsonschema/validators.py", line 465, in _validate_reference
+    raise exceptions._WrappedReferencingError(err) from err
+jsonschema.exceptions._WrappedReferencingError: Unresolvable: https://seallink.org/releases/v1.0.0-rc1/schemas/common.schema.json#/$defs/Hex64
+rc=1 secs=72

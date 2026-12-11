@@ -1,0 +1,4075 @@
+{
+ "files": [
+  "schemas/card.schema.json",
+  "schemas/common.schema.json",
+  "schemas/contract.schema.json",
+  "schemas/credential.schema.json",
+  "schemas/grant.schema.json",
+  "schemas/guardian.schema.json",
+  "schemas/invocation.schema.json",
+  "schemas/log.schema.json",
+  "schemas/manifest.schema.json",
+  "schemas/name-value.schema.json",
+  "schemas/origin.schema.json",
+  "schemas/profile-agent.schema.json",
+  "schemas/profile-artifact.schema.json",
+  "schemas/profile-mail.schema.json",
+  "schemas/runner-contract.schema.json",
+  "conformance/schemas/chainview.schema.json",
+  "conformance/schemas/independent-verification.schema.json"
+ ],
+ "metaschema_failures": {},
+ "object_nodes": {
+  "OPEN": 273,
+  "closed": 448,
+  "typed-map": 96
+ },
+ "open_object_nodes": [
+  {
+   "file": "schemas/common.schema.json",
+   "node": "{\"type\": \"object\", \"description\": \"Reusable canonical single-key algorithm/pubkey/rp_id mixin: omits 'alg' for bip340 (single encoding), or specifies explicit alg in {'p256','ed25519','ssh-ed25519','f",
+   "ptr": "/$defs/DeviceKeyCore"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "node": "{\"type\": \"object\", \"description\": \"Canonical single-key specification for AuthEntry, Grant.recipient(mode='key'), and RecipientRule(mode='exact_key'): omits 'alg' for bip340; forbids 'presence' on non",
+   "ptr": "/$defs/DeviceKeySpec"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "node": "{\"type\": \"object\", \"description\": \"Canonical single-key specification for DeviceEntry (sets.devices): requires presence in {'none','declared'} for non-FIDO2 algorithms, and requires rp_id + presence i",
+   "ptr": "/$defs/DeviceEntryKeySpec"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "node": "{\"type\": \"object\", \"required\": [\"policy\"], \"properties\": {\"policy\": {\"type\": \"object\", \"required\": [\"alg\"], \"properties\": {\"alg\": {\"enum\": [\"fido2-es256\", \"fido2-eddsa\"]}}}}}",
+   "ptr": "/$defs/DeviceSignatureSet/allOf/0/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "node": "{\"type\": \"object\", \"required\": [\"alg\"], \"properties\": {\"alg\": {\"enum\": [\"fido2-es256\", \"fido2-eddsa\"]}}}",
+   "ptr": "/$defs/DeviceSignatureSet/allOf/0/if/properties/policy"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "node": "{\"type\": \"object\", \"required\": [\"threshold\"], \"properties\": {\"threshold\": {\"type\": \"object\", \"required\": [\"alg\"], \"properties\": {\"alg\": {\"enum\": [\"fido2-es256\", \"fido2-eddsa\"]}}}}}",
+   "ptr": "/$defs/GrantPayload/properties/recipient/oneOf/2/allOf/0/if"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "node": "{\"type\": \"object\", \"required\": [\"alg\"], \"properties\": {\"alg\": {\"enum\": [\"fido2-es256\", \"fido2-eddsa\"]}}}",
+   "ptr": "/$defs/GrantPayload/properties/recipient/oneOf/2/allOf/0/if/properties/threshold"
+  },
+  {
+   "file": "schemas/guardian.schema.json",
+   "node": "{\"type\": \"object\", \"required\": [\"kind\", \"template\"], \"properties\": {\"kind\": {\"const\": \"branch\"}, \"template\": {\"const\": \"either_of_2\"}}}",
+   "ptr": "/$defs/GuardianRecord/properties/payload/oneOf/0/properties/active_policy/if"
+  },
+  {
+   "file": "schemas/guardian.schema.json",
+   "node": "{\"type\": \"object\", \"properties\": {\"a\": {\"$ref\": \"common.schema.json#/$defs/CompressedPubkey66\"}}}",
+   "ptr": "/$defs/GuardianRecord/properties/payload/oneOf/0/properties/active_policy/then/properties/keys"
+  },
+  {
+   "file": "schemas/guardian.schema.json",
+   "node": "{\"type\": \"object\", \"required\": [\"kind\", \"template\"], \"properties\": {\"kind\": {\"const\": \"branch\"}, \"template\": {\"const\": \"either_of_2\"}}}",
+   "ptr": "/$defs/GuardianRecord/properties/payload/oneOf/1/properties/active_policy/if"
+  },
+  {
+   "file": "schemas/guardian.schema.json",
+   "node": "{\"type\": \"object\", \"properties\": {\"a\": {\"$ref\": \"common.schema.json#/$defs/CompressedPubkey66\"}}}",
+   "ptr": "/$defs/GuardianRecord/properties/payload/oneOf/1/properties/active_policy/then/properties/keys"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "node": "{\"type\": \"object\", \"maxProperties\": 64, \"description\": \"Closed per-action arguments object validated against registry/actions.json args_schema (e.g. profile-mail.schema.json, profile-agent.schema.json",
+   "ptr": "/$defs/Invocation/properties/payload/properties/arguments"
+  },
+  {
+   "file": "schemas/name-value.schema.json",
+   "node": "{\"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"$id\": \"https://seallink.org/releases/v1.0.0-draft.27/schemas/name-value.schema.json\", \"title\": \"SealLink v1.0 Ledger Name Value (520-Byte B",
+   "ptr": ""
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/origin"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/OriginBundle/properties/name_binding"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/guardian_records/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/guardian_assents/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/roster_records/oneOf/0/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/recovery_bindings/oneOf/0/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/voluntary_rebind_bindings/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/capacity_record"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/end_record"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/card/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/OriginBundle/properties/initial_guardian_disclosures"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/grants/oneOf/0/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/grants/oneOf/1"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/contract_assents/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/framework_contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/framework_assents/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/framework_disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/manifests/oneOf/0/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/recipient_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/recipient_auth_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/member_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/member_proofs"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/notary_act/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/assent_anchors"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/Bundle/properties/framework_assent_anchors"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPolicy/properties/trusted_peer_keys"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/batch_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/manifests/oneOf/0/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/contract_assents/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/framework_contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/framework_assents/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/framework_disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/approval_command"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/route_hops/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/owner_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/assent_anchors"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/FederationPeerCtx/properties/framework_assent_anchors"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SiblingRowStep/properties/invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SiblingRowStep/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/RestartStep/properties/invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/RestartStep/properties/receipt_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/RestartStep/properties/actual_quota_usage"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/RestartStep/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/arguments/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/contract_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/framework_contract_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/framework_disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/grant_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/notary_act"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/notary_log_ctx"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/parent_grant_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SessionLifecycleStep/properties/session_open"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/arguments"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/auth_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/challenge"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/command"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/credential"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/dest_accept_stmt"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/expected_owner_policy"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/export_bundle"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/grant"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/grant_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/head_inclusion_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/holder_assent"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/migration"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/owner_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/paired_statement"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/paired_statement_device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/policy/anyOf/1"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/predecessor_chain/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/prev_checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/reorg_prev_checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/reorg_prev_checkpoints_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/session_open"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/statement"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/subject"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MultiStepJournalStep/properties/upgrade"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/JournalCasFenceReplicaOp/properties/append_body"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/ExtraCommitSpec/properties/receipt_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/ExtraCommitSpec/properties/actual_quota_usage"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/properties/inputs"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/0/then/properties/inputs/properties/policy"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/0/then/properties/inputs/properties/provisional_revocations/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/0/then/properties/inputs/properties/ticket"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/1/then/properties/inputs/properties/assent"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/1/then/properties/inputs/properties/contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/2/then/properties/inputs/properties/auth_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/2/then/properties/inputs/properties/challenge"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/2/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/arguments/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/contract_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/grant_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/notary_act"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/notary_log_ctx"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/parent_grant_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/framework_disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/3/then/properties/inputs/properties/framework_contract_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/4/then/properties/inputs/properties/credential"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/4/then/properties/inputs/properties/withdrawal_doc"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/5/then/properties/inputs/properties/grant"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/5/then/properties/inputs/properties/manifests"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/6/then/properties/inputs/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/6/then/properties/inputs/properties/invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/6/then/properties/inputs/properties/actual_quota_usage"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/7/then/properties/inputs/properties/checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/7/then/properties/inputs/properties/genesis_seal"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/7/then/properties/inputs/properties/prev_checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/7/then/properties/inputs/properties/predecessor_chain/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/7/then/properties/inputs/properties/predecessor_terminal_checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/8/then/properties/inputs/properties/export_bundle"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/8/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/8/then/properties/inputs/properties/migration"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/MatrixCase/allOf/8/then/properties/inputs/properties/dest_accept_stmt"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/8/then/properties/inputs/properties/holder_assent"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/9/then/properties/inputs/properties/notary_act"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/9/then/properties/inputs/properties/withdrawal_doc"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/9/then/properties/inputs/properties/contract_obj"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/9/then/properties/inputs/properties/expected_child_binding"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/12/then/properties/inputs/properties/paired_statement"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/12/then/properties/inputs/properties/command"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/12/then/properties/inputs/properties/device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/12/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/12/then/properties/inputs/properties/owner_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/MatrixCase/allOf/12/then/properties/inputs/properties/paired_statement_device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/properties/inputs"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/0/then/properties/inputs/properties/policy"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/0/then/properties/inputs/properties/provisional_revocations/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/0/then/properties/inputs/properties/ticket"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/1/then/properties/inputs/properties/assent"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/1/then/properties/inputs/properties/assent_batch_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/1/then/properties/inputs/properties/contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/2/then/properties/inputs/properties/auth_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/2/then/properties/inputs/properties/challenge"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/2/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/3/then/properties/inputs/properties/auth_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/3/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/3/then/properties/inputs/properties/upgrade"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/arguments/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/contract_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/framework_contract_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/grant_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/notary_act"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/notary_log_ctx"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/parent_grant_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/4/then/properties/inputs/properties/framework_disclosed_clauses"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/5/then/properties/inputs/properties/cert_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/5/then/properties/inputs/properties/device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/5/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/5/then/properties/inputs/properties/owner_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/5/then/properties/inputs/properties/statement"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/7/then/properties/inputs/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/7/then/properties/inputs/properties/actual_quota_usage"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/7/then/properties/inputs/properties/admit_replay_after_p2"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/7/then/properties/inputs/properties/invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/7/then/properties/inputs/properties/post_restart_new_invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/7/then/properties/inputs/properties/receipt_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/7/then/properties/inputs/properties/second_receipt_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/9/then/properties/inputs/properties/assent_anchors"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/9/then/properties/inputs/properties/assents/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/9/then/properties/inputs/properties/contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/9/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/10/then/properties/inputs/properties/credential"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/10/then/properties/inputs/properties/withdrawal_doc"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/11/then/properties/inputs/properties/grant"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/11/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/12/then/properties/inputs/properties/old_credential"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/12/then/properties/inputs/properties/post_expiry_credential"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/14/then/properties/inputs/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/14/then/properties/inputs/properties/actual_quota_usage"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/14/then/properties/inputs/properties/invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/15/then/properties/inputs/properties/envelope"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/15/then/properties/inputs/properties/issuer_pin/anyOf/2"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/16/then/properties/inputs/properties/append_body"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/17/then/properties/inputs/properties/body"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/18/then/properties/inputs/properties/checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/18/then/properties/inputs/properties/genesis_seal"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/18/then/properties/inputs/properties/predecessor_chain/items/anyOf/1"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/18/then/properties/inputs/properties/predecessor_terminal_checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/18/then/properties/inputs/properties/prev_checkpoint"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/18/then/properties/inputs/properties/reorg_prev_checkpoint/anyOf/1"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/18/then/properties/inputs/properties/reorg_prev_checkpoints_proof/anyOf/1"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/19/then/properties/inputs/properties/fraud"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/19/then/properties/inputs/properties/post_fraud_policy"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/19/then/properties/inputs/properties/post_fraud_release"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/19/then/properties/inputs/properties/post_fraud_ticket"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/20/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/20/then/properties/inputs/properties/member_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/20/then/properties/inputs/properties/operator_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"null\"]}",
+   "ptr": "/$defs/SecurityCase/allOf/21/then/properties/inputs/properties/dest_accept_stmt"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/21/then/properties/inputs/properties/export_bundle"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/21/then/properties/inputs/properties/holder_assent"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/21/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/21/then/properties/inputs/properties/migration"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/23/then/properties/inputs/properties/expected_owner_policy"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/23/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/23/then/properties/inputs/properties/presented_role_policy"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/24/then/properties/inputs/properties/contract_obj"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/24/then/properties/inputs/properties/expected_child_binding"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/24/then/properties/inputs/properties/notary"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/24/then/properties/inputs/properties/withdrawal_doc"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/27/then/properties/inputs/properties/command"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/27/then/properties/inputs/properties/device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/27/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/27/then/properties/inputs/properties/owner_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/27/then/properties/inputs/properties/paired_statement"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/27/then/properties/inputs/properties/paired_statement_device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": [\"object\", \"array\"]}",
+   "ptr": "/$defs/SecurityCase/allOf/28/then/properties/inputs/properties/object"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/29/then/properties/inputs/properties/release"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/30/then/properties/inputs/properties/entries/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/30/then/properties/inputs/properties/receipt_store"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/32/then/properties/inputs/properties/seal"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/33/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/34/then/properties/inputs/properties/entry_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/34/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/34/then/properties/inputs/properties/owner_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/36/then/properties/inputs/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/36/then/properties/inputs/properties/foreign_invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/36/then/properties/inputs/properties/good_invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/37/then/properties/inputs/properties/seal"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/38/then/properties/inputs/properties/device_proof"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/38/then/properties/inputs/properties/expected_policy"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/38/then/properties/inputs/properties/manifests/additionalProperties/oneOf/0"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/38/then/properties/inputs/properties/owner_manifest"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/38/then/properties/inputs/properties/statement"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/39/then/properties/inputs/properties/contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/39/then/properties/inputs/properties/manifests/additionalProperties"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/39/then/properties/inputs/properties/termination"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/40/then/properties/inputs/properties/expect_slnk_frames/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/40/then/properties/inputs/properties/expected_owner_policy"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/40/then/properties/inputs/properties/page"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/40/then/properties/inputs/properties/trusted_checkpoint/anyOf/1"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/41/then/properties/inputs/properties/actual_message_meta"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/41/then/properties/inputs/properties/actual_quota_usage"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/41/then/properties/inputs/properties/invocation"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/41/then/properties/inputs/properties/receipt_env"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/42/then/properties/inputs/properties/contract"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/42/then/properties/inputs/properties/manifests/additionalProperties"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/42/then/properties/inputs/properties/prev_verdict"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/SecurityCase/allOf/42/then/properties/inputs/properties/verdict"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/ActionProfileOverride/properties/args_schema/oneOf/1"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "node": "{\"type\": \"object\"}",
+   "ptr": "/$defs/ActionProfileOverride/properties/result_schema/oneOf/1"
+  }
+ ],
+ "open_property_fragments": [
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/0/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/1/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/1/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/2/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/2/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/3/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/3/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/4/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceKeyCore/allOf/4/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceKeySpec/allOf/1/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceEntryKeySpec/allOf/1/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceEntryKeySpec/allOf/1/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceEntryKeySpec/allOf/1/else"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/0/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/1/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/1/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/2/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/2/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/3/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/3/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/4/if"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceThresholdPolicy/allOf/4/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceSignatureSet/allOf/0/then"
+  },
+  {
+   "file": "schemas/common.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceSignatureSet/allOf/0/else"
+  },
+  {
+   "file": "schemas/contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/AssentPayload/allOf/0/if"
+  },
+  {
+   "file": "schemas/contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Assent/oneOf/1/properties/payload/allOf/1"
+  },
+  {
+   "file": "schemas/contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Verdict/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Verdict/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Credential/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Credential/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Credential/properties/payload/allOf/2/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/CredentialBreak/allOf/0/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/2/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/3/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/3/then"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/3/then/properties/details"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/4/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/4/then"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/4/then/properties/details"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/5/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/5/then"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/5/then/properties/details"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/6/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/6/then"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/6/then/properties/details"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/7/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/7/then"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/7/then/properties/details"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/8/if"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/8/then"
+  },
+  {
+   "file": "schemas/credential.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotaryAct/properties/payload/allOf/8/then/properties/details"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/properties/groups/items/properties/template/allOf/0/if"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/properties/groups/items/properties/template/allOf/1/if"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/properties/groups/items/allOf/0/if"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/properties/groups/items/allOf/0/if/properties/template"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/properties/groups/items/allOf/0/then"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/properties/groups/items/allOf/1/if"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/properties/groups/items/allOf/1/if/properties/template"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/properties/groups/items/allOf/1/then"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/if"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/if/properties/groups/contains"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/properties/delegate/if/properties/groups/contains/properties/template"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/2/then"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/2/then/properties/revocation"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/2/then/properties/revocation/properties/seal"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/3/if"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/3/if/properties/revocation"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/4/then"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/4/then/properties/revocation/not"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/5/then"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GrantPayload/allOf/5/then/properties/revocation/not"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/oneOf/0/properties/payload/allOf/2/then"
+  },
+  {
+   "file": "schemas/grant.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/oneOf/1/properties/payload/allOf/3"
+  },
+  {
+   "file": "schemas/guardian.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/GuardianRecord/properties/payload/oneOf/0/properties/active_policy/then"
+  },
+  {
+   "file": "schemas/guardian.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/GuardianRecord/properties/payload/oneOf/1/properties/active_policy/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Receipt/properties/payload/properties/settlements/items/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Receipt/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Receipt/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Receipt/properties/payload/allOf/2/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/Receipt/properties/payload/allOf/2/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/Receipt/properties/payload/allOf/2/then/properties/settlements/items"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SessionOpen/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SessionOpen/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/0/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/1/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/2/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/2/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/3/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/3/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/4/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/AuthChallenge/properties/payload/allOf/4/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/0/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/1/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/2/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/2/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/3/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/3/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/4/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/AuthUpgrade/properties/payload/allOf/4/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalReservationLine/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalSettlementLine/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntry/oneOf/2/properties/body/allOf/0/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/JournalEntry/oneOf/2/properties/body/allOf/0/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/JournalEntry/oneOf/2/properties/body/allOf/0/then/properties/settlements/items"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntry/oneOf/5/properties/body/allOf/0/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntry/oneOf/5/properties/body/allOf/1/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntry/oneOf/10/properties/body/allOf/0/if"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntry/oneOf/10/properties/body/allOf/0/then"
+  },
+  {
+   "file": "schemas/invocation.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntry/oneOf/10/properties/body/allOf/1/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SmtProof/allOf/0/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/ReleaseRecord/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogCheckpoint/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogCheckpoint/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogRevocation/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogRevocation/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogRevocation/properties/payload/allOf/1/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogRevocation/properties/payload/allOf/2/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogRevocation/properties/payload/allOf/2/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogRevocation/properties/payload/allOf/3/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogRevocation/properties/payload/allOf/3/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogReinstatement/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogReinstatement/properties/payload/allOf/0/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogReinstatement/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogReinstatement/properties/payload/allOf/1/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogReinstatement/properties/payload/allOf/2/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogReinstatement/properties/payload/allOf/2/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/TrustedEpochAnchor/allOf/0/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/TrustedEpochAnchor/allOf/1/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TrustedEpochAnchor/allOf/1/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/0/allOf/0/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/0/allOf/0/if/properties/smt_proof"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/0/allOf/1/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/0/allOf/1/if/properties/smt_proof"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "anyOf",
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/0/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/0/then/properties/smt_proof_b"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/0/then/properties/cp_b"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/0/then/properties/cp_b/properties/payload"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/1/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/1/if/properties/smt_proof_b"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/2/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/2/if/properties/smt_proof_b"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/3/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/3/if/properties/smt_proof_a"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/4/if"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/4/if/properties/smt_proof_a"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "anyOf",
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/4/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/1/allOf/4/then/properties/smt_proof_b"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/2/allOf/0/then"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/2/allOf/0/then/properties/cp_next"
+  },
+  {
+   "file": "schemas/log.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/LogFraudProof/oneOf/2/allOf/0/then/properties/cp_next/properties/payload"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/DeviceEntry/allOf/1/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/DeviceEntry/allOf/1/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/IdentityLinkSubject/allOf/0/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/0/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/0/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/1/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/1/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/2/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/2/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/3/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/3/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/4/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/4/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/5/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/5/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/6/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/6/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/7/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/7/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/8/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/8/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/9/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/9/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/10/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/10/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/11/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/11/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/12/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/12/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/13/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/13/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/14/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/14/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/15/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/15/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/16/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/TransportBindingSubject/allOf/16/then"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Statement/oneOf/0/properties/payload/oneOf/3/allOf/0/if"
+  },
+  {
+   "file": "schemas/manifest.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Statement/oneOf/0/properties/payload/oneOf/3/allOf/0/if/properties/subject"
+  },
+  {
+   "file": "schemas/origin.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/properties/payload/allOf/0/if"
+  },
+  {
+   "file": "schemas/origin.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/properties/payload/allOf/1/if"
+  },
+  {
+   "file": "schemas/origin.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/properties/payload/allOf/1/then"
+  },
+  {
+   "file": "schemas/origin.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/properties/payload/allOf/2/if"
+  },
+  {
+   "file": "schemas/origin.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/properties/payload/allOf/2/then"
+  },
+  {
+   "file": "schemas/origin.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/properties/payload/allOf/3/then"
+  },
+  {
+   "file": "schemas/origin.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/properties/payload/allOf/4/then"
+  },
+  {
+   "file": "schemas/origin.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/properties/payload/allOf/4/then/properties/name_recovery"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NameHistoryCursor/then"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Tier2NameHistoryPage/allOf/0/if"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Tier2NameHistoryPage/allOf/1/if"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Tier2NameHistoryPage/allOf/2/if"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "not",
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Tier2NameHistoryPage/allOf/3/if"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "not",
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/Tier2NameHistoryPage/allOf/4/if"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/NotarizationTicketEntry/allOf/0/then"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotarizationTicketEntry/allOf/0/then/properties/notary_act"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/NotarizationTicketEntry/allOf/0/then/properties/notary_act/properties/payload"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/ArtifactTicket/allOf/0/if"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/ArtifactTicket/allOf/1/then"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/ArtifactTicket/allOf/1/then/properties/release"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/ArtifactTicket/allOf/1/then/properties/release/properties/payload"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GatekeeperPolicy/allOf/0/if"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/GatekeeperPolicy/allOf/1/if/not"
+  },
+  {
+   "file": "schemas/profile-artifact.schema.json",
+   "keys": [
+    "not",
+    "properties"
+   ],
+   "ptr": "/$defs/GatekeeperPolicy/allOf/1/then"
+  },
+  {
+   "file": "schemas/profile-mail.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MailListArgs/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/0/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/0/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/1/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/1/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/2/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/2/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/3/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/3/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/4/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/4/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/5/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/5/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/6/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/6/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/7/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/7/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/8/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/8/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/9/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/9/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/10/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/10/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/11/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/11/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/12/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/12/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/13/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/13/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/14/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/MatrixCase/allOf/14/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/0/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/0/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/1/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/1/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/2/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/2/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/3/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/3/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/4/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/4/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/5/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/5/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/6/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/6/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/7/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/7/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/8/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/8/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/9/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/9/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/10/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/10/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/11/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/11/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/12/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/12/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/13/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/13/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/14/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/14/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/15/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/15/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/16/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/16/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/16/then/properties/inputs/anyOf/1"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/17/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/17/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/18/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/18/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/19/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/19/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/20/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/20/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/21/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/21/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/22/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/22/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/23/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/23/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/24/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/24/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/25/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/25/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/26/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/26/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/27/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/27/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/28/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/28/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/29/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/29/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/30/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/30/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/31/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/31/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/32/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/32/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/33/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/33/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/34/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/34/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/35/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/35/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/36/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/36/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/37/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/37/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/38/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/38/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/39/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/39/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/40/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/40/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/41/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/41/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/42/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/SecurityCase/allOf/42/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/CanonicalNdjsonRow/allOf/0/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/CanonicalNdjsonRow/allOf/0/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/CanonicalNdjsonRow/allOf/0/else"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/CanonicalNdjsonRow/allOf/1/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/CanonicalNdjsonRow/allOf/1/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/CanonicalNdjsonRow/allOf/1/else"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/CanonicalNdjsonRow/allOf/2/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/CanonicalNdjsonRow/allOf/2/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntryShorthand/oneOf/2/properties/body/allOf/0/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/JournalEntryShorthand/oneOf/2/properties/body/allOf/0/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties"
+   ],
+   "ptr": "/$defs/JournalEntryShorthand/oneOf/2/properties/body/allOf/0/then/properties/settlements/items"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntryShorthand/oneOf/5/properties/body/allOf/0/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntryShorthand/oneOf/5/properties/body/allOf/1/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntryShorthand/oneOf/10/properties/body/allOf/0/if"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntryShorthand/oneOf/10/properties/body/allOf/0/then"
+  },
+  {
+   "file": "schemas/runner-contract.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/JournalEntryShorthand/oneOf/10/properties/body/allOf/1/if"
+  },
+  {
+   "file": "conformance/schemas/chainview.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/ChainViewOutput/not"
+  },
+  {
+   "file": "conformance/schemas/chainview.schema.json",
+   "keys": [
+    "properties",
+    "required"
+   ],
+   "ptr": "/$defs/ChainViewTx/not"
+  }
+ ],
+ "ref_failures": [],
+ "ref_total": 2114
+}

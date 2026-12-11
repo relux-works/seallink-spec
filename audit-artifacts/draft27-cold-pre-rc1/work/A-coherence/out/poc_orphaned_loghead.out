@@ -1,0 +1,54 @@
+row        expected                           pinned-run                         coherent-head-run                                reorg-intent  id
+S2:129    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                False        d11-0x14-checkpoint-journal-head-rollback-refuse
+           edits: ["lh->(749990, '543a756c') (checkpoint tx active confirmation)"]
+S2:231    ('ADMIT', None)                    ('ADMIT', None)                    ('ADMIT', None)                                  False        d12-b1-multisig-different-subset-same-payload-not-equivocation-admit
+           edits: ["lh->(749990, '543a756c') (checkpoint tx active confirmation)"]
+S2:266    ('REFUSE', 'LOG_COMPROMISED')      ('REFUSE', 'LOG_COMPROMISED')      ('REFUSE', 'LOG_COMPROMISED')                    False        d12-mut-cp-handover-persisted-pred-compromised
+           edits: ["lh->(749998, 'c6c05fde') (checkpoint tx active confirmation)"]
+S2:267    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                False        d12-mut-cp-terminal-journal-advance-refuse
+           edits: ["lh->(749998, 'c6c05fde') (checkpoint tx active confirmation)"]
+S2:268    ('REFUSE', 'LOG_COMPROMISED')      ('REFUSE', 'LOG_COMPROMISED')      ('REFUSE', 'LOG_COMPROMISED')                    False        d12-mut-cp-terminal-journal-same-seq-equivocation
+           edits: ["lh->(749998, 'c6c05fde') (checkpoint tx active confirmation)"]
+S2:312    ('ADMIT', None)                    ('ADMIT', None)                    ('ADMIT', None)                                  True         d13-h7b-log-head-reorg-same-payload-new-txid-updates-head
+           edits: ['blocks[543a756c]=749990 added (height not materialized)']
+S2:395    ('ADMIT', None)                    ('ADMIT', None)                    ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d16-h02-honest-rbf-same-checkpoint-state-id-admit
+           edits: ['blocks[543a756c]=749990 added (height not materialized)']
+S2:471    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d17-mut-log-reorg-missing-prev-refuse
+           edits: ['lh.block_hash->543a756c (active block at h=749990)']
+S2:472    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d17-mut-log-reorg-bad-wire-prev-refuse
+           edits: ['lh.block_hash->543a756c (active block at h=749990)']
+S2:473    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d17-mut-log-reorg-wrong-seq-prev-refuse
+           edits: ['lh.block_hash->543a756c (active block at h=749990)']
+S2:474    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d17-mut-log-reorg-unverified-prev-refuse
+           edits: ['lh.block_hash->543a756c (active block at h=749990)']
+S2:475    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d17-mut-log-reorg-bad-proof-refuse
+           edits: ['lh.block_hash->543a756c (active block at h=749990)']
+S2:476    ('REFUSE', 'LOG_COMPROMISED')      ('REFUSE', 'LOG_COMPROMISED')      ('REFUSE', 'EXPECTED_CLOSURE_NOT_WRITTEN')       True         d17-mut-log-reorg-equivocation-log-compromised-refuse
+           edits: ['lh.block_hash->543a756c (active block at h=749990)']
+S2:477    ('ADMIT', None)                    ('ADMIT', None)                    ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d17-mut-log-reorg-same-state-id-admit
+           edits: ['lh.block_hash->543a756c (active block at h=749990)']
+S2:542    ('ADMIT', None)                    ('ADMIT', None)                    ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d19-fix02-honest-same-seq-rbf-preserves-peaks-admit
+           edits: ['blocks[fecff1b0]=749994 added (height not materialized)']
+S2:632    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                False        d19-mc5-sri-wrong-role-isolated-refuse
+           edits: ["lh->(749200, '6f810cad') (checkpoint tx active confirmation)", "lh->(749990, '543a756c') (checkpoint tx active confirmation)"]
+S2:648    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d19-mc5-utxo-exhead-alt-txid-refuse
+           edits: ['blocks[13357874]=749200 added (height not materialized)']
+S2:703    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                False        d19-mc5-lti-nonhead-wrong-lid-refuse
+           edits: ["lh->(749200, 'b40deefa') (checkpoint tx active confirmation)"]
+S2:771    ('REFUSE', 'LOG_COMPROMISED')      ('REFUSE', 'LOG_COMPROMISED')      ('REFUSE', 'LOG_COMPROMISED')                    True         d20-fix10-reorg-seq-plus-1-cumulative-count-mismatch-refuse
+           edits: ["lh->(749200, 'febc53f2') (checkpoint tx active confirmation)"]
+S2:788    ('ADMIT', None)                    ('ADMIT', None)                    ('ADMIT', None)                                  True         d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit
+           edits: ["lh->(749990, '543a756c') (checkpoint tx active confirmation)"]
+S2:809    ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')                True         d21-fix28-log-reorg-jump-missing-consistency-refuse
+           edits: ["lh->(749990, '543a756c') (checkpoint tx active confirmation)"]
+S2:985    ('ADMIT', None)                    ('ADMIT', None)                    ('ADMIT', None)                                  True         d24-fix11-m13-reorg-prev-checkpoint-admit
+           edits: ["lh->(749910, '85a5592c') (checkpoint tx active confirmation)"]
+S2:1177   ('REFUSE', 'CHAIN_FRAME_INVALID')  ('REFUSE', 'CHAIN_FRAME_INVALID')  ('ADMIT', None)                                  True         d26-fix07-orphaned-pred-warm-handover-refuse
+           edits: ["lh->(749930, 'eb8d8979') (checkpoint tx active confirmation)"]
+S3:737    ('ADMIT', None)                    ('ADMIT', None)                    ('ADMIT', None)                                  True         d22-fix19-reorg-prev-diff-seq-nonclosing-refuse
+           edits: ["lh->(749910, '68e9c00d') (checkpoint tx active confirmation)"]
+S3:1027   ('ADMIT', None)                    ('ADMIT', None)                    ('ADMIT', None)                                  False        d26m-s12e-vout1-spent-eq-exhead-seq-refuse
+           edits: ["lh->(749990, '543a756c') (checkpoint tx active confirmation)"]
+
+rows with orphaned cached heads: 25; verdict changes when head made coherent: 0 without reorg/orphan/RBF intent in id/note
+RESULT: REFUTED

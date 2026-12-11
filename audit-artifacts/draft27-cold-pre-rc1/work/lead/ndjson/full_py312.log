@@ -1,0 +1,5 @@
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+seallink_verifier self_test PASS (32 Wave-2/4/6/7/8/D22/D23/D24/D25/D26 regression & 100% mutation-audit suites)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, 10/10 verifier mutations killed, 25737 Draft 2020-12 schema checks) | NDJSON: 4584 rows -> /home/agent/seallink-spec-d27-cold-ced2a8-env/out/full_py312.ndjson (sha256=78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194)
+PASS: 0 errors.
+exit=0 secs=151

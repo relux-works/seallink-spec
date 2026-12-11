@@ -1,0 +1,6 @@
+S2:648 d19-mc5-utxo-exhead-alt-txid-refuse pinned=('REFUSE', 'CHAIN_FRAME_INVALID')
+  note: C5 SL-CONT-012: Non-orphaned ex_head blocks advancing along a different same-seq txid (rem == max_seq, tid != checkpoint_txid).
+  cached head (749200,13357874) in blocks: False
+  pinned:   result=('REFUSE', 'CHAIN_FRAME_INVALID') walk-calls-with-ex_head=0/1
+  coherent: result=('REFUSE', 'CHAIN_FRAME_INVALID') walk-calls-with-ex_head=1/1
+RESULT: CONFIRMED

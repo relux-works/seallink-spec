@@ -1,0 +1,7 @@
+diff --git a/vectors/security-conformance-03-grants-sessions-modules.json b/vectors/security-conformance-03-grants-sessions-modules.json
+index ade1c18..18cf8ae 100644
+--- a/vectors/security-conformance-03-grants-sessions-modules.json
++++ b/vectors/security-conformance-03-grants-sessions-modules.json
+@@ -57 +57 @@
+-    {"expected_refusal":"SESSION_INVALID","expected_verdict":"REFUSE","id":"branch-bearer-session-grant-closed","inputs":{"action":"mail/read","actual_message_meta":{"folder":"Invoices"},"arguments":{"folder":"Invoices","message_id":"m1"},"chain":{"best_header_height":750010,"blocks":{"0745d621ac4d281fb55f50f7f57e12d24ca01efe897dc0bcf087fbad348132e7":749981,"41cdb04e485c17d19dff0a19a01fc0b5f88c63
++    {"expected_refusal":"SESSION_INVALID","expected_verdict":"REFUSE","id":"branch-bearer-session-grant-closed","inputs":{"action":"mail/read","actual_message_meta":{"folder":"Invoices"},"arguments":{"folder":"Invoices","message_id":"m1"},"chain":{"best_header_height":750010,"blocks":{"0745d621ac4d281fb55f50f7f57e12d24ca01efe897dc0bcf087fbad348132e7":749981,"41cdb04e485c17d19dff0a19a01fc0b5f88c63

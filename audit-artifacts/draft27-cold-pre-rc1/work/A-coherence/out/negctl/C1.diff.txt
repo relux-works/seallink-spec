@@ -1,0 +1,7 @@
+diff --git a/vectors/security-conformance-03-grants-sessions-modules.json b/vectors/security-conformance-03-grants-sessions-modules.json
+index ade1c18..5951eba 100644
+--- a/vectors/security-conformance-03-grants-sessions-modules.json
++++ b/vectors/security-conformance-03-grants-sessions-modules.json
+@@ -1042 +1042 @@
+-    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d26m-s12f-grant-eref-missing-provof-no-poison","inputs":{"journal":{"journal_id":"615e2abd30fbd9be69233382f59c06e6281bbf9ba3f9d4eb30587feeacb6decf"},"steps":[{"actual_message_meta":{"folder":"Invoices"},"bundle":{"grants":[{"payload":{"capabilities":[{"action":"mail/read","target":"mailbox:id/alice:work","where":{"folder":{"in":["Invoi
++    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d26m-s12f-grant-eref-missing-provof-no-poison","inputs":{"journal":{"journal_id":"615e2abd30fbd9be69233382f59c06e6281bbf9ba3f9d4eb30587feeacb6decf"},"steps":[{"actual_message_meta":{"folder":"Invoices"},"bundle":{"grants":[{"payload":{"capabilities":[{"action":"mail/read","target":"mailbox:id/alice:work","where":{"folder":{"in":["Invoi

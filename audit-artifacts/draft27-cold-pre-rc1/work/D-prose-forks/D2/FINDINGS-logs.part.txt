@@ -1,0 +1,72 @@
+D2 sub-slice (fork): SPEC-05 §6 transparency-log items of D27-FIX-06/08
+Target: v1.0.0-draft.27 (bff37882bcfdc0c13a3f72920d9c4699480a575b), worktree /home/agent/seallink-spec-d27-cold-ced2a8-d2
+Run any PoC: /home/agent/seallink-spec-d27-cold-ced2a8-env/v312/bin/python -I <poc>.py   (from this directory)
+
+SUMMARY
+| ID   | Sev | Title | PoC | RESULT |
+| L-01 | LOW | RUNNERS.md:185 (SBUG-032 rewrite) puts prev_log_outpoint "spend" before Witness W / min_depth, contradicting SPEC-05:184 and the reference; it also omits the post-spine custody-chain override stage | poc_log_sbug032.py (+ reachability: poc_log_sbug032_scans.py) | CONFIRMED (scans: REFUTED = no pinned row affected) |
+| L-02 | LOW | Two different "exact TEA match" definitions: SPEC-05:162 (SBUG-019, 6 fields incl. checkpoint_state_id) vs SPEC-05:165 step 3 (head path, 4 listed fields + txid stop) | poc_log_sbug019_exactdef.py | CONFIRMED |
+| L-03 | LOW | ADR-026 Decision 5 still says same-epoch items "MUST use RFC 9162 inclusion"; SBUG-019 text + pinned ADMIT row use direct state-id equality with no checkpoints_proof | poc_log_sbug019_exactdef.py | CONFIRMED |
+No BLOCKER/HIGH/MEDIUM in this sub-slice. All three are refusal-code-only or definitional drift. No pinned row is affected (scans below).
+
+------------------------------------------------------------------------------------------------
+L-01 (LOW) RUNNERS.md:185 stage order vs SPEC-05:184 (SBUG-032)
+Anchors:
+  - vectors/RUNNERS.md:185 (D27-FIX-08 / SBUG-032): "... -> `0x14` active-chain tx layout & spend (`CRED_ANCHOR_MISSING` on missing `block_hash`), Witness Profile `W` (`CHAIN_TX_CONSTRUCTION`), `min_depth` (`CHAIN_DEPTH_INSUFFICIENT`) -> issuer `link.<role>` ..."
+    (draft.26 had "0x14 active-chain tx -> W -> min_depth"; "& spend" is new in draft.27.)
+  - spec/SPEC-05-contracts-and-credentials.md:184: check layout at vout 0 (CRED_ANCHOR_MISSING / CHAIN_FRAME_INVALID), "THEN Witness Profile W ... (CHAIN_TX_CONSTRUCTION) BEFORE min_depth (CHAIN_DEPTH_INSUFFICIENT) and BEFORE prev_log_outpoint spend (CHAIN_FRAME_INVALID)".
+  - Reference: tools/seallink_verifier.py _verify_0x14_tx_layout_and_spend (~L11830-11880): decode/layout -> W -> depth -> spend. Also used by verify_log_fraud _auth_cp.
+Evidence (PoC, pinned row + one altered input: cp_tx.inputs[0].prev_vout moved off prev_log_outpoint):
+  (a) S2 d19-mc5-lay-cp-bad-witness-refuse + non-spend: reference CHAIN_TX_CONSTRUCTION; SPEC-05:184 -> CHAIN_TX_CONSTRUCTION; RUNNERS.md:185 literal -> CHAIN_FRAME_INVALID.
+  (b) S2 d11-mut-cp-depth-insufficient + non-spend: reference CHAIN_DEPTH_INSUFFICIENT; SPEC-05:184 same; RUNNERS.md:185 literal -> CHAIN_FRAME_INVALID.
+  Isolation: the non-spend alteration alone on a depth-OK copy refuses CHAIN_FRAME_INVALID (condition is live).
+  (c) control for the documented pre-auth/post-auth split: forged checkpoint signature on a 0x0b(log_seal)-frozen log (S2 d19-dec1d-0x0b-log-seal-post-hc-refuse-closed + journal) -> WIRE_SIGNATURE with zero closures, as RUNNERS/SPEC/code all prescribe (clean).
+  (d) supplementary: with require_custody_chain=false, a log with log_root_height < h_seg <= h_cp (S2 d26-fix05-pre-hseg-log-explicit-optout-refuse) plus an applicable unbounded durable log_seal closure: the reference returns NAME_WRITER_UNVERIFIED (post-spine `_has_custody_break_after` override, ~L13686) before the freeze (CRED_ISSUER_CLOSED). RUNNERS.md:185 lists no post-spine custody stage; SPEC-05:128 (6b) and :170 require the check but give no order relative to the freeze.
+  Pinned-row scans (poc_log_sbug032_scans.py -> RESULT: REFUTED, i.e. no row affected): 0/305 log_checkpoint rows have both a spend fault and a W or depth fault. Neutralising the custody override across the 9 log-family NAME_WRITER_UNVERIFIED rows exposes no hidden freeze; the two rows that depend on it then ADMIT.
+Severity rationale: only the refusal code changes, never the verdict. No pinned row reaches it. RUNNERS.md:174 says the owning SPEC sections are authoritative over this table, so a careful implementer settles (a)/(b) in favour of SPEC-05:184. The fix that was meant to document an "exact" order introduced the drift.
+Minimal fix: in RUNNERS.md:185 write "-> `0x14` OP_RETURN layout (`CRED_ANCHOR_MISSING` / `CHAIN_FRAME_INVALID`) -> Witness Profile `W` (`CHAIN_TX_CONSTRUCTION`) -> `min_depth` (`CHAIN_DEPTH_INSUFFICIENT`) -> `prev_log_outpoint` spend (`CHAIN_FRAME_INVALID`) ->". Insert "-> post-spine custody-chain override (`log_root_height < h_seg <= h_cp`, `NAME_*`)" between "UTXO spine induction & log_root_height cross-check" and the post-auth freeze. Mirror that position in SPEC-05:170.
+
+------------------------------------------------------------------------------------------------
+L-02 (LOW) Two definitions of an "exact" TrustedEpochAnchor match (SBUG-019 cross-check)
+Anchors:
+  - SPEC-05:162 branch (i) (D27-FIX-06 / SBUG-019): "exact 6-field TrustedEpochAnchor identity (cp_txid, checkpoint_state_id, denials_root, checkpoints_root, seq, terminal) ... any non-exact cp_item at seq == anchor.seq MUST refuse CHAIN_FRAME_INVALID" (historical items).
+  - SPEC-05:165 step 3 (head/direct path): "Stopping at anchor.checkpoint_txid ... On exact anchor match require p.seq == anchor.seq, p.terminal == anchor.terminal, p.checkpoints_root == anchor.checkpoints_root, and p.denials_root == anchor.denials_root, and reject any non-exact head/direct checkpoint on anchor.log_id with p.seq <= anchor.seq (CHAIN_FRAME_INVALID)". checkpoint_state_id is not listed.
+  - Reference: one predicate `is_exact_epoch_anchor` (~L13563-13580) with all 6 fields, used on both paths.
+Evidence: cold head at the exact TEA txid (pinned S2 d25m-j-lc-exhead1-tea2-at-seq2-superfluous-inc12-admit minus journal/hip -> ADMIT control), with ONLY TEA.checkpoint_state_id made inconsistent. All fields listed in SPEC-05:165 still match, so that text gives ADMIT. The 6-field identity gives CHAIN_FRAME_INVALID. The reference returns CHAIN_FRAME_INVALID. The same holds warm (prev_head seq 1) and on pinned S2 d26m-s4-cp-cold-exhead-exact-tea-admit.
+Severity rationale: the verdict flips (ADMIT vs REFUSE), but only for a TEA that contradicts itself (its checkpoint_state_id does not match the checkpoint committed at its own checkpoint_txid). The TEA is verifier-local trusted policy and the admitted checkpoint is authentic, so there is no security impact. No pinned row reaches it.
+Minimal fix: in SPEC-05:165 replace "On exact anchor match require ..." with "On an exact anchor match (the 6-field TEA identity of §6 item 1, cp_txid/checkpoint_state_id/denials_root/checkpoints_root/seq/terminal) ...". Also add to step 1 that checkpoint_state_id is not cross-checked until encounter.
+
+------------------------------------------------------------------------------------------------
+L-03 (LOW, editorial) ADR-026 Decision 5 not reconciled with SBUG-019
+Anchors: decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:35: "while same-epoch items (`cp.log_id == TEA.log_id`) MUST use RFC 9162 inclusion + `TEA.checkpoints_root` consistency". Compare SPEC-05:162 (i): "in BOTH cases, if cp_item.seq == anchor_target_cp.seq ... verify exact checkpoint_state_id equality directly (without requiring checkpoints_proof)".
+Evidence: pinned S2 d26m-s12f-lt-term-tea-epoch-cp-admit is a same-epoch item (item == terminal TEA, head on the successor epoch). Its log_ctx has no checkpoints_proof, and both pinned and reference verdicts are ADMIT. Under the ADR line it would have to refuse. The ADR is non-normative (SL-ARCH-010), so the row is still derivable from the 41-file corpus, but the brief requires ADR Decision lines not to contradict the spec.
+Minimal fix: ADR-026:35 -> "same-epoch items authenticate by the exact 6-field TEA identity at cp.seq == TEA.seq, by direct state-id equality when cp.seq == anchor_target_cp.seq, else by RFC 9162 checkpoints_proof into anchor_target_cp.checkpoints_root (with head-vs-TEA consistency)".
+
+------------------------------------------------------------------------------------------------
+VERIFIED CLEAN
+
+SBUG-018 (`:mrh=` closure seed key) -- CLEAN. PoC poc_log_sbug018.py -> RESULT: REFUTED.
+  Anchors: RUNNERS.md:102 (§2.2), SPEC-05:117 item (a) and :118, schemas/invocation.schema.json ClosureSubject(log_seal).min_log_root_height (JournalSeed.closures map keys are schema-unconstrained).
+  Reference: _closure_subject_key (L585-602) yields "log_seal:<cause>:<name>:<txid>:<vout>:<log_id|*>[:mrh=<int>]". FencedJournal.from_dict indexes both the given key and the derived key. _log_seal_freeze_for_issuer scans all closures semantically (L11812-11833), so key spelling never changes a verdict.
+  Evidence: an independent RUNNERS-grammar implementation matches the reference key on both seeded log_seal closures in the 3 shards (S2 d23-fix07b-durable-log-seal-min-root-height-{below-admit,exact-refuse}). The live closure written for a post-break 0x0b(log_seal) (S2 d23-fix07b-post-theft-...-exact-hseg-root-freezes-refuse + journal) carries min_log_root_height=h_seg and the ":mrh=749200" key. A broad (no mrh) and a narrow (mrh) closure coexist as 2 keys with per-key min(cutoff) tightening (3 writes; the looser re-write is a no-op), as item (a) and SPEC-06 §6 require.
+
+SBUG-019 (cp_item.seq == anchor.seq exact identity) -- CLEAN apart from cross-text drift L-02/L-03. PoC poc_log_sbug019.py -> RESULT: REFUTED.
+  Reference: `_verify_log_tracked_item_impl` passes TEA plus `_max_cp_height = h_TEA` for same-epoch items with seq <= anchor.seq. verify_log_checkpoint `is_exact_epoch_anchor` uses the 6 fields and skips the spine walk. A non-exact cp at seq == anchor.seq under `_allow_historical_below_head` -> CHAIN_FRAME_INVALID. anchor_target_cp selection plus the equality/inclusion split are at ~L15869-15918.
+  Evidence (5 variants): exact item ADMIT; missing or invalid checkpoints_proof -> CHAIN_FRAME_INVALID; same-state/different-txid item -> CHAIN_FRAME_INVALID; terminal-predecessor anchor with direct equality and no proof -> ADMIT. Item-context code is proof_err = CHAIN_FRAME_INVALID (TICKET_PROOF_INVALID in tickets), consistent with SPEC-05:162 and :202.
+
+SBUG-020 (pre-TEA 0x0b(log_seal) over the item's ancestor lineage prefix + TEA step-1 invariants) -- CLEAN. PoC poc_log_sbug020.py -> RESULT: REFUTED.
+  The reference's item-level freeze check runs over the head lineage set (valid_lids passed as _verified_ancestor_lids), a superset of the prefix. This cannot change any outcome: the head check runs first over the full lineage, and h_item <= pred_terminal_height <= h_TEA <= h_head is enforced (_max_cp_height) before the item freeze. So any closure or break the superset applies at h_item also freezes the head (same CRED_ISSUER_CLOSED). Both use anchor.log_root_height (head_log_root_h).
+  Evidence: base S2 d26m-s9-pretea-b1-2hop-valid-admit (item L0, TEA L2 [pred L1, ancestors L0,L1], head L2). Freeze scoped to L2 or L1 at h_item -> CRED_ISSUER_CLOSED; scoped to L0 with h_item < cutoff <= h_head -> CRED_ISSUER_CLOSED; cutoff > h_head -> ADMIT. TEA step-1 (SPEC-05:163) checks each give CHAIN_FRAME_INVALID: missing ancestor_log_ids, reversed endpoints, list containing TEA.log_id, duplicate entry. _validate_trusted_epoch_anchor (L11567-11711) implements every listed invariant.
+
+SBUG-022 (sp_cands precedence) -- CLEAN. PoC poc_log_sbug022.py -> RESULT: REFUTED.
+  Reference L14044-14086: the TEA enters sp_cands only if anchor_matches_this_log, TEA is non-terminal and p.seq > TEA.seq. prev_head enters whenever present. The base is the max seq. Empty sp_cands -> CHAIN_FRAME_INVALID.
+  Evidence: pinned S2 d25m-j-lc-exhead1-tea2-at-seq2-superfluous-inc12-admit (the exact example in the text) -> ADMIT; cold control without proof -> ADMIT; cold with a superfluous hip -> CHAIN_FRAME_INVALID (empty sp_cands); hip aimed at the TEA leaf -> CHAIN_FRAME_INVALID. RFC 9162 m==0 / PositiveUint53 handling agrees with SPEC-05:202.
+
+SBUG-023 (Mode 3 branch on smt_proof_b.state first) -- CLEAN. PoC poc_log_sbug023.py -> RESULT: REFUTED.
+  The schema (log.schema.json LogFraudProof oneOf[1] allOf[1]/[2]) forbids rec_b/rec_b_raw_hex/rec_b_inclusion when the state is "absent" and requires rec_b|raw when it is "included", giving WIRE_MEMBER at Step 8 as SPEC-05:220/224 prescribe. The reference's included-slot branch (L15060-15106) tests spb.state=="absent" before any rec_b use, and runs the unchanged-leaf guard before (3b)-(3d) and before rec_b_inclusion evaluation. A malformed raw preimage cannot equal content_addr(rec_a), so the guard order is unaffected. The schema-off fallback (absent+rec_b -> CHAIN_FRAME_INVALID) is reachable only with enforce_schemas=False, which is non-conformant (SPEC-01 §7 Step 8 is mandatory).
+  Evidence: S2 d11-fraud-mode3a-...-admit -> ADMIT. Adding rec_b == rec_a gives WIRE_MEMBER; adding only a schema-valid rec_b_inclusion gives WIRE_MEMBER. The same inclusion on the included-state row gives CHAIN_FRAME_INVALID, which proves it is schema-legal. S2 d12-b8-unchanged-... with journal -> CHAIN_FRAME_INVALID with zero closures and zero writes.
+
+SBUG-032 pre-auth vs post-auth closure split -- CLEAN; only the 0x14 tx sub-stage order and the custody-stage omission drift (L-01).
+  The reference's order (L13316-14260) matches RUNNERS.md:185 for: wire -> net/genesis -> seq cap -> observation -> journal + read-only LOG_COMPROMISED -> TEA validation + read-only closures behind anchor -> 0x14 tx -> issuer (ignore_role_break) -> batch_count/root -> ex_head role/issuer -> predecessor walk + log_id + lineage -> spine + lrh -> post-auth freeze (persist) + TEA-continuation LOG_COMPROMISED -> ex_head equivocation/catch-up/superfluous proofs -> prev_cp_env -> is_head/heartbeat -> persist. Closures are written only after the header signature is authenticated (control (c)).
+
+SBUG-021 (SPEC-05:205): not examined in depth; no contradiction encountered.

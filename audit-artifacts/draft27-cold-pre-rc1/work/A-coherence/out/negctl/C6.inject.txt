@@ -1,0 +1,1 @@
+APPLIED C6: S2:1229 d26m-s4-pretea-journal-1hop-h-eq-tea-admit :: journal.initial_entries[0](log-head).body.confirmed_height 749905 -> 749904

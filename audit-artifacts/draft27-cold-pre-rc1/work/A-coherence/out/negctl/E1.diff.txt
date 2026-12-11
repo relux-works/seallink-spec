@@ -1,0 +1,7 @@
+diff --git a/vectors/security-conformance-01-wire-identity-origin.json b/vectors/security-conformance-01-wire-identity-origin.json
+index e142726..53972ad 100644
+--- a/vectors/security-conformance-01-wire-identity-origin.json
++++ b/vectors/security-conformance-01-wire-identity-origin.json
+@@ -809 +809 @@
+-    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d19-mc2-su-multi-input-same-vout-admit","inputs":{"chain":{"best_header_height":750010,"blocks":{"1d0cd8848a7d08be162ae7ba21d171a38358b77d5c1f582b5be1fadbcd58773b":749995,"399dcfc4d48b0c0688c6194a540c3616b124f14c1426da26f63136154fa7e565":749990,"67f072de560c5c3d879ba24862c16a2f59d34e50220ff5f6452a1dc6f41c3003":750002,"df864a6ed06435bd1
++    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d19-mc2-su-multi-input-same-vout-admit","inputs":{"chain":{"best_header_height":750010,"blocks":{"1d0cd8848a7d08be162ae7ba21d171a38358b77d5c1f582b5be1fadbcd58773b":749995,"399dcfc4d48b0c0688c6194a540c3616b124f14c1426da26f63136154fa7e565":749990,"67f072de560c5c3d879ba24862c16a2f59d34e50220ff5f6452a1dc6f41c3003":750002,"df864a6ed06435bd1

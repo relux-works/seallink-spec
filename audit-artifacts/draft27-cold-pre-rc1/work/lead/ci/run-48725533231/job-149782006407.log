@@ -1,0 +1,215 @@
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	﻿2026-12-11T06:05:17.1093652Z Current runner version: '2.338.2'
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1119699Z ##[group]Runner Image Provisioner
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1120644Z Hosted Compute Agent
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1121258Z Version: 20261111.635
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1121879Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1122674Z Build Date: 2026-11-11T01:49:01Z
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1123395Z Worker ID: {e68f4eb7-a37e-4126-811c-2988823630cd}
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1124176Z Region: eastus
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1125325Z Cloud: Azure
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1125982Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1127543Z ##[group]Operating System
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1128193Z Ubuntu
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1128846Z 26.04.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1129363Z LTS
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1129863Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1130527Z ##[group]Runner Image
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1131159Z Image: ubuntu-26.04
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1131835Z Version: 20261129.15.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1133054Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1134650Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1136038Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1137201Z ##[group]GITHUB_TOKEN Permissions
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1139204Z Contents: read
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1139837Z Metadata: read
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1140389Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1142645Z Secret source: Actions
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1143604Z Cache mode: write
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1144322Z Prepare workflow directory
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1488122Z Prepare all required actions
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.1558179Z Getting action download info
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.4144766Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.5102475Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.6958789Z Complete job name: Mutation Audit (ref / wrong-code)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7849116Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7850561Z with:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7851055Z   persist-credentials: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7851628Z   repository: relux-works/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7855736Z   token: ***
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7856202Z   ssh-strict: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7856659Z   ssh-user: git
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7857096Z   clean: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7857559Z   sparse-checkout-cone-mode: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7858096Z   fetch-depth: 1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7858548Z   fetch-tags: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7859010Z   show-progress: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7859465Z   lfs: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7859886Z   submodules: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7860344Z   set-safe-directory: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7860856Z   allow-unsafe-pr-checkout: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:17.7861693Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0883748Z Syncing repository: relux-works/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0887468Z ##[group]Getting Git version info
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0889288Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0890727Z [command]/usr/bin/git version
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0891403Z git version 2.56.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0893265Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0899674Z Temporarily overriding HOME='/home/runner/work/_temp/e3a9db7f-b7f4-488f-ade8-05d05a3cd467' before making global git config changes
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0901787Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0903147Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0979086Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0982707Z ##[group]Determining repository object format
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0984903Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0986684Z ##[group]Initializing the repository
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.0992100Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1144899Z hint: Using 'master' as the name for the initial branch. This default branch name
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1147515Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1149520Z hint: to use in all of your new repositories, which will suppress this warning,
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1151139Z hint: call:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1152109Z hint:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1153317Z hint: 	git config --global init.defaultBranch <name>
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1154631Z hint:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1156221Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1158296Z hint: 'development'. The just-created branch can be renamed via this command:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1159939Z hint:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1160881Z hint: 	git branch -m <name>
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1161960Z hint:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1163347Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1181336Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1207961Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1294184Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1296548Z ##[group]Disabling automatic garbage collection
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1298066Z [command]/usr/bin/git config --local gc.auto 0
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1347927Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1350233Z ##[group]Setting up auth
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1351899Z Removing SSH command configuration
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1353866Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.1429805Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2045748Z Removing HTTP extra header
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2048915Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2117856Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2404224Z Removing includeIf entries pointing to credentials config files
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2411190Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2445489Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2726585Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2768556Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path /home/runner/work/_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2801379Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2839317Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2875734Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2908718Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2909643Z ##[group]Fetching the repository
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:18.2916112Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +096a408c14e6437b46a442c5718f928d133351c8:refs/remotes/pull/13/merge
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0694061Z From https://github.com/relux-works/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0696412Z  * [new ref]         096a408c14e6437b46a442c5718f928d133351c8 -> pull/13/merge
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0700998Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0702560Z ##[group]Determining the checkout info
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0704582Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0706037Z [command]/usr/bin/git sparse-checkout disable
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0766832Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0799604Z ##[group]Checking out the ref
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.0803719Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/13/merge
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4449685Z Note: switching to 'refs/remotes/pull/13/merge'.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4450335Z 
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4450787Z You are in 'detached HEAD' state. You can look around, make experimental
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4451819Z changes and commit them, and you can discard any commits you make in this
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4452969Z state without impacting any branches by switching back to a branch.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4453557Z 
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4454005Z If you want to create a new branch to retain commits you create, you may
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4455208Z do so (now or later) by using -c with the switch command. Example:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4455809Z 
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4456066Z   git switch -c <new-branch-name>
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4456448Z 
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4456693Z Or undo this operation with:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4457052Z 
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4457252Z   git switch -
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4457587Z 
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4458134Z Turn off this advice by setting config variable advice.detachedHead to false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4458833Z 
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4459535Z HEAD is now at 096a408 Merge bff37882bcfdc0c13a3f72920d9c4699480a575b into 5008b12cd9009ea95a45027e8b82189ac7322012
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4519821Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4579316Z [command]/usr/bin/git log -1 --format=%H
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4608533Z 096a408c14e6437b46a442c5718f928d133351c8
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4617685Z ##[group]Removing auth
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4617997Z Removing SSH command configuration
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4621535Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4653871Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4933724Z Removing HTTP extra header
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4938586Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.4972237Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5243536Z Removing includeIf entries pointing to credentials config files
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5247444Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5273587Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5274512Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5275268Z includeif.gitdir:/github/workspace/.git.path
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5275771Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5283438Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5306304Z /home/runner/work/_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5317447Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-2a2d54b5\-8269\-4440\-b188\-685a8849646f\.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5358030Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5383037Z /home/runner/work/_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5392441Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-2a2d54b5\-8269\-4440\-b188\-685a8849646f\.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5428090Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5452252Z /github/runner_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5460067Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-2a2d54b5\-8269\-4440\-b188\-685a8849646f\.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5502526Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5529688Z /github/runner_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5539227Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-2a2d54b5\-8269\-4440\-b188\-685a8849646f\.config
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5575352Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5845837Z Removing credentials config '/home/runner/work/_temp/git-credentials-2a2d54b5-8269-4440-b188-685a8849646f.config'
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.5855386Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6204297Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6204764Z with:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6205305Z   python-version: 3.12
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6205568Z   check-latest: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6208204Z   token: ***
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6208564Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6208969Z   update-environment: true
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6209223Z   allow-prereleases: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6209457Z   freethreaded: false
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.6209681Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7386470Z ##[group]Installed versions
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7496926Z Successfully set up CPython (3.12.16)
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7497802Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7693192Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7693978Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7746514Z shell: /usr/bin/bash -e {0}
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7746812Z env:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7747098Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7747576Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7748034Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7748469Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7748873Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7749270Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:23.7749604Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2334241Z 
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2335234Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2335893Z [notice] To update, run: pip install --upgrade pip
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2923106Z ##[group]Run python3 -I tools/mutation_audit.py --target "ref" --mode "wrong-code" --strict-semantic --min-kill-pct 100
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2924019Z ^[[36;1mpython3 -I tools/mutation_audit.py --target "ref" --mode "wrong-code" --strict-semantic --min-kill-pct 100^[[0m
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2958499Z shell: /usr/bin/bash -e {0}
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2958751Z env:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2959023Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2959665Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2960114Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2960503Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2960897Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2961285Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:05:25.2961620Z ##[endgroup]
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:32.1208015Z Mutation audit [target=ref, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 308.9s (4 workers): 194/194 killed (100.0%) | semantic_fail=194, exception=0, timeout=0, not_killed=0.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.3073257Z Post job cleanup.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.4508035Z Post job cleanup.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.5425676Z [command]/usr/bin/git version
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.5474491Z git version 2.56.1
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.5548496Z Temporarily overriding HOME='/home/runner/work/_temp/6dd2d36a-9110-414c-b540-91c42f3aa060' before making global git config changes
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.5549875Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.5555526Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.5595897Z Removing SSH command configuration
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.5604337Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.5648718Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.6006929Z Removing HTTP extra header
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.6010057Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.6086738Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.6494281Z Removing includeIf entries pointing to credentials config files
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.6501825Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.6547732Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-11T06:16:33.7016455Z Cleaning up orphan processes

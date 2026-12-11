@@ -1,0 +1,4 @@
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, verifier meta-mutations skipped (--vectors-only), 25737 Draft 2020-12 schema checks)
+ERROR: D27-FIX-01(5) physical consistency (sec[d19-mc2-wit-p2wsh-su-casttobool-02-admit] e5007829fb2b:0): spent_by_txid=13902ac0b216 has no matching input
+ERROR: D22-FIX-18 physical consistency (sec[d19-mc2-wit-p2wsh-su-casttobool-02-admit] tx 6c17e696fd33 in[0]): consumed output e5007829fb2b:0 has spent_by_txid='13902ac0b2167577b2f309def4d9611b2586d73dc84f996c8270bf172a46bdad' != 6c17e696fd33
+FAILED with 2 error(s).

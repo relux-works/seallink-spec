@@ -1,0 +1,15 @@
+S3:151   d7-bnd-6b-session-open-and-bearer-all-boundaries-admit           pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (4 step-hash renames)
+S3:221   d8-mk-2a-bearer-session-depth2-parent-boundaries                 pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (2 step-hash renames)
+S3:257   d10-b2-bearer-after-grant-rotation-refuse                        pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (1 step-hash renames)
+S3:258   d10-b2-bearer-0x0b-exact-hc-live-and-persisted-refuse            pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (2 step-hash renames)
+S3:259   d10-b2-bearer-depth2-stop-coin-spent-refuse                      pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (1 step-hash renames)
+S3:260   d10-h10-bearer-missing-contract-and-expired-window-refuse        pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (1 step-hash renames)
+S3:322   d10-l1-bearer-anchor-exact-boundaries                            pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (2 step-hash renames)
+S3:329   d12-h5-bearer-session-recent-block-reorg-refuse                  pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (1 step-hash renames)
+S3:399   d16-bnd-session-issuance-anchor-live-exact-boundaries            pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (1 step-hash renames)
+S3:512   d19-dec4-guardian-durable-halted-eviction-and-confirmed-vacant   pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (1 step-hash renames)
+S3:780   d24-fix12-m11-blocks-window-bucket-rollover-admit                pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (2 step-hash renames)
+S3:802   d25-a06d-blocks10-nonaligned-anchor-750013-admit                 pinned=('ADMIT', None) base=('ADMIT', None) renamed=('ADMIT', None) [same] (2 step-hash renames)
+
+rows with cross-snapshot hash->height shifts: 12; outcome changes after renaming: 0
+RESULT: REFUTED

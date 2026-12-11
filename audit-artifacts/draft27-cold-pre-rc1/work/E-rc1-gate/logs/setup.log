@@ -1,0 +1,12 @@
+{
+ "nd_for_attestations": "/home/agent/seallink-spec-d27-cold-ced2a8-env/out/full_py312.ndjson",
+ "nd_sha": "78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194",
+ "nd_total": 4584,
+ "base": "c1f739892bf045223a859ec0413220c56b697490",
+ "rc1": "d530321e6c837e35693a02079d649490a1c935b7",
+ "final": "dfcf29cf485b93fe209c678298ea523d584c5ae3",
+ "tag_rc1": "16a75db28d4d8f43bfb3947830ab558f7c719c8c",
+ "tag_final": "d07d8069c02d562c5d5f64d8eb5b40dfba3b3935",
+ "trusted_gate_sha256": "4f055efd80ce28e77a4fd4e8ff173730b497a04eec22f61a4abcfca9206475b8",
+ "src_gate_sha256": "4f055efd80ce28e77a4fd4e8ff173730b497a04eec22f61a4abcfca9206475b8"
+}

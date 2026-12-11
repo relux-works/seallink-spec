@@ -1,0 +1,1 @@
+APPLIED C5: S1:793 d19-mc2-wit-p2wsh-su-casttobool-02-admit :: chain.txs.e5007829….outputs.0.spent_by_txid 6c17e696… -> 13902ac0… (materialized, inputs lack e500…:0)

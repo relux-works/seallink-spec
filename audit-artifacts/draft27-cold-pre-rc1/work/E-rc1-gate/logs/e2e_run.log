@@ -1,0 +1,121 @@
+release rc1: True
+release final: True
+lint rc1: True
+lint final: True
+{
+ "release_rc1": {
+  "ok": true,
+  "steps": [
+   [
+    "Checkout repository",
+    null,
+    null
+   ],
+   [
+    "Stage trusted gate/linter scripts, signers, and hash-pinned ",
+    0,
+    0.1
+   ],
+   [
+    "Verify release tag signature, refs/heads/main ancestry, and ",
+    0,
+    0.5
+   ],
+   [
+    "Set up Python",
+    null,
+    null
+   ],
+   [
+    "Install hash-pinned JSON Schema validator strictly from refs",
+    null,
+    null
+   ],
+   [
+    "Emit canonical Python NDJSON and enforce RC1/Final gate stri",
+    0,
+    425.0
+   ]
+  ]
+ },
+ "release_final": {
+  "ok": true,
+  "steps": [
+   [
+    "Checkout repository",
+    null,
+    null
+   ],
+   [
+    "Stage trusted gate/linter scripts, signers, and hash-pinned ",
+    0,
+    0.1
+   ],
+   [
+    "Verify release tag signature, refs/heads/main ancestry, and ",
+    0,
+    0.5
+   ],
+   [
+    "Set up Python",
+    null,
+    null
+   ],
+   [
+    "Install hash-pinned JSON Schema validator strictly from refs",
+    null,
+    null
+   ],
+   [
+    "Emit canonical Python NDJSON and enforce RC1/Final gate stri",
+    0,
+    397.9
+   ]
+  ]
+ },
+ "lint_rc1": {
+  "ok": true,
+  "steps": [
+   [
+    "Run RC1/Final conformance gate self-test",
+    0,
+    2.9
+   ],
+   [
+    "Run offline regtest trace runner AST, schema, and verifier s",
+    0,
+    1.0
+   ],
+   [
+    "Verify regtest trace evidence SHA256SUMS",
+    0,
+    0.0
+   ]
+  ]
+ },
+ "lint_final": {
+  "ok": true,
+  "steps": [
+   [
+    "Run RC1/Final conformance gate self-test",
+    0,
+    2.5
+   ],
+   [
+    "Run offline regtest trace runner AST, schema, and verifier s",
+    0,
+    0.6
+   ],
+   [
+    "Verify regtest trace evidence SHA256SUMS",
+    0,
+    0.0
+   ]
+  ]
+ }
+}
+
+real	13m52.728s
+user	12m50.057s
+sys	0m12.632s
+exit=0

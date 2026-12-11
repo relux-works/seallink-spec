@@ -1,0 +1,1 @@
+APPLIED E1: S1:809 d19-mc2-su-multi-input-same-vout-admit :: chain.txs.2d9b0aaf….outputs.0 (SLNK) moved to opreturns[] (no zero-value outputs{} entry)

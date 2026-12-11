@@ -1,0 +1,1 @@
+APPLIED C4: S3:989 d26m-s7-zd-halt-refused-settlement-releases-starts-admit :: journal.initial_entries[1](settlement).body.settlements -> []

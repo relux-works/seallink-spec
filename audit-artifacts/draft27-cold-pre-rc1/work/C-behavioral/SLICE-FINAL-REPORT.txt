@@ -1,0 +1,60 @@
+Slice C found no BLOCKERs: all 10 new security rows pass the reference and every row in my scope can be derived from the normative text alone. I did find 1 HIGH, 6 MEDIUM and 4 LOW issues. They are places where the reference behaves differently from the prose without any row catching it, and regression rows that don't actually test the fix they claim to.
+
+`FINDINGS.md` was refused, so per your fallback the report is `FINDINGS.txt`, next to 12 PoC scripts, `run_all_pocs.sh` and `RUN-OUTPUT.txt`. Every PoC re-runs and prints the expected `RESULT:` line (about 40 s total). Experiments used in-memory copies of rows or in-interpreter mutants; the worktree is untouched.
+
+| ID | Sev | Title |
+|---|---|---|
+| C-01 | **HIGH** | SBUG-013: a historical `guardian_slot` closure with `observed_height <= h_anchor` is ignored whenever the halt spend is visible (in mempool, or confirmed after `h_anchor`). The reference ADMITs where SPEC-04:104/129 and SPEC-05:45 require `GUARDIAN_INACTIVE`. |
+| C-02 | MEDIUM | Bearer per-use order: the depth-2 `required_act` notary check runs before the root `link.grant` closures and before the new `proof_path`/anchor check. Reference gives `NOTARY_REQUIRED`; the SPEC-06:190-191 order gives `SESSION_INVALID`. No row pins it. |
+| C-03 | MEDIUM | SBUG-021: the only regression row also passes under draft.26 logic. The rewritten `same_as_journal_head` is pinned by no row (your mutant L13618). |
+| C-04 | MEDIUM | SBUG-010: the row cannot detect removal of the 16-abort cap. Its 17th `0x13` has no `T_offer` input, so check (iv) already makes it inert. |
+| C-05 | MEDIUM | SBUG-010: a capped `0x13` whose `tx13` is missing gives `ADMIT_AUTONOMOUS` in the reference. The literal SPEC-04:241 text gives `ORIGIN_STATUS_INCOMPLETE`. |
+| C-06 | MEDIUM | D27-FIX-01(4): the 1-to-1 settlement reconciliation guard can be reached through the portable runners, but no vector pins it (your mutants L1747/L1748). The prose only implies it. |
+| C-07 | MEDIUM | SPEC-06:186 says `proof_path` is MANDATORY on an `op="open"` `session-state` entry. The `JournalEntry` schema leaves it optional, and the reference accepts such an entry on append and replay. |
+| C-08 | LOW | SBUG-021: a root `seq==1` anchor that moves while the old block is still in `chain.blocks` is refused `CHAIN_FRAME_INVALID`. SPEC-05:205 says to persist it. Only reachable with an inconsistent chain view. |
+| C-09 | LOW | D27-FIX-01(1): the `outputs == {}` guard makes a bare `opreturn_hex` invisible, which conflicts with RUNNERS.md:133's precedence wording and stated purpose. No row depends on it. |
+| C-10 | LOW | Editorial drift: `refusal-codes.json` (`SESSION_INVALID`, `MANIFEST_ROLLBACK`), RUNNERS.md:184 and RUNNERS.md:107 (`StatementHeadSeed`) were not updated for these changes. |
+| C-11 | LOW | Outside my slice: the `MultiStepJournalStep.kind` schema allows `recovery`, `session_open` and `bearer_session`, but the reference `multi_step_journal` runner raises on them. No row uses them today. |
+
+**Key evidence:**
+- **C-01** (`poc_c_sbug013_spend_after_cutoff.py`): I took row `d27-sbug013-hist-guardian-slot-closure-le-hanchor-refuse` (closure `observed_height` 750050 = `h_anchor`) and only made the halt tx visible.
+  - Halt confirmed at 750060: the reference ADMITs.
+  - Halt in mempool: the reference ADMITs.
+  - The prose gives `GUARDIAN_INACTIVE` in both. The mempool case contradicts SPEC-04:129 outright, which names "still in mempool".
+  - Cause: `seallink_verifier.py:10104-10110` returns before the closure lookup at `:10177`.
+  - The verdict also flips from ADMIT to REFUSE if the halt is later evicted.
+- **C-02** (`poc_c_sbug028_notary_vs_proof_path_order.py`): on the depth-2 row with the notary act missing, `NOTARY_REQUIRED` still wins over each of these added defects:
+  - `proof_path` missing, wrong IDs, or one entry short;
+  - the child's issuance anchor no longer on chain;
+  - a root `link.grant` `CRED_ISSUER_CLOSED` closure.
+
+  A depth-1 control shows that closure does produce `SESSION_INVALID` on its own. The notary block (`:22346-22388`) sits before `:22391-22441`. Both codes are refusals, so there is no security impact.
+- **C-03**, your question: in the reference, a same-seq different-state checkpoint cannot reach `same_as_journal_head`. It needs the same state id plus the exact (txid, block_hash, height) triple, so it is always walked down the spine.
+  - Off-spine and issuer-signed, the reference refuses `CHAIN_FRAME_INVALID` with 0 closures. Mutant L13618 instead persists a durable `LOG_COMPROMISED`.
+  - That is a kill switch for someone holding only the role key, and it passes all published rows.
+  - SPEC-05:184 and RUNNERS.md:185 do pin the correct behaviour; no vector does.
+  - Separately, re-installing the draft.26 code shows the SBUG-021 row does not fail. The SBUG-004 rows and the SBUG-013 `le` row do fail, so they pin their fixes.
+- **C-04/C-05:** with the cap disabled the published SBUG-010 row still ADMITs. A variant whose 17th `0x13` has a real `T_offer` from a truncated target name does tell the two apart (reference ADMIT, no cap `ORIGIN_STATUS_INCOMPLETE`); that is the row that's needed.
+- **C-06** (`poc_c_fix01_settlement_reconciliation_unpinned.py`), via the portable `continuity` and `journal_cas_fence` runners:
+
+  | Case | Reference | Mutant `or`→`and` | Mutant without the raise |
+  |---|---|---|---|
+  | Empty settlements | `JOURNAL_LOST` | `JOURNAL_LOST` | ADMIT |
+  | Settled + released = 2, reserved = 1 | `JOURNAL_LOST` | ADMIT | ADMIT |
+  | Append with a foreign key | `WIRE_MEMBER` | ADMIT | ADMIT |
+  | Reconciling control | ADMIT | ADMIT | ADMIT |
+
+**Verified clean** (details in `FINDINGS.txt`):
+- **SBUG-004:** a model of the SPEC-03:102 rules matched the reference on 3,460 random steps with replay restarts, with 0 divergences. No cross-class rollback or replay was found, and both rows fail under draft.26 logic.
+- **SBUG-028 rows:** a valid path ADMITs, mismatched paths refuse, and draft.26-style checking would ADMIT both rows. Open, extend, close and use are consistent, and non-`seal` modes are already refused.
+- **SBUG-010 griefing:** only the B_1 key holder can burn the cap, and `0x0c` recovery never consults it.
+- **SBUG-021 attack surface:** no re-anchor to an older or foreign checkpoint, and no `log_root_height` regression.
+- **SBUG-013:** closures are still written only on live evaluations, and `observed_height` is set by the verifier, not an attacker.
+- **The `root_recent_height` move above the notary check** matches SPEC-06:190.
+
+Severity calibration you may want to revisit: C-02 and C-05 are rated MEDIUM because they only appear in multi-fault or missing-data cases with no security impact. The rubric's literal "ambiguity affecting interop" wording would put them at HIGH. C-08 is LOW because it is unreachable on a consistent chain.
+
+Files are in `/home/agent/seallink-spec-d27-cold-ced2a8/audit-artifacts/draft27-cold-pre-rc1/work/C-behavioral/`:
+- `FINDINGS.txt`
+- `run_all_pocs.sh`
+- `RUN-OUTPUT.txt`

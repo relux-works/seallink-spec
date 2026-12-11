@@ -1,0 +1,7 @@
+diff --git a/vectors/security-conformance-01-wire-identity-origin.json b/vectors/security-conformance-01-wire-identity-origin.json
+index e142726..52e39b4 100644
+--- a/vectors/security-conformance-01-wire-identity-origin.json
++++ b/vectors/security-conformance-01-wire-identity-origin.json
+@@ -793 +793 @@
+-    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d19-mc2-wit-p2wsh-su-casttobool-02-admit","inputs":{"chain":{"best_header_height":750010,"blocks":{"07bc1730a974e4519627a5ffc9b7a140008dd07dcb567c79b7e567a73a7c8ed0":749990,"5157aff936eaa5ed2a75aaa0656a1f400069da6644d7fafab7821e92e898f91d":750000,"681e4e2f33e681de844d59e3c4c0a8bee890a1cf99a8e8dfbad3ae9cad66b954":750010,"df864a6ed06435b
++    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d19-mc2-wit-p2wsh-su-casttobool-02-admit","inputs":{"chain":{"best_header_height":750010,"blocks":{"07bc1730a974e4519627a5ffc9b7a140008dd07dcb567c79b7e567a73a7c8ed0":749990,"5157aff936eaa5ed2a75aaa0656a1f400069da6644d7fafab7821e92e898f91d":750000,"681e4e2f33e681de844d59e3c4c0a8bee890a1cf99a8e8dfbad3ae9cad66b954":750010,"df864a6ed06435b

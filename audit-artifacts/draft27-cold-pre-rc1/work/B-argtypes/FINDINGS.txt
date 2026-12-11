@@ -1,0 +1,370 @@
+SLICE B: arg_types, CONSTRAINT ALGEBRA AND SCHEMA CLOSURE (FINDINGS)
+=====================================================================
+Target: tag v1.0.0-draft.27 = bff37882bcfdc0c13a3f72920d9c4699480a575b.
+Worktree /home/agent/seallink-spec-d27-cold-ced2a8-b was clean and detached and was not modified
+(the only side effect is tools/__pycache__, which was already ignored).
+Method: evidence only. Every PoC reads the worktree (set SEALLINK_WT to point at another one) and
+prints "RESULT: CONFIRMED" or "RESULT: REFUTED". For the "verified clean" scripts, CONFIRMED means the
+release claim holds.
+Re-run everything: ./run_all.sh [python]   (about 100 s on py3.12 / jsonschema 4.23; B-01, B-04 and
+the clean checks were also re-run on py3.11). Last run: 12/12 scripts printed RESULT: CONFIRMED.
+
+SUMMARY
+-------
+ID    Severity  Title
+B-01  BLOCKER   registry/constraints.json prefix/suffix narrowing_rule was not updated for D27-FORK-2.
+                It still admits eq/in under prefix/suffix whatever the argument type. That contradicts
+                SPEC-01 §6.2 and 3 pinned D27 rows, and transcribing it reproduces SBUG-001.
+B-02  HIGH      The SBUG-001 class of attenuation break is still reachable for locally-profiled (custom)
+                actions through argument type confusion. Four causes: the reference never applies a
+                local args_schema in verify_invocation; "schema-typed" is undefined; the registry
+                match_rule ignores types; nothing requires arg_types to agree with args_schema. The same
+                signed arguments are refused under the parent grant and admitted under the child.
+B-03  MEDIUM    ActionProfileOverride semantics are undefined in two places: (a) precedence of arg_types
+                for registered actions (the reference hard-codes "registry wins", while RUNNERS.md §2.2
+                reads as "a field present in the override wins"); (b) a local allowed_where_predicates
+                has no defined effect.
+B-04  LOW       seallink_ref.capability_narrows(arg_types=None) and
+                check_whole_parent_budget_r85(arg_types_by_action=None) treat every key as "string" when
+                the map is omitted, which fails open. This is an API divergence between ref and verifier;
+                no current Tier1Verifier caller reaches it.
+B-05  MEDIUM    The D27-FORK-2 fail-closed branches are not pinned by any row: unknown/unregistered type,
+                key missing from arg_types, positive prefix<=prefix on uint53. A fail-open mutant and an
+                over-strict mutant both pass 100% of rows. End-to-end narrowing coverage is 14 distinct
+                predicate pairs, all in S3.
+B-06  LOW       The "17 closed schemas" claim and runner-contract's "fully typed, zero {} stubs"
+                description do not hold literally. 260 open object subschemas remain in
+                runner-contract.schema.json, including the D27-touched append_body, args_schema and
+                result_schema. This is unchanged since draft.26.
+B-07  LOW       D27-FIX-08 field semantics are only partly written. expect_root_log_id is schema-legal on
+                every step kind but only meaningful (and only checked) on log_checkpoint. Precedence when
+                journal_cas_fence has both append_kind and use_closure_helper:true is only stated in a
+                parenthetical.
+
+KEY NUMBERS
+- Derivability from prose: all 49/49 constraints rows (26 predicate_matches + 23 predicate_narrowing)
+  are derivable from SPEC-01 §6.2 + RUNNERS.md §5.3 alone (blind_prose_algebra.py).
+- Registry rules vs rows: registry/constraints.json rules evaluated literally reproduce 47/49; they
+  contradict exactly the 2 D27 rows.
+- Full harness sweep: 4,098 cases (S1 1,516 + S2 1,425 + S3 1,067 + matrix 90) re-run through the
+  reference harness: 0 verdict mismatches; 146 narrows_predicate calls (14 distinct), all re-decided
+  identically by the blind algebra; S1 and S2 make 0 narrowing calls.
+- D27-sensitive pairs: across all 11 suites, only 2 capability pairs mix prefix/suffix with eq/in on the
+  same key. Both are the new S3 rows, and both declare their types.
+- Schemas: 17/17 pass the Draft 2020-12 metaschema; 2,114 $refs with 0 resolution failures;
+  4,098/4,098 cases validate against runner-contract.schema.json.
+- Open object subschemas: 260 in runner-contract (249 object, 10 object|null, 1 object|array). The same
+  259 bare {"type":"object"} stubs existed at draft.26.
+- Registry arg_types vs args schemas: 7/7 actions and 31/31 arguments agree on keys and types.
+- PROFILE-mail/agent §4.1 tables vs registry: 31 rows, 0 disagreements.
+
+=====================================================================
+B-01  BLOCKER  Registry narrowing_rule contradicts SPEC-01 §6.2 (D27-FORK-2) and the pinned D27 rows
+=====================================================================
+Anchors
+- registry/constraints.json:36 (/predicates/3/narrowing_rule, op "prefix"):
+    (child.op == 'prefix' and child.operand.startswith(parent.operand)) or (child.op == 'eq' and
+    isinstance(child.operand, str) and child.operand.startswith(parent.operand)) or (child.op == 'in' and
+    all(v.startswith(parent.operand) for v in child.operand))
+- registry/constraints.json:44 (/predicates/4/narrowing_rule, op "suffix") has the same form.
+- Neither rule has an arg_type input. "git diff v1.0.0-draft.26 v1.0.0-draft.27 -- registry/constraints.json"
+  changes only "version".
+- spec/SPEC-01-wire-and-crypto.md:180-181: "(strictly when the target argument's declared schema type is
+  string - NEVER on uint53 or unknown/untyped fields, D27-FORK-2)".
+- spec/SPEC-01-wire-and-crypto.md:185: "... MUST fail closed (false / GRANT_CHILD_WIDER) on "uint53"
+  arguments ... or on unknown/unregistered argument types."
+- Rows (all expect REFUSE):
+    vectors/constraints-and-schemas.json /predicate_narrowing/21 d27-sbug001-uint53-eq-prefix-refuse (line 4486)
+    vectors/constraints-and-schemas.json /predicate_narrowing/22 d27-sbug001-uint53-in-suffix-refuse (line 4501)
+    vectors/security-conformance-03-grants-sessions-modules.json /cases/1063
+      d27-sbug001-uint53-eq-prefix-narrowing-refuse
+- spec/SPEC-00-architecture.md:113 (SL-ARCH-010): registries "define exact identifiers, grammars, and
+  required outcomes. If prose, schemas, registries, and test vectors disagree, the specification release
+  is defective."
+- CONFORMANCE.md:15: the Core Wire Library role is required to use constraints.json and to pass
+  vectors/constraints-and-schemas.json.
+Evidence: poc_B01_registry_narrowing_rule_contradiction.py -> RESULT: CONFIRMED
+- Part A uses normative files only. The registry narrowing_rule/match_rule strings were eval'd literally
+  (the only rewrite is 2^53-1 to 2**53-1).
+    * They reproduce 47/49 rows.
+    * They return true for /predicate_narrowing/21 and /22, where the rows pin false.
+- Part B substitutes the registry rule for seallink_ref.narrows_predicate inside the real
+  build_security_suite.execute_security_case:
+    * /cases/1063 flips from the pinned REFUSE GRANT_CHILD_WIDER to ADMIT. That is exactly the original
+      SBUG-001 false ADMIT.
+    * /cases/1064 (the string-typed control) is unaffected.
+- The prose alone derives all 49 rows (blind_prose_algebra.py, 0 disagreements). So the rows are
+  derivable, but the machine-readable registry (executable pseudo-code that a blind team is told to use)
+  states the opposite outcome. D27-FIX-04.1 updated actions.json, SPEC-01 and the tools, but not
+  constraints.json.
+Minimal fix
+- In registry/constraints.json (prefix; suffix is symmetric), gate the eq/in branches on an explicit
+  arg_type input:
+    (child.op == 'prefix' and child.operand.startswith(parent.operand)) or (arg_type == 'string' and
+    ((child.op == 'eq' and isinstance(child.operand, str) and child.operand.startswith(parent.operand)) or
+    (child.op == 'in' and all(v.startswith(parent.operand) for v in child.operand))))
+- Document arg_type as "declared type of argument k from actions.json / local arg_types; None if unknown".
+- Add a speclint invariant that evals every registry match_rule/narrowing_rule against every
+  predicate_* row. That invariant would have caught this.
+
+=====================================================================
+B-02  HIGH  SBUG-001-class attenuation break still reachable for custom actions through type confusion
+=====================================================================
+D27-FORK-2 is sound only under one invariant: an argument whose declared type is "string" always carries
+a JSON string. probe_algebra_edges.py shows 0 soundness violations across 2,523 (child, parent, arg_type)
+triples x 22 values while values respect their declared type. As soon as a "string"-declared argument
+carries a JSON integer, there are 4 violations: eq("10")<=prefix("1"), eq("10")<=suffix("0"), and
+in(["10","11"])<=prefix("1") on the values 10 and 11. Nothing enforces that invariant for
+locally-profiled actions:
+Anchors
+- Reference, invocation path: tools/seallink_verifier.py:2815-2823 validates arguments against
+  args_schema only when ACTION_PROFILES.get(act) (the registry) has one. A local
+  ActionProfileOverride.args_schema is never applied in verify_invocation.
+- Reference, bearer-session path: tools/seallink_verifier.py:22780-22786 DOES apply
+  act_meta["args_schema"], including local ones. The two paths are inconsistent.
+- Matching: tools/seallink_verifier.py:19800-19808 matches the leaf grant's capabilities through
+  _match_capability_where, which calls seallink_ref.match_predicate (tools/seallink_ref.py:3364-3401).
+  match_predicate coerces any non-negative uint53 JSON integer for eq/in/not_in/range and ignores the
+  declared type.
+- Spec, matching: SPEC-01:177-179,182 requires "v is a schema-typed non-negative uint53 integer", but
+  "schema-typed" is defined nowhere in the 41-file corpus (5 occurrences, all in §6.2).
+- Registry, matching: registry/constraints.json:11,19,27,51 match_rule accepts ANY
+  isinstance(arg,int) and 0<=arg<=2^53-1 with no type condition. Prose and registry disagree on matching
+  semantics.
+- Spec, argument schema: SPEC-06:128 Step 1 requires validating the "profile argument schema" (WIRE_*).
+  SPEC-07:95 (SL-SERV-005 item 4) requires closed argument schemas for custom (reverse-DNS) action
+  leaves. RUNNERS.md:118 carries args_schema on ActionProfileOverride but makes it optional.
+- Consistency: no rule requires ActionProfileOverride.arg_types[k] to match the JSON type in args_schema.
+  poc_schema_d27_fields.py shows an override declaring the integer page as "string" is schema-valid.
+Evidence: poc_B02_custom_action_type_confusion.py -> RESULT: CONFIRMED
+  The PoC reuses the release's own S3 builder (sbug001_variants.py, which reproduces /cases/1063 and
+  /cases/1064 exactly). In each variant the same signed arguments are presented under the root/parent
+  grant (depth 1) and under the narrowed child (depth 2):
+  - V3: override arg_types.folder="string" AND args_schema.folder:string (fully consistent config).
+        parent prefix("1") / child eq("10"), args folder: 10.
+        Parent: REFUSE INVOKE_CONSTRAINT_FAILED.  Child: ADMIT.
+  - V4: same as V3, but no args_schema.
+        Parent: REFUSE INVOKE_CONSTRAINT_FAILED.  Child: ADMIT.
+  - V5: page (integer in args_schema) declared "string". prefix("1") / eq("10") on page, args page: 10.
+        Parent: REFUSE INVOKE_CONSTRAINT_FAILED.  Child: ADMIT (literal SBUG-001).
+  - V8: no args_schema. prefix("1") / in(["10","11"]), args folder: 11.
+        Parent: REFUSE INVOKE_CONSTRAINT_FAILED.  Child: ADMIT.
+  - V9: no args_schema. suffix("0") / eq("10"), args folder: 10.
+        Parent: REFUSE INVOKE_CONSTRAINT_FAILED.  Child: ADMIT.
+  In addition, V11-V13 violate the local args_schema (extra member under additionalProperties:false;
+  page:"10"; folder:10) and are all ADMITTED by verify_invocation. SPEC-06 Step 1 implies WIRE_MEMBER.
+Impact and severity rationale
+- SL-WIRE-017 (SPEC-01:187) requires child ⊆ parent, and the reference violates it on reachable input.
+- With a fully conformant configuration (V3) the spec refuses (WIRE_MEMBER), so V3 is a reference bug
+  plus a coverage gap.
+- With no args_schema (V4), or with inconsistent arg_types (V5), the outcome depends on how
+  "schema-typed" is read. The literal registry match_rule makes the false ADMIT normatively permitted.
+- Registered actions are not affected. Every registry string argument is JSON-typed string in its args
+  schema and is enforced at Step 8 (verified, 31/31). No uint53 registry argument allows prefix/suffix.
+- No vector pins any of this (see B-05). Hence HIGH, not BLOCKER.
+Minimal fix
+(1) SPEC-01 §6.2: define "schema-typed uint53" as "declared arg_type == "uint53" and JSON integer".
+    Integers on non-uint53 arguments never match eq/in/not_in/range (fail closed). Mirror this into the
+    match_rule strings.
+(2) Make args_schema mandatory for custom actions, and require arg_types[k] to equal the JSON type of
+    args_schema.properties[k] (refuse the configuration otherwise). Alternatively, derive arg_types from
+    args_schema.
+(3) Reference: apply local args_schema in verify_invocation, as verify_bearer_session already does, and
+    pass the declared type into match_predicate.
+(4) Vectors: add V3 (WIRE_MEMBER), V4 (INVOKE_CONSTRAINT_FAILED) and V11 (WIRE_MEMBER).
+
+=====================================================================
+B-03  MEDIUM  ActionProfileOverride semantics for registered actions are undefined
+              (arg_types precedence and local allowed_where_predicates)
+=====================================================================
+Anchors
+- SPEC-01:185 says the type comes from "(in registry/actions.json arg_types OR local action profile
+  arg_types ...)". No precedence is given.
+- RUNNERS.md:118: "omitted profile fields inherit defaults from registry/actions.json if registered".
+  This implies an override field that IS present takes effect.
+- tools/seallink_verifier.py:18980-18991 (_arg_types_by_action, docstring "registry/actions.json
+  authoritative over local overrides") overwrites the local map for any registered action. :19640
+  (act_meta = ACTION_PROFILES.get(action) or local_action_profiles.get(action)) ignores the whole
+  override for registered actions.
+- This behaviour is pinned only by a self-test (seallink_verifier.py:33389-33390), not by any vector. The
+  only vector overriding a registered action, d8-mk-2a-bearer-session-depth2-parent-boundaries
+  (agent/tool), uses values identical to the registry.
+Evidence: poc_B03_argtypes_precedence.py -> RESULT: CONFIRMED
+  The test is mail/list with child folder eq("Invoices") under parent folder prefix("Inv"):
+  - override arg_types {"folder":"uint53"}: reference narrowed (True); RUNNERS.md-literal
+    implementation refused (False, GRANT_CHILD_WIDER).
+  - override arg_types {}: reference narrowed (True); RUNNERS.md-literal implementation refused
+    (False, GRANT_CHILD_WIDER).
+  Related gap: a local allowed_where_predicates on a custom action has no normative effect. SPEC-01 §6.1
+  and §7 9b.5 apply the predicate allowlist only to registered actions, and the reference ignores the
+  local list: a child folder in([...]), where the local list allows only eq/prefix, is ADMITTED. An
+  implementer who enforces the override field would answer WIRE_CONSTRAINT.
+  There is no security bypass in either reading for the 7 registered actions. Step 9b.5 already pins the
+  where-keys, and every prefix/suffix-capable registry argument is truly a string. This is an interop
+  divergence on reachable executor configurations.
+Minimal fix: state normatively whether ActionProfileOverride entries for registered actions are ignored,
+must be identical, or override field by field. State whether a local allowed_where_predicates is
+enforced (WIRE_CONSTRAINT) for custom actions. Add one vector per decision.
+
+=====================================================================
+B-04  LOW  The reference library defaults to fail-open when arg_types is omitted
+=====================================================================
+Anchors: tools/seallink_ref.py:3472
+  (pk_arg_type = arg_types.get(pk_name) if arg_types is not None else "string") and :3547-3553
+  (arg_types_by_action=None leads to t_arg_types=None, which leads to "string"). Both contradict
+  SPEC-01:185: "unknown/unregistered argument types" fail closed.
+Evidence: poc_B04_ref_failopen_default.py -> RESULT: CONFIRMED
+- sl.capability_narrows(page eq("10"), page prefix("1")) returns True.
+- sl.check_whole_parent_budget_r85(..., parent_capabilities=...) returns True.
+- Tier1Verifier._capability_narrows(...) returns False.
+- Today all 12 call sites in seallink_verifier.py pass a map, so this cannot be reached through the
+  pipeline. It is a latent trap and a ref/verifier API divergence.
+Fix: make the parameter required, or default to {} (unknown, fail closed).
+
+=====================================================================
+B-05  MEDIUM  The fail-closed branches of D27-FORK-2 are not pinned (missing negative and positive coverage)
+=====================================================================
+Evidence: poc_B05_unpinned_failclosed_branch.py -> RESULT: CONFIRMED; derive_all_narrowing_calls.py
+- Mutant M1 (unknown arg type treated as "string", i.e. the B-04 default) still passes all 49
+  constraints rows and both D27 S3 rows.
+- Mutant M2 (over-strict: refuses prefix<=prefix on uint53 too) also passes everything. RUNNERS.md §5.3
+  allows only arg_type in {"string","uint53"}, so no row can express "unknown".
+- Corpus scan of all 11 suites: the only prefix/suffix + eq/in pairs on the same (action, key) are
+  /cases/1063 and /cases/1064, and both declare their types.
+- The branch is observable: rebuilt S3 variants with an override without arg_types, or with the key
+  absent from arg_types, give reference REFUSE GRANT_CHILD_WIDER and M1 ADMIT.
+- Full sweep: end-to-end narrowing is exercised only by 14 distinct predicate pairs, as
+  (parent, child, arg_type): count.
+    eq,eq,string: 26
+    in,eq,string: 99
+    in,in,string: 16
+    prefix,eq,string: 2
+    prefix,eq,uint53: 1
+    prefix,prefix,string: 1
+    prefix,prefix,uint53: 1
+  Zero end-to-end coverage for not_in, suffix, range or hash_eq parents. S1 and S2 make 0 calls.
+Fix: add rows for
+- unknown type (extend arg_type with null/"unknown"), expecting REFUSE;
+- prefix("10")<=prefix("1") on uint53, expecting PASS;
+- in<=prefix on a string, expecting PASS;
+- two S3 invocation rows for a custom action without arg_types and with the key absent, expecting
+  GRANT_CHILD_WIDER;
+- one suffix end-to-end row.
+
+=====================================================================
+B-06  LOW  Schema closure claims are not literally true (pre-existing; D27-touched fields are among the stubs)
+=====================================================================
+Anchors: SPEC-00:113 "17 closed Draft 2020-12 schemas"; schemas/runner-contract.schema.json /description
+"fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false)".
+Evidence: poc_B06_schema_closure_claim.py -> RESULT: CONFIRMED; schema_closure_audit.py and
+schema_closure_report.json
+- There are 0 empty {}/true schemas, but 260 object-admitting subschemas in runner-contract accept
+  arbitrary members: 249 {"type":"object"}, 10 ["object","null"], 1 ["object","array"]. Draft.26 had
+  the same 259 bare stubs.
+- They include the D27-touched SecurityCase/allOf/16/then/properties/inputs/properties/append_body,
+  JournalCasFenceReplicaOp/properties/append_body, and
+  ActionProfileOverride/properties/{args_schema,result_schema}/oneOf/1.
+- Wire schemas are clean. The only open objects there are by design:
+    * the name-value root (additionalProperties: true, SL-IDEN-002);
+    * Invocation.payload.arguments, which is closed by the per-action args_schema (but see B-02 for
+      custom actions);
+    * the 3 mixins DeviceKeyCore, DeviceKeySpec and DeviceEntryKeySpec, closed at all 6 use sites by
+      unevaluatedProperties:false.
+- No security impact: the harness passes these objects to verifier entry points that apply the wire
+  schemas.
+Fix: type the pass-through objects (for example, $ref to the envelope schemas, or an explicit
+x-seallink-passthrough annotation) or amend the two claims.
+
+=====================================================================
+B-07  LOW  D27-FIX-08 runner-field semantics are only partly specified
+=====================================================================
+Anchors
+- RUNNERS.md §4.6 multi_step_journal row lists expect_root_log_id among generic post-conditions without
+  saying what it is compared to.
+- The schema (runner-contract.schema.json:1541) allows it on every MultiStepJournalStep.kind.
+- build_security_suite.py:1514 checks it only on log_checkpoint steps, against res.details.root_log_id.
+- journal_cas_fence anyOf (runner-contract.schema.json:4973) accepts append_kind together with
+  use_closure_helper:true. Precedence appears only in a parenthetical in the RUNNERS §4.6 row
+  ("(or record_closure when use_closure_helper == true)").
+Evidence: poc_B07_runner_field_semantics.py -> RESULT: CONFIRMED
+- A bogus expect_root_log_id on a record_closure step of the pinned ADMIT case
+  d10-l1-role-closure-idempotency-and-monotonic-tightening is schema-valid and still ADMITs. A runner
+  that asserts the field generically would REFUSE.
+- The both-branches journal_cas_fence instance is schema-valid.
+- No pinned row is affected:
+    * All 4 pinned expect_root_log_id uses in multi_step_journal (d27-sbug021-...) are root seq-1
+      log_checkpoint steps where root_log_id == log_id, so the value is derivable.
+    * All 68 pinned journal_cas_fence cases avoid the ambiguous combination: 62 have append_kind only,
+      4 have the helper only, 2 have helper:false + append_kind, and 0 have both.
+Fix: RUNNERS.md: "expect_root_log_id (only on log_checkpoint steps) equals the verified lineage's
+root_log_id". Restrict it in the schema with "if kind != log_checkpoint then not required". Make the
+journal_cas_fence branches exclusive (oneOf), or state the precedence normatively.
+
+=====================================================================
+VERIFIED CLEAN (what was checked, and the measured numbers)
+=====================================================================
+1. Derivability of every predicate row from text alone. A blind implementation written from SPEC-01 §6.2
+   + RUNNERS.md §5.3 (blind_prose_algebra.py) derives 26/26 predicate_matches and 23/23
+   predicate_narrowing rows, including both D27 rows. The arg_type default is "string", and operand
+   validation runs before evaluation.
+2. Derivability of every narrowing decision in the suites. derive_all_narrowing_calls.py re-ran 4,098
+   cases (S1, S2, S3 and the matrix) through the reference harness. Verdict mismatches: 0. Each of the
+   146 intercepted narrows_predicate(child, parent, arg_type) calls (14 distinct) was re-decided by the
+   blind algebra with 0 disagreements. The S3 D27 rows /cases/1063 and /cases/1064 reproduce, and the
+   PoC builder rebuilds them identically.
+3. Edge cases requested in the brief. All are handled consistently by the reference and the blind
+   algebra; probe_algebra_edges.py covers 29 predicates x 22 values and 2,523 narrowing triples with
+   0 disagreements and 0 soundness violations under the type invariant.
+   - Strings: NFC vs NFD and case are compared exactly, with no normalization.
+   - Prefix operands: prefix("") is invalid (fails closed); a 513-character prefix is invalid (registry
+     "max 512" and schema maxLength 512); a prefix ending in a surrogate pair is handled.
+   - Operand forms: an "in" with mixed types, an empty "in" and an unsorted "in" are all invalid. lte
+     and gte are not operators. range never matches non-canonical or non-numeric strings.
+   - uint53 vs uint64_str: eq("010") does not coerce to integer 10; eq(10) is an invalid operand;
+     booleans are never coerced.
+   - Definition: in<=prefix is defined precisely ("every element is a string starting with op").
+4. Registry arg_types vs schemas vs profiles. All 7 actions agree. arg_types keys equal
+   args_schema.properties keys exactly (31 arguments). Types agree: "string" corresponds to a JSON string
+   (including Hex64, Uint64Str, NameStr and LowercaseDnsDomain); "uint53" corresponds to
+   Uint53/PositiveUint53. allowed_where_predicates keys ⊆ arg_types keys. The PROFILE-mail-v1 and
+   PROFILE-agent-v1 §4.1 tables agree on all 31 rows, for both type and predicate set
+   (check_profiles_vs_registry.py). The registry SBUG-001 surface is closed: mail/list.page allows no
+   predicates and agent/guardian-message.revision allows only range.
+5. Ref vs verifier on pinned inputs. Consistent. _arg_types_by_action is registry-first, and an unknown
+   action or key fails closed through {} (V6 and V7 refuse GRANT_CHILD_WIDER). All 12 narrowing call
+   sites pass a type map, including R8.5, the template check, the contract machine_terms, session open
+   and bearer session.
+6. Schemas.
+   - Metaschema: 17/17 pass Draft 2020-12.
+   - $refs: 2,114 in total, 0 unresolved. The resolver registry was built only from the 17 $ids and
+     covers relative refs, absolute draft.27 refs and ../conformance/... refs; no stale draft.26 $ids
+     remain.
+   - Instance validation: 4,098/4,098 security and matrix cases validate against
+     runner-contract.schema.json (0 errors).
+7. D27-FIX-08 schema behaviour (poc_schema_d27_fields.py): all 19 probes behave as documented.
+   - expect_root_log_id: a valid Hex64 is accepted; uppercase, 63-character and integer values are
+     rejected; a misspelled key is rejected because the step is closed.
+   - journal_cas_fence: neither append_kind nor helper is rejected; use_closure_helper:false without
+     append_kind is rejected; use_closure_helper:true alone is accepted; a missing append_body is
+     rejected; an unknown input is rejected. All 68 pinned cases are valid.
+8. ActionProfileOverride.arg_types. It is optional and closed as an enum map over {"string","uint53"};
+   "boolean" and "uint64_str" are rejected.
+Non-finding notes
+- Two meanings of arg_types. registry/constraints.json predicates[].arg_types is a list of the value
+  types a predicate can match (including "boolean"). actions.json arg_types is a per-argument declaration
+  over {string, uint53}. The key name is the same but the semantics differ. A boolean custom argument
+  therefore cannot be declared and is treated as "unknown"; this only matters under prefix/suffix
+  parents, which never match booleans.
+- SL-SERV-005 checklist. The checklist in SPEC-07 §4.1 does not list per-argument arg_types for new
+  action leaves; relevant to the B-02 and B-05 fixes.
+
+FILES (this directory)
+- Shared builder: sbug001_variants.py. It is a verbatim copy of the release's own _mk_sbug001_inv, with
+  parameters added.
+- PoCs: poc_B01_registry_narrowing_rule_contradiction.py, poc_B02_custom_action_type_confusion.py,
+  poc_B03_argtypes_precedence.py, poc_B04_ref_failopen_default.py, poc_B05_unpinned_failclosed_branch.py,
+  poc_B06_schema_closure_claim.py, poc_B07_runner_field_semantics.py.
+- Clean checks: blind_prose_algebra.py, derive_all_narrowing_calls.py, probe_algebra_edges.py,
+  check_profiles_vs_registry.py, poc_schema_d27_fields.py, schema_closure_audit.py (writes
+  schema_closure_report.json).
+- Runner: run_all.sh.

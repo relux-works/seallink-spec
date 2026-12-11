@@ -1,0 +1,58 @@
+{
+ "security-conformance-01-wire-identity-origin.json": {
+  "cases": 1516,
+  "total_cases_field": 1516,
+  "bytes": 42478688,
+  "MiB": 40.51
+ },
+ "security-conformance-02-logs-contracts-spv.json": {
+  "cases": 1425,
+  "total_cases_field": 1425,
+  "bytes": 50498614,
+  "MiB": 48.16
+ },
+ "security-conformance-03-grants-sessions-modules.json": {
+  "cases": 1067,
+  "total_cases_field": 1067,
+  "bytes": 41266251,
+  "MiB": 39.35
+ },
+ "security_cases_total": 4008,
+ "security_module_split": {
+  "core": 3085,
+  "bearer-sessions": 159,
+  "webauthn-fido2": 106,
+  "artifact-notarization": 342,
+  "service-migration": 149,
+  "federated-screening": 167
+ },
+ "security_direct_REFUSE": 2869,
+ "security_runner_names": 43,
+ "security_expected_verdicts": {
+  "REFUSE": 2869,
+  "ADMIT_WARD": 94,
+  "ADMIT_AUTONOMOUS": 162,
+  "ADMIT": 882,
+  "UNCERTAIN": 1
+ },
+ "allow_malformed_chain_by_expected_verdict": {
+  "REFUSE": 75
+ },
+ "matrix_cases": 90,
+ "matrix_runners": 15,
+ "matrix_modules": {
+  "core": 85,
+  "artifact-notarization": 2,
+  "federated-screening": 1,
+  "service-migration": 1,
+  "bearer-sessions": 1
+ },
+ "registered_refusal_codes": 90,
+ "matrix_codes_cover_all": true,
+ "object_types_registered": 39,
+ "unique_SL_rule_ids_spec_profiles": 123,
+ "registries": 10,
+ "schemas": 15,
+ "conformance_schemas": 2,
+ "md_files_tracked_like": 75
+}

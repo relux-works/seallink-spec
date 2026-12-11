@@ -1,0 +1,16 @@
+[XP] done in 83s
+baseline rows=4098 mismatches_vs_pinned=0
+
+=== ablation G1: rows whose outcome changes when the guard is removed: 0
+
+=== ablation G2: rows whose outcome changes when the guard is removed: 1
+   S3:329           d12-h5-bearer-session-recent-block-reorg-refuse                        pinned=('ADMIT', None) guard-on=('ADMIT', None) guard-off=('REFUSE', "SESSION_STEP_MISMATCH:reorged-recent-block-refuse:('ADMIT', None)")
+
+=== ablation G3: rows whose outcome changes when the guard is removed: 0
+
+=== ablation G3b: rows whose outcome changes when the guard is removed: 0
+
+=== ablation XP: rows whose outcome changes when the guard is removed: 1
+   S2:1199          d26-fix11-hs210-conflicting-outputs-and-opreturn-hex-refuse            pinned=('REFUSE', 'CRED_ANCHOR_MISSING') guard-on=('REFUSE', 'CRED_ANCHOR_MISSING') guard-off=('REFUSE', 'NAME_VALUE_INVALID')
+
+RESULT: CONFIRMED

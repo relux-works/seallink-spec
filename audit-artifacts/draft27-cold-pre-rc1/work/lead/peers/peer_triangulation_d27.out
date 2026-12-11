@@ -1,0 +1,11 @@
+rows=4584 go_match=4574 rust_match=4577
+predicate_narrowing#d27-sbug001-uint53-eq-prefix-refuse          REF=REFUSE/GRANT_CHILD_WIDER GO=PASS/-(ok=False) RUST=PASS/-(ok=False)
+predicate_narrowing#d27-sbug001-uint53-in-suffix-refuse          REF=REFUSE/GRANT_CHILD_WIDER GO=PASS/-(ok=False) RUST=PASS/-(ok=False)
+d19-mc2-su-recovery-boundary-eq                                  REF=REFUSE/SEAL_SPENT GO=REFUSE/INVOKE_REPLAY(ok=False) RUST=REFUSE/SEAL_SPENT(ok=True)
+d19-mc6-bs-depth1-r85-pool-exceeds-cap-refuse                    REF=REFUSE/GRANT_CHILD_WIDER GO=REFUSE/SESSION_INVALID(ok=False) RUST=REFUSE/GRANT_CHILD_WIDER(ok=True)
+d19-mc6-bs-depth2-parent-r85-pool-exceeds-cap-refuse             REF=REFUSE/GRANT_CHILD_WIDER GO=REFUSE/SESSION_INVALID(ok=False) RUST=REFUSE/GRANT_CHILD_WIDER(ok=True)
+d27-sbug004-role-then-device-same-seq-persists-device-head       REF=ADMIT/- GO=ADMIT/-(ok=False) RUST=ADMIT/-(ok=False)
+d27-sbug004-dev-superseded-by-role-updates-device-head           REF=ADMIT/- GO=ADMIT/-(ok=False) RUST=ADMIT/-(ok=False)
+d27-sbug001-uint53-eq-prefix-narrowing-refuse                    REF=REFUSE/GRANT_CHILD_WIDER GO=ADMIT/-(ok=False) RUST=ADMIT/-(ok=False)
+d27-sbug028-bearer-session-missing-proof-path-refuse             REF=REFUSE/SESSION_INVALID GO=ADMIT/-(ok=False) RUST=ADMIT/-(ok=False)
+d27-sbug028-bearer-session-empty-proof-path-refuse               REF=REFUSE/SESSION_INVALID GO=ADMIT/-(ok=False) RUST=ADMIT/-(ok=False)

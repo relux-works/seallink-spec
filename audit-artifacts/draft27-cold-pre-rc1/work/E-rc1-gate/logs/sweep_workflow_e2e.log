@@ -1,0 +1,7 @@
+running 1/286 scenarios
+[MISMATCH       ] workflow-e2e W-E2E-NO-INJECTION-final-with-placeholder-refs          expect=FAIL   actual=PASS    379.3s  PASS: 0 errors. | PASS: 0 errors. | OK: Non-draft RC/Final gate passed for v1.0.0 (cases=4584, ndjson=78f0418ba5b0d1ef..., normative_content=06487fc2c
+
+real	6m19.409s
+user	5m58.310s
+sys	0m6.278s
+exit=0

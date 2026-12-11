@@ -1,0 +1,553 @@
+{
+ "speclint_rc": 0,
+ "total_ref_occurrences": 109,
+ "evaluated": {
+  "occ:chainview.schema.json:0": {
+   "pointer": "#",
+   "ref": "#/$defs/ChainViewSnapshot",
+   "hits": 4
+  },
+  "occ:chainview.schema.json:1": {
+   "pointer": "#/$defs/ChainViewTipRef/properties/hash",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 9441
+  },
+  "occ:chainview.schema.json:2": {
+   "pointer": "#/$defs/ChainViewTipRef/properties/height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 9441
+  },
+  "occ:chainview.schema.json:3": {
+   "pointer": "#/$defs/ChainViewTipRef/properties/now",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 13
+  },
+  "occ:chainview.schema.json:4": {
+   "pointer": "#/$defs/ChainViewComparisonPeer/oneOf/0/properties/height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 4719
+  },
+  "occ:chainview.schema.json:5": {
+   "pointer": "#/$defs/ChainViewComparisonPeer/oneOf/0/properties/hash_at_tip",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 4718
+  },
+  "occ:chainview.schema.json:6": {
+   "pointer": "#/$defs/ChainViewComparisonPeer/oneOf/1/properties/height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 2
+  },
+  "occ:chainview.schema.json:7": {
+   "pointer": "#/$defs/ChainViewComparisonPeer/oneOf/1/properties/hash_at_tip",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:8": {
+   "pointer": "#/$defs/ChainViewOpReturn/properties/value_sat",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 46
+  },
+  "occ:chainview.schema.json:9": {
+   "pointer": "#/$defs/ChainViewOpReturn/properties/vout",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Vout",
+   "hits": 39
+  },
+  "occ:chainview.schema.json:10": {
+   "pointer": "#/$defs/ChainViewOwnerPolicy/oneOf/0",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/ScriptPolicy",
+   "hits": 52850
+  },
+  "occ:chainview.schema.json:11": {
+   "pointer": "#/$defs/ChainViewPrevInput/properties/txid",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 18029
+  },
+  "occ:chainview.schema.json:12": {
+   "pointer": "#/$defs/ChainViewPrevInput/properties/vout",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Vout",
+   "hits": 18029
+  },
+  "occ:chainview.schema.json:13": {
+   "pointer": "#/$defs/ChainViewPrevInput/properties/witness_policy",
+   "ref": "#/$defs/ChainViewOwnerPolicy",
+   "hits": 18029
+  },
+  "occ:chainview.schema.json:14": {
+   "pointer": "#/$defs/ChainViewConfirmedNameUpdate/properties/txid",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 34805
+  },
+  "occ:chainview.schema.json:15": {
+   "pointer": "#/$defs/ChainViewConfirmedNameUpdate/properties/vout",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Vout",
+   "hits": 34805
+  },
+  "occ:chainview.schema.json:16": {
+   "pointer": "#/$defs/ChainViewConfirmedNameUpdate/properties/confirmed_height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 34805
+  },
+  "occ:chainview.schema.json:17": {
+   "pointer": "#/$defs/ChainViewConfirmedNameUpdate/properties/block_hash",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 34805
+  },
+  "occ:chainview.schema.json:18": {
+   "pointer": "#/$defs/ChainViewConfirmedNameUpdate/properties/block_time",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 34767
+  },
+  "occ:chainview.schema.json:19": {
+   "pointer": "#/$defs/ChainViewConfirmedNameUpdate/properties/owner_policy",
+   "ref": "#/$defs/ChainViewOwnerPolicy",
+   "hits": 34805
+  },
+  "occ:chainview.schema.json:20": {
+   "pointer": "#/$defs/ChainViewConfirmedNameUpdate/properties/prev_input",
+   "ref": "#/$defs/ChainViewPrevInput",
+   "hits": 18013
+  },
+  "occ:chainview.schema.json:21": {
+   "pointer": "#/$defs/ChainViewConfirmedNameUpdate/properties/opreturns/items",
+   "ref": "#/$defs/ChainViewOpReturn",
+   "hits": 17
+  },
+  "occ:chainview.schema.json:22": {
+   "pointer": "#/$defs/ChainViewNameUpdate/properties/txid",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 17
+  },
+  "occ:chainview.schema.json:23": {
+   "pointer": "#/$defs/ChainViewNameUpdate/properties/vout",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Vout",
+   "hits": 16
+  },
+  "occ:chainview.schema.json:27": {
+   "pointer": "#/$defs/ChainViewNameUpdate/properties/owner_policy",
+   "ref": "#/$defs/ChainViewOwnerPolicy",
+   "hits": 16
+  },
+  "occ:chainview.schema.json:28": {
+   "pointer": "#/$defs/ChainViewNameUpdate/properties/prev_input",
+   "ref": "#/$defs/ChainViewPrevInput",
+   "hits": 16
+  },
+  "occ:chainview.schema.json:30": {
+   "pointer": "#/$defs/ChainViewMempoolUpdate/oneOf/0",
+   "ref": "#/$defs/ChainViewNameUpdate",
+   "hits": 19
+  },
+  "occ:chainview.schema.json:31": {
+   "pointer": "#/$defs/ChainViewMempoolUpdate/oneOf/1/properties/txid",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:32": {
+   "pointer": "#/$defs/ChainViewLineage/properties/registration",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Outpoint",
+   "hits": 16801
+  },
+  "occ:chainview.schema.json:33": {
+   "pointer": "#/$defs/ChainViewLineage/properties/updates/items",
+   "ref": "#/$defs/ChainViewConfirmedNameUpdate",
+   "hits": 34805
+  },
+  "occ:chainview.schema.json:34": {
+   "pointer": "#/$defs/ChainViewLineage/properties/expires_at_height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 2
+  },
+  "occ:chainview.schema.json:35": {
+   "pointer": "#/$defs/ChainViewLineage/properties/first_error_height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 40
+  },
+  "occ:chainview.schema.json:36": {
+   "pointer": "#/$defs/ChainViewLineage/properties/mempool_updates/items",
+   "ref": "#/$defs/ChainViewMempoolUpdate",
+   "hits": 19
+  },
+  "occ:chainview.schema.json:37": {
+   "pointer": "#/$defs/ChainViewInput/properties/prev_txid",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 94232
+  },
+  "occ:chainview.schema.json:38": {
+   "pointer": "#/$defs/ChainViewOutput/properties/value_sat",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 115118
+  },
+  "occ:chainview.schema.json:39": {
+   "pointer": "#/$defs/ChainViewOutput/properties/spent_by_txid",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 93806
+  },
+  "occ:chainview.schema.json:40": {
+   "pointer": "#/$defs/ChainViewTx/properties/confirmed_height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 129401
+  },
+  "occ:chainview.schema.json:41": {
+   "pointer": "#/$defs/ChainViewTx/properties/block_hash",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 129400
+  },
+  "occ:chainview.schema.json:42": {
+   "pointer": "#/$defs/ChainViewTx/properties/block_time",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 129231
+  },
+  "occ:chainview.schema.json:43": {
+   "pointer": "#/$defs/ChainViewTx/properties/inputs/items",
+   "ref": "#/$defs/ChainViewInput",
+   "hits": 94232
+  },
+  "occ:chainview.schema.json:44": {
+   "pointer": "#/$defs/ChainViewTx/properties/outputs/additionalProperties",
+   "ref": "#/$defs/ChainViewOutput",
+   "hits": 141654
+  },
+  "occ:chainview.schema.json:45": {
+   "pointer": "#/$defs/ChainViewTx/properties/opreturns/items",
+   "ref": "#/$defs/ChainViewOpReturn",
+   "hits": 29
+  },
+  "occ:chainview.schema.json:46": {
+   "pointer": "#/$defs/ObservationBracketInitialSnapshot/properties/start",
+   "ref": "#/$defs/ChainViewTipRef",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:47": {
+   "pointer": "#/$defs/ObservationBracketInitialSnapshot/properties/end",
+   "ref": "#/$defs/ChainViewTipRef",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:48": {
+   "pointer": "#/$defs/ObservationBracketInitialSnapshot/properties/tip_hash",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:49": {
+   "pointer": "#/$defs/ObservationBracketInitialSnapshot/properties/tip_height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:50": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/network",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Network",
+   "hits": 4720
+  },
+  "occ:chainview.schema.json:51": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/genesis",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 4720
+  },
+  "occ:chainview.schema.json:52": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/tip_height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 4720
+  },
+  "occ:chainview.schema.json:53": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/tip_hash",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 4720
+  },
+  "occ:chainview.schema.json:54": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/tip_header_time",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 4720
+  },
+  "occ:chainview.schema.json:55": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/tip_first_sight",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 4720
+  },
+  "occ:chainview.schema.json:56": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/tip_median_time_past",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 4702
+  },
+  "occ:chainview.schema.json:57": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/now",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 4720
+  },
+  "occ:chainview.schema.json:58": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/clock_watermark",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 4719
+  },
+  "occ:chainview.schema.json:59": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/credible_utc_interval/items",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 2176
+  },
+  "occ:chainview.schema.json:60": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/best_header_height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 4719
+  },
+  "occ:chainview.schema.json:61": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/observation_bracket/properties/start",
+   "ref": "#/$defs/ChainViewTipRef",
+   "hits": 4718
+  },
+  "occ:chainview.schema.json:62": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/observation_bracket/properties/end",
+   "ref": "#/$defs/ChainViewTipRef",
+   "hits": 4718
+  },
+  "occ:chainview.schema.json:63": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/observation_bracket/properties/attempts",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/PositiveUint53",
+   "hits": 4
+  },
+  "occ:chainview.schema.json:64": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/observation_bracket/properties/pre_effect_start",
+   "ref": "#/$defs/ChainViewTipRef",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:65": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/observation_bracket/properties/pre_effect_end",
+   "ref": "#/$defs/ChainViewTipRef",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:66": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/observation_bracket/properties/pre_effect_tip",
+   "ref": "#/$defs/ChainViewTipRef",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:67": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/observation_bracket/properties/initial_snapshot",
+   "ref": "#/$defs/ObservationBracketInitialSnapshot",
+   "hits": 1
+  },
+  "occ:chainview.schema.json:68": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/rebracket_tip/properties/hash",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 35
+  },
+  "occ:chainview.schema.json:69": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/rebracket_tip/properties/height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 35
+  },
+  "occ:chainview.schema.json:70": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/rebracket_tip/properties/now",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 32
+  },
+  "occ:chainview.schema.json:71": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/rebracket_tip/properties/header_time",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 29
+  },
+  "occ:chainview.schema.json:72": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/rebracket_tip/properties/first_sight",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 29
+  },
+  "occ:chainview.schema.json:73": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/rebracket_tip/properties/clock_watermark",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 5
+  },
+  "occ:chainview.schema.json:74": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/comparison_peers/items",
+   "ref": "#/$defs/ChainViewComparisonPeer",
+   "hits": 4719
+  },
+  "occ:chainview.schema.json:75": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/blocks/additionalProperties",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 71182
+  },
+  "occ:chainview.schema.json:76": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/block_times/additionalProperties",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 3155
+  },
+  "occ:chainview.schema.json:77": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/txs/additionalProperties",
+   "ref": "#/$defs/ChainViewTx",
+   "hits": 129414
+  },
+  "occ:chainview.schema.json:78": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/absent_txids/items",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 10
+  },
+  "occ:chainview.schema.json:79": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/names/additionalProperties",
+   "ref": "#/$defs/ChainViewLineage",
+   "hits": 16785
+  },
+  "occ:chainview.schema.json:80": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/name_registrations/additionalProperties/items",
+   "ref": "#/$defs/ChainViewLineage",
+   "hits": 16
+  },
+  "occ:chainview.schema.json:81": {
+   "pointer": "#/$defs/ChainViewSnapshot/properties/manifests/additionalProperties",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/manifest.schema.json",
+   "hits": 10968
+  }
+ },
+ "never_evaluated": {
+  "occ:chainview.schema.json:24": {
+   "pointer": "#/$defs/ChainViewNameUpdate/properties/confirmed_height",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 0
+  },
+  "occ:chainview.schema.json:25": {
+   "pointer": "#/$defs/ChainViewNameUpdate/properties/block_hash",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:chainview.schema.json:26": {
+   "pointer": "#/$defs/ChainViewNameUpdate/properties/block_time",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Uint53",
+   "hits": 0
+  },
+  "occ:chainview.schema.json:29": {
+   "pointer": "#/$defs/ChainViewNameUpdate/properties/opreturns/items",
+   "ref": "#/$defs/ChainViewOpReturn",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:82": {
+   "pointer": "#",
+   "ref": "#/$defs/IndependentVerificationManifest",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:83": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/constraints-and-schemas.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:84": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/ledger-scripts-and-opreturn.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:85": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/refusal-coverage-matrix.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:86": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/security-conformance-01-wire-identity-origin.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:87": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/security-conformance-02-logs-contracts-spv.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:88": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/security-conformance-03-grants-sessions-modules.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:89": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/trace-01-mail-offline-revoke.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:90": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/trace-02-guardian-succession-assent.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:91": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/trace-03-delegation-pool-single-use.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:92": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/trace-04-agent-guardian-intake.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:93": {
+   "pointer": "#/$defs/VectorSuiteDigests/properties/wire-jcs-and-hashes.json",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:94": {
+   "pointer": "#/$defs/ImplementerAttestation/properties/repo_commit",
+   "ref": "#/$defs/GitCommitSha40",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:95": {
+   "pointer": "#/$defs/ImplementerAttestation/properties/toolchain",
+   "ref": "#/$defs/SingleLineText",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:96": {
+   "pointer": "#/$defs/ImplementerAttestation/properties/total_cases",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/PositiveUint53",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:97": {
+   "pointer": "#/$defs/ImplementerAttestation/properties/canonical_ndjson_sha256",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:98": {
+   "pointer": "#/$defs/ImplementerAttestation/properties/attestation_principal",
+   "ref": "#/$defs/PrincipalStr",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:99": {
+   "pointer": "#/$defs/ImplementerAttestation/properties/attestation_sig",
+   "ref": "#/$defs/SshArmoredSig",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:100": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/tag",
+   "ref": "#/$defs/SemverTagStr",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:101": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/normative_tree_sha256",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:102": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/normative_content_sha256",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:103": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/vectors_tree_sha256",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:104": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/vector_suite_sha256",
+   "ref": "#/$defs/VectorSuiteDigests",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:105": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/live_traces_sha256",
+   "ref": "https://seallink.org/releases/v1.0.0/schemas/common.schema.json#/$defs/Hex64",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:106": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/implementations/items",
+   "ref": "#/$defs/ImplementerAttestation",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:107": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/implementations/allOf/0/contains",
+   "ref": "#/$defs/ImplementerAttestation",
+   "hits": 0
+  },
+  "occ:independent-verification.schema.json:108": {
+   "pointer": "#/$defs/IndependentVerificationManifest/properties/implementations/allOf/1/contains",
+   "ref": "#/$defs/ImplementerAttestation",
+   "hits": 0
+  }
+ }
+}

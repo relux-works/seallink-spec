@@ -1,0 +1,7 @@
+diff --git a/vectors/security-conformance-02-logs-contracts-spv.json b/vectors/security-conformance-02-logs-contracts-spv.json
+index 6e0688d..02b9a13 100644
+--- a/vectors/security-conformance-02-logs-contracts-spv.json
++++ b/vectors/security-conformance-02-logs-contracts-spv.json
+@@ -1229 +1229 @@
+-    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d26m-s4-pretea-journal-1hop-h-eq-tea-admit","inputs":{"chain":{"best_header_height":750010,"blocks":{"0745d621ac4d281fb55f50f7f57e12d24ca01efe897dc0bcf087fbad348132e7":749981,"241dd6eb464edf6f406e6ee32b54b10d3ed0243d8fa67d07ad1411b1fda2a9e7":749903,"41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722":749000,"4a604baa1d4fe
++    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d26m-s4-pretea-journal-1hop-h-eq-tea-admit","inputs":{"chain":{"best_header_height":750010,"blocks":{"0745d621ac4d281fb55f50f7f57e12d24ca01efe897dc0bcf087fbad348132e7":749981,"241dd6eb464edf6f406e6ee32b54b10d3ed0243d8fa67d07ad1411b1fda2a9e7":749903,"41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722":749000,"4a604baa1d4fe

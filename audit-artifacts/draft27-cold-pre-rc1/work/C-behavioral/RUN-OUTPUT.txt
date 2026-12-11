@@ -1,0 +1,79 @@
+=== poc_c_sbug013_spend_after_cutoff.py
+base row: d27-sbug013-hist-guardian-slot-closure-le-hanchor-refuse expected ('REFUSE', 'GUARDIAN_INACTIVE') ref ('REFUSE', 'GUARDIAN_INACTIVE')
+slot-1 active outpoint {'txid': '90ba9f98630b2c83c509cd1b256d6fe4a1594f17d1d859a35c85a85f530ce856', 'vout': 0} closure observed_height 750050 h_anchor 750050
+(A) halt confirmed at 750060 > h_anchor, closure observed 750050 <= h_anchor -> ref ('ADMIT', None) | prose: ('REFUSE', 'GUARDIAN_INACTIVE')
+(B) halt in mempool,                   closure observed 750050 <= h_anchor -> ref ('ADMIT', None) | prose: ('REFUSE', 'GUARDIAN_INACTIVE')
+RESULT: CONFIRMED
+=== poc_c_sbug028_notary_vs_proof_path_order.py
+base d26m-s7-bs-req-notary-missing-refuse expected ('REFUSE', 'NOTARY_REQUIRED') ref ('REFUSE', 'NOTARY_REQUIRED')
+defect=omit                               + notary_act omitted -> ref ('REFUSE', 'NOTARY_REQUIRED') | SPEC-06:190-191 text order -> ('REFUSE', 'SESSION_INVALID')
+defect=wrong-ids                          + notary_act omitted -> ref ('REFUSE', 'NOTARY_REQUIRED') | SPEC-06:190-191 text order -> ('REFUSE', 'SESSION_INVALID')
+defect=len1                               + notary_act omitted -> ref ('REFUSE', 'NOTARY_REQUIRED') | SPEC-06:190-191 text order -> ('REFUSE', 'SESSION_INVALID')
+defect=child-anchor-reorged               + notary_act omitted -> ref ('REFUSE', 'NOTARY_REQUIRED') | SPEC-06:190-191 text order -> ('REFUSE', 'SESSION_INVALID')
+defect=root-link.grant-CRED_ISSUER_CLOSED + notary_act omitted -> ref ('REFUSE', 'NOTARY_REQUIRED') | SPEC-06:190-191 text order -> ('REFUSE', 'SESSION_INVALID')
+control d27-sbug028-bearer-session-missing-proof-path-refuse -> ('REFUSE', 'SESSION_INVALID')
+control depth-1 valid proof_path -> ('ADMIT', None)
+control depth-1 valid proof_path + root link.grant CRED_ISSUER_CLOSED -> ('REFUSE', 'SESSION_INVALID')
+RESULT: CONFIRMED
+=== poc_c_sbug010_row_nondiscriminating.py
+reference     {'row': ['ADMIT_AUTONOMOUS', None], 'discriminating': ['ADMIT_AUTONOMOUS', None]}
+cap_disabled  {'row': ['ADMIT_AUTONOMOUS', None], 'discriminating': ['REFUSE', 'ORIGIN_STATUS_INCOMPLETE']}
+published row distinguishes cap removal: False
+discriminating variant distinguishes cap removal: True
+RESULT: CONFIRMED
+=== poc_c_sbug010_capped_missing_tx13.py
+reference    {'capped_17th_tx13_missing': ['ADMIT_AUTONOMOUS', None], 'precap_16th_tx13_missing': ['REFUSE', 'ORIGIN_STATUS_INCOMPLETE']}
+cap_removed  {'capped_17th_tx13_missing': ['REFUSE', 'ORIGIN_STATUS_INCOMPLETE'], 'precap_16th_tx13_missing': ['REFUSE', 'ORIGIN_STATUS_INCOMPLETE']}
+literal SPEC-04:241 preamble -> ORIGIN_STATUS_INCOMPLETE for any missing tx13; reference ADMITs once capped
+RESULT: CONFIRMED
+=== poc_c_rows_vs_draft26_logic.py
+d26_sbug004: d27-sbug004-role-then-device-same-seq-persists-device-head     under draft.26 logic -> ['REFUSE', 'MSJ_ENT_DELTA:device-seq5-sb-must-write:1'] (expected ['ADMIT', None]) pins_fix=True
+d26_sbug004: d27-sbug004-dev-superseded-by-role-updates-device-head         under draft.26 logic -> ['REFUSE', 'MSJ_ENT_DELTA:device-seq5-sb-updates-own-head:0'] (expected ['ADMIT', None]) pins_fix=True
+d26_sbug021: d27-sbug021-root-seq1-honest-reanchor-updates-lrh              under draft.26 logic -> ['ADMIT', None] (expected ['ADMIT', None]) pins_fix=False
+d26_sbug013: d27-sbug013-hist-guardian-slot-closure-le-hanchor-refuse       under draft.26 logic -> ['ADMIT', None] (expected ['REFUSE', 'GUARDIAN_INACTIVE']) pins_fix=True
+d26_sbug013: d27-sbug013-hist-guardian-slot-closure-gt-hanchor-admit        under draft.26 logic -> ['ADMIT', None] (expected ['ADMIT', None]) pins_fix=False [paired control]
+non-discriminating rows: ['d27-sbug021-root-seq1-honest-reanchor-updates-lrh']
+RESULT: CONFIRMED
+=== poc_c_sbug021_offspine_sameseq_equivocation.py
+reference: {'seq2': ['ADMIT', None], 'forged': ['REFUSE', 'CHAIN_FRAME_INVALID'], 'closures_delta': 0, 'entries_delta': 0, 'closure_causes': []}
+mutant   : {'seq2': ['ADMIT', None], 'forged': ['REFUSE', 'LOG_COMPROMISED'], 'closures_delta': 1, 'entries_delta': 1, 'closure_causes': ['LOG_COMPROMISED']}
+reference keeps the spine walk before equivocation; mutant short-circuits it (no portable row distinguishes)
+RESULT: CONFIRMED
+=== poc_c_fix01_settlement_reconciliation_unpinned.py
+reference    {'A_continuity_empty_settlements': ['REFUSE', 'JOURNAL_LOST'], 'B_continuity_sum_mismatch': ['REFUSE', 'JOURNAL_LOST'], 'C_cas_fence_append_foreign_key': ['REFUSE', 'WIRE_MEMBER'], 'D_control_reconciling': ['ADMIT', None]}
+m_or_to_and  {'A_continuity_empty_settlements': ['REFUSE', 'JOURNAL_LOST'], 'B_continuity_sum_mismatch': ['ADMIT', None], 'C_cas_fence_append_foreign_key': ['ADMIT', None], 'D_control_reconciling': ['ADMIT', None]}
+m_no_raise   {'A_continuity_empty_settlements': ['ADMIT', None], 'B_continuity_sum_mismatch': ['ADMIT', None], 'C_cas_fence_append_foreign_key': ['ADMIT', None], 'D_control_reconciling': ['ADMIT', None]}
+reference enforces 1-to-1 reconciliation; mutants admit -> behaviour reachable through portable runners but unpinned
+RESULT: CONFIRMED
+=== poc_c_sbug021_root_nonorphan_move.py
+published row -> ('ADMIT', None)
+variant (old block kept, tx moved 749900 -> 749902) -> ('REFUSE', "MSJ_MISMATCH:seq1-honest-reanchor-updates-lrh:('REFUSE', 'CHAIN_FRAME_INVALID')") | prose (SPEC-05:205) -> ('ADMIT', None)
+RESULT: CONFIRMED
+=== poc_c_sbug028_open_entry_schema.py
+session-state body.required = ['session_id', 'grant_id', 'slot_binding', 'op', 'request_id', 'nonce', 'expires_at', 'recorded_at']
+session-state body.allOf    = [{"if": {"required": ["op"], "properties": {"op": {"const": "open"}}}, "then": {"required": ["token_sha256"]}}, {"if": {"required": ["op"], "properties": {"op": {"const": "close"}}}, "then": {"not": {"required": ["token_sha256"]}}}]
+append(open session-state without proof_path) accepted: True
+replay continuity: None
+RESULT: CONFIRMED
+=== poc_c_fix01_opreturn_empty_outputs.py
+well-formed bare opreturn_hex + outputs {}: reference=(None, False)  fallback-reading=('6a05534c4e4b012201abababababababababababababababababababababababababababababababab00', False)  frame-invalid-reading=(None, True)
+malformed   bare opreturn_hex + outputs {}: reference=(None, False)  fallback-reading=('6a05534c4e4b01ff', False)  frame-invalid-reading=(None, True)
+d26m-s12d-auth-now-lt-wm-clock-err               expected=('REFUSE', 'CHAIN_CLOCK_ERROR') reference=('REFUSE', 'CHAIN_CLOCK_ERROR') fallback=('REFUSE', 'CHAIN_CLOCK_ERROR') frame-invalid=('REFUSE', 'CHAIN_CLOCK_ERROR')
+d26m-s12d-auth-rb-now-lt-now-clock-err           expected=('REFUSE', 'CHAIN_CLOCK_ERROR') reference=('REFUSE', 'CHAIN_CLOCK_ERROR') fallback=('REFUSE', 'CHAIN_CLOCK_ERROR') frame-invalid=('REFUSE', 'CHAIN_CLOCK_ERROR')
+d26-fix15-hs508-boundary-above-tip-refuse        expected=('REFUSE', 'CHAIN_FRAME_INVALID') reference=('REFUSE', 'CHAIN_FRAME_INVALID') fallback=('REFUSE', 'CHAIN_FRAME_INVALID') frame-invalid=('REFUSE', 'CHAIN_FRAME_INVALID')
+RESULT: CONFIRMED
+=== poc_c_sbug004_model_diff.py
+sequences=120 steps=628 divergences=0
+model == reference on every step
+RESULT: REFUTED
+=== poc_c_sbug028_rows_discriminate.py
+reference d27-sbug028-bearer-session-missing-proof-path-refuse                     ['REFUSE', 'SESSION_INVALID']  (prose ['REFUSE', 'SESSION_INVALID'])  | draft26-style ['ADMIT', None]
+reference d27-sbug028-bearer-session-missing-proof-path-refuse::valid              ['ADMIT', None]  (prose ['ADMIT', None])  | draft26-style ['ADMIT', None]
+reference d27-sbug028-bearer-session-missing-proof-path-refuse::len2               ['REFUSE', 'SESSION_INVALID']  (prose ['REFUSE', 'SESSION_INVALID'])  | draft26-style ['REFUSE', 'SESSION_INVALID']
+reference d27-sbug028-bearer-session-missing-proof-path-refuse::wrong_id           ['REFUSE', 'SESSION_INVALID']  (prose ['REFUSE', 'SESSION_INVALID'])  | draft26-style ['REFUSE', 'SESSION_INVALID']
+reference d27-sbug028-bearer-session-empty-proof-path-refuse                       ['REFUSE', 'SESSION_INVALID']  (prose ['REFUSE', 'SESSION_INVALID'])  | draft26-style ['ADMIT', None]
+reference d27-sbug028-bearer-session-empty-proof-path-refuse::valid                ['ADMIT', None]  (prose ['ADMIT', None])  | draft26-style ['ADMIT', None]
+reference d27-sbug028-bearer-session-empty-proof-path-refuse::len2                 ['REFUSE', 'SESSION_INVALID']  (prose ['REFUSE', 'SESSION_INVALID'])  | draft26-style ['REFUSE', 'SESSION_INVALID']
+reference d27-sbug028-bearer-session-empty-proof-path-refuse::wrong_id             ['REFUSE', 'SESSION_INVALID']  (prose ['REFUSE', 'SESSION_INVALID'])  | draft26-style ['REFUSE', 'SESSION_INVALID']
+deviations: []
+RESULT: REFUTED

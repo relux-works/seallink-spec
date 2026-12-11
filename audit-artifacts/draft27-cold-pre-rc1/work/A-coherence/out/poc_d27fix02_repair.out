@@ -1,0 +1,5 @@
+S2:1238 d26m-s4-pretea-jh-h-gt-tea-refuse pinned=('REFUSE', 'CHAIN_FRAME_INVALID') d27-run=('REFUSE', 'CHAIN_FRAME_INVALID') checkpoint-restored=('REFUSE', 'CHAIN_FRAME_INVALID') [same]
+     restored 0f41b029 at (749906,f5d10492) (draft.26 had it at (749904,9032f722))
+S2:1415 d26m-s12g-sri-pretea-eq-seq-wrong-txid-refuse pinned=('REFUSE', 'TICKET_PROOF_INVALID') d27-run=('REFUSE', 'TICKET_PROOF_INVALID') checkpoint-restored=('REFUSE', 'TICKET_PROOF_INVALID') [same]
+     restored c7dda894 at (749810,2784f69d) (draft.26 had it at (747977,32620f85))
+RESULT: REFUTED

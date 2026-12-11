@@ -1,0 +1,215 @@
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	﻿2026-12-11T06:05:16.3804649Z Current runner version: '2.338.2'
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3826823Z ##[group]Runner Image Provisioner
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3827539Z Hosted Compute Agent
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3827936Z Version: 20261111.635
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3828354Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3828819Z Build Date: 2026-11-11T01:49:01Z
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3829304Z Worker ID: {01686515-e940-4e33-b82e-ab6a0f2b0437}
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3829769Z Region: centralus
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3830115Z Cloud: Azure
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3830444Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3831297Z ##[group]Operating System
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3831674Z Ubuntu
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3832067Z 26.04.1
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3832435Z LTS
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3832771Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3833176Z ##[group]Runner Image
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3833593Z Image: ubuntu-26.04
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3833969Z Version: 20261129.15.1
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3834996Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3835917Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3836514Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3837247Z ##[group]GITHUB_TOKEN Permissions
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3838583Z Contents: read
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3838989Z Metadata: read
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3839350Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3841153Z Secret source: Actions
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3841803Z Cache mode: write
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.3842267Z Prepare workflow directory
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.4152875Z Prepare all required actions
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.4202872Z Getting action download info
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.7722369Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:16.8437847Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0349478Z Complete job name: Mutation Audit (adapter / boundary)
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0994424Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0995210Z with:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0995487Z   persist-credentials: false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0995815Z   repository: relux-works/seallink-spec
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0998403Z   token: ***
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0998661Z   ssh-strict: true
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0998931Z   ssh-user: git
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0999179Z   clean: true
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0999445Z   sparse-checkout-cone-mode: true
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.0999747Z   fetch-depth: 1
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.1000000Z   fetch-tags: false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.1000265Z   show-progress: true
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.1000597Z   lfs: false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.1000926Z   submodules: false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.1001299Z   set-safe-directory: true
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.1001624Z   allow-unsafe-pr-checkout: false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.1002044Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3483630Z Syncing repository: relux-works/seallink-spec
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3485362Z ##[group]Getting Git version info
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3486085Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3487073Z [command]/usr/bin/git version
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3496890Z git version 2.56.1
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3509965Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3518626Z Temporarily overriding HOME='/home/runner/work/_temp/dcf116e2-12d6-4fc3-ac40-08c75ac2753b' before making global git config changes
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3522936Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3523770Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3626121Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3627426Z ##[group]Determining repository object format
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3628404Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3631435Z ##[group]Initializing the repository
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3632442Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3750979Z hint: Using 'master' as the name for the initial branch. This default branch name
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3752051Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3752879Z hint: to use in all of your new repositories, which will suppress this warning,
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3753524Z hint: call:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3753925Z hint:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3754413Z hint: 	git config --global init.defaultBranch <name>
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3755123Z hint:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3755647Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3756527Z hint: 'development'. The just-created branch can be renamed via this command:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3757155Z hint:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3757536Z hint: 	git branch -m <name>
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3757953Z hint:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3758516Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3759627Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3769789Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3835084Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3835865Z ##[group]Disabling automatic garbage collection
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3838009Z [command]/usr/bin/git config --local gc.auto 0
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3898720Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3899567Z ##[group]Setting up auth
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3900168Z Removing SSH command configuration
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3900898Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.3930560Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.4418229Z Removing HTTP extra header
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.4425579Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.4465394Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.4718072Z Removing includeIf entries pointing to credentials config files
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.4723127Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.4754620Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.4993222Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.5032546Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path /home/runner/work/_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.5063452Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.5098793Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.5129317Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.5156633Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.5157078Z ##[group]Fetching the repository
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:17.5162061Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +096a408c14e6437b46a442c5718f928d133351c8:refs/remotes/pull/13/merge
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9298637Z From https://github.com/relux-works/seallink-spec
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9299913Z  * [new ref]         096a408c14e6437b46a442c5718f928d133351c8 -> pull/13/merge
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9302675Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9303675Z ##[group]Determining the checkout info
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9304441Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9308851Z [command]/usr/bin/git sparse-checkout disable
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9371784Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9406795Z ##[group]Checking out the ref
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:22.9410857Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/13/merge
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2218443Z Note: switching to 'refs/remotes/pull/13/merge'.
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2219098Z 
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2219531Z You are in 'detached HEAD' state. You can look around, make experimental
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2220904Z changes and commit them, and you can discard any commits you make in this
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2222065Z state without impacting any branches by switching back to a branch.
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2222702Z 
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2223146Z If you want to create a new branch to retain commits you create, you may
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2224135Z do so (now or later) by using -c with the switch command. Example:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2224681Z 
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2225066Z   git switch -c <new-branch-name>
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2225470Z 
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2225694Z Or undo this operation with:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2226056Z 
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2226257Z   git switch -
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2226538Z 
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2227002Z Turn off this advice by setting config variable advice.detachedHead to false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2227679Z 
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2228424Z HEAD is now at 096a408 Merge bff37882bcfdc0c13a3f72920d9c4699480a575b into 5008b12cd9009ea95a45027e8b82189ac7322012
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2258749Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2308784Z [command]/usr/bin/git log -1 --format=%H
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2335871Z 096a408c14e6437b46a442c5718f928d133351c8
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2343983Z ##[group]Removing auth
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2344994Z Removing SSH command configuration
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2347677Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2379155Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2618686Z Removing HTTP extra header
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2621412Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2655992Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2891121Z Removing includeIf entries pointing to credentials config files
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2893149Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2918672Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2920712Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2922017Z includeif.gitdir:/github/workspace/.git.path
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2923073Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2927160Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2950230Z /home/runner/work/_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.2960571Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-08c69bf7\-9bc8\-45ac\-94ea\-1a03ff5ae53e\.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3004690Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3030274Z /home/runner/work/_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3038352Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-08c69bf7\-9bc8\-45ac\-94ea\-1a03ff5ae53e\.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3070980Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3093908Z /github/runner_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3101522Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-08c69bf7\-9bc8\-45ac\-94ea\-1a03ff5ae53e\.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3138552Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3162408Z /github/runner_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3169366Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-08c69bf7\-9bc8\-45ac\-94ea\-1a03ff5ae53e\.config
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3218274Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3460571Z Removing credentials config '/home/runner/work/_temp/git-credentials-08c69bf7-9bc8-45ac-94ea-1a03ff5ae53e.config'
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3468729Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3824767Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3825771Z with:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3826267Z   python-version: 3.12
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3826822Z   check-latest: false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3831697Z   token: ***
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3832452Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3833323Z   update-environment: true
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3833920Z   allow-prereleases: false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3834502Z   freethreaded: false
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.3835111Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.4770719Z ##[group]Installed versions
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.4850288Z Successfully set up CPython (3.12.16)
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.4851621Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5048690Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5050135Z ^[[36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt^[[0m
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5096119Z shell: /usr/bin/bash -e {0}
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5096726Z env:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5097338Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5098273Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5099314Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5100189Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5101037Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5101903Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:23.5102642Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.5621037Z 
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.5621875Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.5622408Z [notice] To update, run: pip install --upgrade pip
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6333955Z ##[group]Run python3 -I tools/mutation_audit.py --target "adapter" --mode "boundary" --strict-semantic --min-kill-pct 100
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6334528Z ^[[36;1mpython3 -I tools/mutation_audit.py --target "adapter" --mode "boundary" --strict-semantic --min-kill-pct 100^[[0m
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6366843Z shell: /usr/bin/bash -e {0}
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6367042Z env:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6367251Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6367724Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6368012Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6368278Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6368541Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6368811Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:25.6369046Z ##[endgroup]
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.5910862Z Mutation audit [target=adapter, mode=boundary, strict_semantic=True, vectors_only=False] complete in 26.4s (4 workers): 71/71 killed (100.0%) | semantic_fail=71, exception=0, timeout=0, not_killed=0.
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.6216381Z Post job cleanup.
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.7265408Z Post job cleanup.
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.7973664Z [command]/usr/bin/git version
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8019105Z git version 2.56.1
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8046964Z Temporarily overriding HOME='/home/runner/work/_temp/41a22eda-46c8-4609-ab1e-d6d4952709a8' before making global git config changes
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8047828Z Adding repository directory to the temporary git global config as a safe directory
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8050749Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8091992Z Removing SSH command configuration
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8098558Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8139754Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8450160Z Removing HTTP extra header
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8455832Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8494327Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8772018Z Removing includeIf entries pointing to credentials config files
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8777736Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.8812071Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-11T06:05:53.9243234Z Cleaning up orphan processes

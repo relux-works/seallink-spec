@@ -1,0 +1,1 @@
+APPLIED C3: S3:57 branch-bearer-session-grant-closed :: journal.sessions[2886d48e…].root_recent_height 749990 -> 749991

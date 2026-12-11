@@ -1,0 +1,276 @@
+====================================================================================================
+SealLink v1.0.0-draft.27 independent coherence checker (audit slice A)
+====================================================================================================
+Suites: 11
+  WJ  wire-jcs-and-hashes.json                                       236892 B =   0.2259 MiB (2-dp 0.23)
+  LS  ledger-scripts-and-opreturn.json                                53951 B =   0.0515 MiB (2-dp 0.05)
+  CS  constraints-and-schemas.json                                   147970 B =   0.1411 MiB (2-dp 0.14)
+  T1  trace-01-mail-offline-revoke.json                               72404 B =   0.0690 MiB (2-dp 0.07)
+  T2  trace-02-guardian-succession-assent.json                       336757 B =   0.3212 MiB (2-dp 0.32)
+  T3  trace-03-delegation-pool-single-use.json                       123779 B =   0.1180 MiB (2-dp 0.12)
+  T4  trace-04-agent-guardian-intake.json                            120638 B =   0.1150 MiB (2-dp 0.12)
+  MX  refusal-coverage-matrix.json                                  3881825 B =   3.7020 MiB (2-dp 3.70)
+  S1  security-conformance-01-wire-identity-origin.json            42478688 B =  40.5108 MiB (2-dp 40.51)
+  S2  security-conformance-02-logs-contracts-spv.json              50498614 B =  48.1592 MiB (2-dp 48.16)
+  S3  security-conformance-03-grants-sessions-modules.json         41266251 B =  39.3546 MiB (2-dp 39.35)
+Stats: {'INV6_heads_with_bh_in_blocks_but_cp_tx_not_materialized(speclint-unchecked)': 5, 'amc_true': 76, 'cached_log_heads': 269, 'cached_log_heads_corrupt_or_no_bh': 2, 'contract_seal_vs_assent_pairs_checked': 880, 'cross_snapshot_hash_height_shift': 20, 'firstupdate_self_funded': 12998, 'firstupdate_self_funded_NAME_NEW_verified': 12634, 'firstupdate_self_funded_tx_not_materialized': 363, 'firstupdate_self_funded_without_prev_input': 12998, 'fixtures[CS]': 17, 'fixtures[MX]': 90, 'fixtures[S1]': 1516, 'fixtures[S2]': 1425, 'fixtures[S3]': 1067, 'fixtures[T1]': 1, 'fixtures[T2]': 1, 'fixtures[T3]': 1, 'fixtures[T4]': 1, 'max_plateau_span[block_times]': 4, 'max_plateau_span[combined]': 5, 'reservation_entries': 16, 'seeded_sessions': 58, 'seeded_sessions_with_rrh': 44, 'seeded_sessions_without_rrh': 14, 'settlement_entries': 8, 'snapshots': 3695, 'snapshots_exempt': 76, 'snapshots_neg': 2650, 'snapshots_pos': 1045, 'spent_by_txid_refs': 70738, 'spent_by_txid_spender_with_inputs_list': 70700, 'txs': 98314, 'txs_with_opreturn_hex': 10}
+allow_malformed_chain==true cases: 76; on positive/UNCERTAIN verdicts: 0 []
+
+Per-invariant counts (records; unique cases) by bucket POS / NEG-nonexempt / NEG-exempt:
+  G1               competing-confirmed-spends                                               POS=0(0) NE=0(0) EX=89(8) CS=0(0)
+  G2               confirmed-spender-of-unconfirmed-parent                                  POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  G2               parent-height-gt-spender                                                 POS=0(0) NE=0(0) EX=4(4) CS=0(0)
+  G3               blocks-duplicate-height                                                  POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  G3               blocks-height-gt-tip                                                     POS=0(0) NE=0(0) EX=2(2) CS=0(0)
+  G3               confirmed-name-update-not-on-active-block                                POS=0(0) NE=0(0) EX=12(7) CS=1(1)
+  G3               confirmed-tx-above-tip                                                   POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  G3               confirmed-tx-not-on-active-block                                         POS=0(0) NE=0(0) EX=20(5) CS=5(5)
+  G3               confirmed-tx-without-block_hash                                          POS=0(0) NE=0(0) EX=0(0) CS=1(1)
+  G3               tip_hash-not-mapped-to-tip_height                                        POS=0(0) NE=0(0) EX=2(2) CS=0(0)
+  G4               confirmed-update-but-tx-unconfirmed                                      POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  G5               observation_bracket-missing                                              POS=0(0) NE=0(0) EX=0(0) CS=2(2)
+  G5               observation_bracket-not-tip-matched                                      POS=0(0) NE=0(0) EX=5(5) CS=0(0)
+  G5-info          rebracket_tip-not-tip-matched                                            POS=0(0) NE=0(0) EX=7(7) CS=0(0)
+  G7               self-funded-FIRSTUPDATE-without-spent-NAME_NEW-input                     POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  G8               MTP-decreasing                                                           POS=0(0) NE=0(0) EX=7(6) CS=0(0)
+  G8               block_time-gt-now+S                                                      POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  G8               block_time-gt-tip_median_time_past                                       POS=0(0) NE=0(0) EX=2(2) CS=0(0)
+  G8               block_times-non-height-key                                               POS=0(0) NE=0(0) EX=2(2) CS=0(0)
+  G8               conflicting-MTP-samples-same-height                                      POS=0(0) NE=0(0) EX=2(2) CS=0(0)
+  G8r              MTP-growth-physically-unrealizable                                       POS=0(0) NE=0(0) EX=6(6) CS=0(0)
+  INV1             1a-opreturn_hex-empty-outputs                                            POS=0(0) NE=0(0) EX=5(3) CS=0(0)
+  INV1             1c-no-matching-zero-value-output                                         POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  INV1             1d-opreturns-slnk-not-materialized-in-outputs                            POS=0(0) NE=2(1) EX=0(0) CS=0(0)
+  INV1-speclint-eq S1:no-exact-zero-value-match                                             POS=0(0) NE=0(0) EX=6(4) CS=0(0)
+  INV2             2a-opreturn_hex-vs-outputs                                               POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  INV2-speclint-eq S2:non-empty-outputs-lack-opreturn_hex                                   POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  INV3-info        3c-backing-grant-not-found-in-case                                       POS=2(2) NE=1(1) EX=0(0) CS=0(0)
+  INV3-info        3c-root-parent-grant-not-found                                           POS=0(0) NE=1(1) EX=0(0) CS=0(0)
+  INV4             4d-uncertain-with-release                                                POS=0(0) NE=1(1) EX=0(0) CS=0(0)
+  INV5             5a-spender-inputs-lack-outpoint                                          POS=0(0) NE=0(0) EX=1(1) CS=0(0)
+  INV5-info        5b-spender-has-no-inputs-key                                             POS=0(0) NE=1(1) EX=0(0) CS=0(0)
+  INV5-info        5c-spender-not-materialized                                              POS=7(5) NE=30(26) EX=0(0) CS=0(0)
+  INV5-rev         5d-materialized-spend-without-spent_by_txid                              POS=0(0) NE=12(12) EX=1(1) CS=0(0)
+  INV5-rev         5e-spent_by_txid-names-other-tx                                          POS=0(0) NE=0(0) EX=407(8) CS=0(0)
+  INV6-escape      6b-log-head-block_hash-absent[stale-fork(height-occupied-by-other-hash)] POS=7(6) NE=16(15) EX=0(0) CS=0(0)
+  INV6-escape      6b-log-head-block_hash-absent[unknown-height]                            POS=3(3) NE=1(1) EX=0(0) CS=0(0)
+  INV6-xfield      6c-log-head-vs-checkpoint-tx-confirmation                                POS=6(5) NE=10(9) EX=0(0) CS=0(0)
+  XCACHE           closure-observed_height-above-tip                                        POS=2(1) NE=0(0) EX=0(0) CS=0(0)
+  XRULE            precedence-vs-merge-SLNK-divergence                                      POS=0(0) NE=0(0) EX=6(4) CS=0(0)
+  XSNAP            same-block-hash-at-different-heights-across-snapshots                    POS=7(6) NE=13(10) EX=0(0) CS=0(0)
+
+Samples (non-exempt first):
+--- G1 competing-confirmed-spends: 89
+    S2:646 [NEG-exempt] d19-mc5-utxo-cycle-path-txids-refuse runner=log_checkpoint verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[639].inputs.chain.txs.5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea :: outpoint=5e59d698f699e4e8..:1 spenders=['5e59d698f699', 'd0155ad5c2a2']
+    S2:681 [NEG-exempt] d19-mc5-fraud-anc-m2-same-seq-diff-sid-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[674].inputs.chain.txs.58a1ffd4f587867fbcd212de3c9d883f46d9b6798b2cb2a25a0facf3cf2f87aa :: outpoint=a5561350c9dfbca9..:0 spenders=['58a1ffd4f587', '5e59d698f699']
+    S2:682 [NEG-exempt] d19-mc5-fraud-anc-m3-same-seq-seal-desc-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[675].inputs.chain.txs.4397ef070c115550d32c93265119acdeccb44b5fbe188b59e5f35dc11e066197 :: outpoint=5e59d698f699e4e8..:1 spenders=['4397ef070c11', 'a1382a102d80']
+    S2:715 [NEG-exempt] d19-mc5-lti-nonhead-same-seq-diff-sid-refuse runner=notary_act verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[708].inputs.chain.txs.62f2d98133de54fc9466c6c10a053a028ddff47978f493a9095bb4ed37db16d0 :: outpoint=5dcf3ea80ecfda27..:0 spenders=['62f2d98133de', '76b1f2da55cf']
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291 :: outpoint=b7fb68f790cc95e6..:1 spenders=['073252f4fecb', '2552f7492403', '494ec2d90f15', '55bc8bba236b', 'b309e4d58d32', 'f9c37c5f7a1e']
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291 :: outpoint=81df47b3a3cdfe50..:1 spenders=['073252f4fecb', '2552f7492403', '55bc8bba236b', 'b309e4d58d32', 'b7fb68f790cc', 'f9c37c5f7a1e']
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291 :: outpoint=41eb45e5f9adeb06..:1 spenders=['073252f4fecb', '2552f7492403', '55bc8bba236b', '81df47b3a3cd', 'b309e4d58d32', 'b7fb68f790cc']
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291 :: outpoint=e8a81c18d1a043b9..:1 spenders=['073252f4fecb', '2552f7492403', '41eb45e5f9ad', '81df47b3a3cd', 'b309e4d58d32', 'b7fb68f790cc']
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291 :: outpoint=16c10683f28b0dd3..:1 spenders=['073252f4fecb', '2552f7492403', '41eb45e5f9ad', '81df47b3a3cd', 'b7fb68f790cc', 'e8a81c18d1a0']
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291 :: outpoint=17f6d5d512c1f7d8..:1 spenders=['073252f4fecb', '16c10683f28b', '41eb45e5f9ad', '81df47b3a3cd', 'b7fb68f790cc', 'e8a81c18d1a0']
+--- G2 confirmed-spender-of-unconfirmed-parent: 1
+    S2:1189 [NEG-exempt] d26-fix11-f09-mempool-parent-witness-w-refuse runner=notary_act verdict=REFUSE/CHAIN_TX_CONSTRUCTION amc=True path=cases[1182].inputs.chain.txs.2cfcb8a59b7e5845753c31bdfb64873cdf6c240f3731a460dcb744219ff8b987 :: parent=3ff9613b229c989a.. in_mempool=True
+--- G2 parent-height-gt-spender: 4
+    S2:1190 [NEG-exempt] d26-fix11-f09-future-parent-witness-w-refuse runner=notary_act verdict=REFUSE/CHAIN_TX_CONSTRUCTION amc=True path=cases[1183].inputs.chain.txs.2cfcb8a59b7e5845753c31bdfb64873cdf6c240f3731a460dcb744219ff8b987 :: parent=3ff9613b229c989a..@749905 spender@749900
+    S3:202 [NEG-exempt] d8-mk-h6-linkage-future-block-refuse runner=invocation verdict=REFUSE/CHAIN_TX_CONSTRUCTION amc=True path=cases[195].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: parent=13ba8c1099dcd48c..@749999 spender@749998
+    S3:628 [NEG-exempt] d19-mc6-ial-linkage-after-anchor-height-refuse runner=invocation verdict=REFUSE/CHAIN_TX_CONSTRUCTION amc=True path=cases[621].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: parent=13ba8c1099dcd48c..@749999 spender@749998
+    S3:1023 [NEG-exempt] d26m-s12c-mig-pred-hint-sp-lt-cre-h-refuse runner=migration verdict=REFUSE/SERVICE_MIGRATION_INVALID amc=True path=cases[1016].inputs.chain.txs.34a87dc698904a8429997c76f4b7261bab8d238ca1d6b669c5f2c450642add8e :: parent=dc092295a279d175..@749990 spender@749989
+--- G3 blocks-duplicate-height: 1
+    S1:1311 [NEG-exempt] d26-fix11-f10-blocks-duplicate-height-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1304].inputs.chain.blocks :: h=749500 n=2
+--- G3 blocks-height-gt-tip: 2
+    S1:1374 [NEG-exempt] d26m-s2-obs-blocks-above-tip-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1367].inputs.chain.blocks.a838ebdaef4f9925bad81fb32be5e3bd07bdec50ae7b32c319b68ddf3f5d0ce8 :: h=750011 tip=750010
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.blocks.a1b236c3750fefe6baa9b89a02e1f88b175e65546868afdef719109966186cfc :: h=750011 tip=750010
+--- G3 confirmed-name-update-not-on-active-block: 13
+    CS:509 [DIRECT-SCHEMA-NEG] chainview-name-update-nonhex-output-script runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[12].object.names.id/bad.updates[0] :: h=750000 blocks[bh]=None
+    S1:817 [NEG-exempt] d19-mc2-name-orphan-update-block runner=name_resolve verdict=REFUSE/NAME_HISTORY_UNAVAILABLE amc=True path=cases[810].inputs.chain.names.id/orphu.updates[0] :: h=750000 blocks[bh]=None
+    S1:1051 [NEG-exempt] d21-fix28-orig-b1-missing-block-hash-refuse runner=origin_status verdict=REFUSE/ORIGIN_STATUS_INCOMPLETE amc=True path=cases[1044].inputs.chain.names.id/child-leo.updates[0] :: h=749005 blocks[bh]=None
+    S1:1061 [NEG-exempt] d21-fix28-bnd-orig-b1-active-chain-at-exact-max-h-refuse runner=origin_status verdict=REFUSE/ORIGIN_STATUS_INCOMPLETE amc=True path=cases[1054].inputs.chain.names.id/child-leo.updates[1] :: h=749015 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.names.id/alice.updates[0] :: h=748000 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.names.id/alice.updates[1] :: h=749000 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.names.id/alice-acct-agent.updates[0] :: h=748000 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.names.id/alice-acct-agent.updates[1] :: h=749000 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.names.id/mail-host-a.updates[0] :: h=748000 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.names.id/mail-host-a.updates[1] :: h=749000 blocks[bh]=None
+--- G3 confirmed-tx-above-tip: 1
+    S2:548 [NEG-exempt] d19-mc1-tx-confirmed-height-gt-tip-refuse runner=notary_act verdict=REFUSE/CRED_ANCHOR_MISSING amc=True path=cases[541].inputs.chain.txs.5c2297b0a22c0c7f3bd4612e28be995c7176e99305a6748fc46e5948c4ae0f50 :: h=750011 tip=750010
+--- G3 confirmed-tx-not-on-active-block: 25
+    CS:313 [DIRECT-SCHEMA-NEG] chainview-nonhex-output-spk runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[7].object.txs.44cf1939116c90306bed5532d23f104204e7fdd3417335da901bb807ac531 :: h=750000 blocks[bh]=None
+    CS:585 [DIRECT-SCHEMA-NEG] chainview-tx-nonlist-inputs runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[13].object.txs.ac166a694b04217208d17764c49badcab39bfbfdc2a6b6bd3c09e6da66fb :: h=750000 blocks[bh]=None
+    CS:633 [DIRECT-SCHEMA-NEG] chainview-tx-bad-sequence-str runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[14].object.txs.c21b62a22b97f794a98f6024f7dd5eab36446646137ca6948d996d0d9b1c :: h=750000 blocks[bh]=None
+    CS:687 [DIRECT-SCHEMA-NEG] chainview-tx-odd-witness-hex runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[15].object.txs.65dee20541b52c77bc40aca6e0ba9a2e10cec8ef2de85e5dfb2617b716ae :: h=750000 blocks[bh]=None
+    CS:743 [DIRECT-SCHEMA-NEG] chainview-tx-nonhex-prevout-spk runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[16].object.txs.e79f43fc85e27b54fc791aae08a54e19fe41f86d314e5f0da290f27d25bd :: h=750000 blocks[bh]=None
+    S1:999 [NEG-exempt] d20-fix32-missing-blocks-hash-on-status-seal-spend-refuse runner=origin_status verdict=REFUSE/ORIGIN_STATUS_INCOMPLETE amc=True path=cases[992].inputs.chain.txs.b5ba1a49210a39ace7bf4d5ff1c391e748effd0fffabc21d4d6946e4ef830e98 :: h=749900 blocks[bh]=None
+    S1:1051 [NEG-exempt] d21-fix28-orig-b1-missing-block-hash-refuse runner=origin_status verdict=REFUSE/ORIGIN_STATUS_INCOMPLETE amc=True path=cases[1044].inputs.chain.txs.83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c :: h=749005 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.txs.13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf :: h=749995 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.txs.30fbc917135c9b8caf39ae7b40aafa8b6c38af87335a57212365a2f76e444fe6 :: h=747988 blocks[bh]=None
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: h=749998 blocks[bh]=None
+--- G3 confirmed-tx-without-block_hash: 1
+    CS:477 [DIRECT-SCHEMA-NEG] chainview-confirmed-tx-missing-block-hash runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[11].object.txs.f7683ce56c5c471398e044f575709a38b1a5a7c0c2c5888ef2e6d7e55fa1 :: h=750000
+--- G3 tip_hash-not-mapped-to-tip_height: 2
+    S1:640 [NEG-exempt] d17-mut-chain-obs-tip-blocks-height-mismatch-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[633].inputs.chain.blocks :: blocks[tip_hash]=750009 tip=750010
+    S1:1375 [NEG-exempt] d26m-s2-obs-blocks-tip-height-wrong-hash-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1368].inputs.chain.blocks :: blocks[tip_hash]=None tip=750010
+--- G4 confirmed-update-but-tx-unconfirmed: 1
+    S1:910 [NEG-exempt] d19-mc3-v13-tx13-height-mismatch-rejected runner=origin_status verdict=REFUSE/ORIGIN_STATUS_INCOMPLETE amc=True path=cases[903].inputs.chain.names.id/alice-v1.updates[2] :: txid=419045006cab671c..
+--- G5 observation_bracket-missing: 2
+    CS:207 [DIRECT-SCHEMA-NEG] chainview-missing-observation-bracket runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[5].object :: 
+    CS:329 [DIRECT-SCHEMA-NEG] chainview-nondict-observation-bracket runner=chainview_schema verdict=REFUSE/CHAIN_UNHEALTHY amc=False path=negative_chainview_schema_fixtures[8].object :: 
+--- G5 observation_bracket-not-tip-matched: 5
+    S1:140 [NEG-exempt] bnd-chain-obs-bracket-tip-mismatch-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[133].inputs.chain.observation_bracket :: consistent=False start={'hash': 'ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823', 'height': 750010} end={'hash': '93ec7d5428e144147463971f4cb8
+    S1:269 [NEG-exempt] d9-m1-canonical-observation-bracket-start-end-mismatch-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[262].inputs.chain.observation_bracket :: consistent=True start={'hash': 'ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823', 'height': 750010} end={'hash': '717d9c760dc95b604a9500f01c47a
+    S1:270 [NEG-exempt] d9-m1-canonical-observation-bracket-tip-mismatch-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[263].inputs.chain.observation_bracket :: consistent=True start={'hash': 'c44f8e0207b150e6d621eefb5d5247c43b2e152434b0c5bcffde1d6f0f42ab3e', 'height': 750010} end={'hash': 'c44f8e0207b150e6d621eefb5d524
+    S1:1248 [NEG-exempt] d25m-i-rebracket-bracket-void-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1241].inputs.chain.observation_bracket :: consistent=False start={'hash': 'ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823', 'height': 750010} end={'hash': '0d031c77e07c66cd82e962346a38
+    S1:1385 [NEG-exempt] d26m-s2-pac-bracket-inconsistent-refuse runner=auth_challenge verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1378].inputs.chain.observation_bracket :: consistent=False start={'hash': 'ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823', 'height': 750010} end={'hash': 'ad031c77e07c66cd82e962346a38
+--- G5-info rebracket_tip-not-tip-matched: 7
+    MX:8071 [NEG-exempt] CHAIN_OBSERVATION_VOID#10 runner=invocation verdict=None/CHAIN_OBSERVATION_VOID amc=True path=cases[10].inputs.chain.rebracket_tip :: rb=(750011) tip=(750010)
+    S1:140 [NEG-exempt] bnd-chain-obs-bracket-tip-mismatch-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[133].inputs.chain.rebracket_tip :: rb=(750011) tip=(750010)
+    S1:211 [NEG-exempt] d7-r1b-bracket-void-precedes-peer-disagreement-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[204].inputs.chain.rebracket_tip :: rb=(750011) tip=(750010)
+    S1:781 [NEG-exempt] d19-mc2-bracket-rebracket-hash-mismatch runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[774].inputs.chain.rebracket_tip :: rb=(750010) tip=(750010)
+    S1:1389 [NEG-exempt] d26m-s2-pac-rb-ht-future-over-refuse runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1382].inputs.chain.rebracket_tip :: rb=(750011) tip=(750010)
+    S1:1390 [NEG-exempt] d26m-s2-pac-rb-fs-future-over-refuse runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1383].inputs.chain.rebracket_tip :: rb=(750011) tip=(750010)
+    S1:1474 [NEG-exempt] d26m-s12d-auth-rb-now-lt-now-clock-err runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1467].inputs.chain.rebracket_tip :: rb=(750011) tip=(750010)
+--- G7 self-funded-FIRSTUPDATE-without-spent-NAME_NEW-input: 1
+    S1:241 [NEG-exempt] d8-mk-resolve-name-corrupt-hist-script runner=name_resolve verdict=REFUSE/NAME_HISTORY_UNAVAILABLE amc=True path=cases[234].inputs.chain.names.id/alice.updates[0] :: txid=845ebd8c0fd0860d..
+--- G8 MTP-decreasing: 7
+    S1:1320 [NEG-exempt] d26-fix11-f10-block-times-exceeds-mtp-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1313].inputs.chain :: MTP(750009)=1795220045 > MTP(750010)=1795219995
+    S1:1380 [NEG-exempt] d26m-s2-obs-bt-height-above-tip-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1373].inputs.chain :: MTP(750010)=1795219995 > MTP(750011)=1795219910
+    S1:1381 [NEG-exempt] d26m-s2-obs-bt-same-height-conflict-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1374].inputs.chain :: MTP(749998)=1795219983 > MTP(750008)=1795219810
+    S1:1382 [NEG-exempt] d26m-s2-obs-bt-decreasing-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1375].inputs.chain :: MTP(749998)=1795219983 > MTP(750008)=1795219910
+    S1:1382 [NEG-exempt] d26m-s2-obs-bt-decreasing-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1375].inputs.chain :: MTP(750008)=1795219910 > MTP(750009)=1795219909
+    S1:1431 [NEG-exempt] d26m-s10-obs-mtp0-bt-exceeds-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1424].inputs.chain :: MTP(0)=1 > MTP(5)=0
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain :: MTP(750010)=1795228000 > MTP(750011)=1795227201
+--- G8 block_time-gt-now+S: 1
+    S1:1378 [NEG-exempt] d26m-s2-obs-bt-future-over-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1371].inputs.chain.block_times.750010 :: v=1795220611 now=1795220010
+--- G8 block_time-gt-tip_median_time_past: 2
+    S1:1320 [NEG-exempt] d26-fix11-f10-block-times-exceeds-mtp-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1313].inputs.chain.block_times.750009 :: v=1795220045 tmtp=1795219995
+    S1:1431 [NEG-exempt] d26m-s10-obs-mtp0-bt-exceeds-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1424].inputs.chain.block_times.0 :: v=1 tmtp=0
+--- G8 block_times-non-height-key: 2
+    S1:1379 [NEG-exempt] d26m-s2-obs-bt-unknown-key-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1372].inputs.chain.block_times.not-a-height :: key=not-a-height
+    S1:1381 [NEG-exempt] d26m-s2-obs-bt-same-height-conflict-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1374].inputs.chain.block_times.6e4c418ca6493d1d953dd08112a93bd87db79bd6fb11febcf88455a27529ebc3 :: key=6e4c418ca6493d1d953d
+--- G8 conflicting-MTP-samples-same-height: 2
+    S2:735 [NEG-exempt] d19-mc6-term-0x08-input-not-spending-seal-refuse runner=termination verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[728].inputs.chain :: h=749000 sources=[('tx', 1795218980), ('upd', 1795218985)]
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain :: h=749000 sources=[('tx', 1795218980), ('upd', 1795218985)]
+--- G8r MTP-growth-physically-unrealizable: 6
+    S1:1320 [NEG-exempt] d26-fix11-f10-block-times-exceeds-mtp-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1313].inputs.chain :: h=750009->750010 dt=-50 < 0
+    S1:1380 [NEG-exempt] d26m-s2-obs-bt-height-above-tip-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1373].inputs.chain :: h=749971->750011 dt=-46 < 6
+    S1:1381 [NEG-exempt] d26m-s2-obs-bt-same-height-conflict-refuse runner=chain_obs verdict=REFUSE/CHAIN_OBSERVATION_VOID amc=True path=cases[1374].inputs.chain :: h=749971->750008 dt=-146 < 6
+    S1:1382 [NEG-exempt] d26m-s2-obs-bt-decreasing-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1375].inputs.chain :: h=749971->750008 dt=-46 < 6
+    S1:1431 [NEG-exempt] d26m-s10-obs-mtp0-bt-exceeds-refuse runner=chain_obs verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1424].inputs.chain :: h=0->5 dt=-1 < 0
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain :: h=750010->750011 dt=-799 < 0
+--- INV1 1a-opreturn_hex-empty-outputs: 5
+    S1:1473 [NEG-exempt] d26m-s12d-auth-now-lt-wm-clock-err runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1466].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: opreturn_hex=6a05534c4e4b012201b1e79e.. slnk=True outputs={}
+    S1:1474 [NEG-exempt] d26m-s12d-auth-rb-now-lt-now-clock-err runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1467].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: opreturn_hex=6a05534c4e4b012201b1e79e.. slnk=True outputs={}
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.144b44d67b9a37a349ed82d7a78b40cc78d8f4ad4e8cf8f51ea925a4ebe74202 :: opreturn_hex=6a05534c4e4b012201e67f0c.. slnk=True outputs={}
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: opreturn_hex=6a05534c4e4b012201097a72.. slnk=True outputs={}
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.df10ca8a8ef5fdd61135470d8d84b5908ed0418f0d0692472e14de461562756d :: opreturn_hex=6a05534c4e4b0122011a7daa.. slnk=True outputs={}
+--- INV1 1c-no-matching-zero-value-output: 1
+    S2:1199 [NEG-exempt] d26-fix11-hs210-conflicting-outputs-and-opreturn-hex-refuse runner=notary_act verdict=REFUSE/CRED_ANCHOR_MISSING amc=True path=cases[1192].inputs.chain.txs.2cfcb8a59b7e5845753c31bdfb64873cdf6c240f3731a460dcb744219ff8b987 :: opreturn_hex=6a05534c4e4b0422013d100d.. slnk=True outputs_keys=['0']
+--- INV1 1d-opreturns-slnk-not-materialized-in-outputs: 2
+    S3:182 [NEG-nonexempt] d8-cov-duplicate-opreturn-outputs-refuse runner=invocation verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[175].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: opreturns vout=0 spk=6a05534c4e4b012201b1e79e..
+    S3:182 [NEG-nonexempt] d8-cov-duplicate-opreturn-outputs-refuse runner=invocation verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[175].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: opreturns vout=1 spk=6a05534c4e4b012201b1e79e..
+--- INV1-speclint-eq S1:no-exact-zero-value-match: 6
+    S1:1473 [NEG-exempt] d26m-s12d-auth-now-lt-wm-clock-err runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1466].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: 
+    S1:1474 [NEG-exempt] d26m-s12d-auth-rb-now-lt-now-clock-err runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1467].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: 
+    S2:1199 [NEG-exempt] d26-fix11-hs210-conflicting-outputs-and-opreturn-hex-refuse runner=notary_act verdict=REFUSE/CRED_ANCHOR_MISSING amc=True path=cases[1192].inputs.chain.txs.2cfcb8a59b7e5845753c31bdfb64873cdf6c240f3731a460dcb744219ff8b987 :: 
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.144b44d67b9a37a349ed82d7a78b40cc78d8f4ad4e8cf8f51ea925a4ebe74202 :: 
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: 
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.df10ca8a8ef5fdd61135470d8d84b5908ed0418f0d0692472e14de461562756d :: 
+--- INV2 2a-opreturn_hex-vs-outputs: 1
+    S2:1199 [NEG-exempt] d26-fix11-hs210-conflicting-outputs-and-opreturn-hex-refuse runner=notary_act verdict=REFUSE/CRED_ANCHOR_MISSING amc=True path=cases[1192].inputs.chain.txs.2cfcb8a59b7e5845753c31bdfb64873cdf6c240f3731a460dcb744219ff8b987 :: opreturn_hex=6a05534c4e4b0422013d100d.. outputs6a=['6a05534c4e4b042201337b1f']
+--- INV2-speclint-eq S2:non-empty-outputs-lack-opreturn_hex: 1
+    S2:1199 [NEG-exempt] d26-fix11-hs210-conflicting-outputs-and-opreturn-hex-refuse runner=notary_act verdict=REFUSE/CRED_ANCHOR_MISSING amc=True path=cases[1192].inputs.chain.txs.2cfcb8a59b7e5845753c31bdfb64873cdf6c240f3731a460dcb744219ff8b987 :: 
+--- INV3-info 3c-backing-grant-not-found-in-case: 3
+    S1:1002 [POS] d20-fix22-own-host-session-terminate-admit runner=owner_command verdict=ADMIT/None amc=False path=cases[995].inputs.journal.initial_entries[0].body :: grant_id=492b5584a4019317..
+    S3:914 [POS] d26m-cl3-session-extend-reqid-neq-sid-admit runner=journal_cas_fence verdict=ADMIT/None amc=False path=cases[907].inputs.initial_entries[0].body :: grant_id=8720e953a48d8121..
+    S3:633 [NEG-nonexempt] d19-mc6-bs-grant-id-mismatch-refuse runner=bearer_session verdict=REFUSE/SESSION_INVALID amc=False path=cases[626].inputs.journal.sessions.308d532b51e6572229a90c40759833b907d15c02ef968ca581eb8feb5ff1c9c1 :: grant_id=14dbefe13de2f673..
+--- INV3-info 3c-root-parent-grant-not-found: 1
+    S3:634 [NEG-nonexempt] d19-mc6-bs-parent-grant-id-mismatch-refuse runner=bearer_session verdict=REFUSE/SESSION_INVALID amc=False path=cases[627].inputs.journal.sessions.e321dcf72c74cc9b74fdc5c72521c5d2c20590af8f6ed1ee64b93fca5afd9ed4 :: 
+--- INV4 4d-uncertain-with-release: 1
+    S3:276 [NEG-nonexempt] d10-l9-replay-tampered-uncertain-nonzero-released-refuse runner=replay_journal_tamper verdict=REFUSE/JOURNAL_LOST amc=False path=cases[269].inputs.entries[1] :: 
+--- INV5 5a-spender-inputs-lack-outpoint: 1
+    S2:735 [NEG-exempt] d19-mc6-term-0x08-input-not-spending-seal-refuse runner=termination verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[728].inputs.chain.txs.5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5.outputs.0 :: spent_by_txid=99bb22c117edd990.. inputs_n=1
+--- INV5-info 5b-spender-has-no-inputs-key: 1
+    S3:140 [NEG-nonexempt] d7-bnd-delegation-row-created-after-recent-block-refuse runner=invocation verdict=REFUSE/GRANT_ROW_INVALID amc=False path=cases[133].inputs.chain.txs.3b74f50f017b33fee7aa0dff6f9708992303417aec663a321de59608fa37aaa3.outputs.0 :: spent_by_txid=d57215d50aab63c9..
+--- INV5-info 5c-spender-not-materialized: 37
+    S1:1137 [POS] d25-fix10-fork3-overcap-b1-forfeits-0x10-veto-0x0c-promotes-admit runner=origin_status verdict=ADMIT_AUTONOMOUS/None amc=False path=cases[1130].inputs.chain.txs.a78f80722061f90f9a412b24f49cf4d9a359a576bdc70b78d46b9cd0a57b7c8d.outputs.2 :: spent_by_txid=81a7cae28d688e08..
+    S1:1490 [POS] d26m-s12e-pre-hbind-emancip-exact-depth3-admit runner=origin_status verdict=ADMIT_AUTONOMOUS/None amc=False path=cases[1483].inputs.chain.txs.23d2677b6ee752b0f1e63771e1af8a139eb0bb76660d5fc9595139467a4c097b.outputs.0 :: spent_by_txid=7ab0313df08aa8e7..
+    S1:1490 [POS] d26m-s12e-pre-hbind-emancip-exact-depth3-admit runner=origin_status verdict=ADMIT_AUTONOMOUS/None amc=False path=cases[1483].inputs.chain.txs.ff494fdada280b869f09700fce52c32d3c26d44ba90fdd3ec2307d20abe497a3.outputs.0 :: spent_by_txid=90ba9f98630b2c83..
+    S3:265 [POS] d10-h4-auth-before-close-and-policy-scoped-successor-survival runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[258].inputs.steps[3].chain.txs.13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf.outputs. :: spent_by_txid=33425504179ee36c..
+    S3:265 [POS] d10-h4-auth-before-close-and-policy-scoped-successor-survival runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[258].inputs.steps[5].chain.txs.13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf.outputs. :: spent_by_txid=33425504179ee36c..
+    S3:1026 [POS] d26m-s12e-vout1-spent-eq-tea-seq-refuse runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[1019].inputs.steps[2].chain.txs.285b50ef58ebdbd100260dcffbed0bfa7dc81cd0e32429d9d4234c64d6660ea6.outputs :: spent_by_txid=8bf6d1f286ede904..
+    S3:1027 [POS] d26m-s12e-vout1-spent-eq-exhead-seq-refuse runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[1020].inputs.steps[1].chain.txs.285b50ef58ebdbd100260dcffbed0bfa7dc81cd0e32429d9d4234c64d6660ea6.outputs :: spent_by_txid=8bf6d1f286ede904..
+    S1:44 [NEG-nonexempt] branch-su-seal-missing-tx runner=single_use_seal verdict=REFUSE/SEAL_UNAVAILABLE amc=False path=cases[37].inputs.chain.txs.520acafcb0b4b451ada3d6801b0d14655b63c7cbe88bdb5c108a32e666bd5d33.outputs.2 :: spent_by_txid=478d643a37d542a9..
+    S1:85 [NEG-nonexempt] branch-recovery-missing-outpoint runner=origin_status verdict=REFUSE/ORIGIN_STATUS_INCOMPLETE amc=False path=cases[78].inputs.chain.txs.8de4ed012f8f767fd0ccb5454ad3260d677724877d970d2450815722b13861cf.outputs.0 :: spent_by_txid=d4ac778ba4605c42..
+    S1:90 [NEG-nonexempt] branch-status-missing-seal-out runner=origin_status verdict=REFUSE/ORIGIN_STATUS_INCOMPLETE amc=False path=cases[83].inputs.chain.txs.e01609437b0ff2e5c080cf735d796ae36d726dd22d30fe41c411cee3e2a32b92.outputs.0 :: spent_by_txid=5ba988437a3cec55..
+--- INV5-rev 5d-materialized-spend-without-spent_by_txid: 13
+    S2:732 [NEG-nonexempt] d19-mc6-term-0x08-seal-tx-bad-witness-w-refuse runner=termination verdict=REFUSE/CHAIN_TX_CONSTRUCTION amc=False path=cases[725].inputs.chain.txs.9b61a089214fdb5ed079b65731aafafc91664148652d20cb66d2da214121a8f3.outputs.0 :: spender=5966309e91af3822.. spender_confirmed=True
+    S2:1207 [NEG-nonexempt] d26-fix13-hs416-termination-nonmempool-unconfirmed-stx-refuse runner=termination verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[1200].inputs.chain.txs.5966309e91af3822806aa8fa4d01d42d746ba0b53f9fc99ed340b2a0b8a820d5.outputs.0 :: spender=b5a89a2810b50c2b.. spender_confirmed=False
+    S2:1381 [NEG-nonexempt] d26m-s12e-ticket-notary-trailing-pretea-refuse runner=artifact_ticket verdict=REFUSE/TICKET_PROOF_INVALID amc=False path=cases[1374].inputs.chain.txs.eac1ea5a4ad5c0e9c246a2035d2e71b4a84157ccbae310c3a466b2e653d75730.outputs.1 :: spender=f69eafaed3d378af.. spender_confirmed=True
+    S2:1382 [NEG-nonexempt] d26m-s12e-ticket-abs-dup-anc-lid-refuse runner=artifact_ticket verdict=REFUSE/TICKET_PROOF_INVALID amc=False path=cases[1375].inputs.chain.txs.eac1ea5a4ad5c0e9c246a2035d2e71b4a84157ccbae310c3a466b2e653d75730.outputs.1 :: spender=f69eafaed3d378af.. spender_confirmed=True
+    S2:1383 [NEG-nonexempt] d26m-s12e-pretea-hop-wrong-lid-refuse runner=notary_act verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[1376].inputs.chain.txs.eac1ea5a4ad5c0e9c246a2035d2e71b4a84157ccbae310c3a466b2e653d75730.outputs.1 :: spender=f69eafaed3d378af.. spender_confirmed=True
+    S2:1384 [NEG-nonexempt] d26m-s12e-pretea-hop-wrong-role-refuse runner=notary_act verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[1377].inputs.chain.txs.eac1ea5a4ad5c0e9c246a2035d2e71b4a84157ccbae310c3a466b2e653d75730.outputs.1 :: spender=f69eafaed3d378af.. spender_confirmed=True
+    S2:1385 [NEG-nonexempt] d26m-s12e-pretea-hop-non-term-refuse runner=notary_act verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[1378].inputs.chain.txs.eac1ea5a4ad5c0e9c246a2035d2e71b4a84157ccbae310c3a466b2e653d75730.outputs.1 :: spender=f69eafaed3d378af.. spender_confirmed=True
+    S2:1386 [NEG-nonexempt] d26m-s12e-pretea-hop-no-ho-pol-refuse runner=notary_act verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[1379].inputs.chain.txs.eac1ea5a4ad5c0e9c246a2035d2e71b4a84157ccbae310c3a466b2e653d75730.outputs.1 :: spender=f69eafaed3d378af.. spender_confirmed=True
+    S3:597 [NEG-nonexempt] d19-mc6-cfw-fw-anchor-bad-witness-w-refuse runner=invocation verdict=REFUSE/CHAIN_TX_CONSTRUCTION amc=False path=cases[590].inputs.chain.txs.360fed78de2878dd463617ea8508740fe8b253e46c35f5e48700727bc2531387.outputs.0 :: spender=b98513803c0f37d0.. spender_confirmed=True
+    S3:600 [NEG-nonexempt] d19-mc6-cfw-contract-anchor-bad-witness-w-refuse runner=invocation verdict=REFUSE/CHAIN_TX_CONSTRUCTION amc=False path=cases[593].inputs.chain.txs.c93a81ba353270b62161fe266413c3775c0d7677ac7994e8dc2df8c7b2ffaa8c.outputs.0 :: spender=0eee30d5c01a9af8.. spender_confirmed=True
+--- INV5-rev 5e-spent_by_txid-names-other-tx: 407
+    S2:646 [NEG-exempt] d19-mc5-utxo-cycle-path-txids-refuse runner=log_checkpoint verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[639].inputs.chain.txs.5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea.outputs.1 :: spent_by=d0155ad5c2a21769.. other_spender=5e59d698f699e4e8..
+    S2:681 [NEG-exempt] d19-mc5-fraud-anc-m2-same-seq-diff-sid-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[674].inputs.chain.txs.a5561350c9dfbca98afd925a2d8ffe9ac9a7d52b0ca4fddcd86f4cca22932492.outputs.0 :: spent_by=58a1ffd4f587867f.. other_spender=5e59d698f699e4e8..
+    S2:682 [NEG-exempt] d19-mc5-fraud-anc-m3-same-seq-seal-desc-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[675].inputs.chain.txs.5e59d698f699e4e804e9abe031d5791370f5855282a025f2222516320e9c98ea.outputs.1 :: spent_by=4397ef070c115550.. other_spender=a1382a102d80f746..
+    S2:715 [NEG-exempt] d19-mc5-lti-nonhead-same-seq-diff-sid-refuse runner=notary_act verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[708].inputs.chain.txs.5dcf3ea80ecfda27ae7d4cadaf0f92891182635bd49fdbe1e46ef2d799760fdb.outputs.0 :: spent_by=62f2d98133de54fc.. other_spender=76b1f2da55cf0a17..
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291.outputs.1 :: spent_by=2552f74924038130.. other_spender=858edb20b2111f50..
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291.outputs.1 :: spent_by=2552f74924038130.. other_spender=f9c37c5f7a1ee9e0..
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291.outputs.1 :: spent_by=2552f74924038130.. other_spender=55bc8bba236be22f..
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291.outputs.1 :: spent_by=2552f74924038130.. other_spender=494ec2d90f155629..
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.073252f4fecb418368d0fc53ad42fb53df5315b04e4646f1fe05cbd1f5d23291.outputs.1 :: spent_by=2552f74924038130.. other_spender=b309e4d58d32cc05..
+    S2:724 [NEG-exempt] d19-mc5-fraud-anc-exact-budget-zero-refuse runner=log_fraud verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[717].inputs.chain.txs.08058e7f7a4e02483b8824fa271493cb0cfb47defe677919a4b6ee151e7e7a8f.outputs.1 :: spent_by=0894b4472d11322d.. other_spender=931460e7fb14d9d3..
+--- INV6-escape 6b-log-head-block_hash-absent[stale-fork(height-occupied-by-other-hash)]: 23
+    S2:231 [POS] d12-b1-multisig-different-subset-same-payload-not-equivocation-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[224].inputs.journal.initial_entries[0].body :: lh_h=749990 tip=750010 cp_in_txs=True on top
+    S2:477 [POS] d17-mut-log-reorg-same-state-id-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[470].inputs.journal.log_heads.db1c783639fe72483df404d53b87a85bd827fc55e2bca08bc0621c3ba4f32558 :: lh_h=749990 tip=750010 cp_in_txs=False on top
+    S2:788 [POS] d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[781].inputs.journal.log_heads.22d04acf064db5fab6d95fc5df7597cb0775e0837e6d19b26f24c7cd03ba950e :: lh_h=749990 tip=750010 cp_in_txs=True on top
+    S2:985 [POS] d24-fix11-m13-reorg-prev-checkpoint-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[978].inputs.journal.initial_entries[0].body :: lh_h=749910 tip=750010 cp_in_txs=True on top
+    S3:737 [POS] d22-fix19-reorg-prev-diff-seq-nonclosing-refuse runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[730].inputs.journal.initial_entries[0].body :: lh_h=749910 tip=750010 cp_in_txs=True on steps[0]
+    S3:1027 [POS] d26m-s12e-vout1-spent-eq-exhead-seq-refuse runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[1020].inputs.journal.initial_entries[0].body :: lh_h=749995 tip=750010 cp_in_txs=True on steps[0]
+    S3:1027 [POS] d26m-s12e-vout1-spent-eq-exhead-seq-refuse runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[1020].inputs.journal.initial_entries[0].body :: lh_h=749995 tip=750010 cp_in_txs=True on steps[1]
+    S2:129 [NEG-nonexempt] d11-0x14-checkpoint-journal-head-rollback-refuse runner=log_checkpoint verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[122].inputs.journal.log_heads.b274bb04b3e381dff6f9e1ce8f13b5d9064cb4cd31ec5b45f5133cb355f0e7bc :: lh_h=749990 tip=750010 cp_in_txs=True on top
+    S2:266 [NEG-nonexempt] d12-mut-cp-handover-persisted-pred-compromised runner=log_checkpoint verdict=REFUSE/LOG_COMPROMISED amc=False path=cases[259].inputs.journal.initial_entries[0].body :: lh_h=749998 tip=750010 cp_in_txs=True on top
+    S2:267 [NEG-nonexempt] d12-mut-cp-terminal-journal-advance-refuse runner=log_checkpoint verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[260].inputs.journal.initial_entries[0].body :: lh_h=749998 tip=750010 cp_in_txs=True on top
+--- INV6-escape 6b-log-head-block_hash-absent[unknown-height]: 4
+    S2:312 [POS] d13-h7b-log-head-reorg-same-payload-new-txid-updates-head runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[305].inputs.journal.initial_entries[0].body :: lh_h=749990 tip=750010 cp_in_txs=False on top
+    S2:395 [POS] d16-h02-honest-rbf-same-checkpoint-state-id-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[388].inputs.journal.initial_entries[0].body :: lh_h=749990 tip=750010 cp_in_txs=False on top
+    S2:542 [POS] d19-fix02-honest-same-seq-rbf-preserves-peaks-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[535].inputs.journal.initial_entries[0].body :: lh_h=749994 tip=750010 cp_in_txs=False on top
+    S2:648 [NEG-nonexempt] d19-mc5-utxo-exhead-alt-txid-refuse runner=log_checkpoint verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[641].inputs.journal.initial_entries[0].body :: lh_h=749200 tip=750010 cp_in_txs=False on top
+--- INV6-xfield 6c-log-head-vs-checkpoint-tx-confirmation: 16
+    S2:231 [POS] d12-b1-multisig-different-subset-same-payload-not-equivocation-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[224].inputs.journal.initial_entries[0].body :: lh=(749990,98b10e53) tx=(749990,543a756c) on top
+    S2:788 [POS] d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[781].inputs.journal.log_heads.22d04acf064db5fab6d95fc5df7597cb0775e0837e6d19b26f24c7cd03ba950e :: lh=(749990,6092317d) tx=(749990,543a756c) on top
+    S2:985 [POS] d24-fix11-m13-reorg-prev-checkpoint-admit runner=log_checkpoint verdict=ADMIT/None amc=False path=cases[978].inputs.journal.initial_entries[0].body :: lh=(749910,3a67930d) tx=(749910,85a5592c) on top
+    S3:737 [POS] d22-fix19-reorg-prev-diff-seq-nonclosing-refuse runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[730].inputs.journal.initial_entries[0].body :: lh=(749910,b536f9b1) tx=(749910,68e9c00d) on steps[0]
+    S3:1027 [POS] d26m-s12e-vout1-spent-eq-exhead-seq-refuse runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[1020].inputs.journal.initial_entries[0].body :: lh=(749995,d237f082) tx=(749990,543a756c) on steps[0]
+    S3:1027 [POS] d26m-s12e-vout1-spent-eq-exhead-seq-refuse runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[1020].inputs.journal.initial_entries[0].body :: lh=(749995,d237f082) tx=(749990,543a756c) on steps[1]
+    S2:129 [NEG-nonexempt] d11-0x14-checkpoint-journal-head-rollback-refuse runner=log_checkpoint verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[122].inputs.journal.log_heads.b274bb04b3e381dff6f9e1ce8f13b5d9064cb4cd31ec5b45f5133cb355f0e7bc :: lh=(749990,d3d068b9) tx=(749990,543a756c) on top
+    S2:266 [NEG-nonexempt] d12-mut-cp-handover-persisted-pred-compromised runner=log_checkpoint verdict=REFUSE/LOG_COMPROMISED amc=False path=cases[259].inputs.journal.initial_entries[0].body :: lh=(749998,cd26519b) tx=(749998,c6c05fde) on top
+    S2:267 [NEG-nonexempt] d12-mut-cp-terminal-journal-advance-refuse runner=log_checkpoint verdict=REFUSE/CHAIN_FRAME_INVALID amc=False path=cases[260].inputs.journal.initial_entries[0].body :: lh=(749998,cd26519b) tx=(749998,c6c05fde) on top
+    S2:268 [NEG-nonexempt] d12-mut-cp-terminal-journal-same-seq-equivocation runner=log_checkpoint verdict=REFUSE/LOG_COMPROMISED amc=False path=cases[261].inputs.journal.initial_entries[0].body :: lh=(749998,cd26519b) tx=(749998,c6c05fde) on top
+--- XCACHE closure-observed_height-above-tip: 2
+    T1:1 [POS] trace-01-mail-offline-revoke runner=trace verdict=None/None amc=False path=<expected-writes>.93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118[2] :: 750011 > tip 750010 on initial
+    T1:1 [POS] trace-01-mail-offline-revoke runner=trace verdict=None/None amc=False path=<expected-writes>.93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118[2] :: 750011 > tip 750010 on step-2
+--- XRULE precedence-vs-merge-SLNK-divergence: 6
+    S1:1473 [NEG-exempt] d26m-s12d-auth-now-lt-wm-clock-err runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1466].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: prec=1 merge=0
+    S1:1474 [NEG-exempt] d26m-s12d-auth-rb-now-lt-now-clock-err runner=auth_challenge verdict=REFUSE/CHAIN_CLOCK_ERROR amc=True path=cases[1467].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: prec=1 merge=0
+    S2:1199 [NEG-exempt] d26-fix11-hs210-conflicting-outputs-and-opreturn-hex-refuse runner=notary_act verdict=REFUSE/CRED_ANCHOR_MISSING amc=True path=cases[1192].inputs.chain.txs.2cfcb8a59b7e5845753c31bdfb64873cdf6c240f3731a460dcb744219ff8b987 :: prec=1 merge=2
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.144b44d67b9a37a349ed82d7a78b40cc78d8f4ad4e8cf8f51ea925a4ebe74202 :: prec=1 merge=0
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193 :: prec=1 merge=0
+    S3:910 [NEG-exempt] d26-fix15-hs508-boundary-above-tip-refuse runner=journal_cas_fence verdict=REFUSE/CHAIN_FRAME_INVALID amc=True path=cases[903].inputs.chain.txs.df10ca8a8ef5fdd61135470d8d84b5908ed0418f0d0692472e14de461562756d :: prec=1 merge=0
+--- XSNAP same-block-hash-at-different-heights-across-snapshots: 20
+    S3:151 [POS] d7-bnd-6b-session-open-and-bearer-all-boundaries-admit runner=session_lifecycle verdict=ADMIT/None amc=False path=cases[144].inputs.steps[8].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750000 on steps[0] vs 759999 on steps[8]
+    S3:221 [POS] d8-mk-2a-bearer-session-depth2-parent-boundaries runner=session_lifecycle verdict=ADMIT/None amc=False path=cases[214].inputs.steps[1].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750010 on steps[0] vs 750000 on steps[1]
+    S3:322 [POS] d10-l1-bearer-anchor-exact-boundaries runner=session_lifecycle verdict=ADMIT/None amc=False path=cases[315].inputs.steps[2].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750010 on steps[0] vs 750427 on steps[2]
+    S3:322 [POS] d10-l1-bearer-anchor-exact-boundaries runner=session_lifecycle verdict=ADMIT/None amc=False path=cases[315].inputs.steps[3].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750010 on steps[0] vs 750000 on steps[3]
+    S3:512 [POS] d19-dec4-guardian-durable-halted-eviction-and-confirmed-vacant runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[505].inputs.steps[2].chain.blocks.e492fb4332f3c8f5990f8c14694d8a32b027e549ecb88e5e20a28bfa3f5d2766 :: e492fb4332f3: 750100 on steps[0] vs 750110 on steps[2]
+    S3:780 [POS] d24-fix12-m11-blocks-window-bucket-rollover-admit runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[773].inputs.steps[2].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750010 on steps[0] vs 750020 on steps[2]
+    S3:802 [POS] d25-a06d-blocks10-nonaligned-anchor-750013-admit runner=multi_step_journal verdict=ADMIT/None amc=False path=cases[795].inputs.steps[2].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750013 on steps[0] vs 750023 on steps[2]
+    S3:151 [NEG-nonexempt] d7-bnd-6b-session-open-and-bearer-all-boundaries-admit runner=session_lifecycle verdict=ADMIT/None amc=False path=cases[144].inputs.steps[4].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750000 on steps[0] vs 760000 on steps[4]
+    S3:151 [NEG-nonexempt] d7-bnd-6b-session-open-and-bearer-all-boundaries-admit runner=session_lifecycle verdict=ADMIT/None amc=False path=cases[144].inputs.steps[9].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750000 on steps[0] vs 759999 on steps[9]
+    S3:151 [NEG-nonexempt] d7-bnd-6b-session-open-and-bearer-all-boundaries-admit runner=session_lifecycle verdict=ADMIT/None amc=False path=cases[144].inputs.steps[10].chain.blocks.ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823 :: ad031c77e07c: 750000 on steps[0] vs 760000 on steps[10]

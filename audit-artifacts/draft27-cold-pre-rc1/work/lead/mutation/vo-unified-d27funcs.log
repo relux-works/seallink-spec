@@ -1,0 +1,112 @@
+Mutation audit [target=verifier, mode=all, strict_semantic=True, vectors_only=True] complete in 948.7s (2 workers): 812/915 killed (88.7%) | semantic_fail=812, exception=0, timeout=0, not_killed=103.
+  - boundary       :   96/ 103 ( 93.2%) [semantic_fail=96, exception=0, timeout=0, survived=7]
+  - logic          :  223/ 258 ( 86.4%) [semantic_fail=223, exception=0, timeout=0, survived=35]
+  - refusal-return :  279/ 323 ( 86.4%) [semantic_fail=279, exception=0, timeout=0, survived=44]
+  - wrong-code     :  214/ 231 ( 92.6%) [semantic_fail=214, exception=0, timeout=0, survived=17]
+
+Surviving / unkilled sites:
+  [verifier|boundary      |survived     ] L 1829 [append] <-><=                        | if ex_hc_ls is not None and (nw_hc_ls is None or int(nw_hc_ls) < int(ex_hc_ls)):
+  [verifier|boundary      |survived     ] L 1845 [append] <-><=                        | if ex_hc_r is not None and (nw_hc_r is None or int(nw_hc_r) < int(ex_hc_r)):
+  [verifier|boundary      |survived     ] L 1850 [append] >->>=                        | if ex_rbh_r is not None and (nw_rbh_r is None or int(nw_rbh_r) > int(ex_rbh_r)):
+  [verifier|boundary      |survived     ] L 1943 [append] >->>=                        | if self.zero_debit_halt_counts.get(bkey_p, 0) > 0:
+  [verifier|boundary      |survived     ] L13560 [verify_log_checkpoint] <=-><                        | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+  [verifier|boundary      |survived     ] L14249 [_should_persist_lh] >=->>                        | and int(cur_ex["confirmed_height"]) >= freeze_hc
+  [verifier|boundary      |survived     ] L20009 [admit_and_reserve] >->>=                        | if journal.zero_debit_halt_counts.get(bkey, 0) + 1 > 1:
+  [verifier|logic         |survived     ] L 1747 [append] or->and                      | if len(slines_chk) != len(r_map_chk) or s_map_chk != r_map_chk:
+  [verifier|logic         |survived     ] L 1776 [append] and->or                      | and self.entries
+  [verifier|logic         |survived     ] L 1892 [append] and->or                      | and int(ln["amount"]) == 0
+  [verifier|logic         |survived     ] L 1894 [append] and->or                      | (ln["quota_kind"] == "seallink/count" and ln["unit"] == "starts")
+  [verifier|logic         |survived     ] L 1932 [append] and->or                      | if int(rln_p.get("amount", "1")) == 0 and (
+  [verifier|logic         |survived     ] L 1933 [append] and->or                      | (rln_p.get("quota_kind") == "seallink/count" and rln_p.get("unit") == "starts")
+  [verifier|logic         |survived     ] L 2082 [append] and->or                      | and int(ln["amount"]) == 0
+  [verifier|logic         |survived     ] L 2084 [append] and->or                      | (ln["quota_kind"] == "seallink/count" and ln["unit"] == "starts")
+  [verifier|logic         |survived     ] L 9771 [trace_slot] or->and                      | or (cur["state"] == "initial_vacant" and (uout or {}).get("script_pubkey_hex") != exp_vac_spk.hex())
+  [verifier|logic         |survived     ] L 9774 [trace_slot] or->and                      | if not uout or uout.get("script_pubkey_hex") != exp_vac_spk.hex() or not self._tx_satisfies_witness_w(u_tx, ch
+  [verifier|logic         |survived     ] L10075 [trace_slot] and->or                      | and (not stx.get("inputs") or self._tx_spends_outpoint(stx, pop))
+  [verifier|logic         |survived     ] L10076 [trace_slot] and->or                      | and self._tx_satisfies_witness_w(stx, chain)
+  [verifier|logic         |survived     ] L10118 [trace_slot] and->or                      | and self._tx_spends_outpoint(stx, aop)
+  [verifier|logic         |survived     ] L10119 [trace_slot] and->or                      | and self._tx_satisfies_witness_w(stx, chain)
+  [verifier|logic         |survived     ] L10228 [trace_slot] or->and                      | or (rout or {}).get("script_pubkey_hex") != exp_r_spk.hex()
+  [verifier|logic         |survived     ] L10229 [trace_slot] or->and                      | or not self._tx_satisfies_witness_w(r_cre_tx, chain)
+  [verifier|logic         |survived     ] L10257 [trace_slot] or->and                      | or not self._tx_satisfies_witness_w(rtx, chain)
+  [verifier|logic         |survived     ] L13423 [verify_log_checkpoint] or->and                      | if log_id not in valid_pred_lids or (trusted_epoch_anchor is not None and log_id == trusted_epoch_anchor["log_
+  [verifier|logic         |survived     ] L13560 [verify_log_checkpoint] or->and                      | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+  [verifier|logic         |survived     ] L13618 [verify_log_checkpoint] and->or                      | and cp_state_id == ex_state_id_chk
+  [verifier|logic         |survived     ] L18516 [verify_statement] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+  [verifier|logic         |survived     ] L18542 [verify_statement] or->and                      | if gc["ward_name"] != iss["name"] or not _name_pin_equal(wb, iss):
+  [verifier|logic         |survived     ] L18650 [verify_statement] and->or                      | if ("alg" not in active_exp_pol or active_exp_pol.get("alg") == "bip340") and skind not in ("migration-accept"
+  [verifier|logic         |survived     ] L18926 [verify_statement] or->and                      | if sp["seq"] < floor_v or (sp["seq"] == floor_v and latest_sid_v != stmt_id):
+  [verifier|logic         |survived     ] L19574 [admit_and_reserve] or->and                      | if self.binding_profile is None or inv_p["network"] != self.pinned_network or inv_p["genesis"] != self.pinned_
+  [verifier|logic         |survived     ] L19842 [admit_and_reserve] or->and                      | if not isinstance(executed_resource_path, str) or executed_resource_path != args_at["resource_path"]:
+  [verifier|logic         |survived     ] L20827 [_verify_backing_grant_chain_impl] and->or                      | and sl.verify_signature_set(
+  [verifier|logic         |survived     ] L20856 [_verify_backing_grant_chain_impl] or->and                      | root_sig_authentic = sig_matched_live or sig_matched_hist or (
+  [verifier|logic         |survived     ] L20856 [_verify_backing_grant_chain_impl] or->and                      | root_sig_authentic = sig_matched_live or sig_matched_hist or (
+  [verifier|logic         |survived     ] L20870 [_verify_backing_grant_chain_impl] and->or                      | if not root_sig_authentic and oerr == "SUBJECT_ENDED":
+  [verifier|logic         |survived     ] L21084 [_verify_backing_grant_chain_impl] or->and                      | if n_rc.startswith("CHAIN_") or n_rc.startswith("JOURNAL_") or n_rc in (
+  [verifier|logic         |survived     ] L21800 [verify_session_open] or->and                      | if ex_serr.startswith("JOURNAL_") or ex_serr in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE_DISAGREEMENT"):
+  [verifier|logic         |survived     ] L21866 [verify_session_open] and->or                      | and q.get("unit") == rq["unit"]
+  [verifier|logic         |survived     ] L21867 [verify_session_open] and->or                      | and (exp_res is None or q.get("resource") == exp_res)
+  [verifier|logic         |survived     ] L22645 [verify_bearer_session] or->and                      | if oa_serr.startswith("JOURNAL_") or oa_serr in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE_DISAGREEMENT"):
+  [verifier|refusal-return|survived     ] L 1618 [append] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L 1748 [append] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L 2255 [append] raise RuntimeError           | raise RuntimeError(f"ReadOnlyJournalOverlay buffered unsupported kind: {kind}")
+  [verifier|refusal-return|survived     ] L10242 [trace_slot] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L10247 [trace_slot] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L13424 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L13429 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L13467 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L13545 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L13563 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L13674 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L13708 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", freeze_err)
+  [verifier|refusal-return|survived     ] L13741 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err_anc)
+  [verifier|refusal-return|survived     ] L14289 [_should_persist_lh] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_hop_err)
+  [verifier|refusal-return|survived     ] L14296 [_should_persist_lh] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L18554 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", oerr_j)
+  [verifier|refusal-return|survived     ] L18560 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", gerr_j)
+  [verifier|refusal-return|survived     ] L18649 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+  [verifier|refusal-return|survived     ] L18676 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err_ep)
+  [verifier|refusal-return|survived     ] L18772 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+  [verifier|refusal-return|survived     ] L18782 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr_mig)
+  [verifier|refusal-return|survived     ] L18794 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", scode)
+  [verifier|refusal-return|survived     ] L18807 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+  [verifier|refusal-return|survived     ] L18828 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_ro)
+  [verifier|refusal-return|survived     ] L18868 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err_st)
+  [verifier|refusal-return|survived     ] L18939 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_st)
+  [verifier|refusal-return|survived     ] L18952 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", sh_jerr)
+  [verifier|refusal-return|survived     ] L19596 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_cb)
+  [verifier|refusal-return|survived     ] L19603 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_fb)
+  [verifier|refusal-return|survived     ] L19610 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_rm)
+  [verifier|refusal-return|survived     ] L19619 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_mv)
+  [verifier|refusal-return|survived     ] L19875 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+  [verifier|refusal-return|survived     ] L20033 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err2)
+  [verifier|refusal-return|survived     ] L20039 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_ar)
+  [verifier|refusal-return|survived     ] L20561 [_cap_authorized_by_clauses] CONTRACT_TERMS_MISMATCH      | return "CONTRACT_TERMS_MISMATCH", None
+  [verifier|refusal-return|survived     ] L20798 [_verify_backing_grant_chain_impl] return (False, ...)          | return False, VerifierResult("REFUSE", oerr), {}
+  [verifier|refusal-return|survived     ] L20814 [_verify_backing_grant_chain_impl] return (False, ...)          | return False, VerifierResult("REFUSE", oerr_j), {}
+  [verifier|refusal-return|survived     ] L21681 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", rg)
+  [verifier|refusal-return|survived     ] L21801 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", ex_serr)
+  [verifier|refusal-return|survived     ] L21896 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err)
+  [verifier|refusal-return|survived     ] L22646 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", oa_serr)
+  [verifier|refusal-return|survived     ] L22757 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err_bs)
+  [verifier|refusal-return|survived     ] L22778 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err_bs)
+  [verifier|refusal-return|survived     ] L22842 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", fw_cl_err_bs)
+  [verifier|wrong-code    |survived     ] L 1618 [append] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L 1748 [append] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L 7242 [verify_origin_and_status] ORIGIN_UNVERIFIED->WIRE_JSON | return None, "ORIGIN_UNVERIFIED"
+  [verifier|wrong-code    |survived     ] L10242 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L10247 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L10290 [trace_slot] CRED_ISSUER_CLOSED->WIRE_JSON | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+  [verifier|wrong-code    |survived     ] L10290 [trace_slot] JOURNAL_FENCED->WIRE_JSON    | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+  [verifier|wrong-code    |survived     ] L10290 [trace_slot] JOURNAL_LOST->WIRE_JSON      | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+  [verifier|wrong-code    |survived     ] L10290 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+  [verifier|wrong-code    |survived     ] L13360 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L13362 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L13424 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L13429 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L13467 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L13545 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L13563 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L13674 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")ERROR: aggregate kill rate 88.74% < required --min-kill-pct 100.00%.
+
+exit=1 secs=1135

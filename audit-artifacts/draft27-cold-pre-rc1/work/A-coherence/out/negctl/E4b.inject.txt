@@ -1,0 +1,1 @@
+APPLIED E4b: S3:563 d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store :: journal.initial_entries[1](settlement).body.invocation_id -> ee…ee (orphan settlement)

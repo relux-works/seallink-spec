@@ -1,0 +1,15 @@
+poc_coverage_d27_fix05.py: RESULT: CONFIRMED -- no pinned row cites any D1 item; draft.27 rows only target SBUG-001/004/010/013/021/028
+poc_fork1_depth_vs_boundary.py: RESULT: CONFIRMED -- code lets pending_confirm pre-empt the boundary rule; text does not order them (retryable vs permanent refusal)
+poc_fork1_nonclearing_recovery_cutoff.py: RESULT: CONFIRMED -- code ignores a non-clearing recovery entry's boundary_height (ADMIT) although the equivalent JournalSeed keeps it (SEAL_SPENT); SPEC-06:215 max() rule says SEAL_SPENT for both
+poc_fork1_seal_spent_vs_spec02_registry.py: RESULT: CONFIRMED -- S3 row's SEAL_SPENT/zero-closure verdict is derivable only from SPEC-06; SPEC-02 §6.2 derives ADMIT, registry/SPEC-02:315 derive INVOKE_REPLAY, SL-ARCH-002/registry require a closure for SEAL_SPENT (SL-ARCH-010 defect)
+poc_fork5_b1_scope.py: RESULT: CONFIRMED -- code applies B_1 CHAIN_MISMATCH at every active_seq and before SUBJECT_ENDED, unlike FORK-5's active_seq==1 final-binding clause
+poc_sbug002_subset_and_own_slot.py: RESULT: REFUTED -- divergence hypothesis; observed subset family + own-slot exclusion match SPEC-03:43
+poc_sbug003_unknown_unspent_matrix.py: RESULT: REFUTED -- divergence hypothesis; all 6 SPEC-02:153 unknown_unspent_spk cases match the code
+poc_sbug005_challenge_disjointness_order.py: RESULT: CONFIRMED -- auth-challenge: code (= SPEC-03 SBUG-005) runs gate before disjointness, RUNNERS.md:180 the reverse; disjointness-vs-SEAL_SPENT order inside Step (11) is unspecified ('alongside'), code picks NAME_VALUE_INVALID
+poc_sbug007_statement_gate_order.py: RESULT: CONFIRMED -- statement expected_policy: WIRE_SIGNATURE before gate; issuer_role (SPEC-05 Step 6): gate before WIRE_SIGNATURE; SPEC-03:102 'matching SPEC-05 §4.2 Step 6' and RUNNERS.md:182 contradict the SBUG-007 order
+poc_sbug009_same_height_tie.py: RESULT: CONFIRMED -- tie rule OK; but the code cancels a Phase-3 (intercept) pending_rec in Phase 4b, which the SPEC-04 Phase 4b bullet (scoped to Phase-4-opened transitions) does not allow
+poc_sbug011_phase1_barrier.py: RESULT: REFUTED -- divergence hypothesis; observed: same-block 0x13 at u_idx<=step3_u_idx rejected/inert, at u_idx>step3_u_idx processed (barrier uniform with Phase 2b) -> SBUG-011 closed in code
+poc_sbug012_namestr_fallback.py: RESULT: CONFIRMED -- non-NameStr 0x0c target aborts only when its lineage is indexed; on the fallback path the code fails closed INCOMPLETE although NameStr is a purely on-chain invariant (non-UTF-8 on the same path aborts)
+poc_sbug014_preclosed_position.py: RESULT: CONFIRMED -- two ORIGIN_UNVERIFIED sources (issuer certificate, majority opening) are ordered AFTER SUBJECT_ENDED in code, against SPEC-06:154's strict order
+poc_sbug014_status_vs_automaton.py: RESULT: CONFIRMED -- code + SPEC-04:196 give SUBJECT_ENDED; RUNNERS.md:184 fixed order (0x0c/0x13 automaton -> 0x09 capacity/end) gives RECOVERY_FORBIDDEN
+poc_sbug014_step6_closures.py: RESULT: CONFIRMED -- code evaluates origin SUBJECT_ENDED (7b) and framework closures (8) after Step 7a, unlike RUNNERS.md:179, SPEC-06:147 and (for framework) SPEC-06:151 6d

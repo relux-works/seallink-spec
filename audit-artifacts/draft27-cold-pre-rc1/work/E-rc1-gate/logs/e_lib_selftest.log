@@ -1,0 +1,29 @@
+{
+ "contract_lists": "41=41 11=11 match",
+ "mini_goldens": "4/4 match",
+ "golden_payload": "match",
+ "golden_sshsig": "Good \"seallink-rc-attestation-v1\" signature for example-go@test.invalid with ED25519 key SHA256:IWZiVf0dwnkNzlgDcWWGEN2jI3ftwvqJrnRuqarAHV0",
+ "draft27_digests": {
+  "normative_tree_sha256": "ce9c37ab6bc90f597c042d073a2fdc18b2ee594d6ae0c20c7117cc99046e8952",
+  "normative_content_sha256": "e51e52c2d5f5dd1d3ab6a0409ea3b6b722d01c6487cbaa08128a9bcce4d03c9b",
+  "vectors_tree_sha256": "9a9ddc788cf9f140ffa35f174304193366d29dc155d579f0889feba3c08f0249",
+  "live_traces_sha256": "94844fc7c4695f466a0d3a970ae60f012d308ba30c843b76ee847d6b29172ddc"
+ },
+ "ed25519_signer_matches_ssh_keygen": true,
+ "sk_ed25519_verify": "Good \"seallink-rc-attestation-v1\" signature for p with ED25519-SK key SHA256:vNaGqGCK7Pbx7Aof7YAY06aADYTxuUC4VG+1TXxa66A",
+ "sk_ecdsa_verify": "Good \"seallink-rc-attestation-v1\" signature for p with ECDSA-SK key SHA256:gT0WuQy0APCKCCDwX70mnQKY2Guko/sCfnxodMOgm/E",
+ "sk_ed25519_no_user_presence": {
+  "rc": 0,
+  "out": "Good \"seallink-rc-attestation-v1\" signature for p with ED25519-SK key SHA256:vNaGqGCK7Pbx7Aof7YAY06aADYTxuUC4VG+1TXxa66A"
+ },
+ "torsion_orders": [
+  1,
+  2,
+  4,
+  4,
+  8,
+  8,
+  8,
+  8
+ ]
+}

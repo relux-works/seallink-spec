@@ -1,0 +1,46 @@
+{
+ "gate": "/home/agent/seallink-spec-d27-cold-ced2a8-e/tools/verify_rc1_gate.py",
+ "python": "3.12.16",
+ "rc": 0,
+ "secs": 1.8,
+ "static_assert_statements": 68,
+ "static_negative_control_try_blocks": 24,
+ "dynamic_assert_executions": 69,
+ "dynamic_distinct_asserts_executed": 68,
+ "asserts_never_executed": [],
+ "dynamic_negative_controls_tripped": 52,
+ "negative_control_blocks_never_tripped": [],
+ "d27_fix01_section_line": 2149,
+ "d27_fix01_controls": [
+  {
+   "n": 1,
+   "line": 2161,
+   "text": "Empty outputs: {} + non-empty opreturn_hex -> D27-FIX-01(1) + runtime _collect_rec_opreturns == []"
+  },
+  {
+   "n": 2,
+   "line": 2168,
+   "text": "Conflicting opreturn_hex vs non-empty outputs{} -> D27-FIX-01(2)"
+  },
+  {
+   "n": 3,
+   "line": 2171,
+   "text": "Seeded session-state / sessions root_recent_height != chain.blocks[root_grant.recent_block] -> D27-FIX-01(3)"
+  },
+  {
+   "n": 4,
+   "line": 2179,
+   "text": "1-to-1 reservation <-> settlement reconciliation (empty settlements: [] -> D27-FIX-01(4) + FencedJournal replay JOURNAL_LOST!)"
+  },
+  {
+   "n": 5,
+   "line": 2211,
+   "text": "spent_by_txid missing reciprocal input on spender tx -> D27-FIX-01(5)"
+  },
+  {
+   "n": 6,
+   "line": 2215,
+   "text": "Cached log-head disagrees with active chain tx (height/block_hash) -> D27-FIX-01(6)"
+  }
+ ]
+}

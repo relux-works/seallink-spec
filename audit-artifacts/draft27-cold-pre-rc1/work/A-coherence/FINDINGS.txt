@@ -1,0 +1,359 @@
+SLICE A -- FIXTURE COHERENCE, D27-FIX-01 INVARIANTS & RUNTIME GUARDS
+SealLink v1.0.0-draft.27 @ bff37882bcfdc0c13a3f72920d9c4699480a575b (cold, evidence-only peer review)
+
+Worktree: /home/agent/seallink-spec-d27-cold-ced2a8-a (detached at the tag; restored with `git checkout -- vectors/`
+after every experiment). Scripts: this directory; raw outputs: out/. Python 3.12 venv, `-I`, PYTHONHASHSEED=1.
+Line numbers "S1:/S2:/S3:<n>" are file lines of the shard (one case per line, first case on line 7).
+
+=====================================================================================================================
+SUMMARY
+=====================================================================================================================
+ID    Severity  Title
+A-01  BLOCKER   S3:329 pinned REFUSE/SESSION_INVALID step is derivable only from the code-only root_recent_height
+                guard (fixture moves one block hash to another height between steps)
+A-02  BLOCKER   SPEC-02:68 "merge ALL sources" vs RUNNERS.md:133 + chainview.schema.json:225/238 "strict precedence"
+                OP_RETURN extraction -> S2:1199 has two different expected codes (SL-ARCH-010)
+A-03  BLOCKER   S3:959 REFUSE is not derivable from SPEC-07:40 (Witness W attached to p_cre only) and rests on an
+                adapter-impossible "spent-but-unmarked" output; the coherent snapshot ADMITs in the reference
+A-04  MEDIUM    Reference persists session-state.root_recent_height, but SPEC-06:186's closed field list ("guaranteeing
+                identical session-state journal commitments across implementations") omits it
+A-05  MEDIUM    D27-FIX-01 runtime guards (1),(4) and the D27 from_dict change have zero pinned-row coverage
+                (0/4,098 rows change when each is removed); their controls live outside the clean-room allowlist
+A-06  MEDIUM    speclint's invariants are narrower than the release text / RUNNERS.md:133-138; three end-to-end
+                escapes demonstrated (opreturns-only SLNK, impossible cached-head height, orphan settlement) + scope holes
+A-07  LOW       Orphaned-by-absence cached log-heads / reused block hashes in non-reorg rows: S3:1027 "repair" is
+                cosmetic, S2:648's note contradicts its fixture (target branch unreachable); 0 verdict impact
+A-08  LOW       RUNNERS.md:24-26 bound "<= 45 MiB" per shard is contradicted by S2 = 48.16 MiB
+
+The literal release claim "0 non-exempt violations of the 6 speclint invariants" is REPRODUCED by my independent
+checker (0 non-exempt hits for every invariant under speclint's own definitions). The findings concern rules those
+definitions leave out and verdicts that silently depend on code-only behaviour.
+
+=====================================================================================================================
+A-01  BLOCKER  S3:329 depends on the code-only root_recent_height guard
+=====================================================================================================================
+Anchors
+ - Row vectors/security-conformance-03-grants-sessions-modules.json:329, id d12-h5-bearer-session-recent-block-reorg-refuse,
+   runner session_lifecycle, module bearer-sessions, case ADMIT, no allow_malformed_chain; step[1]
+   "reorged-recent-block-refuse" want REFUSE/SESSION_INVALID.
+ - JSON paths: inputs.steps[0].chain.blocks["543a756ce9eaf98201ccb6afbe71c0ba8e119818fea89209ed0e6a2d80c7b564"] = 749990;
+   inputs.steps[1].chain.blocks[same hash] = 749989 (the backing grant's recent_block). The two step chains differ only
+   in blocks (this entry) and txs (3 step-0-only txs, 3 modified); issuer id/alice has name updates only at 748000 and
+   749000.
+ - Code-only rule: tools/seallink_verifier.py:22345-22347
+     if root_recent_height is not None and root_recent_h != int(root_recent_height): return fail
+   fed by the value the reference itself persists at :22023-22024.
+ - All 41 normative files scanned: root_recent_height appears only at spec/SPEC-06-grants-and-delegation.md:190
+   ("Re-resolve root issuer link.grant using exact root_recent_height"), vectors/RUNNERS.md:107 (optional SessionSeed
+   field), schemas/invocation.schema.json:792, schemas/runner-contract.schema.json:7800 and :8637 (bare Uint53, no
+   description). Nothing compares it with blocks[recent_block] or maps a mismatch to SESSION_INVALID.
+Evidence
+ - Full-suite ablation (poc_a_guard_ablation.py; 4,098 rows = S1+S2+S3+matrix): removing exactly those two lines changes
+   exactly one row, S3:329 -> SESSION_STEP_MISMATCH:reorged-recent-block-refuse:('ADMIT', None).
+ - Every normative recent-block rule holds in step 1: SPEC-06:159 (active-chain recent_block; not_before 750000 >=
+   recent_h 749989), SPEC-06:160 (750000-749989 = 11 <= K=432), SPEC-02:192 (R < A <= R+K); re-resolving id/alice at
+   749990 or 749989 is identical. A blind implementer ADMITs step 1.
+ - A block hash commits to its height; "543a756c... at 749990, then at 749989" cannot come from any chain or adapter.
+   RUNNERS.md:138 invariants are "within each snapshot", so neither RUNNERS nor speclint sees it.
+PoC  poc_a01_s3_329_rrh_guard_underivable.py -> RESULT: CONFIRMED (out/poc_a01.out)
+     guard ON ('ADMIT', None) | guard OFF ('REFUSE', "SESSION_STEP_MISMATCH:reorged-recent-block-refuse:('ADMIT', None)")
+     | 41 files, consistency-rule mentions: NONE | fix check [5] below.
+Minimal fix
+ Model a real reorg: remove 543a756c... from steps[1].chain.blocks (no tx or name update is confirmed in that block
+ in either step, so no other incoherence is created). Validated in the PoC: step 1 then refuses SESSION_INVALID with
+ AND without the guard (derivable from SPEC-06:159 + the SPEC-06:189 "collapse to SESSION_INVALID" rule). Then delete the guard or specify it in SPEC-06:189-190 together with A-04. Add a
+ cross-snapshot "block hash -> height is a function within a case" check to speclint.
+
+=====================================================================================================================
+A-02  BLOCKER  Two normative OP_RETURN extraction rules; S2:1199's expected code depends on which one is implemented
+=====================================================================================================================
+Anchors
+ - spec/SPEC-02-ledger-and-names.md:68: "OP_RETURN extraction merges ALL materialized sources (opreturns[], outputs{},
+   opreturn_hex, AND chain.txs[txid].outputs{} with exact (vout, script_pubkey_hex, value_sat) deduplication ...".
+ - vectors/RUNNERS.md:133: "Following SPEC-02 §2.2, OP_RETURN extraction precedence on ChainViewTx is strictly
+   opreturns[] > 6a outputs{} > deprecated opreturn_hex"; conformance/schemas/chainview.schema.json:225 (same "strictly"
+   precedence) and :238 (opreturns[] = "highest extraction precedence").
+ - Reference implements merge: tools/seallink_verifier.py:3210-3283 (_collect_rec_opreturns) + :3285-3325 (<= 1 SLNK).
+ - Row vectors/security-conformance-02-logs-contracts-spv.json:1199, id d26-fix11-hs210-conflicting-outputs-and-opreturn-hex-refuse,
+   runner notary_act, allow_malformed_chain true, pinned REFUSE/CRED_ANCHOR_MISSING. Anchor tx
+   inputs.chain.txs["2cfcb8a5..."]: outputs["0"].script_pubkey_hex = 6a05534c4e4b042201337b... (value_sat 0),
+   opreturn_hex = 6a05534c4e4b0422013d10... (different frame). Note: "Distinct SLNK frames across outputs{} and
+   opreturn_hex MUST merge and fail <=1 SLNK rule".
+Evidence
+ Same row, same verifier, only the within-record extraction rule switched by an exact source patch (cross-record
+ name-update merge and the D27 outputs=={} guard untouched): merge -> ('REFUSE','CRED_ANCHOR_MISSING');
+ RUNNERS/schema precedence -> ('REFUSE','NAME_VALUE_INVALID'). Full-suite run of the precedence variant (XP in
+ poc_a_guard_ablation.py): S2:1199 is the only one of 4,098 rows that changes. allow_malformed_chain exempts the row
+ from coherence invariants, not from having one derivable code.
+ Related: the D27-FIX-01(1) runtime guard (verifier.py:3269-3270, "no opreturn_hex fallback when outputs == {}") is a
+ fourth behaviour: stated only by chainview.schema.json:232 ("NEVER valid as a zero-value SLNK output when outputs{} is
+ empty"), contradicted by RUNNERS.md:133's precedence fallback and SPEC-02:68's merge, silent about an ABSENT outputs
+ key (reference still falls back: its own self-test asserts _extract_slnk_bytes_strict({"opreturn_hex": X}) == X),
+ and exercised by no pinned row (A-05).
+PoC  poc_a02_s2_1199_extraction_rule_contradiction.py -> RESULT: CONFIRMED (out/poc_a02.out)
+Minimal fix
+ One rule. Least churn: restate SPEC-02:68's merge rule in RUNNERS.md:133 and chainview.schema.json:225/238 (union with
+ exact (vout, spk, value_sat) dedup; > 1 distinct SLNK => frame invalid; opreturn_hex ignored when outputs is
+ present-and-empty; say what happens when outputs is absent). Or adopt precedence everywhere and re-pin S2:1199 to
+ NAME_VALUE_INVALID (and rewrite its note).
+
+=====================================================================================================================
+A-03  BLOCKER  S3:959 REFUSE not derivable; rests on an adapter-impossible unmarked spend
+=====================================================================================================================
+Anchors
+ - Row vectors/security-conformance-03-grants-sessions-modules.json:959, id d26m-s7-mig-hint-bad-wit-refuse, runner
+   migration, pinned REFUSE/SERVICE_MIGRATION_INVALID, no allow_malformed_chain; note "Predecessor seal spend hint
+   lacking witness-W MUST refuse SERVICE_MIGRATION_INVALID".
+ - JSON paths: inputs.chain.txs["dcb40c4a..."].outputs["0"] has neither spent_by_txid nor absent_from_utxo, yet
+   inputs.chain.txs["7744ae28..."] (confirmed h=749995, outputs {}, inputs [{prev dcb40c4a...:0, script_sig_hex "00",
+   witness []}]) spends it; inputs.predecessor_seal_spend_hints points at 7744ae28....
+ - Adapter contract SPEC-02:68: a spent output is reported as spent_by_txid, or absent_from_utxo=true when both
+   gettxout modes return null, or the adapter fails closed -- never "unspent" while a confirmed spender exists.
+ - spec/SPEC-07-services-and-portability.md:40: "(p_cre confirmed at p_cre_h, matching compile(seal.script_policy) and
+   Witness W, and EITHER a confirmed spending tx on the active chain via spent_by_txid or verified active-chain
+   predecessor_seal_spend_hints at depth >= operator_min_depth OR ...)" -- W is attached to p_cre only.
+   SPEC-02:206 scopes W to "seal-creation and anchoring transactions (...) and Profile-W-checked spends"; the latter
+   term is defined nowhere in the 41 files. 7744ae28... carries no SLNK frame (not an anchoring tx).
+ - Reference asymmetry: tools/seallink_verifier.py:23444-23466 checks W on the spender only on the hint path
+   (:23461), never on the spent_by_txid path (:23464).
+ - Coverage gap: invariant (5) (tools/speclint.py:1633-1649) checks spent_by_txid -> spender.inputs only. The older
+   converse check D22-FIX-18 (tools/speclint.py:2570-2575) requires a consumed materialized output to carry
+   spent_by_txid == spender only on POSITIVE snapshots (`if is_positive or p_out_obj.get("spent_by_txid") is not None`),
+   i.e. a missing back-link is waived on non-exempt negatives -- a waiver RUNNERS.md:138 ("valid spent_by_txid" for every
+   non-exempt fixture) does not grant. Non-exempt negative rows relying on it: 12 (S2:732, 1207, 1381-1386; S3:597,
+   600, 959, 1022).
+Evidence (poc_a03_s3_959_unmarked_spend.py, RESULT: CONFIRMED, out/poc_a03.out)
+   pinned                                        ('REFUSE','SERVICE_MIGRATION_INVALID')
+   + outputs.0.spent_by_txid = 7744ae28 (coherent)  ('ADMIT', None)
+   + outputs.0.absent_from_utxo = true (coherent)   ('REFUSE','SERVICE_MIGRATION_INVALID')
+   literal SPEC-07:40 (no W on the hinted spend)     ('ADMIT', None)
+ Of 17 rows with converse-reciprocity gaps or dangling spent_by_txid on positive rows, only S3:959 changes under a
+ coherent counterfactual (poc_a_spend_backlink_counterfactual.py, RESULT: CONFIRMED, 1/17).
+ Severity note: under an alternative "W applies to every transaction" reading of SPEC-02:206 the pinned REFUSE is
+ derivable but then the coherent spent_by_txid variant must also REFUSE, which the reference does not do; no single
+ reading of the corpus reproduces the reference's behaviour on both representations of the same spend.
+Minimal fix
+ Fixture: set absent_from_utxo: true on dcb40c4a...:0 (coherent, verdict kept, validated). Spec: in SPEC-07:40 state
+ whether Witness W is required on predecessor-seal SPENDING txs and apply it identically on the spent_by_txid and hint
+ paths (align verifier.py:23452-23466); define "Profile-W-checked spends" in SPEC-02:206. Tooling: drop the
+ negative-fixture waiver of D22-FIX-18 (speclint.py:2572) or fold the converse into invariant (5).
+
+=====================================================================================================================
+A-04  MEDIUM  root_recent_height persistence is not normative
+=====================================================================================================================
+Anchors: spec/SPEC-06-grants-and-delegation.md:186 enumerates the persisted op="open" session-state fields (request_id,
+ nonce, token_sha256, proof_path, conditional opener_auth_seal / member_entry_seal) "-- forbidden otherwise, guaranteeing
+ identical session-state journal commitments across implementations"; tools/seallink_verifier.py:22023-22024 also writes
+ root_recent_height; schemas/invocation.schema.json:792 allows it with no description; SPEC-06:190 consumes "exact
+ root_recent_height".
+Evidence: the seallink-journal-step/1 commitment covers the whole JCS body, so a SPEC-06:186-compliant implementation and
+ the reference diverge on every bearer-session open. The suite cannot see it: the only expect_head_commitment rows (1
+ commit_edge, 1 multi_step_journal) contain no session_open step, and seeds lacking the field silently skip the A-01 guard
+ (14 of 58 seeded sessions have no root_recent_height).
+PoC: poc_a01_... [3] prints every normative mention; check_coherence_d27.py stats seeded_sessions_with_rrh=44 / without=14.
+Fix: list root_recent_height (REQUIRED on op="open", = blocks[root.recent_block] at open) in SPEC-06:186 and describe it in
+ both schemas, or stop persisting it.
+
+=====================================================================================================================
+A-05  MEDIUM  D27 runtime guards are untested by any pinned row
+=====================================================================================================================
+Anchors: guards tools/seallink_verifier.py:3269-3270 (D27-FIX-01(1)), :1716-1748 (D27-FIX-01(4): settlement must reconcile
+ 1-to-1 on append -> WIRE_MEMBER, on from_dict/replay -> JOURNAL_LOST), :1273-1278 (D27: ANY ValueError while seeding
+ initial_entries -> store_readable=False -> JOURNAL_LOST; draft.26 did this only for ACTION_UNSUPPORTED). Their negative
+ controls exist only in tools/verify_rc1_gate.py --self-test and the verifier self-test, outside the clean-room reader
+ allowlist (CONFORMANCE.md:78).
+Evidence (poc_a_guard_ablation.py, out/poc_a_guard_ablation.out): baseline 4,098/4,098 rows reproduce the pinned outcome;
+ removing G1 -> 0 rows change; G3 -> 0; G3b (revert from_dict) -> 0. Normative basis: G1 only chainview.schema.json:232
+ (contradicted, A-02); G3 only via the unenumerated "semantic-replay invariants" of SPEC-06:219 plus commit-time Pass 0/2
+ (SPEC-06:74-80); G3b via SPEC-06:219 + RUNNERS.md:102 ("replayed sequentially"). A clean-room implementation can omit all
+ three and still score 100%.
+Fix: add 2-3 pinned rows (seeded zero-halt reservation + settlements [] => JOURNAL_LOST; seeded orphan / over-settling
+ settlement => JOURNAL_LOST; non-exempt anchor tx with outputs {} + opreturn_hex => anchor-missing code) and enumerate the
+ replay invariants in SPEC-06:219.
+
+=====================================================================================================================
+A-06  MEDIUM  speclint invariants narrower than claimed; demonstrated escapes
+=====================================================================================================================
+Anchors (tools/speclint.py):
+ (1)/(2) :1611-1631 only look at tx.opreturn_hex; (2) is strictly subsumed by (1) (every (2) hit is also a (1) hit).
+     The older D23-FIX-10 check (:2527-2537) compares opreturns[] with outputs{} only when that vout exists in outputs{},
+     so an SLNK carried only in opreturns[] with no zero-value outputs{} entry (RUNNERS.md:133 "MUST materialize its real
+     zero-value indexed output ... agreeing with opreturns[]") is accepted, even on positive rows (E1).
+ (3) :1667 picks the root grant by key order (parent_grant_env > parent_grant > grant_env > grant > bundle.grants[0]),
+     not by the session's grant_id; skipped when recent_block is not in blocks (:1698).
+ (4) :1710 skips settlements with no prior reservation and reservations with reservations: []; the runtime guard has the
+     same orphan hole (verifier.py:1717-1718).
+ (5) :1633-1649 forward direction only; the converse lives in the older D22-FIX-18 (:2570-2575) and is waived on
+     non-exempt negatives (A-03).
+ (6) :1741-1757 and :1775-1791 fire only if the checkpoint tx is materialized AND active AND lh.block_hash in blocks;
+     blocks[lh.block_hash] == lh.confirmed_height itself -- the release text "(6) ... active-chain agreement whenever
+     lh.block_hash in chain.blocks" -- is never checked (5 (cached head, snapshot) pairs currently have bh in blocks and
+     no materialized checkpoint tx, i.e. are not checked at all).
+ (3)/(4)/(6) are not applied to top-level inputs.initial_entries (35 journal_cas_fence rows; :2955-3033 audit only
+     journal.* and top-level entries/persisted_entries) nor to trace expected-write journals.
+ Analogous cached heights covered by no invariant: boundary entries (block_hash, block_height), recovery
+     boundary_height / recovery_epoch_cutoff, closure observed_height, session-state recorded_at (all 0 violations today).
+Evidence: negative controls E1, E6, E4b below (single-line edits that violate the stated rule) pass speclint
+ --strict --require-jsonschema --vectors-only with rc=0 (see table).
+Fix: (1) require a zero-value outputs{} entry for every SLNK in opreturns[]; (2) treat an opreturns[] vout that is absent
+ from outputs{} as a conflict;
+ (4) flag orphan settlements and settlements on quota-free reservations (and refuse them on replay); (5) enforce
+ the converse on negatives too (drop the D22-FIX-18 waiver); (6) check blocks[lh.block_hash] == lh.confirmed_height independently of the checkpoint tx; run (3)/(4)/(6) on
+ inputs.initial_entries; select the root grant via grant_id/proof_path; re-word the CHANGELOG claim to what is enforced.
+
+=====================================================================================================================
+A-07  LOW  Orphaned-by-absence cached heads and reused block hashes in non-reorg rows (no verdict impact)
+=====================================================================================================================
+ - 25 shard rows carry a cached log-head whose block_hash is not in chain.blocks (orphaned per SPEC-05:184); 16 are
+   reorg/RBF tests. For the other 9 the verdict is unchanged when the head is made coherent
+   (poc_a_orphaned_loghead_dependency.py, RESULT: REFUTED, 0 hidden dependencies).
+ - S3:1027 d26m-s12e-vout1-spent-eq-exhead-seq-refuse (listed as repaired by D27-FIX-02): draft.26 head
+   (749995, 543a756c...) with blocks[543a...]=749990; draft.27 swapped the hash for _h32("d26m-s12e-tv2-old-blk")
+   (tools/build_draft26_mut_pack.py diff v1.0.0-draft.26..v1.0.0-draft.27) -- still orphaned and still disagreeing with
+   its checkpoint tx at (749990, 543a...). It escapes invariant (6) via the carve-out instead of being made coherent.
+   (Ids S3:737/1026/1027 end in "-refuse" but pin ADMIT.)
+ - S2:648 d19-mc5-utxo-exhead-alt-txid-refuse: note "Non-orphaned ex_head ... (rem == max_seq, tid != checkpoint_txid)",
+   but the head (749200, 13357874...) is orphaned (no block at that height). Instrumented: the pinned row never passes
+   ex_head into _verify_0x14_utxo_chain (0/1 calls), the coherent variant does (1/1); verdict identical
+   (poc_a_s2_648_orphaned_exhead_note.py, RESULT: CONFIRMED). The named branch is unreachable from the pinned fixture.
+ - 12 multi-step S3 rows reuse one block hash (mostly the tip hash) at different heights across steps; renaming the
+   reused hash makes them realizable and changes 0 outcomes (poc_a_xsnap_rename.py, RESULT: REFUTED); S3:329 is the
+   only one where the reuse matters, and only through the A-01 guard.
+ Fix: S3:1027 head -> (749990, 543a756c...) (verdict unchanged, validated); S2:648 add blocks["13357874..."]=749200
+ (validated) or fix the note; give fresh hashes to new tips in multi-step fixtures.
+
+=====================================================================================================================
+A-08  LOW  Stale shard-size bound
+=====================================================================================================================
+ vectors/RUNNERS.md:24-26 describe each shard as "<= 45 MiB"; S2 = 50,498,614 B = 48.16 MiB. CHANGELOG.md:7 states
+ "every file <= 55 MiB" (true). Fix: RUNNERS.md:24-26 -> "<= 55 MiB".
+
+=====================================================================================================================
+NEGATIVE CONTROLS (task 3) -- run_negative_controls.sh, negctl_inject.py, logs in out/negctl/
+=====================================================================================================================
+Command (in the worktree): PYTHONHASHSEED=1 <py312> -P -s tools/speclint.py --strict --require-jsonschema --vectors-only
+Each control = one single-line JSON edit (shard lines round-trip byte-exactly; `git diff --stat` = 1 file, 1 line),
+restored with `git checkout -- vectors/` afterwards.
+
+B0 [pass; pretest: -] rc=0 (177s) -- pristine baseline (no injection)
+     diff: no diff
+     => PASS: 0 errors.
+C1 [fail (1); pretest: verdict changes] rc=1 (154s) -- S3:1042 d26m-s12f-grant-eref-missing-provof-no-poison :: steps[0].chain.txs.33425504….outputs: {"0":{SLNK,0}} -> {}
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(1) physical consistency (sec[d26m-s12f-grant-eref-missing-provof-no-poison].steps[0] tx 33425504179e): non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{}
+     (execution) ERROR: security-conformance-03-grants-sessions-modules.json 'd26m-s12f-grant-eref-missing-provof-no-poison': expected ('ADMIT', None), got ('REFUSE', "MSJ_MISMATCH:eref-missing:('REFUSE', 'CHAIN_FRAME_INVALID')")
+     (execution) ERROR: Canonical NDJSON security-conformance-03-grants-sessions-modules.json#d26m-s12f-grant-eref-missing-provof-no-poison: REFUSE row must carry registered non-empty refusal_code (got "MSJ_MISMATCH:eref-missing:('REFUSE', 'CHAIN_FRAME_INVALID')")
+     (+1 more non-D27 error lines: NDJSON-row schema echo of the mismatch)
+     => FAILED with 4 error(s).
+C2 [fail (1)+(2); pretest: verdict unchanged] rc=1 (176s) -- S3:1043 d26m-s12f-grant-depth2-leaf-no-parent-no-poison :: steps[0].chain.txs.33425504….opreturn_hex last nibble flipped (outputs[0] unchanged)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(1) physical consistency (sec[d26m-s12f-grant-depth2-leaf-no-parent-no-poison].steps[0] tx 33425504179e): non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{}
+     ERROR: D27-FIX-01(2) physical consistency (sec[d26m-s12f-grant-depth2-leaf-no-parent-no-poison].steps[0] tx 33425504179e): opreturn_hex conflicts with non-empty outputs{}
+     => FAILED with 2 error(s).
+C3 [fail (3); pretest: verdict unchanged] rc=1 (175s) -- S3:57 branch-bearer-session-grant-closed :: journal.sessions[2886d48e…].root_recent_height 749990 -> 749991
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(3) journal consistency (sec[branch-bearer-session-grant-closed] sessions[2886d48ed6a6]): root_recent_height=749991 != chain.blocks[root_grant.recent_block]=749990
+     => FAILED with 1 error(s).
+C4 [fail (4); pretest: verdict changes] rc=1 (179s) -- S3:989 d26m-s7-zd-halt-refused-settlement-releases-starts-admit :: journal.initial_entries[1](settlement).body.settlements -> []
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(4) journal consistency (sec[d26m-s7-zd-halt-refused-settlement-releases-starts-admit] initial_entries[1]): settlement does not reconcile 1-to-1 with prior reservation for 1b3eab4a4a1b
+     (execution) ERROR: security-conformance-03-grants-sessions-modules.json 'd26m-s7-zd-halt-refused-settlement-releases-starts-admit': expected ('ADMIT', None), got ('REFUSE', 'JOURNAL_LOST')
+     => FAILED with 2 error(s).
+C5 [fail (5); pretest: verdict unchanged] rc=1 (195s) -- S1:793 d19-mc2-wit-p2wsh-su-casttobool-02-admit :: chain.txs.e5007829….outputs.0.spent_by_txid 6c17e696… -> 13902ac0… (materialized, inputs lack e500…:0)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(5) physical consistency (sec[d19-mc2-wit-p2wsh-su-casttobool-02-admit] e5007829fb2b:0): spent_by_txid=13902ac0b216 has no matching input
+     (execution) ERROR: D22-FIX-18 physical consistency (sec[d19-mc2-wit-p2wsh-su-casttobool-02-admit] tx 6c17e696fd33 in[0]): consumed output e5007829fb2b:0 has spent_by_txid='13902ac0b2167577b2f309def4d9611b2586d73dc84f996c8270bf172a46bdad' != 6c17e696fd33
+     => FAILED with 2 error(s).
+C6 [fail (6); pretest: verdict changes] rc=1 (182s) -- S2:1229 d26m-s4-pretea-journal-1hop-h-eq-tea-admit :: journal.initial_entries[0](log-head).body.confirmed_height 749905 -> 749904
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(6) journal consistency (sec[d26m-s4-pretea-journal-1hop-h-eq-tea-admit] initial_entries[0]): cached log-head (749904,61aa5aba673d) disagrees with active chain tx 0f41b029ca07 (749905,61aa5aba673d)
+     (execution) ERROR: security-conformance-02-logs-contracts-spv.json 'd26m-s4-pretea-journal-1hop-h-eq-tea-admit': expected ('ADMIT', None), got ('REFUSE', 'CHAIN_FRAME_INVALID')
+     => FAILED with 2 error(s).
+E1 [gap probe; pretest: verdict unchanged] rc=0 (179s) -- S1:809 d19-mc2-su-multi-input-same-vout-admit :: chain.txs.2d9b0aaf….outputs.0 (SLNK) moved to opreturns[] (no zero-value outputs{} entry)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     => PASS: 0 errors.
+E6 [gap probe; pretest: verdict unchanged] rc=0 (163s) -- S2:1238 d26m-s4-pretea-jh-h-gt-tea-refuse :: journal.initial_entries[0](log-head).body.confirmed_height 749906 -> 749907 (blocks[bh]=749906; cp tx absent)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     => PASS: 0 errors.
+E4b [gap probe; pretest: verdict unchanged] rc=0 (171s) -- S3:563 d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store :: journal.initial_entries[1](settlement).body.invocation_id -> ee…ee (orphan settlement)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     => PASS: 0 errors.
+
+Reading: all six release invariants fail closed on a minimal single-line violation and print their own exact line
+(C1-C6, rc=1); in C2/C3/C5 the edited row still executes to its pinned verdict, so the invariant is the only layer that
+catches it. The three scope probes violate the corresponding normative rule but are accepted end-to-end (rc=0,
+"PASS: 0 errors."):
+  E1  RUNNERS.md:133 materialization rule on a POSITIVE row (S1:809): SLNK only in opreturns[], no outputs{} entry.
+  E6  release text of (6) / SPEC-05:184: cached head (749907, f5d10492...) while blocks[f5d10492...] = 749906 -- a block
+      hash at two heights -- because the head's checkpoint tx is not materialized.
+  E4b release text of (4): settlement with no prior reservation (orphan) in S3:563; neither speclint nor the runtime
+      replay guard (verifier.py:1717-1718) objects, and the row's verdict is unchanged.
+B0 (pristine) reproduces the release gate: rc=0, 4,125 live verifier checks, 90/90 refusal codes, 25,737 schema checks.
+
+=====================================================================================================================
+VERIFIED CLEAN (measured)
+=====================================================================================================================
+Independent checker check_coherence_d27.py (does not import speclint; JSON in out/coherence_d27.json, text in
+out/check_coherence_d27.out): 11 suites, 3,695 ChainView snapshots (1,045 positive/UNCERTAIN, 2,650 negative, 76 exempt
+by allow_malformed_chain), 98,314 txs, 269 cached log-heads, 58 seeded sessions, 16 reservation + 8 settlement entries.
+
+ 1. Shard sizes: S1 42,478,688 B = 40.5108 MiB; S2 50,498,614 B = 48.1592 MiB; S3 41,266,251 B = 39.3546 MiB ->
+    40.51 / 48.16 / 39.35 MiB as claimed; all <= 55 MiB. Case counts 1,516 / 1,425 / 1,067 as claimed. Matrix 3.70 MiB.
+ 2. allow_malformed_chain: 76 cases (S1 42, S2 26, S3 7, matrix 1); 0 on ADMIT*/UNCERTAIN at case or step level.
+ 3. MTP: 0 runs of >= 11 consecutive heights with identical MTP (claim holds); stronger: no constant-MTP span >= 6
+    blocks in any snapshot (max span 4 in block_times, 5 with tx/update/tip samples merged); 0 non-exempt violations of
+    the physical bound MTP(h2)-MTP(h1) >= floor((h2-h1)/6) (6 exempt rows); 0 non-exempt decreasing, conflicting,
+    > tip_median_time_past or > now+600 samples.
+ 4. Invariant (1), speclint definition: 0 non-exempt (6 records in 4 exempt rows). Broader (bare/absent/non-matching
+    outputs): 0 non-exempt. Only 10 txs carry opreturn_hex in all suites; the 2 non-exempt ones (S3:1042, S3:1043) are
+    materialized. opreturns[]-only SLNK frames: 1 non-exempt row, S3:182 d8-cov-duplicate-opreturn-outputs-refuse, a
+    malformed-frame negative fixture (RUNNERS.md:133 carve-out).
+ 5. Invariant (2): 0 non-exempt (1 exempt, S2:1199). opreturns[] vs outputs{}: 0; opreturn_hex vs opreturns[]: 0;
+    name-update frame vs tx frame: 0. Precedence-vs-merge SLNK divergence: 0 non-exempt (6 txs in 4 exempt rows; A-02).
+ 6. Invariant (3): 44 seeded sessions with root_recent_height -> 0 mismatches, 0 unresolvable recent_block; 4 seeds not
+    evaluable (grant not present in the case: S1:1002, S3:633, S3:634, S3:914); 14 seeds without the field.
+ 7. Invariant (4): 0 orphan settlements, 0 length/key/amount mismatches (incl. trace expected-write journals); the only
+    other hit is S3:276 (uncertain settlement with released != 0), a deliberate replay_journal_tamper row expecting
+    JOURNAL_LOST, outside (4)'s 1-to-1 scope.
+ 8. Invariant (5): 70,738 spent_by_txid references, 70,700 to materialized spenders with inputs lists -> 0 non-exempt
+    violations (1 exempt). Converse: A-03.
+ 9. Invariant (6): 269 cached heads (2 deliberate corrupt-fault seeds): 0 with block_hash in blocks at another height,
+    0 speclint-definition hits, 0 above tip; the 25 orphaned-by-absence rows are covered by A-07 (0 verdict impact).
+10. RUNNERS.md:138 globals on non-exempt snapshots: competing confirmed spends 0; confirmed spend of unconfirmed parent 0;
+    parent height > spender 0; confirmed tx / name update off the active chain or above tip 0; blocks above tip,
+    duplicate heights, tip mis-mapping 0; observation_bracket not tip-matched 0; name-vout vs OP_RETURN collision 0;
+    lineage-vs-tx confirmation parity 0; self-funded NAME_FIRSTUPDATE: 12,998 total, 12,634 verified (NAME_NEW trailing
+    SPK equality via spent inputs), 363 not materialized (all negative rows), 0 non-exempt mismatches; contract seal MTP
+    <= assent issued_at: 880 pairs, 0 violations. The 17 direct negative_chainview_schema_fixtures carry incidental
+    active-chain incoherence but are schema-only validations (RUNNERS.md:328) -- verdict-irrelevant.
+11. Speclint coverage: (1)/(2)/(5) run on every shard top-level and step chain, matrix inputs.chain and all trace states
+    (initial, post-patch, trace-02 branches, trace-03 confirm/step-f); (3)/(4)/(6) on shard journals (+ per step),
+    top-level entries/persisted_entries and the matrix; not on inputs.initial_entries or trace expected writes (my
+    checker covers both: 0 violations).
+12. Runtime: baseline 4,098/4,098 rows reproduce pinned outcomes; ablations G1 0, G2 1 (A-01), G3 0, G3b 0; extraction
+    swap XP 1 (A-02). Pristine speclint run (control B0): rc=0, "PASS: 0 errors.", 4,125 live verifier checks, 90/90
+    refusal codes executed.
+13. draft.26 -> draft.27 repairs verified: S3:991-993/996 root_recent_height 749995 -> 749990; S3:996 re-pinned
+    SESSION_INVALID -> GRANT_CONTRACT_REQUIRED (matches its note; under draft.26 the old pin came solely from the
+    root_recent_height guard). S2:522/1097/1099 heads made coherent; S2:1229 checkpoint tx moved to the head's block;
+    S2:1238/1415 checkpoint txs no longer materialized -- restoring them coherently at the head's block keeps both pinned
+    codes (poc_a_d27fix02_repair_meaning.py, RESULT: REFUTED), so these repairs preserve meaning. S3:1027: see A-07.
+14. Checker false positive dismissed: trace-01 closure observed_height 750011 vs tip 750010 -- equals the tip set by the
+    step-3 chain_patch.
+
+=====================================================================================================================
+METHOD / INTERPRETATION NOTES
+=====================================================================================================================
+ - Exemption (RUNNERS.md:138): a snapshot is exempt iff its case has allow_malformed_chain == true and neither the case
+   verdict nor the step verdict is ADMIT*/UNCERTAIN. Journal-seed invariants (3),(4),(6) have no normative exemption;
+   I report interpretation A (same flag) and B (A + journal fault runners / JOURNAL_LOST rows). Counts are identical
+   except S3:276 (exempt only under B).
+ - Ambiguities reported both ways: RUNNERS.md:133 forbids bare opreturn_hex "for valid/prerequisite transactions" while
+   :138 lists "zero bare opreturn_hex on positive snapshots" (both give 0); "valid spent_by_txid" is undefined (forward,
+   converse and materialization reported separately); :138 lets negative fixtures omit unrelated txs but is silent on
+   positives (5 positive rows have dangling spent_by_txid -- S1:1137, S1:1490, S3:265 step, S3:1026, S3:1027 -- all
+   verdict-neutral, poc_a_spend_backlink_counterfactual.py).
+ - Line numbers: shards via line = case index + 7 (verified for every case id); other suites via a position-tracking
+   JSON walk.
+ - PoCs that need pristine vectors while controls run read an export of HEAD:vectors/ (SEALLINK_VECTORS); the verifier
+   and executor always come from the worktree's tools/.

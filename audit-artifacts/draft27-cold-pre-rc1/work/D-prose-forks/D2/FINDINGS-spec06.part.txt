@@ -1,0 +1,143 @@
+D2 / SPEC-06 + profiles part (D27-FIX-07 items SBUG-025/027/030/033/034 + SPEC-06:203; D27-FIX-08 non-log items RUNNERS.md:182, RUNNERS.md:269, PROFILE-artifact-v1:29)
+Target: v1.0.0-draft.27 (bff37882), worktree /home/agent/seallink-spec-d27-cold-ced2a8-d2
+All PoCs: /home/agent/seallink-spec-d27-cold-ced2a8-env/v312/bin/python -I <poc>.py   (directory of this file; each asserts its text anchors and prints RESULT: CONFIRMED | REFUTED)
+
+SUMMARY
+ID        Sev     Title                                                                                     PoC (this dir)                              RESULT
+D2-S6-01  HIGH    Committed `uncertain` receipt state admits two answers (profiles/SPEC-06 "terminal        poc_s6_sbug027_uncertain_settlement.py      CONFIRMED
+                  settlement" wording vs SPEC-06:75/:83 + pinned S3:267, S3:556) — SBUG-027 residual
+D2-S6-02  HIGH    Gatekeeper stage order: text = continuity -> observation -> GatekeeperPolicy -> ticket   poc_s6_fix08_gatekeeper_order.py            CONFIRMED
+                  wire; reference = ticket wire -> policy schema -> chain/journal/observation (dot-segment
+                  WIRE_MEMBER now sits on the wrong side of JOURNAL_*/CHAIN_*) — D27-FIX-08
+D2-S6-03  MEDIUM  SPEC-06 §6 rule (3) live append() order "check continuity -> validate wire" vs reference   poc_s6_sbug030_append_order.py              CONFIRMED
+                  FencedJournal.append validating first (fenced replica + bad body -> WIRE_* not
+                  JOURNAL_FENCED) — SBUG-030
+D2-S6-04  LOW     RUNNERS.md:269 omits the runner's hidden "default legacy two-replica fencing takeover"    poc_s6_runners269_hidden_takeover.py        CONFIRMED
+D2-S6-05  LOW     SPEC-06:185 6(d) "close omits `quotas`" vs schema-required `quotas` on every op           poc_s6_sbug033_close_exemptions.py          CONFIRMED
+D2-S6-06  LOW     SBUG-025 editorial leftovers: RUNNERS.md:179 order lacks the 8->9 concrete-executor step;  poc_s6_sbug025_editorial.py                 CONFIRMED
+                  stale/misleading vector notes (S3 branch-inv-step10d..., d26m-s7-grant-eref-preauth-bad-ecfg-name-0w / -bad-rkey-0w)
+
+----------------------------------------------------------------------------------------------------------------------------------
+D2-S6-01 (HIGH) — committed `uncertain` receipt: cached stored receipt vs UNCERTAIN / INVOKE_REPLAY (SBUG-027 residual)
+Anchors:
+  PROFILE-agent-v1.md:58 / PROFILE-mail-v1.md:70 (rewritten by D27-FIX-07/SBUG-027): UNCERTAIN only "if an unsettled reservation exists (… before
+    terminal `settlement` and receipt persistence, with NO stored receipt yet)"; "once terminal `settlement` is committed with verified persisted receipt
+    bytes, the host returns the [original] stored signed receipt".
+  SPEC-06:74 "Single Atomic Terminal (`commit_result`): Once the effect completes (or produces a final `refused`/`uncertain` outcome)"; SPEC-06:82
+    "Single atomic terminal `settlement` entry" (no outcome exclusion); SPEC-06:84 item 5 "if a terminal `settlement` entry exists and the verified receipt
+    blob matching `receipt_sha256` is present in the receipt store, return that stored signed receipt"; SPEC-06:219 (d) cached receipt index built "from
+    unified settlement entries"; CONFORMANCE.md:56 "ONE unified atomic terminal `settlement` entry".
+  versus SPEC-06:75 "re-invoking while `uncertain` returns `UNCERTAIN`; later valid executed/refused receipt reconciles and closes the reservation",
+    SPEC-06:83 (uncertain effect -> reservation retained, replay returns uncertain), SPEC-06:146 Step 5.6 (i) before (iii), PROFILE-mail-v1:88.
+Evidence: commit_result(outcome="uncertain") appends a `settlement` entry (outcome uncertain), persists the verified receipt bytes (receipt-first), keeps
+  the reservation in unsettled_reservations and does NOT index the receipt (seallink_verifier.py ~1922-1966). Pinned rows encode that reading:
+  - S3 d10-m4-uncertain-admit-replay-returns-uncertain-then-reconciles (agent/tool, PROFILE-agent-v1): runner asserts admit_replay_after_p2.want_verdict
+    = UNCERTAIN right after the uncertain settlement was committed with persisted receipt bytes (PoC prints the exact journal state).
+  - S3 d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store (mail/read): uncertain settlement + receipt blob present + recovery (iat >=
+    boundary_header_time, so the cutoff is not the cause) -> pinned INVOKE_REPLAY, i.e. the uncertain receipt is NOT a cached terminal receipt.
+  Under the literal profile / SPEC-06:74-84 / :219(d) / CONFORMANCE:56 vocabulary both states are "terminal settlement committed with verified persisted
+  receipt bytes" -> return the stored signed receipt (cached ADMIT, outcome=uncertain). The pinned answers are derivable only by preferring SPEC-06:75/:83
+  ("terminal receipt" = executed/refused) over that vocabulary. Not rated BLOCKER because SPEC-06:75 states the S3:267 behaviour explicitly; a lead
+  applying SL-ARCH-010 strictly to the profile wording may upgrade.
+PoC: poc_s6_sbug027_uncertain_settlement.py -> RESULT: CONFIRMED
+Minimal fix: define the state once in SPEC-06 §2.2: "a settlement whose outcome is `uncertain` is NON-terminal: it records `uncertain_receipt_sha256`
+  (idempotency per item 2), keeps the reservation unsettled (Step 5.6(i) -> UNCERTAIN), never populates the cached terminal-receipt index (including
+  after the §6(5) recovery burn, where the invocation becomes terminal-without-terminal-receipt -> INVOKE_REPLAY)"; say "terminal (`executed`/`refused`)
+  settlement" in SPEC-06:74/82/84/219(d), CONFORMANCE.md:56 and both profiles, and replace the profiles' "(… with NO stored receipt yet)" by "(no
+  `executed`/`refused` settlement yet — including after a committed `uncertain` receipt)".
+
+----------------------------------------------------------------------------------------------------------------------------------
+D2-S6-02 (HIGH) — Gatekeeper stage order vs reference (D27-FIX-08, PROFILE-artifact-v1:29)
+Anchors: PROFILE-artifact-v1.md:29 "`journal.check_continuity()` MUST run FIRST (`JOURNAL_LOST` / `JOURNAL_FENCED`), followed immediately by
+  `check_chain_observation()` … before reading ticket proofs or mutating state" and (D27-FIX-08) dot segments "rejected at closed `GatekeeperPolicy`
+  schema validation … -> **`WIRE_MEMBER`**"; RUNNERS.md:188 "Optional-module gate -> `journal.check_continuity()` -> `check_chain_observation(…)`
+  -> closed `GatekeeperPolicy` … -> Wire (`seallink-ticket/1`) -> `target_sha256` …".
+Evidence: verify_artifact_ticket (seallink_verifier.py:16099-16126) runs ticket wire -> GatekeeperPolicy schema (WIRE_MEMBER) -> dependentRequired
+  defence -> chain binding -> _check_journal -> check_chain_observation. From pinned S2 d24-fix11-f26-gatekeeper-dot-prefix-refuse (WIRE_MEMBER):
+  (a) + fenced JournalSeed (write_token_active=false): text JOURNAL_FENCED, reference WIRE_MEMBER; (b) + chain.in_ibd=true: text CHAIN_UNHEALTHY,
+  reference WIRE_MEMBER; controls with a clean policy return JOURNAL_FENCED / CHAIN_UNHEALTHY, proving those checks are live. Same inversion for any
+  malformed ticket wire. Scan of all 101 artifact_ticket rows: 0 rows combine an early wire/policy failure with a chain/journal/observation failure,
+  so no pinned verdict changes (hence HIGH, not BLOCKER). D27-FIX-08 aligned the code (WIRE_MEMBER) but not the stage position.
+PoC: poc_s6_fix08_gatekeeper_order.py -> RESULT: CONFIRMED
+Minimal fix: either move ticket-wire + GatekeeperPolicy schema validation (incl. dot segments, hardened bootstrap_expires_at, dependentRequired)
+  explicitly BEFORE continuity/observation in PROFILE-artifact-v1:29 and RUNNERS.md:188 (matching the reference), or reorder the reference; add one
+  row (dot-segment policy + fenced journal) to pin the choice.
+
+----------------------------------------------------------------------------------------------------------------------------------
+D2-S6-03 (MEDIUM) — live append() order (SBUG-030)
+Anchors: SPEC-06:213 rule (3) "Every live `append()` executes in order: check continuity -> validate wire bytes -> stage `staged_entry` … -> CAS
+  `advance` …"; SPEC-06:212 rule (2) "Every `append` MUST … execute `check_continuity()` unconditionally … refusing `JOURNAL_FENCED` if another
+  replica holds a newer `write_token`"; RUNNERS.md:269 (journal_cas_fence returns the exact append refusal code).
+Evidence: FencedJournal.append (seallink_verifier.py:1566-1752) runs chain_scope null -> module gate (ACTION_UNSUPPORTED) -> JCS/schema/log-head
+  peaks/bucket ids -> recovery/boundary token & ChainView proofs (WIRE_INTEGER / CHAIN_FRAME_INVALID / CHAIN_MISMATCH) -> session-state /
+  statement-head / settlement semantic invariants (SESSION_INVALID / MANIFEST_ROLLBACK / WIRE_MEMBER) and only then the write_token/CAS checks.
+  From pinned S3 d8-g7-11-concurrent-writer-cas-fenced-journal-fenced (Replica A fenced by replica_b_advance, JOURNAL_FENCED), changing only
+  append_body/kind: recovery with new_write_token<=prev -> WIRE_INTEGER; schema-invalid closure -> WIRE_MEMBER; recovery clearing proof without
+  ChainView -> CHAIN_FRAME_INVALID; text prescribes JOURNAL_FENCED for all three. No pinned row combines a token-fenced replica with an invalid
+  body (the recovery-gate rows are consistent because recovery/boundary appends are exempt from that gate). Reachable only through the
+  direct-append journal_cas_fence runner: every verifier entrypoint runs _check_journal before building entries, and the invocation write_race modes
+  never combine fence + invalid body. Zero writes either way (refusal-code disagreement only).
+PoC: poc_s6_sbug030_append_order.py -> RESULT: CONFIRMED (3/3 variants diverge)
+Minimal fix: state in rule (3) that wire/schema/semantic validation (incl. module gate and recovery/boundary header proofs) precedes the
+  write_token/CAS continuity check (reference order), or move the reference's continuity/CAS block ahead of validation.
+
+----------------------------------------------------------------------------------------------------------------------------------
+D2-S6-04 (LOW) — RUNNERS.md:269 omits the hidden default takeover
+Anchors: RUNNERS.md:269 (journal_cas_fence contract); build_security_suite.py:1596-1601 ("Default legacy two-replica fencing takeover").
+Evidence: when `external_witness` and `append_kind` are both absent the reference runner silently has Replica B (write_token=2) append a recovery entry,
+  fencing Replica A; not described in RUNNERS.md:269 or runner-contract.schema.json. Only S3 d19-mc1-cas-closure-bad-schema reaches it and its pinned
+  WIRE_MEMBER is identical with/without the takeover (because of D2-S6-03), so no row impact.
+PoC: poc_s6_runners269_hidden_takeover.py -> RESULT: CONFIRMED
+Minimal fix: delete the dead branch from the runner (schema now forces append_kind or use_closure_helper) or document it in RUNNERS.md:269.
+
+----------------------------------------------------------------------------------------------------------------------------------
+D2-S6-05 (LOW) — SBUG-033 wording "close omits quotas"
+Anchors: SPEC-06:185 6(d) "vacuously satisfied when `op == \"close\"` omits `quotas`"; schemas/invocation.schema.json SessionOpen.payload.required
+  includes "quotas" for every op (no minItems).
+Evidence: an omitted member is a Step-8 wire refusal; all 6 pinned close payloads carry `quotas` ([] or 1 entry). Behaviour otherwise matches.
+PoC: poc_s6_sbug033_close_exemptions.py -> RESULT: CONFIRMED (editorial only)
+Minimal fix: "…vacuously satisfied when `op == \"close\"` carries an empty `quotas` array (the member itself is schema-required)".
+
+----------------------------------------------------------------------------------------------------------------------------------
+D2-S6-06 (LOW) — SBUG-025 editorial leftovers
+Anchors: SPEC-06:157 (concrete leaf.executor strictly after Step 8, before Step 9 R8.5); RUNNERS.md:179 order summary ("2b Executor" … "8 Contract/
+  framework -> 9 Depth-2 delegation -> 10 Window/anchor/Profile W/seal/executor_ref").
+Evidence: RUNNERS.md:179 never lists the 8->9 concrete-executor step; S3 branch-inv-step10d-grant-executor-mismatch note still says "(Step 10d)";
+  S3 d26m-s7-grant-eref-preauth-bad-ecfg-name-0w and -bad-rkey-0w describe executor_ref / provider receipt-key paths but resolve at Step 2
+  (invocation.executor != executor_cfg). Pinned verdicts remain derivable.
+PoC: poc_s6_sbug025_editorial.py -> RESULT: CONFIRMED
+Minimal fix: insert "`8b` concrete `leaf.executor` (`GRANT_EXECUTOR_MISMATCH`)" into RUNNERS.md:179; refresh the three notes.
+
+==================================================================================================================================
+VERIFIED CLEAN (with how)
+- SBUG-025 (SPEC-06:157/161/162/164): reference order Step 8 < concrete leaf.executor < Step 9 < 10c < 10d (source order, seallink_verifier.py
+  20944/20974/20981/21245/21268); Steps 6-10d run on ReadOnlyJournalOverlay and refusal-path closures flush only if depth-2 delegate signature holds AND
+  _grant_targets_this_executor (concrete or fully resolved executor_ref). Pinned rows pass: S3 d26-fix14-fork3-executor-before-r85-refuse,
+  branch-inv-step10d…, branch-exec-ref-provider-key-mismatch, d26m-s7-grant-eref-preauth-{bad-prov-of,miss-hman,bad-lbl,bad-ecfg-pin,miss-prov-name,
+  miss-pman}-0w (spent seal + foreign/unresolvable executor_ref -> SEAL_SPENT, 0 writes), d26m-s7-grant-eref-spent-auth-fenced-refuse.
+  PoC poc_s6_sbug025_executor_order.py -> REFUTED (no divergence). Note: 10d's delegate/single_use/quotas bans are pre-empted by grant-schema
+  WIRE_MEMBER at Step 3a (pre-existing, outside D27 scope).
+- SBUG-030 crash-restart rule (SPEC-06:213-214): check_continuity order token -> Pending (pos == witness+1, journal_id/prev_commitment match AND
+  journal_commit_step(witness.commitment, tail) == store.commitment) -> recovery gate -> witness_pos > pos FENCED -> intact/LOST matches rule (4);
+  staged entry discarded on any CAS exception (append except-path), so committed_pos never runs ahead. Only the append-order statement diverges (D2-S6-03).
+- SBUG-033 (SPEC-06:181/185): +3600 ceiling, exp <= not_after_unix (6a) and required-quota-in-session.quotas (6b) exemptions coded exactly
+  (op in ("open","extend") / has_sess_req = op == "close" or …); capability/parent-template required quotas, R8.5 and 6(d) bounds still apply to close.
+  Rows S3 d24-fix12-m10-session-close-after-expiry-plus3600-admit, d9-m7-…close-by-issuer…, d24-fix12-m10-session-close-clock-skew-refuse pass.
+- SBUG-034 (SPEC-06:146/216, :181, SPEC-03:202): invocation Step 5.6 = (i) unsettled -> UNCERTAIN, (ii) single_use conflict, (iii) cached receipt /
+  terminal-without-blob INVOKE_REPLAY, (iv) cutoff, (v) nonce; session-open cutoff at step 2 before window and (grant_id, nonce) replay (no cached path
+  exists); owner-command nonce -> cutoff -> window. Counterexample from S3 d19-dec8a-recovery-cutoff-iat-below-refuse: same invocation settled
+  (executed, receipt persisted) before the recovery entry, iat < boundary_header_time -> ADMIT cached (text: cached replay precedes cutoff); control
+  with unsettled-then-burned reservation -> INVOKE_REPLAY. PoC poc_s6_sbug034_cutoff_order.py -> REFUTED. No pinned row covers the cached-before-
+  cutoff branch (coverage note only).
+- SPEC-06:203 per-entry CAS fencing: no remaining whole-batch all-or-nothing claim. SPEC-03:193 "atomically bind" is business-level (auth upgrade);
+  SPEC-04:104 "read-only/transactional overlay" = buffering only; SPEC-07:70 defers writes without atomicity claim; ADR-031 Decision 2 "stage locally
+  before CAS advance"; CONFORMANCE.md:56, ADR-030, SPEC-02:314, SPEC-06:69/82/170/185 claim single-entry atomicity only. ReadOnlyJournalOverlay.commit
+  appends sequentially and stops at the first error (consistent with "sequential per-entry CAS fencing").
+- D27-FIX-08 RUNNERS.md:182 ("non-FIDO2" removed): matches SPEC-03:102 step (4) and verify_statement (device_proof with any expected_policy ->
+  DEVICE_UNAUTHORIZED, seallink_verifier.py:18506-18513). Counterexample (S1 d25m-d-st-device-with-nonfido-exp-policy-refuse with a fido2-es256
+  expected_policy) -> DEVICE_UNAUTHORIZED. PoC poc_s6_fix08_device_proof_fido2.py -> REFUTED. No pinned FIDO2 variant (coverage note only).
+- D27-FIX-08 PROFILE-artifact-v1:29 refusal code: dot segments in allowed_product_prefixes items / release_floor keys are rejected by the closed
+  GatekeeperPolicy schema (profile-artifact.schema.json patterns) -> WIRE_MEMBER; S2 d24-fix11-f26-gatekeeper-dot-prefix-refuse and
+  d25-w05b-gatekeeper-dot-segment-release-floor-key-refuse pass; registry ARTIFACT_POLICY_DENIED description no longer mentions dot segments.
+  The reference keeps an ARTIFACT_POLICY_DENIED dot-segment check (16150/16156) reachable only with enforce_schemas=False (text now silent on that
+  mode). Stage position is D2-S6-02.

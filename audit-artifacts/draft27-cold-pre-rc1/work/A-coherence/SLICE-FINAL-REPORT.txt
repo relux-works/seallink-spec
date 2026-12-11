@@ -1,0 +1,70 @@
+## Slice A result: 3 BLOCKER, 3 MEDIUM, 2 LOW
+
+The release claim is reproduced as stated: my independent checker finds 0 non-exempt violations of all six speclint invariants, using speclint's own definitions. The findings are about what those definitions leave out, and about pinned rows whose expected verdict depends on code-only behaviour.
+
+| ID | Severity | Title |
+|---|---|---|
+| A-01 | BLOCKER | S3:329 `d12-h5-bearer-session-recent-block-reorg-refuse`: the step-1 REFUSE/SESSION_INVALID comes only from the code-only `root_recent_height` guard (verifier.py:22345-22347). The fixture puts the same block hash at 749990 in step 0 and 749989 in step 1. |
+| A-02 | BLOCKER | SPEC-02:68 says "merge ALL sources"; RUNNERS.md:133 and chainview.schema.json:225/238 say "strict precedence". S2:1199 pins `CRED_ANCHOR_MISSING` (merge); under precedence the same row gives `NAME_VALUE_INVALID` (SL-ARCH-010). |
+| A-03 | BLOCKER | S3:959 `d26m-s7-mig-hint-bad-wit-refuse`: the REFUSE does not follow from SPEC-07:40, which attaches Witness W only to the seal-creation tx. A literal reading of the spec ADMITs. The fixture also shows a spent output as unspent; a coherent back-link makes the reference itself ADMIT. |
+| A-04 | MEDIUM | The reference persists `session-state.root_recent_height` (verifier.py:22023), but SPEC-06:186's closed field list, which "guarantees identical commitments across implementations", omits it. |
+| A-05 | MEDIUM | The D27 runtime guards for invariants (1) and (4), and the `from_dict` change, have zero pinned-row coverage. Removing each changes 0 of 4,098 rows; their only controls are in `verify_rc1_gate --self-test`, outside the clean-room allowlist. |
+| A-06 | MEDIUM | speclint's invariants are narrower than the release text and RUNNERS. Three end-to-end escapes pass with rc=0 (E1, E6, E4b below). |
+| A-07 | LOW | Cached log-heads orphaned by absent block hashes in non-reorg rows. The S3:1027 "repair" just swapped in a fabricated hash, so the head is still orphaned. S2:648's note says "Non-orphaned ex_head" but its target branch is unreachable (0/1 walk calls). No verdict impact. |
+| A-08 | LOW | RUNNERS.md:24-26 says each shard is `<= 45 MiB`; S2 is 48.16 MiB. |
+
+**Evidence for the BLOCKERs:**
+- **A-01:**
+  - Removing only the guard flips exactly 1 of 4,098 rows (S3:329).
+  - `root_recent_height` appears in only 5 of the 41 normative files' lines (SPEC-06:190, RUNNERS:107, three schema properties with no description). None of them states a consistency rule.
+  - Fix, validated: drop `543a756c…` from step 1's `blocks` (a real reorg; no tx is confirmed in that block). It then refuses SESSION_INVALID with or without the guard, which follows from SPEC-06:159 and :189.
+- **A-02:** S2:1199's own note cites the merge rule. Switching to the precedence rule changes only this row across the full suite.
+- **A-03:**
+  - Pinned run: REFUSE.
+  - Adding the node-reported `spent_by_txid`: ADMIT.
+  - Adding `absent_from_utxo: true` instead: REFUSE, so this is the coherent repair.
+  - Removing the hint-path W check (verifier.py:23461): ADMIT.
+  - speclint's converse back-link check (D22-FIX-18, speclint.py:2570-2575) is waived on negative fixtures, which is what lets this row through. RUNNERS does not grant that waiver.
+  - If the lead reads "Profile-W-checked spends" in SPEC-02:206 as covering every transaction, this downgrades to HIGH.
+
+**Negative controls.** Each is a one-line edit, run with `speclint --strict --require-jsonschema --vectors-only`, and the worktree is restored afterwards (it is clean at bff37882 now).
+
+| Run | Target | Result |
+|---|---|---|
+| B0 | pristine | rc=0, "PASS: 0 errors." |
+| C1 | S3:1042, `outputs` set to `{}` | rc=1, `D27-FIX-01(1) … non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{}` |
+| C2 | S3:1043, `opreturn_hex` nibble flipped | rc=1, both (1) and `(2) … opreturn_hex conflicts with non-empty outputs{}` (so (2) is redundant with (1)) |
+| C3 | S3:57 | rc=1, `(3) … root_recent_height=749991 != chain.blocks[root_grant.recent_block]=749990` |
+| C4 | S3:989, `settlements: []` | rc=1, `(4) … settlement does not reconcile 1-to-1 with prior reservation for 1b3eab4a4a1b` |
+| C5 | S1:793 | rc=1, `(5) … spent_by_txid=13902ac0b216 has no matching input` |
+| C6 | S2:1229 | rc=1, `(6) … cached log-head (749904,61aa5aba673d) disagrees with active chain tx 0f41b029ca07 (749905,…)` |
+| E1 | S1:809 (positive row), SLNK frame only in `opreturns[]` with no `outputs{}` entry | rc=0 |
+| E6 | S2:1238, cached head at 749907 while `blocks[bh]=749906` and no checkpoint tx | rc=0 |
+| E4b | S3:563, settlement with no matching reservation | rc=0 |
+
+In C2, C3 and C5 the edited row still produces its pinned verdict, so the invariant is the only layer that catches it.
+
+**Measured numbers:**
+- **Scope checked:** 3,695 snapshots (1,045 positive, 2,650 negative, 76 exempt) and 98,314 txs.
+- **Shard sizes:** S1 42,478,688 B = 40.51 MiB; S2 50,498,614 B = 48.16 MiB; S3 41,266,251 B = 39.35 MiB. All ≤ 55 MiB. Case counts 1,516 / 1,425 / 1,067.
+- **`allow_malformed_chain`:** 76 cases (S1 42, S2 26, S3 7, matrix 1), none on an ADMIT or UNCERTAIN row.
+- **MTP:** no 11-height plateaus; no constant-MTP run spans 6 or more blocks (max span 4 in `block_times`, 5 including tx/update/tip samples); 0 non-exempt violations of the physical growth bound.
+- **Per invariant, non-exempt violations:**
+  - (1): 0. Only 10 txs carry `opreturn_hex` at all.
+  - (2): 0.
+  - (3): 0 mismatches out of 44 seeds with `root_recent_height`; 4 seeds can't be evaluated and 14 lack the field.
+  - (4): 0 orphan, length or amount mismatches across 16 reservations and 8 settlements.
+  - (5): 0 out of 70,738 `spent_by_txid` references. On the converse direction, 12 negative rows have materialized spends with no back-link; only S3:959 is verdict-relevant.
+  - (6): 0 out of 269 cached heads. 25 rows have heads on absent block hashes, 16 of them deliberate reorg/RBF tests.
+- **Other RUNNERS §2.3 invariants:** 0 non-exempt violations of each. This includes 12,634 self-funded NAME_FIRSTUPDATE checks and 880 contract-seal vs assent `issued_at` pairs.
+- **Guard ablation:** the baseline reproduces all 4,098 pinned outcomes. Removing each guard changes G1 0, G2 1, G3 0, G3b 0 rows; the extraction-rule swap (XP) changes 1.
+- **Hidden-dependency checks:** with fixtures made coherent, 0 non-reorg orphaned-head rows change, 0 of 12 rows that reuse a block hash across steps change, and the S2:1238/1415 repairs keep their verdicts.
+
+Files are in `/home/agent/seallink-spec-d27-cold-ced2a8/audit-artifacts/draft27-cold-pre-rc1/work/A-coherence/` (raw outputs and control logs in `out/`):
+- FINDINGS.txt (a hook refused `.md`)
+- check_coherence_d27.py
+- poc_a01_s3_329_rrh_guard_underivable.py
+- poc_a02_s2_1199_extraction_rule_contradiction.py
+- poc_a03_s3_959_unmarked_spend.py
+- poc_a_guard_ablation.py
+- run_negative_controls.sh

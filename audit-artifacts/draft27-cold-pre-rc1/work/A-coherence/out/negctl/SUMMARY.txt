@@ -1,0 +1,60 @@
+=== B0 rc=0 secs=177 D27-FIX-01-lines=0
+pristine baseline (no injection)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, verifier meta-mutations skipped (--vectors-only), 25737 Draft 2020-12 schema checks)
+PASS: 0 errors.
+=== C1 rc=1 secs=154 D27-FIX-01-lines=1
+APPLIED C1: S3:1042 d26m-s12f-grant-eref-missing-provof-no-poison :: steps[0].chain.txs.33425504….outputs: {"0":{SLNK,0}} -> {}
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ERROR: D27-FIX-01(1) physical consistency (sec[d26m-s12f-grant-eref-missing-provof-no-poison].steps[0] tx 33425504179e): non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{}
+ERROR: security-conformance-03-grants-sessions-modules.json 'd26m-s12f-grant-eref-missing-provof-no-poison': expected ('ADMIT', None), got ('REFUSE', "MSJ_MISMATCH:eref-missing:('REFUSE', 'CHAIN_FRAME_INVALID')")
+ERROR: Canonical NDJSON row[4308] (security-conformance-03-grants-sessions-modules.json#d26m-s12f-grant-eref-missing-provof-no-poison) failed CanonicalNdjsonRow schema: "MSJ_MISMATCH:eref-missing:('REFUSE', 'CHAIN_FRAME_INVALID')" is not one of ['', 'ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED', 'A
+FAILED with 4 error(s).
+=== C2 rc=1 secs=176 D27-FIX-01-lines=2
+APPLIED C2: S3:1043 d26m-s12f-grant-depth2-leaf-no-parent-no-poison :: steps[0].chain.txs.33425504….opreturn_hex last nibble flipped (outputs[0] unchanged)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ERROR: D27-FIX-01(1) physical consistency (sec[d26m-s12f-grant-depth2-leaf-no-parent-no-poison].steps[0] tx 33425504179e): non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{}
+ERROR: D27-FIX-01(2) physical consistency (sec[d26m-s12f-grant-depth2-leaf-no-parent-no-poison].steps[0] tx 33425504179e): opreturn_hex conflicts with non-empty outputs{}
+ERROR: D27-FIX-01(2) physical consistency (sec[d26m-s12f-grant-depth2-leaf-no-parent-no-poison].steps[0] tx 33425504179e): opreturn_hex conflicts with non-empty outputs{}
+FAILED with 2 error(s).
+=== C3 rc=1 secs=175 D27-FIX-01-lines=1
+APPLIED C3: S3:57 branch-bearer-session-grant-closed :: journal.sessions[2886d48e…].root_recent_height 749990 -> 749991
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ERROR: D27-FIX-01(3) journal consistency (sec[branch-bearer-session-grant-closed] sessions[2886d48ed6a6]): root_recent_height=749991 != chain.blocks[root_grant.recent_block]=749990
+ERROR: D27-FIX-01(3) journal consistency (sec[branch-bearer-session-grant-closed] sessions[2886d48ed6a6]): root_recent_height=749991 != chain.blocks[root_grant.recent_block]=749990
+FAILED with 1 error(s).
+=== C4 rc=1 secs=179 D27-FIX-01-lines=1
+APPLIED C4: S3:989 d26m-s7-zd-halt-refused-settlement-releases-starts-admit :: journal.initial_entries[1](settlement).body.settlements -> []
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ERROR: D27-FIX-01(4) journal consistency (sec[d26m-s7-zd-halt-refused-settlement-releases-starts-admit] initial_entries[1]): settlement does not reconcile 1-to-1 with prior reservation for 1b3eab4a4a1b
+ERROR: security-conformance-03-grants-sessions-modules.json 'd26m-s7-zd-halt-refused-settlement-releases-starts-admit': expected ('ADMIT', None), got ('REFUSE', 'JOURNAL_LOST')
+ERROR: security-conformance-03-grants-sessions-modules.json 'd26m-s7-zd-halt-refused-settlement-releases-starts-admit': expected ('ADMIT', None), got ('REFUSE', 'JOURNAL_LOST')
+FAILED with 2 error(s).
+=== C5 rc=1 secs=195 D27-FIX-01-lines=1
+APPLIED C5: S1:793 d19-mc2-wit-p2wsh-su-casttobool-02-admit :: chain.txs.e5007829….outputs.0.spent_by_txid 6c17e696… -> 13902ac0… (materialized, inputs lack e500…:0)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ERROR: D27-FIX-01(5) physical consistency (sec[d19-mc2-wit-p2wsh-su-casttobool-02-admit] e5007829fb2b:0): spent_by_txid=13902ac0b216 has no matching input
+ERROR: D22-FIX-18 physical consistency (sec[d19-mc2-wit-p2wsh-su-casttobool-02-admit] tx 6c17e696fd33 in[0]): consumed output e5007829fb2b:0 has spent_by_txid='13902ac0b2167577b2f309def4d9611b2586d73dc84f996c8270bf172a46bdad' != 6c17e696fd33
+FAILED with 2 error(s).
+=== C6 rc=1 secs=182 D27-FIX-01-lines=1
+APPLIED C6: S2:1229 d26m-s4-pretea-journal-1hop-h-eq-tea-admit :: journal.initial_entries[0](log-head).body.confirmed_height 749905 -> 749904
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ERROR: D27-FIX-01(6) journal consistency (sec[d26m-s4-pretea-journal-1hop-h-eq-tea-admit] initial_entries[0]): cached log-head (749904,61aa5aba673d) disagrees with active chain tx 0f41b029ca07 (749905,61aa5aba673d)
+ERROR: security-conformance-02-logs-contracts-spv.json 'd26m-s4-pretea-journal-1hop-h-eq-tea-admit': expected ('ADMIT', None), got ('REFUSE', 'CHAIN_FRAME_INVALID')
+ERROR: security-conformance-02-logs-contracts-spv.json 'd26m-s4-pretea-journal-1hop-h-eq-tea-admit': expected ('ADMIT', None), got ('REFUSE', 'CHAIN_FRAME_INVALID')
+FAILED with 2 error(s).
+=== E1 rc=0 secs=179 D27-FIX-01-lines=0
+APPLIED E1: S1:809 d19-mc2-su-multi-input-same-vout-admit :: chain.txs.2d9b0aaf….outputs.0 (SLNK) moved to opreturns[] (no zero-value outputs{} entry)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, verifier meta-mutations skipped (--vectors-only), 25737 Draft 2020-12 schema checks)
+PASS: 0 errors.
+=== E6 rc=0 secs=163 D27-FIX-01-lines=0
+APPLIED E6: S2:1238 d26m-s4-pretea-jh-h-gt-tea-refuse :: journal.initial_entries[0](log-head).body.confirmed_height 749906 -> 749907 (blocks[bh]=749906; cp tx absent)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, verifier meta-mutations skipped (--vectors-only), 25737 Draft 2020-12 schema checks)
+PASS: 0 errors.
+=== E4b rc=0 secs=171 D27-FIX-01-lines=0
+APPLIED E4b: S3:563 d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store :: journal.initial_entries[1](settlement).body.invocation_id -> ee…ee (orphan settlement)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, verifier meta-mutations skipped (--vectors-only), 25737 Draft 2020-12 schema checks)
+PASS: 0 errors.
+DONE

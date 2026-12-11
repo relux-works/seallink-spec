@@ -1,0 +1,5 @@
+unified sites: 915 split sites in same functions: 915 same key set: True
+unified outcomes: {'semantic_fail': 812, 'survived': 103}
+unified killed: 812 split killed: 812
+kill-status disagreements: 0
+RESULT: PARITY

@@ -1,0 +1,278 @@
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	﻿2026-12-11T06:54:53.9129313Z Current runner version: '2.338.2'
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9151951Z ##[group]Runner Image Provisioner
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9152824Z Hosted Compute Agent
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9153290Z Version: 20261111.635
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9153772Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9154457Z Build Date: 2026-11-11T01:49:01Z
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9155144Z Worker ID: {f7b95275-a847-4317-a010-3fa0a0e7e9e8}
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9155719Z Region: centralus
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9156161Z Cloud: Azure
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9156587Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9157728Z ##[group]Operating System
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9158221Z Ubuntu
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9158670Z 26.04.1
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9159082Z LTS
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9159493Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9159924Z ##[group]Runner Image
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9160409Z Image: ubuntu-26.04
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9160831Z Version: 20261129.15.1
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9162143Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9163353Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9164118Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9165021Z ##[group]GITHUB_TOKEN Permissions
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9166852Z Contents: read
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9167298Z Metadata: read
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9167781Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9169838Z Secret source: Actions
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9170613Z Cache mode: write
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9171171Z Prepare workflow directory
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9456758Z Prepare all required actions
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:53.9519456Z Getting action download info
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:54.4050900Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:54.4710394Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:54.5422949Z Download action repository 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:54.9855627Z Complete job name: Portable Verifier Aggregate Floor Gate
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0617258Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0618194Z with:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0618744Z   persist-credentials: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0619294Z   repository: relux-works/seallink-spec
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0623081Z   token: ***
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0623637Z   ssh-strict: true
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0624089Z   ssh-user: git
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0624538Z   clean: true
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0624995Z   sparse-checkout-cone-mode: true
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0625513Z   fetch-depth: 1
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0626021Z   fetch-tags: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0626491Z   show-progress: true
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0627080Z   lfs: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0627532Z   submodules: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0628138Z   set-safe-directory: true
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0628882Z   allow-unsafe-pr-checkout: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.0629753Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3746511Z Syncing repository: relux-works/seallink-spec
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3750468Z ##[group]Getting Git version info
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3752341Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3754871Z [command]/usr/bin/git version
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3755983Z git version 2.56.1
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3759330Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3771304Z Temporarily overriding HOME='/home/runner/work/_temp/3bda1ca0-f62b-44e5-a2fe-28ccb028bca0' before making global git config changes
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3775655Z Adding repository directory to the temporary git global config as a safe directory
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3779204Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3926354Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3931951Z ##[group]Determining repository object format
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3934813Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3936542Z ##[group]Initializing the repository
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.3939987Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4035725Z hint: Using 'master' as the name for the initial branch. This default branch name
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4037847Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4039861Z hint: to use in all of your new repositories, which will suppress this warning,
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4042234Z hint: call:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4043509Z hint:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4045044Z hint: 	git config --global init.defaultBranch <name>
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4046925Z hint:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4048854Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4051089Z hint: 'development'. The just-created branch can be renamed via this command:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4053410Z hint:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4054892Z hint: 	git branch -m <name>
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4056323Z hint:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4058531Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4063770Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4074620Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4132470Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4134876Z ##[group]Disabling automatic garbage collection
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4137563Z [command]/usr/bin/git config --local gc.auto 0
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4167203Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4169480Z ##[group]Setting up auth
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4171009Z Removing SSH command configuration
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4173559Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4202710Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4565582Z Removing HTTP extra header
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4571272Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4599728Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4791123Z Removing includeIf entries pointing to credentials config files
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4795367Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.4823765Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.5023509Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.5054921Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path /home/runner/work/_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.5080564Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.5112167Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.5137674Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.5161094Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.5163469Z ##[group]Fetching the repository
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:54:55.5167576Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +096a408c14e6437b46a442c5718f928d133351c8:refs/remotes/pull/13/merge
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3285307Z From https://github.com/relux-works/seallink-spec
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3286733Z  * [new ref]         096a408c14e6437b46a442c5718f928d133351c8 -> pull/13/merge
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3289827Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3290578Z ##[group]Determining the checkout info
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3291124Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3295358Z [command]/usr/bin/git sparse-checkout disable
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3345469Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3375981Z ##[group]Checking out the ref
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.3376639Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/13/merge
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6828918Z Note: switching to 'refs/remotes/pull/13/merge'.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6829493Z 
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6830084Z You are in 'detached HEAD' state. You can look around, make experimental
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6830757Z changes and commit them, and you can discard any commits you make in this
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6831385Z state without impacting any branches by switching back to a branch.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6831973Z 
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6832241Z If you want to create a new branch to retain commits you create, you may
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6832943Z do so (now or later) by using -c with the switch command. Example:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6833279Z 
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6833484Z   git switch -c <new-branch-name>
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6833748Z 
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6833938Z Or undo this operation with:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6834123Z 
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6834268Z   git switch -
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6834493Z 
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6834732Z Turn off this advice by setting config variable advice.detachedHead to false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6835071Z 
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6835365Z HEAD is now at 096a408 Merge bff37882bcfdc0c13a3f72920d9c4699480a575b into 5008b12cd9009ea95a45027e8b82189ac7322012
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6860469Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6904213Z [command]/usr/bin/git log -1 --format=%H
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6926628Z 096a408c14e6437b46a442c5718f928d133351c8
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6932284Z ##[group]Removing auth
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6932763Z Removing SSH command configuration
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6936246Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.6959892Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7155807Z Removing HTTP extra header
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7159149Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7182157Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7367047Z Removing includeIf entries pointing to credentials config files
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7369597Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7387312Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7388018Z includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7388696Z includeif.gitdir:/github/workspace/.git.path
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7389148Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7393236Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7409829Z /home/runner/work/_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7417313Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e931b100\-af1e\-4e89\-b0dd\-e1a7cb1f0831\.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7452925Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7471834Z /home/runner/work/_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7478205Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/seallink-spec/seallink-spec/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e931b100\-af1e\-4e89\-b0dd\-e1a7cb1f0831\.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7503780Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7520758Z /github/runner_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7525815Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e931b100\-af1e\-4e89\-b0dd\-e1a7cb1f0831\.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7554439Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7573590Z /github/runner_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7578921Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e931b100\-af1e\-4e89\-b0dd\-e1a7cb1f0831\.config
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7605985Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7798553Z Removing credentials config '/home/runner/work/_temp/git-credentials-e931b100-af1e-4e89-b0dd-e1a7cb1f0831.config'
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.7809704Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8045530Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8045988Z with:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8046261Z   python-version: 3.12
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8046551Z   check-latest: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8048330Z   token: ***
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8048645Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8049053Z   update-environment: true
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8049318Z   allow-prereleases: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8049641Z   freethreaded: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.8049888Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9024236Z ##[group]Installed versions
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9103641Z Successfully set up CPython (3.12.16)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9104458Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9313570Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9313994Z with:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9314290Z   pattern: vo-mut-verifier-*
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9314572Z   merge-multiple: true
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9314875Z   path: /home/runner/work/_temp/vo-reports
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9315203Z   repository: relux-works/seallink-spec
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9315513Z   run-id: 48725533231
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9315789Z   skip-decompress: false
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9316062Z   digest-mismatch: error
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9316367Z env:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9316663Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9317127Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9317543Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9317915Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9318406Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9318784Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:01.9319098Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.2335950Z Found 4 artifact(s)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.2336777Z Filtering artifacts by pattern 'vo-mut-verifier-*'
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.2352502Z Preparing to download the following artifacts:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.2353362Z - vo-mut-verifier-boundary (ID: 16493815093, Size: 37100, Expected Digest: sha256:478aa6f2c33c5f3467bfb106444185f769909bda8fdf4ac9fe0c2771fcf95926)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.2354871Z - vo-mut-verifier-refusal-return (ID: 16493690377, Size: 93343, Expected Digest: sha256:5a36568a69db068ef978934dddbb8a399bf1f8521ad8e91de1ec65c9b5ed266b)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.2355732Z - vo-mut-verifier-wrong-code (ID: 16493680177, Size: 62085, Expected Digest: sha256:e250d94f3a225e8647de2547dd879fb7950a389f6dd3619cfcd89a505df8ace4)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.2356676Z - vo-mut-verifier-logic (ID: 16493476757, Size: 75473, Expected Digest: sha256:9967df4998d28136577f3055fbc3d0361f9835a7114bdc173548c7aa242bd247)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.6222519Z Redirecting to blob download url: https://productionresultssa0.blob.core.windows.net/actions-results/347b7364-4cd0-835f-bb1d-fea62f905ac7/workflow-job-run-a0e66573-dbff-5b44-af9c-b031b15f2309/artifacts/4d13abbd88232efe5b00e8df4ee542544c93276d59986f0f935d0322e6d09e82.zip
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.6224014Z Starting download of artifact to: /home/runner/work/_temp/vo-reports
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.6590801Z Redirecting to blob download url: https://productionresultssa0.blob.core.windows.net/actions-results/347b7364-4cd0-835f-bb1d-fea62f905ac7/workflow-job-run-9e5b99eb-5315-5e13-9739-29970af47d82/artifacts/1101090acb045d3465b4ea3ad8cedc0d0a365090f652719e0b7653e02e86da67.zip
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.6592233Z Starting download of artifact to: /home/runner/work/_temp/vo-reports
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.6660918Z Redirecting to blob download url: https://productionresultssa0.blob.core.windows.net/actions-results/347b7364-4cd0-835f-bb1d-fea62f905ac7/workflow-job-run-75ea4f67-8da7-5af9-be2b-cd2f77b1eca1/artifacts/2ef140d622f2d1601b59295233cc8bc94dcafd2889adf88818686810e4d1b3c3.zip
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.6662768Z Starting download of artifact to: /home/runner/work/_temp/vo-reports
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.7698978Z (node:2284) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.7700515Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.8116193Z SHA256 digest of downloaded artifact is 478aa6f2c33c5f3467bfb106444185f769909bda8fdf4ac9fe0c2771fcf95926
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.8497987Z Artifact download completed successfully.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.8499091Z SHA256 digest of downloaded artifact is e250d94f3a225e8647de2547dd879fb7950a389f6dd3619cfcd89a505df8ace4
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.8500358Z Artifact download completed successfully.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.8637486Z SHA256 digest of downloaded artifact is 5a36568a69db068ef978934dddbb8a399bf1f8521ad8e91de1ec65c9b5ed266b
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:02.8638685Z Artifact download completed successfully.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.2954332Z Redirecting to blob download url: https://productionresultssa0.blob.core.windows.net/actions-results/347b7364-4cd0-835f-bb1d-fea62f905ac7/workflow-job-run-71b533c0-3d22-58df-a9f2-a0baa92a9d6f/artifacts/612934ab28d070260676e830d20075eb09be4f4986fb9deb06bbe33eaf31cb97.zip
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.2955778Z Starting download of artifact to: /home/runner/work/_temp/vo-reports
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5376853Z SHA256 digest of downloaded artifact is 9967df4998d28136577f3055fbc3d0361f9835a7114bdc173548c7aa242bd247
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5381890Z Artifact download completed successfully.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5382756Z Total of 4 artifact(s) downloaded
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5383359Z Download artifact has finished successfully
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5649908Z ##[group]Run python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5650661Z ^[[36;1mpython3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5651011Z ^[[36;1mimport json, pathlib, sys^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5651382Z ^[[36;1mrdir = pathlib.Path(sys.argv[1])^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5651985Z ^[[36;1mdef _no_dup(pairs):^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5652262Z ^[[36;1m    d = {}^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5652597Z ^[[36;1m    for k, v in pairs:^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5652904Z ^[[36;1m        if k in d:^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5653515Z ^[[36;1m            raise SystemExit(f"ERROR: duplicate key {k!r} in conformance/floor.json")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5654271Z ^[[36;1m        d[k] = v^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5654618Z ^[[36;1m    return d^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5655084Z ^[[36;1mfloor = json.loads(pathlib.Path("conformance/floor.json").read_text(encoding="utf-8"), object_pairs_hook=_no_dup)^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5655850Z ^[[36;1mmin_all = float(floor["mutation_min_kill_pct"]["vectors_only"]["verifier"]["all"])^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5656338Z ^[[36;1mmin_sites = floor["mutation_min_sites"]["verifier"]^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5656753Z ^[[36;1mmodes = ("refusal-return", "wrong-code", "boundary", "logic")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5657137Z ^[[36;1mtot = killed = exc = to = 0^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5657511Z ^[[36;1mfor m in modes:^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5657824Z ^[[36;1m    p = rdir / f"vo-verifier-{m}.json"^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5658177Z ^[[36;1m    if not p.is_file():^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5658615Z ^[[36;1m        raise SystemExit(f"ERROR: missing portable verifier report for mode {m!r}: {p}")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5659169Z ^[[36;1m    res = json.loads(p.read_text(encoding="utf-8"))["results"]^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5659539Z ^[[36;1m    if len(res) < int(min_sites[m]):^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5660001Z ^[[36;1m        raise SystemExit(f"ERROR: mode {m} site count {len(res)} < floor {min_sites[m]}")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5660477Z ^[[36;1m    tot += len(res)^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5660823Z ^[[36;1m    killed += sum(1 for r in res if r.get("killed"))^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5661263Z ^[[36;1m    exc += sum(1 for r in res if r.get("outcome") == "exception")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5661827Z ^[[36;1m    to += sum(1 for r in res if r.get("outcome") == "timeout")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5662260Z ^[[36;1mpct = 100.0 * killed / tot if tot else 0.0^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5662565Z ^[[36;1mif exc != 0 or to != 0:^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5663054Z ^[[36;1m    raise SystemExit(f"ERROR: portable verifier aggregate had exc={exc}, timeout={to}")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5663497Z ^[[36;1mif pct < min_all:^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5663985Z ^[[36;1m    raise SystemExit(f"ERROR: combined portable verifier kill rate {pct:.2f}% ({killed}/{tot}) < floor {min_all:.2f}%")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5664702Z ^[[36;1mprint(f"OK: combined portable verifier --vectors-only kill rate = {pct:.2f}% ({killed}/{tot} >= {min_all:.2f}%, exc=0, timeout=0)")^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5665247Z ^[[36;1mPY^[[0m
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5697719Z shell: /usr/bin/bash -e {0}
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5698100Z env:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5698504Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5698941Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5699411Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5699851Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5700245Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5700676Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.5701064Z ##[endgroup]
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.7299403Z OK: combined portable verifier --vectors-only kill rate = 84.97% (4048/4764 >= 84.50%, exc=0, timeout=0)
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.7455036Z Post job cleanup.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:03.9451197Z Post job cleanup.
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0225142Z [command]/usr/bin/git version
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0260308Z git version 2.56.1
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0289567Z Temporarily overriding HOME='/home/runner/work/_temp/0897fa58-1de5-4ebe-9937-ff2f4d9e9aac' before making global git config changes
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0290851Z Adding repository directory to the temporary git global config as a safe directory
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0292560Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0328648Z Removing SSH command configuration
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0333015Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0367091Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0631084Z Removing HTTP extra header
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0654849Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0713612Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.0999081Z Removing includeIf entries pointing to credentials config files
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.1000309Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.1064962Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Portable Verifier Aggregate Floor Gate	UNKNOWN STEP	2026-12-11T06:55:04.1459243Z Cleaning up orphan processes

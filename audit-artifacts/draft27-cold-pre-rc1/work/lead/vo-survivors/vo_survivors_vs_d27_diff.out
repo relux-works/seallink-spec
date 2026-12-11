@@ -1,0 +1,17 @@
+changed/added lines in seallink_verifier.py (new numbering): 359
+changed   boundary        total=    1 survived=   0 kill%=100.00
+changed   logic           total=   12 survived=   2 kill%= 83.33
+changed   refusal-return  total=    3 survived=   1 kill%= 66.67
+changed   wrong-code      total=    3 survived=   1 kill%= 66.67
+unchanged boundary        total=  574 survived=  58 kill%= 89.90
+unchanged logic           total= 1366 survived= 199 kill%= 85.43
+unchanged refusal-return  total= 1732 survived= 343 kill%= 80.20
+unchanged wrong-code      total= 1073 survived= 112 kill%= 89.56
+ALL changed: total=19 survived=4 kill%=78.95
+ALL unchanged: total=4745 survived=712 kill%=84.99
+
+Survivors on draft.27-changed lines:
+  L  1747 logic          append                                     or->and                        | if len(slines_chk) != len(r_map_chk) or s_map_chk != r_map_chk:
+  L  1748 refusal-return append                                     WIRE_MEMBER                    | raise ValueError("WIRE_MEMBER")
+  L  1748 wrong-code     append                                     WIRE_MEMBER->WIRE_JSON         | raise ValueError("WIRE_MEMBER")
+  L 13618 logic          verify_log_checkpoint                      and->or                        | and cp_state_id == ex_state_id_chk

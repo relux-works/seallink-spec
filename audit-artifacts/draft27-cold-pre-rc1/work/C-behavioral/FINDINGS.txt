@@ -1,0 +1,246 @@
+SLICE C — BEHAVIORAL CHANGES OF v1.0.0-draft.27 (cold, evidence-only)
+=====================================================================
+Target : tag v1.0.0-draft.27 = bff37882bcfdc0c13a3f72920d9c4699480a575b (private detached worktree
+         /home/agent/seallink-spec-d27-cold-ced2a8-c, unmodified; experiments are in-memory row copies or
+         in-interpreter mutants of tools/seallink_verifier.py).
+Scope  : D27-FIX-03 (SBUG-004), D27-FIX-04.2 (SBUG-028), D27-FIX-04.3 (SBUG-010), D27-FIX-04.4 (SBUG-021),
+         D27-FIX-04.5 (SBUG-013), D27-FIX-01 runtime guards. SBUG-001 rows only executed (slice B).
+Method : new prose + git diff v1.0.0-draft.26..v1.0.0-draft.27 of seallink_verifier.py; all 10 new security rows run
+         through build_security_suite.execute_security_case (all pass); counterexamples = mutated copies of published
+         rows run through the same runner; draft.26 logic and lead-reported surviving mutants re-installed in fresh
+         interpreters; randomized model-vs-reference differential for SBUG-004.
+Repro  : PY=/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/bin/python ./run_all_pocs.sh   (~40 s; RUN-OUTPUT.txt)
+         Each PoC prints RESULT: CONFIRMED / RESULT: REFUTED. SEALLINK_ROOT overrides the checkout.
+Result : 0 BLOCKER, 1 HIGH, 6 MEDIUM, 4 LOW. Every published draft.27 row in scope is derivable from the normative
+         text; problems are unpinned prose/reference divergences and regression rows that do not pin their fix.
+
+SUMMARY
+-------
+C-01 HIGH   SBUG-013: historical guardian_slot closure (observed_height <= h_anchor) ignored whenever the halt spend is
+            VISIBLE (mempool, or confirmed > h_anchor) -> reference ADMITs approvals that SPEC-04:104/129 + SPEC-05:45
+            require to refuse GUARDIAN_INACTIVE.
+C-02 MEDIUM Bearer per-use order: depth-2 required_act notary re-check runs before root link.grant closures/resolution
+            and before the new mandatory proof_path/anchor check (SPEC-06:190-191) -> NOTARY_REQUIRED vs text-order
+            SESSION_INVALID (unpinned).
+C-03 MEDIUM SBUG-021: only regression row passes unchanged under draft.26 logic; rewritten same_as_journal_head is
+            unpinned (lead mutant L13618 and->or turns an off-spine same-seq checkpoint into a durable LOG_COMPROMISED).
+C-04 MEDIUM SBUG-010: only regression row cannot detect removal of the >=16 cap (17th 0x13 has no T_offer input ->
+            already inert by check (iv)).
+C-05 MEDIUM SBUG-010: cap (i) vs "missing tx13 MUST fail closed" ordering is code-only -> capped 0x13 with missing tx13:
+            reference ADMIT_AUTONOMOUS, literal SPEC-04:241 ORIGIN_STATUS_INCOMPLETE.
+C-06 MEDIUM D27-FIX-01(4) reservation<->settlement 1-to-1 guard in FencedJournal.append/replay reachable via portable
+            runners, pinned by no vector (lead mutants L1747/L1748), only implicit in prose.
+C-07 MEDIUM SBUG-028/D27-FORK-4 prose makes proof_path MANDATORY on op="open" session-state; JournalEntry schema keeps
+            it optional; reference append + replay accept an open entry without it.
+C-08 LOW    SBUG-021: root seq==1 "physical anchor changed" with old block still in chain.blocks refused
+            CHAIN_FRAME_INVALID although SPEC-05:205 mandates persisting log_root_height = h_cp (seq>=2 analogue persists).
+C-09 LOW    D27-FIX-01(1): outputs=={} guard makes bare opreturn_hex invisible, contradicting RUNNERS.md:133 precedence
+            wording and its stated purpose; no pinned row depends on it.
+C-10 LOW    Editorial: refusal-codes.json (SESSION_INVALID, MANIFEST_ROLLBACK), RUNNERS.md:184 (no SBUG-010 cap /
+            SBUG-013 historical scope), RUNNERS.md:107 StatementHeadSeed (cross-class "latest" derivation).
+C-11 LOW    Out of slice: MultiStepJournalStep.kind allows recovery/session_open/bearer_session; reference
+            multi_step_journal runner raises on them.
+
+---------------------------------------------------------------------------------------------------------------------
+C-01 (HIGH) SBUG-013 closure scope bypassed when the halt spend is visible
+  Anchors: spec/SPEC-04-origin-and-guardianship.md:104 (Pass 1: "on historical at_height / h_anchor or 0x0f snapshot
+    evaluation with cutoff limit_h, ONLY a durable guardian_slot closure with observed_height <= limit_h halts the slot");
+    :129 (spend-first: "if NO confirmed clean active -> vacant spend exists (the halt tx is still in mempool, shallow,
+    absent_from_utxo, OR evicted/reorged!), the journal's durable SEAL_SPENT closure ... holds the slot permanently in
+    halted"); :157 (only EXCEPT "...later confirms at h_confirmed > eff_h(R+1)", written for 0x0f retain_active at live
+    tip); spec/SPEC-05-contracts-and-credentials.md:45 (h_anchor slot states "with durable guardian_slot closures scoped
+    strictly to observed_height <= h_anchor"). Code tools/seallink_verifier.py:10104-10110 (trace_slot: mempool spend
+    `if has_cutoff: return cur`; `elif has_cutoff and h_stx_a > limit_h: return cur`) returns BEFORE closure lookup
+    :10177-10187.
+  Evidence (poc_c_sbug013_spend_after_cutoff.py; base S2 d27-sbug013-hist-guardian-slot-closure-le-hanchor-refuse,
+    inputs.journal.initial_entries[0].body.observed_height = 750050 = inputs.anchor_height; only change: clean halt tx
+    spending slot-1 active_outpoint 90ba..:0 made visible):
+      base row                                   -> ('REFUSE','GUARDIAN_INACTIVE')  (pinned, correct)
+      (A) halt confirmed at 750060 (> h_anchor)  -> ref ('ADMIT', None) | prose ('REFUSE','GUARDIAN_INACTIVE')
+      (B) halt genuinely in mempool              -> ref ('ADMIT', None) | prose ('REFUSE','GUARDIAN_INACTIVE')
+      RESULT: CONFIRMED
+    (B) contradicts every reading (SPEC-04:129 names "still in mempool"; no EXCEPT covers it); (A) is at best ambiguous
+    (SPEC-04:104 / SPEC-05:45 have no carve-out; SPEC-04:157's carve-out is 0x0f-only). Verdict is non-monotonic: the
+    same historical contract flips ADMIT->REFUSE if the visible halt is later evicted. Code branches unchanged since
+    draft.26 (which ignored all historical closures); the draft.27 prose created the divergence. Security direction: a
+    stateful verifier that durably recorded the halt of a (compromised) guardian at <= h_anchor still counts its
+    approval while the halt is in mempool or confirms after the anchor. Same early return governs live-tip 0x0f
+    snapshots with a mempool halt (code inspection; SPEC-04:157 applies the closure there - pre-existing).
+  Fix: pick one rule and state it in SPEC-04 §3.3(4)/§3.4 + SPEC-05:45: (a) code: when has_cutoff and the spend is in
+    mempool or confirmed > limit_h, still consult journal.lookup_closure(slot_subj) and halt iff observed_height <=
+    limit_h (keep the confirmed-later EXCEPT only if extended explicitly to all cutoffs); or (b) prose: generalize the
+    SPEC-04:157 EXCEPT to every cutoff and say a spend visible in mempool leaves the slot active at limit_h regardless of
+    closures. Add the two paired rows above.
+
+C-02 (MEDIUM) required_act notary re-check precedes link.grant closures and the new proof_path check
+  Anchors: spec/SPEC-06-grants-and-delegation.md:190 (first per-use bullet: re-resolve root link.grant incl.
+    CRED_ISSUER_CLOSED / NAME_ROLE_CHANGED, collapsing to SESSION_INVALID), :191 ("AND unconditionally require a
+    non-empty persisted proof_path ... SESSION_INVALID ... re-verify issuance anchor ...; for depth-2 ... required_act
+    re-verify notary_act (NOTARY_REQUIRED / ...)"); NOTARY_REQUIRED is not in the :189 collapse list. RUNNERS.md §3.3
+    (SL-ARCH-010) has no verify_bearer_session row; SPEC-06 §4 order (6 closures -> 7 issuer -> 9 depth-2 -> 10
+    anchors) also puts link.grant closures before the notary. Code tools/seallink_verifier.py:22346-22388 (D27-FIX-01(3)
+    hoisted only root_recent_height above the notary block) precedes role closures :22391-22407, resolve_name :22409,
+    new proof_path check :22420-22441.
+  Evidence (poc_c_sbug028_notary_vs_proof_path_order.py; base S3 d26m-s7-bs-req-notary-missing-refuse, depth-2,
+    notary_act omitted, plus one defect each):
+      omit / wrong-ids / len1 proof_path              -> ref NOTARY_REQUIRED | text order SESSION_INVALID
+      child issuance anchor no longer on chain        -> ref NOTARY_REQUIRED | text order SESSION_INVALID
+      root link.grant CRED_ISSUER_CLOSED role closure -> ref NOTARY_REQUIRED | text order SESSION_INVALID
+      control depth-1 + same role closure             -> SESSION_INVALID (closure effective)
+      RESULT: CONFIRMED
+    REFUSE-vs-REFUSE (no security impact), unpinned refusal-code divergence; proof_path/anchor vs notary additionally
+    ambiguous between §5(2) bullet order and §4 step 9/10 order.
+  Fix: move the required_act block after role-closure / resolve_name / proof_path checks (SPEC-06:190-191 order), or
+    state the exact per-use order in SPEC-06 §5(2) + add a RUNNERS.md §3.3 verify_bearer_session row; pin with one
+    multi-fault row.
+
+C-03 (MEDIUM) SBUG-021 changes are not pinned by any portable row
+  Anchors: row S3 d27-sbug021-root-seq1-honest-reanchor-updates-lrh (inputs.steps[2] removes the old block -> orphaned
+    head). Code tools/seallink_verifier.py:13615-13622 (same_as_journal_head), :14239-14275 (_should_persist_lh 4-tuple).
+    Prose spec/SPEC-05-contracts-and-credentials.md:184 ("Every seq >= 2 checkpoint MUST authenticate its
+    prev_log_outpoint backwards via an iterative ... walk ... (CHAIN_FRAME_INVALID)"; only carve-out seq == max_seq with
+    IDENTICAL checkpoint_state_id), :205, vectors/RUNNERS.md:185 (UTXO spine induction strictly before post-auth ex_head
+    equivocation / LOG_COMPROMISED).
+  Evidence 1 (poc_c_rows_vs_draft26_logic.py, draft.26 code re-installed): d27-sbug021 row -> ('ADMIT', None) under
+    draft.26 logic (pins_fix=False). For root seq==1 draft.26 already persisted orphaned re-anchors with lrh = h_cp; the
+    behaviours draft.27 changed (non-orphaned physical-anchor move for seq>=2, exact-triple short-circuit) exist only in
+    seallink_verifier.py self-tests. (Both SBUG-004 rows and the SBUG-013 le-row DO fail under draft.26 logic.)
+  Evidence 2, lead mutant L13618 (poc_c_sbug021_offspine_sameseq_equivocation.py): honest seq-2 head in journal;
+    issuer-signed seq-2 checkpoint with different state (next_log_policy changed) anchored in a confirmed Profile-W 0x14
+    tx spending a random outpoint (off-spine):
+      reference: forged -> ['REFUSE','CHAIN_FRAME_INVALID'], closures_delta 0
+      mutant   : forged -> ['REFUSE','LOG_COMPROMISED'],    closures_delta 1
+      RESULT: CONFIRMED
+    Answer to lead: in the reference a same-seq/different-state checkpoint can NOT reach same_as_journal_head (needs
+    cp_state_id == ex_state_id_chk + exact (txid, block_hash, height)); it is walked to genesis/TEA with eff_ex_head=None.
+    Normative text pins this (SPEC-05:184 + RUNNERS.md:185); no vector does, so an implementation short-circuiting on
+    seq == max_seq gives a role-key-only attacker (no log-seal key) a LOG_COMPROMISED kill switch and still passes all
+    4,584 rows.
+  Fix: add (a) off-spine same-seq different-state row expecting CHAIN_FRAME_INVALID + expect_zero_closures, (b) a seq>=2
+    non-orphaned anchor-move row (or drop that behaviour, see C-08).
+
+C-04 (MEDIUM) SBUG-010 row does not exercise the cap
+  Anchors: row S1 d27-sbug010-17th-0x13-truncated-b2-reg-inert-admit; inputs.chain.names["id/alice-v1"].updates[-1]
+    (17th 0x13) and inputs.chain.txs[<17th tx13>].inputs = single B_1 name input (zero consent inputs);
+    tools/build_draft27_suite.py:327-347. Prose SPEC-04:242 (cap (i)), :245 ((iv) zero qualifying T_offer inputs =>
+    inert). Code cap gates tools/seallink_verifier.py:8994, :9390; pre-scan skips any 0x13 lacking a non-B_1 input.
+  Evidence (poc_c_sbug010_row_nondiscriminating.py; cap removed by forcing both `rebind_attempts_on_active < 16` True):
+      reference     row -> ADMIT_AUTONOMOUS   discriminating variant -> ADMIT_AUTONOMOUS
+      cap_disabled  row -> ADMIT_AUTONOMOUS   discriminating variant -> REFUSE ORIGIN_STATUS_INCOMPLETE
+      published row distinguishes cap removal: False      RESULT: CONFIRMED
+    Discriminating variant (in the PoC) = 17th 0x13 with a qualifying T_offer from a fresh target id/alice-v3 whose
+    history is history_truncated:true.
+  Fix: replace/add that row.
+
+C-05 (MEDIUM) cap (i) vs missing-tx13 fail-closed ordering is code-only
+  Anchors: SPEC-04:241 ("(while missing tx13, missing referenced offer_tx ..., or - strictly after all pre-b2_reg checks
+    pass - missing b2_reg ... MUST fail closed ORIGIN_STATUS_INCOMPLETE)" - only the b2_reg clause is gated); SPEC-04:242
+    ((i) "evaluated strictly BEFORE (ii)-(vi) and BEFORE inspecting T_offer or b2_reg" - silent on tx13).
+  Evidence (poc_c_sbug010_capped_missing_tx13.py; published SBUG-010 row with the 17th tx13 removed from chain.txs, frame
+    still in names[].updates[]):
+      reference    capped 17th tx13 missing -> ADMIT_AUTONOMOUS ; pre-cap 16th tx13 missing -> ORIGIN_STATUS_INCOMPLETE
+      cap_removed  capped 17th tx13 missing -> ORIGIN_STATUS_INCOMPLETE              RESULT: CONFIRMED
+    Verdict-level divergence on missing chain data; no security impact (capped frame is inert).
+  Fix: SPEC-04:241/242: "(i) is evaluated before any availability check of tx13/offer_tx/b2_reg; a capped 0x13 is inert
+    even if tx13 is unavailable" (or make code fail closed).
+
+C-06 (MEDIUM) D27-FIX-01(4) settlement reconciliation guard unpinned
+  Anchors: tools/seallink_verifier.py:1714-1748 (live append -> WIRE_MEMBER; from_dict / replay_persisted_entries ->
+    store_readable=False -> JOURNAL_LOST). Prose basis only SPEC-06:77-80 (Pass 0/Pass 2 for commit_result, not journal
+    append) and SPEC-06:219 (generic "semantic-replay invariants" -> JOURNAL_LOST). Lead CI: surviving mutants L1747
+    or->and, L1748 raise removed.
+  Evidence (poc_c_fix01_settlement_reconciliation_unpinned.py; bodies from S3
+    d10-l9-replay-tampered-uncertain-nonzero-released-refuse, run through portable continuity / journal_cas_fence):
+      reference    A empty settlements -> JOURNAL_LOST | B settled+released=2!=1 -> JOURNAL_LOST |
+                   C foreign-key append -> WIRE_MEMBER | D reconciling control -> ADMIT
+      m_or_to_and  A JOURNAL_LOST | B ADMIT | C ADMIT | D ADMIT
+      m_no_raise   A ADMIT | B ADMIT | C ADMIT | D ADMIT                         RESULT: CONFIRMED
+  Fix: state in SPEC-06 §6 that append/replay of `settlement` MUST reconcile 1-to-1 with the unsettled reservation
+    (WIRE_MEMBER live, JOURNAL_LOST replay); add rows A-C (portable as written).
+
+C-07 (MEDIUM) proof_path "MANDATORY" on open session-state is not in the schema
+  Anchors: SPEC-06:186 ("persists ONE atomic session-state JournalEntry (op = "open", ... MANDATORY non-empty proof_path
+    ... for ALL revocation.mode == "seal" backing grants)"); schemas/invocation.schema.json#/$defs/JournalEntry
+    session-state branch body.allOf[0] = if op=="open" then required ["token_sha256"] only.
+  Evidence (poc_c_sbug028_open_entry_schema.py): append of an op=open entry without proof_path accepted; replay
+    check_continuity() = None; defect only surfaces at bearer use (SESSION_INVALID). All bearer backing grants are
+    seal-mode (SPEC-06:185), so the obligation covers every open.            RESULT: CONFIRMED
+  Fix: add "proof_path" to the op=="open" then.required (or soften the prose).
+
+C-08 (LOW) root seq==1 non-orphaned anchor move refused contrary to SPEC-05:205
+  Anchors: SPEC-05:205 ("otherwise, on ANY honest same-state re-anchor where prev_head.block_hash was orphaned ... OR the
+    physical anchor changed (... same cp_txid re-mined into a new block/height ...), MUST persist ... AND - specifically
+    when root L_0 seq == 1 re-anchors - recompute and persist log_root_height = h_cp"); code
+    tools/seallink_verifier.py:13680-13686 (lrh cross-check gated on not ex_head_orphaned).
+  Evidence (poc_c_sbug021_root_nonorphan_move.py; published SBUG-021 row with old block kept in chain.blocks at step 3):
+    -> MSJ_MISMATCH:seq1-honest-reanchor-updates-lrh:('REFUSE','CHAIN_FRAME_INVALID'); the verifier's own seq==2
+    self-test (_ch_lh27_s2b) persists the analogous move. Only reachable with an internally inconsistent ChainView.
+    RESULT: CONFIRMED
+  Fix: prose: "physical anchor changed" applies only when prev_head.block_hash is orphaned (or refuse explicitly for root
+    seq==1).
+
+C-09 (LOW) outputs=={} guard vs RUNNERS.md:133 wording
+  Anchors: tools/seallink_verifier.py:3268-3270; vectors/RUNNERS.md:133 (precedence "opreturns[] > 6a outputs{} >
+    deprecated opreturn_hex"; bare opreturn_hex + outputs {} "retained exclusively for malformed-frame negative
+    fixtures"); conformance/schemas/chainview.schema.json#/$defs/ChainViewTx/properties/opreturn_hex ("NEVER valid as a
+    zero-value SLNK output when outputs{} is empty").
+  Evidence (poc_c_fix01_opreturn_empty_outputs.py): reference ignores the frame (None, False); precedence-fallback reading
+    parses it; "never valid" reading = frame-invalid (None, True); a malformed bare frame next to outputs {} is invisible.
+    The 3 remaining pinned rows of that shape (d26m-s12d-auth-now-lt-wm-clock-err, d26m-s12d-auth-rb-now-lt-now-clock-err,
+    d26-fix15-hs508-boundary-above-tip-refuse) are insensitive to all three readings.      RESULT: CONFIRMED
+  Fix: RUNNERS.md:133: "a bare opreturn_hex beside an explicit empty outputs: {} MUST be ignored (no frame)"; drop the
+    malformed-fixture justification.
+
+C-10 (LOW) editorial drift
+  - registry/refusal-codes.json SESSION_INVALID ("Unknown, expired, closed, or slot-mismatched bearer session token")
+    omits the SPEC-06 §5(2) backing-grant collapse incl. absent/empty/mismatched proof_path; MANIFEST_ROLLBACK omits
+    statement-head rollback (SPEC-03:102).
+  - vectors/RUNNERS.md:184 verify_origin_and_status summary lists neither the SBUG-010 cap (i) first nor the SBUG-013
+    historical closure scope (only the live-tip 0x0f rule).
+  - vectors/RUNNERS.md:107 StatementHeadSeed: no rule for the cross-class "latest committed head" of a seed array
+    (reference: last element wins, seallink_verifier.py:1326-1332); no published row seeds two classes for one scope
+    (only d22-fix19-migration-fence-propagate-manifest-rollback-refuse, single head).
+
+C-11 (LOW, out of slice) runner kinds
+  schemas/runner-contract.schema.json#/$defs/MultiStepJournalStep.kind and RUNNERS.md:266 allow recovery, session_open,
+  bearer_session; tools/build_security_suite.py multi_step_journal (:1339-1550) raises "Unknown multi_step_journal op".
+  No row uses them today.
+
+---------------------------------------------------------------------------------------------------------------------
+VERIFIED CLEAN
+- D27-FIX-03 / SBUG-004: SPEC-03:102 rules (device floor max(prev_dev, prev_role) + latest-sid at equal seq; role floor
+  prev_role + latest-sid; skip iff own-class head == (seq, statement_id)) == reference: poc_c_sbug004_model_diff.py, 700
+  random sequences / 3,460 steps incl. replay-restarts, 0 divergences (RESULT: REFUTED). Skip cannot hide a needed latest
+  update (skip => latest.statement_id == statement_id); journal append re-validation (:1689-1712) agrees; every
+  statement-head writer (verify_statement, owner-command paired statement :6413-6420, migration :23426/:23651) shares
+  need_sh_write. No cross-class rollback/replay found. Both rows derivable (device step delta 2 = post-auth manifest-head
+  per SPEC-03:147 + statement-head) and both fail under draft.26 logic.
+- D27-FIX-04.2 / SBUG-028: rows derivable and discriminating (valid path -> ADMIT; 2-entry / wrong-ID -> SESSION_INVALID;
+  draft.26-style conditional check would ADMIT both rows) - poc_c_sbug028_rows_discriminate.py RESULT: REFUTED. open:
+  payload proof_path schema-required (minItems 1) and persisted (:22022); extend/close: payload path re-verified via §4,
+  session keeps the open's persisted path (journal **prev merge :2013); use: unconditional check. Non-seal modes: leaf
+  mode != seal / kind != revocable already fails (:22211-22216); window_only cannot be a depth-2 parent (SPEC-06:46).
+- D27-FIX-04.3 / SBUG-010: counter per active binding, reset on both promotions (:8383, :9266), increments only on
+  0x10 / 0x0c-intercept / aborted_b2_invalid (:8849, :9231, :9334), checked before _validate_0x13_onchain. Griefing: each
+  counted abort needs an owner-authored SIGHASH_ALL T_rebind on B_1 plus a B_2 T_offer, so only the B_1 key holder can
+  burn the cap; it only disables voluntary rebind on that binding; 0x0c recovery never consults the counter.
+- D27-FIX-04.4 / SBUG-021: persistence only after full verification; exact-triple short-circuit prevents a re-anchored or
+  foreign tx skipping the spine walk; off-spine same-seq checkpoint refused with zero closures; seq>=2 lrh recomputed from
+  the walk and cross-checked against a non-orphaned head (:13680-13686); same-seq only (no seq regression). Published row
+  derivable (SPEC-05:205; no reorg_prev_* at same seq per SPEC-05:202 superfluous-proof rule).
+- D27-FIX-04.5 / SBUG-013: both rows derivable; le-row pins the fix (ADMIT under draft.26), gt-row is the paired control;
+  closures still written only on non-historical evaluations (:10124, :10149, :10189); observed_height verifier-set
+  (chain.tip_height) and REQUIRED in closure JournalEntry bodies (not attacker-chosen).
+- D27-FIX-01(3): root_recent_height hoist consistent with SPEC-06:190; S3 d26m-s8-hs509-f19-bs-agent-session-no-contract-
+  refuse expectation change (SESSION_INVALID -> GRANT_CONTRACT_REQUIRED) derivable from SPEC-06:192 after the seed repair.
+- D27-FIX-01(1)/(4): runtime behaviour as described; no false refusals on legitimate shapes (zero-valued halt lines
+  reconcile 0 == 0; legacy single-line settlements handled).
+- Lead data: L13618 -> C-03; L1747/L1748 -> C-06.
+
+FILES (all in this directory): _common.py, run_all_pocs.sh, RUN-OUTPUT.txt,
+  poc_c_sbug013_spend_after_cutoff.py (C-01), poc_c_sbug028_notary_vs_proof_path_order.py (C-02),
+  poc_c_rows_vs_draft26_logic.py + poc_c_sbug021_offspine_sameseq_equivocation.py (C-03),
+  poc_c_sbug010_row_nondiscriminating.py (C-04), poc_c_sbug010_capped_missing_tx13.py (C-05),
+  poc_c_fix01_settlement_reconciliation_unpinned.py (C-06), poc_c_sbug028_open_entry_schema.py (C-07),
+  poc_c_sbug021_root_nonorphan_move.py (C-08), poc_c_fix01_opreturn_empty_outputs.py (C-09),
+  poc_c_sbug004_model_diff.py + poc_c_sbug028_rows_discriminate.py (verified-clean evidence, expected REFUTED).

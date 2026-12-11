@@ -1,0 +1,257 @@
+The harness refused to let me write `FINDINGS.md` ("subagents should return findings as text"). I did not work around it by writing a `.txt` file, so the full report is below. The PoC scripts, the runner and its log are on disk in `/home/agent/seallink-spec-d27-cold-ced2a8/audit-artifacts/draft27-cold-pre-rc1/work/D-prose-forks/D1/`.
+
+# D1 — D27-FORK-1 and D27-FIX-05 prose reconciliations (tag `v1.0.0-draft.27` = `bff3788`)
+
+**Result:** 1 BLOCKER, 4 HIGH, 6 MEDIUM, 1 LOW. SBUG-002, SBUG-003 and SBUG-011 are clean; the other items are partly clean (core rule holds, gaps listed below).
+
+**Method:** I diffed draft.26 against draft.27 and checked each changed clause against the rest of the corpus, the ADRs, `registry/refusal-codes.json`, `tools/seallink_verifier.py` and the pinned rows. Every behaviour claim was executed through `execute_security_case`, starting from a pinned row and changing inputs in memory. Nothing in either tree was modified.
+
+**Reproduce:** run `/home/agent/seallink-spec-d27-cold-ced2a8-env/v312/bin/python -I run_all_pocs.py` in the D1 directory. It runs 15 scripts one at a time in about 35 s and writes `run_all_pocs.log`. Finding PoCs print `RESULT: CONFIRMED`. Clean-check PoCs test a divergence hypothesis and print `RESULT: REFUTED` when the code matches the text.
+
+**How I applied the severity rubric:**
+- **HIGH:** the divergence changes the verdict, the active binding, or what gets written to the journal.
+- **MEDIUM:** only the refusal code differs (both sides refuse), or a coverage gap.
+
+## Summary
+
+| ID | Sev | Item | Title |
+|---|---|---|---|
+| D1-01 | **BLOCKER** | FORK-1 | Zero-closure `SEAL_SPENT` at the recovery boundary contradicts SPEC-02 §6.2, SL-ARCH-002 and the registry. Pinned row S3 `d19-mc2-su-recovery-boundary-eq` can be derived as ADMIT, `INVOKE_REPLAY` or `SEAL_SPENT`. |
+| D1-02 | HIGH | FORK-1 | A non-clearing `recovery` entry never raises `recovery_boundary_height` in code, against the SPEC-06:215 `max()` rule. The verdict depends on representation: replayed entries give ADMIT, a JournalSeed gives `SEAL_SPENT`. |
+| D1-03 | MEDIUM | FORK-1 | Nothing orders `pending_confirm` (`CHAIN_DEPTH_INSUFFICIENT`) against the boundary rule (`SEAL_SPENT`). The code checks depth first. |
+| D1-04 | HIGH | SBUG-014/005/007 | The "Fixed Normative Validation Order" rows in `vectors/RUNNERS.md` (:179, :180, :182, :184) still use the old orders. The code follows the new prose in all four. |
+| D1-05 | HIGH | FORK-5 / SBUG-015 | The code enforces `B_1` `CHAIN_MISMATCH` on any presented `B_1`, at any `active_seq`, before every other check; FORK-5 limits it to `active_seq == 1`. SPEC-02:39 conflicts with the per-mode scope, and "missing" vs "invalid" `B_k` is undefined. |
+| D1-06 | HIGH | SBUG-012 | `NameStr` on the `0x0c` target is skipped when the target's name history is missing, giving `ORIGIN_STATUS_INCOMPLETE` instead of `aborted_rec_invalid`. The `0x13` equivalent does enforce it. |
+| D1-07 | MEDIUM | SBUG-014 | SPEC-06:154's strict order puts `ORIGIN_UNVERIFIED` first, but the code checks two `ORIGIN_UNVERIFIED` sources after `SUBJECT_ENDED`. |
+| D1-08 | MEDIUM | SBUG-014 (6d) | SPEC-06:151 (6d) and :147 still put framework closures in Step 6. The code checks them in Step 8, after Step 7a. |
+| D1-09 | MEDIUM | SBUG-009 | The Phase 4b bullet ("transitions opened in Phase 4") contradicts the SBUG-009 clause that lets a Phase-3 intercept be cancelled in Phase 4b. The outcome changes which binding is active. |
+| D1-10 | MEDIUM | SBUG-005 | Step (11) runs the disjointness check "alongside" the seal check with no order. Disjointness first gives `NAME_VALUE_INVALID` with 0 closures; seal first gives `SEAL_SPENT` with 1 durable closure. |
+| D1-11 | LOW | SBUG-007 | SPEC-03:102 says its order matches "SPEC-05 §4.2 Step 6", but Step 6 runs the gate before `WIRE_SIGNATURE`, the opposite order. |
+| D1-12 | MEDIUM | all | No pinned row exercises any D1 item except the FORK-1 equality row. The `d27-*` rows only target SBUG-001/004/010/013/021/028. |
+
+## D1-01 — BLOCKER
+
+**FORK-1 text:** `SPEC-06:163` and `:217` say a confirmed `0x11` spend at `spend_h <= recovery_boundary_height` "MUST be treated as already consumed (refusing `SEAL_SPENT` with zero closure written)".
+
+**Passages FORK-1 did not touch:**
+- `SPEC-02:314` (the table that owns `SEAL_SPENT`): branch 0, matching `0x11`, deep enough, not reserved or settled → `ready_once` → **Admit**. There is no boundary carve-out, and SPEC-02 never mentions `boundary_height`.
+- `SPEC-02:315`: a consumed grant with a different `invocation_id` → `INVOKE_REPLAY`.
+- `SPEC-02:317`: "The **sole** non-closing `SEAL_SPENT` case … is the … anti-DoS row".
+- `registry/refusal-codes.json:32`: `SEAL_SPENT` has `creates_closure: true` and lists only the anti-DoS exception.
+- `registry/refusal-codes.json:92`: `INVOKE_REPLAY` covers "already-consumed single-use grant".
+- `SPEC-00:50` (SL-ARCH-002): a closing cause must commit its closure before returning.
+- `schemas/invocation.schema.json:882`: names only `INVOKE_REPLAY`.
+
+**Evidence** (`poc_fork1_seal_spent_vs_spec02_registry.py`):
+- The row `cases[566]` returns `SEAL_SPENT` with 0 closures and 0 writes.
+- The same row without the recovery entry returns ADMIT. So it meets every SPEC-02:314 condition.
+
+**Three derivations from the corpus:**
+- SPEC-02 alone gives ADMIT.
+- The registry plus SPEC-02:315 give `INVOKE_REPLAY` (the draft.26 Go peer's answer).
+- SPEC-06 gives `SEAL_SPENT`, but SL-ARCH-002 and the registry would then require a closure.
+
+By SL-ARCH-010's own rule, that makes the release defective.
+
+**Fix:**
+- Add a "pre-boundary consumed → `SEAL_SPENT` (non-closing)" row to SPEC-02 §6.2.
+- Make :317 list two non-closing cases.
+- Add the exception to the registry `SEAL_SPENT` entry and to SL-ARCH-002.
+- Narrow the `INVOKE_REPLAY` description.
+- Fix the schema description.
+- Add SL-LDGR-012 to the row's rules.
+
+## D1-02 — HIGH
+
+**Text:** `SPEC-06:215` says "both `recovery` and `boundary` entries advance [the cutoff] strictly via `max(existing, new)`".
+
+**Code:**
+- `FencedJournal.append` updates the cutoff only on clearing entries (`:2100-2110` for recovery, `:2128-2134` for boundary).
+- The seed path (`:1362-1367`) sets it unconditionally.
+- The schema description at `:882` and ADR-031 support the code's reading.
+
+**Evidence** (`poc_fork1_nonclearing_recovery_cutoff.py`): the S3:566 row with journal `[recovery(non-clearing, boundary_height 750008), boundary(749998, clearing)]`:
+
+| Representation | Code cutoff | `0x11` spend at 750005 |
+|---|---|---|
+| Replayed entries | 749998 | ADMIT |
+| Same state via JournalSeed + boundary | 750008 | `SEAL_SPENT` |
+
+The text says 750008 in both cases, so the replay path is a false ADMIT and a single-use grant could be re-executed. Honest operators record the boundary above the recovery height, so this needs an unusual but schema-valid entry sequence.
+
+**Fix:** either make the code apply `max()` on every entry, or make the text say only clearing entries count and align the seed path. Pin it with a row.
+
+## D1-03 — MEDIUM
+
+**Text:** `SPEC-06:163/:217` say "any confirmed `0x11` spend … SEAL_SPENT". `SPEC-02:313` defines `pending_confirm`. Neither orders the two rules.
+
+**Code:** the depth check (`:3858-3861`) runs before the boundary check (`:3862-3864`).
+
+**Evidence** (`poc_fork1_depth_vs_boundary.py`): the pinned row with `operator_min_depth=10` and the spend exactly at the boundary returns `CHAIN_DEPTH_INSUFFICIENT` (retryable), where the text reads as `SEAL_SPENT` (permanent).
+
+**Fix:** state the order in SPEC-06 and add a row.
+
+## D1-04 — HIGH
+
+In every row below, the code follows the new prose and contradicts `RUNNERS.md`.
+
+| `RUNNERS.md` row | Stale order | New prose | Two conditions at once → code | Following `RUNNERS.md` gives |
+|---|---|---|---|---|
+| :184 origin | `0x0c`/`0x13` automaton → `0x09` capacity/end | SPEC-04:196 and SPEC-06:154: status walk before the automaton | S1:185 (ended) merged with the in-flight `0x0c` from S1:82 → **`SUBJECT_ENDED`, 1 durable closure** | `RECOVERY_FORBIDDEN`, 0 closures |
+| :179 invocation | Step 6 includes `SUBJECT_ENDED` | SPEC-06:151: checked in Step 7b | S3:162 + origin closure + issuer lineage removed → **`NAME_NOT_FOUND`** | `SUBJECT_ENDED` |
+| :180 auth-challenge | SL-IDEN-003 in step (9), before the gate | SPEC-03:186/:189: step (11), after the (10) gate | S1:387 + `link.cred` set to the auth key + `link.origin` → **`ORIGIN_UNVERIFIED`** | `NAME_VALUE_INVALID` |
+| :182 statement | gate before branch authentication | SPEC-03:102: `expected_policy` signature before the gate | S1:1422 + origin-bound issuer + wrong `expected_policy` → **`WIRE_SIGNATURE`** | `ORIGIN_UNVERIFIED` |
+
+**PoCs:** `poc_sbug014_status_vs_automaton.py`, `poc_sbug014_step6_closures.py` (a), `poc_sbug005_challenge_disjointness_order.py` (V2), `poc_sbug007_statement_gate_order.py` (S).
+
+Row :184 changes what gets written to the journal, which is exactly the precedence SBUG-014 was meant to fix. Row :182 joins its items with "+" rather than "->", so that row taken alone is weaker.
+
+**Fix:** restate all four rows in the draft.27 order.
+
+## D1-05 — HIGH
+
+**Text:**
+- `SPEC-04:211` and `:253`, plus ADR-021:37: off-chain binding JSON is required only for the final binding. When `active_seq == 1`, a missing or invalid `B_1` gives `ORIGIN_BINDING_INVALID`, or `CHAIN_MISMATCH` for a wire-valid `B_1` on the wrong network or genesis.
+- `:253` also lists "`object_id(B_k) == active_id`" as a condition for a valid `B_k`.
+- `SPEC-02:39` says every object binds to one (network, genesis) pair, with `CHAIN_MISMATCH` on mismatch.
+
+**Code:**
+- At `:7326-7331`, any presented wire-valid `name_binding` with a wrong genesis gives `CHAIN_MISMATCH` before the binding, status and automaton checks, whatever `active_seq` is.
+- At `:9466-9475`, a missing `B_1` is only refused after the automaton.
+- The final `B_k` is looked up by `object_id`.
+
+**Evidence** (`poc_fork5_b1_scope.py`):
+- **(A)** S1:197, 268, 287 and 315 (`ADMIT_AUTONOMOUS`, `active_seq >= 2`): omitting `B_1` still admits, but presenting the superseded `B_1` with a wrong genesis gives `REFUSE CHAIN_MISMATCH`. The verdict flips.
+- **(B)** S1:185 (`active_seq == 1`, ended subject): a missing `B_1` gives `SUBJECT_ENDED`, a wrong-genesis `B_1` gives `CHAIN_MISMATCH`. The text puts both in one clause.
+- **(C)** A presented but edited `B_k` gives `ORIGIN_STATUS_INCOMPLETE`, the same as withheld. Per :253's own validity list it would be "invalid" (`ORIGIN_BINDING_INVALID`).
+
+**Fix:**
+- Move the `B_1` network check into the initial-binding final check, or say normatively that it runs up front.
+- Reword SPEC-02:39 to allow the per-mode rules.
+- Define "missing" as "no presented JSON with `object_id == active_id`".
+- Add rows for all three cases.
+
+## D1-06 — HIGH
+
+**Text:** `SPEC-04:209-210` and `:247` require the target name to be valid UTF-8 and conform to `NameStr`; failure gives `aborted_rec_invalid` "using positive-absence rules identical to `0x13`".
+
+**Code:** `_promote_pending_rec` checks `NameStr` only when the target's name history is present (`:8188-8191`). When it is missing, the fallback path (`:8192-8227`) checks UTF-8 only and then returns `ORIGIN_STATUS_INCOMPLETE`. The `0x13` equivalent (`:8541-8548`) does check `NameStr`.
+
+**Evidence** (`poc_sbug012_namestr_fallback.py`), S1:457 with the target renamed to `id/D14-PW-REC`:
+
+| Case | Result |
+|---|---|
+| History present | abort → `ADMIT_AUTONOMOUS`, `B_1` kept |
+| History missing | `ORIGIN_STATUS_INCOMPLETE` |
+| Non-UTF-8 name, history missing | abort → ADMIT |
+
+So a hostile `0x0c` can leave the origin stuck at `ORIGIN_STATUS_INCOMPLETE` instead of going inert.
+
+**Fix:** add the `NameStr` check to the fallback path and to the SPEC-04 list of abort proofs. Add a row.
+
+## D1-07 — MEDIUM
+
+**Text:** `SPEC-06:154` and `SPEC-04:196` give the strict order `ORIGIN_UNVERIFIED` first, with a pre-closed `SUBJECT_ENDED` firing "immediately before `binding_seal`".
+
+**Code:**
+- The pre-closed check (`:7254`) runs before the issuer-certificate check (`:7260-7276`).
+- The status walk runs before the majority-opening check (`:7570-7584`).
+
+**Evidence** (`poc_sbug014_preclosed_position.py`):
+- **(1)** S1:240 with the issuer's name history removed gives `SUBJECT_ENDED`; on a fresh journal it gives `ORIGIN_UNVERIFIED`.
+- **(2)** S1:185 with a tampered majority opening gives `SUBJECT_ENDED`; the not-ended control gives `ORIGIN_UNVERIFIED`.
+
+**Fix:** spell out the exact stage boundaries in the text.
+
+## D1-08 — MEDIUM
+
+**Text:** `SPEC-06:147` lists framework, credential, origin and guardian-slot IDs in Step 6. `SPEC-06:151` (6d) lists framework.
+
+**Code:** Step 6 (`:20697-20756`) checks grant, row, role, contract and seal only. The framework closure is checked in Step 8 (`:20266-20272`).
+
+**Evidence** (`poc_sbug014_step6_closures.py` (b)): S3:121 + framework closure + issuer name history removed gives `NAME_NOT_FOUND`, where 6d says `SEAL_SPENT`.
+
+**Fix:** align 6d and :147 with the code, or move the framework check into Step 6.
+
+## D1-09 — MEDIUM
+
+**Text:** `SPEC-04:262` (the SBUG-009 clause) makes the intercept-opened `pending_rec` eligible for a same-block cancel in Phase 4b. `SPEC-04:264` (the Phase 4b bullet) limits Phase 4b to "transitions opened in Phase 4".
+
+**Evidence** (`poc_sbug009_same_height_tie.py` V2): S1:314 plus `0x10(cand_0c)` on `B_1` at 749620. The code cancels and `B_1` stays active. The literal Phase 4b bullet would leave it pending, so `B_rec` would be promoted. Both are ADMIT, but under different active bindings.
+
+**Fix:** extend the Phase 4b bullet to cover Phase-3 intercepts.
+
+## D1-10 — MEDIUM
+
+**Text:** `SPEC-03:186/:189` run the disjointness check "alongside" `entry.seal` in step (11) with no order.
+
+**Code:** `:5382-5398` runs disjointness first.
+
+**Evidence** (V3): S1:387 with `link.cred` set to the auth key and the entry's seal spent gives `NAME_VALUE_INVALID` with 0 closures. The seal-only control gives `SEAL_SPENT` with 1 durable closure.
+
+**Fix:** state that disjointness runs strictly before the seal check.
+
+## D1-11 — LOW
+
+`SPEC-03:102` says its order is "matching SPEC-05 §4.2 Step 6". But `SPEC-05:128/149` and the code (`:5166-5198`) run the gate before `WIRE_SIGNATURE`, while the statement path (`:18564-18649`) runs `WIRE_SIGNATURE` first.
+
+**Evidence** (`poc_sbug007_statement_gate_order.py`), unauthenticated envelope with an origin-bound issuer:
+- statement path → `WIRE_SIGNATURE`
+- issuer-role path (S1:1119 + the same edit) → `ORIGIN_UNVERIFIED`
+
+**Fix:** correct the cross-reference.
+
+## D1-12 — MEDIUM
+
+**Evidence** (`poc_coverage_d27_fix05.py`):
+- No row cites any of SBUG-002/003/005/007/009/011/012/014/015, FORK-1, FORK-5 or FIX-05.
+- The 10 `d27-*` rows target only SBUG-001/004/010/013/021/028.
+- Only S3:548 and S3:566 are single-use rows with a recovery journal. Nothing pins a spend below or above the boundary, or the D1-02/D1-03 cases.
+
+**Fix:** add one row per ordering rule. Each PoC is already a ready row template (pinned row plus one edit).
+
+## Verified clean
+
+- **FORK-1 core:**
+  - SPEC-06:163 and :217 now say the same thing: `SEAL_SPENT`, zero closure, `<=`.
+  - The code uses `<=`, and the pinned row passes with 0 closures and 0 writes.
+  - The `iat` cutoff uses `<` at all three entrypoints (`:6262`, `:19733`, `:21664`; rows S3:510, 511, 608 and 609).
+  - The rule applies to single-use grants only (S3:549).
+  - ADR-029/030 are silent and ADR-031 is consistent.
+- **SBUG-002 — clean.** Subset enumeration is tested at |R| = 8, 9, 20 and 32, and only the role's own pin is excluded.
+- **SBUG-003 — clean.** All six `unknown_unspent_spk` cases match the code.
+- **SBUG-005 — partly clean.** Steps (6) and (8) on `rp_id` and `expected_hosts` match (`:6049-6098`). Upgrade runs disjointness in step (9) before presence.
+- **SBUG-007 — partly clean.** In the `expected_policy` branch, `WIRE_SIGNATURE` comes before the gate and before `CRED_ISSUER_CLOSED`, with zero pre-auth writes. The "alg present → `DEVICE_UNAUTHORIZED`" rule matches (`:18812`).
+- **SBUG-009 — tie rule clean.** The intercept runs before `0x10`, and the moot `0x10` adds no event (V1). The control (V3) cancels, and the burn branch (V4) still cancels.
+- **SBUG-011 — clean.** The Phase-1 barrier works the same as Phase 2b.
+- **SBUG-012 — partly clean.** It aborts correctly when the name history is present.
+- **SBUG-014 — partly clean.** On a fresh journal, `SUBJECT_ENDED` wins over an in-flight `RECOVERY_FORBIDDEN`.
+- **FORK-5 — partly clean.** Final-binding outcomes are correct for missing `B_k` (S1:324/573/701), voluntary wrong network (S1:921/922), recovery `CHAIN_MISMATCH` (`:9482`), and missing `B_1` (S1:73/1040).
+
+## Files
+
+All in `/home/agent/seallink-spec-d27-cold-ced2a8/audit-artifacts/draft27-cold-pre-rc1/work/D-prose-forks/D1/`:
+
+**Shared:**
+- `poc_common.py`
+- `run_all_pocs.py`
+- `run_all_pocs.log`
+
+**Finding PoCs:**
+- `poc_fork1_seal_spent_vs_spec02_registry.py`
+- `poc_fork1_nonclearing_recovery_cutoff.py`
+- `poc_fork1_depth_vs_boundary.py`
+- `poc_fork5_b1_scope.py`
+- `poc_sbug012_namestr_fallback.py`
+- `poc_sbug014_status_vs_automaton.py`
+- `poc_sbug014_step6_closures.py`
+- `poc_sbug014_preclosed_position.py`
+- `poc_sbug009_same_height_tie.py`
+- `poc_sbug005_challenge_disjointness_order.py`
+- `poc_sbug007_statement_gate_order.py`
+- `poc_coverage_d27_fix05.py`
+
+**Clean checks:**
+- `poc_sbug002_subset_and_own_slot.py`
+- `poc_sbug003_unknown_unspent_matrix.py`
+- `poc_sbug011_phase1_barrier.py`

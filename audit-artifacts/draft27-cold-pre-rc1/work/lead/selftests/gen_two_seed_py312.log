@@ -1,0 +1,7 @@
+hash seed probe: H1=1872304965013072234 H42=5549968693502786398 distinct=yes
+gen seed1 exit=0 secs=187
+seed1: vectors byte-identical to tag
+gen seed42 exit=0 secs=211
+seed1 vs seed42: identical sha256 set
+seed42: vectors byte-identical to tag
+exit=0

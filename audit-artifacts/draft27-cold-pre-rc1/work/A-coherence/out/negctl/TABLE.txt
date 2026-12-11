@@ -1,0 +1,43 @@
+B0 [pass; pretest: -] rc=0 (177s) -- pristine baseline (no injection)
+     diff: no diff
+     => PASS: 0 errors.
+C1 [fail (1); pretest: verdict changes] rc=1 (154s) -- S3:1042 d26m-s12f-grant-eref-missing-provof-no-poison :: steps[0].chain.txs.33425504….outputs: {"0":{SLNK,0}} -> {}
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(1) physical consistency (sec[d26m-s12f-grant-eref-missing-provof-no-poison].steps[0] tx 33425504179e): non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{}
+     (execution) ERROR: security-conformance-03-grants-sessions-modules.json 'd26m-s12f-grant-eref-missing-provof-no-poison': expected ('ADMIT', None), got ('REFUSE', "MSJ_MISMATCH:eref-missing:('REFUSE', 'CHAIN_FRAME_INVALID')")
+     (execution) ERROR: Canonical NDJSON security-conformance-03-grants-sessions-modules.json#d26m-s12f-grant-eref-missing-provof-no-poison: REFUSE row must carry registered non-empty refusal_code (got "MSJ_MISMATCH:eref-missing:('REFUSE', 'CHAIN_FRAME_INVALID')")
+     (+1 more non-D27 error lines: NDJSON-row schema echo of the mismatch)
+     => FAILED with 4 error(s).
+C2 [fail (1)+(2); pretest: verdict unchanged] rc=1 (176s) -- S3:1043 d26m-s12f-grant-depth2-leaf-no-parent-no-poison :: steps[0].chain.txs.33425504….opreturn_hex last nibble flipped (outputs[0] unchanged)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(1) physical consistency (sec[d26m-s12f-grant-depth2-leaf-no-parent-no-poison].steps[0] tx 33425504179e): non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{}
+     ERROR: D27-FIX-01(2) physical consistency (sec[d26m-s12f-grant-depth2-leaf-no-parent-no-poison].steps[0] tx 33425504179e): opreturn_hex conflicts with non-empty outputs{}
+     => FAILED with 2 error(s).
+C3 [fail (3); pretest: verdict unchanged] rc=1 (175s) -- S3:57 branch-bearer-session-grant-closed :: journal.sessions[2886d48e…].root_recent_height 749990 -> 749991
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(3) journal consistency (sec[branch-bearer-session-grant-closed] sessions[2886d48ed6a6]): root_recent_height=749991 != chain.blocks[root_grant.recent_block]=749990
+     => FAILED with 1 error(s).
+C4 [fail (4); pretest: verdict changes] rc=1 (179s) -- S3:989 d26m-s7-zd-halt-refused-settlement-releases-starts-admit :: journal.initial_entries[1](settlement).body.settlements -> []
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(4) journal consistency (sec[d26m-s7-zd-halt-refused-settlement-releases-starts-admit] initial_entries[1]): settlement does not reconcile 1-to-1 with prior reservation for 1b3eab4a4a1b
+     (execution) ERROR: security-conformance-03-grants-sessions-modules.json 'd26m-s7-zd-halt-refused-settlement-releases-starts-admit': expected ('ADMIT', None), got ('REFUSE', 'JOURNAL_LOST')
+     => FAILED with 2 error(s).
+C5 [fail (5); pretest: verdict unchanged] rc=1 (195s) -- S1:793 d19-mc2-wit-p2wsh-su-casttobool-02-admit :: chain.txs.e5007829….outputs.0.spent_by_txid 6c17e696… -> 13902ac0… (materialized, inputs lack e500…:0)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(5) physical consistency (sec[d19-mc2-wit-p2wsh-su-casttobool-02-admit] e5007829fb2b:0): spent_by_txid=13902ac0b216 has no matching input
+     (execution) ERROR: D22-FIX-18 physical consistency (sec[d19-mc2-wit-p2wsh-su-casttobool-02-admit] tx 6c17e696fd33 in[0]): consumed output e5007829fb2b:0 has spent_by_txid='13902ac0b2167577b2f309def4d9611b2586d73dc84f996c8270bf172a46bdad' != 6c17e696fd33
+     => FAILED with 2 error(s).
+C6 [fail (6); pretest: verdict changes] rc=1 (182s) -- S2:1229 d26m-s4-pretea-journal-1hop-h-eq-tea-admit :: journal.initial_entries[0](log-head).body.confirmed_height 749905 -> 749904
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     ERROR: D27-FIX-01(6) journal consistency (sec[d26m-s4-pretea-journal-1hop-h-eq-tea-admit] initial_entries[0]): cached log-head (749904,61aa5aba673d) disagrees with active chain tx 0f41b029ca07 (749905,61aa5aba673d)
+     (execution) ERROR: security-conformance-02-logs-contracts-spv.json 'd26m-s4-pretea-journal-1hop-h-eq-tea-admit': expected ('ADMIT', None), got ('REFUSE', 'CHAIN_FRAME_INVALID')
+     => FAILED with 2 error(s).
+E1 [gap probe; pretest: verdict unchanged] rc=0 (179s) -- S1:809 d19-mc2-su-multi-input-same-vout-admit :: chain.txs.2d9b0aaf….outputs.0 (SLNK) moved to opreturns[] (no zero-value outputs{} entry)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     => PASS: 0 errors.
+E6 [gap probe; pretest: verdict unchanged] rc=0 (163s) -- S2:1238 d26m-s4-pretea-jh-h-gt-tea-refuse :: journal.initial_entries[0](log-head).body.confirmed_height 749906 -> 749907 (blocks[bh]=749906; cp tx absent)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     => PASS: 0 errors.
+E4b [gap probe; pretest: verdict unchanged] rc=0 (171s) -- S3:563 d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store :: journal.initial_entries[1](settlement).body.invocation_id -> ee…ee (orphan settlement)
+     diff: 1 file changed, 1 insertion(+), 1 deletion(-)
+     => PASS: 0 errors.

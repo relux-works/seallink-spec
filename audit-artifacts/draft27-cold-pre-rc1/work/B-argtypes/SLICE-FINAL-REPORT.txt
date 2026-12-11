@@ -1,0 +1,42 @@
+Slice B found one BLOCKER, one HIGH, two MEDIUM and three LOW issues. Every pinned row in my scope can be derived from the prose alone, but the registry contradicts three of them. All 12 PoC and check scripts re-ran and printed `RESULT: CONFIRMED`; for the clean-check scripts that means the release claim holds.
+
+| ID | Severity | Title |
+| --- | --- | --- |
+| **B-01** | **BLOCKER** | `registry/constraints.json` (lines 36 and 44) still lets `eq`/`in` narrow `prefix`/`suffix` on any argument type; D27-FIX-04.1 only bumped its version. This contradicts SPEC-01 §6.2:180-185 and 3 pinned rows, and building from the registry reproduces SBUG-001. |
+| **B-02** | **HIGH** | The SBUG-001 class of break is still reachable for custom (locally profiled) actions through type confusion: a JSON integer passed for an argument declared `"string"`. The same signed arguments are refused under the parent grant and admitted under the child. |
+| **B-03** | MEDIUM | Precedence between registry and local `arg_types` for registered actions is undefined. The reference hard-codes "registry wins"; RUNNERS.md §2.2 reads as "the override field wins". A local `allowed_where_predicates` has no defined effect. |
+| **B-04** | LOW | `seallink_ref.capability_narrows` and `check_whole_parent_budget_r85` treat every key as `"string"` when no type map is passed, which fails open. No verifier caller reaches this today. |
+| **B-05** | MEDIUM | No row pins the D27 fail-closed branches. A fail-open mutant and an over-strict mutant both pass all 49 constraints rows and both D27 S3 rows. |
+| **B-06** | LOW | The "17 closed schemas" claim is not literally true: `runner-contract.schema.json` still has 260 open object subschemas, the same as draft.26. These include the D27-touched `append_body` and `args_schema`. The wire schemas are clean apart from by-design exceptions. |
+| **B-07** | LOW | `expect_root_log_id` is accepted on every step kind but only checked on `log_checkpoint`. A `journal_cas_fence` case with both branches set is schema-valid, and its precedence is only stated in a parenthetical. No pinned row is affected. |
+
+**B-01 detail**
+- The registry's own rules, run literally, reproduce 47/49 constraints rows. They contradict exactly `/predicate_narrowing/21` and `/22` (the two `d27-sbug001` rows).
+- Swapping the registry rule into the real harness flips S3 `/cases/1063` from the pinned `REFUSE GRANT_CHILD_WIDER` to `ADMIT`.
+- SL-ARCH-010 says any disagreement between prose, registries and vectors makes the release defective. CONFORMANCE.md:15 requires `constraints.json` for the Core Wire Library role.
+- Fix: add an `arg_type == 'string'` guard to the `eq`/`in` branches of both rules, plus a speclint check that runs the registry rules against every predicate row.
+
+**B-02 detail**
+- `verify_invocation` applies `args_schema` only to registry actions (`seallink_verifier.py:2815-2823`); the bearer-session path does apply local ones (`:22780`).
+- `match_predicate` converts any non-negative integer for `eq`/`in`/`not_in`/`range` regardless of declared type.
+- SPEC-01 never defines "schema-typed", the registry `match_rule` has no type condition at all, and nothing requires `arg_types` to agree with `args_schema`.
+- Five variants (V3, V4, V5, V8, V9) are refused under the parent with `INVOKE_CONSTRAINT_FAILED` and admitted under the child. V3 uses a fully consistent configuration. Three invocations that violate their local `args_schema` (V11-V13) are also admitted.
+- Registered actions are not affected: their argument schemas reject integers on string fields, which I checked for all 31 arguments.
+
+**Key numbers**
+- **Derivable from prose:** my blind implementation, written from SPEC-01 §6.2 and RUNNERS.md §5.3 alone, derives all 49/49 constraints rows.
+- **Full sweep:** all 4,098 cases (S1, S2, S3 and the matrix) were re-run through the reference harness with 0 verdict mismatches. All 146 narrowing calls (14 distinct pairs, all in S3) were re-decided identically by the blind implementation.
+- **D27-sensitive coverage:** across all 11 suites, only 2 capability pairs mix `prefix`/`suffix` with `eq`/`in` on one key. Both are the new S3 rows, and both declare their types.
+- **Edge cases:** Unicode normalization and case, empty and over-512 prefixes, mixed-type `in`, `range` on strings and leading zeros showed 0 disagreements. There were 0 unsound narrowings while values keep their declared type, and 4 once a `"string"` argument carries an integer (the B-02 case).
+- **Schemas:** 17/17 pass the Draft 2020-12 metaschema, all 2,114 `$ref`s resolve, and all 4,098 cases validate against `runner-contract.schema.json`.
+- **D27-FIX-08 claims:** `expect_root_log_id` and the `journal_cas_fence` `anyOf` behave as documented in all 19 probes.
+- **Registry consistency:** `arg_types` matches the argument schemas for 7/7 actions and 31/31 arguments, and the PROFILE-mail/agent §4.1 tables match the registry on all 31 rows.
+
+The `.md` write was refused by a hook, so the report is `FINDINGS.txt`. Each finding there has full anchors, evidence and a minimal fix. The worktree is unmodified at `bff3788`.
+
+Files are in `/home/agent/seallink-spec-d27-cold-ced2a8/audit-artifacts/draft27-cold-pre-rc1/work/B-argtypes/` (`run_all.sh` re-runs everything in about 100 seconds):
+- FINDINGS.txt
+- run_all.sh
+- poc_B01_registry_narrowing_rule_contradiction.py … poc_B07_runner_field_semantics.py
+- blind_prose_algebra.py
+- derive_all_narrowing_calls.py

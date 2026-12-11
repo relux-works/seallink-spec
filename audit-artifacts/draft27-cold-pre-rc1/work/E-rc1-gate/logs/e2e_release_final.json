@@ -1,0 +1,61 @@
+{
+ "label": "e2e-release-final",
+ "workflow": "release.yml",
+ "job": "rc1_gate",
+ "tag": "v1.0.0",
+ "steps": [
+  {
+   "name": "Checkout repository",
+   "line": 18,
+   "emulated": "uses actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 (checkout=fresh local clone; setup-python=shim /home/agent/seallink-spec-d27-cold-ced2a8-env/v312/bin/python; others skipped)"
+  },
+  {
+   "name": "Stage trusted gate/linter scripts, signers, and hash-pinned deps strictly from refs/heads/main (D25-FIX-01 / B11)",
+   "line": 24,
+   "rc": 0,
+   "secs": 0.1,
+   "stdout": "",
+   "stderr": "From /home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/run/origin\n * [new branch]      main       -> refs/seallink/trusted-main\n"
+  },
+  {
+   "name": "Verify release tag signature, refs/heads/main ancestry, and Tag<->Schema equality",
+   "line": 38,
+   "rc": 0,
+   "secs": 0.5,
+   "stdout": "object dfcf29cf485b93fe209c678298ea523d584c5ae3\ntype commit\ntag v1.0.0\ntagger SealLink Dryrun <dryrun@test.invalid> 1797008907 +0000\n\nSealLink v1.0.0 (synthetic slice-E dry-run)\nOK: Tag v1.0.0 matches all specs and 17 schema $id URLs.\n",
+   "stderr": "Good \"git\" signature for release@test.invalid with ED25519 key SHA256:ITdu2CB2etqxBNzLaR2b8iYfwD+UOPaMDsWUGBJI04M\nHEAD is now at dfcf29c synthetic v1.0.0 (slice-E dry-run)\n",
+   "outputs": {
+    "tag_commit": "dfcf29cf485b93fe209c678298ea523d584c5ae3"
+   }
+  },
+  {
+   "name": "Set up Python",
+   "line": 96,
+   "emulated": "uses actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 (checkout=fresh local clone; setup-python=shim /home/agent/seallink-spec-d27-cold-ced2a8-env/v312/bin/python; others skipped)"
+  },
+  {
+   "name": "Install hash-pinned JSON Schema validator strictly from refs/heads/main",
+   "line": 101,
+   "skipped": "dependencies pre-installed in the hash-pinned audit venv"
+  },
+  {
+   "name": "Emit canonical Python NDJSON and enforce RC1/Final gate strictly via refs/heads/main tools (zero tag code execution, D25-FIX-01)",
+   "line": 104,
+   "rc": 0,
+   "secs": 397.9,
+   "stdout": "seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368\nseallink_verifier self_test PASS (32 Wave-2/4/6/7/8/D22/D23/D24/D25/D26 regression & 100% mutation-audit suites)\nSealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, 10/10 verifier mutations killed, 25737 Draft 2020-12 schema checks) | NDJSON: 4584 rows -> /home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/wf/e2e-release-final/runner_temp/sl-rel-py.ndjson (sha256=78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194)\nPASS: 0 errors.\nSealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, verifier meta-mutations skipped (--vectors-only), 25737 Draft 2020-12 schema checks) | NDJSON: 4584 rows -> /home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/wf/e2e-release-final/runner_temp/sl-rel-vo.ndjson (sha256=78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194)\nPASS: 0 errors.\nobject d530321e6c837e35693a02079d649490a1c935b7\ntype commit\ntag v1.0.0-rc1\ntagger SealLink Dryrun <dryrun@test.invalid> 1797008907 +0000\n\nSealLink v1.0.0-rc1 (synthetic slice-E dry-run)\nHEAD is now at d530321 synthetic v1.0.0-rc1 (slice-E dry-run)\nOK: Non-draft RC/Final gate passed for v1.0.0 (cases=4584, ndjson=78f0418ba5b0d1ef..., normative_content=06487fc2c8a7903e..., go=go@test.invalid, rust=rust@test.invalid)\n",
+   "stderr": "Good \"git\" signature for release@test.invalid with ED25519 key SHA256:ITdu2CB2etqxBNzLaR2b8iYfwD+UOPaMDsWUGBJI04M\nPreparing worktree (detached HEAD d530321)\n"
+  }
+ ],
+ "injected_ndjson": false,
+ "shadow_check_stripped": false,
+ "python": "312",
+ "ok": true,
+ "outputs": {
+  "verify_tag": {
+   "tag_commit": "dfcf29cf485b93fe209c678298ea523d584c5ae3"
+  }
+ },
+ "ws": "/home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/wf/e2e-release-final/ws",
+ "runner_temp": "/home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/wf/e2e-release-final/runner_temp"
+}

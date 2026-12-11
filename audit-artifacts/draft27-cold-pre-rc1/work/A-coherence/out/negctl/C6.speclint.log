@@ -1,0 +1,4 @@
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (555 crypto/logic checks, 4125 live verifier checks, verifier meta-mutations skipped (--vectors-only), 25737 Draft 2020-12 schema checks)
+ERROR: D27-FIX-01(6) journal consistency (sec[d26m-s4-pretea-journal-1hop-h-eq-tea-admit] initial_entries[0]): cached log-head (749904,61aa5aba673d) disagrees with active chain tx 0f41b029ca07 (749905,61aa5aba673d)
+ERROR: security-conformance-02-logs-contracts-spv.json 'd26m-s4-pretea-journal-1hop-h-eq-tea-admit': expected ('ADMIT', None), got ('REFUSE', 'CHAIN_FRAME_INVALID')
+FAILED with 2 error(s).

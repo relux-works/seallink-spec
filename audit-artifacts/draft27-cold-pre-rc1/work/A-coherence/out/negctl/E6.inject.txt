@@ -1,0 +1,1 @@
+APPLIED E6: S2:1238 d26m-s4-pretea-jh-h-gt-tea-refuse :: journal.initial_entries[0](log-head).body.confirmed_height 749906 -> 749907 (blocks[bh]=749906; cp tx absent)

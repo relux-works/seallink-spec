@@ -1,0 +1,7 @@
+diff --git a/vectors/security-conformance-03-grants-sessions-modules.json b/vectors/security-conformance-03-grants-sessions-modules.json
+index ade1c18..45f8f62 100644
+--- a/vectors/security-conformance-03-grants-sessions-modules.json
++++ b/vectors/security-conformance-03-grants-sessions-modules.json
+@@ -563 +563 @@
+-    {"expected_refusal":"INVOKE_REPLAY","expected_verdict":"REFUSE","id":"d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store","inputs":{"actual_message_meta":{"folder":"Invoices"},"bundle":{"grants":[{"payload":{"capabilities":[{"action":"mail/read","target":"mailbox:id/alice:work","where":{"folder":{"in":["Invoices"]}}}],"executor":{"key":"a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1
++    {"expected_refusal":"INVOKE_REPLAY","expected_verdict":"REFUSE","id":"d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store","inputs":{"actual_message_meta":{"folder":"Invoices"},"bundle":{"grants":[{"payload":{"capabilities":[{"action":"mail/read","target":"mailbox:id/alice:work","where":{"folder":{"in":["Invoices"]}}}],"executor":{"key":"a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1

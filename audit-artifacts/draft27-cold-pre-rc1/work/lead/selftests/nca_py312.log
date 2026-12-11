@@ -1,0 +1,2 @@
+nc_rpc_adapter self_test PASS (D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + D21-FIX-08/13/27 + D22-FIX-03/06 + D23-FIX-02 + D25 + D26-W3)
+exit=0 secs=1

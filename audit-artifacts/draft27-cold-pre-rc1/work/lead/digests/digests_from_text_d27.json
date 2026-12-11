@@ -1,0 +1,40 @@
+{
+  "SHA256SUMS_observed_traces_match": true,
+  "conformance_schema_ref_counts": {
+    "conformance/schemas/chainview.schema.json": 56,
+    "conformance/schemas/independent-verification.schema.json": 17
+  },
+  "live_traces_sha256": "94844fc7c4695f466a0d3a970ae60f012d308ba30c843b76ee847d6b29172ddc",
+  "normative_content_sha256": "e51e52c2d5f5dd1d3ab6a0409ea3b6b722d01c6487cbaa08128a9bcce4d03c9b",
+  "normative_tree_sha256": "ce9c37ab6bc90f597c042d073a2fdc18b2ee594d6ae0c20c7117cc99046e8952",
+  "per_suite_sha256": {
+    "vectors/constraints-and-schemas.json": "b330e9f962de16b0bd73815b81c3d849aa38349cf7dfa7baca8208ac30abe2b1",
+    "vectors/ledger-scripts-and-opreturn.json": "7f9d034d09ee8ac00372a4c919fa19bcea2b0de3f843956497cb77e312bb0e87",
+    "vectors/refusal-coverage-matrix.json": "2542331e49c5044df08423ff8f550d2d1c6a0c63b639df5e528c348b9ba6703e",
+    "vectors/security-conformance-01-wire-identity-origin.json": "d8a7de802ac3bad40c74954db5cd3dd787f2adb78a66b9a496c2223de5e0f01f",
+    "vectors/security-conformance-02-logs-contracts-spv.json": "e9d90d31e97be7231b9050fac7b0e3762cc65962f643a7cb0545d7ebabb214ef",
+    "vectors/security-conformance-03-grants-sessions-modules.json": "f44a3f1d74e066b35975c8291268c647c304f55bc205596a04bbd8ac096d5e63",
+    "vectors/trace-01-mail-offline-revoke.json": "8abd6e159ae9cf21c21515b835885fb4a0f41ee778ae45e5a775cb1c1df13135",
+    "vectors/trace-02-guardian-succession-assent.json": "758db721ae955caf4c9aa07bcf8a3dcd096d7c12120b9a26511c8e86ca5fa666",
+    "vectors/trace-03-delegation-pool-single-use.json": "2fc03626f1a8f6e948ba4811bf9134ad0bc03af4dfa630ec56d76dde2472258f",
+    "vectors/trace-04-agent-guardian-intake.json": "862fe158afc434f6fa6112d404c95485c786bcc35db57be1022344ff797953de",
+    "vectors/wire-jcs-and-hashes.json": "38456623b66de97f0b6db41c91568995b56d453be0b3cb2b918a76bc3d4437aa"
+  },
+  "residual_bare_label_mentions_after_normalization": {},
+  "tag": "v1.0.0-draft.27",
+  "vectors_tree_sha256": "9a9ddc788cf9f140ffa35f174304193366d29dc155d579f0889feba3c08f0249",
+  "worked_examples": {
+    "attestation_payload_4dda6b71": "4dda6b712715e737680d9a0ecb08c3ac8eea88f7554ec05796adad97d817c3b6",
+    "md_header_0895f8d5": "0895f8d5024b2c9dcca5497dd78d9e18721a7efd25c3a0ee32d4a6a7311aee3f",
+    "runners_heading_d9c2c214": "d9c2c21401c54067b494fbe5ad3c3626c35b190b6d318b64af3331d345e06af2",
+    "schema_snippet_667bcef1": "667bcef1c970fd639de40546bf12eea68470b17cf239604f4b6661f4b717d8a0",
+    "two_line_manifest_34687cd6": "34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a"
+  },
+  "worked_examples_match": {
+    "attestation_payload_4dda6b71": true,
+    "md_header_0895f8d5": true,
+    "runners_heading_d9c2c214": true,
+    "schema_snippet_667bcef1": true,
+    "two_line_manifest_34687cd6": true
+  }
+}

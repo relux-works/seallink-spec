@@ -1,0 +1,64 @@
+Slice F found 10 issues: 1 HIGH, 6 MEDIUM, 3 LOW. Of the seven claims, three fail: "0 contradicting ADR Decision lines" (4 ADR lines contradict the spec), "0 premature parity claims" (the tag subject only; nothing in the tree) and the counts (one wrong number in `vectors/RUNNERS.md`). Headers, CommonMark/GFM rendering, Unit-2 leakage and links are clean.
+
+The `.md` report was refused by a hook, so per the brief the findings are in `FINDINGS.txt` and repeated here. Every finding has a script that prints `RESULT: CONFIRMED`; `bash run_all.sh` runs everything in about 11 s. The two forks re-read the ADR Decision sections; I re-checked every contradiction they reported.
+
+| ID | Sev | Title | Script |
+|---|---|---|---|
+| F-01 | **HIGH** | Key-disjointness scope for `nostr` keys (`SL-IDEN-003`) contradicts across normative files. `SPEC-02:138` and `PROFILE-artifact-v1:71` (Tier-2 SPV) say "strictly" `nostr.names._`. `SPEC-03:23,43` (the rule's owner), the vectors and the reference cover all `nostr.names.*` and `nostr.relays` keys. ADR-017:30 repeats the old scope. Of 223 Tier-2 vectors, none tests this, so a Tier-2 implementation following the profile would diverge from the reference and still pass every vector. | `f01_nostr_disjointness_scope.py` |
+| F-02 | MEDIUM | Superseded name values: `PROFILE-artifact-v1:71` requires only "≤520 B + valid JCS". `SPEC-03:44` and `SPEC-02:138` also require case-fold alias rejection (e.g. `{"Link":…}`) on every owner-authored update, Tier-2 included. ADR-017:30 repeats the profile wording. Both Tier-2 alias vectors put the alias on the final update only. | `f02_superseded_casefold_scope.py` |
+| F-03 | MEDIUM | `RUNNERS.md:25` says shard 2 is `<= 45 MiB`; it is 48.16 MiB (50,498,614 B). Everywhere else says ≤ 55 MiB. | `f03_runners_shard_size.py` |
+| F-04 | MEDIUM | The site and release-HTML renderer (`tools/build_site.py:203,271`, used for the signed `.html` asset) keeps list indentation inside the §4.1 OpenSSH golden blocks. The displayed payload hashes to `7e5894c9…` instead of `4dda6b71…`, and `ssh-keygen` cannot parse the displayed signature. Nested lists are also flattened. This contradicts CHANGELOG:25's "CommonMark `CONFORMANCE.md §4.1`". | `f04_site_render_golden.py` |
+| F-05 | MEDIUM (HIGH if you count the tag subject as a public qualification claim) | The signed tag subject says "Go+Rust Parity", but 0/11 maturity headers are `dual-impl` and there is no `independent-verification.json`. CHANGELOG and README both say "Prior to Independent Go+Rust Clean-Room Re-Qualification". | `f05_tag_parity_subject.py` |
+| F-06 | MEDIUM | `SPEC-00:121` lets non-normative errata land between rcN and v1.0.0. `CONFORMANCE:70` allows only README/CHANGELOG (plus the GUIDE-01 header line) and forbids changes under `decisions/**`. The gate enforces CONFORMANCE. | `f06_promotion_allowlist_conflict.py` |
+| F-07 | MEDIUM | ADR-025:27 requires the termination seal to be "confirmed spent". `SPEC-05:80` (D26-FIX-13) also accepts a genuine mempool spend. | `f07_adr025_termination_mempool.py` |
+| F-08 | LOW | ADR-037:32 says "78 raw txs" (the evidence says 82). ADR-020:30's "reserved for" list of `contested_burned` triggers omits two triggers in `SPEC-04:41,104,161`. | `f08_low_stale_text.py` (a, b) |
+| F-09 | LOW | `decisions/README.md:7` says "25 draft iterations". `build_site.py:1506` says "21 drafts / 55+ / 10+", which disagrees with decisions/README. The `speclint.py:16` docstring says "40/40" object types; the registry has 39. | `f08_low_stale_text.py` (c, d, e) |
+| F-10 | LOW | `CONFORMANCE.md:32` says "unconditional `require_runtime_config = true`". `SPEC-07:70/74/75` and `SPEC-05:36` make it conditional on the contract declaring `config_sha256`. | `f08_low_stale_text.py` (f) |
+
+**Measured numbers**
+- **Headers (claim 1):**
+  - The pinned list has 41 sorted entries and matches the tree; all are mode 100644.
+  - `Version 1.0.0-draft.27` appears exactly once in 14/14 Markdown files.
+  - `Status: decided` is on 13/14; `OPEN-QUESTIONS.md` has no Status line, and nothing requires one.
+  - Maturity is `vectors` on 10 files and `prose` on SPEC-00.
+  - All 10 registries carry the version. All 17 schema `$id`s use the draft.27 release URL. The conformance-schema `$ref` prefix counts are 56 and 17, as CONFORMANCE:91 states.
+  - The RUNNERS line-1 tag is correct, and every non-normative doc and all 11 vector `version` fields say draft.27.
+- **CONFORMANCE §4.1 (claim 2):**
+  - pandoc CommonMark and GFM give identical output (325 code elements), with no text lost as raw HTML and all backtick spans intact.
+  - All four normalization goldens reproduce when the in-span `\n` is read as a line feed: `667bcef1…`, `0895f8d5…`, `34687cd6…`, `d9c2c214…`. A literal backslash-n reading gives different hashes, but the text defines `\n` as LF at :81, :95, :101 and :114, so I did not count this as a finding.
+  - The signed payload hashes to `4dda6b71…`, is sorted compact JSON with 11 fields, and `ssh-keygen -Y verify` (run exactly as written) reports a good signature. Three negative controls fail as expected.
+  - Digests computed from the prose alone match the reference gate:
+
+    | Digest | Value |
+    |---|---|
+    | `normative_tree_sha256` | `ce9c37ab…8952` |
+    | `normative_content_sha256` | `e51e52c2…3c9b` |
+    | `vectors_tree_sha256` | `9a9ddc78…0249` |
+    | `live_traces_sha256` | `94844fc7…2ddc` (matches `SHA256SUMS`) |
+- **ADRs (claim 3):** all 38 read, about 435 concrete claims checked. Every cited rule ID and section anchor resolves. About 20 further stale-but-not-false items are listed in the file.
+- **Unit-2 (claim 4):** `sl-pqc`, `rolling_owner` and "Unit 2" have 0 hits across the tree, vectors included. `ml-dsa-65` appears only as a reserved, fail-closed slot.
+- **Parity (claim 5):** no in-tree file claims Go/Rust passes draft.27. The parity wording in older ADRs and CHANGELOG entries refers to past drafts.
+- **Links (claim 6):**
+  - 75 `.md` files hold 543 links: 7 external, 530 local and 8 heading anchors. 0 are broken under GitHub slug rules.
+  - 944 cross-document `§` references checked: 0 unresolved, except 2 in old CHANGELOG entries whose sections have since been renumbered.
+- **Counts (claim 7):**
+  - Registries, rules and schemas: 10 registries, 15 + 2 schemas and 123 unique rules. Refusal codes are 90/90, with the matrix split 85/2/1/1/1. Object types are 39/39.
+  - Security shards: 1,516 / 1,425 / 1,067 = 4,008 cases, split core 3,085, artifact-notarization 342, federated-screening 167, bearer-sessions 159, service-migration 149, webauthn-fido2 106. 2,869 of them expect REFUSE.
+  - Runners: 43 security and 15 matrix, matching both the RUNNERS tables and the runners actually used in the vectors.
+  - NDJSON rows: 4,584 = 461 direct + 90 matrix + 4,008 security + 25 trace steps.
+  - Mutation figures in `conformance/floor.json` add up: 6,347 sites total, 84.97% (4,048/4,764) and 30.65% (426/1,390), each per-mode figure above its floor.
+  - Regtest evidence: 111 + 4 verdicts, 19/19 actions across 82 transactions, tip height 1375, 1448.12 s. All 42 artifact hashes match the tagged files, and the p2a-regtest tree is `2e513a72…`.
+  - I did not re-run speclint, so 555 / 4,125 / 25,737 are only checked for consistency across documents.
+
+My worktree is unmodified, and nothing else was changed.
+
+Files are in `/home/agent/seallink-spec-d27-cold-ced2a8/audit-artifacts/draft27-cold-pre-rc1/work/F-docs/`:
+- FINDINGS.txt
+- run_all.sh
+- f01_nostr_disjointness_scope.py … f08_low_stale_text.py
+- check_headers.py
+- check_conformance_examples.py
+- check_digest_framing.py
+- check_links.py
+- check_section_refs.py
+- check_counts.py

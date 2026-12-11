@@ -1,0 +1,164 @@
+No BLOCKER found, but there is one HIGH: the gate (and the full no-shortcut release job) accepts a `v1.0.0` that changes normative schema content beyond release labels. The synthetic `v1.0.0-rc1 -> v1.0.0` promotion passes end to end. Of 289 scenarios, 267 match the contract (failures for the right reason), 16 are cases the contract doesn't decide, and 6 are accepted by the gate when the contract says they must fail.
+
+A hook refused `FINDINGS.md` with the instruction to return findings as text, so I didn't write a `FINDINGS.txt` around it; the report is this message. The deliverables directory holds the harness scripts, `results/sweep_results.json` (expected vs actual for every scenario, plus the exact command), `results/scenario_table.tsv` and logs.
+
+## Summary table
+
+| ID | Severity | Title |
+|---|---|---|
+| E-01 | **HIGH** | The label normalization in §4.1 maps two different files to the same result. A `v1.0.0` that rewrites conformance-schema `$ref`s to the literal `<RELEASE_TAG>` placeholder passes `--promoted-from` and the full `release.yml` `rc1_gate` job. A non-label normative change ships under the final tag. |
+| E-02 | MEDIUM | The gate's `--self-test` catches only 7 of 18 meaningful one-line deletions of its own checks. The checks it doesn't protect include principal/key separation, RC-manifest re-verification, NDJSON/total_cases parity, schema/tag checks, and promotion rules for mode changes and added/removed files. |
+| E-03 | LOW | A release label written with JSON escapes (`\u0076\u0031\u002e0.0-rc1`) slips past the gate's text-based "un-normalized label" check, at RC and final. At the final, only a speclint crash stops it. |
+| E-04 | LOW | The CLI flag `--allow-unpromoted-test` switches off "a final tag REQUIRES `--promoted-from`". Neither the self-test nor any workflow uses it. |
+| E-05 | LOW | In RC mode the gate never checks `observed-traces.json` against `SHA256SUMS`, although the contract says the value is "listed in" it. Only the promotion path and the post-gate `release.yml` lint step check it; `deploy-site.yml` never does. |
+
+## Scenario totals
+- **289 scenarios:** 267 match the contract, 16 are contract-silent (recorded, not findings), 6 are accepted when they must fail.
+- **The 6 accepted inputs:**
+  - E-01: `N-final-placeholder-literal-ref`, `-55of56`, `-unexercised-refs`, and `W-E2E-NO-INJECTION-final-with-placeholder-refs`.
+  - E-03: `N-rc-ref-unicode-escaped-label-v2`.
+  - E-04: `PR-omit-promoted-from-with-allow-unpromoted-test`.
+- **Per group:**
+  - positive 14 + 2 contract-silent
+  - maturity 9 + 2
+  - tree 15
+  - normalize 10 + 3, plus 4 accepted
+  - signer grammar 46 + 4
+  - key material 28 + 1
+  - identity 7
+  - attestation fields 39 + 2
+  - promotion 58 + 1, plus 1 accepted
+  - RC selection 11
+  - workflow 30 + 1
+  - no-shortcut E2E: 1 accepted
+- **Everything the brief listed as "must fail closed" does, for the right reason.** That covers:
+  - maturity headers 0/11 and 10/11 on rc and final
+  - gitlinks and symlinks anywhere in the tree
+  - `$ref` prefix count 0 and partial normalization
+  - a `refs/tags/origin/main` shadow tag (release and deploy)
+  - `ssh-rsa` signers
+  - Ed25519 with y ≥ p, the identity point, all 7 small-order points, and the Go key plus torsion points of order 2, 4 and 8
+  - sk-ed25519 and sk-ecdsa aliases of the other implementer's key, using valid forged sk signatures
+  - CR/VT/FF/FS/GS/RS/US/NBSP/NEL/U+2028/BOM bytes, comma-separated principals, `namespaces=` variants and quoting decoys
+  - same principal for both, same key under two principals, overlap with `ALLOWED_SIGNERS`
+  - every attestation field mismatch: tag, commit, total_cases, empty toolchain, status "fail", key order, HTML escaping, LF/CRLF, extra or missing fields
+  - every promotion allowlist class: vectors, floor, tools .py/requirements/.so/.pth/package shadow, decisions, `.github`, `ALLOWED_SIGNERS`, implementer-signers, traces, rename, mode change, non-label prose, GUIDE-01
+  - duplicate RC numbers, `rc.10` vs `rc9` ordering, and omitting `--promoted-from`
+- **Injected NDJSON for sweeps:** the gate takes `--ndjson <path>`, which is the injection point. The live NDJSON on both synthetic trees, full and `--vectors-only`, is `78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194` (4584 rows), byte-identical to the injected file.
+
+## End-to-end PASS proof (no shortcuts)
+Run as `$PY -I rc1_gate_dryrun27.py setup` then `$PY -I rc1_gate_dryrun27.py e2e`, with `PY=…-env/v312/bin/python`. The `run:` blocks of `release.yml`'s `rc1_gate` job are executed verbatim against a local bare `origin.git`.
+
+**History:** `bff3788` → `c1f7398` (base; synthetic release key in `ALLOWED_SIGNERS`) → `d530321` **v1.0.0-rc1** → `dfcf29c` **v1.0.0**.
+- Tag objects: rc1 `16a75db2…`, final `d07d8069…`, signed by release key `SHA256:ITdu2CB2etqxBNzLaR2b8iYfwD+UOPaMDsWUGBJI04M`.
+- Implementer keys: go `SHA256:fvxRJjYOh2ooEyeWxSkqDFwwNEvomF2EHhr+HQIZPcE`, rust `SHA256:KYm/uA5qyRsggxOKIX9ULCslpGu+3lTWsSIp9WNBhNQ`.
+- The live nc28.0 regtest was not re-run. `observed-traces.json` and `SHA256SUMS` were refreshed synthetically at rc1.
+
+| Digest | v1.0.0-rc1 | v1.0.0 |
+|---|---|---|
+| normative_tree | `c0371325909edd893080e4584b2e2b70818abe8b9a949609326b16d290a9e21f` | `17c7d8fcaf4730cafd1b2f52d09c42e19ac9901af2e4160816bae1a83bee02a1` |
+| normative_content | `06487fc2c8a7903e1506a1cead611cc6bc26de37bb15e21d25d3810af08deb39` | identical |
+| vectors_tree | `9a9ddc788cf9f140ffa35f174304193366d29dc155d579f0889feba3c08f0249` | same |
+| live_traces | `a594a0f78a1a3146eccf146693de2dc65562e62127fcf19f2558daddc8e17f3b` | same |
+| NDJSON / total_cases | `78f0418b…` / 4584 | same |
+
+- **rc1 (425 s):**
+  - `Good "git" signature for release@test.invalid`
+  - speclint full and `--vectors-only` both `PASS: 0 errors`, output files compare equal
+  - `OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=4584, ndjson=78f0418ba5b0d1ef..., normative_content=06487fc2c8a7903e..., go=go@test.invalid, rust=rust@test.invalid)`
+- **final (398 s):** RC `v1.0.0-rc1` selected and its tag verified, worktree created at `d530321`, then `OK: Non-draft RC/Final gate passed for v1.0.0 …`.
+- **Post-gate lint steps on both trees PASS:** the tag's own gate self-test, `run_traces_regtest.py --self-check`, and `sha256sum -c`.
+- **Also PASS:** the direct gate under Python 3.11 and 3.12, the `deploy-site.yml` build gate steps (`workflow_call` and `workflow_dispatch` latest-tag), and a history with both rc9 and rc.10 promoted from rc.10.
+
+## Task 1: self-test
+
+| | Python 3.12.16 | Python 3.11.18 |
+|---|---|---|
+| Result | PASS, 3.03 s | PASS, 2.95 s |
+| Asserts | 68 statements, 69 executions, none skipped | same |
+| Negative-control blocks | 24 blocks, 52 trips, all tripped | same |
+
+- The six `D27-FIX-01` controls are present at `verify_rc1_gate.py:2161, 2168, 2171, 2179, 2211, 2215`, each with a negative and a positive assertion. They test speclint/verifier invariants, not gate logic.
+- On the synthetic rc1/final trees (as `release.yml:188-189` runs it), 4 asserts and 3 negative blocks are skipped. These are the draft-only maturity controls at `:1870-1885` and `:1902-1908`.
+
+## Findings
+**E-01 (HIGH)**
+- **Anchors:** `CONFORMANCE.md:70` ("updates ONLY the exact release-label metadata fields"; allowlist item 1) and `:91`. In the gate: `verify_rc1_gate.py:429-436` (count ≥1, replace every occurrence with a fixed placeholder), `:441-442` (text-based leak check), and `:1202-1221` (promotion compares only normalized maps).
+- **Mechanism:** nothing rejects raw bytes that already contain `<RELEASE_TAG>`. A final `$ref` of `"…/releases/<RELEASE_TAG>/schemas/…"` therefore normalizes to the same bytes as the RC's `"…/v1.0.0-rc1/schemas/…"`. Only one real prefix has to remain.
+- **Evidence:**
+  - Gate PASS for one rewritten `$ref`, for 55 of 56, and for the 3 `ChainViewNameUpdate.{confirmed_height,block_hash,block_time}` refs.
+  - Instrumenting trusted speclint shows it evaluates only 78 of 109 conformance `$ref`s. Those 3 are never evaluated (`results/ref_coverage_final.json`).
+  - With those 3 rewritten (commit `fa5e226`), the no-injection `release.yml` `rc1_gate` job passes, and so do the post-gate lint steps (`logs/e2e_release_final_placeholder.json`). The mutation-audit jobs were not run, as the brief excludes `mutation_audit.py`.
+  - Impact: a real `trace-01` `name_history` entry validates under rc1's schema with 0 errors. Under the promoted v1.0.0 schema it raises `Unresolvable: https://seallink.org/releases/<RELEASE_TAG>/schemas/common.schema.json#/$defs/Uint53`.
+  - My independent §4.1 implementation, written from the contract text, gives the same `06487fc2…` for both trees. Implementers following §4.1 inherit the hole.
+- **Why HIGH, not BLOCKER:** the change is constrained (only conformance-schema `$ref` release segments, only to the placeholder). It needs the release-key holder plus fresh Go/Rust attestations over the final tree.
+- **PoC:** `sweep --only '^N-final-placeholder'` (direct gate) and `sweep --group '^workflow-e2e$'` (about 6.5 min).
+- **Fix:**
+  - Fail closed in §4.1 and `normalize_normative_file` if raw bytes already contain `<RELEASE_TAG>` or `<RELEASE_VERSION>`; this makes the mapping one-to-one.
+  - Additionally require `final_raw == relabel(rc_raw)` per file.
+  - Add a self-test negative control for the literal placeholder.
+  - Optionally make speclint resolve every `$ref` eagerly.
+
+**E-02 (MEDIUM)**
+- **Anchors:** `run_self_test` calls `verify_rc1_gate()` only twice, both negative and both failing before any attestation logic (`:2048`, `:2112`). All synthetic promotions use `require_rc_manifest=False` (`:1881-2040`). CI depends on this self-test (`ci.yml:58-59`, `release.yml:188-189`).
+- **Evidence:** I made 25 one-line mutants of a scratch copy of the gate (`mutant_matrix.py`; `mutation_audit.py` not used). 7 are equivalent because another check already covers them (details in `results/mutant_matrix.json`). Of the other 18, the self-test kills 7 and this harness kills all 18.
+- **Checks the self-test doesn't protect:**
+  - M04 (`:1486-1489`) and M05 (`:1574-1579`): the key-set disjointness check is what actually enforces distinct principals and keys.
+  - M06: RC-manifest re-verification during promotion (`:1593`).
+  - M07: the maturity call (`:1403`).
+  - M09/M10: total_cases and NDJSON parity (`:1518-1524`).
+  - M11: `vectors_tree_sha256` (`:1449-1453`).
+  - M13/M14: promotion mode changes and added/removed/renamed files (`:1325-1328`, `:1287-1291`).
+  - M16/M17: closed-schema validation and manifest tag (`:1429-1432`).
+- **Fix:** add an end-to-end positive control with ephemeral keys (`ssh-keygen`, two signed payloads, full `verify_rc1_gate` PASS, then promotion with `require_rc_manifest=True`), plus paired negative controls for each branch.
+
+**E-03 (LOW)**
+- **Anchors:** `CONFORMANCE.md:66,91`; gate `:436` and `:441-442`.
+- **Evidence:** an rc1 whose first chainview `$ref` reads `…/releases/\u0076\u0031\u002e0.0-rc1/…` passes the gate and trusted speclint (`logs/speclint_escaped_label_rcesc.log`, `PASS: 0 errors`). Its final also passes the gate. Trusted speclint then aborts with an uncaught `Unresolvable` traceback at `speclint.py:1487` (`…_fesc.log`, rc=1): it fails closed, but at the wrong layer and as a crash. Weaker escapes (`…31.0.0-rc1`, `\/`, escaped root `$id`) are caught.
+- **PoC:** `sweep --only 'unicode-escaped'`.
+- **Fix:** run the leak checks on decoded JSON strings, or reject `\u` and `\/` escapes in normative JSON.
+
+**E-04 (LOW)**
+- **Anchors:** `CONFORMANCE.md:70`; gate `:1388`, `:1394`, `:2249-2253`, `:2363`. Nothing else references the flag. Workflows pass fixed arguments from the trusted gate (`release.yml:141-148`, `deploy-site.yml:183-190`), so a tag cannot inject it.
+- **Evidence:** a final run without `--promoted-from` fails, but adding `--allow-unpromoted-test` makes `v1.0.0` PASS.
+- **Fix:** remove the flag.
+
+**E-05 (LOW)**
+- **Anchors:** `CONFORMANCE.md:67,78,85`; gate `:1457-1465`. `SHA256SUMS` is read only at `:1239-1273` (promotion) and by `release.yml:214-215`.
+- **Evidence:** `A-rc-sha256sums-disagrees-with-observed-traces` gives an RC PASS. Implementers following the allowlist would sign the stale `SHA256SUMS` value, so the gate would report a generic signature failure instead of an evidence error.
+- **Fix:** check the `SHA256SUMS` entries inside `verify_rc1_gate`.
+
+## Task 3: workflows
+
+| Claim | Status | Evidence |
+|---|---|---|
+| Trusted gate/linter, signers and requirements staged from `refs/seallink/trusted-main` before tag verification | Holds | `release.yml:24-36`, `deploy-site.yml:49-61` |
+| Tag signature, embedded tag name and main ancestry checked before checkout | Holds | `release.yml:47-61`, `deploy-site.yml:80-105` (plus `tag_commit` TOCTOU check `:86-93`) |
+| Hash-pinned deps from trusted main | Holds | `release.yml:101-102`, `deploy-site.yml:146-147` |
+| NDJSON from trusted speclint; gate run with `--require-explicit-signers` | Holds | `release.yml:108-148`, `deploy-site.yml:153-190` |
+| Final: numeric RC selection, duplicate rejection, signed RC on main, automatic `--promoted-from` | Holds | `release.yml:115-140`, `deploy-site.yml:157-182` |
+| Shadow-tag guard | Holds for `refs/tags/origin/*` | `release.yml:26-29,117-120`, `deploy-site.yml:51-54,159-162` |
+| Tag-resident code only after the gate | Holds | `needs: rc1_gate` at `release.yml:164,219,249,293,352` |
+| Third-party actions SHA-pinned and on Node 24 | Holds | All 5 pinned SHAs equal their tags' commits; all run `node24` (checked with read-only `gh api`) |
+
+- The shadow guard is not the only protection: the trust root stays immune even with the guard stripped (attacker-signed rc2 fails `git tag -v`).
+- "BOTH pin … builder scripts" is imprecise for `release.yml`. Its `publish` job runs the tag's own `build_bundle.py`/`build_site.py` after the gate (`:372-376`); only `deploy-site.yml` uses trusted builders. `deploy-site.yml` also lacks the `--vectors-only` NDJSON comparison.
+- **Repository settings (read via `gh api`):**
+  - Tag ruleset: creation, update and deletion restricted for all tags; this token's bypass is "never" (the bypass list itself isn't visible).
+  - Main ruleset: PR required with **0 approvals**, no code-owner review.
+  - `production` environment: `v*` tags only, one required reviewer, admins can bypass.
+
+## Observations (not findings)
+- **Trust root:** the gate proves "two distinct keys listed on main signed", not "two independent parties". One secret yields two valid, distinct Ed25519 keys (P and -P, demonstrated). The signer files on main are protected only by a 0-approval PR rule.
+- **Ref collision:** a tag literally named `refs/seallink/trusted-main` is not rejected by the guard. It is harmless: git warns "refname … is ambiguous" and still resolves the exact ref. The short name `origin/main` would resolve to an attacker's `refs/tags/origin/main` tag, which shows why the full refname matters.
+- **Labels outside the 41 files:** my rc1 kept `1.0.0-draft.27` inside all 11 vector files and the tools' `VERSION` constants. Speclint, the gate and lint all passed, and the promotion freeze would carry that label into v1.0.0.
+- **Contract-silent cases:** tabs or double spaces between signer fields, a maturity header written with a tab or only inside an HTML comment, a duplicate escaped `"version"` key in a registry, SSHSIG `sha256` hashing, and sk signatures without the user-presence flag are all accepted.
+- **Go peer NDJSON mismatch:** `env/peers/go-d27.log` shows the real Go peer currently reports `target_match=false`. Not investigated in this slice; the dry run simulates both implementers.
+
+## Artifacts
+- **Deliverables** in `/home/agent/seallink-spec-d27-cold-ced2a8/audit-artifacts/draft27-cold-pre-rc1/work/E-rc1-gate/`:
+  - harness: `rc1_gate_dryrun27.py`, `rc1_gate_sweep27.py`, `scenarios27.py`, `scenarios27_wf.py`, `scenarios27_extra.py`, `e_lib.py` + `e_lib_selftest.py`, `wf_extract.py` + `wf_extract_pyyaml_crosscheck.py`, `instr_ref_coverage.py`, `selftest_census.py`, `mutant_matrix.py`, `summarize.py`
+  - results: `results/sweep_results.json`, `scenario_table.tsv`, `e2e_summary.json`, `ref_coverage_final.json`, `mutant_matrix.json`, `selftest_census_*.json`
+  - `logs/`
+- **Throwaway repos and keys:** `/home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/run/` (`state.json` lists the commits and tags).
+- Nothing was pushed outside that local `origin.git`.

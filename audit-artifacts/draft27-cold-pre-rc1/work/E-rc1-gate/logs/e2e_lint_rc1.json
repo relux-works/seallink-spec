@@ -1,0 +1,30 @@
+{
+ "label": "lint-rc1",
+ "steps": [
+  {
+   "name": "Run RC1/Final conformance gate self-test",
+   "line": 188,
+   "rc": 0,
+   "secs": 2.9,
+   "stdout": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, 6/6 D27-FIX-01 speclint/replay/runtime controls, 41/11 pinned)\n",
+   "stderr": ""
+  },
+  {
+   "name": "Run offline regtest trace runner AST, schema, and verifier self-check",
+   "line": 211,
+   "rc": 0,
+   "secs": 1.0,
+   "stdout": "run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)\n",
+   "stderr": ""
+  },
+  {
+   "name": "Verify regtest trace evidence SHA256SUMS",
+   "line": 214,
+   "rc": 0,
+   "secs": 0.0,
+   "stdout": "observed-traces.json: OK\ntrace-07-tier2-spv-fixture.json: OK\n",
+   "stderr": ""
+  }
+ ],
+ "ok": true
+}

@@ -1,0 +1,43 @@
+diff -ru draft26-cleanroom-rust/rust-runner/src/main.rs /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-rust/rust-runner/src/main.rs
+--- draft26-cleanroom-rust/rust-runner/src/main.rs	2026-12-10 18:46:38.000000000 +0000
++++ /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-rust/rust-runner/src/main.rs	2026-12-11 16:39:28.201442818 +0000
+@@ -9,7 +9,7 @@
+     path::PathBuf,
+     process::ExitCode,
+ };
+-const GATE_HASH: &str = "08e200020a124785159dcaa67097f87996e13fef77a49c6dee07b3d6d013f1ab";
++const GATE_HASH: &str = "78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194";
+ fn file(path: &PathBuf) -> Result<BufWriter<File>, String> {
+     File::create(path)
+         .map(BufWriter::new)
+@@ -66,7 +66,7 @@
+             File::open(&path).map_err(|e| format!("{}: {e}", path.display()))?,
+         ))
+         .map_err(|e| format!("{}: {e}", path.display()))?;
+-        if doc["suite"] != stem || doc["version"] != "1.0.0-draft.26" {
++        if doc["suite"] != stem || doc["version"] != "1.0.0-draft.27" {
+             return Err(format!("wrong suite/version: {stem}"));
+         }
+         if stem.starts_with("security-conformance-")
+@@ -136,7 +136,7 @@
+     let digest = hex::encode(hash.finalize());
+     eprintln!("matched={passed} checks={attempted} rows={emitted} sha256={digest}");
+     if selected.is_none() {
+-        all &= emitted == 4572 && digest == GATE_HASH
++        all &= emitted == 4584 && digest == GATE_HASH
+     }
+     Ok(all)
+ }
+diff -ru draft26-cleanroom-rust/rust-runner/src/wire.rs /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-rust/rust-runner/src/wire.rs
+--- draft26-cleanroom-rust/rust-runner/src/wire.rs	2026-12-10 18:46:38.000000000 +0000
++++ /home/agent/seallink-spec-d27-cold-ced2a8-peer/audit-artifacts/draft26-cleanroom-rust/rust-runner/src/wire.rs	2026-12-11 16:39:28.199217338 +0000
+@@ -311,7 +311,7 @@
+ pub(crate) static ACTIONS: LazyLock<Value> = LazyLock::new(|| {
+     serde_json::from_str(include_str!("../contract/registry/actions.json")).unwrap()
+ });
+-const BASE: &str = "https://seallink.org/releases/v1.0.0-draft.26/";
++const BASE: &str = "https://seallink.org/releases/v1.0.0-draft.27/";
+ #[derive(Copy, Clone, PartialEq, Eq)]
+ enum Pass {
+     Structure,
+Rust runner: contract/ (27 files: registry/*.json, schemas/*.schema.json, conformance/floor.json, conformance/schemas/*) refreshed byte-for-byte from v1.0.0-draft.27

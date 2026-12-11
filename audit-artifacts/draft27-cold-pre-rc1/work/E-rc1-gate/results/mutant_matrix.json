@@ -1,0 +1,348 @@
+{
+ "generated": "2026-12-11T17:37:41Z",
+ "mutants": [
+  {
+   "mutant": "M01-distinct-principals-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "I-same-principal-go-and-rust"
+   ],
+   "killed_by_harness": false,
+   "harness_killers": [],
+   "equivalence_note": "outcome-equivalent: p_go == p_rust makes imp_by_princ[p_go] == imp_by_princ[p_rust], so the key-set disjointness check (verify_rc1_gate.py:1574-1579) rejects"
+  },
+  {
+   "mutant": "M02-distinct-keys-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "I-same-key-two-principals",
+    "K-sk-ed25519-alias-of-go-key-as-rust"
+   ],
+   "killed_by_harness": false,
+   "harness_killers": [],
+   "equivalence_note": "outcome-equivalent: an identical signing key must be authorized for both principals, so the key-set disjointness check (1574-1579) rejects"
+  },
+  {
+   "mutant": "M03-signing-key-vs-ALLOWED_SIGNERS-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "K-release-key-as-rust-signer"
+   ],
+   "killed_by_harness": false,
+   "harness_killers": [],
+   "equivalence_note": "outcome-equivalent: the signing key must be listed in implementer-signers, which must be disjoint from ALLOWED_SIGNERS (1486-1489)"
+  },
+  {
+   "mutant": "M04-signer-file-separation-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "K-release-key-listed-third-unused",
+    "K-release-key-as-rust-signer"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "K-release-key-listed-third-unused"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M05-principal-keyset-disjoint-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "I-go-key-also-listed-under-rust",
+    "K-sk-ed25519-alias-listed-not-used"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "I-go-key-also-listed-under-rust",
+    "K-sk-ed25519-alias-listed-not-used"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M06-rc-manifest-reverify-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "PR-rc-corrupted-attestation-signature",
+    "PR-rc-manifest-tag-wrong"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "PR-rc-corrupted-attestation-signature",
+    "PR-rc-manifest-tag-wrong"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M07-maturity-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "M-rc-0of11",
+    "M-rc-10of11"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "M-rc-0of11",
+    "M-rc-10of11"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M08-rc-whole-tree-scan-off",
+   "killed_by_gate_self_test": true,
+   "self_test_tail": "AssertionError: Non-draft tag 'v1.0.0-rc1' requires '- **Evidence / Maturity:** `dual-impl`' across all 11 decided SPEC/PROFILE docs (0/11 passed; D26-FORK-7 / M1): profiles/PROFILE-agent-v1.md: missi",
+   "harness_scenarios": [
+    "T-rc-gitlink-vendor",
+    "T-rc-symlink-root"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "T-rc-gitlink-vendor",
+    "T-rc-symlink-root"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M09-total-cases-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "A-total-cases-mismatch-signed-consistently",
+    "A-total-cases-float"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "A-total-cases-mismatch-signed-consistently"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M10-ndjson-parity-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "A-entry-ndjson-sha-differs",
+    "A-entry-ndjson-field-differs-signature-over-live"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "A-entry-ndjson-field-differs-signature-over-live"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M11-vectors-tree-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "A-manifest-wrong-vectors_tree_sha256"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "A-manifest-wrong-vectors_tree_sha256"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M12-promo-byte-diffs-off",
+   "killed_by_gate_self_test": true,
+   "self_test_tail": "AssertionError: M-27 tools/speclint.py 1-byte flip was NOT rejected",
+   "harness_scenarios": [
+    "PR-tools-speclint-comment",
+    "PR-floor-json-whitespace"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "PR-tools-speclint-comment",
+    "PR-floor-json-whitespace"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M13-promo-mode-diffs-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "PR-mode-readme-755",
+    "PR-mode-tools-seallink_ref-100644-to-100755"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "PR-mode-readme-755",
+    "PR-mode-tools-seallink_ref-100644-to-100755"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M14-promo-added-removed-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "PR-tools-new-py",
+    "PR-rename-slip-template"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "PR-tools-new-py",
+    "PR-rename-slip-template"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M15-promo-guide01-off",
+   "killed_by_gate_self_test": true,
+   "self_test_tail": "AssertionError: L04 stale GUIDE-01 version during promotion was NOT rejected",
+   "harness_scenarios": [
+    "PR-guide01-prose",
+    "PR-guide01-stale-version"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "PR-guide01-prose",
+    "PR-guide01-stale-version"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M16-manifest-schema-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "A-manifest-top-extra-field",
+    "A-manifest-entry-extra-field"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "A-manifest-top-extra-field",
+    "A-manifest-entry-extra-field"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M17-manifest-tag-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "A-manifest-tag-wrong"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "A-manifest-tag-wrong"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M18-ed25519-prime-order-off",
+   "killed_by_gate_self_test": true,
+   "self_test_tail": "AssertionError: D25-FIX-02/FORK #5 control NOT rejected: ed25519 K+T2 torsion alias",
+   "harness_scenarios": [
+    "K-ed25519-go-plus-T-order8-as-third",
+    "K-ed25519-go-plus-T8-as-rust"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "K-ed25519-go-plus-T-order8-as-third"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M19-ssh-keygen-verify-result-ignored",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "A-payload-tag-wrong",
+    "A-corrupted-armor-byte-in-signature"
+   ],
+   "killed_by_harness": false,
+   "harness_killers": [],
+   "equivalence_note": "outcome-equivalent: the fingerprint-in-stdout cross-check (978-981) rejects whenever ssh-keygen fails"
+  },
+  {
+   "mutant": "M20-control-byte-filter-off",
+   "killed_by_gate_self_test": true,
+   "self_test_tail": "UnicodeDecodeError: 'ascii' codec can't decode byte 0xc2 in position 15: ordinal not in range(128)",
+   "harness_scenarios": [
+    "S-cr-hidden-after-comment",
+    "S-vt-hidden-after-comment",
+    "S-nbsp-separator",
+    "S-bel-inside-comment-line",
+    "S-cr-at-end-of-comment-line"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "S-bel-inside-comment-line",
+    "S-cr-at-end-of-comment-line"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M21-final-requires-promoted-from-off",
+   "killed_by_gate_self_test": true,
+   "self_test_tail": "AssertionError: Non-draft tag v1.0.0 requires /home/agent/seallink-spec-d27-cold-ced2a8-env/rc1-dryrun/tmp/seallink-gate-st-z3w9xyuq/syn-v1/conformance/independent-verification.json proving independen",
+   "harness_scenarios": [
+    "PR-omit-promoted-from"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "PR-omit-promoted-from"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M22-ref-count-check-off",
+   "killed_by_gate_self_test": true,
+   "self_test_tail": "AssertionError: H-S5-10 conformance schema with 0 release $ref prefixes was NOT rejected",
+   "harness_scenarios": [
+    "N-rc-conformance-ref-count0"
+   ],
+   "killed_by_harness": true,
+   "harness_killers": [
+    "N-rc-conformance-ref-count0"
+   ],
+   "equivalence_note": ""
+  },
+  {
+   "mutant": "M23-promo-vectors-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "PR-vector-trailing-newline",
+    "PR-vector-version-label-bumped"
+   ],
+   "killed_by_harness": false,
+   "harness_killers": [],
+   "equivalence_note": "outcome-equivalent: the whole-tree byte diff (1323-1333) also covers vectors/*.json"
+  },
+  {
+   "mutant": "M24-normative-content-diff-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "PR-spec03-prose-1char",
+    "PR-open-questions-prose"
+   ],
+   "killed_by_harness": false,
+   "harness_killers": [],
+   "equivalence_note": "outcome-equivalent: normative_content_sha256 equality (1218-1221) re-checks the same maps"
+  },
+  {
+   "mutant": "M25-wildcard-check-off",
+   "killed_by_gate_self_test": false,
+   "self_test_tail": "verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop",
+   "harness_scenarios": [
+    "S-wildcard-star",
+    "S-negation"
+   ],
+   "killed_by_harness": false,
+   "harness_killers": [],
+   "equivalence_note": "outcome-equivalent: PRINCIPAL_ASCII_RE / NAMESPACES_OPT_RE / key-type allowlist / strict base64 reject * ? ! in every non-comment token"
+  }
+ ]
+}

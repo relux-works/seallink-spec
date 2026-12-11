@@ -1,0 +1,7 @@
+diff --git a/vectors/security-conformance-03-grants-sessions-modules.json b/vectors/security-conformance-03-grants-sessions-modules.json
+index ade1c18..255ac23 100644
+--- a/vectors/security-conformance-03-grants-sessions-modules.json
++++ b/vectors/security-conformance-03-grants-sessions-modules.json
+@@ -1043 +1043 @@
+-    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d26m-s12f-grant-depth2-leaf-no-parent-no-poison","inputs":{"journal":{"journal_id":"831d579cb2606fc18a1638f228309de5c54600bc694d58d4d5757a714ef8ca11"},"steps":[{"actual_message_meta":{"folder":"Invoices"},"bundle":{"grants":[{"payload":{"capabilities":[{"action":"mail/read","target":"mailbox:id/alice:work","where":{"folder":{"in":["Inv
++    {"expected_refusal":null,"expected_verdict":"ADMIT","id":"d26m-s12f-grant-depth2-leaf-no-parent-no-poison","inputs":{"journal":{"journal_id":"831d579cb2606fc18a1638f228309de5c54600bc694d58d4d5757a714ef8ca11"},"steps":[{"actual_message_meta":{"folder":"Invoices"},"bundle":{"grants":[{"payload":{"capabilities":[{"action":"mail/read","target":"mailbox:id/alice:work","where":{"folder":{"in":["Inv
