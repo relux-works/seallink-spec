@@ -7123,7 +7123,10 @@
                     "maximum": 16384
                   },
                   "minimum_chainwork": {
-                    "$ref": "common.schema.json#/$defs/Uint53"
+                    "oneOf": [
+                      {"$ref": "common.schema.json#/$defs/Uint53"},
+                      {"type": "string", "pattern": "^(0|[1-9a-f][0-9a-f]{0,67})$", "not": {"pattern": "\n"}}
+                    ]
                   },
                   "page": {
                     "type": "object"

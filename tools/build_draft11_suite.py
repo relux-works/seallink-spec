@@ -138,6 +138,7 @@ def _build_synthetic_spv_proof(
     script_sig_override: bytes = b"",
     prev_block_hash_le: bytes = b"\x00" * 32,
     block_time: int = 1795220000,
+    witness_transform: Callable[[list[bytes]], list[bytes]] | None = None,
 ) -> tuple[dict[str, Any], bytes]:
     """Build a consensus-exact synthetic SegWitNameUpdateProof (OP_NAME_FIRSTUPDATE or OP_NAME_UPDATE) + 80B Namecoin block header."""
     exp_spk, exp_ws = sl.compile_script_policy(owner_pol)
@@ -183,6 +184,9 @@ def _build_synthetic_spv_proof(
         sighash = sl.compute_bip143_sighash(unsigned_tx, 0, exp_ws, prev_val_sat, sighash_byte)
         sigs_b = [_ecdsa_sign_bip66(sighash, sk, high_s=high_s, sighash_byte=sighash_byte) for sk in sign_sks]
         wit = [[b""] + sigs_b + [exp_ws]]
+    # Apply negative control changes before committing to the witness root.
+    if witness_transform is not None:
+        wit[0] = witness_transform(wit[0])
     tx_raw = _encode_raw_tx(tx_version, tx_vins, tx_vouts, witnesses=wit)
     tx_parsed = sl.parse_raw_tx(tx_raw)
 
@@ -5436,7 +5440,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         module="artifact-notarization",
     )
     spv_p2wpkh_2 = {"kind": "key", "pk": spv_k2["comp"]}
-    proof_rot_1, hdr_rot_1 = _build_synthetic_spv_proof("t2-rot1", spv_p2wpkh, [spv_k1["sk"]], "id/spv-rot", "{}", op_kind="NAME_UPDATE", block_height=750010, new_owner_pol=spv_p2wpkh_2)
+    proof_rot_1, hdr_rot_1 = _build_synthetic_spv_proof("t2-rot1", spv_p2wpkh, [spv_k1["sk"]], "id/spv-rot", "{}", op_kind="NAME_UPDATE", block_height=750010, new_owner_pol=spv_p2wpkh_2,
+                                                       prev_block_hash_le=bytes.fromhex(_h32("spv-rot-bh-750009"))[::-1])
     rot1_prev_txid = sl.parse_raw_tx(bytes.fromhex(proof_rot_1["prevout_tx_hex"]))["txid"]
     proof_rot_2, hdr_rot_2 = _build_synthetic_spv_proof(
         "t2-rot2", spv_p2wpkh_2, [spv_k2["sk"]], "id/spv-rot", "{}",

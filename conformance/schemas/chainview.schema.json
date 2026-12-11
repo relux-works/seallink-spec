@@ -222,7 +222,7 @@
         "outputs": {
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/ChainViewOutput" },
-          "description": "Authoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN). Extraction precedence for OP_RETURN frames is strictly opreturns[] > 6a outputs{} > deprecated opreturn_hex (forbidden for valid/prerequisite transactions; see RUNNERS.md §2.3)."
+          "description": "Authoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN). Merge OP_RETURN records across all sources on (vout, script_pubkey_hex, value_sat), retaining conflicting values. Match unindexed reports one-to-one by script and amount."
         },
         "opreturn_hex": {
           "type": "string",
@@ -235,7 +235,7 @@
           "type": "array",
           "maxItems": 64,
           "items": { "$ref": "#/$defs/ChainViewOpReturn" },
-          "description": "Explicit OP_RETURN output list (highest extraction precedence over 6a outputs{} and deprecated opreturn_hex)."
+          "description": "Merge this list with 6a outputs and eligible legacy opreturn_hex, including when the list is empty."
         }
       },
       "if": { "required": ["confirmed_height"] },

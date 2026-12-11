@@ -2367,6 +2367,19 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # 5.6 Post-FIRSTUPDATE header-only bridging page: exact expiry boundary & next_cursor.owner_policy mismatch
+    # Each bridge now covers every header after the carried cursor.
+    def _bridge_from(height: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        prev = bytes.fromhex(_h32(f"d14-br-bh{height}"))[::-1]
+        headers = []
+        for h in range(height + 1, 750012):
+            hdr = bd13._mine_regtest_hdr(0x00010004, prev, b"\x20" * 32, 1795220000 + h - height - 1)
+            headers.append({"header_hex": hdr.hex(), "height": h})
+            prev = sl.dsha256(hdr)
+        checkpoint = {**tc_r0_ok, "height": height + 1,
+                      "block_hash": sl.dsha256(bytes.fromhex(headers[0]["header_hex"]))[::-1].hex()}
+        return headers, checkpoint
+
+    bridge_749982, bridge_749981 = _bridge_from(749982), _bridge_from(749981)
     br_cur_tx = _h32("s5-br-cur")
     br_reg = {"txid": br_cur_tx, "vout": 0}
     # regtest name_expiry == 30: prev_h=750011 -> cursor_height=749982 gives 750011 < 749982+30=750012 (ADMIT!),
@@ -2381,12 +2394,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
-                headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
+                headers=bridge_749982[0],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
                 next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "last_block_hash": _h32("d14-br-bh749982"), "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
-            "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
+            "pinned_network": "regtest", "trusted_checkpoint": bridge_749982[1],
         },
         "ADMIT",
         None,
@@ -2403,12 +2416,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
-                headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
+                headers=bridge_749981[0],
                 cursor_height=749981, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
                 next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749981, "last_block_hash": _h32("d14-br-bh749981"), "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "h_seg": 749981, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
-            "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
+            "pinned_network": "regtest", "trusted_checkpoint": bridge_749981[1],
         },
         "REFUSE",
         "NAME_EXPIRED",
@@ -2425,12 +2438,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
-                headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
+                headers=bridge_749982[0],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
                 next_cursor={"custody_broken": False, "entries_seen": 1, "height": 749982, "last_block_hash": _h32("d14-br-bh749982"), "name": "id/t2-bridge", "owner_policy": t2_pol2, "registration": br_reg, "registration_height": 749982, "h_seg": 749982, "last_tx_index": 1, "tip_value_validated": True, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
-            "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
+            "pinned_network": "regtest", "trusted_checkpoint": bridge_749982[1],
         },
         "REFUSE",
         "TICKET_PROOF_INVALID",
@@ -2442,6 +2455,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     pr_tr, hdr_tr = bd11._build_synthetic_spv_proof(
         "d14-t2-tr", t2_pol1, [t2_o1["sk"]], "id/t2-tr", "{}",
         block_height=750010, block_time=1795220000, new_owner_pol=t2_pol2,
+        prev_block_hash_le=bytes.fromhex(_h32("d14-tr-bh750009"))[::-1],
     )
     tr_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_tr["prevout_tx_hex"]))["txid"]
     tr_reg = {"txid": tr_prev_txid, "vout": 0}
