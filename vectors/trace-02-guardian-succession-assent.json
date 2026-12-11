@@ -238,6 +238,7 @@
             },
             "prev_input": {
               "sighash_bytes": [
+                1,
                 1
               ],
               "txid": "351061827fb3386e023c11ff92727d2508622dcc971d057439c3fde399cdfed0",
@@ -1709,6 +1710,7 @@
                 },
                 "prev_input": {
                   "sighash_bytes": [
+                    1,
                     1
                   ],
                   "txid": "351061827fb3386e023c11ff92727d2508622dcc971d057439c3fde399cdfed0",
@@ -1744,6 +1746,7 @@
                 },
                 "prev_input": {
                   "sighash_bytes": [
+                    1,
                     1
                   ],
                   "txid": "256b4b73ccf59acb772e7e37d7935d074c3dd61cae49db7d9aa1d6fffb656ac8",
@@ -1805,6 +1808,7 @@
                 },
                 "prev_input": {
                   "sighash_bytes": [
+                    1,
                     1
                   ],
                   "txid": "34f0f978b460a0667720e8ccc3ed74f09df2e6b7f8ed25c505b21e24f28ae0a2",
@@ -3433,6 +3437,7 @@
                 },
                 "prev_input": {
                   "sighash_bytes": [
+                    1,
                     1
                   ],
                   "txid": "351061827fb3386e023c11ff92727d2508622dcc971d057439c3fde399cdfed0",
@@ -3468,6 +3473,7 @@
                 },
                 "prev_input": {
                   "sighash_bytes": [
+                    1,
                     1
                   ],
                   "txid": "256b4b73ccf59acb772e7e37d7935d074c3dd61cae49db7d9aa1d6fffb656ac8",
@@ -3529,6 +3535,7 @@
                 },
                 "prev_input": {
                   "sighash_bytes": [
+                    1,
                     1
                   ],
                   "txid": "34f0f978b460a0667720e8ccc3ed74f09df2e6b7f8ed25c505b21e24f28ae0a2",
@@ -6208,5 +6215,5 @@
       }
     }
   ],
-  "version": "1.0.0-draft.27"
+  "version": "1.0.0-draft.28"
 }

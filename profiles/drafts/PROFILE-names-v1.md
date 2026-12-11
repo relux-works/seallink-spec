@@ -1,6 +1,6 @@
 # PROFILE-names-v1: Delegated Update-Only Ledger Name Operations and Auto-Renewal Services
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.27`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.28`)
 - **Status:** `exploratory-draft (non-normative)` — Reserved `open` standard service type (`registry/service-types.json`, `OPEN-QUESTIONS.md §3`); requires full SLIP + Draft 2020-12 schema + conformance vectors per `SPEC-07 §4.1` before promotion.
 - **Service Type:** `names`
 
