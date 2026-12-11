@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.27/schemas/origin.schema.json",
+  "title": "SealLink v1.0 Origin Certificate (Birth, Materialization, Incorporation)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["payload", "signatures"],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type", "network", "genesis", "origin_class", "issuer", "request_sha256",
+        "subject_initial_key", "binding_seal", "status_seal", "claims", "name_recovery"
+      ],
+      "properties": {
+        "type": { "const": "seallink-origin/1" },
+        "network": { "$ref": "common.schema.json#/$defs/Network" },
+        "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "origin_class": { "type": "string", "enum": ["person", "agent", "organization"] },
+        "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
+        "request_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "subject_initial_key": { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" },
+        "binding_seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" },
+        "status_seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal",
+          "description": "Authenticated status spine UTXO (forbids single_use_1_of_2 and guardian_slot_pending); while unspent, proves neither seallink-capacity/1 nor seallink-end/1 has occurred."
+        },
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["intended_name", "intended_owner_policy"],
+          "properties": {
+            "intended_name": { "$ref": "common.schema.json#/$defs/NameStr" },
+            "intended_owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
+            "majority_commitment": {
+              "$ref": "common.schema.json#/$defs/Hex64",
+              "description": "Salted selective-disclosure commitment H_tag('seallink-clause/1', salt_32B || JCS({majority_unix: T})) with an independent 32-byte CSPRNG salt. Mandatory for minor person origins; off-chain disclosure MUST accompany guardianship verification."
+            },
+            "config_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "identity_commitments": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 64,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "not": { "pattern": "\n" }
+              },
+              "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" },
+              "description": "Optional per-attribute salted selective-disclosure commitments H_tag('seallink-clause/1', salt_32B || JCS(claim_obj)) using canonical common.schema.json#/$defs/ClaimObject (claim_obj.key == map key) and an independent 32-byte CSPRNG salt per attribute (SPEC-01 §5)."
+            }
+          }
+        },
+        "guardian_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["revision", "revision_size", "disposer_pk", "arbiter_pk", "challenger_pk", "roster_seal", "appointment_delay_blocks", "quorums", "slots"],
+          "properties": {
+            "revision": { "type": "integer", "const": 1 },
+            "revision_size": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "disposer_pk": {
+              "$ref": "common.schema.json#/$defs/BranchKeySpec",
+              "description": "Disposer ECDSA key or native P2WSH m-of-n multisig (2<=n<=5) for both_of_2/either_of_2/guardian_slot_pending seals."
+            },
+            "arbiter_pk": {
+              "$ref": "common.schema.json#/$defs/BranchKeySpec",
+              "description": "Independent arbiter ECDSA key or native P2WSH m-of-n multisig (2<=n<=5) for both_of_2 vacant/roster seals (MUST differ from disposer_pk)."
+            },
+            "challenger_pk": {
+              "$ref": "common.schema.json#/$defs/BranchKeySpec",
+              "description": "Designated pre-activation challenger ECDSA key or native P2WSH m-of-n multisig (2<=n<=5) checked against guardian_slot_pending.keys.challenger."
+            },
+            "roster_seal": {
+              "$ref": "common.schema.json#/$defs/Seal",
+              "description": "both_of_2(disposer_pk, arbiter_pk) seal spent with action 0x0f to advance guardianship revision."
+            },
+            "appointment_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "quorums": { "$ref": "common.schema.json#/$defs/QuorumMap" },
+            "slots": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["slot", "initial_guardian_commitment", "vacant_utxo"],
+                "properties": {
+                  "slot": { "type": "integer", "minimum": 1, "maximum": 8 },
+                  "initial_guardian_commitment": {
+                    "$ref": "common.schema.json#/$defs/Hex64",
+                    "description": "Salted selective-disclosure commitment H_tag('seallink-clause/1', salt_i || JCS(initial_guardian_NamePin)) using an independent 32-byte CSPRNG salt."
+                  },
+                  "vacant_utxo": { "$ref": "common.schema.json#/$defs/Outpoint" }
+                }
+              }
+            }
+          }
+        },
+        "capacity_authority": { "$ref": "common.schema.json#/$defs/NamePin" },
+        "end_authority": {
+          "$ref": "common.schema.json#/$defs/NamePin",
+          "description": "Optional designated authority for seallink-end/1 (defaults to capacity_authority, falling back to origin.issuer when omitted)."
+        },
+        "name_recovery": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode"],
+              "properties": { "mode": { "const": "none" } }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode", "disposer_pk", "arbiter_pk", "delay_blocks", "recovery_seal"],
+              "properties": {
+                "mode": { "const": "dual_party_delayed" },
+                "disposer_pk": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
+                "arbiter_pk": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
+                "delay_blocks": { "type": "integer", "minimum": 144, "maximum": 525600 },
+                "recovery_seal": { "$ref": "common.schema.json#/$defs/Seal" }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["origin_class"], "properties": { "origin_class": { "const": "organization" } } },
+          "then": { "not": { "required": ["guardian_policy"] } }
+        },
+        {
+          "if": { "required": ["origin_class"], "properties": { "origin_class": { "enum": ["agent", "organization"] } } },
+          "then": { "properties": { "claims": { "not": { "required": ["majority_commitment"] } } } }
+        },
+        {
+          "if": { "required": ["origin_class", "guardian_policy"], "properties": { "origin_class": { "const": "person" } } },
+          "then": { "properties": { "claims": { "required": ["majority_commitment"] } } }
+        },
+        {
+          "if": { "not": { "required": ["guardian_policy"] } },
+          "then": { "properties": { "claims": { "not": { "required": ["majority_commitment"] } } } }
+        },
+        {
+          "if": { "required": ["guardian_policy"] },
+          "then": {
+            "properties": {
+              "name_recovery": {
+                "required": ["mode"],
+                "properties": { "mode": { "const": "dual_party_delayed" } }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "signatures": { "$ref": "common.schema.json#/$defs/SignatureSet" }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.27/schemas/name-value.schema.json",
+  "title": "SealLink v1.0 Ledger Name Value (520-Byte Budget)",
+  "description": "Formal schema for SealLink-recognized top-level members in a Namecoin name value. Unknown owner-defined top-level members are permitted and ignored by SealLink readers (SL-IDEN-002), while all 87 Unicode full case-fold aliases of link, m, and nostr (including the 16 U+FB05/U+FB06 ligature forms) are explicitly forbidden (WIRE_DUPLICATE in name-value parsing, WIRE_MEMBER in generic Step 8).",
+  "type": "object",
+  "additionalProperties": true,
+  "propertyNames": {
+    "not": {
+      "enum": [
+        "LINK", "LINk", "LIN\u212a", "LInK", "LInk", "LIn\u212a", "LiNK", "LiNk", "LiN\u212a", "LinK", "Link", "Lin\u212a",
+        "M",
+        "NOSTR", "NOSTr", "NOStR", "NOStr", "NOsTR", "NOsTr", "NOstR", "NOstr", "NO\u017fTR", "NO\u017fTr", "NO\u017ftR", "NO\u017ftr",
+        "NO\ufb05R", "NO\ufb05r", "NO\ufb06R", "NO\ufb06r",
+        "NoSTR", "NoSTr", "NoStR", "NoStr", "NosTR", "NosTr", "NostR", "Nostr", "No\u017fTR", "No\u017fTr", "No\u017ftR", "No\u017ftr",
+        "No\ufb05R", "No\ufb05r", "No\ufb06R", "No\ufb06r",
+        "lINK", "lINk", "lIN\u212a", "lInK", "lInk", "lIn\u212a", "liNK", "liNk", "liN\u212a", "linK", "lin\u212a",
+        "nOSTR", "nOSTr", "nOStR", "nOStr", "nOsTR", "nOsTr", "nOstR", "nOstr", "nO\u017fTR", "nO\u017fTr", "nO\u017ftR", "nO\u017ftr",
+        "nO\ufb05R", "nO\ufb05r", "nO\ufb06R", "nO\ufb06r",
+        "noSTR", "noSTr", "noStR", "noStr", "nosTR", "nosTr", "nostR", "no\u017fTR", "no\u017fTr", "no\u017ftR", "no\u017ftr",
+        "no\ufb05R", "no\ufb05r", "no\ufb06R", "no\ufb06r"
+      ]
+    }
+  },
+  "properties": {
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "grant": { "$ref": "#/$defs/RoleKeyOrPolicyPin" },
+        "cred": { "$ref": "#/$defs/RoleKeyOrPolicyPin" },
+        "notary": { "$ref": "#/$defs/RoleKeyOrPolicyPin" },
+        "release": { "$ref": "#/$defs/RoleKeyOrPolicyPin" },
+        "origin": { "$ref": "common.schema.json#/$defs/Hex64" }
+      }
+    },
+    "m": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["h", "s"],
+      "properties": {
+        "h": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "s": { "$ref": "common.schema.json#/$defs/PositiveUint53" }
+      }
+    },
+    "nostr": {
+      "description": "Optional non-authoritative Nostr messaging/discovery key (zero SealLink protocol authority; recipient.mode='name' authenticates via manifest.sets.auth).",
+      "oneOf": [
+        { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["names"],
+          "properties": {
+            "names": {
+              "type": "object",
+              "required": ["_"],
+              "properties": {
+                "_": { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" }
+              },
+              "additionalProperties": { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" }
+            },
+            "relays": {
+              "type": "object",
+              "propertyNames": { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" },
+              "additionalProperties": {
+                "type": "array",
+                "maxItems": 16,
+                "items": { "$ref": "common.schema.json#/$defs/RelayUri" }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "RoleKeyOrPolicyPin": {
+      "oneOf": [
+        { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["p"],
+          "properties": {
+            "p": {
+              "$ref": "common.schema.json#/$defs/Hex64",
+              "description": "SHA-256 of canonical JCS ThresholdPolicy (BIP-340 m-of-n, alg omitted). Any change to the role policy requires an owner-authored ledger update."
+            }
+          }
+        }
+      ]
+    }
+  }
+}
