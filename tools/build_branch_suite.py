@@ -1826,10 +1826,16 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
 
     # Bearer session closed grant in journal
     tok = _h32("sl_tok_closed_grant")
+    g_bs0 = fx0["bundle"]["grants"][0]
+    gid_bs0 = sl.object_id(g_bs0["payload"])
+    pp_bs0 = copy.deepcopy(fx0["invocation"]["payload"]["proof_path"])
+    rrh_bs0 = int(fx0["chain"]["blocks"][g_bs0["payload"]["recent_block"]])
     add("branch-bearer-session-grant-closed", ["SL-GRNT-013"], "bearer_session",
-        {"token": tok, "slot_binding": "slot:1", "chain": fx0["chain"],
-         "journal": {"journal_id": _h32("bsj"), "closures": {_h32("closed-g"): {"cause": "SEAL_SPENT"}},
-                     "sessions": {sl.sha256(tok.encode()).hex(): {"closed": False, "exp": 1795229999, "grant_id": _h32("closed-g"), "slot_binding": "slot:1"}}}},
+        {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"},
+         "chain": fx0["chain"], "executor_cfg": fx0["executor_cfg"], "grant_env": g_bs0, "manifests": fx0["bundle"]["manifests"],
+         "slot_binding": "slot:1", "target": "mailbox:id/alice:work", "token": tok,
+         "journal": {"journal_id": _h32("bsj"), "closures": {gid_bs0: {"cause": "SEAL_SPENT"}},
+                     "sessions": {sl.sha256(tok.encode()).hex(): {"closed": False, "exp": 1795229999, "grant_id": gid_bs0, "proof_path": pp_bs0, "root_recent_height": rrh_bs0, "session_id": _h32("bsj-sid"), "slot_binding": "slot:1"}}}},
         "REFUSE", "SESSION_INVALID", "Bearer session whose backing grant is closed in journal MUST refuse SESSION_INVALID.")
 
     # Migration branches (all remaining! H-14 closed MigrationExportBundle + M-14 local_executor_pin!)

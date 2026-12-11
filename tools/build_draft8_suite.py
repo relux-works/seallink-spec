@@ -2595,14 +2595,22 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     tok_pna = _h32("d8-mk-pna-tok")
     th_pna = sl.sha256(tok_pna.encode("utf-8")).hex()
     ch_pna = rm.sync_chain_tip(copy.deepcopy(fx_pna["chain"]), height=p_pna_na)
+    pitx_pna = fx_pna["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    citx_pna = fx_pna["invocation"]["payload"]["proof_path"][1]["issuance_txid"]
+    opr_pna_c = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(c_pna), "grant_id": c_pna_id, "type": "seallink-issuance/1"}).hex()).hex()
+    ch_pna["txs"][citx_pna]["opreturn_hex"] = opr_pna_c
+    ch_pna["txs"][citx_pna]["outputs"] = {"0": {"script_pubkey_hex": opr_pna_c, "value_sat": 0}}
     add("d8-mk-2a-bearer-session-parent-na-exact-boundary", ["SL-GRNT-013"], "bearer_session",
         {
             "action": "agent/tool",
-            "arguments": {"input_sha256": _h32("pna-in"), "max_output_bytes": "128", "tool_name": "pytest"},
+            "arguments": fx_pna["invocation"]["payload"]["arguments"],
             "chain": ch_pna,
+            "executed_resource_path": fx_pna["executed_resource_path"],
+            "executor_cfg": fx_pna["executor_cfg"],
             "grant_env": c_pna,
-            "journal": {"journal_id": _h32("d8-mk-pna-j"), "sessions": {th_pna: {"closed": False, "exp": ch_pna["now"] + 600, "grant_id": c_pna_id, "quotas": [], "session_id": _h32("d8-mk-pna-sid"), "slot_binding": "tls-pna", "token_sha256": th_pna}}},
+            "journal": {"journal_id": _h32("d8-mk-pna-j"), "sessions": {th_pna: {"closed": False, "exp": ch_pna["now"] + 600, "grant_id": c_pna_id, "proof_path": [{"grant_id": sl.object_id(p_pna["payload"]), "issuance_txid": pitx_pna}, {"grant_id": c_pna_id, "issuance_txid": citx_pna}], "quotas": [], "root_recent_height": int(ch_pna["blocks"][p_pna["payload"]["recent_block"]]), "session_id": _h32("d8-mk-pna-sid"), "slot_binding": "tls-pna", "token_sha256": th_pna}}},
             "parent_grant_env": p_pna,
+            "raw_input_hex": fx_pna["raw_input_hex"],
             "slot_binding": "tls-pna",
             "target": "station:id/station-a:tools",
             "token": tok_pna,

@@ -4476,8 +4476,35 @@
       "parent": {
         "eq": true
       }
+    },
+    {
+      "arg_type": "uint53",
+      "child": {
+        "eq": "10"
+      },
+      "expected": false,
+      "id": "d27-sbug001-uint53-eq-prefix-refuse",
+      "note": "D27-FORK-2 (SBUG-001): eq <= prefix is forbidden on uint53-typed arguments (GRANT_CHILD_WIDER).",
+      "parent": {
+        "prefix": "1"
+      }
+    },
+    {
+      "arg_type": "uint53",
+      "child": {
+        "in": [
+          "10",
+          "20"
+        ]
+      },
+      "expected": false,
+      "id": "d27-sbug001-uint53-in-suffix-refuse",
+      "note": "D27-FORK-2 (SBUG-001): in <= suffix is forbidden on uint53-typed arguments (GRANT_CHILD_WIDER).",
+      "parent": {
+        "suffix": "0"
+      }
     }
   ],
   "suite": "constraints-and-schemas",
-  "version": "1.0.0-draft.26"
+  "version": "1.0.0-draft.27"
 }

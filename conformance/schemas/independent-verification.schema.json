@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.26/conformance/schemas/independent-verification.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.27/conformance/schemas/independent-verification.schema.json",
   "title": "SealLink Independent Dual-Implementation Verification Manifest Schema",
   "description": "Closed Draft 2020-12 schema for conformance/independent-verification.json enforced by tools/verify_rc1_gate.py on all non-draft releases (CONFORMANCE.md §4, D22-FIX-14).",
   "$ref": "#/$defs/IndependentVerificationManifest",
@@ -55,17 +55,17 @@
         "wire-jcs-and-hashes.json"
       ],
       "properties": {
-        "constraints-and-schemas.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "ledger-scripts-and-opreturn.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "refusal-coverage-matrix.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "security-conformance-01-wire-identity-origin.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "security-conformance-02-logs-contracts-spv.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "security-conformance-03-grants-sessions-modules.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "trace-01-mail-offline-revoke.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "trace-02-guardian-succession-assent.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "trace-03-delegation-pool-single-use.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "trace-04-agent-guardian-intake.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" },
-        "wire-jcs-and-hashes.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64" }
+        "constraints-and-schemas.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "ledger-scripts-and-opreturn.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "refusal-coverage-matrix.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "security-conformance-01-wire-identity-origin.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "security-conformance-02-logs-contracts-spv.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "security-conformance-03-grants-sessions-modules.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "trace-01-mail-offline-revoke.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "trace-02-guardian-succession-assent.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "trace-03-delegation-pool-single-use.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "trace-04-agent-guardian-intake.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" },
+        "wire-jcs-and-hashes.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64" }
       }
     },
     "ImplementerAttestation": {
@@ -96,10 +96,10 @@
           "$ref": "#/$defs/SingleLineText"
         },
         "total_cases": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/PositiveUint53"
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/PositiveUint53"
         },
         "canonical_ndjson_sha256": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64"
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64"
         },
         "attestation_principal": {
           "$ref": "#/$defs/PrincipalStr"
@@ -126,19 +126,19 @@
           "$ref": "#/$defs/SemverTagStr"
         },
         "normative_tree_sha256": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64"
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64"
         },
         "normative_content_sha256": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64"
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64"
         },
         "vectors_tree_sha256": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64"
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64"
         },
         "vector_suite_sha256": {
           "$ref": "#/$defs/VectorSuiteDigests"
         },
         "live_traces_sha256": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.26/schemas/common.schema.json#/$defs/Hex64"
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.27/schemas/common.schema.json#/$defs/Hex64"
         },
         "implementations": {
           "type": "array",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.26.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.27.
 
 Produces eleven executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
@@ -34,7 +34,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.26"
+VERSION = "1.0.0-draft.27"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -1543,9 +1543,12 @@ def build_constraints_vectors() -> dict[str, Any]:
         {"id": "range-to-eq-int-invalid-fail", "parent": {"range": ["10", "200"]}, "child": {"eq": 100}, "expected": False},
         {"id": "in-to-eq-uint53-str-ok", "parent": {"in": ["10", "100"]}, "child": {"eq": "100"}, "expected": True},
         {"id": "eq-bool-vs-str-fail", "parent": {"eq": True}, "child": {"eq": "1"}, "expected": False},
+        # D27-FORK-2 (SBUG-001): Schema-type-aware eq/in <= prefix/suffix narrowing (strictly "string", refuse on "uint53")!
+        {"id": "d27-sbug001-uint53-eq-prefix-refuse", "arg_type": "uint53", "parent": {"prefix": "1"}, "child": {"eq": "10"}, "expected": False, "note": "D27-FORK-2 (SBUG-001): eq <= prefix is forbidden on uint53-typed arguments (GRANT_CHILD_WIDER)."},
+        {"id": "d27-sbug001-uint53-in-suffix-refuse", "arg_type": "uint53", "parent": {"suffix": "0"}, "child": {"in": ["10", "20"]}, "expected": False, "note": "D27-FORK-2 (SBUG-001): in <= suffix is forbidden on uint53-typed arguments (GRANT_CHILD_WIDER)."},
     ]
     for c in narrowing_cases:
-        assert sl.narrows_predicate(c["child"], c["parent"]) is c["expected"], c["id"]
+        assert sl.narrows_predicate(c["child"], c["parent"], arg_type=c.get("arg_type", "string")) is c["expected"], c["id"]
 
     k_owner = make_keypair("neg-owner")
     k_grant = make_keypair("neg-grant")

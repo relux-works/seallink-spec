@@ -2146,12 +2146,87 @@ def run_self_test() -> int:
         _, vmap = compute_vectors_digests(ROOT)
         assert sorted(vmap.keys()) == list(PINNED_VECTOR_SUITES)
 
+    # 5. D27-FIX-01 / D27-FIX-09 negative & positive self-test controls (6/6 speclint invariants + FencedJournal replay + Tier1Verifier runtime strictness)
+    _tools_dir = str(Path(__file__).resolve().parent)
+    if _tools_dir not in sys.path:
+        sys.path.insert(0, _tools_dir)
+    import seallink_ref as _sl_d27
+    import seallink_verifier as _sv_d27
+    import speclint as _spl_d27
+
+    _opr_a = _sl_d27.encode_opreturn(0x01, "11" * 32).hex()
+    _opr_b = _sl_d27.encode_opreturn(0x01, "22" * 32).hex()
+    _tx_a, _tx_b = "aa" * 32, "bb" * 32
+    _bh_a, _bh_b = "cc" * 32, "dd" * 32
+    # (1) Empty outputs: {} + non-empty opreturn_hex -> D27-FIX-01(1) + runtime _collect_rec_opreturns == []
+    _e1 = _spl_d27.audit_d27_fix01_chain_txs({"txs": {_tx_a: {"opreturn_hex": _opr_a, "outputs": {}}}}, "st-1")
+    assert any("D27-FIX-01(1)" in x for x in _e1), _e1
+    assert _sv_d27.Tier1Verifier._collect_rec_opreturns({"opreturn_hex": _opr_a, "outputs": {}}) == []
+    _ops_ok1 = _sv_d27.Tier1Verifier._collect_rec_opreturns({"outputs": {"0": {"script_pubkey_hex": _opr_a, "value_sat": 0}}})
+    assert len(_ops_ok1) == 1 and _ops_ok1[0]["script_pubkey_hex"] == _opr_a and _ops_ok1[0]["value_sat"] == 0
+    assert _spl_d27.audit_d27_fix01_chain_txs({"txs": {_tx_a: {"opreturn_hex": _opr_a, "outputs": {"0": {"script_pubkey_hex": _opr_a, "value_sat": 0}}}}}, "st-1-ok") == []
+    # (2) Conflicting opreturn_hex vs non-empty outputs{} -> D27-FIX-01(2)
+    _e2 = _spl_d27.audit_d27_fix01_chain_txs({"txs": {_tx_a: {"opreturn_hex": _opr_a, "outputs": {"0": {"script_pubkey_hex": _opr_b, "value_sat": 0}}}}}, "st-2")
+    assert any("D27-FIX-01(2)" in x for x in _e2), _e2
+    # (3) Seeded session-state / sessions root_recent_height != chain.blocks[root_grant.recent_block] -> D27-FIX-01(3)
+    _ch_s3 = {"blocks": {_bh_a: 749990}, "txs": {}}
+    _inp_s3 = {"grant_env": {"payload": {"issuer": {"name": "id/a"}, "recent_block": _bh_a}}}
+    _e3a = _spl_d27.audit_d27_fix01_journal({"initial_entries": [{"kind": "session-state", "body": {"root_recent_height": 749995}}]}, _ch_s3, "st-3a", case_inp=_inp_s3)
+    assert any("D27-FIX-01(3)" in x for x in _e3a), _e3a
+    _e3b = _spl_d27.audit_d27_fix01_journal({"sessions": {"00" * 32: {"root_recent_height": 749995}}}, _ch_s3, "st-3b", case_inp=_inp_s3)
+    assert any("D27-FIX-01(3)" in x for x in _e3b), _e3b
+    assert _spl_d27.audit_d27_fix01_journal({"initial_entries": [{"kind": "session-state", "body": {"root_recent_height": 749990}}], "sessions": {"00" * 32: {"root_recent_height": 749990}}}, _ch_s3, "st-3-ok", case_inp=_inp_s3) == []
+    # (4) 1-to-1 reservation <-> settlement reconciliation (empty settlements: [] -> D27-FIX-01(4) + FencedJournal replay JOURNAL_LOST!)
+    _inv_id4, _gid4 = "11" * 32, "22" * 32
+    _rline4 = {"account": "own", "amount": "0", "bucket_id": "term", "grant_id": _gid4, "quota_kind": "seallink/count", "resource": "station:id/s:1", "unit": "starts", "window": "term"}
+    _sline4 = {"account": "own", "bucket_id": "term", "grant_id": _gid4, "quota_kind": "seallink/count", "released": "0", "resource": "station:id/s:1", "settled": "0", "unit": "starts", "window": "term"}
+    _res_e4 = {"kind": "reservation", "body": {"action": "agent/session", "expires_at": 1700000600, "grant_id": _gid4, "invocation_id": _inv_id4, "nonce": "33" * 32, "op": "halt", "recorded_at": 1700000000, "reservations": [_rline4]}}
+    _set_bad4 = {"kind": "settlement", "body": {"grant_id": _gid4, "invocation_id": _inv_id4, "outcome": "refused", "receipt_sha256": "66" * 32, "recorded_at": 1700000001, "settlements": []}}
+    _set_ok4 = {"kind": "settlement", "body": {"grant_id": _gid4, "invocation_id": _inv_id4, "outcome": "refused", "receipt_sha256": "66" * 32, "recorded_at": 1700000001, "settlements": [_sline4]}}
+    _e4 = _spl_d27.audit_d27_fix01_journal({"initial_entries": [_res_e4, _set_bad4]}, _ch_s3, "st-4")
+    assert any("D27-FIX-01(4)" in x for x in _e4), _e4
+    assert _spl_d27.audit_d27_fix01_journal({"initial_entries": [_res_e4, _set_ok4]}, _ch_s3, "st-4-ok") == []
+    _j_bad4 = _sv_d27.FencedJournal.from_dict({"chain_scope": ["main", "00" * 32], "initial_entries": [_res_e4, _set_bad4], "journal_id": "44" * 32})
+    assert _j_bad4.store_readable is False and _j_bad4.check_continuity() == "JOURNAL_LOST"
+    _j_ok4 = _sv_d27.FencedJournal.from_dict({"chain_scope": ["main", "00" * 32], "initial_entries": [_res_e4, _set_ok4], "journal_id": "55" * 32})
+    assert _j_ok4.store_readable is True and _j_ok4.check_continuity() is None
+    _bad_e4_rec = {**_j_ok4.entries[1], "body": _set_bad4["body"]}
+    _bad_e4_cmt = _sl_d27.journal_commit_step(_bad_e4_rec["prev_commitment"], _bad_e4_rec)
+    _j_rep4 = _sv_d27.FencedJournal.replay_persisted_entries(
+        "55" * 32,
+        [_j_ok4.entries[0], _bad_e4_rec],
+        chain_scope=("main", "00" * 32),
+        witness_pos=2,
+        witness_commitment=_bad_e4_cmt,
+    )
+    assert len(_j_rep4.entries) == 1 and _j_rep4.store_readable is False and _j_rep4.check_continuity() == "JOURNAL_LOST"
+    _j_rep4_ok = _sv_d27.FencedJournal.replay_persisted_entries(
+        "55" * 32,
+        _j_ok4.entries,
+        chain_scope=("main", "00" * 32),
+        witness_pos=_j_ok4.pos,
+        witness_commitment=_j_ok4.commitment,
+    )
+    assert len(_j_rep4_ok.entries) == 2 and _j_rep4_ok.store_readable is True and _j_rep4_ok.check_continuity() is None
+    # (5) spent_by_txid missing reciprocal input on spender tx -> D27-FIX-01(5)
+    _e5 = _spl_d27.audit_d27_fix01_chain_txs({"txs": {_tx_a: {"outputs": {"0": {"spent_by_txid": _tx_b}}}, _tx_b: {"inputs": [{"prev_txid": "ff" * 32, "prev_vout": 0}]}}}, "st-5")
+    assert any("D27-FIX-01(5)" in x for x in _e5), _e5
+    assert _spl_d27.audit_d27_fix01_chain_txs({"txs": {_tx_a: {"outputs": {"0": {"spent_by_txid": _tx_b}}}, _tx_b: {"inputs": [{"prev_txid": _tx_a, "prev_vout": 0}]}}}, "st-5-ok") == []
+    # (6) Cached log-head disagrees with active chain tx (height/block_hash) -> D27-FIX-01(6)
+    _ch_s6 = {"blocks": {_bh_a: 749905, _bh_b: 749904}, "txs": {_tx_a: {"block_hash": _bh_a, "confirmed_height": 749905}}}
+    _e6a = _spl_d27.audit_d27_fix01_journal({"initial_entries": [{"kind": "log-head", "body": {"block_hash": _bh_b, "checkpoint_txid": _tx_a, "confirmed_height": 749904}}]}, _ch_s6, "st-6a")
+    assert any("D27-FIX-01(6)" in x for x in _e6a), _e6a
+    _e6b = _spl_d27.audit_d27_fix01_journal({"log_heads": {"66" * 32: {"block_hash": _bh_b, "checkpoint_txid": _tx_a, "confirmed_height": 749904}}}, _ch_s6, "st-6b")
+    assert any("D27-FIX-01(6)" in x for x in _e6b), _e6b
+    assert _spl_d27.audit_d27_fix01_journal({"initial_entries": [{"kind": "log-head", "body": {"block_hash": _bh_a, "checkpoint_txid": _tx_a, "confirmed_height": 749905}}], "log_heads": {"66" * 32: {"block_hash": _bh_a, "checkpoint_txid": _tx_a, "confirmed_height": 749905}}}, _ch_s6, "st-6-ok") == []
+
     print(
         "verify_rc1_gate --self-test PASS "
         "(stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, "
         "BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, "
         "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, "
-        "D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, 41/11 pinned)"
+        "D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, "
+        "6/6 D27-FIX-01 speclint/replay/runtime controls, 41/11 pinned)"
     )
     return 0
 

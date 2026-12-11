@@ -21,7 +21,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.26"
+VERSION = "1.0.0-draft.27"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -2489,6 +2489,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd26.add_draft26_conformance_cases(add)
     import build_draft26_mut_pack as bd26m
     bd26m.add_draft26_mutation_closure_cases(add)
+    import build_draft27_suite as bd27
+    bd27.add_draft27_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

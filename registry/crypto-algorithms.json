@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Cryptographic Algorithm Registry (SPEC-00 §5, SPEC-01 §4). Minimal pure deterministic MTI core (4 signature schemes: bip340, p256, ed25519, ssh-ed25519) plus equal-footing optional modules (webauthn-fido2, national, and post-quantum suites).",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.26",
+  "version": "1.0.0-draft.27",
   "governance": "Registry Update for reserved-slot/metadata registration; Optional Module SLIP + versioned schema extension for active wire algorithms; Core SLIP for MTI changes (SPEC-00 §5)",
   "algorithms": [
     {

@@ -892,9 +892,15 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
 
     # 3o. Bearer session exact now == exp -> SESSION_INVALID (kills L2953 >= -> >!)
     tok_eq = _h32("sl_tok_exact_exp")
+    g_bs0 = fx0["bundle"]["grants"][0]
+    gid_bs0 = sl.object_id(g_bs0["payload"])
+    pp_bs0 = copy.deepcopy(fx0["invocation"]["payload"]["proof_path"])
+    rrh_bs0 = int(fx0["chain"]["blocks"][g_bs0["payload"]["recent_block"]])
     add("bnd-bearer-session-now-eq-exp-refuse", ["SL-GRNT-013"], "bearer_session",
-        {"token": tok_eq, "slot_binding": "slot:1", "chain": fx0["chain"],
-         "journal": {"journal_id": _h32("bsj-eq"), "sessions": {sl.sha256(tok_eq.encode()).hex(): {"closed": False, "exp": fx0["chain"]["now"], "grant_id": _h32("bg-eq"), "slot_binding": "slot:1"}}}},
+        {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"},
+         "chain": fx0["chain"], "executor_cfg": fx0["executor_cfg"], "grant_env": g_bs0, "manifests": fx0["bundle"]["manifests"],
+         "slot_binding": "slot:1", "target": "mailbox:id/alice:work", "token": tok_eq,
+         "journal": {"journal_id": _h32("bsj-eq"), "sessions": {sl.sha256(tok_eq.encode()).hex(): {"closed": False, "exp": fx0["chain"]["now"], "grant_id": gid_bs0, "proof_path": pp_bs0, "root_recent_height": rrh_bs0, "session_id": _h32("bsj-eq-sid"), "slot_binding": "slot:1"}}}},
         "REFUSE", "SESSION_INVALID", "Bearer session at exact now == exp MUST refuse SESSION_INVALID.")
 
     # 3p. Compound boolean isolations:
@@ -1102,13 +1108,17 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     #     - L3015 isolated bearer session refusals (`closed` only, wrong `slot_binding` only)
     tok_cl = _h32("sl_tok_closed_only")
     add("bnd-bearer-session-closed-only-refuse", ["SL-GRNT-013"], "bearer_session",
-        {"token": tok_cl, "slot_binding": "slot:1", "chain": fx0["chain"],
-         "journal": {"journal_id": _h32("bsj-cl"), "sessions": {sl.sha256(tok_cl.encode()).hex(): {"closed": True, "exp": fx0["chain"]["now"] + 600, "grant_id": _h32("bg-cl"), "slot_binding": "slot:1"}}}},
+        {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"},
+         "chain": fx0["chain"], "executor_cfg": fx0["executor_cfg"], "grant_env": g_bs0, "manifests": fx0["bundle"]["manifests"],
+         "slot_binding": "slot:1", "target": "mailbox:id/alice:work", "token": tok_cl,
+         "journal": {"journal_id": _h32("bsj-cl"), "sessions": {sl.sha256(tok_cl.encode()).hex(): {"closed": True, "exp": fx0["chain"]["now"] + 600, "grant_id": gid_bs0, "proof_path": pp_bs0, "root_recent_height": rrh_bs0, "session_id": _h32("bsj-cl-sid"), "slot_binding": "slot:1"}}}},
         "REFUSE", "SESSION_INVALID", "Closed bearer session with valid slot_binding and unexpired exp MUST refuse SESSION_INVALID.")
     tok_sl = _h32("sl_tok_wrong_slot_only")
     add("bnd-bearer-session-wrong-slot-only-refuse", ["SL-GRNT-013"], "bearer_session",
-        {"token": tok_sl, "slot_binding": "slot:2", "chain": fx0["chain"],
-         "journal": {"journal_id": _h32("bsj-sl"), "sessions": {sl.sha256(tok_sl.encode()).hex(): {"closed": False, "exp": fx0["chain"]["now"] + 600, "grant_id": _h32("bg-sl"), "slot_binding": "slot:1"}}}},
+        {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"},
+         "chain": fx0["chain"], "executor_cfg": fx0["executor_cfg"], "grant_env": g_bs0, "manifests": fx0["bundle"]["manifests"],
+         "slot_binding": "slot:2", "target": "mailbox:id/alice:work", "token": tok_sl,
+         "journal": {"journal_id": _h32("bsj-sl"), "sessions": {sl.sha256(tok_sl.encode()).hex(): {"closed": False, "exp": fx0["chain"]["now"] + 600, "grant_id": gid_bs0, "proof_path": pp_bs0, "root_recent_height": rrh_bs0, "session_id": _h32("bsj-sl-sid"), "slot_binding": "slot:1"}}}},
         "REFUSE", "SESSION_INVALID", "Open unexpired bearer session presented on mismatched slot_binding MUST refuse SESSION_INVALID.")
 
     #     - L2618 isolated delegation child `not_before_height < root.not_before_height` -> GRANT_CHILD_WIDER!

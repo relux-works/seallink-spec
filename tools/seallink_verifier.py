@@ -10342,11 +10342,12 @@ class Tier1Verifier:
                 if act == "retain_active":
                     opk = _outpoint_key(sspec["active_outpoint"])
                     prev_s = prev_active_by_op.get(opk)
+                    prev_s_gid = prev_s.get("guardian_id") if isinstance(prev_s, dict) else None
                     grec = g_by_id.get(sspec["guardian_id"])
                     if (
                         opk in used_carried_ops
                         or not prev_s
-                        or prev_s.get("guardian_id") != sspec["guardian_id"]
+                        or prev_s_gid != sspec["guardian_id"]
                         or not grec
                     ):
                         new_slot_states[sn] = {"state": "contested_burned"}

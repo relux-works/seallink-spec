@@ -436,16 +436,23 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         module="bearer-sessions",
     )
     # Direct bearer_session check with wider grant window (not_after=750100) vs contract not_after_height=750050 at exact tip==750050!
+    fx_ct_w = copy.deepcopy(fx_ct)
     gp_ct_wide = {**copy.deepcopy(gp_ct_new), "not_after_height": 750100}
-    g_ct_wide = sl.sign_envelope(gp_ct_wide, [fx_ct["_keys"]["alice_gr"]["sk"]])
-    gid_ct_wide = sl.object_id(gp_ct_wide)
+    g_ct_wide, gid_ct_wide = _reanchor(fx_ct_w, gp_ct_wide)
+    ct_w_itx = fx_ct_w["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    ct_w_opr = fx_ct_w["chain"]["txs"][ct_w_itx]["opreturn_hex"]
+    fx_ct_w["chain"]["txs"][ct_w_itx]["outputs"] = {"0": {"script_pubkey_hex": ct_w_opr, "value_sat": 0}}
+    ch_ct_w_exp_h = copy.deepcopy(fx_ct_w["chain"])
+    rm.sync_chain_tip(ch_ct_w_exp_h, height=750050)
     j_ct_wide_dict = {
         "journal_id": _h32("d10-ct-wide-j"),
         "sessions": {
             sl.sha256(tok_ct.encode("utf-8")).hex(): {
                 "closed": False,
-                "exp": fx_ct["chain"]["now"] + 1200,
+                "exp": fx_ct_w["chain"]["now"] + 1200,
                 "grant_id": gid_ct_wide,
+                "proof_path": copy.deepcopy(fx_ct_w["invocation"]["payload"]["proof_path"]),
+                "root_recent_height": int(ch_ct_w_exp_h["blocks"][gp_ct_wide["recent_block"]]),
                 "session_id": _h32("d10-ct-wide-sid"),
                 "slot_binding": "slot-ct",
             }
@@ -458,8 +465,10 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         {
             "action": "agent/session",
             "arguments": {"config_sha256": c_ct["config_sha256"], "op": "start", "session_slot": "slot1"},
-            "chain": ch_ct_exp_h,
+            "chain": ch_ct_w_exp_h,
             "contract_env": c_ct,
+            "disclosed_clauses": fx_ct_w["bundle"]["disclosed_clauses"],
+            "executor_cfg": fx_ct_w["executor_cfg"],
             "expect_zero_writes": True,
             "grant_env": g_ct_wide,
             "journal": j_ct_wide_dict,
@@ -549,6 +558,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             "action": "mail/list",
             "arguments": {"folder": "Invoices", "page": 0},
             "chain": fx_bs["chain"],
+            "executor_cfg": fx_bs["executor_cfg"],
             "expect_zero_writes": True,
             "grant_env": g_bs_env,
             "journal": {
@@ -558,11 +568,14 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
                         "closed": False,
                         "exp": fx_bs["chain"]["now"] + 600,
                         "grant_id": gid_bs,
+                        "proof_path": [{"grant_id": gid_bs, "issuance_txid": bs_itx}],
+                        "root_recent_height": int(fx_bs["chain"]["blocks"][g_bs_env["payload"]["recent_block"]]),
                         "session_id": _h32("d10-tok-pre-sid"),
                         "slot_binding": "slot-d10",
                     }
                 },
             },
+            "manifests": fx_bs["bundle"]["manifests"],
             "slot_binding": "slot-d10",
             "target": "mailbox:id/alice:work",
             "token": "A" * 64,

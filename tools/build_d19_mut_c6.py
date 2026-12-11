@@ -2600,13 +2600,17 @@ def add_cases(add: Callable[..., None]) -> None:
         module="bearer-sessions",
     )
 
-    # 13.2 L14593 (or->and): depth-2 bearer_session where parent_grant_env is valid delegating grant with object_id != parent_gid (omit proof_path so mutant ADMITS!)
+    # 13.2 L14593 (or->and): depth-2 bearer_session where parent_grant_env is valid delegating grant with object_id != parent_gid (seed valid proof_path + 0x01 anchor for alt parent so mutant ADMITS!)
     dfx_bpg = rm._delegation_fx()
     rg_bpg_alt_p = copy.deepcopy(dfx_bpg["bundle"]["grants"][0]["payload"])
     rg_bpg_alt_p["not_after_height"] = int(rg_bpg_alt_p["not_after_height"]) - 1
     rg_bpg_alt = sl.sign_envelope(rg_bpg_alt_p, [dfx_bpg["_keys"]["alice_gr"]["sk"]])
     cg_bpg = dfx_bpg["bundle"]["grants"][1]
     cgid_bpg = sl.object_id(cg_bpg["payload"])
+    pitx_bpg = dfx_bpg["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    opr_bpg_p = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(rg_bpg_alt), "grant_id": sl.object_id(rg_bpg_alt_p), "type": "seallink-issuance/1"}).hex()).hex()
+    dfx_bpg["chain"]["txs"][pitx_bpg]["opreturn_hex"] = opr_bpg_p
+    dfx_bpg["chain"]["txs"][pitx_bpg]["outputs"] = {"0": {"script_pubkey_hex": opr_bpg_p, "value_sat": 0}}
     tok_bpg = _h32("bs-pgid-tok")
     j_bpg = {
         "journal_id": _h32("bs-pgid-j"),
@@ -2615,6 +2619,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": cgid_bpg,
+                "proof_path": copy.deepcopy(dfx_bpg["invocation"]["payload"]["proof_path"]),
                 "quotas": cg_bpg["payload"]["capabilities"][0]["quotas"],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(dfx_bpg["chain"]["blocks"][rg_bpg_alt_p["recent_block"]]),
@@ -2631,10 +2636,12 @@ def add_cases(add: Callable[..., None]) -> None:
             "action": dfx_bpg["invocation"]["payload"]["action"],
             "arguments": dfx_bpg["invocation"]["payload"]["arguments"],
             "chain": dfx_bpg["chain"],
+            "executed_resource_path": dfx_bpg["executed_resource_path"],
             "executor_cfg": dfx_bpg["executor_cfg"],
             "grant_env": cg_bpg,
             "journal": j_bpg,
             "parent_grant_env": rg_bpg_alt,
+            "raw_input_hex": dfx_bpg["raw_input_hex"],
             "slot_binding": "slot:pgid",
             "target": dfx_bpg["invocation"]["payload"]["target"],
             "token": tok_bpg,
@@ -2645,7 +2652,7 @@ def add_cases(add: Callable[..., None]) -> None:
         module="bearer-sessions",
     )
 
-    # 13.3 L14598 (or->and) + L14599 (or->and, B=True, C=False -> 0 KeyError!): parent_gp.genesis != pinned_genesis (network=="main", has "delegate", omit proof_path!)
+    # 13.3 L14598 (or->and) + L14599 (or->and, B=True, C=False -> 0 KeyError!): parent_gp.genesis != pinned_genesis (network=="main", has "delegate", seed valid proof_path + 0x01 anchors!)
     dfx_pgen = rm._delegation_fx()
     rg_pgen_p = copy.deepcopy(dfx_pgen["bundle"]["grants"][0]["payload"])
     rg_pgen_p["genesis"] = _h32("bs-wrong-pgen")
@@ -2655,6 +2662,14 @@ def add_cases(add: Callable[..., None]) -> None:
     cg_pgen_p["parent"]["grant_id"] = rgid_pgen
     cg_pgen = sl.sign_envelope(cg_pgen_p, [rm._kp("del-key")["sk"]])
     cgid_pgen = sl.object_id(cg_pgen_p)
+    pitx_pgen = dfx_pgen["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    citx_pgen = dfx_pgen["invocation"]["payload"]["proof_path"][1]["issuance_txid"]
+    opr_pgen_p = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": rg_pgen_p["genesis"], "grant_content_addr": sl.content_addr(rg_pgen), "grant_id": rgid_pgen, "type": "seallink-issuance/1"}).hex()).hex()
+    opr_pgen_c = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_pgen), "grant_id": cgid_pgen, "type": "seallink-issuance/1"}).hex()).hex()
+    dfx_pgen["chain"]["txs"][pitx_pgen]["opreturn_hex"] = opr_pgen_p
+    dfx_pgen["chain"]["txs"][pitx_pgen]["outputs"] = {"0": {"script_pubkey_hex": opr_pgen_p, "value_sat": 0}}
+    dfx_pgen["chain"]["txs"][citx_pgen]["opreturn_hex"] = opr_pgen_c
+    dfx_pgen["chain"]["txs"][citx_pgen]["outputs"] = {"0": {"script_pubkey_hex": opr_pgen_c, "value_sat": 0}}
     tok_pgen = _h32("bs-pgen-tok")
     j_pgen = {
         "journal_id": _h32("bs-pgen-j"),
@@ -2663,6 +2678,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": cgid_pgen,
+                "proof_path": [{"grant_id": rgid_pgen, "issuance_txid": pitx_pgen}, {"grant_id": cgid_pgen, "issuance_txid": citx_pgen}],
                 "quotas": cg_pgen_p["capabilities"][0]["quotas"],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(dfx_pgen["chain"]["blocks"][rg_pgen_p["recent_block"]]),
@@ -2679,10 +2695,12 @@ def add_cases(add: Callable[..., None]) -> None:
             "action": dfx_pgen["invocation"]["payload"]["action"],
             "arguments": dfx_pgen["invocation"]["payload"]["arguments"],
             "chain": dfx_pgen["chain"],
+            "executed_resource_path": dfx_pgen["executed_resource_path"],
             "executor_cfg": dfx_pgen["executor_cfg"],
             "grant_env": cg_pgen,
             "journal": j_pgen,
             "parent_grant_env": rg_pgen,
+            "raw_input_hex": dfx_pgen["raw_input_hex"],
             "slot_binding": "slot:pgen",
             "target": dfx_pgen["invocation"]["payload"]["target"],
             "token": tok_pgen,
@@ -2703,6 +2721,14 @@ def add_cases(add: Callable[..., None]) -> None:
     cg_pnah_p["parent"]["grant_id"] = rgid_pnah
     cg_pnah = sl.sign_envelope(cg_pnah_p, [rm._kp("del-key")["sk"]])
     cgid_pnah = sl.object_id(cg_pnah_p)
+    pitx_pnah = dfx_pnah["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    citx_pnah = dfx_pnah["invocation"]["payload"]["proof_path"][1]["issuance_txid"]
+    opr_pnah_p = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(rg_pnah), "grant_id": rgid_pnah, "type": "seallink-issuance/1"}).hex()).hex()
+    opr_pnah_c = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_pnah), "grant_id": cgid_pnah, "type": "seallink-issuance/1"}).hex()).hex()
+    dfx_pnah["chain"]["txs"][pitx_pnah]["opreturn_hex"] = opr_pnah_p
+    dfx_pnah["chain"]["txs"][pitx_pnah]["outputs"] = {"0": {"script_pubkey_hex": opr_pnah_p, "value_sat": 0}}
+    dfx_pnah["chain"]["txs"][citx_pnah]["opreturn_hex"] = opr_pnah_c
+    dfx_pnah["chain"]["txs"][citx_pnah]["outputs"] = {"0": {"script_pubkey_hex": opr_pnah_c, "value_sat": 0}}
     tok_pnah = _h32("bs-pnah-tok")
     j_pnah = {
         "journal_id": _h32("bs-pnah-j"),
@@ -2711,6 +2737,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": cgid_pnah,
+                "proof_path": [{"grant_id": rgid_pnah, "issuance_txid": pitx_pnah}, {"grant_id": cgid_pnah, "issuance_txid": citx_pnah}],
                 "quotas": cg_pnah_p["capabilities"][0]["quotas"],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(dfx_pnah["chain"]["blocks"][rg_pnah_p["recent_block"]]),
@@ -2727,10 +2754,12 @@ def add_cases(add: Callable[..., None]) -> None:
             "action": dfx_pnah["invocation"]["payload"]["action"],
             "arguments": dfx_pnah["invocation"]["payload"]["arguments"],
             "chain": dfx_pnah["chain"],
+            "executed_resource_path": dfx_pnah["executed_resource_path"],
             "executor_cfg": dfx_pnah["executor_cfg"],
             "grant_env": cg_pnah,
             "journal": j_pnah,
             "parent_grant_env": rg_pnah,
+            "raw_input_hex": dfx_pnah["raw_input_hex"],
             "slot_binding": "slot:pnah",
             "target": dfx_pnah["invocation"]["payload"]["target"],
             "token": tok_pnah,
@@ -2753,6 +2782,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "closed": False,
                 "exp": now0 + 600,
                 "grant_id": gid_btok,
+                "proof_path": copy.deepcopy(fx_btok["invocation"]["payload"]["proof_path"]),
                 "quotas": [],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(fx_btok["chain"]["blocks"][g_btok["payload"]["recent_block"]]),
@@ -2805,6 +2835,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "exp": now0 + 600,
                 "grant_id": gid_oac,
                 "opener_auth_seal": oa_seal,
+                "proof_path": copy.deepcopy(fx_oac["invocation"]["payload"]["proof_path"]),
                 "quotas": [],
                 "recorded_at": now0 - 5,
                 "root_recent_height": int(fx_oac["chain"]["blocks"][g_oac["payload"]["recent_block"]]),

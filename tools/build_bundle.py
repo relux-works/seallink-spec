@@ -288,7 +288,7 @@ def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build single-file SealLink specification Markdown bundle.")
     parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
-    parser.add_argument("--version", default="v1.0.0-draft.26", help="Release version label (e.g. v1.0.0-draft.26)")
+    parser.add_argument("--version", default="v1.0.0-draft.27", help="Release version label (e.g. v1.0.0-draft.27)")
     parser.add_argument("--out", help="Output path for bundled Markdown file")
     parser.add_argument("--sha256-out", help="Optional path to write SHA-256 checksum file")
     parser.add_argument("--check", action="store_true", help="Build twice independently in memory and verify non-empty byte-identical SHA-256 determinism (D19-FIX-19)")

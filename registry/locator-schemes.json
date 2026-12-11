@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Safe-by-Design Off-Chain Locator URI Scheme Registry (SPEC-00 §5, SPEC-01 §7, SPEC-03 §4). Sole SSOT enforced in Step 9b: forbidden_schemes and malformed allowed_schemes refuse WIRE_STRING; unrecognized future schemes pass wire validation but MUST NEVER be auto-fetched by older verifiers.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.26",
+  "version": "1.0.0-draft.27",
   "governance": "Registry Update (SPEC-00 §5)",
   "syntax_invariants": {
     "ascii_printable_only": true,
