@@ -1190,12 +1190,10 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     # Decision 6A (OQ-007): Native P2WSH m-of-n BranchKeySpec on Origin + Guardian
     # =========================================================================
     of_6a = rm._base_origin_fixture()
-    d1, d2, d3 = _kp("6a-d1"), _kp("6a-d2"), _kp("6a-d3")
-    a1, a2, a3 = _kp("6a-a1"), _kp("6a-a2"), _kp("6a-a3")
-    c1, c2 = _kp("6a-c1"), _kp("6a-c2")
-    disp_spec = {"m": 2, "pks": sorted([d1["comp"], d2["comp"], d3["comp"]])}
-    arb_spec = {"m": 2, "pks": sorted([a1["comp"], a2["comp"], a3["comp"]])}
-    chal_spec = {"m": 1, "pks": sorted([c1["comp"], c2["comp"]])}
+    # The arbiter may be a threshold policy. Both active slot keys must be single keys.
+    disp_spec = _kp("6a-d1")["comp"]
+    arb_spec = {"m": 2, "pks": sorted(_kp(f"6a-a{i}")["comp"] for i in (1, 2, 3))}
+    chal_spec = _kp("6a-c1")["comp"]
     vac_6a = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(disp_spec, arb_spec)}
     rec_6a = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(disp_spec, arb_spec)}
     act_6a = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(disp_spec, _kp("6a-g1-seal")["comp"])}
@@ -1231,10 +1229,10 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "d7-6a-branch-key-spec-native-p2wsh-2of3-admit",
         ["SL-LDGR-011", "SL-ORIG-005"],
         "origin_status",
-        {"origin_bundle": of_6a["origin_bundle"], "chain": of_6a["chain"], "trusted_origin_issuer_pins": of_6a["trusted_origin_issuer_pins"]},
+        {"origin_bundle": of_6a["origin_bundle"], "chain": of_6a["chain"], "trusted_origin_issuer_pins": of_6a["trusted_origin_issuer_pins"], "expect_slot_states": {"1": "active"}},
         "ADMIT_WARD",
         None,
-        "Decision 6A (OQ-007): institutional 2-of-3 native P2WSH BranchKeySpec for disposer_pk/arbiter_pk/challenger_pk compiles and verifies end-to-end.",
+        "Decision 6A (OQ-007): A native P2WSH 2-of-3 arbiter policy permits slot 1 to activate with single guardian and disposer keys.",
     )
 
     # =========================================================================
@@ -3156,10 +3154,15 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     root_rh = fx_dr["chain"]["blocks"][root_rb]
     row_txid = fx_dr["bundle"]["grants"][0]["payload"]["delegate"]["groups"][0]["ranges"][0]["txid"]
     row_spol = fx_dr["bundle"]["grants"][0]["payload"]["delegate"]["groups"][0]["ranges"][0]["script_policy"]
-    fx_dr["chain"]["txs"][row_txid] = {"confirmed_height": root_rh, "outputs": {"0": {"script_pubkey_hex": _spk_hex(row_spol), "spent_by_txid": fx_dr["invocation"]["payload"]["proof_path"][1]["issuance_txid"]}, "1": {"script_pubkey_hex": _spk_hex(row_spol)}}}
+    # Keep both the funding input and the reciprocal child spend in the height controls.
+    row_inputs = fx_dr["chain"]["txs"][row_txid]["inputs"]
+    fx_dr["chain"]["txs"][row_txid] = {"confirmed_height": root_rh, "inputs": row_inputs, "outputs": {"0": {"script_pubkey_hex": _spk_hex(row_spol), "spent_by_txid": fx_dr["invocation"]["payload"]["proof_path"][1]["issuance_txid"]}, "1": {"script_pubkey_hex": _spk_hex(row_spol)}}}
     add("d7-bnd-delegation-row-created-eq-recent-block-admit", ["SL-GRNT-009"], "invocation", fx_dr, "ADMIT", None, "Exact boundary: row coin creation tx confirmed at height == parent.recent_block admits (kills > -> >=).")
     fx_dr_late = copy.deepcopy(fx_dr)
     fx_dr_late["chain"]["txs"][row_txid]["confirmed_height"] = root_rh + 1
+    # Keep the child spend reciprocal while testing only the late row height.
+    child_txid = fx_dr_late["invocation"]["payload"]["proof_path"][1]["issuance_txid"]
+    fx_dr_late["chain"]["txs"][child_txid]["inputs"] = [rm.make_policy_input(row_txid, 0, row_spol)]
     add("d7-bnd-delegation-row-created-after-recent-block-refuse", ["SL-GRNT-009"], "invocation", fx_dr_late, "REFUSE", "GRANT_ROW_INVALID", "Row coin created after parent.recent_block refuses GRANT_ROW_INVALID.")
 
     # Missing notary_act when notary_mode == required_act -> NOTARY_REQUIRED

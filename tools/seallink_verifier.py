@@ -4037,7 +4037,22 @@ class Tier1Verifier:
         if wit_spk != prev_spk:
             return "no"
         sh_bytes = pinp.get("sighash_bytes")
-        if not isinstance(sh_bytes, list) or len(sh_bytes) != prev_pol.get("m", 1):
+        # An m-of-n policy has one possible signature count. For a branch the
+        # observer has validated the selector and excluded dummy/selector items.
+        counts = {prev_pol.get("m", 1)}
+        if prev_pol.get("kind") == "branch":
+            keys = prev_pol["keys"]
+            def required(key: str) -> int:
+                spec = keys[key]
+                return spec["m"] if isinstance(spec, dict) else 1
+
+            if prev_pol["template"] == "either_of_2":
+                counts = {required("a"), required("b")}
+            elif prev_pol["template"] == "both_of_2":
+                counts = {required("a") + required("b")}
+            elif prev_pol["template"] == "arbiter_or_both":
+                counts = {2, required("arbiter")}
+        if not isinstance(sh_bytes, list) or len(sh_bytes) not in counts:
             return "no"
         return "yes" if all(type(b) is int and b == 0x01 for b in sh_bytes) else "no"
 
@@ -25102,6 +25117,21 @@ def self_test() -> None:
         _first28 = {"owner_policy": _ms28, "firstupdate_self_funded": True,
                     "prev_input": {"witness_policy": _ms28, "sighash_bytes": _flags28}}
         assert _v0._classify_name_update_authorship([_first28], 0)["owner_authored"] is _auth28
+    # Trace 07 exercises the threshold side of either_of_2. Both supported
+    # paths must count signatures only, without admitting partial multisig.
+    threshold = {"m": 2, "pks": sorted(_kp(f"w28-{i}")["pk33"] for i in range(3))}
+    singleton = _kp("w28-single")["pk33"]
+    for template, keys, valid_counts in (
+        ("either_of_2", sl.canonical_branch_pair(singleton, threshold), {1, 2}),
+        ("both_of_2", sl.canonical_branch_pair(singleton, threshold), {3}),
+        ("arbiter_or_both", {"a": min(_ms28["pks"]), "b": max(_ms28["pks"]), "arbiter": singleton}, {1, 2}),
+    ):
+        pol = {"kind": "branch", "template": template, "keys": keys}
+        for size in range(5):
+            prev_input = {"witness_policy": pol, "sighash_bytes": [1] * size}
+            assert _v0._witness_authorship(prev_input, pol) == ("yes" if size in valid_counts else "no")
+    assert _v0._witness_authorship({"witness_policy": _ms28}, _ms28) == "no"
+
     # The future bound is inclusive and applies to tip MTP and materialized transaction times.
     _clock28 = _make_chain()
     _clock28["tip_median_time_past"] = _clock28["now"] + _v0.future_bound_s

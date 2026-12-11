@@ -36583,6 +36583,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -38025,6 +38026,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -39425,6 +39427,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -40752,6 +40755,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -60910,6 +60914,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -62479,6 +62484,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -64071,6 +64077,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -67401,6 +67408,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -67436,6 +67444,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "65b78ab0e54b3e50726f28d9383e503ec0240d602a29cbe924d2e6997f3e3c04",
@@ -67497,6 +67506,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "3d08f68d8c1d555d9862602d743d7ed50c7ef64ca250eb30134ac8331c005b2d",
@@ -73617,6 +73627,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -76067,6 +76078,7 @@
                   },
                   "prev_input": {
                     "sighash_bytes": [
+                      1,
                       1
                     ],
                     "txid": "83a6273b4a16c92a73da7ba148af612386cab800941527f6b53850dc0c85dd7c",
@@ -77521,5 +77533,5 @@
   "suite": "refusal-coverage-matrix",
   "total_covered_codes": 90,
   "total_registered_codes": 90,
-  "version": "1.0.0-draft.27"
+  "version": "1.0.0-draft.28"
 }

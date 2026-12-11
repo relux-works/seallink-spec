@@ -193,6 +193,7 @@ def markdown_to_html(md_text: str, rel_link_map: dict[str, str]) -> tuple[str, l
         if fm:
             marker = fm.group(1)
             lang = fm.group(2).strip()
+            indent = len(line) - len(line.lstrip(" "))
             code_lines: list[str] = []
             i += 1
             while i < n:
@@ -200,10 +201,11 @@ def markdown_to_html(md_text: str, rel_link_map: dict[str, str]) -> tuple[str, l
                 if cs.startswith(marker[0] * len(marker)) and cs.strip(marker[0]).strip() == "":
                     i += 1
                     break
-                code_lines.append(lines[i])
+                spaces = len(lines[i]) - len(lines[i].lstrip(" "))
+                code_lines.append(lines[i][min(indent, spaces):] + "\n")
                 i += 1
             lang_cls = f' class="language-{html.escape(lang)}"' if lang else ""
-            out.append(f"<pre><code{lang_cls}>{html.escape(chr(10).join(code_lines))}</code></pre>")
+            out.append(f"<pre><code{lang_cls}>{html.escape(''.join(code_lines))}</code></pre>")
             continue
 
         # Heading (support trailing {#custom-anchor} without leaking it into visible text; deduplicate IDs)
@@ -285,7 +287,7 @@ def markdown_to_html(md_text: str, rel_link_map: dict[str, str]) -> tuple[str, l
                         sub_txt = re.sub(r"^\s*([-*]|\d+\.)\s+", "", lines[i])
                         sub_items.append(f"<li>{_render_inline(sub_txt, rel_link_map)}</li>")
                         i += 1
-                    elif next_indent > indent and not re.match(r"^\s*(#{1,6}\s|```|\|)", lines[i]):
+                    elif next_indent > indent and not re.match(r"^\s*(#{1,6}\s|```|~~~|\|)", lines[i]):
                         text_part += " " + lines[i].strip()
                         i += 1
                     else:
@@ -692,6 +694,13 @@ def render_page(
 </body>
 </html>
 """
+
+
+def _archive_link(tag: str) -> str:
+    if tag == "v1.0.0-draft.17":
+        return "Tag archive (no GitHub Release)"
+    return (f'<a href="https://github.com/relux-works/seallink-spec/releases/tag/{html.escape(tag)}" '
+            'target="_blank" rel="noopener">GitHub Release</a>')
 
 
 def _discover_archive_tags(
@@ -1503,7 +1512,7 @@ def build_site(
 {f'''
 <h2 id="decisions">5. Architecture Decision Records (Non-Normative)</h2>
 <p style="color:var(--fg-muted);">
-  Permanent architectural memory across 21 drafts, 55+ adversarial audits, and 10+ clean-room Go/Rust ports — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
+  Design decisions across the protocol drafts, independent audits and clean-room implementations — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
 </p>
 <div class="grid-2">
   <div class="card">
@@ -1587,7 +1596,7 @@ def build_site(
             f'<tr><td><a href="/releases/{html.escape(t)}/"><code>{html.escape(t)}</code></a></td>'
             f'<td><a href="/releases/{html.escape(t)}/schemas/common.schema.json"><code>/releases/{html.escape(t)}/schemas/…</code></a> ({len(sfiles)} schemas)</td>'
             f'<td><a href="/releases/{html.escape(t)}/registry/object-types.json"><code>/releases/{html.escape(t)}/registry/…</code></a></td>'
-            f'<td><a href="https://github.com/relux-works/seallink-spec/releases/tag/{html.escape(t)}" target="_blank" rel="noopener">GitHub Release</a></td></tr>'
+            f'<td>{_archive_link(t)}</td></tr>'
             for t, sfiles, _ in reversed(archived_releases)
         )
         index_body += (
@@ -1700,11 +1709,11 @@ def build_site(
             prev_btns.append(f'<a class="btn" href="/releases/{html.escape(prev_tag)}/{html.escape(prev_md_f.name)}">Single-File Markdown</a>')
         if prev_runners_f.is_file():
             prev_btns.append(f'<a class="btn" href="/releases/{html.escape(prev_tag)}/vectors/RUNNERS.md">RUNNERS.md</a>')
-        prev_btns.append(f'<a class="btn" href="https://github.com/relux-works/seallink-spec/releases/tag/{html.escape(prev_tag)}" target="_blank" rel="noopener">GitHub Release</a>')
+        prev_btns.append(_archive_link(prev_tag))
         prev_body = (
             '<section class="hero">'
-            f'<span class="badge">Archived Release {html.escape(prev_tag)}</span>'
-            f'<h1>SealLink Release {html.escape(prev_tag)}</h1>'
+            f'<span class="badge">Archive {html.escape(prev_tag)}</span>'
+            f'<h1>SealLink {html.escape(prev_tag)}</h1>'
             '<p class="lead">Preserved immutable schemas, registries, conformance vectors, RUNNERS.md, SHA256SUMS, and standalone specification bundles for this historical release.</p>'
             f'<div class="btn-row">{"".join(prev_btns)}</div></section>\n'
             f'<h2>Schemas ({len(prev_schemas)})</h2><ul>{ps_links}</ul>\n'
@@ -1721,7 +1730,7 @@ def build_site(
     ] + [
         f'<tr><td><a href="/releases/{html.escape(t)}/"><code>{html.escape(t)}</code></a></td>'
         f'<td>{len(sfiles)} schemas</td>'
-        f'<td><a href="https://github.com/relux-works/seallink-spec/releases/tag/{html.escape(t)}" target="_blank" rel="noopener">GitHub Release</a></td></tr>'
+        f'<td>{_archive_link(t)}</td></tr>'
         for t, sfiles, _ in reversed(archived_releases)
     ]
     rel_idx_body = (
@@ -1843,7 +1852,7 @@ def build_site(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static website & live schema host for seallink.org.")
-    parser.add_argument("--version", default="v1.0.0-draft.27", help="Release version label (e.g. v1.0.0-draft.27)")
+    parser.add_argument("--version", default="v1.0.0-draft.28", help="Release version label (e.g. v1.0.0-draft.28)")
     parser.add_argument("--root", default=str(ROOT), help="Repository root containing spec/, schemas/, registry/, vectors/, tools/")
     parser.add_argument("--out", default=None, help="Output directory for generated static site (default: <root>/site)")
     parser.add_argument(

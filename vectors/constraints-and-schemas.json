@@ -4504,8 +4504,32 @@
       "parent": {
         "suffix": "0"
       }
+    },
+    {
+      "child": {
+        "eq": "10"
+      },
+      "expected": false,
+      "id": "d28-unknown-eq-suffix",
+      "parent": {
+        "suffix": "0"
+      }
+    },
+    {
+      "arg_type": "uint53",
+      "child": {
+        "in": [
+          "10",
+          "11"
+        ]
+      },
+      "expected": false,
+      "id": "d28-uint53-in-prefix",
+      "parent": {
+        "prefix": "1"
+      }
     }
   ],
   "suite": "constraints-and-schemas",
-  "version": "1.0.0-draft.27"
+  "version": "1.0.0-draft.28"
 }

@@ -1318,10 +1318,11 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     0x0f roster transition, 0x10 RECOVERY_CANCEL, and live Tier1Verifier.verify_assent!"""
     reg_own = kp("t2-reg-own")
     reg_cred = kp("t2-reg-cred")
-    # Decision 6A (OQ-007): Native P2WSH 2-of-3 BranchKeySpec for institutional disposer_pk LIVE on nc28.0!
-    disp1, disp2, disp3 = kp("t2-disp-1"), kp("t2-disp-2"), kp("t2-disp-3")
-    disp_spec = {"m": 2, "pks": sorted([disp1["comp"], disp2["comp"], disp3["comp"]])}
-    arb = kp("t2-arb")
+    # Decision 6A (OQ-007): Native P2WSH 2-of-3 BranchKeySpec for institutional arbiter_pk LIVE on nc28.0!
+    arb1, arb2, arb3 = kp("t2-arb-1"), kp("t2-arb-2"), kp("t2-arb-3")
+    arb_spec = {"m": 2, "pks": sorted([arb1["comp"], arb2["comp"], arb3["comp"]])}
+    disp = kp("t2-disp")
+    disp_spec = disp["comp"]
     chal = kp("t2-chal")
     bind_seal = kp("t2-bind")
     stat_cap = kp("t2-scap")
@@ -1343,7 +1344,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     g1_pol = {"kind": "key", "pk": g1_own["comp"]}
     g2_pol = {"kind": "key", "pk": g2_own["comp"]}
 
-    vac_pol = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(disp_spec, arb["comp"])}
+    vac_pol = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(disp_spec, arb_spec)}
     stat_pol = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(stat_cap["comp"], stat_end["comp"])}
     rec_pol = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(rec_disp["comp"], rec_arb["comp"])}
     bind_pol = {"kind": "key", "pk": bind_seal["comp"]}
@@ -1406,7 +1407,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
         "genesis": cl.genesis_hash,
         "guardian_policy": {
             "appointment_delay_blocks": delay_blocks,
-            "arbiter_pk": arb["comp"],
+            "arbiter_pk": arb_spec,
             "challenger_pk": chal["comp"],
             "disposer_pk": disp_spec,
             "quorums": {
@@ -1493,7 +1494,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     cl.broadcast_and_wait_peer(anc0c_raw)
     cl.mine(1)
 
-    # 0x12 Initial activation of slot 1 (spending both_of_2(2-of-3 disposer, arbiter) P2WSH -> either_of_2 active seal!)
+    # 0x12 Initial activation of slot 1 (spending both_of_2(disposer, 2-of-3 arbiter) P2WSH -> either_of_2 active seal!)
     g1_rec_p = {
         "activation_mode": "initial",
         "active_policy": g1_act_pol,
@@ -1528,7 +1529,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     )
     init12_txid, init12_raw = build_signed_tx(
         [
-            {"txid": seals_txid, "vout": 4, "value_sat": SEAL_SAT, "kind": "p2wsh_branch_both", "witness_script": vac_ws, "a_spec": disp_spec, "b_spec": arb["comp"], "a_signers": [disp1, disp2], "b_signers": [arb]},
+            {"txid": seals_txid, "vout": 4, "value_sat": SEAL_SAT, "kind": "p2wsh_branch_both", "witness_script": vac_ws, "a_spec": disp_spec, "b_spec": arb_spec, "a_signers": [disp], "b_signers": [arb1, arb2]},
             f_orig[3],
         ],
         [
@@ -1596,10 +1597,10 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     h_hist_0x07 = cl.rpc(1, "getblockcount")
     t_hist_0x07 = int(cl.rpc(1, "getblockheader", hist_blk)["time"])
 
-    # Halt spend of slot 1's active either_of_2(2-of-3 disposer, g1_seal) seal using 2-of-3 disposer branch -> vacant!
+    # Halt spend of slot 1's active either_of_2(disposer, g1_seal) seal using the disposer branch -> vacant!
     halt_txid, halt_raw = build_signed_tx(
         [
-            {"txid": init12_txid, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wsh_branch_either", "witness_script": g1_act_ws, "a_spec": disp_spec, "b_spec": g1_seal["comp"], "chosen_spec": disp_spec, "signers": [disp1, disp3]},
+            {"txid": init12_txid, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wsh_multisig", "witness_script": g1_act_ws, "signers": [disp]},
             f_orig[4],
         ],
         [(SEAL_SAT, vac_spk), (f_orig[4]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
@@ -1655,7 +1656,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     )
 
     roster2_p = {
-        "arbiter_pk": arb["comp"],
+        "arbiter_pk": arb_spec,
         "challenger_pk": chal["comp"],
         "disposer_pk": disp_spec,
         "effective_delay_blocks": delay_blocks,
@@ -1676,7 +1677,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     roster2 = sl.sign_envelope(roster2_p, [reg_cred["sk"]])
     rost0f_txid, rost0f_raw = build_signed_tx(
         [
-            {"txid": seals_txid, "vout": 3, "value_sat": SEAL_SAT, "kind": "p2wsh_branch_both", "witness_script": vac_ws, "a_spec": disp_spec, "b_spec": arb["comp"], "a_signers": [disp2, disp3], "b_signers": [arb]},
+            {"txid": seals_txid, "vout": 3, "value_sat": SEAL_SAT, "kind": "p2wsh_branch_both", "witness_script": vac_ws, "a_spec": disp_spec, "b_spec": arb_spec, "a_signers": [disp], "b_signers": [arb2, arb3]},
             f_more[0],
         ],
         [
@@ -1726,7 +1727,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     )
     pend0d_txid, pend0d_raw = build_signed_tx(
         [
-            {"txid": rost0f_txid, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wsh_branch_both", "witness_script": vac_ws, "a_spec": disp_spec, "b_spec": arb["comp"], "a_signers": [disp1, disp2], "b_signers": [arb]},
+            {"txid": rost0f_txid, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wsh_branch_both", "witness_script": vac_ws, "a_spec": disp_spec, "b_spec": arb_spec, "a_signers": [disp], "b_signers": [arb1, arb2]},
             f_more[1],
         ],
         [

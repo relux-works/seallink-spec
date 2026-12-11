@@ -1,6 +1,6 @@
 # SPEC-02: Ledger Interface, Namecoin Binding, ScriptPolicy, Merkle Batching, and UTXO Seals
 
-- **Version:** `1.0.0-draft.27`
+- **Version:** `1.0.0-draft.28`
 - **Status:** `decided` (normative rules `decided`; general Tier 2 profile marked `open` in `OPEN-QUESTIONS.md`)
 - **Evidence / Maturity:** `vectors` (`vectors/ledger-scripts-and-opreturn.json`, `vectors/refusal-coverage-matrix.json`; two-node P2A regtest proof in `conformance/p2a-regtest/`)
 - **Registries:** `registry/opreturn-actions.json`, `registry/refusal-codes.json`
@@ -144,6 +144,8 @@ For every `m-of-n` `OP_CHECKMULTISIG` / `OP_CHECKMULTISIGVERIFY` clause (`multis
 3. **No covenant renewal-only branch (`SL-LDGR-006`, `decided`):** Unmodified Namecoin lacks output covenants (`OP_CTV`). Any spending branch in a name's `ScriptPolicy` can technically transfer the name to another script. Deployments MUST NOT add a low-threshold "renewal-only" branch to a name output; renewals MUST use the name's full `ScriptPolicy` threshold.
 
 ### 3.3 Unified Name-History Authorship, Custody Continuity, and Mempool Updates (`SL-LDGR-007`, `decided`)
+
+For an authenticated name input, `sighash_bytes` contains one byte per signature, excluding the witness script, dummy items and branch selectors. A single key requires one byte and a threshold clause requires exactly `m`. For `either_of_2` use the selected clause, for `both_of_2` sum the clause counts, and for `arbiter_or_both` require either the arbiter threshold or the two party signatures according to the actual witness. The observer MUST validate the branch selection before producing the summary. Every signature byte must be `0x01` for owner authorship.
 
 Receiving a name output proves neither authorship nor consent. ALL SealLink layers — `SPEC-03` (`SL-IDEN-004`), `SPEC-04` (all origin/guardian authorities, `0x10`, `0x13`), Tier-1 verifiers, and Tier-2 SPV verifiers (`PROFILE-artifact-v1.md §3`) — MUST enforce ONE unified authorship and custody continuity rule on every confirmed name operation:
 

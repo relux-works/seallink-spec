@@ -57,7 +57,7 @@ ATTESTATION_NAMESPACE = "seallink-rc-attestation-v1"
 SEMVER_TAG_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$")
 DRAFT_TAG_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$")
 FINAL_TAG_RE = re.compile(r"^v([0-9]+\.[0-9]+\.[0-9]+)$")
-RC_TAG_RE = re.compile(r"^v([0-9]+\.[0-9]+\.[0-9]+)-rc\.?([0-9]+)$")
+RC_TAG_RE = re.compile(r"^v([0-9]+\.[0-9]+\.[0-9]+)-rc\.?([1-9][0-9]*)$")
 GIT_COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 PRINCIPAL_ASCII_RE = re.compile(r"^[A-Za-z0-9._@+-]+$")
 NAMESPACES_OPT_RE = re.compile(r'^namespaces="([A-Za-z0-9._-]+)"$')
@@ -350,6 +350,38 @@ def compute_normative_tree_sha256(root: Path) -> str:
     return _sha256_bytes("".join(pairs).encode("utf-8"))
 
 
+def _check_label_regions(rel: str, text: str) -> None:
+    if rel.endswith(".md"):
+        regions = [line for line in text.splitlines() if line.startswith("- **Version:**")]
+        if rel == "vectors/RUNNERS.md":
+            regions.append(text.partition("\n")[0])
+    else:
+        regions = [text, json.dumps(json.loads(text), ensure_ascii=False)]
+    if any(token in region for region in regions for token in ("<RELEASE_TAG>", "<RELEASE_VERSION>")):
+        raise RuntimeError(f"Reserved release placeholder in {rel}")
+
+
+def relabel(rel: str, raw: bytes, old_tag: str, new_tag: str) -> bytes:
+    """Rewrite exact label regions, preserving unrelated bytes and line endings."""
+    normalize_normative_file(rel, raw, old_tag)
+    text = raw.decode("utf-8")
+    if rel.endswith(".md"):
+        text = MD_VERSION_LINE_RE.sub(lambda m: m[1] + new_tag[1:] + m[3], text, count=1)
+        if rel == "vectors/RUNNERS.md":
+            title, sep, body = text.partition("\n")
+            text = title.replace(old_tag, new_tag, 1) + sep + body
+    elif rel.startswith("registry/"):
+        text = REG_VERSION_LINE_RE.sub(
+            lambda m: m[1] + new_tag[1:] + m[3] if m[2] == old_tag[1:] else m[0], text
+        )
+    else:
+        text = SCHEMA_ID_LINE_RE.sub(lambda m: m[1] + new_tag + m[3] + '"' + m[4], text, count=1)
+        if rel.startswith("conformance/schemas/"):
+            text = text.replace(f'"https://seallink.org/releases/{old_tag}/schemas/',
+                                f'"https://seallink.org/releases/{new_tag}/schemas/')
+    return text.encode("utf-8")
+
+
 def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
     """Strictly normalize ONLY the exact release-label metadata fields in a normative file (D22-FIX-14, D23-FIX-16).
     Fails closed if any expected tag/version metadata field is missing or mismatched, if normalized JSON
@@ -362,6 +394,7 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
     except UnicodeDecodeError as exc:
         raise RuntimeError(f"Non-UTF-8 normative file {rel}: {exc}") from exc
 
+    _check_label_regions(rel, text)
     if rel.endswith(".md"):
         matches = list(MD_VERSION_LINE_RE.finditer(text))
         if len(matches) != 1:
@@ -410,7 +443,8 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
         norm_doc = json.loads(norm)
         if not isinstance(norm_doc, dict) or norm_doc.get("version") != "<RELEASE_VERSION>":
             raise RuntimeError(f"Normalized registry JSON verification failed for {rel}")
-        if bare in norm or "https://seallink.org/releases/" in norm:
+        decoded = json.dumps(norm_doc, ensure_ascii=False)
+        if bare in decoded or "https://seallink.org/releases/" in decoded:
             raise RuntimeError(f"Un-normalized version/release label remains in {rel}")
         return norm.encode("utf-8")
 
@@ -438,7 +472,8 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
         exp_norm_id = f"https://seallink.org/releases/<RELEASE_TAG>/{rel}"
         if not isinstance(norm_doc, dict) or norm_doc.get("$id") != exp_norm_id:
             raise RuntimeError(f"Normalized schema JSON $id check failed for {rel}: got {norm_doc.get('$id')!r}")
-        if "https://seallink.org/releases/v" in norm or bare in norm:
+        decoded = json.dumps(norm_doc, ensure_ascii=False)
+        if "https://seallink.org/releases/v" in decoded or bare in decoded:
             raise RuntimeError(f"Un-normalized release URL or bare version {bare!r} remains in {rel}")
         return norm.encode("utf-8")
 
@@ -690,6 +725,8 @@ def select_latest_semver_tag(candidate_tags: list[str]) -> str:
             maj, mn, pat = (int(x) for x in m_fin.group(1).split("."))
             rank: tuple[Any, ...] = (maj, mn, pat, 3, (0,))
         else:
+            if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+-rc\.?0[0-9]*", t):
+                raise RuntimeError(f"Invalid RC number: {t!r}")
             m_rc = RC_TAG_RE.fullmatch(t)
             if m_rc:
                 maj, mn, pat = (int(x) for x in m_rc.group(1).split("."))
@@ -734,6 +771,8 @@ def select_latest_rc_tag(final_tag: str, candidate_tags: list[str]) -> str:
         t = raw_t.strip()
         if not t:
             continue
+        if re.fullmatch(re.escape(final_tag) + r"-rc\.?0[0-9]*", t):
+            raise RuntimeError(f"Invalid RC number: {t!r}")
         m_rc = RC_TAG_RE.fullmatch(t)
         if not m_rc or m_rc.group(1) != core:
             continue
@@ -1122,14 +1161,14 @@ def _verify_maturity_headers(root: Path, tag: str) -> dict[str, str]:
             failures.append(f"{rel}: expected exactly 1 Evidence / Maturity header, found {len(matches)}")
             continue
         tok = matches[0].group(2)
-        if tok != "dual-impl":
-            failures.append(f"{rel}: found {tok!r} (expected 'dual-impl')")
+        if tok not in ("dual-impl", "chain-tested"):
+            failures.append(f"{rel}: found {tok!r} (expected 'dual-impl' or 'chain-tested')")
             continue
         verified[rel] = tok
     if failures:
         passed = len(PINNED_MATURITY_DOCS) - len(failures)
         raise RuntimeError(
-            f"Non-draft tag {tag!r} requires '- **Evidence / Maturity:** `dual-impl`' across all "
+            f"Non-draft tag {tag!r} requires dual-impl or chain-tested across all "
             f"{len(PINNED_MATURITY_DOCS)} decided SPEC/PROFILE docs "
             f"({passed}/{len(PINNED_MATURITY_DOCS)} passed; D26-FORK-7 / M1): " + "; ".join(failures)
         )
@@ -1215,6 +1254,11 @@ def verify_promoted_from(
         raise RuntimeError(
             f"Promotion diff detected outside exact release-label metadata fields ({eff_rc_tag} -> {tag}): {diff_files}"
         )
+    for rel in sorted(cur_keys):
+        original = (rc_root / rel).read_bytes()
+        final = (root / rel).read_bytes()
+        if relabel(rel, original, eff_rc_tag, tag) != final or relabel(rel, final, tag, eff_rc_tag) != original:
+            raise RuntimeError(f"Promotion relabel is not byte-exact in {rel}")
     if cur_content_sha != rc_content_sha:
         raise RuntimeError(
             f"Promotion normative_content_sha256 mismatch: {cur_content_sha} != {rc_content_sha}"
@@ -1385,13 +1429,12 @@ def verify_rc1_gate(
     promoted_from: Path | None = None,
     promoted_from_tag: str | None = None,
     require_explicit_signers: bool = False,
-    allow_unpromoted_test: bool = False,
 ) -> dict[str, Any]:
-    if not SEMVER_TAG_RE.fullmatch(tag):
+    if not SEMVER_TAG_RE.fullmatch(tag) or ("-rc" in tag and not RC_TAG_RE.fullmatch(tag)):
         raise RuntimeError(f"Invalid semver release tag: {tag!r}")
     root = root.resolve()
     _assert_clean_tools_dir(root, f"tag {tag}")
-    if FINAL_TAG_RE.fullmatch(tag) and promoted_from is None and not allow_unpromoted_test:
+    if FINAL_TAG_RE.fullmatch(tag) and promoted_from is None:
         raise RuntimeError(
             f"Final semver tag {tag!r} MUST provide --promoted-from <rc_root> proving RC-to-Final promotion (D25-FIX-02 / L23)"
         )
@@ -1458,6 +1501,11 @@ def verify_rc1_gate(
     if not obs_p.is_file():
         raise RuntimeError(f"Missing live regtest evidence file: {obs_p}")
     exp_live_sha = _sha256_bytes(obs_p.read_bytes())
+    sums = _assert_path_chain_no_symlink(root, "conformance/traces-regtest/SHA256SUMS")
+    observed = [line for line in sums.read_text(encoding="ascii").splitlines()
+                if line.endswith("observed-traces.json")]
+    if observed != [f"{exp_live_sha}  observed-traces.json"]:
+        raise RuntimeError("observed-traces.json disagrees with SHA256SUMS")
     if doc.get("live_traces_sha256") != exp_live_sha:
         raise RuntimeError(
             f"independent-verification.json live_traces_sha256 mismatch: "
@@ -1510,7 +1558,7 @@ def verify_rc1_gate(
             val = ent.get(req_s)
             if not isinstance(val, str) or not val.strip():
                 raise RuntimeError(f"independent-verification.json {lang!r} entry missing non-empty {req_s!r}")
-        if not GIT_COMMIT_SHA_RE.fullmatch(ent["repo_commit"]):
+        if not GIT_COMMIT_SHA_RE.fullmatch(ent["repo_commit"]) or len(set(ent["repo_commit"])) == 1:
             raise RuntimeError(
                 f"independent-verification.json {lang!r} repo_commit must be 40-lowercase-hex Git SHA "
                 f"(got {ent['repo_commit']!r}, D22-FIX-15)"
@@ -1606,6 +1654,132 @@ def verify_rc1_gate(
     }
 
 
+def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
+    """Check a complete synthetic RC with two independent ephemeral attestations."""
+    import copy
+
+    tag = "v1.0.0-rc1"
+    ndjson = scratch / "synthetic.ndjson"
+    ndjson.write_bytes(b'{"synthetic":true}\n')
+    manifest = scratch / "synthetic.json"
+    implementers = scratch / "synthetic-implementers"
+    release = scratch / "synthetic-release"
+    identities = {}
+    for who in ("release", "go", "rust"):
+        path = scratch / who
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(path)], check=True)
+        key_type, key_blob, *_ = path.with_suffix(".pub").read_text().split()
+        identities[who] = f"{who}@test.invalid {key_type} {key_blob}\n"
+    release.write_text(identities["release"])
+    implementers.write_text(identities["go"] + identities["rust"])
+    vectors, digests = compute_vectors_digests(root)
+    observed = root / "conformance/traces-regtest/observed-traces.json"
+    common = dict(tag=tag, normative_tree_sha256=compute_normative_tree_sha256(root),
+                  normative_content_sha256=compute_normative_content_sha256(root, tag),
+                  vectors_tree_sha256=vectors, live_traces_sha256=_sha256_bytes(observed.read_bytes()))
+    entries = []
+    for lang in ("go", "rust"):
+        attrs = dict(language=lang, repo_commit=_sha256_bytes(lang.encode())[:40],
+                     toolchain="synthetic", total_cases=1, canonical_ndjson_sha256=_sha256_bytes(ndjson.read_bytes()))
+        signature = subprocess.run(
+            ["ssh-keygen", "-Y", "sign", "-n", ATTESTATION_NAMESPACE, "-f", str(scratch / lang)],
+            input=canonical_attestation_payload(**common, **attrs), check=True, capture_output=True,
+        ).stdout.decode("ascii")
+        entries.append(dict(**attrs, status="pass", attestation_principal=lang + "@test.invalid",
+                            attestation_sig=signature))
+    doc = dict(**common, vector_suite_sha256=digests, implementations=entries)
+
+    def verify(candidate: dict[str, Any]) -> dict[str, Any]:
+        manifest.write_text(json.dumps(candidate))
+        return verify_rc1_gate(root=root, tag=tag, ndjson_path=ndjson, manifest_path=manifest,
+                               implementer_signers_path=implementers, release_signers_path=release,
+                               require_explicit_signers=True)
+
+    def reject(candidate: dict[str, Any], reason: str) -> None:
+        try:
+            verify(candidate)
+        except RuntimeError as exc:
+            assert reason in str(exc), (reason, str(exc))
+        else:
+            raise AssertionError(f"Gate accepted invalid {reason}")
+
+    # Valid signatures and exact totals must pass before testing individual changes.
+    assert verify(doc)["verified_principals"] == {lang: lang + "@test.invalid" for lang in ("go", "rust")}
+    for field in common:
+        changed = copy.deepcopy(doc)
+        changed[field] = "v1.0.0-rc2" if field == "tag" else "0" * 64
+        reject(changed, field)
+    changed = copy.deepcopy(doc)
+    changed["vector_suite_sha256"][PINNED_VECTOR_SUITES[0]] = "f" * 64
+    reject(changed, "vector_suite_sha256")
+    # Each implementation must bind its own source, toolchain, totals and authorized signing key.
+    for index in range(2):
+        for field, value, reason in (
+            ("repo_commit", "f" * 40, "repo_commit"),
+            ("total_cases", 2, "total_cases"),
+            ("canonical_ndjson_sha256", "0" * 64, "canonical_ndjson_sha256"),
+            ("attestation_principal", "unknown@test.invalid", "not declared"),
+            ("attestation_sig", entries[1-index]["attestation_sig"], "not authorized"),
+            ("toolchain", "changed", "verification failed"),
+        ):
+            changed = copy.deepcopy(doc)
+            changed["implementations"][index][field] = value
+            reject(changed, reason)
+    original = release.read_bytes()
+    release.write_text(identities["go"])
+    reject(doc, "MUST NOT reuse")
+    release.write_bytes(original)
+    sums = observed.parent / "SHA256SUMS"
+    original = sums.read_bytes()
+    try:
+        sums.write_bytes(original.replace(common["live_traces_sha256"].encode(), b"0" * 64))
+        reject(doc, "SHA256SUMS")
+    finally:
+        sums.write_bytes(original)
+    # Distinct principals must not share even an unused signing key.
+    implementers.write_text(identities["go"] + identities["rust"] + identities["rust"].replace("rust@", "go@"))
+    reject(doc, "share an SSH public key")
+    implementers.write_text(identities["go"] + identities["rust"])
+    reject({**doc, "unknown": True}, "schema validation")
+    assert verify(doc)["py_total"] == 1
+
+
+    # Re-verify the signed RC through the promotion path, independently of final manifest generation.
+    rc_manifest = root / "conformance/independent-verification.json"
+    final_manifest = final / "conformance/independent-verification.json"
+    rc_manifest.write_bytes(manifest.read_bytes())
+    final_manifest.write_bytes(manifest.read_bytes())
+    options = dict(root=final, tag="v1.0.0", rc_root=root, rc_tag=tag, ndjson_path=ndjson,
+                   implementer_signers_path=implementers, release_signers_path=release,
+                   py_nd_sha=_sha256_bytes(ndjson.read_bytes()), py_total=1)
+
+    def reject_promotion(reason: str, **kwargs: Any) -> None:
+        try:
+            verify_promoted_from(**{**options, **kwargs})
+        except RuntimeError as exc:
+            assert reason in str(exc), (reason, str(exc))
+        else:
+            raise AssertionError(f"Promotion missed {reason}")
+
+    assert verify_promoted_from(**options)["normative_files_checked"] == 41
+    reject_promotion("canonical_ndjson_sha256 mismatch", py_nd_sha="0" * 64)
+    reject_promotion("total_cases mismatch", py_total=2)
+    rc_manifest.write_text(json.dumps({**doc, "tag": "v1.0.0-rc2"}))
+    reject_promotion("tag mismatch")
+    rc_manifest.write_bytes(manifest.read_bytes())
+    for directory in (root, final):
+        unexpected = directory / "extra.txt"
+        unexpected.write_bytes(b"extra")
+        reject_promotion("file set mismatch")
+        unexpected.unlink()
+    mutable = final / "conformance/floor.json"
+    mutable.chmod(0o755)
+    reject_promotion("file mode changes forbidden")
+    mutable.chmod(0o644)
+    final_manifest.unlink()
+    rc_manifest.unlink()
+
+
 def run_self_test() -> int:
     """Self-test covering D23-FIX-16 (stray-backslash regression, CONFORMANCE §4.1 mini-golden & SSH golden,
     and BLK-7 / F-02 canonical signer-file & SSHSIG pubkey extraction negative controls)."""
@@ -1613,6 +1787,15 @@ def run_self_test() -> int:
     raw_sch = b'{\n  "$id": "https://seallink.org/releases/v1.0.0-rc1/schemas/common.schema.json"\n}\n'
     norm_sch = normalize_normative_file("schemas/common.schema.json", raw_sch, "v1.0.0-rc1")
     assert b'\\"' not in norm_sch, f"Stray backslash in normalized schema: {norm_sch!r}"
+    # JSON escapes and template collisions cannot silently change promotion labels.
+    for label in (b"<RELEASE_TAG>", b"<RELEASE_VERSION>", b"v1.0.0-rc\\u0031"):
+        altered = raw_sch.replace(b"\n}", b',\n  "description":"' + label + b'"\n}')
+        try:
+            normalize_normative_file("schemas/common.schema.json", altered, "v1.0.0-rc1")
+        except RuntimeError as err:
+            assert "placeholder" in str(err) or "Un-normalized" in str(err)
+        else:
+            raise AssertionError("template or escaped label accepted")
     parsed_sch = json.loads(norm_sch.decode("utf-8"))
     assert parsed_sch["$id"] == "https://seallink.org/releases/<RELEASE_TAG>/schemas/common.schema.json"
     mini_sch = normalize_normative_file(
@@ -1753,7 +1936,7 @@ def run_self_test() -> int:
     assert select_latest_semver_tag(["v1.0.0-draft.24", "v1.0.0-rc9", "v1.0.0-rc.10"]) == "v1.0.0-rc.10"
     assert select_latest_semver_tag(["v1.0.0-draft.24", "v1.0.0-rc1", "v1.0.0-rc.2"]) == "v1.0.0-rc.2"
     assert select_latest_semver_tag(["v1.0.0-rc.10", "v1.0.0"]) == "v1.0.0"
-    for bad_rc_list in (["v1.0.0-rc1", "v1.0.0-rc.1"], ["v1.0.0-rc1", "v1.0.0-rc01"], ["v1.0.0-rc0"]):
+    for bad_rc_list in (["v1.0.0-rc01"], ["v1.0.0-rc1", "v1.0.0-rc.1"], ["v1.0.0-rc1", "v1.0.0-rc01"], ["v1.0.0-rc0"]):
         try:
             select_latest_rc_tag("v1.0.0", bad_rc_list)
         except RuntimeError:
@@ -1768,6 +1951,16 @@ def run_self_test() -> int:
             raise AssertionError(f"L15 bad semver tag list was NOT rejected: {bad_rc_list!r}")
 
     with tempfile.TemporaryDirectory(prefix="seallink-gate-st-") as td:
+        # A control byte in a comment must fail the byte grammar even when
+        # the following principal and key are otherwise valid.
+        controls = Path(td) / "control-bytes"
+        controls.write_bytes(b"# invalid\x0bcomment\n" + f"go@test.invalid ssh-ed25519 {golden_b64}\n".encode())
+        try:
+            parse_ssh_allowed_signers(controls, "control-bytes", expected_namespace=ATTESTATION_NAMESPACE)
+        except RuntimeError as err:
+            assert "Forbidden byte 0x0b" in str(err)
+        else:
+            raise AssertionError("allowed-signers grammar accepted a control byte")
         for idx, bad in enumerate(bad_signer_lines):
             fp = Path(td) / f"bad-{idx}"
             fp.write_bytes(bad.encode("utf-8"))
@@ -1939,6 +2132,12 @@ def run_self_test() -> int:
             assert len(_verify_maturity_headers(rc_dir, "v1.0.0-rc1")) == 11
             assert len(_verify_maturity_headers(fin_dir, "v1.0.0")) == 11
 
+            # A higher maturity must still satisfy the full signature gate.
+            _set_doc_maturity(rc_dir / _mrel, "chain-tested")
+            _set_doc_maturity(fin_dir / _mrel, "chain-tested")
+            _exercise_signed_rc(rc_dir, fin_dir, Path(td))
+            _set_doc_maturity(fin_dir / _mrel, "dual-impl")
+            _set_doc_maturity(rc_dir / _mrel, "dual-impl")
             # Clean synthetic promotion MUST PASS!
             p_ok = verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
             assert p_ok["normative_files_checked"] == 41
@@ -2220,13 +2419,31 @@ def run_self_test() -> int:
     assert any("D27-FIX-01(6)" in x for x in _e6b), _e6b
     assert _spl_d27.audit_d27_fix01_journal({"initial_entries": [{"kind": "log-head", "body": {"block_hash": _bh_a, "checkpoint_txid": _tx_a, "confirmed_height": 749905}}], "log_heads": {"66" * 32: {"block_hash": _bh_a, "checkpoint_txid": _tx_a, "confirmed_height": 749905}}}, _ch_s6, "st-6-ok") == []
 
+    # Missing inputs and a cached height disagreement are invalid without any other conflicts.
+    missing = {_tx_a: {"outputs": {"0": {"spent_by_txid": _tx_b}}}, _tx_b: {}}
+    assert any("D27-FIX-01(5)" in e for e in _spl_d27.audit_d27_fix01_chain_txs({"txs": missing}, "missing"))
+    bad_head = {"block_hash": _bh_a, "confirmed_height": 749904, "checkpoint_txid": _tx_b}
+    cached = {"log_heads": {"66" * 32: bad_head}}
+    assert any("D27-FIX-01(6)" in e for e in _spl_d27.audit_d27_fix01_journal(cached, _ch_s6, "cached"))
+    orphan = {"initial_entries": [_set_ok4]}
+    assert any("D27-FIX-01(4)" in e for e in _spl_d27.audit_d27_fix01_journal(orphan, {}, "orphan"))
+    # The independent registry evaluator must detect a single changed expectation.
+    probe = {"id": "narrowing", "parent": {"prefix": "1"}, "child": {"eq": "10"}, "expected": False}
+    controls = {"predicate_narrowing": [probe], "predicate_matches": []}
+    rule_errors: list[str] = []
+    _spl_d27.audit_predicate_rules(controls, rule_errors)
+    assert not rule_errors
+    probe["expected"] = True
+    _spl_d27.audit_predicate_rules(controls, rule_errors)
+    assert rule_errors == ["D28-FIX-01 narrowing_rule disagrees with narrowing"]
+
     print(
         "verify_rc1_gate --self-test PASS "
         "(stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, "
         "BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, "
         "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, "
         "D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, "
-        "6/6 D27-FIX-01 speclint/replay/runtime controls, 41/11 pinned)"
+        "seven lint invariants, signed synthetic RC and promotion controls, 41/11 pinned)"
     )
     return 0
 
@@ -2245,11 +2462,6 @@ def main() -> int:
         "--select-latest-tag",
         action="store_true",
         help="Read candidate semver release tags from stdin and print the highest-ranked tag using strict numeric semver/RC ranking (L15)",
-    )
-    parser.add_argument(
-        "--allow-unpromoted-test",
-        action="store_true",
-        help="Self-test only: allow verifying a final semver tag vX.Y.Z without --promoted-from (L23)",
     )
     parser.add_argument("--tag", default=None, help="Verified release tag (e.g. v1.0.0-rc1 or v1.0.0)")
     parser.add_argument("--ndjson", type=Path, default=None, help="Path to live Python canonical NDJSON output")
@@ -2360,7 +2572,6 @@ def main() -> int:
             promoted_from=args.promoted_from,
             promoted_from_tag=args.promoted_from_tag,
             require_explicit_signers=args.require_explicit_signers,
-            allow_unpromoted_test=args.allow_unpromoted_test,
         )
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
