@@ -558,7 +558,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     not_pol = {"kind": "key", "pk": _kp("not-own")["comp"]}
     ch_not = copy.deepcopy(fx0["chain"])
     ch_not["names"]["id/notary-m"] = sv.make_name_history("id/notary-m", not_reg, not_pol, {"link": {"notary": not_k["xonly"]}}, first_height=748000, update_height=749000)
-    na_p = {"act_kind": "fact-attestation", "attested_at": now0 - 60, "details": {"fact_schema": "seallink/example", "fact_sha256": _h32("nf"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": {"name": "id/notary-m", "owner_policy": not_pol, "registration": not_reg, "role_policy": {"m": 1, "pks": [not_k["xonly"]]}}, "target_sha256": _h32("nt"), "tip_hash": ch_not["tip_hash"], "tip_height": 749500, "type": "seallink-notary/1"}
+    na_p = {"act_kind": "fact-attestation", "attested_at": now0 - 60, "details": {"fact_schema": "seallink/example", "fact_sha256": _h32("nf"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": {"name": "id/notary-m", "owner_policy": not_pol, "registration": not_reg, "role_policy": {"m": 1, "pks": [not_k["xonly"]]}}, "target_sha256": _h32("nf"), "tip_hash": ch_not["tip_hash"], "tip_height": 749500, "type": "seallink-notary/1"}
     na_env = sl.sign_envelope(na_p, [not_k["sk"]])
     bad_na_tx = _h32("bad-na-04")
     ch_not["txs"][bad_na_tx] = {"confirmed_height": 749500, "opreturn_hex": sl.encode_opreturn(0x04, _h32("wrong-na-dig")).hex(), "outputs": {}}

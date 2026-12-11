@@ -1550,8 +1550,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("fw-bwanc-j")},
         },
         "REFUSE",
-        "CHAIN_TX_CONSTRUCTION",
-        "Cluster C6 (_verify_contract_and_framework L13004): Framework 0x07 anchor violating Witness Profile W refuses CHAIN_TX_CONSTRUCTION.",
+        "CHAIN_FRAME_INVALID",
+        "Cluster C6 (_verify_contract_and_framework L13004): Framework 0x07 anchor violating Witness Profile W refuses CHAIN_FRAME_INVALID.",
     )
 
     # 7.8 L13020 (refusal-return): missing framework_assents -> ASSENT_INCOMPLETE
@@ -1619,8 +1619,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("c-bwanc-j")},
         },
         "REFUSE",
-        "CHAIN_TX_CONSTRUCTION",
-        "Cluster C6 (_verify_contract_and_framework L13069): Contract 0x07 anchor violating Witness Profile W refuses CHAIN_TX_CONSTRUCTION.",
+        "CHAIN_FRAME_INVALID",
+        "Cluster C6 (_verify_contract_and_framework L13069): Contract 0x07 anchor violating Witness Profile W refuses CHAIN_FRAME_INVALID.",
     )
 
     # 7.11 L13114 c0=42 (or->and): issuer_pts non-empty & rcpt_pts non-empty, but BOTH match ONLY the same party_id!

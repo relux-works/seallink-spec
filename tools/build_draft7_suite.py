@@ -369,7 +369,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
             "lifecycle": "revocable" if notary_act_mode == "revoked" else "eternal",
             "network": "main",
             "notary": {**not_pin, "role_policy": {"m": 1, "pks": [not_k["xonly"]]}},
-            "target_sha256": sl.content_addr(c_env),
+            "target_sha256": target_cid,
             "tip_hash": fx_n["chain"]["tip_hash"],
             "tip_height": 749980,
             "type": "seallink-notary/1",
@@ -2934,7 +2934,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     not_reg = {"txid": _h32("d7-na-reg"), "vout": 0}
     not_pin = {"name": "id/notary-x", "owner_policy": not_pol, "registration": not_reg, "role_policy": {"m": 1, "pks": [not_k["xonly"]]}}
     fx_na["chain"]["names"]["id/notary-x"] = sv.make_name_history("id/notary-x", not_reg, not_pol, {"link": {"notary": not_k["xonly"]}}, first_height=748000, update_height=749000)
-    na_p = {"act_kind": "fact-attestation", "attested_at": 1795220000, "details": {"fact_schema": "seallink/test-v1", "fact_sha256": _h32("na-f"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": not_pin, "target_sha256": _h32("na-s"), "tip_hash": fx_na["chain"]["tip_hash"], "tip_height": fx_na["chain"]["tip_height"], "type": "seallink-notary/1"}
+    na_p = {"act_kind": "fact-attestation", "attested_at": 1795220000, "details": {"fact_schema": "seallink/test-v1", "fact_sha256": _h32("na-f"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": not_pin, "target_sha256": _h32("na-f"), "tip_hash": fx_na["chain"]["tip_hash"], "tip_height": fx_na["chain"]["tip_height"], "type": "seallink-notary/1"}
     na_ok = sl.sign_envelope(na_p, [not_k["sk"]])
     na_tx = _h32("d7-na-tx")
     tip_na = fx_na["chain"]["tip_height"]
