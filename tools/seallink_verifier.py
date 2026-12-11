@@ -6742,7 +6742,7 @@ class Tier1Verifier:
 
     @staticmethod
     def _pks_disjoint_from_h20s(pks: set[str], h20s: set[bytes]) -> bool:
-        """D26-FORK-1(1): Verify HASH160(02||x) != h20 && HASH160(03||x) != h20 for every x-coord x in pks."""
+        """Reject both parities in compressed and legacy uncompressed form."""
         if not h20s:
             return True
         for x_hex in pks:
@@ -6754,6 +6754,11 @@ class Tier1Verifier:
                 continue
             if sl.hash160(b"\x02" + xb) in h20s or sl.hash160(b"\x03" + xb) in h20s:
                 return False
+            point = sl._lift_x(int(x_hex, 16))
+            if point is not None:
+                for y in (point[1], sl._P - point[1]):
+                    if sl.hash160(b"\x04" + xb + y.to_bytes(32, "big")) in h20s:
+                        return False
         return True
 
     def _name_updates_active_chain_ok(
@@ -6780,8 +6785,8 @@ class Tier1Verifier:
         active_init_owner_policy: dict[str, Any] | None = None,
         at_height: int | None = None,
         cap_confirmed_height: int | None = None,
-        last_recovery_promo_height: int | None = None,
-        last_recovery_promo_time: int | None = None,
+        last_recovery_confirmed_height: int | None = None,
+        last_recovery_confirmed_time: int | None = None,
         majority_cutoff_reached: bool = False,
         opened_majority: int | None = None,
         pre_trigger_pks: set[str] | None = None,
@@ -6824,14 +6829,14 @@ class Tier1Verifier:
         # Confirmed post-trigger dual_party_delayed 0x0c recovery (seq >= 2) with fresh disjoint owner_policy + subject self-update
         cap_ok = (
             cap_confirmed_height is not None
-            and last_recovery_promo_height is not None
-            and last_recovery_promo_height >= cap_confirmed_height
+            and last_recovery_confirmed_height is not None
+            and last_recovery_confirmed_height >= cap_confirmed_height
         )
         maj_ok = (
             majority_cutoff_reached
             and opened_majority is not None
-            and last_recovery_promo_time is not None
-            and last_recovery_promo_time >= opened_majority
+            and last_recovery_confirmed_time is not None
+            and last_recovery_confirmed_time >= opened_majority
         )
         rec_order_ok = cap_ok or maj_ok
         eff_seq = active_binding.get("seq", 1) if isinstance(active_binding, dict) else (active_seq if active_seq is not None else 1)
@@ -6894,7 +6899,10 @@ class Tier1Verifier:
                     cls_x = self._classify_name_update_authorship(updates, idx)
                     if cls_x["status"] != "ok" or not cls_x["prev_owner_sighash_all"]:
                         continue
-                    if not target_pks.isdisjoint(self._extract_policy_pubkeys(updates[idx - 1].get("owner_policy"))):
+                    # D28-FORK-4: all policies before the qualifying transfer remained
+                    # under guardianship, including rotations after capacity.
+                    if any(not target_pks.isdisjoint(self._extract_policy_pubkeys(u.get("owner_policy")))
+                           for u in updates[:idx]):
                         continue
                     for j in range(idx + 1, len(updates)):
                         cls_j = self._classify_name_update_authorship(updates, j)
@@ -7086,7 +7094,7 @@ class Tier1Verifier:
                 if isinstance(vobj.get("link"), dict) and "origin" in vobj["link"]:
                     if allow_origin_at_exact is None or uh < check_until_h or vobj["link"]["origin"] != allow_origin_at_exact:
                         return "invalid"
-        if check_until_h >= int(updates[-1]["confirmed_height"]) + self._name_expiry_blocks(chain):
+        if check_until_h >= int(updates[-1]["confirmed_height"]) + self._name_expiry_blocks(chain) - 1:
             return "invalid"
         return "valid"
 
@@ -7708,8 +7716,8 @@ class Tier1Verifier:
         active_onchain_reb: dict[str, Any] | None = None
         seen_binding_regs: set[tuple[str, str]] = {(b1_name, _outpoint_key(b1_reg))}
         active_recovery_seal: dict[str, Any] | None = None
-        last_recovery_promo_height: int | None = None
-        last_recovery_promo_time: int | None = None
+        last_recovery_confirmed_height: int | None = None
+        last_recovery_confirmed_time: int | None = None
         pre_trigger_pks: set[str] = set(self._extract_policy_pubkeys(op["claims"]["intended_owner_policy"]))
         pre_trigger_pkh20s: set[bytes] = set()
         pre_trigger_unspent_p2wsh_spks: set[str] = set()
@@ -7736,7 +7744,7 @@ class Tier1Verifier:
                     return
                 if isinstance(spk_h_pt, str) and len(spk_h_pt) == 68 and spk_h_pt.startswith("0020"):
                     pre_trigger_unspent_p2wsh_spks.add(spk_h_pt)
-                unknown_pre_trigger_p2wsh = True
+                    unknown_pre_trigger_p2wsh = True
                 return
             if isinstance(pol_pt, dict) and pol_pt.get("kind") == "unsupported_script":
                 h20_leg: bytes | None = None
@@ -7749,22 +7757,9 @@ class Tier1Verifier:
                         h20_leg = self._extract_unspent_pkh20(p_raw_pt.get("trailing_script_pubkey"))
                 if h20_leg is not None:
                     pre_trigger_pkh20s.add(h20_leg)
-                else:
-                    # D26-FORK-1 (C2-03 / SPEC-04 §5.1): Non-P2PKH unsupported_script (P2SH/P2TR/bare P2PK/unparseable)
-                    # MUST fail closed on Path-1 while keeping Path-2 (0x0c) exempt!
-                    unknown_pre_trigger_p2wsh = True
                 return
             pre_trigger_pks.update(self._extract_policy_pubkeys(pol_pt))
 
-        for bu in b_nrec.get("updates", []):
-            bh_u = bu.get("confirmed_height")
-            if bh_u is None:
-                continue
-            before_cap = cap_confirmed_height is None or bh_u < cap_confirmed_height
-            bu_bt = bu.get("block_time")
-            before_maj = opened_majority is None or bu_bt is None or int(bu_bt) < opened_majority
-            if before_cap and before_maj:
-                _record_pre_trigger_policy(bu.get("owner_policy"), raw_out_hex=bu.get("output_script_hex"))
         recovery_events: list[dict[str, Any]] = []
         voluntary_rebind_events: list[dict[str, Any]] = []
         recovery_burned = False
@@ -7876,6 +7871,25 @@ class Tier1Verifier:
             if bt is None and fallback_tx is not None and fallback_tx.get("block_time") is not None and zero_delay:
                 bt = fallback_tx["block_time"]
             return int(bt) if (bt is not None and not isinstance(bt, bool)) else None
+
+        def _record_guardian_history(nrec: dict[str, Any], through: int,
+                                     known_policy: dict[str, Any] | None = None,
+                                     *, before_trigger: bool = False) -> None:
+            for i, update in enumerate(nrec.get("updates", [])):
+                height = update.get("confirmed_height")
+                if height is None or height > min(eval_h, through):
+                    continue
+                if before_trigger:
+                    bt = _block_time_at(height)
+                    if ((cap_confirmed_height is not None and height >= cap_confirmed_height)
+                            or (opened_majority is not None and bt is not None and bt >= opened_majority)):
+                        continue
+                _record_pre_trigger_policy(update.get("owner_policy"),
+                                           raw_out_hex=update.get("output_script_hex"),
+                                           known_binding_pol=known_policy if i == 0 else None)
+
+        if not is_autonomous:
+            _record_guardian_history(b_nrec, eval_h, active_init_owner_policy, before_trigger=True)
 
         def _inspect_active_rec_seal() -> tuple[int | None, str | None, dict[str, Any] | None, str | None]:
             nonlocal active_recovery_seal, recovery_burned
@@ -8189,10 +8203,6 @@ class Tier1Verifier:
                     cancel_bt_missing = (opened_majority is not None) and (cancel_bt is None)
                     locked_by_maj = (opened_majority is not None) and (cancel_bt is not None and int(cancel_bt) >= opened_majority)
                     if locked_by_cap or locked_by_maj or cancel_bt_missing or majority_opening_missing:
-                        is_path2_elig_10 = (active_seq >= 2) and (
-                            (locked_by_cap and last_recovery_promo_height is not None and last_recovery_promo_height >= cap_confirmed_height)
-                            or (locked_by_maj and opened_majority is not None and last_recovery_promo_time is not None and last_recovery_promo_time >= opened_majority)
-                        )
                         already_s4, _ = self._check_emancipation_handover(
                             bnd_name,
                             bnd_reg,
@@ -8204,8 +8214,8 @@ class Tier1Verifier:
                             active_init_owner_policy=active_init_owner_policy,
                             at_height=h_q - 1,
                             cap_confirmed_height=cap_confirmed_height,
-                            last_recovery_promo_height=last_recovery_promo_height,
-                            last_recovery_promo_time=last_recovery_promo_time,
+                            last_recovery_confirmed_height=last_recovery_confirmed_height,
+                            last_recovery_confirmed_time=last_recovery_confirmed_time,
                             majority_cutoff_reached=locked_by_maj,
                             opened_majority=opened_majority,
                             pre_trigger_pks=pre_trigger_pks,
@@ -8214,33 +8224,10 @@ class Tier1Verifier:
                             allow_path1=not unknown_pre_trigger_p2wsh,
                         )
                         if not already_s4:
-                            if majority_opening_missing or (unknown_pre_trigger_p2wsh and not is_path2_elig_10):
+                            # A known trigger locks out every guardian veto in State 3.
+                            # Only uncertainty about the trigger itself is terminal.
+                            if not (locked_by_cap or locked_by_maj):
                                 return "INCOMPLETE"
-                            if cancel_bt_missing:
-                                if not locked_by_cap:
-                                    return "INCOMPLETE"
-                                already_s4_if_maj, _ = self._check_emancipation_handover(
-                                    bnd_name,
-                                    bnd_reg,
-                                    op["claims"]["intended_owner_policy"],
-                                    subject_new_owner_policy,
-                                    chain,
-                                    active_binding=bnd_obj,
-                                    active_seq=active_seq,
-                                    active_init_owner_policy=active_init_owner_policy,
-                                    at_height=h_q - 1,
-                                    cap_confirmed_height=cap_confirmed_height,
-                                    last_recovery_promo_height=last_recovery_promo_height,
-                                    last_recovery_promo_time=last_recovery_promo_time,
-                                    majority_cutoff_reached=True,
-                                    opened_majority=opened_majority,
-                                    pre_trigger_pks=pre_trigger_pks,
-                                    pre_trigger_pkh20s=pre_trigger_pkh20s,
-                                    pre_trigger_unspent_p2wsh_spks=pre_trigger_unspent_p2wsh_spks,
-                                    allow_path1=not unknown_pre_trigger_p2wsh,
-                                )
-                                if already_s4_if_maj:
-                                    return "INCOMPLETE"
                             continue
                 # D26-FIX-10 (H-S3-15): Enforce operator_min_depth on live-tip 0x10 cancellations!
                 if at_height is None and chain.tip_height - h_q + 1 < self.operator_min_depth:
@@ -8252,7 +8239,7 @@ class Tier1Verifier:
             """D20-DEC-8: 100% pure on-chain 78B 0x0c maturity evaluator -> aborted_rec_invalid (preserving B_k) or unconditional on-chain promotion!"""
             nonlocal active_binding, active_id, active_seq, active_name, active_reg, active_mode
             nonlocal active_init_owner_policy, active_onchain_rec, active_onchain_reb
-            nonlocal last_recovery_promo_height, last_recovery_promo_time
+            nonlocal last_recovery_confirmed_height, last_recovery_confirmed_time
             nonlocal awaiting_activation, awaiting_activation_since, awaiting_activation_b2_spk_hex, awaiting_activation_h_offer
             nonlocal h_step3_activated, step3_act_reg, step3_act_txid, rebind_attempts_on_active, unknown_pre_trigger_p2wsh
             nonlocal is_autonomous, h_emancipated, emancipation_reg, emancipation_txid, emancipated_owner_policy, emancipated_by_majority, maj_reached
@@ -8305,7 +8292,9 @@ class Tier1Verifier:
                                 return None
                             # D21-FIX-08 (R20-6 B-02b): Non-UTF-8 Namecoin NAME_FIRSTUPDATE can never be a valid SealLink name -> aborted_rec_invalid!
                             try:
-                                parsed_rc_txo["name_bytes"].decode("utf-8")
+                                if not _NAME_STR_RE.fullmatch(parsed_rc_txo["name_bytes"].decode("utf-8")):
+                                    _abort_rec_invalid()
+                                    return None
                             except (UnicodeDecodeError, KeyError, AttributeError):
                                 _abort_rec_invalid()
                                 return None
@@ -8398,6 +8387,22 @@ class Tier1Verifier:
             ):
                 _abort_rec_invalid()
                 return None
+            # A recovery cannot replace a live binding with a target that
+            # broke custody or published a foreign origin during the delay.
+            for idx, upd in enumerate(cand_upds_promo[1:], 1):
+                cls = self._classify_name_update_authorship(cand_upds_promo, idx)
+                if cls["status"] == "unavailable":
+                    return "ORIGIN_STATUS_INCOMPLETE"
+                if (cls["status"] != "ok" or cls["custody_broken"]
+                        or upd["confirmed_height"] >= cand_upds_promo[idx-1]["confirmed_height"] + self._name_expiry_blocks(chain)):
+                    _abort_rec_invalid()
+                    return None
+                if cls["owner_authored"]:
+                    val, err = self._parse_update_value_jcs_only(upd, rec_name)
+                    link = val.get("link") if isinstance(val, dict) else None
+                    if err or (isinstance(link, dict) and link.get("origin", origin_id) != origin_id):
+                        _abort_rec_invalid()
+                        return None
             # Also verify target registration has not expired before maturity h_promo
             if not cand_upds_promo or h_promo >= int(cand_upds_promo[-1]["confirmed_height"]) + self._name_expiry_blocks(chain):
                 _abort_rec_invalid()
@@ -8405,35 +8410,36 @@ class Tier1Verifier:
 
             prev_id = active_id
             prev_seq = active_seq
-            promo_bt_int = _block_time_at(h_promo, prec["rtx"], zero_delay=(nr["delay_blocks"] == 0))
-            promoted_before_cap = cap_confirmed_height is None or h_promo < cap_confirmed_height
-            if opened_majority is not None and not is_autonomous:
-                if promo_bt_int is not None and promo_bt_int >= opened_majority:
+            if at_height is None and chain.tip_height - h_promo + 1 < self.operator_min_depth:
+                return "CHAIN_DEPTH_INSUFFICIENT"
+            # D28-FORK-4: the trigger is compared with confirmation of T_rec.
+            # Promotion time delays effect and cannot convert childhood authority.
+            rec_bt = _block_time_at(h_r)
+            post_trigger = ((cap_confirmed_height is not None and h_r >= cap_confirmed_height)
+                            or (opened_majority is not None and rec_bt is not None and rec_bt >= opened_majority))
+            if not is_autonomous:
+                prev = chain.get_name_for_registration(active_name, active_reg, historical=True)
+                if not self._binding_history_ok_until(prev, h_promo - 1, check_cap=False):
+                    return "ORIGIN_STATUS_INCOMPLETE"
+                assert prev is not None
+                known = rec_by_id.get(active_id, {}).get("owner_policy") if active_mode == "recovery" else active_init_owner_policy
+                _record_guardian_history(prev, h_promo, known)
+                if active_mode == "recovery":
+                    # Option B: a superseded childhood P2WSH without a spend
+                    # witness needs the committed binding to reveal its keys.
+                    for update in prev.get("updates", []):
+                        h = update.get("confirmed_height")
+                        pol = update.get("owner_policy", {})
+                        if (h is not None and h <= h_promo and pol.get("kind") == "unknown_unspent_spk"
+                                and pol.get("spk_hex") in pre_trigger_unspent_p2wsh_spks):
+                            return "ORIGIN_STATUS_INCOMPLETE"
+                if not post_trigger:
+                    _record_guardian_history(cand_nrec_0c, h_promo, rec_by_id.get(cand_id, {}).get("owner_policy"),
+                                             before_trigger=True)
+                if opened_majority is not None and rec_bt is not None and rec_bt >= opened_majority:
                     maj_reached = True
-            if not is_autonomous and promoted_before_cap and not maj_reached:
-                # D26-FORK-1(2): Extract pre-trigger keys from childhood 0x0c NameBinding.owner_policy when unspent!
-                cand_known_rec = rec_by_id.get(cand_id)
-                cand_known_pol = cand_known_rec.get("owner_policy") if isinstance(cand_known_rec, dict) else None
-                _record_pre_trigger_policy(
-                    cfu_pol,
-                    raw_out_hex=cfu0.get("output_script_hex"),
-                    known_binding_pol=cand_known_pol,
-                )
-                for cu_idx, cu in enumerate(cand_nrec_0c.get("updates", [])):
-                    cuh = cu.get("confirmed_height")
-                    if cuh is None:
-                        continue
-                    c_before_cap = cap_confirmed_height is None or int(cuh) < cap_confirmed_height
-                    cu_bt = cu.get("block_time")
-                    c_before_maj = opened_majority is None or cu_bt is None or int(cu_bt) < opened_majority
-                    if c_before_cap and c_before_maj:
-                        _record_pre_trigger_policy(
-                            cu.get("owner_policy"),
-                            raw_out_hex=cu.get("output_script_hex"),
-                            known_binding_pol=(cand_known_pol if cu_idx == 0 else None),
-                        )
-            last_recovery_promo_height = h_promo
-            last_recovery_promo_time = promo_bt_int if promo_bt_int is not None else (opened_majority if maj_reached else None)
+            last_recovery_confirmed_height = h_r
+            last_recovery_confirmed_time = rec_bt
             recovery_events.append({
                 "candidate_id": cand_id,
                 "next_recovery_seal": prec["next_rec_seal"],
@@ -8469,8 +8475,7 @@ class Tier1Verifier:
                 maj_reached_here = maj_reached
                 cap_reached_here = cap_confirmed_height is not None and h_promo >= cap_confirmed_height
                 if cap_reached_here or maj_reached_here:
-                    # D26-FORK-1(3): Path-2 (0x0c governed recovery) is EXEMPT from failing closed on pre-trigger P2WSH unknown_unspent_spk
-                    # while still enforcing P2WPKH/P2PKH h20 disjointness, revealed-key disjointness, and compile(emanc) != unspent_p2wsh_spk!
+                    # Indeterminate P2WSH on a superseded childhood recovery was checked above.
                     est_out_r: list[str] = []
                     est_h_r: list[int] = []
                     hok, hpol = self._check_emancipation_handover(
@@ -8483,8 +8488,8 @@ class Tier1Verifier:
                         active_init_owner_policy=active_init_owner_policy,
                         at_height=h_promo,
                         cap_confirmed_height=cap_confirmed_height,
-                        last_recovery_promo_height=last_recovery_promo_height,
-                        last_recovery_promo_time=last_recovery_promo_time,
+                        last_recovery_confirmed_height=last_recovery_confirmed_height,
+                        last_recovery_confirmed_time=last_recovery_confirmed_time,
                         majority_cutoff_reached=maj_reached_here,
                         opened_majority=opened_majority,
                         pre_trigger_pks=pre_trigger_pks,
@@ -8597,7 +8602,19 @@ class Tier1Verifier:
             b2_name, b2_nrec = _find_name_for_reg(b2_reg)
             b2_name_bytes_opt: bytes | None = b2_name.encode("utf-8") if b2_name is not None else None
             b2_tx_chk_pre: dict[str, Any] | None = None
-            if b2_name is None or b2_nrec is None:
+            if b2_name is not None and not _NAME_STR_RE.fullmatch(b2_name):
+                return None, False
+            if b2_nrec is not None:
+                indexed = b2_nrec.get("updates", [])
+                if indexed and indexed[0].get("op") == "NAME_FIRSTUPDATE":
+                    try:
+                        fu = sl.parse_name_output_raw(bytes.fromhex(indexed[0]["output_script_hex"]))
+                    except (ValueError, KeyError, TypeError):
+                        return None, False
+                    if (not fu or fu.get("name_bytes") != b2_name_bytes_opt
+                            or not _is_sw_v0_hex(fu.get("trailing_script_pubkey", ""))):
+                        return None, False
+            if b2_name is None or b2_nrec is None or chain.get_tx(b2_reg["txid"]) is not None:
                 if chain.is_txid_known_absent(b2_reg["txid"]):
                     return None, False
                 b2_tx_chk_pre = chain.get_tx(b2_reg["txid"])
@@ -8627,7 +8644,7 @@ class Tier1Verifier:
                                 dec_b2_nm = parsed_b2_txo["name_bytes"].decode("utf-8")
                             except (UnicodeDecodeError, KeyError, AttributeError):
                                 return None, False
-                            if not _NAME_STR_RE.fullmatch(dec_b2_nm):
+                            if not _NAME_STR_RE.fullmatch(dec_b2_nm) or (b2_name is not None and dec_b2_nm != b2_name):
                                 return None, False
                             # D26-FIX-09 (F-02): Immediately render 0x13 inert when b2_reg FIRSTUPDATE trailing script fails _is_sw_v0_hex!
                             b2_trail_spk = parsed_b2_txo.get("trailing_script_pubkey")
@@ -8860,10 +8877,8 @@ class Tier1Verifier:
         def _apply_0x10_cancel_rec(h_q: int) -> tuple[bool, str | None]:
             nonlocal pending_rec
             assert pending_rec is not None
-            # D20-FIX-05 & D26-FIX-10 (H-S3-05): Deny 0x10 cancellation on b2_reg while awaiting_activation == True
-            # (Step-3 activation is gated on pending_rec is None at Phase 1/2b, so awaiting_activation stays invariant while pending_rec is open).
-            if awaiting_activation:
-                return False, None
+            # D28-FIX-08: at maturity the B_2 owner already has veto authority,
+            # even if Step 3 has not enabled ordinary use yet.
             min_idx_s3: int | None = None
             if (
                 h_step3_activated == h_q
@@ -8912,6 +8927,7 @@ class Tier1Verifier:
                 exp_prev_spk_hex=None,
                 anchor_txid=(active_onchain_reb["consent_outpoint"]["txid"] if active_onchain_reb is not None else None),
                 bnd_obj=active_binding,
+                min_u_idx_at_h=(pending_reb["idx13"] + 1 if h_q == pending_reb["h_start"] else None),
             )
             c_b2 = _check_0x10_at_h(
                 pending_reb["b2_name"],
@@ -8959,8 +8975,8 @@ class Tier1Verifier:
                     active_init_owner_policy=active_init_owner_policy,
                     at_height=h_bind,
                     cap_confirmed_height=cap_confirmed_height,
-                    last_recovery_promo_height=last_recovery_promo_height,
-                    last_recovery_promo_time=last_recovery_promo_time,
+                    last_recovery_confirmed_height=last_recovery_confirmed_height,
+                    last_recovery_confirmed_time=last_recovery_confirmed_time,
                     majority_cutoff_reached=maj_reached,
                     opened_majority=opened_majority,
                     pre_trigger_pks=pre_trigger_pks,
@@ -8983,8 +8999,18 @@ class Tier1Verifier:
         state_steps_used = 0
         # D20-FIX-03 / D24-FIX-09 (F-18): Outer safety bound exceeds max_history_steps at default 1024 steps (32768)
         # while remaining cleanly decoupled from max_history_steps so small-budget tests cannot bypass history limits!
+        budget_binding = active_id
+        # The 257-binding bound limits the entire walk. Each binding has
+        # its own state-transition and inert-event scan budgets.
         max_loop_iters = max(self.max_automaton_steps * 32, 1024)
-        for _iter in range(max_loop_iters):
+        binding_iters = 0
+        while True:
+            if active_id != budget_binding:
+                budget_binding = active_id
+                state_steps_used = binding_iters = 0
+            binding_iters += 1
+            if binding_iters > max_loop_iters:
+                return None, "ORIGIN_STATUS_INCOMPLETE"
             # D17-B03 (L3-03): Inspect active_recovery_seal UNCONDITIONALLY (never blind while pending_rec is open!)
             rec_spend_h, rec_spend_txid, rec_spend_tx, r_err = _inspect_active_rec_seal()
             if r_err is not None:
@@ -9216,8 +9242,8 @@ class Tier1Verifier:
                         active_init_owner_policy=active_init_owner_policy,
                         at_height=H,
                         cap_confirmed_height=cap_confirmed_height,
-                        last_recovery_promo_height=last_recovery_promo_height,
-                        last_recovery_promo_time=last_recovery_promo_time,
+                        last_recovery_confirmed_height=last_recovery_confirmed_height,
+                        last_recovery_confirmed_time=last_recovery_confirmed_time,
                         majority_cutoff_reached=maj_at_h,
                         opened_majority=opened_majority,
                         pre_trigger_pks=pre_trigger_pks,
@@ -9287,7 +9313,21 @@ class Tier1Verifier:
                 # D26-FIX-09 (H-S3-03 Facet A1): If proposing B_1 exceeded max_history_steps by maturity H
                 # (silencing B_1's 0x10 cancellation veto), deterministically abort pending_reb instead of promoting B_2!
                 nrec_b1_mat = chain.get_name_for_registration(active_name, active_reg, historical=True)
-                if self._binding_history_over_cap(nrec_b1_mat, H):
+                if _has_in_range(act_ni["bad_hs"], 0, H):
+                    return None, "CHAIN_FRAME_INVALID"
+                if _has_in_range(act_ni["fwd_hs"], 0, H):
+                    return None, "ORIGIN_STATUS_INCOMPLETE"
+                if not self._binding_history_ok_until(nrec_b1_mat, H - 1, check_cap=False):
+                    return None, "ORIGIN_STATUS_INCOMPLETE"
+                for i, upd in enumerate(act_ni["upds"]):
+                    if upd["confirmed_height"] > H:
+                        break
+                    if act_ni["cls"][i]["owner_authored"]:
+                        value, _ = self._parse_update_value_jcs_only(upd, active_name)
+                        link = value.get("link") if isinstance(value, dict) else None
+                        if isinstance(link, dict) and link.get("origin", origin_id) != origin_id:
+                            return None, "ORIGIN_BINDING_INVALID"
+                if self._binding_history_over_cap(nrec_b1_mat, H - 1):
                     b2_oc_st = "invalid"
                 else:
                     # D19-DEC-2B / D19-DEC-2C / D20-FIX-02(a,c): Evaluate B_2 on-chain invariant & forward-only frames strictly at maturity H!
@@ -9305,7 +9345,7 @@ class Tier1Verifier:
                     return None, "ORIGIN_STATUS_INCOMPLETE"
                 b2_ni_mat = _get_name_index(pending_reb["b2_name"], pending_reb["b2_reg"])
                 if b2_oc_st == "valid" and _has_in_range(b2_ni_mat["fwd_hs"], pending_reb["h_offer"], H):
-                    return None, "ORIGIN_STATUS_INCOMPLETE"
+                    b2_oc_st = "invalid"
                 if b2_oc_st != "valid":
                     voluntary_rebind_events.append({
                         "candidate_id": pending_reb["cand_id"],
@@ -9360,8 +9400,8 @@ class Tier1Verifier:
                     cur_unavail_hs = act_ni["unavail_hs"]
                     cur_fwd_hs = act_ni["fwd_hs"]
 
-            # ---- Phase 2b: Same-height Step-3 activation at exact maturity H == awaiting_activation_since (D18-DEC-2, H-S3-15) ----
-            if awaiting_activation and pending_rec is None and awaiting_activation_since == H and awaiting_activation_b2_spk_hex is not None:
+            # Also catch Step 3 when an intervening recovery aborted at H.
+            if awaiting_activation and pending_rec is None and awaiting_activation_since is not None and awaiting_activation_since <= H and awaiting_activation_b2_spk_hex is not None:
                 s3_tx_p2b: list[str] = []
                 s3_h_p2b: list[int] = []
                 s3_now, s3_now_pol = self._check_b2_step3_activated_onchain(
@@ -9369,7 +9409,7 @@ class Tier1Verifier:
                     active_reg,
                     awaiting_activation_b2_spk_hex,
                     origin_id,
-                    H,
+                    awaiting_activation_since,
                     H,
                     chain,
                     h_offer=awaiting_activation_h_offer,
@@ -9392,7 +9432,6 @@ class Tier1Verifier:
 
             # ---- Phase 3: Cancellations (0x10) & 0x0c intercepts of previously opened transitions (H < deadline) ----
             opened_rec_at_h = False
-            opened_reb_at_h = False
             if pending_rec is not None:
                 cancelled_r, cerr_r = _apply_0x10_cancel_rec(H)
                 if cerr_r is not None:
@@ -9484,6 +9523,11 @@ class Tier1Verifier:
                 if oc13 is None:
                     voluntary_rebind_events.append({"candidate_id": cid13, "outcome": "rejected", "txid": u13["txid"]})
                     continue
+                if _has_in_range(_get_name_index(oc13["b2_name"], oc13["b2_reg"])["fwd_hs"], oc13["h_offer"], H):
+                    voluntary_rebind_events.append({"candidate_id": cid13, "outcome": "aborted_b2_invalid"})
+                    rebind_attempts_on_active += 1
+                    step_changed_state = True
+                    continue
                 pending_reb = {
                     "b2_name": oc13["b2_name"],
                     "b2_reg": oc13["b2_reg"],
@@ -9495,9 +9539,13 @@ class Tier1Verifier:
                     "eff_spk_1_hex": oc13["eff_spk_1_hex"],
                     "h_offer": oc13["h_offer"],
                     "h_start": H,
+                    "idx13": idx13,
                     "txid": u13["txid"],
                 }
-                opened_reb_at_h = True
+                # Process B_1 vetoes in transaction order between proposals.
+                _, cancel_err = _apply_0x10_cancel_reb(H)
+                if cancel_err:
+                    return None, cancel_err
                 step_changed_state = True
 
             # ---- Phase 4b: Same-block 0x10 on newly opened transitions at H (inclusive [h_start, deadline)) ----
@@ -9516,12 +9564,6 @@ class Tier1Verifier:
                     _, cerr_4b_r = _apply_0x10_cancel_rec(H)
                     if cerr_4b_r is not None:
                         return None, cerr_4b_r
-            if opened_reb_at_h and pending_reb is not None:
-                _, cerr_4b_rb = _apply_0x10_cancel_reb(H)
-                if cerr_4b_rb is not None:
-                    return None, cerr_4b_rb
-
-            # M-1: Budget applies strictly to state-changing transitions (rejected/junk frames never brick recovery!)
             if step_changed_state:
                 state_steps_used += 1
                 if state_steps_used > self.max_automaton_steps:
@@ -9654,8 +9696,8 @@ class Tier1Verifier:
                 emancipation_triggered = capacity_confirmed or majority_cutoff_reached
                 if emancipation_triggered:
                     is_path2_elig_fin = (active_binding.get("seq", 1) >= 2) and (
-                        (capacity_confirmed and cap_confirmed_height is not None and last_recovery_promo_height is not None and last_recovery_promo_height >= cap_confirmed_height)
-                        or (majority_cutoff_reached and opened_majority is not None and last_recovery_promo_time is not None and last_recovery_promo_time >= opened_majority)
+                        (capacity_confirmed and cap_confirmed_height is not None and last_recovery_confirmed_height is not None and last_recovery_confirmed_height >= cap_confirmed_height)
+                        or (majority_cutoff_reached and opened_majority is not None and last_recovery_confirmed_time is not None and last_recovery_confirmed_time >= opened_majority)
                     )
                     if unknown_pre_trigger_p2wsh and not is_path2_elig_fin:
                         return None, "ORIGIN_STATUS_INCOMPLETE"
@@ -10173,6 +10215,11 @@ class Tier1Verifier:
                     # D20-FIX-06: Key guardian_slot closure strictly by immutable (origin_id, outpoint) — no mutable slot number!
                     slot_subj = {"origin_id": origin_id, "outpoint": aop, "subject_kind": "guardian_slot"}
                     # D19-DEC-4: Spend-first slot walk! Inspect on-chain spend of active_outpoint BEFORE checking journal closure!
+                    scl = journal.lookup_closure(slot_subj) if journal is not None else None
+                    scl_h = scl.get("observed_height") if scl else None
+                    closed = scl is not None and (not has_cutoff or (
+                        isinstance(scl_h, int) and not isinstance(scl_h, bool) and scl_h <= limit_h))
+                    halted = {"state": "halted", "prev_active_outpoint": aop}
                     aout = chain.get_output(aop["txid"], aop["vout"])
                     if not aout:
                         cur["state"] = "contested_burned"
@@ -10188,9 +10235,9 @@ class Tier1Verifier:
                             if not self._is_genuine_mempool_tx(stx):
                                 return {"state": "_incomplete"}
                             if has_cutoff:
-                                return cur
+                                return halted if closed else cur
                         elif has_cutoff and h_stx_a > limit_h:
-                            return cur
+                            return halted if closed else cur
                         if h_stx_a is not None and h_stx_a < h_origin:
                             cur["state"] = "contested_burned"
                             return cur
@@ -10210,7 +10257,7 @@ class Tier1Verifier:
                                     slot_subj,
                                     "SEAL_SPENT",
                                     observed_at=chain.now,
-                                    observed_height=chain.tip_height,
+                                    observed_height=chain.tip_height + int(h_stx_a is None),
                                     spend_txid=stxid,
                                 )
                                 if jw_err is not None:
@@ -10226,7 +10273,7 @@ class Tier1Verifier:
                             if not is_hist_cutoff and journal is None and "guardian_name" in prev_cur_meta:
                                 cur["guardian_name"] = prev_cur_meta["guardian_name"]
                                 cur["guardian_pin"] = prev_cur_meta["guardian_pin"]
-                                cur["_pending_slot_closure"] = {"subject": slot_subj, "cause": "SEAL_SPENT", "spend_txid": stxid}
+                                cur["_pending_slot_closure"] = {"subject": slot_subj, "cause": "SEAL_SPENT", "spend_txid": stxid, "observed_height": chain.tip_height + int(h_stx_a is None)}
                             return cur
                         # Non-clean / burning / invalid-witness spend of active_outpoint -> durable SEAL_SPENT + contested_burned
                         if not is_hist_cutoff and journal is not None:
@@ -10235,7 +10282,7 @@ class Tier1Verifier:
                                 slot_subj,
                                 "SEAL_SPENT",
                                 observed_at=chain.now,
-                                observed_height=chain.tip_height,
+                                observed_height=chain.tip_height + int(h_stx_a is None),
                                 spend_txid=stxid,
                             )
                             if jw_err is not None:
@@ -10249,24 +10296,14 @@ class Tier1Verifier:
                             if not is_hist_cutoff and journal is None and "guardian_name" in prev_cur_meta:
                                 cur["guardian_name"] = prev_cur_meta["guardian_name"]
                                 cur["guardian_pin"] = prev_cur_meta["guardian_pin"]
-                                cur["_pending_slot_closure"] = {"subject": slot_subj, "cause": "SEAL_SPENT", "spend_txid": stxid}
+                                cur["_pending_slot_closure"] = {"subject": slot_subj, "cause": "SEAL_SPENT", "spend_txid": stxid, "observed_height": chain.tip_height + int(h_stx_a is None)}
                             return cur
                         cur["state"] = "contested_burned"
                         return cur
                     # No spend visible in ChainView (unspent OR mempool/shallow halt tx evicted/reorged):
                     # durable journal SEAL_SPENT holds the slot permanently in halted (NEVER resurrecting revoked guardian!).
-                    # D23-FIX-07f / D27-FIX-04.5 (SBUG-013): On live tip (not has_cutoff), any durable guardian_slot closure halts the slot;
-                    # on historical at_height or 0x0f max_h cutoffs, scope durable guardian_slot closure lookup strictly to observed_height <= limit_h!
-                    if journal is not None:
-                        scl = journal.lookup_closure(slot_subj)
-                        if scl is not None:
-                            scl_h = scl.get("observed_height")
-                            if not has_cutoff or (isinstance(scl_h, int) and not isinstance(scl_h, bool) and scl_h <= limit_h):
-                                cur = {
-                                    "state": "halted",
-                                    "prev_active_outpoint": aop,
-                                }
-                                return cur
+                    if closed:
+                        return halted
                     if aout.get("absent_from_utxo"):
                         # D20-FIX-06 / D21-FIX-22 (R20-5 GUARD-06): Persist durable SEAL_SPENT closure and transition to halted (SPEC-04 §3.4)!
                         if not is_hist_cutoff and journal is not None:
@@ -10411,7 +10448,7 @@ class Tier1Verifier:
                 "arbiter_pk": rp["arbiter_pk"],
                 "challenger_pk": rp["challenger_pk"],
                 "quorums": rp["quorums"],
-                "appointment_delay_blocks": active_roster["appointment_delay_blocks"],
+                "appointment_delay_blocks": rp["effective_delay_blocks"],
             }
             cur_roster_seal = {
                 "txid": rspend,
@@ -10504,6 +10541,52 @@ class Tier1Verifier:
             "historical_guardians": historical_guardians,
             "opened_majority_unix": opened_majority,
         }, None
+
+    def _ward_origin_precheck(
+        self,
+        env: dict[str, Any],
+        bundle: dict[str, Any] | None,
+        chain: ChainView,
+        journal: FencedJournal | None,
+        origins: dict[str, dict[str, Any]] | None,
+        *,
+        at_height: int | None = None,
+        at_time: int | None = None,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Authenticate a terminal ward envelope against the last pre-end roster."""
+        state, err = self.verify_origin_and_status(
+            bundle, chain, journal=None, origin_bundles_by_oid=origins, at_height=at_height, at_time=at_time
+        )
+        if (err != "SUBJECT_ENDED" or journal is None or at_height is not None
+                or not bundle or not env.get("guardian_approvals")):
+            return state, err
+        oid = env["payload"]["guardian_context"]["origin_id"]
+        subject = {"subject_kind": "origin", "subject_id": oid}
+        if journal.lookup_closure(subject) is not None:
+            return state, err
+        # The authenticated status walk supplies the spend. Never accept a
+        # height supplied by the envelope or publish pre-auth side effects.
+        probe = ReadOnlyJournalOverlay(journal)
+        _, end_err = self.verify_origin_and_status(bundle, chain, journal=probe, origin_bundles_by_oid=origins)
+        proof = probe.lookup_closure(subject, cause="SUBJECT_ENDED")
+        if end_err != "SUBJECT_ENDED" or not proof or not proof.get("spend_txid"):
+            return state, err
+        h_end = self._tx_confirmed_height(chain.get_tx(proof["spend_txid"]), chain)
+        if not h_end:
+            return state, err
+        prior, _ = self.verify_origin_and_status(bundle, chain, at_height=h_end - 1, origin_bundles_by_oid=origins)
+        if prior is not None and prior["capacity"] == "ward":
+            ok, _, _ = self.verify_ward_approvals(
+                env, prior, chain, at_height=h_end - 1, journal=None, origin_bundles_by_oid=origins
+            )
+            if ok:
+                _, write_err = _record_closure_checked(
+                    journal, subject, "SUBJECT_ENDED", observed_at=chain.now,
+                    observed_height=chain.tip_height, spend_txid=proof["spend_txid"]
+                )
+                if write_err:
+                    return None, write_err
+        return state, err
 
     def verify_ward_approvals(
         self,
@@ -10608,7 +10691,7 @@ class Tier1Verifier:
                                     pcl["subject"],
                                     pcl["cause"],
                                     observed_at=chain.now,
-                                    observed_height=chain.tip_height,
+                                    observed_height=pcl.get("observed_height", chain.tip_height),
                                     spend_txid=pcl["spend_txid"],
                                 )
                                 if jw_err_h is not None:
@@ -10703,18 +10786,29 @@ class Tier1Verifier:
             gpol, rerr = self.resolve_role_policy(
                 gnrec, "grant", item_sig_pol, recent_block_height=recent_blk_h
             )
+            # A ward envelope can omit recent_block. Authenticate the retired
+            # policy against an actual historical epoch before recording it.
+            history_h = recent_blk_h
+            if (rerr in ("WIRE_SIGNATURE", "NAME_ROLE_CHANGED") and history_h is None
+                    and at_height is None and isinstance(item_sig_pol, dict)):
+                for update in reversed(gnrec.get("updates", [])):
+                    uh = update.get("confirmed_height")
+                    if uh is not None and self._resolve_historical_role_policy(gnrec, "grant", item_sig_pol, uh):
+                        history_h = uh
+                        rerr = "NAME_ROLE_CHANGED"
+                        break
             if rerr and rerr != "WIRE_SIGNATURE":
                 # D26-FIX-15 (H-S3-14): On live NAME_ROLE_CHANGED (e.g. mempool rotation K_A -> K_B), verify K_A's cryptographic
                 # signature against hist_gpol BEFORE persisting durable role NAME_ROLE_CHANGED closure (blocking mempool-eviction resurrection)!
                 if rerr == "NAME_ROLE_CHANGED" and at_height is None and journal is not None:
-                    hist_gpol = self._resolve_historical_role_policy(gnrec, "grant", item_sig_pol, at_height=recent_blk_h)
+                    hist_gpol = self._resolve_historical_role_policy(gnrec, "grant", item_sig_pol, at_height=history_h)
                     if hist_gpol is not None:
                         slot_digest_h = sl.guardian_approval_digest(payload, sn, gpin["name"])
                         ok_hs, _ = sl.verify_signature_set(
                             slot_digest_h, item["signatures"], expected_policy=hist_gpol, obj_type="__guardian_approval__"
                         )
                         if ok_hs:
-                            rbh_g = self._first_role_change_height(gnrec, "grant", recent_blk_h, chain)
+                            rbh_g = self._first_role_change_height(gnrec, "grant", history_h, chain)
                             rot_gsubj: dict[str, Any] = {
                                 "name": gpin["name"],
                                 "policy_sha256": _policy_sha256(hist_gpol),
@@ -10973,13 +11067,8 @@ class Tier1Verifier:
         if "ward_origin_id" in party:
             ob = self._pick_origin_bundle_for_oid(party["ward_origin_id"], origin_bundle, origin_bundles_by_oid)
             # D22-FIX-05 (R21-3 H-01): Evaluate origin & ward approvals read-only (journal=None) BEFORE persisting closures!
-            wstate, oerr = self.verify_origin_and_status(
-                ob,
-                chain,
-                journal=None,
-                at_height=anchor_height,
-                at_time=anchor_time,
-                origin_bundles_by_oid=origin_bundles_by_oid,
+            wstate, oerr = self._ward_origin_precheck(
+                assent_env, ob, chain, journal, origin_bundles_by_oid, at_height=anchor_height, at_time=anchor_time
             )
             if oerr:
                 return VerifierResult("REFUSE", oerr)
@@ -18144,7 +18233,7 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "WIRE_SIGNATURE")
             ob_w = self._pick_origin_bundle_for_oid(gc["origin_id"], origin_bundle, origin_bundles_by_oid)
             # D22-FIX-05 (R21-3 H-01): Evaluate ward origin & guardian approvals read-only (journal=None) BEFORE persisting closures!
-            wstate, oerr = self.verify_origin_and_status(ob_w, chain, journal=None, origin_bundles_by_oid=origin_bundles_by_oid)
+            wstate, oerr = self._ward_origin_precheck(term_env, ob_w, chain, journal, origin_bundles_by_oid)
             if oerr:
                 return VerifierResult("REFUSE", oerr)
             assert wstate is not None
@@ -18634,7 +18723,7 @@ class Tier1Verifier:
             gc = sp["guardian_context"]
             ob = self._pick_origin_bundle_for_oid(gc["origin_id"], origin_bundle, origin_bundles_by_oid)
             # D21-FIX-24: Read-only origin + ward auth pre-check BEFORE persisting closures to journal!
-            wstate, oerr = self.verify_origin_and_status(ob, chain, journal=None, origin_bundles_by_oid=origin_bundles_by_oid)
+            wstate, oerr = self._ward_origin_precheck(stmt_env, ob, chain, journal, origin_bundles_by_oid)
             if oerr:
                 return VerifierResult("REFUSE", oerr)
             assert wstate is not None
@@ -20887,8 +20976,8 @@ class Tier1Verifier:
         if is_origin_cert and "guardian_approvals" in root_grant:
             # D21-FIX-24 (R20-6 H-01): Authenticate guardian quorum BEFORE writing origin closures to journal!
             # verify_ward_approvals itself verifies cryptographic guardian signatures BEFORE writing 0x0b closures.
-            wstate, oerr = self.verify_origin_and_status(
-                ob_iss_cand, chain, journal=None, origin_bundles_by_oid=origin_bundles_by_oid
+            wstate, oerr = self._ward_origin_precheck(
+                root_grant, ob_iss_cand, chain, journal, origin_bundles_by_oid
             )
             if oerr:
                 return False, VerifierResult("REFUSE", oerr), {}
@@ -24129,8 +24218,8 @@ class Tier1Verifier:
         if "guardian_approvals" in g_res:
             if not (hist_oid_f or ob_iss_f is not None):
                 return VerifierResult("REFUSE", "ORIGIN_STATUS_INCOMPLETE" if h_nrec.get("_voluntary_rebinds") else "ORIGIN_UNVERIFIED")
-            wstate_f, woerr_f = self.verify_origin_and_status(
-                ob_iss_f, chain, journal=None, origin_bundles_by_oid=fed_obs_map
+            wstate_f, woerr_f = self._ward_origin_precheck(
+                g_res, ob_iss_f, chain, journal, fed_obs_map
             )
             if woerr_f:
                 return VerifierResult("REFUSE", woerr_f)
@@ -25724,20 +25813,20 @@ def self_test() -> None:
     # Build valid Case 1 (2 updates with _k_em1) and Case 2 (3 updates: init -> xfer to _k_em1 -> self-update by _k_em1)
     _add_name(_ch_em, "id/emc1", _em_reg, _k_em1["owner_pol"], {}, first_h=748500, upd_h=748600)
     _em_ab_ok = {"owner_policy": _k_em1["owner_pol"], "seq": 2}
-    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_promo_height=748500)[0] is True
-    assert v_orig._check_emancipation_handover("id/emc1", {"txid": _h32("wrong-em-reg"), "vout": 0}, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_promo_height=748500) == (False, None)
-    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding={**_em_ab_ok, "seq": 1}, cap_confirmed_height=748400, last_recovery_promo_height=748500) == (False, None)
-    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748600, last_recovery_promo_height=748500) == (False, None)
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_confirmed_height=748500)[0] is True
+    assert v_orig._check_emancipation_handover("id/emc1", {"txid": _h32("wrong-em-reg"), "vout": 0}, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_confirmed_height=748500) == (False, None)
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding={**_em_ab_ok, "seq": 1}, cap_confirmed_height=748400, last_recovery_confirmed_height=748500) == (False, None)
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748600, last_recovery_confirmed_height=748500) == (False, None)
     # Case 1 forbidden b_pks with clean latest_owner (kills L4255 b_spk != init_spk and b_pks.isdisjoint)
     _add_name(_ch_em, "id/emc1f", _em_reg, _k_em2["owner_pol"], {}, first_h=748500, upd_h=748600)
     _ch_em["names"]["id/emc1f"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_em["names"]["id/emc1f"]["updates"][-1]["txid"], "vout": 0, "witness_policy": _k_em2["owner_pol"]}, "txid": _h32("emc1f-rot"), "vout": 0})
-    assert v_orig._check_emancipation_handover("id/emc1f", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding={"owner_policy": _k_em2["owner_pol"], "seq": 2}, cap_confirmed_height=748400, last_recovery_promo_height=748500, pre_trigger_pks=Tier1Verifier._extract_policy_pubkeys(_k_em2["owner_pol"])) == (False, None)
+    assert v_orig._check_emancipation_handover("id/emc1f", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding={"owner_policy": _k_em2["owner_pol"], "seq": 2}, cap_confirmed_height=748400, last_recovery_confirmed_height=748500, pre_trigger_pks=Tier1Verifier._extract_policy_pubkeys(_k_em2["owner_pol"])) == (False, None)
     _ch_emc1_same = copy.deepcopy(_ch_em)
     _ch_emc1_same["names"]["id/emc1"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [2], "txid": _ch_em["names"]["id/emc1"]["updates"][-1]["txid"], "vout": 0, "witness_policy": _k_em1["owner_pol"]}, "txid": _h32("emc1-noauth-same"), "vout": 0})
-    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_emc1_same), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_promo_height=748500)[0] is True
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_emc1_same), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_confirmed_height=748500)[0] is True
     _ch_emc1_bad = copy.deepcopy(_ch_em)
     _ch_emc1_bad["names"]["id/emc1"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em2["owner_pol"], "prev_input": {"sighash_bytes": [2], "txid": _ch_em["names"]["id/emc1"]["updates"][-1]["txid"], "vout": 0, "witness_policy": _k_em1["owner_pol"]}, "txid": _h32("emc1-noauth"), "vout": 0})
-    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_emc1_bad), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_promo_height=748500) == (False, None)
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_emc1_bad), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_confirmed_height=748500) == (False, None)
     _add_name(_ch_em, "id/emc2", _em_reg, _k_em0["owner_pol"], {}, first_h=748000, upd_h=748100)
     _u_em_prev = _ch_em["names"]["id/emc2"]["updates"][-1]["txid"]
     _ch_em["names"]["id/emc2"]["updates"].append({"block_hash": _bh(748500), "block_time": _ch_em["block_times"]["748500"], "confirmed_height": 748500, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _u_em_prev, "vout": 0, "witness_policy": _k_em0["owner_pol"]}, "txid": _h32("emc2-xfer"), "vout": 0})
@@ -25883,7 +25972,8 @@ def self_test() -> None:
     # D20-FIX-02: seen_binding_regs decoupled from max_automaton_steps (step cap fails closed -> ZERO split-brain!)
     _v_step2 = Tier1Verifier(trusted_origin_issuer_pins=[iss_pin], enabled_modules=ALL_OPTIONAL_MODULES, max_automaton_steps=2)
     _st2h, _e2h = _v_step2.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_2hop), at_height=749250)
-    assert _st2h is None and _e2h == "ORIGIN_STATUS_INCOMPLETE", (_st2h, _e2h)
+    # B_2 receives an independent two-step budget after promotion.
+    assert _st2h is None and _e2h == "RECOVERY_FORBIDDEN", (_st2h, _e2h)
     assert v_orig.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_2hop), at_height=749250) == (None, "RECOVERY_FORBIDDEN")
     # L5337: advisory 0x10 at 749050 with cand_id == b06_id MUST NOT cancel b06_rec_obj!
     _adv_10 = (b"\x6a\x27SLNK\x10\x20\x01" + bytes.fromhex(b06_id)).hex()
@@ -25897,9 +25987,12 @@ def self_test() -> None:
     _ch_rb_inc = copy.deepcopy(ch_o_p2b)
     _ch_rb_inc["names"]["id/b2"]["updates"].insert(3, {"block_hash": _bh(749143), "block_time": _ch_rb_inc["block_times"]["749143"], "confirmed_height": 749143, "op": "NAME_UPDATE", "owner_policy": kb2_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": offer_tx, "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": _h32("b2-fwd-we"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb2_o["owner_pol"])[0], name=b"id/b2", value=b"{}").hex(), "opreturn_hex": fwd_frame})
     _ch_rb_inc["names"]["id/b2"]["updates"][4]["prev_input"]["txid"] = _h32("b2-fwd-we")
-    # D20-FIX-02(7): Lazy B_2 window check: during in-flight delay (749143) uniform RECOVERY_FORBIDDEN, at maturity (749144) ORIGIN_STATUS_INCOMPLETE!
+    # D20-FIX-02(7): Lazy B_2 window check: during in-flight delay (749143) uniform RECOVERY_FORBIDDEN, at maturity (749144) abort B_2.
     _assert_returns((None, "RECOVERY_FORBIDDEN"), v_orig.verify_origin_and_status, ob_with_b2, _clean_ch(_ch_rb_inc), at_height=749143)
-    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_with_b2, _clean_ch(_ch_rb_inc), at_height=749144)
+    # Forward-only frames on B_2 invalidate only that candidate.
+    _kept_b1, _err_b2 = v_orig.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_rb_inc), at_height=749144)
+    assert _err_b2 is None and _kept_b1["binding"]["name"] == "id/b1"
+    assert _kept_b1["voluntary_rebind_events"][-1]["outcome"] == "aborted_b2_invalid"
     for _ih_b1 in (748500, 749000):
         _ch_b1i = copy.deepcopy(ch_o_p2b)
         _ch_b1i["names"]["id/b1"]["updates"].insert(1, {"block_hash": _bh(_ih_b1), "block_time": _ch_b1i["block_times"][str(_ih_b1)], "confirmed_height": _ih_b1, "op": "NAME_UPDATE", "owner_policy": kb1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": b1_reg["txid"], "vout": 0, "witness_policy": kb1_o["owner_pol"]}, "txid": _h32(f"b1-fwd-{_ih_b1}"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb1_o["owner_pol"])[0], name=b"id/b1", value=b"{}").hex(), "opreturn_hex": fwd_frame})
@@ -28420,7 +28513,7 @@ def self_test() -> None:
     _ch_ai13["names"]["id/b2"]["updates"][2]["opreturn_hex"] = frame_13_b3
     _st_ai13, _e_ai13 = v_orig.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_ai13), at_height=749200)
     assert _e_ai13 is None and _st_ai13 is not None and _st_ai13["binding"]["name"] == "id/b2"
-    # _apply_0x10_cancel_rec (awaiting_activation ignores 0x10; INCOMPLETE on truncated active name) & _apply_0x10_cancel_reb (c_b1/c_b2 INCOMPLETE; assert_binding_id)
+    # _apply_0x10_cancel_rec (awaiting_activation permits 0x10; INCOMPLETE on truncated active name) & _apply_0x10_cancel_reb (c_b1/c_b2 INCOMPLETE; assert_binding_id)
     _ch_crb = copy.deepcopy(ch_o)
     _ch_crb["names"]["id/b1"]["updates"].append({"block_hash": _bh(749020), "block_time": _ch_crb["block_times"]["749020"], "confirmed_height": 749020, "op": "NAME_UPDATE", "opreturn_hex": sl.encode_opreturn(0x10, sl.object_id(b2_obj)).hex(), "output_script_hex": _ch_crb["names"]["id/b1"]["updates"][-1]["output_script_hex"], "owner_policy": kb1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": tx13_id, "vout": 0, "witness_policy": kb1_o["owner_pol"]}, "txid": _h32("b1-c10"), "vout": 0})
     assert v_orig.verify_origin_and_status(ob_o, _clean_ch(_ch_crb), at_height=749050, assert_binding_id=sl.object_id(b2_obj)) == (None, "RECOVERY_FORBIDDEN")
@@ -28439,7 +28532,7 @@ def self_test() -> None:
     # B_2 fwd_hs at maturity (L6892) & B_2 unavail_hs after promotion (L6942)
     _ch_b2f = copy.deepcopy(ch_o_p2b)
     _ch_b2f["names"]["id/b2"]["updates"][-1]["opreturn_hex"] = fwd_frame
-    assert v_orig.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_b2f), at_height=749144) == (None, "ORIGIN_STATUS_INCOMPLETE")
+    assert v_orig.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_b2f), at_height=749144)[0]["binding"]["name"] == "id/b1"
     _ch_b2u = copy.deepcopy(ch_o_p2b)
     _ch_b2u["names"]["id/b2"]["updates"].append({"block_hash": _bh(749144), "block_time": _ch_b2u["block_times"]["749144"], "confirmed_height": 749144, "op": "NAME_UPDATE", "output_script_hex": _ch_b2u["names"]["id/b2"]["updates"][-1]["output_script_hex"], "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": kb2_o["p2wpkh_spk"]}, "prev_input": {"txid": _ch_b2u["names"]["id/b2"]["updates"][-1]["txid"], "vout": 0}, "txid": _h32("b2-unav-mat"), "vout": 0})
     assert v_orig.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_b2u), at_height=749144) == (None, "ORIGIN_STATUS_INCOMPLETE")
@@ -28451,7 +28544,7 @@ def self_test() -> None:
     _ch_r10i = copy.deepcopy(ch_b06)
     _ch_r10i["names"]["id/ward1"]["updates"].append({"block_hash": _bh(749050), "block_time": _ch_r10i["block_times"]["749050"], "confirmed_height": 749050, "op": "NAME_UPDATE", "opreturn_hex": sl.encode_opreturn(0x10, b06_id).hex(), "output_script_hex": _ch_r10i["names"]["id/ward1"]["updates"][-1]["output_script_hex"], "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": kw_o["p2wpkh_spk"]}, "prev_input": {"txid": _ch_r10i["names"]["id/ward1"]["updates"][-1]["txid"], "vout": 0}, "txid": _h32("w1-unav10"), "vout": 0})
     assert v_w6.verify_origin_and_status(ob_b06, _clean_ch(_ch_r10i)) == (None, "ORIGIN_STATUS_INCOMPLETE")
-    # _check_0x10_at_h a_i == 1 (anchor_txid at updates[1]!) + awaiting_activation ignores 0x10 on pending_rec
+    # _check_0x10_at_h a_i == 1 (anchor_txid at updates[1]!) + awaiting_activation permits 0x10 on pending_rec
     _ch_a1 = copy.deepcopy(ch_o_p2b)
     # Collapse id/b2 so updates[1] IS offer_tx (consent_outpoint), and updates[0] -> updates[1] has clean custody while updates[2] at 749144 activates, then 0x10 at 749150 checks a_i >= 1!
     _ch_a1["names"]["id/b2"]["updates"] = [
@@ -28583,7 +28676,7 @@ def self_test() -> None:
         _prev_rs_tx, _prev_rs_vout, _prev_bid_257 = _rtx_i, 1, _rb_id_i
     _ch_257["names"]["id/h257-255"]["updates"].append({"block_hash": _bh(749000), "block_time": _ch_257["block_times"]["749000"], "confirmed_height": 749000, "op": "NAME_UPDATE", "opreturn_hex": frame_13, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb2_o["owner_pol"])[0], name=b"id/h257-255", value=b"{}").hex(), "owner_policy": kb2_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_257["names"]["id/h257-255"]["updates"][0]["txid"], "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": _h32("h257-u13"), "vout": 0})
     assert _v_d0.verify_origin_and_status({"name_binding": _b1_d0, "name_binding_txid": _btx_d0, "origin": _o_d0_e, "origin_anchor_txid": _atx_d0, "recovery_bindings": _recs_257}, _clean_ch(_ch_257)) == (None, "ORIGIN_STATUS_INCOMPLETE")
-    # (iii) awaiting_activation == True ignores 0x10 cancel on pending_rec (L6656)!
+    # (iii) awaiting_activation permits 0x10 cancel on pending_rec (L6656)!
     _ch_awa = copy.deepcopy(_ch_rec0)
     _o_d144_p = {**_o_d0_p, "name_recovery": {**_o_d0_p["name_recovery"], "delay_blocks": 144}}
     _o_d144_e = sl.sign_envelope(_o_d144_p, [ki_cred["sk"]])
@@ -28604,10 +28697,10 @@ def self_test() -> None:
     _ch_awa["txs"][_rs0_tx]["outputs"]["0"]["spent_by_txid"] = _r_awa_tx
     _add_tx(_ch_awa, _r_awa_tx, 749200, {"1": {"script_pubkey_hex": vac_spk, "value_sat": 1000}}, inputs=[{"prev_txid": _rs0_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["", sig_hex, sig_hex, vac_ws.hex()]}], opreturn_hex=sl.encode_opreturn(0x0c, _r_awa_id, reg_txid_hex=_r_awa_reg["txid"], reg_vout=0).hex())
     _add_name(_ch_awa, "id/awa-rec", _r_awa_reg, kb3_o["owner_pol"], {"link": {"origin": _oid_144}}, first_h=749150, upd_h=749160)
-    # B_2 (still awaiting_activation!) tries same-block 0x10(_r_awa_id) at 749200 (Phase 4b!) -> MUST BE IGNORED so _r_awa_b promotes at 749344!
+    # B_2 (still awaiting_activation!) tries same-block 0x10(_r_awa_id) at 749200 (Phase 4b!) -> vetoes pending recovery!
     _add_name(_ch_awa, "id/b2", b2_reg, kb2_o["owner_pol"], {}, first_h=748700, upd_h=748800, extra_updates=[{"txid": offer_tx, "confirmed_height": 748900, "value": {}}, {"txid": _h32("awa-b2-c10"), "confirmed_height": 749200, "value": {}, "opreturn_hex": sl.encode_opreturn(0x10, _r_awa_id).hex()}])
     _st_awa, _e_awa = v_orig.verify_origin_and_status({"name_binding": _b1_144, "name_binding_txid": _btx_d0, "origin": _o_d144_e, "origin_anchor_txid": _atx_d0, "recovery_bindings": [_r_awa_b], "voluntary_rebind_bindings": [_b2_144]}, _clean_ch(_ch_awa), at_height=749500)
-    assert _e_awa is None and _st_awa is not None and _st_awa["binding"]["name"] == "id/awa-rec", (_st_awa, _e_awa)
+    assert _e_awa == "ORIGIN_BINDING_INVALID" and _st_awa is None, (_st_awa, _e_awa)
     # (iv) trace_slot pending_delay -> vacant spend: valid -> vacant, bad inputs & bad witness -> contested_burned (L7662 & L7663!)
     _ch_pdv = copy.deepcopy(ch_g)
     _pd_pol = {"delay_blocks": 144, "kind": "branch", "template": "guardian_slot_pending", "keys": {"challenger": kc["pk33"], "disposer": kd["pk33"], "guardian": kg1_s["pk33"]}}
@@ -28829,7 +28922,7 @@ def self_test() -> None:
     _fwd40_hex = (b"\x6a\x05SLNK\x15\x20" + b"\x00" * 32).hex()
     _ch_u6885["names"]["id/b2"]["updates"].insert(3, {"block_hash": _bh(748950), "block_time": _ch_u6885["block_times"]["748950"], "confirmed_height": 748950, "op": "NAME_UPDATE", "opreturn_hex": _fwd40_hex, "output_script_hex": _ch_u6885["names"]["id/b2"]["updates"][2]["output_script_hex"], "owner_policy": kb2_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_u6885["names"]["id/b2"]["updates"][2]["txid"], "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": _h32("u6885-fwd"), "vout": 0})
     _ch_u6885["names"]["id/b2"]["updates"][4]["prev_input"]["txid"] = _h32("u6885-fwd")
-    assert v_orig.verify_origin_and_status({"name_binding": _b1_144, "name_binding_txid": _btx_d0, "origin": _o_d144_e, "origin_anchor_txid": _atx_d0, "recovery_bindings": [_r_awa_b], "voluntary_rebind_bindings": [_b2_144]}, _clean_ch(_ch_u6885), at_height=749500) == (None, "ORIGIN_STATUS_INCOMPLETE")
+    assert v_orig.verify_origin_and_status({"name_binding": _b1_144, "name_binding_txid": _btx_d0, "origin": _o_d144_e, "origin_anchor_txid": _atx_d0, "recovery_bindings": [_r_awa_b], "voluntary_rebind_bindings": [_b2_144]}, _clean_ch(_ch_u6885), at_height=749144)[0]["binding"]["name"] == "id/b1"
     # L6767 (pending_reb B_1 unavail_hs <= win_end_r): B_1 has unavailable update at 749050 (during pending 0x13 [749000, 749143]), then B_2 promotes cleanly -> R_3 promotes cleanly!
     _ch_u6767 = copy.deepcopy(_ch_awa)
     _ch_u6767["names"]["id/b1"]["updates"].append(_unav_upd_entry(_ch_u6767, "id/b1", 749050, "u6767", kb1_o["owner_pol"]))
@@ -30647,7 +30740,7 @@ def self_test() -> None:
     _ch_p_6565["names"]["id/ward-rec"]["updates"] = [{**_u0_b06, "block_hash": _bh(_h_exp_0c), "confirmed_height": _h_exp_0c}]
     _st_6565, _e_6565 = v_w6.verify_origin_and_status(ob_b06, _clean_ch(_ch_p_6565))
     assert _e_6565 is None and _st_6565 is not None and _st_6565["binding"]["name"] == "id/ward1"
-    # (j) _apply_0x10_cancel_rec (L6899 awaiting_activation ignores 0x10; L6921 tight max_automaton_steps=2 with intervening non-emanc SPK change!) & _apply_0x10_cancel_reb (L6957 tight max_automaton_steps=2 with custody-broken 0x10!)
+    # (j) _apply_0x10_cancel_rec (L6899 awaiting_activation permits 0x10; L6921 tight max_automaton_steps=2 with intervening non-emanc SPK change!) & _apply_0x10_cancel_reb (L6957 tight max_automaton_steps=2 with custody-broken 0x10!)
     _v_w6_t2 = Tier1Verifier(operator_min_depth=6, trusted_origin_issuer_pins=[iss_pin], max_automaton_steps=2, enabled_modules=ALL_OPTIONAL_MODULES)
     _ch_b06_em = copy.deepcopy(ch_b06)
     _w1_lu = _ch_b06_em["names"]["id/ward1"]["updates"][-1]
@@ -30695,13 +30788,16 @@ def self_test() -> None:
     _ch_wm_p1["names"]["id/ward-rec"] = {"name": "id/ward-rec", "registration": b06_reg, "updates": [{"block_hash": _bh(749100), "block_time": _ch_wm_p1["block_times"]["749100"], "confirmed_height": 749100, "firstupdate_self_funded": True, "op": "NAME_FIRSTUPDATE", "output_script_hex": sl.encode_name_output("NAME_FIRSTUPDATE", bytes.fromhex(_k_em_new["p2wpkh_spk"]), name=b"id/ward-rec", rand=b"\x33" * 20, value=sl.jcs_encode({"link": {"origin": _wm_oid}})).hex(), "owner_policy": _k_em_new["owner_pol"], "txid": b06_reg["txid"], "vout": 0}]}
     # 1. Phase 1 self-update at 749305 with exact bt(749305) == opened_majority -> autonomous at 749305 (so same-eval_h=749310 sees autonomous + emancipated_by_majority=True -> kills L7074 >= -> >!)
     _ch_wm_eq = copy.deepcopy(_ch_wm_p1)
-    for _hb_eq in range(749300, 749306):
-        _ch_wm_eq["block_times"][str(_hb_eq)] = _maj_t
-    _ch_wm_eq["names"]["id/ward-rec"]["updates"].append({"block_hash": _bh(749305), "block_time": _maj_t, "confirmed_height": 749305, "op": "NAME_UPDATE", "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_k_em_new["p2wpkh_spk"]), name=b"id/ward-rec", value=b"{}").hex(), "owner_policy": _k_em_new["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": b06_reg["txid"], "vout": 0, "witness_policy": _k_em_new["owner_pol"]}, "txid": _h32("wm-su-eq"), "vout": 0})
+    for _hb_eq in range(749156, 749311):
+        _ch_wm_eq["block_times"][str(_hb_eq)] = _maj_t + (_hb_eq - 749156) * 2
+    _ch_wm_eq["txs"][rseal2_tx]["block_time"] = _maj_t
+    _ch_wm_eq["names"]["id/ward-rec"]["updates"].append({"block_hash": _bh(749305), "block_time": _ch_wm_eq["block_times"]["749305"], "confirmed_height": 749305, "op": "NAME_UPDATE", "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_k_em_new["p2wpkh_spk"]), name=b"id/ward-rec", value=b"{}").hex(), "owner_policy": _k_em_new["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": b06_reg["txid"], "vout": 0, "witness_policy": _k_em_new["owner_pol"]}, "txid": _h32("wm-su-eq"), "vout": 0})
     _st_wmeq, _e_wmeq = v_w6.verify_origin_and_status({**_wm_ob_base, "recovery_bindings": [_wm_rec_obj]}, _clean_ch(_ch_wm_eq), at_height=749310)
-    assert _e_wmeq is None and _st_wmeq is not None and _st_wmeq["capacity"] == "autonomous" and _st_wmeq["emancipated_by_majority"] is True
+    assert _e_wmeq is None and _st_wmeq is not None and _st_wmeq["capacity"] == "autonomous" and _st_wmeq["emancipated_by_majority"] is True, _e_wmeq
     # 2. Phase 1 bt(749300..749310) < opened_majority while majority_cutoff_reached=True at eval_h=750000 -> childhood 0x0c does NOT emancipate at 749305 (nor post-loop) and 0x13 at 749310 is inert!
     _ch_wm_pre = copy.deepcopy(_ch_wm_eq)
+    _ch_wm_pre["block_times"] = copy.deepcopy(_ch_wm_p1["block_times"])
+    _ch_wm_pre["txs"][rseal2_tx]["block_time"] = _ch_wm_pre["block_times"]["749156"]
     _ch_wm_pre["tip_median_time_past"] = ch_g["tip_median_time_past"]  # >= opened_majority so majority_cutoff_reached=True at eval_h=750000!
     _ch_wm_pre["credible_utc_interval"] = list(ch_g["credible_utc_interval"])
     for _hb_pre in range(749300, 749310):
@@ -30727,7 +30823,7 @@ def self_test() -> None:
     _add_tx(_ch_wm_rec2, rseal2_tx, 749206, {"1": {"script_pubkey_hex": vac_spk, "value_sat": 1000}}, inputs=[{"prev_txid": rseal_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["", sig_hex, sig_hex, vac_ws.hex()]}], opreturn_hex=sl.encode_opreturn(0x0c, _wm_rec_id, reg_txid_hex=b06_reg["txid"], reg_vout=0).hex())
     _add_name(_ch_wm_rec2, "id/ward-rec", b06_reg, _k_em_new["owner_pol"], {"link": {"origin": _wm_oid}}, first_h=749100, upd_h=749120)
     _ch_wm_rec2["txs"][w_orig_p["status_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = _wm_cap_tx
-    _add_tx(_ch_wm_rec2, _wm_cap_tx, 749290, {"1": {"script_pubkey_hex": sl.compile_script_policy(w_orig_p["status_seal"]["script_policy"])[0].hex(), "value_sat": 1000}}, inputs=[_w_input(_ch_wm_rec2, w_orig_p["status_seal"]["txid"], 0, key_info=k_ss)], opreturn_hex=sl.encode_opreturn(0x09, sl.content_addr(_wm_cap_e)).hex())
+    _add_tx(_ch_wm_rec2, _wm_cap_tx, 749206, {"1": {"script_pubkey_hex": sl.compile_script_policy(w_orig_p["status_seal"]["script_policy"])[0].hex(), "value_sat": 1000}}, inputs=[_w_input(_ch_wm_rec2, w_orig_p["status_seal"]["txid"], 0, key_info=k_ss)], opreturn_hex=sl.encode_opreturn(0x09, sl.content_addr(_wm_cap_e)).hex())
     _st_wmr2, _e_wmr2 = v_w6.verify_origin_and_status({**_wm_ob_base, "capacity_record": _wm_cap_e, "recovery_bindings": [_wm_rec_obj]}, _clean_ch(_ch_wm_rec2))
     assert _e_wmr2 is None and _st_wmr2 is not None and _st_wmr2["capacity"] == "autonomous" and _st_wmr2["emancipated_by_majority"] is False
 
@@ -30735,7 +30831,7 @@ def self_test() -> None:
     # D1 (L5198): _check_emancipation_handover with missing blocks[block_hash] -> (False, None)!
     _ch_em_obh = copy.deepcopy(_ch_wm_eq)
     _ch_em_obh["blocks"].pop(_ch_em_obh["names"]["id/ward-rec"]["updates"][-1]["block_hash"], None)
-    assert v_w6._check_emancipation_handover("id/ward-rec", b06_reg, kw_o["owner_pol"], _k_em_new["owner_pol"], _clean_ch(_ch_em_obh), active_binding=_wm_rec_obj, last_recovery_promo_time=_maj_t, majority_cutoff_reached=True, opened_majority=_maj_t) == (False, None)
+    assert v_w6._check_emancipation_handover("id/ward-rec", b06_reg, kw_o["owner_pol"], _k_em_new["owner_pol"], _clean_ch(_ch_em_obh), active_binding=_wm_rec_obj, last_recovery_confirmed_time=_maj_t, majority_cutoff_reached=True, opened_majority=_maj_t) == (False, None)
     # D2 (L5724 RR+WC, L5745, L5761, L7377, L7378): missing bind_txid, wrong bseal SPK, missing B1 blocks[bh], binding_fin name/registration mismatch with matching 0x0c commitment!
     assert v_orig.verify_origin_and_status({k: val for k, val in ob_o.items() if k != "name_binding_txid"}, _clean_ch(ch_o)) == (None, "ORIGIN_BINDING_INVALID")
     _ch_bs_spk = copy.deepcopy(ch_o); _ch_bs_spk["txs"][bseal_tx]["outputs"]["0"]["script_pubkey_hex"] = _k_alt_f["p2wpkh_spk"]
@@ -31403,12 +31499,13 @@ def self_test() -> None:
     _ch_wm_dbt["tip_median_time_past"] = _maj_t - 60
     _ch_wm_dbt["credible_utc_interval"] = [_maj_t - 600, _maj_t - 500]
     _ch_wm_dbt["txs"][rseal2_tx]["deadline_block_time"] = _maj_t
+    # A deadline at T cannot emancipate a subject if T_rec was confirmed before T.
     _st_wmdbt, _e_wmdbt = v_w6.verify_origin_and_status({**_wm_ob_base, "recovery_bindings": [_wm_rec_obj]}, _clean_ch(_ch_wm_dbt))
-    assert _e_wmdbt is None and _st_wmdbt is not None and _st_wmdbt["capacity"] == "autonomous" and _st_wmdbt["emancipated_by_majority"] is True
-    _ch_wm_dbt_lt = copy.deepcopy(_ch_wm_dbt)
-    _ch_wm_dbt_lt["txs"][rseal2_tx]["deadline_block_time"] = _maj_t - 1
-    _st_wmdbt_lt, _e_wmdbt_lt = v_w6.verify_origin_and_status({**_wm_ob_base, "recovery_bindings": [_wm_rec_obj]}, _clean_ch(_ch_wm_dbt_lt))
-    assert _e_wmdbt_lt is None and _st_wmdbt_lt is not None and _st_wmdbt_lt["capacity"] == "ward"
+    assert _e_wmdbt is None and _st_wmdbt["capacity"] == "ward"
+    # Confirmation exactly at T qualifies without a maturity-time hint.
+    _ch_wm_dbt = copy.deepcopy(_ch_wm_eq)
+    _st_wmdbt, _e_wmdbt = v_w6.verify_origin_and_status({**_wm_ob_base, "recovery_bindings": [_wm_rec_obj]}, _clean_ch(_ch_wm_dbt))
+    assert _e_wmdbt is None and _st_wmdbt["capacity"] == "autonomous"
     # D26-FORK-1 (H-S3-01 + C2-03):
     # - Pre-trigger unspent P2WPKH ("0014"+20B) mathematically proves disjointness via HASH160(02/03||x) != h20!
     # - Pre-trigger unspent P2WSH ("0020"+32B): Path-2 (0x0c governed recovery) is EXEMPT from failing closed, while Path-1 (unilateral guardian handover without 0x0c) MUST still fail closed ORIGIN_STATUS_INCOMPLETE!
@@ -31433,7 +31530,7 @@ def self_test() -> None:
     _ch_wm_coll = copy.deepcopy(_ch_wm_dbt)
     _ch_wm_coll["names"]["id/ward1"]["updates"].append(copy.deepcopy(_wm_unk_coll))
     _st_coll1, _e_coll1 = v_w6.verify_origin_and_status({**_wm_ob_base, "recovery_bindings": [_wm_rec_obj]}, _clean_ch(_ch_wm_coll))
-    assert _e_coll1 is None and _st_coll1 is not None and _st_coll1["capacity"] == "ward"
+    assert _e_coll1 == "GUARDIAN_TRANSFER_PENDING" and _st_coll1 is None
     _ch_wm_coll2 = copy.deepcopy(_ch_wm_eq)
     _ch_wm_coll2["tip_median_time_past"] = ch_g["tip_median_time_past"]
     _ch_wm_coll2["credible_utc_interval"] = list(ch_g["credible_utc_interval"])
@@ -32048,10 +32145,10 @@ def self_test() -> None:
     _rec_cap3_ob = copy.deepcopy(ch_q["names"]["id/qalice"])
     _rec_cap3_ob["updates"].append({"block_hash": _h32("d25-c3-orph"), "confirmed_height": _u_q1["confirmed_height"] + 5, "op": "NAME_UPDATE", "output_script_hex": _u_q1["output_script_hex"], "owner_policy": k_q_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _u_q1["txid"], "vout": 0, "witness_policy": k_q_o["owner_pol"]}, "txid": _h32("d25-c3u2b"), "vout": 0})
     assert _v_cap2._scan_confirmed_0x0b_breaks(_rec_cap3_ob, _clean_ch(ch_q), at_height=_u_q0["confirmed_height"]) == ([], "NAME_HISTORY_UNAVAILABLE")
-    # (31d) _binding_history_over_cap L5948/L5951 & origin automaton L7835 (awaiting_activation ignores 0x10 cancel on 0x0c!), L7936 (bt_h == opened_majority), L7952 (unknown_pre_trigger_spk)
+    # (31d) _binding_history_over_cap L5948/L5951 & origin automaton L7835 (awaiting_activation permits 0x10 cancel on 0x0c!), L7936 (bt_h == opened_majority), L7952 (unknown_pre_trigger_spk)
     assert v._binding_history_over_cap(None, 750000) is False
     assert v._binding_history_over_cap({}, 750000) is False
-    # L7835: matured B_2 (awaiting_activation=True at h=749144 before Step-3) with pending 0x0c AND 0x10 cancel on B_2 -> 0x10 MUST be ignored so 0x0c matures!
+    # A mature B_2 vetoes recovery before Step 3. It remains inactive until Step 3.
     _aw_orig_p = {**orig_p, "name_recovery": w_orig_p["name_recovery"]}
     _aw_orig_e = sl.sign_envelope(_aw_orig_p, [ki_cred["sk"]]); _aw_oid = sl.object_id(_aw_orig_p)
     _aw_b1 = {**b1_obj, "origin_id": _aw_oid}; _aw_b1_id = sl.object_id(_aw_b1)
@@ -32079,12 +32176,14 @@ def self_test() -> None:
     _ch_aw10["blocks"][_bh(749165)] = 749165
     _ch_aw10["names"]["id/b2"]["updates"].append({"block_hash": _bh(749165), "confirmed_height": 749165, "op": "NAME_UPDATE", "opreturn_hex": sl.encode_opreturn(0x10, _b2_rec_id).hex(), "output_script_hex": _u_b2_aw["output_script_hex"], "owner_policy": kb2_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _u_b2_aw["txid"], "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": _h32("d25-aw-10"), "vout": 0})
     _st_aw10, _e_aw10 = v_orig.verify_origin_and_status({**ob_o, "name_binding": _aw_b1, "origin": _aw_orig_e, "recovery_bindings": [_b2_rec_obj], "voluntary_rebind_bindings": [_aw_b2]}, _clean_ch(_ch_aw10), at_height=749500)
-    assert _e_aw10 is None and _st_aw10 is not None and _st_aw10["binding"]["name"] == _b2_rec_n, (_st_aw10, _e_aw10)
+    assert _e_aw10 == "ORIGIN_BINDING_INVALID" and _st_aw10 is None, (_st_aw10, _e_aw10)
     # L7936 (exact bt_h == opened_majority at 749305 -> emancipates at 749305 so 0x13 at 749310 runs!)
     _ch_wm_7936 = copy.deepcopy(_ch_wm_pre)
-    for _hb_7936 in range(749300, 749311):
-        _ch_wm_7936["block_times"][str(_hb_7936)] = _maj_t
-    _ch_wm_7936["names"]["id/ward-rec"]["updates"][1]["block_time"] = _maj_t
+    _ch_wm_7936["block_times"] = copy.deepcopy(_ch_wm_eq["block_times"])
+    _ch_wm_7936["txs"][rseal2_tx]["block_time"] = _maj_t
+    _ch_wm_7936["txs"][_h32("wm-tx13")]["block_time"] = _ch_wm_eq["block_times"]["749310"]
+    for _u7936 in _ch_wm_7936["names"]["id/ward-rec"]["updates"][1:]:
+        _u7936["block_time"] = _ch_wm_eq["block_times"][str(_u7936["confirmed_height"])]
     _st_7936, _e_7936 = v_w6.verify_origin_and_status({**_wm_ob_base, "recovery_bindings": [_wm_rec_obj]}, _clean_ch(_ch_wm_7936), at_height=749310)
     assert _e_7936 is None and _st_7936 is not None and _st_7936["capacity"] == "autonomous" and len(_st_7936["voluntary_rebind_events"]) == 1, (_st_7936, _e_7936)
     # L7952 (Phase 1 cap_at_h=True + unknown_pre_trigger_spk from superseded B_1 + Case-2 capacity handover on B_rec at 749300 -> skipping L7952 would ADMIT!)
@@ -33103,7 +33202,7 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
         _u_upd32("id/ward1", _h("w8919-rot"), _h("w8919-em13"), 749305, _kb1_32, _kb1_32, opr=_f13_8919),
     ])
     _st_8919a, _e_8919a = _v_orig32.verify_origin_and_status({**_wm_ob32, "recovery_bindings": [_wm_rec32]}, _cc(_ch_8919a))
-    assert _e_8919a is None and _st_8919a is not None and len(_st_8919a.get("voluntary_rebind_events", [])) == 1
+    assert _e_8919a == "GUARDIAN_TRANSFER_PENDING" and _st_8919a is None
     # Test B (L8913 h_em > eval_h -> >=): ward id/ward1 has em_hs at exact eval_h == 749305 with missing block_time and majority_cutoff_reached=True ->
     # orig (>) schedules 749305 -> ORIGIN_STATUS_INCOMPLETE; >=-mutant breaks before 749305 -> GUARDIAN_TRANSFER_PENDING!
     _ch_8913 = copy.deepcopy(ctx["_ch_wm_base"])
@@ -33166,11 +33265,11 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     _ch_7947["names"]["id/ward1"]["updates"][-1] = _u_upd32("id/ward1", _h("w7925-u2"), _h("w7947-u3"), 749050, _kw32, _kw32, opr=_opr_10_wm32)
     assert _v_mh3.verify_origin_and_status({**_wm_ob32, "recovery_bindings": [_wm_rec32]}, _cc(_ch_7947)) == (None, "GUARDIAN_TRANSFER_PENDING")
 
-    # (k9) L9546-9549 (is_path2_elig_fin under unknown_pre_trigger_p2wsh: seq==2, h_promo==h_cap, promo_t==opened_majority, cap or maj)
+    # (k9) L9546-9549 (is_path2_elig_fin under unknown_pre_trigger_p2wsh: seq==2, h_rec==h_cap, rec_t==opened_majority, cap or maj)
     _unk_p2wsh_32 = {"kind": "unknown_unspent_spk", "spk_hex": "0020" + "ab" * 32}
-    # Case A: capacity_confirmed=True, h_promo == cap_confirmed_height == 749350, seq == 2, NO self-update on id/ward-rec -> GUARDIAN_TRANSFER_PENDING!
+    # Case A: capacity_confirmed=True, h_rec == cap_confirmed_height == 749206, seq == 2, NO self-update on id/ward-rec -> GUARDIAN_TRANSFER_PENDING!
     _ch_9546a = copy.deepcopy(ctx["_ch_wm_rec2"])
-    _ch_9546a["txs"][_wm_cap_tx32]["confirmed_height"] = 749350
+    _ch_9546a["txs"][_wm_cap_tx32]["confirmed_height"] = 749206
     _ch_9546a["txs"][_wm_cap_tx32].pop("block_hash", None)
     _ch_9546a["names"]["id/ward-rec"]["updates"] = [_ch_9546a["names"]["id/ward-rec"]["updates"][0]]
     _ch_9546a["names"]["id/ward1"]["updates"].append({
@@ -33181,7 +33280,7 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
         "txid": _h("w9546a-unk"), "vout": 0,
     })
     assert _v_orig32.verify_origin_and_status({**_wm_ob32, "capacity_record": _wm_cap_e32, "recovery_bindings": [_wm_rec32]}, _cc(_ch_9546a)) == (None, "GUARDIAN_TRANSFER_PENDING")
-    # Case B: capacity_confirmed=False, last_recovery_promo_time == opened_majority (_maj_t32) at h_promo=749300, seq == 2, NO self-update -> GUARDIAN_TRANSFER_PENDING!
+    # Case B: capacity_confirmed=False, last_recovery_confirmed_time == opened_majority (_maj_t32) at h_promo=749300, seq == 2, NO self-update -> GUARDIAN_TRANSFER_PENDING!
     _ch_9546b = copy.deepcopy(ctx["_ch_wm_eq"])
     _ch_9546b["names"]["id/ward-rec"]["updates"] = [_ch_9546b["names"]["id/ward-rec"]["updates"][0]]
     _ch_9546b["names"]["id/ward1"]["updates"].append({

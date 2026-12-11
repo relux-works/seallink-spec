@@ -1115,29 +1115,15 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "H-5: Childhood 0x0c promoted before majority T MUST NOT auto-emancipate at T (stays GUARDIAN_TRANSFER_PENDING).",
     )
 
-    # H-5: Post-majority 0x0c promoted at EXACT block_time == T to disjoint K_adult (+ b1 update at EXACT block_time == T) -> ADMIT_AUTONOMOUS!
+    # H-5: Post-majority 0x0c confirmed at EXACT block_time == T to disjoint K_adult -> ADMIT_AUTONOMOUS!
     k_h5_adult = {"kind": "key", "pk": _kp("d10-h5-adult-k")["comp"]}
     of_h5_post, _, _ = _setup_rec(rm._base_origin_fixture(), 749600, k_h5_adult, "h5-post")
-    of_h5_post["chain"]["block_times"] = {str(749600 + 144): maj_t}  # EXACT promo_time == opened_majority!
+    of_h5_post["chain"]["block_times"] = {"749600": maj_t, "749744": maj_t + 144}  # T_rec reaches the trigger exactly.
     of_h5_post["chain"]["credible_utc_interval"] = [maj_t + 600, maj_t + 660]
     of_h5_post["chain"]["tip_median_time_past"] = maj_t + 600
     of_h5_post["chain"]["tip_header_time"] = maj_t + 620
     of_h5_post["chain"]["tip_first_sight"] = maj_t + 625
     of_h5_post["chain"]["now"] = maj_t + 630
-    # Also record an update on b1 (id/child-leo) at EXACT block_time == maj_t using k_h5_adult:
-    # before_maj MUST be False (bu_bt < opened_majority), so k_h5_adult MUST NOT be tainted into pre_trigger_pks!
-    b1_h5_u = of_h5_post["chain"]["names"]["id/child-leo"]["updates"]
-    b1_h5_prev = b1_h5_u[-1]
-    b1_h5_u.append({
-        "block_time": maj_t,
-        "confirmed_height": 749744,
-        "op": "NAME_UPDATE",
-        "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(k_h5_adult)[0], name=b"id/child-leo", value=sl.jcs_encode({"link": {"origin": of_h5_post["_origin_id"]}})).hex(),
-        "owner_policy": k_h5_adult,
-        "prev_input": {"sighash_bytes": [1], "txid": b1_h5_prev["txid"], "vout": b1_h5_prev["vout"], "witness_policy": b1_h5_prev["owner_policy"]},
-        "txid": _h32("d10-h5-b1-at-exact-maj"),
-        "vout": 0,
-    })
     add(
         "d10-h5-post-majority-0x0c-handover-admits-autonomous",
         ["SL-ORIG-011", "SL-ORIG-014"],
@@ -1145,7 +1131,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         {"chain": of_h5_post["chain"], "origin_bundle": of_h5_post["origin_bundle"], "trusted_origin_issuer_pins": of_h5_post["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "H-5: Post-majority 0x0c promoted at exact block_time == T to disjoint adult owner_policy with self-update advances to ADMIT_AUTONOMOUS.",
+        "H-5: Post-majority 0x0c confirmed at exact block_time == T to disjoint adult owner_policy with self-update advances to ADMIT_AUTONOMOUS.",
     )
 
     # M-9: Case-2 capacity handover at EXACT confirmed_height == h_cap (before majority T) admits ADMIT_AUTONOMOUS!
@@ -1218,7 +1204,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     # H-6: Rotated former guardian W1 -> W2 BEFORE T is STILL locked out from 0x10 in State 3!
     of_h6_rot, _, b2_h6 = _setup_rec(rm._base_origin_fixture(), 749600, {"kind": "key", "pk": _kp("d10-h6-adult-k")["comp"]}, "h6-rot")
     maj_h6 = of_h6_rot["origin_bundle"]["opened_majority_unix"]
-    of_h6_rot["chain"]["block_times"] = {str(749600 + 144): maj_h6 + 100}
+    of_h6_rot["chain"]["block_times"] = {"749600": maj_h6}
     of_h6_rot["chain"]["credible_utc_interval"] = [maj_h6 + 600, maj_h6 + 660]
     of_h6_rot["chain"]["tip_median_time_past"] = maj_h6 + 600
     of_h6_rot["chain"]["tip_header_time"] = maj_h6 + 620

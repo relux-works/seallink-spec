@@ -2060,13 +2060,13 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         {"chain": of_rc_cap["chain"], "expect_recovery_outcome": "promoted", "origin_bundle": of_rc_cap["origin_bundle"], "trusted_origin_issuer_pins": of_rc_cap["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS", None, "Former-guardian 0x10 confirmed at exact h_cancel == cap_confirmed_height MUST be locked out so B2 promotes.")
 
-    of_rc_maj = _mk_rec_cancel_fx(749100, 749110, cancel_bt=of0["_maj_unix"])
+    of_rc_maj = _mk_rec_cancel_fx(749100, 749100, cancel_bt=of0["_maj_unix"])
     of_rc_maj["chain"]["credible_utc_interval"] = [of0["_maj_unix"] + 200, of0["_maj_unix"] + 300]
     of_rc_maj["chain"]["tip_median_time_past"] = of0["_maj_unix"] + 250
     of_rc_maj["chain"]["tip_header_time"] = of0["_maj_unix"] + 260
     of_rc_maj["chain"]["tip_first_sight"] = of0["_maj_unix"] + 265
     of_rc_maj["chain"]["now"] = of0["_maj_unix"] + 270
-    of_rc_maj["chain"].setdefault("block_times", {})["749244"] = of0["_maj_unix"] + 10
+    of_rc_maj["chain"].setdefault("block_times", {})["749100"] = of0["_maj_unix"]
     lu_b2_m = of_rc_maj["chain"]["names"]["id/child-leo-rec-mk"]["updates"]
     s_pol_m = {"kind": "key", "pk": _kp("d8-mk-rc-maj-s")["comp"]}
     s_spk_m = sl.compile_script_policy(s_pol_m)[0]

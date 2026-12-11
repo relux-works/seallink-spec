@@ -123,25 +123,19 @@
                 },
                 "active_policy": {
                   "$ref": "common.schema.json#/$defs/ScriptPolicy",
-                  "if": {
-                    "type": "object",
-                    "required": ["kind", "template"],
-                    "properties": {
-                      "kind": { "const": "branch" },
-                      "template": { "const": "either_of_2" }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "keys": {
-                        "type": "object",
-                        "properties": {
-                          "a": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" }
-                        }
+                  "required": ["kind", "template", "keys"],
+                  "properties": {
+                    "kind": { "const": "branch" },
+                    "template": { "const": "either_of_2" },
+                    "keys": {
+                      "required": ["a", "b"],
+                      "properties": {
+                        "a": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" },
+                        "b": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" }
                       }
                     }
                   },
-                  "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk) where guardian_seal_pk is a single CompressedPubkey66 (canonical keys.a is always CompressedPubkey66; H-S3-20)."
+                  "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk) where guardian_seal_pk is a single CompressedPubkey66 (both canonical keys are single compressed public keys)."
                 },
                 "term": { "$ref": "#/$defs/GuardianTerm" }
               }
@@ -175,25 +169,19 @@
                 },
                 "active_policy": {
                   "$ref": "common.schema.json#/$defs/ScriptPolicy",
-                  "if": {
-                    "type": "object",
-                    "required": ["kind", "template"],
-                    "properties": {
-                      "kind": { "const": "branch" },
-                      "template": { "const": "either_of_2" }
-                    }
-                  },
-                  "then": {
-                    "properties": {
-                      "keys": {
-                        "type": "object",
-                        "properties": {
-                          "a": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" }
-                        }
+                  "required": ["kind", "template", "keys"],
+                  "properties": {
+                    "kind": { "const": "branch" },
+                    "template": { "const": "either_of_2" },
+                    "keys": {
+                      "required": ["a", "b"],
+                      "properties": {
+                        "a": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" },
+                        "b": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" }
                       }
                     }
                   },
-                  "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk) where guardian_seal_pk is a single CompressedPubkey66 (canonical keys.a is always CompressedPubkey66; H-S3-20), created at vout 0 by Stage 2 activation (0x0e)."
+                  "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk) where guardian_seal_pk is a single CompressedPubkey66 (both canonical keys are single compressed public keys), created at vout 0 by Stage 2 activation (0x0e)."
                 },
                 "term": { "$ref": "#/$defs/GuardianTerm" },
                 "effective_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535 }

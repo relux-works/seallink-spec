@@ -2788,7 +2788,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     rec_tx_eh = _h32("d7-eh2-rec-tx")
     of_eh2["chain"]["txs"][rec_s_eh["txid"]]["outputs"]["0"]["spent_by_txid"] = rec_tx_eh
     of_eh2["chain"]["txs"][rec_tx_eh] = {"confirmed_height": tip_md - 200, "inputs": [rm.make_policy_input(rec_s_eh["txid"], rec_s_eh["vout"], rec_s_eh["script_policy"])], "opreturn_hex": rm.encode_0c(cand_eh).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s_eh["script_policy"])}}}
-    of_eh2["chain"].setdefault("block_times", {})[str((tip_md - 200) + 144)] = of_eh2["_maj_unix"] + 10
+    of_eh2["chain"].setdefault("block_times", {})[str(tip_md - 200)] = of_eh2["_maj_unix"] + 10
     of_eh2["origin_bundle"]["recovery_bindings"] = [cand_eh]
     of_eh2["chain"]["credible_utc_interval"] = [of_eh2["_maj_unix"] + 100, of_eh2["_maj_unix"] + 200]
     of_eh2["chain"]["tip_median_time_past"] = of_eh2["_maj_unix"] + 100
