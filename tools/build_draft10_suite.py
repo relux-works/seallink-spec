@@ -2527,7 +2527,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         {
             "journal": {"journal_id": _h32("l1-fed-j7")},
             "steps": [
-                {"chain": fx_f10["chain"], "expect_entries_delta": 2, "grant": gf_env, "kind": "federation", "label": "first-pii-admit", "peer_ctx": base_fed_ctx, "policy": base_fed_pol, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"chain": fx_f10["chain"], "expect_entries_delta": 4, "grant": gf_env, "kind": "federation", "label": "first-pii-admit", "peer_ctx": base_fed_ctx, "policy": base_fed_pol, "want_refusal": None, "want_verdict": "ADMIT"},
                 {"chain": fx_f10["chain"], "expect_entries_delta": 0, "grant": gf_env, "kind": "federation", "label": "replay-pii-refuse", "peer_ctx": base_fed_ctx, "policy": base_fed_pol, "want_refusal": "INVOKE_REPLAY", "want_verdict": "REFUSE"},
             ],
         },

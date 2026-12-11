@@ -1426,7 +1426,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     mig_ab, exp_ab = _mk_mig_docs(src_a_pin, src_a_rcpt, src_b_pin, 10, "ab")
     mig_ba, exp_ba = _mk_mig_docs(src_b_pin, src_b_rcpt, src_a_pin, 2, "ba")  # pos=2 < 10, DIFFERENT source_name id/host-b!
     mig_ab_stale, exp_ab_stale = _mk_mig_docs(src_a_pin, src_a_rcpt, src_b_pin, 10, "ab-stale")  # SAME source_name id/host-a, pos=10 <= 10!
-    j_mig_seed = sv.FencedJournal(_h32("d21-mig-seed"), chain_scope=("main", GENESIS_MAIN))
+    j_mig_seed = sv.FencedJournal(_h32("d21-mig-seed"), enabled_modules=sv.ALL_OPTIONAL_MODULES, chain_scope=("main", GENESIS_MAIN))
     j_mig_seed.append("migration-applied", {
         "holder_name": "id/alice", "holder_registration": fx_mig["_alice_reg"],
         "inventory_sha256": mig_ab["payload"]["inventory_sha256"], "label": "work",
@@ -3168,7 +3168,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "ADMIT", None, "D21-FIX-28: Bearer session enforces agent/brief raw_brief_bytes, agent/tool raw_input_bytes, and executed_resource_path (L17402/L17409/L17411/L17412).", module="bearer-sessions",
     )
     # (5) L17773: migration activate mode with exact journal_pos == prev_mig_pos (on fully valid mig_act_env!) -> SERVICE_MIGRATION_INVALID!
-    j_mig_act_eq = sv.FencedJournal(_h32("d21-mig-act-eq-seed"), chain_scope=("main", GENESIS_MAIN))
+    j_mig_act_eq = sv.FencedJournal(_h32("d21-mig-act-eq-seed"), enabled_modules=sv.ALL_OPTIONAL_MODULES, chain_scope=("main", GENESIS_MAIN))
     j_mig_act_eq.append("migration-applied", {
         "holder_name": "id/alice", "holder_registration": fx_mig["_alice_reg"],
         "inventory_sha256": _h32("d21-prev-inv-eq"), "label": "work",
