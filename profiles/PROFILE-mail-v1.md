@@ -67,7 +67,7 @@ All three actions are mechanical effects and MUST refuse grants carrying `terms_
   - `mail/read`: `MailReadArgs` -> `MailReadResult`
   - `mail/send`: `MailSendArgs` -> `MailSendResult`
 - **Normative `result_sha256` formula (`SL-MAIL-006`, `decided`):** For every `outcome = "executed"` response, `receipt.payload.result_sha256` MUST equal `SHA256(canonical_JCS(result_object))` where `result_object` conforms to the action's closed result schema above. For `mail/read`, raw RFC 5322 message bytes travel alongside the signed receipt and MUST hash to `MailReadResult.mime_sha256`.
-- **Replay semantics:** For `mail/list` and `mail/read`, a duplicate `invocation_id` within `[iat, exp)` MAY return the cached signed receipt; for `mail/send`, a duplicate `invocation_id` MUST perform zero second SMTP handoff and MUST return the original stored signed receipt (including `outcome = "uncertain"` if unresolved).
+- **Replay semantics (`SPEC-06 §2.2`, `§4 Step 5.6`, `D27-FIX-07` / `SBUG-027`):** For `mail/list` and `mail/read`, a duplicate `invocation_id` within `[iat, exp)` MAY return the cached signed receipt; for `mail/send`, a duplicate `invocation_id` MUST perform zero second SMTP handoff: if an unsettled reservation exists (crash before terminal `settlement`, with NO stored receipt yet), the host MUST return zero-write `verdict = "UNCERTAIN"` (`outcome = "uncertain"`) retaining the reservation; once terminal `settlement` is committed with verified persisted receipt bytes, the host returns the original stored signed receipt; if terminal `settlement` is committed but the receipt blob is missing, the host MUST refuse **`INVOKE_REPLAY`** without re-executing.
 
 ### 4.1 Constrained Arguments and Server-Side Enforcement (`SL-MAIL-004`, `decided`)
 

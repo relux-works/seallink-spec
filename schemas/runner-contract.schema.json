@@ -1538,6 +1538,9 @@
         "expect_peaks_len": {
           "$ref": "common.schema.json#/$defs/Uint53"
         },
+        "expect_root_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
         "expect_slot_states": {
           "type": "object",
           "additionalProperties": {
@@ -4964,7 +4967,25 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
+                  "append_body",
                   "journal_id"
+                ],
+                "anyOf": [
+                  {
+                    "required": [
+                      "append_kind"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "use_closure_helper"
+                    ],
+                    "properties": {
+                      "use_closure_helper": {
+                        "const": true
+                      }
+                    }
+                  }
                 ],
                 "properties": {
                   "append_body": {

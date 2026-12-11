@@ -1510,6 +1510,18 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     reorg_prev_checkpoints_proof=step.get("reorg_prev_checkpoints_proof"),
                     reorg_prev_consistency_proof=step.get("reorg_prev_consistency_proof"),
                 )
+                if res.verdict == "ADMIT":
+                    if "expect_root_log_id" in step and res.details.get("root_log_id") != step["expect_root_log_id"]:
+                        return "REFUSE", f"MSJ_ROOT_LOG_ID_MISMATCH:{step['label']}:{res.details.get('root_log_id')}"
+                    lid_ms = step["checkpoint"]["payload"]["log_id"]
+                    if "expect_peaks_len" in step:
+                        got_plen_ms = len((j.log_heads.get(lid_ms) or {}).get("checkpoints_peaks", []))
+                        if got_plen_ms != int(step["expect_peaks_len"]):
+                            return "REFUSE", f"MSJ_PEAKS_LEN_MISMATCH:{step['label']}:{got_plen_ms}"
+                    if "expect_cumulative_entries_count" in step:
+                        got_cec_ms = (j.log_heads.get(lid_ms) or {}).get("cumulative_entries_count")
+                        if got_cec_ms != int(step["expect_cumulative_entries_count"]):
+                            return "REFUSE", f"MSJ_CUMULATIVE_MISMATCH:{step['label']}:{got_cec_ms}"
             elif op == "migration":
                 res = v.verify_migration(
                     step["migration"],

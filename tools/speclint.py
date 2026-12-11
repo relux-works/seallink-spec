@@ -3240,6 +3240,17 @@ def main() -> int:
                                     errors.append(f"RUNNERS.md §4 {rname} required keys mismatch vs MatrixCase schema: missing={sorted(m_req_k - rb_k)}, extra={sorted(rb_k - m_req_k)}")
                                 if m_all_k != md_all_k:
                                     errors.append(f"RUNNERS.md §4 {rname} input keys mismatch vs MatrixCase schema: omitted={sorted(m_all_k - md_all_k)}, phantom={sorted(md_all_k - m_all_k)}")
+            # D27-FIX-08: Verify MultiStepJournalStep includes expect_root_log_id (Hex64) and journal_cas_fence requires an explicit operation branch.
+            msj_props = rc_defs.get("MultiStepJournalStep", {}).get("properties", {})
+            if msj_props.get("expect_root_log_id") != {"$ref": "common.schema.json#/$defs/Hex64"}:
+                errors.append("D27-FIX-08: runner-contract.schema.json#/$defs/MultiStepJournalStep must declare optional expect_root_log_id ($ref Hex64)")
+            jcf_br = [
+                br for br in rc_defs.get("SecurityCase", {}).get("allOf", [])
+                if br.get("if", {}).get("properties", {}).get("runner", {}).get("const") == "journal_cas_fence"
+            ]
+            jcf_inp = jcf_br[0]["then"]["properties"]["inputs"] if jcf_br else {}
+            if "append_body" not in set(jcf_inp.get("required", [])) or not isinstance(jcf_inp.get("anyOf"), list) or len(jcf_inp["anyOf"]) < 2:
+                errors.append("D27-FIX-08: runner-contract.schema.json journal_cas_fence inputs must require append_body plus anyOf(append_kind | use_closure_helper==true)")
         if js_ok and "runner-contract.schema.json" in schemas:
             from jsonschema import Draft202012Validator
             from referencing import Registry, Resource
