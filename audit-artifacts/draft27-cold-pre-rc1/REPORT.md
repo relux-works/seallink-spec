@@ -8,7 +8,7 @@
 | CRITICAL | 0 |
 | HIGH | **11** |
 | MEDIUM | 29 |
-| LOW | 24 |
+| LOW | 25 |
 
 The Python pipeline, the release evidence and the independent Go implementation all reproduce:
 - 4,584/4,584 rows with NDJSON `78f0418b…`;
@@ -201,6 +201,7 @@ There is no argument-type condition. `git diff v1.0.0-draft.26 v1.0.0-draft.27 -
 | L-22 | lead (Go peer) | S2:356 `d14-b07-predecessor-insufficient-depth-refuse` depends on an unstated scope: explicit `required_depth` applies to the presented checkpoint, the operator default to cold predecessors (`RUNNERS:32,38,55,185,251`, `SPEC-05:184,193,196`; `log.schema.json:428-444` has no override). It is derivable, and all peers pass it, but it deserves one sentence. |
 | L-23 | E (obs.) | `release.yml`'s `publish` job runs the **tag's** `build_bundle.py`/`build_site.py` after the gate; only `deploy-site.yml` uses trusted-main builders. CONFORMANCE §4's "BOTH … pin … builder scripts" is imprecise. |
 | L-24 | E (obs.) | Contract-silent signer-file cases accepted: tabs or double spaces between fields, a maturity header only inside an HTML comment, SSHSIG `sha256`, and sk signatures without the user-presence flag. |
+| L-25 | lead (live) | The site archive for `v1.0.0-draft.17` (which has no GitHub Release) is re-rendered by the current builder (`30e81a23…`) and differs from the draft.17-era builder output (`c7378991…`). No signed asset backs it, although the site footer points readers to "the signed GitHub Release asset" (`deploy-site.yml:209-219`, `build_site.py:851-860`). |
 
 ---
 
@@ -264,7 +265,7 @@ The lead's raw evidence is in `work/lead/`, and each slice's evidence is in `wor
 
 ### 2.4 Live supply-chain and site parity
 
-See §5. At the time of writing the Release workflow (`48813133797`) was still in its last full-mode mutation job and the GitHub Release did not exist (HTTP 404). seallink.org still served draft.26, and draft.27 paths returned 404. The local deterministic expectations are fixed above (`.md` `a2f8bd66…` / 1,845,140 B; `.html` `8f33ec8d…`). The parity harness is `work/lead/live/live_parity_d27.py` plus `multi_client_probe_d27.sh` (curl, Chrome UA, node fetch, Python `requests`, Go `net/http`, Rust `reqwest`).
+See §5. The immutable GitHub Release (published 18:16:24Z) matches the local deterministic builds byte-for-byte (`.md` `a2f8bd66…` / 1,845,140 B; `.html` `8f33ec8d…` / 2,514,862 B). Historical archives match their Release assets 24/24. The live seallink.org draft.27 deploy was still waiting on the `production` reviewer at push time. The multi-client probe (`work/lead/live/multi_client_probe_d27.sh`: curl, Chrome UA, node fetch, Python `requests`, Go `net/http`, Rust `reqwest`) is ready for that point.
 
 ---
 
@@ -302,7 +303,17 @@ Harness: `work/E-rc1-gate/rc1_gate_dryrun27.py` (`setup`, `e2e`, `sweep`), with 
 
 ## 5. Live supply-chain and site parity (`seallink.org` vs immutable Release)
 
-Status at report time: **pending publication.** Exact values depend on the Release run `48813133797` and the `production`-gated deploy. If the result becomes available before the final push, it replaces this paragraph. Otherwise this item stays open, and the release-asset hashes to verify are `.md` `a2f8bd668b29…` (1,845,140 B) and `.html` `8f33ec8dad0f…`.
+Harness: `work/lead/live/live_parity_d27.py` (output in `live_parity_d27.json`) and `multi_client_probe_d27.sh`.
+
+| Check | Result |
+|---|---|
+| GitHub Release `v1.0.0-draft.27` | **Published 2026-12-11T18:16:24Z**, `immutable: true`, `prerelease: true`, target `bff37882bcfdc0c13a3f72920d9c4699480a575b` |
+| `.md` asset vs local deterministic build (py3.11 == py3.12) | **Byte-identical:** 1,845,140 B, `a2f8bd668b296160966b884fe43bd29bd5b9a345c6afba803da5430738208986`. The `.md.sha256` asset agrees, and so does GitHub's server-side `digest` field. |
+| `.html` asset vs local build | **Byte-identical:** 2,514,862 B, `8f33ec8dad0f58aa5add00e360c35f0d49931f4c02577dc16061ba1f2f0e0007`. The `.sha256` asset and `digest` agree. (Its §4.1 rendering defect is M-25.) |
+| Historical archive (draft.2–draft.26) | **24/24** drafts that have a GitHub Release serve a live `/releases/<tag>/seallink-spec-<tag>.md` byte-identical to the Release asset's recorded SHA-256. `v1.0.0-draft.17` has **no GitHub Release**. The site serves a bundle re-rendered by the current builder from `git archive` (`30e81a23…`, self-consistent `.sha256`), which differs from the draft.17-era builder's own output (`c7378991…`), so no signed asset backs it (L-25). 6 of the 25 historical releases are `immutable: true` (the setting postdates the older drafts). |
+| Live `https://seallink.org/` for draft.27 | **Not yet deployed at the time of the follow-up push.** Release run `48813133797` was in the job "Deploy seallink.org (Post-Gate) / Verify Signed Tag & Build seallink.org Static Site (No Secrets)", and the Cloudflare `deploy` job is bound to the `production` environment's required reviewer. `/releases/v1.0.0-draft.27/*` returned HTTP 404, and `/` (HTTP 200) still listed draft.26. The live-HTML zero-edge-injection check, the 17 live schemas and the multi-client 200 checks stay open. A background watcher reruns the harness once the deploy lands, and any result is appended in a follow-up commit. |
+
+**L-25 (LOW, added after publication):** the site's archive for `v1.0.0-draft.17` is not backed by any signed GitHub Release asset. `deploy-site.yml:209-219` downloads assets only for tags that have a Release; `build_site.py:851-860` falls back to re-rendering from `git archive` with the current builder. The site footer advises byte-exact verification against "the signed GitHub Release asset", which does not exist for this tag. Fix: publish a release for draft.17, or label re-rendered archives as such.
 
 ---
 
@@ -329,7 +340,8 @@ Status at report time: **pending publication.** Exact values depend on the Relea
 | `nc_rpc_adapter`, traces-regtest, p2a | Verified Clean | §2.2 |
 | `verify_rc1_gate.py` + workflows | **Needs Fix** | H-9, M-22, L-14..L-16, L-23 |
 | ADRs / docs / release metadata | Minor Issue | M-25, M-26, M-28, L-17..L-19 |
-| Live site / Release parity | Pending | §5 / §8 |
+| GitHub Release assets | Verified Clean | §5 (immutable, byte-identical to local builds) |
+| Live seallink.org draft.27 | Pending deploy approval | §5; archive L-25 |
 
 ---
 
