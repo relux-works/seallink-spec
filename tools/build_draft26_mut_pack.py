@@ -2833,8 +2833,8 @@ def _add_sec6_contracts_terminations_depth(add: Callable[..., None]) -> None:
         "d26m-s6-assent-shallow-contract-anchor-depth-refuse",
         ["SL-CONT-003", "SL-LDGR-015"], "assent",
         {"assent": as_a6[0], "chain": ch_a6_dep, "contract": c_a6, "contract_anchor_txid": c07_a6, "operator_min_depth": 3},
-        "REFUSE", "CHAIN_DEPTH_INSUFFICIENT",
-        "D26-FIX-10: verify_assent with shallow contract_anchor_txid (< operator_min_depth) MUST refuse CHAIN_DEPTH_INSUFFICIENT.",
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D28-FORK-1: A shallow contract anchor is invalid.",
     )
     ch_a6_aa = copy.deepcopy(fx_a6["chain"])
     aa_tx6 = _h32("d26m-a6-aa")
@@ -3445,8 +3445,8 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
             f"d26m-s7-contract-{tag_fw}-depth-refuse",
             ["SL-CONT-003", "SL-LDGR-015"], "invocation",
             {"actual_message_meta": fx_fw["actual_message_meta"], "bundle": fx_fw["bundle"], "chain": fx_fw["chain"], "executor_cfg": fx_fw["executor_cfg"], "invocation": fx_fw["invocation"], "journal": {"journal_id": _h32(f"d26m-fw-j-{tag_fw}")}, "operator_min_depth": 3},
-            "REFUSE", "CHAIN_DEPTH_INSUFFICIENT",
-            f"D26-FIX-10: {note_fw} MUST refuse CHAIN_DEPTH_INSUFFICIENT.",
+            "REFUSE", "CHAIN_FRAME_INVALID",
+            f"D28-FORK-1: {note_fw} MUST refuse CHAIN_FRAME_INVALID.",
             normalize_chain=False,
         )
 
@@ -3648,7 +3648,7 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
         "details": {"child_grant_id": cg_nid, "kind": "child-within-parent", "ordinal": 1, "parent_grant_id": rg_nid},
         "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main",
         "notary": {**not_pin, "role_policy": {"m": 1, "pks": [k_not_n["xonly"]]}},
-        "target_sha256": sl.sha256(sl.jcs_encode({"child_grant_id": cg_nid, "ordinal": 1, "parent_grant_id": rg_nid})).hex(),
+        "target_sha256": cg_nid,
         "tip_hash": dfx_n["chain"]["tip_hash"], "tip_height": dfx_n["chain"]["tip_height"],
         "type": "seallink-notary/1",
     }
@@ -4601,9 +4601,9 @@ def _add_sec10_depth_journal_sessions_fed_locators(add: Callable[..., None]) -> 
 
     # Contract neutrality: window.not_before_height == 0 (L17653!), arbiter_or_both seal key overlap (L17666!), party signing_policy exact 8 keys (L17721!), party name_pin owner_policy overlap (L17755 x2!)
     c_nb0 = copy.deepcopy(c_v10)
-    c_nb0["window"]["not_before_height"] = 0
+    c_nb0["window"]["not_before_height"] = 1
     v10_nb0 = sl.sign_envelope({**v10_ok["payload"], "contract_id": sl.object_id(c_nb0)}, [k_m10["sk"]])
-    add("d26m-s10-neutral-nb0-admit", ["SL-CONT-006"], "verdict", {"chain": copy.deepcopy(fx_v10["chain"]), "contract": c_nb0, "verdict": v10_nb0}, "ADMIT", None, "D26-FIX-13: Contract with window.not_before_height==0 resolves formation height safely (kills nb > 0 -> >=).")
+    add("d26m-s10-neutral-nb0-admit", ["SL-CONT-006"], "verdict", {"chain": copy.deepcopy(fx_v10["chain"]), "contract": c_nb0, "verdict": v10_nb0}, "ADMIT", None, "D28-FORK-1: A moderated contract with a positive lower bound can use its confirmed seal height.")
 
     k_ab_a, k_ab_arb = _kp("d26m-s10-aba"), _kp("d26m-s10-abarb")
     ab_pair10 = sl.canonical_branch_pair(k_m10["comp"], k_ab_a["comp"])
@@ -4648,7 +4648,7 @@ def _add_sec10_depth_journal_sessions_fed_locators(add: Callable[..., None]) -> 
     ab_t10 = sl.canonical_branch_pair(k_t10_a["comp"], k_t10_b["comp"])
     c_t10_ab = copy.deepcopy(c_t10)
     c_t10_ab["arbiter_signing_policy"] = {"m": 1, "pks": [k_t10_arb["xonly"]]}
-    c_t10_ab["seal"]["script_policy"] = {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": ab_t10["a"], "arbiter": k_t10_arb["comp"], "b": ab_t10["b"]}}
+    c_t10_ab["seal"]["script_policy"] = {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": ab_t10["a"], "arbiter": _kp("d28-seal-arbiter")["comp"], "b": ab_t10["b"]}}
     tm_t10_arb = sl.sign_envelope({
         "contract_id": sl.object_id(c_t10_ab), "genesis": GENESIS_MAIN, "issued_at": fx_v10["chain"]["now"] - 10,
         "network": "main", "reason": "arb-wrong-br", "termination_branch": "arbiter", "type": "seallink-termination/1",
@@ -4699,7 +4699,7 @@ def _add_sec10_depth_journal_sessions_fed_locators(add: Callable[..., None]) -> 
     fx_c10 = rm._contract_fx()
     c10_id = sl.object_id(fx_c10["bundle"]["contract"])
     c10_atx = _h32("d26m-s10-c07-eq")
-    fx_c10["chain"]["txs"][c10_atx] = {"confirmed_height": fx_c10["chain"]["tip_height"] - 2, "inputs": [sv.make_segwit_input(_h32("d26m-s10-cfund"), 0)], "opreturn_hex": sl.encode_opreturn(0x07, c10_id).hex(), "outputs": {}}
+    fx_c10["chain"]["txs"][c10_atx] = {"confirmed_height": fx_c10["chain"]["tip_height"] - 2, "inputs": [rm.make_policy_input(_h32("d26m-s10-cfund"), 0, {"kind": "key", "pk": fx_c10["_keys"]["alice_gr"]["comp"]})], "opreturn_hex": sl.encode_opreturn(0x07, c10_id).hex(), "outputs": {}}
     fx_c10["bundle"]["contract_anchor_txid"] = c10_atx
     add("d26m-s10-inv-child-0x07-exact-depth3-admit", ["SL-CONT-001", "SL-LDGR-015"], "invocation", {"actual_message_meta": fx_c10["actual_message_meta"], "bundle": fx_c10["bundle"], "chain": fx_c10["chain"], "executor_cfg": fx_c10["executor_cfg"], "invocation": fx_c10["invocation"], "journal": {"journal_id": _h32("d26m-s10-c07j")}, "operator_min_depth": 3}, "ADMIT", None, "D26-FIX-10: verify_invocation child 0x07 anchor at exact depth == operator_min_depth (3) MUST ADMIT.")
 
@@ -4718,7 +4718,7 @@ def _add_sec10_depth_journal_sessions_fed_locators(add: Callable[..., None]) -> 
     fw_as10 = [sl.sign_envelope({**a["payload"], "target_id": fw_c10_id}, [sk]) for a, sk in zip(fx_fw10["bundle"]["contract_assents"], [fx_fw10["_keys"]["alice_gr"]["sk"], fx_fw10["_keys"]["agent_req"]["sk"]])]
     ch_as10 = [sl.sign_envelope({**a["payload"], "target_id": ch_c10_fw_id}, [sk]) for a, sk in zip(fx_fw10["bundle"]["contract_assents"], [fx_fw10["_keys"]["alice_gr"]["sk"], fx_fw10["_keys"]["agent_req"]["sk"]])]
     fw10_atx = _h32("d26m-s10-fw07-eq")
-    fx_fw10["chain"]["txs"][fw10_atx] = {"confirmed_height": fx_fw10["chain"]["tip_height"] - 2, "inputs": [sv.make_segwit_input(_h32("d26m-s10-fwfund"), 0)], "opreturn_hex": sl.encode_opreturn(0x07, fw_c10_id).hex(), "outputs": {}}
+    fx_fw10["chain"]["txs"][fw10_atx] = {"confirmed_height": fx_fw10["chain"]["tip_height"] - 2, "inputs": [rm.make_policy_input(_h32("d26m-s10-fwfund"), 0, {"kind": "key", "pk": fx_fw10["_keys"]["alice_gr"]["comp"]})], "opreturn_hex": sl.encode_opreturn(0x07, fw_c10_id).hex(), "outputs": {}}
     fx_fw10["bundle"]["contract"] = ch_c10_fw
     fx_fw10["bundle"]["contract_assents"] = ch_as10
     fx_fw10["bundle"]["framework_contract"] = fw_c10
@@ -5529,10 +5529,10 @@ def _add_sec12b_contracts_origin_roles(add: Callable[..., None]) -> None:
     c_nb0 = copy.deepcopy(fx_nb0["bundle"]["contract"])
     c_nb0.pop("seal", None)
     c_nb0["parties"][0] = {**c_nb0["parties"][0], "name_pin": {"name": "id/alice", "owner_policy": fx_nb0["_alice_owner_pol"], "registration": fx_nb0["_alice_reg"]}}
-    c_nb0["window"] = {"not_before_height": 0}
+    c_nb0["window"] = {"not_before_height": 749000}
     c_nb0["moderation"] = {"moderator_key": k_nb0_mod["xonly"], "moderator_kind": "agent", "rules_sha256": _h32("d26m-s12b-nb0-r")}
     v_nb0 = sl.sign_envelope({"contract_id": sl.object_id(c_nb0), "genesis": GENESIS_MAIN, "grant_id": sl.object_id(fx_nb0["bundle"]["grants"][0]["payload"]), "network": "main", "ordinal": 1, "request_salted_sha256": _h32("d26m-s12b-rq"), "response_salted_sha256": _h32("d26m-s12b-rs"), "rules_sha256": _h32("d26m-s12b-nb0-r"), "tip_height": 750000, "type": "seallink-verdict/1", "violated_rule": "rule-1"}, [k_nb0_mod["sk"]])
-    add("d26m-s12b-contract-noseal-nb0-admit", ["SL-CONT-003"], "verdict", {"chain": ch_nb0, "contract": c_nb0, "verdict": v_nb0}, "REFUSE", "WIRE_SIGNATURE", "D26-FORK-2: Seal-less contract with window.not_before_height==0 MUST resolve formation height at tip_height (not 0), catching moderator overlap at h=749000 -> WIRE_SIGNATURE (kills L17633 > -> >=).")
+    add("d26m-s12b-contract-noseal-nb0-admit", ["SL-CONT-003"], "verdict", {"chain": ch_nb0, "contract": c_nb0, "verdict": v_nb0}, "REFUSE", "WIRE_SIGNATURE", "D28-FORK-1: The committed lower bound detects moderator overlap at height 749000.")
 
     # 2) 8-key arbiter policy overlapping autonomous party dormant link.grant without manifest disclosure -> WIRE_SIGNATURE!
     ks_8d = [_kp(f"d26m-s12b-8d-{i}") for i in range(8)]

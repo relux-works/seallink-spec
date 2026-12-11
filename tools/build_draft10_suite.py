@@ -1048,7 +1048,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             "lifecycle": "eternal",
             "network": "main",
             "notary": {**n_pin, "role_policy": {"m": 1, "pks": [nk_old["xonly"]]}},
-            "target_sha256": _h32("d10-not-sub"),
+            "target_sha256": _h32("d10-not-fact"),
             "tip_hash": fx_not["chain"]["tip_hash"],
             "tip_height": 749499,
             "type": "seallink-notary/1",

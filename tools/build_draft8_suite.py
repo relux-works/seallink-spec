@@ -2247,7 +2247,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         "lifecycle": "eternal",
         "network": "main",
         "notary": {"name": "id/notary-mk", "owner_policy": c_iss_pol, "registration": not_iss_reg, "role_policy": {"m": 1, "pks": [c_iss_k["xonly"]]}},
-        "target_sha256": _h32("d8-mk-not-s"),
+        "target_sha256": _h32("d8-mk-not-f"),
         "tip_hash": fx_w0["chain"]["tip_hash"],
         "tip_height": fx_w0["chain"]["tip_height"],
         "type": "seallink-notary/1",

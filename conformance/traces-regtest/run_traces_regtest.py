@@ -5644,6 +5644,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
 
     nrev_seal_k, crev_seal_k = kp("t9-nrev-s"), kp("t9-crev-s")
     pa_k, pb_k, arb_k = kp("t9-ct-pa"), kp("t9-ct-pb"), kp("t9-ct-arb")
+    arb_signer = kp("t9-ct-offchain-arb")
     pa_lo, pb_hi = sorted([pa_k, pb_k], key=lambda x: x["comp"])
     aob_pol = {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": pa_lo["comp"], "b": pb_hi["comp"], "arbiter": arb_k["comp"]}}
     aob_spk, aob_ws = sl.compile_script_policy(aob_pol)
@@ -5737,7 +5738,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     # 0x08 CONTRACT_TERMINATION on real arbiter_or_both P2WSH seals (both_together, arbiter, and live forged branch!)
     def _mk_aob_contract(salt_lbl: str, seal_vout: int) -> dict[str, Any]:
         return {
-            "arbiter_signing_policy": {"m": 1, "pks": [arb_k["xonly"]]},
+            "arbiter_signing_policy": {"m": 1, "pks": [arb_signer["xonly"]]},
             "clause_commitments": [sl.clause_commit(sl.sha256(f"t9-c-{salt_lbl}".encode()).hex(), {"text": f"Contract {salt_lbl}"})],
             "contract_salt": sl.sha256(f"t9-cs-{salt_lbl}".encode()).hex(),
             "genesis": cl.genesis_hash, "network": "regtest",
@@ -5757,9 +5758,9 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     term_both_p = {"contract_id": sl.object_id(c_both), "genesis": cl.genesis_hash, "issued_at": t_92, "network": "regtest", "reason": "mutual-close", "termination_branch": "both_together", "type": "seallink-termination/1"}
     term_both = sl.sign_envelope(term_both_p, [pa_lo["sk"]])
     term_arb_p = {"contract_id": sl.object_id(c_arb), "genesis": cl.genesis_hash, "issued_at": t_92, "network": "regtest", "reason": "arbiter-ruling", "termination_branch": "arbiter", "type": "seallink-termination/1"}
-    term_arb = sl.sign_envelope(term_arb_p, [arb_k["sk"]])
+    term_arb = sl.sign_envelope(term_arb_p, [arb_signer["sk"]])
     term_forge_p = {"contract_id": sl.object_id(c_forge), "genesis": cl.genesis_hash, "issued_at": t_92, "network": "regtest", "reason": "forged-branch", "termination_branch": "arbiter", "type": "seallink-termination/1"}
-    term_forge = sl.sign_envelope(term_forge_p, [arb_k["sk"]])
+    term_forge = sl.sign_envelope(term_forge_p, [arb_signer["sk"]])
 
     term08_both_tx, term08_both_raw = build_signed_tx(
         [{"txid": seals_92_tx, "vout": 2, "value_sat": SEAL_SAT, "kind": "p2wsh_arbiter_or_both", "witness_script": aob_ws, "branch": "both_together", "signers": [pa_lo, pb_hi]}],

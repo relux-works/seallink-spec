@@ -876,7 +876,7 @@ def _add_wave2_log_cases(add: Callable[..., None]) -> None:
             "log_id": log4["log_id"],
             "network": "main",
             "notary": log4["iss_role_pin"],
-            "target_sha256": _h32(f"d26-uc-tgt-{_ui}"),
+            "target_sha256": _h32(f"d26-uc-{_ui}"),
             "tip_hash": ch_uc["tip_hash"],
             "tip_height": 749890,
             "type": "seallink-notary/1",
@@ -2421,7 +2421,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
 
     # 1a. D26-FORK-2: Disjoint at h_formation=749500 (confirmed 0x07 anchor), party rotates to moderator_key AFTER h_formation (at 750000) -> ADMIT!
     ch_13_post = copy.deepcopy(fx_c13["chain"])
-    ch_13_post["txs"][anc_07_13] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid_13).hex(), "value_sat": 0}}}
+    ch_13_post["txs"][anc_07_13] = {"confirmed_height": 749500, "inputs": [rm.make_policy_input(_h32("d28-f13-funding"), 0, {"kind": "key", "pk": fx_c13["_keys"]["alice_gr"]["comp"]})], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid_13).hex(), "value_sat": 0}}}
     ch_13_post["names"]["id/alice"] = sv.make_name_history(
         "id/alice", fx_c13["_alice_reg"], fx_c13["_alice_owner_pol"],
         {"link": {"grant": fx_c13["_keys"]["alice_gr"]["xonly"]}},
@@ -2438,7 +2438,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
 
     # 1b. D26-FORK-2: Party overlapped moderator_key AT h_formation=749500, then scrubbed by rotating away at 750000 -> WIRE_SIGNATURE!
     ch_13_pre = copy.deepcopy(fx_c13["chain"])
-    ch_13_pre["txs"][anc_07_13] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid_13).hex(), "value_sat": 0}}}
+    ch_13_pre["txs"][anc_07_13] = {"confirmed_height": 749500, "inputs": [rm.make_policy_input(_h32("d28-f13-funding"), 0, {"kind": "key", "pk": fx_c13["_keys"]["alice_gr"]["comp"]})], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid_13).hex(), "value_sat": 0}}}
     ch_13_pre["names"]["id/alice"] = sv.make_name_history(
         "id/alice", fx_c13["_alice_reg"], fx_c13["_alice_owner_pol"],
         {"link": {"grant": k_mod13["xonly"]}},

@@ -568,7 +568,7 @@ def _add_sec_d_entrypoint_guards_and_auth(add: Callable[..., None]) -> None:
 
     # --- notary_act & verdict & termination & neutral disjointness ---
     log_n = bd22._mk_4cp_log("d25m-not", "notary", None)
-    na_env = sl.sign_envelope({"act_kind": "fact-attestation", "attested_at": now0 - 100, "details": {"fact_schema": "seallink/test-fact/1", "fact_sha256": _h32("d25m-na-f"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": log_n["iss_role_pin"], "target_sha256": _h32("d25m-na-t"), "tip_hash": log_n["chain"]["tip_hash"], "tip_height": 749900, "type": "seallink-notary/1"}, [log_n["iss_role"]["sk"]])
+    na_env = sl.sign_envelope({"act_kind": "fact-attestation", "attested_at": now0 - 100, "details": {"fact_schema": "seallink/test-fact/1", "fact_sha256": _h32("d25m-na-f"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": log_n["iss_role_pin"], "target_sha256": _h32("d25m-na-f"), "tip_hash": log_n["chain"]["tip_hash"], "tip_height": 749900, "type": "seallink-notary/1"}, [log_n["iss_role"]["sk"]])
     na_atx = _h32("d25m-na-atx")
     ch_na = copy.deepcopy(log_n["chain"])
     ch_na["txs"][na_atx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x04, sl.content_addr(na_env)).hex(), "value_sat": 0}}}

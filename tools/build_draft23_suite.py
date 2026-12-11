@@ -1810,7 +1810,7 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
             "details": {"child_grant_id": cid_l3, "kind": "child-within-parent", "ordinal": 1, "parent_grant_id": pid_l3},
             "genesis": GENESIS_MAIN, "lifecycle": "log_tracked", "log_id": log_l3["log_id"], "network": "main",
             "notary": {**not_pin_l3, "role_policy": {"m": 1, "pks": [log_l3["iss_role"]["xonly"]]}},
-            "target_sha256": sl.content_addr(c_l3_env), "tip_hash": bh_l3_900, "tip_height": 749900, "type": "seallink-notary/1",
+            "target_sha256": cid_l3, "tip_hash": bh_l3_900, "tip_height": 749900, "type": "seallink-notary/1",
         },
         [log_l3["iss_role"]["sk"]],
     )
@@ -1931,7 +1931,7 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     a_eq_p["issued_at"] = ref_t_aeq + 100
     a_eq_p["expires_at"] = ref_t_aeq + 100
     a_eq_env = sl.sign_envelope(a_eq_p, [cfx_pa["_keys"]["alice_gr"]["sk"]])
-    ch_aeq["txs"][c_atx_eq] = {"block_time": ref_t_aeq, "confirmed_height": h_aeq, "opreturn_hex": sl.encode_opreturn(0x07, sl.object_id(cfx_pa["bundle"]["contract"])).hex(), "outputs": {}}
+    ch_aeq["txs"][c_atx_eq] = {"inputs": [rm.make_policy_input(_h32("d28-f23-funding"), 0, {"kind": "key", "pk": cfx_pa["_keys"]["alice_gr"]["comp"]})], "block_time": ref_t_aeq, "confirmed_height": h_aeq, "opreturn_hex": sl.encode_opreturn(0x07, sl.object_id(cfx_pa["bundle"]["contract"])).hex(), "outputs": {}}
     ch_aeq["txs"][a_atx_eq] = {"block_time": ref_t_aeq, "confirmed_height": h_aeq, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(a_eq_env)).hex(), "outputs": {}}
     add(
         "d23-fix06-assent-expires-eq-issued-refuse",

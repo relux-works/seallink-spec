@@ -367,7 +367,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "lifecycle": "eternal",
             "network": "main",
             "notary": {"name": "id/issuer-rot", "owner_policy": iss_owner_pol, "registration": iss_reg, "role_policy": {"m": 1, "pks": [key_notary["xonly"]]}},
-            "target_sha256": _h32("not-tgt"),
+            "target_sha256": _h32("not-fact"),
             "tip_hash": _h32("0x0b-tip"),
             "tip_height": 749500,
             "type": "seallink-notary/1",

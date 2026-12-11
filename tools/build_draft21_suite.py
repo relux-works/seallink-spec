@@ -1769,7 +1769,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     ch_fb = copy.deepcopy(fx_fw_fb["chain"])
     ch_fb["txs"][fw_obj["seal"]["txid"]] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_obj["seal"]["script_policy"])}}}
     c_anc_tx = _h32("d21-ch-0x07-anc")
-    ch_fb["txs"][c_anc_tx] = {"block_time": 1795219490, "confirmed_height": 749505, "opreturn_hex": sl.encode_opreturn(0x07, sl.object_id(c_ch)).hex(), "outputs": {}}
+    ch_fb["txs"][c_anc_tx] = {"inputs": [rm.make_policy_input(_h32("d28-f21-funding"), 0, {"kind": "key", "pk": fx_fw_fb["_keys"]["alice_gr"]["comp"]})], "block_time": 1795219490, "confirmed_height": 749505, "opreturn_hex": sl.encode_opreturn(0x07, sl.object_id(c_ch)).hex(), "outputs": {}}
     fwa1_tx, fwa2_tx, cha1_tx, cha2_tx = _h32("d21-fwa1-tx"), _h32("d21-fwa2-tx"), _h32("d21-cha1-tx"), _h32("d21-cha2-tx")
     for txid_x, env_x in [(fwa1_tx, fw_a1), (fwa2_tx, fw_a2), (cha1_tx, ch_a1), (cha2_tx, ch_a2)]:
         ch_fb["txs"][txid_x] = {"block_time": 1795219485, "confirmed_height": 749500, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(env_x)).hex(), "outputs": {}}

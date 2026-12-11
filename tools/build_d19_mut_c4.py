@@ -207,8 +207,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "contract_anchor_txid": catx_bw,
         },
         "REFUSE",
-        "CHAIN_TX_CONSTRUCTION",
-        "0x07 contract_anchor_txid violating Witness Profile W must refuse CHAIN_TX_CONSTRUCTION.",
+        "CHAIN_FRAME_INVALID",
+        "0x07 contract_anchor_txid violating Witness Profile W must refuse CHAIN_FRAME_INVALID.",
     )
 
     # 1.5 Valid Profile-W 0x07 contract_anchor_txid with anchor_height mismatch (kills L7556)
