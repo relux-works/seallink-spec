@@ -3734,7 +3734,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 cap_tx_e = _h32(f"{tag}-cap-tx")
                 fx_e["chain"]["txs"][stat_s["txid"]]["outputs"][str(stat_s["vout"])]["spent_by_txid"] = cap_tx_e
                 fx_e["chain"]["txs"][cap_tx_e] = {
-                    "confirmed_height": h_promo,  # EXACT h_promo == cap_confirmed_height!
+                    "confirmed_height": 749200,  # EXACT h_rec == cap_confirmed_height!
                     "inputs": [sv.make_segwit_input(stat_s["txid"], stat_s["vout"])],
                     "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(cap_e)).hex(),
                     "outputs": {"0": {"script_pubkey_hex": _spk_hex(stat_s["script_policy"])}},
@@ -3748,7 +3748,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 fx_e["chain"]["tip_header_time"] = maj_t + 4990
                 fx_e["chain"]["tip_first_sight"] = maj_t + 4995
                 fx_e["chain"]["credible_utc_interval"] = [maj_t + 4950, maj_t + 5050]
-                fx_e["chain"]["block_times"] = {str(h_promo): maj_t, str(fx_e["chain"]["tip_height"]): maj_t + 5000}  # EXACT promo_bt == opened_majority!
+                fx_e["chain"]["block_times"] = {"749200": maj_t, str(fx_e["chain"]["tip_height"]): maj_t + 5000}  # EXACT rec_bt == opened_majority!
 
             rec_b2_e = {
                 "binding_mode": "recovery", "genesis": GENESIS_MAIN, "name": f"id/{tag}-brec", "network": "main",
@@ -3808,7 +3808,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             fx_e["chain"]["tip_header_time"] = maj_t + 4990
             fx_e["chain"]["tip_first_sight"] = maj_t + 4995
             fx_e["chain"]["credible_utc_interval"] = [maj_t + 4950, maj_t + 5050]
-            fx_e["chain"]["block_times"] = {str(h_promo): maj_t, str(h_em): maj_t, str(fx_e["chain"]["tip_height"]): maj_t + 5000}
+            fx_e["chain"]["block_times"] = {str(h_promo - 144): maj_t, str(fx_e["chain"]["tip_height"]): maj_t + 5000}
             rec_b2_e = {
                 "binding_mode": "recovery", "genesis": GENESIS_MAIN, "name": f"id/{tag}-brec", "network": "main",
                 "next_recovery_policy": orig_p_e["name_recovery"]["recovery_seal"]["script_policy"], "next_recovery_vout": 0,
@@ -3922,10 +3922,10 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         return {"chain": fx_e["chain"], "expect_active_name": f"id/{tag}-v2", "origin_bundle": fx_e["origin_bundle"], "trusted_origin_issuer_pins": fx_e["trusted_origin_issuer_pins"]}
 
     for m_tag, m_mode, m_desc in [
-        ("bnd-p2cap", "p2_cap", "Phase 2 _promote_pending_rec at exact h_promo == cap_confirmed_height emancipates & permits same-block 0x13."),
-        ("bnd-p2maj", "p2_maj", "Phase 2 _promote_pending_rec at exact promo_bt == opened_majority emancipates & permits same-block 0x13."),
+        ("bnd-p2cap", "p2_cap", "Phase 2 _promote_pending_rec with h_rec == cap_confirmed_height emancipates & permits same-block 0x13."),
+        ("bnd-p2maj", "p2_maj", "Phase 2 _promote_pending_rec with rec_bt == opened_majority emancipates & permits same-block 0x13."),
         ("bnd-p1cap", "p1_cap", "Phase 1 cooperative handover at exact H == cap_confirmed_height emancipates & permits same-block 0x13."),
-        ("bnd-p1maj", "p1_maj", "Phase 1 cooperative handover at exact block_times[H] == opened_majority emancipates & permits same-block 0x13."),
+        ("bnd-p1maj", "p1_maj", "Phase 1 recovery handover with block_times[h_rec] == opened_majority emancipates & permits same-block 0x13."),
     ]:
         add(f"d11-{m_tag}-exact-boundary-admit", ["SL-ORIG-017", "SL-ORIG-011"], "origin_status", _build_exact_emancipate_then_rebind(m_tag, mode=m_mode), "ADMIT_AUTONOMOUS", None, f"SL-ORIG-017: {m_desc}")
 

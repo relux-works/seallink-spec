@@ -1287,8 +1287,8 @@ def add_cases(add: Callable[..., None]) -> None:
         "origin_status",
         {"at_height": 749750, "chain": rb_8["chain"], "max_automaton_steps": 2, "origin_bundle": rb_8["origin_bundle"], "trusted_origin_issuer_pins": rb_8["trusted_origin_issuer_pins"]},
         "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "D20-FIX-02(d): seen_binding_regs cap is decoupled from max_automaton_steps; exceeding max_automaton_steps=2 on 2-hop 0x13 MUST fail closed ORIGIN_STATUS_INCOMPLETE (zero split-brain).",
+        "RECOVERY_FORBIDDEN",
+        "D28-FIX-08: B_2 gets its own two-step budget on promotion. The second proposal is still pending.",
     )
 
     # 6.5 #9 (D22-FIX-17, L6903 h_b2tx >= h_13 -> >): Missing b2_nrec, but b2_reg tx confirmed at EXACT h_13 -> cannot have T_offer < h_13 -> inert (ADMIT_AUTONOMOUS on B_1)!

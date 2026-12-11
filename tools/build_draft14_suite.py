@@ -1139,7 +1139,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     of_em["chain"]["names"]["id/child-em-b2"] = sv.make_name_history(
         "id/child-em-b2", em_b2["registration"], em_g2_pol, {"link": {"origin": of_em["_origin_id"]}},
         first_height=749090, update_height=749095,
-        extra_updates=[{"confirmed_height": 749610, "owner_policy": em_adult_pol, "sighash_bytes": [0x01], "txid": _h32("s3-em-b2-maj"), "value": {"link": {"origin": of_em["_origin_id"]}}}],
+        extra_updates=[{"confirmed_height": 749610, "owner_policy": {"kind": "key", "pk": _kp("d28-guard-em-b2")["comp"]}, "sighash_bytes": [0x01], "txid": _h32("s3-em-b2-maj"), "value": {"link": {"origin": of_em["_origin_id"]}}}],
     )
     of_em["chain"]["names"]["id/child-em-b2"]["updates"][0]["block_time"] = em_maj - 10000
     of_em["chain"]["names"]["id/child-em-b2"]["updates"][1]["block_time"] = em_maj - 9000
@@ -1168,7 +1168,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT_AUTONOMOUS",
         None,
-        "D14-B10: On a pre-trigger recovered B_2, rotation to adult_pol at exact block_time == opened_majority is NOT added to pre_trigger_pks (B_3 emancipates to ADMIT_AUTONOMOUS).",
+        "D14-B10: The B_2 rotation at majority is guardian-controlled. B_3 emancipates using a disjoint fresh policy.",
     )
 
     # 3.4 _get_indexed_events exact first_error_height boundary (kills L4271 int(u["confirmed_height"]) < int(feh_b)!)

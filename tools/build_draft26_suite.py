@@ -2210,7 +2210,7 @@ def _add_wave3_origin_chain_spv_cases(add: Callable[..., None]) -> None:
         "D26-FORK-1 + H-S3-09: cap_confirmed_height == h_bind with pre-trigger burn P2WSH on B_1 MUST NOT abort pre-h_bind before post-h_bind Path-2 0x0c promotes -> ADMIT_AUTONOMOUS.",
     )
 
-    # 5b. Defect #2 (P2b): Path-1 with pre-trigger non-P2PKH unsupported_script (P2SH) fails closed ORIGIN_STATUS_INCOMPLETE
+    # 5b. Defect #2 (P2b): Path-1 with P2SH remains pending without transfer evidence
     p2sh_burn = "a914" + ("66" * 20) + "87"
     add(
         "d26-fix09-fork1-path1-p2sh-unsupported-failclosed-refuse",
@@ -2222,8 +2222,8 @@ def _add_wave3_origin_chain_spv_cases(add: Callable[..., None]) -> None:
             "trusted_origin_issuer_pins": of_f1["trusted_origin_issuer_pins"],
         },
         "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "D26-FORK-1 (C2-03 / SPEC-04 §5.1): Path-1 without 0x0c MUST fail closed ORIGIN_STATUS_INCOMPLETE on pre-trigger non-P2PKH unsupported_script (P2SH).",
+        "GUARDIAN_TRANSFER_PENDING",
+        "D28-FORK-4: unsupported P2SH does not trigger the unspent P2WSH proof requirement.",
     )
 
     # 5c. Defect #3 (P3): D26-FORK-5 incoming guardian assent anchor missing block_time fails closed -> GUARDIAN_INACTIVE

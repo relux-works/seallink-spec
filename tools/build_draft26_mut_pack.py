@@ -5155,7 +5155,7 @@ def _add_sec11_origin_automaton_and_role_boundaries(add: Callable[..., None]) ->
     # Place 0x0c recovery at 749900 -> maturity at 750044; set block_times consistent with tip_median_time_past (1s/block)!
     mtp_em = int(ch_em["tip_median_time_past"])
     ch_em["block_times"] = {str(hh): mtp_em - (750046 - hh) for hh in range(749895, 750047)}
-    maj_u_em = int(ch_em["block_times"]["750044"])
+    maj_u_em = int(ch_em["block_times"]["749900"])
     orig_p_em["claims"]["majority_commitment"] = sl.clause_commit(maj_salt_em, {"majority_unix": maj_u_em})
     orig_e_em = sl.sign_envelope(orig_p_em, [of_em["_keys"]["reg_cred"]["sk"]])
     oid_em = sl.object_id(orig_p_em)
@@ -5186,7 +5186,7 @@ def _add_sec11_origin_automaton_and_role_boundaries(add: Callable[..., None]) ->
     rm.normalize_chain_fixture(ch_em)
     ob_em = {**copy.deepcopy(of_em["origin_bundle"]), "recovery_bindings": [rec_obj_em]}
     # Exact depth == 3 (tip 750046 - 750044 + 1 == 3) -> ADMIT_AUTONOMOUS (kills L9602 < -> <=, L8946, L9574, L9576!)
-    add("d26m-s11-emancip-path2-exact-depth3-maj-eq-admit", ["SL-ORIG-011", "SL-LDGR-015"], "origin_status", {"chain": copy.deepcopy(ch_em), "expect_emancipated_by_majority": True, "operator_min_depth": 3, "origin_bundle": copy.deepcopy(ob_em), "trusted_origin_issuer_pins": of_em["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "D26-FIX-09/10: Path-2 emancipation at exact bt_promo == opened_majority and depth == operator_min_depth (3) MUST ADMIT_AUTONOMOUS.", normalize_chain=False)
+    add("d26m-s11-emancip-path2-exact-depth3-maj-eq-admit", ["SL-ORIG-011", "SL-LDGR-015"], "origin_status", {"chain": copy.deepcopy(ch_em), "expect_emancipated_by_majority": True, "operator_min_depth": 3, "origin_bundle": copy.deepcopy(ob_em), "trusted_origin_issuer_pins": of_em["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "D26-FIX-09/10: Path-2 emancipation at exact bt_rec == opened_majority and depth == operator_min_depth (3) MUST ADMIT_AUTONOMOUS.", normalize_chain=False)
     # Shallow depth == 1 (tip 750044 -> depth 1 < 3) -> CHAIN_DEPTH_INSUFFICIENT (kills L9602/L9603 x2!)
     ch_em_sh = copy.deepcopy(ch_em)
     ch_em_sh["tip_height"] = 750044
@@ -6220,7 +6220,7 @@ def _add_sec12d_t2_clock_fraud_origin_topup(add: Callable[..., None]) -> None:
         ("bad-p2wpkh-pfx", "0015" + other_h20),
     ]:
         pt_np = _mk_emancip_pretrig_spk(tag_np, {"kind": "unsupported_script"}, bad_spk_np)
-        add(f"d26m-s12d-emancip-pretrig-{tag_np}-refuse", ["SL-ORIG-004"], "origin_status", pt_np, "REFUSE", "ORIGIN_STATUS_INCOMPLETE", f"D26-FORK-1: Pre-trigger non-standard trailing script ({tag_np}) MUST fail _extract_unspent_pkh20 -> ORIGIN_STATUS_INCOMPLETE (kills L6627/L6629).", normalize_chain=False)
+        add(f"d26m-s12d-emancip-pretrig-{tag_np}-refuse", ["SL-ORIG-004"], "origin_status", pt_np, "REFUSE", "ORIGIN_BINDING_INVALID", f"D28-FORK-4: Non-standard trailing script ({tag_np}) breaks custody and does not require the P2WSH opening.", normalize_chain=False)
 
     # =========================================================================
     # 12d-3: Tier-2 SPV _compile_t2_owner_spk_or_unk P2WSH ADMIT (L16909 x2, L17191!)
@@ -6663,8 +6663,8 @@ def _add_sec12e_r4_boundary_logic_closure(add: Callable[..., None]) -> None:
     ch_mb["txs"][rec_tx_mb] = {"confirmed_height": 749100, "inputs": [rm.make_policy_input(rseal_mb, 0, rec_pol_mb)], "opreturn_hex": rm.encode_0c(rec_obj_mb).hex(), "outputs": {"0": {"script_pubkey_hex": rm.encode_0c(rec_obj_mb).hex(), "value_sat": 0}, "1": {"script_pubkey_hex": _spk_hex(rec_pol_mb), "value_sat": 1000}}}
     ch_mb["names"]["id/leo-s12e-mb"] = sv.make_name_history("id/leo-s12e-mb", rec_reg_mb, pol_mb_ad, {"link": {"origin": oid_mb}}, first_height=749050, update_height=749244, firstupdate_self_funded=True)
     rm.normalize_chain_fixture(ch_mb)
-    # Set block_time ONLY for h_bind_mb (== opened_majority) and omit block_time on 749244 & all heights > h_bind_mb!
-    ch_mb["block_times"] = {str(h_bind_mb): bt_bind_mb}
+    # Pin h_bind and h_rec, omit the later promotion time.
+    ch_mb["block_times"] = {str(h_bind_mb): bt_bind_mb, "749100": bt_bind_mb + 100}
     for _tx_m in ch_mb["txs"].values():
         if int(_tx_m.get("confirmed_height", 0)) > h_bind_mb:
             _tx_m.pop("block_time", None)
@@ -7071,11 +7071,11 @@ def _add_sec12e_r4_boundary_logic_closure(add: Callable[..., None]) -> None:
     # 1) is_path2_elig_fin (L9557 x2, L9558, L9559 x2 — 5 touched kills!)
     add("d26m-s12e-p2fin-unk-cap-eq-reuse-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-capeq", use_cap=True, cap_h=750044, use_maj=False, reuse_key=True), "REFUSE", "GUARDIAN_TRANSFER_PENDING", "D26-FORK-1: Path-2 eligible (seq==2, h_promo==cap_h) with unknown_pre_trigger_p2wsh and reused key skips INCOMPLETE -> GUARDIAN_TRANSFER_PENDING (kills L9557/9558/9559).", normalize_chain=False)
     add("d26m-s12e-p2fin-unk-maj-eq-reuse-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-majeq", use_cap=False, use_maj=True, reuse_key=True), "REFUSE", "GUARDIAN_TRANSFER_PENDING", "D26-FORK-1: Path-2 eligible via majority (promo_bt==opened_majority) with unknown_pre_trigger_p2wsh skips INCOMPLETE -> GUARDIAN_TRANSFER_PENDING (kills L9559 >= -> >).", normalize_chain=False)
-    add("d26m-s12e-p2fin-unk-cap-after-promo-incomp", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-capgt", use_cap=True, cap_h=750050, use_maj=False, reuse_key=True), "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "D26-FORK-1: seq==2 with h_promo < cap_h and unknown_pre_trigger_p2wsh is NOT Path-2 eligible -> ORIGIN_STATUS_INCOMPLETE (kills L9557 and->or).", normalize_chain=False)
+    add("d26m-s12e-p2fin-unk-cap-after-promo-incomp", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-capgt", use_cap=True, cap_h=750050, use_maj=False, reuse_key=True), "REFUSE", "GUARDIAN_TRANSFER_PENDING", "D28-FORK-4: unsupported scripts do not turn a childhood recovery into Path 2.", normalize_chain=False)
     # 2) _check_0x10_at_h is_path2_elig_10 (L8084 x2, L8085, L8086 x2, L8109 — 6 touched kills!)
     add("d26m-s12e-p2c10-unk-cap-eq-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("c10-capeq", use_cap=True, cap_h=750044, use_maj=False, reuse_key=True, add_0x10=True, add_0x10_at=750045), "REFUSE", "RECOVERY_FORBIDDEN", "D26-FORK-1: 0x10 cancel during Path-2 eligible (h_promo==cap_h) with unknown_pre_trigger_p2wsh locks out without INCOMPLETE -> RECOVERY_FORBIDDEN (kills L8084/8085/8086).", normalize_chain=False)
     add("d26m-s12e-p2c10-unk-maj-eq-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("c10-majeq", use_cap=False, use_maj=True, reuse_key=True, add_0x10=True, add_0x10_at=750045), "REFUSE", "RECOVERY_FORBIDDEN", "D26-FORK-1: 0x10 cancel during Path-2 eligible via majority (promo_bt==opened_majority) locks out without INCOMPLETE -> RECOVERY_FORBIDDEN (kills L8086 >= -> >).", normalize_chain=False)
-    add("d26m-s12e-p2c10-unk-cap-after-incomp", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("c10-capgt", use_cap=True, cap_h=750045, use_maj=False, reuse_key=True, add_0x10=True, add_0x10_at=750045), "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "D26-FORK-1: 0x10 cancel with seq==2 and h_promo < cap_h under unknown_pre_trigger_p2wsh MUST fail INCOMPLETE (kills L8084 and->or & L8109).", normalize_chain=False)
+    add("d26m-s12e-p2c10-unk-cap-after-incomp", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("c10-capgt", use_cap=True, cap_h=750045, use_maj=False, reuse_key=True, add_0x10=True, add_0x10_at=750045), "REFUSE", "RECOVERY_FORBIDDEN", "D28-FORK-4: the guardian veto is locked out at capacity and the second recovery stays pending.", normalize_chain=False)
     # 3) _promote_pending_rec L8390 unmasked: Path-2 promotes at 750044 (valid adult key!), tip=750045 (depth 2 < 3), rotates back to guardian key at 750045 -> CHAIN_DEPTH_INSUFFICIENT (kills L8390!)
     add("d26m-s12e-promo-shallow-d2-rot-guard-refuse", ["SL-ORIG-011", "SL-LDGR-015"], "origin_status", {**_mk_p2_unk_fx("l8390", use_cap=True, cap_h=750044, use_maj=False, reuse_key=False, tip_h=750045, rotate_guard_at=750045), "operator_min_depth": 3}, "REFUSE", "CHAIN_DEPTH_INSUFFICIENT", "D26-FIX-10: Path-2 promotion at shallow depth (2 < 3) followed by guardian rotation at tip MUST refuse CHAIN_DEPTH_INSUFFICIENT at promotion (kills L8390).", normalize_chain=False)
     # (5) F-15 provably-dead mismatch check removed in R5!

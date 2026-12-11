@@ -963,9 +963,9 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         "GUARDIAN_TRANSFER_PENDING",
         "D8-M5: A 0x0c recovery promoted strictly before seallink-capacity/1 anchor height (h_promo < h_cap) MUST NOT bypass State 3 handover and remains GUARDIAN_TRANSFER_PENDING.",
     )
-    # Post-capacity 0x0c recovering K1 -> K2 promoting at EXACT h_promo == h_cap (749600 + 144 == 749744) -> ADMIT_AUTONOMOUS (kills L2459 >= -> >)!
+    # Post-capacity 0x0c recovering K1 -> K2 confirmed at h_rec == h_cap, promoting 144 blocks later.
     of_k2, _, _, _ = _setup_recovery(rm._base_origin_fixture(), 749600, _kp("d9-m5-k2-rec"), "k2")
-    _attach_capacity(of_k2, 749744, k1_pol, "k2")
+    _attach_capacity(of_k2, 749600, k1_pol, "k2")
     add(
         "d9-m5-capacity-followed-by-0x0c-k1-to-k2-recovery-autonomous",
         ["SL-ORIG-011", "SL-ORIG-014"],
@@ -977,7 +977,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT_AUTONOMOUS",
         None,
-        "D8-M5 exact boundary: After seallink-capacity/1 names K1 at h_cap, a governed 0x0c recovery promoting at h_promo == h_cap to a fresh K2 != K1 with subject self-update advances cleanly to State 4 ADMIT_AUTONOMOUS (kills >= -> >).",
+        "D8-M5 exact boundary: After seallink-capacity/1 names K1 at h_cap, a governed 0x0c recovery confirmed at h_rec == h_cap to a fresh K2 != K1 with subject self-update advances cleanly to State 4 ADMIT_AUTONOMOUS (kills >= -> >).",
     )
 
     # =========================================================================

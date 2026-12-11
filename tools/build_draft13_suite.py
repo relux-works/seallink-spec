@@ -2565,7 +2565,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     ob_maj["voluntary_rebind_bindings"] = [maj_b3]
     u_self_maj_tx = _h32("d13-mk-maj-self")
     u_self_maj = _mk_upd("id/child-leo-maj-mk", ward_new_pol, sl.jcs_encode({"link": {"origin": of_maj["_origin_id"]}}), u_self_maj_tx, 749800, maj_rec_reg["txid"], ward_new_pol)
-    u_self_maj["block_time"] = maj_t  # EXACT opened_majority!
+    u_self_maj["block_time"] = maj_t + 200
     opret_maj_b3 = sl.encode_opreturn(0x13, sl.object_id(maj_b3), b2_reg_txid_hex=maj_b3_reg["txid"], b2_reg_vout=maj_b3_reg["vout"], delay_blocks=144).hex()
     u_13_maj = _mk_upd("id/child-leo-maj-mk", ward_new_pol, b"{}", maj_b3_reb, 749850, u_self_maj_tx, ward_new_pol, opreturn_hex=opret_maj_b3)
     ch_maj["names"]["id/child-leo-maj-mk"] = {
@@ -2609,7 +2609,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "outputs": {},
         "version": 0x7100,
     }
-    ch_maj["block_times"] = {str(749600 + 144): maj_t, "749800": maj_t}
+    ch_maj["block_times"] = {"749600": maj_t, "749800": maj_t + 200}
     add(
         "d13-mk-emancipation-self-renewal-at-exact-majority-block-time-admit",
         ["SL-ORIG-010", "SL-ORIG-017"],
@@ -2617,7 +2617,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         {"chain": ch_maj, "expect_active_name": "id/child-leo-maj-v3", "origin_bundle": ob_maj, "trusted_origin_issuer_pins": of_maj["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "SL-ORIG-010: Post-majority 0x0c recovery self-update at exact block_time == opened_majority schedules emancipation before a subsequent 0x13 rebind to id/child-leo-maj-v3.",
+        "SL-ORIG-010: A recovery confirmed at exact block_time == opened_majority with a later self-update schedules emancipation before a subsequent 0x13 rebind to id/child-leo-maj-v3.",
     )
 
     # 4. Exact automaton step budget state_steps_used == max_automaton_steps (2) -> ADMIT_AUTONOMOUS (> vs >=)
