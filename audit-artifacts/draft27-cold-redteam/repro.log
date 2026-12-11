@@ -1,0 +1,1250 @@
+# draft.27 cold red-team PoC reproduction log
+# date_utc: 2026-12-11T18:21:20Z
+# repo_head: 7204cfc6ad86d8e29f5952b7ce0efc15b5cdf43a
+# target_commit: bff37882bcfdc0c13a3f72920d9c4699480a575b
+# tools_tree_sha: bd04e608b85c6309ac8a9cc1c5d5be224ca52e02
+# tools_modified_vs_target: no
+# python: 3.12.16 jsonschema 4.23.0
+
+[OK] rc=0   2.19s  C/check_C-10_guardian_halt_race.py  RESULT C-10: CLASS III (hypothesised permanent split NOT reproduced; only the designed evicted-halt deny-wins divergence remains)
+      | == C-10
+      |   [PASS] V1 warm: mempool halt seen at h_anchor-1, halt confirms at h_anchor+10 -> converges: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] V2 cold: same chain -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] V3 warm: halt first seen when confirmed -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] design residual: evicted halt never confirms, V1 (saw it) -> GUARDIAN_INACTIVE: got=('REFUSE', 'GUARDIAN_INACTIVE') want=('REFUSE', 'GUARDIAN_INACTIVE')
+      |   [PASS] design residual: evicted halt never confirms, cold V2 -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   - spec: SPEC-04:104 (closure scoped to observed_height <= limit_h), SPEC-04:129 (spend-first slot walk), :146; SPEC-05:45 (D27-FIX-04.5)
+      |   - code: tools/seallink_verifier.py:10092-10110 (confirmed spend at h > limit_h -> slot active, journal not consulted), 10172-10185 (closure only when no spend visible)
+      | RESULT C-10: CLASS III (hypothesised permanent split NOT reproduced; only the designed evicted-halt deny-wins divergence remains)
+[OK] rc=0   0.16s  C/check_C-17_tea_log_root_height_trusted.py  RESULT C-17: CLASS III (trusted verifier-local policy input; documented boundary, not attacker-reachable)
+      | == C-17
+      |   [PASS] TEA seq2 correct log_root_height -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] TEA seq2 log_root_height +5 (not chain-checked on TEA path) -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] TEA seq1 (root seq-1 tx encountered directly) wrong log_root_height -> refused: got=REFUSE want=REFUSE
+      |   - spec: SPEC-05:162 (TEA is verifier-local trusted policy, zero pre-anchor lookups), :163 item 1 (cross-check only when encountered)
+      |   - code: tools/seallink_verifier.py:11567-11712 (_validate_trusted_epoch_anchor), 13196-13208 (direct seq-1 height cross-check in _verify_0x14_utxo_chain)
+      | RESULT C-17: CLASS III (trusted verifier-local policy input; documented boundary, not attacker-reachable)
+[OK] rc=0   2.15s  C/check_X-11_embedded_envelope_authenticity.py  RESULT X-11: CLASS III (embedded envelopes re-authenticated; no bypass found)
+      | == X-11
+      |   [PASS] positive control: revoked credential with authentic embedded envelopes -> LOG_ENTRY_REVOKED: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   [PASS] (1)+(3) forged head / inclusion checkpoint (commitment matches) refused, not trusted: got=True want=True
+      |   - (1)+(3) refusal: ('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] (2) forged item checkpoint refused: got=True want=True
+      |   - (2) refusal: ('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] (4) Mode 4 with forged cp_prev cannot convict: got=REFUSE want=REFUSE
+      |   - (4) refusal: ('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] (5) published: wire-invalid predecessor_chain hop refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   - code: every embedded checkpoint goes through verify_log_checkpoint / _auth_cp -> verify_issuer_role_at_height (role signature) before its roots are used: tools/seallink_verifier.py:15820-15838, 12606+, 14458+, 12147+
+      | RESULT X-11: CLASS III (embedded envelopes re-authenticated; no bypass found)
+[OK] rc=0   0.34s  C/poc_C-01_mode4_raw_convicts_honest_rotation.py  RESULT C-01: CLASS I BLOCKER CONFIRMED
+      | == C-01
+      |   [PASS] pre-rotation release R verifies through the operator's K2 head cp3 (log healthy): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] head path: in-flight cp2 is merely refused (non-closing): got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] EXPLOIT: Mode 4 raw proof over the honest in-flight cp2 is ADMITTED (LOG_COMPROMISED): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT: durable closure then refuses the PRE-rotation release R: got=('REFUSE', 'LOG_COMPROMISED') want=('REFUSE', 'LOG_COMPROMISED')
+      |   [PASS] CONTROL: byte-identical cp2 without the rotation refuses (lawful successor), 0 closures: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] EXPLOIT variant: planned cold rotation tx1 P1->P2 (SIGHASH_ALL) in cp2's block convicts: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS]   head path for the same cp2 is non-closing (planned cold rotation tx1 P1->P2 (SIGHASH_ALL)): got=REFUSE want=REFUSE
+      |   [PASS] EXPLOIT variant: third-party custody break (0x81 transfer to thief) in cp2's block convicts: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS]   head path for the same cp2 is non-closing (third-party custody break (0x81 transfer to thief)): got=REFUSE want=REFUSE
+      |   - spec: SPEC-05:238 (raw path convicts on role-sig/name codes in the 8-code set at h_cp_next); SPEC-05:176 and SPEC-02:156 promise the opposite
+      |   - code: tools/seallink_verifier.py:15199-15240 (resolve_name/resolve_role_policy at h_nr; raw_sig_err in m4_conclusive) -> 15260 lawful_basic False -> 15382-15391 durable LOG_COMPROMISED
+      | RESULT C-01: CLASS I BLOCKER CONFIRMED
+[OK] rc=0   0.28s  C/poc_C-02_backdated_log_seal_freeze_unrevokes.py  RESULT C-02: CLASS I MEDIUM CONFIRMED
+      | == C-02
+      |   [PASS] CONTROL: X with current head cp3 refuses LOG_ENTRY_REVOKED: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   [PASS] CONTROL: X with the superseded head cp2 is refused (stale head): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] EXPLOIT (cold): after backdated 0x0b(log_seal), revoked X ADMITS via frozen head cp2 with allow_reinstatement=false: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS]   the revoking checkpoint itself is now CRED_ISSUER_CLOSED: got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   [PASS] warm: verifier records head cp3: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] warm: verifier refuses X (revoked): got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   [PASS] EXPLOIT (warm): same verifier ADMITS X after the freeze (journal head ratcheted 3 -> 2): got=(('ADMIT', None), 2) want=(('ADMIT', None), 2)
+      |   - spec: SPEC-05:117(b)(c) (frozen head = last h_cp < h_c, MUST ratchet down), SPEC-05:109 (LOG_ENTRY_REVOKED non-closing), SPEC-06:211
+      |   - code: tools/seallink_verifier.py:13698-13709 (freeze_hc), 13792-13794 (rollback grace), 14136-14137 (ignore spends >= h_c: frozen head), 14240-14290 (allow_freeze_ratchet persist), 15922 (frozen head stops heartbeat)
+      | RESULT C-02: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   0.47s  C/poc_C-03_rec_b_inclusion_defeats_queued_rotation_leniency.py  RESULT C-03: CLASS I HIGH CONFIRMED
+      | == C-03
+      |   [PASS] honest cp4 (signed by rotated-in K2) is a valid head: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CONTROL: Mode 3 without rec_b_inclusion (queued-rotation window [h_a,h_b]) refuses: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] EXPLOIT: same Mode 3 proof + prover-chosen rec_b_inclusion convicts (LOG_COMPROMISED): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CONTROL: Mode 2c without rec_b_inclusion refuses: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] EXPLOIT: Mode 2c + rec_b_inclusion convicts (LOG_COMPROMISED): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CONTROL (no rotation): Mode 3 + rec_b_inclusion refuses: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] CONTROL (no rotation): Mode 2c + rec_b_inclusion refuses: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] EXPLOIT variant: rotation in cp4's own block, Mode 3 + rec_b_inclusion convicts: got=('ADMIT', None) want=('ADMIT', None)
+      |   - spec: SPEC-05:230 (ii) strict h_intro when rec_b_inclusion present vs (iv) leniency only when omitted; rec_b_inclusion optional in log.schema.json LogFraudProof
+      |   - code: tools/seallink_verifier.py:14757-14797 _resolve_rec_b_height -> 14906-14908 (Mode 2c) / 15101-15103 (Mode 3) _check_rec_sig_window(h_lo=None, exact_intro_height=True) -> 14691-14734
+      | RESULT C-03: CLASS I HIGH CONFIRMED
+[OK] rc=0   0.27s  C/poc_C-04_seal_keys_not_bound_to_parties.py  RESULT C-04: CLASS I MEDIUM CONFIRMED
+      | == C-04
+      |   [PASS] baseline: third-party keys.arbiter + neutral signer admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CONTROL: alice's key as off-chain arbiter_signing_policy is refused: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] EXPLOIT (A): contract whose on-chain keys.arbiter IS alice's party key is ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT (A): alice's arbiter-branch spend terminates the contract (seal SEAL_SPENT): got=('REFUSE', 'SEAL_SPENT') want=('REFUSE', 'SEAL_SPENT')
+      |   [PASS] EXPLOIT (B): both_of_2 with both keys held by alice is ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT (B): alice-only 'both_together' (mutual) termination + co-spend is ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   - spec: SPEC-05:76 (ii) slice = keys.a/keys.b only, no seal-key->party mapping; :78 keys.arbiter only forbidden as off-chain signer; :79(a)/:80 co-spend/seal spend = termination
+      |   - code: tools/seallink_verifier.py:17623-17637 (_contract_seal_party_xonly_pks drops keys.arbiter), 11138-11154 (only arbiter_signing_policy/moderator checked), 17874-17884, 17899-17940
+      | RESULT C-04: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   0.44s  C/poc_C-05_included_leaf_invalid_record.py  RESULT C-05: CLASS II MEDIUM CONFIRMED
+      | == C-05
+      |   [PASS] [cred] rotated-in K2 head cp4 is valid: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [cred] R + state_record_inclusion -> LOG_ENTRY_REVOKED: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   [PASS] [cred] DEFENDED: R, inclusion omitted (fails at h_head) -> fail closed: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] [cred] DEFENDED: state_record omitted -> fail closed: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] [cred] DEFENDED: empty-object inclusion probe -> fail closed: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] [notary] rotated-in K2 head cp4 is valid: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [notary] R + state_record_inclusion -> LOG_ENTRY_REVOKED: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   [PASS] [notary] DEFENDED: R, inclusion omitted (fails at h_head) -> fail closed: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] [notary] DEFENDED: state_record omitted -> fail closed: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] [notary] DEFENDED: empty-object inclusion probe -> fail closed: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] CLASS II: spec-literal model ADMITS the revoked credential (fail-open): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS]   model sanity: valid revocation -> LOG_ENTRY_REVOKED: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   - spec: SPEC-05:109 (table covers only valid records), SPEC-05:211 (presenter MAY supply inclusion; only 4 codes propagate unconditionally), RUNNERS.md:113
+      |   - reference defence: tools/seallink_verifier.py:12889-12891 (state_record required), 12904-12914 (field checks), 12932-12945 (s_err -> proof_err CHAIN_FRAME_INVALID); same helper used by ticket paths 16546/16748
+      | RESULT C-05: CLASS II MEDIUM CONFIRMED
+[OK] rc=0   0.47s  C/poc_C-06_mode2_batched_not_applied.py  RESULT C-06: CLASS I MEDIUM CONFIRMED
+      | == C-06
+      |   [PASS] (a) head path: L1 seq1 (R batched, zero transitions) is lawful: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (a) head path: L1 seq2 (R applied) is lawful: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (a) EXPLOIT: Mode 2a cp_a = cp_b = L1 seq1 convicts the honest log: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (a) CONTROL: same proof against seq2 (R applied) refuses: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] (a) durable: fraud admitted with a journal: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (a) durable: honest head L1 seq2 now refused LOG_COMPROMISED: got=('REFUSE', 'LOG_COMPROMISED') want=('REFUSE', 'LOG_COMPROMISED')
+      |   [PASS] (b) head path: cp4 batching the duplicate (not applied) is lawful: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (b) EXPLOIT: Mode 2b over the never-un-revoked key convicts: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (b) CONTROL: re-batching the identical rev1 refuses: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] (c) DEFENDED: invalidly signed batched revocation cannot convict: got=REFUSE want=REFUSE
+      |   [PASS] (c) DEFENDED: foreign-log revocation cannot convict: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   - spec: SPEC-05:219 (Mode 2, cp_b may equal cp_a; 2b equal/lower state_seq), :173 (only <=1 transition/key/checkpoint), :193/:229 (handover seq==1 zero transitions)
+      |   - code: tools/seallink_verifier.py:14850-14928 (Mode 2: revocation validated at h_a 14862-14868; 2b rule 14895-14896; om_ok 14912-14928 with cp_b == cp_a allowed via _check_fraud_ancestry(allow_same_seq=True))
+      | RESULT C-06: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   0.36s  C/poc_C-07_h_formation_presenter_chosen.py  RESULT C-07: CLASS I LOW CONFIRMED
+      | == C-07
+      |   [PASS] CONTROL (before alice's update), no anchor: termination & verdict admit: got=(('ADMIT', None), ('ADMIT', None)) want=(('ADMIT', None), ('ADMIT', None))
+      |   [PASS] CONTROL (before alice's update), early 0x07: termination & verdict admit: got=(('ADMIT', None), ('ADMIT', None)) want=(('ADMIT', None), ('ADMIT', None))
+      |   [PASS] CONTROL (before alice's update), late 0x07: termination & verdict admit: got=(('ADMIT', None), ('ADMIT', None)) want=(('ADMIT', None), ('ADMIT', None))
+      |   [PASS] after alice's update, no anchor (seal height): termination & verdict ADMIT: got=(('ADMIT', None), ('ADMIT', None)) want=(('ADMIT', None), ('ADMIT', None))
+      |   [PASS] after alice's update, early authentic 0x07: termination & verdict ADMIT: got=(('ADMIT', None), ('ADMIT', None)) want=(('ADMIT', None), ('ADMIT', None))
+      |   [PASS] after alice's update, garbage anchor silently ignored: ADMIT: got=(('ADMIT', None), ('ADMIT', None)) want=(('ADMIT', None), ('ADMIT', None))
+      |   [PASS] EXPLOIT: after alice's update, LATE authentic 0x07 flips the same evidence to WIRE_SIGNATURE: got=(('REFUSE', 'WIRE_SIGNATURE'), ('REFUSE', 'WIRE_SIGNATURE')) want=(('REFUSE', 'WIRE_SIGNATURE'), ('REFUSE', 'WIRE_SIGNATURE'))
+      |   [PASS] X-06 CONTROL: unsealed/unanchored nb=0 contract, before update: arbiter termination admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] X-06 EXPLOIT: h_formation = tip -> breaching party's later update DoSes the arbiter: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   - spec: SPEC-05:71-75 (4-step cascade, 'else' fall-through, step 4 tip), :58 (0x07 unauthorised), :76 (slice at h_formation)
+      |   - code: tools/seallink_verifier.py:17589-17621 (_resolve_contract_formation_height: any confirmed 0x07 wins, invalid falls through, tip fallback)
+      | RESULT C-07: CLASS I LOW CONFIRMED
+[OK] rc=0   2.29s  C/poc_C-08_gossip_veto_unoverridable.py  RESULT C-08: CLASS I LOW CONFIRMED
+      | == C-08
+      |   [PASS] CONTROL: no gossip -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CONTROL: same-lineage stale gossip (seq 1 < head seq 2) superseded -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT (b): same act revocation from N's other (retired/fresh-root) log_id -> permanent DENY: got=('REFUSE', 'ARTIFACT_POLICY_DENIED') want=('REFUSE', 'ARTIFACT_POLICY_DENIED')
+      |   [PASS] EXPLOIT (c): revocation with state_seq = 2^53-1 in N's own log -> permanent DENY: got=('REFUSE', 'ARTIFACT_POLICY_DENIED') want=('REFUSE', 'ARTIFACT_POLICY_DENIED')
+      |   - spec: PROFILE-artifact-v1.md:30 (notary gossip matched across ANY epoch; override only if log_id in valid_log_ids AND head_state_seq > state_seq), :39 (absent proofs only for pinned logs)
+      |   - code: tools/seallink_verifier.py:16199-16238 (gossip pre-validation: notary log_id never lineage-filtered), 16806-16818 (supersession needs g_lid in head_vlids and head_sseq > g_sseq)
+      | RESULT C-08: CLASS I LOW CONFIRMED
+[OK] rc=0   0.23s  C/poc_C-09_unauthenticated_anchor_height_time.py  RESULT C-09: CLASS II LOW CONFIRMED
+      | == C-09
+      |   [PASS] (1) live/unanchored evaluation refuses the stale assents: got=('REFUSE', 'CONTRACT_ASSENT_INVALID') want=('REFUSE', 'CONTRACT_ASSENT_INVALID')
+      |   [PASS] (1) genuine 0x07 anchor -> anchor_time derived from chain -> stale assents refused: got=('REFUSE', 'CONTRACT_ASSENT_INVALID') want=('REFUSE', 'CONTRACT_ASSENT_INVALID')
+      |   [PASS] (1) genuine 0x07 + disagreeing caller anchor_time -> CHAIN_FRAME_INVALID: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] (2) CLASS II: caller anchor_height=tip, anchor_time=issued_at+1h -> abandoned assents ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] X-07: caller anchor_height 749600 (before party's key change) -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] X-07: caller anchor_height 749900 (after) -> REFUSE (same contract, same assents, same chain): got=REFUSE want=REFUSE
+      |   - X-07 late-height refusal code: CONTRACT_ASSENT_INVALID
+      |   - spec: SPEC-05:43 (4) pairing-only check, :46 freshness vs anchor_time, :73 cascade step 2; CONFORMANCE.md:44 forbids presenter heights (unenforced by the API contract)
+      |   - reference defence: tools/seallink_verifier.py:10820-10842 (0x07-derived pair must match; else caller pair used after a pairing check), 20286-20330 & 20362-20389 (internal callers derive the pair from verified anchors)
+      | RESULT C-09: CLASS II LOW CONFIRMED
+[OK] rc=0   0.24s  C/poc_C-11_maturing_successor_grace_pinning.py  RESULT C-11: CLASS I LOW CONFIRMED
+      | == C-11
+      |   [PASS] CONTROL: revoking cp3 confirmed (depth 1 >= operator_min_depth 1) -> stale head cp2 refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] EXPLOIT: revoking cp3 pinned in mempool via P2A child -> revoked X ADMITTED with head cp2: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT: cp3 confirmed at depth 1 with operator_min_depth=6 -> still ADMITTED (maturation grace): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CONTROL: depth 6 with operator_min_depth=6 -> refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] CONTROL: verifier-configured heartbeat_max_blocks bounds the window: got=('REFUSE', 'CRED_WINDOW_CLOSED') want=('REFUSE', 'CRED_WINDOW_CLOSED')
+      |   - spec: SPEC-05:183 (previous head MUST be accepted while successor is mempool/maturing), :180 (optional P2A at vout>=2), SPEC-02:324 (nVersion 3 not mandated)
+      |   - code: tools/seallink_verifier.py:14124-14150 (_check_vout1_liveness, is_head: a genuine-mempool or depth<min_d 0x14 spender keeps the old head valid)
+      | RESULT C-11: CLASS I LOW CONFIRMED
+[OK] rc=0   2.55s  C/poc_C-12_neutrality_slice_former_guardian_and_enumeration.py  RESULT C-12: CLASS I MEDIUM CONFIRMED
+      | == C-12
+      |   [PASS] fixture: parent-a is a FORMER guardian at h_formation (slot 1 contested_burned): got=('contested_burned', ['id/parent-a']) want=('contested_burned', ['id/parent-a'])
+      |   [PASS] (b) CONTROL: unchanged former-guardian history -> arbiter termination ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (b) EXPLOIT: former guardian's routine cold rotation (tx1+tx2) before h_formation -> REFUSE: got=('REFUSE', 'NAME_OWNER_MISMATCH') want=('REFUSE', 'NAME_OWNER_MISMATCH')
+      |   [PASS] (b) EXPLOIT: former guardian sells its name before h_formation -> REFUSE: got=('REFUSE', 'NAME_WRITER_UNVERIFIED') want=('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      |   [PASS] (b) CONTROL: the same rotation AFTER h_formation -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (a) reference: 32-key arbiter vs undisclosed dormant pin refused without enumeration: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] (a) reference completes in < 5 s: got=True want=True
+      |   [PASS] (a) CLASS II: spec-literal enumeration needs > 1e10 hash evaluations (> 1 hour at measured rate): got=(True, True) want=(True, True)
+      |   - (a) reference 13 ms; literal model 6.87e+10 evals x 68.1 us = 1300 h per check
+      |   - spec: SPEC-05:76 (historical guardians fail closed at h_formation; dormant enumeration over all subsets), SPEC-03:43 (bounded enumeration elsewhere)
+      |   - code: tools/seallink_verifier.py:17687-17723 (_check_name_pin_actor: exact owner_policy pin at h_formation, fail closed; dormant needs manifest disclosure), 17731-17770 (ALL historical guardians)
+      | RESULT C-12: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   2.16s  C/poc_C-13_tea_anchor_target_undefined.py  RESULT C-13: CLASS II LOW CONFIRMED
+      | == C-13
+      |   [PASS] (i) DEFENDED: published 2-hop pre-TEA item vector admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (i) DEFENDED: published pre-TEA non-root seq1 vector admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (ii) reference: proof into epoch-terminal root authenticates the item (reaches SMT: revoked): got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   [PASS] (ii) reference: proof into the TEA's own root is refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] CLASS II: spec-literal SPEC-05:162(i) leaves anchor_target_cp undefined for this lineage: got=None want=None
+      |   [PASS]   verify both proofs are cryptographically valid against their roots: got=(True, True) want=(True, True)
+      |   - spec: SPEC-05:162 (i)/(ii), :164 (stop-at-TEA)
+      |   - code: tools/seallink_verifier.py:11903-11925 (_split_predecessor_chain_at_tea), 15869-15912 (anchor_target_cp = head / pred_cps_map epoch terminal / pre-TEA terminal / journal head)
+      | RESULT C-13: CLASS II LOW CONFIRMED
+[OK] rc=0    0.2s  C/poc_C-14_tea_vs_jump_proof_slot_deadlock.py  RESULT C-14: CLASS I LOW CONFIRMED
+      | == C-14
+      |   [PASS] CONTROL: warm head seq2, no TEA, jump proofs -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CONTROL: cold, TEA seq1, TEA inclusion proof -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] DEADLOCK: warm head seq2 + TEA seq1, TEA inclusion only -> refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] DEADLOCK: warm head seq2 + TEA seq1, jump proofs -> refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] DEADLOCK: warm head seq2 + TEA seq1, TEA inclusion + jump consistency -> refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] DEADLOCK: warm head seq2 + TEA seq1, jump consistency only -> refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] DEADLOCK: warm head seq2 + TEA seq1, no proofs -> refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   - spec: SPEC-05:165 (unverified prev_head above TEA: proofs from anchor), :202-:203 (jump proofs from prev_head; superfluous proofs vs highest base)
+      |   - code: tools/seallink_verifier.py:13862-13889 (jump catch-up demands prev_head leaf), 13999-14025 (TEA branch demands anchor leaf), 14039-14083 (superfluous check)
+      | RESULT C-14: CLASS I LOW CONFIRMED
+[OK] rc=0   0.21s  C/poc_C-15_fraud_vs_freeze_order_split.py  RESULT C-15: CLASS I LOW CONFIRMED
+      | == C-15
+      |   [PASS] V1: fraud proof processed before the freeze -> convicted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] V1: R refused forever (durable LOG_COMPROMISED): got=('REFUSE', 'LOG_COMPROMISED') want=('REFUSE', 'LOG_COMPROMISED')
+      |   [PASS] V2: same fraud proof after the freeze -> CRED_ISSUER_CLOSED (no conviction): got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   [PASS] V2: R ADMITTED via frozen head cp1: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] cold verifier: R ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   - spec: SPEC-05:214 (fraud returns CRED_ISSUER_CLOSED for h_cp >= h_c), :240 (durable 100% closure), :111-:118 (no depth rule for 0x0b)
+      |   - code: tools/seallink_verifier.py:15180-15186 (Mode 4 freeze check), 15382-15397 (durable closure); 4835+ / 11758+ (0x0b scan & log_seal closure: no depth gate)
+      | RESULT C-15: CLASS I LOW CONFIRMED
+[OK] rc=0   0.31s  C/poc_C-16_freeze_boundary_cases.py  RESULT C-16: CLASS I LOW CONFIRMED
+      | == C-16
+      |   [PASS] CONTROL: no freeze, lineage head L2 authenticates the L0 item: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   [PASS] CONTROL: UNSCOPED freeze h_c=749995 -> L0_term is the frozen head, item authenticates: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   [PASS] (b) EXPLOIT: L1-scoped freeze (h_c < L1.seq1) -> L0 item via L0_term refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] (b) EXPLOIT: ...and via the lineage head refused: got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   [PASS] (a) frozen HANDOVER-terminal head exempt from heartbeat (age 16 > 5): got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      |   - spec: SPEC-05:114 (scoped freeze propagates to descendants), :117(b) (last h_cp < h_c is frozen head; preserve < h_c items), :148 vs :206 (heartbeat)
+      |   - code: tools/seallink_verifier.py:13698-13709 (freeze scope), 14136-14140 (spend-ignore only for frozen log), 15921-15925 (is_eol_final includes frozen head)
+      | RESULT C-16: CLASS I LOW CONFIRMED
+[OK] rc=0   0.24s  C/poc_C-18_reorg_resign_convicted_either_way.py  RESULT C-18: CLASS I LOW CONFIRMED
+      | == C-18
+      |   [PASS] CONTROL: identical re-broadcast after a plain reorg is re-anchored by the warm verifier: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (1) identical re-broadcast after the reordered rotation: head path refuses: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] (1) EXPLOIT: ...and anyone convicts it via Mode 4 raw: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (2) re-signed cp2' (K2 pin) is valid for a cold verifier: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (2) EXPLOIT: warm verifier holding orphaned cp2 refuses LOG_COMPROMISED with a durable closure: got=('REFUSE', 'LOG_COMPROMISED') want=('REFUSE', 'LOG_COMPROMISED')
+      |   - spec: SPEC-05:174 (MUST re-broadcast identical checkpoint_state_id), :190 (state id covers issuer pin), :176 (pin checked at own height), :205 (same-seq different sid)
+      |   - code: tools/seallink_verifier.py:15199-15240 (Mode 4 raw role check at h_cp_next), 13802-13810 (same seq, different checkpoint_state_id -> durable LOG_COMPROMISED)
+      | RESULT C-18: CLASS I LOW CONFIRMED
+[OK] rc=0   0.18s  C/poc_C-19_termination_nonmonotonic.py  RESULT C-19: CLASS I LOW CONFIRMED
+      | == C-19
+      |   [PASS] t0: termination spend in mempool -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] t1: first confirmation (depth 1 < 6) -> REFUSE: got=('REFUSE', 'CHAIN_DEPTH_INSUFFICIENT') want=('REFUSE', 'CHAIN_DEPTH_INSUFFICIENT')
+      |   [PASS] t2: depth 6 -> ADMIT again: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] t3: after alice rotates link.grant, the same accepted evidence is refused: got=REFUSE want=REFUSE
+      |   - t3 refusal code: WIRE_SIGNATURE
+      |   - spec: SPEC-05:80 (mempool spend accepted; confirmed spend needs depth >= operator_min_depth), :79 (statements vs LIVE link.grant)
+      |   - code: tools/seallink_verifier.py:18002-18036 (_verify_0x08_spend: mempool ok, shallow confirmed -> CHAIN_DEPTH_INSUFFICIENT)
+      | RESULT C-19: CLASS I LOW CONFIRMED
+[OK] rc=0   1.95s  C/poc_C-20_verdict_anchor_not_bound_to_seal.py  RESULT C-20: CLASS I LOW CONFIRMED
+      | == C-20
+      |   [PASS] CONTROL: published 0x03 inside the grant-seal spend admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (a) EXPLOIT: same verdict anchored in an unrelated moderator wallet tx admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CONTROL: 0x03 committing another verdict refuses: got=REFUSE want=REFUSE
+      |   [PASS] (b) original ordinal-2 verdict admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (b) EXPLOIT: conflicting ordinal-2 verdict (same prev, tip_height=1) also admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   - spec: SPEC-05:92/:94 (optional detached 0x03, one-hop prev_verdict check); registry/opreturn-actions.json 0x03 'inside a grant-seal spend'
+      |   - code: tools/seallink_verifier.py:17827-17850 (one-hop prev_verdict chain), 17860-17870 (0x03 check: commitment/W/depth only, no seal binding; tip_height never checked)
+      | RESULT C-20: CLASS I LOW CONFIRMED
+[OK] rc=0   2.04s  C/poc_C-21_log_head_schema_vs_prose.py  RESULT C-21: CLASS II LOW CONFIRMED
+      | == C-21
+      |   [PASS] LogHeadSeed leaves prose-mandatory fields optional: got=['checkpoint_id', 'checkpoints_peaks', 'cumulative_entries_count', 'terminal'] want=['checkpoint_id', 'checkpoints_peaks', 'cumulative_entries_count', 'terminal']
+      |   [PASS] JournalEntry log-head next_log_outpoint.vout allows 0 (prose: const 1): got=0 want=0
+      |   [PASS] published vectors seed log heads that omit prose-mandatory fields: got=True want=True
+      |   - 10 vectors, e.g. ['d11-0x14-checkpoint-journal-head-rollback-refuse', 'd17-mut-log-cp-journal-head-role-mismatch-refuse', 'd17-mut-log-reorg-bad-proof-refuse']
+      |   [PASS] reference: jump 2->4 from a FULL seed admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] reference silently admits the same jump from a seed missing terminal/cumulative/checkpoint_id/peaks/denials_root: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] ...but refuses (different codes) when log_id / checkpoints_root are missing: got=('CHAIN_FRAME_INVALID', 'JOURNAL_LOST') want=('CHAIN_FRAME_INVALID', 'JOURNAL_LOST')
+      |   [PASS] CONTROL: full seed + successor with forged cumulative_entries_count -> LOG_COMPROMISED: got=('REFUSE', 'LOG_COMPROMISED') want=('REFUSE', 'LOG_COMPROMISED')
+      |   [PASS] CLASS II: schema-valid seed without cumulative_entries_count -> same forged successor ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   - spec: SPEC-05:180 (next_log_vout const 1), :196 (mandatory persisted fields); schemas: runner-contract LogHeadSeed, invocation JournalEntry log-head
+      |   - code: tools/seallink_verifier.py:1358-1361 (seed copied verbatim, peaks-only validation), 13145 (ex_head.get('terminal', False))
+      | RESULT C-21: CLASS II LOW CONFIRMED
+[OK] rc=0   0.18s  C/poc_C-NEW-1_unsealed_contract_any_termination_branch.py  RESULT C-NEW-1: CLASS I LOW CONFIRMED
+      | == C-NEW-1
+      |   [PASS] CONTROL: sealed either_of_2 contract, issuer_only refused: got=('REFUSE', 'CONTRACT_TERMS_MISMATCH') want=('REFUSE', 'CONTRACT_TERMS_MISMATCH')
+      |   [PASS] EXPLOIT: unsealed contract, unilateral either_party termination ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT: unsealed contract, issuer_only termination ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   - spec: SPEC-05:64-:69 (type derived strictly from seal.script_policy; branch MUST be permitted -> CONTRACT_TERMS_MISMATCH)
+      |   - code: tools/seallink_verifier.py:17991-17996 (branch check only `if isinstance(c_seal, dict)`; no-seal + detached falls through)
+      | RESULT C-NEW-1: CLASS I LOW CONFIRMED
+[OK] rc=1   1.98s  D/check_D-03_overlay_flush_executor_peek.py  RESULT D-03: CLASS III (defended) — NOT REPRODUCED
+      | == D-03
+      |   [PASS] [executor_ref (trace-01 shape)] mempool revocation -> SEAL_SPENT with a DURABLE closure: got=('REFUSE', 'SEAL_SPENT', ['SEAL_SPENT']) want=('REFUSE', 'SEAL_SPENT', ['SEAL_SPENT'])
+      |   [PASS] [executor_ref (trace-01 shape)] after mempool eviction the grant stays closed (no resurrection): got=('REFUSE', 'SEAL_SPENT') want=('REFUSE', 'SEAL_SPENT')
+      |   [PASS] [executor_ref (trace-01 shape)] control: same request on a fresh journal without the spend admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [concrete executor] mempool revocation -> SEAL_SPENT with a DURABLE closure: got=('REFUSE', 'SEAL_SPENT', ['SEAL_SPENT']) want=('REFUSE', 'SEAL_SPENT', ['SEAL_SPENT'])
+      |   [PASS] [concrete executor] after mempool eviction the grant stays closed (no resurrection): got=('REFUSE', 'SEAL_SPENT') want=('REFUSE', 'SEAL_SPENT')
+      |   [PASS] [concrete executor] control: same request on a fresh journal without the spend admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] foreign concrete executor + spent seal -> refused before Step 9 with zero writes: got=('GRANT_EXECUTOR_MISMATCH', 0) want=('GRANT_EXECUTOR_MISMATCH', 0)
+      |   [PASS] executor_ref resolving to ANOTHER executor + spent seal -> SEAL_SPENT with zero writes: got=('SEAL_SPENT', 0) want=('SEAL_SPENT', 0)
+      |   [PASS] Step 7c mempool rotation (d10-l1) -> NAME_ROLE_CHANGED + durable role closure: got=('NAME_ROLE_CHANGED', ['role']) want=('NAME_ROLE_CHANGED', ['role'])
+      |   [PASS] Step 7c: after eviction of the rotation the journal still refuses: got=('REFUSE', 'NAME_ROLE_CHANGED') want=('REFUSE', 'NAME_ROLE_CHANGED')
+      |   [PASS] Step 7c control: evicted chain on a fresh journal admits (refusal above is the durable closure): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] published vector d26m-s7-grant-eref-spent-auth-fenced-refuse: got=('REFUSE', 'JOURNAL_FENCED') want=('REFUSE', 'JOURNAL_FENCED')
+      |   [PASS] published vector d26m-s12c-preauth-wrong-exec-spent-seal-zero-mut: got=('REFUSE', 'SEAL_SPENT') want=('REFUSE', 'SEAL_SPENT')
+      | RESULT D-03: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   0.47s  D/check_D-06_session-slot-crossgrant.py  RESULT D-06: CLASS III (defended) — NOT REPRODUCED
+      | == D-06
+      |   [PASS] R1 start session_slot=s (G1): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (info) journal after R1 start carries no session owner (no op/slot binding in reservation): got=True want=True
+      |   [PASS] (info) R2 halt s (co-grantee, unconstrained session_slot): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (info) R2 checkpoint s: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (info) R2 start s (slot already running under R1): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [defence 1] R1 start s: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [defence 1] G2 where.session_slot eq r2-own: R2 halt s refused: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] [defence 1] R2 halt r2-own admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [defence 2] issuer not in station_slot_bindings[target] -> GRANT_TARGET_UNAUTHORIZED: got=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED') want=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED')
+      |   - spec: PROFILE-agent-v1.md:49 (target authority per station target / station_slot_bindings[target]), :75 (session_slot eq/in/prefix/hash_eq), :104 (config hash per op); no session-ownership rule anywhere
+      |   - code: tools/seallink_verifier.py:19152-19165 (station target authority), :20149-20152 (where on arguments), :20573-20582 (single per-host runtime_config_sha256)
+      | RESULT D-06: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   2.17s  D/check_D-08_federation_peer_ctx_transport_bound.py  RESULT D-08: CLASS III (defended) — NOT REPRODUCED
+      | == D-08
+      |   [PASS] by design: screening on peer_ctx{peer_id=grant.recipient.name}, no recipient signature -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] defence: transport-authenticated relay (peer_id != grant.recipient.name) -> FEDERATION_POLICY_DENIED: got=('REFUSE', 'FEDERATION_POLICY_DENIED') want=('REFUSE', 'FEDERATION_POLICY_DENIED')
+      |   [PASS] defence: peer_id not in vault-local trusted_peers -> FEDERATION_POLICY_DENIED: got=('REFUSE', 'FEDERATION_POLICY_DENIED') want=('REFUSE', 'FEDERATION_POLICY_DENIED')
+      |   [PASS] metering: count max=5 -> exactly 5 admissions, 6th QUOTA_EXCEEDED: got=[('ADMIT', None), ('ADMIT', None), ('ADMIT', None), ('ADMIT', None), ('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')] want=[('ADMIT', None), ('ADMIT', None), ('ADMIT', None), ('ADMIT', None), ('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')]
+      |   [PASS] metering: bytes max=3 is a call bound (spec-literal +1): 3 admissions then QUOTA_EXCEEDED: got=[('ADMIT', None), ('ADMIT', None), ('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')] want=[('ADMIT', None), ('ADMIT', None), ('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')]
+      |   [PASS] defence: vault-local max_screening_cap=2 < q.max=5 -> grant refused FEDERATION_POLICY_DENIED: got=('REFUSE', 'FEDERATION_POLICY_DENIED') want=('REFUSE', 'FEDERATION_POLICY_DENIED')
+      |   [PASS] Phase-2 baseline (published vector) -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] defence: Phase-2 without holder approve-pii-disclosure -> FEDERATION_POLICY_DENIED: got=('REFUSE', 'FEDERATION_POLICY_DENIED') want=('REFUSE', 'FEDERATION_POLICY_DENIED')
+      |   [PASS] defence: Phase-2 via relay hop -> FEDERATION_POLICY_DENIED: got=('REFUSE', 'FEDERATION_POLICY_DENIED') want=('REFUSE', 'FEDERATION_POLICY_DENIED')
+      | RESULT D-08: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   3.16s  D/check_D-10_release_gate_trust_root_and_repo_commit.py  RESULT D-10: CLASS III (defended) — NOT REPRODUCED
+      | == D-10
+      |   [PASS] S0 control: release-key-signed rc1 on main, workflow+gate: got=PASS want=PASS
+      |       gate OK principals={'go': 'go@impl.invalid', 'rust': 'rust@impl.invalid'}; manifest repo_commit go=11111111.. rust=22222222.. tag-commit=e8fce7de..
+      |       -> premise of D-10(2) holds at gate level: repo_commit is regex-only (tools/verify_rc1_gate.py:1513) and unbound
+      |   [PASS] S1a unsigned annotated re-point -> rc1 = trojan C2: got=BLOCKED want=BLOCKED
+      |       git tag -v failed: error: no signature found
+      |   [PASS] S1b lightweight re-point -> rc1 = trojan C2: got=BLOCKED want=BLOCKED
+      |       git tag -v failed: error: v1.0.0-rc1: cannot verify a non-tag object of type commit.
+      |   [PASS] S1c re-point signed with attacker key (not in main:ALLOWED_SIGNERS) -> rc1 = trojan C2: got=BLOCKED want=BLOCKED
+      |       git tag -v failed: No principal matched.
+      |   [PASS] S1d replay of legit signed rc1 tag object as v1.0.0-rc2: got=BLOCKED want=BLOCKED
+      |       tag-name replay mismatch (embedded=['v1.0.0-rc1'])
+      |   [PASS] S2 release-key-signed re-point to C2 not on main: got=BLOCKED want=BLOCKED
+      |       tagged commit 3c68dfe018b6 is not an ancestor of main
+      |   [PASS] S3 [trust-root insider] release key + C2 on main -> reused rc1 attestations: got=PASS want=PASS
+      |       gate OK principals={'go': 'go@impl.invalid', 'rust': 'rust@impl.invalid'} (attestations bind tag name + content digests, never tools/** or the commit)
+      |   [PASS] S4 [D-10(3)] sk-ssh-ed25519 alias of ALLOWED_SIGNERS key in implementer-signers: got=GATE-REFUSE want=GATE-REFUSE
+      |       conformance/implementer-signers MUST NOT reuse any SSH key (or sk- key alias) from release ALLOWED_SIGNERS (D24-FIX-18 / BLK-4)
+      |   [PASS] S5 [trust-root insider] main write alone: own ALLOWED_SIGNERS + implementer-signers + own tag key: got=PASS want=PASS
+      |       gate OK principals={'go': 'ago@evil.invalid', 'rust': 'arust@evil.invalid'} (CONFORMANCE.md:68 designates refs/heads/main as THE trust root; tag SSH signature is not an
+      |        independent factor against a main writer because ALLOWED_SIGNERS itself is read from main)
+      |   - defences: release.yml:24-36 (trusted-main scripts+signers), :47-48 (tag -v vs main:ALLOWED_SIGNERS), :50-54 (embedded
+      |     name), :55-60 (main ancestry); verify_rc1_gate.py:1431 (manifest tag==TAG), :1484-1489/:1559-1579 (canonical alias checks)
+      | RESULT D-10: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   0.36s  D/check_D-12_predecessor_list_source_attested.py  RESULT D-12: CLASS III (defended) — NOT REPRODUCED
+      | == D-12
+      |   [PASS] by design: fence lists [] while a live source-bound grant seal exists -> activation ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] baseline: fence [p_seal] (spent) + dest accept bound to it -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] defence: swapping in a second source-signed fence with [] (dest accepted the other) -> SERVICE_MIGRATION_INVALID: got=('REFUSE', 'SERVICE_MIGRATION_INVALID') want=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+      |   [PASS] defence: old concrete grant (executor = source) presented at dest -> GRANT_EXECUTOR_MISMATCH: got=('REFUSE', 'GRANT_EXECUTOR_MISMATCH') want=('REFUSE', 'GRANT_EXECUTOR_MISMATCH')
+      |   [PASS] defence: stale source replica after CAS fence (token 1 < 2) -> JOURNAL_FENCED on the old grant: got=('REFUSE', 'JOURNAL_FENCED') want=('REFUSE', 'JOURNAL_FENCED')
+      | RESULT D-12: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1    2.7s  D/check_D-14_zero_debit_halt_cap.py  RESULT D-14: CLASS III (defended) — NOT REPRODUCED
+      | == D-14
+      |   [PASS] (a) refused-halt loop: 5 halts admitted with cap 1 (2 entries each) — spec-mandated decrement: got=(5, 10) want=(5, 10)
+      |   [PASS] (a) control: an EXECUTED halt consumes the cap (2nd halt QUOTA_EXCEEDED): got=('REFUSE', 'QUOTA_EXCEEDED') want=('REFUSE', 'QUOTA_EXCEEDED')
+      |   [PASS] (b) kill-only grant: 1st halt admitted, 2nd QUOTA_EXCEEDED (cap max(1,0)=1 per bucket, as specified): got=(('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')) want=(('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED'))
+      |   [PASS] (c) cost-quota capability: start is refused too, so no session can be stranded: got=(('REFUSE', 'QUOTA_EXCEEDED'), ('REFUSE', 'QUOTA_EXCEEDED')) want=(('REFUSE', 'QUOTA_EXCEEDED'), ('REFUSE', 'QUOTA_EXCEEDED'))
+      |   [PASS] (d) starts=2 + duration: exactly 2 halts (per-line keys incl. kind/unit, duration line uncapped): got=['ADMIT', 'ADMIT', 'REFUSE'] want=['ADMIT', 'ADMIT', 'REFUSE']
+      |   [PASS] (d) counters are per (scope,(kind,resource,unit,window),bucket): got=['seallink/count', 'seallink/duration'] want=['seallink/count', 'seallink/duration']
+      |   [PASS] published vector d25-fix08-fork4-halt-antiflood-starts-ceiling-refuse: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] published vector d26m-s7-zd-halt-refused-settlement-releases-starts-admit: got=('ADMIT', None) want=('ADMIT', None)
+      | RESULT D-14: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   2.02s  D/check_D-15_recovery_cutoff_semantics.py  RESULT D-15: CLASS III (defended) — NOT REPRODUCED
+      | == D-15
+      |   [PASS] (1) recovery(H1=750002, uncleared)+boundary(H2=750008): spend@750005 treated consumed: got=('REFUSE', 'SEAL_SPENT') want=('REFUSE', 'SEAL_SPENT')
+      |   [PASS] (1) recovery(H1=750002, cleared) alone: spend@750005 > cutoff admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (1) one advanced cutoff variable (max over recovery+boundary): got=(750008, 1795219990) want=(750008, 1795219990)
+      |   [PASS] (2) later boundary (iat < header_time <= now) ratchets cutoff -> INVOKE_REPLAY: got=('REFUSE', 'INVOKE_REPLAY') want=('REFUSE', 'INVOKE_REPLAY')
+      |   [PASS] (2) control without the late boundary admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (3) post-recovery invocation admitted (reservation left unsettled: crash in effect window): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (3) after restart replay the POST-recovery reservation is UNCERTAIN (not burned): got=('UNCERTAIN', None) want=('UNCERTAIN', None)
+      |   [PASS] (3) PRE-recovery unsettled reservation is burned (published vector): got=('REFUSE', 'INVOKE_REPLAY') want=('REFUSE', 'INVOKE_REPLAY')
+      | RESULT D-15: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   2.04s  D/check_D-16_bearer_role_rotation_continuity.py  RESULT D-16: CLASS III (defended) — NOT REPRODUCED
+      | == D-16
+      |   [PASS] baseline bearer use: got=('ADMIT', 'ADMIT', None) want=('ADMIT', 'ADMIT', None)
+      |   [PASS] bearer use after MEMPOOL link.grant rotation is refused: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] durable NAME_ROLE_CHANGED closure persisted by that use: got=['NAME_ROLE_CHANGED'] want=['NAME_ROLE_CHANGED']
+      |   [PASS] baseline bearer use [session-state WITHOUT root_recent_height, replayed]: got=('ADMIT', 'ADMIT', None) want=('ADMIT', 'ADMIT', None)
+      |   [PASS] bearer use after MEMPOOL link.grant rotation is refused [session-state WITHOUT root_recent_height, replayed]: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] durable NAME_ROLE_CHANGED closure persisted by that use [session-state WITHOUT root_recent_height, replayed]: got=['NAME_ROLE_CHANGED'] want=['NAME_ROLE_CHANGED']
+      |   - Spec: SPEC-03:44 (SL-IDEN-004: link.grant hash MUST remain unchanged 'from the grant's recent_block through the tip', 'ALWAYS inspecting mempool_updates[]'); SPEC-06:189-190 (per-use re-resolution 'using exact root_recent_height' + role closures).
+      |   - Code: tools/seallink_verifier.py:22344-22346 (root_recent_h derived from live ChainView; persisted field only a consistency check), :22491 resolve_role_policy(..., recent_block_height=root_recent_h), :4512-4600 (continuity through tip + mempool scan at :4593), closure write :22497-22520.
+      | RESULT D-16: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   0.33s  D/check_D-22_session_quota_applicability.py  RESULT D-22: CLASS III (defended) — NOT REPRODUCED
+      | == D-22
+      |   [PASS] 1. open with non-applicable ('global' calls) session quota is refused: got=('REFUSE', 'SESSION_INVALID', 0) want=('REFUSE', 'SESSION_INVALID', 0)
+      |   [PASS] 2. open with applicable 2-call session ceiling: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] 2. session ceiling enforced on tool calls: got=[('ADMIT', None), ('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')] want=[('ADMIT', None), ('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')]
+      |   - INFO 3: same token -> 25/25 quota-free mail/read uses ADMITTED, 0 session-use entries (no session ceiling can apply: any session quota must match a grant quota tuple, and the grant has none on mail/read). Design: session = whole backing grant; PROFILE-agent:110 'restricted strictly to compute/tool quotas' is not mechanised (no SessionOpen actions[]).
+      |   - Spec: SPEC-06:185 step 6(d) (session ceiling must be <= the grant cap on the matching tuple or narrow its window); published vectors d26m-s12h-sopen-quota-wrong-unit-refuse / -wrong-resource-refuse pin the refusal.
+      |   - Code: tools/seallink_verifier.py:21928-21941 + :21964-21965 (_sess_q_bounded requires a matching grant (kind,resource,unit) and a narrowing window -> SESSION_INVALID), :22970-22986 (extra_sess_qs applicability).
+      | RESULT D-22: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   0.42s  D/check_D-24_resource-path-prefix.py  RESULT D-24: CLASS III (defended) — NOT REPRODUCED
+      | == D-24
+      |   [PASS] prefix '/repo/src' admits child /repo/src/main.py: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] prefix '/repo/src' refuses /etc/passwd: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] (info) prefix '/repo/src' admits sibling /repo/src-secrets/id_ed25519 (registry code-point semantics): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] reference == registry match_rule `arg.startswith(operand)` on the sibling: got=True want=True
+      |   [PASS] [defence 1] segment-safe operand '/repo/src/' refuses the sibling: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] [defence 1] segment-safe operand '/repo/src/' admits /repo/src/main.py: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [defence 2] NormalizedResourcePath refuses '/repo/src/../x': got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      |   [PASS] [defence 2] NormalizedResourcePath refuses '/repo/src/./x': got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      |   [PASS] [defence 2] NormalizedResourcePath refuses '/repo//x': got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      |   [PASS] [defence 2] NormalizedResourcePath refuses '/repo/src/': got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      |   [PASS] [defence 3] realpath-reporting host: symlink /repo/src/link -> /etc refused: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] (info) lexical-reporting host: same symlink admitted ('canonical' undefined, host-dependent): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [defence 3] executed_resource_path omitted while resource_path present -> refused: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   - spec: registry/constraints.json:32-38 (prefix: exact code-point), spec/SPEC-01-wire-and-crypto.md:180, profiles/PROFILE-agent-v1.md:49-50 ('actual executed canonical path'), schemas/profile-agent.schema.json:6-16
+      |   - code: tools/seallink_ref.py:3386-3387 (prefix startswith), tools/seallink_verifier.py:19841-19843 & 22821-22823 (string equality)
+      | RESULT D-24: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1   0.42s  D/check_D-25_suffix-label-boundary.py  RESULT D-25: CLASS III (defended) — NOT REPRODUCED
+      | == D-25
+      |   [PASS] to suffix 'corp.com': bob@corp.com admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (info) to suffix 'corp.com': x@evilcorp.com admitted (code-point suffix): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] reference == registry match_rule `arg.endswith(operand)`: got=True want=True
+      |   [PASS] [defence 1] to suffix '@corp.com': x@evilcorp.com refused: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] (info) to suffix '@corp.com': bob%evil.com@corp.com admitted (schema allows '%'): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (info) to suffix '@corp.com': evil.com!bob@corp.com admitted (schema allows '!'): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [defence 2] SingleAddrSpec refuses 'Bob@CORP.com': got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      |   [PASS] [defence 2] SingleAddrSpec refuses 'a@b@corp.com': got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      |   [PASS] [defence 2] SingleAddrSpec refuses '"a@evil"@corp.com': got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      |   [PASS] (info) sender_domain suffix 'bank.com': observed evilbank.com admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [defence 1] sender_domain suffix '.bank.com': observed evilbank.com refused: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] [defence 1] sender_domain eq 'bank.com': observed evilbank.com refused: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   - spec: registry/constraints.json:40-46 (suffix: exact code-point, 'lowercase DNS domains, single addr-spec'), spec/SPEC-01-wire-and-crypto.md:181, schemas/profile-mail.schema.json:13-19 (SingleAddrSpec), profiles/PROFILE-mail-v1.md:77,80
+      |   - code: tools/seallink_ref.py:3388-3389 (suffix endswith), tools/seallink_verifier.py:20131-20143 (mail/read where on server-observed sender_domain)
+      | RESULT D-25: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1    1.7s  D/check_X-08_ssh_signer_alias_ecdsa_sk.py  RESULT X-08: CLASS III (defended) — NOT REPRODUCED
+      | == X-08
+      |   [PASS] control: distinct ecdsa(Go) + ed25519(Rust) keys -> gate verdict: got=PASS want=PASS
+      |       verified_principals={'go': 'go@impl.invalid', 'rust': 'rust@impl.invalid'}
+      |   [PASS] (A) alias attestation alone passes ssh-keygen -Y verify (key type): got=sk-ecdsa-sha2-nistp256@openssh.com want=sk-ecdsa-sha2-nistp256@openssh.com
+      |   [PASS] (A) Go ecdsa + Rust sk-ecdsa alias of SAME point -> gate verdict: got=REFUSE want=REFUSE
+      |       Go and Rust clean-room attestations MUST be signed by distinct cryptographic SSH public keys (D24-FIX-18 / BLK-4)
+      |   [PASS] (B) alias declared for Rust principal (signs with own key) -> gate verdict: got=REFUSE want=REFUSE
+      |       Go ('go@impl.invalid') and Rust ('rust@impl.invalid') implementer principals share an SSH public key (or sk- alias) in implementer-signers (D24-FIX-18 / BLK-4)
+      |   [PASS] (C) sk-ecdsa app 'ssh:go-ci' vs 'ssh:rust-ci' (same point) -> gate verdict: got=REFUSE want=REFUSE
+      |       Go and Rust clean-room attestations MUST be signed by distinct cryptographic SSH public keys (D24-FIX-18 / BLK-4)
+      |   [PASS] (D) implementer sk-ecdsa alias of release ecdsa key -> gate verdict: got=REFUSE want=REFUSE
+      |       conformance/implementer-signers MUST NOT reuse any SSH key (or sk- key alias) from release ALLOWED_SIGNERS (D24-FIX-18 / BLK-4)
+      |   - code: tools/verify_rc1_gate.py:631-676 (_extract_canonical_ssh_key_material collapses sk-ecdsa/ecdsa onto ('nistp256', Q)),
+      |           :1484-1489 (release vs implementer canonical overlap), :1559-1564 (Go vs Rust canonical signing keys),
+      |           :1565-1573 (signing keys vs release canon), :1574-1579 (per-principal canonical disjointness);
+      |     spec: CONFORMANCE.md:68 (distinct extracted signing keys, neither in ALLOWED_SIGNERS), :107 (cross-key-type alias ban)
+      | RESULT X-08: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=1    1.9s  D/check_X-09_session_terminate_core_only.py  RESULT X-09: CLASS III (defended) — NOT REPRODUCED
+      | == X-09
+      |   [PASS] 1. bearer-sessions host: ADMIT, close written strictly before nonce: got=('ADMIT', ['session-state:close', 'nonce:owner-command']) want=('ADMIT', ['session-state:close', 'nonce:owner-command'])
+      |   [PASS] 2. Core-only host replaying a journal that holds session-state -> fail closed: got=('REFUSE', 'JOURNAL_LOST', []) want=('REFUSE', 'JOURNAL_LOST', [])
+      |   [PASS] 3. Core-only host without sessions: ADMIT no-op, only nonce written: got=('ADMIT', ['nonce:owner-command'], True) want=('ADMIT', ['nonce:owner-command'], True)
+      |   [PASS] 4. forced Core-only session: ACTION_UNSUPPORTED before nonce, no session-state/nonce writes, nonce not burned: got=('REFUSE', 'ACTION_UNSUPPORTED', [], False) want=('REFUSE', 'ACTION_UNSUPPORTED', [], False)
+      |   - Spec: SPEC-03:204 (L1 session-terminate: append session-state(op=close) strictly BEFORE the owner-command nonce); SPEC-06:203 §6 rule (1) CL-4 (session-state requires bearer-sessions: ACTION_UNSUPPORTED live / JOURNAL_LOST replay).
+      |   - Code: tools/seallink_verifier.py:6429-6448 (close before nonce, only for a live known session), :6449-6462 (nonce), :1577-1585 (FencedJournal enabled_modules gate), :1273-1278 (from_dict marks store unreadable on refused seed entry).
+      |   - INFO (not a vuln): spec is silent on unknown/closed session_id; reference ADMITs a no-op (details.terminated_session_id echoes the id) -> an implementation refusing SESSION_INVALID/ACTION_UNSUPPORTED would diverge in verdict only.
+      | RESULT X-09: CLASS III (defended) — NOT REPRODUCED
+[OK] rc=0   0.65s  D/poc_D-01_halt_refused_after_closure.py  RESULT D-01: CLASS I MEDIUM CONFIRMED
+      | == D-01
+      |   [PASS] start without max_wall_sec / duration quota admitted (unbounded run): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE CONTROL: halt on live grant admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE CONTROL: halt admitted even with starts max '0' (FORK #4): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [revoke] start admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [revoke] EXPLOIT: grantee's emergency halt refused after revocation: got=('REFUSE', 'SEAL_SPENT') want=('REFUSE', 'SEAL_SPENT')
+      |   [PASS] [revoke] no session-termination record exists (only the grant closure): got=['closure'] want=['closure']
+      |   [PASS] [contract] start admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [contract] EXPLOIT: halt refused after contract seal spend: got=('REFUSE', 'SEAL_SPENT') want=('REFUSE', 'SEAL_SPENT')
+      |   [PASS] [drift] start admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [drift] EXPLOIT: halt refused on runtime config drift: got=('REFUSE', 'CONTRACT_CONFIG_MISMATCH') want=('REFUSE', 'CONTRACT_CONFIG_MISMATCH')
+      |   [PASS] [window] start admitted at tip 750010 (grant valid until 750011): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [window] EXPLOIT: halt one block later refused: got=('REFUSE', 'GRANT_WINDOW_CLOSED') want=('REFUSE', 'GRANT_WINDOW_CLOSED')
+      |   [PASS] NEGATIVE CONTROL: halt one block later admitted when the window is still open: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [stale] start admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [stale] halt refused on stale tip: got=('REFUSE', 'CHAIN_TIP_STALE') want=('REFUSE', 'CHAIN_TIP_STALE')
+      |   - seallink_verifier.py production code (lines 1..24487): 'session_slot' referenced at no line
+      |   [PASS] no run registry / terminate-on-closure hook keyed by session_slot in the reference: got=[] want=[]
+      | RESULT D-01: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   0.29s  D/poc_D-02_startanew_quota_double_spend.py  RESULT D-02: CLASS I HIGH CONFIRMED
+      | == D-02
+      |   [PASS] epoch1 call#1 admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] epoch1 call#2 admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE CONTROL: epoch1 call#3 refused (quota binds without rollback): got=('REFUSE', 'QUOTA_EXCEEDED') want=('REFUSE', 'QUOTA_EXCEEDED')
+      |   - external witness W1 at pos 3 after epoch 1
+      |   [PASS] rollback detected: restored store continuity: got=JOURNAL_FENCED want=JOURNAL_FENCED
+      |   [PASS] restored store refuses requests: got=('REFUSE', 'JOURNAL_FENCED') want=('REFUSE', 'JOURNAL_FENCED')
+      |   [PASS] in-place recovery on the rolled-back journal is impossible: got=JOURNAL_FENCED want=JOURNAL_FENCED
+      |   [PASS] [A-empty] recovery cleared & journal intact: got=(True, None) want=(True, None)
+      |   [PASS] [A-empty] pre-crash invocation #2 replay refused by iat cutoff: got=('REFUSE', 'INVOKE_REPLAY') want=('REFUSE', 'INVOKE_REPLAY')
+      |   - [A-empty] fresh call #3 -> ('REFUSE', 'QUOTA_EXCEEDED')
+      |   - [A-empty] admitted before rollback=2, after start-anew=2, total=4, grant max=2
+      |   [PASS] [A-empty] EXPLOIT: total admitted calls exceed the term quota: got=True want=True
+      |   [PASS] [B-seeded-from-restored-snapshot] recovery cleared & journal intact: got=(True, None) want=(True, None)
+      |   [PASS] [B-seeded-from-restored-snapshot] pre-crash invocation #2 replay refused by iat cutoff: got=('REFUSE', 'INVOKE_REPLAY') want=('REFUSE', 'INVOKE_REPLAY')
+      |   - [B-seeded-from-restored-snapshot] fresh call #2 -> ('REFUSE', 'QUOTA_EXCEEDED')
+      |   - [B-seeded-from-restored-snapshot] admitted before rollback=2, after start-anew=1, total=3, grant max=2
+      |   [PASS] [B-seeded-from-restored-snapshot] EXPLOIT: total admitted calls exceed the term quota: got=True want=True
+      | RESULT D-02: CLASS I HIGH CONFIRMED
+[OK] rc=0   0.17s  D/poc_D-04_recovery_fenced_at_unbounded.py  RESULT D-04: CLASS I LOW CONFIRMED
+      | == D-04
+      |   [PASS] X admitted before the crash: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE CONTROL: X re-presented on the intact journal yields no second effect: got=('UNCERTAIN', None) want=('UNCERTAIN', None)
+      |   [PASS] store rolled back to the pre-X backup is fenced: got=JOURNAL_FENCED want=JOURNAL_FENCED
+      |   - boundary block 749000 time=1795218985  <  X.iat=1795220005
+      |   [PASS] [fenced_at=0] recovery with an old boundary block accepted and fence cleared immediately: got=(True, None) want=(True, None)
+      |   [PASS] [fenced_at=0] EXPLOIT: pre-crash invocation X executed a second time: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE CONTROL [fenced_at=detection time]: same old block does NOT clear the fence: got=(False, ('REFUSE', 'JOURNAL_FENCED')) want=(False, ('REFUSE', 'JOURNAL_FENCED'))
+      |   [PASS] NEGATIVE CONTROL: after a boundary > fenced_at + 7200 the replay of X is refused: got=('REFUSE', 'INVOKE_REPLAY') want=('REFUSE', 'INVOKE_REPLAY')
+      | RESULT D-04: CLASS I LOW CONFIRMED
+[OK] rc=0   0.33s  D/poc_D-05_extender_token_survives_device_revocation.py  RESULT D-05: CLASS I LOW CONFIRMED
+      | == D-05
+      |   [PASS] open by honest device A: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] bearer use with T_A before rotation: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] extend by device B rotating to attacker token T_B: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] session-state still pins opener_auth_seal = A.seal (extender seal never recorded): got=('2f77c96d74a52d9e97c6f67b0521d38f6b9e3b48ef21afd21c6b88ec39b94665', 'B-seal-absent') want=('2f77c96d74a52d9e97c6f67b0521d38f6b9e3b48ef21afd21c6b88ec39b94665', 'B-seal-absent')
+      |   [PASS] EXPLOIT: after mempool spend of B's AuthEntry seal, bearer use with T_B is ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] honest device A's token T_A is retired (lock-out): got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] no SEAL_SPENT closure written for B's seal by the T_B use: got=False want=False
+      |   [PASS] B's post-revocation extend is refused (seal spent): got=REFUSE want=REFUSE
+      |   -   (B post-revocation extend refusal code: SEAL_SPENT; T_B session exp = 1795223010 = decision_now+3000s)
+      |   [PASS] control: open/extend admitted again: got=('ADMIT', 'ADMIT') want=('ADMIT', 'ADMIT')
+      |   [PASS] NEGATIVE CONTROL: spending opener A's seal halts T_B: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] mitigation: explicit close signed by honest device A is admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] mitigation: T_B refused after close: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   - Spec: SPEC-06:187 'MUST preserve BOTH existing.opener_auth_seal AND existing.member_entry_seal unchanged (NEVER overwriting either seal with an extender's seal ...)' + 'optionally rotates bearer_token'; SPEC-06:189 per-use checks only opener_auth_seal/member_entry_seal. Code: tools/seallink_verifier.py:22005-22009 (extend keeps opener seal), :22633-22647 (per-use checks only opener_auth_seal/member_entry_seal).
+      |   - Mitigation available to the victim: an explicit op='close' (recipient device A or root issuer) kills T_B; bounded by exp <= extend.decision_now+3600.
+      | RESULT D-05: CLASS I LOW CONFIRMED
+[OK] rc=0   0.28s  D/poc_D-07_mail-list-snapshot-unbound.py  RESULT D-07: CLASS II LOW CONFIRMED
+      | == D-07
+      |   [PASS] [neg-control] G2 (folder eq Invoices) page0 folder=Personal is refused by the reference: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] t0: G1 page0 folder=Personal admitted by the reference: got=('ADMIT', None) want=('ADMIT', None)
+      |   - provider mints snapshot S=285b123c963ce634... page0 rows=['p-0', 'p-1']
+      |   [PASS] [exploit] reference ADMITS G2 page1 folder=Invoices snapshot_id=S (S minted under now-revoked G1 over 'Personal'): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [exploit] spec-literal host serves page1 of S for G2's admitted request: got=RESULT want=RESULT
+      |   [PASS] [exploit] every served row has folder 'Personal' (outside G2 where.folder eq 'Invoices'): got=True want=True
+      |   [PASS] served MailListResult is schema-valid (nothing for a client/auditor to flag): got=None want=None
+      |   - leaked after revocation: [('p-2', 'Personal', 'lawyer.example'), ('p-3', 'Personal', 'family.example')]
+      |   [PASS] [neg-control / fix] host binding snapshot to (grant_id, target, folder) refuses the same admitted request: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] [neg-control] same-grant path works: G1 page1 snapshot=S refuses SEAL_SPENT (PROFILE-mail §5(3)): got=('REFUSE', 'SEAL_SPENT') want=('REFUSE', 'SEAL_SPENT')
+      |   [PASS] [neg-control] durable SEAL_SPENT closure persisted for G1's seal: got=True want=True
+      |   [PASS] (the spec's discard is triggered only if the attacker re-uses revoked G1; afterwards S is gone): got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] [reference hook] host-fed actual_message_meta{folder: snapshot folder} -> refused (non-normative for mail/list): got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] [no issuer-side fix] snapshot_id is not where-constrainable (registry/actions.json:31-35) -> WIRE_CONSTRAINT: got=('REFUSE', 'WIRE_CONSTRAINT') want=('REFUSE', 'WIRE_CONSTRAINT')
+      |   - spec: profiles/PROFILE-mail-v1.md:94-97 define no snapshot binding; the forged-folder ban (line 86) is mail/read-only
+      |   - code: tools/seallink_verifier.py:20149-20155 checks where on arguments and re-checks actual_message_meta only if a host supplies it; zero 'snapshot_id' references in tools/seallink_verifier.py / seallink_ref.py
+      | RESULT D-07: CLASS II LOW CONFIRMED
+[OK] rc=0  35.09s  D/poc_D-09_r85_dp_timing.py  RESULT D-09: CLASS I HIGH CONFIRMED
+      | == D-09
+      |   - direct R8.5 NO-instance n_pcaps= 4: ok=False cpu=0.001s model_dp_calls=3.570e+02 peak_rss_growth=0MB
+      |   - direct R8.5 NO-instance n_pcaps= 8: ok=False cpu=0.035s model_dp_calls=8.137e+03 peak_rss_growth=0MB
+      |   - direct R8.5 NO-instance n_pcaps=12: ok=False cpu=0.568s model_dp_calls=1.029e+05 peak_rss_growth=19MB
+      |   - direct R8.5 NO-instance n_pcaps=16: ok=False cpu=4.921s model_dp_calls=8.236e+05 peak_rss_growth=144MB
+      |   [PASS] direct DP cost grows super-polynomially (cpu(16) >= 30 x cpu(8)): got=True want=True
+      |   - extrapolated (model, ~8us/call): n_pcaps=24: 1.91e+07 _dp calls ~ 153s CPU (NOT run)
+      |   - extrapolated (model, ~8us/call): n_pcaps=32: 1.91e+08 _dp calls ~ 1524s CPU (NOT run)
+      |   - extrapolated (model, ~8us/call): n_pcaps=64: 5.10e+10 _dp calls ~ 407962s CPU (NOT run)
+      |   - depth-2 pre-anchor request (n_pcaps=16): REFUSE/GRANT_CHILD_WIDER cpu=5.68s journal_entries=0
+      |   [PASS] attack request reaches R8.5 and is refused GRANT_CHILD_WIDER: got=('REFUSE', 'GRANT_CHILD_WIDER') want=('REFUSE', 'GRANT_CHILD_WIDER')
+      |   [PASS] single 2-signature request costs >= 1.0 s CPU: got=True want=True
+      |   [PASS] refusal writes NOTHING to the journal (no nonce burned): got=0 want=0
+      |   - identical bytes re-sent on the same journal: REFUSE/GRANT_CHILD_WIDER cpu=5.74s journal_entries=0
+      |   [PASS] identical replay pays the full cost again (no cache / no replay guard): got=('GRANT_CHILD_WIDER', True) want=('GRANT_CHILD_WIDER', True)
+      |   - control (same request, sane pool=36): REFUSE/GRANT_ROW_INVALID cpu=0.027s
+      |   [PASS] control passes R8.5 and fails later at the (absent) row coin, proving pre-anchor reachability: got=GRANT_ROW_INVALID want=GRANT_ROW_INVALID
+      |   [PASS] attack/control CPU ratio >= 10: got=True want=True
+      |   - depth-1 valid bomb grant n_pcaps=18: ADMIT/None cpu=2.62s writes=['manifest-head', 'reservation']; control n_pcaps=4: ADMIT cpu=0.026s
+      |   [PASS] valid grant invocation ADMITTED after the expensive DP: got=('ADMIT', 'ADMIT') want=('ADMIT', 'ADMIT')
+      |   [PASS] valid-grant invocation costs >= 1.0 s and >= 10x the 4-cap control: got=(True, True) want=(True, True)
+      |   - n_pcaps=64 (grant 18112 B): still in R8.5 DP after 15.0s CPU, peak RSS +362MB, model 5.1e+10 calls
+      |   [PASS] schema-max (64-cap) request is still inside the R8.5 DP after 15 s (unbounded per-request CPU/memory): got=True want=True
+      |   - spec: SPEC-06:107 '<= 8 ... classes ... ZERO heuristic search-node cutoff'; SPEC-06:157 R8.5 before Step 10 anchors/Step 11c target authority
+      |   - code: tools/seallink_ref.py:3683-3726 (_dp; memo key 3701-3705 = every pcap descriptor incl. mbit/pool_sig; seen_failed 3681), 3619 (only bound: <=8 classes); callers tools/seallink_verifier.py:20987 (Step 9), 19886 (Step 12 depth-1), 20562 (contract), 21903 (session open), 22871/22881 (every bearer use)
+      | RESULT D-09: CLASS I HIGH CONFIRMED
+[OK] rc=0   4.56s  D/poc_D-11_release_freeze_rule_contradiction.py  RESULT D-11: CLASS II LOW CONFIRMED
+      | == D-11
+      |   [PASS] SPEC-00 errata clause present: got=True want=True
+      |   [PASS] CONFORMANCE whole-tree allowlist present: got=True want=True
+      |       anchors: spec/SPEC-00-architecture.md:121 vs CONFORMANCE.md:70
+      |   [PASS] control: clean label-only promotion rc1 -> v1.0.0 (reference): got=PASS want=PASS
+      |   [PASS] (a) tools/speclint.py comment-only typo fix: harness sanity — only the edited file differs outside the 41 files/vectors: got=['tools/speclint.py'] want=['tools/speclint.py']
+      |   [PASS] (a) tools/speclint.py comment-only typo fix: reference verify_promoted_from: got=REFUSE want=REFUSE
+      |       ref: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['tools/speclint.py'] (D25-FIX-02 / FORK #5 / H09 / L22
+      |   [PASS] (a) tools/speclint.py comment-only typo fix: SPEC-00 §5.1(5) literal model (all release hashes + regtest evidence identical=True): got=ADMIT want=ADMIT
+      |   [PASS] (b) decisions/ADR-031 typo fix: harness sanity — only the edited file differs outside the 41 files/vectors: got=['decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md'] want=['decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md']
+      |   [PASS] (b) decisions/ADR-031 typo fix: reference verify_promoted_from: got=REFUSE want=REFUSE
+      |       ref: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['decisions/ADR-031-normative-journal-entry-cas-witness
+      |   [PASS] (b) decisions/ADR-031 typo fix: SPEC-00 §5.1(5) literal model (all release hashes + regtest evidence identical=True): got=ADMIT want=ADMIT
+      |   [PASS] (c) profiles/drafts/PROFILE-ssh-v1.md (non-normative draft) typo fix: harness sanity — only the edited file differs outside the 41 files/vectors: got=['profiles/drafts/PROFILE-ssh-v1.md'] want=['profiles/drafts/PROFILE-ssh-v1.md']
+      |   [PASS] (c) profiles/drafts/PROFILE-ssh-v1.md (non-normative draft) typo fix: reference verify_promoted_from: got=REFUSE want=REFUSE
+      |       ref: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['profiles/drafts/PROFILE-ssh-v1.md'] (D25-FIX-02 / FOR
+      |   [PASS] (c) profiles/drafts/PROFILE-ssh-v1.md (non-normative draft) typo fix: SPEC-00 §5.1(5) literal model (all release hashes + regtest evidence identical=True): got=ADMIT want=ADMIT
+      |   [PASS] (d) guides/GUIDE-01 prose errata (outside the 41 files): harness sanity — only the edited file differs outside the 41 files/vectors: got=['guides/GUIDE-01-custody-and-signers.md'] want=['guides/GUIDE-01-custody-and-signers.md']
+      |   [PASS] (d) guides/GUIDE-01 prose errata (outside the 41 files): reference verify_promoted_from: got=REFUSE want=REFUSE
+      |       ref: Promotion diff detected outside exact Version header in guides/GUIDE-01-custody-and-signers.md (v1.0.0-rc1 -> v1.0.0) (L04)
+      |   [PASS] (d) guides/GUIDE-01 prose errata (outside the 41 files): SPEC-00 §5.1(5) literal model (all release hashes + regtest evidence identical=True): got=ADMIT want=ADMIT
+      |   [PASS] (e) profiles/README.md edit (basename README.md reading): harness sanity — only the edited file differs outside the 41 files/vectors: got=['profiles/README.md'] want=['profiles/README.md']
+      |   [PASS] (e) profiles/README.md edit (basename README.md reading): reference verify_promoted_from: got=REFUSE want=REFUSE
+      |       ref: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['profiles/README.md'] (D25-FIX-02 / FORK #5 / H09 / L2
+      |   [PASS] (e) profiles/README.md edit (basename README.md reading): SPEC-00 §5.1(5) literal model (all release hashes + regtest evidence identical=True): got=ADMIT want=ADMIT
+      |   [PASS] (e) profiles/README.md edit (basename README.md reading): CONFORMANCE (4) basename-README model: got=ADMIT want=ADMIT
+      |   [PASS] (f) functional tools/build_site.py change with identical hashes: harness sanity — only the edited file differs outside the 41 files/vectors: got=['tools/build_site.py'] want=['tools/build_site.py']
+      |   [PASS] (f) functional tools/build_site.py change with identical hashes: reference verify_promoted_from: got=REFUSE want=REFUSE
+      |       ref: Promotion whole-tree allowlist violated — forbidden modifications across v1.0.0-rc1 -> v1.0.0: ['tools/build_site.py'] (D25-FIX-02 / FORK #5 / H09 / L
+      |   [PASS] (f) functional tools/build_site.py change with identical hashes: SPEC-00 §5.1(5) literal model (all release hashes + regtest evidence identical=True): got=ADMIT want=ADMIT
+      |   - reference follows the stricter CONFORMANCE rule (tools/verify_rc1_gate.py:113, :1276-1334 incl. GUIDE-01 :1293-1306); SPEC-00:121 grants a
+      |     different (hash-only) allowance for everything outside the 41 files + vectors/, incl. tools/**, decisions/**, guides/**,
+      |     .github/** — two normative MUST-level release-freeze allowlists disagree (SL-ARCH-010, SPEC-00:113 -> defective release).
+      | RESULT D-11: CLASS II LOW CONFIRMED
+[OK] rc=0    0.4s  D/poc_D-13_absent_utxo_skips_spend_depth.py  RESULT D-13: CLASS I LOW CONFIRMED
+      | == D-13
+      |   [PASS] adapter (no source hint): spend at tip of seal created 1010 blocks earlier -> absent_from_utxo, spender unknown: got=(None, True) want=(None, True)
+      |   [PASS] adapter (with source hint): same chain -> spender located (spent_by_txid), not absent: got=(True, False) want=(True, False)
+      |   - tip=750010 p_cre_h=749000 actual spend height=750010 (depth 1) operator_min_depth=6
+      |   [PASS] POSITIVE: absent_from_utxo predecessor (spent 1 block deep) activates despite operator_min_depth=6: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE control: same spend located at depth 1 -> SERVICE_MIGRATION_INVALID: got=('REFUSE', 'SERVICE_MIGRATION_INVALID') want=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+      |   [PASS] cause isolation: identical located depth-1 spend with operator_min_depth=1 -> ADMIT (refusal above is the depth rule): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] control: located spend at depth 6 -> ADMIT (branch 1 enforces depth correctly): got=('ADMIT', None) want=('ADMIT', None)
+      |   - Impact bound: exploitation still needs a reorg that drops the revocation spend + an unfenced/stale source replica; the dest-operator's configured reorg-safety depth is silently void on the absent branch.
+      | RESULT D-13: CLASS I LOW CONFIRMED
+[OK] rc=0   1.93s  D/poc_D-17_session_close_quotas_prose_vs_schema.py  RESULT D-17: CLASS I LOW CONFIRMED
+      | == D-17
+      |   [PASS] prose-conforming close WITHOUT quotas is refused by the reference (schema): got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      |   [PASS] zero journal writes on that refused close: got=0 want=0
+      |   [PASS] bearer token remains usable after the failed close (kill switch did not fire): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] prose model (SPEC-06:185 6(d)/6(b)) treats the same close as quota-valid: got=True want=True
+      |   [PASS] NEGATIVE CONTROL: close with quotas=[] admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE CONTROL: token refused after successful close: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] schema-valid session-state lacking 'proof_path' replays cleanly (no JOURNAL_LOST): got=None want=None
+      |   [PASS] ...then every bearer use fails closed (prose MANDATORY proof_path enforced only in code): got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] schema-valid session-state lacking 'quotas' replays cleanly: got=None want=None
+      |   [PASS] ...and the replayed session carries NO session ceiling (opener's 5-read session cap silently dropped): got=[] want=[]
+      |   - Code: tools/seallink_verifier.py:21639-21645 (_verify_object_wire closed schema -> WIRE_MEMBER) vs dead prose branch :21864 ('has_sess_req = op == "close" or ...') and :22003 ('if "quotas" in sp').
+      |   - Impact: a client implementing SPEC-06 prose cannot close sessions at a schema-conforming host; the token lives until exp (<= 3600 s). Work-around: send quotas: []. No attacker gain; interop/liveness defect (SL-ARCH-010).
+      | RESULT D-17: CLASS I LOW CONFIRMED
+[OK] rc=0   1.35s  D/poc_D-18_notary_name_field_path.py  RESULT D-18: CLASS II LOW CONFIRMED
+      | == D-18
+      |   [PASS] (1) reference refuses non-designated pinned notary act: got=('REFUSE', 'NOTARY_REQUIRED') want=('REFUSE', 'NOTARY_REQUIRED')
+      |   [PASS] (1) control: reference admits designated notary act: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (2) spec-literal model (parent.delegate.notary_name) admits the non-designated act: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (2) spec-literal model also admits designated act (sanity: same pipeline): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (3) literal field parent.delegate.notary_name is schema-forbidden ('when configured' unreachable): got=(True, True) want=(True, True)
+      |   - schema error for delegate.notary_name: WIRE_MEMBER
+      |   [PASS] no published vector pins per-group designation (clean-room passes conformance either way): got=0 want=0
+      |   - spec: spec/SPEC-05-contracts-and-credentials.md:151; spec/SPEC-06-grants-and-delegation.md:119-120; schemas/grant.schema.json:213-271
+      |   - code: tools/seallink_verifier.py:21071 (expected_notary_name=tpl.get('notary_name')), 11448 (NOTARY_REQUIRED), 22364 (bearer path)
+      | RESULT D-18: CLASS II LOW CONFIRMED
+[OK] rc=0   0.17s  D/poc_D-19_settlement_bucket_derivation.py  RESULT D-19: CLASS II LOW CONFIRMED
+      | == D-19
+      |   - reservation at now=1795220010 -> bucket sec:1795219980; receipt.recorded_at=1795220041 -> sec:1795220040
+      |   [PASS] reference: Phase-1 reservation admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] reference: refused receipt reconciled: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] REFERENCE DEFENDS: settlement bucket_id copied from the reservation line: got=sec:1795219980 want=sec:1795219980
+      |   [PASS] reference: refund lands in the reservation's bucket (used back to 0): got=0 want=0
+      |   [PASS] REFERENCE DEFENDS: recorded_at-bucket settlement refused on live append: got=WIRE_MEMBER want=WIRE_MEMBER
+      |   [PASS] model: call in B0 admitted: got=True want=True
+      |   - model: B0 still charged used=1; B1 admitted 2 calls with max=1
+      |   [PASS] SPEC-LITERAL MODEL ADMITS: more than max calls inside one seconds window: got=True want=True
+      |   [PASS] model (Go-style wrapping uint64): next bucket bricked instead (DoS / host divergence): got=False want=False
+      | RESULT D-19: CLASS II LOW CONFIRMED
+[OK] rc=0   0.23s  D/poc_D-20_lost_cas_response_self_fence.py  RESULT D-20: CLASS I MEDIUM CONFIRMED
+      | == D-20
+      |   [PASS] control: call#1 admitted, call#2 QUOTA_EXCEEDED: got=(('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')) want=(('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED'))
+      |   [PASS] NEGATIVE CONTROL: reliable witness -> journal stays intact: got=(None, None, True) want=(None, None, True)
+      |   [PASS] lossy run: call#1 admitted, call#2 QUOTA_EXCEEDED: got=(('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED')) want=(('ADMIT', None), ('REFUSE', 'QUOTA_EXCEEDED'))
+      |   [PASS] lost response surfaces as a refused write; staged entry discarded: got=(True, None, 2) want=(True, None, 2)
+      |   [PASS] EXPLOIT: witness now one ahead of the intact store -> permanent JOURNAL_FENCED: got=JOURNAL_FENCED want=JOURNAL_FENCED
+      |   [PASS] every later request refused (no read-back / adopt path): got=('REFUSE', 'JOURNAL_FENCED') want=('REFUSE', 'JOURNAL_FENCED')
+      |   [PASS] restart replay of the intact store is still fenced: got=JOURNAL_FENCED want=JOURNAL_FENCED
+      |   [PASS] ESCALATION: after forced start-anew the exhausted max=1 quota admits again: got=('ADMIT', None) want=('ADMIT', None)
+      | RESULT D-20: CLASS I MEDIUM CONFIRMED
+[OK] rc=0    2.0s  D/poc_D-21_unsigned_bearer_token_frontrun_and_oracle.py  RESULT D-21: CLASS I LOW CONFIRMED
+      | == D-21
+      |   [PASS] A: victim opens with T_V: got=ADMIT want=ADMIT
+      |   [PASS] A: victim use with T_V: got=ADMIT want=ADMIT
+      |   [PASS] A: EXPLOIT relay front-runs victim's signed extend with attacker token T_X: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] A: attacker bearer use with T_X admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] A: victim's T_V now permanently retired: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] A: victim's own (late) submission of its extend refused: got=('REFUSE', 'INVOKE_REPLAY') want=('REFUSE', 'INVOKE_REPLAY')
+      |   [PASS] A-ctl: relayed extend without caller token admitted (no rotation): got=('ADMIT', False) want=('ADMIT', False)
+      |   [PASS] A-ctl: victim T_V still valid: got=ADMIT want=ADMIT
+      |   [PASS] A-ctl: attacker token T_X invalid: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] B: EXPLOIT relay submits victim's signed open first with T_X: got=('ADMIT', '79fdd0183f9582fdee6cfc8311690007af37a302844a8286f47f661b6944436c') want=('ADMIT', '79fdd0183f9582fdee6cfc8311690007af37a302844a8286f47f661b6944436c')
+      |   [PASS] B: victim's own open now refused: got=('REFUSE', 'INVOKE_REPLAY') want=('REFUSE', 'INVOKE_REPLAY')
+      |   [PASS] B: attacker uses the victim-authorized session: got=ADMIT want=ADMIT
+      |   [PASS] B-ctl: victim-first open leaves relay with INVOKE_REPLAY: got=('REFUSE', 'INVOKE_REPLAY') want=('REFUSE', 'INVOKE_REPLAY')
+      |   [PASS] C: probe with an in-use token -> SESSION_INVALID: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] C: ...with ZERO journal writes and the probe nonce NOT consumed: got=(0, False) want=(0, False)
+      |   [PASS] C: same signed open re-probes indefinitely (still SESSION_INVALID, not INVOKE_REPLAY): got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] C: probe with a never-seen token -> ADMIT (distinguishable): got=ADMIT want=ADMIT
+      |   - Spec: SPEC-06:186 'adopts an optional caller-supplied ... bearer_token'; :187 extend 'optionally rotates bearer_token' (token not in SessionOpen.payload: schemas/invocation.schema.json $defs/SessionOpen); :186/:187 collision -> SESSION_INVALID 'with zero journal/manifest-head writes'.
+      |   - Code: tools/seallink_verifier.py:21660-21662 (format-only check), :21969-21985 (journal-global _seen_session_tokens collision refusal before any write), :22021-22026 (token_sha256 recorded unsigned).
+      |   - Severity LOW: needs pre-submission access to a signed open/extend (or a predictable/deterministic token for C); B also holds for CSPRNG executor-minted tokens (token is returned to whoever submits).
+      | RESULT D-21: CLASS I LOW CONFIRMED
+[OK] rc=0   0.39s  D/poc_D-23_migration_watermark_no_lineage.py  RESULT D-23: CLASS I LOW CONFIRMED
+      | == D-23
+      |   [PASS] setup: M1 (S epoch-1, journal_pos=100) activates at D: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] migration-applied entry carries no source journal identity (journal_id/commitment): got=['source_journal_pos'] want=['source_journal_pos']
+      |   [PASS] POSITIVE: genuine M2 (S epoch-2 after rollover, journal_pos=10) is locked out at D: got=('REFUSE', 'SERVICE_MIGRATION_INVALID') want=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+      |   [PASS]   ...with zero journal writes (pure watermark refusal): got=0 want=0
+      |   [PASS] NEGATIVE control: identical M2 on a destination without the epoch-1 watermark -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] control: same epoch-2 migration with journal_pos=101 (> old watermark) -> ADMIT at D: got=('ADMIT', None) want=('ADMIT', None)
+      |   - Workarounds exist (new provider label + manifest update, or the source padding its new journal past the old position), so impact is availability only; no authority is gained by anyone.
+      | RESULT D-23: CLASS I LOW CONFIRMED
+[OK] rc=0   1.89s  D/poc_D-NEW-1_pending_completion_tail_injection.py  RESULT D-NEW-1: CLASS I MEDIUM CONFIRMED
+      | == D-NEW-1
+      |   [PASS] sanity: published vector admits its own legitimate session: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE CONTROL (a): attacker token refused before injection: got=('REFUSE', 'SESSION_INVALID') want=('REFUSE', 'SESSION_INVALID')
+      |   [PASS] restart: forged tail adopted as a 'Pending' entry, witness advanced, journal Intact: got=(None, 2, 2) want=(None, 2, 2)
+      |   [PASS] EXPLOIT: attacker-chosen bearer token now exercises the victim grant: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEGATIVE CONTROL (b): modifying a witnessed entry -> JOURNAL_LOST: got=JOURNAL_LOST want=JOURNAL_LOST
+      |   [PASS] NEGATIVE CONTROL (c): two injected tail entries -> JOURNAL_LOST: got=JOURNAL_LOST want=JOURNAL_LOST
+      | RESULT D-NEW-1: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   1.86s  D/poc_D-NEW-2_session_terminate_noop_admit.py  RESULT D-NEW-2: CLASS I LOW CONFIRMED
+      | == D-NEW-2
+      |   [PASS] control: shard holding the session has it open: got=False want=False
+      |   [PASS] control: terminate against that shard -> ADMIT, session-state(close) then nonce: got=('ADMIT', ['session-state', 'nonce']) want=('ADMIT', ['session-state', 'nonce'])
+      |   [PASS] control: session closed: got=True want=True
+      |   [PASS] DEFECT: terminate against a shard without the session -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] DEFECT: reported terminated_session_id echoes the requested id: got=aab69739e1034c4b9790092f2c77077899a0525424611e31bd71aa9cd6cef1a0 want=aab69739e1034c4b9790092f2c77077899a0525424611e31bd71aa9cd6cef1a0
+      |   [PASS] DEFECT: zero session-state writes, only the nonce (command burned): got=['nonce'] want=['nonce']
+      |   [PASS] DEFECT: the real session (other shard) is still open: got=False want=False
+      |   - Code: tools/seallink_verifier.py:6429-6448 (close only `if isinstance(ex_sess, dict) and not ex_sess.get('closed')`, else silently skipped) and :6431 (details.terminated_session_id set unconditionally), :6449-6462 (nonce burned).
+      |   - Fix: refuse SESSION_INVALID (zero writes, nonce not burned) when session_id is unknown, or return an explicit details.closed=false / already_closed flag; specify the behaviour in SPEC-03:204.
+      | RESULT D-NEW-2: CLASS I LOW CONFIRMED
+[OK] rc=0   0.26s  D/poc_D-NEW-3_station-binding-bare-slot.py  RESULT D-NEW-3: CODE-LEVEL LOW CONFIRMED
+      | == D-NEW-3
+      |   [PASS] reference: [neg-control] normative key station:<host>:<slot> -> [alice]: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] spec-literal: [neg-control] normative key station:<host>:<slot> -> [alice]: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] reference: [neg-control] target bound to another issuer only: got=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED') want=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED')
+      |   [PASS] spec-literal: [neg-control] target bound to another issuer only: got=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED') want=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED')
+      |   [PASS] reference: (a) bare-slot key 'slot1' only: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] spec-literal: (a) bare-slot key 'slot1' only: got=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED') want=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED')
+      |   [PASS] reference: (b) explicit deny-all {target: []} + stale bare-slot key: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] spec-literal: (b) explicit deny-all {target: []} + stale bare-slot key: got=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED') want=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED')
+      |   [PASS] reference: (c) single NamePin dict instead of NamePin[]: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] spec-literal: (c) single NamePin dict instead of NamePin[]: got=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED') want=('REFUSE', 'GRANT_TARGET_UNAUTHORIZED')
+      |   - divergent verdicts on (a)/(b)/(c): reference ADMIT vs normative GRANT_TARGET_UNAUTHORIZED; (b) is fail-open
+      | RESULT D-NEW-3: CODE-LEVEL LOW CONFIRMED
+[OK] rc=0   2.38s  G/check_G_class3_probes.py  RESULT G-class3-probes: ALL CLASS III / P2 PROBES MATCH
+      | == G-class3-probes
+      |   [PASS] G-04 adult 0x10 with block_time >= T counts (T disclosed): got=(('ADMIT_AUTONOMOUS', None), True) want=(('ADMIT_AUTONOMOUS', None), True)
+      |   [PASS] G-04 recovery outcome: got=cancelled_restored want=cancelled_restored
+      |   [PASS] G-04 capacity/1 adult 0x10 after h_emancipated (T disclosed): got=(None, 'id/child-leo', 'cancelled_restored') want=(None, 'id/child-leo', 'cancelled_restored')
+      |   [PASS] G-04 capacity/1 adult 0x10 after h_emancipated (T withheld): got=(None, 'id/child-leo', 'cancelled_restored') want=(None, 'id/child-leo', 'cancelled_restored')
+      |   [PASS] G-05 halt observed in mempool @h_anchor-1, CONFIRMED @h_anchor+4: warm V1 at h_anchor: got=(None, 'active') want=(None, 'active')
+      |   [PASS] G-05 same, cold V2 at h_anchor (converges, spend-first walk): got=(None, 'active') want=(None, 'active')
+      |   [PASS] G-05 residual (by design, SL-ARCH-003): halt EVICTED, warm V1 at h_anchor: got=(None, 'halted') want=(None, 'halted')
+      |   [PASS] G-05 residual: halt evicted, cold V2 at h_anchor: got=(None, 'active') want=(None, 'active')
+      |   [PASS] G-07 thief 0x13 b2_reg=(F,change vout of the FIRSTUPDATE tx) -> inert, B_1 admitted: got=(('ADMIT_AUTONOMOUS', None), 'id/alice-v1', 'rejected') want=(('ADMIT_AUTONOMOUS', None), 'id/alice-v1', 'rejected')
+      |   [PASS] G-07 thief 0x13 b2_reg=(F,vout 0xFFFFFFFF) -> inert, B_1 admitted: got=(('ADMIT_AUTONOMOUS', None), 'id/alice-v1', 'rejected') want=(('ADMIT_AUTONOMOUS', None), 'id/alice-v1', 'rejected')
+      |   [PASS] G-07 thief 0x13 b2_reg=(F,non-existent vout) -> inert, B_1 admitted: got=(('ADMIT_AUTONOMOUS', None), 'id/alice-v1', 'rejected') want=(('ADMIT_AUTONOMOUS', None), 'id/alice-v1', 'rejected')
+      |   [PASS] G-08 ward: live owner 0x10 cancels a court 0x0c (published d16-h13, by design SPEC-04:276): got=('ADMIT_WARD', None) want=('ADMIT_WARD', None)
+      |   [PASS] G-08 baseline: 0x15 freeze on B_1 does not block 0x0c: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] G-08 key holder: 0x15 freeze + later 0x10 -> veto still counts, B_1 frozen (live-owner boundary): got=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') want=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+      |   [PASS] G-13 0x13 confirmed while a 0x0c is pending -> never scheduled (inert), recovery matures: got=(None, 'id/alice-rec', 0, 'promoted') want=(None, 'id/alice-rec', 0, 'promoted')
+      |   [PASS] G-16 compressed-form P2PKH pre-trigger reuse detected: got=False want=False
+      |   [PASS] G-16 uncompressed-form P2PKH pre-trigger reuse NOT detected (rule (1) hashes 02/03 only): got=True want=True
+      |   [PASS] G-16 e2e: compressed-form reuse (published) caught by disjointness: got=('REFUSE', 'GUARDIAN_TRANSFER_PENDING') want=('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+      |   [PASS] G-16 e2e: uncompressed-form reuse of the SAME key behaves like the disjoint-key sibling vector: got=(('REFUSE', 'ORIGIN_BINDING_INVALID'), ('REFUSE', 'ORIGIN_BINDING_INVALID')) want=(('REFUSE', 'ORIGIN_BINDING_INVALID'), ('REFUSE', 'ORIGIN_BINDING_INVALID'))
+      |   [PASS] X-10 pinned stale-revision vector branch-ward-old-revision-halted-after-roster-transition: got=('REFUSE', 'GUARDIAN_QUORUM_UNMET') want=('REFUSE', 'GUARDIAN_QUORUM_UNMET')
+      |   [PASS] X-10 pinned stale-revision vector branch-ward-approval-item-revision-mismatch: got=('REFUSE', 'GUARDIAN_QUORUM_UNMET') want=('REFUSE', 'GUARDIAN_QUORUM_UNMET')
+      |   [PASS] X-12(c) after 16 self-cancelled 0x13s the 17th consented 0x13 is inert on that binding (escape hatch burned): got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      | RESULT G-class3-probes: ALL CLASS III / P2 PROBES MATCH
+[OK] rc=0   2.24s  G/poc_G-01_prematurity_0x0c_custodian_capture.py  RESULT G-01: CLASS I HIGH CONFIRMED
+      | == G-01
+      |   - T_rec block_time=1999914000 (< T=2000000000); B_c FIRSTUPDATE bt=1999910000; maturity bt=2000000300
+      |   [PASS] P1 custodian-targeted pre-majority 0x0c -> verdict: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] P1 active binding is the custodians' B_c: got=(None, 'id/child-leo-custody') want=(None, 'id/child-leo-custody')
+      |   [PASS] P1 effective adult owner_policy == custodians' K_c: got={'kind': 'key', 'pk': '0284e4356b00f08c0a64bb0e176c4e0bb86afaec050d3a9d08308dd70664a13385'} want={'kind': 'key', 'pk': '0284e4356b00f08c0a64bb0e176c4e0bb86afaec050d3a9d08308dd70664a13385'}
+      |   [PASS] P1 emancipated_by_majority: got=True want=True
+      |   [PASS] P2 corrective court 0x0c to the real adult's registration -> verdict: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] P2 custodians keep the identity (active name): got=(None, 'id/child-leo-custody') want=(None, 'id/child-leo-custody')
+      |   [PASS] P2 last recovery outcome: got=cancelled_restored want=cancelled_restored
+      |   [PASS] N1 control: same 0x0c promoted at MTP T-1 (childhood) -> verdict: got=('REFUSE', 'GUARDIAN_TRANSFER_PENDING') want=('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+      |   [PASS] N2 control: no custodian 0x10 -> corrective 0x0c promotes the real adult: got=(None, 'id/leo-adult') want=(None, 'id/leo-adult')
+      |   [PASS] N3 control: custodian re-using a B_1 key is caught: got=('REFUSE', 'GUARDIAN_TRANSFER_PENDING') want=('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+      |   - capacity/1 subject_new_owner_policy=03cac72057935ead..; custodians K_c=0284e4356b00f08c..
+      |   [PASS] P3 capacity variant -> verdict: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] P3 adult owner is custodians' K_c, not capacity/1's subject key: got={'kind': 'key', 'pk': '0284e4356b00f08c0a64bb0e176c4e0bb86afaec050d3a9d08308dd70664a13385'} want={'kind': 'key', 'pk': '0284e4356b00f08c0a64bb0e176c4e0bb86afaec050d3a9d08308dd70664a13385'}
+      |   [PASS] N4 control (published d9-m5-capacity-prior-0x0c-before-cap-height-stays-pending): got=('REFUSE', 'GUARDIAN_TRANSFER_PENDING') want=('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+      |   [PASS] pinned vector d10-h5-post-majority-0x0c-handover-admits-autonomous (T_rec bt<T): got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      | RESULT G-01: CLASS I HIGH CONFIRMED
+[OK] rc=0   2.14s  G/poc_G-02_same_height_phase_order_split.py  RESULT G-02: CLASS II MEDIUM CONFIRMED
+      | == G-02
+      |   [PASS] A reference verdict: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] A reference identity after same-height cancel+propose (phase order): got=(None, 'id/alice-v3') want=(None, 'id/alice-v3')
+      |   [PASS] A reference rebind log: got=['cancelled_restored', 'promoted'] want=['cancelled_restored', 'promoted']
+      |   [PASS] A spec-literal (overlap skipped before scheduling) identity: got=(None, 'id/alice-v1') want=(None, 'id/alice-v1')
+      |   [PASS] A SPLIT: verifiers disagree on the identity's registration: got=True want=True
+      |   [PASS] A control: without the same-height cancel the 0x13 is overlapping -> reference keeps reb_1 lineage (no alice-v3): got=True want=True
+      |   [PASS] B reference identity (cancel rec_2, open rec_3 in same block, rec_3 matures): got=(None, 'id/court-target') want=(None, 'id/court-target')
+      |   [PASS] B reference recovery_burned: got=False want=False
+      |   [PASS] B block-granular reading (T_rec3 'while pending' -> burn): got=(None, 'id/child-leo-rec', True) want=(None, 'id/child-leo-rec', True)
+      |   - Alternative readings emulated by running the unmodified reference on the equivalent transformed chain.
+      | RESULT G-02: CLASS II MEDIUM CONFIRMED
+[OK] rc=0    2.1s  G/poc_G-03_post_emancipation_roster_kill_switch.py  RESULT G-03: CLASS II MEDIUM CONFIRMED
+      | == G-03
+      |   [PASS] Path-2 adult: baseline: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] Path-2 adult: control full walk WITHOUT kill spend: got=(None, 'autonomous') want=(None, 'autonomous')
+      |   [PASS] Path-2 adult: roster_seal killed post-emancipation (0x0f frame=True) -> reference main path: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] Path-2 adult: SPEC-04:186/161-literal walk of the same chain (reference walker): got=('ORIGIN_STATUS_INCOMPLETE', None) want=('ORIGIN_STATUS_INCOMPLETE', None)
+      |   [PASS] Path-2 adult: roster_seal killed post-emancipation (0x0f frame=False) -> reference main path: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] Path-2 adult: SPEC-04:186/161-literal walk of the same chain (reference walker): got=('ORIGIN_STATUS_INCOMPLETE', None) want=('ORIGIN_STATUS_INCOMPLETE', None)
+      |   [PASS] Path-2 adult: residual reference path - neutrality at h_formation=tip (after kill): got=ORIGIN_STATUS_INCOMPLETE want=ORIGIN_STATUS_INCOMPLETE
+      |   [PASS] Path-2 adult: neutrality control at h_formation < kill height: got=None want=None
+      |   [PASS] Path-1 adult: baseline: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] Path-1 adult: control full walk WITHOUT kill spend: got=(None, 'autonomous') want=(None, 'autonomous')
+      |   [PASS] Path-1 adult: roster_seal killed post-emancipation (0x0f frame=True) -> reference main path: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] Path-1 adult: SPEC-04:186/161-literal walk of the same chain (reference walker): got=('ORIGIN_STATUS_INCOMPLETE', None) want=('ORIGIN_STATUS_INCOMPLETE', None)
+      |   [PASS] Path-1 adult: roster_seal killed post-emancipation (0x0f frame=False) -> reference main path: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] Path-1 adult: SPEC-04:186/161-literal walk of the same chain (reference walker): got=('ORIGIN_STATUS_INCOMPLETE', None) want=('ORIGIN_STATUS_INCOMPLETE', None)
+      |   [PASS] Path-1 adult: residual reference path - neutrality at h_formation=tip (after kill): got=ORIGIN_STATUS_INCOMPLETE want=ORIGIN_STATUS_INCOMPLETE
+      |   [PASS] Path-1 adult: neutrality control at h_formation < kill height: got=None want=None
+      | RESULT G-03: CLASS II MEDIUM CONFIRMED
+[OK] rc=0   1.95s  G/poc_G-06_path2_exemption_only_b1.py  RESULT G-06: CLASS II MEDIUM CONFIRMED
+      | == G-06
+      |   [PASS] reference: burn P2WSH on childhood lineage B_c + court Path-2 -> verdict: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] reference: identity is the subject's B_rec: got=(None, 'id/leo-adult') want=(None, 'id/leo-adult')
+      |   [PASS] spec-literal model (exemption limited to superseded B_1) on the SAME chain: got=ORIGIN_STATUS_INCOMPLETE want=ORIGIN_STATUS_INCOMPLETE
+      |   [PASS] control: burn P2WSH on superseded B_1 -> reference: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] control: burn P2WSH on superseded B_1 -> spec-literal model also exempt: got=None want=None
+      |   [PASS] control: no lock -> reference: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] control: lock on B_c and NO court Path-2 -> reference fails closed (the lock does brick Path 1): got=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') want=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+      | RESULT G-06: CLASS II MEDIUM CONFIRMED
+[OK] rc=0   1.92s  G/poc_G-09_awaiting_activation_veto_gap.py  RESULT G-09: CLASS I MEDIUM CONFIRMED
+      | == G-09
+      |   [PASS] rogue T_rec at maturity block, owner activates 1 block later and vetoes -> verdict: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] identity seized by the recovery pair despite the adult's 0x10: got=(None, 'id/court-seize') want=(None, 'id/court-seize')
+      |   [PASS] recovery outcome: got=promoted want=promoted
+      |   [PASS] gap need not be the maturity block (T_rec @h+1, activation @h+2): got=(None, 'id/court-seize') want=(None, 'id/court-seize')
+      |   [PASS] control: activation in the maturity block (Phase 2b before Phase 4) -> adult's 0x10 cancels: got=(None, 'id/alice-v2', 'cancelled_restored') want=(None, 'id/alice-v2', 'cancelled_restored')
+      |   [PASS] control: no 0x10 -> court target promoted (the veto is the only defence): got=(None, 'id/court-seize') want=(None, 'id/court-seize')
+      | RESULT G-09: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   1.81s  G/poc_G-10_guardian_assent_target_binding.py  RESULT G-10: CLASS II LOW CONFIRMED
+      | == G-10
+      |   [PASS] control: genuine (record X, assent alpha) accepted by reference: got=True want=True
+      |   [PASS] replay alpha (signed for X) as consent for record Y -> reference refuses: got=False want=False
+      |   [PASS] record-independent inputs identical for X and Y (same guardian pin, same appointment block): got=True want=True
+      |   [PASS] spec-literal model (listed checks only) accepts the replay for Y: got=True want=True
+      |   [PASS] two-key anchor map {gid: bogus, content_addr: real}: reference (gid-first) -> zero_authority: got=False want=False
+      |   [PASS] same alpha, content_addr-keyed anchor only -> accepted (what a content_addr-first verifier sees): got=True want=True
+      | RESULT G-10: CLASS II LOW CONFIRMED
+[OK] rc=0   1.93s  G/poc_G-11_withheld_childhood_binding_disjointness.py  RESULT G-11: CLASS I LOW CONFIRMED
+      | == G-11
+      |   [PASS] same chain + intermediate B_c JSON presented -> reuse of custodian key detected: got=('REFUSE', 'GUARDIAN_TRANSFER_PENDING') want=('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+      |   [PASS] same chain, presenter omits the (never-required) B_c JSON -> admitted: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] chain data identical in both runs: got=True want=True
+      |   [PASS] control: fresh adult key -> admitted with JSON present: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      | RESULT G-11: CLASS I LOW CONFIRMED
+[OK] rc=0   1.91s  G/poc_G-12_intercept_same_block_0x10.py  RESULT G-12: CLASS II LOW CONFIRMED
+      | == G-12
+      |   [PASS] reference: intercept + same-block owner 0x10 -> identity: got=(None, 'id/alice-v1') want=(None, 'id/alice-v1')
+      |   [PASS] reference: recovery outcome: got=cancelled_restored want=cancelled_restored
+      |   [PASS] SPEC-04:264-literal reading -> identity (recovery matures): got=(None, 'id/alice-rec') want=(None, 'id/alice-rec')
+      |   [PASS] control: 0x10 one block later (Phase 3 in both readings) -> identity: got=(None, 'id/alice-v1') want=(None, 'id/alice-v1')
+      | RESULT G-12: CLASS II LOW CONFIRMED
+[OK] rc=0 129.19s  G/poc_G-15_lifetime_automaton_budget_burn.py  RESULT G-15: CLASS I MEDIUM CONFIRMED
+      | == G-15
+      |   [PASS] control: 32 cycles (1024 steps) at default budget -> still admitted: got=('ADMIT_AUTONOMOUS', None) want=('ADMIT_AUTONOMOUS', None)
+      |   [PASS] 33 cycles at DEFAULT budget -> identity bricked: got=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') want=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+      |   [PASS] historical evaluation before exhaustion (at_height=755050) still works: got=(None, 'autonomous') want=(None, 'autonomous')
+      |   [PASS] control: the same court 0x0c rescue works when the budget is not exhausted: got=(None, 'id/g15-victim-rescue') want=(None, 'id/g15-victim-rescue')
+      |   [PASS] victim's court 0x0c rescue AFTER the burn cannot repair it: got=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') want=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+      |   - active binding at the end of the burn: id/g15-b32 (seq 34); tip=755456
+      | RESULT G-15: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   0.16s  N/check_N-04_inherited_owner_history.py  RESULT N-04: CLASS III (spec-mandated design boundary)
+      | == N-04
+      |   [PASS] (a) 0x15 forward-only frame: buyer's live resolution refused: got=ORIGIN_STATUS_INCOMPLETE want=ORIGIN_STATUS_INCOMPLETE
+      |   [PASS] (a) 0x15 forward-only frame: history before the pill unaffected: got=None want=None
+      |   [PASS] (b) malformed SLNK: buyer's live resolution refused: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] (b) malformed SLNK: history before the pill unaffected: got=None want=None
+      |   [PASS] (c) non-JCS owner value: buyer's live resolution refused: got=NAME_VALUE_INVALID want=NAME_VALUE_INVALID
+      |   [PASS] (c) non-JCS owner value: history before the pill unaffected: got=None want=None
+      | RESULT N-04: CLASS III (spec-mandated design boundary)
+[OK] rc=0   0.15s  N/check_N-07_non_owner_frames_inert.py  RESULT N-07: CLASS III (defended by spec + code)
+      | == N-07
+      |   [PASS] (a) registrar FIRSTUPDATE + malformed SLNK: issuer still resolves live (inert): got=None want=None
+      |   [PASS] (b) transfer + malformed SLNK: buyer resolves live (inert): got=None want=None
+      |   [PASS] (c) non-SIGHASH_ALL update + malformed SLNK: resolves live (inert): got=None want=None
+      |   [PASS] control: owner-authored malformed SLNK -> live CHAIN_FRAME_INVALID: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] control: ... but history before h_frame unaffected: got=None want=None
+      | RESULT N-07: CLASS III (defended by spec + code)
+[OK] rc=0   0.15s  N/check_N-08_owner_key_thief_backdated_0x0b.py  RESULT N-08: CLASS III (documented owner-key root-of-trust boundary)
+      | == N-08
+      |   [PASS] no back-dated 0x0b: historical eternal credential ADMIT after the theft transfer: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] thief back-dates 0x0b(h_c=reg_h): the 2-year-old diploma -> CRED_ISSUER_CLOSED: got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   [PASS] theft transfer is not a custody break (thief resolves as live owner): got=(None, [1]) want=(None, [1])
+      | RESULT N-08: CLASS III (documented owner-key root-of-trust boundary)
+[OK] rc=0   0.12s  N/check_N-09_t2_tail_omission.py  RESULT N-09: CLASS III (documented prefix-only SPV boundary; k>=2 / Tier-1 mandated)
+      | == N-09
+      |   [PASS] full history: at_height=3 page ADMITs: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] full history: collected post-at_height 0x0b frames: got=[2] want=[2]
+      |   [PASS] tail omitted (0x0b hidden): at_height=3 page ADMITs: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] tail omitted (0x0b hidden): collected post-at_height 0x0b frames: got=[] want=[]
+      | RESULT N-09: CLASS III (documented prefix-only SPV boundary; k>=2 / Tier-1 mandated)
+[OK] rc=0   0.11s  N/check_N-14_t2_fake_registration_unpinned.py  RESULT N-14: CLASS III (spec-defined consumers pin registration; make expected_registration mandatory as hardening)
+      | == N-14
+      |   [PASS] honest chain: T's custody is broken -> NAME_WRITER_UNVERIFIED: got=('REFUSE', 'NAME_WRITER_UNVERIFIED') want=('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      |   [PASS] unpinned caller: fake re-registration ADMITs (custody laundered, writer_verified): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] unpinned caller: custody_broken / writer_verified: got=(False, True) want=(False, True)
+      |   [PASS] registration-pinned caller (spec consumers): TICKET_PROOF_INVALID: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      | RESULT N-14: CLASS III (spec-defined consumers pin registration; make expected_registration mandatory as hardening)
+[OK] rc=0    0.1s  N/check_N-NEW-1_t2_page_not_bound_to_queried_name.py  RESULT N-NEW-1: LOW (API binding gap: add a mandatory expected name or mandatory expected_registration)
+      | == N-NEW-1
+      |   [PASS] caller asking for id/a receives a genuine id/a-old page -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] ... writer_verified, tip value carries the stale/compromised K_old: got=(True, True) want=(True, True)
+      |   [PASS] ... only details['name'] differs from the query: got=id/a-old want=id/a-old
+      |   [PASS] negative control: expected_registration pinned to id/a -> TICKET_PROOF_INVALID: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      | RESULT N-NEW-1: LOW (API binding gap: add a mandatory expected name or mandatory expected_registration)
+[OK] rc=0   0.26s  N/poc_N-01_t2_witness_owner_binding.py  RESULT N-01: CLASS II HIGH CONFIRMED
+      | == N-01
+      |   [PASS] control-honest-2of3: reference ADMITs honest page: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] control-honest-2of3: writer_verified: got=True want=True
+      |   [PASS] (a) zero-sigs: UNMODIFIED reference refuses: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   [PASS] (a) zero-sigs: spec-literal step-7 model [R1] ADMITs with writer_verified=true: got=True want=True
+      |   [PASS] (a) zero-sigs: literal model tip value carries attacker link.*: got=True want=True
+      |   [PASS] (b) dup-sig-same-key-A: UNMODIFIED reference refuses: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   [PASS] (b) dup-sig-same-key-A: spec-literal step-7 model [R1] ADMITs with writer_verified=true: got=True want=True
+      |   [PASS] (b) dup-sig-same-key-A: literal model tip value carries attacker link.*: got=True want=True
+      |   [PASS] (c) out-of-order-sigs: UNMODIFIED reference refuses: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   [PASS] (c) out-of-order-sigs: spec-literal step-7 model [R1] ADMITs with writer_verified=true: got=True want=True
+      |   [PASS] (c) out-of-order-sigs: literal model tip value carries attacker link.*: got=True want=True
+      |   [PASS] (d) substituted-witnessScript: UNMODIFIED reference refuses: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   [PASS] (d) substituted-witnessScript: spec-literal step-7 model [R2] ADMITs with writer_verified=true: got=True want=True
+      |   [PASS] (d) substituted-witnessScript: literal model tip value carries attacker link.*: got=True want=True
+      |   [PASS] (d0) substituted-ws-zero-sigs: UNMODIFIED reference refuses: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   [PASS] (d0) substituted-ws-zero-sigs: spec-literal step-7 model [R1] ADMITs with writer_verified=true: got=True want=True
+      |   [PASS] (d0) substituted-ws-zero-sigs: literal model tip value carries attacker link.*: got=True want=True
+      |   [PASS] control-honest-p2wpkh: reference ADMITs honest page: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] control-honest-p2wpkh: writer_verified: got=True want=True
+      |   [PASS] (e) p2wpkh-foreign-pk: UNMODIFIED reference refuses: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   [PASS] (e) p2wpkh-foreign-pk: spec-literal step-7 model [R2] ADMITs with writer_verified=true: got=True want=True
+      |   [PASS] (e) p2wpkh-foreign-pk: literal model tip value carries attacker link.*: got=True want=True
+      |   [PASS] (a') p2wpkh-empty-sig: UNMODIFIED reference refuses: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   [PASS] (a') p2wpkh-empty-sig: spec-literal step-7 model [R1] ADMITs with writer_verified=true: got=True want=True
+      |   [PASS] (a') p2wpkh-empty-sig: literal model tip value carries attacker link.*: got=True want=True
+      |   [PASS] literal model [R1] still refuses a sig by a non-policy key: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   - forged variants admitted by the spec-literal model: 7/7; reference: 0/7
+      |   - reference defence: tools/seallink_ref.py:4971-4980 (P2WPKH pk == policy pk), :4982-5006 (len == m+2, dummy == b'', witness[-1] == compiled ws, in-order unique key consumption), applied at :5057-5071
+      | RESULT N-01: CLASS II HIGH CONFIRMED
+[OK] rc=0   0.15s  N/poc_N-02_t2_cross_page_fork_splice.py  RESULT N-02: CLASS I MEDIUM CONFIRMED
+      | == N-02
+      |   [PASS] page 1 over the stale fork (has_more=true) ADMITs (no freshness on non-terminal pages): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] verifier-computed next_cursor.last_block_hash is the FORK block 6': got=5771cc11a89516470af14820ff58bca5d9a31a480a3390cd4123c3976fa7c280 want=5771cc11a89516470af14820ff58bca5d9a31a480a3390cd4123c3976fa7c280
+      |   [PASS] page-1 tip value is link.grant=K_b (never confirmed on the honest chain): got={"link":{"grant":"4eb6c178b5811ed2efd5a73e3c24e73dccc4fe5fbfa7bb79c72220026164145f"}} want={"link":{"grant":"4eb6c178b5811ed2efd5a73e3c24e73dccc4fe5fbfa7bb79c72220026164145f"}}
+      |   [PASS] EXPLOIT: page 2 (honest fresh headers from client TC@10, updates=[]) ADMITs the forked state: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT: writer_verified / tip_value_validated / custody_broken: got=(True, True, False) want=(True, True, False)
+      |   [PASS] EXPLOIT: verified_tip_height is the honest fresh tip: got=20 want=20
+      |   [PASS] N1: same fork as ONE terminal page -> CHAIN_TIP_STALE: got=('REFUSE', 'CHAIN_TIP_STALE') want=('REFUSE', 'CHAIN_TIP_STALE')
+      |   [PASS] N2: page 2 from honest TC@5 (<= cursor height 6) -> TICKET_PROOF_INVALID: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+      |   [PASS] N3: honest two-page presentation ADMITs: got=(('ADMIT', None), ('ADMIT', None)) want=(('ADMIT', None), ('ADMIT', None))
+      |   [PASS] N3: honest state is link.grant=K_c: got={"link":{"grant":"3dbb344e641a1b9dd4e34ffaf99a6a342ecd116691ebd0c8c46f4ba410e7ec32"}} want={"link":{"grant":"3dbb344e641a1b9dd4e34ffaf99a6a342ecd116691ebd0c8c46f4ba410e7ec32"}}
+      |   - the spliced page 2 never sees block 6' or 6: cursor.height(6) < headers[0].height(10) skips the last_block_hash binding
+      | RESULT N-02: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   1.86s  N/poc_N-03_reorg_shifted_0x0b_brick.py  RESULT N-03: CLASS I MEDIUM CONFIRMED
+      | == N-03
+      |   [PASS] no-reorg: issuer resolves live: got=None want=None
+      |   [PASS] (E1) reorg: live resolve_name -> CHAIN_FRAME_INVALID: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] (E1) reorg: still CHAIN_FRAME_INVALID 5000 blocks later (permanent brick): got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] (E2) no-reorg: legit cred anchored at T-1 (< h_c) ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] (E2) reorg: same legit cred anchored at T-1 -> CHAIN_FRAME_INVALID (over-revocation): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+      |   [PASS] (E3) no-reorg: cred anchored at T (>= h_c) -> CRED_ISSUER_CLOSED: got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   [PASS] (E3) reorg: cred anchored at T -> still refused (no forgery revival): got=REFUSE want=REFUSE
+      |   [PASS] control: reorg + h_c=T-2 -> issuer resolves live: got=None want=None
+      |   [PASS] control: reorg + h_c=T-2 -> break applies (CRED_ISSUER_CLOSED): got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   - refined claim: permanent identity brick + over-revocation of [inclusion, h_c); the 'forged items revive' part of the hypothesis is refuted
+      | RESULT N-03: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   0.21s  N/poc_N-05_cosigner_sighash_voids_0x0b.py  RESULT N-05: CLASS I MEDIUM CONFIRMED
+      | == N-05
+      |   [PASS] control (I signs 0x01): legit pre-h_c credential ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] control (I signs 0x01): forged credential -> CRED_ISSUER_CLOSED: got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   [PASS] control (I signs 0x01): owner's new K2 credential ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] attack (I signs 0x81): legit pre-h_c credential ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT (I signs 0x81): forged credential ADMITTED (0x0b inert, h_c < h_seg): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT (I signs 0x81): owner's new K2 credential -> NAME_WRITER_UNVERIFIED (custody_broken latched): got=('REFUSE', 'NAME_WRITER_UNVERIFIED') want=('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      |   [PASS] attack: resolve_name records the 0x0b as post-break inert (no _compromised_breaks): got=(None, []) want=(None, [])
+      |   [PASS] control: resolve_name carries the 0x0b break: got=[749100] want=[749100]
+      |   - the only difference between the two worlds is ONE cosigner's sighash byte on tx1 (0x01 vs 0x81)
+      | RESULT N-05: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   0.18s  N/poc_N-06_slnk_near_miss_recognition.py  RESULT N-06: CLASS II LOW CONFIRMED
+      | == N-06
+      |   [PASS] push6 6a06534c4e4b0b00: UNMODIFIED reference ignores it (issuer resolves live): got=None want=None
+      |   [PASS] push6 6a06534c4e4b0b00: spec-consistent recognizer M1 bricks the identity: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] push6 6a06534c4e4b0b00: spec-consistent recognizer M2 bricks the identity: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] push4 6a04534c4e4b0b2a: UNMODIFIED reference ignores it (issuer resolves live): got=None want=None
+      |   [PASS] push4 6a04534c4e4b0b2a: spec-consistent recognizer M1 bricks the identity: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] push4 6a04534c4e4b0b2a: spec-consistent recognizer M2 bricks the identity: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] pushdata1-len6 6a4c06534c4e4b0b00: UNMODIFIED reference ignores it (issuer resolves live): got=None want=None
+      |   [PASS] pushdata1-len6 6a4c06534c4e4b0b00: spec-consistent recognizer M1 bricks the identity: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] pushdata1-len6 6a4c06534c4e4b0b00: spec-consistent recognizer M2 bricks the identity: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   [PASS] dual: UNMODIFIED reference applies the 0x0b (forged cred -> CRED_ISSUER_CLOSED): got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   [PASS] dual: UNMODIFIED reference resolves the issuer live: got=None want=None
+      |   [PASS] dual: M1 treats it as a duplicate SLNK -> live brick: got=CHAIN_FRAME_INVALID want=CHAIN_FRAME_INVALID
+      |   - normative fix: define the recognizer (e.g. 'first data push, any push opcode, whose bytes start with 534c4e4b' => SLNK output) and add vectors for push4/push6/PUSHDATA1-len6/leading-push shapes
+      | RESULT N-06: CLASS II LOW CONFIRMED
+[OK] rc=0  11.66s  N/poc_N-10_uncapped_history_scan_cost.py  RESULT N-10: CLASS I LOW CONFIRMED
+      | == N-10
+      |   [PASS] N=4000: historical query OK and still collects the 0x0b at index 3900: got=(None, [703900]) want=(None, [703900])
+      |   [PASS] N=20000: historical query OK and still collects the 0x0b at index 19900: got=(None, [719900]) want=(None, [719900])
+      |   [PASS] negative control N=20000: live query capped (NAME_HISTORY_UNAVAILABLE): got=NAME_HISTORY_UNAVAILABLE want=NAME_HISTORY_UNAVAILABLE
+      |   [PASS] negative control N=20000: capped live refusal is cheap (< 10% of the historical scan): got=True want=True
+      |   - historical resolve_name wall time: N=4000 -> 1.93s, N=20000 -> 9.50s (linear, per verification)
+      |   [PASS] EXPLOIT: historical scan at N=20000 costs > 1 s CPU per verification in the reference: got=True want=True
+      |   [PASS] cost is linear, i.e. unbounded in N (no cap past 16,384): got=True want=True
+      | RESULT N-10: CLASS I LOW CONFIRMED
+[OK] rc=0   0.16s  N/poc_N-11_selector_malleation_sighash_extraction.py  RESULT N-11: CLASS II LOW CONFIRMED
+      | == N-11
+      |   [PASS] reference adapter: honest witness -> [0x01]: got=[1] want=[1]
+      |   [PASS] reference adapter: malleated selector ignored -> [0x01]: got=[1] want=[1]
+      |   [PASS] literal extractor: honest witness -> [0x01]: got=[1] want=[1]
+      |   [PASS] literal extractor: malleated selector counted -> [0x01, 0x81]: got=[1, 129] want=[1, 129]
+      |   [PASS] reference ChainView: forged credential (anchored >= h_c) -> CRED_ISSUER_CLOSED: got=('REFUSE', 'CRED_ISSUER_CLOSED') want=('REFUSE', 'CRED_ISSUER_CLOSED')
+      |   [PASS] literal-adapter ChainView: same block -> 0x0b inert -> forged credential ADMITTED: got=('ADMIT', None) want=('ADMIT', None)
+      |   - hardening: make the SPEC-02:208 template-position extraction rule normative for name-history prev_input.sighash_bytes, add minItems:1 to ChainViewPrevInput.sighash_bytes, and add adapter-level vectors with malleated selectors
+      | RESULT N-11: CLASS II LOW CONFIRMED
+[OK] rc=0   1.83s  N/poc_N-12_reorg_collapses_batch_causality.py  RESULT N-12: CLASS I LOW CONFIRMED
+      | == N-12
+      |   [PASS] negative control: honest chain (T_j at h_A-1) -> ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPLOIT: after a 2-block reorg re-mining T_j in A's block -> CHAIN_TX_CONSTRUCTION: got=('REFUSE', 'CHAIN_TX_CONSTRUCTION') want=('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+      |   [PASS] registry: CHAIN_TX_CONSTRUCTION retryable: got=False want=False
+      |   - anchor 33425504179e h_A=749998; sibling seal tx ebbb25ecb0e5 moved 749997 -> 749998
+      | RESULT N-12: CLASS I LOW CONFIRMED
+[OK] rc=0   1.87s  N/poc_N-22_X-05_mempool_role_closure.py  RESULT N-22/X-05: CLASS I LOW CONFIRMED (N-22); X-05 CLASS III
+      | == N-22/X-05
+      |   [PASS] step 1: S refuses on the mempool rotation: got=('REFUSE', 'NAME_ROLE_CHANGED') want=('REFUSE', 'NAME_ROLE_CHANGED')
+      |   [PASS] step 1: S journal holds NAME_ROLE_CHANGED(retired_before_height = tip+1): got=[750011] want=[750011]
+      |   [PASS] N-22: fresh verifier F (no mempool rotation) ADMITs the grant: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] N-22: stateful S keeps refusing NAME_ROLE_CHANGED (durable closure, never confirmed): got=('REFUSE', 'NAME_ROLE_CHANGED') want=('REFUSE', 'NAME_ROLE_CHANGED')
+      |   [PASS] N-22: ... still refusing 50 blocks later: got=('REFUSE', 'NAME_ROLE_CHANGED') want=('REFUSE', 'NAME_ROLE_CHANGED')
+      |   [PASS] X-05: fresh verifier refuses after confirmation: got=('REFUSE', 'NAME_ROLE_CHANGED') want=('REFUSE', 'NAME_ROLE_CHANGED')
+      |   [PASS] X-05: stateful verifier agrees (same verdict): got=('REFUSE', 'NAME_ROLE_CHANGED') want=('REFUSE', 'NAME_ROLE_CHANGED')
+      |   [PASS] X-05: journal epochs differ (stateful tip+1 vs fresh h') -- content drift only: got=([750011], [750015]) want=([750011], [750015])
+      |   - X-05: the stale epoch only short-circuits grants with recent_block < tip+1 <= h', which the live rule refuses anyway (confirmed change at h' > recent_block); grants in [tip+1, h') reach the live rule, refuse, and raise the closure to h' (_closure_is_subsumed, seallink_verifier.py:2151-2154) => no verdict divergence: Class III
+      |   - N-22: CLASS I LOW (spec-mandated durable local acceleration; actor must hold an owner key)
+      | RESULT N-22/X-05: CLASS I LOW CONFIRMED (N-22); X-05 CLASS III
+[OK] rc=0    1.9s  W/check_W-02.py  RESULT W-02: CLASS III (design boundary) CONFIRMED
+      | == W-02
+      |   [PASS] base published vector admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] ssh-keygen SSHSIG namespace|hash: got=b'seallink-v1|sha512' want=b'seallink-v1|sha512'
+      |   [PASS] (b) stock ssh-keygen blind signature admitted for service_id='mail.example.org': got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL tampered signature refused: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] (a) ssh-agent (unconstrained) signature admitted, zero user interaction: got=('ADMIT', None) want=('ADMIT', None)
+      |   - Verifier behaviour is correct (valid signature); the gap is signer-side and contradicts SPEC-01 §8.
+      | RESULT W-02: CLASS III (design boundary) CONFIRMED
+[OK] rc=0   2.24s  W/check_W-05.py  RESULT W-05: CLASS III VERIFIED NO EXPLOIT
+      | == W-05
+      |   [PASS] case1 published: name recipient min_presence=uv + ssh-ed25519 AuthEntry (presence omitted): got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] case1 AuthEntry really omits presence (alg ssh-ed25519): got=('ssh-ed25519', False) want=('ssh-ed25519', False)
+      |   [PASS] case1 CONTROL same ssh-ed25519 signer, grant without min_presence: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] case1 published FIDO2 uv positive control: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] case2 exact_name rule min_presence=up, child recipient OMITS min_presence: got=('REFUSE', 'GRANT_CHILD_WIDER') want=('REFUSE', 'GRANT_CHILD_WIDER')
+      |   [PASS] case2 CONTROL child recipient min_presence=up (equal): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] case2 published uv->up relaxation: got=('REFUSE', 'GRANT_CHILD_WIDER') want=('REFUSE', 'GRANT_CHILD_WIDER')
+      |   [PASS] case2 published member_class weak presence: got=('REFUSE', 'GRANT_CHILD_WIDER') want=('REFUSE', 'GRANT_CHILD_WIDER')
+      |   [PASS] rank table: omitted == 0 < up: got=(0, 2) want=(0, 2)
+      | RESULT W-05: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0   0.16s  W/check_W-06.py  RESULT W-06: CLASS III VERIFIED NO EXPLOIT
+      | == W-06
+      |   [PASS] p256 small-x point x=5 valid: got=True want=True
+      |   [PASS] p256 alias 02||(x+p) rejected (x >= p): got=False want=False
+      |   [PASS] raw-byte de-dup alone would NOT catch the alias (pk[1:] differ): got=True want=True
+      |   [PASS] raw_wire grant two-seat group with alias: got=('REFUSE', 'WIRE_KEY') want=('REFUSE', 'WIRE_KEY')
+      |   [PASS] raw_wire grant CTRL two distinct real keys: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] secp256k1 02||(x+p) rejected: got=False want=False
+      |   [PASS] secp256k1 02||x accepted (control): got=True want=True
+      |   [PASS] T8 has order 8 (not identity, [8]T8 = O): got=(False, True) want=(False, True)
+      |   [PASS] mixed-order A+T8 rejected as key: got=False want=False
+      |   [PASS] LAX model: cofactorless equation holds for A+T8 when 8|k: got=True want=True
+      |   [PASS] REF ed25519_verify rejects signature under mixed-order key: got=False want=False
+      |   [PASS] LAX model: encode([S]B - [k]A) == R for R = O: got=True want=True
+      |   [PASS] REF ed25519_verify rejects R = identity: got=False want=False
+      |   [PASS] LAX model: high-S signature satisfies ECDSA equation: got=True want=True
+      |   [PASS] REF p256_verify_low_s rejects high-S: got=False want=False
+      |   [PASS] REF p256_verify_low_s accepts low-S (control): got=True want=True
+      | RESULT W-06: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0   0.05s  W/check_W-07.py  RESULT W-07: CLASS III VERIFIED NO EXPLOIT
+      | == W-07
+      |   [PASS] python code-point sort puts U+FF5E first (the trap): got=['～', '😀'] want=['～', '😀']
+      |   [PASS] REF accepts UTF-16 key order: got=True want=True
+      |   [PASS] REF rejects code-point key order: got=(False, 'WIRE_NOT_CANONICAL') want=(False, 'WIRE_NOT_CANONICAL')
+      |   [PASS] REF in-operand UTF-16 order valid: got=True want=True
+      |   [PASS] REF in-operand code-point order invalid (WIRE_CONSTRAINT path): got=False want=False
+      |   [PASS] published vector jcs-utf16-key-order is canonical in REF: got=True want=True
+      |   [PASS] a code-point sorter re-encodes that vector differently (=> fails conformance): got=True want=True
+      | RESULT W-07: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0   1.84s  W/check_W-13_W-16.py  RESULT W-13/W-16: CLASS III VERIFIED NO EXPLOIT
+      | == W-13/W-16
+      |   [PASS] W-13 superseded name value {"text":"a\nb"} (clause-shaped) refused by context: got=('REFUSE', 'NAME_VALUE_INVALID') want=('REFUSE', 'NAME_VALUE_INVALID')
+      |   [PASS] W-13 CTRL superseded {"text":"ab"} accepted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] W-13 same bytes as standalone ClauseObject (raw_wire allow_untyped) accepted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] W-13 name-value parser context: jcs_validate(allow_typed_lf=False): got=(False, 'WIRE_STRING') want=(False, 'WIRE_STRING')
+      |   [PASS] W-16 per-character ToUpper folds 'lınk' to LINK (python str.upper): got=LINK want=LINK
+      |   [PASS] W-16 deny-list has 87 entries incl. Kelvin-sign 'linK': got=(87, True) want=(87, True)
+      |   [PASS] W-16 'lınk' / 'lİnk' / 'LİNK' absent from deny-list: got=[False, False, False] want=[False, False, False]
+      |   [PASS] W-16 REF resolves {link:K1, lınk:K2} (unknown member ignored; binds only link): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] W-16 CTRL Kelvin-sign alias 'linK' (U+212A) is refused: got=REFUSE want=REFUSE
+      | RESULT W-13/W-16: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0    2.0s  W/check_W-14.py  RESULT W-14: CLASS III VERIFIED NO EXPLOIT
+      | == W-14
+      |   [PASS] CTRL ED=0 plain assertion: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL ED=1 valid map {"x":1}: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL ED=1 empty map a0 (spec: 'one deterministic CBOR map'): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] ED=1 invalid UTF-8 text string: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] ED=1 two-byte simple value f8 10: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] ED=1 Tag 2 wrapping a text string: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] ED=1 root wrapped in self-describe tag 55799: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] ED=1 duplicate int/float key 0 vs 0.0: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] ED=1 non-shortest int key: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] SPEC-GAP ED=1 int key 1 + Tag-4 decimal fraction [0,1] (numerically 1) accepted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] clientDataJSON duplicate 'type' member: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] clientData origin with trailing LF: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      |   [PASS] clientData origin with NUL: got=('REFUSE', 'WIRE_SIGNATURE') want=('REFUSE', 'WIRE_SIGNATURE')
+      | RESULT W-14: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0    0.5s  W/check_W-15.py  RESULT W-15: CLASS III VERIFIED NO EXPLOIT
+      | == W-15
+      |   - Step 9b.3: 63.1 us/key -> ~59918 keys per 4 MiB page -> 3.78 s (pure Python)
+      |   [PASS] 4 MiB key-validation pass stays within the same order as parsing (< 30 s even on a loaded host): got=True want=True
+      |   [PASS] worst-case template fits the 128 KiB grant cap: got=True want=True
+      |   - Step 9 narrowing 64x64 all-failing pairs over 84306 B template: 0.384 s
+      |   [PASS] every child refused (worst-case path exercised): got=False want=False
+      |   [PASS] narrowing worst case bounded (< 10 s on a loaded host): got=True want=True
+      | RESULT W-15: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0   1.89s  W/check_W-18.py  RESULT W-18: CLASS III VERIFIED NO EXPLOIT
+      | == W-18
+      |   [PASS] name value with release pin over {k_g, k_fresh} resolves (pin opaque at resolution): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] revealing release policy {k_g,k_fresh} for use -> NAME_VALUE_INVALID (k_g is link.grant): got=('REFUSE', 'NAME_VALUE_INVALID') want=('REFUSE', 'NAME_VALUE_INVALID')
+      |   [PASS] CTRL disjoint release policy {k_r,k_fresh} resolves for use: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] RESIDUAL both roles dormant & sharing k_g: release reveal not detectable (wallet MUST only): got=('ADMIT', None) want=('ADMIT', None)
+      | RESULT W-18: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0   0.32s  W/check_X-02.py  RESULT X-02: CLASS III VERIFIED NO EXPLOIT
+      | == X-02
+      |   [PASS] lib match_predicate({'eq': '1'}, True): got=False want=False
+      |   [PASS] lib match_predicate({'eq': '0'}, False): got=False want=False
+      |   [PASS] lib match_predicate({'eq': 'true'}, True): got=False want=False
+      |   [PASS] lib match_predicate({'in': ['0', '1']}, True): got=False want=False
+      |   [PASS] lib match_predicate({'not_in': ['0']}, True): got=False want=False
+      |   [PASS] lib match_predicate({'not_in': ['5']}, False): got=False want=False
+      |   [PASS] lib match_predicate({'range': ['0', '1']}, True): got=False want=False
+      |   [PASS] lib match_predicate({'range': ['0', '1']}, False): got=False want=False
+      |   [PASS] lib match_predicate({'prefix': 'T'}, True): got=False want=False
+      |   [PASS] lib match_predicate({'suffix': 'e'}, True): got=False want=False
+      |   [PASS] lib match_predicate({'hash_eq': '3cbc87c7681f34db4617feaa2c8801931bc5e42d8d0f560e756dd4cd92885f18'}, True): got=False want=False
+      |   [PASS] lib eq(true) vs True (same type): got=True want=True
+      |   [PASS] lib eq(true) vs 1 (no int->bool): got=False want=False
+      |   [PASS] e2e where={'n': {'eq': '1'}} arg n=True: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] e2e where={'n': {'in': ['1']}} arg n=True: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] e2e where={'n': {'not_in': ['0']}} arg n=True: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] e2e where={'n': {'range': ['0', '1']}} arg n=True: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] e2e where={'n': {'eq': True}} arg n=1: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] e2e CONTROL where n eq(true), arg n=true: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] e2e OBS (W-01 v1): UNTYPED n=1 matches eq('1') in the reference: got=('ADMIT', None) want=('ADMIT', None)
+      | RESULT X-02: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0    1.9s  W/check_X-03.py  RESULT X-03: CLASS III VERIFIED NO EXPLOIT
+      | == X-03
+      |   [PASS] base published vector admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] ATTACK apex rp_id=example.com for sub-host service, expected_rp_id unset: got=('REFUSE', 'AUTH_CHALLENGE_INVALID') want=('REFUSE', 'AUTH_CHALLENGE_INVALID')
+      |   [PASS] CTRL exact-host rp_id=login.example.com, expected_rp_id unset: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL apex rp_id=example.com with explicit local expected_rp_id=example.com: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL multi-label public suffix rp_id=co.uk-style apex refused: got=('REFUSE', 'AUTH_CHALLENGE_INVALID') want=('REFUSE', 'AUTH_CHALLENGE_INVALID')
+      | RESULT X-03: CLASS III VERIFIED NO EXPLOIT
+[OK] rc=0   2.22s  W/poc_W-01_registry-narrowing-type-guard.py  RESULT W-01: CLASS II LOW CONFIRMED
+      | == W-01
+      |   [PASS] registry prefix narrowing_rule mentions no arg type: got=False want=False
+      |   [PASS] registry suffix narrowing_rule mentions no arg type: got=False want=False
+      |   [PASS] REF published uint53 eq<=prefix: got=('REFUSE', 'GRANT_CHILD_WIDER') want=('REFUSE', 'GRANT_CHILD_WIDER')
+      |   [PASS] REF uint53 in(['10','12']) <= prefix('1'): got=('REFUSE', 'GRANT_CHILD_WIDER') want=('REFUSE', 'GRANT_CHILD_WIDER')
+      |   [PASS] REF uint53 eq('10') <= suffix('0'): got=('REFUSE', 'GRANT_CHILD_WIDER') want=('REFUSE', 'GRANT_CHILD_WIDER')
+      |   [PASS] REF UNTYPED page eq('10') <= prefix('1'): got=('REFUSE', 'GRANT_CHILD_WIDER') want=('REFUSE', 'GRANT_CHILD_WIDER')
+      |   [PASS] REF narrows_predicate(eq'10' <= prefix'1', uint53): got=False want=False
+      |   [PASS] REF narrows_predicate(eq'10' <= prefix'1', None): got=False want=False
+      |   [PASS] MODEL published: registry narrowing accepts child: got=True want=True
+      |   [PASS] MODEL published: child where admits integer page=10: got=True want=True
+      |   [PASS] MODEL published: parent template admits integer page=10: got=False want=False
+      |   [PASS] MODEL uint53 in(['10','12']) <= prefix('1'): registry narrowing accepts child: got=True want=True
+      |   [PASS] MODEL uint53 in(['10','12']) <= prefix('1'): child where admits integer page=10: got=True want=True
+      |   [PASS] MODEL uint53 in(['10','12']) <= prefix('1'): parent template admits integer page=10: got=False want=False
+      |   [PASS] MODEL uint53 eq('10') <= suffix('0'): registry narrowing accepts child: got=True want=True
+      |   [PASS] MODEL uint53 eq('10') <= suffix('0'): child where admits integer page=10: got=True want=True
+      |   [PASS] MODEL uint53 eq('10') <= suffix('0'): parent template admits integer page=10: got=False want=False
+      |   [PASS] MODEL UNTYPED page eq('10') <= prefix('1'): registry narrowing accepts child: got=True want=True
+      |   [PASS] MODEL UNTYPED page eq('10') <= prefix('1'): child where admits integer page=10: got=True want=True
+      |   [PASS] MODEL UNTYPED page eq('10') <= prefix('1'): parent template admits integer page=10: got=False want=False
+      |   - => registry-literal verifier: no GRANT_CHILD_WIDER, Step 11e ADMIT of page=10 that the parent template itself refuses (INVOKE_CONSTRAINT_FAILED at depth 1) -> child wider than parent; reference: GRANT_CHILD_WIDER
+      |   [PASS] CTRL same signed chain, executor-local arg_types.page='string' (guard off): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL published string eq<=prefix admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] registry-literal model FAILS exactly the uint53 predicate_narrowing rows (suite catches that port): got=['d27-sbug001-uint53-eq-prefix-refuse', 'd27-sbug001-uint53-in-suffix-refuse'] want=['d27-sbug001-uint53-eq-prefix-refuse', 'd27-sbug001-uint53-in-suffix-refuse']
+      |   [PASS] no predicate_narrowing row covers an untyped/unknown arg_type (RUNNERS.md default arg_type='string'): got=['<default string>', 'uint53'] want=['<default string>', 'uint53']
+      |   [PASS] V2 REF mail/list where={'page': {'eq': '1'}} (per-argument operator list): got=('REFUSE', 'WIRE_CONSTRAINT') want=('REFUSE', 'WIRE_CONSTRAINT')
+      |   [PASS] V2 REF mail/list where={'page': {'prefix': '1'}} (per-argument operator list): got=('REFUSE', 'WIRE_CONSTRAINT') want=('REFUSE', 'WIRE_CONSTRAINT')
+      |   [PASS] V2 REF mail/list where={'folder': {'prefix': 'In'}} (per-argument operator list): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] V1 REF matches UNTYPED integer n=1 against eq('1') (prose: only 'schema-typed uint53' -> FAIL): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] V1 registry match_rule agrees with REF (no schema-type condition): got=True want=True
+      |   [PASS] NOTE capability_narrows(arg_types=None) defaults to 'string' (fail-open default, unreachable from verifier): got=True want=True
+      | RESULT W-01: CLASS II LOW CONFIRMED
+[OK] rc=0   0.33s  W/poc_W-04_notin-denylist-alias-bypass.py  RESULT W-04: CLASS I MEDIUM CONFIRMED
+      | == W-04
+      |   [PASS] NEG  mail/send to=ceo@example.com (exact denylisted spelling): got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] EXPL mail/send to=CEO@example.com (case alias, same mailbox): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPL mail/send to=ceo+x@example.com (sub-address alias): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL allowlist in([bob@example.org]) refuses Bob@example.org (fail closed): got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] NEG  mail/list folder=INBOX: got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      |   [PASS] EXPL mail/list folder=inbox (RFC 3501 case-insensitive INBOX): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL mail/read folder=inbox vs server meta INBOX (bound): got=('REFUSE', 'INVOKE_CONSTRAINT_FAILED') want=('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+      | RESULT W-04: CLASS I MEDIUM CONFIRMED
+[OK] rc=0   2.03s  W/poc_W-08_statement-head-role-rollback.py  RESULT W-08: CLASS I LOW CONFIRMED
+      | == W-08
+      |   [PASS] [harness] R6 owner binds k6 (seq 6): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [journal] R6 owner binds k6 (seq 6): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [harness] D10 device rotates host key to k10 (seq 10): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [journal] D10 device rotates host key to k10 (seq 10): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] latest committed head after D10: got=(10, 'device') want=(10, 'device')
+      |   [PASS] [harness] NEG R5 stale role below prev_role: got=('REFUSE', 'MANIFEST_ROLLBACK') want=('REFUSE', 'MANIFEST_ROLLBACK')
+      |   [PASS] [harness] NEG D9 stale device below device head: got=('REFUSE', 'MANIFEST_ROLLBACK') want=('REFUSE', 'MANIFEST_ROLLBACK')
+      |   [PASS] [harness] CTRL D10 re-presented before attack (idempotent): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [harness] EXPLOIT replay unseen stale R8 (k8, seq 8 < 10): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [journal] EXPLOIT replay unseen stale R8 (k8, seq 8 < 10): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] latest committed head rolled back to R8: got=(8, 'role') want=(8, 'role')
+      |   [PASS] [harness] EXPLOIT newer genuine D10 now refused: got=('REFUSE', 'MANIFEST_ROLLBACK') want=('REFUSE', 'MANIFEST_ROLLBACK')
+      |   [PASS] [harness] CTRL ssh://prod.example.org:22 unified with ssh://prod.example.org (stale seq 3): got=('REFUSE', 'MANIFEST_ROLLBACK') want=('REFUSE', 'MANIFEST_ROLLBACK')
+      |   [PASS] [harness] SPLIT bare prod.example.org:22 (stale seq 3) has its own fresh watermark: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] [harness] SPLIT bare prod.example.org (stale seq 3) has its own fresh watermark: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] three spellings of one SSH endpoint -> distinct subject_scope_keys: got=3 want=3
+      | RESULT W-08: CLASS I LOW CONFIRMED
+[OK] rc=0    1.8s  W/poc_W-17_opaque-transport-private-ip.py  RESULT W-17: CLASS I LOW CONFIRMED
+      | == W-17
+      |   [PASS] base card admits: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NEG  xmpp 127.0.0.1:5222 (host:port form): got=('REFUSE', 'WIRE_STRING') want=('REFUSE', 'WIRE_STRING')
+      |   [PASS] NEG  xmpp localhost:5222 (host:port form): got=('REFUSE', 'WIRE_STRING') want=('REFUSE', 'WIRE_STRING')
+      |   [PASS] NEG  sip 10.0.0.1:5060 (host:port form): got=('REFUSE', 'WIRE_STRING') want=('REFUSE', 'WIRE_STRING')
+      |   [PASS] NEG  irc 169.254.169.254:80 (host:port form): got=('REFUSE', 'WIRE_STRING') want=('REFUSE', 'WIRE_STRING')
+      |   [PASS] EXPL xmpp xmpp:127.0.0.1 (opaque form, same host): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPL xmpp xmpp:localhost (opaque form, same host): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPL sip sip:10.0.0.1 (opaque form, same host): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPL irc irc:169.254.169.254/x (opaque form, same host): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPL xmpp xmpp:0x7f000001 (opaque form, same host): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPL xmpp xmpp:127.1 (opaque form, same host): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] EXPL matrix matrix:u/alice:127.0.0.1 (opaque form, same host): got=('ADMIT', None) want=('ADMIT', None)
+      | RESULT W-17: CLASS I LOW CONFIRMED
+[OK] rc=0   0.44s  W/poc_W-NEW-1_local-args-schema-unenforced.py  RESULT W-NEW-1: REFERENCE DEFECT LOW CONFIRMED
+      | == W-NEW-1
+      |   [PASS] CTRL schema-valid args admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] executor's own local schema rejects: page as JSON string (declared uint53 / integer): got=False want=False
+      |   [PASS] EXPL admit_and_reserve ADMITS: page as JSON string (declared uint53 / integer): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] executor's own local schema rejects: undeclared extra argument (additionalProperties:false): got=False want=False
+      |   [PASS] EXPL admit_and_reserve ADMITS: undeclared extra argument (additionalProperties:false): got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] executor's own local schema rejects: page as boolean: got=False want=False
+      |   [PASS] EXPL admit_and_reserve ADMITS: page as boolean: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] NOTE validate_against_schema(object schema) raises (bearer path would crash, not refuse): got=TypeError want=TypeError
+      |   [PASS] OBS local allowed_where_predicates ignored: folder not_in admitted: got=('ADMIT', None) want=('ADMIT', None)
+      |   [PASS] CTRL registry action with extra argument refused at Step 1/8: got=('REFUSE', 'WIRE_MEMBER') want=('REFUSE', 'WIRE_MEMBER')
+      | RESULT W-NEW-1: REFERENCE DEFECT LOW CONFIRMED
+
+SUMMARY: 93/93 scripts reproduced as claimed (0 failed)
