@@ -4975,6 +4975,7 @@ def verify_segwit_name_update_proof(
     wit = tx["vin"][name_in_idx]["witness"]
     owner_authored = True
     prev_owner_sighash_all = True
+    unsupported_prev_script = False
 
     def _verify_p2wpkh_witness(pk_hex_exp: str, w_items: list[bytes]) -> tuple[bool, bool]:
         if len(w_items) != 2 or w_items[1].hex() != pk_hex_exp or not w_items[0]:
@@ -5024,7 +5025,7 @@ def verify_segwit_name_update_proof(
                 return False, "TICKET_PROOF_INVALID"
             prev_owner_sighash_all = is_all
         elif len(reg_spk) == 68 and reg_spk.startswith("0020"):
-            if len(wit) < 2 or sha256(wit[-1]).hex() != reg_spk[4:]:
+            if not wit or sha256(wit[-1]).hex() != reg_spk[4:]:
                 return False, "TICKET_PROOF_INVALID"
             reg_ms = parse_p2wsh_multisig_script(wit[-1])
             if reg_ms is not None:
@@ -5049,7 +5050,7 @@ def verify_segwit_name_update_proof(
             if not is_all:
                 owner_authored = False
         else:
-            if len(wit) < 2 or sha256(wit[-1]).hex() != prev_spk_u[4:]:
+            if not wit or sha256(wit[-1]).hex() != prev_spk_u[4:]:
                 return False, "TICKET_PROOF_INVALID"
             prev_ms = parse_p2wsh_multisig_script(wit[-1])
             if prev_ms is not None:
@@ -5060,8 +5061,11 @@ def verify_segwit_name_update_proof(
                 if not is_all:
                     owner_authored = False
             else:
+                # A spent non-template witnessScript (including OP_TRUE)
+                # breaks custody even when the new output repeats the script.
                 owner_authored = False
                 prev_owner_sighash_all = False
+                unsupported_prev_script = True
     elif kind == "key":
         ok_w, is_all = _verify_p2wpkh_witness(expected_owner_policy["pk"], wit)
         if not ok_w:
@@ -5093,6 +5097,7 @@ def verify_segwit_name_update_proof(
         "opreturns": opreturns,
         "owner_authored": owner_authored,
         "prev_owner_sighash_all": prev_owner_sighash_all,
+        "unsupported_prev_script": unsupported_prev_script,
         "parsed_update": parsed_new,
     }
 

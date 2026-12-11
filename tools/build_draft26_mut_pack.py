@@ -5026,7 +5026,7 @@ def _add_sec11_origin_automaton_and_role_boundaries(add: Callable[..., None]) ->
     add("d26m-s11-roster-0x0f-at-horigin-admit", ["SL-ORIG-005"], "origin_status", {"chain": ch_ro, "origin_bundle": ob_ro, "trusted_origin_issuer_pins": of_ro["trusted_origin_issuer_pins"]}, "ADMIT_WARD", None, "D26-FIX-09: Roster 0x0f update confirmed at exact h == h_origin MUST ADMIT_WARD (kills L10282 < -> <=).", normalize_chain=False)
 
     # =========================================================================
-    # 11b. verify_ward_approvals exact retired_before_height == recent_blk_h (L10639)
+    # 11b. A guardian assent with no recent block cannot prove a new role epoch.
     # =========================================================================
     of_wb = rm._base_origin_fixture()
     _activate_slot2(of_wb)
@@ -5045,10 +5045,10 @@ def _add_sec11_origin_automaton_and_role_boundaries(add: Callable[..., None]) ->
         {"guardian_name": gr0_wb["guardian"]["name"], "revision": 1, "signatures": _sig_set(sl.guardian_approval_digest(as_wb_p, 1, gr0_wb["guardian"]["name"]), of_wb["_keys"]["g1_gr"]), "slot": 1},
         {"guardian_name": gr1_wb["guardian"]["name"], "revision": 1, "signatures": _sig_set(sl.guardian_approval_digest(as_wb_p, 2, gr1_wb["guardian"]["name"]), of_wb["_keys"]["g2_gr"]), "slot": 2},
     ], "payload": as_wb_p}
-    # retired_before_height == tip_height (exact equality -> recent_blk_h == g_ex_rbh -> ADMIT, kills L10639 < -> <=!)
+    # The tip is not a substitute for an absent recent block.
     g0_subj_wb = {"name": gr0_wb["guardian"]["name"], "policy_sha256": sv._policy_sha256({"m": 1, "pks": [of_wb["_keys"]["g1_gr"]["xonly"]]}), "registration": gr0_wb["guardian"]["registration"], "retired_before_height": of_wb["chain"]["tip_height"], "role": "grant", "subject_kind": "role"}
     j_wb_rbh = {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": {"cause": "NAME_ROLE_CHANGED", "observed_at": now_wb, "observed_height": of_wb["chain"]["tip_height"], "subject": g0_subj_wb}, "kind": "closure"}], "journal_id": _h32("d26m-s11-jwrbh")}
-    add("d26m-s11-wa-rbh-eq-recent-h-admit", ["SL-ORIG-005"], "assent", {"assent": as_wb, "chain": copy.deepcopy(of_wb["chain"]), "contract": c_wb, "journal": j_wb_rbh, "origin_bundle": copy.deepcopy(of_wb["origin_bundle"]), "trusted_origin_issuer_pins": of_wb["trusted_origin_issuer_pins"]}, "ADMIT", None, "D26-FIX-15: Guardian NAME_ROLE_CHANGED closure with retired_before_height == recent_blk_h MUST ADMIT (kills < -> <=).", normalize_chain=False)
+    add("d26m-s11-wa-rbh-absent-recent-h-refuse", ["SL-ORIG-005"], "assent", {"assent": as_wb, "chain": copy.deepcopy(of_wb["chain"]), "contract": c_wb, "journal": j_wb_rbh, "origin_bundle": copy.deepcopy(of_wb["origin_bundle"]), "trusted_origin_issuer_pins": of_wb["trusted_origin_issuer_pins"]}, "REFUSE", "GUARDIAN_INACTIVE", "A guardian approval lacking recent_block cannot bypass a durable role retirement.", normalize_chain=False)
 
     # =========================================================================
     # 11c. resolve_role_policy & _first_role_change_height exact uh == recent_block_height (L4532, L4536, L4716, L4729)

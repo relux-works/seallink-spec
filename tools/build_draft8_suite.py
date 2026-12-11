@@ -602,6 +602,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     of_rt = rm._base_origin_fixture()
     maj_rt = of_rt["_maj_unix"]
     of_rt["chain"]["credible_utc_interval"] = [maj_rt + 100, maj_rt + 200]
+    of_rt["chain"].update(now=maj_rt + 50 + 1, tip_header_time=maj_rt + 50, tip_first_sight=maj_rt + 50)
     of_rt["chain"]["tip_median_time_past"] = maj_rt + 50
     fake_b_pol = {"kind": "key", "pk": _kp("d8-r2g02-fake-b")["comp"]}
     fake_b_spk, _ = sl.compile_script_policy(fake_b_pol)
@@ -805,6 +806,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     of_nr10_after_t = copy.deepcopy(of_nr10)
     rm.sync_chain_tip(of_nr10_after_t["chain"], height=750500)
     of_nr10_after_t["chain"]["credible_utc_interval"] = [maj_nr10 + 100, maj_nr10 + 200]
+    of_nr10_after_t["chain"].update(now=maj_nr10 + 50 + 1, tip_header_time=maj_nr10 + 50, tip_first_sight=maj_nr10 + 50)
     of_nr10_after_t["chain"]["tip_median_time_past"] = maj_nr10 + 50
     add(
         "d8-r2g05-non-retroactive-0x10-before-t-stays-cancelled-after-t",

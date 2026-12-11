@@ -919,6 +919,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_rot1, hdr_rot1 = bd11._build_synthetic_spv_proof(
         "d13-p2wsh-rot1", t2_p1, [t2_k1["sk"]], "id/t2-p2wsh-rot", "{}",
         block_height=750010, block_time=1795220000, new_owner_pol=t2_p2,
+        prev_block_hash_le=bytes.fromhex(_h32("d13-rot-bh-750009"))[::-1],
     )
     pr_rot2, hdr_rot2 = bd11._build_synthetic_spv_proof(
         "d13-p2wsh-rot2", t2_p2, t2_p2_sks, "id/t2-p2wsh-rot", f'{{"link":{{"notary":"{t2_notary_role["xonly"]}"}}}}',
@@ -1176,7 +1177,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 200, "last_block_hash": _h32("t2-aux16-bh200"), "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "h_seg": 200, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 200, "last_block_hash": "44" * 32, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "h_seg": 200, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p1,
             "page": pg_aux16,
             "pinned_network": "regtest",
@@ -2958,6 +2959,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_1of2_a, hdr_1of2_a = bd11._build_synthetic_spv_proof(
         "d13-mk-1of2-a", t2_p1, [t2_k1["sk"]], "id/t2-1of2", "{}",
         block_height=750010, new_owner_pol=t2_p_1of2, block_time=1795220000,
+        prev_block_hash_le=bytes.fromhex(_h32("t2-1of2-bh750009"))[::-1],
     )
     pr_1of2_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_1of2_a["prevout_tx_hex"]))["txid"]
     pr_1of2_b, hdr_1of2_b = bd11._build_synthetic_spv_proof(

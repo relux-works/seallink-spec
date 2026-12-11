@@ -2643,6 +2643,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     of_mtp_eq = rm._base_origin_fixture()
     t_maj = of_mtp_eq["_maj_unix"]
     of_mtp_eq["chain"]["credible_utc_interval"] = [t_maj - 10, t_maj - 1]
+    of_mtp_eq["chain"].update(now=t_maj + 1, tip_header_time=t_maj, tip_first_sight=t_maj)
     of_mtp_eq["chain"]["tip_median_time_past"] = t_maj  # Exact MTP == T -> GUARDIAN_TIME_BOUNDARY!
     add(
         "d7-bnd-majority-mtp-eq-t-refuse",
@@ -3476,6 +3477,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     # F4 (L2283): Exact t_low == opened_majority AND tip_median_time_past == opened_majority -> emancipated (GUARDIAN_TRANSFER_PENDING, NOT GUARDIAN_TIME_BOUNDARY!)
     of_tlow_eq = rm._base_origin_fixture()
     of_tlow_eq["chain"]["credible_utc_interval"] = [t_maj, t_maj + 10]
+    of_tlow_eq["chain"].update(now=t_maj + 1, tip_header_time=t_maj, tip_first_sight=t_maj)
     of_tlow_eq["chain"]["tip_median_time_past"] = t_maj
     add("d7-bnd-majority-tlow-eq-t-with-mtp-eq-t-emancipates", ["SL-ORIG-010", "SL-ORIG-011"], "origin_status", {"chain": of_tlow_eq["chain"], "origin_bundle": of_tlow_eq["origin_bundle"], "trusted_origin_issuer_pins": of_tlow_eq["trusted_origin_issuer_pins"]}, "REFUSE", "GUARDIAN_TRANSFER_PENDING", "Exact boundary: t_low == T with tip_median_time_past == T emancipates into handover check rather than GUARDIAN_TIME_BOUNDARY (kills t_low < T -> <=).")
 

@@ -1327,6 +1327,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     maj_m9 = of_m9["origin_bundle"]["opened_majority_unix"]
     of_m9["chain"]["block_times"] = {str(749600 + 144): maj_m9 + 10}
     of_m9["chain"]["credible_utc_interval"] = [maj_m9 + 600, maj_m9 + 660]
+    of_m9["chain"].update(now=maj_m9 + 600 + 1, tip_header_time=maj_m9 + 600, tip_first_sight=maj_m9 + 600)
     of_m9["chain"]["tip_median_time_past"] = maj_m9 + 600
     add(
         "d10-m9-emancipation-0x0c-overlapping-guardian-pubkey-refuse",

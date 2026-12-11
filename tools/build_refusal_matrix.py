@@ -715,6 +715,14 @@ def normalize_chain_fixture(
         for u in nrec.get("updates", []):
             if isinstance(u, dict):
                 _reg_pol(u.get("owner_policy"))
+                # Legacy builders use one sighash flag for the whole generated
+                # multisig witness. Publish one byte per signature in the witness.
+                pi = u.get("prev_input")
+                if isinstance(pi, dict) and isinstance(pi.get("witness_policy"), dict):
+                    policy = pi["witness_policy"]
+                    flags = pi.get("sighash_bytes")
+                    if policy.get("kind") == "multisig" and isinstance(flags, list) and len(flags) == 1:
+                        pi["sighash_bytes"] = flags * policy["m"]
                 utid = str(u.get("txid", ""))
                 _bind_block(u, utid)
                 if len(utid) == 64 and isinstance(u.get("vout"), int):
@@ -1073,8 +1081,8 @@ def normalize_chain_fixture(
                         tx_n["block_hash"] = nu["block_hash"]
                     if isinstance(nu.get("block_time"), int):
                         tx_n["block_time"] = nu["block_time"]
-                    if "version" not in tx_n:
-                        tx_n["version"] = 0x7100
+                # Every materialized name parent must identify itself as such.
+                tx_n.setdefault("version", 0x7100)
                 nu_v = str(nu.get("vout", 0))
                 outs_n = tx_n.setdefault("outputs", {})
                 if isinstance(outs_n, dict):
