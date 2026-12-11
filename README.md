@@ -98,7 +98,7 @@ SealLink is an open protocol enabling **intelligent actors — people, organizat
 
 ## Unit 1 change index
 
-The portable suite has 4,646 rows, including 62 new cases. The three security shards hold 1,532, 1,451 and 1,085 cases respectively. Use the same hash seed and interpreter settings when reproducing a specific run.
+The portable suite has 4,669 rows, including 85 new cases. The three security shards hold 1,536, 1,456 and 1,099 cases respectively. Use the same hash seed and interpreter settings when reproducing a specific run.
 
 The identifiers below map the draft.27 review inputs to the draft.28 changes. This index describes scope. The pull request records verification results and any outstanding checks.
 

@@ -269,6 +269,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             paired_statement=inp.get("paired_statement") or inp.get("config_statement"),
             paired_statement_device_proof=inp.get("paired_statement_device_proof"),
             expected_config_bytes=(inp["expected_config_bytes"].encode("utf-8") if isinstance(inp.get("expected_config_bytes"), str) else None),
+            executor_cfg=inp.get("executor_cfg"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -286,6 +287,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 origin_bundle=inp.get("origin_bundle"),
                 expected_rp_id=inp.get("expected_rp_id"),
                 expected_hosts=inp.get("expected_hosts"),
+                executor_cfg=inp.get("executor_cfg"),
             )
             zm2 = _check_zero_mut(j, b_ent, b_cl, b_comm)
             if zm2 is not None:
@@ -490,6 +492,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_origin_hosts=inp.get("expected_origin_hosts"),
             origin_bundle=inp.get("origin_bundle"),
             account_upgraded=bool(inp.get("account_upgraded", False)) or bool(inp.get("upgraded_accounts")),
+            executor_cfg=inp.get("executor_cfg"),
         )
         zm = _check_zero_mut(journal, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -663,6 +666,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_account_id=inp.get("expected_account_id"),
             expected_channel_binding=inp.get("expected_channel_binding"),
             origin_bundle=inp.get("origin_bundle"),
+            executor_cfg=inp.get("executor_cfg"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -953,6 +957,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             executor_cfg=inp.get("executor_cfg"),
             private_body_bytes=p_bytes,
             private_body_salt_hex=inp.get("private_body_salt_hex"),
+            expected_rp_id=inp.get("expected_rp_id"),
+            expected_hosts=inp.get("expected_hosts"),
         )
         return res.verdict, res.refusal_code
     if runner == "member_entry_proof":
@@ -996,6 +1002,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             private_body_salt_hex=inp.get("private_body_salt_hex"),
             expected_host_id=inp.get("local_host_id") or inp.get("expected_host_id"),
             pending_override=inp.get("pending_override"),
+            executor_cfg=inp.get("executor_cfg"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -1421,6 +1428,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_channel_binding=step.get("expected_channel_binding"),
                     origin_bundle=step.get("origin_bundle"),
                     account_upgraded=bool(step.get("account_upgraded", False)),
+                    expected_rp_id=step.get("expected_rp_id"),
+                    expected_origin_hosts=step.get("expected_origin_hosts"),
+                    executor_cfg=step.get("executor_cfg"),
                 )
             elif op == "auth_upgrade":
                 res = v.verify_auth_upgrade(
@@ -1436,6 +1446,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_account_id=step.get("expected_account_id"),
                     expected_channel_binding=step.get("expected_channel_binding"),
                     origin_bundle=step.get("origin_bundle"),
+                    expected_rp_id=step.get("expected_rp_id"),
+                    expected_origin_hosts=step.get("expected_origin_hosts"),
+                    expected_provisional_rp_id=step.get("expected_provisional_rp_id"),
+                    executor_cfg=step.get("executor_cfg"),
                 )
             elif op == "owner_command":
                 res = v.verify_owner_command(
@@ -1450,6 +1464,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_target_executor=step.get("expected_target_executor"),
                     expected_rp_id=step.get("expected_rp_id"),
                     origin_bundle=step.get("origin_bundle"),
+                    executor_cfg=step.get("executor_cfg"),
                 )
             elif op == "statement":
                 res = v.verify_statement(
@@ -1467,6 +1482,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_rp_id=step.get("expected_rp_id"),
                     expected_host_id=step.get("local_host_id") or step.get("expected_host_id"),
                     pending_override=step.get("pending_override"),
+                    executor_cfg=step.get("executor_cfg"),
                 )
             elif op == "origin_status":
                 st_o, o_err = v.verify_origin_and_status(
