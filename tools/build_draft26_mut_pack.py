@@ -362,20 +362,19 @@ def _add_sec1_wire_transport_cl1_identity(add: Callable[..., None]) -> None:
         "D26-FIX-07 (F-16): seallink-ticket/1 with notarizations[].predecessor_terminal_denials_root on revocable notary_act MUST refuse WIRE_MEMBER.",
         module="artifact-notarization",
     )
-    # H-S1-06 / D26-FORK-8(1): raw_wire scopes Step 9b.4 signature verification strictly to top-level enveloped objects
-    # (composite seallink-ticket/1 with tampered embedded notary_act sig ADMITS at raw_wire; domain verifier verifies embedded sigs!)
+    # D28-FIX-02. The ticket carrier authenticates its embedded notary act at Step 9b.4.
     na_tampered = copy.deepcopy(na_env_s)
     na_tampered["signatures"]["sigs"][0]["sig"] = _flip_hex64(na_tampered["signatures"]["sigs"][0]["sig"][:64]) + na_tampered["signatures"]["sigs"][0]["sig"][64:]
     tkt_tamp_embed = copy.deepcopy(tkt_p_base)
     tkt_tamp_embed["notarizations"][0]["notary_act"] = na_tampered
     add(
-        "d26m-s1-hs106-ticket-raw-wire-top-level-scope-admit",
+        "d26m-s1-hs106-ticket-raw-wire-embedded-signature-refuse",
         ["SL-WIRE-013"],
         "raw_wire",
         {"enabled_modules": ["core", "artifact-notarization"], "object": tkt_tamp_embed},
-        "ADMIT",
-        None,
-        "D26-FIX-02 / D26-FORK-8(1) (H-S1-06): Step 9b.4 scopes raw_wire signature check to top-level enveloped objects; composite seallink-ticket/1 defers embedded signature checks to domain verifier.",
+        "REFUSE",
+        "WIRE_SIGNATURE",
+        "D28-FIX-02 rejects an invalid embedded notary signature at Step 9b.4.",
         module="artifact-notarization",
     )
 

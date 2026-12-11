@@ -949,6 +949,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             is_foreign_service=inp.get("is_foreign_service", False),
             device_proof=inp.get("device_proof"),
             trust_root_pin=inp.get("trust_root_pin"),
+            local_host_id=inp.get("local_host_id"),
+            executor_cfg=inp.get("executor_cfg"),
             private_body_bytes=p_bytes,
             private_body_salt_hex=inp.get("private_body_salt_hex"),
         )

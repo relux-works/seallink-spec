@@ -120,7 +120,7 @@
           "minItems": 1,
           "maxItems": 64,
           "uniqueItems": true,
-          "items": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*/$", "not": { "pattern": "\n" } }
+          "items": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*/$", "not": { "pattern": "(^|/)\\.\\.?/|\n" } }
         },
         "log": { "$ref": "#/$defs/LogBindingSpec" },
         "supported_schemes": {

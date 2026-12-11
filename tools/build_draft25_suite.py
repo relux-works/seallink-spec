@@ -1915,9 +1915,9 @@ def _add_section4_wire_fido2_and_h18_precedence(add: Callable[..., None]) -> Non
     add(
         "d25-fix13-l12-auth-challenge-localhost-https-admit",
         ["SL-IDEN-005", "SL-WIRE-012"], "auth_challenge",
-        _mk_f2_ac("l12-https", "https://localhost", "localhost", "https://localhost", exp_rp="localhost"),
+        _mk_f2_ac("l12-https", "https://localhost", "localhost", "https://localhost", allow_lo=True, exp_rp="localhost"),
         "ADMIT", None,
-        "D25-FIX-13 (L12 / H-09): FIDO2 auth_challenge on https://localhost with rp_id='localhost' admits cleanly.",
+        "D25-FIX-13 (L12 / H-09): FIDO2 auth_challenge on https://localhost with rp_id='localhost' and the development flag admits cleanly.",
         module="webauthn-fido2",
     )
     add(
@@ -1940,8 +1940,8 @@ def _add_section4_wire_fido2_and_h18_precedence(add: Callable[..., None]) -> Non
         "d25-fix13-l12-auth-challenge-localhost-http-svc-dev-flag-off-refuse",
         ["SL-IDEN-005", "SL-WIRE-012"], "auth_challenge",
         _mk_f2_ac("l12-http-svcoff", "http://localhost:8080", "localhost", "https://localhost", allow_lo=False, exp_rp="localhost"),
-        "REFUSE", "AUTH_CHALLENGE_INVALID",
-        "D25-FIX-13 (L12 / H-09): FIDO2 auth_challenge with service_id='http://localhost:8080' (and https://localhost signature origin) when allow_localhost_fido2=False refuses AUTH_CHALLENGE_INVALID.",
+        "REFUSE", "WIRE_SIGNATURE",
+        "D25-FIX-13 (L12 / H-09): FIDO2 auth_challenge with service_id='http://localhost:8080' (and https://localhost signature origin) when allow_localhost_fido2=False refuses WIRE_SIGNATURE.",
         module="webauthn-fido2",
     )
 

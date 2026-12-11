@@ -25,7 +25,7 @@
     "block_multicast_and_broadcast": ["224.0.0.0/4", "240.0.0.0/4", "255.255.255.255/32", "ff00::/8"],
     "block_special_use_and_benchmark": ["192.0.0.0/24", "192.88.99.0/24", "198.18.0.0/15", "100::/64", "2001::/23", "2001:2::/48", "2001:10::/28", "2001:20::/28", "2001:30::/28", "5f00::/16"],
     "require_ipv6_global_unicast_cidr": "2000::/3",
-    "block_nonpublic_dns_names": ["localhost", "home.arpa", "localdomain"],
+    "block_nonpublic_dns_names": ["localhost", "home.arpa", "localdomain", "metadata", "metadata.google.internal", "instance-data", "kubernetes"],
     "block_nonpublic_dns_suffixes": [".localhost", ".internal", ".local", ".localdomain", ".home.arpa", ".corp", ".lan"],
     "public_dns_hostname_pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$",
     "max_host_length": 253,

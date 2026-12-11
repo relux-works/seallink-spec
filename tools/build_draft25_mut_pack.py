@@ -117,7 +117,7 @@ def _add_sec_a_transport_endpoints(add: Callable[..., None]) -> None:
         ("hostport-public", "ssh", "git.example.org:2222"),
         ("opaque-signal", "signal", "signal:alice.42"),
         ("email-public", "email", "alice@example.org"),
-        ("bare-age", "age", "age1examplepublickey0000"),
+        ("bare-age", "age", sl.bech32_encode("age", b"\x09" + bytes(31))),
     ]
     for lbl, tr, ep in good_eps:
         add(
@@ -1698,7 +1698,7 @@ def _add_sec_h_logs_tea_fed_grants_stmt(add: Callable[..., None]) -> None:
     ch_st_sp["txs"][sp_st_tx] = {"confirmed_height": 749950, "inputs": [rm.make_policy_input(stx_st, 0, spol_st)], "outputs": {}}
     add("d25m-h-st-device-spent-seal-refuse", ["SL-IDEN-012"], "statement", {"chain": ch_st_sp, "device_proof": dp_st[0], "local_host_id": "id/host-a", "manifests": mans_st, "statement": st_cfg_h, "trust_root_pin": al_pin_st}, "REFUSE", "SEAL_SPENT", "D25-FIX-16: verify_statement refuses device_proof whose seal is spent (L16406).")
     scope_k_st = sv._statement_subject_scope_key(st_cfg_h["payload"])
-    add("d25m-h-st-sameseq-diffid-rollback-refuse", ["SL-IDEN-012"], "statement", {"chain": copy.deepcopy(ch_st), "device_proof": dp_st[0], "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": {"issuer_name": "id/alice", "issuer_registration": fx_st["_alice_reg"], "scope_key": scope_k_st, "seq": 1, "signer_class": "device", "statement_id": _flip_hex64(sl.object_id(st_cfg_h["payload"])), "statement_kind": "config-section"}, "kind": "statement-head"}], "journal_id": _h32("d25mh-st-j")}, "local_host_id": "id/host-a", "manifests": mans_st, "statement": st_cfg_h, "trust_root_pin": al_pin_st}, "REFUSE", "MANIFEST_ROLLBACK", "D25-FIX-16: verify_statement refuses same-seq different statement_id with MANIFEST_ROLLBACK (L16583).")
+    add("d25m-h-st-sameseq-diffid-rollback-refuse", ["SL-IDEN-012"], "statement", {"chain": copy.deepcopy(ch_st), "device_proof": dp_st[0], "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": {"issuer_name": "id/alice", "issuer_registration": fx_st["_alice_reg"], "scope_key": scope_k_st, "seq": 1, "signer_class": "device", "devices_set_head_seq": 1, "statement_id": _flip_hex64(sl.object_id(st_cfg_h["payload"])), "statement_kind": "config-section"}, "kind": "statement-head"}], "journal_id": _h32("d25mh-st-j")}, "local_host_id": "id/host-a", "manifests": mans_st, "statement": st_cfg_h, "trust_root_pin": al_pin_st}, "REFUSE", "MANIFEST_ROLLBACK", "D25-FIX-16: verify_statement refuses same-seq different statement_id with MANIFEST_ROLLBACK (L16583).")
 
 
 def _add_sec_i_extra_closure(add: Callable[..., None]) -> None:

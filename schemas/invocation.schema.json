@@ -381,6 +381,9 @@
                   "type": "object",
                   "additionalProperties": false,
                   "required": ["scope"],
+                  "if": { "properties": { "scope": { "const": "all" } } },
+                  "then": { "not": { "required": ["target_id"] } },
+                  "else": { "required": ["target_id"] },
                   "properties": {
                     "scope": { "type": "string", "enum": ["all", "run", "device"] },
                     "target_id": { "type": "string", "minLength": 1, "maxLength": 128, "not": { "pattern": "\n" } }
@@ -966,7 +969,7 @@
                   "required": ["txid", "vout"],
                   "properties": {
                     "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
-                    "vout": { "type": "integer", "minimum": 0, "maximum": 1 }
+                    "vout": { "type": "integer", "const": 1 }
                   }
                 },
                 "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
@@ -1015,7 +1018,7 @@
               "type": "object",
               "additionalProperties": false,
               "required": ["issuer_name", "issuer_registration", "statement_kind", "signer_class", "scope_key", "seq", "statement_id"],
-              "description": "Cross-class monotonic anti-rollback statement sequence watermark per (issuer_name, issuer_registration, statement_kind, scope_key) tracking per-class ('role'/'device') and latest cross-class heads so device statements satisfy seq >= max(prev_device, prev_role) while fresh role statements can supersede compromised devices (SPEC-03 §3.1, D20-DEC-9, D24-FIX-12).",
+              "description": "Cross-class monotonic anti-rollback statement sequence watermark per (issuer_name, issuer_registration, statement_kind, scope_key) tracking per-class ('role'/'device') and latest cross-class heads so device statements satisfy seq >= max(prev_device_for_set, prev_role) while fresh role statements can supersede compromised devices (SPEC-03 §3.1, D20-DEC-9, D24-FIX-12).",
               "properties": {
                 "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
                 "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
@@ -1024,6 +1027,8 @@
                   "enum": ["config-section", "transport-binding", "identity-link", "profile-section", "root-rotate", "root-cancel", "migration-accept", "migration-fence"]
                 },
                 "signer_class": { "type": "string", "enum": ["role", "device"] },
+                "not_before": { "$ref": "common.schema.json#/$defs/Uint53" },
+                "devices_set_head_seq": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "scope_key": { "type": "string", "minLength": 1, "maxLength": 256, "not": { "pattern": "\n" } },
                 "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
                 "statement_id": { "$ref": "common.schema.json#/$defs/Hex64" }

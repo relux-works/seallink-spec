@@ -1558,6 +1558,8 @@ def _parse_webauthn_origin_tuple(
         port = default_port
     if not is_valid_rp_id(host):
         return None
+    if host.endswith(".localhost") or (host == "localhost" and not allow_http_localhost):
+        return None
     if scheme == "http" and host != "localhost":
         return None
     return scheme, host, port
@@ -1675,6 +1677,9 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
         return out
 
     def _finite_float(s: str) -> float:
+        exponent = re.split("[eE]", s)
+        if len(exponent) == 2 and len(exponent[1].lstrip("+-0")) > 3:
+            raise ValueError("unbounded exponent in clientDataJSON")
         v = float(s)
         # D24-FIX-13 (H1-09): reject float underflow of non-zero tokens (e.g. 1e-9999 -> Go ErrRange)
         if v == 0.0:
@@ -3336,19 +3341,22 @@ def build_salted_set_merkle(
 # ============================================================================
 
 def validate_predicate(pred: dict[str, Any]) -> bool:
-    if len(pred) != 1:
+    if not isinstance(pred, dict) or len(pred) != 1:
         return False
     op, val = next(iter(pred.items()))
+    def valid_string(value: Any) -> bool:
+        return isinstance(value, str) and len(value) <= 512 and "\n" not in value
+
     if op == "eq":
-        return isinstance(val, (str, bool))
+        return isinstance(val, bool) or valid_string(val)
     if op in ("in", "not_in"):
         if not isinstance(val, list) or not (1 <= len(val) <= 256):
             return False
-        if not all(isinstance(x, str) for x in val):
+        if not all(valid_string(x) for x in val):
             return False
         return val == sorted(set(val), key=_utf16_sort_key)
     if op in ("prefix", "suffix"):
-        return isinstance(val, str) and 1 <= len(val) <= 512
+        return valid_string(val) and bool(val)
     if op == "range":
         if not (isinstance(val, list) and len(val) == 2):
             return False
@@ -3401,7 +3409,7 @@ def match_predicate(pred: dict[str, Any], arg: Any) -> bool:
         return sha256(arg.encode("utf-8")).hex() == val
 
 
-def narrows_predicate(child: dict[str, Any], parent: dict[str, Any], *, arg_type: str | None = "string") -> bool:
+def narrows_predicate(child: dict[str, Any], parent: dict[str, Any], *, arg_type: str | None = None) -> bool:
     if not (validate_predicate(child) and validate_predicate(parent)):
         return False
     cop, cval = next(iter(child.items()))
@@ -3469,7 +3477,7 @@ def capability_narrows(
         return False
     for pk_name, ppred in pcap.get("where", {}).items():
         cpred = ccap.get("where", {}).get(pk_name)
-        pk_arg_type = arg_types.get(pk_name) if arg_types is not None else "string"
+        pk_arg_type = (arg_types or {}).get(pk_name)
         if cpred is None or not narrows_predicate(cpred, ppred, arg_type=pk_arg_type):
             return False
     p_qlist = pcap.get("quotas", [])
@@ -5511,7 +5519,7 @@ _HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
 _LOCATOR_BARE_IP_LIKE_RE = re.compile(
     r"^(?:[0-9]+|0[xX][0-9a-fA-F]+|(?:[0-9]+|0[xX][0-9a-fA-F]+)(?:\.(?:[0-9]+|0[xX][0-9a-fA-F]+)){1,3})$"
 )
-_LOCATOR_EXTRA_NONPUBLIC_HOSTS = frozenset({"metadata", "metadata.google.internal"})
+
 
 
 def _has_valid_percent_encoding(s: str) -> bool:
@@ -5529,7 +5537,7 @@ def _is_safe_authority_path(path_part: str) -> bool:
     """Reject malformed %XX, empty interior segments ('//'), and literal or percent-decoded dot-segments ('.', '..') (D26-FIX-03 / F-08 / H-S1-02)."""
     if not _has_valid_percent_encoding(path_part):
         return False
-    if "//" in ("/" + path_part):
+    if "//" in ("/" + path_part) or re.search(r"%(?:2f|5c|00)", path_part, re.I):
         return False
     if not path_part:
         return True
@@ -5900,7 +5908,7 @@ def validate_locator_uri(uri: str) -> bool:
                 return False
         return True
     if scheme == "magnet":
-        if not rest.startswith("?"):
+        if not rest.startswith("?") or not _has_valid_percent_encoding(rest):
             return False
         query = rest[1:]
         if not query or ";" in query or "#" in query:
@@ -5947,7 +5955,6 @@ def validate_locator_uri(uri: str) -> bool:
             or port_u is not None
             or "." in host_u
             or h_low in LOCATOR_NONPUBLIC_DNS_NAMES
-            or h_low in _LOCATOR_EXTRA_NONPUBLIC_HOSTS
             or _LOCATOR_BARE_IP_LIKE_RE.fullmatch(host_u)
         ):
             if not is_public_locator_host(host_u):
@@ -5966,17 +5973,24 @@ def validate_locator_uri(uri: str) -> bool:
         return False
     except ValueError:
         pass
-    if (
-        ":" in cand_u
-        and cand_u.rsplit(":", 1)[1].isascii()
-        and cand_u.rsplit(":", 1)[1].isdigit()
-        and (
-            scheme in LOCATOR_NONPUBLIC_DNS_NAMES
-            or scheme in _LOCATOR_EXTRA_NONPUBLIC_HOSTS
-            or scheme.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES)
-        )
-    ):
+    return safe_opaque_address(uri)
+
+
+def safe_opaque_address(uri: str) -> bool:
+    """Reject local host aliases and non-public numeric authorities in opaque addresses."""
+    scheme, _, remainder = uri.partition(":")
+    if scheme.lower() in LOCATOR_NONPUBLIC_DNS_NAMES or scheme.lower().endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES):
         return False
+    candidate = urllib.parse.unquote(remainder.partition("/")[0].partition("?")[0])
+    if candidate.startswith("[") or "." in candidate.partition(":")[0] or candidate.count(":") > 1:
+        host, port = split_authority_host_port(candidate)
+        if host is None:
+            return False
+    else:
+        host = candidate.partition(":")[0]
+    if (host.lower() in LOCATOR_NONPUBLIC_DNS_NAMES or host.lower().endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES)
+            or host.startswith("[") or _LOCATOR_BARE_IP_LIKE_RE.fullmatch(host)):
+        return is_public_locator_host(host)
     return True
 
 
@@ -7815,7 +7829,8 @@ def _self_test_impl() -> None:
 
     # 11c. D18-H01 & D19-FIX-11: rp_id validated FIRST, native-only allowed_origins, allow_http_localhost dev flag, effective port (scheme, host, port) matching
     assert _fido2_origin_matches_rp_id("https://evil.localhost", "localhost") is False
-    assert _fido2_origin_matches_rp_id("https://localhost", "localhost") is True
+    assert not _fido2_origin_matches_rp_id("https://localhost", "localhost")
+    assert _fido2_origin_matches_rp_id("https://localhost", "localhost", allow_http_localhost=True)
     assert _fido2_origin_matches_rp_id("https://sso.example.org:443", "example.org", expected_hosts=("sso.example.org",)) is True
     assert _fido2_origin_matches_rp_id("https://sso.example.org:8443", "example.org", expected_hosts=("sso.example.org",)) is False
     assert _fido2_origin_matches_rp_id("https://sso.example.org:8443", "example.org", expected_hosts=("sso.example.org:8443",)) is True
@@ -9137,6 +9152,12 @@ def _self_test_impl() -> None:
     _cn_p = {"action": "mail/list", "quotas": [], "target": "mailbox:id/a:w", "where": {"page": {"prefix": "1"}}}
     _cn_c = {"action": "mail/list", "quotas": [], "target": "mailbox:id/a:w", "where": {"page": {"eq": "10"}}}
     assert capability_narrows(_cn_c, _cn_p, arg_types={"page": "uint53"}) is False
+    # Missing argument types cannot authorize string-only narrowing.
+    assert not capability_narrows(_cn_c, _cn_p)
+    assert not narrows_predicate({"eq": "10"}, {"prefix": "1"})
+    for pred in ({"eq": "x"*513}, {"in": ["a\nb"]}, {"not_in": ["x"*513]}, {"prefix": "a\n"}):
+        assert not validate_predicate(pred)
+    assert validate_predicate({"eq": "x"*512})
     assert capability_narrows(_cn_c, _cn_p, arg_types={}) is False
     assert capability_narrows(_cn_c, _cn_p, arg_types={"page": "string"}) is True
     _r85_d27 = {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{**_cn_c, "quotas": [_q(1)]}]}}], "pools": [_q(1)]}

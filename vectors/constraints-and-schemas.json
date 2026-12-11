@@ -4308,6 +4308,7 @@
       }
     },
     {
+      "arg_type": "string",
       "child": {
         "eq": "mail.relux.works"
       },

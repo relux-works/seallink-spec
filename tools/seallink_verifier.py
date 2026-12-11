@@ -191,13 +191,18 @@ def jsonschema_available() -> bool:
     return bool(_init_schema_store()["available"])
 
 
-def validate_against_schema(schema_ref: str, obj: Any, *, require_jsonschema: bool = True) -> str | None:
+def validate_against_schema(schema_ref: str | dict[str, Any], obj: Any, *, require_jsonschema: bool = True) -> str | None:
     """Validate `obj` against a closed Draft 2020-12 schema ref (SPEC-01 §7 Step 8: ANY schema failure -> WIRE_MEMBER)."""
     store = _init_schema_store()
     if not store["available"]:
         if require_jsonschema:
             raise RuntimeError("jsonschema package is required for Draft 2020-12 schema enforcement")
         return None
+    if isinstance(schema_ref, dict):
+        cls = store["validator_cls"]
+        cls.check_schema(schema_ref)
+        val = cls(schema_ref, registry=store["registry"])
+        return "WIRE_MEMBER" if next(val.iter_errors(obj), None) is not None else None
     val = store["validators"].get(schema_ref)
     if val is None:
         if "#" in schema_ref:
@@ -319,6 +324,8 @@ def _parse_service_origin(service_id: str, *, allow_http_localhost: bool = False
     host_l = host.lower()
     if not sl.is_valid_rp_id(host_l):
         return None
+    if host_l.endswith(".localhost") or (host_l == "localhost" and not allow_http_localhost):
+        return None
     if scheme == "http" and host_l != "localhost":
         return None
     return scheme, host_l, port
@@ -358,7 +365,7 @@ _TRANSPORT_URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]{1,15}:")
 _TRANSPORT_RFC3986_RE = re.compile(r"^[A-Za-z0-9._~:/?\[\]@!$&'()*+,;=%-]+$")
 _TRANSPORT_EMAIL_LOCAL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}$")
 _TRANSPORT_PRINTABLE_NO_BS_HASH_RE = re.compile(r"^[\x21-\x22\x24-\x5B\x5D-\x7E]+$")
-_AGE_RECIPIENT_RE = re.compile(r"^age1[a-z0-9]{1,256}$")
+_AGE_RECIPIENT_RE = re.compile(r"^age1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{58}$")
 _TRANSPORT_DEFAULT_PORTS: dict[str, int] = {
     "https": 443,
     "wss": 443,
@@ -389,7 +396,7 @@ def _validate_transport_endpoint(transport: str, addr: str) -> bool:
             return sc_n.lower() == "wss" and sl.validate_relay_uri("wss://" + after_n)
         return False
     if tr_l == "age":
-        return bool(_AGE_RECIPIENT_RE.fullmatch(addr))
+        return bool(_AGE_RECIPIENT_RE.fullmatch(addr)) and len(sl.decode_bip173_bech32("age", addr[4:]) or b"") == 32
     if "://" in addr:
         scheme, after = addr.split("://", 1)
         sc_l = scheme.lower()
@@ -458,7 +465,7 @@ def _validate_transport_endpoint(transport: str, addr: str) -> bool:
         # Opaque non-forbidden transport URI (e.g. signal:alice.42): forbid userinfo '@', invalid '%XX', and non-RFC3986 delimiters
         if "@" in addr or not _TRANSPORT_URI_SCHEME_RE.match(addr) or not _TRANSPORT_RFC3986_RE.fullmatch(addr) or not sl._has_valid_percent_encoding(addr):
             return False
-        return True
+        return sl.safe_opaque_address(addr)
     # Non-URI address without ':' (e.g. email/openpgp addr-spec 'alice@example.org', or bare public DNS FQDN[/path])
     if "@" in addr:
         if tr_l not in ("email", "openpgp", "xmpp"):
@@ -506,6 +513,10 @@ def _canonicalize_transport_endpoint(endpoint: str) -> str:
     """RFC 3986 / RFC 5952 canonicalization of TransportBindingSubject.endpoint for anti-rollback scope_key (SPEC-03 §3.1, D26-FIX-03 / H-S1-08)."""
     if not isinstance(endpoint, str):
         return ""
+    def canonical_escape(match: re.Match[str]) -> str:
+        value = chr(int(match.group()[1:], 16))
+        return value if re.fullmatch(r"[a-zA-Z0-9._~-]", value) else match.group().upper()
+    endpoint = re.sub(r"%[a-fA-F0-9]{2}", canonical_escape, endpoint)
     if "://" in endpoint:
         scheme, after = endpoint.split("://", 1)
         sc_l = scheme.lower()
@@ -1056,6 +1067,43 @@ class VerifierResult:
     details: dict[str, Any] = field(default_factory=dict)
 
 
+def _role_recovers(role: dict[str, Any], device: dict[str, Any]) -> bool:
+    return role["seq"] >= device["seq"] or (
+        "not_before" in device and role.get("not_before", 0) > device["not_before"]
+    )
+
+
+def _statement_advance(journal: Any, base: tuple[str, str, str], incoming: dict[str, Any]) -> bool:
+    """Check the same watermark at verification and append. Return whether a write is needed."""
+    role = journal.statement_heads.get((*base, "role"))
+    device = journal.statement_heads.get((*base, "device"))
+    latest = journal.statement_head_latest.get(base)
+    is_device = incoming["signer_class"] == "device"
+    seq, sid = incoming["seq"], incoming["statement_id"]
+    latest_id = latest.get("statement_id") if latest else None
+    if is_device and device:
+        epoch = incoming.get("devices_set_head_seq", 0)
+        if epoch < device.get("devices_set_head_seq", 0):
+            raise ValueError("MANIFEST_ROLLBACK")
+        if epoch > device.get("devices_set_head_seq", 0):
+            device = None
+    own = device if is_device else role
+    if own and seq == own["seq"]:
+        if latest_id != sid or (own["statement_id"] != sid and not (
+            is_device and role and role["statement_id"] == sid and role["seq"] == seq
+        )):
+            raise ValueError("MANIFEST_ROLLBACK")
+        return own["statement_id"] != sid
+    if own and seq < own["seq"]:
+        raise ValueError("MANIFEST_ROLLBACK")
+    if is_device:
+        if role and (seq < role["seq"] or (seq == role["seq"] and latest_id != sid)):
+            raise ValueError("MANIFEST_ROLLBACK")
+    elif device and latest and latest.get("signer_class") == "device" and not _role_recovers(incoming, device):
+        raise ValueError("MANIFEST_ROLLBACK")
+    return True
+
+
 class FencedJournal:
     """Stateful anti-rollback hash-chained journal + external CAS witness partitioned by (network, genesis) (SPEC-06 §6)."""
 
@@ -1327,9 +1375,21 @@ class FencedJournal:
         for item in cfg.get("statement_heads", []):
             reg_k = item["reg_key"] if "reg_key" in item else _outpoint_key(item["issuer_registration"])
             s_cls = item.get("signer_class", "role")
-            sh_copy = copy.deepcopy(item)
-            j.statement_heads[(item["issuer_name"], reg_k, item["scope_key"], s_cls)] = sh_copy
-            j.statement_head_latest[(item["issuer_name"], reg_k, item["scope_key"])] = copy.deepcopy(sh_copy)
+            base = (item["issuer_name"], reg_k, item["scope_key"])
+            sh_copy = {**copy.deepcopy(item), "signer_class": s_cls}
+            old = j.statement_heads.get((*base, s_cls))
+            def rank(rec: dict[str, Any]) -> tuple[int, int]:
+                return (rec.get("devices_set_head_seq", 0) if s_cls == "device" else 0, rec["seq"])
+            if old and rank(old) == rank(sh_copy) and old != sh_copy:
+                j.store_readable = False
+            if old is None or rank(old) < rank(sh_copy):
+                j.statement_heads[(*base, s_cls)] = sh_copy
+        for name, registration, scope, _ in j.statement_heads:
+            base = (name, registration, scope)
+            role = j.statement_heads.get((*base, "role"))
+            device = j.statement_heads.get((*base, "device"))
+            latest = role if role and (not device or _role_recovers(role, device)) else device
+            j.statement_head_latest[base] = copy.deepcopy(latest)
         for k, v in cfg.get("sessions", {}).items():
             s_copy = copy.deepcopy(v)
             j.sessions[k] = s_copy
@@ -1687,30 +1747,8 @@ class FencedJournal:
                         if not is_idemp_same and th_chk in self._seen_session_tokens:
                             raise ValueError("SESSION_INVALID")
             elif kind == "statement-head":
-                # D24-FIX-12 (F-30 / H5-05): Enforce cross-class anti-rollback while preserving D20-DEC-9
-                # (role link.grant can still supersede a compromised device via fresh seq > prev_role.seq).
                 sh_base = (body["issuer_name"], _outpoint_key(body["issuer_registration"]), body["scope_key"])
-                s_cls_chk = body["signer_class"]
-                seq_chk = int(body["seq"])
-                sid_chk = body["statement_id"]
-                prev_role_chk = self.statement_heads.get((*sh_base, "role"))
-                prev_dev_chk = self.statement_heads.get((*sh_base, "device"))
-                latest_chk = self.statement_head_latest.get(sh_base)
-                latest_sid_chk = latest_chk.get("statement_id") if latest_chk is not None else None
-                if s_cls_chk == "device":
-                    if latest_chk is not None:
-                        floor_chk = max(
-                            int(prev_dev_chk["seq"]) if prev_dev_chk is not None else 0,
-                            int(prev_role_chk["seq"]) if prev_role_chk is not None else 0,
-                        )
-                        if seq_chk < floor_chk or (seq_chk == floor_chk and latest_sid_chk != sid_chk):
-                            raise ValueError("MANIFEST_ROLLBACK")
-                else:
-                    if prev_role_chk is not None and (
-                        seq_chk < int(prev_role_chk["seq"])
-                        or (seq_chk == int(prev_role_chk["seq"]) and latest_sid_chk != sid_chk)
-                    ):
-                        raise ValueError("MANIFEST_ROLLBACK")
+                _statement_advance(self, sh_base, body)
             elif kind == "settlement":
                 # D27-FIX-01(4): Enforce 1-to-1 reservation <-> settlement reconciliation (SPEC-06:76-82,219).
                 inv_chk = body.get("invocation_id")
@@ -1997,6 +2035,9 @@ class FencedJournal:
                 "statement_id": body["statement_id"],
                 "statement_kind": body["statement_kind"],
             }
+            for field in ("devices_set_head_seq", "not_before"):
+                if field in body:
+                    sh_rec[field] = body[field]
             self.statement_heads[(*sh_base_w, s_cls)] = sh_rec
             self.statement_head_latest[sh_base_w] = copy.deepcopy(sh_rec)
         elif kind == "session-state":
@@ -2695,6 +2736,13 @@ class Tier1Verifier:
     ) -> tuple[bool, Any]:
         """Execute SPEC-01 §7 steps 1..9b on raw bytes. Returns (True, obj) or (False, refusal_code)."""
         max_b = max_bytes_override if max_bytes_override is not None else 1048576
+        if allow_untyped and len(raw) > 65536:
+            try:
+                candidate = json.loads(raw)
+            except (ValueError, RecursionError):
+                candidate = None
+            if isinstance(candidate, dict) and "type" not in candidate and "payload" not in candidate:
+                return False, "WIRE_SIZE"
         ok, res = sl.jcs_validate(raw, max_bytes=max_b)
         if not ok:
             # D24-FIX-13 (H1-01) & D25-FIX-13 (M04c / F-19c): Standalone untyped ClauseObject permits LF in "text"
@@ -2707,7 +2755,6 @@ class Tier1Verifier:
                     and "type" not in res_cl
                     and "payload" not in res_cl
                     and "text" in res_cl
-                    and set(res_cl.keys()) <= {"text", "title", "machine_terms"}
                 ):
                     ok, res = True, res_cl
                 elif not ok_cl and res_cl == "WIRE_NOT_CANONICAL":
@@ -2720,7 +2767,6 @@ class Tier1Verifier:
                         and "type" not in parsed_cl
                         and "payload" not in parsed_cl
                         and "text" in parsed_cl
-                        and set(parsed_cl.keys()) <= {"text", "title", "machine_terms"}
                     ):
                         res = "WIRE_NOT_CANONICAL"
             if not ok:
@@ -2838,6 +2884,11 @@ class Tier1Verifier:
             return False, "WIRE_KEY"
         if bad_sig:
             return False, "WIRE_SIGNATURE"
+        # Fraud records are evidence. The log verifier decides whether their signatures are invalid.
+        if obj_type == "seallink-ticket/1":
+            nested_err = self._verify_container_signatures(obj, allowed_fido2_origins)
+            if nested_err:
+                return False, nested_err
         if "signatures" in obj or "guardian_approvals" in obj:
             if obj_type in ("seallink-auth-challenge/1", "seallink-auth-upgrade/1") and "signatures" in obj:
                 sig_pol_ac = obj["signatures"].get("policy", {})
@@ -2868,6 +2919,27 @@ class Tier1Verifier:
         if code_post:
             return False, code_post
         return True, obj
+
+    def _verify_container_signatures(self, obj: Any, origins: Any = None) -> str | None:
+        """Step 9b.4 follows embedded envelopes only inside authenticated carrier schemas."""
+        if isinstance(obj, dict):
+            if "payload" in obj and ("signatures" in obj or "guardian_approvals" in obj):
+                ok, reason = sl.verify_envelope_signatures(
+                    obj, allowed_origins=self.allowed_fido2_origins | frozenset(origins or ()),
+                    allow_http_localhost=self.allow_http_localhost,
+                )
+                if not ok:
+                    return reason
+            children = obj.values()
+        elif isinstance(obj, list):
+            children = obj
+        else:
+            return None
+        for child in children:
+            reason = self._verify_container_signatures(child, origins)
+            if reason:
+                return reason
+        return None
 
     def _verify_object_wire(
         self,
@@ -3012,7 +3084,7 @@ class Tier1Verifier:
             ap_g = payload.get("active_policy")
             if isinstance(ap_g, dict) and ap_g.get("kind") == "branch" and ap_g.get("template") == "either_of_2":
                 ks_g = ap_g.get("keys")
-                if isinstance(ks_g, dict) and not (isinstance(ks_g.get("a"), str) and sl.is_valid_compressed_pubkey(ks_g["a"])):
+                if isinstance(ks_g, dict) and not isinstance(ks_g.get("a"), str):
                     return "WIRE_MEMBER"
         elif t is None and isinstance(payload.get("machine_terms"), dict):
             # Standalone untyped ClauseObject Step 9b.1 window ordering (D26-FIX-02 / D26-FORK-6(2))
@@ -4072,42 +4144,17 @@ class Tier1Verifier:
         if not dormant_hashes:
             return False
 
-        def _check_group(xs_sorted: list[str]) -> bool:
-            n = len(xs_sorted)
-            for k in xs_sorted:
-                if sl.sha256(sl.jcs_encode({"m": 1, "pks": [k]})).hex() in dormant_hashes:
+        # Include keys spanning distinct roles. Reuse the canonical serialization of each
+        # sorted subset across its possible thresholds. Never sample just the edge sizes.
+        keys = sorted(set().union(*key_sets, cls._extract_policy_pubkeys(owner_policy)))
+        encoded = [b'"' + key.encode("ascii") + b'"' for key in keys]
+        targets = {bytes.fromhex(h) for h in dormant_hashes if sl.HEX64_RE.fullmatch(h)}
+        for size in range(1, min(len(keys), 32) + 1):
+            prefixes = [b'{"m":' + str(m).encode() + b',"pks":[' for m in range(1, size + 1)]
+            for subset in itertools.combinations(encoded, size):
+                suffix = b",".join(subset) + b"]}"
+                if any(sl.sha256(prefix + suffix) in targets for prefix in prefixes):
                     return True
-            if n < 2:
-                return False
-            # Check full set for every threshold 1..n
-            for m_p in range(1, n + 1):
-                if sl.sha256(sl.jcs_encode({"m": m_p, "pks": xs_sorted})).hex() in dormant_hashes:
-                    return True
-            # Check proper subsets of size 2..n-1 (exhaustive for n <= 8; size-2 & size-(n-1) for 9..15)
-            if n <= 8:
-                sizes: Any = range(2, n)
-            else:
-                sizes = (2, n - 1)
-            for sz in sizes:
-                for comb in itertools.combinations(xs_sorted, sz):
-                    sub_list = list(comb)
-                    for m_p in range(1, sz + 1):
-                        if sl.sha256(sl.jcs_encode({"m": m_p, "pks": sub_list})).hex() in dormant_hashes:
-                            return True
-            return False
-
-        for rset in key_sets:
-            if _check_group(sorted(rset)):
-                return True
-        # Explicitly check every nested BranchKeySpec m-of-n sub-clause in branch owner_policy
-        if isinstance(owner_policy, dict) and owner_policy.get("kind") == "branch":
-            b_keys = owner_policy.get("keys")
-            if isinstance(b_keys, dict):
-                for bv in b_keys.values():
-                    if isinstance(bv, dict) and isinstance(bv.get("pks"), list):
-                        sub_xs = sorted({pk[2:] for pk in bv["pks"] if isinstance(pk, str) and len(pk) == 66})
-                        if _check_group(sub_xs):
-                            return True
         return False
 
     @classmethod
@@ -4675,6 +4722,9 @@ class Tier1Verifier:
             resolved = _normalize_policy(presented_role_policy)
             # SL-IDEN-003 & D19-FIX-12: Verify revealed {"p": H} policy keys are disjoint from owner_policy, other direct link.* keys, dormant {"p": H} pins, & ALL nostr.names keys
             other_direct: set[str] = set(self._extract_policy_pubkeys(name_rec.get("owner_policy")))
+            receipt_key = name_rec.get("_verified_receipt_key")
+            if receipt_key:
+                other_direct.add(receipt_key)
             other_pin_hashes: set[str] = set()
             for r_other in ("grant", "cred", "notary", "release"):
                 if r_other != role:
@@ -4696,7 +4746,7 @@ class Tier1Verifier:
                         if isinstance(_nr_pk, str):
                             other_direct.add(_nr_pk)
             rpks = resolved.get("pks", [])
-            if not set(rpks).isdisjoint(other_direct) or self._dormant_pin_collides(other_pin_hashes, [set(rpks)]):
+            if not set(rpks).isdisjoint(other_direct) or self._dormant_pin_collides(other_pin_hashes, [other_direct, set(rpks)]):
                 return None, "NAME_VALUE_INVALID"
         if presented_role_policy is not None and _normalize_policy(presented_role_policy) != resolved:
             return None, "WIRE_SIGNATURE"
@@ -5678,7 +5728,18 @@ class Tier1Verifier:
             j_err = self._commit_manifest_head(name, name_rec, man, chain, journal)
             if j_err:
                 return None, j_err
+        if "receipt_key" in man.get("service", {}):
+            name_rec["_verified_receipt_key"] = man["service"]["receipt_key"]
         return man, None
+
+    @staticmethod
+    def _invalid_origin_config(cfg: Any) -> bool:
+        if not isinstance(cfg, dict) or "allowed_fido2_origins" not in cfg:
+            return False
+        origins = cfg["allowed_fido2_origins"]
+        return not isinstance(origins, (list, tuple, set, frozenset)) or any(
+            not isinstance(o, str) or not sl._is_valid_native_fido2_origin(o) for o in origins
+        )
 
     def _resolve_fido2_allowed_origins(
         self,
@@ -5774,6 +5835,8 @@ class Tier1Verifier:
         upgraded_accounts: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
         account_upgraded: bool = False,
     ) -> VerifierResult:
+        if self._invalid_origin_config(executor_cfg):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         eff_allowed_origins = self._resolve_fido2_allowed_origins(executor_cfg)
         ok, res = self._verify_object_wire(
             challenge_env,
@@ -5999,6 +6062,8 @@ class Tier1Verifier:
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
     ) -> VerifierResult:
         """Verify atomic seallink-auth-upgrade/1 binding a confirmed registration to a provisional cell (SPEC-03 §5)."""
+        if self._invalid_origin_config(executor_cfg):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         eff_allowed_origins = self._resolve_fido2_allowed_origins(executor_cfg)
         ok, res = self._verify_object_wire(
             upgrade_env,
@@ -6230,6 +6295,8 @@ class Tier1Verifier:
         expected_config_bytes: bytes | None = None,
     ) -> VerifierResult:
         """Verify seallink-owner-command/1 with mandatory trust-root NamePin, target_executor, FencedJournal, and FIDO2 RP binding (L3-27, L5-M14, D17-B13)."""
+        if self._invalid_origin_config(executor_cfg):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         eff_allowed_origins = self._resolve_fido2_allowed_origins(executor_cfg)
         ok, res = self._verify_object_wire(
             cmd_env,
@@ -18285,10 +18352,13 @@ class Tier1Verifier:
         expected_rp_id: str | None = None,
         expected_hosts: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
         executor_cfg: dict[str, Any] | None = None,
+        local_host_id: str | None = None,
         private_body_bytes: bytes | None = None,
         private_body_salt_hex: str | None = None,
     ) -> VerifierResult:
         """Chain-anchored verification of depth-20 CertEntryProof + full statement signature/origin/seal check (SPEC-03 §3.1, D20-FIX-12)."""
+        if self._invalid_origin_config(executor_cfg):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         eff_allowed_origins = self._resolve_fido2_allowed_origins(executor_cfg)
         ok_s, s_res = self._verify_object_wire(
             stmt_env,
@@ -18343,6 +18413,7 @@ class Tier1Verifier:
             expected_rp_id=expected_rp_id,
             expected_hosts=expected_hosts,
             executor_cfg=executor_cfg,
+            local_host_id=local_host_id,
             private_body_bytes=private_body_bytes,
             private_body_salt_hex=private_body_salt_hex,
         )
@@ -18443,6 +18514,8 @@ class Tier1Verifier:
         _persist_closures: bool = True,
     ) -> VerifierResult:
         """Verify seallink-statement/1 enforcing signer/ceiling/presence/foreign-verifier matrix, universal origin gate, immutable scope keys, statement-head anti-rollback, & Decision #4 receipt_key migration statements (SPEC-03 §3.1)."""
+        if self._invalid_origin_config(executor_cfg):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         eff_allowed_origins = self._resolve_fido2_allowed_origins(executor_cfg)
         ok_s, s_res = self._verify_object_wire(
             stmt_env,
@@ -18906,46 +18979,34 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "INVOKE_TIME_INVALID")
             override_det["cancelled_override_id"] = ov_id
             override_det["effective_height"] = eff_h_ov
-        # D19-FIX-16 / D20-DEC-9 / D21-FIX-23 / D24-FIX-12 (F-30): Unified cross-class anti-rollback
-        # (device bounded by max(device, role); role bounded by role + current head; fresh role > prev_role still supersedes compromised device)!
         stmt_id = sl.object_id(sp)
         scope_key = _statement_subject_scope_key(sp)
         signer_class = verified_signer_class
-        need_sh_write = True
-        if journal is not None:
-            sh_base_v = (iss["name"], _outpoint_key(iss["registration"]), scope_key)
-            prev_role_v = journal.statement_heads.get((*sh_base_v, "role"))
-            prev_dev_v = journal.statement_heads.get((*sh_base_v, "device"))
-            latest_v = journal.statement_head_latest.get(sh_base_v)
-            latest_sid_v = latest_v.get("statement_id") if latest_v is not None else None
-            if signer_class == "device":
-                floor_v = max(
-                    int(prev_dev_v["seq"]) if prev_dev_v is not None else 0,
-                    int(prev_role_v["seq"]) if prev_role_v is not None else 0,
-                )
-                if sp["seq"] < floor_v or (sp["seq"] == floor_v and latest_sid_v != stmt_id):
-                    return VerifierResult("REFUSE", "MANIFEST_ROLLBACK")
-            elif prev_role_v is not None:
-                if sp["seq"] < prev_role_v["seq"] or (sp["seq"] == prev_role_v["seq"] and latest_sid_v != stmt_id):
-                    return VerifierResult("REFUSE", "MANIFEST_ROLLBACK")
-            # D27-FIX-03 (SBUG-004): Gate idempotent statement-head write-skip strictly on same signer_class's own persisted head!
-            prev_own_v = prev_dev_v if signer_class == "device" else prev_role_v
-            if prev_own_v is not None and (int(prev_own_v["seq"]), prev_own_v.get("statement_id")) == (sp["seq"], stmt_id):
-                need_sh_write = False
-        # D19-FIX-07: Commit deferred manifest-head and statement-head strictly AFTER all checks pass!
-        if record_manifest_head and pending_mh is not None:
-            mh_err_st = self._commit_manifest_head(pending_mh[0], pending_mh[1], pending_mh[2], chain, base_journal_st)
-            if mh_err_st:
-                return VerifierResult("REFUSE", mh_err_st)
         sh_body = {
             "issuer_name": iss["name"],
             "issuer_registration": copy.deepcopy(iss["registration"]),
             "scope_key": scope_key,
             "seq": sp["seq"],
+            "not_before": sp["not_before"],
             "signer_class": signer_class,
             "statement_id": stmt_id,
             "statement_kind": skind,
         }
+        if signer_class == "device":
+            # Use only the head authenticated by _verify_salted_set_entry_proof.
+            sh_body["devices_set_head_seq"] = man["sets"]["devices"]["seq"]
+        need_sh_write = True
+        if journal is not None:
+            sh_base_v = (iss["name"], _outpoint_key(iss["registration"]), scope_key)
+            try:
+                need_sh_write = _statement_advance(journal, sh_base_v, sh_body)
+            except ValueError:
+                return VerifierResult("REFUSE", "MANIFEST_ROLLBACK")
+        # D19-FIX-07: Commit deferred manifest-head and statement-head strictly AFTER all checks pass!
+        if record_manifest_head and pending_mh is not None:
+            mh_err_st = self._commit_manifest_head(pending_mh[0], pending_mh[1], pending_mh[2], chain, base_journal_st)
+            if mh_err_st:
+                return VerifierResult("REFUSE", mh_err_st)
         if record_statement_head and base_journal_st is not None and need_sh_write:
             _, sh_jerr = _append_journal_checked(base_journal_st, "statement-head", sh_body)
             if sh_jerr:
@@ -19557,6 +19618,8 @@ class Tier1Verifier:
     ) -> VerifierResult:
         """Phase 1 of SPEC-06 §4: deterministic 12-step admission + ONE atomic `reservation` journal entry."""
         # Step 1: Invocation wire + Draft 2020-12 closed schema + profile action args schema check
+        if self._invalid_origin_config(executor_cfg):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         eff_origins = self._resolve_fido2_allowed_origins(executor_cfg)
         ok_w, res_w = self._verify_object_wire(
             inv_env,
@@ -19638,6 +19701,12 @@ class Tier1Verifier:
         action = inv_p["action"]
         local_action_profiles = executor_cfg.get("action_profiles") or {}
         act_meta = ACTION_PROFILES.get(action) or local_action_profiles.get(action)
+        if self.enforce_schemas and action not in ACTION_PROFILES and act_meta is not None:
+            args_schema = act_meta.get("args_schema")
+            if args_schema is not None:
+                err = validate_against_schema(args_schema, inv_p["arguments"], require_jsonschema=self.require_jsonschema)
+                if err:
+                    return VerifierResult("REFUSE", err)
         risk_cls = act_meta["risk_class"] if act_meta is not None else 1
         obs_err = self.check_chain_observation(chain, risk_class=risk_cls)
         if obs_err:
@@ -21635,6 +21704,8 @@ class Tier1Verifier:
         bearer_token: str | None = None,
     ) -> VerifierResult:
         """Verify seallink-session-open/1 (`open` | `extend` | `close`) via full SPEC-06 §4 backing-grant admission (2A, D19-DEC-8A/B/C, D19-FIX-07/11)."""
+        if self._invalid_origin_config(executor_cfg):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         eff_origins_s = self._resolve_fido2_allowed_origins(executor_cfg)
         ok_o, o_res = self._verify_object_wire(
             open_env,
@@ -23243,6 +23314,12 @@ class Tier1Verifier:
             )
             if eb_err is not None:
                 return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
+        bad_key, bad_sig, _ = _collect_curve_key_errors(export_bundle)
+        if bad_key or bad_sig:
+            return VerifierResult("REFUSE", "WIRE_KEY" if bad_key else "WIRE_SIGNATURE")
+        nested_err = self._verify_container_signatures(export_bundle)
+        if nested_err:
+            return VerifierResult("REFUSE", nested_err)
 
         # Proof (a2): Verify source_executor with unconditional universal origin/ward/end gate + manifest service.receipt_key!
         src = mp["source_executor"]
@@ -23830,6 +23907,8 @@ class Tier1Verifier:
             if o_merr or o_man is None:
                 return False
             fed_ecfg = policy.get("executor_cfg") if isinstance(policy.get("executor_cfg"), dict) else None
+            if self._invalid_origin_config(fed_ecfg):
+                return False
             eff_fed_origins = self._resolve_fido2_allowed_origins(fed_ecfg)
             if isinstance(policy.get("allowed_fido2_origins"), list):
                 eff_fed_origins = (eff_fed_origins or frozenset()) | frozenset(
@@ -24400,6 +24479,8 @@ class Tier1Verifier:
                 if policy.get("expected_hosts") is not None
                 else fed_ecfg.get("expected_hosts")
             )
+            if self._invalid_origin_config(fed_ecfg):
+                return VerifierResult("REFUSE", "WIRE_SIGNATURE")
             eff_fed_origins = self._resolve_fido2_allowed_origins(fed_ecfg if fed_ecfg else None)
             ok_ac, ac_parsed = self._verify_object_wire(
                 approval_cmd,
@@ -24964,8 +25045,8 @@ def self_test() -> None:
     _ac_loc = sl.sign_envelope({**_ac_p_ok, "rp_id": "localhost", "service_id": "https://sub.localhost"}, [_f2_sk_b2], alg="fido2-es256", rp_id="localhost", origin="https://localhost")
     _j_acl = FencedJournal(_h32("b2-jacl"), chain_scope=_j_sc)
     _j_acl.auth_nonces[_n_ac] = {"purpose": "auth-challenge", "service_id": "https://sub.localhost", "issued_at": _now_m2, "expires_at": _now_m2 + 60, "audience": "aud-1", "channel_binding": _h32("cb1")}
-    assert _v0.verify_auth_challenge(_ac_loc, _clean_ch(_ch_loc), _j_acl, "https://sub.localhost", {_mm_l_ca: _mm_l}, auth_proof=_pf_loc, expected_audience="aud-1", expected_channel_binding=_h32("cb1"), expected_rp_id="localhost").refusal_code == "AUTH_CHALLENGE_INVALID"
-    # auth-upgrade: valid sub.example.org + each single-field mismatch + sub.localhost ADMIT with origin=https://localhost (kills L3832)
+    assert _v0.verify_auth_challenge(_ac_loc, _clean_ch(_ch_loc), _j_acl, "https://sub.localhost", {_mm_l_ca: _mm_l}, auth_proof=_pf_loc, expected_audience="aud-1", expected_channel_binding=_h32("cb1"), expected_rp_id="localhost").refusal_code == "WIRE_SIGNATURE"
+    # auth-upgrade: valid sub.example.org + each single-field mismatch + reject localhost origins before authentication when development mode is off
     _n_au = _h32("b2-au-n")
     _au_p_ok = {"account_id": "acct-1", "audience": "aud-1", "auth_alg": "fido2-es256", "auth_pubkey": _f2_pk_b2, "channel_binding": _h32("cb1"), "expires_at": _now_m2 + 60, "firstupdate_txid": _m2_reg["txid"], "genesis": genesis, "issued_at": _now_m2, "name": "id/m2", "network": "main", "nonce": _n_au, "rp_id": "example.org", "service_id": "https://sub.example.org", "type": "seallink-auth-upgrade/1"}
     _au_ok = sl.sign_envelope(_au_p_ok, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
@@ -24987,7 +25068,7 @@ def self_test() -> None:
     _au_loc = sl.sign_envelope(_au_loc_p, [_f2_sk_b2], alg="fido2-es256", rp_id="localhost", origin="https://localhost")
     _j_aul = FencedJournal(_h32("b2-jaul"), chain_scope=_j_sc)
     _j_aul.auth_nonces[_n_au] = {**_rec_au_ok, "service_id": "https://sub.localhost"}
-    assert _v0.verify_auth_upgrade(_au_loc, "https://sub.localhost", _f2_pk_b2, _clean_ch(_ch_loc), _j_aul, {_mm_l_ca: _mm_l}, expected_provisional_auth_alg="fido2-es256", auth_proof=_pf_loc, expected_audience="aud-1", expected_account_id="acct-1", expected_channel_binding=_h32("cb1"), expected_rp_id="localhost").refusal_code == "AUTH_CHALLENGE_INVALID"
+    assert _v0.verify_auth_upgrade(_au_loc, "https://sub.localhost", _f2_pk_b2, _clean_ch(_ch_loc), _j_aul, {_mm_l_ca: _mm_l}, expected_provisional_auth_alg="fido2-es256", auth_proof=_pf_loc, expected_audience="aud-1", expected_account_id="acct-1", expected_channel_binding=_h32("cb1"), expected_rp_id="localhost").refusal_code == "WIRE_SIGNATURE"
     # verify_statement FIDO2 expected_policy rp_id subdomain mismatch (L10518)
     _st_f2 = sl.sign_envelope(_st_c2_p, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
     _ep_f2 = {"alg": "fido2-es256", "m": 1, "pks": [_f2_pk_b2], "rp_id": "example.org"}
@@ -33451,6 +33532,45 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert v.verify_statement(_st27_dev_b, _cc(_ch_st27), journal=_j_st27b, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).verdict == "ADMIT"
     assert len(_j_st27b.entries) == _n_st27b_2 + 1
     assert _j_st27b.statement_heads[(*_sh_k27, "device")]["statement_id"] == sl.object_id(_st27_b_p)
+
+    # New device sets start at the role floor. Stale owner statements cannot displace
+    # a higher device head, but a strictly later owner statement can recover control.
+    _role28 = {"issuer_name": "id/qalice", "issuer_registration": _qa_reg27, "scope_key": _sh_k27[2],
+               "statement_kind": "profile-section", "signer_class": "role", "seq": 3,
+               "not_before": 1, "statement_id": _h("role28")}
+    _dev28 = {**_role28, "signer_class": "device", "seq": (1 << 53)-1, "not_before": 5,
+              "devices_set_head_seq": 1, "statement_id": _h("dev28")}
+    for seeds in ([_role28, _dev28], [_dev28, _role28]):
+        j28 = FencedJournal.from_dict({"journal_id": _h("journal28"), "statement_heads": seeds},
+                                      default_chain_scope=j_scope)
+        assert j28.statement_head_latest[_sh_k27] == _dev28
+        for stale in ({**_role28, "seq": 4, "not_before": 5}, {**_dev28, "statement_id": _h("swap28")}):
+            try:
+                j28.append("statement-head", stale)
+            except ValueError as exc:
+                assert str(exc) == "MANIFEST_ROLLBACK" and not j28.entries
+            else:
+                raise AssertionError("accepted stale statement")
+        j28.append("statement-head", {**_role28, "seq": 4, "not_before": 6})
+        j28.append("statement-head", {**_dev28, "seq": 5, "devices_set_head_seq": 2})
+        assert j28.statement_head_latest[_sh_k27]["devices_set_head_seq"] == 2
+
+    # Encoded separators, invalid age checksums and private opaque hosts fail before use.
+    assert _canonicalize_transport_endpoint("https://example.org:443/%7e/%3a") == "https://example.org/~/%3A"
+    assert _validate_transport_endpoint("age", sl.bech32_encode("age", bytes(32)))
+    assert not _validate_transport_endpoint("age", "age1example")
+    for address in ("matrix:169.254.169.254/path", "localhost:ssh", "https://example.org/a%2fb"):
+        assert not _validate_transport_endpoint("custom", address)
+        assert not sl.validate_locator_uri(address)
+    assert not sl._parse_fido2_client_data(b'{"x":0e99999}')
+    assert not sl.validate_locator_uri("magnet:?xt=urn:btmh:1220" + "aa"*32 + "&dn=%ZZ")
+    assert v._invalid_origin_config({"allowed_fido2_origins": ["https://example.org"]})
+    assert not v._invalid_origin_config({"allowed_fido2_origins": ["ios:bundle-id:test"]})
+    # Test threshold subsets across roles, including a triple within a nine-key union.
+    keys28 = sorted(_h(f"pk28-{i}") for i in range(9))
+    pin28 = sl.sha256(sl.jcs_encode({"m": 2, "pks": keys28[2:5]})).hex()
+    assert v._dormant_pin_collides({pin28}, [set(keys28[:3]), set(keys28[3:])])
+    assert not v._dormant_pin_collides({pin28}, [set(keys28[3:])])
 
     # 4. D27-FIX-04.4 (SBUG-021): Honest same-state re-anchor updates (checkpoint_txid, block_hash, confirmed_height) + root seq==1 log_root_height!
     _j_lh27 = FencedJournal(_h("jlh27-r1"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
