@@ -1620,6 +1620,8 @@ def _fido2_origin_matches_rp_id(
     # R181 H-12A: ALWAYS validate rp_id FIRST before checking any allowlist!
     if not is_valid_rp_id(rp_id):
         return False
+    if rp_id.endswith(".localhost") or (rp_id == "localhost" and not allow_http_localhost):
+        return False
     # R181 H-12A / D20-FIX-38: allowed_origins is strictly safe native-client schemes only (forbid web/script/file schemes & whitespace!)
     if allowed_origins:
         if _is_valid_native_fido2_origin(origin) and origin in allowed_origins:
@@ -3505,7 +3507,10 @@ def check_whole_parent_budget_r85(
         key = (q["kind"], q["resource"], q["unit"], q["window"])
         if key in pools:
             return False, {}
-        pools[key] = int(q["max"])
+        limit = q.get("max")
+        if not isinstance(limit, str) or not UINT64_STR_RE.fullmatch(limit) or int(limit) > MAX_UINT64:
+            return False, {}
+        pools[key] = int(limit)
 
     totals: dict[tuple[str, str, str, str], int] = {}
     tcap_items: list[tuple[int, dict[str, Any], dict[tuple[str, str, str, str], int]]] = []
@@ -3553,7 +3558,8 @@ def check_whole_parent_budget_r85(
 
         # D28-FORK-6. A parent lacking this window may leave it unbounded.
         for key, pool_max in pools.items():
-            if all(key in pq for pq in pcap_quotas) and pool_max > sum(pq[key] for pq in pcap_quotas):
+            declared = [pq[key] for pq in pcap_quotas if key in pq]
+            if len(declared) == len(pcap_quotas) and pool_max > sum(declared):
                 return False, {}
 
         # D26-FORK-3(3): Compute candidate parent caps per template cap and collapse identical (tcap_qmap, cands) classes by summing rows!
@@ -3698,7 +3704,8 @@ def check_whole_parent_budget_r85(
 
         expansions = 0
 
-        def _dp(idx: int, mmask: int) -> bool:
+        def _dp(idx: int, mmask: int) -> bool | None:
+            """Return None on overflow. A failed assignment alone permits backtracking."""
             nonlocal expansions
             if idx == n_amb:
                 return _pools_valid_for_mask(mmask)
@@ -3725,7 +3732,7 @@ def check_whole_parent_budget_r85(
             if state_key not in seen_failed:
                 # A nonterminal cache miss expands exactly one canonical state.
                 if expansions == MAX_R85_DP_STATES:
-                    return False
+                    return None
                 expansions += 1
                 _, qmap_d, cands, t_rows = ambig[idx]
                 tried_descs: set[tuple[Any, ...]] = set()
@@ -3740,10 +3747,11 @@ def check_whole_parent_budget_r85(
                     if all(t_rows * qmap_d[qk] <= rem_j[qk] for qk in pq):
                         for qk in pq:
                             rem_j[qk] -= t_rows * qmap_d[qk]
-                        if _dp(idx + 1, mmask | (1 << j)):
+                        result = _dp(idx + 1, mmask | (1 << j))
+                        if result is None:
+                            return None
+                        if result:
                             return True
-                        if expansions == MAX_R85_DP_STATES and idx + 1 < n_amb:
-                            return False
                         for qk in pq:
                             rem_j[qk] += t_rows * qmap_d[qk]
                 seen_failed.add(state_key)
@@ -6003,6 +6011,11 @@ def safe_opaque_address(uri: str) -> bool:
     scheme, _, remainder = uri.partition(":")
     if scheme.lower() in LOCATOR_NONPUBLIC_DNS_NAMES or scheme.lower().endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES):
         return False
+    # A dotted prefix followed by a colon is a host and port. It cannot
+    # become a custom protocol merely because the port is malformed.
+    if "." in scheme:
+        host, port = split_authority_host_port(uri.partition("/")[0].partition("?")[0])
+        return host is not None and port is not None and is_public_locator_host(host)
     candidate = urllib.parse.unquote(remainder.partition("/")[0].partition("?")[0])
     if candidate.startswith("[") or "." in candidate.partition(":")[0] or candidate.count(":") > 1:
         host, port = split_authority_host_port(candidate)
@@ -8999,6 +9012,18 @@ def _self_test_impl() -> None:
         ], "pools": [_q(12)]},
         parent_capabilities=[{"action": "a", "quotas": [_q(10)], "target": "t"}],
     ) == (False, {})
+    # Pool arithmetic requires canonical decimal uint64 strings even with direct callers.
+    for bad_limit in (1, "01", str(1 << 64)):
+        invalid_pool = {"groups": [], "pools": [{**_q(1), "max": bad_limit}]}
+        assert check_whole_parent_budget_r85(invalid_pool) == (False, {})
+    # The global budget fits, but only the first parent matches the action.
+    # The two requests together consume eleven calls, exceeding its ten-call limit.
+    only_first = {"groups": [{"ranges": [{"count": 1}], "template": {"capabilities": [
+        {"action": "a", "quotas": [_q(6)], "target": "t"},
+        {"action": "a", "quotas": [_q(5)], "target": "t"},
+    ]}}], "pools": [_q(11)]}
+    limits = [{"action": name, "quotas": [_q(10)], "target": "t"} for name in ("a", "b")]
+    assert check_whole_parent_budget_r85(only_first, parent_capabilities=limits) == (False, {})
     # Pass-2 exact fit (L3585 <=), Pass-2 zero-feasible (L3588), Pass-2 same-round forced-unit exact fit & overflow (L3600, L3601)
     _p_p2 = [
         {"action": "a", "quotas": [_q(9, "r1"), _q(10, "r2")], "target": "t", "where": {"x": {"in": ["m1", "m2", "u0"]}}},
@@ -9145,10 +9170,52 @@ def _self_test_impl() -> None:
     assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_u_p2wsh, _nu_new, lambda _u: [b"", b"\x00", _u_p2wsh_ws]), {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wsh_spk.hex()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
     assert verify_segwit_name_update_proof(_pf_nonms_ok, {"kind": "unknown_unspent_spk", "spk_hex": _u_nonms_spk.hex()}, "id/t", allow_unknown_prev_spk=True)[0] is True
 
+    # A P2WSH cursor permits only the witness script committed by its previous output.
+    _cursor_ms = {"kind": "unknown_unspent_spk", "spk_hex": _spv_ms_spk.hex()}
+    assert verify_segwit_name_update_proof(_pf_ms_ok, _cursor_ms, "id/t", allow_unknown_prev_spk=True)[0]
+    _pf_wrong_ws = _mk_spv_proof(_nu_ms_prev, _nu_ms_new, lambda tx: [b"", _ms_sig(tx), _u_p2wsh_ws])
+    assert verify_segwit_name_update_proof(_pf_wrong_ws, _cursor_ms, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+
     # 6. bits_to_target exact boundaries (incl. regtest 0x207fffff, exp==34 < 2^256, target==2^256 -> 0)
     assert bits_to_target(0x207FFFFF) > 0
     assert bits_to_target(0x1D000000) == 0 and bits_to_target(0x1D800001) == 0
     assert bits_to_target(0x220000FF) == (0xFF << 248) and bits_to_target(0x23000001) == 0 and bits_to_target(0x21010000) == 0
+
+    # A range cannot narrow a text prefix or suffix, even with an explicit string declaration.
+    for pattern in ({"prefix": "1"}, {"suffix": "2"}):
+        assert not narrows_predicate({"range": ["11", "12"]}, pattern, arg_type="string")
+    assert _parse_fido2_client_data(b'{"x":1e-999}') is None
+    # The binary64 exponent limit also applies to an exactly zero mantissa.
+    assert _parse_fido2_client_data(b'{"x":0e999}') == {"x": 0.0}
+    assert _parse_fido2_client_data(b'{"x":0e1000}') is None
+    assert _parse_fido2_client_data(b'{"x":1.0}') == {"x": 1.0}
+    # Native client allowlists cannot override the relying party's local development policy.
+    native = "ios:bundle-id:test"
+    assert not _fido2_origin_matches_rp_id(native, "sub.localhost", allowed_origins={native}, allow_http_localhost=True)
+    assert not _fido2_origin_matches_rp_id(native, "localhost", allowed_origins={native})
+    assert _fido2_origin_matches_rp_id(native, "localhost", allowed_origins={native}, allow_http_localhost=True)
+    assert _fido2_origin_matches_rp_id(native, "example.org", allowed_origins={native})
+    # A local host label is blocked at either end of the opaque scheme separator.
+    assert safe_opaque_address("example.org:443/path")
+    for address in ("example.org:ssh", "localhost:ssh", "private.internal:ssh", "matrix:metadata/name",
+                    "matrix:127.0.0.1/x", "matrix:example.org:bad", "matrix:[::1]"):
+        assert not safe_opaque_address(address), address
+    for address in ("signal:alice.42", "matrix:example.org:8080/id", "custom:alice"):
+        assert safe_opaque_address(address), address
+    # Reserved separators, a NUL and malformed escapes must fail before a fetch.
+    for segment in ("a%2fb", "a%2Fb", "a%5Cb", "a%5cb", "a%00b", "a%zzb", "a//b"):
+        assert not _is_safe_authority_path(segment)
+    assert _is_safe_authority_path("a%20b")
+    assert not validate_locator_uri("magnet:?xt=urn:btmh:1220" + "aa" * 32 + "&dn=%ZZ")
+    assert _parse_webauthn_origin_tuple("https://sub.localhost", allow_http_localhost=True) is None
+    assert _parse_webauthn_origin_tuple("https://localhost") is None
+    assert _parse_webauthn_origin_tuple("https://localhost", allow_http_localhost=True) is not None
+    assert not validate_predicate("x")
+    assert not validate_predicate({})
+    assert not validate_predicate({"eq": "line\nline"})
+    assert not validate_predicate({"suffix": ""})
+    assert not validate_predicate({"prefix": "x"*513})
+    assert validate_predicate({"suffix": "x"*512})
 
     # 7. _has_valid_percent_encoding / _is_safe_authority_path / _validate_authority_uri / CIDv1 mh_len / unknown LocatorUri
     assert _has_valid_percent_encoding("a%2") is False and _has_valid_percent_encoding("a%20") is True

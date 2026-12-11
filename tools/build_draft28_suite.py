@@ -3,16 +3,20 @@
 
 def add_draft28_conformance_cases(cases, add):
     """Append independently checked rows to the existing three-shard suite."""
-    add1(cases, add)
-    add2(cases, add)
-    add3(cases, add)
-    add4(cases, add)
-    add4log(cases, add)
-    add5(cases, add)
+    add_wire_cases(cases, add)
+    add_history_cases(cases, add)
+    add_guardianship_cases(cases, add)
+    add_contract_cases(cases, add)
+    add_log_window_cases(cases, add)
+    add_grant_cases(cases, add)
     add_log_controls(cases, add)
+    add_origin_configuration(cases, add)
+    add_formation_and_promotion_cases(cases, add)
+    add_replay_and_migration_cases(cases, add)
+    add_spv(cases, add)
 
 
-def add1(cases, add):
+def add_wire_cases(cases, add):
     import copy
     import build_refusal_matrix as rm
     import seallink_ref as sl
@@ -70,7 +74,7 @@ def add1(cases, add):
             "REFUSE", "WIRE_STRING", "Validate the transport endpoint before trusting a signed binding.")
 
 
-def add2(cases, add):
+def add_history_cases(cases, add):
     """Cover witness binding, fork continuity, durable retirement and redundant frame views."""
     import copy
     import build_draft11_suite as bd11
@@ -134,7 +138,7 @@ def add2(cases, add):
         "An unindexed OP_RETURN observation matches the same zero-valued indexed output once.", normalize_chain=False)
 
 
-def add3(cases, add):
+def add_guardianship_cases(cases, add):
     import copy
     import build_refusal_matrix as rm
     import seallink_ref as sl
@@ -241,7 +245,7 @@ def add3(cases, add):
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "Missing childhood P2WSH evidence blocks Path 2.", normalize_chain=False)
 
 
-def add4(cases, add):
+def add_contract_cases(cases, add):
     import copy
     import build_refusal_matrix as rm
     import seallink_ref as sl
@@ -344,7 +348,7 @@ def add4(cases, add):
         module="artifact-notarization", normalize_chain=False)
 
 
-def add4log(cases, add):
+def add_log_window_cases(cases, add):
     """Cover log evidence across a role rotation, a break and a predecessor fork."""
     import copy
     import build_draft11_suite as bd11
@@ -409,7 +413,7 @@ def add4log(cases, add):
         "REFUSE", "LOG_COMPROMISED", "A lower terminal checkpoint contradicts a later head during historical verification.")
 
 
-def add5(cases, add):
+def add_grant_cases(cases, add):
     """Exercise Wave 5 with signed grants and chain-consistent isolated changes."""
     import copy
     import build_refusal_matrix as rm
@@ -653,3 +657,251 @@ def add_log_controls(cases, add):
     tx["outputs"] = {}
     add("d28-empty-outputs", ["SL-CONT-012"], "log_checkpoint", empty, "REFUSE", "CRED_ANCHOR_MISSING",
         "An empty output map cannot carry an authenticated checkpoint.", normalize_chain=False, allow_malformed_chain=True)
+
+
+def add_origin_configuration(cases, add):
+    """Check that local origin validation never spends an authenticated caller's nonce."""
+    import copy
+    import build_refusal_matrix as rm
+
+    rows = {r["id"]: r["inputs"] for r in cases}
+    bad = {"allowed_fido2_origins": ["ios:bundle-id:good", "https://example.org"]}
+
+    # Retry each signed request with the original trusted configuration and the
+    # same journal. The failed configuration cannot advance a head or nonce.
+    for runner, source in (
+        ("auth_challenge", "d15-hw-auth-challenge-fido2-es256-uv-admit"),
+        ("auth_upgrade", "d15-hw-auth-upgrade-fido2-es256-admit"),
+        ("owner_command", "d15-hw-owner-command-fido2-uv-admit"),
+        ("statement", "d15-hw-statement-fido2-up-admit"),
+        ("invocation", "d15-hw-grant-recipient-fido2-uv-invocation-admit"),
+    ):
+        step = copy.deepcopy(rows[source])
+        seed = step.pop("journal", {"journal_id": rm._h32("d28-config-" + runner)})
+        step["kind"] = runner
+        wrong = {**step, "executor_cfg": {**step.get("executor_cfg", {}), **bad}}
+        add("d28-origin-config-" + runner.replace("_", "-"), ["SL-WIRE-012"], "multi_step_journal",
+            {"journal": seed, "steps": [
+                {**wrong, "label": "bad-origin", "want_verdict": "REFUSE", "want_refusal": "WIRE_SIGNATURE",
+                 "expect_entries_delta": 0, "expect_closures_delta": 0},
+                {**step, "label": "retry", "want_verdict": "ADMIT"},
+            ]}, "ADMIT", None, "A rejected web origin in the native client list leaves the signed request retryable.",
+            module="webauthn-fido2", normalize_chain=False)
+
+    # A certificate proof cannot bypass the statement verifier's origin policy.
+    cert = copy.deepcopy(rows["d15-cert-entry-proof-depth20-admit"])
+    cert["executor_cfg"] = bad
+    add("d28-cert-invalid-native-origin", ["SL-IDEN-005"], "cert_entry_proof", cert,
+        "REFUSE", "WIRE_SIGNATURE", "Reject malformed local origin configuration before certificate verification.",
+        normalize_chain=False)
+
+    # A phase-two decision validates the executor's host bindings before consuming approval.
+    pii = copy.deepcopy(rows["d26m-s7-fed-p2-valid-admit"])
+    pii["policy"]["executor_cfg"] = {**pii["policy"].get("executor_cfg", {}), **bad}
+    pii["expect_zero_writes"] = True
+    add("d28-disclosure-invalid-native-origin", ["SL-SERV-004"], "federation", pii,
+        "REFUSE", "WIRE_SIGNATURE", "A malformed native origin list leaves the disclosure approval unused.",
+        module="federated-screening", normalize_chain=False)
+    # A bad local approval configuration must not create even a provisional session state.
+    session = copy.deepcopy(rows["d7-obj-session-open-full-lifecycle-admit"])
+    session["executor_cfg"].update(bad)
+    session["steps"] = [{**session["steps"][0], "want_verdict": "REFUSE", "want_refusal": "WIRE_SIGNATURE",
+                         "expect_zero_writes": True}]
+    add("d28-open-invalid-native-origin", ["SL-GRNT-013"], "session_lifecycle", session,
+        "ADMIT", None, "A session cannot open with a web origin in the native client list.",
+        module="bearer-sessions", normalize_chain=False)
+
+    # A device from an older set stays retired from a restored seed, even after a valid owner recovery.
+    original = copy.deepcopy(rows["d27-sbug004-dev-superseded-by-role-updates-device-head"])
+    step = original["steps"][0]
+    seed = copy.deepcopy(rows["d28-statement-role-fresh"]["journal"])
+    latest = seed["statement_heads"][0]
+    latest["devices_set_head_seq"] = 2
+    stale = {**step, "label": "retired-set", "expect_entries_delta": 0,
+             "want_verdict": "REFUSE", "want_refusal": "MANIFEST_ROLLBACK"}
+    add("d28-retired-device-set-restart", ["SL-IDEN-005"], "multi_step_journal",
+        {"journal": seed, "steps": [stale, original["steps"][1],
+                                    {**stale, "label": "retired-after-recovery"}]},
+        "ADMIT", None, "A successor set stays authoritative after the owner advances its independent head.",
+        normalize_chain=False)
+
+
+def add_formation_and_promotion_cases(cases, add):
+    """Exercise proposal maturity, key-only assent and detached termination boundaries."""
+    import copy
+    import build_draft27_suite as bd27
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+
+    rows = {r["id"]: r["inputs"] for r in cases}
+    # The existing same-height positive control promotes B_2. The proposer
+    # remains accountable for its own origin and frames through that block.
+    for label, frame, value, cause in (
+        ("malformed", "6a05534c4e4b100100", {}, "CHAIN_FRAME_INVALID"),
+        ("reserved", "6a05534c4e4b150100", {}, "ORIGIN_STATUS_INCOMPLETE"),
+        ("alien-origin", None, {"link": {"origin": rm._h32("alien-origin")}}, "ORIGIN_BINDING_INVALID"),
+    ):
+        inp = copy.deepcopy(rows["d11-0x13-voluntary-rebind-mode-none-exact-maturity-step3-admit"])
+        inp.pop("expect_active_name")
+        inp.pop("expect_rebind_outcome")
+        chain = inp["chain"]
+        updates = chain["names"]["id/alice-v1"]["updates"]
+        prev = updates[-1]
+        height = chain["names"]["id/alice-v2"]["updates"][-1]["confirmed_height"]
+        updates.append(bd27._name_upd(
+            "id/alice-v1", prev["owner_policy"], value, txid=rm._h32("d28-proposer-" + label),
+            height=height, prev_txid=prev["txid"], prev_vout=prev["vout"], prev_pol=prev["owner_policy"],
+            opreturn_hex=frame,
+        ))
+        add("d28-proposer-at-maturity-" + label, ["SL-ORIG-017"], "origin_status", inp,
+            "REFUSE", cause, "A " + label + " update on the proposing registration at maturity blocks promotion.")
+
+    # A key-only party is identified by its signing policy and party ID.
+    fx = rm._contract_fx()
+    party = fx["bundle"]["contract_assents"][0]["payload"]
+    assent = sl.sign_envelope({**party, "party_name": "id/unpinned"}, [fx["_keys"]["alice_gr"]["sk"]])
+    add("d28-key-only-assent-name", ["SL-CONT-002"], "assent",
+        {"assent": assent, "chain": fx["chain"], "contract": fx["bundle"]["contract"]},
+        "REFUSE", "CONTRACT_ASSENT_INVALID", "A key-only party cannot assert a name even in a validly signed assent.")
+
+    # The existing authenticated controls omit a contract anchor. A caller
+    # cannot substitute a genuine but unrelated transaction for the anchor.
+    for runner, source in (("contract_assents", "d28-neutrality-at-assent-disjoint"),
+                           ("termination", "d28-termination-arbiter")):
+        inp = copy.deepcopy(rows[source])
+        inp["contract_anchor_txid"] = inp["contract"]["seal"]["txid"]
+        add("d28-wrong-anchor-" + runner.replace("_", "-"), ["SL-CONT-003"], runner, inp,
+            "REFUSE", "CHAIN_FRAME_INVALID", "Seal funding cannot serve as a contract anchor without the required commitment.",
+            normalize_chain=False)
+
+    # The existing arbiter positive has a script permitting this branch.
+    inp = copy.deepcopy(rows["d28-termination-arbiter"])
+    inp["contract"].pop("seal")
+    term = {**inp["termination"]["payload"], "contract_id": sl.object_id(inp["contract"])}
+    inp["termination"] = sl.sign_envelope(term, [rm._kp("d28-arbiter-policy")["sk"]])
+    add("d28-detached-unsealed-termination", ["SL-CONT-005"], "termination", inp, "REFUSE",
+        "CONTRACT_SEAL_MISSING", "An authenticated arbiter cannot terminate a contract lacking a script-defined branch.",
+        normalize_chain=False)
+
+
+def add_replay_and_migration_cases(cases, add):
+    """Check recovery, journal replay, migration evidence and disclosure isolation."""
+    import copy
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+
+    source = {case["id"]: case["inputs"] for case in cases}
+
+    # The full NamePin used to provision the mailbox includes its owner's policy.
+    mailbox = copy.deepcopy(source["d28-recovery-in-place"])
+    target = mailbox["invocation"]["payload"]["target"]
+    mailbox["executor_cfg"]["mailbox_bindings"][target]["owner_policy"] = {
+        "kind": "key", "pk": rm._kp("d28-other-mail-owner")["comp"],
+    }
+    mailbox["expect_zero_writes"] = True
+    add("d28-mailbox-owner-pin-mismatch", ["SL-GRNT-005"], "invocation", mailbox,
+        "REFUSE", "GRANT_TARGET_UNAUTHORIZED",
+        "An otherwise valid read cannot use a mailbox provisioned for a different owner policy.")
+
+    # Even a quota-free reservation has one terminal result and one grant ID.
+    replay = source["d28-settlement-pending"]
+    reservation, settlement = replay["entries"]
+    body = {**settlement["body"], "grant_id": rm._h32("d28-different-grant")}
+    add("d28-live-settlement-grant-mismatch", ["SL-GRNT-014"], "journal_cas_fence",
+        {"journal_id": replay["journal_id"], "initial_entries": [reservation],
+         "append_kind": "settlement", "append_body": body},
+        "REFUSE", "WIRE_MEMBER", "A live settlement cannot claim another grant's outstanding reservation.")
+
+    # A fresh, signed session request after restart cannot revive pre-loss quotas.
+    old = copy.deepcopy(source["d28-recovery-store-lost"])
+    inv = old["invocation"]["payload"]
+    opening = sl.sign_envelope({
+        "type": "seallink-session-open/1", "executor": inv["executor"], "network": "main",
+        "genesis": rm.GENESIS_MAIN, "iat": inv["iat"], "exp": inv["exp"],
+        "nonce": rm._h32("d28-lost-session"), "op": "open", "proof_path": inv["proof_path"],
+        "slot_binding": "inbox", "quotas": old["bundle"]["grants"][0]["payload"]["capabilities"][0]["quotas"],
+    }, [rm._base_invocation_fixture()["_keys"]["agent_req"]["sk"]])
+    add("d28-session-after-lost-store", ["SL-GRNT-013", "SL-GRNT-014"], "session_lifecycle",
+        {"journal": old["journal"], "executor_cfg": old["executor_cfg"], "steps": [
+            {"kind": "replay_restart", "label": "restart"},
+            {"kind": "session_open", "chain": old["chain"], "bundle": old["bundle"],
+             "session_open": opening, "label": "open", "expect_zero_writes": True,
+             "want_verdict": "REFUSE", "want_refusal": "QUOTA_EXCEEDED"},
+        ]}, "ADMIT", None,
+        "Replaying a lost-store boundary preserves exhaustion for a fresh session request.", module="bearer-sessions")
+
+    # Reject a conflicting hint even when a verified spend is available.
+    migration = copy.deepcopy(source["d26m-s7-mig-spend-eq-cre-admit"])
+    seal = migration["export_bundle"]["fencing_statement"]["payload"]["subject"]["predecessor_grant_seals"][0]
+    migration["predecessor_seal_spend_hints"] = {f"{seal['txid']}:{seal['vout']}": rm._h32("d28-conflicting-spend")}
+    migration["expect_zero_writes"] = True
+    add("d28-migration-inconsistent-hint", ["SL-SERV-005"], "migration", migration,
+        "REFUSE", "SERVICE_MIGRATION_INVALID",
+        "A lookup hint that conflicts with the confirmed spend backlink blocks activation.", module="service-migration")
+
+    # Key validation across the whole carrier precedes envelope verification.
+    # Neither malformed presentation may consume a valid activation.
+    activation = copy.deepcopy(source["d26m-s7-mig-spend-eq-cre-admit"])
+    seed = activation.pop("journal")
+    bundle = activation["export_bundle"]
+    bundle["dest_accept_stmt"] = activation.pop("dest_accept_stmt")
+    signature = copy.deepcopy(bundle)
+    signature["fencing_statement"]["signatures"]["sigs"][0]["sig"] = "00" * 64
+    key = copy.deepcopy(signature)
+    key["dest_accept_stmt"]["signatures"]["policy"]["pks"][0] = "ff" * 32
+    common = {**activation, "kind": "migration"}
+    add("d28-migration-carrier-validation-order", ["SL-SERV-005"], "multi_step_journal",
+        {"journal": seed, "steps": [
+            {**common, "label": "key", "export_bundle": key, "expect_entries_delta": 0,
+             "want_verdict": "REFUSE", "want_refusal": "WIRE_KEY"},
+            {**common, "label": "signature", "export_bundle": signature, "expect_entries_delta": 0,
+             "want_verdict": "REFUSE", "want_refusal": "WIRE_SIGNATURE"},
+            {**common, "label": "activate", "want_verdict": "ADMIT"},
+        ]}, "ADMIT", None, "A destination key failure precedes a fence signature error without blocking a corrected activation.",
+        module="service-migration")
+
+    # A screening decision records a reservation and settlement before restart.
+    # A fresh L2 approval still needs a separate disclosure grant afterwards.
+    pii = copy.deepcopy(source["d26m-s7-fed-p2-valid-admit"])
+    common = {"kind": "federation", "chain": pii["chain"], "grant": pii["grant"], "policy": pii["policy"]}
+    approval = {**pii["peer_ctx"], "manifests": pii["manifests"]}
+    screen = {"phase": "screening", "peer_id": approval["peer_id"], "issuance_txid": approval["issuance_txid"]}
+    add("d28-screening-cannot-disclose-after-restart", ["SL-SERV-004"], "multi_step_journal",
+        {"journal": pii["journal"], "steps": [
+            {**common, "label": "screen", "peer_ctx": screen, "want_verdict": "ADMIT", "expect_entries_delta": 2},
+            {"kind": "replay_restart", "label": "restart"},
+            {**common, "label": "disclose", "peer_ctx": approval, "want_verdict": "REFUSE",
+             "want_refusal": "FEDERATION_POLICY_DENIED", "expect_entries_delta": 0},
+        ]}, "ADMIT", None, "Screening charges are settled and their phase survives journal replay.",
+        module="federated-screening")
+
+
+def add_spv(cases, add):
+    import copy
+    import build_draft11_suite as bd11
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+
+    # A historical continuation must open the cursor's P2WSH commitment even
+    # when the witness tree, coinbase commitment and block header all agree.
+    base = next(c for c in cases if c["id"] == "d26m-s12d-t2-unk-p2wsh-admit")
+    inp = copy.deepcopy(base["inputs"])
+    page, cursor = inp["page"], inp["expected_cursor"]
+    signer = rm._kp("d26m-s12d-t2")
+    policy = {"kind": "multisig", "m": 1,
+              "pks": sorted([signer["comp"], rm._kp("d26m-s12d-t2b")["comp"]])}
+    _, other_script = sl.compile_script_policy({"kind": "multisig", "m": 1, "pks": [signer["comp"]]})
+    assert other_script is not None
+    proof, header = bd11._build_synthetic_spv_proof(
+        "d26m-s12d-t2ms2", policy, [signer["sk"]], page["name"], "{}",
+        block_height=2, block_time=1795220060, new_owner_pol=page["final_owner_policy"],
+        prev_raw_override=bytes.fromhex(page["updates"][0]["prevout_tx_hex"]),
+        prev_vout=cursor["vout"], prev_block_hash_le=bytes.fromhex(cursor["last_block_hash"])[::-1],
+        witness_transform=lambda stack: stack[:-1] + [other_script],
+    )
+    page["updates"] = [proof]
+    page["headers"][-1]["header_hex"] = header.hex()
+    add("d28-check7-cursor-p2wsh-wrong-script", ["SL-ARTF-005", "SL-LDGR-007"], "tier2_name_history",
+        inp, "REFUSE", "TICKET_PROOF_INVALID",
+        "A continuation witness script must hash to the P2WSH program saved in the historical cursor.",
+        module="artifact-notarization")

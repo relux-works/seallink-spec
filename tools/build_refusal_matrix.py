@@ -2664,6 +2664,7 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
             expected_origin_hosts=inp.get("expected_origin_hosts") or inp.get("expected_hosts"),
             origin_bundle=inp.get("origin_bundle"),
             account_upgraded=inp.get("account_upgraded", False),
+            executor_cfg=inp.get("executor_cfg"),
         )
         return res.refusal_code
     if runner == "owner_command":
@@ -2685,6 +2686,7 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
             paired_statement=inp.get("paired_statement") or inp.get("config_statement"),
             paired_statement_device_proof=inp.get("paired_statement_device_proof"),
             expected_config_bytes=(inp["expected_config_bytes"].encode("utf-8") if isinstance(inp.get("expected_config_bytes"), str) else None),
+            executor_cfg=inp.get("executor_cfg"),
         )
         return res.refusal_code
     if runner == "bearer_session":
