@@ -1,0 +1,368 @@
+================================================================================
+SealLink v1.0.0-draft.27 — Cold Two-Round Swarm Audit Reproduction Runner
+================================================================================
+REPO_ROOT : /home/agent/.gemini/antigravity-cli/worktrees/10ab68c0-0a8e-44c9-a87b-b9c13c9c4422/swarm-scribe-d5f34261
+HEAD      : 29a430657696b5acb716e508de27218a27d69f9d
+TREE      : a67005bd21cd94e9a3b397327d288a644521f1e3
+BASE_REF  : bff37882bcfdc0c13a3f72920d9c4699480a575b
+PYTHON    : 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
+JSONSCHEMA: 4.19.2
+CRYPTO    : 46.0.5
+Checking target specification & tools integrity against bff37882bcfdc0c13a3f72920d9c4699480a575b...
+INTEGRITY : CLEAN (zero modifications to spec/profiles/schemas/registry/conformance/tools/CONFORMANCE.md/OPEN-QUESTIONS.md)
+================================================================================
+
+[1/70] Running: test_h_s1_01_constraints_registry_divergence.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S1-01 CONFIRMED (Badge II): registry/constraints.json 'prefix' narrowing_rule omits the SPEC-01 §6.2 (D27-FORK-2) arg_type == 'string' guard: "(child.op == 'prefix' and child.operand.startswith(parent.operand)) or (child.op == 'eq' and isinstance(child.operand, str) and child.operand.startswith(parent.operand)) or (child.op == 'in' and all(v.startswith(parent.operand) for v in child.operand))". Evaluating it verbatim on child={'eq':'10'} <= parent={'prefix': '1'} (uint53 arg) yields True vs tools/seallink_ref.py False!
+RESULT [1/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s1_01_constraints_registry_divergence.py
+
+[2/70] Running: test_h_s1_02_allow_untyped_clause_object.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S1-02 CONFIRMED: ClauseObject with unknown key + legal LF in text returned (False, 'WIRE_STRING') instead of (False, 'WIRE_MEMBER')
+RESULT [2/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s1_02_allow_untyped_clause_object.py
+
+[3/70] Running: test_h_s1_07_transport_endpoint_grammar.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S1-07 CONFIRMED (transport): verify_wire_bytes accepted non-public host endpoint 'localhost:ssh' (got ok=True)
+RESULT [3/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s1_07_transport_endpoint_grammar.py
+
+[4/70] Running: test_h_s1_08_canonicalize_endpoint_preimage.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S1-08 CONFIRMED (Badge II): SPEC-03 §3.1 L95 uses open-ended 'stripping scheme default ports such as `:443` for `https`/`wss`/`blossom` and `:22` for `ssh`/`sftp`' and blanket 'per RFC 3986', whereas tools/seallink_verifier.py:362-368,505-536 hardcodes ONLY those 5 ports (preserving xmpp:5222) and skips RFC 3986 §6.2.2.1/§6.2.2.2 (%2f vs %2F, %7E vs ~), causing clean-room scope_key / c(n) divergence!
+RESULT [4/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s1_08_canonicalize_endpoint_preimage.py
+
+[5/70] Running: test_h_s1_09_statement_head_monotonicity.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S1-09 CONFIRMED (per-class equivocation): device persisted 2 distinct statement_ids at seq=5 (['74cc26fbff99', '32a99fc230b6']) with verdict=ADMIT
+RESULT [5/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s1_09_statement_head_monotonicity.py
+
+[6/70] Running: test_h_s1_10_locator_and_age_bounds.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S1-10 CONFIRMED (age Bech32): verify_wire_bytes accepted non-Bech32 age recipient 'age1b1o1i1' (contains forbidden Bech32 chars / invalid checksum / non-32B key; got ok=True)
+RESULT [6/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s1_10_locator_and_age_bounds.py
+
+[7/70] Running: test_h_s1_11_broken_migration_schema_ref.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S1-11 CONFIRMED (Badge II, tier-3): broken schema pointer(s) in SPEC-01: ['schemas/migration.schema.json#/$defs/MigrationExportBundle (file does not exist)']
+RESULT [7/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s1_11_broken_migration_schema_ref.py
+
+[8/70] Running: test_h_s2_02_opreturn_merge_dedup.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S2-02 Badge I CONFIRMED (Gap 1): Single SLNK output with vout=0 on update.opreturns and schema-valid omitted vout on chain.txs[txid].opreturns spuriously refused err='CHAIN_FRAME_INVALID' (Gap 2 value_sat=0 vs 546 conflict err=None [expected CHAIN_FRAME_INVALID]; Gap 3 chainview.schema.json claims shadowing precedence=True)
+RESULT [8/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s2_02_opreturn_merge_dedup.py
+
+[9/70] Running: test_h_s2_03_sighash_all_unsupported_script_custody.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S2-03 Badge II CONFIRMED (Rulebook contradiction causing clean-room divergence): SPEC-02 §3.3 L156 ('breaks ONLY at ... failed SIGHASH_ALL ... or a prior unsupported_script hop') and PROFILE-artifact-v1.md §3 L68 ('whenever owner_rotated==true fails SIGHASH_ALL') directly contradict PROFILE-artifact-v1.md §3 L71(iv) and tools/seallink_verifier.py L4007/L17263 on a SIGHASH_ALL SegWit-to-unsupported_script (P1->P2PKH) transfer! A literal Go/Rust clean-room implementation does not break custody at u_1, causing Tier-1/Tier-2 divergence and permanent Tier-2 SPV bricking.
+RESULT [9/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s2_03_sighash_all_unsupported_script_custody.py
+
+[10/70] Running: test_h_s2_04_reorg_role_resurrection.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S2-04 Badge I CONFIRMED (tier-1 1-block reorg key resurrection): persisted retired_before_height=[110] (off-by-one h_remove=110 instead of h_remove+1=111), so after 1-block reorg 110->110' a stolen K1 grant with recent_block=hash(110') (height 110) bypassed Step 6c (110 < 110 == False) and FALSELY ADMITTED: VerifierResult(verdict='ADMIT', refusal_code=None, outcome='reserved', cached_receipt_content_addr=None, journal_writes=[{'entry': {'body': {'action': 'mail/read', 'expires_at': 1770000600, 'grant_id': '33d11621e46157c01ac29ee1953657fbe32619bbc2021ac0f95233618a13110c', 'invocation_id': '96f23f9679a6c43b72679d9350bbce442450a57a3ebaa03a3e8997a201600671', 'nonce': '6835987a560e184de33d4ef5693f140a2595b20b3f41bd00166d2b6dcb29c066', 'recorded_at': 1770000000, 'reservations': [{'account': 'own', 'amount': '1', 'bucket_id': 'term', 'grant_id': '33d11621e46157c01ac29ee1953657fbe32619bbc2021ac0f95233618a13110c', 'quota_kind': 'seallink/count', 'resource': 'mail/read', 'unit': 'calls', 'window': 'term'}]}, 'journal_id': 'dc2b131316b1408af161899dd622205f7d955c51d1def4b07c8028949337ca74', 'kind': 'reservation', 'pos': 2, 'prev_commitment': '40f7b59497c930d9f4d2cc5ba41044fff7ced8b07fde7493c7aa576693e206da', 'type': 'seallink-journal-entry/1'}, 'c_before': '40f7b59497c930d9f4d2cc5ba41044fff7ced8b07fde7493c7aa576693e206da', 'c_after': 'ee457db610c480f908aaf6e56fd45351e2a835684bd50e6f108bca4f656b5f81'}], details={'action': 'mail/read', 'grant_id': '33d11621e46157c01ac29ee1953657fbe32619bbc2021ac0f95233618a13110c', 'invocation_id': '96f23f9679a6c43b72679d9350bbce442450a57a3ebaa03a3e8997a201600671', 'recorded_at': 1770000000, 'reserved_ops': [{'account': 'own', 'grant_id': '33d11621e46157c01ac29ee1953657fbe32619bbc2021ac0f95233618a13110c', 'row_ordinal': None, 'quota': {'kind': 'seallink/count', 'max': '10', 'resource': 'mail/read', 'unit': 'calls', 'window': 'term'}, 'bucket_id': 'term', 'reserve': 1}], 'single_use': False, 'tip_height': 111, 'use_txid': None})!
+RESULT [10/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s2_04_reorg_role_resurrection.py
+
+[11/70] Running: test_h_s2_05_require_custody_chain_spec_omission.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S2-05 Badge II CONFIRMED (Rulebook omission / clean-room CA hijack loophole): SPEC-04 mentions require_custody_chain/custody_broken=False; SPEC-05 §4.2 Step 6b restricts default-true strictly to 4 non-origin callers (True) and defaults direct callers to false (True), under which direct verify_issuer_role_at_height ADMITS the post-custody-break hijacked CA origin (err=None)! PROFILE-artifact-v1 §3 also omits defaults for require_writer/require_custody_chain (False).
+RESULT [11/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s2_05_require_custody_chain_spec_omission.py
+
+[12/70] Running: test_h_s2_06_truncated_tail_first_error_height.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S2-06 Badge II CONFIRMED (Rulebook omission on non-None first_error_height): SPEC-02 §3.3 item 5 (L156) constrains ONLY `first_error_height` omitted (`None`), omitting the mandatory predicate that `history_truncated == true` with explicit `first_error_height != None` MUST still fail closed `NAME_HISTORY_UNAVAILABLE` whenever no custody break occurred at `at_height < h_seg <= first_error_height` (leaving clean-room Go/Rust verifiers prone to admitting unbroken truncated tails with `first_error_height > at_height` and silently hiding post-`at_height` `0x0b` compromise breaks).
+RESULT [12/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s2_06_truncated_tail_first_error_height.py
+
+[13/70] Running: test_h_s2_07_mtp11_clock_consistency.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S2-07 Badge I CONFIRMED: check_chain_observation returned err_a=None for tip_median_time_past=now+100000 (> now+S); err_b=None for block_times[tip]!=tip_median_time_past; err_c=None for tx.block_time=now+999999 (!= block_times['200']); err_d=None for regressed rebracket_tip.clock_watermark!
+RESULT [13/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s2_07_mtp11_clock_consistency.py
+
+[14/70] Running: test_h_s2_08_tier2_pagination_contradictions.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S2-08 Badge I CONFIRMED: On schema-valid Page 1 (has_more=True, reg_height=4, at_height=2, next_cursor.entries_seen=1 [schema minimum]), verify_tier2_name_history_page computed entries_seen=0 (L17360) and returned 'TICKET_PROOF_INVALID' instead of 'NAME_HISTORY_UNAVAILABLE', while entries_seen=0 is schema-forbidden (0 is less than the minimum of 1)!
+RESULT [14/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s2_08_tier2_pagination_contradictions.py
+
+[15/70] Running: test_h_s2_09_profile_w_prevout_fallback.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-S2-09 Badge I CONFIRMED: _tx_satisfies_witness_w fell back to prevout_script_pubkey_hex on phantom prev_vout=0 of materialized chain.txs[prev_txid] (got status='unspent', err=None; absent_txids parent also got status='unspent', err=None, both expected CHAIN_TX_CONSTRUCTION)!
+RESULT [15/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s2_09_profile_w_prevout_fallback.py
+
+[16/70] Running: test_h_s3_01_d26_fork1_childhood_p2wsh.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-01 Badge I confirmed: omitting superseded childhood 0x0c B_2 JSON (allowed by D20-DEC-8) caused tools/seallink_verifier.py:8332-8351/7656/9577 to latch unknown_pre_trigger_p2wsh=True and fail Path-1 State-4 emancipation with err='ORIGIN_STATUS_INCOMPLETE' instead of ADMIT autonomous
+RESULT [16/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_01_d26_fork1_childhood_p2wsh.py
+
+[17/70] Running: test_h_s3_02_p2pkh_uncompressed_key_reuse.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-02 Badge I confirmed: tools/seallink_verifier.py:6661-6674 checked only HASH160(02||x)/HASH160(03||x) and missed uncompressed HASH160(04||x||y), admitting State-4 autonomy under reused guardian key! got capacity='autonomous', err=None
+RESULT [17/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_02_p2pkh_uncompressed_key_reuse.py
+
+[18/70] Running: test_h_s3_03_phase2b_aborted_rec_blackhole.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-03 Badge I confirmed: Phase 2b skipped Step-3 activation after aborted_rec_invalid at 748894 (tools/seallink_verifier.py:9281 awaiting_activation_since == H), leaving awaiting_activation stuck True and silently dropping B_2 -> B_3 0x13 at 749000! active binding stuck at 'id/b2' seq=2
+RESULT [18/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_03_phase2b_aborted_rec_blackhole.py
+
+[19/70] Running: test_h_s3_04_same_block_alien_origin_step3_idx.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-04 Badge II confirmed: SPEC-04 §6.1(2) L257 still restricts H-S3-06 alien link.origin to the open height interval `(h_13 + D, h_act)` (which excludes same-block u_1 < u_2 at h_act!), diverging from tools/seallink_verifier.py:7047-7070 (`uh >= since_h` + first `step3_u_idx`).
+RESULT [19/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_04_same_block_alien_origin_step3_idx.py
+
+[20/70] Running: test_h_s3_05_same_height_0x0c_chaining_tie.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-05 Badge II confirmed: SPEC-04 §6.1(3) Phases 3-4b specify NEITHER the post-Phase-4b same-height re-loop for chained T_rec_1 -> T_rec_2 (tools/seallink_verifier.py:9448-9455) NOR the Phase-3 0x10-on-pending_rec vs T_rec_2 tie rule (tools/seallink_verifier.py:9313-9367).
+RESULT [20/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_05_same_height_0x0c_chaining_tie.py
+
+[21/70] Running: test_h_s3_06_0x0f_retain_zero_authority_mempool.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-06 Badge II confirmed: SPEC-04 §3.5(2) L157 fails to normatively mandate preserving `zero_authority` state across `retain_active` (risking assent-bypass laundering in clean-room implementations!) and fails to state live-tip mempool deferral past `eff_h(R+1)` (both defended in tools/seallink_verifier.py:10356, 9754, 10107).
+RESULT [21/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_06_0x0f_retain_zero_authority_mempool.py
+
+[22/70] Running: test_h_s3_07_hist_slot_closure_f37_supersede.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-07 Badge II confirmed: SPEC-04 §3.3(4) L104 states `ONLY a durable guardian_slot closure with observed_height <= limit_h halts the slot` WITHOUT the F-37 `h_confirmed > limit_h` superseding exception (which §3.5(2) L157 states only for 0x0f, whereas tools/seallink_verifier.py:10097-10110 applies spend-first symmetrically to both).
+RESULT [22/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_07_hist_slot_closure_f37_supersede.py
+
+[23/70] Running: test_h_s3_08_early_capacity_pretrigger_predicate.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-08 Badge II confirmed: SPEC-04 §5.1 L193 excludes only `post-trigger B_rec` and omits the Path-1 `u.confirmed_height < h_capacity_anchor AND (T is None or u.block_time < T)` conjunction implemented at tools/seallink_verifier.py:7680-7683.
+RESULT [23/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_08_early_capacity_pretrigger_predicate.py
+
+[24/70] Running: test_h_s3_09_post_emancipation_roster_skip.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-09 Badge II confirmed: SPEC-04 §5.1 State 4 row (L193) and §3.5(4) (L161) never state that State-4 autonomy MUST skip walking obsolete `roster_seal` and childhood slot UTXOs (whereas §3.5(4) L161 unconditionally mandates ORIGIN_STATUS_INCOMPLETE on spent `roster_seal` without 0x0f, diverging from tools/seallink_verifier.py:9617-9618).
+RESULT [24/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_09_post_emancipation_roster_skip.py
+
+[25/70] Running: test_h_s3_10_0x13_nonswv0_indexed_truncation.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-10 Badge I confirmed: tools/seallink_verifier.py:8551/9051 skipped _is_sw_v0_hex because b2_name was indexed in chain.names, hit line 8679 on history_truncated=True, and bricked B_1 with err='ORIGIN_STATUS_INCOMPLETE' instead of rendering the non-SegWit-v0 0x13 inert!
+RESULT [25/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_10_0x13_nonswv0_indexed_truncation.py
+
+[26/70] Running: test_h_s3_11_0x0c_prematurity_target_defects.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-11 Badge I confirmed: tools/seallink_verifier.py:8240-8321 ignored cand_upds_promo[1:] inside (h_firstupdate, h_promo], unconditionally promoted tainted B_2 (superseding healthy B_1!), and failed post-loop with err='ORIGIN_BINDING_INVALID' instead of aborting aborted_rec_invalid preserving id/b1!
+RESULT [26/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_11_0x0c_prematurity_target_defects.py
+
+[27/70] Running: test_h_s3_12_depth_mempool_profile_w_codes.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-12 Badge I confirmed: Profile W failure (sighash=0x81) on 0x09 status_seal spend returned err='ORIGIN_STATUS_INCOMPLETE' at tools/seallink_verifier.py:7480 instead of SPEC-02 §5.1 L206 mandatory CHAIN_TX_CONSTRUCTION!
+RESULT [27/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_12_depth_mempool_profile_w_codes.py
+
+[28/70] Running: test_h_s3_13_guardian_active_policy_schema_split.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-13 Badge I confirmed: seallink-guardian/1 with active_policy.kind=='key' (NOT either_of_2!) passed Draft 2020-12 schema (errs=[]) AND verify_wire_bytes (ok=True, res_type=dict)! Plus check_guardian_policy_consistency accepted 2-of-2 multisig for both_of_2 (ok_2of2=True) while trace_slot:9885/9989 rejects 1-of-2 multisig for either_of_2.
+RESULT [28/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_13_guardian_active_policy_schema_split.py
+
+[29/70] Running: test_h_s3_14_authority_pin_and_late_0x09.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-14 Sub-item 4 Badge I confirmed: late duplicate 0x09 anchor at h_2=748250 triggered tools/seallink_verifier.py:7475 (`h_spend < h_origin`) and flipped terminal SUBJECT_ENDED (durable closure) into retryable err='ORIGIN_STATUS_INCOMPLETE' with j.pos=0!
+RESULT [29/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_14_authority_pin_and_late_0x09.py
+
+[30/70] Running: test_h_s3_15_ward_subject_ended_no_closure.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-S3-15 Badge I confirmed: authentic guardian-signed ward statement against confirmed seallink-end/1 exited Pass-1 (tools/seallink_verifier.py:18536 journal=None) with ZERO durable origin SUBJECT_ENDED closure written (j.pos=0, closure=None), leaving the ended ward vulnerable to reorg resurrection!
+RESULT [30/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s3_15_ward_subject_ended_no_closure.py
+
+[31/70] Running: test_h_s4_01_pre_tea_split_deadlock.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-01 GAP: Warm verifier with persisted terminal L_1 (non-terminal TEA) refused valid pre-TEA L_0 credential with predecessor_chain=[L_0_term]: got REFUSE(CHAIN_FRAME_INVALID) because _split_predecessor_chain_at_tea (L11919) gates matching tea.predecessor_log_id strictly on tea.terminal == True (AND SPEC-05 §6(1) Item 2 forbids trailing entries below TEA altogether).
+RESULT [31/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_01_pre_tea_split_deadlock.py
+
+[32/70] Running: test_h_s4_02_mode1_reorg_predecessor_bypass.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-02 GAP: Equivocating terminal predecessor L_0 seq 2 < persisted max_seq=3 bypassed Mode-1 when verified via is_head=False in handover to L_1: verify_log_checkpoint(L_1) returned ADMIT(None) AND revoked credential returned ADMIT(None)!
+RESULT [32/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_02_mode1_reorg_predecessor_bypass.py
+
+[33/70] Running: test_h_s4_03_warm_handover_tea_bypass.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-03 GAP: Warm handover persisted-ancestor walk bypassed TrustedEpochAnchor (L_0 seq=2) using unverified pre-TEA persisted head (max_seq=1, no tea_verified_at): got ADMIT(None) instead of REFUSE(CHAIN_FRAME_INVALID)!
+RESULT [33/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_03_warm_handover_tea_bypass.py
+
+[34/70] Running: test_h_s4_04_h_formation_cascade_bypass.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-04 GAP: (1) Colluding party-controlled moderator ADMITTED via h_seal=50 fallback when contract_anchor_txid omitted (ADMIT) OR bogus (ADMIT); AND (2) Honest moderator on seal-less not_before_height==0 contract BRICKED by post-formation breaching-party link.grant rotation (REFUSE/WIRE_SIGNATURE)!
+RESULT [34/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_04_h_formation_cascade_bypass.py
+
+[35/70] Running: test_h_s4_05_revocable_0x0b_bypass_and_masking.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-05 GAP: (A) Pre-registration revocable notary act (h_anchor=99 < reg_h=100) survived earliest legal 0x0b(h_c=100): got ADMIT(None); AND (B) Emergency 0x0b + K_1->K_2 rotation masked CRED_ISSUER_CLOSED behind WIRE_SIGNATURE (journal closures=0) and degraded Gatekeeper ticket to TICKET_PROOF_INVALID!
+RESULT [35/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_05_revocable_0x0b_bypass_and_masking.py
+
+[36/70] Running: test_h_s4_06_fraud_rec_b_inclusion_contradiction.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-06 GAP: (A) Cross-epoch over-jump fraud in L_0 seq 2 targeting L_1 seq 1 is UNPROVABLE: without rec_b_inclusion=REFUSE(CHAIN_FRAME_INVALID), with rec_b_inclusion=REFUSE(CHAIN_FRAME_INVALID); AND (B) Honest queued key rotation with rec_b_inclusion was FALSELY CONVICTED LOG_COMPROMISED: ADMIT({'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'revocation_omission', 'fraud_proven': True, 'log_id': '600f0ad70b73223085ee4a37f75c6d40c7e98c0ffd849fa24c36ca07d589d98d'})!
+RESULT [36/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_06_fraud_rec_b_inclusion_contradiction.py
+
+[37/70] Running: test_h_s4_07_gossip_handover_asymmetry.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-07 GAP: (A) Valid link.release malware revocation for exact rel:<id>|* during maturing handover was SILENTLY DROPPED (got ADMIT/None); AND (B) Stale notary gossip on RBF'd L1_old permanently refused despite confirmed state_seq=2 reinstatement in active L1_new (got REFUSE/ARTIFACT_POLICY_DENIED)!
+RESULT [37/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_07_gossip_handover_asymmetry.py
+
+[38/70] Running: test_h_s4_08_termination_mempool_depth_inversion.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-08 GAP: Non-monotonic operator_min_depth=6 inversion on verify_termination 0x08 spend: 0-conf mempool returned ADMIT(None) while 1-conf confirmed returned REFUSE(CHAIN_DEPTH_INSUFFICIENT)!
+RESULT [38/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_08_termination_mempool_depth_inversion.py
+
+[39/70] Running: test_h_s4_09_dormant_pin_bricking_and_subset_dos.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-09 GAP: Honest manifest-free dormant {"p": H} party whose exact preimage is already disclosed in contract.parties[0].signing_policy (disjoint from moderator_key) was BRICKED by verify_verdict with REFUSE(WIRE_SIGNATURE) at L17711-17720 (plus SPEC-05 §2.3(3) L76 specifies unbounded 2^32 subset enumeration DoS omitted by tools/)!
+RESULT [39/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_09_dormant_pin_bricking_and_subset_dos.py
+
+[40/70] Running: test_h_s4_10_sp_cands_rollback_and_anchor_target.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-10 GAP: sp_cands (L14062) unconditionally includes prev_head (max_seq=4 > cp.seq=3), refusing valid TEA head_inclusion_proof on BOTH 0x0b rollback is_head=True (REFUSE/CHAIN_FRAME_INVALID) AND historical is_head=False (REFUSE/CHAIN_FRAME_INVALID)!
+RESULT [40/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_10_sp_cands_rollback_and_anchor_target.py
+
+[41/70] Running: test_h_s4_11_notary_release_spec_refusal_omissions.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-11 BADGE-II GAP: Clean-room rulebook omits rules enforced by tools/seallink_verifier.py: SPEC-05 §7(2) states WIRE_MEMBER for target_sha256 mismatch=False, SPEC-05 §7(2) states operator_min_depth/CHAIN_DEPTH_INSUFFICIENT for eternal 0x09=False, SPEC-05 §5(3) states target_sha256 WIRE_MEMBER=False, SPEC-01 §7 Step 8 lists artifact-notarization unique claim_id=False!
+RESULT [41/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_11_notary_release_spec_refusal_omissions.py
+
+[42/70] Running: test_h_s4_12_assent_key_only_preauth_and_party_name.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-12 GAP: (1) Key-only party wrong-key unanchored assent inverted precedence to REFUSE(CONTRACT_ASSENT_INVALID) instead of WIRE_SIGNATURE (L11025 before L11028); AND (2) Key-only party carrying bogus party_name='id/impersonated' was ADMITted (ADMIT/None)!
+RESULT [42/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_12_assent_key_only_preauth_and_party_name.py
+
+[43/70] Running: test_h_s4_13_log_tracked_overlay_and_unpinned_notary.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-13 BADGE-II GAP: (1) SPEC-05 instructs direct `verify_log_checkpoint(..., journal=journal)` pre-auth (True) while NEVER mentioning ReadOnlyJournalOverlay (False), contradicting SPEC-06 §6(1) & tools/ L15458; AND (2) PROFILE-artifact-v1 §2(4) omits forbidding `log_tracked` notarizations when `trusted_notaries[]` omits `log_id` (False), contradicting tools/ L16474 (ARTIFACT_POLICY_DENIED)!
+RESULT [43/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_13_log_tracked_overlay_and_unpinned_notary.py
+
+[44/70] Running: test_h_s4_14_log_head_vout_schema_contradiction.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: H-S4-14 GAP: JournalEntry(log-head) schema + FencedJournal.append/replay_persisted_entries ACCEPTED illegal non-vout-1 outpoints contradicting SPEC-05 §6(2) L180-181: next_log_outpoint.vout=0 accepted=True, handover_next_outpoint.vout=7 accepted=True, replay_continuity_ok=True; AND LogHeadSeed accepted max_seq=5000 & confirmed_height=0 (err=None)!
+RESULT [44/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s4_14_log_head_vout_schema_contradiction.py
+
+[45/70] Running: test_h_s5_01_r85_dp_pool_coupling.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-01 Badge II CONFIRMED: tools/seallink_ref.py returns ADMIT (True) for [P_0, P_1], while literal SPEC-06 §3 L107-108 returns REFUSE (False) for [P_0, P_1] and ADMIT (True) for [P_1, P_0] (non-confluent!), and SPEC-06 omits both leaf Step-3 backtracking and pcap_pool_sig (spec_mentions_pool_sig=False)!
+RESULT [45/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_01_r85_dp_pool_coupling.py
+
+[46/70] Running: test_h_s5_02_agent_halt_keying.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-02 Badge II CONFIRMED: SPEC-06 §2.2 L69 & PROFILE-agent-v1 §6 L107 specify the wrong 6-tuple `(account, grant_id, [row_ordinal], resource, window, bucket_id)` (present=True): (A) same-window starts+duration double-counts 1 halt as 2 -> Halt #2 under max=2 refused (cr_allows_halt2=False); (B) account=='session' omits session_id so halting S1 bricks S2 (cr_allows_s2_halt=False), diverging from tools/seallink_verifier.py!
+RESULT [46/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_02_agent_halt_keying.py
+
+[47/70] Running: test_h_s5_03_session_open_riskclass_and_close_quotas.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-03 Badge I CONFIRMED: (A) contract-bound verify_session_open at Risk-Class-2 tip_age=4000s (<=5400s) deadlocked with 'REFUSE' ('CHAIN_TIP_STALE') because verify_contract_assents hardcodes risk_class=1 (3600s); (B) op='close' omitting `quotas` per SPEC-06 §5(1) L185 failed with 'REFUSE' ('WIRE_MEMBER') because SessionOpen schema unconditionally requires `quotas`
+RESULT [47/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_03_session_open_riskclass_and_close_quotas.py
+
+[48/70] Running: test_h_s5_04_bearer_row_caps_and_refusals.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-04 Badge II CONFIRMED: (A) SPEC-06 §5(2) L191 explicitly instructs `filter parent_row_caps strictly by (action, target)` (present=True), yielding clean-room row cap=10 vs reference _capability_narrows row cap=1 (10x row-cap bypass!); (B) SPEC-06 §5(2) L189 verbatim refusal list omits ['NOTARY_REQUIRED', 'LOG_COMPROMISED', 'LOG_ENTRY_REVOKED', 'GRANT_CONTRACT_REQUIRED', 'CONTRACT_TERMS_MISMATCH'] required by L191-192!
+RESULT [48/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_04_bearer_row_caps_and_refusals.py
+
+[49/70] Running: test_h_s5_05_step55_pre_grant_writes.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-05 Badge II CONFIRMED: SPEC-06 §4 Step 5.5 (L145) directly contradicts SPEC-06 §6(1) (L203) and tools/seallink_verifier.py:19683-19697 by instructing verifiers to record durable `SEAL_SPENT` closures AND commit `manifest-head` immediately after caller auth at Step 5.5 BEFORE authenticating the backing grant or local executor (causing pre-grant-auth journal/CAS writes in clean-room implementations)!
+RESULT [49/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_05_step55_pre_grant_writes.py
+
+[50/70] Running: test_h_s5_07_settlement_orphan_quota_resurrection.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-07 Badge I CONFIRMED: duplicate/orphan settlement bypassed FencedJournal 1-to-1 reconciliation! check_continuity()=None (expected 'JOURNAL_LOST'), quotas_used wiped to 0 and second invocation over max='1' grant returned 'ADMIT' (refusal=None)
+RESULT [50/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_07_settlement_orphan_quota_resurrection.py
+
+[51/70] Running: test_h_s5_08_recovery_boundary_header_time.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-08 Badge I CONFIRMED: (A) FencedJournal.append('boundary', header_time=tip_header_time) refused 'CHAIN_FRAME_INVALID' because code compares header_time against BIP-113 MTP(11) block_times[h] (1770006940 != 1770009940); (B) JournalEntry(kind='recovery') schema rejected `block_hash` ('WIRE_MEMBER') despite SPEC-06 §6(5) L215 requiring (block_height, block_hash, header_time) header authentication!
+RESULT [51/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_08_recovery_boundary_header_time.py
+
+[52/70] Running: test_h_s5_09_nonclosing_seal_spent_contradiction.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-09 Badge II CONFIRMED: SPEC-02 §6.2 (claims_sole=True) and registry/refusal-codes.json (`SEAL_SPENT`, claims_sole=True) directly contradict SPEC-06 §4 Step 10c / §6(5) (adds_recovery_nonclosing=True) and tools/seallink_verifier.py:3863-3864 (non-closing SEAL_SPENT on spend_h <= recovery_boundary_height; following SPEC-02 §6.2 writes a closure and flips subsequent calls from SEAL_SPENT to GRANT_CLOSED)!
+RESULT [52/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_09_nonclosing_seal_spent_contradiction.py
+
+[53/70] Running: test_h_s5_10_mail_read_actual_meta_trigger.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-10 Badge II CONFIRMED: PROFILE-mail-v1 §4.1 L86 gates actual_message_meta behind a conditional trigger (present=True), so on unconstrained mail/read(folder='Inbox', message_id='msg-42') with actual_message_meta=None, literal PROFILE-mail-v1 returns 'ADMIT' while SPEC-06 §5(2) L193 & tools/seallink_verifier.py:20103-20109 unconditionally return 'REFUSE' ('INVOKE_CONSTRAINT_FAILED')!
+RESULT [53/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_10_mail_read_actual_meta_trigger.py
+
+[54/70] Running: test_h_s5_11_federation_phase1_reservation_spec.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-11 Badge II CONFIRMED: SPEC-07 §3 & SPEC-06 §6 omit ALL required wire-field derivations for Phase-1 federated screening `reservation` entries (invocation_id=`fed-screen:...`, nonce=`fed-screen-n:...`, action=`fed_caps[0]['action']`, expires_at=`decision_now`, multi-cap `min` merge, `>64` cap -> documented=False), causing deterministic journal hash-chain divergence c(1) ref=dca694b048c1eaa4... != cleanroom=788fc60179b0ac06...!
+RESULT [54/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_11_federation_phase1_reservation_spec.py
+
+[55/70] Running: test_h_s5_13_migration_absent_utxo_and_hints_cap.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-13 Badge I CONFIRMED: (A) verify_migration(mode='activate', operator_min_depth=6) returned 'ADMIT' (refusal=None) for absent_from_utxo=True seal with unverified spend depth (checked creation age tip_height - p_cre_h = 300 >= 6 instead of spend depth!); (B) MigrationExportBundle schema rejected 65 spend hints matching valid 65-item migration-fence (maxItems=256 vs maxProperties=64): 'WIRE_MEMBER'
+RESULT [55/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_13_migration_absent_utxo_and_hints_cap.py
+
+[56/70] Running: test_h_s5_14_manifest_product_prefix_traversal.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-14 Badge I CONFIRMED: schemas/manifest.schema.json:123 AND Tier1Verifier.verify_wire_bytes accepted path-traversal prefixes ['../', './', 'org/../secret/'] in manifest.release.allowed_product_prefixes (banned by GatekeeperPolicy & ReleaseRecord schemas!)
+RESULT [56/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_14_manifest_product_prefix_traversal.py
+
+[57/70] Running: test_h_s5_15_rc1_gate_maturity_and_ssh_list.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): H-S5-15 Badge I CONFIRMED: (A) verify_rc1_gate._verify_maturity_headers rejected higher `chain-tested` maturity on v1.0.1-rc1: "Non-draft tag 'v1.0.1-rc1' requires '- **Evidence / Maturity:** `dual-impl`' across all 11 decided SPEC/PROFILE docs (0/11 passed; D26-FORK-7 / M1): profiles/PROFILE-agent-v1.md: found 'chain-tested' (expected 'dual-impl'); profiles/PROFILE-artifact-v1.md: found 'chain-tested' (expected 'dual-impl'); profiles/PROFILE-mail-v1.md: found 'chain-tested' (expected 'dual-impl'); spec/SPEC-00-architecture.md: found 'chain-tested' (expected 'dual-impl'); spec/SPEC-01-wire-and-crypto.md: found 'chain-tested' (expected 'dual-impl'); spec/SPEC-02-ledger-and-names.md: found 'chain-tested' (expected 'dual-impl'); spec/SPEC-03-identity-and-custody.md: found 'chain-tested' (expected 'dual-impl'); spec/SPEC-04-origin-and-guardianship.md: found 'chain-tested' (expected 'dual-impl'); spec/SPEC-05-contracts-and-credentials.md: found 'chain-tested' (expected 'dual-impl'); spec/SPEC-06-grants-and-delegation.md: found 'chain-tested' (expected 'dual-impl'); spec/SPEC-07-services-and-portability.md: found 'chain-tested' (expected 'dual-impl')"; (B) CONFORMANCE.md omits explicit enumeration of allowed SSH key types: ['ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', 'ecdsa-sha2-nistp521', 'sk-ecdsa-sha2-nistp256@openssh.com']
+RESULT [57/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_s5_15_rc1_gate_maturity_and_ssh_list.py
+
+[58/70] Running: test_h_x_01_session_terminate_gate.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-X-01 CONFIRMED: verify_wire_bytes(session-terminate) under enabled_modules={'core'} returned (True, 'ADMIT') instead of (False, 'ACTION_UNSUPPORTED')
+RESULT [58/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_x_01_session_terminate_gate.py
+
+[59/70] Running: test_h_x_03_sl_iden_003_spec_contradiction.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-X-03 CONFIRMED (Badge II): SPEC-02 §3.2 L138 explicitly restricts SL-IDEN-003 disjointness to '`nostr`/`nostr.names._` strictly', contradicting SPEC-03 §1.2 L43 (ALL nostr.names.* and nostr.relays keys) and tools/seallink_verifier.py:4143-4161!
+RESULT [59/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_x_03_sl_iden_003_spec_contradiction.py
+
+[60/70] Running: test_h_x_05_rebound_autonomous_contract_lockout.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: H-X-05 Badge I confirmed: autonomous origin-certified actor lawfully rebound via 0x13 (id/alice -> id/alice2) is permanently locked out of terminating pre-rebind contract C at tools/seallink_verifier.py:18141-18194 (verdict='REFUSE', refusal_code='WIRE_SIGNATURE')!
+RESULT [60/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_x_05_rebound_autonomous_contract_lockout.py
+
+[61/70] Running: test_h_x_06_runner_contract_abi_omissions.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: H-X-06 Badge I CONFIRMED: verify_cert_entry_proof lacks local_host_id/expected_host_id (has_local_host_param=False), refusing schema-valid ExecutorCfg with 'DEVICE_UNAUTHORIZED' while schema-INVALID ExecutorCfg(host_id='host-a') gets 'ADMIT'; runner-contract.schema.json rejects ExecutorCfg.host_id (["Additional properties are not allowed ('host_id' was unexpected)"]), cert_entry_proof.local_host_id (["Additional properties are not allowed ('local_host_id' was unexpected)"]), and contract_assents.operator_min_depth (["Additional properties are not allowed ('operator_min_depth' was unexpected)"])!
+RESULT [61/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_h_x_06_runner_contract_abi_omissions.py
+
+[62/70] Running: test_r2_s1_01_encoded_slash_traversal.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: R2-S1-01 CONFIRMED: verify_wire_bytes accepted schema-valid seallink-manifest/1 with service.endpoint='https://example.com/..%2fadmin' (got ok=True)
+RESULT [62/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_s1_01_encoded_slash_traversal.py
+
+[63/70] Running: test_r2_s2_01_cold_observer_step4b_0x13_blindness.py --expect-gap
+--------------------------------------------------------------------------------
+GAP DEMONSTRATED: R2-S2-01 Badge I CONFIRMED (tier-1 live-actor bricking in ColdNamecoinObserver Step 4b): Sub-bug A (0x10-cancelled 0x13 blinding subsequent valid 0x13 within cancelled delay window) dropped 'id/alice2' (discovered names=['id/alice', 'id/alice3', 'id/ca', 'id/typo']) and bricked live {origin/1, B_3} with err_a='ORIGIN_STATUS_INCOMPLETE'; Sub-bug B (aborted_rec_invalid 0x0c falsely setting superseded_cutoffs_by_reg[B_1]=284) dropped 'id/alice2' (discovered names=['id/alice', 'id/alice3', 'id/ca']) and bricked live {origin/1, B_3} with err_b='ORIGIN_STATUS_INCOMPLETE'!
+RESULT [63/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_s2_01_cold_observer_step4b_0x13_blindness.py
+
+[64/70] Running: test_r2_s3_01_post_emanc_b1_update_revokes_state4.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: R2-S3-01 Badge I confirmed: hostile post-emancipation h=749500 update on abandoned B_1 (with optional NameUpdate.block_time omitted while block_times['749500'] >> T is present) revoked emancipated adult's State-4 autonomy! live_err='GUARDIAN_TRANSFER_PENDING', hist_at_749100_err='GUARDIAN_TRANSFER_PENDING'
+RESULT [64/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_s3_01_post_emanc_b1_update_revokes_state4.py
+
+[65/70] Running: test_r2_s3_02_same_block_pre_0x13_0x10_cancel.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: R2-S3-02 Badge I confirmed: tools/seallink_verifier.py:8823/9437 called _check_0x10_at_h without min_u_idx_at_h=idx13+1, allowing earlier same-block u_idx=2 0x10(b2_id) to cancel its own child tx u_idx=3 0x13(b2_id)! active binding='id/b1', events=[{'candidate_id': '6c566e281c8cc5e787493a7e855cb7bc6613664a0f76298e4c64dccd1f1d658a', 'outcome': 'cancelled_restored'}], err=None
+RESULT [65/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_s3_02_same_block_pre_0x13_0x10_cancel.py
+
+[66/70] Running: test_r2_s3_03_0x0c_unindexed_non_namestr_bricks.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: R2-S3-03 Badge I confirmed: tools/seallink_verifier.py:8224-8229 omitted _NAME_STR_RE.fullmatch() on unindexed chain.txs target_reg b'id/BAD_UPPER', returning err='ORIGIN_STATUS_INCOMPLETE' (bricking B_1!) instead of aborted_rec_invalid preserving id/b1!
+RESULT [66/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_s3_03_0x0c_unindexed_non_namestr_bricks.py
+
+[67/70] Running: test_r2_s3_04_0x13_maturity_h_overcap_off_by_one.py --expect-gap
+--------------------------------------------------------------------------------
+GAP_CONFIRMED: R2-S3-04 Badge I confirmed: tools/seallink_verifier.py:9207 checked _binding_history_over_cap(nrec_b1_mat, H) inclusive of maturity block H=749144 instead of H-1=749143, aborting valid 0x13 as aborted_b2_invalid! got st_name=None, err='ORIGIN_STATUS_INCOMPLETE'
+RESULT [67/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_s3_04_0x13_maturity_h_overcap_off_by_one.py
+
+[68/70] Running: test_r2_s5_01_journal_optional_module_subkinds.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATED GAP (expected AssertionError): R2-S5-01 Badge I CONFIRMED: core-only FencedJournal(enabled_modules={'core'}) admitted disabled-module Step-7b journal sub-kinds ['stmt_head_mig_fence', 'res_session_acct', 'set_session_acct'] on live append AND replayed them with check_continuity()=None instead of ACTION_UNSUPPORTED / JOURNAL_LOST!
+RESULT [68/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_s5_01_journal_optional_module_subkinds.py
+
+[69/70] Running: test_r2_x_01_ticket_embedded_sig.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: R2-X-01 CONFIRMED: verify_wire_bytes() admitted Draft 2020-12 schema-valid seallink-ticket/1 with cryptographically forged embedded seallink-release/1 signature! Got ok=True (expected (False, 'WIRE_SIGNATURE') per SPEC-01 §7 Step 9b.4).
+RESULT [69/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_x_01_ticket_embedded_sig.py
+
+[70/70] Running: test_r2_x_02_guardian_offcurve_code.py --expect-gap
+--------------------------------------------------------------------------------
+DEMONSTRATION GAP REPRODUCED: R2-X-02 CONFIRMED: off-curve 66-hex active_policy.keys.a in Draft 2020-12 schema-valid seallink-guardian/1 returned (False, 'WIRE_MEMBER') instead of (False, 'WIRE_KEY') because _check_wire_semantics_pre_key() calls is_valid_compressed_pubkey() at Step 9b.1 returning WIRE_MEMBER.
+RESULT [70/70]: PASS (exit 0 — regression control passed & gap reproduced) :: test_r2_x_02_guardian_offcurve_code.py
+
+================================================================================
+SUMMARY: 70/70 passed (--expect-gap), 0 failed
+70/70 confirmed gaps reproduced | 48 Badge I, 22 Badge II | 15 tier-1, 53 tier-2, 2 tier-3 | VERDICT: HOLD
+================================================================================
