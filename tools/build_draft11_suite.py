@@ -4844,7 +4844,10 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         [fx_h5_bs["_keys"]["agent_req"]["sk"]],
     )
     ch_h5_reorg = copy.deepcopy(fx_h5_bs["chain"])
-    ch_h5_reorg["blocks"][g_h5_bs["payload"]["recent_block"]] = 749989  # Shifted from persisted root_recent_height=749990!
+    # A reorg replaces the block hash at the same height. A previously
+    # observed header can never reappear at a different height.
+    old_h5 = ch_h5_reorg["blocks"].pop(g_h5_bs["payload"]["recent_block"])
+    ch_h5_reorg["blocks"][_h32("d28-h5-replacement")] = old_h5
     add(
         "d12-h5-bearer-session-recent-block-reorg-refuse",
         ["SL-GRNT-013"],
@@ -4859,7 +4862,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT",
         None,
-        "SL-GRNT-013 H5: Bearer session live recheck MUST refuse SESSION_INVALID when recent_block height shifts from persisted root_recent_height.",
+        "SL-GRNT-013 H5: Bearer session live recheck MUST refuse SESSION_INVALID when a reorg replaces the block at persisted root_recent_height.",
         module="bearer-sessions",
     )
     fx_h5_fed = rm._base_invocation_fixture()

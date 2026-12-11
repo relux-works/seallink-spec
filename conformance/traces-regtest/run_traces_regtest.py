@@ -5990,7 +5990,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
 
     # Stage mode (pre-fence) -> ADMIT; wrong inventory label -> SERVICE_MIGRATION_INVALID!
     ch_mig_st = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[mig_env], manifests=t9_mans))
-    j_mig = sv.FencedJournal(sl.sha256(b"t9-j-mig").hex())
+    j_mig = sv.FencedJournal(sl.sha256(b"t9-j-mig").hex(), enabled_modules=sv.ALL_OPTIONAL_MODULES)
     r_mig_stage = v_mig.verify_migration(mig_env, {"inventory": mig_inv, "source_journal_commitment": mig_jc, "source_journal_pos": 7}, j_mig, ch_mig_st, t9_mans, mode="stage", local_executor_pin=h2_pin)
     assert r_mig_stage.verdict == "ADMIT", f"Trace 09 migration stage expected ADMIT, got {r_mig_stage}"
     mig_inv_bad = {**mig_inv, "label": "personal"}

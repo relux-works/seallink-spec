@@ -3490,6 +3490,9 @@ def capability_narrows(
     return all(k in c_quotas and c_quotas[k] <= v for k, v in p_quotas.items())
 
 
+MAX_R85_DP_STATES = 4096
+
+
 def check_whole_parent_budget_r85(
     delegate: dict[str, Any],
     parent_capabilities: list[dict[str, Any]] | None = None,
@@ -3547,6 +3550,11 @@ def check_whole_parent_budget_r85(
                 pwmap.setdefault((q["kind"], q["resource"], q["unit"]), set()).add(q["window"])
             pcap_quotas.append(pqmap)
             pcap_windows.append(pwmap)
+
+        # D28-FORK-6. A parent lacking this window may leave it unbounded.
+        for key, pool_max in pools.items():
+            if all(key in pq for pq in pcap_quotas) and pool_max > sum(pq[key] for pq in pcap_quotas):
+                return False, {}
 
         # D26-FORK-3(3): Compute candidate parent caps per template cap and collapse identical (tcap_qmap, cands) classes by summing rows!
         collapsed: dict[tuple[tuple[tuple[tuple[str, str, str, str], int], ...], tuple[int, ...]], int] = {}
@@ -3622,7 +3630,7 @@ def check_whole_parent_budget_r85(
                 matched_mask |= 1 << j0
             pending_multi = still_multi
 
-        # Canonical sort & normative structural cap <= 8 multi-candidate equivalence classes (ZERO heuristic node cutoff!)
+        # Canonical sort & normative structural cap <= 8 multi-candidate equivalence classes
         ambig.sort(key=lambda x: (len(x[2]), x[2], x[0], x[3]))
         if len(ambig) > 8:
             return False, {}
@@ -3688,7 +3696,10 @@ def check_whole_parent_budget_r85(
 
         seen_failed: set[tuple[int, tuple[Any, ...]]] = set()
 
+        expansions = 0
+
         def _dp(idx: int, mmask: int) -> bool:
+            nonlocal expansions
             if idx == n_amb:
                 return _pools_valid_for_mask(mmask)
             active_descs: list[tuple[Any, ...]] = []
@@ -3712,6 +3723,10 @@ def check_whole_parent_budget_r85(
             active_descs.sort()
             state_key = (idx, tuple(active_descs))
             if state_key not in seen_failed:
+                # A nonterminal cache miss expands exactly one canonical state.
+                if expansions == MAX_R85_DP_STATES:
+                    return False
+                expansions += 1
                 _, qmap_d, cands, t_rows = ambig[idx]
                 tried_descs: set[tuple[Any, ...]] = set()
                 for j in cands:
@@ -3727,6 +3742,8 @@ def check_whole_parent_budget_r85(
                             rem_j[qk] -= t_rows * qmap_d[qk]
                         if _dp(idx + 1, mmask | (1 << j)):
                             return True
+                        if expansions == MAX_R85_DP_STATES and idx + 1 < n_amb:
+                            return False
                         for qk in pq:
                             rem_j[qk] += t_rows * qmap_d[qk]
                 seen_failed.add(state_key)

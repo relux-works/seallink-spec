@@ -24,7 +24,9 @@ from __future__ import annotations
 import bisect
 import contextlib
 import copy
+import functools
 import hmac
+import inspect
 import ipaddress
 import itertools
 import json
@@ -1104,6 +1106,36 @@ def _statement_advance(journal: Any, base: tuple[str, str, str], incoming: dict[
     return True
 
 
+def _enabled_modules(modules: Any) -> frozenset[str]:
+    """The verifier and journal must agree on default and explicit feature sets."""
+    if modules is None:
+        return frozenset({"core"})
+    if not isinstance(modules, (set, frozenset, list, tuple)):
+        raise ValueError("enabled_modules must be a collection of registered module names")
+    if any(not isinstance(m, str) for m in modules):
+        raise ValueError("invalid enabled_modules")
+    result = frozenset(modules)
+    if "core" not in result or not result <= ALL_OPTIONAL_MODULES:
+        raise ValueError(f"invalid enabled_modules: {sorted(result)}")
+    return result
+
+
+def _journal_module(kind: str, body: Any) -> str | None:
+    """Apply the same Step 7b discrimination on wire ingress and replay."""
+    data = body if isinstance(body, dict) else {}
+    if kind in ("session-state", "session-use") or (kind == "nonce" and data.get("scope") == "session-open"):
+        return "bearer-sessions"
+    if kind in ("reservation", "settlement"):
+        lines = data.get(kind + "s")
+        if isinstance(lines, list) and any(isinstance(line, dict) and line.get("account") == "session" for line in lines):
+            return "bearer-sessions"
+    if kind == "migration-applied" or (
+        kind == "statement-head" and data.get("statement_kind") in ("migration-accept", "migration-fence")
+    ):
+        return "service-migration"
+    return None
+
+
 class FencedJournal:
     """Stateful anti-rollback hash-chained journal + external CAS witness partitioned by (network, genesis) (SPEC-06 §6)."""
 
@@ -1117,7 +1149,7 @@ class FencedJournal:
         enabled_modules: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
     ) -> None:
         self.journal_id = journal_id
-        self.enabled_modules: frozenset[str] | None = frozenset(enabled_modules) if enabled_modules is not None else None
+        self.enabled_modules = _enabled_modules(enabled_modules)
         if (
             chain_scope is None
             and isinstance(external_witness, dict)
@@ -1169,9 +1201,11 @@ class FencedJournal:
         self.sessions_by_id: dict[str, dict[str, Any]] = {}
         self._seen_session_tokens: set[str] = set()
         self.auth_nonces: dict[str, dict[str, Any]] = {}
+        self.federation_phases: dict[str, str] = {}
         self.migrations_applied: set[str] = set()
         self.migration_label_pos: dict[tuple[str, str, str, str, str, str], int] = {}
         self.log_heads: dict[str, dict[str, Any]] = {}
+        self.prior_store_lost = False
         self.recovery_fenced_at: int | None = None
         self.recovery_boundary_height: int | None = None
         self.recovery_boundary_header_time: int | None = None
@@ -1321,7 +1355,10 @@ class FencedJournal:
         for item in cfg.get("initial_entries", []):
             try:
                 j.append(item["kind"], item["body"], check_external_witness=False)
-            except ValueError:
+                if set(item) != {"kind", "body"} and item != j.entries[-1]:
+                    j.store_readable = False
+                    break
+            except (ValueError, KeyError, TypeError, RuntimeError):
                 j.store_readable = False
                 break
         if "pos" in cfg:
@@ -1546,6 +1583,27 @@ class FencedJournal:
                         j.sessions[thash] = s_rec
         return j
 
+    def _pending_valid(self, pos: int, commitment: str) -> bool:
+        """A one-entry lead needs a valid semantic replay from the bound genesis."""
+        if self.pos != pos + 1 or len(self.entries) != self.pos or self.pos == 0:
+            return False
+        replay = FencedJournal.replay_persisted_entries(
+            self.journal_id, self.entries, chain_scope=self.chain_scope, receipt_store=self.receipt_store,
+            require_witness=False, enabled_modules=self.enabled_modules,
+        )
+        return (
+            replay.store_readable
+            and replay.entries[-1]["prev_commitment"] == commitment
+            and replay.commitment == self.commitment
+        )
+
+    def lost_quota(self, grant: dict[str, Any]) -> bool:
+        return (
+            self.prior_store_lost and self.recovery_boundary_height is not None
+            and grant["not_before_height"] <= self.recovery_boundary_height
+            and any(c.get("quotas") for c in grant["capabilities"])
+        )
+
     def check_continuity(self) -> str | None:
         """Check SPEC-06 §6 continuity precedence (with live external CAS witness & chain_scope sync, G7-11, D17-B11)."""
         if self.chain_scope is None:
@@ -1566,16 +1624,9 @@ class FencedJournal:
             return "JOURNAL_LOST"
         if not self.write_token_active:
             return "JOURNAL_FENCED"
-        # D24-FIX-12 (F-29 / NEW-S5-02) & D26-FIX-15 (H-S5-08): Cryptographically verify journal_commit_step(witness_commitment, entries[-1]) == self.commitment
-        # BEFORE advancing external CAS witness on Pending 1-entry catch-up!
-        if (
-            self.pos == self.witness_pos + 1
-            and self.entries
-            and self.entries[-1].get("pos") == self.pos
-            and self.entries[-1].get("journal_id") == self.journal_id
-            and self.entries[-1].get("prev_commitment") == self.witness_commitment
-            and sl.journal_commit_step(self.witness_commitment, self.entries[-1]) == self.commitment
-        ):
+        if self.pos == self.witness_pos + 1:
+            if not self._pending_valid(self.witness_pos, self.witness_commitment):
+                return "JOURNAL_LOST"
             self.witness_pos = self.pos
             self.witness_commitment = self.commitment
             if self.external_witness is not None:
@@ -1644,15 +1695,14 @@ class FencedJournal:
     ) -> dict[str, Any]:
         if self.chain_scope is None:
             raise RuntimeError("JOURNAL_LOST")
-        # D26-FIX-15 (CL-4): Enforce enabled_modules on optional-module FencedJournal entry kinds!
-        if validate_entry and self.enabled_modules is not None:
-            if (
-                kind in ("session-state", "session-use")
-                or (kind == "nonce" and isinstance(body, dict) and body.get("scope") == "session-open")
-            ) and "bearer-sessions" not in self.enabled_modules:
-                raise ValueError("ACTION_UNSUPPORTED")
-            if kind == "migration-applied" and "service-migration" not in self.enabled_modules:
-                raise ValueError("ACTION_UNSUPPORTED")
+        required_module = _journal_module(kind, body)
+        if required_module and required_module not in self.enabled_modules:
+            raise ValueError("ACTION_UNSUPPORTED")
+        # Mark fresh-store takeover durably. Legacy seeds without the marker
+        # describe in-place recovery and replay with their original commitment.
+        if kind == "recovery" and check_external_witness and self.pos == 0 and isinstance(body, dict):
+            if isinstance(body.get("prev_write_token"), int) and body["prev_write_token"] > 0:
+                body = {**body, "prior_store_lost": True}
         c_before = self.commitment
         entry = {
             "body": copy.deepcopy(body),
@@ -1699,14 +1749,23 @@ class FencedJournal:
                     raise ValueError("WIRE_INTEGER")
                 if self._last_recovery_write_token is not None and new_wt_r <= self._last_recovery_write_token:
                     raise ValueError("WIRE_INTEGER")
-                if check_external_witness and int(body["boundary_header_time"]) > int(body["fenced_at"]) + 7200:
+                if int(body["fenced_at"]) <= 0:
+                    raise ValueError("WIRE_INTEGER")
+                clearing = int(body["boundary_header_time"]) > int(body["fenced_at"]) + 7200
+                if check_external_witness and clearing and chain is not None and (chain.raw.get("network"), chain.raw.get("genesis")) != self.chain_scope:
+                    raise ValueError("CHAIN_MISMATCH")
+                if check_external_witness and not sl.HEX64_RE.fullmatch(str(body.get("block_hash", ""))):
+                    raise ValueError("CHAIN_FRAME_INVALID")
+                if check_external_witness and clearing:
                     bh_r = int(body["boundary_height"])
                     bt_r = int(body["boundary_header_time"])
                     if chain is None:
                         raise ValueError("CHAIN_FRAME_INVALID")
-                    elif self.chain_scope is not None and (chain.raw.get("network"), chain.raw.get("genesis")) != self.chain_scope:
-                        raise ValueError("CHAIN_MISMATCH")
-                    elif bh_r > chain.tip_height or chain.raw.get("block_times", {}).get(str(bh_r)) != bt_r:
+                    elif (
+                        bh_r > chain.tip_height
+                        or chain.raw.get("blocks", {}).get(body["block_hash"]) != bh_r
+                        or chain.raw.get("block_times", {}).get(str(bh_r)) != bt_r
+                    ):
                         raise ValueError("CHAIN_FRAME_INVALID")
             elif kind == "boundary":
                 if (
@@ -1763,38 +1822,42 @@ class FencedJournal:
                 # D27-FIX-01(4): Enforce 1-to-1 reservation <-> settlement reconciliation (SPEC-06:76-82,219).
                 inv_chk = body.get("invocation_id")
                 u_res_chk = self.unsettled_reservations.get(inv_chk) if isinstance(inv_chk, str) else None
-                if isinstance(u_res_chk, dict):
-                    rlines_chk = u_res_chk.get("reservations", [])
-                    slines_chk = body["settlements"] if "settlements" in body else ([body] if "quota_kind" in body else [])
-                    r_map_chk = {
-                        (
-                            rln["account"],
-                            rln["grant_id"],
-                            rln.get("row_ordinal") if rln["account"] == "row" else None,
-                            rln["quota_kind"],
-                            rln["resource"],
-                            rln["unit"],
-                            rln["window"],
-                            rln["bucket_id"],
-                        ): int(rln["amount"])
-                        for rln in rlines_chk
-                    }
-                    s_map_chk = {
-                        (
-                            sln["account"],
-                            sln["grant_id"],
-                            sln.get("row_ordinal") if sln["account"] == "row" else None,
-                            sln["quota_kind"],
-                            sln["resource"],
-                            sln["unit"],
-                            sln["window"],
-                            sln["bucket_id"],
-                        ): int(sln["settled"]) + int(sln["released"])
-                        for sln in slines_chk
-                    }
-                    if len(slines_chk) != len(r_map_chk) or s_map_chk != r_map_chk:
-                        raise ValueError("WIRE_MEMBER")
-
+                if u_res_chk is None or (
+                    body["outcome"] == "uncertain" and u_res_chk.get("uncertain_receipt_sha256") is not None
+                ):
+                    raise ValueError("INVOKE_REPLAY")
+                if u_res_chk.get("grant_id", body["grant_id"]) != body["grant_id"]:
+                    raise ValueError("WIRE_MEMBER")
+                rlines_chk = u_res_chk.get("reservations", [])
+                slines_chk = body["settlements"] if "settlements" in body else ([body] if "quota_kind" in body else [])
+                r_map_chk = {
+                    (
+                        rln["account"],
+                        rln["grant_id"],
+                        rln.get("row_ordinal") if rln["account"] == "row" else None,
+                        rln["quota_kind"],
+                        rln["resource"],
+                        rln["unit"],
+                        rln["window"],
+                        rln["bucket_id"],
+                    ): int(rln["amount"])
+                    for rln in rlines_chk
+                }
+                s_map_chk = {
+                    (
+                        sln["account"],
+                        sln["grant_id"],
+                        sln.get("row_ordinal") if sln["account"] == "row" else None,
+                        sln["quota_kind"],
+                        sln["resource"],
+                        sln["unit"],
+                        sln["window"],
+                        sln["bucket_id"],
+                    ): int(sln["settled"]) + int(sln["released"])
+                    for sln in slines_chk
+                }
+                if len(rlines_chk) != len(r_map_chk) or len(slines_chk) != len(r_map_chk) or s_map_chk != r_map_chk:
+                    raise ValueError("WIRE_MEMBER")
         c_after = sl.journal_commit_step(c_before, entry)
         # D18-H09 & D19-FIX-08: Always enforce continuity (even when external_witness is None!) before advancing state!
         self._staged_entry = {"entry": entry, "c_before": c_before, "c_after": c_after}
@@ -1819,15 +1882,7 @@ class FencedJournal:
                     ew_pos = int(ew.get("pos", -1))
                     if ew_pos > self.pos:
                         raise PermissionError("JOURNAL_FENCED")
-                    if (
-                        ew_pos + 1 == self.pos
-                        and self.entries
-                        and self.entries[-1].get("pos") == self.pos
-                        and self.entries[-1].get("journal_id") == self.journal_id
-                        and self.entries[-1].get("prev_commitment") == ew.get("commitment")
-                        and isinstance(ew.get("commitment"), str)
-                        and sl.journal_commit_step(ew["commitment"], self.entries[-1]) == c_before
-                    ):
+                    if self._pending_valid(ew_pos, ew.get("commitment")):
                         ew["pos"] = self.pos
                         ew["commitment"] = c_before
                         ew_pos = self.pos
@@ -1845,14 +1900,7 @@ class FencedJournal:
                     if self.witness_pos > self.pos:
                         raise PermissionError("JOURNAL_FENCED")
                     if not (self.pos == self.witness_pos and self.commitment == self.witness_commitment):
-                        if not (
-                            self.pos == self.witness_pos + 1
-                            and self.entries
-                            and self.entries[-1].get("pos") == self.pos
-                            and self.entries[-1].get("journal_id") == self.journal_id
-                            and self.entries[-1].get("prev_commitment") == self.witness_commitment
-                            and sl.journal_commit_step(self.witness_commitment, self.entries[-1]) == c_before
-                        ):
+                        if not self._pending_valid(self.witness_pos, self.witness_commitment):
                             raise RuntimeError("JOURNAL_LOST")
         except Exception:
             self._staged_entry = None
@@ -1909,6 +1957,10 @@ class FencedJournal:
             inv_id = body["invocation_id"]
             if "nonce" in body:
                 self.nonces[(body["grant_id"], body["nonce"])] = inv_id
+                # Recover the dedicated phase from the synthetic invocation domain.
+                for phase_tag in ("fed-screen", "fed-pii"):
+                    if inv_id == sl.sha256(f"{phase_tag}:{body['grant_id']}:{body['nonce']}".encode()).hex():
+                        self.federation_phases[body["grant_id"]] = phase_tag
             lines = body["reservations"] if "reservations" in body else [body]
             res_rec: dict[str, Any] = {
                 "grant_id": body["grant_id"],
@@ -2155,8 +2207,9 @@ class FencedJournal:
             self._last_recovery_write_token = int(body["new_write_token"])
             b_h = int(body["boundary_height"])
             b_t = int(body["boundary_header_time"])
+            self.prior_store_lost |= body.get("prior_store_lost") is True
+            self.recovery_boundary_height = max(self.recovery_boundary_height or 0, b_h)
             if b_t > fenced_at + 7200:
-                self.recovery_boundary_height = b_h if self.recovery_boundary_height is None else max(self.recovery_boundary_height, b_h)
                 self.recovery_boundary_header_time = b_t if self.recovery_boundary_header_time is None else max(self.recovery_boundary_header_time, b_t)
                 self.recovery_boundary_cleared = True
             else:
@@ -2177,10 +2230,10 @@ class FencedJournal:
                         }
             self.unsettled_reservations.clear()
         elif kind == "boundary":
+            if self.recovery_fenced_at is not None:
+                self.recovery_boundary_height = max(self.recovery_boundary_height or 0, int(body["block_height"]))
             if self.recovery_fenced_at is not None and int(body["header_time"]) > self.recovery_fenced_at + 7200:
-                b_h = int(body["block_height"])
                 b_t = int(body["header_time"])
-                self.recovery_boundary_height = b_h if self.recovery_boundary_height is None else max(self.recovery_boundary_height, b_h)
                 self.recovery_boundary_header_time = b_t if self.recovery_boundary_header_time is None else max(self.recovery_boundary_header_time, b_t)
                 self.recovery_boundary_cleared = True
         return {"entry": entry, "c_before": c_before, "c_after": c_after}
@@ -2228,8 +2281,11 @@ class ReadOnlyJournalOverlay:
     buffer in memory with ZERO mutations to `base` or `base.external_witness` until `commit()` runs post-auth.
     """
 
-    def __init__(self, base: FencedJournal) -> None:
+    def __init__(self, base: FencedJournal, *, decision: bool = False) -> None:
         self._base = base
+        self._decision = decision
+        self._start_pos = base.pos
+        self.quota_watermarks = dict(base.quota_watermarks)
         self._read_only_closures: bool = base._read_only_closures
         self._pending_closures: list[tuple[dict[str, Any], str, int, int | None, str | None]] = []
         self._pending_appends: list[tuple[str, dict[str, Any]]] = []
@@ -2297,7 +2353,9 @@ class ReadOnlyJournalOverlay:
         return {"entry": {"kind": "closure", "body": body}}
 
     def append(self, kind: str, body: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
-        if kind in ("log-head", "manifest-head", "statement-head"):
+        if kind in ("log-head", "manifest-head", "statement-head") or (
+            self._decision and kind in ("session-state", "session-use", "reservation", "settlement", "nonce", "migration-applied")
+        ):
             b_copy = copy.deepcopy(body)
             if kind == "log-head":
                 self._overlay_log_heads[b_copy["log_id"]] = b_copy
@@ -2311,25 +2369,75 @@ class ReadOnlyJournalOverlay:
         closures_only: bool = False,
         out_writes: list[dict[str, Any]] | None = None,
     ) -> str | None:
-        """Atomically replay buffered closures & deferred heads onto base FencedJournal post-authentication."""
+        """Publish the complete decision or no entries on a failed append."""
+        if not self._pending_closures and (closures_only or not self._pending_appends):
+            return None
+        base = self._base
+        # A nested verifier commits to the enclosing overlay only. At the outer
+        # boundary, stage all materialized indices and CAS advances together.
+        staged = isinstance(base, FencedJournal)
+        if base.pos != self._start_pos:
+            return "JOURNAL_FENCED"
+        snapshot = (base.pos, base.commitment, copy.deepcopy(base.external_witness))
+        # Historical entries and receipt blobs are immutable during append.
+        # Share their contents while staging the writable indices.
+        target = copy.deepcopy(base, {
+            id(base.entries): list(base.entries),
+            id(base.receipt_store): base.receipt_store,
+        }) if staged else base
+        writes = []
         for subj, cause, obs_at, obs_h, sp_tx in self._pending_closures:
             jw, err = _record_closure_checked(
-                self._base, subj, cause, observed_at=obs_at, observed_height=obs_h, spend_txid=sp_tx
+                target, subj, cause, observed_at=obs_at, observed_height=obs_h, spend_txid=sp_tx
             )
             if err is not None:
                 return err
-            if jw is not None and out_writes is not None:
-                out_writes.append(jw)
+            if jw is not None:
+                writes.append(jw)
         if not closures_only:
-            for kind, b_item in self._pending_appends:
-                jw, err = _append_journal_checked(self._base, kind, b_item)
+            for kind, body in self._pending_appends:
+                jw, err = _append_journal_checked(target, kind, body)
                 if err is not None:
                     return err
-                if jw is not None and out_writes is not None:
-                    out_writes.append(jw)
+                if jw is not None:
+                    writes.append(jw)
+        if staged:
+            if snapshot != (base.pos, base.commitment, base.external_witness):
+                return "JOURNAL_FENCED"
+            if base.external_witness is not None:
+                base.external_witness.update(target.external_witness)
+                target.external_witness = base.external_witness
+            base.__dict__.update(target.__dict__)
+        if out_writes is not None:
+            out_writes.extend(writes)
         self._pending_closures.clear()
         self._pending_appends.clear()
         return None
+
+
+def _journal_decision(verify: Any) -> Any:
+    """Defer all nested heads and economic writes to the authenticated outer verdict."""
+    signature = inspect.signature(verify)
+
+    @functools.wraps(verify)
+    def decide(*args: Any, **kwargs: Any) -> VerifierResult:
+        call = signature.bind(*args, **kwargs)
+        journal = call.arguments.get("journal")
+        if journal is None:
+            return verify(*args, **kwargs)
+        overlay = ReadOnlyJournalOverlay(journal, decision=True)
+        call.arguments["journal"] = overlay
+        result = verify(*call.args, **call.kwargs)
+        writes: list[dict[str, Any]] = []
+        error = overlay.commit(closures_only=result.verdict != "ADMIT", out_writes=writes)
+        if error is not None:
+            return VerifierResult("REFUSE", error)
+        # Keep the public effect report scoped to the writes requested by
+        # the caller. Internal manifest watermarks remain in journal.entries.
+        result.journal_writes = [w for w in writes if w["entry"]["kind"] != "manifest-head"]
+        return result
+
+    return decide
 
 
 @contextlib.contextmanager
@@ -2569,7 +2677,6 @@ ALL_OPTIONAL_MODULES: frozenset[str] = frozenset({
 class Tier1Verifier:
     """Reference Verifier Core implementing SPEC-01 through SPEC-07."""
 
-    _VALID_MODULES = ALL_OPTIONAL_MODULES
     _TYPE_REQUIRED_MODULE: dict[str, str] = {
         "seallink-session-open/1": "bearer-sessions",
         "seallink-migration/1": "service-migration",
@@ -2675,17 +2782,7 @@ class Tier1Verifier:
         self.lag_limit = int(lag_limit)
         self.future_bound_s = int(future_bound_s)
         self.recency_k = int(recency_k) if recency_k is not None else default_rec_k
-        # M-12 / R12-L6: Fail-closed default (core-only when enabled_modules is omitted); strictly validate explicit collections
-        if enabled_modules is None:
-            self.enabled_modules: frozenset[str] = frozenset({"core"})
-        else:
-            if isinstance(enabled_modules, (str, bytes)) or not isinstance(enabled_modules, (set, frozenset, list, tuple)):
-                raise ValueError("enabled_modules must be a collection of registered module names")
-            mods = frozenset(enabled_modules)
-            unknown = mods - self._VALID_MODULES
-            if unknown or "core" not in mods:
-                raise ValueError(f"invalid enabled_modules: {sorted(mods)}")
-            self.enabled_modules = mods
+        self.enabled_modules = _enabled_modules(enabled_modules)
 
     def _name_expiry_blocks(self, chain: ChainView) -> int:
         if self.binding_profile is None:
@@ -2822,6 +2919,8 @@ class Tier1Verifier:
                 p_mod = obj["payload"]
                 if obj_type == "seallink-owner-command/1" and p_mod.get("command") == "approve-pii-disclosure":
                     req_mod = "federated-screening"
+                elif obj_type == "seallink-owner-command/1" and p_mod.get("command") == "session-terminate":
+                    req_mod = "bearer-sessions"
                 elif obj_type == "seallink-statement/1" and p_mod.get("statement_kind") in ("migration-accept", "migration-fence"):
                     req_mod = "service-migration"
                 elif obj_type == "seallink-assent/1" and p_mod.get("target_type") == "seallink-migration/1":
@@ -2831,28 +2930,7 @@ class Tier1Verifier:
                     if isinstance(r_settles, list) and any(isinstance(s, dict) and s.get("account") == "session" for s in r_settles):
                         req_mod = "bearer-sessions"
             elif obj_type == "seallink-journal-entry/1":
-                j_kind_m = obj.get("kind")
-                j_body_m = obj.get("body") if isinstance(obj.get("body"), dict) else {}
-                if (
-                    j_kind_m in ("session-state", "session-use")
-                    or (j_kind_m == "nonce" and j_body_m.get("scope") == "session-open")
-                    or (
-                        j_kind_m == "reservation"
-                        and isinstance(j_body_m.get("reservations"), list)
-                        and any(isinstance(r, dict) and r.get("account") == "session" for r in j_body_m["reservations"])
-                    )
-                    or (
-                        j_kind_m == "settlement"
-                        and isinstance(j_body_m.get("settlements"), list)
-                        and any(isinstance(s, dict) and s.get("account") == "session" for s in j_body_m["settlements"])
-                    )
-                ):
-                    req_mod = "bearer-sessions"
-                elif j_kind_m == "migration-applied" or (
-                    j_kind_m == "statement-head"
-                    and j_body_m.get("statement_kind") in ("migration-accept", "migration-fence")
-                ):
-                    req_mod = "service-migration"
+                req_mod = _journal_module(obj.get("kind"), obj.get("body"))
             elif obj_type == "seallink-cert-entry/1":
                 if obj.get("statement_kind") in ("migration-accept", "migration-fence"):
                     req_mod = "service-migration"
@@ -6328,6 +6406,7 @@ class Tier1Verifier:
             },
         )
 
+    @_journal_decision
     def verify_owner_command(
         self,
         cmd_env: dict[str, Any] | bytes,
@@ -6535,10 +6614,6 @@ class Tier1Verifier:
             if expected_config_bytes is not None and sl.sha256(expected_config_bytes).hex() != args_pa.get("config_sha256"):
                 return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
             pending_paired_sh = ps_res.details.get("_pending_sh")
-        if record_manifest_head:
-            mh_err = self._commit_manifest_head(p["owner"], nrec, man, chain, journal)
-            if mh_err:
-                return VerifierResult("REFUSE", mh_err)
         j_writes: list[dict[str, Any]] = []
         if pending_paired_sh is not None:
             jw_sh, jw_sh_err = _append_journal_checked(journal, "statement-head", pending_paired_sh)
@@ -6570,6 +6645,10 @@ class Tier1Verifier:
                     return VerifierResult("REFUSE", jw_sc_err)
                 assert jw_sc is not None
                 j_writes.append(jw_sc)
+        if record_manifest_head:
+            mh_err = self._commit_manifest_head(p["owner"], nrec, man, chain, journal)
+            if mh_err:
+                return VerifierResult("REFUSE", mh_err)
         if record_nonce:
             jw, jw_err = _append_journal_checked(
                 journal,
@@ -18461,6 +18540,7 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", sp_err)
         return VerifierResult("ADMIT", None, outcome="executed", details={"termination_id": sl.object_id(tp)})
 
+    @_journal_decision
     def verify_cert_entry_proof(
         self,
         cert_proof: dict[str, Any] | None,
@@ -18519,7 +18599,7 @@ class Tier1Verifier:
             origin_bundles_by_oid=origin_bundles_by_oid,
             record_manifest_head=False,
             _entry_match_check=_cert_entry_matches,
-            _persist_closures=False,
+            _persist_closures=True,
         )
         if se_res.verdict != "ADMIT":
             return se_res
@@ -19312,6 +19392,8 @@ class Tier1Verifier:
                 else:
                     if iss_pin["name"] != m_owner or not _same_actor_reg(iss_pin, mb_bind):
                         return "GRANT_TARGET_UNAUTHORIZED"
+                    if "owner_policy" in mb_bind and not _name_pin_equal(iss_pin, mb_bind):
+                        return "GRANT_TARGET_UNAUTHORIZED"
             else:
                 if not is_self_hosted or iss_pin["name"] != m_owner:
                     return "GRANT_TARGET_UNAUTHORIZED"
@@ -19726,6 +19808,7 @@ class Tier1Verifier:
         }
         return True, None, auth_info
 
+    @_journal_decision
     def admit_and_reserve(
         self,
         inv_env: dict[str, Any] | bytes,
@@ -20089,6 +20172,10 @@ class Tier1Verifier:
                     pk_d = (pq_d["kind"], pq_d["resource"], pq_d["unit"], pq_d["window"])
                     delegate_pool_reserved[pk_d] = int(pq_d["max"])
 
+        if not (action == "agent/session" and inv_p["arguments"].get("op") == "halt"):
+            if journal.lost_quota(root_gp) or journal.lost_quota(leaf_gp):
+                return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
+
         # D24-FIX-12 (F-42 / H5-12d): Iterate matching capabilities in order, backtracking ONLY on QUOTA_EXCEEDED
         # so multi-capability grants are order-independent across capabilities[]!
         watermark_updates: dict[tuple[str, str, str, str], int] = {}
@@ -20390,9 +20477,14 @@ class Tier1Verifier:
         origin_bundle: dict[str, Any] | None = None,
         origin_bundles_by_oid: dict[str, Any] | None = None,
         require_runtime_config: bool = True,
+        deferred_budgets: list[list[dict[str, Any]]] | None = None,
+        risk_class: int = 1,
         decision_now: int | None = None,
     ) -> tuple[bool, VerifierResult | None, dict[str, Any]]:
         """Shared SPEC-06 §4 Step 8 contract & framework verification (admit_and_reserve + federation, D17-H20, L3-20/26/28/45)."""
+        observation_error = self.check_chain_observation(chain, risk_class=risk_class)
+        if observation_error:
+            return False, VerifierResult("REFUSE", observation_error), {}
         now_t = decision_now if decision_now is not None else self._decision_now(chain)
         active_not_after_unix: list[int] = []
         if journal is not None:
@@ -20532,6 +20624,7 @@ class Tier1Verifier:
                 inv_action=None,
                 inv_arguments=inv_arguments,
                 require_runtime_config=require_runtime_config,
+                deferred_budgets=deferred_budgets,
             )
             if fw_cl_err is not None:
                 return False, VerifierResult("REFUSE", fw_cl_err), {}
@@ -20613,6 +20706,7 @@ class Tier1Verifier:
             inv_action=inv_action,
             inv_arguments=inv_arguments,
             require_runtime_config=require_runtime_config,
+            deferred_budgets=deferred_budgets,
         )
         if cl_res_err is not None:
             return False, VerifierResult("REFUSE", cl_res_err), {}
@@ -20636,6 +20730,7 @@ class Tier1Verifier:
         inv_action: str | None = None,
         inv_arguments: dict[str, Any] | None = None,
         require_runtime_config: bool = True,
+        deferred_budgets: list[list[dict[str, Any]]] | None = None,
     ) -> tuple[str | None, str | None]:
         """Unified MachineClauseTerms disclosure, Step 9b.1/9b.5 validation, per-clause window/cap narrowing, delegate.pools bounding, & config_sha256 check (L3-19/20/42, D24-FIX-11)."""
         declared_machine_caps: list[dict[str, Any]] = []
@@ -20734,12 +20829,13 @@ class Tier1Verifier:
                     for tcap_c in grp_c.get("template", {}).get("capabilities", [])
                 ):
                     return "CONTRACT_TERMS_MISMATCH", None
-            ok_r85_c, _ = sl.check_whole_parent_budget_r85(
+            if deferred_budgets is not None:
+                deferred_budgets.append(declared_machine_caps)
+            elif not sl.check_whole_parent_budget_r85(
                 del_c,
                 parent_capabilities=declared_machine_caps,
                 arg_types_by_action=self._arg_types_by_action(local_ap_cl),
-            )
-            if not ok_r85_c:
+            )[0]:
                 return "CONTRACT_TERMS_MISMATCH", None
         req_cfg = c_obj.get("config_sha256")
         if clause_cfg_hashes:
@@ -21116,6 +21212,7 @@ class Tier1Verifier:
                 return False, VerifierResult("REFUSE", cscode_pre), {}
 
         # Step 8: Contract and framework checks (via shared helper, D17-H20, L3-20/26/28/45)
+        deferred_budgets: list[list[dict[str, Any]]] = []
         resolved_contract_cfg: str | None = None
         active_not_after_unix: list[int] = []
         if act_meta is not None and act_meta.get("requires_contract", False) and "contract_id" not in leaf_gp:
@@ -21138,6 +21235,8 @@ class Tier1Verifier:
                 origin_bundle=origin_bundle,
                 origin_bundles_by_oid=origin_bundles_by_oid,
                 require_runtime_config=True,
+                deferred_budgets=deferred_budgets,
+                risk_class=risk_class,
                 decision_now=self._decision_now(chain),
             )
             if not ok_cf:
@@ -21158,17 +21257,6 @@ class Tier1Verifier:
         matched_member_entry_seal: dict[str, Any] | None = None
         if len(ppath) == 2:
             del_spec = root_gp["delegate"]
-            ok_r85, _ = (
-                sl.check_whole_parent_budget_r85(
-                    del_spec,
-                    parent_capabilities=root_gp["capabilities"],
-                    arg_types_by_action=self._arg_types_by_action(local_action_profiles),
-                )
-                if isinstance(del_spec, dict)
-                else (False, "GRANT_NOT_DELEGABLE")
-            )
-            if not ok_r85:
-                return False, VerifierResult("REFUSE", "GRANT_CHILD_WIDER"), {}
             if not sl.check_disjoint_ranges_r86(root_gp):
                 return False, VerifierResult("REFUSE", "GRANT_ROW_INVALID"), {}
             ordinal = leaf_gp["parent"]["ordinal"]
@@ -21438,6 +21526,26 @@ class Tier1Verifier:
                         s_out_su = chain.get_output(seal_obj["txid"], seal_obj["vout"])
                         if s_out_su and isinstance(s_out_su.get("spent_by_txid"), str):
                             resolved_use_txid = s_out_su["spent_by_txid"]
+
+        # Expand ambiguous parent assignments only after all issuance anchors.
+        for declared_caps in deferred_budgets:
+            if not sl.check_whole_parent_budget_r85(
+                root_gp["delegate"], parent_capabilities=declared_caps,
+                arg_types_by_action=self._arg_types_by_action(local_action_profiles),
+            )[0]:
+                return False, VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH"), {}
+        if len(ppath) == 2:
+            ok_r85, _ = (
+                sl.check_whole_parent_budget_r85(
+                    del_spec,
+                    parent_capabilities=root_gp["capabilities"],
+                    arg_types_by_action=self._arg_types_by_action(local_action_profiles),
+                )
+                if isinstance(del_spec, dict)
+                else (False, "GRANT_NOT_DELEGABLE")
+            )
+            if not ok_r85:
+                return False, VerifierResult("REFUSE", "GRANT_CHILD_WIDER"), {}
 
         # 10d. Executor binding: evaluate executor_ref strictly against leaf_gp["capabilities"] (G7-17: provider_of == iss_pin!)
         if "executor_ref" in leaf_gp:
@@ -21798,6 +21906,7 @@ class Tier1Verifier:
     # SPEC-06 §5 Bearer Sessions, SPEC-07 §2 Migration, SPEC-07 §3 Federation (Decision 2A / 6B)
     # ------------------------------------------------------------------
 
+    @_journal_decision
     def verify_session_open(
         self,
         open_env: dict[str, Any] | bytes,
@@ -21824,7 +21933,8 @@ class Tier1Verifier:
         cb_err = self._check_chain_binding(chain)
         if cb_err or sp["network"] != self.pinned_network or sp["genesis"] != self.pinned_genesis:
             return VerifierResult("REFUSE", "CHAIN_MISMATCH")
-        # D26-FORK-6(1) (C2-02 / SPEC-06 §5:180): Session open/extend/close uses Risk Class 2 (5400s)!
+        # Enforce the coarse limit before unpacking grants. The authenticated
+        # proof path can tighten this to Class 1, never relax it.
         obs_err = self.check_chain_observation(chain, risk_class=2)
         if obs_err:
             return VerifierResult("REFUSE", obs_err)
@@ -21870,6 +21980,19 @@ class Tier1Verifier:
         leaf_gp = grants_by_id[grant_id]["payload"]
         if "issuer" not in root_gp:
             return VerifierResult("REFUSE", "GRANT_NOT_DELEGABLE")
+
+        local_action_profiles = executor_cfg.get("action_profiles") or {}
+        risk_class = 2
+        for proof in ppath:
+            grant = grants_by_id[proof["grant_id"]]["payload"]
+            if "contract_id" in grant:
+                risk_class = 1  # Contracts require Class 1 assent verification.
+            for cap in grant["capabilities"]:
+                profile = ACTION_PROFILES.get(cap["action"]) or local_action_profiles.get(cap["action"], {})
+                risk_class = min(risk_class, profile.get("risk_class", 1))
+        obs_err = self.check_chain_observation(chain, risk_class=risk_class)
+        if obs_err:
+            return VerifierResult("REFUSE", obs_err)
 
         # D18-B09 & D19-FIX-07/11: Authenticate open_env signature BEFORE _verify_backing_grant_chain (zero pre-auth manifest-head writes!)
         rcpt = leaf_gp["recipient"]
@@ -21993,7 +22116,7 @@ class Tier1Verifier:
             inv_caddr=None,
             use_txid=None,
             for_session_open=True,
-            risk_class=2,
+            risk_class=risk_class,
             deferred_mhs=deferred_mhs_s,
         )
         if not ok_bg:
@@ -22071,6 +22194,8 @@ class Tier1Verifier:
             if t_err is not None:
                 return VerifierResult("REFUSE", t_err)
 
+        if op != "close" and (journal.lost_quota(root_gp) or journal.lost_quota(leaf_gp)):
+            return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
         # Verify session quotas <= backing grant quotas (enforcing check_whole_parent_budget_r85 & deducting delegate.pools on depth-1 root, D18-H02, L5-M06) & non-widening / non-expired extend (L3-38)!
         del_pool_res: dict[tuple[str, str, str, str], int] = {}
         if "delegate" in leaf_gp:
@@ -22372,11 +22497,6 @@ class Tier1Verifier:
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
         proof_path: list[dict[str, Any]] | None = None,
         root_recent_height: int | None = None,
-        notary_act: dict[str, Any] | bytes | None = None,
-        notary_anchor_txid: str | None = None,
-        notary_log_ctx: dict[str, Any] | None = None,
-        executor_cfg: dict[str, Any] | None = None,
-        risk_class: int = 1,
     ) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None, dict[str, Any] | None, dict[str, Any] | None, dict[str, Any] | None, dict[str, Any] | None, dict[str, Any] | None, str | None]:
         """Online live SPEC-06 §4 re-check of a bearer session's backing grant (L3-18/19/21/33/36/50, D17-B02, D20-FIX-33)."""
         fail = (None, None, None, None, None, None, None, None, None)
@@ -22521,44 +22641,6 @@ class Tier1Verifier:
         # D27-FIX-01(3): Enforce root_recent_height consistency strictly BEFORE required_act notary verification (SPEC-06:189-192).
         if root_recent_height is not None and root_recent_h != int(root_recent_height):
             return fail
-        if (
-            "parent" in gp
-            and parent_gid is not None
-            and parent_gp is not None
-            and matched_parent_template is not None
-            and matched_parent_template.get("notary_mode") == "required_act"
-        ):
-            # D26-FIX-16 (H-XM-03 Seam A): Re-verify depth-2 required_act notary 0x05 / log_ctx on every bearer use!
-            if notary_act is None:
-                return (None, None, None, None, None, None, None, None, "NOTARY_REQUIRED")
-            n_res_bs = self.verify_notary_act(
-                notary_act,
-                notary_anchor_txid,
-                chain,
-                journal=journal,
-                allowed_notaries=parent_gp["delegate"].get("notaries"),
-                expected_notary_name=matched_parent_template.get("notary_name"),
-                expected_child_binding={"parent_grant_id": parent_gid, "child_grant_id": gid, "ordinal": gp["parent"]["ordinal"]},
-                log_ctx=notary_log_ctx,
-                trusted_epoch_anchor=executor_cfg.get("trusted_epoch_anchor") if isinstance(executor_cfg, dict) else None,
-                origin_bundles_by_oid=origin_bundles_by_oid,
-                risk_class=risk_class,
-                _step_budget=[self.max_total_0x14_steps],
-            )
-            if n_res_bs.verdict != "ADMIT":
-                n_rc_bs = n_res_bs.refusal_code or "NOTARY_REQUIRED"
-                if n_rc_bs.startswith("CHAIN_") or n_rc_bs.startswith("JOURNAL_") or n_rc_bs in (
-                    "LOG_COMPROMISED",
-                    "LOG_ENTRY_REVOKED",
-                    "CRED_ISSUER_CLOSED",
-                    "CRED_REVOKED_FOR_CAUSE",
-                    "SEAL_SPENT",
-                    "SEAL_UNAVAILABLE",
-                    "SUBJECT_ENDED",
-                    "MANIFEST_ROLLBACK",
-                ):
-                    return (None, None, None, None, None, None, None, None, n_rc_bs)
-                return (None, None, None, None, None, None, None, None, "NOTARY_REQUIRED")
         presented_rpol = iss_pin.get("role_policy") or (
             root_env.get("signatures", {}).get("policy")
             if isinstance(root_env.get("signatures"), dict)
@@ -22739,6 +22821,7 @@ class Tier1Verifier:
 
         return gp, parent_gp, parent_gid, matched_parent_template, nrec, parsed_contract, parsed_framework, wstate, None
 
+    @_journal_decision
     def verify_bearer_session(
         self,
         token: str,
@@ -22833,11 +22916,6 @@ class Tier1Verifier:
                 origin_bundles_by_oid=origin_bundles_by_oid,
                 proof_path=sess.get("proof_path") if isinstance(sess, dict) else None,
                 root_recent_height=sess.get("root_recent_height") if isinstance(sess, dict) else None,
-                notary_act=notary_act,
-                notary_anchor_txid=notary_anchor_txid,
-                notary_log_ctx=notary_log_ctx,
-                executor_cfg=executor_cfg,
-                risk_class=risk_cls,
             )
             if (sess_ok and gid is not None)
             else (None, None, None, None, None, None, None, None, None)
@@ -22970,6 +23048,44 @@ class Tier1Verifier:
         ]
         if not matched_caps_bs:
             return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+        if (
+            "parent" in gp
+            and parent_gid is not None
+            and parent_gp is not None
+            and matched_parent_template is not None
+            and matched_parent_template.get("notary_mode") == "required_act"
+        ):
+            # D26-FIX-16 (H-XM-03 Seam A): Re-verify depth-2 required_act notary 0x05 / log_ctx on every bearer use!
+            if notary_act is None:
+                return VerifierResult("REFUSE", "NOTARY_REQUIRED")
+            n_res_bs = self.verify_notary_act(
+                notary_act,
+                notary_anchor_txid,
+                chain,
+                journal=journal,
+                allowed_notaries=parent_gp["delegate"].get("notaries"),
+                expected_notary_name=matched_parent_template.get("notary_name"),
+                expected_child_binding={"parent_grant_id": parent_gid, "child_grant_id": gid, "ordinal": gp["parent"]["ordinal"]},
+                log_ctx=notary_log_ctx,
+                trusted_epoch_anchor=executor_cfg.get("trusted_epoch_anchor") if isinstance(executor_cfg, dict) else None,
+                origin_bundles_by_oid=origin_bundles_by_oid,
+                risk_class=risk_cls,
+                _step_budget=[self.max_total_0x14_steps],
+            )
+            if n_res_bs.verdict != "ADMIT":
+                n_rc_bs = n_res_bs.refusal_code or "NOTARY_REQUIRED"
+                if n_rc_bs.startswith("CHAIN_") or n_rc_bs.startswith("JOURNAL_") or n_rc_bs in (
+                    "LOG_COMPROMISED",
+                    "LOG_ENTRY_REVOKED",
+                    "CRED_ISSUER_CLOSED",
+                    "CRED_REVOKED_FOR_CAUSE",
+                    "SEAL_SPENT",
+                    "SEAL_UNAVAILABLE",
+                    "SUBJECT_ENDED",
+                    "MANIFEST_ROLLBACK",
+                ):
+                    return VerifierResult("REFUSE", n_rc_bs)
+                return VerifierResult("REFUSE", "NOTARY_REQUIRED")
         # D21-FIX-24 (R20-6 H-07): Enforce D20-FIX-23 raw-payload digest & size binding symmetrically on bearer sessions!
         if action == "mail/send":
             if (
@@ -23061,6 +23177,9 @@ class Tier1Verifier:
             if not ok_r85_bs2:
                 return VerifierResult("REFUSE", "GRANT_CHILD_WIDER")
 
+        if not (action == "agent/session" and arguments.get("op") == "halt"):
+            if journal.lost_quota(gp) or (parent_gp is not None and journal.lost_quota(parent_gp)):
+                return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
         # Debit matched_cap's quotas AND any applicable session.quotas not present on matched_cap (D24-FIX-12 / F-31b & F-42 / H5-12d)
         # in deterministic per-quota order: session -> own -> row, backtracking ONLY on QUOTA_EXCEEDED!
         sess_q_by_key = {
@@ -23308,6 +23427,7 @@ class Tier1Verifier:
             details={"grant_id": gid, "session_id": sid},
         )
 
+    @_journal_decision
     def verify_migration(
         self,
         migration_env: dict[str, Any] | bytes,
@@ -23532,13 +23652,13 @@ class Tier1Verifier:
             dest,
             origin_bundle,
             chain,
-            None,
+            eff_journal,
             origin_bundles_by_oid=origin_bundles_by_oid,
             enforce_origin_if_bound=True,
             forbid_ward=True,
         )
         if rb_err_d:
-            return VerifierResult("REFUSE", rb_err_d)
+            return _mig_refuse(rb_err_d)
 
         # D24-FIX-12 (F-32 / 7b): Verify source_journal_pos & source_journal_commitment consistency in BOTH stage AND activate modes!
         if (
@@ -23611,6 +23731,16 @@ class Tier1Verifier:
             if isinstance(predecessor_seal_spend_hints, dict)
             else (export_bundle.get("predecessor_seal_spend_hints") if isinstance(export_bundle.get("predecessor_seal_spend_hints"), dict) else {})
         )
+        if predecessor_seal_spend_hints is not None and (
+            not isinstance(predecessor_seal_spend_hints, dict)
+            or len(predecessor_seal_spend_hints) > 256
+            or any(
+                not isinstance(k, str) or not re.fullmatch(r"[0-9a-f]{64}:(?:0|[1-9][0-9]{0,9})", k)
+                or int(k[65:]) > 0xFFFFFFFF or not isinstance(v, str) or not sl.HEX64_RE.fullmatch(v)
+                for k, v in predecessor_seal_spend_hints.items()
+            )
+        ):
+            return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
         for p_seal in fsubj.get("predecessor_grant_seals", []):
             p_spk, _ = sl.compile_script_policy(p_seal["script_policy"])
             p_cre = chain.get_tx(p_seal["txid"])
@@ -23625,31 +23755,19 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
             p_op_key = f"{p_seal['txid']}:{p_seal['vout']}"
             p_sp_id = p_out.get("spent_by_txid") if isinstance(p_out, dict) else None
-            from_hint = False
-            if not isinstance(p_sp_id, str) and isinstance(eff_pred_hints.get(p_op_key), str):
-                p_sp_id = eff_pred_hints[p_op_key]
-                from_hint = True
+            hint = eff_pred_hints.get(p_op_key)
+            if p_sp_id is not None and hint is not None and p_sp_id != hint:
+                return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
+            if p_sp_id is None:
+                p_sp_id = hint
             p_sp_tx = chain.get_tx(p_sp_id) if isinstance(p_sp_id, str) else None
             p_sp_h = self._tx_confirmed_height(p_sp_tx, chain)
-            if p_sp_tx is not None and p_sp_h is not None:
-                if (
-                    (chain.tip_height - p_sp_h + 1) < self.operator_min_depth
-                    or (
-                        from_hint
-                        and (
-                            p_sp_h < p_cre_h
-                            or not self._tx_spends_outpoint(p_sp_tx, p_seal)
-                            or not self._tx_satisfies_witness_w(p_sp_tx, chain)
-                        )
-                    )
-                    or (not from_hint and p_sp_tx.get("inputs") and not self._tx_spends_outpoint(p_sp_tx, p_seal))
-                ):
-                    return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
-            elif isinstance(p_out, dict) and p_out.get("absent_from_utxo") is True:
-                # D26-FORK-8(3) (H-XM-07 / SL-LDGR-011): Accept confirmed UTXO absence when creation height is deep enough!
-                if (chain.tip_height - p_cre_h) < self.operator_min_depth:
-                    return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
-            else:
+            if (
+                p_sp_tx is None or p_sp_h is None or p_sp_h < p_cre_h
+                or chain.tip_height - p_sp_h + 1 < self.operator_min_depth
+                or not self._tx_spends_outpoint(p_sp_tx, p_seal)
+                or not self._tx_satisfies_witness_w(p_sp_tx, chain)
+            ):
                 return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
 
         # Proof (b) [D19-FIX-06/16, D20-FIX-16]: Mandatory holder_assent enforcing 72h TTL, expires_at > issued_at, decision_now, durable CRED_ISSUER_CLOSED, & ward quorum!
@@ -23700,13 +23818,12 @@ class Tier1Verifier:
                             break
         holder_needs_origin_persist = False
         if hist_oid_h or (ob_h is not None and not src_or_dest_claimed_ob):
-            # D24-FIX-09 (F-20 #2C / NEW-S5-04): Evaluate holder origin read-only (journal=None) strictly BEFORE
-            # authenticating holder_assent & dest_accept_stmt so forged/incomplete activation requests write 0 closures!
+            # Buffer holder closures until the destination authenticates the activation.
             wstate_h, woerr = self.verify_origin_and_status(
-                ob_h, chain, journal=None, origin_bundles_by_oid=origin_bundles_by_oid
+                ob_h, chain, journal=eff_journal, origin_bundles_by_oid=origin_bundles_by_oid
             )
             if woerr:
-                return VerifierResult("REFUSE", woerr)
+                return _mig_refuse(woerr)
             assert wstate_h is not None
             if (hist_oid_h and wstate_h.get("origin_id") != hist_oid_h) or not _name_pin_equal(
                 wstate_h.get("effective_binding", wstate_h.get("binding")), mp["holder"]
@@ -23883,6 +24000,7 @@ class Tier1Verifier:
         assert jw_m is not None
         return VerifierResult("ADMIT", None, outcome="executed", journal_writes=[jw_m])
 
+    @_journal_decision
     def verify_federation_disclosure(
         self,
         policy: dict[str, Any],
@@ -24057,6 +24175,69 @@ class Tier1Verifier:
                     record_manifest_head=False,
                 )
             return cmd_res.verdict == "ADMIT"
+
+    @staticmethod
+    def _meter_federation(
+        journal: ReadOnlyJournalOverlay,
+        gp: dict[str, Any],
+        gid: str,
+        phase: str,
+        now: int,
+        tip: int,
+    ) -> str | None:
+        """Charge one bounded call against every applicable count quota, in the outer decision."""
+        tag = "fed-screen" if phase == "screening" else "fed-pii"
+        if journal.federation_phases.get(gid, tag) != tag:
+            return "FEDERATION_POLICY_DENIED"
+        if journal.lost_quota(gp):
+            return "QUOTA_EXCEEDED"
+        ceilings: dict[tuple[str, str, str, str], int] = {}
+        for cap in gp["capabilities"]:
+            for quota in cap.get("quotas", ()):
+                if quota["kind"] != "seallink/count":
+                    return "FEDERATION_POLICY_DENIED"
+                key = (quota["kind"], quota["resource"], quota["unit"], quota["window"])
+                limit = int(quota["max"])
+                ceilings[key] = min(ceilings.get(key, limit), limit)
+        ordered = sorted(ceilings)
+        if any(key[3].startswith("seconds:") and now < journal.quota_watermarks.get(key, 0) for key in ordered):
+            return "QUOTA_CLOCK_REGRESSION"
+        lines = []
+        for key in ordered:
+            kind, resource, unit, window = key
+            if window.startswith("seconds:"):
+                size = int(window.split(":")[1])
+                bucket = f"sec:{now // size * size}"
+            elif window.startswith("blocks:"):
+                size = int(window.split(":")[1])
+                start = gp["not_before_height"]
+                bucket = f"blk:{start + (tip - start) // size * size}"
+            else:
+                bucket = "term"
+            if journal.quotas_used.get((f"own:{gid}", key, bucket), 0) >= ceilings[key]:
+                return "QUOTA_EXCEEDED"
+            lines.append({
+                "account": "own", "bucket_id": bucket, "grant_id": gid,
+                "quota_kind": kind, "resource": resource, "unit": unit, "window": window,
+            })
+        # A grant can span 64 capabilities of 32 quotas each. Each JournalEntry
+        # holds 64 lines. Publish all chunks, including the terminal charges,
+        # in one decision with the approval nonce.
+        for offset in range(0, max(1, len(lines)), 64):
+            group = lines[offset:offset + 64]
+            nonce = sl.sha256(f"{tag}-n:{gid}:{journal.pos}:{now}:{offset}".encode()).hex()
+            invocation = sl.sha256(f"{tag}:{gid}:{nonce}".encode()).hex()
+            shared = {"grant_id": gid, "invocation_id": invocation, "recorded_at": now}
+            journal.append("reservation", {
+                **shared, "action": gp["capabilities"][0]["action"], "expires_at": now, "nonce": nonce,
+                "reservations": [{**line, "amount": "1"} for line in group],
+            })
+            journal.append("settlement", {
+                **shared, "outcome": "executed",
+                "receipt_sha256": sl.sha256(f"{tag}-settled:{invocation}".encode()).hex(),
+                "settlements": [{**line, "settled": "1", "released": "0"} for line in group],
+            })
+        return None
 
     def _verify_federation_disclosure_impl(
         self,
@@ -24418,7 +24599,7 @@ class Tier1Verifier:
                 rcpt_f,
                 r_ob_f,
                 chain,
-                journal if phase == "screening" else None,
+                journal,
                 origin_bundles_by_oid=r_obs_f,
                 enforce_origin_if_bound=True,
                 forbid_ward=True,
@@ -24457,83 +24638,18 @@ class Tier1Verifier:
                 cap_bound_ok = all(int(q["max"]) <= max_scr_cap for c in fed_caps for q in c.get("quotas", []))
             caps_ok = all(bool(c.get("quotas")) for c in fed_caps) and cap_bound_ok
             if rcpt_ok and caps_ok:
-                # D26-FIX-16 (H-S5-14): Durably meter Phase-1 screening quotas & max_screening_cap in FencedJournal!
-                # Order-independent fail-closed aggregation: when multiple fed_caps share a 4-tuple, take min(int(q["max"])).
-                scr_max_by_q: dict[tuple[str, str, str, str], int] = {}
-                for c_sc in fed_caps:
-                    for q_sc in c_sc.get("quotas", []):
-                        qk_sc = (q_sc["kind"], q_sc["resource"], q_sc["unit"], q_sc["window"])
-                        qv_sc = int(q_sc["max"])
-                        scr_max_by_q[qk_sc] = min(scr_max_by_q[qk_sc], qv_sc) if qk_sc in scr_max_by_q else qv_sc
-                scr_quotas: list[dict[str, Any]] = [
-                    {"kind": qk_sc[0], "max": str(scr_max_by_q[qk_sc]), "resource": qk_sc[1], "unit": qk_sc[2], "window": qk_sc[3]}
-                    for qk_sc in sorted(scr_max_by_q.keys())
-                ]
-                scr_wm_upd: dict[tuple[str, str, str, str], int] = {}
-                for q_sc in scr_quotas:
-                    qk_sc = (q_sc["kind"], q_sc["resource"], q_sc["unit"], q_sc["window"])
-                    if q_sc["window"].startswith("seconds:"):
-                        if decision_now < base_journal.quota_watermarks.get(qk_sc, 0):
-                            return VerifierResult("REFUSE", "QUOTA_CLOCK_REGRESSION")
-                        scr_wm_upd[qk_sc] = decision_now
-                scr_res_lines: list[dict[str, Any]] = []
-                for q_sc in scr_quotas:
-                    qk_sc = (q_sc["kind"], q_sc["resource"], q_sc["unit"], q_sc["window"])
-                    if q_sc["window"].startswith("seconds:"):
-                        sec_sc = int(q_sc["window"].split(":", 1)[1])
-                        b_sc = f"sec:{(decision_now // sec_sc) * sec_sc}"
-                    elif q_sc["window"].startswith("blocks:"):
-                        blk_sc = int(q_sc["window"].split(":", 1)[1])
-                        k_sc = (chain.tip_height - gp["not_before_height"]) // blk_sc
-                        b_sc = f"blk:{gp['not_before_height'] + k_sc * blk_sc}"
-                    else:
-                        b_sc = "term"
-                    eff_ceil_sc = (
-                        min(int(q_sc["max"]), max_scr_cap)
-                        if (isinstance(max_scr_cap, int) and not isinstance(max_scr_cap, bool))
-                        else int(q_sc["max"])
-                    )
-                    if base_journal.quotas_used.get((f"own:{gid}", qk_sc, b_sc), 0) + 1 > eff_ceil_sc:
-                        return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
-                    scr_res_lines.append(
-                        {
-                            "account": "own",
-                            "amount": "1",
-                            "bucket_id": b_sc,
-                            "grant_id": gid,
-                            "quota_kind": q_sc["kind"],
-                            "resource": q_sc["resource"],
-                            "unit": q_sc["unit"],
-                            "window": q_sc["window"],
-                        }
-                    )
-                if len(scr_res_lines) > 64:
-                    return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
+                error = self._meter_federation(base_journal, gp, gid, phase, decision_now, chain.tip_height)
+                if error:
+                    return VerifierResult("REFUSE", error)
                 c_err_p1 = journal.commit()
                 if c_err_p1 is not None:
                     return VerifierResult("REFUSE", c_err_p1)
-                scr_inv_id = sl.sha256(f"fed-screen:{gid}:{base_journal.pos}:{decision_now}".encode("utf-8")).hex()
-                scr_nonce = sl.sha256(f"fed-screen-n:{gid}:{base_journal.pos}:{decision_now}".encode("utf-8")).hex()
-                jw_scr, j_aerr_sc = _append_journal_checked(
-                    base_journal,
-                    "reservation",
-                    {
-                        "action": fed_caps[0]["action"],
-                        "expires_at": decision_now,
-                        "grant_id": gid,
-                        "invocation_id": scr_inv_id,
-                        "nonce": scr_nonce,
-                        "recorded_at": decision_now,
-                        "reservations": scr_res_lines,
-                    },
-                )
-                if j_aerr_sc is not None:
-                    return VerifierResult("REFUSE", j_aerr_sc)
-                assert jw_scr is not None
-                for wk_sc, wv_sc in scr_wm_upd.items():
-                    base_journal.quota_watermarks[wk_sc] = max(base_journal.quota_watermarks.get(wk_sc, 0), wv_sc)
-                return VerifierResult("ADMIT", None, outcome="executed", journal_writes=[jw_scr])
+                return VerifierResult("ADMIT", None, outcome="executed")
         else:
+            # One dedicated disclosure capability avoids ambiguous selection
+            # when the approval binds only the grant, recipient and fields.
+            if len(fed_caps) != 1 or ACTION_PROFILES[fed_caps[0]["action"]].get("discloses_data") is not True:
+                return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
             # Strict single direct hop TO exact recipient_name + D20-FIX-14(d) mandatory peer_id == grant.recipient.name & verifier-local policy.disclosure_fields!
             hops = peer_ctx.get("route_hops", [])
             approval_cmd = peer_ctx.get("approval_command")
@@ -24625,6 +24741,9 @@ class Tier1Verifier:
             if cmd_res.verdict != "ADMIT":
                 return cmd_res
             if cmd_ok:
+                error = self._meter_federation(base_journal, gp, gid, phase, decision_now, chain.tip_height)
+                if error:
+                    return VerifierResult("REFUSE", error)
                 c_err_p2 = journal.commit()
                 if c_err_p2 is not None:
                     return VerifierResult("REFUSE", c_err_p2)
@@ -24873,8 +24992,21 @@ def self_test() -> None:
     _rc_sha = sl.content_addr(_rc_dummy)
     _j_unc.receipt_store[_rc_sha] = _rc_dummy
     _inv_u0 = _h32("b1-inv-unc")
+    _j_unc.append("reservation", {"action": "mail/list", "grant_id": _h32("b1-gu"), "invocation_id": _inv_u0,
+                                   "expires_at": 1770000010, "recorded_at": 1770000000, "nonce": _h32("b1-unc"), "reservations": []})
     _j_unc.append("settlement", {"grant_id": _h32("b1-gu"), "invocation_id": _inv_u0, "outcome": "uncertain", "recorded_at": 1770000000, "receipt_sha256": _rc_sha, "settlements": []})
     assert _inv_u0 not in _j_unc.receipts
+    # An uncertain entry permits one terminal reconciliation. A duplicate,
+    # including a second uncertain result, leaves the commitment untouched.
+    _unc_body = _j_unc.entries[-1]["body"]
+    _unc_commit = _j_unc.commitment
+    _assert_raises(ValueError, _j_unc.append, "settlement", _unc_body, match="INVOKE_REPLAY")
+    _assert_raises(ValueError, _j_unc.append, "settlement", {**_unc_body, "grant_id": _h32("other-grant"),
+                   "outcome": "refused"}, match="WIRE_MEMBER")
+    assert _j_unc.commitment == _unc_commit
+    _j_unc.append("settlement", {**_unc_body, "outcome": "executed"})
+    _assert_raises(ValueError, _j_unc.append, "settlement", _unc_body, match="INVOKE_REPLAY")
+    assert _j_unc.pos == 3 and not _j_unc.unsettled_reservations
     _assert_raises(ValueError, _j_unc.append, "settlement", {"grant_id": _h32("b1-gu2"), "invocation_id": _h32("b1-inv-bad"), "outcome": "uncertain", "recorded_at": 1770000000, "settlements": [{"bucket_id": "term", "quota_key": "seallink/count|x|calls|term", "released": "1", "scope": "grant", "settled": "0"}]}, match="WIRE_MEMBER")
     # LedgerBindingProfile.__post_init__, ChainView.name_expiry_blocks, Tier1Verifier.__init__, _name_expiry_blocks (L1377..1578)
     _assert_ok(LedgerBindingProfile, network="test-ok", is_regtest=False, name_expiry_blocks=36000, voluntary_rebind_max_delay_blocks=35000, supports_namecoin_tier2_spv=True, recency_window_blocks=144, block_time_lag_slack_seconds=0)
@@ -25216,7 +25348,7 @@ def self_test() -> None:
     # 1. D18-H09 + D18-M07 + D18-DEC-1: FencedJournal write-ahead staging, CAS abort, replay_persisted_entries, closure preservation, 4-elem watermarks, chain_scope
     jid = _h32("j-w2")
     ew_shared: dict[str, Any] = {}
-    j_ok = FencedJournal(jid, external_witness=ew_shared, write_token=1, chain_scope=("main", genesis))
+    j_ok = FencedJournal(jid, external_witness=ew_shared, write_token=1, enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=("main", genesis))
     assert j_ok.commitment == sl.journal_commit_init(jid, "main", genesis)
     j_ok.append("nonce", {"expires_at": 1770000500, "invocation_id": _h32("inv1"), "nonce": "a" * 64, "scope": "auth"})
     saved_pos, saved_com = j_ok.pos, j_ok.commitment
@@ -25256,11 +25388,11 @@ def self_test() -> None:
         "token_sha256": tok_real_h,
     })
     j_re_ok = FencedJournal.replay_persisted_entries(
-        jid, j_ok.entries, external_witness=copy.deepcopy(ew_shared), session_token_map={sid_1: tok_real_h}
+        jid, j_ok.entries, enabled_modules=ALL_OPTIONAL_MODULES, external_witness=copy.deepcopy(ew_shared), session_token_map={sid_1: tok_real_h}
     )
     assert j_re_ok.check_continuity() is None
     j_re_bad = FencedJournal.replay_persisted_entries(
-        jid, j_ok.entries, external_witness=copy.deepcopy(ew_shared), session_token_map={sid_1: tok_fake_h}
+        jid, j_ok.entries, enabled_modules=ALL_OPTIONAL_MODULES, external_witness=copy.deepcopy(ew_shared), session_token_map={sid_1: tok_fake_h}
     )
     assert j_re_bad.check_continuity() == "JOURNAL_LOST"
     assert j_ok.bind_chain("regtest", rt_genesis) == "CHAIN_MISMATCH"
@@ -27033,7 +27165,7 @@ def self_test() -> None:
         "service_type": "mail", "source_executor": src_pin, "type": "seallink-migration/1",
     }
     mig_env = sl.sign_envelope(mig_p, [k_src_r["sk"]])
-    j_mig = FencedJournal(_h32("j-mig"), chain_scope=("main", genesis))
+    j_mig = FencedJournal(_h32("j-mig"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=("main", genesis))
     # Stage refuses if dest_executor does not exist on-chain (D18-H03)!
     ch_mig_nodst = copy.deepcopy(ch_mig)
     del ch_mig_nodst["names"]["id/dst"]
@@ -27064,9 +27196,9 @@ def self_test() -> None:
     eb_act = {"dest_accept_stmt": d_stmt_env, "fencing_statement": f_stmt_env, "holder_assent": h_assent_env, "inventory": inv_ok_d, "source_journal_commitment": mig_p["journal_commitment"], "source_journal_pos": 1}
     ch_mig_wlbl = copy.deepcopy(ch_mig)
     _add_name(ch_mig_wlbl, "id/holder", h_reg, k_h_o["owner_pol"], {"link": {"grant": k_h_g["xonly"]}, "m": {"h": sl.content_addr(h_man_wrong_lbl), "s": 1}})
-    r_wlbl = v.verify_migration(mig_env, eb_act, FencedJournal(_h32("j-mig-w"), chain_scope=("main", genesis)), _clean_ch(ch_mig_wlbl), {"id/src": s_man, "id/dst": d_man, "id/holder": h_man_wrong_lbl}, mode="activate", local_executor_pin=dst_pin)
+    r_wlbl = v.verify_migration(mig_env, eb_act, FencedJournal(_h32("j-mig-w"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=("main", genesis)), _clean_ch(ch_mig_wlbl), {"id/src": s_man, "id/dst": d_man, "id/holder": h_man_wrong_lbl}, mode="activate", local_executor_pin=dst_pin)
     assert (r_wlbl.verdict, r_wlbl.refusal_code) == ("REFUSE", "SERVICE_PROVIDER_UNBOUND"), r_wlbl
-    r_act_ok = v.verify_migration(mig_env, eb_act, FencedJournal(_h32("j-mig-ok"), chain_scope=("main", genesis)), _clean_ch(ch_mig), {"id/src": s_man, "id/dst": d_man, "id/holder": h_man_ok}, mode="activate", local_executor_pin=dst_pin)
+    r_act_ok = v.verify_migration(mig_env, eb_act, FencedJournal(_h32("j-mig-ok"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=("main", genesis)), _clean_ch(ch_mig), {"id/src": s_man, "id/dst": d_man, "id/holder": h_man_ok}, mode="activate", local_executor_pin=dst_pin)
     assert r_act_ok.verdict == "ADMIT", r_act_ok
 
     # 15. D18-B12: Python-internal FencedJournal CAS / bind_chain / check_continuity / _normalize_qkey / commit_result unit invariants
@@ -27105,11 +27237,11 @@ def self_test() -> None:
         jr_c = FencedJournal(jid_u, chain_scope=j_scope)
         try:
             if r_mode == "inline_eq":
-                jr_c.append("recovery", {"boundary_header_time": 1795227200, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+                jr_c.append("recovery", {"block_hash": _h32("rb-h"), "boundary_header_time": 1795227200, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
             elif r_mode == "inline_gt":
-                jr_c.append("recovery", {"boundary_header_time": 1795227201, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rb_gt)
+                jr_c.append("recovery", {"block_hash": _h32("rb-h"), "boundary_header_time": 1795227201, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rb_gt)
             else:
-                jr_c.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+                jr_c.append("recovery", {"block_hash": _h32("rb-h"), "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
                 if r_mode == "eq":
                     jr_c.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227200})
                 elif r_mode == "gt":
@@ -27158,7 +27290,7 @@ def self_test() -> None:
         else:
             ex_cas["commitment"] = _h32("bad-cas-commit")
         try:
-            ja_cas.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": 1, "prev_write_token": 0})
+            ja_cas.append("recovery", {"block_hash": genesis, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": 1, "prev_write_token": 0})
             raise AssertionError(f"expected {cas_err_t}")
         except cas_err_t as exc:
             assert str(exc) == want_cas, (cas_m, exc)
@@ -27386,7 +27518,7 @@ def self_test() -> None:
     assert v.admit_and_reserve(_q_inv_f2, {"grants": [_q_g_f2], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_q_f2), FencedJournal(_h32("b6-jf2a"), chain_scope=j_scope), {**q_ecfg, "expected_rp_id": "sub.example.org"}, actual_message_meta={"folder": "Invoices"}).refusal_code == "WIRE_SIGNATURE"
     _so_f2_p = {"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-sof2-n"), "op": "open", "proof_path": [{"grant_id": _q_f2_gid, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "10", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "slot_binding": _h32("b6-sb1"), "type": "seallink-session-open/1"}
     _so_f2 = sl.sign_envelope(_so_f2_p, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
-    assert v.verify_session_open(_so_f2, {"grants": [_q_g_f2], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_q_f2), FencedJournal(_h32("b6-jf2s"), chain_scope=j_scope), {**q_ecfg, "expected_rp_id": "sub.example.org"}).refusal_code == "WIRE_SIGNATURE"
+    assert v.verify_session_open(_so_f2, {"grants": [_q_g_f2], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_q_f2), FencedJournal(_h32("b6-jf2s"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), {**q_ecfg, "expected_rp_id": "sub.example.org"}).refusal_code == "WIRE_SIGNATURE"
 
     # 4. Batch 6c: _verify_contract_and_framework (L11398..11511) & _verify_contract_disclosed_clauses (L11568)
     c_id_t = sl.object_id(c_obj_t)
@@ -27489,7 +27621,7 @@ def self_test() -> None:
     _q_eref_inv = sl.sign_envelope({"action": "mail/read", "arguments": {"folder": "Invoices", "message_id": "m1"}, "executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-er-n"), "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "target": "mailbox:id/qalice:work", "type": "seallink-invocation/1"}, [k_q_a["sk"]])
     assert v.admit_and_reserve(_q_eref_inv, {"grants": [_q_eref_g], "manifests": {_q_aman_wlbl_h: _q_aman_wlbl, _q_hman_h: _q_hman}}, _clean_ch(_ch_er_wl), FencedJournal(_h32("b6-jer1"), chain_scope=j_scope), q_ecfg).refusal_code == "SERVICE_PROVIDER_UNBOUND"
     # Open valid bearer session on _q_eref_g, then call verify_bearer_session with wrong-label manifest (L13251)!
-    _j_er_bs = FencedJournal(_h32("b6-jer-bs"), chain_scope=j_scope)
+    _j_er_bs = FencedJournal(_h32("b6-jer-bs"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _so_er = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-soer-n"), "op": "open", "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "quotas": [], "slot_binding": _h32("b6-sber"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
     _r_so_er = v.verify_session_open(_so_er, {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_er), _j_er_bs, q_ecfg)
     assert _r_so_er.verdict == "ADMIT", _r_so_er
@@ -27616,7 +27748,7 @@ def self_test() -> None:
     _act_save = ACTION_PROFILES["mail/read"]
     ACTION_PROFILES["mail/read"] = {**_act_save, "required_quotas": [{"kind": "seallink/count", "resource": "{target}", "unit": "calls"}]}
     try:
-        assert v.verify_session_open(_so_nrq, {"grants": [q_g], "manifests": {q_aman_h: q_aman}}, _clean_ch(ch_q), FencedJournal(_h32("b6-jrq1"), chain_scope=j_scope), q_ecfg).refusal_code == "QUOTA_EXCEEDED"
+        assert v.verify_session_open(_so_nrq, {"grants": [q_g], "manifests": {q_aman_h: q_aman}}, _clean_ch(ch_q), FencedJournal(_h32("b6-jrq1"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), q_ecfg).refusal_code == "QUOTA_EXCEEDED"
         # Depth-2 parent template missing required_quotas (L12634): root + template both omit required_quotas while child introduces it
         _dg_cap_noq = {k: val for k, val in _dg_cap.items() if k != "quotas"}
         _dg_r_noq_p = {**_dg_root_p, "capabilities": [_dg_cap_noq], "delegate": {**_dg_root_p["delegate"], "pools": [], "groups": [{"ranges": _dg_root_p["delegate"]["groups"][0]["ranges"], "template": {**_dg_tpl, "capabilities": [_dg_cap_noq]}}]}}
@@ -27628,7 +27760,7 @@ def self_test() -> None:
         _ch_nq["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_r_noq), "grant_id": _dg_rnq_id, "type": "seallink-issuance/1"}).hex()).hex()
         _ch_nq["txs"][_dg_c_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_c_noq), "grant_id": _dg_cnq_id, "type": "seallink-issuance/1"}).hex()).hex()
         _so_d2_nq = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-sod2nq"), "op": "open", "proof_path": [{"grant_id": _dg_rnq_id, "issuance_txid": q_itx}, {"grant_id": _dg_cnq_id, "issuance_txid": _dg_c_itx}], "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "slot_binding": _h32("b6-sbnq2"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
-        assert v.verify_session_open(_so_d2_nq, {"grants": [_dg_r_noq, _dg_c_noq], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_nq), FencedJournal(_h32("b6-jrq2"), chain_scope=j_scope), q_ecfg).refusal_code == "QUOTA_EXCEEDED"
+        assert v.verify_session_open(_so_d2_nq, {"grants": [_dg_r_noq, _dg_c_noq], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_nq), FencedJournal(_h32("b6-jrq2"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), q_ecfg).refusal_code == "QUOTA_EXCEEDED"
     finally:
         ACTION_PROFILES["mail/read"] = _act_save
     # L12656 (verify_session_open depth-1 R8.5), L13387 (verify_bearer_session depth-1 R8.5), L13393 (verify_bearer_session depth-2 R8.5)
@@ -27638,16 +27770,16 @@ def self_test() -> None:
     _ch_r85 = copy.deepcopy(_ch_d2)
     _ch_r85["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_r_bad85), "grant_id": _dg_r85_id, "type": "seallink-issuance/1"}).hex()).hex()
     _so_r85 = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-sor85"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "slot_binding": _h32("b6-sbr85"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
-    assert v.verify_session_open(_so_r85, {"grants": [_dg_r_bad85], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_r85), FencedJournal(_h32("b6-jr85"), chain_scope=j_scope), q_ecfg).refusal_code == "GRANT_CHILD_WIDER"
+    assert v.verify_session_open(_so_r85, {"grants": [_dg_r_bad85], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_r85), FencedJournal(_h32("b6-jr85"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), q_ecfg).refusal_code == "GRANT_CHILD_WIDER"
     # Direct bearer session R8.5 checks (L13387 depth-1 & L13393 depth-2) using pre-opened session state in journal
-    _j_bs85 = FencedJournal(_h32("b6-jbs85"), chain_scope=j_scope)
+    _j_bs85 = FencedJournal(_h32("b6-jbs85"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _tok_85 = "aa" * 32
     _j_bs85.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _dg_r85_id, "nonce": _h32("b6-sn85"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("b6-sid85"), "root_recent_height": 749990, "session_id": _h32("b6-sid85"), "slot_binding": _h32("b6-sbr85"), "token_sha256": sl.sha256(_tok_85.encode("utf-8")).hex()})
     assert v.verify_bearer_session(_tok_85, _h32("b6-sbr85"), _clean_ch(_ch_r85), _j_bs85, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_dg_r_bad85, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "GRANT_CHILD_WIDER"
     _dg_c_85 = sl.sign_envelope({**_dg_child_base, "parent": {"grant_id": _dg_r85_id, "ordinal": 1}}, [_k_del["sk"]])
     _dg_c85_id = sl.object_id(_dg_c_85["payload"])
     _ch_r85["txs"][_dg_c_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_c_85), "grant_id": _dg_c85_id, "type": "seallink-issuance/1"}).hex()).hex()
-    _j_bs85_2 = FencedJournal(_h32("b6-jbs852"), chain_scope=j_scope)
+    _j_bs85_2 = FencedJournal(_h32("b6-jbs852"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _tok_85_2 = "bb" * 32
     _j_bs85_2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _dg_c85_id, "nonce": _h32("b6-sn852"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}, {"grant_id": _dg_c85_id, "issuance_txid": _dg_c_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("b6-sid852"), "root_recent_height": 749990, "session_id": _h32("b6-sid852"), "slot_binding": _h32("b6-sbr852"), "token_sha256": sl.sha256(_tok_85_2.encode("utf-8")).hex()})
     assert v.verify_bearer_session(_tok_85_2, _h32("b6-sbr852"), _clean_ch(_ch_r85), _j_bs85_2, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_dg_c_85, parent_grant_env=_dg_r_bad85, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "GRANT_CHILD_WIDER"
@@ -27681,17 +27813,17 @@ def self_test() -> None:
     _ch_wsc["blocks"][_bh(749991)] = 749991
     _ch_wsc["txs"][_w_itx] = {"block_hash": _bh(749992), "block_time": _ch_wsc["block_times"]["749992"], "confirmed_height": 749992, "inputs": [make_segwit_input(_w_stx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, _w_idig).hex(), "value_sat": 0}}}
     _ch_wsc["blocks"][_bh(749992)] = 749992
-    _j_wsc = FencedJournal(_h32("b6-jwsc"), chain_scope=j_scope)
+    _j_wsc = FencedJournal(_h32("b6-jwsc"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_wsc.append("session-state", {"expires_at": _ch_wsc["now"] + 300, "grant_id": _w_gid, "nonce": _h32("b6-wsn0"), "op": "open", "proof_path": [{"grant_id": _w_gid, "issuance_txid": _w_itx}], "quotas": [], "recorded_at": _ch_wsc["now"], "request_id": _h32("b6-wsid"), "root_recent_height": 749990, "session_id": _h32("b6-wsid"), "slot_binding": _h32("b6-wsb"), "token_sha256": _h32("b6-wtok")})
     _so_wcl = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": _ch_wsc["now"] + 300, "genesis": genesis, "iat": _ch_wsc["now"], "network": "main", "nonce": _h32("b6-sowcl"), "op": "close", "proof_path": [{"grant_id": _w_gid, "issuance_txid": _w_itx}], "quotas": [], "session_id": _h32("b6-wsid"), "slot_binding": _h32("b6-wsb"), "type": "seallink-session-open/1"}, [_kw_gr["sk"]])
     assert v_w6.verify_session_open(_so_wcl, {"grants": [_w_g_env], "manifests": {_w_man_qh: _w_man_q}, "origin_bundle": ob_b06}, _clean_ch(_ch_wsc), _j_wsc, {**q_ecfg, "mailbox_bindings": {"mailbox:id/ward-rec:work": {"origin_id": w_oid}}}).refusal_code == "WIRE_SIGNATURE"
 
     # 6. Batch 6e: verify_migration (L13640, 13665..13670, 13688, 13731) & verify_federation_disclosure (L13956)
     _mig_mans = {"id/src": s_man, "id/dst": d_man, "id/holder": h_man_ok}
-    assert v.verify_migration(mig_env, {**eb_act, "source_journal_commitment": _h32("wrong-jc")}, FencedJournal(_h32("b6-jm1"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    assert v.verify_migration(mig_env, {**eb_act, "source_journal_commitment": _h32("wrong-jc")}, FencedJournal(_h32("b6-jm1"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
     _fs_base = copy.deepcopy(f_stmt_env["payload"])
     _fs_okind = sl.sign_envelope({**_fs_base, "statement_kind": "migration-accept"}, [k_src_r["sk"]])
-    assert _v_ns.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_okind}, FencedJournal(_h32("b6-jmfk"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    assert _v_ns.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_okind}, FencedJournal(_h32("b6-jmfk"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
     for _fs_mut in (
         {"issuer": dst_pin},
         {"subject": {**_fs_base["subject"], "migration_id": _h32("other-mid")}},
@@ -27700,14 +27832,14 @@ def self_test() -> None:
         {"subject": {**_fs_base["subject"], "source_journal_pos": 99}},
     ):
         _fs_bad = sl.sign_envelope({**_fs_base, **_fs_mut}, [k_src_r["sk"]])
-        assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_bad}, FencedJournal(_h32("b6-jmf"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+        assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_bad}, FencedJournal(_h32("b6-jmf"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
     # L13688: predecessor_grant_seals p_cre fails Witness W!
     _ch_mpw = copy.deepcopy(ch_mig)
     _mp_cre, _mp_sp = _h32("b6-mpcre"), _h32("b6-mpsp")
     _add_tx(_ch_mpw, _mp_cre, 749000, {"0": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "spent_by_txid": _mp_sp, "value_sat": 1000}}, inputs=_bad_in_w)
     _add_tx(_ch_mpw, _mp_sp, 749100, {}, inputs=[_w_input(_ch_mpw, _mp_cre, 0, key_info=kl_s)])
     _fs_ps = sl.sign_envelope({**_fs_base, "subject": {**_fs_base["subject"], "predecessor_grant_seals": [{"script_policy": kl_s["owner_pol"], "txid": _mp_cre, "vout": 0}]}}, [k_src_r["sk"]])
-    assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_ps}, FencedJournal(_h32("b6-jmpw"), chain_scope=j_scope), _clean_ch(_ch_mpw), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_ps}, FencedJournal(_h32("b6-jmpw"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_mpw), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
     # L13731 (or->and): source_executor has _historical_origin_id (NO _voluntary_rebinds) with origin_bundle passed -> holder has NO origin -> MUST ADMIT!
     _ch_morg = copy.deepcopy(ch_mig)
     for _txk_o, _txv_o in ch_o["txs"].items():
@@ -27724,7 +27856,7 @@ def self_test() -> None:
     _fs_o = sl.sign_envelope({**_fs_base, "issuer": _b1_pin}, [k_src_r["sk"]])
     _ds_o = sl.sign_envelope({**d_stmt_env["payload"], "subject": {**d_stmt_env["payload"]["subject"], "fencing_statement_id": sl.object_id(_fs_o["payload"]), "source_executor": _b1_pin}}, [k_dst_r["sk"]])
     _ha_o = sl.sign_envelope({**h_assent_env["payload"], "target_id": sl.object_id(_mig_o_p)}, [k_h_g["sk"]])
-    assert v_orig.verify_migration(_mig_o_env, {**eb_act, "dest_accept_stmt": _ds_o, "fencing_statement": _fs_o, "holder_assent": _ha_o}, FencedJournal(_h32("b6-jmorg"), chain_scope=j_scope), _clean_ch(_ch_morg), {"id/b1": _b1_sman, "id/dst": d_man, "id/holder": h_man_ok}, origin_bundle=ob_o, mode="activate", local_executor_pin=dst_pin).verdict == "ADMIT"
+    assert v_orig.verify_migration(_mig_o_env, {**eb_act, "dest_accept_stmt": _ds_o, "fencing_statement": _fs_o, "holder_assent": _ha_o}, FencedJournal(_h32("b6-jmorg"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_morg), {"id/b1": _b1_sman, "id/dst": d_man, "id/holder": h_man_ok}, origin_bundle=ob_o, mode="activate", local_executor_pin=dst_pin).verdict == "ADMIT"
     # L13956: verify_federation_disclosure with unresolved 0x13 (_voluntary_rebinds) + unrelated origin_bundles_by_oid -> ORIGIN_STATUS_INCOMPLETE!
     _ch_fed = copy.deepcopy(ch_q)
     _f13_tx = _h32("b6-fed13")
@@ -27788,7 +27920,7 @@ def self_test() -> None:
     _q_before = dict(_j_rec.quotas_used)
     _ch_rec19 = ChainView({"block_times": {"750010": ch_q["now"] + 7201}, "blocks": {_h32("d19-rec-b"): 750010}, "genesis": genesis, "network": "main", "tip_height": 750010})
     try:
-        _j_rec.append("recovery", {"boundary_header_time": ch_q["now"] + 7201, "boundary_height": 750010, "fenced_at": ch_q["now"], "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rec19)
+        _j_rec.append("recovery", {"block_hash": _h32("d19-rec-b"), "boundary_header_time": ch_q["now"] + 7201, "boundary_height": 750010, "fenced_at": ch_q["now"], "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rec19)
     except (ValueError, PermissionError, RuntimeError) as _r19_exc:
         raise AssertionError(f"unexpected recovery append error: {_r19_exc}") from _r19_exc
     assert _j_rec.unsettled_reservations == {}
@@ -27846,7 +27978,7 @@ def self_test() -> None:
     _add_name(_ch_nork, "id/dst", dst_pin["registration"], k_dst_o["owner_pol"], {"m": {"h": _d_man_nork_h, "s": 1}})
     assert v.verify_statement(d_stmt_env, _clean_ch(_ch_nork), presented_manifests={_d_man_nork_h: _d_man_nork}).refusal_code == "SERVICE_MIGRATION_INVALID"
     # verify_migration local_executor_pin checked FIRST (D19-FIX-21 #5) & mode="stage" writes ZERO journal entries (D19-FIX-07)
-    _j_mstage = FencedJournal(_h32("d19-jmstage"), chain_scope=j_scope)
+    _j_mstage = FencedJournal(_h32("d19-jmstage"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     assert v.verify_migration(mig_env, {**eb_act, "source_journal_commitment": _h32("wrong")}, _j_mstage, _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=src_pin).refusal_code == "GRANT_EXECUTOR_MISMATCH"
     assert v.verify_migration(mig_env, eb_stage, _j_mstage, _clean_ch(ch_mig), _mig_mans, mode="stage", local_executor_pin=dst_pin).verdict == "ADMIT"
     assert _j_mstage.pos == 0
@@ -28011,8 +28143,8 @@ def self_test() -> None:
     _ew_b1 = {"active_write_token": 1, "commitment": sl.journal_commit_init(_jid_b1, "main", genesis), "genesis": genesis, "journal_id": _jid_b1, "network": "main", "pos": 0}
     _j_rpl_off = FencedJournal.replay_persisted_entries(_jid_b1, [], external_witness=_ew_b1, write_token=1, write_token_active=False, chain_scope=j_scope)
     assert _j_rpl_off.write_token_active is False and _j_rpl_off.check_continuity() == "JOURNAL_FENCED"
-    _j_app = FencedJournal(_h32("d20-b1-japp"), chain_scope=j_scope)
-    _rec_b1 = {"boundary_header_time": 1795217200, "boundary_height": 750000, "fenced_at": 1795210000, "new_write_token": 2, "prev_write_token": 1}
+    _j_app = FencedJournal(_h32("d20-b1-japp"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
+    _rec_b1 = {"block_hash": _bh(750000), "boundary_header_time": 1795217200, "boundary_height": 750000, "fenced_at": 1795210000, "new_write_token": 2, "prev_write_token": 1}
     _assert_no_exc(_j_app.append, "recovery", _rec_b1)
     # Before boundary cleared: non-boundary/non-recovery raises JOURNAL_FENCED (both without and with external_witness!)
     _expect_exc(PermissionError, "JOURNAL_FENCED", _j_app.append, "nonce", {"expires_at": 1795230000, "invocation_id": _h32("iv-f1"), "nonce": _h32("nn-f1"), "scope": "auth"})
@@ -28182,7 +28314,7 @@ def self_test() -> None:
     # 19. D20-DEC-10 Wave-6 Mutation-Audit Coverage Suite (Batch 2: Auth/Sets + Origin/Custody/Guardianship)
     class _FailAppendJ(FencedJournal):
         def __init__(self, fail_kind: str | None = None, fail_after: int = 0, exc_cls: type[BaseException] = PermissionError, exc_msg: str = "JOURNAL_FENCED", label: str = "x") -> None:
-            super().__init__(_h32(f"d20-fj-{fail_kind}-{fail_after}-{label}"), chain_scope=j_scope)
+            super().__init__(_h32(f"d20-fj-{fail_kind}-{fail_after}-{label}"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
             self._fk, self._fa, self._seen, self._ec, self._em = fail_kind, fail_after, 0, exc_cls, exc_msg
         def append(self, kind: str, body: dict[str, Any]) -> dict[str, Any]:
             if self._fk is None or kind == self._fk:
@@ -28191,7 +28323,7 @@ def self_test() -> None:
                 self._seen += 1
             return super().append(kind, body)
 
-    _j_fenced_g = FencedJournal(_h32("d20-jf-g"), chain_scope=j_scope, external_witness={"active_write_token": 99, "commitment": sl.journal_commit_init(_h32("d20-jf-g"), "main", genesis), "genesis": genesis, "journal_id": _h32("d20-jf-g"), "network": "main", "pos": 0}, write_token=1)
+    _j_fenced_g = FencedJournal(_h32("d20-jf-g"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope, external_witness={"active_write_token": 99, "commitment": sl.journal_commit_init(_h32("d20-jf-g"), "main", genesis), "genesis": genesis, "journal_id": _h32("d20-jf-g"), "network": "main", "pos": 0}, write_token=1)
     _ch_stale_m2 = copy.deepcopy(_ch_m2)
     _ch_stale_m2["tip_header_time"] = _now_m2 - 6000
     _ch_stale_m2["tip_first_sight"] = _now_m2 - 6000
@@ -29767,9 +29899,9 @@ def self_test() -> None:
     assert v.commit_result(_rcpt_ok_e, _j_fenced_g, q_ecfg, invocation_id=_p1_cr.details["invocation_id"], grant_id=_p1_cr.details["grant_id"]).refusal_code == "JOURNAL_FENCED"
     assert v.commit_result(_rcpt_ok_e, _clone_fail_j(_j_cr, "settlement", "cr-set"), q_ecfg, invocation_id=_p1_cr.details["invocation_id"], grant_id=_p1_cr.details["grant_id"]).refusal_code == "JOURNAL_FENCED"
     # 21d. verify_session_open, _verify_issuance_anchor_live, verify_bearer_session, _bucket_for
-    assert v.verify_session_open(_so_er, {"grants": [_q_eref_g]}, _clean_ch(_ch_stale_m2), FencedJournal(_h32("so-st"), chain_scope=j_scope), q_ecfg).refusal_code == "CHAIN_TIP_STALE"
+    assert v.verify_session_open(_so_er, {"grants": [_q_eref_g]}, _clean_ch(_ch_stale_m2), FencedJournal(_h32("so-st"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), q_ecfg).refusal_code == "CHAIN_TIP_STALE"
     assert v.verify_session_open(_so_er, {"grants": [_q_eref_g]}, _clean_ch(_ch_er), _j_fenced_g, q_ecfg).refusal_code == "JOURNAL_FENCED"
-    assert v.verify_session_open(_so_er, {"grants": [{"bad": 1}]}, _clean_ch(_ch_er), FencedJournal(_h32("so-rg"), chain_scope=j_scope), q_ecfg).refusal_code == "WIRE_TYPE"
+    assert v.verify_session_open(_so_er, {"grants": [{"bad": 1}]}, _clean_ch(_ch_er), FencedJournal(_h32("so-rg"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), q_ecfg).refusal_code == "WIRE_TYPE"
     # required_quotas unit & resource checks on verify_session_open (L15833, L15834) + t_err (L15863) + mh_err_so (L15932) + j_aerr (L15970)
     _ecfg_rq = {**q_ecfg, "action_profiles": {"custom/rq": {"allows_bearer_session": True, "allows_executor_ref": False, "external_mutation": False, "mechanical": True, "require_seal": False, "required_quotas": [{"kind": "seallink/count", "resource": "{target}", "unit": "calls"}], "risk_class": 1}}, "actions": ["mail/read", "custom/rq"]}
     _rq_g_p = {**q_g_p, "capabilities": [{"action": "custom/rq", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}, {"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "bytes", "window": "term"}, {"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:other", "unit": "calls", "window": "term"}], "target": "mailbox:id/qalice:work"}]}
@@ -29777,8 +29909,8 @@ def self_test() -> None:
     _ch_rq = copy.deepcopy(ch_q); _ch_rq["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_rq_g), "grant_id": _rq_gid, "type": "seallink-issuance/1"}).hex()).hex()
     for _sq_bad in ([{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "bytes", "window": "term"}], [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:other", "unit": "calls", "window": "term"}]):
         _so_rq_b = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32(f"sorq-{_sq_bad[0]['unit']}-{_sq_bad[0]['resource']}"), "op": "open", "proof_path": [{"grant_id": _rq_gid, "issuance_txid": q_itx}], "quotas": _sq_bad, "slot_binding": _h32("sb-rq"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
-        assert v.verify_session_open(_so_rq_b, {"grants": [_rq_g]}, _clean_ch(_ch_rq), FencedJournal(_h32("j-rqb"), chain_scope=j_scope), _ecfg_rq).refusal_code == "QUOTA_EXCEEDED"
-    assert v.verify_session_open(_so_er, {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_er), FencedJournal(_h32("j-sot"), chain_scope=j_scope), {**q_ecfg, "mailbox_bindings": {"mailbox:id/qalice:work": {"owner": "id/someone-else"}}}).refusal_code == "GRANT_TARGET_UNAUTHORIZED"
+        assert v.verify_session_open(_so_rq_b, {"grants": [_rq_g]}, _clean_ch(_ch_rq), FencedJournal(_h32("j-rqb"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _ecfg_rq).refusal_code == "QUOTA_EXCEEDED"
+    assert v.verify_session_open(_so_er, {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_er), FencedJournal(_h32("j-sot"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), {**q_ecfg, "mailbox_bindings": {"mailbox:id/qalice:work": {"owner": "id/someone-else"}}}).refusal_code == "GRANT_TARGET_UNAUTHORIZED"
     assert v.verify_session_open(_so_er, {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_er), _FailAppendJ("manifest-head", label="so-mh"), q_ecfg).refusal_code == "JOURNAL_FENCED"
     assert v.verify_session_open(_so_er, {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_er), _FailAppendJ("session-state", label="so-ss"), q_ecfg).refusal_code == "JOURNAL_FENCED"
     # L15907 & L15913 (extend with closed vs spent opener_auth_seal) + verify_bearer_session oa_serr (L16484)!
@@ -29808,7 +29940,7 @@ def self_test() -> None:
     _bs_cg_p = {**_at_g_p, "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}, {"kind": "seallink/bytes", "max": "100", "resource": "mailbox:id/qalice:work", "unit": "bytes", "window": "term"}], "target": "mailbox:id/qalice:work"}, {"action": "agent/tool", "quotas": [{"kind": "seallink/count", "max": "5", "resource": _at_tgt, "unit": "calls", "window": "term"}], "target": _at_tgt}], "contract_id": _ch_cid}
     _bs_cg = sl.sign_envelope(_bs_cg_p, [k_q_g["sk"]]); _bs_cgid = sl.object_id(_bs_cg_p)
     _ch_bsc = copy.deepcopy(ch_q); _ch_bsc["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"contract_id": _ch_cid, "genesis": genesis, "grant_content_addr": sl.content_addr(_bs_cg), "grant_id": _bs_cgid, "type": "seallink-issuance/1"}).hex()).hex()
-    _j_bsc = FencedJournal(_h32("j-bsc"), chain_scope=j_scope)
+    _j_bsc = FencedJournal(_h32("j-bsc"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _bs_tok = _h32("bsc-tok")
     _bsc_qs = _bs_cg_p["capabilities"][0]["quotas"] + _bs_cg_p["capabilities"][1]["quotas"]
     _j_bsc.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_cgid, "nonce": _h32("bsc-n0"), "op": "open", "proof_path": [{"grant_id": _bs_cgid, "issuance_txid": q_itx}], "quotas": _bsc_qs, "recorded_at": ch_q["now"], "request_id": _h32("bsc-sid"), "root_recent_height": 749990, "session_id": _h32("bsc-sid"), "slot_binding": _h32("bsc-sb"), "token_sha256": sl.sha256(_bs_tok.encode()).hex()})
@@ -29824,15 +29956,15 @@ def self_test() -> None:
     _ch_c_same = {**_fw_c_obj, "framework_id": _fw_cid}; _ch_same_id = sl.object_id(_ch_c_same)
     _bs_cg2_p = {**_bs_cg_p, "contract_id": _ch_same_id}; _bs_cg2 = sl.sign_envelope(_bs_cg2_p, [k_q_g["sk"]]); _bs_cg2_id = sl.object_id(_bs_cg2_p)
     _ch_bsc2 = copy.deepcopy(ch_q); _ch_bsc2["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"contract_id": _ch_same_id, "genesis": genesis, "grant_content_addr": sl.content_addr(_bs_cg2), "grant_id": _bs_cg2_id, "type": "seallink-issuance/1"}).hex()).hex()
-    _j_bsc2 = FencedJournal(_h32("j-bsc2"), chain_scope=j_scope)
+    _j_bsc2 = FencedJournal(_h32("j-bsc2"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_bsc2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_cg2_id, "nonce": _h32("bsc2-n0"), "op": "open", "proof_path": [{"grant_id": _bs_cg2_id, "issuance_txid": q_itx}], "quotas": _bsc_qs, "recorded_at": ch_q["now"], "request_id": _h32("bsc2-sid"), "root_recent_height": 749990, "session_id": _h32("bsc2-sid"), "slot_binding": _h32("bsc-sb"), "token_sha256": sl.sha256(_bs_tok.encode()).hex()})
     assert v.verify_bearer_session(_bs_tok, _h32("bsc-sb"), _clean_ch(_ch_bsc2), copy.deepcopy(_j_bsc2), action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_bs_cg2, contract_env=_ch_c_same, framework_contract_env=_fw_c_obj, executor_cfg={**_at_ecfg, "runtime_config_sha256": _h32("fw-cfg-1")}, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "QUOTA_EXCEEDED"
     assert v.verify_bearer_session(_bs_tok, _h32("bsc-sb"), _clean_ch(_ch_bsc2), _clone_fail_j(_j_bsc2, "session-use", "bs-su"), action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "max_bytes": "10", "message_id": "m1"}, grant_env=_bs_cg2, contract_env=_ch_c_same, framework_contract_env=_fw_c_obj, executor_cfg={**_at_ecfg, "runtime_config_sha256": _h32("fw-cfg-1")}, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices", "size_bytes": 10}).refusal_code == "JOURNAL_FENCED"
     # 21e. verify_migration & _is_mig_propagate_err (all 27 sites!)
-    assert v.verify_migration(sl.sign_envelope({**mig_p, "network": "regtest"}, [k_src_r["sk"]]), eb_act, FencedJournal(_h32("jm-n"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_MISMATCH"
-    assert v.verify_migration(sl.sign_envelope({**mig_p, "genesis": _h32("og")}, [k_src_r["sk"]]), eb_act, FencedJournal(_h32("jm-g"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_MISMATCH"
-    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-cb"), chain_scope=j_scope), _clean_ch({**ch_mig, "genesis": _h32("og")}), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_MISMATCH"
-    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-ob"), chain_scope=j_scope), _clean_ch(_ch_stale_m2), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_TIP_STALE"
+    assert v.verify_migration(sl.sign_envelope({**mig_p, "network": "regtest"}, [k_src_r["sk"]]), eb_act, FencedJournal(_h32("jm-n"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_MISMATCH"
+    assert v.verify_migration(sl.sign_envelope({**mig_p, "genesis": _h32("og")}, [k_src_r["sk"]]), eb_act, FencedJournal(_h32("jm-g"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_MISMATCH"
+    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-cb"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch({**ch_mig, "genesis": _h32("og")}), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_MISMATCH"
+    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-ob"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_stale_m2), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_TIP_STALE"
     assert v.verify_migration(mig_env, eb_act, _j_fenced_g, _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "JOURNAL_FENCED"
     # has_ob_any via origin_bundles_by_oid ONLY (origin_bundle=None) on _ch_morg with 0x13 frame on id/b1 -> ADMIT!
     _ch_morg13 = copy.deepcopy(_ch_morg)
@@ -29840,17 +29972,17 @@ def self_test() -> None:
     _ch_morg13["absent_txids"] = [_h32("m13-b2")]
     _add_tx(_ch_morg13, _h32("m13-tx"), 749000, {}, inputs=[_w_input(_ch_morg13)], opreturn_hex=_m13_f, version=0x7100)
     _ch_morg13["names"]["id/b1"]["updates"].append({"block_hash": _bh(749000), "block_time": _ch_morg13["block_times"]["749000"], "confirmed_height": 749000, "op": "NAME_UPDATE", "opreturn_hex": _m13_f, "output_script_hex": _ch_morg13["names"]["id/b1"]["updates"][-1]["output_script_hex"], "owner_policy": kb1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_morg13["names"]["id/b1"]["updates"][-1]["txid"], "vout": 0, "witness_policy": kb1_o["owner_pol"]}, "txid": _h32("m13-tx"), "vout": 0})
-    assert v_orig.verify_migration(_mig_o_env, {**eb_act, "dest_accept_stmt": _ds_o, "fencing_statement": _fs_o, "holder_assent": _ha_o}, FencedJournal(_h32("jm-obo"), chain_scope=j_scope), _clean_ch(_ch_morg13), {"id/b1": _b1_sman, "id/dst": d_man, "id/holder": h_man_ok}, origin_bundles_by_oid={oid: ob_o}, mode="activate", local_executor_pin=dst_pin).verdict == "ADMIT"
+    assert v_orig.verify_migration(_mig_o_env, {**eb_act, "dest_accept_stmt": _ds_o, "fencing_statement": _fs_o, "holder_assent": _ha_o}, FencedJournal(_h32("jm-obo"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_morg13), {"id/b1": _b1_sman, "id/dst": d_man, "id/holder": h_man_ok}, origin_bundles_by_oid={oid: ob_o}, mode="activate", local_executor_pin=dst_pin).verdict == "ADMIT"
     # L16986 / D21-FIX-23 / D24-FIX-12: 6-tuple migration watermark (holder, holder_reg, service_type, label, source_name, source_reg) <= boundary -> SERVICE_MIGRATION_INVALID!
-    _j_mpos = FencedJournal(_h32("jm-pos"), chain_scope=j_scope)
+    _j_mpos = FencedJournal(_h32("jm-pos"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_mpos.migration_label_pos[(mig_p["holder"]["name"], _outpoint_key(mig_p["holder"]["registration"]), mig_p["service_type"], mig_p["label"], mig_p["source_executor"]["name"], _outpoint_key(mig_p["source_executor"]["registration"]))] = int(mig_p["journal_pos"])
     assert v.verify_migration(mig_env, eb_act, _j_mpos, _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
     # _is_mig_propagate_err: test ALL 5 branches (MANIFEST_ROLLBACK, CHAIN_MISMATCH, JOURNAL_FENCED, CRED_ISSUER_CLOSED, SUBJECT_ENDED) on f_res / d_merr / s_res!
-    _j_mrb = FencedJournal(_h32("jm-rb"), chain_scope=j_scope)
+    _j_mrb = FencedJournal(_h32("jm-rb"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _fs_scope = _statement_subject_scope_key(f_stmt_env["payload"])
     _j_mrb.append("statement-head", {"issuer_name": "id/src", "issuer_registration": src_pin["registration"], "scope_key": _fs_scope, "seq": 99, "signer_class": "role", "statement_id": _h32("old-fs"), "statement_kind": "migration-fence"})
     assert v.verify_migration(mig_env, eb_act, _j_mrb, _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "MANIFEST_ROLLBACK"
-    assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": sl.sign_envelope({**_fs_base, "genesis": _h32("og")}, [k_src_r["sk"]])}, FencedJournal(_h32("jm-fcm"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_MISMATCH"
+    assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": sl.sign_envelope({**_fs_base, "genesis": _h32("og")}, [k_src_r["sk"]])}, FencedJournal(_h32("jm-fcm"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CHAIN_MISMATCH"
     # Trigger JOURNAL_FENCED, CRED_ISSUER_CLOSED, SUBJECT_ENDED via f_stmt_env using _CountContJ / ended origin on _ch_morg!
     assert v.verify_migration(mig_env, eb_act, _CountContJ("j-mig-2c", fail_at=2), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "JOURNAL_FENCED"
     # CRED_ISSUER_CLOSED & SUBJECT_ENDED via f_res (origin-bound f_stmt issuer id/b1 ended / origin-issuer 0x0b closed on f_stmt ONLY -> wait: src_nrec is ALSO checked before f_res, so put _fs_b1 issuer != src_pin on f_stmt ONLY!)
@@ -29859,16 +29991,16 @@ def self_test() -> None:
     _end_b1_tx = _h32("m-end-tx")
     _ch_morg_end["txs"][sseal_tx]["outputs"]["0"]["spent_by_txid"] = _end_b1_tx
     _add_tx(_ch_morg_end, _end_b1_tx, 749100, {}, inputs=[_w_input(_ch_morg_end, sseal_tx, 0, key_info=k_ss)], opreturn_hex=sl.encode_opreturn(0x09, sl.content_addr(_end_b1_e)).hex())
-    assert v_orig.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_o}, FencedJournal(_h32("jm-se"), chain_scope=j_scope), _clean_ch(_ch_morg_end), _mig_mans, origin_bundles_by_oid={oid: {**ob_o, "end_record": _end_b1_e}}, mode="activate", local_executor_pin=dst_pin).refusal_code == "SUBJECT_ENDED"
-    _j_fs_cic = FencedJournal(_h32("jm-cic"), chain_scope=j_scope)
+    assert v_orig.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_o}, FencedJournal(_h32("jm-se"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_morg_end), _mig_mans, origin_bundles_by_oid={oid: {**ob_o, "end_record": _end_b1_e}}, mode="activate", local_executor_pin=dst_pin).refusal_code == "SUBJECT_ENDED"
+    _j_fs_cic = FencedJournal(_h32("jm-cic"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_fs_cic.record_closure({"cutoff_height": 0, "name": "id/reg", "policy_sha256": _policy_sha256(iss_role_pin["role_policy"]), "registration": iss_reg, "role": "cred", "subject_kind": "role"}, "CRED_ISSUER_CLOSED", observed_at=ch_mig["now"], observed_height=ch_mig["tip_height"])
     assert v_orig.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_o}, _j_fs_cic, _clean_ch(_ch_morg), _mig_mans, origin_bundles_by_oid={oid: ob_o}, mode="activate", local_executor_pin=dst_pin).refusal_code == "CRED_ISSUER_CLOSED"
     # L17045 (p_out missing), L17066 (expires_at == issued_at), L17079 (h_nerr), L17091 (dest has link.origin & holder has none -> ADMIT!), L17117 (ward holder bad approval), L17123 (holder unresolved 0x13), L17143/L17159 (holder 0x0b at exact tip_height + _FailAppendJ), L17189 (d_merr MANIFEST_ROLLBACK), L17207 (s_res MANIFEST_ROLLBACK), L17228/17232/17249 (_FailAppendJ)!
     _ch_mpno = copy.deepcopy(_ch_mpw); _ch_mpno["txs"][_mp_cre]["inputs"] = [_w_input(_ch_mpno)]; _ch_mpno["txs"][_mp_cre]["outputs"]["0"]["script_pubkey_hex"] = kn["p2wpkh_spk"]
-    assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_ps}, FencedJournal(_h32("jm-pno"), chain_scope=j_scope), _clean_ch(_ch_mpno), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
-    assert v.verify_migration(mig_env, {**eb_act, "holder_assent": sl.sign_envelope({**h_assent_env["payload"], "expires_at": h_assent_env["payload"]["issued_at"]}, [k_h_g["sk"]])}, FencedJournal(_h32("jm-he"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_ps}, FencedJournal(_h32("jm-pno"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_mpno), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    assert v.verify_migration(mig_env, {**eb_act, "holder_assent": sl.sign_envelope({**h_assent_env["payload"], "expires_at": h_assent_env["payload"]["issued_at"]}, [k_h_g["sk"]])}, FencedJournal(_h32("jm-he"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
     _ch_mhmiss = copy.deepcopy(ch_mig); _ch_mhmiss["names"].pop("id/holder", None)
-    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-hm"), chain_scope=j_scope), _clean_ch(_ch_mhmiss), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "NAME_NOT_FOUND"
+    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-hm"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_mhmiss), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "NAME_NOT_FOUND"
     # L17091: dest has link.origin (id/b1 is dest_executor!) and origin_bundle=ob_o passed while holder has NO origin -> ADMIT!
     _b1_dman = {**d_man, "owner": "id/b1"}
     _ch_mdorg = copy.deepcopy(_ch_morg)
@@ -29879,7 +30011,7 @@ def self_test() -> None:
     _fs_d = sl.sign_envelope({**_fs_base, "subject": {**_fs_base["subject"], "dest_executor": _b1_pin}}, [k_src_r["sk"]])
     _ds_d = sl.sign_envelope({**d_stmt_env["payload"], "issuer": _b1_pin, "subject": {**d_stmt_env["payload"]["subject"], "fencing_statement_id": sl.object_id(_fs_d["payload"])}}, [k_dst_r["sk"]])
     _ha_d = sl.sign_envelope({**h_assent_env["payload"], "target_id": sl.object_id(_mig_d_p)}, [k_h_g["sk"]])
-    assert v_orig.verify_migration(_mig_d_e, {**eb_act, "dest_accept_stmt": _ds_d, "fencing_statement": _fs_d, "holder_assent": _ha_d}, FencedJournal(_h32("jm-dorg"), chain_scope=j_scope), _clean_ch(_ch_mdorg), {"id/src": s_man, "id/b1": _b1_dman, "id/holder": _h_man_b1}, origin_bundle=ob_o, mode="activate", local_executor_pin=_b1_pin).verdict == "ADMIT"
+    assert v_orig.verify_migration(_mig_d_e, {**eb_act, "dest_accept_stmt": _ds_d, "fencing_statement": _fs_d, "holder_assent": _ha_d}, FencedJournal(_h32("jm-dorg"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_mdorg), {"id/src": s_man, "id/b1": _b1_dman, "id/holder": _h_man_b1}, origin_bundle=ob_o, mode="activate", local_executor_pin=_b1_pin).verdict == "ADMIT"
     # L17117: ward holder bad guardian approval -> GUARDIAN_QUORUM_UNMET!
     _ch_mward = copy.deepcopy(ch_mig)
     for _txk_w, _txv_w in ch_b06["txs"].items():
@@ -29896,22 +30028,22 @@ def self_test() -> None:
     _fs_w = sl.sign_envelope({**_fs_base, "subject": {**_fs_base["subject"], "holder": _w_hpin, "inventory_sha256": _inv_w_sha}}, [k_src_r["sk"]])
     _ha_w_p = {**h_assent_env["payload"], "guardian_context": {"event_class": "custody_change", "origin_id": w_oid, "revision": 99, "ward_name": "id/ward-rec"}, "party_name": "id/ward-rec", "target_id": sl.object_id(_mig_w_p)}
     _ha_w_bad = sl.sign_guardian_envelope(_ha_w_p, [{"guardian_name": "id/g1", "revision": 99, "signers": [kg1_gr["sk"]], "slot": 1}])
-    assert v_orig.verify_migration(_mig_w_e, {**eb_act, "fencing_statement": _fs_w, "holder_assent": _ha_w_bad, "inventory": _inv_w}, FencedJournal(_h32("jm-wg"), chain_scope=j_scope), _clean_ch(_ch_mward), _mig_mans, origin_bundles_by_oid={w_oid: ob_b06}, mode="activate", local_executor_pin=dst_pin).refusal_code == "GUARDIAN_QUORUM_UNMET"
+    assert v_orig.verify_migration(_mig_w_e, {**eb_act, "fencing_statement": _fs_w, "holder_assent": _ha_w_bad, "inventory": _inv_w}, FencedJournal(_h32("jm-wg"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_mward), _mig_mans, origin_bundles_by_oid={w_oid: ob_b06}, mode="activate", local_executor_pin=dst_pin).refusal_code == "GUARDIAN_QUORUM_UNMET"
     # L17123: holder has unresolved 0x13 (_voluntary_rebinds) with origin_bundle=None -> ORIGIN_STATUS_INCOMPLETE!
     _ch_mh13 = copy.deepcopy(ch_mig)
     _ch_mh13["names"]["id/holder"]["updates"].append({"block_hash": _ch_mh13["tip_hash"], "block_time": _ch_mh13["now"], "confirmed_height": _ch_mh13["tip_height"], "op": "NAME_UPDATE", "opreturn_hex": _m13_f, "output_script_hex": _ch_mh13["names"]["id/holder"]["updates"][-1]["output_script_hex"], "owner_policy": k_h_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_mh13["names"]["id/holder"]["updates"][-1]["txid"], "vout": 0, "witness_policy": k_h_o["owner_pol"]}, "txid": _h32("mh-t13"), "vout": 0})
-    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-h13"), chain_scope=j_scope), _clean_ch(_ch_mh13), _mig_mans, origin_bundles_by_oid={_h32("unrel"): ob_o}, mode="activate", local_executor_pin=dst_pin).refusal_code == "ORIGIN_STATUS_INCOMPLETE"
+    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-h13"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_mh13), _mig_mans, origin_bundles_by_oid={_h32("unrel"): ob_o}, mode="activate", local_executor_pin=dst_pin).refusal_code == "ORIGIN_STATUS_INCOMPLETE"
     # L17143/L17159: holder 0x0b(role="grant") at exact tip_height -> CRED_ISSUER_CLOSED & _FailAppendJ("closure") -> JOURNAL_FENCED!
     _ch_mh0b = copy.deepcopy(ch_mig); _pu_mh = _ch_mh0b["names"]["id/holder"]["updates"][-1]
     _f0b_mh = sl.encode_opreturn(0x0B, sl.signing_digest({"compromised_policy": _normalize_policy({"m": 1, "pks": [k_h_g["xonly"]]}), "genesis": genesis, "h_c": _ch_mh0b["tip_height"], "issuer": {"name": "id/holder", "registration": mig_p["holder"]["registration"]}, "name_input": {"txid": _pu_mh["txid"], "vout": 0}, "role": "grant", "type": "seallink-credential-break/1"}).hex(), h_c=_ch_mh0b["tip_height"]).hex()
     _ch_mh0b["names"]["id/holder"]["updates"].append({"block_hash": _ch_mh0b["tip_hash"], "block_time": _ch_mh0b["now"], "confirmed_height": _ch_mh0b["tip_height"], "op": "NAME_UPDATE", "opreturn_hex": _f0b_mh, "output_script_hex": _pu_mh["output_script_hex"], "owner_policy": k_h_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _pu_mh["txid"], "vout": 0, "witness_policy": k_h_o["owner_pol"]}, "txid": _h32("mh-0b-tip"), "vout": 0})
-    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-h0b"), chain_scope=j_scope), _clean_ch(_ch_mh0b), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CRED_ISSUER_CLOSED"
+    assert v.verify_migration(mig_env, eb_act, FencedJournal(_h32("jm-h0b"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_mh0b), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "CRED_ISSUER_CLOSED"
     assert v.verify_migration(mig_env, eb_act, _FailAppendJ("closure", label="mig-hc"), _clean_ch(_ch_mh0b), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "JOURNAL_FENCED"
     # L17189 (d_merr MANIFEST_ROLLBACK), L17207 (s_res MANIFEST_ROLLBACK), L17228 (mh_err_m), L17232 (sh_jerr_m), L17249 (j_aerr)!
-    _j_dmrb = FencedJournal(_h32("jm-dmrb"), chain_scope=j_scope)
+    _j_dmrb = FencedJournal(_h32("jm-dmrb"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_dmrb.append("manifest-head", {"anchoring_txid": ch_mig["names"]["id/dst"]["updates"][-1]["txid"], "manifest_sha256": _h32("d-old"), "name": "id/dst", "registration": dst_pin["registration"], "seq": 99})
     assert v.verify_migration(mig_env, eb_act, _j_dmrb, _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "MANIFEST_ROLLBACK"
-    _j_dsrb = FencedJournal(_h32("jm-dsrb"), chain_scope=j_scope)
+    _j_dsrb = FencedJournal(_h32("jm-dsrb"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_dsrb.append("statement-head", {"issuer_name": "id/dst", "issuer_registration": dst_pin["registration"], "scope_key": _statement_subject_scope_key(d_stmt_env["payload"]), "seq": 99, "signer_class": "role", "statement_id": _h32("old-ds"), "statement_kind": "migration-accept"})
     assert v.verify_migration(mig_env, eb_act, _j_dsrb, _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "MANIFEST_ROLLBACK"
     assert v.verify_migration(mig_env, eb_act, _FailAppendJ("manifest-head", label="mig-mh"), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "JOURNAL_FENCED"
@@ -30090,7 +30222,7 @@ def self_test() -> None:
     _rr_st_env = sl.sign_envelope({"genesis": genesis, "issuer": _tr_m2, "network": "main", "not_after": _now_m2 + 3600, "not_before": _now_m2 - 60, "seq": 1, "statement_kind": "root-rotate", "subject": {"host_id": "id/host-a", "new_role_policy": {"m": 1, "pks": [_k_b2g["xonly"]]}}, "type": "seallink-statement/1"}, [_k_b2g["sk"]])
     assert v.verify_statement(_rr_st_env, _clean_ch(_ch_c2), device_proof={}, trust_root_pin=_tr_m2, expected_policy={"m": 1, "pks": [_k_b2g["xonly"]]}).refusal_code == "DEVICE_UNAUTHORIZED"
     # (e) D21-FIX-23: Migration 4-tuple watermark keyed by source_name allows return migration without false collision!
-    _j_mpos_diff = FencedJournal(_h32("jm-pos-diff"), chain_scope=j_scope)
+    _j_mpos_diff = FencedJournal(_h32("jm-pos-diff"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_mpos_diff.migration_label_pos[(mig_p["holder"]["name"], _outpoint_key(mig_p["holder"]["registration"]), mig_p["service_type"], mig_p["label"], "id/other-source", _outpoint_key(mig_p["source_executor"]["registration"]))] = int(mig_p["journal_pos"]) + 100
     assert v.verify_migration(mig_env, eb_act, _j_mpos_diff, _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).verdict == "ADMIT"
     # (f) D21-FIX-02: Stateful jump consistency proof + anti-DoS (non-closing CHAIN_FRAME_INVALID on missing/corrupt proof, ADMIT on valid proof)!
@@ -30405,7 +30537,7 @@ def self_test() -> None:
             raise AssertionError(f"Expected ValueError for {_bad_qk}")
         except ValueError:
             pass
-    _j_ap_t = FencedJournal(_h32("j-ap-t"), chain_scope=j_scope)
+    _j_ap_t = FencedJournal(_h32("j-ap-t"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_ap_t.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": q_gid, "nonce": _h32("ap-n0"), "op": "open", "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("ap-sid"), "root_recent_height": 749990, "session_id": _h32("ap-sid"), "slot_binding": _h32("ap-sb"), "token_sha256": _h32("ap-tok")})
     try:
         _j_ap_t.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": q_gid, "nonce": _h32("ap-n1"), "op": "open", "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("ap-sid"), "root_recent_height": 749990, "session_id": _h32("ap-sid"), "slot_binding": _h32("ap-sb"), "token_sha256": _h32("ap-tok2")})
@@ -30477,7 +30609,7 @@ def self_test() -> None:
     _br_g_p = {**q_g_p, "capabilities": [{"action": "agent/brief", "quotas": [{"kind": "seallink/count", "max": "5", "resource": _br_tgt, "unit": "starts", "window": "term"}], "target": _br_tgt}]}
     _br_g = sl.sign_envelope(_br_g_p, [k_q_g["sk"]]); _br_gid = sl.object_id(_br_g_p)
     _ch_br = copy.deepcopy(ch_q); _ch_br["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_br_g), "grant_id": _br_gid, "type": "seallink-issuance/1"}).hex()).hex()
-    _j_br = FencedJournal(_h32("j-br"), chain_scope=j_scope); _br_tok = _h32("br-tok")
+    _j_br = FencedJournal(_h32("j-br"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope); _br_tok = _h32("br-tok")
     _j_br.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _br_gid, "nonce": _h32("br-n0"), "op": "open", "proof_path": [{"grant_id": _br_gid, "issuance_txid": q_itx}], "quotas": _br_g_p["capabilities"][0]["quotas"], "recorded_at": ch_q["now"], "request_id": _h32("br-sid"), "root_recent_height": 749990, "session_id": _h32("br-sid"), "slot_binding": _h32("br-sb"), "token_sha256": sl.sha256(_br_tok.encode()).hex()})
     _br_ecfg = {**q_ecfg, "actions": ["agent/brief"], "station_slot_bindings": {_br_tgt: q_ecfg["mailbox_bindings"]["mailbox:id/qalice:work"]}}
     _br_args_ok = {"brief_sha256": sl.sha256(b"ok").hex(), "max_duration_sec": "60", "task_id": "t1"}
@@ -30495,11 +30627,11 @@ def self_test() -> None:
     _w1_br_g_p = {**_br_g_p, "issuer": _w1_pin_sh}
     _w1_br_g = sl.sign_envelope(_w1_br_g_p, [k_q_g["sk"]]); _w1_br_gid = sl.object_id(_w1_br_g_p)
     _ch_sh_o["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_w1_br_g), "grant_id": _w1_br_gid, "type": "seallink-issuance/1"}).hex()).hex()
-    _j_br2 = FencedJournal(_h32("j-br2"), chain_scope=j_scope)
+    _j_br2 = FencedJournal(_h32("j-br2"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_br2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _w1_br_gid, "nonce": _h32("br2-n0"), "op": "open", "proof_path": [{"grant_id": _w1_br_gid, "issuance_txid": q_itx}], "quotas": _br_g_p["capabilities"][0]["quotas"], "recorded_at": ch_q["now"], "request_id": _h32("br2-sid"), "root_recent_height": 749990, "session_id": _h32("br2-sid"), "slot_binding": _h32("br-sb"), "token_sha256": sl.sha256(_br_tok.encode()).hex()})
     assert v_w6.verify_bearer_session(_br_tok, _h32("br-sb"), _clean_ch(_ch_sh_o), _j_br2, action="agent/brief", target=_br_tgt, arguments=_br_args_ok, grant_env=_w1_br_g, executor_cfg=_br_ecfg, raw_brief_bytes=b"ok", origin_bundle=ob_b06).refusal_code == "SESSION_INVALID"
     # (h) verify_migration (L17732 rb_err_s on ended origin-bound source executor id/b1 -> SUBJECT_ENDED)
-    assert v_orig.verify_migration(_mig_o_env, {**eb_act, "dest_accept_stmt": _ds_o, "fencing_statement": _fs_o, "holder_assent": _ha_o}, FencedJournal(_h32("jm-src-end"), chain_scope=j_scope), _clean_ch(_ch_morg_end), {"id/b1": _b1_sman, "id/dst": d_man, "id/holder": h_man_ok}, origin_bundle={**ob_o, "end_record": _end_b1_e}, mode="activate", local_executor_pin=dst_pin).refusal_code == "SUBJECT_ENDED"
+    assert v_orig.verify_migration(_mig_o_env, {**eb_act, "dest_accept_stmt": _ds_o, "fencing_statement": _fs_o, "holder_assent": _ha_o}, FencedJournal(_h32("jm-src-end"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(_ch_morg_end), {"id/b1": _b1_sman, "id/dst": d_man, "id/holder": h_man_ok}, origin_bundle={**ob_o, "end_record": _end_b1_e}, mode="activate", local_executor_pin=dst_pin).refusal_code == "SUBJECT_ENDED"
     # (i) verify_statement (L13930/13931/13932 device_proof guards, L13975/13981 journal-only closures on guardian statement, L14130 device-stmt origin ended, L14164 mig-stmt origin ended, L14185 ward missing link.grant -> WARD_AUTONOMOUS_FORBIDDEN!)
     _st_cust_w_p = {"genesis": genesis, "guardian_context": {"event_class": "contract_assent", "origin_id": w_oid, "revision": 1, "ward_name": "id/ward-rec"}, "issuer": {"name": "id/ward-rec", "owner_policy": kb06["owner_pol"], "registration": b06_reg}, "network": "main", "not_after": ch_b06["now"] + 3600, "not_before": ch_b06["now"] - 60, "seq": 1, "statement_kind": "identity-link", "subject": {"peer": _tr_m2, "relation": "contact"}, "type": "seallink-statement/1"}
     _st_cust_w = sl.sign_guardian_envelope(_st_cust_w_p, [{"guardian_name": "id/g1", "revision": 1, "signers": [kg1_gr["sk"]], "slot": 1}])
@@ -31185,7 +31317,7 @@ def self_test() -> None:
     _j_ew_om = FencedJournal(_h32("d23-ew-om"), chain_scope=None, external_witness={"journal_id": _h32("d23-ew-om"), "pos": 0, "active_write_token": 1})
     assert _j_ew_om.bind_chain("main", genesis) is None and _j_ew_om.chain_scope == ("main", genesis)
     # (27b) FencedJournal.append & verify_session_open bearer token reuse on op="open" & op="extend" (kills L1319, L1327, L17398!)
-    _j_tok23 = FencedJournal(_h32("d23-jtok"), chain_scope=j_scope)
+    _j_tok23 = FencedJournal(_h32("d23-jtok"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _tok23_a = _h32("d23-ta")
     _tok23_b = _h32("d23-tb")
     _j_tok23.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn1"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-s1"), "session_id": _h32("d23-s1"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_a.encode()).hex()})
@@ -31199,7 +31331,7 @@ def self_test() -> None:
             raise AssertionError("expected SESSION_INVALID")
         except ValueError as _exc_ss:
             assert str(_exc_ss) == "SESSION_INVALID", _exc_ss
-    _j_so_x = FencedJournal(_h32("d23-sox"), chain_scope=j_scope)
+    _j_so_x = FencedJournal(_h32("d23-sox"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _so_x_bun = {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}
     _so_x1 = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("d23-sox-n1"), "op": "open", "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "quotas": [], "slot_binding": _h32("d23-sbx"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
     _so_x2 = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("d23-sox-n2"), "op": "open", "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "quotas": [], "slot_binding": _h32("d23-sbx"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
@@ -32021,11 +32153,11 @@ def self_test() -> None:
     _bs_g_nq_p = {**q_g_p, "capabilities": [{"action": "mail/read", "target": "mailbox:id/qalice:work"}]}
     _bs_g_nq = sl.sign_envelope(_bs_g_nq_p, [k_q_g["sk"]]); _bs_nq_gid = sl.object_id(_bs_g_nq_p)
     _ch_bs_nq = copy.deepcopy(ch_q); _ch_bs_nq["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_bs_g_nq), "grant_id": _bs_nq_gid, "type": "seallink-issuance/1"}).hex()).hex()
-    _j_bs_nq1 = FencedJournal(_h32("d24-bsnq1"), chain_scope=j_scope); _tok_nq1 = _h32("d24-tnq1")
+    _j_bs_nq1 = FencedJournal(_h32("d24-bsnq1"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope); _tok_nq1 = _h32("d24-tnq1")
     _j_bs_nq1.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_nq_gid, "nonce": _h32("bsnq-n1"), "op": "open", "proof_path": [{"grant_id": _bs_nq_gid, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}, {"kind": "seallink/count", "max": "0", "resource": "other", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("bsnq-s1"), "root_recent_height": 749990, "session_id": _h32("bsnq-s1"), "slot_binding": _h32("bsnq-sb"), "token_sha256": sl.sha256(_tok_nq1.encode()).hex()})
     assert v.verify_bearer_session(_tok_nq1, _h32("bsnq-sb"), _clean_ch(_ch_bs_nq), _j_bs_nq1, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_bs_g_nq, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).verdict == "ADMIT"
     assert v.verify_bearer_session(_tok_nq1, _h32("bsnq-sb"), _clean_ch(_ch_bs_nq), _j_bs_nq1, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m2"}, grant_env=_bs_g_nq, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "QUOTA_EXCEEDED"
-    _j_bs_nq2 = FencedJournal(_h32("d24-bsnq2"), chain_scope=j_scope); _tok_nq2 = _h32("d24-tnq2")
+    _j_bs_nq2 = FencedJournal(_h32("d24-bsnq2"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope); _tok_nq2 = _h32("d24-tnq2")
     _j_bs_nq2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _bs_nq_gid, "nonce": _h32("bsnq-n2"), "op": "open", "proof_path": [{"grant_id": _bs_nq_gid, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/bytes", "max": "100", "resource": "bytes", "unit": "bytes", "window": "term"}, {"kind": "seallink/count", "max": "0", "resource": "other", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "request_id": _h32("bsnq-s2"), "root_recent_height": 749990, "session_id": _h32("bsnq-s2"), "slot_binding": _h32("bsnq-sb"), "token_sha256": sl.sha256(_tok_nq2.encode()).hex()})
     assert v.verify_bearer_session(_tok_nq2, _h32("bsnq-sb"), _clean_ch(_ch_bs_nq), _j_bs_nq2, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "max_bytes": "100", "message_id": "m1"}, grant_env=_bs_g_nq, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices", "size_bytes": 50}).verdict == "ADMIT"
     assert v.verify_bearer_session(_tok_nq2, _h32("bsnq-sb"), _clean_ch(_ch_bs_nq), _j_bs_nq2, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "max_bytes": "100", "message_id": "m2"}, grant_env=_bs_g_nq, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices", "size_bytes": 50}).refusal_code == "QUOTA_EXCEEDED"
@@ -32043,12 +32175,12 @@ def self_test() -> None:
         _fs_m_p = {**_fs_base, **_fm_mut}
         _fs_m_e = sl.sign_envelope(_fs_m_p, [k_src_r["sk"]])
         _ds_m_e = sl.sign_envelope({**d_stmt_env["payload"], "subject": {**d_stmt_env["payload"]["subject"], "fencing_statement_id": sl.object_id(_fs_m_p)}}, [k_dst_r["sk"]])
-        assert v.verify_migration(mig_env, {**eb_act, "dest_accept_stmt": _ds_m_e, "fencing_statement": _fs_m_e}, FencedJournal(_h32(f"d24-fm-{sl.object_id(_fs_m_p)[:8]}"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID", _fm_mut
+        assert v.verify_migration(mig_env, {**eb_act, "dest_accept_stmt": _ds_m_e, "fencing_statement": _fs_m_e}, FencedJournal(_h32(f"d24-fm-{sl.object_id(_fs_m_p)[:8]}"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID", _fm_mut
     # Isolate statement_kind != "migration-fence" with all 6 subject fields matching (enforce_schemas=False, kills L19973 or->and!)
     _fs_sk_p = {**_fs_base, "statement_kind": "profile-section", "subject": {**_fs_base["subject"], "section_kind": "x"}}
     _fs_sk_e = sl.sign_envelope(_fs_sk_p, [k_src_r["sk"]])
     _ds_sk_e = sl.sign_envelope({**d_stmt_env["payload"], "subject": {**d_stmt_env["payload"]["subject"], "fencing_statement_id": sl.object_id(_fs_sk_p)}}, [k_dst_r["sk"]])
-    assert _v_ns24.verify_migration(mig_env, {**eb_act, "dest_accept_stmt": _ds_sk_e, "fencing_statement": _fs_sk_e}, FencedJournal(_h32("d24-fm-sk"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    assert _v_ns24.verify_migration(mig_env, {**eb_act, "dest_accept_stmt": _ds_sk_e, "fencing_statement": _fs_sk_e}, FencedJournal(_h32("d24-fm-sk"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
     # L20221: autonomous origin holder id/b1 with pre-seeded SUBJECT_ENDED in journal -> passes read-only L20074, fails post-auth L20221!
     _b1_hman = {**h_man_ok, "owner": "id/b1"}
     _ch_mh_o = copy.deepcopy(_ch_morg)
@@ -32058,7 +32190,7 @@ def self_test() -> None:
     _fs_b1h = sl.sign_envelope({**_fs_base, "subject": {**_fs_base["subject"], "holder": _b1_pin, "inventory_sha256": _inv_b1h_sha}}, [k_src_r["sk"]])
     _ds_b1h = sl.sign_envelope({**d_stmt_env["payload"], "subject": {**d_stmt_env["payload"]["subject"], "fencing_statement_id": sl.object_id(_fs_b1h["payload"]), "holder": _b1_pin, "inventory_sha256": _inv_b1h_sha}}, [k_dst_r["sk"]])
     _ha_b1h = sl.sign_envelope({**h_assent_env["payload"], "party_name": "id/b1", "target_id": sl.object_id(_mig_b1h_p)}, [k_h_g["sk"]])
-    _j_mh_end = FencedJournal(_h32("d24-mhend"), chain_scope=j_scope)
+    _j_mh_end = FencedJournal(_h32("d24-mhend"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
     _j_mh_end.record_closure({"subject_id": oid, "subject_kind": "origin"}, "SUBJECT_ENDED", observed_at=_ch_mh_o["now"], observed_height=_ch_mh_o["tip_height"])
     assert v_orig.verify_migration(_mig_b1h_e, {**eb_act, "dest_accept_stmt": _ds_b1h, "fencing_statement": _fs_b1h, "holder_assent": _ha_b1h, "inventory": _inv_b1h}, _j_mh_end, _clean_ch(_ch_mh_o), {"id/b1": _b1_hman, "id/dst": d_man, "id/src": s_man}, origin_bundle=ob_o, mode="activate", local_executor_pin=dst_pin).refusal_code == "SUBJECT_ENDED"
     # L20228: ward holder id/ward-rec with valid assent + pre-seeded guardian_slot closure in journal -> passes persist_halted_only=True, fails L20228!
@@ -32504,6 +32636,63 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
             if kind == self._fail_kind:
                 raise PermissionError("JOURNAL_FENCED")
             return super().append(kind, body, **kw)
+
+    # Pending catch-up must reject a hash-consistent invalid tail on both
+    # read and append. Neither operation may move the witness.
+    pending = FencedJournal(_h("d28-pending"), chain_scope=j_scope, external_witness={})
+    initial = dict(pending.external_witness)
+    nonce = {"invocation_id": _h("d28-i"), "nonce": _h("d28-n"), "scope": "auth", "expires_at": 20}
+    pending.append("nonce", nonce)
+    pending.external_witness.update(initial)
+    assert pending.check_continuity() is None and pending.external_witness["pos"] == 1
+    pending.external_witness.update(initial)
+    pending.entries[-1]["body"]["unknown"] = True
+    pending.commitment = sl.journal_commit_step(initial["commitment"], pending.entries[-1])
+    assert pending.check_continuity() == "JOURNAL_LOST"
+    assert _append_journal_checked(pending, "nonce", nonce) == (None, "JOURNAL_LOST")
+    assert pending.external_witness == initial
+    # Disabled subkinds are gated identically on live append and replay.
+    for kind, body in (
+        ("reservation", {"reservations": [{"account": "session"}]}),
+        ("settlement", {"settlements": [{"account": "session"}]}),
+        ("statement-head", {"statement_kind": "migration-accept"}),
+        ("statement-head", {"statement_kind": "migration-fence"}),
+    ):
+        j_core = FencedJournal(_h("d28-module"), chain_scope=j_scope)
+        assert _append_journal_checked(j_core, kind, body) == (None, "ACTION_UNSUPPORTED")
+        assert j_core.pos == 0
+    # Fresh takeover persists loss even if the caller omits the flag. Marking
+    # the fence does not wait for MTP to clear the time boundary.
+    fresh = FencedJournal(_h("d28-fresh"), chain_scope=j_scope)
+    recovery = {"boundary_header_time": 100, "boundary_height": 749990,
+                "fenced_at": 100, "prev_write_token": 1, "new_write_token": 2}
+    assert _append_journal_checked(fresh, "recovery", recovery) == (None, "CHAIN_FRAME_INVALID")
+    fresh.append("recovery", {**recovery, "block_hash": _h("d28-block")})
+    assert fresh.entries[0]["body"]["prior_store_lost"] and fresh.lost_quota(ctx["q_g_p"])
+    assert fresh.recovery_boundary_height == 749990 and fresh.check_continuity() == "JOURNAL_FENCED"
+    assert not fresh.lost_quota({**ctx["q_g_p"], "not_before_height": 749991})
+    assert not fresh.lost_quota({**ctx["q_g_p"], "capabilities": [{"action": "mail/list"}]})
+    # Two authenticated decisions on one grant cannot silently cross phases.
+    # Screening settles immediately, and a failed settlement rolls back the
+    # reservation, watermarks and external witness as a unit.
+    fed = FencedJournal(_h("d28-screen"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    fed_args = (ctx["_fp2_g"], _cc(ctx["_ch_fp2"]))
+    first = v.verify_federation_disclosure(ctx["_fp2_pol"], ctx["_fed_p1_ctx"], *fed_args, journal=fed)
+    assert first.verdict == "ADMIT" and fed.pos == 2 and not fed.unsettled_reservations
+    assert list(fed.quotas_used.values()) == [1]
+    restarted = FencedJournal.replay_persisted_entries(fed.journal_id, fed.entries, chain_scope=j_scope,
+                enabled_modules=ALL_OPTIONAL_MODULES, witness_pos=fed.pos, witness_commitment=fed.commitment)
+    denied = v.verify_federation_disclosure(ctx["_fp2_pol"], ctx["_fp2_ctx"], *fed_args, journal=restarted)
+    assert denied.refusal_code == "FEDERATION_POLICY_DENIED" and restarted.pos == 2
+    failed = _FailJ32("settlement", "fed-settle", external_witness={})
+    rejected = v.verify_federation_disclosure(ctx["_fp2_pol"], ctx["_fp2_ctx"], *fed_args, journal=failed)
+    assert rejected.refusal_code == "JOURNAL_FENCED" and not failed.entries and not failed.quotas_used
+    assert failed.external_witness["pos"] == 0 and not failed.nonces and not failed.manifest_heads
+    # A provisioned full NamePin cannot be weakened to a bare registration.
+    mb = copy.deepcopy(ctx["q_ecfg"])
+    mb["mailbox_bindings"]["mailbox:id/qalice:work"]["owner_policy"] = ctx["q_g_p"]["revocation"]["seal"]["script_policy"]
+    assert v._check_target_authority("mailbox:id/qalice:work", ACTION_PROFILES["mail/read"],
+            ctx["q_g_p"]["issuer"], {}, ctx["q_g_p"], {}, _cc(ctx["ch_q"]), fed, mb) == "GRANT_TARGET_UNAUTHORIZED"
 
     # 32a: _is_sw_v0_hex (L222-223), ReadOnlyJournalOverlay.append (L2222), __init__ localhost flag conflict (L2583-2584)
     assert _is_sw_v0_hex("0014" + "aa" * 20) is True

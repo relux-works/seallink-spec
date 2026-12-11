@@ -1601,11 +1601,11 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 # Default legacy two-replica fencing takeover
                 jb = sv.FencedJournal(jid, external_witness=ext, write_token=2, chain_scope=j_scope, enabled_modules=v.enabled_modules)
                 ext["active_write_token"] = 2
-                jb.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+                jb.append("recovery", {"block_hash": v.pinned_genesis, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
         except (PermissionError, RuntimeError, ValueError) as exc:
             return "REFUSE", f"SETUP_{exc}"
         app_kind = inp.get("append_kind", "recovery")
-        app_body = inp.get("append_body", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": wt, "prev_write_token": max(0, wt - 1)})
+        app_body = inp.get("append_body", {"block_hash": v.pinned_genesis, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": wt, "prev_write_token": max(0, wt - 1)})
         if inp.get("use_closure_helper"):
             _, cerr = sv._record_closure_checked(
                 ja,
@@ -1761,7 +1761,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
                             str(j_seed.get("network") or clean_inputs.get("pinned_network") or "main"),
                             str(j_seed.get("genesis") or clean_inputs.get("pinned_genesis") or GENESIS_MAIN),
                         )
-                    j_tmp = sv.FencedJournal(j_seed["journal_id"], chain_scope=j_sc)
+                    j_tmp = sv.FencedJournal(j_seed["journal_id"], chain_scope=j_sc, enabled_modules=sv.ALL_OPTIONAL_MODULES)
                     for e_item in j_seed["initial_entries"]:
                         if isinstance(e_item, dict) and "kind" in e_item and "body" in e_item:
                             j_tmp.append(e_item["kind"], e_item["body"], check_external_witness=False)

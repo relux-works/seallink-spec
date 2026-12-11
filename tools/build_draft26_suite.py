@@ -2768,7 +2768,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
         {
             "append_body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 2, "prev_write_token": 1},
             "append_kind": "recovery",
-            "initial_entries": [{"body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, "kind": "recovery"}],
+            "initial_entries": [{"body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, "kind": "recovery"}],
             "journal_id": _h32("d26-w4-rec-wt"),
         },
         "REFUSE", "WIRE_INTEGER",
@@ -2948,14 +2948,20 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
         module="bearer-sessions",
     )
 
-    # 4d. D26-FORK-8(3) (H-XM-07): verify_migration(activate) accepts confirmed absent_from_utxo=True on predecessor_grant_seals!
+    # 4d. D28-FORK-3: predecessor activation needs an explicit confirmed spend.
     mf4 = mc6._mk_mig_fx("d26w4-f8", now_base=1795220010)
     k_p8 = _kp("d26-w4-mig-pseal")
     pol_p8 = {"kind": "key", "pk": k_p8["comp"]}
     tx_p8 = _h32("d26-w4-mig-pseal-tx")
+    sp_p8 = _h32("d28-mig-spend")
+    mf4["chain"]["txs"][sp_p8] = {
+        "confirmed_height": 749001,
+        "inputs": [rm.make_policy_input(tx_p8, 0, pol_p8)],
+        "outputs": {},
+    }
     mf4["chain"]["txs"][tx_p8] = {
         "confirmed_height": 749000,
-        "outputs": {"0": {"absent_from_utxo": True, "script_pubkey_hex": _spk4(pol_p8), "value_sat": 1000}},
+        "outputs": {"0": {"spent_by_txid": sp_p8, "script_pubkey_hex": _spk4(pol_p8), "value_sat": 1000}},
     }
     f_p8 = copy.deepcopy(mf4["_f_stmt_p"])
     f_p8["subject"]["predecessor_grant_seals"] = [{"script_policy": pol_p8, "txid": tx_p8, "vout": 0}]
@@ -2974,7 +2980,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
             "migration": mf4["migration"], "mode": "activate",
         },
         "ADMIT", None,
-        "D26-FIX-16 (D26-FORK-8(3) / H-XM-07): Migration activate accepts confirmed absent_from_utxo=True (tip - create_h >= depth) on predecessor_grant_seals.",
+        "D28-FORK-3: Activation accepts a confirmed Profile W spend of the predecessor grant seal at sufficient depth.",
         module="service-migration",
     )
 
@@ -3290,7 +3296,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
             "append_body": {"block_hash": _h32("d26-w4-b-future"), "block_height": 750011, "header_time": 1795220000 + 7201},
             "append_kind": "boundary",
             "chain": ch_bnd_4b,
-            "initial_entries": [{"body": {"boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
+            "initial_entries": [{"body": {"block_hash": _h32("d26-749010"), "boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
             "journal_id": _h32("d26-w4-bnd-above-tip"),
         },
         "REFUSE", "CHAIN_FRAME_INVALID",

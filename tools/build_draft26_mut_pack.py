@@ -721,97 +721,27 @@ def _add_sec1_wire_transport_cl1_identity(add: Callable[..., None]) -> None:
     )
 
     # --- 1i. CL-2 paired controls: bounded-parent overflow alongside unbounded axis -> GRANT_CHILD_WIDER ---
-    fx_cl2 = rm._base_invocation_fixture()
-    k_c2_del = _kp("d26m-cl2-del")
-    k_c2_iss = fx_cl2["_keys"]["alice_gr"]
-    k_c2_cseal = _kp("d26m-cl2-cseal-k")
-    c2_base_g = fx_cl2["bundle"]["grants"][0]["payload"]
-    c_seal_tx = _h32("d26m-cl2-cseal")
-    c2_seal_sp = {"kind": "key", "pk": k_c2_cseal["comp"]}
-    # Root delegate grant has TWO quotas: count (bounded max=5) + bytes (unbounded / omitted on parent)
-    # Child attempts count max=6 (exceeds parent count=5!) while keeping bytes=100 -> MUST refuse GRANT_CHILD_WIDER!
-    root_cl2_p = {
-        **c2_base_g,
-        "delegate": {
-            "child_seal_key": k_c2_cseal["comp"],
-            "groups": [
-                {
-                    "ranges": [{"count": 2, "first": 0, "script_policy": c2_seal_sp, "txid": c_seal_tx}],
-                    "template": {
-                        "capabilities": [
-                            {
-                                "action": "mail/read",
-                                "quotas": [
-                                    {"kind": "seallink/count", "max": "5", "resource": "mailbox:id/alice:work", "unit": "calls", "window": "term"},
-                                ],
-                                "target": "mailbox:id/alice:work",
-                            }
-                        ],
-                        "executor": c2_base_g["executor"],
-                        "notary_mode": "none",
-                        "recipient_rule": {"key": fx_cl2["_keys"]["agent_req"]["xonly"], "mode": "exact_key"},
-                    },
-                }
-            ],
-            "key": k_c2_del["xonly"],
-            "pools": [{"kind": "seallink/count", "max": "10", "resource": "mailbox:id/alice:work", "unit": "calls", "window": "term"}],
-        },
-    }
-    root_cl2_g = sl.sign_envelope(root_cl2_p, [k_c2_iss["sk"]])
-    root_cl2_gid = sl.object_id(root_cl2_p)
-    child_cl2_p = {
-        k: v for k, v in c2_base_g.items() if k != "issuer"
-    }
-    child_cl2_p.update(
-        {
-            "capabilities": [
-                {
-                    "action": "mail/read",
-                    "quotas": [
-                        {"kind": "seallink/count", "max": "6", "resource": "mailbox:id/alice:work", "unit": "calls", "window": "term"},
-                        {"kind": "seallink/bytes", "max": "100", "resource": "mailbox:id/alice:work", "unit": "bytes", "window": "term"},
-                    ],
-                    "target": "mailbox:id/alice:work",
-                }
-            ],
-            "parent": {"grant_id": root_cl2_gid, "ordinal": 1},
-            "revocation": {
-                "construction": "W",
-                "kind": "revocable",
-                "mode": "seal",
-                "seal": {"script_policy": c2_seal_sp, "txid": c_seal_tx, "vout": 0},
-            },
-        }
-    )
-    child_cl2_g = sl.sign_envelope(child_cl2_p, [k_c2_del["sk"]])
-    child_cl2_gid = sl.object_id(child_cl2_p)
-    ch_cl2 = copy.deepcopy(fx_cl2["chain"])
-    r_itx = _h32("d26m-cl2-ritx")
-    c_itx = _h32("d26m-cl2-citx")
-    ch_cl2["txs"][r_itx] = {
-        "confirmed_height": 749950,
-        "opreturn_hex": sl.encode_opreturn(0x01, _issuance_digest(root_cl2_g)).hex(),
-        "outputs": {},
-    }
-    ch_cl2["txs"][c_seal_tx] = {"confirmed_height": 749950, "outputs": {"0": {"script_pubkey_hex": _spk_hex(child_cl2_p["revocation"]["seal"]["script_policy"])}}}
-    ch_cl2["txs"][c_itx] = {
-        "confirmed_height": 749955,
-        "opreturn_hex": sl.encode_opreturn(0x01, _issuance_digest(child_cl2_g)).hex(),
-        "outputs": {},
-    }
-    inv_cl2 = sl.sign_envelope(
-        {
-            **fx_cl2["invocation"]["payload"],
-            "nonce": _h32("d26m-cl2-inv-n"),
-            "proof_path": [
-                {"grant_id": root_cl2_gid, "issuance_txid": r_itx},
-                {"grant_id": child_cl2_gid, "issuance_txid": c_itx},
-            ],
-        },
-        [fx_cl2["_keys"]["agent_req"]["sk"]],
-    )
-    b_cl2 = copy.deepcopy(fx_cl2["bundle"])
-    b_cl2["grants"] = [root_cl2_g, child_cl2_g]
+    # Keep both issuance links and the row spend intact so the only defect
+    # is the child's attempted 6 calls under a template ceiling of 5.
+    fx_cl2 = rm._delegation_fx()
+    ch_cl2 = fx_cl2["chain"]
+    b_cl2 = fx_cl2["bundle"]
+    inv_cl2_p = copy.deepcopy(fx_cl2["invocation"]["payload"])
+    parent_p, child_p = [copy.deepcopy(g["payload"]) for g in b_cl2["grants"]]
+    template = parent_p["delegate"]["groups"][0]["template"]
+    template["capabilities"][0]["quotas"][0]["max"] = "5"
+    child_p["parent"]["grant_id"] = sl.object_id(parent_p)
+    child_cap = child_p["capabilities"][0]
+    child_cap["quotas"][0]["max"] = "6"
+    child_cap["quotas"].append({"kind": "seallink/bytes", "max": "100", "resource": child_cap["target"], "unit": "bytes", "window": "term"})
+    b_cl2["grants"] = [
+        sl.sign_envelope(parent_p, [fx_cl2["_keys"]["alice_gr"]["sk"]]),
+        sl.sign_envelope(child_p, [fx_cl2["_del_k"]["sk"]]),
+    ]
+    for pe, grant in zip(inv_cl2_p["proof_path"], b_cl2["grants"]):
+        pe["grant_id"] = sl.object_id(grant["payload"])
+        ch_cl2["txs"][pe["issuance_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x01, _issuance_digest(grant)).hex()
+    inv_cl2 = sl.sign_envelope(inv_cl2_p, [fx_cl2["_keys"]["agent_req"]["sk"]])
     add(
         "d26m-cl2-bounded-parent-overflow-with-unbounded-axis-refuse",
         ["SL-GRNT-003"],
@@ -1318,7 +1248,7 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
         ["SL-GRNT-008"],
         "journal_cas_fence",
         {
-            "append_body": {"boundary_header_time": now0 + 7201, "boundary_height": tip_h, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0},
+            "append_body": {"block_hash": bh_tip, "boundary_header_time": now0 + 7201, "boundary_height": tip_h, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0},
             "append_kind": "recovery",
             "chain": ch_jb,
             "journal_id": _h32("d26m-s3-r-tip-ok"),
@@ -1333,7 +1263,7 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
         ["SL-GRNT-008"],
         "journal_cas_fence",
         {
-            "append_body": {"boundary_header_time": now0 + 7201, "boundary_height": tip_h + 1, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0},
+            "append_body": {"block_hash": bh_tip, "boundary_header_time": now0 + 7201, "boundary_height": tip_h + 1, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0},
             "append_kind": "recovery",
             "chain": ch_jb,
             "journal_id": _h32("d26m-s3-r-tip-hi"),
@@ -1348,7 +1278,7 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
         ["SL-GRNT-008"],
         "journal_cas_fence",
         {
-            "append_body": {"boundary_header_time": now0 + 7202, "boundary_height": tip_h, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0},
+            "append_body": {"block_hash": bh_tip, "boundary_header_time": now0 + 7202, "boundary_height": tip_h, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0},
             "append_kind": "recovery",
             "chain": ch_jb,
             "journal_id": _h32("d26m-s3-r-bt-bad"),
@@ -1363,7 +1293,7 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
         ["SL-GRNT-008"],
         "journal_cas_fence",
         {
-            "append_body": {"boundary_header_time": now0 + 7201, "boundary_height": tip_h, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0},
+            "append_body": {"block_hash": bh_tip, "boundary_header_time": now0 + 7201, "boundary_height": tip_h, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0},
             "append_kind": "recovery",
             "journal_id": _h32("d26m-s3-r-no-ch"),
         },
@@ -1372,7 +1302,7 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
         "D26-FIX-15: Live recovery clearing fence without ChainView MUST refuse CHAIN_FRAME_INVALID.",
     )
     # Boundary clearing recovery fence: exact tip_h (ADMIT), no chain (REFUSE), foreign chain (CHAIN_MISMATCH), bt mismatch (CHAIN_FRAME_INVALID)
-    rec_init = [{"body": {"boundary_header_time": now0 + 7200, "boundary_height": tip_h - 10, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}]
+    rec_init = [{"body": {"block_hash": _h32("d26m-jb-initial"), "boundary_header_time": now0 + 7200, "boundary_height": tip_h - 10, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}]
     add(
         "d26m-s3-boundary-clear-exact-tip-admit",
         ["SL-GRNT-008"],
@@ -3013,12 +2943,12 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
             module="federated-screening",
         )
 
-    # 64 vs 65 distinct screening quotas across capabilities (L24373-24374!)
-    for n_q, tag_q, want_v, want_c in [(64, "q64-admit", "ADMIT", None), (65, "q65-refuse", "REFUSE", "QUOTA_EXCEEDED")]:
+    # Distinct grant quotas may span multiple 64-line journal entries.
+    for n_q, tag_q, want_v, want_c in [(64, "q64-admit", "ADMIT", None), (66, "q66-admit", "ADMIT", None)]:
         fb_q = _fed_base(tag_q)
         gp_q = copy.deepcopy(fb_q["_fx"]["_gp"])
         base_cap_q = gp_q["capabilities"][0]
-        # Each capability may hold up to 16 quotas (schema maxItems=16), so spread across 5 capabilities (13 each -> 65)
+        # Spread signed quotas across capabilities, each within its 32-line ceiling.
         caps_q = []
         idx_q = 0
         while idx_q < n_q:
@@ -3217,7 +3147,7 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
             mx["chain"]["txs"][sp_tx] = {"confirmed_height": p_sp_h, "inputs": [sp_inp], "outputs": {}}
         mx["chain"]["txs"][ps_tx] = {"confirmed_height": p_cre_h, "inputs": [sv.make_segwit_input(_h32(f"d26m-mp-fund-{tag}"), 0)], "outputs": {"0": out0}}
         rm.normalize_chain_fixture(mx["chain"])
-        if use_hint and not absent_utxo and p_sp_h is not None:
+        if use_hint and bad_spend_op and p_sp_h is not None:
             mx["chain"]["txs"][ps_tx]["outputs"]["0"].pop("spent_by_txid", None)
         if bad_spend_wit and not absent_utxo and p_sp_h is not None:
             mx["chain"]["txs"][sp_tx]["inputs"] = [{"prev_txid": in_tx, "prev_vout": 0, "script_sig_hex": "00", "witness": []}]
@@ -3249,8 +3179,8 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
     add("d26m-s7-mig-spend-eq-cre-admit", ["SL-SERV-005"], "migration", _mig_inp(_mk_mig_with_pred_seal("heq", p_cre_h=749990, p_sp_h=749990, use_hint=False)), "ADMIT", None, "D26-FORK-8(3): Predecessor seal spend confirmed at p_sp_h == p_cre_h MUST ADMIT.", module="service-migration", normalize_chain=False)
     add("d26m-s7-mig-hint-wrong-op-refuse", ["SL-SERV-005"], "migration", _mig_inp(_mk_mig_with_pred_seal("hwop", p_cre_h=749990, p_sp_h=749995, use_hint=True, bad_spend_op=True)), "REFUSE", "SERVICE_MIGRATION_INVALID", "D26-FORK-8(3): Predecessor seal spend hint not spending p_seal MUST refuse SERVICE_MIGRATION_INVALID.", module="service-migration", normalize_chain=False)
     add("d26m-s7-mig-hint-bad-wit-refuse", ["SL-SERV-005"], "migration", _mig_inp(_mk_mig_with_pred_seal("hwit", p_cre_h=749990, p_sp_h=749995, use_hint=True, bad_spend_wit=True)), "REFUSE", "SERVICE_MIGRATION_INVALID", "D26-FORK-8(3): Predecessor seal spend hint lacking witness-W MUST refuse SERVICE_MIGRATION_INVALID.", module="service-migration", normalize_chain=False)
-    add("d26m-s7-mig-absent-exact-depth-admit", ["SL-SERV-005"], "migration", _mig_inp(_mk_mig_with_pred_seal("abseq", p_cre_h=750007, absent_utxo=True), operator_min_depth=3), "ADMIT", None, "D26-FORK-8(3): absent_from_utxo predecessor seal at tip - p_cre_h == operator_min_depth MUST ADMIT.", module="service-migration", normalize_chain=False)
-    add("d26m-s7-mig-absent-shallow-refuse", ["SL-SERV-005"], "migration", _mig_inp(_mk_mig_with_pred_seal("abssh", p_cre_h=750008, absent_utxo=True), operator_min_depth=3), "REFUSE", "SERVICE_MIGRATION_INVALID", "D26-FORK-8(3): absent_from_utxo predecessor seal at tip - p_cre_h < operator_min_depth MUST refuse SERVICE_MIGRATION_INVALID.", module="service-migration", normalize_chain=False)
+    add("d26m-s7-mig-absent-exact-depth-admit", ["SL-SERV-005"], "migration", _mig_inp(_mk_mig_with_pred_seal("abseq", p_cre_h=750007, p_sp_h=750008), operator_min_depth=3), "ADMIT", None, "D28-FORK-3: confirmed predecessor spend at tip - p_sp_h + 1 == operator_min_depth MUST ADMIT.", module="service-migration", normalize_chain=False)
+    add("d26m-s7-mig-absent-shallow-refuse", ["SL-SERV-005"], "migration", _mig_inp(_mk_mig_with_pred_seal("abssh", p_cre_h=750008, p_sp_h=750009), operator_min_depth=3), "REFUSE", "SERVICE_MIGRATION_INVALID", "D28-FORK-3: confirmed predecessor spend at tip - p_sp_h + 1 < operator_min_depth MUST refuse SERVICE_MIGRATION_INVALID.", module="service-migration", normalize_chain=False)
 
     # _dest_accept_preauth_ok_mig (L23224..23251) & _mig_refuse (L23268): holder 0x0b break -> CRED_ISSUER_CLOSED buffered in mig_overlay!
     def _mk_mig_holder_0b(tag: str) -> dict[str, Any]:
@@ -3673,10 +3603,11 @@ def _add_sec7_fed_mig_grants_sessions(add: Callable[..., None]) -> None:
         "journal_id": _h32("d26m-bs-not-j"),
     }
     bs_not_base = {
-        "action": "mail/read", "arguments": {"folder": "Inbox"}, "chain": dfx_n["chain"],
+        "action": "agent/tool", "arguments": dfx_n["invocation"]["payload"]["arguments"], "chain": dfx_n["chain"],
+        "raw_input_hex": dfx_n["raw_input_hex"], "executed_resource_path": dfx_n["executed_resource_path"],
         "executor_cfg": dfx_n["executor_cfg"], "grant_env": cg_n, "journal": j_bn,
         "manifests": dfx_n["bundle"]["manifests"], "parent_grant_env": rg_n,
-        "slot_binding": "slot:notary", "target": "mailbox:id/alice:work", "token": tok_bn,
+        "slot_binding": "slot:notary", "target": "station:id/station-a:tools", "token": tok_bn,
     }
     # 1) Missing notary_act -> NOTARY_REQUIRED (L22384!)
     add("d26m-s7-bs-req-notary-missing-refuse", ["SL-GRNT-013"], "bearer_session", copy.deepcopy(bs_not_base), "REFUSE", "NOTARY_REQUIRED", "D26-FIX-16 (H-XM-03): Depth-2 bearer session with required_act missing notary_act MUST refuse NOTARY_REQUIRED.", module="bearer-sessions")
@@ -7955,7 +7886,8 @@ def _add_sec12g_r6_touched_closure(add: Callable[..., None]) -> None:
     cg_ns_id = sl.object_id(cg_ns_p)
     itx_ns_c = _h32("d26m-s12g-nscitx")
     c_iss_dig = sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_ns), "grant_id": cg_ns_id, "type": "seallink-issuance/1"}).hex()
-    fx_ns["chain"]["txs"][itx_ns_c] = {"confirmed_height": 749992, "inputs": [rm.make_policy_input(row_tx_ns, 0, row_pol_ns)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, c_iss_dig).hex(), "value_sat": 0}}}
+    fx_ns["chain"]["txs"][c_seal_tx_ns]["outputs"]["1"] = {"script_pubkey_hex": _spk_hex(row_pol_ns), "value_sat": 1000, "spent_by_txid": itx_ns_c}
+    fx_ns["chain"]["txs"][itx_ns_c] = {"confirmed_height": 749999, "inputs": [rm.make_policy_input(row_tx_ns, 0, row_pol_ns), rm.make_policy_input(c_seal_tx_ns, 1, row_pol_ns)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, c_iss_dig).hex(), "value_sat": 0}}}
     fx_ns["chain"]["txs"][row_tx_ns]["outputs"]["0"]["spent_by_txid"] = itx_ns_c
     nseal_tx_ns, nseal_sp_ns = _h32("d26m-s12g-nsnsl"), _h32("d26m-s12g-nsnsp")
     nseal_pol_ns = {"kind": "key", "pk": k_ns_nseal["comp"]}
@@ -7976,7 +7908,7 @@ def _add_sec12g_r6_touched_closure(add: Callable[..., None]) -> None:
     ss_ns_open = {"expires_at": now_ns + 1200, "grant_id": cg_ns_id, "nonce": _h32("d26m-s12g-nsnnc"), "op": "open", "proof_path": [{"grant_id": rg_ns_id, "issuance_txid": itx_ns_r}, {"grant_id": cg_ns_id, "issuance_txid": itx_ns_c}], "quotas": copy.deepcopy(cg_ns_p["capabilities"][0].get("quotas", [])), "recorded_at": now_ns - 5, "request_id": sid_ns, "root_recent_height": int(fx_ns["chain"]["blocks"][rg_ns["payload"]["recent_block"]]), "session_id": sid_ns, "slot_binding": "mailbox:id/alice:work", "token_sha256": thash_ns}
     add(
         "d26m-s12g-bs-notary-seal-spent-propagate-refuse", ["SL-SERV-004"], "bearer_session",
-        {"action": "mail/read", "arguments": {"folder": "Invoices", "message_id": "m1"}, "chain": fx_ns["chain"], "executor_cfg": fx_ns["executor_cfg"], "grant_env": cg_ns, "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": ss_ns_open, "kind": "session-state"}], "journal_id": _h32("d26m-s12g-jns")}, "manifests": fx_ns["bundle"]["manifests"], "notary_act": na_ns_e, "notary_anchor_txid": na_anc_ns, "parent_grant_env": rg_ns, "slot_binding": "mailbox:id/alice:work", "target": "mailbox:id/alice:work", "token": tok_ns},
+        {"action": "mail/read", "arguments": {"folder": "Invoices", "message_id": "m1"}, "chain": fx_ns["chain"], "actual_message_meta": {"folder": "Invoices"}, "executor_cfg": fx_ns["executor_cfg"], "grant_env": cg_ns, "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": ss_ns_open, "kind": "session-state"}], "journal_id": _h32("d26m-s12g-jns")}, "manifests": fx_ns["bundle"]["manifests"], "notary_act": na_ns_e, "notary_anchor_txid": na_anc_ns, "parent_grant_env": rg_ns, "slot_binding": "mailbox:id/alice:work", "target": "mailbox:id/alice:work", "token": tok_ns},
         "REFUSE", "SEAL_SPENT", "D26-FIX-16: Bearer-session delegated child grant whose required notary fails with SEAL_SPENT MUST propagate SEAL_SPENT (kills L22297 or->and).", module="bearer-sessions", normalize_chain=False,
     )
 

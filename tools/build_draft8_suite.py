@@ -456,7 +456,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
 
     # G7-11: Replay without witness head fails closed with JOURNAL_LOST; CAS concurrent writer fails with JOURNAL_FENCED!
     j_nw = sv.FencedJournal(_h32("d8-nw-jid"), chain_scope=("main", GENESIS_MAIN))
-    j_nw.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+    j_nw.append("recovery", {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
     add(
         "d8-g7-11-replay-without-witness-fails-closed-journal-lost",
         ["SL-GRNT-014"],
@@ -477,6 +477,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
                 "new_write_token": 2,
                 "append_kind": "recovery",
                 "append_body": {
+                    "block_hash": GENESIS_MAIN,
                     "boundary_header_time": 0,
                     "boundary_height": 0,
                     "fenced_at": 1795220000,
@@ -486,6 +487,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
             },
             "append_kind": "recovery",
             "append_body": {
+                "block_hash": GENESIS_MAIN,
                 "boundary_header_time": 0,
                 "boundary_height": 0,
                 "fenced_at": 1795220001,
