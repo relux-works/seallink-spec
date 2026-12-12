@@ -34,8 +34,8 @@
     "verifier": {
       "refusal-return": 1801,
       "wrong-code": 1125,
-      "boundary": 603,
-      "logic": 1427
+      "boundary": 602,
+      "logic": 1425
     },
     "adapter": {
       "refusal-return": 47,

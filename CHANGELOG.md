@@ -41,13 +41,14 @@ The following counts come from the unchanged site enumerator in `tools/mutation_
 
 | Verifier operator | draft.27 | Before simplification | draft.28 |
 | --- | ---: | ---: | ---: |
-| Boundary | 575 | 612 | 603 |
-| Logic | 1,378 | 1,438 | 1,427 |
+| Boundary | 575 | 612 | 602 |
+| Logic | 1,378 | 1,438 | 1,425 |
 | Refusal return | 1,735 | 1,816 | 1,801 |
 | Wrong code | 1,076 | 1,132 | 1,125 |
 
 The changes account for the following differences.
 
+- Transaction times use the validated tip MTP as their inclusive upper bound when present. Without a tip MTP they use the local future bound. Selecting the limit once removes one boundary and two logic sites from the repeated comparison.
 - Grouping statement heads by class and epoch removes a redundant comparison between identical ranks. Conflicts are still checked before selecting the maximum.
 - Origin processing uses the scheduler's history and depth checks, one index of confirmed majority times and a single promotion path. The only successful exit from its bounded loop occurs after all candidates are exhausted. Removing repeated checks and the unreachable exit guard accounts for four boundary, eight logic, six refusal and six wrong-code sites.
 - The log verifier samples the interior of the signing window separately from its endpoints. It resolves inclusion membership once, uses one rollback decision and relies on the confirmed cutoff bound. Checkpoint state IDs commit to their sequence. Contract lookups use the returned state or manifest directly. Together these changes remove four boundary, four logic, two refusal and one wrong-code site.

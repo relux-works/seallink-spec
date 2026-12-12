@@ -3725,11 +3725,14 @@ class Tier1Verifier:
         has_tip_mtp_obs = "tip_median_time_past" in c
         if has_tip_mtp_obs and (type(tip_mtp_obs) is not int or not 0 <= tip_mtp_obs <= now + self.future_bound_s):
             return "CHAIN_CLOCK_ERROR"
+        # A supplied MTP has already passed the future bound, making it
+        # the tighter limit for every transaction in this observation.
+        tx_time_limit = tip_mtp_obs if has_tip_mtp_obs else now + self.future_bound_s
         if isinstance(txs_chk, dict):
             for tx in txs_chk.values():
                 if isinstance(tx, dict) and "block_time" in tx:
                     t = tx["block_time"]
-                    if type(t) is not int or not 0 <= t <= now + self.future_bound_s or (has_tip_mtp_obs and t > tip_mtp_obs):
+                    if type(t) is not int or not 0 <= t <= tx_time_limit:
                         return "CHAIN_CLOCK_ERROR"
         bt_map_obs = c.get("block_times")
         if isinstance(bt_map_obs, dict):
@@ -25184,6 +25187,17 @@ def self_test() -> None:
     assert _v0.check_chain_observation(_clean_ch(clock_case)) is None
     clock_case["txs"][clock_case["_fund_txid"]]["block_time"] = tip_time + 1
     assert _v0.check_chain_observation(_clean_ch(clock_case)) == "CHAIN_CLOCK_ERROR"
+
+    # Without a tip MTP observation the local future bound is inclusive.
+    # An explicitly null tip is an invalid observation, never an omitted one.
+    no_tip_clock = _make_chain()
+    del no_tip_clock["tip_median_time_past"]
+    limit = no_tip_clock["now"] + _v0.future_bound_s
+    for observed_time, error in ((0, None), (limit, None), (limit + 1, "CHAIN_CLOCK_ERROR")):
+        no_tip_clock["txs"][no_tip_clock["_fund_txid"]]["block_time"] = observed_time
+        assert _v0.check_chain_observation(_clean_ch(no_tip_clock)) == error
+    malformed_clock = {**_make_chain(), "tip_median_time_past": None}
+    assert _v0.check_chain_observation(_clean_ch(malformed_clock)) == "CHAIN_CLOCK_ERROR"
 
     _ch_b1_raw = _make_chain()
     _bh_h1, _bh_h100, _bh_neg, _bh_hi = _h32("bh-1"), _h32("bh-100"), _h32("bh-neg"), _h32("bh-hi")
