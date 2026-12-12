@@ -24914,6 +24914,12 @@ def self_test() -> None:
     genesis = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
     rt_genesis = "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"
 
+    # Ordinary nonces remain available in core. Only opening a session
+    # requires the bearer module, independently of other enabled features.
+    for scope in ("invocation", "auth", "assent", "owner-command", "session-open"):
+        expected_module = "bearer-sessions" if scope == "session-open" else None
+        assert _journal_module("nonce", {"scope": scope}) == expected_module
+
     def _kp(seed: str) -> dict[str, Any]:
         sk = sl.deterministic_privkey(f"d18-w2:{seed}")
         pk33 = sl.compressed_pubkey(sk)
@@ -25167,6 +25173,18 @@ def self_test() -> None:
     _assert_raises(ValueError, _v_noprof._name_expiry_blocks, _clean_ch(_make_chain()))
     # _tx_confirmed_height, verify_wire_bytes, _verify_object_wire, _check_wire_semantics_pre_key, _decode_opreturn_tx, _is_bracket_consistent, _is_der_sighash_all, _tx_satisfies_witness_w
     _v0 = Tier1Verifier(pinned_network="main", pinned_genesis=genesis, enabled_modules=ALL_OPTIONAL_MODULES)
+    # A materialized transaction may precede or equal the tip MTP. Only
+    # an observation later than that bound is inconsistent with this tip.
+    clock_case = _make_chain()
+    tip_time = clock_case["tip_median_time_past"]
+    assert _v0.check_chain_observation(_clean_ch(clock_case)) is None
+    clock_case["txs"][clock_case["_fund_txid"]].update(
+        block_hash=clock_case["tip_hash"], confirmed_height=clock_case["tip_height"], block_time=tip_time
+    )
+    assert _v0.check_chain_observation(_clean_ch(clock_case)) is None
+    clock_case["txs"][clock_case["_fund_txid"]]["block_time"] = tip_time + 1
+    assert _v0.check_chain_observation(_clean_ch(clock_case)) == "CHAIN_CLOCK_ERROR"
+
     _ch_b1_raw = _make_chain()
     _bh_h1, _bh_h100, _bh_neg, _bh_hi = _h32("bh-1"), _h32("bh-100"), _h32("bh-neg"), _h32("bh-hi")
     _ch_b1_raw["blocks"][_bh_h1] = 1
