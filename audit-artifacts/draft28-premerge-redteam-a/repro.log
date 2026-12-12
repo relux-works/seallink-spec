@@ -1,0 +1,952 @@
+== draft28-premerge-redteam-a PoC reproduction ==
+date_utc: 2026-12-12T13:45:47Z
+root: /tmp/claude-1001/s/328628656185/scratchpad/wt
+python: 3.14.4
+deps: jsonschema=4.23.0 referencing=0.35.1 rpds-py=0.20.1 attrs=24.2.0 jsonschema-specifications=2024.10.1
+git HEAD: bc1ca2cbbed51e9e0e3655e71e0500894c9324a9
+tree check: OK (zero diff vs a44447f97031510dd9544755fee681aa3a399fed outside audit-artifacts/)
+== baseline: tools/speclint.py --strict --require-jsonschema --emit-ndjson ==
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (557 crypto/logic checks, 4409 live verifier checks, 10/10 verifier mutations killed, 27426 Draft 2020-12 schema checks) | NDJSON: 4870 rows -> /tmp/tmp.6htevL4lWR (sha256=3a42474a893058bd87a7cc1458fff6cf7617586d8c76a7c3d791ef3ce733352e)
+PASS: 0 errors.
+baseline rows=4870 canonical_ndjson_sha256=3a42474a893058bd87a7cc1458fff6cf7617586d8c76a7c3d791ef3ce733352e
+baseline: OK
+
+---- L12_ndjson_derivable_from_vectors.py ----
+[defect] synthesized from vectors only: rows=4870 sha256=3a42474a893058bd87a7cc1458fff6cf7617586d8c76a7c3d791ef3ce733352e
+[defect] equals pinned speclint baseline (4870 rows / 3a42474a...352e): True
+[control-A] crypto/input bytes mutated -> digest unchanged: True
+[control-B] one expectation changed -> digest changes: True
+RESULT: CONFIRMED L-12
+[PASS] L12_ndjson_derivable_from_vectors.py (3s)
+
+---- L_02_unauth_observed_revocation_resurrects.py ----
+[text] SPEC-00:133 SL-ARCH-011 permanent closure on first validated (mempool) observation: True
+[text] SPEC-02:305 mempool-witnessed spend => durable closure, eviction MUST NOT reopen: True
+[text] SPEC-06:210 unauthenticated/forged/foreign-executor => ZERO mutations: True
+[defect ] 1) R-signed invocation + forged grant sig, auth seal spent in mempool -> ('REFUSE', 'SEAL_SPENT') entries+0 closures+0
+[defect ] 2) after eviction, R's genuine invocation, same journal            -> ('ADMIT', None) entries+2 closures+0
+[control] 1) R's genuine invocation, auth seal spent in mempool               -> ('REFUSE', 'SEAL_SPENT') entries+1 closures+1
+[control] 2) after eviction, same request, same journal                       -> ('REFUSE', 'SEAL_SPENT') entries+0 closures+0
+Divergence: the verifier observed R's mempool key revocation (SEAL_SPENT) but, because the request's backing grant was unauthenticated, persisted nothing; after eviction the same verifier admits R again, whereas SL-ARCH-011 / SPEC-02:305 promise a permanent closure on first validated observation.
+RESULT: CONFIRMED L-02
+[PASS] L_02_unauth_observed_revocation_resurrects.py (0s)
+
+---- L_11_unhandled_exceptions.py ----
+[control] d15-hw-grant-recipient-ssh-ed25519-invocation-admit: unmodified -> ('tuple', ('ADMIT', None))
+[defect]  verify_invocation bundle=list-of-pairs: -> ('exception', 'AttributeError', 'seallink_verifier.py:20014 admit_and_reserve')
+[control] d15-hw-grant-recipient-ssh-ed25519-invocation-admit: unmodified -> ('tuple', ('ADMIT', None))
+[defect]  verify_invocation bundle=7: -> ('exception', 'TypeError', 'seallink_verifier.py:20012 admit_and_reserve')
+[control] d15-hw-grant-recipient-ssh-ed25519-invocation-admit: unmodified -> ('tuple', ('ADMIT', None))
+[defect]  verify_invocation bundle.grants=7: -> ('exception', 'TypeError', 'seallink_verifier.py:20014 admit_and_reserve')
+[control] d7-b10-issuance-prep-without-assent-addrs-admit: unmodified -> ('tuple', ('ADMIT', None))
+[defect]  verify_invocation bundle.contract_assents=true: -> ('exception', 'TypeError', 'seallink_verifier.py:11495 verify_contract_assents')
+[control] d7-b06-member-class-absent-member-refuse: unmodified -> ('tuple', ('REFUSE', 'GRANT_CHILD_WIDER'))
+[defect]  verify_invocation bundle.member_proofs=[]: -> ('exception', 'AttributeError', 'seallink_verifier.py:21582 _verify_backing_grant_chain_impl')
+[control] d7-b04-revoked-notary-act-0x05-refuse: unmodified -> ('tuple', ('REFUSE', 'CRED_REVOKED_FOR_CAUSE'))
+[defect]  verify_invocation bundle.notary_anchor_txid={...}: -> ('exception', 'TypeError', 'seallink_verifier.py:2768 get_tx')
+[control] d13-c2-auth-salted-bip340-audience-admit: unmodified -> ('tuple', ('ADMIT', None))
+[defect]  verify_auth_challenge manifests=7: -> ('exception', 'TypeError', 'seallink_verifier.py:5936 resolve_manifest')
+[control] d17-mut-owner-cmd-fido2-rp-mismatch-refuse: unmodified -> ('tuple', ('REFUSE', 'WIRE_SIGNATURE'))
+[defect]  verify_owner_command manifests=7: -> ('exception', 'TypeError', 'seallink_verifier.py:6650 verify_owner_command')
+[control] d25m-h-st-device-spent-seal-refuse: unmodified -> ('tuple', ('REFUSE', 'SEAL_SPENT'))
+[defect]  verify_statement manifests='00..00' (str): -> ('exception', 'ValueError', 'seallink_verifier.py:19122 verify_statement')
+[control] invocation.payload.arguments=7 (signed object) -> ('tuple', ('REFUSE', 'WIRE_MEMBER'))
+[defect] 9/9 attacker-supplied container mutations raised out of the verifier
+RESULT: CONFIRMED L-11
+[PASS] L_11_unhandled_exceptions.py (5s)
+
+---- L_11_untrusted_bundle_type_exceptions.py ----
+A_defect_grants_int          -> ('exception', 'TypeError', "'int' object is not iterable")  zero_writes=True
+A_control_grants_obj         -> ('tuple', 'REFUSE', 'WIRE_MEMBER')  zero_writes=True
+A_control_grants_list_int    -> ('tuple', 'REFUSE', 'WIRE_JSON')  zero_writes=True
+A_control_unchanged          -> ('tuple', 'ADMIT', None)  zero_writes=False
+B_defect_manifests_list      -> ('exception', 'ValueError', 'dictionary update sequence element #0 has length 1; 2 is required')  zero_writes=True
+B_control_manifests_obj      -> ('tuple', 'REFUSE', 'MANIFEST_UNAVAILABLE')  zero_writes=True
+B_control_unchanged          -> ('tuple', 'ADMIT', None)  zero_writes=False
+C_defect_manifests_int       -> ('exception', 'TypeError', "argument of type 'int' is not a container or iterable")  zero_writes=True
+C_control_manifests_list     -> ('tuple', 'ADMIT', None)  zero_writes=False
+C_control_manifests_obj      -> ('tuple', 'ADMIT', None)  zero_writes=False
+defect_asserted=True control_asserted=True
+RESULT: CONFIRMED L-11
+[PASS] L_11_untrusted_bundle_type_exceptions.py (1s)
+
+---- NEW1_archived_release_assets_not_bound_to_signed_tag.py ----
+[defect] archived releases=['v1.0.0-draft.28']; /releases/v1.0.0-draft.28/seallink-spec-v1.0.0-draft.28.html is the forged asset byte-for-byte: True
+[control a] without staged assets the edition is re-rendered from the signed tag (2529872 bytes, not forged): True
+[control b] sidecar mismatch refused: True
+[control c] correctly labelled v1.0.0-draft.26 signed by a key outside ALLOWED_SIGNERS is not archived (trusted v1.0.0-draft.28 is): True
+RESULT: CONFIRMED S6-NEW-1
+[PASS] NEW1_archived_release_assets_not_bound_to_signed_tag.py (7s)
+
+---- NEW2_check_chain_observation_rebracket_crash.py ----
+[defect] fixture chainview-nondict-rebracket-tip (vector expects CHAIN_UNHEALTHY): check_chain_observation -> EXC:AttributeError
+[defect] public chain_obs runner (branch-obs-header-lag) with rebracket_tip='not-a-dict' -> EXC:AttributeError
+[control] mismatching dict rebracket_tip -> CHAIN_OBSERVATION_VOID; check_rebracket(non-dict) -> CHAIN_CLOCK_ERROR; unmodified runner case -> ('REFUSE', 'CHAIN_UNHEALTHY') (expected ('REFUSE', 'CHAIN_UNHEALTHY'))
+RESULT: CONFIRMED S6-NEW-2
+[PASS] NEW2_check_chain_observation_rebracket_crash.py (0s)
+
+---- NEW3_archive_republishes_ungated_rc_final_tags.py ----
+[control a] public verify_rc1_gate refuses the v1.0.0-rc1 tree: True (Non-draft tag 'v1.0.0-rc1' requires dual-impl or chain-tested across all 11 decided SPEC/PROFILE docs (0/11 pa)
+[defect] deploy of v1.0.0-draft.29 archived=['v1.0.0-draft.28', 'v1.0.0-rc1']; ungated v1.0.0-rc1 schemas live at $id https://seallink.org/releases/v1.0.0-rc1/schemas/common.schema.json; HTML edition published: True; listed on index: True
+[control b] same content signed by a key outside ALLOWED_SIGNERS (v1.0.0-rc2) not archived: True
+[control c] signed draft v1.0.0-draft.28 archived as intended: True
+RESULT: CONFIRMED S6-NEW-3
+[PASS] NEW3_archive_republishes_ungated_rc_final_tags.py (7s)
+
+---- PC_01_contract_formation_height.py ----
+SPEC-05:71 requires not_before_height >= 1 at wire Step 8; SPEC-01:224-228 Step-8 list mentions it: False
+[moderation, nb=0] strict Draft 2020-12 schema: PASS; reference wire pipeline: (False, 'WIRE_MEMBER')
+[arbiter_signing_policy, nb=0] strict Draft 2020-12 schema: PASS; reference wire pipeline: (False, 'WIRE_MEMBER')
+vector d28-verdict-zero-bound through the public runner: ('REFUSE', 'WIRE_MEMBER')
+[control moderation, nb=1] schema: PASS; reference wire pipeline ok: True
+[control no moderation/arbiter, nb=0] schema: PASS; reference wire pipeline ok: True
+
+RESULT: CONFIRMED PC-01
+[PASS] PC_01_contract_formation_height.py (0s)
+
+---- PC_02_migration_absent_utxo.py ----
+ok: RUNNERS.md:277 lists confirmed `absent_from_utxo` as sufficient predecessor-spend evidence
+ok: SPEC-07:40 requires an explicit spender and refuses bare absence
+ok: RUNNERS.md:178 precedence note covers only the §3.3 summary table (not the §4.6 runner row)
+ok: exactly one attested predecessor grant seal
+ok: input = confirmed predecessor creation tx whose output is only `absent_from_utxo: true` (no spender, no hint)
+ok: [divergence] reference follows SPEC-07: bare confirmed absence -> ('REFUSE', 'SERVICE_MIGRATION_INVALID') with zero writes (RUNNERS:277 reading would ADMIT)
+ok: grafted spender is confirmed on the same active chain
+ok: [control] spender merely materialized but not referenced -> still refused (absence alone is never evidence)
+ok: [control] identical input + `predecessor_seal_spend_hints` -> ADMIT (only the predecessor-evidence rule differs)
+RESULT: CONFIRMED PC-02
+[PASS] PC_02_migration_absent_utxo.py (1s)
+
+---- PC_03_fido2_localhost.py ----
+[info] vector: service_id=https://localhost rp_id=localhost origin=https://localhost allow_localhost_fido2=True
+[control] HTTPS localhost challenge WITH the dev flag:    ('ADMIT', None)
+[defect]  HTTPS localhost challenge WITHOUT the dev flag: ('REFUSE', 'WIRE_SIGNATURE') (SPEC-01:93 / SPEC-03:190 / RUNNERS:85 gate only http://localhost -> expected ADMIT)
+[defect]  strict Draft 2020-12 RpIdStr validation of 'app.localhost': PASS; seallink_ref.is_valid_rp_id: True
+[defect]  statement envelope with rp_id=app.localhost passes the closed Statement schema: True
+[defect]  allow_localhost_fido2=False: rp_id app.localhost -> (False, 'WIRE_SIGNATURE'); [control] rp_id app.example.org -> ok=True
+[defect]  allow_localhost_fido2=True: rp_id app.localhost -> (False, 'WIRE_SIGNATURE'); [control] rp_id app.example.org -> ok=True
+RESULT: CONFIRMED PC-03
+[PASS] PC_03_fido2_localhost.py (0s)
+
+---- PC_04_statement_head_spec03_vs_spec06.py ----
+[defect] d28-head-newer-set: saved device seq=9007199254740991 set=3 nb=50 | incoming device seq=1 set=4 nb=50
+        reference/vector (SPEC-03:102) -> ADMIT; SPEC-06:218 literal -> MANIFEST_ROLLBACK
+[defect] d28-head-owner-equal-time: saved device seq=9007199254740991 set=3 nb=50 | incoming role seq=3 set=None nb=50
+        reference/vector (SPEC-03:102) -> MANIFEST_ROLLBACK; SPEC-06:218 literal -> ADMIT
+[defect] d28-head-earlier-set: saved device seq=9007199254740991 set=3 nb=50 | incoming device seq=9007199254740991 set=2 nb=50
+        reference/vector (SPEC-03:102) -> MANIFEST_ROLLBACK; SPEC-06:218 literal -> ADMIT
+[control] d28-head-before-owner: saved role seq=3 set=None nb=51 | incoming device seq=2 set=4 nb=None
+        reference/vector (SPEC-03:102) -> MANIFEST_ROLLBACK; SPEC-06:218 literal -> MANIFEST_ROLLBACK
+[control] d28-head-owner-fresh: saved device seq=9007199254740991 set=3 nb=50 | incoming role seq=3 set=None nb=51
+        reference/vector (SPEC-03:102) -> ADMIT; SPEC-06:218 literal -> ADMIT
+[defect] d28-statement-device-new-set: prior device head seq=9007199254740991 set=0, statement seq=5 -> reference ADMIT None; SPEC-06:218 literal -> MANIFEST_ROLLBACK
+[control] d28-statement-device-same-set -> reference REFUSE MANIFEST_ROLLBACK; SPEC-06:218 literal -> MANIFEST_ROLLBACK
+RESULT: CONFIRMED PC-04
+[PASS] PC_04_statement_head_spec03_vs_spec06.py (2s)
+
+---- PC_05_mode4_conclusive_allowlist.py ----
+SPEC-05:240 conclusive set (7): ['WIRE_SIGNATURE', 'WIRE_DUPLICATE', 'CHAIN_SCRIPT_UNSUPPORTED', 'NAME_ROLE_CHANGED', 'CRED_ISSUER_CLOSED', 'NAME_NOT_FOUND', 'NAME_VALUE_INVALID']
+SPEC-05:248 'minus CRED_ISSUER_CLOSED' => Mode-4 set has 6 codes; same paragraph says '8-code': True; RUNNERS.md:256 says '8-code': True
+draft.27 Mode-4 set had 8 codes; the two codes it adds to today's 6: ['NAME_OWNER_MISMATCH', 'NAME_WRITER_UNVERIFIED']
+raw Mode 4 successor [lawful]: ('REFUSE', 'CHAIN_FRAME_INVALID')
+raw Mode 4 successor [owner-mismatch-only]: ('REFUSE', 'NAME_OWNER_MISMATCH')
+raw Mode 4 successor [unrelated-signer]: ('ADMIT', None)
+(a) reading-dependent outcome for owner-mismatch-only successor (6-code: no closure / 8-code: convict): True
+(b) controls: lawful -> CHAIN_FRAME_INVALID and unrelated signer -> conviction: True
+
+RESULT: CONFIRMED PC-05
+[PASS] PC_05_mode4_conclusive_allowlist.py (0s)
+
+---- PC_06_state_carrying_scan_window.py ----
+[A] 0x0e active slot spent 300 blocks after creation: walked P->T_act=True active.absent_from_utxo=True spent_by=None node_reachable=True observation=None
+[A] control: halt 200 blocks after creation -> spent_by==H: True, observation=None
+[A] control: gettxout transport failure on the slot -> node_reachable=False observation=CHAIN_UNHEALTHY
+[B] d25-d05 (0x12 active slot absent, age 1080): runner=('ADMIT_WARD', None) err=None slot1=halted durable_closures=['guardian_slot:7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c525de820cd77fe46f53:90ba9f98630b2c83c509cd1b256d6fe4a1594f17d1d859a35c85a85f530ce856:0']
+[B] same state, CONFORMANCE.md:53 encoding (node_reachable=false): err=CHAIN_UNHEALTHY durable_closures=0
+[B] control: slot unspent -> err=None slot1=active durable_closures=0
+[B] d7-status-seal-absent-from-utxo-refuse (age 1100): ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')  (CONFORMANCE.md:53 would give CHAIN_UNHEALTHY)
+[B] d7-roster-seal-absent-from-utxo-refuse (age 1100): ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')  (CONFORMANCE.md:53 would give CHAIN_UNHEALTHY)
+[B] d8-mk-origin-recovery-seal-absent-from-utxo (age 1100): ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')  (CONFORMANCE.md:53 would give CHAIN_UNHEALTHY)
+part A: {'defect_absent_not_unhealthy': True, 'control_in_window': True, 'control_unhealthy_path': True}
+part B: {'defect_reference_reading': True, 'control_conformance_reading': True, 'control_unspent': True, 'defect_d7-status-seal-absent-from-utxo-refuse': True, 'defect_d7-roster-seal-absent-from-utxo-refuse': True, 'defect_d8-mk-origin-recovery-seal-absent-from-utxo': True}
+RESULT: CONFIRMED PC-06
+[PASS] PC_06_state_carrying_scan_window.py (1s)
+
+---- PC_07_truncation_waiver_split.py ----
+control  (untruncated)          origin@749748 -> ('ADMIT_AUTONOMOUS', None), active=id/alice-rec-48; resolve_name@749748 -> ('ADMIT', None)
+defect   (truncated, feh=749749)  origin@749748 -> ('ADMIT_AUTONOMOUS', None), active=id/alice-rec-48; resolve_name@749748 -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+context  same truncated chain   origin@tip(749900) -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')  (truncation enforced once eval_h >= feh)
+Same lineage + same height: origin layer waives truncation (SPEC-04:211), resolve_name does not (SPEC-02:158).
+RESULT: CONFIRMED PC-07
+[PASS] PC_07_truncation_waiver_split.py (0s)
+
+---- PC_08_history_truncated_default.py ----
+adapter clean lineage keys = ['registration', 'updates']  schema_ok=True  resolve_name -> ADMIT
+same view with explicit history_truncated=false -> ADMIT
+adapter corrupt lineage: history_truncated=True first_error_height=103 schema_ok=True resolve_name -> NAME_HISTORY_UNAVAILABLE
+corpus: 32/32 ADMIT name_resolve vectors omit the flag; e.g. bnd-name-history-exact-max-steps-admit -> ('ADMIT', None)
+SPEC-02:56/69 mandatory member is omitted by the reference producer and defaulted to false by the reference consumer.
+RESULT: CONFIRMED PC-08
+[PASS] PC_08_history_truncated_default.py (1s)
+
+---- PC_09_maturity_chain_tested_accepted.py ----
+[defect] 11/11 'chain-tested' RC -> gate PASS
+[defect] manifest schema has no chain-tested/mainnet evidence field: True ['implementations', 'live_traces_sha256', 'normative_content_sha256', 'normative_tree_sha256', 'tag', 'vector_suite_sha256', 'vectors_tree_sha256', 'attestation_principal', 'attestation_sig', 'canonical_ndjson_sha256', 'language', 'repo_commit', 'status', 'toolchain', 'total_cases']
+[defect] label-only promotion keeps 'chain-tested' in v1.0.0: True
+[defect] CONFORMANCE.md:70 vs :76 wording present: True
+[control] 11/11 'dual-impl' RC -> gate PASS
+[control] 10/11 + one 'vectors' header -> refused with maturity error: True
+RESULT: CONFIRMED PC-09
+[PASS] PC_09_maturity_chain_tested_accepted.py (0s)
+
+---- PC_10_rc_tag_grammar_schema_vs_gate.py ----
+[defect] SemverTagStr accepts prose-forbidden tags: {'v1.0.0-rc01': True, 'v1.0.0-rc0': True, 'v1.0.0-rc.0': True, 'v1.0.0-rc9-draft.1': True, 'v1.0.0-draft.1.rc2': True}
+[defect] runner-contract version pattern accepts: {'1.0.0-rc0': True, '1.0.0-rc01': True, '1.0.0-rc.01': True, '1.0.0-draft.028': True}
+[defect] CONFORMANCE.md:76 forbids them: True
+[defence] verify_rc1_gate refuses them: {'v1.0.0-rc01': True, 'v1.0.0-rc0': True, 'v1.0.0-rc.0': True, 'v1.0.0-rc9-draft.1': True, 'v1.0.0-draft.1.rc2': True}
+[defence] select_latest_rc_tag fails closed: {'v1.0.0-rc01': True, 'v1.0.0-rc0': True, 'v1.0.0-rc.0': True, 'v1.0.0-rc1,v1.0.0-rc.1': True}
+[control] schema rejects v01.0.0-rc1 / v1.0.0-RC1 and accepts v1.0.0-rc1: True
+[control] gate ranks canonical RC tags numerically: True
+RESULT: CONFIRMED PC-10
+[PASS] PC_10_rc_tag_grammar_schema_vs_gate.py (0s)
+
+---- PC_11_pre_tea_suffix.py ----
+SPEC-05:172 forbids entries strictly below the TEA; SPEC-05:170(ii)/:162 require walking/splitting a pre-TEA suffix
+TEA epoch=93bbe4ff (seq 1), head epoch=93bbe4ff, item epoch=aff245ab, predecessor_chain epochs=['aff245ab'] (strictly below TEA: ['aff245ab'])
+reference (public runner, strict schemas): ('ADMIT', None); vector expects ('ADMIT', None)
+control (same suffix + one unconsumed trailing entry): ('REFUSE', 'CHAIN_FRAME_INVALID')
+control (no suffix): ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+RESULT: CONFIRMED PC-11
+[PASS] PC_11_pre_tea_suffix.py (1s)
+
+---- PC_12_chain_patch_outputs_map.py ----
+trace-01 step-3 patch  reference: schema_ok=True seal=SEAL_SPENT vouts=['0', '1']
+trace-01 step-3 patch  RUNNERS:347 literal: schema_ok=True seal=SEAL_SPENT vouts=['0']  (spent sibling vout 1 silently dropped)
+C6 partial-map patch   reference: schema_ok=True seal=SEAL_SPENT
+C6 partial-map patch   RUNNERS:347 literal: schema_ok=False seal=SEAL_UNAVAILABLE
+RUNNERS:346 (recursive objects) and RUNNERS:347 ('outputs' list, replaced wholesale) give different trace states/verdicts.
+RESULT: CONFIRMED PC-12
+[PASS] PC_12_chain_patch_outputs_map.py (0s)
+
+---- PC_13_tier2_entries_seen_zero_historical_cursor.py ----
+[setup] registration (FIRSTUPDATE) height=101; updates at [101, 102, 103]
+[defect page1 at_height=100] ADMIT None; returned next_cursor.entries_seen=0
+[defect page2 at_height=100] REFUSE NAME_HISTORY_UNAVAILABLE
+[control1 at_height=101] page1 ADMIT entries_seen=1; page2 ADMIT None
+[control2 live, same entries_seen=0 cursor] REFUSE TICKET_PROOF_INVALID
+[conclusion] reference ADMITs a page-1 cursor with entries_seen=0 (PROFILE:53 says MUST be >= 1, i.e. TICKET_PROOF_INVALID on page 1) and refuses only at the terminal page with NAME_HISTORY_UNAVAILABLE.
+RESULT: CONFIRMED PC-13
+[PASS] PC_13_tier2_entries_seen_zero_historical_cursor.py (0s)
+
+---- PC_14_stale_line_reference.py ----
+RUNNERS.md:190 cites 'SPEC-05:189 same-seq equivocation': True
+SPEC-05:189 is the handover vout layout (no equivocation rule): True
+(control) SPEC-05:204 contains the same-seq equivocation rule incl. verify_log_fraud _auth_cp: True
+(control) d25m-f-fraud-exhead-same-seq-equivocation-refuse via public runner: ('REFUSE', 'LOG_COMPROMISED')
+
+RESULT: CONFIRMED PC-14
+[PASS] PC_14_stale_line_reference.py (1s)
+
+---- PC_15_multisig_disposer_guardian_schema.py ----
+[1] origin.disposer_pk = {"m": 1, "pks": ["026203102d6c01db796029c46647c46af0fe914e4b...  origin schema -> None  consistency -> (True, 'OK')
+[2] prose active_policy = either_of_2(guardian_seal_pk, m-of-n disposer): ScriptPolicy schema -> None, compiles to 0020c8ddea4d7330...
+    guardian record carrying it: guardian.schema -> WIRE_MEMBER; wire pipeline -> ('REFUSE', 'WIRE_MEMBER')
+    control: single-key disposer record -> guardian.schema None; wire pipeline -> ('ADMIT', None)
+[3] multisig disposer + schema-valid record: slot 1 contested_burned -> ('ADMIT_WARD', None)
+    control: single-key disposer -> slot 1 active -> ('ADMIT_WARD', None)
+With an m-of-n disposer every prose-conformant guardian record is WIRE_MEMBER and every schema-valid one burns the slot.
+RESULT: CONFIRMED PC-15
+[PASS] PC_15_multisig_disposer_guardian_schema.py (0s)
+
+---- PC_16_majority_timing.py ----
+[defect ] MTP(h_rec)=T-1: SPEC-04:179 predicate=True  SPEC-04:195 predicate=False  reference=('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+[control] MTP(h_rec)=T  : SPEC-04:179 predicate=True  SPEC-04:195 predicate=True  reference=('ADMIT_AUTONOMOUS', None)
+The two normative texts disagree on the defect input; the reference applies the h_rec rule.
+RESULT: CONFIRMED PC-16
+[PASS] PC_16_majority_timing.py (1s)
+
+---- PC_17_b2_veto_awaiting_activation.py ----
+[defect ] B_2 owner 0x10(H_rec) during awaiting_activation (+Step 3): ('ADMIT_AUTONOMOUS', None)  -> veto honored, active id/alice-v2
+[control] no veto (+Step 3): ('ADMIT_AUTONOMOUS', None)  -> recovery promoted, active id/alice-aw-rescue (= literal SPEC-04:259 outcome)
+[control] B_2 owner 0x10(cand_id) (the D20-FIX-05 target): ('ADMIT_AUTONOMOUS', None)  -> ignored, active id/alice-aw-rescue
+[control] veto without Step 3: ('REFUSE', 'ORIGIN_BINDING_INVALID')  -> B_2 restored but still awaiting activation
+The reference lets the matured b2_reg owner cancel the recovery; SPEC-04:259 says such a 0x10 is strictly denied.
+RESULT: CONFIRMED PC-17
+[PASS] PC_17_b2_veto_awaiting_activation.py (0s)
+
+---- PC_18_disposer_arbiter_overlap_code.py ----
+[defect ] guardian_policy disposer=02X arbiter=03X, roster_seal=both_of_2 -> ('REFUSE', 'CHAIN_SCRIPT_UNSUPPORTED')  (SPEC-04:96 promises ORIGIN_UNVERIFIED)
+[defect ] name_recovery disposer=02X arbiter=03X, recovery_seal=both_of_2 -> ('REFUSE', 'CHAIN_SCRIPT_UNSUPPORTED')  (SPEC-01:262 bullet 1 promises ORIGIN_UNVERIFIED)
+[control] same overlap, roster_seal=single key -> ('REFUSE', 'ORIGIN_UNVERIFIED')
+[control] pinned d21-fix22-guardianship-challenger-disposer-overlap-origin-unverified -> ('REFUSE', 'ORIGIN_UNVERIFIED') (expected ORIGIN_UNVERIFIED)
+One key overlap yields CHAIN_SCRIPT_UNSUPPORTED or ORIGIN_UNVERIFIED depending on an unrelated seal policy.
+RESULT: CONFIRMED PC-18
+[PASS] PC_18_disposer_arbiter_overlap_code.py (0s)
+
+---- PC_19_tier2_post_registration_bridge_unusable.py ----
+[t7 page_1] ADMIT  cursor@830  next_header_checkpoint@830
+[t7 page_2 as recorded] ADMIT None
+[t7 bridge 830..832] ADMIT None
+[t7 bridge] next_cursor == cursor@830 (PROFILE:61), next_header_checkpoint@832
+[t7 page_3 (update@832) seeded at bridge checkpoint] REFUSE TICKET_PROOF_INVALID
+[t7 control: same update, headers re-sent from cursor] ADMIT None
+[vec bridge 749983..750011] ADMIT, next_cursor == cursor@749982, checkpoint@750011
+[vec page_3 terminal, seeded at bridge checkpoint] REFUSE TICKET_PROOF_INVALID
+[vec control A: restart at cursor+1, 29 headers re-sent] ADMIT None
+[vec control B: identical page, linkage at bridge-tip parent] ADMIT None
+[conclusion] The PROFILE:61 bridge output (unchanged cursor plus a checkpoint at the bridge tip) cannot seed the next page under PROFILE:68. Only a restart at the cursor, which re-sends the bridged headers, is accepted.
+RESULT: CONFIRMED PC-19
+[PASS] PC_19_tier2_post_registration_bridge_unusable.py (1s)
+
+---- PC_20_runners_sample_order.py ----
+sample rows: ['predicate_matches#eq-str-fail', 'negative_semantic_fixtures#grant-terms-text-on-mechanical-mail', 'WIRE_MEMBER', 'trace-01#step-1']
+canonical rebuild: rows=4870 sha256=3a42474a893058bd... matches pinned baseline: True
+positions of sample rows in canonical output: [85, 44, 326, 4626]
+[defect] sample[0] key=('constraints-and-schemas.json', 'predicate_matches') > sample[1] key=('constraints-and-schemas.json', 'negative_semantic_fixtures'); real output has it later: True
+[control] all sample rows verbatim in output, rows 2->3->4 ordered, sec 7.2 re-sort no-op: True
+RESULT: CONFIRMED PC-20
+[PASS] PC_20_runners_sample_order.py (1s)
+
+---- S1_H01_seq_max_freeze.py ----
+[setup] stolen link.grant K1 signs seq=2^53-1: ADMIT None
+[setup] after owner rotates link.grant to K2, the attacker statement itself: REFUSE WIRE_SIGNATURE
+[defect] honest K2 statement seq=1:     REFUSE MANIFEST_ROLLBACK
+[defect] honest K2 statement seq=2^53-1: REFUSE MANIFEST_ROLLBACK
+[defect] seq=2^53 is not encodable on the wire: False WIRE_NUMBER
+[control] same honest K2 seq=1 at a verifier that never saw the attacker statement: ADMIT None
+[defect] manifest seq=2^53-1 journaled: None; later manifest seq=2: MANIFEST_ROLLBACK
+[control] same seq=2 manifest at a fresh journal: None
+RESULT: CONFIRMED S1-H01
+[PASS] S1_H01_seq_max_freeze.py (1s)
+
+---- S1_H08_device_watermark_reset.py ----
+[setup] laptop statement seq 5 under devices set 1: ADMIT None
+[setup] laptop statement seq 7 under devices set 1 (supersedes seq 5): ADMIT None
+[control] replay seq 5 while devices set 1 is current: REFUSE MANIFEST_ROLLBACK
+[defect] replay seq 5 after owner republished devices set 2 (phone added): ADMIT None
+[defect] statement-head after replay: {'device': (5, 2, '0eef974b4f68')}  (seq 7 watermark lost; seq 5 is the latest again)
+[spec] SPEC-06:218 literal rule would refuse the replay (5 < max(prev_device=7, prev_role=0)): True
+RESULT: CONFIRMED S1-H08
+[PASS] S1_H08_device_watermark_reset.py (0s)
+
+---- S1_H09_recovery_statement_rollback.py ----
+[setup] pre-loss journal: seq5 ADMIT, seq7 ADMIT; [control] replay seq5 -> REFUSE MANIFEST_ROLLBACK
+[setup] recovered journal: continuity=None, boundary_header_time=1795219510, cleared=True
+[defect] superseded pre-boundary statement (not_before=1795219000 < boundary=1795219510) after recovery -> ADMIT None
+[control] owner-command with iat < boundary on the same kind of recovered journal (d19-mc2-oc-recovery-boundary-lt-refuse) -> ('REFUSE', 'INVOKE_REPLAY')
+RESULT: CONFIRMED S1-H09
+[PASS] S1_H09_recovery_statement_rollback.py (1s)
+
+---- S1_H10_contract_without_machine_clauses.py ----
+[info] contract: machine_clause_indices=None, clause_commitments=1, strict schema valid=True
+[info] grant: contract_id bound=True, capabilities=[{'action': 'mail/read', 'target': 'mailbox:id/alice:work', 'where': {'folder': {'in': ['Invoices']}}}]
+[defect] reference/vector -> ('ADMIT', None); SPEC-05:36 (a) + MachineClauseTerms literal -> CONTRACT_TERMS_MISMATCH
+[control] contract WITH machine_clause_indices=[0] and a grant wider than the clause -> ('REFUSE', 'CONTRACT_TERMS_MISMATCH') (rule (a) enforced when clauses exist)
+RESULT: CONFIRMED S1-H10
+[PASS] S1_H10_contract_without_machine_clauses.py (1s)
+
+---- S1_H12_local_profile_type_widening.py ----
+[info] signed grants (unchanged): parent where={'page': {'prefix': '1'}}, child where={'page': {'eq': '10'}}; invocation arguments={'folder': 'Invoices', 'page': 10}
+[info] local profile: arg_types.page='uint53', args_schema.page={'maximum': 9007199254740991, 'minimum': 0, 'type': 'integer'}
+[control] consistent local profile (page declared uint53): ('REFUSE', 'GRANT_CHILD_WIDER')
+[defect] arg_types.page='string' while args_schema types page as integer: ('ADMIT', None)
+[defect] arg_types.page='string' and no args_schema: ('ADMIT', None)
+[control] arg_types.page='string' with a matching string args_schema (vector d28-local-args-type-refuse): ('REFUSE', 'WIRE_MEMBER')
+[defect] the admitted argument page=10 matches child {'eq': '10'}: True; matches parent {'prefix': '1'}: False  -> child authorizes what the parent does not
+RESULT: CONFIRMED S1-H12
+[PASS] S1_H12_local_profile_type_widening.py (0s)
+
+---- S1_H13_not_in_alias_bypass.py ----
+[info] registry allows not_in on mail/send.to: True, on mail/list.folder: True
+[control] mail/list folder='INBOX': MailListArgs schema valid=True; where {'not_in': ['INBOX']} admits=False
+[defect] mail/list folder='inbox': MailListArgs schema valid=True; where {'not_in': ['INBOX']} admits=True
+[defect] mail/list folder='Inbox': MailListArgs schema valid=True; where {'not_in': ['INBOX']} admits=True
+[control] mail/send to='ceo@corp.example': MailSendArgs schema valid=True; where {'not_in': ['ceo@corp.example']} admits=False
+[defect] mail/send to='CEO@corp.example': MailSendArgs schema valid=True; where {'not_in': ['ceo@corp.example']} admits=True
+[defect] mail/send to='ceo+x@corp.example': MailSendArgs schema valid=True; where {'not_in': ['ceo@corp.example']} admits=True
+[control] allow-list in(['ceo@corp.example']): 'CEO@...' -> False, exact -> True
+[defect] sender_domain where {'suffix': 'corp.example'}: 'evilcorp.example' -> True (sub-domain 'mail.corp.example' -> True; [control] 'corp.example.net' -> False)
+[control] sender_domain 'Corp.example' rejected by LowercaseDnsDomain: WIRE_MEMBER
+RESULT: CONFIRMED S1-H13
+[PASS] S1_H13_not_in_alias_bypass.py (0s)
+
+---- S1_H15_opaque_locator_private_host.py ----
+[control] unmodified card vector admits: True
+[defect] avatar custom:169.254.169.254%2flatest    -> ADMIT        | [control] custom:169.254.169.254/latest  -> WIRE_STRING
+[defect] avatar custom:10.0.0.5%2Fadmin            -> ADMIT        | [control] custom:10.0.0.5/admin          -> WIRE_STRING
+[defect] avatar custom:localhost%2f                -> ADMIT        | [control] custom:localhost               -> WIRE_STRING
+[defect] avatar custom:metadata%2f                 -> ADMIT        | [control] custom:metadata                -> WIRE_STRING
+[defect] link   custom:169.254.169.254%2flatest    -> ADMIT        | [control] custom:169.254.169.254/latest  -> WIRE_STRING
+[defect] link   custom:10.0.0.5%2Fadmin            -> ADMIT        | [control] custom:10.0.0.5/admin          -> WIRE_STRING
+[defect] link   custom:localhost%2f                -> ADMIT        | [control] custom:localhost               -> WIRE_STRING
+[defect] link   custom:metadata%2f                 -> ADMIT        | [control] custom:metadata                -> WIRE_STRING
+[defect] link   ms-msdt:id%20PCWDiagnostic%20/skip%20force                     -> ADMIT
+[defect] link   search-ms:query=x&crumb=location:%5C%5Cattacker.example%5Cshare -> ADMIT
+[defect] link   ms-officecmd:LaunchOfficeAppForResult                          -> ADMIT
+[defect] link   ms-excel:ofv%7Cu%7Chttps://attacker.example/x.xlsx             -> ADMIT
+[defect] link   jar:http://attacker.example/x.jar!/                            -> ADMIT
+[control] link  javascript:alert(1)                                            -> WIRE_STRING
+[control] link  vbscript:msgbox                                                -> WIRE_STRING
+[control] link  gopher://attacker.example/x                                    -> WIRE_STRING
+RESULT: CONFIRMED S1-H15
+[PASS] S1_H15_opaque_locator_private_host.py (7s)
+
+---- S1_H23_untyped_clause_refusal_codes.py ----
+[defect] '{"text":"line\\nline","unexpected":true}' allow_untyped: reference/vector -> ('REFUSE', 'WIRE_MEMBER'); SL-WIRE-005 + RUNNERS:210 literal Steps 1-5 -> WIRE_STRING
+[control] '{"text":"line\\nline","title":"t"}': reference -> (True, 'ADMIT'); SL-WIRE-005 literal -> None
+[control] '{"text":"a\\tb"}': reference -> (False, 'WIRE_STRING'); SL-WIRE-005 literal -> WIRE_STRING
+[defect] typed seallink-card/1 with allow_untyped: reference -> ADMIT; RUNNERS:210 'standalone untyped ClauseObject validation' (closed ClauseObject schema) -> WIRE_MEMBER
+RESULT: CONFIRMED S1-H23
+[PASS] S1_H23_untyped_clause_refusal_codes.py (0s)
+
+---- S1_NEW_01_dormant_pin_subset_explosion.py ----
+[defect] n=12 keys + dormant pin: verdict=ADMIT code=None time=0.066s
+[defect] n=15 keys + dormant pin: verdict=ADMIT code=None time=0.245s
+[defect] n=17 keys + dormant pin: verdict=ADMIT code=None time=1.142s
+[defect] n=19 keys + dormant pin: verdict=ADMIT code=None time=5.309s
+[control] n=19 keys, no dormant pin:  verdict=ADMIT code=None time=0.005s
+[defect] t(19)/t(15) = 21.6  (~2.16x per added key)
+[defect] extrapolated verify_statement time at 32 keys (ThresholdPolicy max): ~32.2 h
+[spec] SPEC-03:43 bounded enumeration for |R|=32 would hash only 528 subsets (x thresholds)
+[defect] resolve_manifest, revealed 18-key role policy, dormant pin=True: name_err=None manifest_err=None time=2.459s
+[control] resolve_manifest, revealed 18-key role policy, dormant pin=False: name_err=None manifest_err=None time=0.001s
+[control] 9-key grant, no dormant pin: ADMIT None
+[divergence] 9-key grant + dormant pin = H(2-of-3 subset): REFUSE NAME_VALUE_INVALID (SPEC-03:43 bound does not require checking size-3 subsets of |R|>=9)
+RESULT: CONFIRMED S1-NEW-01
+[PASS] S1_NEW_01_dormant_pin_subset_explosion.py (12s)
+
+---- S1_NEW_02_own_host_statement_unbound_issuer.py ----
+[info] corpus vector inputs: ['chain', 'local_host_id', 'statement']; issuer=id/alice host_id=id/station-a -> ('ADMIT', None)
+[defect] root-rotate for host 'id/station-a' signed by unrelated id/mallory, same call shape: ('ADMIT', None)
+[defect] config-section for the same host signed by id/mallory: ('ADMIT', None)
+[control] same attack with trust_root_pin=host trust root: ('REFUSE', 'NAME_OWNER_MISMATCH')
+[control] same attack with expected_policy=pinned grant policy: ('REFUSE', 'WIRE_SIGNATURE')
+RESULT: CONFIRMED S1-NEW-02
+[PASS] S1_NEW_02_own_host_statement_unbound_issuer.py (0s)
+
+---- S2_H02_bare_opreturn_hex_default.py ----
+no frame                                  schema_ok=True -> ('ADMIT', None)
+bare opreturn_hex only (no value at all)  schema_ok=True -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+explicit opreturns value_sat=0            schema_ok=True -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+explicit opreturns value_sat=1000         schema_ok=True -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+Bare opreturn_hex bypasses the explicit value_sat==0 envelope rule and overrides the authoritative outputs map.
+RESULT: CONFIRMED S2-H02
+[PASS] S2_H02_bare_opreturn_hex_default.py (1s)
+
+---- S2_H06_use_txid_hint_closure.py ----
+[A] gap=300 hint=bogus   : output={absent_from_utxo:True, spent_by_txid:None} node_reachable=True -> revoked/SEAL_SPENT closures=1
+[A] gap=300 hint=stripped: output={absent_from_utxo:True, spent_by_txid:None} node_reachable=True -> revoked/SEAL_SPENT closures=1
+[A] gap=300 hint=honest  : output.spent_by_txid==T_use:True -> ready_once/None closures=0
+[A] gap=200 hint=bogus   : output.spent_by_txid==T_use:True -> revoked/SEAL_SPENT closures=0
+[A] pre_effect_recheck(bogus) on a correct view: absent_from_utxo=True spent_by_txid=None
+[B] attacker(bogus   ) -> REFUSE/SEAL_SPENT closures=1; honest retry -> REFUSE/GRANT_CLOSED closures=1
+[B] attacker(stripped) -> REFUSE/SEAL_SPENT closures=1; honest retry -> REFUSE/GRANT_CLOSED closures=1
+[B] control honest only        -> ADMIT/None
+[B] control bogus+complete view -> REFUSE/SEAL_SPENT closures=0; honest -> ADMIT/None
+part A: {'defect_bogus': True, 'defect_stripped': True, 'control_honest': True, 'control_in_window': True, 'defect_recheck': True}
+part B: {'defect_bogus': True, 'defect_stripped': True, 'control_honest': True, 'control_nonclosing': True}
+RESULT: CONFIRMED S2-H06
+[PASS] S2_H06_use_txid_hint_closure.py (0s)
+
+---- S2_H15_slnk_predicate_ambiguity.py ----
+canonical_15  6a05534c4e4b1520010101010101010101010101 reference_is_slnk=True  R1=True  R2=True  -> name_resolve ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+corpus_15     6a07534c4e4b150000                       reference_is_slnk=False R1=False R2=True  -> name_resolve ('ADMIT', None)
+truncated     6a05534c4e4b                             reference_is_slnk=True  R1=False R2=True  -> name_resolve ('REFUSE', 'CHAIN_FRAME_INVALID')
+none                                                   -> name_resolve ('ADMIT', None)
+d25-fix12-b03-t2-at-height-ignores-post-at-height-0x15-admit: OP_RETURNs=['6a07534c4e4b150000'] historical -> ('ADMIT', None), live (at_height removed) -> ('ADMIT', None)
+Reference predicate = R1 on the corpus' own 0x15 encoding but R2 on the truncated prefix; the vector assumes R2.
+RESULT: CONFIRMED S2-H15
+[PASS] S2_H15_slnk_predicate_ambiguity.py (1s)
+
+---- S2_MINOR_name_history_retryable.py ----
+registry: retryable=True description='Name transaction history walk exceeded the fixed protocol entry bound (> 16384 confirmed updates <= at_height) or node could not supply history.'
+SPEC-02:38 says over-cap is permanent for live resolution: True
+over-cap live lineage -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE'); after the lineage grows (retry) -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+control: truncated history -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE'); complete history supplied on retry -> ('ADMIT', None)
+One retryable code covers a permanent consensus-cap refusal and a transient truncation refusal.
+RESULT: CONFIRMED S2-MINOR-RETRYABLE
+[PASS] S2_MINOR_name_history_retryable.py (1s)
+
+---- S3_H01_custodian_script_copy_blocks_path2.py ----
+[base   ] pinned vector: ('ADMIT_AUTONOMOUS', None)
+[defect ] custodians transfer B_1 -> P2WPKH(HASH160(K)) at 749650 (inside [h_rec, h_promo)): ('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+[control] same transfer to an unrelated key: ('ADMIT_AUTONOMOUS', None)
+[control] same copy confirmed after h_promo (749800): ('ADMIT_AUTONOMOUS', None)
+[bounded] blocked chain + second governed recovery to a fresh key K2: ('ADMIT_AUTONOMOUS', None)
+One custodian transfer defeats one Path-2 emancipation; a second recovery to a never-exposed key succeeds.
+RESULT: CONFIRMED S3-H01
+[PASS] S3_H01_custodian_script_copy_blocks_path2.py (0s)
+
+---- S3_H02_childhood_binding_p2wsh_brick.py ----
+[base   ] pinned d28-childhood-p2wsh-retained: ('ADMIT_AUTONOMOUS', None)
+(A) hostile custodians, adult Path-2 recovery 749620 -> 749764
+  [defect ] B_2 -> never-spent P2WSH at 749300 (pre-trigger): ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+  [defect ] B_2 -> never-spent P2WSH at 749700 (inside the adult's window): ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+  [defect ] same, historical at_height=749900: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')  (every eval_h >= h_promo replays the refusal)
+  [control] B_2 -> revealed fresh multisig at 749300: ('ADMIT_AUTONOMOUS', None)
+  [control] B_2 -> unspent P2WPKH at 749300: ('ADMIT_AUTONOMOUS', None)
+(B) honest guardians, whole chain before majority (second recovery is a childhood recovery)
+  [control] no rotation: ('ADMIT_WARD', None)
+  [control] B_2 -> revealed fresh multisig: ('ADMIT_WARD', None)
+  [defect ] B_2 -> fresh P2WSH multisig, keys lost before first spend, remedial 0x0c: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+(C) the B_1 exemption, for comparison
+  [control] initial binding B_1 -> never-spent P2WSH inside the adult's window: ('ADMIT_AUTONOMOUS', None)
+A never-spent P2WSH on a superseded childhood recovery binding permanently refuses the origin; on B_1 it does not.
+RESULT: CONFIRMED S3-H02
+[PASS] S3_H02_childhood_binding_p2wsh_brick.py (0s)
+
+---- S3_H05_b2_frame_window_self_burn.py ----
+[control] no frame                               : verdict=('ADMIT_AUTONOMOUS', None)  B_2 promoted=True
+[control] 0x15 frame AT h_offer (d28-b2-forward-offer): verdict=('ADMIT_AUTONOMOUS', None)  B_2 promoted=False
+[defect ] 0x15 frame on FIRSTUPDATE (pre-offer)  : verdict=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')  B_2 promoted=True
+[defect ] malformed frame at h_offer             : verdict=('REFUSE', 'CHAIN_FRAME_INVALID')  B_2 promoted=True
+[defect ] malformed frame at maturity (Step 3)   : verdict=('REFUSE', 'CHAIN_FRAME_INVALID')  B_2 promoted=True
+[defect ] malformed frame on FIRSTUPDATE         : verdict=('REFUSE', 'CHAIN_FRAME_INVALID')  B_2 promoted=True
+Mode-`none` origin: the rebind promotes onto a b2_reg that is refused at every live evaluation; B_1 is superseded.
+RESULT: CONFIRMED S3-H05
+[PASS] S3_H05_b2_frame_window_self_burn.py (1s)
+
+---- S3_H06_retain_active_observer_split.py ----
+[defect ] halt confirmed at 749800 > eff_h=749744: V1 (closure obs_h=749744) slot1=contested_burned; V1' (obs_h=749700) slot1=contested_burned; V2 (fresh journal) slot1=vacant
+[control] halt confirmed at 749744 (<= eff_h): V1 slot1=contested_burned; V2 slot1=contested_burned
+Same confirmed chain, two honest verifiers, permanently different guardian slot states.
+RESULT: CONFIRMED S3-H06
+[PASS] S3_H06_retain_active_observer_split.py (0s)
+
+---- S3_H08_rebind_during_pending_recovery.py ----
+[defect ] 0x13 at 749650 inside the window, recovery aborts : verdict=('ADMIT_AUTONOMOUS', None)  B_1 superseded=False
+          no rebind event recorded at all (expect 'rejected' -> ('REFUSE', 'REBIND_OUTCOME_MISMATCH:None'))
+[defect ] 0x13 at 749650 inside the window, recovery promotes: verdict=('ADMIT_AUTONOMOUS', None)  B_1 superseded=True
+[control] same 0x13 at 749750, after the recovery aborted     : verdict=('REFUSE', 'ORIGIN_BINDING_INVALID')  B_1 superseded=True
+          (B_2 matured at 749894 and awaits Step 3, hence ORIGIN_BINDING_INVALID; B_1 is superseded)
+A consented proposal inside a recovery window is dropped without any normative rule saying so.
+RESULT: CONFIRMED S3-H08
+[PASS] S3_H08_rebind_during_pending_recovery.py (1s)
+
+---- S3_H09_unverified_anchor_pair.py ----
+[control] unanchored contract, live evaluation: ('REFUSE', 'GUARDIAN_INACTIVE')
+[defect ] caller pair (750049, tip MTP + 3005 s), no anchor tx, no block time: ('ADMIT', None)
+[control] contract_anchor_txid path with a mismatching anchor_time (d28-assent-evidence-wrong-time): ('REFUSE', 'CHAIN_FRAME_INVALID')
+[control] at_height=749200 with MTP(749200)=T+5, at_time derived: ('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+[defect ] same chain, caller at_time=T-1: ('ADMIT_WARD', None)
+Without an anchor transaction the evaluation horizon and clock are whatever the caller passes.
+RESULT: CONFIRMED S3-H09
+[PASS] S3_H09_unverified_anchor_pair.py (0s)
+
+---- S3_H12_registrar_origin_on_b2.py ----
+[defect ] registrar-funded FIRSTUPDATE with alien link.origin: ('ADMIT_AUTONOMOUS', None)  -> promoted to id/alice-v2
+[control] self-funded FIRSTUPDATE with the same alien link.origin: ('ADMIT_AUTONOMOUS', None)  -> 0x13 rejected, id/alice-v1 kept
+[control] registrar-funded FIRSTUPDATE without link.origin: ('ADMIT_AUTONOMOUS', None)  -> promoted to id/alice-v2
+The literal 'no link.origin at all' invariant (SPEC-04:240/250) is violated on chain, yet the reference promotes.
+RESULT: CONFIRMED S3-H12
+[PASS] S3_H12_registrar_origin_on_b2.py (1s)
+
+---- S3_H15_intercepts_exhaust_rebind_budget.py ----
+[defect ] 16 intercepts, all vetoed: verdict=('ADMIT_AUTONOMOUS', None); active=id/alice-v1; rebind={'intercepted_by_0x0c': 16}; recovery={'cancelled_restored': 16}; assert(B_1)=('ADMIT_AUTONOMOUS', None)
+[control] first proposal removed, 15 intercepts: 17th 0x13 window -> ('REFUSE', 'RECOVERY_FORBIDDEN'); assert(B_1) -> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+Sixteen vetoed recoveries by the pair permanently disable the subject's voluntary rebinding of B_1.
+RESULT: CONFIRMED S3-H15
+[PASS] S3_H15_intercepts_exhaust_rebind_budget.py (1s)
+
+---- S3_H21_confirmed_halt_observed_height.py ----
+[fact   ] live: slot1=vacant; closure observed_height=750100 (halt confirmed at 750095, tip 750100)
+[defect ] after reorg, at_height=750097: reference journal (obs=750100) -> slot1=active; confirmation-height journal (obs=750095) -> slot1=halted
+[control] after reorg, live: reference journal -> slot1=halted; confirmation-height journal -> slot1=halted
+The historical guardian state between the halt and the observer's tip depends on an unspecified observed_height.
+RESULT: CONFIRMED S3-H21
+[PASS] S3_H21_confirmed_halt_observed_height.py (0s)
+
+---- S3_NEW_01_vacant_absent_from_utxo_burns_slot.py ----
+[control] unmodified vector: ('ADMIT_WARD', None)
+[defect ] slot 2 vacant_utxo absent_from_utxo (spender unknown): ('ADMIT_WARD', None)  -> slot 2 contested_burned
+[control] slot 2 vacant_utxo spent by a tx missing from chain.txs: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+Two encodings of 'spent by an unknown transaction' give ADMIT_WARD vs ORIGIN_STATUS_INCOMPLETE.
+RESULT: CONFIRMED S3-NEW-01
+[PASS] S3_NEW_01_vacant_absent_from_utxo_burns_slot.py (0s)
+
+---- S4_C10_anchor_before_activation_code.py ----
+SPEC-05:124 anchor-height sentence names refusal codes: none (the rest of the paragraph names ['CRED_ISSUER_CLOSED'] for the 0x0b cutoff only)
+d28-credential-anchor-before-registration: reference ('REFUSE', 'CRED_ANCHOR_MISSING'), vector pins ('REFUSE', 'CRED_ANCHOR_MISSING'); control d18-pos-revocable-credential-admit: ('ADMIT', None)
+d28-notary-act-anchor-before-registration: reference ('REFUSE', 'CRED_ANCHOR_MISSING'), vector pins ('REFUSE', 'CRED_ANCHOR_MISSING'); control d18-pos-revocable-notary-act-admit: ('ADMIT', None)
+
+RESULT: CONFIRMED S4-C10
+[PASS] S4_C10_anchor_before_activation_code.py (1s)
+
+---- S4_C3_step8_notary_bindings.py ----
+SPEC-01 Step-8 list names: contract-ruling binding: True | certified-copy: False | fact-attestation: False | child-within-parent: False | contract-notarization: False | claim_id: False
+[contract-notarization] mismatched target: schema PASS, reference (False, 'WIRE_MEMBER'); control bound target: schema PASS, reference ok=True
+[certified-copy] mismatched target: schema PASS, reference (False, 'WIRE_MEMBER'); control bound target: schema PASS, reference ok=True
+[fact-attestation] mismatched target: schema PASS, reference (False, 'WIRE_MEMBER'); control bound target: schema PASS, reference ok=True
+[child-within-parent] mismatched target: schema PASS, reference (False, 'WIRE_MEMBER'); control bound target: schema PASS, reference ok=True
+[artifact-notarization duplicate claim_id] schema PASS, reference (False, 'WIRE_MEMBER')
+[artifact-notarization control unique claim_id] schema PASS, reference ok
+
+RESULT: CONFIRMED S4-C3
+[PASS] S4_C3_step8_notary_bindings.py (1s)
+
+---- S4_C5_S4_H22_provisional_gossip_embedding.py ----
+SPEC-01:252: Step 9b.4 verifies 'all embedded envelopes of seallink-ticket/1 (including ... provisional revocations ...)'
+(1) ticket with an embedded provisional_revocations member: schema WIRE_MEMBER, wire (False, 'WIRE_MEMBER')
+(2) gossip with corrupted signature: its own wire check (False, 'WIRE_SIGNATURE'); ticket verdict ('ADMIT', None) (SPEC-01:252 literal: WIRE_SIGNATURE)
+(3) controls: valid gossip -> ('REFUSE', 'ARTIFACT_POLICY_DENIED'); no gossip -> ('ADMIT', None)
+
+RESULT: CONFIRMED S4-C5
+[PASS] S4_C5_S4_H22_provisional_gossip_embedding.py (0s)
+
+---- S4_C6_contract_anchor_key_roles.py ----
+key-roles: grant forbids chain_transactions=True; name_owner allowed ops include 0x07=False; name_owner forbids ordinary_fee_funding=True
+(a) vector anchor input pubkey 02ff3dd5d9.. is client-1's BIP-340 grant key: True; verdict with anchor ('ADMIT', None)
+(b) anchor authored by key-only worker-1's grant key reused as P2WPKH: ('ADMIT', None)
+(c) control d28-unrelated-contract-anchor (unrelated funding key): ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+RESULT: CONFIRMED S4-C6
+[PASS] S4_C6_contract_anchor_key_roles.py (1s)
+
+---- S4_C9_logheadseed_schema_crash.py ----
+LogHeadSeed schema: full seed PASS, seed without denials_root PASS, enclosing JournalSeed PASS
+normative FencedJournal.append of the same body: rejected (ValueError('WIRE_MEMBER'))
+control: warm handover with full seed -> ('ADMIT', None)
+defect: warm handover with schema-valid seed lacking denials_root -> unhandled exception KeyError('denials_root')
+
+RESULT: CONFIRMED S4-C9
+[PASS] S4_C9_logheadseed_schema_crash.py (0s)
+
+---- S4_H01_0x0b_cutoff_boundary.py ----
+SPEC-05:239 says: 'A confirmed 0x0b(role) cutoff at or before introduction invalidates the affected signing policy'
+
+[d25-d03-0x0b-same-block-at-h-intro-refuse]
+  0x0b break confirmed at 749998, h_c=749993, rec_b introduced at 749998
+  SPEC-05:239 literal => policy invalidated / log convicted? {'A(confirmation<=intro)': True, 'B(h_c<=intro)': True}
+  vector expects ('REFUSE', 'CHAIN_FRAME_INVALID'); reference returns ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[d25-d03-0x0b-prior-block-at-h-intro-minus1-admit]
+  0x0b break confirmed at 749997, h_c=749993, rec_b introduced at 749998
+  SPEC-05:239 literal => policy invalidated / log convicted? {'A(confirmation<=intro)': True, 'B(h_c<=intro)': True}
+  vector expects ('ADMIT', None); reference returns ('ADMIT', None)
+
+[d21-fix05-mode3-post-hb-backdated-0x0b-non-convicting-refuse]
+  0x0b break confirmed at 749999, h_c=749990, rec_b introduced at 749998
+  SPEC-05:239 literal => policy invalidated / log convicted? {'A(confirmation<=intro)': False, 'B(h_c<=intro)': True}
+  vector expects ('REFUSE', 'CHAIN_FRAME_INVALID'); reference returns ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+(a) same-block boundary: prose convicts=True, reference/vector refuse=True
+(a') back-dated break after h_b: reading B convicts=True, reference/vector refuse=True
+(b) control (break at h_intro-1, same h_c): reference convicts=True
+    control persisted LOG_COMPROMISED closure: True
+
+RESULT: CONFIRMED S4-H01
+[PASS] S4_H01_0x0b_cutoff_boundary.py (1s)
+
+---- S4_H05_freeze_erases_revocations.py ----
+SPEC-05:160 'Operators MUST re-revoke on a successor epoch' vs SPEC-05:114/117(a) (every descendant >= h_c frozen)
+Part A: revocation recorded at h >= h_c is erased by the freeze
+  head=cp4 (without freeze h_c=749930): ('ADMIT', None)
+  head=cp3 (without freeze h_c=749930): ('REFUSE', 'CHAIN_FRAME_INVALID')
+  head=cp4 (with freeze h_c=749930): ('REFUSE', 'CRED_ISSUER_CLOSED')
+  head=cp3 (with freeze h_c=749930): ('ADMIT', None)
+  control: without the freeze the revoking cp4 is the only valid head (revocation effective): True
+  defect: with the freeze cp4 is refused and the head without the revocation is admitted (erased): True
+Part B: a successor epoch confirmed at h >= h_c cannot carry a re-revocation
+  successor epoch seq 1 (predecessor 000cf4ec) confirmed at 749830 under the freeze: ('REFUSE', 'CRED_ISSUER_CLOSED')
+  control (same successor, no 0x0b frame): ('ADMIT', None)
+
+RESULT: CONFIRMED S4-H05
+[PASS] S4_H05_freeze_erases_revocations.py (0s)
+
+---- S4_H10_prev_record_id_convention.py ----
+SPEC-05:218 leaves prev_record_id undefined; only 3c (SPEC-05:237) implies content_addr; SPEC-05:92 uses object_id
+vector d20-fix15-gatekeeper-gossip-superseded-and-4site-catchup-admit: ('ADMIT', None); d28-newer-reinstatement-across-epochs: ('ADMIT', None)
+fixture cp2/rev1 re-derived bit-exactly from the vector chain: True
+(a) Mode 3 (delta=1) against the fixture log: ADMIT None closure_cause=LOG_COMPROMISED persisted=True
+    the vector's admitted ticket after the public conviction: REFUSE LOG_COMPROMISED
+(b) control, content_addr convention: REFUSE CHAIN_FRAME_INVALID, closures=0
+
+RESULT: CONFIRMED S4-H10
+[PASS] S4_H10_prev_record_id_convention.py (1s)
+
+---- S4_H13_freeze_ratchet_terminal_head.py ----
+SPEC-05:160: 'A freeze may ratchet a nonterminal head back to the last valid checkpoint. It cannot resolve a contradiction about termination.'
+attacker EOL cp4' (seq 4, terminal) cold-verifies as authentic: ADMIT None
+(a) persisted terminal head >= h_c + 0x0b(log_seal) freeze, present pre-freeze cp3: reference ('ADMIT', None) (SPEC-05:160 'nonterminal head' reading: no ratchet -> refuse)
+(b) same journal without the freeze: ('REFUSE', 'CHAIN_FRAME_INVALID')
+(b) original vector d28-freeze-ratchet (nonterminal persisted head): ('ADMIT', None)
+
+RESULT: CONFIRMED S4-H13
+[PASS] S4_H13_freeze_ratchet_terminal_head.py (0s)
+
+---- S4_H16_gossip_cross_lineage_seq.py ----
+head lineage ['f844be82']; gossip log_id 759fba88 in lineage: False; head reinstatement state_seq 2, gossip state_seq 1
+N1: vector gossip signer 709272da vs notary link.notary 8538d4ad -> gossip authentication result: WIRE_SIGNATURE
+    vector as-is ('ADMIT', None) == ticket with no gossip at all ('ADMIT', None)
+(a) authentic gossip, unrelated lineage, state_seq 1: ('ADMIT', None)
+(b) controls: state_seq 2 (equal) -> ('REFUSE', 'ARTIFACT_POLICY_DENIED'); state_seq 3 -> ('REFUSE', 'ARTIFACT_POLICY_DENIED')
+
+RESULT: CONFIRMED S4-H16
+[PASS] S4_H16_gossip_cross_lineage_seq.py (1s)
+
+---- S4_H17_handover_seq1_batch.py ----
+SPEC-05:239: 'A handover successor at sequence 1 cannot add a batch.'
+Part 1: vector credential issued in handover seq-1 batch (batch_count=1): True; reference ('ADMIT', None), vector expects ('ADMIT', None)
+Part 2 (a): raw Mode 4, L2 seq 1 with a 1-entry batch (denials_root unchanged): ('REFUSE', 'CHAIN_FRAME_INVALID') -> literal SPEC-05:239 says invalid successor => convict
+Part 2 (b) controls: empty-batch L2 seq 1 -> ('REFUSE', 'CHAIN_FRAME_INVALID'); L2 seq 1 with changed denials_root -> ('ADMIT', None)
+
+RESULT: CONFIRMED S4-H17
+[PASS] S4_H17_handover_seq1_batch.py (0s)
+
+---- S4_H20_formation_evidence_presenter_choice.py ----
+SPEC-05:71-73: formation = validated contract_anchor_txid height 'when supplied', otherwise seal creation height
+seal confirmed at 749000, party-authored 0x07 anchor at 749500
+(b) control, unmodified fixture: with anchor ('ADMIT', None), without anchor ('ADMIT', None)
+(a) same verdict, same chain: presenter supplies anchor -> ('REFUSE', 'WIRE_SIGNATURE'); presenter omits it -> ('ADMIT', None)
+
+RESULT: CONFIRMED S4-H20
+[PASS] S4_H20_formation_evidence_presenter_choice.py (0s)
+
+---- S4_H24_authorship_interval_quadratic_dos.py ----
+unmutated vector (d17-mut-fraud-genesis-rec-b-h0g-eq-hb-admit): ('ADMIT', None) in 0.05s
+stranger-signed rec_b,   30 issuer updates inside [h_0, h_b]: ('ADMIT', None) in    0.56s
+stranger-signed rec_b,   60 issuer updates inside [h_0, h_b]: ('ADMIT', None) in    2.05s
+stranger-signed rec_b,  120 issuer updates inside [h_0, h_b]: ('ADMIT', None) in    7.44s
+scaling exponents per doubling: [1.87, 1.86] (1.0 = linear, 2.0 = quadratic)
+  extrapolated single-proof cost at N=1000: ~0.1 h CPU
+  extrapolated single-proof cost at N=16384: ~38.5 h CPU
+(a) quadratic growth observed: True
+(b) control (same 120 updates, lawful rec_b): ('REFUSE', 'CHAIN_FRAME_INVALID') in 0.19s -> early exit, 39x faster: True
+
+RESULT: CONFIRMED S4-H24
+[PASS] S4_H24_authorship_interval_quadratic_dos.py (11s)
+
+---- S5_C3_journal_shorthand_schema_looser.py ----
+   op='halt': runner-contract JournalSeed err=None; canonical JournalEntry err=None; reference from_dict continuity=None
+ok: [control] enum value: both schemas accept and the reference imports the seed (pos 1, continuity ok)
+   op='pause': runner-contract JournalSeed err=None; canonical JournalEntry err=set; reference from_dict continuity='JOURNAL_LOST'
+ok: [divergence] closed runner-contract JournalSeed ACCEPTS reservation op 'pause'
+ok: [divergence] canonical JournalEntry schema REJECTS the same body
+ok: [divergence] reference treats the schema-valid seed as corrupted storage -> JOURNAL_LOST
+ok: [divergence] shorthand also accepts statement_kind 'not-a-kind' (canonical enum has 8 kinds)
+RESULT: CONFIRMED S5-C3
+[PASS] S5_C3_journal_shorthand_schema_looser.py (0s)
+
+---- S5_H06_single_use_absence_closure.py ----
+== Part A: reference cold observer, single_use_1_of_2 seal created at h=200, T_use confirmed at h=500 ==
+   build_chain_view without use_txid hint -> {'value_sat': 10000, 'absent_from_utxo': True}, node_reachable=True
+ok: [defect precondition] build_chain_view: stripped use_txid + T_use beyond 256-block scan -> absent_from_utxo, no spender, node reachable
+ok: [control] build_chain_view: same chain WITH use_txid hint -> spent_by_txid = T_use
+   pre_effect_recheck without use_txid hint -> {'value_sat': 10000, 'absent_from_utxo': True}, node_reachable=True
+ok: [defect precondition] pre_effect_recheck: stripped use_txid + T_use beyond 256-block scan -> absent_from_utxo, no spender, node reachable
+ok: [control] pre_effect_recheck: same chain WITH use_txid hint -> spent_by_txid = T_use
+ok: [defect precondition] rewritten (non-spending) use_txid hint -> same absent_from_utxo observation
+ok: [control] without hint but T_use inside the 256-block scan window -> spender found (window is the trigger)
+== Part B: Tier1Verifier (strict schemas) on an authenticated single-use invocation ==
+ok: vector chain view = hinted observer output (seal spent_by_txid == use_txid)
+ok: [control] genuine delivery (use_txid, hinted view) on a clean journal -> ADMIT, 1 reservation, 0 closures (got ('ADMIT', None), entries ['manifest-head', 'reservation'])
+ok: [DEFECT] stripped copy (no use_txid, scan-miss view) -> ('REFUSE', 'SEAL_SPENT') + durable grant closure {'cause': 'SEAL_SPENT', 'observed_at': 1795220010, 'subject': {'subject_id': '9cb363827aa963b21778ed4652c1ebf728085518da37a3ff7a1b9950a2ed236d', 'subject_kind': 'grant'}, 'observed_height': 750010, 'spend_txid': '0000000000000000000000000000000000000000000000000000000000000000'}
+ok: [DEFECT] later genuine delivery (use_txid, hinted view) -> ('REFUSE', 'GRANT_CLOSED') (control gave ADMIT)
+ok: restart replay of the poisoned journal is clean
+ok: [DEFECT] after restart the genuine delivery is still ('REFUSE', 'GRANT_CLOSED') (permanent)
+ok: [DEFECT detail] even with use_txid presented and T_use materialized, an absent view closes the grant (use_txid never used as locator)
+RESULT: CONFIRMED S5-H06
+[PASS] S5_H06_single_use_absence_closure.py (1s)
+
+---- S5_H09_nonclosing_code_writes_closure.py ----
+[text] SPEC-06:194 bearer use: persist durable SEAL_SPENT closure AND refuse SESSION_INVALID: True
+[text] SPEC-00:50 SL-ARCH-002: Refuse = non-closing, zero closure written: True
+[text] registry SESSION_INVALID creates_closure == false: True
+[setup] opener_auth_seal 48c62a89b808d56c:0 spent by mempool tx (in_mempool=True)
+[1] SESSION_INVALID step with expect_zero_writes -> ('REFUSE', 'SESSION_UNEXPECTED_WRITES:use-after-opener-auth-seal-spent')
+[2] open -> use -> use(mempool spend) -> use(evicted, want SESSION_INVALID, 0 writes) -> ('ADMIT', None)
+[3] control: open -> use -> use(evicted, want ADMIT) -> ('ADMIT', None)
+Divergence: SESSION_INVALID (registry creates_closure=false; SL-ARCH-002 'Refuse = zero closure written') is returned together with a durable SEAL_SPENT closure, exactly as SPEC-06 §5 requires; the reference is secure, the taxonomy texts are contradictory.
+RESULT: CONFIRMED S5-H09
+[PASS] S5_H09_nonclosing_code_writes_closure.py (0s)
+
+---- S5_H11_closing_code_without_closure.py ----
+[text] SPEC-00:50 SL-ARCH-002 closing => closure before return: True
+[text] SPEC-02:322 exactly two non-closing SEAL_SPENT cases: True
+[text] registry SEAL_SPENT creates_closure=true: True
+[text] SPEC-06:150 Step 5.5 closure 'only post-auth' (caller auth): True
+[text] SPEC-06:162 executor pre-check guards only Step 9/10c closures: True
+[text] SPEC-06:210 zero mutations for forged/foreign-executor: True
+[A control ] honest request                 -> ('REFUSE', 'SEAL_SPENT'); with zero-write flags -> ('REFUSE', 'UNEXPECTED_CLOSURES:1')
+[A defect  ] forged issuer signature        -> ('REFUSE', 'SEAL_SPENT'); with zero-write flags -> ('REFUSE', 'SEAL_SPENT')
+[B control ] honest local-executor request  -> ('REFUSE', 'SEAL_SPENT'); with zero-write flags -> ('REFUSE', 'UNEXPECTED_CLOSURES:1')
+[B defect  ] genuine grant, foreign executor-> ('REFUSE', 'SEAL_SPENT'); with zero-write flags -> ('REFUSE', 'SEAL_SPENT')
+[vector    ] d26m-s12c-preauth-wrong-exec-spent-seal-zero-mut expects (REFUSE, SEAL_SPENT) + expect_zero_writes=True -> ('REFUSE', 'SEAL_SPENT')
+Divergence: same refusal code SEAL_SPENT is closing (+1 closure) for the authenticated request and non-closing (0 writes) for the forged / foreign-executor request; SL-ARCH-002, SPEC-02:322 and the registry allow only two non-closing SEAL_SPENT cases, SPEC-06 §6 + vectors require a third.
+RESULT: CONFIRMED S5-H11
+[PASS] S5_H11_closing_code_without_closure.py (1s)
+
+---- S5_H11iii_forged_grant_0x0b_refusal_code.py ----
+ok: SPEC-06:160 orders the 0x0b check (CRED_ISSUER_CLOSED) before policy/signature matching (WIRE_SIGNATURE)
+ok: the unauthenticated -> WIRE_SIGNATURE carve-out is stated only for a retired role
+ok: honest root grant cites issuer.role_policy == its signing policy (the policy later broken by 0x0b)
+ok: [control] honest grant -> CRED_ISSUER_CLOSED
+ok: [control] honest grant writes exactly one (authenticated) closure
+   forged grant (same payload, attacker signature) -> ('REFUSE', 'WIRE_SIGNATURE')
+ok: [divergence] reference: WIRE_SIGNATURE with zero writes (literal Step 7c order: CRED_ISSUER_CLOSED, zero writes)
+RESULT: CONFIRMED S5-H11
+[PASS] S5_H11iii_forged_grant_0x0b_refusal_code.py (0s)
+
+---- S5_H12_depth1_r85_before_required_quota.py ----
+SPEC-06:175 lists required-quota presence (col 781) before depth-1 R8.5 (col 896)
+SPEC-06:69  lists required-quota presence (col 182) before depth-1 R8.5 (col 3968)
+control_published            -> ('REFUSE', 'GRANT_CHILD_WIDER')
+defect                       -> ('REFUSE', 'GRANT_CHILD_WIDER')
+required_quota_only          -> ('REFUSE', 'QUOTA_EXCEEDED')
+control_where_vs_r85         -> ('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+control_honest               -> ('ADMIT', None)
+literal SPEC-06 Step-12 first refusal for the defect input: QUOTA_EXCEEDED | R8.5 ok: False | required quota present: False
+defect assertion: True | control assertion: True
+RESULT: CONFIRMED S5-H12
+[PASS] S5_H12_depth1_r85_before_required_quota.py (1s)
+
+---- S5_H13_unsettleable_reservation.py ----
+defect : {"grant_sizes": [58671, 29384], "pad": 214, "phase1": ["ADMIT", null], "phase2_executed": ["REFUSE", "WIRE_SIZE"], "phase2_other": [["refused", "REFUSE", "WIRE_SIZE"], ["uncertain", "REFUSE", "WIRE_SIZE"]], "receipt_bytes": 60813, "res_bytes": 65056, "res_lines": 64, "restart_continuity": null, "restart_phase2": ["REFUSE", "WIRE_SIZE"], "restart_retry": ["UNCERTAIN", null], "restart_unsettled": true, "retry": ["UNCERTAIN", null], "settlement_bytes": 66064, "unsettled_after_commit": true}
+control: {"grant_sizes": [57951, 29024], "pad": 210, "phase1": ["ADMIT", null], "phase2_executed": ["ADMIT", null], "receipt_bytes": 60093, "res_bytes": 64336, "res_lines": 64, "settlement_bytes": 65344, "unsettled_after_commit": false}
+defect_asserted=True control_asserted=True
+RESULT: CONFIRMED S5-H13
+[PASS] S5_H13_unsettleable_reservation.py (1s)
+
+---- S5_H19a_phase2_capability_cardinality.py ----
+control cap0 only : {'verdict': ('ADMIT', None), 'entries': ['reservation', 'settlement', 'manifest-head', 'nonce']}
+control cap1 only : {'verdict': ('ADMIT', None), 'entries': ['reservation', 'settlement', 'manifest-head', 'nonce']}
+defect cap0+cap1  : {'verdict': ('REFUSE', 'FEDERATION_POLICY_DENIED'), 'entries': []}
+defect cap0+cap0  : {'verdict': ('REFUSE', 'FEDERATION_POLICY_DENIED'), 'entries': []}
+capability counts used by pii_disclosure vectors: [1]
+text_ok=True control_asserted=True defect_asserted=True unpinned_by_vectors=True
+RESULT: CONFIRMED S5-H19a
+[PASS] S5_H19a_phase2_capability_cardinality.py (0s)
+
+---- S5_H19b_federation_sort_collation.py ----
+defect : {"alt_head": "c558c46195f4c9dcbb74e21fcee129ac1a2d66b036a91737c494bca099b50e4b", "kinds": ["reservation", "settlement"], "ref_head": "0874ac1ceab5913771fc110af53d1a5f5c984fb967d0a2ca9566055638d7b8ae", "ref_is_codepoint_sorted": true, "ref_order": ["pool:\uff01", "pool:\ud83d\ude00"], "utf16_order": ["pool:\ud83d\ude00", "pool:\uff01"], "verdict": ["ADMIT", null]}
+control: {"alt_head": "e75037182495985ad76bc94c8669c1ff84a2894441b9be7bcb4df735a582e230", "kinds": ["reservation", "settlement"], "ref_head": "e75037182495985ad76bc94c8669c1ff84a2894441b9be7bcb4df735a582e230", "ref_is_codepoint_sorted": true, "ref_order": ["pool:a", "pool:b"], "utf16_order": ["pool:a", "pool:b"], "verdict": ["ADMIT", null]}
+text_ok=True defect_asserted=True control_asserted=True
+RESULT: CONFIRMED S5-H19b
+[PASS] S5_H19b_federation_sort_collation.py (1s)
+
+---- S5_H19f_federation_batch_byte_cap.py ----
+control: {'pad': 200, 'grant_bytes': 57203, 'grant_wire_ok': True, 'quota_keys': 64, 'verdict': ('ADMIT', None), 'entries': ['reservation', 'settlement'], 'entry_bytes': [63793, 64800]}
+defect : {'pad': 230, 'grant_bytes': 62963, 'grant_wire_ok': True, 'quota_keys': 64, 'verdict': ('REFUSE', 'WIRE_SIZE'), 'entries': [], 'entry_bytes': []}
+text_ok=True control_asserted=True defect_asserted=True
+RESULT: CONFIRMED S5-H19f
+[PASS] S5_H19f_federation_batch_byte_cap.py (0s)
+
+---- S5_NEW_01_msj_unimplemented_step_kinds.py ----
+ok: RUNNERS.md:270 promises recovery / session_open / bearer_session multi_step_journal steps
+ok: closed MultiStepJournalStep.kind enum contains recovery / session_open / bearer_session
+ok: [control] shipped case d10-h4-auth-before-close-and-policy-scoped-successor-survival validates against SecurityCase
+ok: [control] reference runner returns a verdict for it
+ok: [divergence] case with a `recovery` step is VALID against the closed SecurityCase schema
+   execute_security_case -> None, raised='Unknown multi_step_journal op: recovery'
+ok: [divergence] reference runner raises instead of executing the promised `recovery` step
+ok: [divergence] case with a `session_open` step is VALID against the closed SecurityCase schema
+   execute_security_case -> None, raised='Unknown multi_step_journal op: session_open'
+ok: [divergence] reference runner raises instead of executing the promised `session_open` step
+ok: MultiStepJournalStep cannot carry recovery prev_write_token/block_hash nor bearer slot_binding
+RESULT: CONFIRMED S5-NEW-01
+[PASS] S5_NEW_01_msj_unimplemented_step_kinds.py (1s)
+
+---- S6H01_release_gate_defined_by_tag_resident_yaml.py ----
+[defect] release.yml trigger push:tags=True workflow_run=False; jobs with `git tag -v`: ['rc1_gate']
+         sensitive job publish: {'write': True, 'secrets': False, 'uses': '', 'local_reusable': False, 'anchored_outside_triggering_ref': False}
+         sensitive job deploy_site: {'write': True, 'secrets': True, 'uses': './.github/workflows/deploy-site.yml', 'local_reusable': True, 'anchored_outside_triggering_ref': False}
+         deploy-site.yml secret jobs=['deploy'] environments={'deploy': 'production'} workflow_dispatch=True
+[defect] attacker tag commit (gate steps removed): jobs with `git tag -v`=[]; publish/deploy_site still present and unanchored: True
+[control] workflow_run-triggered and SHA-pinned reusable workflow recognised as anchored: True
+RESULT: CONFIRMED S6-H01
+[PASS] S6H01_release_gate_defined_by_tag_resident_yaml.py (0s)
+
+---- S6H05_rc_tree_not_bound_by_attestation.py ----
+[setup] original rc1 tree with its signed manifest -> PASS
+[defect] SAME signed manifest qualifies re-pointed rc1 (tools/floor/trace-runner/GUIDE changed) -> PASS (manifest byte-identical: True)
+[defect] v1.0.0 promoted from re-pointed rc1 (full gate + --promoted-from) -> PASS whole_tree_files_checked=61
+[control] same manifest on a tree with one normative byte changed -> refused (normative digest): True
+[control] same final promoted from the ORIGINAL rc1 -> refused by whole-tree diff: True (Promotion diff detected outside exact Version header in guides/GUIDE-01-custody-and-signers.md (v1.0.0-rc1 -> v1.0.0) (L04))
+RESULT: CONFIRMED S6-H05
+[PASS] S6H05_rc_tree_not_bound_by_attestation.py (1s)
+
+---- S6H06_no_principal_language_binding.py ----
+[defect] 'go' by go-alice + 'rust' by go-bob (no Rust signer involved) -> PASS
+         verified_principals = {'go': 'go-alice@test.invalid', 'rust': 'go-bob@test.invalid'}
+[defect] 'go' by rust-carol + 'rust' by go-alice (swapped) -> PASS
+[control] honest go-alice / rust-carol -> PASS
+[control] same principal signs both -> refused 'distinct principals': True
+RESULT: CONFIRMED S6-H06
+[PASS] S6H06_no_principal_language_binding.py (0s)
+
+---- S6H09_state_seal_scan_window_contradiction.py ----
+[defect] CONFORMANCE.md:53 vs SPEC-02:68 wording present; status_seal is a continuation (state) seal key: True
+[defect] state-carrying status_seal spent 290 blocks after creation: node_reachable=True absent_from_utxo=True check_chain_observation=None (CONFORMANCE.md:53 expects CHAIN_UNHEALTHY)
+[control] spend inside window found: True; gettxout RPC error -> node_reachable=False, check_chain_observation=CHAIN_UNHEALTHY
+RESULT: CONFIRMED S6-H09
+[PASS] S6H09_state_seal_scan_window_contradiction.py (0s)
+
+---- S6H14_cert_entry_proof_preauth_closure.py ----
+[control] verify_statement + forged device_proof               -> REFUSE DEVICE_UNAUTHORIZED | journal_pos 0->0 witness_changed=False new=[]
+[control] verify_cert_entry_proof honest                       -> REFUSE GUARDIAN_INACTIVE | journal_pos 0->1 witness_changed=True new=[('closure', 'SEAL_SPENT', 'guardian_slot')]
+[defect]  verify_cert_entry_proof + forged device_proof        -> REFUSE DEVICE_UNAUTHORIZED | journal_pos 0->1 witness_changed=True new=[('closure', 'SEAL_SPENT', 'guardian_slot')]
+[control] verify_cert_entry_proof + tampered guardian sig      -> REFUSE WIRE_SIGNATURE | journal_pos 0->0 witness_changed=False new=[]
+RESULT: CONFIRMED S6-H14
+[PASS] S6H14_cert_entry_proof_preauth_closure.py (1s)
+
+---- S6H17_repo_commit_uniform_schema_gap.py ----
+[defect] GitCommitSha40 accepts uniform commits: {'aaaa...': True, 'ffff...': True, '0000...': True}; CONFORMANCE.md:74 forbids: True
+[control] schema rejects uppercase/short, accepts real sha1: True
+[control] normal repo_commit -> gate PASS
+[defect] re-signed manifest with repo_commit='f'*40 is valid against the audited IndependentVerificationManifest schema: True
+[defence] gate refuses it only via its own extra check: True
+RESULT: CONFIRMED S6-H17
+[PASS] S6H17_repo_commit_uniform_schema_gap.py (0s)
+
+---- S6H18_trace_provenance_registry_coverage.py ----
+[defect] provenance non-.py entries: 17; corpus schemas: 17
+         schemas NOT covered: ['conformance/schemas/independent-verification.schema.json']; non-schema covered: ['registry/opreturn-actions.json']
+[defect] registries read at run time by the reference verifier: ['registry/actions.json', 'registry/locator-schemes.json', 'registry/object-types.json', 'registry/refusal-codes.json']; not covered: ['registry/actions.json', 'registry/locator-schemes.json', 'registry/object-types.json', 'registry/refusal-codes.json']
+[control] unmodified copy: rc=0 run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-
+[defect] registry/actions.json mail/list risk_class changed -> self-check rc=0 run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-
+[control] covered registry/opreturn-actions.json edited -> rc=1 AssertionError: Stale observed-traces.json artifact_sha256 (mismatched keys: ['registry/opreturn-act
+RESULT: CONFIRMED S6-H18
+[PASS] S6H18_trace_provenance_registry_coverage.py (3s)
+
+---- S6H22_chainview_refusal_precedence.py ----
+[defect] chainview-missing-clock-watermark: vector=CHAIN_UNHEALTHY schema_invalid=True reference_runtime=CHAIN_CLOCK_ERROR (SPEC-02 says CHAIN_CLOCK_ERROR)
+[defect] chainview-missing-observation-bracket: vector=CHAIN_UNHEALTHY schema_invalid=True reference_runtime=CHAIN_OBSERVATION_VOID (SPEC-02 says CHAIN_OBSERVATION_VOID)
+[defect] SPEC-02:64/:66 wording present: True
+[control] chainview-missing-txindex: vector=CHAIN_UNHEALTHY reference_runtime=CHAIN_UNHEALTHY agree=True
+[control] chainview-missing-in-ibd: vector=CHAIN_UNHEALTHY reference_runtime=CHAIN_UNHEALTHY agree=True
+[control] chainview-missing-node-reachable: vector=CHAIN_UNHEALTHY reference_runtime=CHAIN_UNHEALTHY agree=True
+[control] unmodified trace-01 snapshot schema-valid and healthy: True
+[info] reference runtime outcomes over the 17 CHAIN_UNHEALTHY fixtures:
+       CHAIN_CLOCK_ERROR: 1 e.g. ['chainview-missing-clock-watermark']
+       CHAIN_MISMATCH: 1 e.g. ['chainview-invalid-network-testnet']
+       CHAIN_OBSERVATION_VOID: 2 e.g. ['chainview-missing-observation-bracket', 'chainview-nondict-observation-bracket']
+       CHAIN_UNHEALTHY: 5 e.g. ['chainview-missing-txindex', 'chainview-missing-in-ibd']
+       EXC:AttributeError: 1 e.g. ['chainview-nondict-rebracket-tip']
+       None: 7 e.g. ['chainview-nonhex-output-spk', 'chainview-confirmed-tx-missing-block-hash']
+RESULT: CONFIRMED S6-H22
+[PASS] S6H22_chainview_refusal_precedence.py (0s)
+
+---- S6H23_journal_cas_fence_default_witness.py ----
+[defect] external_witness omitted            -> ('REFUSE', 'JOURNAL_FENCED')
+[defect] sec.2.0 default witness given explicitly -> ('ADMIT', None)
+[defect] both inputs schema-valid SecurityCase: True
+[defect] RUNNERS.md:80 vs :273 wording present: True
+[control] all 81 journal_cas_fence vectors reproduce expected outcomes: True
+[info] vectors on the omitted/omitted/no-replica_b path: ['d19-mc1-cas-closure-bad-schema'] (expected ['WIRE_MEMBER'])
+RESULT: CONFIRMED S6-H23
+[PASS] S6H23_journal_cas_fence_default_witness.py (0s)
+
+---- S6H24_runners_prose_vs_runner_contract_schema.py ----
+[info] current vector usage inside those structures: LogHeadSeed.tea_verified_at=0, ExecutorCfg.host_id=0
+[defect] C4a supported_kinds:null prose-legal, schema-invalid: True
+[defect] C4b step.manifests:null prose-legal, schema-invalid: True
+[defect] C4c is_head explicit-null cell garbled: True
+[defect] C5 Matrix notary_act require_custody_chain listed for Both, schema-invalid: True
+[defect] C6 'verbatim' claim but 3 schema fields absent from the prose field lists: True
+[control] listed fields agree and published cases validate: True
+RESULT: CONFIRMED S6-H24
+[PASS] S6H24_runners_prose_vs_runner_contract_schema.py (2s)
+
+== SUMMARY: 85 confirmed, 0 failed, 85 total ==
+exit=0
