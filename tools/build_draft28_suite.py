@@ -3,6 +3,10 @@
 
 def add_draft28_conformance_cases(cases, add):
     """Append independently checked rows to the existing three-shard suite."""
+    from build_draft28_identity import add_identity_cases
+    from build_draft28_origins import add_origins_cases
+    from build_draft28_journal import add_journal_cases
+
     add_wire_cases(cases, add)
     add_history_cases(cases, add)
     add_guardianship_cases(cases, add)
@@ -14,6 +18,9 @@ def add_draft28_conformance_cases(cases, add):
     add_formation_and_promotion_cases(cases, add)
     add_replay_and_migration_cases(cases, add)
     add_spv(cases, add)
+    add_identity_cases(cases, add)
+    add_origins_cases(cases, add)
+    add_journal_cases(cases, add)
 
 
 def add_wire_cases(cases, add):

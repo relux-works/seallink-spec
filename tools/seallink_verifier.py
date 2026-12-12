@@ -1297,8 +1297,8 @@ class FencedJournal:
             ):
                 raise ValueError("WIRE_MEMBER")
         elif kind == "statement-head":
-            # Apply the same closed identity and scope constraints as the wire
-            # schema when the caller uses the journal without jsonschema.
+            # Seeds and standalone journal entries share the same identity and
+            # scope rules, including when a schema validator is unavailable.
             issuer, scope = body["issuer_name"], body["scope_key"]
             registration, statement_id = body["issuer_registration"], body["statement_id"]
             if not isinstance(issuer, str) or not _NAME_STR_RE.fullmatch(issuer):
@@ -1453,38 +1453,28 @@ class FencedJournal:
         # and default encodings by their logical watermark, not dictionary shape.
         seen_heads = {}
         for item in cfg.get("statement_heads", []):
-            if not isinstance(item, dict) or not _valid_statement_head(item):
+            if not isinstance(item, dict):
                 j.store_readable = False
                 continue
-            issuer, scope = item.get("issuer_name"), item.get("scope_key")
-            statement_id, kind = item.get("statement_id"), item.get("statement_kind")
-            if not isinstance(issuer, str) or not _NAME_STR_RE.fullmatch(issuer):
-                j.store_readable = False
-                continue
-            if not isinstance(scope, str) or not scope or not isinstance(kind, str) or not kind:
-                j.store_readable = False
-                continue
-            if not isinstance(statement_id, str) or not sl.HEX64_RE.fullmatch(statement_id):
-                j.store_readable = False
-                continue
-            reg = item.get("issuer_registration")
-            reg_k = item.get("reg_key")
-            if reg is not None:
-                if not isinstance(reg, dict) or not isinstance(reg.get("txid"), str) or type(reg.get("vout")) is not int:
+            record = copy.deepcopy(item)
+            reg_k = record.pop("reg_key", None)
+            if reg_k is not None:
+                if not isinstance(reg_k, str) or not re.fullmatch(r"[0-9a-f]{64}:(?:0|[1-9][0-9]{0,9})", reg_k):
                     j.store_readable = False
                     continue
-                actual_key = _outpoint_key(reg)
-                if reg_k is not None and actual_key != reg_k:
+                registration = {"txid": reg_k[:64], "vout": int(reg_k[65:])}
+                if record.setdefault("issuer_registration", registration) != registration:
                     j.store_readable = False
                     continue
-                reg_k = actual_key
-            if not isinstance(reg_k, str) or not re.fullmatch(r"[0-9a-f]{64}:(?:0|[1-9][0-9]{0,9})", reg_k):
+            cls_name = record.setdefault("signer_class", "role")
+            try:
+                cls._validate_entry_fallback("statement-head", record)
+            except ValueError:
                 j.store_readable = False
                 continue
-            if int(reg_k[65:]) > 0xFFFFFFFF:
-                j.store_readable = False
-                continue
-            cls_name = item.get("signer_class", "role")
+            reg_k = _outpoint_key(record["issuer_registration"])
+            issuer, scope = record["issuer_name"], record["scope_key"]
+            statement_id, kind = record["statement_id"], record["statement_kind"]
             base = (issuer, reg_k, scope)
             epoch = item.get("devices_set_head_seq", 0) if cls_name == "device" else 0
             rank = (epoch, item["seq"])
@@ -1498,10 +1488,6 @@ class FencedJournal:
                 saved_epoch = current.get("devices_set_head_seq", 0) if cls_name == "device" else 0
                 if rank <= (saved_epoch, current["seq"]):
                     continue
-            record = copy.deepcopy(item)
-            record.pop("reg_key", None)
-            record["issuer_registration"] = {"txid": reg_k[:64], "vout": int(reg_k[65:])}
-            record["signer_class"] = cls_name
             if epoch == 0:
                 record.pop("devices_set_head_seq", None)
             j.statement_heads[key] = record
@@ -1545,21 +1531,30 @@ class FencedJournal:
             if not cls._validate_log_head_peaks(lhead):
                 j.store_readable = False
             j.log_heads[lid] = copy.deepcopy(lhead)
-        rec_cut = cfg.get("recovery_epoch_cutoff")
-        if isinstance(rec_cut, dict):
-            j.recovery_fenced_at = int(rec_cut["fenced_at"])
-            j.recovery_boundary_height = int(rec_cut["boundary_height"])
-            j.recovery_boundary_header_time = int(rec_cut["boundary_header_time"])
+        # Snapshot aliases cannot undo a confirmed cutoff replayed from the log.
+        fields = ("fenced_at", "boundary_height", "boundary_header_time")
+        rec_cut = cfg.get("recovery_epoch_cutoff", {})
+        if "recovery_epoch_cutoff" in cfg:
+            if not isinstance(rec_cut, dict) or set(rec_cut) != set(fields):
+                j.store_readable = False
+                return j
             j.recovery_boundary_cleared = False
-        if "recovery_fenced_at" in cfg and cfg["recovery_fenced_at"] is not None:
-            j.recovery_fenced_at = int(cfg["recovery_fenced_at"])
-            j.recovery_boundary_cleared = bool(cfg.get("recovery_boundary_cleared", False))
-        if "recovery_boundary_height" in cfg and cfg["recovery_boundary_height"] is not None:
-            j.recovery_boundary_height = int(cfg["recovery_boundary_height"])
-        if "recovery_boundary_header_time" in cfg and cfg["recovery_boundary_header_time"] is not None:
-            j.recovery_boundary_header_time = int(cfg["recovery_boundary_header_time"])
+        for field in fields:
+            attr = "recovery_" + field
+            values = [value for value in (getattr(j, attr), rec_cut.get(field), cfg.get(attr)) if value is not None]
+            if not values:
+                continue
+            if any(type(value) is not int or not 0 <= value <= sl.MAX_UINT53 for value in values):
+                j.store_readable = False
+                continue
+            if field == "fenced_at" and min(values) == 0:
+                j.store_readable = False
+                continue
+            setattr(j, attr, max(values))
         if "recovery_boundary_cleared" in cfg:
             j.recovery_boundary_cleared = bool(cfg["recovery_boundary_cleared"])
+        elif cfg.get("recovery_fenced_at") is not None:
+            j.recovery_boundary_cleared = False
         return j
 
     @classmethod
@@ -1777,6 +1772,11 @@ class FencedJournal:
         required_module = _journal_module(kind, body)
         if required_module and required_module not in self.enabled_modules:
             raise ValueError("ACTION_UNSUPPORTED")
+        # Validate the supplied flag before deriving the automatic marker. Otherwise
+        # a malformed live value could silently turn into valid persisted evidence.
+        if kind == "recovery" and isinstance(body, dict) and "prior_store_lost" in body:
+            if type(body["prior_store_lost"]) is not bool:
+                raise ValueError("WIRE_MEMBER")
         # Mark fresh-store takeover durably. Legacy seeds without the marker
         # describe in-place recovery and replay with their original commitment.
         if kind == "recovery" and check_external_witness and self.pos == 0 and isinstance(body, dict):
@@ -1833,7 +1833,8 @@ class FencedJournal:
                 clearing = int(body["boundary_header_time"]) > int(body["fenced_at"]) + 7200
                 if check_external_witness and clearing and chain is not None and (chain.raw.get("network"), chain.raw.get("genesis")) != self.chain_scope:
                     raise ValueError("CHAIN_MISMATCH")
-                if check_external_witness and not sl.HEX64_RE.fullmatch(str(body.get("block_hash", ""))):
+                recovery_hash = body.get("block_hash")
+                if check_external_witness and not sl.HEX64_RE.fullmatch(str(recovery_hash)):
                     raise ValueError("CHAIN_FRAME_INVALID")
                 if check_external_witness and clearing:
                     bh_r = int(body["boundary_height"])
@@ -1842,7 +1843,7 @@ class FencedJournal:
                         raise ValueError("CHAIN_FRAME_INVALID")
                     elif (
                         bh_r > chain.tip_height
-                        or chain.raw.get("blocks", {}).get(body["block_hash"]) != bh_r
+                        or chain.raw.get("blocks", {}).get(recovery_hash) != bh_r
                         or chain.raw.get("block_times", {}).get(str(bh_r)) != bt_r
                     ):
                         raise ValueError("CHAIN_FRAME_INVALID")
@@ -1900,8 +1901,8 @@ class FencedJournal:
             elif kind == "settlement":
                 # D27-FIX-01(4): Enforce 1-to-1 reservation <-> settlement reconciliation (SPEC-06:76-82,219).
                 inv_chk = body.get("invocation_id")
-                u_res_chk = self.unsettled_reservations.get(inv_chk) if isinstance(inv_chk, str) else None
-                if u_res_chk is None or (
+                u_res_chk = self.unsettled_reservations.get(inv_chk, {})
+                if not u_res_chk or (
                     body["outcome"] == "uncertain" and u_res_chk.get("uncertain_receipt_sha256") is not None
                 ):
                     raise ValueError("INVOKE_REPLAY")
@@ -2365,6 +2366,7 @@ class ReadOnlyJournalOverlay:
         self._decision = decision
         self._start_pos = base.pos
         self._start_commitment = base.commitment
+        self._start_token = base.write_token
         self._writer: FencedJournal | None = None
         self._snapshot: tuple[Any, ...] | None = None
         self._writes: list[dict[str, Any]] = []
@@ -2482,18 +2484,19 @@ class ReadOnlyJournalOverlay:
         if not self._pending_closures and (closures_only or not (self._writes or self._pending_appends)):
             return None
         base = self._base
-        if base.pos != self._start_pos or base.commitment != self._start_commitment:
+        if (base.pos != self._start_pos or base.commitment != self._start_commitment
+                or base.write_token != self._start_token):
             return "JOURNAL_FENCED"
         staged = isinstance(base, FencedJournal)
         snapshot = self._snapshot if self._snapshot is not None else self._base_state()
         # A refused operation may retain authenticated closures only. Its private
         # economic writes are never copied into this closure-only decision.
-        if self._writer is not None and not closures_only:
-            target = self._writer
-            writes = list(self._writes)
-        else:
+        target = None if closures_only else self._writer
+        if target is None:
             target = self._copy_for_commit() if staged else base
             writes = []
+        else:
+            writes = list(self._writes)
         for subj, cause, obs_at, obs_h, sp_tx in self._pending_closures:
             jw, err = _record_closure_checked(
                 target, subj, cause, observed_at=obs_at, observed_height=obs_h, spend_txid=sp_tx
@@ -2510,7 +2513,7 @@ class ReadOnlyJournalOverlay:
                 if jw is not None:
                     writes.append(jw)
         if staged:
-            if snapshot != (base.pos, base.commitment, base.external_witness):
+            if base.write_token != self._start_token or snapshot != self._base_state():
                 return "JOURNAL_FENCED"
             if base.external_witness is not None:
                 base.external_witness.update(target.external_witness)
@@ -7198,7 +7201,10 @@ class Tier1Verifier:
     @staticmethod
     def _csv_delay_satisfied(tx: dict[str, Any], inp: dict[str, Any], delay: int) -> bool:
         version, sequence = tx.get("version"), inp.get("sequence")
-        if type(version) is not int or type(sequence) is not int:
+        # A missing or non-integer field cannot represent a block-height lock.
+        if type(version) is not int:
+            return False
+        if type(sequence) is not int:
             return False
         return (2 <= version <= 0xFFFFFFFF and 0 <= sequence < (1 << 31)
                 and not (sequence & (1 << 22)) and (sequence & 0xFFFF) >= delay)
@@ -12338,10 +12344,14 @@ class Tier1Verifier:
             tea["checkpoint_txid"], tea["checkpoint_state_id"], tea["denials_root"],
             tea["checkpoints_root"], tea["seq"], tea["terminal"],
         )
-        return identity == pinned or (
+        # A seed may omit its redundant log_id. An explicit one must agree
+        # with the pinned epoch even when the remaining fields match.
+        same_epoch = head.get("log_id", tea["log_id"]) == tea["log_id"]
+        continuation = (
             not tea["terminal"] and head["max_seq"] >= tea["seq"]
             and head.get("tea_verified_at") == tea["checkpoint_state_id"]
         )
+        return same_epoch and (identity == pinned or continuation)
 
     @staticmethod
     def _split_predecessor_chain_at_tea(
@@ -18408,10 +18418,11 @@ class Tier1Verifier:
         auth_h = chain.tip_height if spend_h is None else spend_h
 
         def _verify_0x08_spend() -> str | None:
+            # A detached statement still needs a script-defined branch.
+            if not isinstance(c_seal, dict):
+                return "CONTRACT_SEAL_MISSING"
             if spend_txid is None:
-                # A detached statement still needs a script-defined branch.
-                return None if c_seal else "CONTRACT_SEAL_MISSING"
-            assert isinstance(c_seal, dict)
+                return None
             exp_c_spk, exp_c_ws = sl.compile_script_policy(c_seal["script_policy"])
             c_tx = chain.get_tx(c_seal["txid"])
             c_h = self._tx_confirmed_height(c_tx, chain)
@@ -25089,6 +25100,26 @@ def self_test() -> None:
     # FencedJournal bind_chain, replay_persisted_entries, check_continuity, record_closure, append (L822..1246)
     _j_b0_id = _h32("b1-jid")
     _j_sc = ("main", genesis)
+    # A refused batch can retain an authenticated closure, but its private
+    # nonce must stay unused. The admitted control publishes both operations.
+    for closures_only in (True, False):
+        batch = FencedJournal(_h32("d28-closure-only"), chain_scope=_j_sc, external_witness={})
+        overlay = ReadOnlyJournalOverlay(batch, decision=True)
+        nonce = _h32("d28-buffered-command")
+        overlay.append("nonce", {"scope": "owner-command", "nonce": nonce,
+                                 "invocation_id": _h32("d28-command-id"), "expires_at": 1770000100})
+        subject = {"subject_kind": "origin", "subject_id": _h32("d28-ended")}
+        overlay.record_closure(subject, "SUBJECT_ENDED", observed_at=1770000000, observed_height=750000)
+        assert not batch.entries and not batch.nonces and batch.external_witness["pos"] == 0
+        writes = []
+        assert overlay.commit(closures_only=closures_only, out_writes=writes) is None
+        kinds = ["closure"] if closures_only else ["nonce", "closure"]
+        assert [w["entry"]["kind"] for w in writes] == kinds
+        assert [entry["kind"] for entry in batch.entries] == kinds
+        assert (("owner-command", nonce) in batch.nonces) == (not closures_only)
+        assert batch.lookup_closure(subject)["cause"] == "SUBJECT_ENDED"
+        assert batch.external_witness["pos"] == len(kinds) and batch.check_continuity() is None
+
     _j_ew_ok: dict[str, Any] = {}
     _j_cas = FencedJournal(_j_b0_id, external_witness=_j_ew_ok, write_token=1, chain_scope=_j_sc)
     _assert_ok(_j_cas.append, "nonce", {"expires_at": 1770000500, "invocation_id": _h32("b1-inv1"), "nonce": "1" * 64, "scope": "auth"})
@@ -26210,6 +26241,34 @@ def self_test() -> None:
     _ch_emc2_tail = copy.deepcopy(_ch_em)
     _ch_emc2_tail["names"]["id/emc2"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em2["owner_pol"], "prev_input": {"sighash_bytes": [2], "txid": _h32("emc2-self"), "vout": 0, "witness_policy": _k_em1["owner_pol"]}, "txid": _h32("emc2-tail"), "vout": 0})
     assert v_orig._check_emancipation_handover("id/emc2", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_emc2_tail), cap_confirmed_height=748400) == (False, None)
+    # A clean rotation after handover cannot hide reuse of a guardian key
+    # in the transfer policy. Check both encodings and both curve parities.
+    _handover28 = ("id/emc2f", _em_reg, _k_em0["owner_pol"], _k_em2["owner_pol"], _clean_ch(_ch_em))
+    _x28 = bytes.fromhex(_k_em2["xonly"])
+    _point28 = sl._lift_x(int.from_bytes(_x28, "big"))
+    assert _point28 is not None
+    _encodings28 = [b"\x02" + _x28, b"\x03" + _x28]
+    _encodings28.extend(b"\x04" + _x28 + y.to_bytes(32, "big") for y in (_point28[1], sl._P - _point28[1]))
+    for _key28 in _encodings28:
+        assert v_orig._check_emancipation_handover(
+            *_handover28, cap_confirmed_height=748500, pre_trigger_pkh20s={sl.hash160(_key28)}
+        ) == (False, None)
+    assert v_orig._check_emancipation_handover(
+        *_handover28, cap_confirmed_height=748500, pre_trigger_pkh20s={sl.hash160(bytes.fromhex(ka["pk33"]))}
+    ) == (True, _k_em1["owner_pol"])
+
+    # Check the unsigned relative-locktime primitive, including zero delay.
+    # An actual guardian appointment still has its own positive minimum.
+    for _version28, _sequence28, _delay28, _satisfied28 in (
+        (2, 0, 0, True), (2, 0, 1, False), (2, 1 << 31, 0, False),
+        (2, 65535, 65535, True), (2, 65534, 65535, False),
+        (0xffffffff, 144, 144, True), (1 << 32, 144, 144, False),
+        (2.0, 144, 144, False), (2, 144.0, 144, False),
+    ):
+        assert Tier1Verifier._csv_delay_satisfied(
+            {"version": _version28}, {"sequence": _sequence28}, _delay28
+        ) is _satisfied28
+
     # 3. _is_0x0e_guardian_csv_branch (D19-FIX-17: tx.version >= 2 and 0 <= sequence <= 0xFFFFFFFF): bad inputs, version < 2, bool sequence, bad sequence, disable/time bits, delay<min, bad sig, bad hex, valid True
     _gsp_pol = {"delay_blocks": 144, "keys": {"challenger": kc["pk33"], "disposer": kd["pk33"], "guardian": kg1_s["pk33"]}, "kind": "branch", "template": "guardian_slot_pending"}
     _gsp_ws = sl.compile_script_policy(_gsp_pol)[1]
@@ -26825,6 +26884,24 @@ def self_test() -> None:
                              "witness": [""] + [sig_hex] * _threshold28 + [_ws28.hex()]}]
         assert (v_w6._contract_anchor(_co28, _clean_ch(_ch28), _ca28) is not None) == _ok28
 
+    # A supplied transaction must override every fallback, even when it
+    # is unusable. The lower bound is inclusive at the tip and never zero.
+    _view28 = _clean_ch(_ch28)
+    for _lower28, _formation28 in ((0, None), (1, 1), (_view28.tip_height, _view28.tip_height),
+                                  (_view28.tip_height + 1, None)):
+        _terms28 = {**c_obj, "window": {"not_before_height": _lower28}}
+        assert v._resolve_contract_formation_height(_terms28, _view28) == _formation28
+    assert v._resolve_contract_formation_height(c_obj, _view28, contract_anchor_txid=_ca28) is None
+    assert v_w6._resolve_contract_formation_height(_co28, _view28, contract_anchor_txid=_ca28) == _ca_h28
+    # When a pinned owner uses a threshold script, the exact policy is
+    # required even if one of its members also occurs in another script.
+    for _m28 in (1, 2):
+        _pin28 = {**_party28["name_pin"], "owner_policy": {**_pol28, "m": _m28}}
+        _actor28 = {**c_obj["parties"][0], "name_pin": _pin28}
+        _pinned28 = {**c_obj, "parties": [_actor28, c_obj["parties"][1]]}
+        _tx28["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x07, sl.object_id(_pinned28)).hex()
+        assert (v_w6._contract_anchor(_pinned28, _clean_ch(_ch28), _ca28) is not None) == (_m28 == 2)
+
     # 12. D18-H04: verify_termination enforces arbiter_or_both witness branch match & arbiter/party pubkey-set disjointness
     k_arb = _kp("term-arb")
     aob_pol = {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": min(ka1["pk33"], ka2["pk33"]), "arbiter": _kp("term-seal-arb")["pk33"], "b": max(ka1["pk33"], ka2["pk33"])}}
@@ -26927,6 +27004,15 @@ def self_test() -> None:
         assert v_w6._ward_origin_precheck(_env28, _ob28, _clean_ch(_ch28), _j28, None) == (None, "SUBJECT_ENDED")
         assert len(_j28.entries) == _writes28
     assert _j28.lookup_closure({"subject_kind": "origin", "subject_id": w_oid})["spend_txid"] == _end_tx
+
+    # A historical check can observe the terminal status without committing
+    # a live closure. Envelopes with no ward approval cannot persist it either.
+    _read28 = FencedJournal(_h32("end-read-only"), chain_scope=_j_sc)
+    for _request28, _height28 in ((_wa4_env, 749350), (a_env_slack_ok, None)):
+        assert v_w6._ward_origin_precheck(
+            _request28, _ob28, _clean_ch(_ch28), _read28, None, at_height=_height28
+        ) == (None, "SUBJECT_ENDED")
+        assert not _read28.entries and not _read28.closures
 
     # 2. verify_credential (L7147, 7243, 7244, 7247), verify_notary_act (L7326, 7362, 7384, 7385), verify_release (L9150)
     _ch_cn = _make_chain(tip_h=750100)
@@ -31218,6 +31304,27 @@ def self_test() -> None:
     assert v_orig._check_b2_step3_activated_onchain("id/b2", b2_reg, _b2_spk_hex, oid, 749144, 749144, _clean_ch(_ch_ac_s3), h_offer=748900) == (False, None)
     _ch_ac_0c = copy.deepcopy(ch_b06); _ch_ac_0c["names"]["id/ward-rec"]["updates"][0]["block_hash"] = _h32("orphan-0c-bh")
     assert v_w6.verify_origin_and_status(ob_b06, _clean_ch(_ch_ac_0c)) == (None, "ORIGIN_STATUS_INCOMPLETE")
+    # A later orphan has no effect on a historical cutoff one block earlier.
+    assert v_orig._name_updates_active_chain_ok(
+        _ch_ac_b1["names"]["id/b1"]["updates"], _clean_ch(_ch_ac_b1), max_h=_b1_u_h - 1
+    )
+    # Missing history, a truncated prefix and a proven registration mismatch
+    # have distinct outcomes in the custody helper.
+    _history28 = ch_o_p2b["names"]["id/b1"]
+    _cutoff28 = _history28["updates"][1]["confirmed_height"]
+    assert v_orig._verify_active_binding_custody_and_owner(
+        "id/b1", b1_reg, oid, _cutoff28, _clean_ch(ch_o_p2b)
+    ) == (kb1_o["owner_pol"], None)
+    for _change28, _error28 in (
+        ({"updates": []}, "ORIGIN_BINDING_INVALID"),
+        ({"history_truncated": True, "first_error_height": _cutoff28}, "ORIGIN_STATUS_INCOMPLETE"),
+        ({"registration": b2_reg}, "ORIGIN_BINDING_INVALID"),
+    ):
+        _view28 = _clean_ch({**ch_o_p2b, "names": {"id/b1": {**_history28, **_change28}}})
+        assert v_orig._verify_active_binding_custody_and_owner(
+            "id/b1", b1_reg, oid, _cutoff28, _view28
+        ) == (None, _error28)
+
     # (f) _is_0x0e_guardian_csv_branch (L5324 exact version == 0xFFFFFFFF -> True!) & _check_b2_onchain_invariant (L5413 exact expiry boundary prev_h + 36000 -> "invalid"!)
     assert Tier1Verifier._is_0x0e_guardian_csv_branch({"version": 0xFFFFFFFF, "inputs": [{"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": 144, "witness": [sig_hex, "", "", _gsp_ws.hex()]}]}, _pop0, _gsp_pol, 144) is True
     _ch_b2_exp = copy.deepcopy(ch_o_p2b)
@@ -31227,6 +31334,25 @@ def self_test() -> None:
     _ch_b2_exp["blocks"][_bh(_exp_h_b2)] = _exp_h_b2
     _ch_b2_exp["names"]["id/b2"]["updates"] = [_u_b2_0, {**_u_b2_0, "block_hash": _bh(_exp_h_b2), "confirmed_height": _exp_h_b2, "op": "NAME_UPDATE", "prev_input": {"sighash_bytes": [1], "txid": _u_b2_0["txid"], "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": _h32("b2-exact-exp")}]
     assert v_orig._check_b2_onchain_invariant("id/b2", b2_reg, _b2_spk_hex, int(_u_b2_0["confirmed_height"]), _exp_h_b2, oid, _clean_ch(_ch_b2_exp)) == "invalid"
+    # An unrefreshed offer needs one more usable block after maturity to
+    # activate. A timely renewal resets this horizon before the old expiry.
+    _before_expiry28 = _exp_h_b2 - 1
+    _ch_b2_exp["blocks"][_bh(_before_expiry28)] = _before_expiry28
+    _offer28 = ("id/b2", b2_reg, _b2_spk_hex, int(_u_b2_0["confirmed_height"]))
+    assert v_orig._check_b2_onchain_invariant(
+        *_offer28, _before_expiry28 - 1, oid, _clean_ch(_ch_b2_exp)
+    ) == "valid"
+    assert v_orig._check_b2_onchain_invariant(
+        *_offer28, _before_expiry28, oid, _clean_ch(_ch_b2_exp)
+    ) == "invalid"
+    _ch_b2_exp["names"]["id/b2"]["updates"][1].update(
+        block_hash=_bh(_before_expiry28), confirmed_height=_before_expiry28,
+        output_script_hex=sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_b2_spk_hex), name=b"id/b2", value=b"{}").hex(),
+    )
+    assert v_orig._check_b2_onchain_invariant(
+        *_offer28, _exp_h_b2, oid, _clean_ch(_ch_b2_exp)
+    ) == "valid"
+
     # (g) verify_origin_and_status B_1 b1_upds_at_bind (L5782 <= h_bind & L5784 > 1) + 256-hop vs 257-hop status_seal (L5837) + B_1/B_rec final field mismatches (L7394/7395/7396/7418)!
     _ch_b1_jcs = copy.deepcopy(_ch_morg)
     _b1_h_bind = _ch_b1_jcs["txs"][bind_tx]["confirmed_height"]
@@ -31306,6 +31432,17 @@ def self_test() -> None:
     _ch_p_6565["names"]["id/ward-rec"]["updates"] = [{**_u0_b06, "block_hash": _bh(_h_exp_0c), "confirmed_height": _h_exp_0c}]
     _st_6565, _e_6565 = v_w6.verify_origin_and_status(ob_b06, _clean_ch(_ch_p_6565))
     assert _e_6565 is None and _st_6565 is not None and _st_6565["binding"]["name"] == "id/ward1"
+    # A recovery candidate must maintain registration during its delay.
+    # An update at the old expiry cannot bridge a lapse in that registration.
+    for _offset28, _outcome28 in ((-1, "promoted"), (0, "aborted_rec_invalid")):
+        _candidate28 = copy.deepcopy(_ch_p_6565)
+        _renew_h28 = _h_promo_b06 + _offset28
+        _renew28 = {**ch_b06["names"]["id/ward-rec"]["updates"][1], "confirmed_height": _renew_h28,
+                    "block_hash": _bh(_renew_h28), "block_time": ch_b06["block_times"][str(_renew_h28)]}
+        _candidate28["names"]["id/ward-rec"]["updates"].append(_renew28)
+        _st28, _error28 = v_w6.verify_origin_and_status(ob_b06, _clean_ch(_candidate28))
+        assert _error28 is None and _st28["recovery_events"][-1]["outcome"] == _outcome28
+
     # (j) _apply_0x10_cancel_rec (L6899 awaiting_activation permits 0x10; L6921 tight max_automaton_steps=2 with intervening non-emanc SPK change!) & _apply_0x10_cancel_reb (L6957 tight max_automaton_steps=2 with custody-broken 0x10!)
     _v_w6_t2 = Tier1Verifier(operator_min_depth=6, trusted_origin_issuer_pins=[iss_pin], max_automaton_steps=2, enabled_modules=ALL_OPTIONAL_MODULES)
     _ch_b06_em = copy.deepcopy(ch_b06)
@@ -33111,6 +33248,10 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     fresh = FencedJournal(_h("d28-fresh"), chain_scope=j_scope)
     recovery = {"boundary_header_time": 100, "boundary_height": 749990,
                 "fenced_at": 100, "prev_write_token": 1, "new_write_token": 2}
+    # Auto-detection of store loss must not coerce an invalid marker.
+    invalid_flag = {**recovery, "block_hash": _h("d28-block"), "prior_store_lost": 1}
+    assert _append_journal_checked(fresh, "recovery", invalid_flag) == (None, "WIRE_MEMBER")
+    assert not fresh.entries and not fresh.prior_store_lost
     assert _append_journal_checked(fresh, "recovery", recovery) == (None, "CHAIN_FRAME_INVALID")
     fresh.append("recovery", {**recovery, "block_hash": _h("d28-block")})
     assert fresh.entries[0]["body"]["prior_store_lost"] and fresh.lost_quota(ctx["q_g_p"])
@@ -33190,12 +33331,32 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert idle.commit() is None
     assert old.commit() == "JOURNAL_FENCED"
     assert shared == before_race and base.pos == 1 and len(base.nonces) == 1
+    # An explicit epoch ID binds both an exact terminal join and a warm continuation.
+    anchor = {"log_id": _h("epoch"), "seq": 3, "checkpoint_txid": _h("checkpoint"),
+              "checkpoint_state_id": _h("state"), "denials_root": _h("denials"),
+              "checkpoints_root": _h("checkpoints"), "terminal": True}
+    head = {**anchor, "max_seq": anchor["seq"]}
+    assert v._journal_head_covers_anchor(head, anchor)
+    assert not v._journal_head_covers_anchor({**head, "log_id": _h("other")}, anchor)
+    warm_anchor = {**anchor, "terminal": False}
+    successor = {**head, "max_seq": 4, "tea_verified_at": anchor["checkpoint_state_id"]}
+    assert v._journal_head_covers_anchor(successor, warm_anchor)
+    assert not v._journal_head_covers_anchor(successor, anchor)
+    assert not v._journal_head_covers_anchor({**successor, "max_seq": 2}, warm_anchor)
+    assert not v._journal_head_covers_anchor({**successor, "log_id": _h("other")}, warm_anchor)
     # A same-position replacement is also a lost race, even with no external witness.
     replacement = FencedJournal(_h("same-pos"), chain_scope=j_scope)
     view = ReadOnlyJournalOverlay(replacement, decision=True)
     view.append("nonce", nonce)
     replacement.commitment = _h("different-branch")
     assert view.commit() == "JOURNAL_FENCED" and not replacement.entries
+
+    # A token handoff invalidates a prepared write even at the same commitment.
+    handoff = FencedJournal(_h("token-only"), chain_scope=j_scope)
+    view = ReadOnlyJournalOverlay(handoff, decision=True)
+    view.append("nonce", nonce)
+    handoff.write_token += 1
+    assert view.commit() == "JOURNAL_FENCED" and not handoff.entries
 
     class _ContendedJournal(FencedJournal):
         def append(self, kind: str, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
@@ -33211,6 +33372,34 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert staged.commit() == "JOURNAL_FENCED"
     assert not contested.entries and not contested.nonces
     assert concurrent["pos"] == 0 and concurrent["active_write_token"] == 2
+
+    # A local ownership handoff during staging also invalidates the batch,
+    # including when there is no remote witness to show that change.
+    class _TransferredJournal(FencedJournal):
+        def append(self, kind, body, **kwargs):
+            result = super().append(kind, body, **kwargs)
+            prior_writer.write_token += 1
+            return result
+    prior_writer = _TransferredJournal(_h("token-race"), chain_scope=j_scope)
+    transfer_view = ReadOnlyJournalOverlay(prior_writer, decision=True)
+    transfer_view.append("nonce", nonce)
+    assert transfer_view.commit() == "JOURNAL_FENCED"
+    assert not prior_writer.entries and not prior_writer.nonces
+
+    # A stale snapshot alias cannot lower the logged recovery height or time.
+    cutoff_seed = {"journal_id": _h("cutoff-seed"), "recovery_epoch_cutoff": {
+        "fenced_at": 1, "boundary_height": 100, "boundary_header_time": 50},
+        "recovery_boundary_height": 99, "recovery_boundary_header_time": 49}
+    cutoff_j = FencedJournal.from_dict(cutoff_seed, default_chain_scope=j_scope)
+    assert (cutoff_j.recovery_boundary_height, cutoff_j.recovery_boundary_header_time) == (100, 50)
+    for invalid in (False, 0, -1, 1 << 53):
+        invalid_seed = {**cutoff_seed, "recovery_fenced_at": invalid}
+        assert FencedJournal.from_dict(invalid_seed, default_chain_scope=j_scope).check_continuity() == "JOURNAL_LOST"
+    for partial in (None, {}, {"fenced_at": 1, "boundary_height": 100}):
+        partial_seed = {**cutoff_seed, "recovery_epoch_cutoff": partial}
+        assert FencedJournal.from_dict(partial_seed, default_chain_scope=j_scope).check_continuity() == "JOURNAL_LOST"
+    maximum_seed = {**cutoff_seed, "recovery_boundary_height": sl.MAX_UINT53}
+    assert FencedJournal.from_dict(maximum_seed, default_chain_scope=j_scope).store_readable
 
     # A clearing recovery needs a matching active header and exact MTP. A
     # first acquisition with no prior writer must not infer store loss.

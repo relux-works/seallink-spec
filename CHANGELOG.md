@@ -29,7 +29,9 @@ This Unit 1 draft revises the reference verifier, ledger observer and conformanc
 | D28-FIX-19 | Cross-cutting | | Targeted regression vectors across the existing eleven suites |
 | D28-FIX-20 | Cross-cutting | | Version metadata, conformance floors and live trace evidence |
 
-The portable suite adds 85 rows. The first 62 additions left 197 of 398 changed-line verifier mutations detected. The 23 additional rows exercise confirmed coverage gaps, including the P2WSH continuation witness, failure ordering across signed migration records, owner recovery, and retry after invalid local configuration. The reference checks also assert the exact underlying refusal before the page runner maps it to a general proof error.
+The initial 85 additions exercised the new decisions, including the P2WSH continuation witness, failure ordering across signed migration records, owner recovery and retry after invalid local configuration. The reference checks also assert the underlying refusal before the page runner maps it to a general proof error.
+
+Further reviewed batches add 161 cases to address coverage gaps measured on the initial suite. They cover statement watermarks, clock bounds, log continuity, guardian transitions, historical agreements, and atomic accounting across restarts. The eleven suites now yield 4,830 rows. The three security shards retain the 55 MiB limit.
 
 ## [1.0.0-draft.27] - 2026-12-11
 
