@@ -98,7 +98,7 @@ SealLink is an open protocol enabling **intelligent actors — people, organizat
 
 ## Unit 1 change index
 
-The portable suite has 4,830 rows, including 246 additions since draft.27. The three security shards hold 1,603, 1,493 and 1,156 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes.
+The portable suite has 4,866 rows, including 282 additions since draft.27. The three security shards hold 1,614, 1,495 and 1,179 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes.
 
 The identifiers below map the draft.27 review inputs to the draft.28 changes. This index describes scope. The pull request records verification results and any outstanding checks.
 

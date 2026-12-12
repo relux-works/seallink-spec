@@ -18,6 +18,7 @@ def add_origins_cases(cases, add):
     add_origin_order(cases, add)
     add_origin_lookup(cases, add)
     add_origin_exits(cases, add)
+    add_origin_prefix(cases, add)
 
 
 def add_origin(cases, add):
@@ -871,4 +872,68 @@ def add_origin_exits(cases, add):
     witness[index] = witness[index][:-2] + "81"
     add("d28-terminal-status-partial-sighash", ["SL-ORIG-012"], "origin_status", inp,
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "A terminal status spend outside Profile W cannot establish that the subject ended.",
+        normalize_chain=False)
+
+
+def add_origin_prefix(cases, add):
+    """Distinguish a terminal prefix from later history at cap and majority boundaries."""
+
+    rows = {r["id"]: r["inputs"] for r in cases}
+
+    # The fourth proposing-name entry lies outside the three-entry prefix
+    # and lands at the cutoff. Step 3 has its own registration budget.
+    inp = bd11._build_autonomous_origin_rebind_fixture("d28-limited", recovery_mode="none", h_act=749745)
+    history = inp["chain"]["names"]["id/alice-v1"]["updates"]
+    prev = history[-1]
+    history.append(bd27._name_upd(
+        "id/alice-v1", prev["owner_policy"], {}, txid=rm._h32("d28-prefix-frame"),
+        height=749744, prev_txid=prev["txid"], prev_vout=prev["vout"], prev_pol=prev["owner_policy"],
+        opreturn_hex="6a05534c4e4b150100"))
+    inp.update(max_history_steps=3, expect_active_name="id/alice-v2", expect_rebind_outcome="promoted")
+    add("d28-rebind-excluded-frame", ["SL-ORIG-017"], "origin_status", inp, "ADMIT_AUTONOMOUS", None,
+        "A reserved frame outside the proposer prefix at the cutoff does not retire the valid successor.")
+
+    # A missing renewal time cannot block an independently confirmed post-trigger
+    # recovery if the update is a routine renewal or outside the event budget.
+    for event in ("routine", "over-limit"):
+        inp = copy.deepcopy(rows["d10-h5-post-majority-0x0c-handover-admits-autonomous"])
+        ch = inp["chain"]
+        history = ch["names"]["id/child-leo"]["updates"]
+        prev = history[-1]
+        owner = prev["owner_policy"] if event == "routine" else {"kind": "key", "pk": rm._kp("d28-custodian")["comp"]}
+        change = bd27._name_upd("id/child-leo", owner, {}, txid=rm._h32("d28-renewal-" + event),
+                                height=749599, prev_txid=prev["txid"], prev_pol=prev["owner_policy"])
+        change["prev_input"]["sighash_bytes"] = [1] * prev["owner_policy"]["m"]
+        history.append(change)
+        rm.normalize_chain_fixture(ch, wire_context=inp, strip_bare_opreturn=True)
+        ch["block_times"].pop("749599", None)
+        ch["names"]["id/child-leo"]["updates"][-1].pop("block_time", None)
+        ch["txs"][change["txid"]].pop("block_time", None)
+        inp.update(max_history_steps=3 if event == "routine" else 2, expect_active_name="id/child-leo-rec",
+                   expect_emancipated_by_majority=True)
+        add("d28-calendar-" + event + "-renewal", ["SL-ORIG-011"], "origin_status", inp, "ADMIT_AUTONOMOUS", None,
+            "The " + event + " renewal creates no independent emancipation event.", normalize_chain=False)
+
+    # The original registration had already been superseded before this
+    # exact-majority update. Its later owner no longer acts as a guardian.
+    inp = copy.deepcopy(rows["d14-b10-emancipation-majority-exact-time-boundary-admit"])
+    history = inp["chain"]["names"]["id/child-leo"]["updates"]
+    owner = inp["origin_bundle"]["recovery_bindings"][-1]["owner_policy"]
+    prev = history[-1]
+    update = bd27._name_upd("id/child-leo", owner, {}, txid=rm._h32("d28-inactive-owner"),
+                            height=749610, prev_txid=prev["txid"], prev_pol=prev["owner_policy"])
+    update["prev_input"]["sighash_bytes"] = [1] * prev["owner_policy"]["m"]
+    history.append(update)
+    inp["chain"]["block_times"]["749610"] = inp["origin_bundle"]["opened_majority_unix"]
+    add("d28-inactive-owner-at-majority", ["SL-ORIG-011"], "origin_status", inp, "ADMIT_AUTONOMOUS", None,
+        "An exact-majority update on a long-superseded registration cannot taint the subject's new recovery policy.")
+
+    # A critical frame on an unresolved FIRSTUPDATE is not equivalent to
+    # the otherwise admissible unspent registration with just link.origin.
+    inp = copy.deepcopy(rows["d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-promotes-admit"])
+    fu = inp["chain"]["names"][inp["expect_active_name"]]["updates"][0]
+    fu["opreturn_hex"] = "6a05534c4e4b150100"
+    inp["chain"]["txs"][fu["txid"]]["outputs"]["1"] = {"script_pubkey_hex": fu["opreturn_hex"], "value_sat": 0}
+    add("d28-unspent-registration-critical-frame", ["SL-ORIG-014"], "origin_status", inp,
+        "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "A critical frame on an unspent unresolved registration requires further evidence.",
         normalize_chain=False)

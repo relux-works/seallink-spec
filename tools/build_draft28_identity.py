@@ -15,6 +15,8 @@ def add_identity_cases(cases, add):
     add_core(cases, add)
     add_seed_boundaries(cases, add)
     add_wire_boundaries(cases, add)
+    add_header_cases(cases, add)
+    add_state_cases(cases, add)
     add_logs(cases, add)
 
 
@@ -296,3 +298,122 @@ def _checkpoint_proofs(add):
     rollback["expect_journal_writes"] = 1
     add("d28-freeze-ratchet", ["SL-CONT-012"], "log_checkpoint", rollback,
         "ADMIT", None, "A verified rollback publishes exactly the authenticated pre-freeze checkpoint.")
+
+
+def add_header_cases(cases, add):
+    """Match native append, replay and the closed statement head schema."""
+    rows = {r["id"]: r["inputs"] for r in cases}
+    prior = rows["d25m-g-j-sh-dev-sameseq-sameid-admit"]["append_body"]
+    maximum = (1 << 53) - 1
+    registration = prior["issuer_registration"]
+
+    # Exercise valid bounds separately from malformed metadata. Each attempt
+    # targets a fresh store and carries exactly one new statement watermark.
+    for label, change, allowed in (
+        ("legacy", {}, True),
+        ("first", {"seq": 1, "scope_key": "s", "not_before": 0, "devices_set_head_seq": 0}, True),
+        ("last", {"seq": maximum, "scope_key": "s"*256, "not_before": maximum, "devices_set_head_seq": maximum,
+                  "issuer_registration": {**registration, "vout": 0xFFFFFFFF}}, True),
+        ("missing-issuer", {"issuer_name": ""}, False),
+        ("empty-scope", {"scope_key": ""}, False),
+        ("long-scope", {"scope_key": "s"*257}, False),
+        ("short-id", {"statement_id": "ff"*31}, False),
+        ("missing-index", {"issuer_registration": {"txid": registration["txid"]}}, False),
+        ("short-registration", {"issuer_registration": {**registration, "txid": "ff"*31}}, False),
+        ("index-overflow", {"issuer_registration": {**registration, "vout": 1 << 32}}, False),
+        ("boolean-index", {"issuer_registration": {**registration, "vout": False}}, False),
+        ("sequence-zero", {"seq": 0}, False),
+        ("sequence-boolean", {"seq": True}, False),
+        ("set-boolean", {"devices_set_head_seq": False}, False),
+        ("time-boolean", {"not_before": True}, False),
+        ("unknown-signer", {"signer_class": "unknown"}, False),
+        ("unknown-kind", {"statement_kind": "unknown"}, False),
+    ):
+        add("d28-native-head-" + label, ["SL-IDEN-012"], "journal_entry_wire",
+            {"journal_id": rm._h32("native-" + label), "kind": "statement-head", "body": {**prior, **change}},
+            "ADMIT" if allowed else "REFUSE", None if allowed else "WIRE_MEMBER",
+            "A native statement head must have a valid signer, time, identity and registration.")
+
+    # A nonterminal log seal is uniquely located at vout 1.
+    base = rows["d11-bnd-cp-idempotent-same-seq-log-head-zero-writes"]
+    original = next(e["body"] for e in base["journal"]["initial_entries"] if e["kind"] == "log-head")
+    for idx in (0, 1, 2):
+        body = copy.deepcopy(original)
+        body["next_log_outpoint"]["vout"] = idx
+        add(f"d28-log-head-vout-{idx}", ["SL-CONT-012"], "journal_entry_wire",
+            {"journal_id": rm._h32("native-log"), "kind": "log-head", "body": body},
+            "ADMIT" if idx == 1 else "REFUSE", None if idx == 1 else "WIRE_MEMBER",
+            "A materialized next seal must use the checkpoint continuation output.")
+
+    # A current signer is not evidence that the policy existed at an earlier height.
+    cred = rows["d18-pos-revocable-credential-admit"]
+    pin = cred["credential"]["payload"]["issuer"]
+    history = cred["chain"]["names"][pin["name"]]["updates"]
+    activated = history[0]["confirmed_height"]
+    for label, offset, omit, error in (
+        ("before", -1, False, "CRED_ANCHOR_MISSING"),
+        ("first", 0, False, None),
+        ("unpinned", 0, True, "WIRE_SIGNATURE"),
+    ):
+        issuer = copy.deepcopy(pin)
+        if omit:
+            issuer.pop("role_policy")
+        add("d28-revocable-role-" + label, ["SL-CONT-010"], "issuer_role",
+            {"issuer_pin": issuer, "chain": cred["chain"], "role": "cred", "anchor_height": activated+offset,
+             "resolve_at_tip": True, "envelope": cred["credential"], "expect_zero_writes": True},
+            "REFUSE" if error else "ADMIT", error, "Validate the first active height and the signed issuer policy.",
+            normalize_chain=False)
+
+
+def add_state_cases(cases, add):
+    """Cold-start bounds for the same fields used in the live journal."""
+    inputs = {r["id"]: r["inputs"] for r in cases}
+
+    session = inputs["d25m-g-j-ss-dup-open-refuse"]["initial_entries"][0]["body"]
+    for label, height, refusal in (("zero", 0, None), ("maximum", sl.MAX_UINT53, None), ("boolean", True, "WIRE_MEMBER")):
+        add("d28-session-root-height-" + label, ["SL-GRNT-013"], "journal_entry_wire", {
+            "journal_id": rm._h32("session-height-" + label), "kind": "session-state",
+            "body": {**session, "root_recent_height": height}},
+            "REFUSE" if refusal else "ADMIT", refusal,
+            "An optional root height is a Uint53. A Boolean cannot represent a height.",
+            module="bearer-sessions")
+
+    # Invalid host configuration must leave the authentication nonce untouched.
+    wrong_host = copy.deepcopy(inputs["d15-hw-auth-challenge-fido2-es256-uv-admit"])
+    wrong_host.update(executor_cfg={"expected_hosts": [""]}, expect_zero_writes=True)
+    add("d28-empty-expected-host", ["SL-WIRE-012"], "auth_challenge", wrong_host,
+        "REFUSE", "WIRE_SIGNATURE", "An empty host in executor configuration invalidates the entire local host list.",
+        module="webauthn-fido2", normalize_chain=False)
+
+    # Losing a storage epoch cannot silently reset the role sequence.
+    recovered = copy.deepcopy(inputs["d28-statement-role-fresh"])
+    seed = recovered["journal"]["statement_heads"][0]
+    recovered["journal"]["statement_heads"] = [
+        {**seed, "seq": 7, "signer_class": "role", "not_before": 10},
+        {**seed, "seq": 1, "signer_class": "role", "not_before": 9, "statement_id": rm._h32("earlier-role")},
+    ]
+    add("d28-role-seed-high-first", ["SL-IDEN-012"], "statement", recovered, "REFUSE", "MANIFEST_ROLLBACK",
+        "A lower role seed listed last cannot replace the earlier higher watermark.", normalize_chain=False)
+
+    # A confirmed input cannot use its embedded prevout summary to override the
+    # observer's explicit absence proof or an indexed parent without that vout.
+    for defect in ("absent", "missing-index"):
+        inp = copy.deepcopy(inputs["d18-pos-revocable-credential-admit"])
+        chain = inp["chain"]
+        vin = chain["txs"][inp["anchor_txid"]]["inputs"][0]
+        if defect == "absent":
+            chain["txs"].pop(vin["prev_txid"])
+            chain.setdefault("absent_txids", []).append(vin["prev_txid"])
+        else:
+            chain["txs"][vin["prev_txid"]]["outputs"].pop(str(vin["prev_vout"]))
+        add("d28-credential-prevout-" + defect, ["SL-LDGR-007"], "credential", inp,
+            "REFUSE", "CHAIN_TX_CONSTRUCTION", "A supplied witness summary cannot override materialized input evidence.",
+            normalize_chain=False, allow_malformed_chain=True)
+
+    # Anchoring exactly on rotation needs the policy that becomes active in that block.
+    current = copy.deepcopy(inputs["d26m-s2-issuer-role-at-rotation-h-newkey-admit"])
+    previous = copy.deepcopy(current)
+    previous["anchor_height"] -= 1
+    add("d28-signing-policy-before-rotation", ["SL-IDEN-004"], "issuer_role", previous,
+        "REFUSE", "WIRE_SIGNATURE", "The first valid block for the successor key is inclusive.",
+        normalize_chain=False)

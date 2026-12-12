@@ -345,6 +345,7 @@ def add_draft27_conformance_cases(add: Callable[..., None]) -> None:
         {
             "chain": ch_10,
             "expect_active_name": "id/alice-v1",
+            "expect_rebind_outcome": "cancelled_restored",
             "origin_bundle": rb_10["origin_bundle"],
             "trusted_origin_issuer_pins": rb_10["trusted_origin_issuer_pins"],
         },
