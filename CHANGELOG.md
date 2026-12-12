@@ -2,6 +2,58 @@
 
 All notable changes to the SealLink Protocol Specification are documented in this file.
 
+## [1.0.0-draft.28] - Unreleased
+
+This Unit 1 draft revises the reference verifier, ledger observer and conformance contract. The change index records the review items addressed by each workstream. Release qualification remains separate.
+
+| Change | Findings | Decision | Scope |
+| --- | --- | --- | --- |
+| D28-FIX-01 | D28-B01, D28-H01 | | Executable predicate rules and local argument schemas |
+| D28-FIX-02 | D28-H02, D28-M01 | | Standalone clauses, signed carriers and identity keys |
+| D28-FIX-03 | D28-H27, D28-H28, D28-M07 | D28-FORK-7 | Device set watermarks, owner recovery and endpoint validation |
+| D28-FIX-04 | D28-M07 | | Closed schemas and runner inputs |
+| D28-FIX-05 | D28-B03, D28-H23, D28-H26, D28-M06 | | Output observations, role retirement and custody |
+| D28-FIX-06 | D28-H24 | | Cold observer lineage, spend and block checks |
+| D28-FIX-07 | D28-H25, D28-M06 | | Witness binding and continuity between SPV pages |
+| D28-FIX-08 | D28-B12, D28-B14, D28-H11, D28-M04 | | Rebind and recovery promotion |
+| D28-FIX-09 | D28-B13, D28-H08 | D28-FORK-4 | Capacity timing and childhood key history |
+| D28-FIX-10 | D28-H09, D28-H10, D28-H12, D28-M04 | | Roster delay and durable guardian closures |
+| D28-FIX-11 | D28-B05, D28-H04, D28-H05, D28-M02 | D28-FORK-1 | Contract formation, neutrality and termination |
+| D28-FIX-12 | D28-B06, D28-B07, D28-B08, D28-B09, D28-B10, D28-H06, D28-H07 | D28-FORK-2 | Historical signing policies and checkpoint continuity |
+| D28-FIX-13 | D28-B11, D28-M03 | | Release gossip and reinstatement |
+| D28-FIX-14 | D28-B02, D28-H13, D28-H14, D28-H15, D28-H16, D28-H17 | D28-FORK-5 | Settlement reconciliation, recovery and deferred journal writes |
+| D28-FIX-15 | D28-H18, D28-H22, D28-M05 | D28-FORK-6 | Deterministic delegation budget, mailbox pins and halt accounting |
+| D28-FIX-16 | D28-H19, D28-H20 | D28-FORK-8 | Session authorization and module gates |
+| D28-FIX-17 | D28-B04, D28-H03, D28-H21 | D28-FORK-3, D28-FORK-9 | Confirmed migration spends and metered federation |
+| D28-FIX-18 | D28-H29, D28-M08 | D28-FORK-10 | Release promotion, attestation checks and site rendering |
+| D28-FIX-19 | Cross-cutting | | Targeted regression vectors across the existing eleven suites |
+| D28-FIX-20 | Cross-cutting | | Version metadata, conformance floors and live trace evidence |
+
+The initial 85 additions exercised the new decisions, including the P2WSH continuation witness, failure ordering across signed migration records, owner recovery and retry after invalid local configuration. The reference checks also assert the underlying refusal before the page runner maps it to a general proof error.
+
+Further reviewed batches add 201 cases to address coverage gaps measured on the initial suite. They cover statement watermarks, clock bounds, log continuity, guardian transitions, historical agreements, and atomic accounting across restarts. The last three batches cover restored statement metadata, issuer activation boundaries, rebind histories, structured checkpoint signatures across a role rotation and percent encoding in magnet display names. The eleven suites now yield 4,870 rows. The three security shards retain the 55 MiB limit.
+
+### Verifier mutation inventory
+
+The verifier has one publication step per authenticated journal decision. Migration and federation keep pending closures, economic writes and heads in that decision. The origin scheduler checks the retiring registration through the last block of its authority, and promotion or activation establishes the required depth. The last check of the active binding still verifies custody and writer authority.
+
+The following counts come from the unchanged site enumerator in `tools/mutation_audit.py`. The middle column records the intermediate draft.28 inventory at `2179c05`. All minimum detection percentages remain unchanged, including 100% in full mode.
+
+| Verifier operator | draft.27 | Before simplification | draft.28 |
+| --- | ---: | ---: | ---: |
+| Boundary | 575 | 612 | 602 |
+| Logic | 1,378 | 1,438 | 1,425 |
+| Refusal return | 1,735 | 1,816 | 1,801 |
+| Wrong code | 1,076 | 1,132 | 1,125 |
+
+The changes account for the following differences.
+
+- Transaction times use the validated tip MTP as their inclusive upper bound when present. Without a tip MTP they use the local future bound. Selecting the limit once removes one boundary and two logic sites from the repeated comparison.
+- Grouping statement heads by class and epoch removes a redundant comparison between identical ranks. Conflicts are still checked before selecting the maximum.
+- Origin processing uses the scheduler's history and depth checks, one index of confirmed majority times and a single promotion path. The only successful exit from its bounded loop occurs after all candidates are exhausted. Removing repeated checks and the unreachable exit guard accounts for four boundary, eight logic, six refusal and six wrong-code sites.
+- The log verifier samples the interior of the signing window separately from its endpoints. It resolves inclusion membership once, uses one rollback decision and relies on the confirmed cutoff bound. Checkpoint state IDs commit to their sequence. Contract lookups use the returned state or manifest directly. Together these changes remove four boundary, four logic, two refusal and one wrong-code site.
+- Sharing the final journal publication step eliminates seven internal refusal returns from nested flushes and repeated origin checks. The combined admission and authenticated-closure decision adds one logic site.
+
 ## [1.0.0-draft.27] - 2026-12-11
 
 **Unit 1 100% Closure Release: 5 Ratified Governance Forks (`D27-FORK-1`–`D27-FORK-5`), 100% Closure of All Confirmed `draft.26` Go/Rust Clean-Room Findings (`D26-CL-1`–`D26-CL-4`) & All 34 Lean 4 Wave 1 Formal-Verification Findings (`SBUG-001`–`SBUG-034`: `6` Closed in `draft.26` + `28` Closed in `draft.27` — `0` Silent Drops) Prior to Independent Go+Rust Clean-Room Re-Qualification, Permanent 6-Invariant `speclint.py` & Runtime Strictness Parity, Minimal Targeted Regression Pack (`+12 <= +15` Rows, Zero Mega-Mutation Pack), & Fresh Live Two-Node `nc28.0` Regtest Proof** closing **100%** of all confirmed findings from independent `draft.26` Go/Rust clean-room audits (`D26-CL-1`–`D26-CL-4`) and Lean 4 Wave 1 formal verification (`SBUG-001`–`SBUG-034`), locking strict **1-to-1 `D27-FIX-01`–`D27-FIX-10` traceability**, keeping **`normative_content_sha256` algorithm churn strictly zero**, maintaining **`S = 3`** balanced domain security shards (`security-conformance-01-wire-identity-origin.json` `1,516` cases / `40.51 MiB`, `security-conformance-02-logs-contracts-spv.json` `1,425` cases / `48.16 MiB`, `security-conformance-03-grants-sessions-modules.json` `1,067` cases / `39.35 MiB`, every file `<= 55 MiB`, total **`N = 11`** pinned suites), achieving **`0` non-exempt violations across all 11 vector suites** under the expanded permanent 6-invariant `speclint.py` & global BIP-113 `MTP(11)` chronology gate, emitting byte-identical canonical NDJSON (`--emit-ndjson`: **`4,584` rows** [`+12` vs `draft.26`], `0` contradictory `ok=true` rows, `sha256=78f0418ba5b0d1ef59defce246d232b26922639e2399b55ed8aeef655d571194`, verified byte-identical across `--strict` vs `--vectors-only` and real `PYTHONHASHSEED=1` vs `42` under `python3 -P -s`), verified with **`6,347/6,347` (`100.0%`, `0` exceptions, `0` survivors, `0` timeouts, exact unified == split parity) full-mode strict-semantic AST mutation audits** across `tools/seallink_verifier.py` (`1735/1735` `refusal-return`, `1076/1076` `wrong-code`, `575/575` `boundary`, `1378/1378` `logic` = `4,764/4,764`), `tools/seallink_ref.py` (`570/570` `refusal-return`, `194/194` `wrong-code`, `353/353` `boundary`, `273/273` `logic` = `1,390/1,390`), and `tools/nc_rpc_adapter.py` (`39/39` `refusal-return`, `71/71` `boundary`, `83/83` `logic` = `193/193`), **honest unmodified-baseline-verified pure portable `--vectors-only` 4-mode strict-semantic mutation audits** (including 85 direct trace checks, verified identical under both split CI per-mode and unified `--mode all`, `0` timeouts) reaching **`84.97%` (`4,048/4,764`, `0` exceptions, floor `>= 84.5%` enforced in CI)** on `tools/seallink_verifier.py` (`boundary`: `517/575` [`89.91%`], `logic`: `1,177/1,378` [`85.41%`], `wrong-code`: `963/1,076` [`89.50%`], `refusal-return`: `1,391/1,735` [`80.17%`]) and **`30.65%` (`426/1,390`, calibrated floor `>= 29.8%` enforced in CI)** on `tools/seallink_ref.py` (`boundary`: `113/353` [`32.01%`], `logic`: `112/273` [`41.03%`], `refusal-return`: `154/570` [`27.02%`], `wrong-code`: `47/194` [`24.23%`]), exact **`90/90` executed refusal codes**, **`39/39` exercised object types**, **`123` unique `SL-*` rules**, exact **`10` normative SSOT registries** (`registry/actions.json` carrying explicit `arg_types`), **`15` closed Draft 2020-12 schemas** (`+2` conformance schemas = `17` across **41** pinned normative files), **`555` standalone crypto/logic checks**, **`4,125` live verifier checks** across **`4,008` module-tagged sharded security cases** (`core`: `3,085`, `artifact-notarization`: `342`, `federated-screening`: `167`, `bearer-sessions`: `159`, `service-migration`: `149`, `webauthn-fido2`: `106`; `2,869` direct `REFUSE`), **`25,737` Draft 2020-12 schema checks**, and fresh live two-node Namecoin Core `nc28.0` **9-trace** cold-observer regtest proof (**`111` live cold-observed verdicts** + **`4` offline supplementary checks**, **19/19 non-reserved v1.0 `OP_RETURN` action bytes dynamically decoded across `82` Node B raw txs**, persisted `op_nop_raw_tx_hex` verified in `--self-check`, dual `21/21` `artifact_sha256` + normalized `artifact_content_sha256`, exact **`240 sat` P2A dust floor**, `final_tip_height: 1375`, `1448.12 s`, `conformance/p2a-regtest/` untouched at tree `2e513a722d7f0cd900a13aece0f31289349f2a5b`):

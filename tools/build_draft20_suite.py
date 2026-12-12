@@ -954,7 +954,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         {
             "body_sha256": _h32("d20-sc-role-body"), "genesis": GENESIS_MAIN,
             "issuer": {"name": "id/alice", "owner_policy": fx_sc["_alice_owner_pol"], "registration": fx_sc["_alice_reg"]},
-            "network": "main", "not_after": now0 + 3600, "not_before": now0 - 100, "seq": 1,
+            "network": "main", "not_after": now0 + 3600, "not_before": now0 - 99, "seq": 1,
             "statement_kind": "config-section", "subject": {"host_id": "id/station-a", "section": "bio"}, "type": "seallink-statement/1",
         },
         [fx_sc["_keys"]["alice_gr"]["sk"]],
@@ -2160,6 +2160,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "WARD_AUTONOMOUS_FORBIDDEN",
         "R19-4 H-18 Ward-Gate #5 (verify_owner_command): Ward signing autonomous owner-command MUST refuse WARD_AUTONOMOUS_FORBIDDEN.",
+        module="bearer-sessions",
     )
 
     # Site 6: _verify_guardian_incoming_assent (distinct ward appointed as guardian in 0x0d/0x0e -> zero_authority, NOT active!)
@@ -2937,7 +2938,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         return mig_m, eb_m
     mig_work_5, eb_work_5 = _mk_mig_pair("work", 5, "work5")
     mig_pers_1, eb_pers_1 = _mk_mig_pair("personal", 1, "pers1")
-    j_ml_seed = sv.FencedJournal(_h32("d20-ml-j1"), chain_scope=("main", GENESIS_MAIN))
+    j_ml_seed = sv.FencedJournal(_h32("d20-ml-j1"), enabled_modules=sv.ALL_OPTIONAL_MODULES, chain_scope=("main", GENESIS_MAIN))
     j_ml_seed.append("migration-applied", {
         "holder_name": "id/alice", "holder_registration": fx_ml["_alice_reg"],
         "inventory_sha256": _h32("d20-ml-prev-inv"), "label": "work",

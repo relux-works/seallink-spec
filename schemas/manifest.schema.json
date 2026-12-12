@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.27/schemas/manifest.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.28/schemas/manifest.schema.json",
   "title": "SealLink v1.0 Manifest, Salted Sets & Statements",
   "type": "object",
   "additionalProperties": false,
@@ -120,7 +120,7 @@
           "minItems": 1,
           "maxItems": 64,
           "uniqueItems": true,
-          "items": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*/$", "not": { "pattern": "\n" } }
+          "items": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*/$", "not": { "pattern": "(^|/)\\.\\.?/|\n" } }
         },
         "log": { "$ref": "#/$defs/LogBindingSpec" },
         "supported_schemes": {

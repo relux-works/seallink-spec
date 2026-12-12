@@ -876,7 +876,7 @@ def _add_wave2_log_cases(add: Callable[..., None]) -> None:
             "log_id": log4["log_id"],
             "network": "main",
             "notary": log4["iss_role_pin"],
-            "target_sha256": _h32(f"d26-uc-tgt-{_ui}"),
+            "target_sha256": _h32(f"d26-uc-{_ui}"),
             "tip_hash": ch_uc["tip_hash"],
             "tip_height": 749890,
             "type": "seallink-notary/1",
@@ -2210,7 +2210,7 @@ def _add_wave3_origin_chain_spv_cases(add: Callable[..., None]) -> None:
         "D26-FORK-1 + H-S3-09: cap_confirmed_height == h_bind with pre-trigger burn P2WSH on B_1 MUST NOT abort pre-h_bind before post-h_bind Path-2 0x0c promotes -> ADMIT_AUTONOMOUS.",
     )
 
-    # 5b. Defect #2 (P2b): Path-1 with pre-trigger non-P2PKH unsupported_script (P2SH) fails closed ORIGIN_STATUS_INCOMPLETE
+    # 5b. Defect #2 (P2b): Path-1 with P2SH remains pending without transfer evidence
     p2sh_burn = "a914" + ("66" * 20) + "87"
     add(
         "d26-fix09-fork1-path1-p2sh-unsupported-failclosed-refuse",
@@ -2222,8 +2222,8 @@ def _add_wave3_origin_chain_spv_cases(add: Callable[..., None]) -> None:
             "trusted_origin_issuer_pins": of_f1["trusted_origin_issuer_pins"],
         },
         "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "D26-FORK-1 (C2-03 / SPEC-04 §5.1): Path-1 without 0x0c MUST fail closed ORIGIN_STATUS_INCOMPLETE on pre-trigger non-P2PKH unsupported_script (P2SH).",
+        "GUARDIAN_TRANSFER_PENDING",
+        "D28-FORK-4: unsupported P2SH does not trigger the unspent P2WSH proof requirement.",
     )
 
     # 5c. Defect #3 (P3): D26-FORK-5 incoming guardian assent anchor missing block_time fails closed -> GUARDIAN_INACTIVE
@@ -2421,7 +2421,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
 
     # 1a. D26-FORK-2: Disjoint at h_formation=749500 (confirmed 0x07 anchor), party rotates to moderator_key AFTER h_formation (at 750000) -> ADMIT!
     ch_13_post = copy.deepcopy(fx_c13["chain"])
-    ch_13_post["txs"][anc_07_13] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid_13).hex(), "value_sat": 0}}}
+    ch_13_post["txs"][anc_07_13] = {"confirmed_height": 749500, "inputs": [rm.make_policy_input(_h32("d28-f13-funding"), 0, {"kind": "key", "pk": fx_c13["_keys"]["alice_gr"]["comp"]})], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid_13).hex(), "value_sat": 0}}}
     ch_13_post["names"]["id/alice"] = sv.make_name_history(
         "id/alice", fx_c13["_alice_reg"], fx_c13["_alice_owner_pol"],
         {"link": {"grant": fx_c13["_keys"]["alice_gr"]["xonly"]}},
@@ -2438,7 +2438,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
 
     # 1b. D26-FORK-2: Party overlapped moderator_key AT h_formation=749500, then scrubbed by rotating away at 750000 -> WIRE_SIGNATURE!
     ch_13_pre = copy.deepcopy(fx_c13["chain"])
-    ch_13_pre["txs"][anc_07_13] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid_13).hex(), "value_sat": 0}}}
+    ch_13_pre["txs"][anc_07_13] = {"confirmed_height": 749500, "inputs": [rm.make_policy_input(_h32("d28-f13-funding"), 0, {"kind": "key", "pk": fx_c13["_keys"]["alice_gr"]["comp"]})], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid_13).hex(), "value_sat": 0}}}
     ch_13_pre["names"]["id/alice"] = sv.make_name_history(
         "id/alice", fx_c13["_alice_reg"], fx_c13["_alice_owner_pol"],
         {"link": {"grant": k_mod13["xonly"]}},
@@ -2768,7 +2768,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
         {
             "append_body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 2, "prev_write_token": 1},
             "append_kind": "recovery",
-            "initial_entries": [{"body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, "kind": "recovery"}],
+            "initial_entries": [{"body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, "kind": "recovery"}],
             "journal_id": _h32("d26-w4-rec-wt"),
         },
         "REFUSE", "WIRE_INTEGER",
@@ -2948,14 +2948,20 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
         module="bearer-sessions",
     )
 
-    # 4d. D26-FORK-8(3) (H-XM-07): verify_migration(activate) accepts confirmed absent_from_utxo=True on predecessor_grant_seals!
+    # 4d. D28-FORK-3: predecessor activation needs an explicit confirmed spend.
     mf4 = mc6._mk_mig_fx("d26w4-f8", now_base=1795220010)
     k_p8 = _kp("d26-w4-mig-pseal")
     pol_p8 = {"kind": "key", "pk": k_p8["comp"]}
     tx_p8 = _h32("d26-w4-mig-pseal-tx")
+    sp_p8 = _h32("d28-mig-spend")
+    mf4["chain"]["txs"][sp_p8] = {
+        "confirmed_height": 749001,
+        "inputs": [rm.make_policy_input(tx_p8, 0, pol_p8)],
+        "outputs": {},
+    }
     mf4["chain"]["txs"][tx_p8] = {
         "confirmed_height": 749000,
-        "outputs": {"0": {"absent_from_utxo": True, "script_pubkey_hex": _spk4(pol_p8), "value_sat": 1000}},
+        "outputs": {"0": {"spent_by_txid": sp_p8, "script_pubkey_hex": _spk4(pol_p8), "value_sat": 1000}},
     }
     f_p8 = copy.deepcopy(mf4["_f_stmt_p"])
     f_p8["subject"]["predecessor_grant_seals"] = [{"script_policy": pol_p8, "txid": tx_p8, "vout": 0}]
@@ -2974,7 +2980,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
             "migration": mf4["migration"], "mode": "activate",
         },
         "ADMIT", None,
-        "D26-FIX-16 (D26-FORK-8(3) / H-XM-07): Migration activate accepts confirmed absent_from_utxo=True (tip - create_h >= depth) on predecessor_grant_seals.",
+        "D28-FORK-3: Activation accepts a confirmed Profile W spend of the predecessor grant seal at sufficient depth.",
         module="service-migration",
     )
 
@@ -3290,7 +3296,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
             "append_body": {"block_hash": _h32("d26-w4-b-future"), "block_height": 750011, "header_time": 1795220000 + 7201},
             "append_kind": "boundary",
             "chain": ch_bnd_4b,
-            "initial_entries": [{"body": {"boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
+            "initial_entries": [{"body": {"block_hash": _h32("d26-749010"), "boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
             "journal_id": _h32("d26-w4-bnd-above-tip"),
         },
         "REFUSE", "CHAIN_FRAME_INVALID",

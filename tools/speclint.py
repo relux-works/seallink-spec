@@ -13,7 +13,7 @@ Validates:
   7. Every SPEC-*.md carries Status, Evidence / Maturity, References, and Security Considerations.
   8. Full cryptographic & structural re-verification of all vectors/*.json via seallink_ref.py.
   9. LIVE EXECUTION of trace-01, trace-02, trace-03, trace-04, negative semantic & SL-ORIG-016
-     fixtures, ALL 90/90 refusal codes in refusal-coverage-matrix.json, and ALL 40/40 registered
+     fixtures, ALL 90/90 refusal codes in refusal-coverage-matrix.json, and ALL 39/39 registered
      object types through tools/seallink_verifier.py — asserting computed verdicts, refusal codes,
      and journal hash-chain commitments match expected values.
  10. Full Draft 2020-12 metaschema + instance validation of all vectors, emitted JournalEntry
@@ -23,6 +23,8 @@ Validates:
 from __future__ import annotations
 
 import argparse
+import ast
+from types import SimpleNamespace
 import hashlib
 import json
 import os
@@ -757,6 +759,59 @@ def execute_traces_and_matrix(
     return exec_checks, len(covered_refusals), mutations_killed
 
 
+def _compile_predicate_rule(expr: str) -> Any:
+    """Compile the restricted expression grammar of the seven registry predicates."""
+    tree = ast.parse(expr, mode="eval")
+    for node in ast.walk(tree):
+        if not isinstance(node, (
+            ast.Expression, ast.Name, ast.Load, ast.Store, ast.Constant, ast.Tuple, ast.BoolOp,
+            ast.And, ast.Or, ast.Not, ast.UnaryOp, ast.Compare, ast.Eq, ast.LtE, ast.In,
+            ast.NotIn, ast.Call, ast.Attribute, ast.GeneratorExp, ast.comprehension,
+        )):
+            raise ValueError(f"unsupported rule syntax {type(node).__name__}")
+        if isinstance(node, ast.Attribute) and node.attr not in {
+            "op", "operand", "min", "max", "isdisjoint", "startswith", "endswith", "encode", "hex"
+        }:
+            raise ValueError("unsupported registry attribute")
+        if isinstance(node, ast.Name) and node.id not in {
+            "operand", "arg", "child", "parent", "arg_type", "v", "min", "max", "SHA256",
+            "is_canonical_uint64_str", "isinstance", "type", "int", "bool", "str", "set", "all", "any",
+        }:
+            raise ValueError("unsupported registry name")
+    return compile(tree, "constraints.json", "eval")
+
+
+def audit_predicate_rules(suite: dict[str, Any], errors: list[str]) -> None:
+    """D28-FIX-01. Evaluate registry expressions independently of the reference matchers."""
+    def record(pred: dict[str, Any]) -> SimpleNamespace:
+        op, operand = next(iter(pred.items()))
+        r = SimpleNamespace(op=op, operand=operand)
+        if op == "range":
+            r.min, r.max = operand
+        return r
+
+    def uint64(s: Any) -> bool:
+        return isinstance(s, str) and bool(re.fullmatch(r"0|[1-9][0-9]{0,19}", s)) and int(s) < 2**64
+
+    safe = dict(isinstance=isinstance, type=type, int=int, str=str, bool=bool, set=set, all=all, any=any,
+                SHA256=lambda b: hashlib.sha256(b).digest(), is_canonical_uint64_str=uint64)
+    try:
+        reg = json.loads((ROOT / "registry/constraints.json").read_text())
+        for suite_key, rule in (("predicate_matches", "match_rule"), ("predicate_narrowing", "narrowing_rule")):
+            rules = {p["op"]: _compile_predicate_rule(p[rule]) for p in reg["predicates"]}
+            for row in suite[suite_key]:
+                if rule == "match_rule":
+                    parent = record(row["pred"])
+                    args = dict(vars(parent), arg=row["arg"])
+                else:
+                    parent = record(row["parent"])
+                    args = dict(child=record(row["child"]), parent=parent, arg_type=row.get("arg_type"))
+                if eval(rules[parent.op], {"__builtins__": safe, **args}) is not row["expected"]:
+                    errors.append(f"D28-FIX-01 {rule} disagrees with {row['id']}")
+    except (SyntaxError, ValueError, TypeError, KeyError, AttributeError, NameError, IndexError) as exc:
+        errors.append(f"D28-FIX-01 invalid predicate rule or input: {exc}")
+
+
 def verify_all_vectors(
     vectors: dict[str, dict[str, Any]],
     registered_codes: set[str],
@@ -1261,6 +1316,7 @@ def verify_all_vectors(
     # 3. constraints-and-schemas.json (including LIVE semantic & SL-ORIG-016 checks!)
     if "constraints-and-schemas.json" in vectors:
         v = vectors["constraints-and-schemas.json"]
+        audit_predicate_rules(v, errors)
         for c in v["predicate_matches"]:
             got_pm = sl.match_predicate(c["pred"], c["arg"])
             ok_pm = got_pm is c["expected"]
@@ -1269,7 +1325,7 @@ def verify_all_vectors(
             _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_matches#{c['id']}", ok_pm, "PASS" if got_pm else "FAIL")
             checked += 1
         for c in v["predicate_narrowing"]:
-            got_pn = sl.narrows_predicate(c["child"], c["parent"], arg_type=c.get("arg_type", "string"))
+            got_pn = sl.narrows_predicate(c["child"], c["parent"], arg_type=c.get("arg_type"))
             ok_pn = got_pn is c["expected"]
             if not ok_pn:
                 errors.append(f"constraint narrowing '{c['id']}' failed")
@@ -1615,10 +1671,14 @@ def audit_d27_fix01_chain_txs(
             has_match_zero = any(
                 isinstance(ov_m, dict)
                 and ov_m.get("script_pubkey_hex") == opret_tx
-                and ov_m.get("value_sat") == 0
+                and type(ov_m.get("value_sat")) is int and ov_m["value_sat"] == 0
                 for ov_m in outs_m.values()
             )
-            if not has_match_zero:
+            if not has_match_zero or any(
+                isinstance(out, dict) and out.get("script_pubkey_hex") == opret_tx
+                and (type(out.get("value_sat")) is not int or out["value_sat"] != 0)
+                for out in outs_m.values()
+            ):
                 out_errs.append(
                     f"D27-FIX-01(1) physical consistency ({ctx} tx {txid_k[:12]}): non-empty opreturn_hex lacks matching value_sat=0 entry in outputs{{}}"
                 )
@@ -1635,13 +1695,15 @@ def audit_d27_fix01_chain_txs(
             sp_ref = ov_o.get("spent_by_txid")
             if isinstance(sp_ref, str) and sp_ref in txs and isinstance(txs[sp_ref], dict):
                 sp_inps = txs[sp_ref].get("inputs")
-                if isinstance(sp_inps, list):
+                if not isinstance(sp_inps, list):
+                    out_errs.append(f"D27-FIX-01(5) physical consistency ({ctx}): materialized spender lacks inputs")
+                else:
                     try:
                         vk_int = int(vk_o)
                     except ValueError:
                         vk_int = -1
                     if not any(
-                        isinstance(si, dict) and si.get("prev_txid") == txid_k and si.get("prev_vout") == vk_int
+                        isinstance(si, dict) and si.get("prev_txid") == txid_k and type(si.get("prev_vout")) is int and si["prev_vout"] == vk_int
                         for si in sp_inps
                     ):
                         out_errs.append(
@@ -1701,14 +1763,18 @@ def audit_d27_fix01_journal(
                     out_errs.append(
                         f"D27-FIX-01(3) journal consistency ({ctx} {src_lbl}[{_ei}]): session-state.root_recent_height={_rrh} != chain.blocks[root_grant.recent_block]={root_rb_h}"
                     )
+            if _ek == "recovery":
+                res_by_inv.clear()
             if _ek == "reservation" and isinstance(_eb.get("invocation_id"), str):
                 _rl = _eb.get("reservations") if "reservations" in _eb else [_eb]
                 if isinstance(_rl, list):
                     res_by_inv[_eb["invocation_id"]] = [x for x in _rl if isinstance(x, dict)]
             elif _ek == "settlement" and isinstance(_eb.get("invocation_id"), str):
                 _iid = _eb["invocation_id"]
-                if _iid in res_by_inv and len(res_by_inv[_iid]) > 0:
-                    _rlines = res_by_inv[_iid]
+                if _iid not in res_by_inv:
+                    out_errs.append(f"D27-FIX-01(4) journal consistency ({ctx} {src_lbl}[{_ei}]): no unsettled reservation")
+                else:
+                    _rlines = res_by_inv.pop(_iid)
                     _slines = _eb.get("settlements") if "settlements" in _eb else ([_eb] if "quota_kind" in _eb else [])
                     if not isinstance(_slines, list):
                         _slines = []
@@ -1740,6 +1806,8 @@ def audit_d27_fix01_journal(
                 _cptx = _eb.get("checkpoint_txid")
                 _lh_h = _eb.get("confirmed_height")
                 _lh_bh = _eb.get("block_hash")
+                if isinstance(_lh_bh, str) and _lh_bh in blks_j and _lh_h != blks_j[_lh_bh]:
+                    out_errs.append(f"D27-FIX-01(6) {ctx} {src_lbl}[{_ei}]: active cached height mismatch")
                 if isinstance(_cptx, str) and _cptx in txs_j and isinstance(txs_j[_cptx], dict):
                     _txo = txs_j[_cptx]
                     _tx_h = _txo.get("confirmed_height")
@@ -1750,8 +1818,10 @@ def audit_d27_fix01_journal(
                         and isinstance(_tx_bh, str)
                         and blks_j.get(_tx_bh) == _tx_h
                     )
-                    if _tx_active and isinstance(_lh_bh, str) and _lh_bh in blks_j:
-                        if _lh_h != _tx_h or _lh_bh != _tx_bh:
+                    # An orphaned cached head can be re-anchored. An active cached
+                    # block must agree with the materialized transaction and its height.
+                    if isinstance(_lh_bh, str) and _lh_bh in blks_j:
+                        if not _tx_active or type(_lh_h) is not int or _lh_h != _tx_h or _lh_bh != _tx_bh:
                             out_errs.append(
                                 f"D27-FIX-01(6) journal consistency ({ctx} {src_lbl}[{_ei}]): cached log-head ({_lh_h},{_lh_bh[:12]}) disagrees with active chain tx {_cptx[:12]} ({_tx_h},{_tx_bh[:12]})"
                             )
@@ -1774,6 +1844,8 @@ def audit_d27_fix01_journal(
                 _cptx = _lhv.get("checkpoint_txid")
                 _lh_h = _lhv.get("confirmed_height")
                 _lh_bh = _lhv.get("block_hash")
+                if isinstance(_lh_bh, str) and _lh_bh in blks_j and _lh_h != blks_j[_lh_bh]:
+                    out_errs.append(f"D27-FIX-01(6) {ctx} log_heads[{_lhk}]: active cached height mismatch")
                 if isinstance(_cptx, str) and _cptx in txs_j and isinstance(txs_j[_cptx], dict):
                     _txo = txs_j[_cptx]
                     _tx_h = _txo.get("confirmed_height")
@@ -1784,13 +1856,15 @@ def audit_d27_fix01_journal(
                         and isinstance(_tx_bh, str)
                         and blks_j.get(_tx_bh) == _tx_h
                     )
-                    if _tx_active and isinstance(_lh_bh, str) and _lh_bh in blks_j:
-                        if _lh_h != _tx_h or _lh_bh != _tx_bh:
+                    # An orphaned cached head can be re-anchored. An active cached
+                    # block must agree with the materialized transaction and its height.
+                    if isinstance(_lh_bh, str) and _lh_bh in blks_j:
+                        if not _tx_active or type(_lh_h) is not int or _lh_h != _tx_h or _lh_bh != _tx_bh:
                             out_errs.append(
                                 f"D27-FIX-01(6) journal consistency ({ctx} log_heads[{str(_lhk)[:12]}]): cached log-head ({_lh_h},{_lh_bh[:12]}) disagrees with active chain tx {_cptx[:12]} ({_tx_h},{_tx_bh[:12]})"
                             )
     if isinstance(case_inp, dict):
-        for _ek_top in ("entries", "persisted_entries"):
+        for _ek_top in ("entries", "persisted_entries", "initial_entries"):
             if isinstance(case_inp.get(_ek_top), list):
                 _audit_entry_list(case_inp[_ek_top], _ek_top)
     return out_errs
@@ -2523,6 +2597,21 @@ def main() -> int:
                     else:
                         mtp_by_height[tx_h] = tx_bt
             outs_m = tx_v.get("outputs") if isinstance(tx_v.get("outputs"), dict) else {}
+            if is_positive and isinstance(tx_v.get("opreturns"), list):
+                for frame in tx_v["opreturns"]:
+                    spk = frame.get("script_pubkey_hex", "") if isinstance(frame, dict) else ""
+                    try:
+                        is_frame = sl.is_slnk_opreturn(bytes.fromhex(spk))
+                    except (ValueError, TypeError):
+                        is_frame = False
+                    if is_frame and not any(
+                        isinstance(out, dict) and out.get("script_pubkey_hex") == spk
+                        and type(out.get("value_sat")) is int and out["value_sat"] == 0
+                        and frame.get("value_sat") == 0
+                        and (frame.get("vout") is None or str(frame["vout"]) == index)
+                        for index, out in outs_m.items()
+                    ):
+                        errors.append(f"D27-FIX-01(1) physical consistency ({ctx}): unbacked SLNK opreturns[] entry")
             if not allow_malformed and isinstance(tx_v.get("opreturns"), list) and outs_m:
                 for op_it in tx_v["opreturns"]:
                     if isinstance(op_it, dict) and isinstance(op_it.get("vout"), int) and not isinstance(op_it.get("vout"), bool):
@@ -2977,12 +3066,17 @@ def main() -> int:
                     bundle_ctx=b_ctx_i,
                     extra_contract_assents=extra_ca_i or None,
                 )
+            # A replay corruption control must actually reach the expected journal failure.
+            # Continue to check any chain and separately supplied seed for physical coherence.
+            journal_inputs = inp_i
+            if sc_i.get("runner") == "replay_journal_tamper" and sc_i.get("expected_refusal") == "JOURNAL_LOST":
+                journal_inputs = {k: v for k, v in inp_i.items() if k != "entries"}
             _audit_journal_integrity(
                 inp_i.get("journal") if isinstance(inp_i.get("journal"), dict) else None,
                 inp_i.get("chain") if isinstance(inp_i.get("chain"), dict) else None,
                 f"sec[{cid_i}]",
                 allow_malformed=allow_mal_i,
-                case_inp=inp_i,
+                case_inp=journal_inputs,
             )
             for lk_i in ("steps", "pre_restart_steps", "post_restart_steps"):
                 for st_idx_i, st_i in enumerate(inp_i.get(lk_i, []) if isinstance(inp_i.get(lk_i), list) else []):

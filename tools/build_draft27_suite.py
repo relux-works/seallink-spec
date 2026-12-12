@@ -291,19 +291,19 @@ def add_draft27_conformance_cases(add: Callable[..., None]) -> None:
         h_13_c, h_10_c = h_off_c + 2, h_off_c + 4
         toff_tx, t13_tx, t10_tx = _h32(f"d27-s10-off-{cyc}"), _h32(f"d27-s10-13-{cyc}"), _h32(f"d27-s10-10-{cyc}")
         b2_c_id = _h32(f"d27-s10-b2id-{cyc}")
+        u_off_c = _name_upd("id/alice-v2", b2_pol10, {}, txid=toff_tx, height=h_off_c, prev_txid=prev_b2_10["txid"], prev_pol=b2_pol10)
+        b2_u10.append(u_off_c)
+        ch_10["txs"][toff_tx] = {
+            "confirmed_height": h_off_c,
+            "version": 0x7100,
+            "inputs": [{**rm.make_policy_input(prev_b2_10["txid"], 0, b2_pol10), "prevout_script_pubkey_hex": prev_b2_10["output_script_hex"]}],
+            "outputs": {
+                "0": {"script_pubkey_hex": u_off_c["output_script_hex"], "value_sat": 1000000},
+                "1": {"script_pubkey_hex": _spk_hex(b2_pol10), "spent_by_txid": t13_tx, "value_sat": 10000},
+            },
+        }
+        prev_b2_10 = u_off_c
         if cyc < 16:
-            u_off_c = _name_upd("id/alice-v2", b2_pol10, {}, txid=toff_tx, height=h_off_c, prev_txid=prev_b2_10["txid"], prev_pol=b2_pol10)
-            b2_u10.append(u_off_c)
-            ch_10["txs"][toff_tx] = {
-                "confirmed_height": h_off_c,
-                "version": 0x7100,
-                "inputs": [{**rm.make_policy_input(prev_b2_10["txid"], 0, b2_pol10), "prevout_script_pubkey_hex": prev_b2_10["output_script_hex"]}],
-                "outputs": {
-                    "0": {"script_pubkey_hex": u_off_c["output_script_hex"], "value_sat": 1000000},
-                    "1": {"script_pubkey_hex": _spk_hex(b2_pol10), "spent_by_txid": t13_tx, "value_sat": 10000},
-                },
-            }
-            prev_b2_10 = u_off_c
             op13_c = sl.encode_opreturn(0x13, b2_c_id, b2_reg_txid_hex=b2_reg10["txid"], b2_reg_vout=0, delay_blocks=144).hex()
             u_13_c = _name_upd("id/alice-v1", b1_pol10, {}, txid=t13_tx, height=h_13_c, prev_txid=prev_b1_10["txid"], prev_pol=b1_pol10, prev_vout=prev_b1_10["vout"], vout=1, opreturn_hex=op13_c)
             b1_u10.append(u_13_c)
@@ -332,6 +332,7 @@ def add_draft27_conformance_cases(add: Callable[..., None]) -> None:
                 "version": 0x7100,
                 "inputs": [
                     {**rm.make_policy_input(prev_b1_10["txid"], prev_b1_10["vout"], b1_pol10), "prevout_script_pubkey_hex": prev_b1_10["output_script_hex"]},
+                    rm.make_policy_input(toff_tx, 1, b2_pol10),
                 ],
                 "outputs": {"0": {"script_pubkey_hex": op13_17, "value_sat": 0}, "1": {"script_pubkey_hex": u_13_17["output_script_hex"], "value_sat": 1000000}},
             }
@@ -344,6 +345,7 @@ def add_draft27_conformance_cases(add: Callable[..., None]) -> None:
         {
             "chain": ch_10,
             "expect_active_name": "id/alice-v1",
+            "expect_rebind_outcome": "cancelled_restored",
             "origin_bundle": rb_10["origin_bundle"],
             "trusted_origin_issuer_pins": rb_10["trusted_origin_issuer_pins"],
         },

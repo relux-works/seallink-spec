@@ -117,7 +117,7 @@ def _add_sec_a_transport_endpoints(add: Callable[..., None]) -> None:
         ("hostport-public", "ssh", "git.example.org:2222"),
         ("opaque-signal", "signal", "signal:alice.42"),
         ("email-public", "email", "alice@example.org"),
-        ("bare-age", "age", "age1examplepublickey0000"),
+        ("bare-age", "age", sl.bech32_encode("age", b"\x09" + bytes(31))),
     ]
     for lbl, tr, ep in good_eps:
         add(
@@ -568,7 +568,7 @@ def _add_sec_d_entrypoint_guards_and_auth(add: Callable[..., None]) -> None:
 
     # --- notary_act & verdict & termination & neutral disjointness ---
     log_n = bd22._mk_4cp_log("d25m-not", "notary", None)
-    na_env = sl.sign_envelope({"act_kind": "fact-attestation", "attested_at": now0 - 100, "details": {"fact_schema": "seallink/test-fact/1", "fact_sha256": _h32("d25m-na-f"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": log_n["iss_role_pin"], "target_sha256": _h32("d25m-na-t"), "tip_hash": log_n["chain"]["tip_hash"], "tip_height": 749900, "type": "seallink-notary/1"}, [log_n["iss_role"]["sk"]])
+    na_env = sl.sign_envelope({"act_kind": "fact-attestation", "attested_at": now0 - 100, "details": {"fact_schema": "seallink/test-fact/1", "fact_sha256": _h32("d25m-na-f"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": log_n["iss_role_pin"], "target_sha256": _h32("d25m-na-f"), "tip_hash": log_n["chain"]["tip_hash"], "tip_height": 749900, "type": "seallink-notary/1"}, [log_n["iss_role"]["sk"]])
     na_atx = _h32("d25m-na-atx")
     ch_na = copy.deepcopy(log_n["chain"])
     ch_na["txs"][na_atx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x04, sl.content_addr(na_env)).hex(), "value_sat": 0}}}
@@ -628,10 +628,10 @@ def _add_sec_d_entrypoint_guards_and_auth(add: Callable[..., None]) -> None:
         "d25m-d-journal-recovery-fenced-at-regression-refuse",
         ["SL-GRNT-009"], "journal_cas_fence",
         {
-            "append_body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220005, "new_write_token": 2, "prev_write_token": 1},
+            "append_body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220005, "new_write_token": 2, "prev_write_token": 1},
             "append_kind": "recovery",
             "chain_scope": ["main", GENESIS_MAIN],
-            "initial_entries": [{"body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
+            "initial_entries": [{"body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
             "journal_id": _h32("d25m-rec-j"),
         },
         "REFUSE", "WIRE_INTEGER",
@@ -1272,8 +1272,8 @@ def _add_sec_g_wire_journal_name_tier2(add: Callable[..., None]) -> None:
     add("d25m-g-wire-typed-lf-clause-disallowed-refuse", ["SL-WIRE-001"], "raw_wire", {"allow_untyped": False, "raw_bytes_utf8": '{"text":"a\\nb"}'}, "REFUSE", "WIRE_STRING", "D25-FIX-16: verify_wire_bytes(allow_untyped=False) refuses untyped LF clause object with WIRE_STRING (kills L2265 and->or).")
 
     # --- G2: FencedJournal.append boundaries + session-state + statement-head + closure monotonicity + FORK #4 duration-only anti-flood ---
-    rec_init = {"body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}
-    add("d25m-g-j-rec-equal-fenced-at-admit", ["SL-GRNT-009"], "journal_cas_fence", {"append_body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 2, "prev_write_token": 1}, "append_kind": "recovery", "chain_scope": ["main", GENESIS_MAIN], "initial_entries": [rec_init], "journal_id": _h32("d25mg-j1")}, "ADMIT", None, "D25-FIX-16: FencedJournal.append admits exact equal recovery fenced_at (kills < boundary).")
+    rec_init = {"body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}
+    add("d25m-g-j-rec-equal-fenced-at-admit", ["SL-GRNT-009"], "journal_cas_fence", {"append_body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 2, "prev_write_token": 1}, "append_kind": "recovery", "chain_scope": ["main", GENESIS_MAIN], "initial_entries": [rec_init], "journal_id": _h32("d25mg-j1")}, "ADMIT", None, "D25-FIX-16: FencedJournal.append admits exact equal recovery fenced_at (kills < boundary).")
     sid_j = _h32("d25mg-sid")
     sid_j2 = _h32("d25mg-sid2")
     gid_j = _h32("d25mg-gid")
@@ -1698,7 +1698,7 @@ def _add_sec_h_logs_tea_fed_grants_stmt(add: Callable[..., None]) -> None:
     ch_st_sp["txs"][sp_st_tx] = {"confirmed_height": 749950, "inputs": [rm.make_policy_input(stx_st, 0, spol_st)], "outputs": {}}
     add("d25m-h-st-device-spent-seal-refuse", ["SL-IDEN-012"], "statement", {"chain": ch_st_sp, "device_proof": dp_st[0], "local_host_id": "id/host-a", "manifests": mans_st, "statement": st_cfg_h, "trust_root_pin": al_pin_st}, "REFUSE", "SEAL_SPENT", "D25-FIX-16: verify_statement refuses device_proof whose seal is spent (L16406).")
     scope_k_st = sv._statement_subject_scope_key(st_cfg_h["payload"])
-    add("d25m-h-st-sameseq-diffid-rollback-refuse", ["SL-IDEN-012"], "statement", {"chain": copy.deepcopy(ch_st), "device_proof": dp_st[0], "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": {"issuer_name": "id/alice", "issuer_registration": fx_st["_alice_reg"], "scope_key": scope_k_st, "seq": 1, "signer_class": "device", "statement_id": _flip_hex64(sl.object_id(st_cfg_h["payload"])), "statement_kind": "config-section"}, "kind": "statement-head"}], "journal_id": _h32("d25mh-st-j")}, "local_host_id": "id/host-a", "manifests": mans_st, "statement": st_cfg_h, "trust_root_pin": al_pin_st}, "REFUSE", "MANIFEST_ROLLBACK", "D25-FIX-16: verify_statement refuses same-seq different statement_id with MANIFEST_ROLLBACK (L16583).")
+    add("d25m-h-st-sameseq-diffid-rollback-refuse", ["SL-IDEN-012"], "statement", {"chain": copy.deepcopy(ch_st), "device_proof": dp_st[0], "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [{"body": {"issuer_name": "id/alice", "issuer_registration": fx_st["_alice_reg"], "scope_key": scope_k_st, "seq": 1, "signer_class": "device", "devices_set_head_seq": 1, "statement_id": _flip_hex64(sl.object_id(st_cfg_h["payload"])), "statement_kind": "config-section"}, "kind": "statement-head"}], "journal_id": _h32("d25mh-st-j")}, "local_host_id": "id/host-a", "manifests": mans_st, "statement": st_cfg_h, "trust_root_pin": al_pin_st}, "REFUSE", "MANIFEST_ROLLBACK", "D25-FIX-16: verify_statement refuses same-seq different statement_id with MANIFEST_ROLLBACK (L16583).")
 
 
 def _add_sec_i_extra_closure(add: Callable[..., None]) -> None:

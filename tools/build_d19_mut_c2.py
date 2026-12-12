@@ -1684,7 +1684,7 @@ def add_cases(add: Callable[..., None]) -> None:
         }
         return {"owner": owner, "reg": reg, "chain": ch, "manifests": {man_ca: man}, "auth_proof": proofs[0]}
 
-    # L4191 (and->or): auth_challenge service_id=https://sub.localhost, expected_rp_id=localhost, signed origin=https://localhost -> ADMIT
+    # Subdomains of localhost fail the origin check before domain authentication.
     ac_loc_fx = _mk_auth_named_fx("ac-loc", alg="fido2-es256", pk=f2_pk, rp_id="localhost")
     n_ac_loc = _h32("ac-loc-n")
     ac_loc_p = {
@@ -1723,8 +1723,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "expected_rp_id": "localhost",
         },
         "REFUSE",
-        "AUTH_CHALLENGE_INVALID",
-        "D24-FIX-13 (F-08): FIDO2 auth challenge with incompatible service_id=https://sub.localhost & rp_id=localhost MUST fail closed AUTH_CHALLENGE_INVALID (no silent apex fallback).",
+        "WIRE_SIGNATURE",
+        "D24-FIX-13 (F-08): FIDO2 auth challenge with incompatible service_id=https://sub.localhost & rp_id=localhost MUST fail closed WIRE_SIGNATURE without the local development flag.",
         module="webauthn-fido2",
     )
 
@@ -1825,7 +1825,7 @@ def add_cases(add: Callable[..., None]) -> None:
         module="webauthn-fido2",
     )
 
-    # L4396 (and->or): auth_upgrade with expected_service_id=https://sub.localhost, expected_rp_id=localhost, origin=https://localhost -> ADMIT
+    # Subdomains of localhost fail the origin check before domain authentication.
     au_loc_fx = _mk_auth_named_fx("au-loc", alg="fido2-es256", pk=f2_pk, rp_id="localhost")
     n_au_loc = _h32("au-loc-n")
     au_loc_p = {
@@ -1870,8 +1870,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "expected_rp_id": "localhost",
         },
         "REFUSE",
-        "AUTH_CHALLENGE_INVALID",
-        "D24-FIX-13 (F-08): FIDO2 auth upgrade on https://sub.localhost with rp_id=localhost MUST fail closed AUTH_CHALLENGE_INVALID (no silent apex fallback).",
+        "WIRE_SIGNATURE",
+        "D24-FIX-13 (F-08): FIDO2 auth upgrade on https://sub.localhost with rp_id=localhost MUST fail closed WIRE_SIGNATURE without the local development flag.",
         module="webauthn-fido2",
     )
 

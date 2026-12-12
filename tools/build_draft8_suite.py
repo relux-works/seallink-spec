@@ -456,7 +456,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
 
     # G7-11: Replay without witness head fails closed with JOURNAL_LOST; CAS concurrent writer fails with JOURNAL_FENCED!
     j_nw = sv.FencedJournal(_h32("d8-nw-jid"), chain_scope=("main", GENESIS_MAIN))
-    j_nw.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+    j_nw.append("recovery", {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
     add(
         "d8-g7-11-replay-without-witness-fails-closed-journal-lost",
         ["SL-GRNT-014"],
@@ -477,6 +477,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
                 "new_write_token": 2,
                 "append_kind": "recovery",
                 "append_body": {
+                    "block_hash": GENESIS_MAIN,
                     "boundary_header_time": 0,
                     "boundary_height": 0,
                     "fenced_at": 1795220000,
@@ -486,6 +487,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
             },
             "append_kind": "recovery",
             "append_body": {
+                "block_hash": GENESIS_MAIN,
                 "boundary_header_time": 0,
                 "boundary_height": 0,
                 "fenced_at": 1795220001,
@@ -602,6 +604,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     of_rt = rm._base_origin_fixture()
     maj_rt = of_rt["_maj_unix"]
     of_rt["chain"]["credible_utc_interval"] = [maj_rt + 100, maj_rt + 200]
+    of_rt["chain"].update(now=maj_rt + 50 + 1, tip_header_time=maj_rt + 50, tip_first_sight=maj_rt + 50)
     of_rt["chain"]["tip_median_time_past"] = maj_rt + 50
     fake_b_pol = {"kind": "key", "pk": _kp("d8-r2g02-fake-b")["comp"]}
     fake_b_spk, _ = sl.compile_script_policy(fake_b_pol)
@@ -805,6 +808,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     of_nr10_after_t = copy.deepcopy(of_nr10)
     rm.sync_chain_tip(of_nr10_after_t["chain"], height=750500)
     of_nr10_after_t["chain"]["credible_utc_interval"] = [maj_nr10 + 100, maj_nr10 + 200]
+    of_nr10_after_t["chain"].update(now=maj_nr10 + 50 + 1, tip_header_time=maj_nr10 + 50, tip_first_sight=maj_nr10 + 50)
     of_nr10_after_t["chain"]["tip_median_time_past"] = maj_nr10 + 50
     add(
         "d8-r2g05-non-retroactive-0x10-before-t-stays-cancelled-after-t",
@@ -2058,13 +2062,13 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         {"chain": of_rc_cap["chain"], "expect_recovery_outcome": "promoted", "origin_bundle": of_rc_cap["origin_bundle"], "trusted_origin_issuer_pins": of_rc_cap["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS", None, "Former-guardian 0x10 confirmed at exact h_cancel == cap_confirmed_height MUST be locked out so B2 promotes.")
 
-    of_rc_maj = _mk_rec_cancel_fx(749100, 749110, cancel_bt=of0["_maj_unix"])
+    of_rc_maj = _mk_rec_cancel_fx(749100, 749100, cancel_bt=of0["_maj_unix"])
     of_rc_maj["chain"]["credible_utc_interval"] = [of0["_maj_unix"] + 200, of0["_maj_unix"] + 300]
     of_rc_maj["chain"]["tip_median_time_past"] = of0["_maj_unix"] + 250
     of_rc_maj["chain"]["tip_header_time"] = of0["_maj_unix"] + 260
     of_rc_maj["chain"]["tip_first_sight"] = of0["_maj_unix"] + 265
     of_rc_maj["chain"]["now"] = of0["_maj_unix"] + 270
-    of_rc_maj["chain"].setdefault("block_times", {})["749244"] = of0["_maj_unix"] + 10
+    of_rc_maj["chain"].setdefault("block_times", {})["749100"] = of0["_maj_unix"]
     lu_b2_m = of_rc_maj["chain"]["names"]["id/child-leo-rec-mk"]["updates"]
     s_pol_m = {"kind": "key", "pk": _kp("d8-mk-rc-maj-s")["comp"]}
     s_spk_m = sl.compile_script_policy(s_pol_m)[0]
@@ -2245,7 +2249,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         "lifecycle": "eternal",
         "network": "main",
         "notary": {"name": "id/notary-mk", "owner_policy": c_iss_pol, "registration": not_iss_reg, "role_policy": {"m": 1, "pks": [c_iss_k["xonly"]]}},
-        "target_sha256": _h32("d8-mk-not-s"),
+        "target_sha256": _h32("d8-mk-not-f"),
         "tip_hash": fx_w0["chain"]["tip_hash"],
         "tip_height": fx_w0["chain"]["tip_height"],
         "type": "seallink-notary/1",

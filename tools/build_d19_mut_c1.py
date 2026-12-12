@@ -448,7 +448,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # -------------------------------------------------------------------------
     f2_sk_a = sl.deterministic_privkey("d19-mc1-f2-auth")
     for cid_s, svc_id, rp_use, orig_use, exp_v, exp_c, note_s in [
-        ("http-localhost-disallowed", "http://localhost:8080", "localhost", "https://localhost:8080", "REFUSE", "AUTH_CHALLENGE_INVALID", "http://localhost:8080 with allow_http_localhost=False MUST refuse AUTH_CHALLENGE_INVALID (kills L251 and->or)."),
+        ("http-localhost-disallowed", "http://localhost:8080", "localhost", "https://localhost:8080", "REFUSE", "WIRE_SIGNATURE", "http://localhost:8080 with allow_http_localhost=False MUST refuse WIRE_SIGNATURE at origin verification."),
         ("leading-zero-port", "https://svc.example.org:0443", "svc.example.org", "https://svc.example.org:443", "REFUSE", "AUTH_CHALLENGE_INVALID", "Leading-zero port :0443 MUST refuse AUTH_CHALLENGE_INVALID (kills L264/265)."),
         ("non-ascii-digit-port", "https://svc.example.org:\u0668\u0660", "svc.example.org", "https://svc.example.org:80", "REFUSE", "AUTH_CHALLENGE_INVALID", "Non-ASCII digit port MUST refuse AUTH_CHALLENGE_INVALID (kills L264 isascii)."),
         ("port-over-65535", "https://svc.example.org:65536", "svc.example.org", "https://svc.example.org", "REFUSE", "AUTH_CHALLENGE_INVALID", "Port 65536 MUST refuse AUTH_CHALLENGE_INVALID (kills L268)."),
@@ -621,15 +621,17 @@ def add_cases(add: Callable[..., None]) -> None:
             note_s,
         )
 
-    rec_fenced_exact = {"boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
-    rec_cleared_exact = {"boundary_header_time": 1795220000 + 7201, "boundary_height": 749011, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
+    rec_fenced_exact = {"block_hash": _h32("rec7200"), "boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
+    rec_cleared_exact = {"block_hash": _h32("rec7201"), "boundary_header_time": 1795220000 + 7201, "boundary_height": 749011, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
     ch_cas_bnd = copy.deepcopy(fx0["chain"])
     ch_cas_bnd["tip_header_time"] = 1795220000 + 8000
     ch_cas_bnd["tip_median_time_past"] = 1795220000 + 8000
     ch_cas_bnd["tip_first_sight"] = 1795220000 + 8000
     ch_cas_bnd["now"] = 1795220000 + 8000
     ch_cas_bnd["clock_watermark"] = 1795220000 + 7900
-    ch_cas_bnd.setdefault("blocks", {})[_h32("b7200")] = 749012
+    ch_cas_bnd.setdefault("blocks", {})[_h32("rec7200")] = 749010
+    ch_cas_bnd["blocks"][_h32("rec7201")] = 749011
+    ch_cas_bnd["blocks"][_h32("b7200")] = 749012
     ch_cas_bnd["blocks"][_h32("b7201")] = 749013
     ch_cas_bnd.setdefault("block_times", {})["749010"] = 1795220000 + 7200
     ch_cas_bnd["block_times"]["749011"] = 1795220000 + 7201
@@ -921,7 +923,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "single_use": True,
         "use_txid": su_use,
     }
-    rec_su_cleared = {**rec_cleared_exact, "boundary_header_time": now0 - 100, "boundary_height": 749990, "fenced_at": now0 - 8000}
+    rec_su_cleared = {"new_write_token": 1, "prev_write_token": 0, "boundary_header_time": now0 - 100, "boundary_height": 749990, "fenced_at": now0 - 8000}
     fx_su_rec["journal"] = {
         "journal_id": _h32("j-su-rec"),
         "network": "main",

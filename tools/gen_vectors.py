@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.27.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.28.
 
 Produces eleven executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
@@ -34,7 +34,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.27"
+VERSION = "1.0.0-draft.28"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -848,8 +848,8 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("native-origin-unknown-prefix-refuse", cd_bytes=_cd_native_unknown_prefix, allowed_origins=["myapp:custom-origin"], expected_valid=False),
         _mk_f2_case("native-origin-ios-bundle-admit", cd_bytes=_cd_native_ios_ok, allowed_origins=["ios:bundle-id:org.seallink.app"], expected_valid=True),
         # D25-FIX-13 (H-09 / L12): Positive rp_id="localhost" & allow_localhost_fido2 controls!
-        _mk_f2_case("d25-localhost-https-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "https://localhost"), expected_hosts=["localhost"], expected_valid=True),
-        _mk_f2_case("d25-localhost-https-8443-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "https://localhost:8443"), expected_hosts=["localhost:8443"], expected_valid=True),
+        _mk_f2_case("d25-localhost-https-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "https://localhost"), expected_hosts=["localhost"], allow_localhost_fido2=True, expected_valid=True),
+        _mk_f2_case("d25-localhost-https-8443-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "https://localhost:8443"), expected_hosts=["localhost:8443"], allow_localhost_fido2=True, expected_valid=True),
         _mk_f2_case("d25-localhost-http-dev-flag-admit", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "http://localhost:8080"), expected_hosts=["http://localhost:8080"], allow_localhost_fido2=True, expected_valid=True),
         _mk_f2_case("d25-localhost-http-dev-flag-off-refuse", rp_id_override="localhost", cd_bytes=sl.fido2_make_client_data(_f2_dig, "http://localhost:8080"), expected_hosts=["http://localhost:8080"], allow_localhost_fido2=False, expected_valid=False),
         # D26-FIX-02 (H-S1-09): CBOR cross-type numeric duplicates beyond int64/uint64 + Tag-6 depth-17/16 + exact decimal clientDataJSON float boundaries
@@ -1527,7 +1527,7 @@ def build_constraints_vectors() -> dict[str, Any]:
         {"id": "not-in-to-overlapping-in-fail", "parent": {"not_in": ["Private"]}, "child": {"in": ["Invoices", "Private"]}, "expected": False},
         {"id": "prefix-narrow-ok", "parent": {"prefix": "Work/"}, "child": {"prefix": "Work/2026/"}, "expected": True},
         {"id": "prefix-widen-fail", "parent": {"prefix": "Work/2026/"}, "child": {"prefix": "Work/"}, "expected": False},
-        {"id": "suffix-narrow-ok", "parent": {"suffix": ".relux.works"}, "child": {"eq": "mail.relux.works"}, "expected": True},
+        {"id": "suffix-narrow-ok", "arg_type": "string", "parent": {"suffix": ".relux.works"}, "child": {"eq": "mail.relux.works"}, "expected": True},
         {"id": "range-narrow-ok", "parent": {"range": ["0", "10000"]}, "child": {"range": ["100", "5000"]}, "expected": True},
         {"id": "range-widen-fail", "parent": {"range": ["100", "5000"]}, "child": {"range": ["50", "5000"]}, "expected": False},
         {"id": "hash-eq-same-ok", "parent": {"hash_eq": h32("cfg")}, "child": {"hash_eq": h32("cfg")}, "expected": True},
@@ -1547,8 +1547,14 @@ def build_constraints_vectors() -> dict[str, Any]:
         {"id": "d27-sbug001-uint53-eq-prefix-refuse", "arg_type": "uint53", "parent": {"prefix": "1"}, "child": {"eq": "10"}, "expected": False, "note": "D27-FORK-2 (SBUG-001): eq <= prefix is forbidden on uint53-typed arguments (GRANT_CHILD_WIDER)."},
         {"id": "d27-sbug001-uint53-in-suffix-refuse", "arg_type": "uint53", "parent": {"suffix": "0"}, "child": {"in": ["10", "20"]}, "expected": False, "note": "D27-FORK-2 (SBUG-001): in <= suffix is forbidden on uint53-typed arguments (GRANT_CHILD_WIDER)."},
     ]
+    # Missing and numeric types both exclude string-only attenuation.
+    narrowing_cases.extend([
+        {"id": "d28-unknown-eq-suffix", "parent": {"suffix": "0"}, "child": {"eq": "10"}, "expected": False},
+        {"id": "d28-uint53-in-prefix", "arg_type": "uint53", "parent": {"prefix": "1"},
+         "child": {"in": ["10", "11"]}, "expected": False},
+    ])
     for c in narrowing_cases:
-        assert sl.narrows_predicate(c["child"], c["parent"], arg_type=c.get("arg_type", "string")) is c["expected"], c["id"]
+        assert sl.narrows_predicate(c["child"], c["parent"], arg_type=c.get("arg_type")) is c["expected"], c["id"]
 
     k_owner = make_keypair("neg-owner")
     k_grant = make_keypair("neg-grant")
@@ -4536,7 +4542,7 @@ def main() -> int:
         out = VECTORS_DIR / fname
         if fname in sec.SECURITY_SHARD_NAMES and isinstance(data, dict) and isinstance(data.get("cases"), list):
             # Compact 1-line-per-case deterministic JSON keeps every sharded security-conformance suite
-            # <= 45 MiB (well below GitHub's 100 MiB ceiling) while staying 100% standard JSON & per-case diffable.
+            # <= 55 MiB (well below GitHub's 100 MiB ceiling) while staying 100% standard JSON & per-case diffable.
             top_keys = sorted(k for k in data.keys() if k != "cases")
             lines = ["{"]
             for k in top_keys:

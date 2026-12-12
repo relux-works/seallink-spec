@@ -138,6 +138,7 @@ def _build_synthetic_spv_proof(
     script_sig_override: bytes = b"",
     prev_block_hash_le: bytes = b"\x00" * 32,
     block_time: int = 1795220000,
+    witness_transform: Callable[[list[bytes]], list[bytes]] | None = None,
 ) -> tuple[dict[str, Any], bytes]:
     """Build a consensus-exact synthetic SegWitNameUpdateProof (OP_NAME_FIRSTUPDATE or OP_NAME_UPDATE) + 80B Namecoin block header."""
     exp_spk, exp_ws = sl.compile_script_policy(owner_pol)
@@ -183,6 +184,9 @@ def _build_synthetic_spv_proof(
         sighash = sl.compute_bip143_sighash(unsigned_tx, 0, exp_ws, prev_val_sat, sighash_byte)
         sigs_b = [_ecdsa_sign_bip66(sighash, sk, high_s=high_s, sighash_byte=sighash_byte) for sk in sign_sks]
         wit = [[b""] + sigs_b + [exp_ws]]
+    # Apply negative control changes before committing to the witness root.
+    if witness_transform is not None:
+        wit[0] = witness_transform(wit[0])
     tx_raw = _encode_raw_tx(tx_version, tx_vins, tx_vouts, witnesses=wit)
     tx_parsed = sl.parse_raw_tx(tx_raw)
 
@@ -3730,7 +3734,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 cap_tx_e = _h32(f"{tag}-cap-tx")
                 fx_e["chain"]["txs"][stat_s["txid"]]["outputs"][str(stat_s["vout"])]["spent_by_txid"] = cap_tx_e
                 fx_e["chain"]["txs"][cap_tx_e] = {
-                    "confirmed_height": h_promo,  # EXACT h_promo == cap_confirmed_height!
+                    "confirmed_height": 749200,  # EXACT h_rec == cap_confirmed_height!
                     "inputs": [sv.make_segwit_input(stat_s["txid"], stat_s["vout"])],
                     "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(cap_e)).hex(),
                     "outputs": {"0": {"script_pubkey_hex": _spk_hex(stat_s["script_policy"])}},
@@ -3744,7 +3748,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 fx_e["chain"]["tip_header_time"] = maj_t + 4990
                 fx_e["chain"]["tip_first_sight"] = maj_t + 4995
                 fx_e["chain"]["credible_utc_interval"] = [maj_t + 4950, maj_t + 5050]
-                fx_e["chain"]["block_times"] = {str(h_promo): maj_t, str(fx_e["chain"]["tip_height"]): maj_t + 5000}  # EXACT promo_bt == opened_majority!
+                fx_e["chain"]["block_times"] = {"749200": maj_t, str(fx_e["chain"]["tip_height"]): maj_t + 5000}  # EXACT rec_bt == opened_majority!
 
             rec_b2_e = {
                 "binding_mode": "recovery", "genesis": GENESIS_MAIN, "name": f"id/{tag}-brec", "network": "main",
@@ -3804,7 +3808,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             fx_e["chain"]["tip_header_time"] = maj_t + 4990
             fx_e["chain"]["tip_first_sight"] = maj_t + 4995
             fx_e["chain"]["credible_utc_interval"] = [maj_t + 4950, maj_t + 5050]
-            fx_e["chain"]["block_times"] = {str(h_promo): maj_t, str(h_em): maj_t, str(fx_e["chain"]["tip_height"]): maj_t + 5000}
+            fx_e["chain"]["block_times"] = {str(h_promo - 144): maj_t, str(fx_e["chain"]["tip_height"]): maj_t + 5000}
             rec_b2_e = {
                 "binding_mode": "recovery", "genesis": GENESIS_MAIN, "name": f"id/{tag}-brec", "network": "main",
                 "next_recovery_policy": orig_p_e["name_recovery"]["recovery_seal"]["script_policy"], "next_recovery_vout": 0,
@@ -3918,10 +3922,10 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         return {"chain": fx_e["chain"], "expect_active_name": f"id/{tag}-v2", "origin_bundle": fx_e["origin_bundle"], "trusted_origin_issuer_pins": fx_e["trusted_origin_issuer_pins"]}
 
     for m_tag, m_mode, m_desc in [
-        ("bnd-p2cap", "p2_cap", "Phase 2 _promote_pending_rec at exact h_promo == cap_confirmed_height emancipates & permits same-block 0x13."),
-        ("bnd-p2maj", "p2_maj", "Phase 2 _promote_pending_rec at exact promo_bt == opened_majority emancipates & permits same-block 0x13."),
+        ("bnd-p2cap", "p2_cap", "Phase 2 _promote_pending_rec with h_rec == cap_confirmed_height emancipates & permits same-block 0x13."),
+        ("bnd-p2maj", "p2_maj", "Phase 2 _promote_pending_rec with rec_bt == opened_majority emancipates & permits same-block 0x13."),
         ("bnd-p1cap", "p1_cap", "Phase 1 cooperative handover at exact H == cap_confirmed_height emancipates & permits same-block 0x13."),
-        ("bnd-p1maj", "p1_maj", "Phase 1 cooperative handover at exact block_times[H] == opened_majority emancipates & permits same-block 0x13."),
+        ("bnd-p1maj", "p1_maj", "Phase 1 recovery handover with block_times[h_rec] == opened_majority emancipates & permits same-block 0x13."),
     ]:
         add(f"d11-{m_tag}-exact-boundary-admit", ["SL-ORIG-017", "SL-ORIG-011"], "origin_status", _build_exact_emancipate_then_rebind(m_tag, mode=m_mode), "ADMIT_AUTONOMOUS", None, f"SL-ORIG-017: {m_desc}")
 
@@ -4840,7 +4844,10 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         [fx_h5_bs["_keys"]["agent_req"]["sk"]],
     )
     ch_h5_reorg = copy.deepcopy(fx_h5_bs["chain"])
-    ch_h5_reorg["blocks"][g_h5_bs["payload"]["recent_block"]] = 749989  # Shifted from persisted root_recent_height=749990!
+    # A reorg replaces the block hash at the same height. A previously
+    # observed header can never reappear at a different height.
+    old_h5 = ch_h5_reorg["blocks"].pop(g_h5_bs["payload"]["recent_block"])
+    ch_h5_reorg["blocks"][_h32("d28-h5-replacement")] = old_h5
     add(
         "d12-h5-bearer-session-recent-block-reorg-refuse",
         ["SL-GRNT-013"],
@@ -4855,7 +4862,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT",
         None,
-        "SL-GRNT-013 H5: Bearer session live recheck MUST refuse SESSION_INVALID when recent_block height shifts from persisted root_recent_height.",
+        "SL-GRNT-013 H5: Bearer session live recheck MUST refuse SESSION_INVALID when a reorg replaces the block at persisted root_recent_height.",
         module="bearer-sessions",
     )
     fx_h5_fed = rm._base_invocation_fixture()
@@ -5436,7 +5443,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         module="artifact-notarization",
     )
     spv_p2wpkh_2 = {"kind": "key", "pk": spv_k2["comp"]}
-    proof_rot_1, hdr_rot_1 = _build_synthetic_spv_proof("t2-rot1", spv_p2wpkh, [spv_k1["sk"]], "id/spv-rot", "{}", op_kind="NAME_UPDATE", block_height=750010, new_owner_pol=spv_p2wpkh_2)
+    proof_rot_1, hdr_rot_1 = _build_synthetic_spv_proof("t2-rot1", spv_p2wpkh, [spv_k1["sk"]], "id/spv-rot", "{}", op_kind="NAME_UPDATE", block_height=750010, new_owner_pol=spv_p2wpkh_2,
+                                                       prev_block_hash_le=bytes.fromhex(_h32("spv-rot-bh-750009"))[::-1])
     rot1_prev_txid = sl.parse_raw_tx(bytes.fromhex(proof_rot_1["prevout_tx_hex"]))["txid"]
     proof_rot_2, hdr_rot_2 = _build_synthetic_spv_proof(
         "t2-rot2", spv_p2wpkh_2, [spv_k2["sk"]], "id/spv-rot", "{}",

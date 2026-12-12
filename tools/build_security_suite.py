@@ -21,7 +21,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.27"
+VERSION = "1.0.0-draft.28"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -269,6 +269,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             paired_statement=inp.get("paired_statement") or inp.get("config_statement"),
             paired_statement_device_proof=inp.get("paired_statement_device_proof"),
             expected_config_bytes=(inp["expected_config_bytes"].encode("utf-8") if isinstance(inp.get("expected_config_bytes"), str) else None),
+            executor_cfg=inp.get("executor_cfg"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -286,6 +287,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 origin_bundle=inp.get("origin_bundle"),
                 expected_rp_id=inp.get("expected_rp_id"),
                 expected_hosts=inp.get("expected_hosts"),
+                executor_cfg=inp.get("executor_cfg"),
             )
             zm2 = _check_zero_mut(j, b_ent, b_cl, b_comm)
             if zm2 is not None:
@@ -490,6 +492,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_origin_hosts=inp.get("expected_origin_hosts"),
             origin_bundle=inp.get("origin_bundle"),
             account_upgraded=bool(inp.get("account_upgraded", False)) or bool(inp.get("upgraded_accounts")),
+            executor_cfg=inp.get("executor_cfg"),
         )
         zm = _check_zero_mut(journal, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -663,6 +666,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_account_id=inp.get("expected_account_id"),
             expected_channel_binding=inp.get("expected_channel_binding"),
             origin_bundle=inp.get("origin_bundle"),
+            executor_cfg=inp.get("executor_cfg"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -834,7 +838,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_registration=inp.get("expected_registration"),
             current_time=inp.get("current_time"),
             max_tip_age_seconds=int(inp.get("max_tip_age_seconds", 5400)),
-            minimum_chainwork=int(inp.get("minimum_chainwork", 0)),
+            minimum_chainwork=inp.get("minimum_chainwork", 0),
             allow_unresolved_voluntary_rebind=inp.get("allow_unresolved_voluntary_rebind", False),
             require_writer=inp.get("require_writer", False),
             require_custody_chain=inp.get("require_custody_chain", False),
@@ -949,8 +953,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             is_foreign_service=inp.get("is_foreign_service", False),
             device_proof=inp.get("device_proof"),
             trust_root_pin=inp.get("trust_root_pin"),
+            local_host_id=inp.get("local_host_id"),
+            executor_cfg=inp.get("executor_cfg"),
             private_body_bytes=p_bytes,
             private_body_salt_hex=inp.get("private_body_salt_hex"),
+            expected_rp_id=inp.get("expected_rp_id"),
+            expected_hosts=inp.get("expected_hosts"),
         )
         return res.verdict, res.refusal_code
     if runner == "member_entry_proof":
@@ -994,6 +1002,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             private_body_salt_hex=inp.get("private_body_salt_hex"),
             expected_host_id=inp.get("local_host_id") or inp.get("expected_host_id"),
             pending_override=inp.get("pending_override"),
+            executor_cfg=inp.get("executor_cfg"),
         )
         zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
         if zm is not None:
@@ -1419,6 +1428,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_channel_binding=step.get("expected_channel_binding"),
                     origin_bundle=step.get("origin_bundle"),
                     account_upgraded=bool(step.get("account_upgraded", False)),
+                    expected_rp_id=step.get("expected_rp_id"),
+                    expected_origin_hosts=step.get("expected_origin_hosts"),
+                    executor_cfg=step.get("executor_cfg"),
                 )
             elif op == "auth_upgrade":
                 res = v.verify_auth_upgrade(
@@ -1434,6 +1446,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_account_id=step.get("expected_account_id"),
                     expected_channel_binding=step.get("expected_channel_binding"),
                     origin_bundle=step.get("origin_bundle"),
+                    expected_rp_id=step.get("expected_rp_id"),
+                    expected_origin_hosts=step.get("expected_origin_hosts"),
+                    expected_provisional_rp_id=step.get("expected_provisional_rp_id"),
+                    executor_cfg=step.get("executor_cfg"),
                 )
             elif op == "owner_command":
                 res = v.verify_owner_command(
@@ -1448,6 +1464,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_target_executor=step.get("expected_target_executor"),
                     expected_rp_id=step.get("expected_rp_id"),
                     origin_bundle=step.get("origin_bundle"),
+                    executor_cfg=step.get("executor_cfg"),
                 )
             elif op == "statement":
                 res = v.verify_statement(
@@ -1465,6 +1482,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_rp_id=step.get("expected_rp_id"),
                     expected_host_id=step.get("local_host_id") or step.get("expected_host_id"),
                     pending_override=step.get("pending_override"),
+                    executor_cfg=step.get("executor_cfg"),
                 )
             elif op == "origin_status":
                 st_o, o_err = v.verify_origin_and_status(
@@ -1599,11 +1617,11 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 # Default legacy two-replica fencing takeover
                 jb = sv.FencedJournal(jid, external_witness=ext, write_token=2, chain_scope=j_scope, enabled_modules=v.enabled_modules)
                 ext["active_write_token"] = 2
-                jb.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+                jb.append("recovery", {"block_hash": v.pinned_genesis, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
         except (PermissionError, RuntimeError, ValueError) as exc:
             return "REFUSE", f"SETUP_{exc}"
         app_kind = inp.get("append_kind", "recovery")
-        app_body = inp.get("append_body", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": wt, "prev_write_token": max(0, wt - 1)})
+        app_body = inp.get("append_body", {"block_hash": v.pinned_genesis, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": wt, "prev_write_token": max(0, wt - 1)})
         if inp.get("use_closure_helper"):
             _, cerr = sv._record_closure_checked(
                 ja,
@@ -1759,7 +1777,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
                             str(j_seed.get("network") or clean_inputs.get("pinned_network") or "main"),
                             str(j_seed.get("genesis") or clean_inputs.get("pinned_genesis") or GENESIS_MAIN),
                         )
-                    j_tmp = sv.FencedJournal(j_seed["journal_id"], chain_scope=j_sc)
+                    j_tmp = sv.FencedJournal(j_seed["journal_id"], chain_scope=j_sc, enabled_modules=sv.ALL_OPTIONAL_MODULES)
                     for e_item in j_seed["initial_entries"]:
                         if isinstance(e_item, dict) and "kind" in e_item and "body" in e_item:
                             j_tmp.append(e_item["kind"], e_item["body"], check_external_witness=False)
@@ -2491,6 +2509,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd26m.add_draft26_mutation_closure_cases(add)
     import build_draft27_suite as bd27
     bd27.add_draft27_conformance_cases(add)
+    import build_draft28_suite as bd28
+    bd28.add_draft28_conformance_cases(cases, add)
 
     return {
         "suite": "security-conformance",

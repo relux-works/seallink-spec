@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.27/schemas/profile-artifact.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.28/schemas/profile-artifact.schema.json",
   "title": "SealLink v1.0 PROFILE-artifact-v1: Artifact Tickets, Tier-2 SPV SegWitNameUpdateProof, AuxPoW & Gatekeeper Policy",
   "$defs": {
     "AuxPowProof": {
@@ -170,7 +170,7 @@
           "$ref": "common.schema.json#/$defs/PositiveUint53",
           "description": "tx_index (>= 1) within block `height` of the latest verified name update; continuation pages starting at the same block `height` MUST enforce strictly ascending `tx_index > last_tx_index` (D24-FIX-10)."
         },
-        "entries_seen": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "entries_seen": { "type": "integer", "minimum": 0, "maximum": 16384 },
         "writer_verified": { "type": "boolean" },
         "tip_value_validated": { "type": "boolean" },
         "custody_broken": { "type": "boolean" },
@@ -545,9 +545,9 @@
           "type": "object",
           "propertyNames": {
             "type": "string",
-            "minLength": 1,
+            "minLength": 3,
             "maxLength": 128,
-            "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$",
+            "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$",
             "allOf": [
               { "not": { "pattern": "(^|/)\\.\\.?(/|$)" } },
               { "not": { "pattern": "\n" } }

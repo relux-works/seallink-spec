@@ -266,7 +266,9 @@ def _build_0x0d_slot1_fixture(
         "kind": "branch",
         "template": "guardian_slot_pending",
     }
-    act_pol = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(disp_use, g1_seal_k["comp"])}
+    # The signed active policy always carries a single disposer key. An institutional
+    # pending disposer cannot be carried into this policy, which invalidates the slot.
+    act_pol = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(disp_k["comp"], g1_seal_k["comp"])}
     g0d_p = {
         "activation_mode": "appointed",
         "active_policy": act_pol,
@@ -670,7 +672,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "0x0e spent via valid Witness-W disposer branch (len(wit)==3 != 4) MUST fail CSV branch check -> contested_burned.",
     )
 
-    # 2.4 #135 (L4960 not _is_der_sighash_all(wit[0])): 1-of-2 multisig disposer_pk using disposer branch ["", sig, "01", ws] (len==4, valid Witness W, wit[0]=="")!
+    # The multisig disposer spend is valid on chain but cannot authorize guardian activation.
     disp_m1 = {"m": 1, "pks": sorted([_kp("0e135-d1")["comp"], _kp("0e135-d2")["comp"]])}
     fx_135 = _build_0x0d_slot1_fixture("csv135", disposer_spec=disp_m1, with_0x0e=True)
     fx_135["of"]["chain"]["txs"][fx_135["tx_0e"]]["inputs"][0]["witness"] = ["", DER_SIG_ALL, "01", fx_135["pend_ws"].hex()]
@@ -681,7 +683,7 @@ def add_cases(add: Callable[..., None]) -> None:
         {"chain": fx_135["of"]["chain"], "expect_slot_states": {"1": "contested_burned"}, "origin_bundle": fx_135["of"]["origin_bundle"], "trusted_origin_issuer_pins": fx_135["of"]["trusted_origin_issuer_pins"]},
         "ADMIT_WARD",
         None,
-        "0x0e spent via valid Witness-W 1-of-2 multisig disposer branch ['', sig, '01', ws] (len=4, wit[0]=='') MUST fail L4960 -> contested_burned.",
+        "The pending multisig disposer cannot map to the signed single-key active policy. A 0x0e disposer spend with an empty first item leaves the slot contested_burned.",
     )
 
     # 2.5 #34 (L4962 or->and): Valid Witness-W CHALLENGER branch [sig, "01", "", ws] (len==4, wit[-2]=="", wit[-3]=="01") -> contested_burned!
@@ -1287,8 +1289,8 @@ def add_cases(add: Callable[..., None]) -> None:
         "origin_status",
         {"at_height": 749750, "chain": rb_8["chain"], "max_automaton_steps": 2, "origin_bundle": rb_8["origin_bundle"], "trusted_origin_issuer_pins": rb_8["trusted_origin_issuer_pins"]},
         "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "D20-FIX-02(d): seen_binding_regs cap is decoupled from max_automaton_steps; exceeding max_automaton_steps=2 on 2-hop 0x13 MUST fail closed ORIGIN_STATUS_INCOMPLETE (zero split-brain).",
+        "RECOVERY_FORBIDDEN",
+        "D28-FIX-08: B_2 gets its own two-step budget on promotion. The second proposal is still pending.",
     )
 
     # 6.5 #9 (D22-FIX-17, L6903 h_b2tx >= h_13 -> >): Missing b2_nrec, but b2_reg tx confirmed at EXACT h_13 -> cannot have T_offer < h_13 -> inert (ADMIT_AUTONOMOUS on B_1)!
@@ -1971,7 +1973,7 @@ def add_cases(add: Callable[..., None]) -> None:
         ("genesis", {"genesis": _h32("g12-bad-gen")}, base_12["_keys"]["reg_cred"]["sk"]),
         ("prev-outpoint", {"prev_outpoint": {"txid": _h32("g12-bad-po"), "vout": 0}}, base_12["_keys"]["reg_cred"]["sk"]),
         ("issuer", {"issuer": oth_iss_pin}, oth_iss_cred["sk"]),
-        ("active-template", {"active_policy": g1_act_both}, base_12["_keys"]["reg_cred"]["sk"]),
+        ("active-template", {}, base_12["_keys"]["reg_cred"]["sk"]),
     ]:
         of_m12 = rm._base_origin_fixture()
         of_m12["chain"]["names"]["id/other-auth"] = sv.make_name_history("id/other-auth", oth_iss_reg, oth_iss_pol, {"link": {"cred": oth_iss_cred["xonly"]}}, first_height=748000, update_height=748500)
@@ -1980,7 +1982,9 @@ def add_cases(add: Callable[..., None]) -> None:
         as_m12 = sl.sign_envelope({**g1_as_base, "genesis": gp_m12["genesis"], "network": gp_m12["network"], "target_id": sl.object_id(gp_m12)}, [of_m12["_keys"]["g1_gr"]["sk"]])
         g1_tx_m = rm._h32("og1-init-0x12")
         of_m12["chain"]["txs"][g1_tx_m]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(env_m12)).hex()
-        of_m12["chain"]["txs"][g1_tx_m]["outputs"] = {"0": {"script_pubkey_hex": _spk_hex(gp_m12["active_policy"])}}
+        # Keep the record wire-valid while the actual output uses the wrong script template.
+        output_policy = g1_act_both if lbl_12 == "active-template" else gp_m12["active_policy"]
+        of_m12["chain"]["txs"][g1_tx_m]["outputs"] = {"0": {"script_pubkey_hex": _spk_hex(output_policy)}}
         of_m12["origin_bundle"]["guardian_records"] = [env_m12]
         of_m12["origin_bundle"]["guardian_assents"] = [as_m12]
         add(

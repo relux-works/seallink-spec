@@ -919,6 +919,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_rot1, hdr_rot1 = bd11._build_synthetic_spv_proof(
         "d13-p2wsh-rot1", t2_p1, [t2_k1["sk"]], "id/t2-p2wsh-rot", "{}",
         block_height=750010, block_time=1795220000, new_owner_pol=t2_p2,
+        prev_block_hash_le=bytes.fromhex(_h32("d13-rot-bh-750009"))[::-1],
     )
     pr_rot2, hdr_rot2 = bd11._build_synthetic_spv_proof(
         "d13-p2wsh-rot2", t2_p2, t2_p2_sks, "id/t2-p2wsh-rot", f'{{"link":{{"notary":"{t2_notary_role["xonly"]}"}}}}',
@@ -1176,7 +1177,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 200, "last_block_hash": _h32("t2-aux16-bh200"), "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "h_seg": 200, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 200, "last_block_hash": "44" * 32, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "h_seg": 200, "last_tx_index": 1, "tip_value_validated": True, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p1,
             "page": pg_aux16,
             "pinned_network": "regtest",
@@ -2564,7 +2565,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     ob_maj["voluntary_rebind_bindings"] = [maj_b3]
     u_self_maj_tx = _h32("d13-mk-maj-self")
     u_self_maj = _mk_upd("id/child-leo-maj-mk", ward_new_pol, sl.jcs_encode({"link": {"origin": of_maj["_origin_id"]}}), u_self_maj_tx, 749800, maj_rec_reg["txid"], ward_new_pol)
-    u_self_maj["block_time"] = maj_t  # EXACT opened_majority!
+    u_self_maj["block_time"] = maj_t + 200
     opret_maj_b3 = sl.encode_opreturn(0x13, sl.object_id(maj_b3), b2_reg_txid_hex=maj_b3_reg["txid"], b2_reg_vout=maj_b3_reg["vout"], delay_blocks=144).hex()
     u_13_maj = _mk_upd("id/child-leo-maj-mk", ward_new_pol, b"{}", maj_b3_reb, 749850, u_self_maj_tx, ward_new_pol, opreturn_hex=opret_maj_b3)
     ch_maj["names"]["id/child-leo-maj-mk"] = {
@@ -2608,7 +2609,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "outputs": {},
         "version": 0x7100,
     }
-    ch_maj["block_times"] = {str(749600 + 144): maj_t, "749800": maj_t}
+    ch_maj["block_times"] = {"749600": maj_t, "749800": maj_t + 200}
     add(
         "d13-mk-emancipation-self-renewal-at-exact-majority-block-time-admit",
         ["SL-ORIG-010", "SL-ORIG-017"],
@@ -2616,7 +2617,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         {"chain": ch_maj, "expect_active_name": "id/child-leo-maj-v3", "origin_bundle": ob_maj, "trusted_origin_issuer_pins": of_maj["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "SL-ORIG-010: Post-majority 0x0c recovery self-update at exact block_time == opened_majority schedules emancipation before a subsequent 0x13 rebind to id/child-leo-maj-v3.",
+        "SL-ORIG-010: A recovery confirmed at exact block_time == opened_majority with a later self-update schedules emancipation before a subsequent 0x13 rebind to id/child-leo-maj-v3.",
     )
 
     # 4. Exact automaton step budget state_steps_used == max_automaton_steps (2) -> ADMIT_AUTONOMOUS (> vs >=)
@@ -2958,6 +2959,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_1of2_a, hdr_1of2_a = bd11._build_synthetic_spv_proof(
         "d13-mk-1of2-a", t2_p1, [t2_k1["sk"]], "id/t2-1of2", "{}",
         block_height=750010, new_owner_pol=t2_p_1of2, block_time=1795220000,
+        prev_block_hash_le=bytes.fromhex(_h32("t2-1of2-bh750009"))[::-1],
     )
     pr_1of2_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_1of2_a["prevout_tx_hex"]))["txid"]
     pr_1of2_b, hdr_1of2_b = bd11._build_synthetic_spv_proof(

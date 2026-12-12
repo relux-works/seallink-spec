@@ -369,7 +369,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
             "lifecycle": "revocable" if notary_act_mode == "revoked" else "eternal",
             "network": "main",
             "notary": {**not_pin, "role_policy": {"m": 1, "pks": [not_k["xonly"]]}},
-            "target_sha256": sl.content_addr(c_env),
+            "target_sha256": target_cid,
             "tip_hash": fx_n["chain"]["tip_hash"],
             "tip_height": 749980,
             "type": "seallink-notary/1",
@@ -1190,12 +1190,10 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     # Decision 6A (OQ-007): Native P2WSH m-of-n BranchKeySpec on Origin + Guardian
     # =========================================================================
     of_6a = rm._base_origin_fixture()
-    d1, d2, d3 = _kp("6a-d1"), _kp("6a-d2"), _kp("6a-d3")
-    a1, a2, a3 = _kp("6a-a1"), _kp("6a-a2"), _kp("6a-a3")
-    c1, c2 = _kp("6a-c1"), _kp("6a-c2")
-    disp_spec = {"m": 2, "pks": sorted([d1["comp"], d2["comp"], d3["comp"]])}
-    arb_spec = {"m": 2, "pks": sorted([a1["comp"], a2["comp"], a3["comp"]])}
-    chal_spec = {"m": 1, "pks": sorted([c1["comp"], c2["comp"]])}
+    # The arbiter may be a threshold policy. Both active slot keys must be single keys.
+    disp_spec = _kp("6a-d1")["comp"]
+    arb_spec = {"m": 2, "pks": sorted(_kp(f"6a-a{i}")["comp"] for i in (1, 2, 3))}
+    chal_spec = _kp("6a-c1")["comp"]
     vac_6a = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(disp_spec, arb_spec)}
     rec_6a = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(disp_spec, arb_spec)}
     act_6a = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(disp_spec, _kp("6a-g1-seal")["comp"])}
@@ -1231,10 +1229,10 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "d7-6a-branch-key-spec-native-p2wsh-2of3-admit",
         ["SL-LDGR-011", "SL-ORIG-005"],
         "origin_status",
-        {"origin_bundle": of_6a["origin_bundle"], "chain": of_6a["chain"], "trusted_origin_issuer_pins": of_6a["trusted_origin_issuer_pins"]},
+        {"origin_bundle": of_6a["origin_bundle"], "chain": of_6a["chain"], "trusted_origin_issuer_pins": of_6a["trusted_origin_issuer_pins"], "expect_slot_states": {"1": "active"}},
         "ADMIT_WARD",
         None,
-        "Decision 6A (OQ-007): institutional 2-of-3 native P2WSH BranchKeySpec for disposer_pk/arbiter_pk/challenger_pk compiles and verifies end-to-end.",
+        "Decision 6A (OQ-007): A native P2WSH 2-of-3 arbiter policy permits slot 1 to activate with single guardian and disposer keys.",
     )
 
     # =========================================================================
@@ -2643,6 +2641,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     of_mtp_eq = rm._base_origin_fixture()
     t_maj = of_mtp_eq["_maj_unix"]
     of_mtp_eq["chain"]["credible_utc_interval"] = [t_maj - 10, t_maj - 1]
+    of_mtp_eq["chain"].update(now=t_maj + 1, tip_header_time=t_maj, tip_first_sight=t_maj)
     of_mtp_eq["chain"]["tip_median_time_past"] = t_maj  # Exact MTP == T -> GUARDIAN_TIME_BOUNDARY!
     add(
         "d7-bnd-majority-mtp-eq-t-refuse",
@@ -2787,7 +2786,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     rec_tx_eh = _h32("d7-eh2-rec-tx")
     of_eh2["chain"]["txs"][rec_s_eh["txid"]]["outputs"]["0"]["spent_by_txid"] = rec_tx_eh
     of_eh2["chain"]["txs"][rec_tx_eh] = {"confirmed_height": tip_md - 200, "inputs": [rm.make_policy_input(rec_s_eh["txid"], rec_s_eh["vout"], rec_s_eh["script_policy"])], "opreturn_hex": rm.encode_0c(cand_eh).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s_eh["script_policy"])}}}
-    of_eh2["chain"].setdefault("block_times", {})[str((tip_md - 200) + 144)] = of_eh2["_maj_unix"] + 10
+    of_eh2["chain"].setdefault("block_times", {})[str(tip_md - 200)] = of_eh2["_maj_unix"] + 10
     of_eh2["origin_bundle"]["recovery_bindings"] = [cand_eh]
     of_eh2["chain"]["credible_utc_interval"] = [of_eh2["_maj_unix"] + 100, of_eh2["_maj_unix"] + 200]
     of_eh2["chain"]["tip_median_time_past"] = of_eh2["_maj_unix"] + 100
@@ -2933,7 +2932,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     not_reg = {"txid": _h32("d7-na-reg"), "vout": 0}
     not_pin = {"name": "id/notary-x", "owner_policy": not_pol, "registration": not_reg, "role_policy": {"m": 1, "pks": [not_k["xonly"]]}}
     fx_na["chain"]["names"]["id/notary-x"] = sv.make_name_history("id/notary-x", not_reg, not_pol, {"link": {"notary": not_k["xonly"]}}, first_height=748000, update_height=749000)
-    na_p = {"act_kind": "fact-attestation", "attested_at": 1795220000, "details": {"fact_schema": "seallink/test-v1", "fact_sha256": _h32("na-f"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": not_pin, "target_sha256": _h32("na-s"), "tip_hash": fx_na["chain"]["tip_hash"], "tip_height": fx_na["chain"]["tip_height"], "type": "seallink-notary/1"}
+    na_p = {"act_kind": "fact-attestation", "attested_at": 1795220000, "details": {"fact_schema": "seallink/test-v1", "fact_sha256": _h32("na-f"), "kind": "fact-attestation"}, "genesis": GENESIS_MAIN, "lifecycle": "eternal", "network": "main", "notary": not_pin, "target_sha256": _h32("na-f"), "tip_hash": fx_na["chain"]["tip_hash"], "tip_height": fx_na["chain"]["tip_height"], "type": "seallink-notary/1"}
     na_ok = sl.sign_envelope(na_p, [not_k["sk"]])
     na_tx = _h32("d7-na-tx")
     tip_na = fx_na["chain"]["tip_height"]
@@ -3155,10 +3154,15 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     root_rh = fx_dr["chain"]["blocks"][root_rb]
     row_txid = fx_dr["bundle"]["grants"][0]["payload"]["delegate"]["groups"][0]["ranges"][0]["txid"]
     row_spol = fx_dr["bundle"]["grants"][0]["payload"]["delegate"]["groups"][0]["ranges"][0]["script_policy"]
-    fx_dr["chain"]["txs"][row_txid] = {"confirmed_height": root_rh, "outputs": {"0": {"script_pubkey_hex": _spk_hex(row_spol), "spent_by_txid": fx_dr["invocation"]["payload"]["proof_path"][1]["issuance_txid"]}, "1": {"script_pubkey_hex": _spk_hex(row_spol)}}}
+    # Keep both the funding input and the reciprocal child spend in the height controls.
+    row_inputs = fx_dr["chain"]["txs"][row_txid]["inputs"]
+    fx_dr["chain"]["txs"][row_txid] = {"confirmed_height": root_rh, "inputs": row_inputs, "outputs": {"0": {"script_pubkey_hex": _spk_hex(row_spol), "spent_by_txid": fx_dr["invocation"]["payload"]["proof_path"][1]["issuance_txid"]}, "1": {"script_pubkey_hex": _spk_hex(row_spol)}}}
     add("d7-bnd-delegation-row-created-eq-recent-block-admit", ["SL-GRNT-009"], "invocation", fx_dr, "ADMIT", None, "Exact boundary: row coin creation tx confirmed at height == parent.recent_block admits (kills > -> >=).")
     fx_dr_late = copy.deepcopy(fx_dr)
     fx_dr_late["chain"]["txs"][row_txid]["confirmed_height"] = root_rh + 1
+    # Keep the child spend reciprocal while testing only the late row height.
+    child_txid = fx_dr_late["invocation"]["payload"]["proof_path"][1]["issuance_txid"]
+    fx_dr_late["chain"]["txs"][child_txid]["inputs"] = [rm.make_policy_input(row_txid, 0, row_spol)]
     add("d7-bnd-delegation-row-created-after-recent-block-refuse", ["SL-GRNT-009"], "invocation", fx_dr_late, "REFUSE", "GRANT_ROW_INVALID", "Row coin created after parent.recent_block refuses GRANT_ROW_INVALID.")
 
     # Missing notary_act when notary_mode == required_act -> NOTARY_REQUIRED
@@ -3476,6 +3480,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     # F4 (L2283): Exact t_low == opened_majority AND tip_median_time_past == opened_majority -> emancipated (GUARDIAN_TRANSFER_PENDING, NOT GUARDIAN_TIME_BOUNDARY!)
     of_tlow_eq = rm._base_origin_fixture()
     of_tlow_eq["chain"]["credible_utc_interval"] = [t_maj, t_maj + 10]
+    of_tlow_eq["chain"].update(now=t_maj + 1, tip_header_time=t_maj, tip_first_sight=t_maj)
     of_tlow_eq["chain"]["tip_median_time_past"] = t_maj
     add("d7-bnd-majority-tlow-eq-t-with-mtp-eq-t-emancipates", ["SL-ORIG-010", "SL-ORIG-011"], "origin_status", {"chain": of_tlow_eq["chain"], "origin_bundle": of_tlow_eq["origin_bundle"], "trusted_origin_issuer_pins": of_tlow_eq["trusted_origin_issuer_pins"]}, "REFUSE", "GUARDIAN_TRANSFER_PENDING", "Exact boundary: t_low == T with tip_median_time_past == T emancipates into handover check rather than GUARDIAN_TIME_BOUNDARY (kills t_low < T -> <=).")
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.27/schemas/runner-contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.28/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
   "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and the three domain-sharded vectors/security-conformance-*.json suites (see vectors/RUNNERS.md).",
   "oneOf": [
@@ -656,6 +656,14 @@
               }
             }
           ]
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
         },
         "action_profiles": {
           "type": "object",
@@ -1993,6 +2001,12 @@
                   "ticket"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -2742,6 +2756,12 @@
                   "journal"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -2948,8 +2968,8 @@
                   },
                   "predecessor_seal_spend_hints": {
                     "type": "object",
-                    "maxProperties": 64,
-                    "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,9})$" },
+                    "maxProperties": 256,
+                    "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])$" },
                     "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" }
                   },
                   "trusted_origin_issuer_pins": {
@@ -3524,6 +3544,12 @@
                   "ticket"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -4083,8 +4109,31 @@
                   "statement"
                 ],
                 "properties": {
+                  "local_host_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "allow_localhost_fido2": {
+                    "type": "boolean"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
                   "cert_proof": {
                     "type": "object"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
@@ -4237,6 +4286,12 @@
                   "bundle": {
                     "$ref": "#/$defs/Bundle"
                   },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -4365,6 +4420,9 @@
                   "contract"
                 ],
                 "properties": {
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
                   "anchor_height": {
                     "$ref": "common.schema.json#/$defs/Uint53"
                   },
@@ -4647,6 +4705,12 @@
                   "pinned_network"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -4892,6 +4956,12 @@
                 "properties": {
                   "anchor_height": {
                     "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
@@ -5150,6 +5220,12 @@
                   "checkpoint_txid"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -5532,8 +5608,8 @@
                   },
                   "predecessor_seal_spend_hints": {
                     "type": "object",
-                    "maxProperties": 64,
-                    "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,9})$" },
+                    "maxProperties": 256,
+                    "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])$" },
                     "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" }
                   },
                   "trusted_origin_issuer_pins": {
@@ -6204,6 +6280,12 @@
                       }
                     ]
                   },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -6602,6 +6684,12 @@
                   "steps"
                 ],
                 "properties": {
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
@@ -7035,7 +7123,10 @@
                     "maximum": 16384
                   },
                   "minimum_chainwork": {
-                    "$ref": "common.schema.json#/$defs/Uint53"
+                    "oneOf": [
+                      {"$ref": "common.schema.json#/$defs/Uint53"},
+                      {"type": "string", "pattern": "^(0|[1-9a-f][0-9a-f]{0,67})$", "not": {"pattern": "\n"}}
+                    ]
                   },
                   "page": {
                     "type": "object"
@@ -7120,6 +7211,12 @@
                   },
                   "bundle": {
                     "$ref": "#/$defs/Bundle"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
@@ -8057,6 +8154,12 @@
       ],
       "description": "Closed monotonic statement-head seed entry (signer_class defaults to 'role').",
       "properties": {
+        "devices_set_head_seq": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "not_before": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
         "issuer_name": {
           "$ref": "common.schema.json#/$defs/NameStr"
         },
@@ -8069,7 +8172,9 @@
         },
         "scope_key": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 256,
+          "not": { "pattern": "\n" }
         },
         "seq": {
           "$ref": "common.schema.json#/$defs/PositiveUint53"
@@ -8628,7 +8733,6 @@
                 },
                 "proof_path": {
                   "type": "array",
-                  "minItems": 1,
                   "maxItems": 2,
                   "items": {
                     "$ref": "common.schema.json#/$defs/ProofPathEntry"
@@ -8823,10 +8927,12 @@
                 "boundary_height",
                 "boundary_header_time"
               ],
-              "description": "Attended start-anew recovery epoch boundary (D19-DEC-8A): boundary_header_time > fenced_at + 7200s permanently rejects pre-recovery iat < boundary_header_time (INVOKE_REPLAY) and single_use 0x11 spends confirmed at <= boundary_height, while forcibly consuming all pre-fencing unsettled reservations.",
+              "description": "Attended recovery with a monotonic MTP(11) boundary and permanent consumption of pending reservations.",
               "properties": {
+                "block_hash": { "$ref": "common.schema.json#/$defs/Hex64" },
+                "prior_store_lost": { "type": "boolean" },
                 "fenced_at": {
-                  "$ref": "common.schema.json#/$defs/Uint53"
+                  "$ref": "common.schema.json#/$defs/PositiveUint53"
                 },
                 "prev_write_token": {
                   "$ref": "common.schema.json#/$defs/Uint53"
@@ -8995,8 +9101,7 @@
                     },
                     "vout": {
                       "type": "integer",
-                      "minimum": 0,
-                      "maximum": 1
+                      "const": 1
                     }
                   }
                 },
@@ -9130,6 +9235,12 @@
               ],
               "description": "Monotonic anti-rollback statement sequence watermark per (issuer_name, issuer_registration, statement_kind, signer_class, scope_key) preventing L1 devices from DoSing owner link.grant statements and enforcing MANIFEST_ROLLBACK on older seq (D20-DEC-9).",
               "properties": {
+                "devices_set_head_seq": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "not_before": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
                 "issuer_name": {
                   "$ref": "common.schema.json#/$defs/NameStr"
                 },
@@ -9237,6 +9348,7 @@
             "type": "string",
             "enum": [
               "string",
+              "boolean",
               "uint53"
             ]
           }

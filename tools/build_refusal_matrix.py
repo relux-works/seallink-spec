@@ -21,7 +21,7 @@ import seallink_ref as sl
 import seallink_verifier as sv
 
 ROOT = Path(os.environ.get("SEALLINK_ROOT", str(Path(__file__).resolve().parent.parent))).resolve()
-VERSION = "1.0.0-draft.27"
+VERSION = "1.0.0-draft.28"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 
 
@@ -715,6 +715,14 @@ def normalize_chain_fixture(
         for u in nrec.get("updates", []):
             if isinstance(u, dict):
                 _reg_pol(u.get("owner_policy"))
+                # Legacy builders use one sighash flag for the whole generated
+                # multisig witness. Publish one byte per signature in the witness.
+                pi = u.get("prev_input")
+                if isinstance(pi, dict) and isinstance(pi.get("witness_policy"), dict):
+                    policy = pi["witness_policy"]
+                    flags = pi.get("sighash_bytes")
+                    if policy.get("kind") == "multisig" and isinstance(flags, list) and len(flags) == 1:
+                        pi["sighash_bytes"] = flags * policy["m"]
                 utid = str(u.get("txid", ""))
                 _bind_block(u, utid)
                 if len(utid) == 64 and isinstance(u.get("vout"), int):
@@ -1073,8 +1081,8 @@ def normalize_chain_fixture(
                         tx_n["block_hash"] = nu["block_hash"]
                     if isinstance(nu.get("block_time"), int):
                         tx_n["block_time"] = nu["block_time"]
-                    if "version" not in tx_n:
-                        tx_n["version"] = 0x7100
+                # Every materialized name parent must identify itself as such.
+                tx_n.setdefault("version", 0x7100)
                 nu_v = str(nu.get("vout", 0))
                 outs_n = tx_n.setdefault("outputs", {})
                 if isinstance(outs_n, dict):
@@ -2656,6 +2664,7 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
             expected_origin_hosts=inp.get("expected_origin_hosts") or inp.get("expected_hosts"),
             origin_bundle=inp.get("origin_bundle"),
             account_upgraded=inp.get("account_upgraded", False),
+            executor_cfg=inp.get("executor_cfg"),
         )
         return res.refusal_code
     if runner == "owner_command":
@@ -2677,6 +2686,7 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
             paired_statement=inp.get("paired_statement") or inp.get("config_statement"),
             paired_statement_device_proof=inp.get("paired_statement_device_proof"),
             expected_config_bytes=(inp["expected_config_bytes"].encode("utf-8") if isinstance(inp.get("expected_config_bytes"), str) else None),
+            executor_cfg=inp.get("executor_cfg"),
         )
         return res.refusal_code
     if runner == "bearer_session":

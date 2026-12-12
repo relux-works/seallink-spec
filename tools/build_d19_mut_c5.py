@@ -2015,7 +2015,7 @@ def add_cases(add: Callable[..., None]) -> None:
     ch_nc_bsig = copy.deepcopy(ch_nc5)
     ch_nc_bsig["txs"][eco["cp2_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp2_nc_bsig)).hex()
     add(
-        "d19-mc5-fraud-sigwin-unsupported-script-admit",
+        "d19-mc5-fraud-sigwin-unsupported-script-refuse",
         ["SL-CONT-012"],
         "log_fraud",
         {
@@ -2037,9 +2037,9 @@ def add_cases(add: Callable[..., None]) -> None:
                 "type": "seallink-log-fraud/1",
             },
         },
-        "ADMIT",
-        None,
-        "D20-FIX-31(c): Intermediate unsupported_script update inside [h_a, h_b] is conclusive (cannot authorize a SealLink role key) and MUST NOT poison Mode 3 fraud proofs.",
+        "REFUSE",
+        "NAME_WRITER_UNVERIFIED",
+        "An unsupported script breaks custody within the authorship window and cannot establish fraud.",
     )
     # (b) L10011 1st or->and: struct_bad=True ONLY (rec_b issuer has history_truncated=True -> non-conclusive NAME_HISTORY_UNAVAILABLE if sig window called!)
     reinst_sb = sl.sign_envelope(dict(eco["reinst2_env"]["payload"], issuer=trunc_pin), [trunc_role["sk"]])
@@ -2603,12 +2603,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "CHAIN_FRAME_INVALID",
         "C5 L9859: Genesis Mode 3 with invalid SMT sibling proof refuses CHAIN_FRAME_INVALID.",
     )
-    # (d) Genesis Mode 3 h_0_g skips registrar-funded idx=0 (firstupdate_self_funded=False) and picks owner-authored idx=3!
-    # Updates: idx=0 (748000, firstupdate_self_funded=False), idx=1 (748500, bad_ms_pol -> CHAIN_SCRIPT_UNSUPPORTED),
-    #          idx=2 (748600, iss_pol), idx=3 (749000, owner-authored iss_pol, link.notary=iss_role).
-    #   - Baseline skips idx=0..2, sets h_0_g=749000 -> cand_hs={749000, 749200} -> ADMIT!
-    #   - Mutant L9890 (or->and) picks idx=0 (h_0_g=748000) -> cand_hs includes 748500 -> REFUSE CHAIN_SCRIPT_UNSUPPORTED!
-    #   - Mutant L9892 (and->or) skips idx=3 (idx_g > 0) -> h_0_g=None -> REFUSE CHAIN_FRAME_INVALID!
+    # A subsequent custody break prevents conviction even when h_0 follows the break.
     ch_m3g_h0 = copy.deepcopy(eco["chain_at_cp1"])
     u_h0_0 = copy.deepcopy(ch_m3g_h0["names"][eco["iss_name"]]["updates"][0])
     u_h0_0["confirmed_height"] = 748000
@@ -2642,7 +2637,7 @@ def add_cases(add: Callable[..., None]) -> None:
     cp1_h0_env = sl.sign_envelope(dict(eco["cp1_env"]["payload"], denials_root=sl.smt_root(kv_nc_bsig)), [eco["iss_role"]["sk"]])
     ch_m3g_h0["txs"][eco["cp1_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp1_h0_env)).hex()
     add(
-        "d19-mc5-fraud-m3g-h0g-skips-registrar-firstupdate-admit",
+        "d19-mc5-fraud-m3g-h0g-skips-registrar-firstupdate-refuse",
         ["SL-CONT-012"],
         "log_fraud",
         {
@@ -2661,9 +2656,9 @@ def add_cases(add: Callable[..., None]) -> None:
                 "type": "seallink-log-fraud/1",
             },
         },
-        "ADMIT",
-        None,
-        "C5 L9890/L9892: Genesis Mode 3 derives h_0_g from the first owner-authored update (idx=3, h=749000), skipping registrar-funded idx=0 (h=748000).",
+        "REFUSE",
+        "NAME_WRITER_UNVERIFIED",
+        "A registrar-funded registration followed by a custody break cannot establish genesis fraud.",
     )
 
     # 7.15 Absent->Included Mode 3 (6 isolated cases killing L9918..L9924!)
@@ -3271,8 +3266,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "notary": lti_fx["item_env"],
         },
         "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "C5 L10317 (and->or): Non-_epoch_anchor journal_head with atp.seq (2) != cp.seq (1) and matching sid still requires checkpoints_proof.",
+        "LOG_COMPROMISED",
+        "An authenticated terminal checkpoint below the persisted maximum sequence closes the log even on a historical read.",
     )
     # 8.11 is_cp_head=False: same seq=1, different sid (deliberate malformed double-spending ChainView defense-in-depth; kills L12393!)
     lm_cp1_alt_tx = _h32("lti-lm-cp1-alt")

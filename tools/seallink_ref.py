@@ -1558,6 +1558,8 @@ def _parse_webauthn_origin_tuple(
         port = default_port
     if not is_valid_rp_id(host):
         return None
+    if host.endswith(".localhost") or (host == "localhost" and not allow_http_localhost):
+        return None
     if scheme == "http" and host != "localhost":
         return None
     return scheme, host, port
@@ -1618,6 +1620,8 @@ def _fido2_origin_matches_rp_id(
     # R181 H-12A: ALWAYS validate rp_id FIRST before checking any allowlist!
     if not is_valid_rp_id(rp_id):
         return False
+    if rp_id.endswith(".localhost") or (rp_id == "localhost" and not allow_http_localhost):
+        return False
     # R181 H-12A / D20-FIX-38: allowed_origins is strictly safe native-client schemes only (forbid web/script/file schemes & whitespace!)
     if allowed_origins:
         if _is_valid_native_fido2_origin(origin) and origin in allowed_origins:
@@ -1675,6 +1679,9 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
         return out
 
     def _finite_float(s: str) -> float:
+        exponent = re.split("[eE]", s)
+        if len(exponent) == 2 and len(exponent[1].lstrip("+-0")) > 3:
+            raise ValueError("unbounded exponent in clientDataJSON")
         v = float(s)
         # D24-FIX-13 (H1-09): reject float underflow of non-zero tokens (e.g. 1e-9999 -> Go ErrRange)
         if v == 0.0:
@@ -3336,19 +3343,22 @@ def build_salted_set_merkle(
 # ============================================================================
 
 def validate_predicate(pred: dict[str, Any]) -> bool:
-    if len(pred) != 1:
+    if not isinstance(pred, dict) or len(pred) != 1:
         return False
     op, val = next(iter(pred.items()))
+    def valid_string(value: Any) -> bool:
+        return isinstance(value, str) and len(value) <= 512 and "\n" not in value
+
     if op == "eq":
-        return isinstance(val, (str, bool))
+        return isinstance(val, bool) or valid_string(val)
     if op in ("in", "not_in"):
         if not isinstance(val, list) or not (1 <= len(val) <= 256):
             return False
-        if not all(isinstance(x, str) for x in val):
+        if not all(valid_string(x) for x in val):
             return False
         return val == sorted(set(val), key=_utf16_sort_key)
     if op in ("prefix", "suffix"):
-        return isinstance(val, str) and 1 <= len(val) <= 512
+        return valid_string(val) and bool(val)
     if op == "range":
         if not (isinstance(val, list) and len(val) == 2):
             return False
@@ -3401,7 +3411,7 @@ def match_predicate(pred: dict[str, Any], arg: Any) -> bool:
         return sha256(arg.encode("utf-8")).hex() == val
 
 
-def narrows_predicate(child: dict[str, Any], parent: dict[str, Any], *, arg_type: str | None = "string") -> bool:
+def narrows_predicate(child: dict[str, Any], parent: dict[str, Any], *, arg_type: str | None = None) -> bool:
     if not (validate_predicate(child) and validate_predicate(parent)):
         return False
     cop, cval = next(iter(child.items()))
@@ -3469,7 +3479,7 @@ def capability_narrows(
         return False
     for pk_name, ppred in pcap.get("where", {}).items():
         cpred = ccap.get("where", {}).get(pk_name)
-        pk_arg_type = arg_types.get(pk_name) if arg_types is not None else "string"
+        pk_arg_type = (arg_types or {}).get(pk_name)
         if cpred is None or not narrows_predicate(cpred, ppred, arg_type=pk_arg_type):
             return False
     p_qlist = pcap.get("quotas", [])
@@ -3480,6 +3490,9 @@ def capability_narrows(
     if len(p_quotas) != len(p_qlist) or len(c_quotas) != len(c_qlist):
         return False
     return all(k in c_quotas and c_quotas[k] <= v for k, v in p_quotas.items())
+
+
+MAX_R85_DP_STATES = 4096
 
 
 def check_whole_parent_budget_r85(
@@ -3494,7 +3507,10 @@ def check_whole_parent_budget_r85(
         key = (q["kind"], q["resource"], q["unit"], q["window"])
         if key in pools:
             return False, {}
-        pools[key] = int(q["max"])
+        limit = q.get("max")
+        if not isinstance(limit, str) or not UINT64_STR_RE.fullmatch(limit) or int(limit) > MAX_UINT64:
+            return False, {}
+        pools[key] = int(limit)
 
     totals: dict[tuple[str, str, str, str], int] = {}
     tcap_items: list[tuple[int, dict[str, Any], dict[tuple[str, str, str, str], int]]] = []
@@ -3539,6 +3555,12 @@ def check_whole_parent_budget_r85(
                 pwmap.setdefault((q["kind"], q["resource"], q["unit"]), set()).add(q["window"])
             pcap_quotas.append(pqmap)
             pcap_windows.append(pwmap)
+
+        # D28-FORK-6. A parent lacking this window may leave it unbounded.
+        for key, pool_max in pools.items():
+            declared = [pq[key] for pq in pcap_quotas if key in pq]
+            if len(declared) == len(pcap_quotas) and pool_max > sum(declared):
+                return False, {}
 
         # D26-FORK-3(3): Compute candidate parent caps per template cap and collapse identical (tcap_qmap, cands) classes by summing rows!
         collapsed: dict[tuple[tuple[tuple[tuple[str, str, str, str], int], ...], tuple[int, ...]], int] = {}
@@ -3614,7 +3636,7 @@ def check_whole_parent_budget_r85(
                 matched_mask |= 1 << j0
             pending_multi = still_multi
 
-        # Canonical sort & normative structural cap <= 8 multi-candidate equivalence classes (ZERO heuristic node cutoff!)
+        # Canonical sort & normative structural cap <= 8 multi-candidate equivalence classes
         ambig.sort(key=lambda x: (len(x[2]), x[2], x[0], x[3]))
         if len(ambig) > 8:
             return False, {}
@@ -3680,7 +3702,11 @@ def check_whole_parent_budget_r85(
 
         seen_failed: set[tuple[int, tuple[Any, ...]]] = set()
 
-        def _dp(idx: int, mmask: int) -> bool:
+        expansions = 0
+
+        def _dp(idx: int, mmask: int) -> bool | None:
+            """Return None on overflow. A failed assignment alone permits backtracking."""
+            nonlocal expansions
             if idx == n_amb:
                 return _pools_valid_for_mask(mmask)
             active_descs: list[tuple[Any, ...]] = []
@@ -3704,6 +3730,10 @@ def check_whole_parent_budget_r85(
             active_descs.sort()
             state_key = (idx, tuple(active_descs))
             if state_key not in seen_failed:
+                # A nonterminal cache miss expands exactly one canonical state.
+                if expansions == MAX_R85_DP_STATES:
+                    return None
+                expansions += 1
                 _, qmap_d, cands, t_rows = ambig[idx]
                 tried_descs: set[tuple[Any, ...]] = set()
                 for j in cands:
@@ -3717,7 +3747,10 @@ def check_whole_parent_budget_r85(
                     if all(t_rows * qmap_d[qk] <= rem_j[qk] for qk in pq):
                         for qk in pq:
                             rem_j[qk] -= t_rows * qmap_d[qk]
-                        if _dp(idx + 1, mmask | (1 << j)):
+                        result = _dp(idx + 1, mmask | (1 << j))
+                        if result is None:
+                            return None
+                        if result:
                             return True
                         for qk in pq:
                             rem_j[qk] += t_rows * qmap_d[qk]
@@ -4967,6 +5000,7 @@ def verify_segwit_name_update_proof(
     wit = tx["vin"][name_in_idx]["witness"]
     owner_authored = True
     prev_owner_sighash_all = True
+    unsupported_prev_script = False
 
     def _verify_p2wpkh_witness(pk_hex_exp: str, w_items: list[bytes]) -> tuple[bool, bool]:
         if len(w_items) != 2 or w_items[1].hex() != pk_hex_exp or not w_items[0]:
@@ -5016,7 +5050,7 @@ def verify_segwit_name_update_proof(
                 return False, "TICKET_PROOF_INVALID"
             prev_owner_sighash_all = is_all
         elif len(reg_spk) == 68 and reg_spk.startswith("0020"):
-            if len(wit) < 2 or sha256(wit[-1]).hex() != reg_spk[4:]:
+            if not wit or sha256(wit[-1]).hex() != reg_spk[4:]:
                 return False, "TICKET_PROOF_INVALID"
             reg_ms = parse_p2wsh_multisig_script(wit[-1])
             if reg_ms is not None:
@@ -5041,7 +5075,7 @@ def verify_segwit_name_update_proof(
             if not is_all:
                 owner_authored = False
         else:
-            if len(wit) < 2 or sha256(wit[-1]).hex() != prev_spk_u[4:]:
+            if not wit or sha256(wit[-1]).hex() != prev_spk_u[4:]:
                 return False, "TICKET_PROOF_INVALID"
             prev_ms = parse_p2wsh_multisig_script(wit[-1])
             if prev_ms is not None:
@@ -5052,8 +5086,11 @@ def verify_segwit_name_update_proof(
                 if not is_all:
                     owner_authored = False
             else:
+                # A spent non-template witnessScript (including OP_TRUE)
+                # breaks custody even when the new output repeats the script.
                 owner_authored = False
                 prev_owner_sighash_all = False
+                unsupported_prev_script = True
     elif kind == "key":
         ok_w, is_all = _verify_p2wpkh_witness(expected_owner_policy["pk"], wit)
         if not ok_w:
@@ -5085,6 +5122,7 @@ def verify_segwit_name_update_proof(
         "opreturns": opreturns,
         "owner_authored": owner_authored,
         "prev_owner_sighash_all": prev_owner_sighash_all,
+        "unsupported_prev_script": unsupported_prev_script,
         "parsed_update": parsed_new,
     }
 
@@ -5511,7 +5549,7 @@ _HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
 _LOCATOR_BARE_IP_LIKE_RE = re.compile(
     r"^(?:[0-9]+|0[xX][0-9a-fA-F]+|(?:[0-9]+|0[xX][0-9a-fA-F]+)(?:\.(?:[0-9]+|0[xX][0-9a-fA-F]+)){1,3})$"
 )
-_LOCATOR_EXTRA_NONPUBLIC_HOSTS = frozenset({"metadata", "metadata.google.internal"})
+
 
 
 def _has_valid_percent_encoding(s: str) -> bool:
@@ -5529,7 +5567,7 @@ def _is_safe_authority_path(path_part: str) -> bool:
     """Reject malformed %XX, empty interior segments ('//'), and literal or percent-decoded dot-segments ('.', '..') (D26-FIX-03 / F-08 / H-S1-02)."""
     if not _has_valid_percent_encoding(path_part):
         return False
-    if "//" in ("/" + path_part):
+    if "//" in ("/" + path_part) or re.search(r"%(?:2f|5c|00)", path_part, re.I):
         return False
     if not path_part:
         return True
@@ -5900,7 +5938,7 @@ def validate_locator_uri(uri: str) -> bool:
                 return False
         return True
     if scheme == "magnet":
-        if not rest.startswith("?"):
+        if not rest.startswith("?") or not _has_valid_percent_encoding(rest):
             return False
         query = rest[1:]
         if not query or ";" in query or "#" in query:
@@ -5947,7 +5985,6 @@ def validate_locator_uri(uri: str) -> bool:
             or port_u is not None
             or "." in host_u
             or h_low in LOCATOR_NONPUBLIC_DNS_NAMES
-            or h_low in _LOCATOR_EXTRA_NONPUBLIC_HOSTS
             or _LOCATOR_BARE_IP_LIKE_RE.fullmatch(host_u)
         ):
             if not is_public_locator_host(host_u):
@@ -5966,17 +6003,29 @@ def validate_locator_uri(uri: str) -> bool:
         return False
     except ValueError:
         pass
-    if (
-        ":" in cand_u
-        and cand_u.rsplit(":", 1)[1].isascii()
-        and cand_u.rsplit(":", 1)[1].isdigit()
-        and (
-            scheme in LOCATOR_NONPUBLIC_DNS_NAMES
-            or scheme in _LOCATOR_EXTRA_NONPUBLIC_HOSTS
-            or scheme.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES)
-        )
-    ):
+    return safe_opaque_address(uri)
+
+
+def safe_opaque_address(uri: str) -> bool:
+    """Reject local host aliases and non-public numeric authorities in opaque addresses."""
+    scheme, _, remainder = uri.partition(":")
+    if scheme.lower() in LOCATOR_NONPUBLIC_DNS_NAMES or scheme.lower().endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES):
         return False
+    # A dotted prefix followed by a colon is a host and port. It cannot
+    # become a custom protocol merely because the port is malformed.
+    if "." in scheme:
+        host, port = split_authority_host_port(uri.partition("/")[0].partition("?")[0])
+        return host is not None and port is not None and is_public_locator_host(host)
+    candidate = urllib.parse.unquote(remainder.partition("/")[0].partition("?")[0])
+    if candidate.startswith("[") or "." in candidate.partition(":")[0] or candidate.count(":") > 1:
+        host, port = split_authority_host_port(candidate)
+        if host is None:
+            return False
+    else:
+        host = candidate.partition(":")[0]
+    if (host.lower() in LOCATOR_NONPUBLIC_DNS_NAMES or host.lower().endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES)
+            or host.startswith("[") or _LOCATOR_BARE_IP_LIKE_RE.fullmatch(host)):
+        return is_public_locator_host(host)
     return True
 
 
@@ -7175,6 +7224,9 @@ def _self_test_impl() -> None:
     _hdr_tbig = struct.pack("<I", 0x00010004) + b"\x00" * 68 + struct.pack("<II", 0x1E010000, 0)
     assert not verify_namecoin_header_pow(_hdr_tbig.hex(), network="main", height=335000)
     _ap_ok = {"chain_branch": [], "chain_merkle_nonce": 0, "chain_merkle_size": 1, "coinbase_branch": [], "parent_coinbase_hex": _cb_ok.hex(), "parent_header_hex": _ph_ok.hex()}
+    # Missing mandatory proof fields must return an explicit failure, even
+    # when the child header itself is valid.
+    assert verify_namecoin_auxpow(_aux_hdr.hex(), {}, network="regtest") is False
     assert not verify_namecoin_auxpow("00" * 79, _ap_ok, network="regtest")
     assert not verify_namecoin_auxpow(_aux_hdr.hex(), _ap_ok, network="main", height=19199)
     assert not verify_namecoin_auxpow(_hdr_nonaux.hex(), _ap_ok, network="regtest", height=1)
@@ -7815,7 +7867,8 @@ def _self_test_impl() -> None:
 
     # 11c. D18-H01 & D19-FIX-11: rp_id validated FIRST, native-only allowed_origins, allow_http_localhost dev flag, effective port (scheme, host, port) matching
     assert _fido2_origin_matches_rp_id("https://evil.localhost", "localhost") is False
-    assert _fido2_origin_matches_rp_id("https://localhost", "localhost") is True
+    assert not _fido2_origin_matches_rp_id("https://localhost", "localhost")
+    assert _fido2_origin_matches_rp_id("https://localhost", "localhost", allow_http_localhost=True)
     assert _fido2_origin_matches_rp_id("https://sso.example.org:443", "example.org", expected_hosts=("sso.example.org",)) is True
     assert _fido2_origin_matches_rp_id("https://sso.example.org:8443", "example.org", expected_hosts=("sso.example.org",)) is False
     assert _fido2_origin_matches_rp_id("https://sso.example.org:8443", "example.org", expected_hosts=("sso.example.org:8443",)) is True
@@ -8962,6 +9015,18 @@ def _self_test_impl() -> None:
         ], "pools": [_q(12)]},
         parent_capabilities=[{"action": "a", "quotas": [_q(10)], "target": "t"}],
     ) == (False, {})
+    # Pool arithmetic requires canonical decimal uint64 strings even with direct callers.
+    for bad_limit in (1, "01", str(1 << 64)):
+        invalid_pool = {"groups": [], "pools": [{**_q(1), "max": bad_limit}]}
+        assert check_whole_parent_budget_r85(invalid_pool) == (False, {})
+    # The global budget fits, but only the first parent matches the action.
+    # The two requests together consume eleven calls, exceeding its ten-call limit.
+    only_first = {"groups": [{"ranges": [{"count": 1}], "template": {"capabilities": [
+        {"action": "a", "quotas": [_q(6)], "target": "t"},
+        {"action": "a", "quotas": [_q(5)], "target": "t"},
+    ]}}], "pools": [_q(11)]}
+    limits = [{"action": name, "quotas": [_q(10)], "target": "t"} for name in ("a", "b")]
+    assert check_whole_parent_budget_r85(only_first, parent_capabilities=limits) == (False, {})
     # Pass-2 exact fit (L3585 <=), Pass-2 zero-feasible (L3588), Pass-2 same-round forced-unit exact fit & overflow (L3600, L3601)
     _p_p2 = [
         {"action": "a", "quotas": [_q(9, "r1"), _q(10, "r2")], "target": "t", "where": {"x": {"in": ["m1", "m2", "u0"]}}},
@@ -9108,10 +9173,55 @@ def _self_test_impl() -> None:
     assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_u_p2wsh, _nu_new, lambda _u: [b"", b"\x00", _u_p2wsh_ws]), {"kind": "unknown_unspent_spk", "spk_hex": _u_p2wsh_spk.hex()}, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
     assert verify_segwit_name_update_proof(_pf_nonms_ok, {"kind": "unknown_unspent_spk", "spk_hex": _u_nonms_spk.hex()}, "id/t", allow_unknown_prev_spk=True)[0] is True
 
+    # A P2WSH cursor permits only the witness script committed by its previous output.
+    _cursor_ms = {"kind": "unknown_unspent_spk", "spk_hex": _spv_ms_spk.hex()}
+    assert verify_segwit_name_update_proof(_pf_ms_ok, _cursor_ms, "id/t", allow_unknown_prev_spk=True)[0]
+    _pf_wrong_ws = _mk_spv_proof(_nu_ms_prev, _nu_ms_new, lambda tx: [b"", _ms_sig(tx), _u_p2wsh_ws])
+    assert verify_segwit_name_update_proof(_pf_wrong_ws, _cursor_ms, "id/t", allow_unknown_prev_spk=True) == (False, "TICKET_PROOF_INVALID")
+
     # 6. bits_to_target exact boundaries (incl. regtest 0x207fffff, exp==34 < 2^256, target==2^256 -> 0)
     assert bits_to_target(0x207FFFFF) > 0
     assert bits_to_target(0x1D000000) == 0 and bits_to_target(0x1D800001) == 0
     assert bits_to_target(0x220000FF) == (0xFF << 248) and bits_to_target(0x23000001) == 0 and bits_to_target(0x21010000) == 0
+
+    # A range cannot narrow a text prefix or suffix, even with an explicit string declaration.
+    for pattern in ({"prefix": "1"}, {"suffix": "2"}):
+        assert not narrows_predicate({"range": ["11", "12"]}, pattern, arg_type="string")
+    assert _parse_fido2_client_data(b'{"x":1e-999}') is None
+    # The binary64 exponent limit also applies to an exactly zero mantissa.
+    assert _parse_fido2_client_data(b'{"x":0e999}') == {"x": 0.0}
+    assert _parse_fido2_client_data(b'{"x":0e1000}') is None
+    assert _parse_fido2_client_data(b'{"x":1.0}') == {"x": 1.0}
+    # The development flag permits HTTP localhost only, never another URI scheme.
+    assert _parse_webauthn_origin_tuple("test://localhost", allow_http_localhost=True) is None
+    assert _parse_webauthn_origin_tuple("http://localhost", allow_http_localhost=True) == ("http", "localhost", 80)
+    # Native client allowlists cannot override the relying party's local development policy.
+    native = "ios:bundle-id:test"
+    assert not _fido2_origin_matches_rp_id(native, "sub.localhost", allowed_origins={native}, allow_http_localhost=True)
+    assert not _fido2_origin_matches_rp_id(native, "localhost", allowed_origins={native})
+    assert _fido2_origin_matches_rp_id(native, "localhost", allowed_origins={native}, allow_http_localhost=True)
+    assert _fido2_origin_matches_rp_id(native, "example.org", allowed_origins={native})
+    # A local host label is blocked at either end of the opaque scheme separator.
+    assert safe_opaque_address("example.org:443/path")
+    for address in ("example.org:ssh", "localhost:ssh", "private.internal:ssh", "matrix:metadata/name",
+                    "matrix:127.0.0.1/x", "matrix:example.org:bad", "matrix:[::1]"):
+        assert not safe_opaque_address(address), address
+    for address in ("signal:alice.42", "matrix:example.org:8080/id", "custom:alice"):
+        assert safe_opaque_address(address), address
+    # Reserved separators, a NUL and malformed escapes must fail before a fetch.
+    for segment in ("a%2fb", "a%2Fb", "a%5Cb", "a%5cb", "a%00b", "a%zzb", "a//b"):
+        assert not _is_safe_authority_path(segment)
+    assert _is_safe_authority_path("a%20b")
+    assert not validate_locator_uri("magnet:?xt=urn:btmh:1220" + "aa" * 32 + "&dn=%ZZ")
+    assert _parse_webauthn_origin_tuple("https://sub.localhost", allow_http_localhost=True) is None
+    assert _parse_webauthn_origin_tuple("https://localhost") is None
+    assert _parse_webauthn_origin_tuple("https://localhost", allow_http_localhost=True) is not None
+    assert not validate_predicate("x")
+    assert not validate_predicate({})
+    assert not validate_predicate({"eq": "line\nline"})
+    assert not validate_predicate({"suffix": ""})
+    assert not validate_predicate({"prefix": "x"*513})
+    assert validate_predicate({"suffix": "x"*512})
 
     # 7. _has_valid_percent_encoding / _is_safe_authority_path / _validate_authority_uri / CIDv1 mh_len / unknown LocatorUri
     assert _has_valid_percent_encoding("a%2") is False and _has_valid_percent_encoding("a%20") is True
@@ -9137,6 +9247,12 @@ def _self_test_impl() -> None:
     _cn_p = {"action": "mail/list", "quotas": [], "target": "mailbox:id/a:w", "where": {"page": {"prefix": "1"}}}
     _cn_c = {"action": "mail/list", "quotas": [], "target": "mailbox:id/a:w", "where": {"page": {"eq": "10"}}}
     assert capability_narrows(_cn_c, _cn_p, arg_types={"page": "uint53"}) is False
+    # Missing argument types cannot authorize string-only narrowing.
+    assert not capability_narrows(_cn_c, _cn_p)
+    assert not narrows_predicate({"eq": "10"}, {"prefix": "1"})
+    for pred in ({"eq": "x"*513}, {"in": ["a\nb"]}, {"not_in": ["x"*513]}, {"prefix": "a\n"}):
+        assert not validate_predicate(pred)
+    assert validate_predicate({"eq": "x"*512})
     assert capability_narrows(_cn_c, _cn_p, arg_types={}) is False
     assert capability_narrows(_cn_c, _cn_p, arg_types={"page": "string"}) is True
     _r85_d27 = {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [{**_cn_c, "quotas": [_q(1)]}]}}], "pools": [_q(1)]}
