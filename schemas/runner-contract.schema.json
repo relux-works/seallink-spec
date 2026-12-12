@@ -8172,7 +8172,9 @@
         },
         "scope_key": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 256,
+          "not": { "pattern": "\n" }
         },
         "seq": {
           "$ref": "common.schema.json#/$defs/PositiveUint53"

@@ -7224,6 +7224,9 @@ def _self_test_impl() -> None:
     _hdr_tbig = struct.pack("<I", 0x00010004) + b"\x00" * 68 + struct.pack("<II", 0x1E010000, 0)
     assert not verify_namecoin_header_pow(_hdr_tbig.hex(), network="main", height=335000)
     _ap_ok = {"chain_branch": [], "chain_merkle_nonce": 0, "chain_merkle_size": 1, "coinbase_branch": [], "parent_coinbase_hex": _cb_ok.hex(), "parent_header_hex": _ph_ok.hex()}
+    # Missing mandatory proof fields must return an explicit failure, even
+    # when the child header itself is valid.
+    assert verify_namecoin_auxpow(_aux_hdr.hex(), {}, network="regtest") is False
     assert not verify_namecoin_auxpow("00" * 79, _ap_ok, network="regtest")
     assert not verify_namecoin_auxpow(_aux_hdr.hex(), _ap_ok, network="main", height=19199)
     assert not verify_namecoin_auxpow(_hdr_nonaux.hex(), _ap_ok, network="regtest", height=1)
