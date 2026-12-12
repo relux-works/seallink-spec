@@ -25196,8 +25196,15 @@ def self_test() -> None:
     for observed_time, error in ((0, None), (limit, None), (limit + 1, "CHAIN_CLOCK_ERROR")):
         no_tip_clock["txs"][no_tip_clock["_fund_txid"]]["block_time"] = observed_time
         assert _v0.check_chain_observation(_clean_ch(no_tip_clock)) == error
-    malformed_clock = {**_make_chain(), "tip_median_time_past": None}
-    assert _v0.check_chain_observation(_clean_ch(malformed_clock)) == "CHAIN_CLOCK_ERROR"
+    # Isolate the tip from transaction and block timestamps. Neither an
+    # out-of-range integer nor a malformed type may reach the data checks.
+    tip_only = {**_make_chain(), "txs": {}, "block_times": {}}
+    for value, expected_clock in (
+        (0, None), (limit, None), (limit + 1, "CHAIN_CLOCK_ERROR"),
+        (-1, "CHAIN_CLOCK_ERROR"), (False, "CHAIN_CLOCK_ERROR"), (None, "CHAIN_CLOCK_ERROR"),
+    ):
+        tip_only["tip_median_time_past"] = value
+        assert _v0.check_chain_observation(_clean_ch(tip_only)) == expected_clock
 
     _ch_b1_raw = _make_chain()
     _bh_h1, _bh_h100, _bh_neg, _bh_hi = _h32("bh-1"), _h32("bh-100"), _h32("bh-neg"), _h32("bh-hi")
