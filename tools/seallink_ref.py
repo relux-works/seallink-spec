@@ -9192,6 +9192,9 @@ def _self_test_impl() -> None:
     assert _parse_fido2_client_data(b'{"x":0e999}') == {"x": 0.0}
     assert _parse_fido2_client_data(b'{"x":0e1000}') is None
     assert _parse_fido2_client_data(b'{"x":1.0}') == {"x": 1.0}
+    # The development flag permits HTTP localhost only, never another URI scheme.
+    assert _parse_webauthn_origin_tuple("test://localhost", allow_http_localhost=True) is None
+    assert _parse_webauthn_origin_tuple("http://localhost", allow_http_localhost=True) == ("http", "localhost", 80)
     # Native client allowlists cannot override the relying party's local development policy.
     native = "ios:bundle-id:test"
     assert not _fido2_origin_matches_rp_id(native, "sub.localhost", allowed_origins={native}, allow_http_localhost=True)
