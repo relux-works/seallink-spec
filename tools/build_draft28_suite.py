@@ -411,6 +411,23 @@ def add_log_window_cases(cases, add):
         {"chain": chain, "fraud": raw, "journal": {"journal_id": bd11._h32("d28-raw-j")}, "expect_zero_writes": True},
         "REFUSE", "CHAIN_FRAME_INVALID", "A lawful queued raw checkpoint remains valid across a routine role rotation.")
 
+    # Structured evidence needs an authenticated successor. Bind each supplied
+    # envelope to its own confirmed transaction and leave the journal untouched.
+    queued = next(r["inputs"] for r in cases if r["id"] == "d28-raw-successor-queued-rotation")
+    for signer, reason in (("queued", "CHAIN_FRAME_INVALID"), ("unrelated", "WIRE_SIGNATURE")):
+        inp = copy.deepcopy(queued)
+        proof = inp["fraud"]
+        proof.pop("cp_next_raw_hex")
+        successor = eco["cp2_env"]
+        if signer == "unrelated":
+            successor = sl.sign_envelope(successor["payload"], [bd11._kp("d28-other-signer")["sk"]])
+        proof["cp_next"] = successor
+        anchor = inp["chain"]["txs"][proof["cp_next_txid"]]
+        anchor["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(successor)).hex()
+        add("d28-structured-successor-" + signer, ["SL-CONT-013"], "log_fraud", inp, "REFUSE", reason,
+            "The original signer authenticates a queued continuation. An unrelated signer cannot establish fraud.",
+            normalize_chain=False)
+
     # A historical terminal below the durable sequence closes the selected log directly.
     src = rows["d19-mc5-lti-nonhead-jh-seq-mismatch-same-sid-refuse"]
     ctx = src["log_ctx"]
