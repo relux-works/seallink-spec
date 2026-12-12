@@ -80,6 +80,18 @@ def add_wire_cases(cases, add):
         add("d28-endpoint-" + label, ["SL-IDEN-006"], "raw_wire", {"object": signed},
             "REFUSE", "WIRE_STRING", "Validate the transport endpoint before trusting a signed binding.")
 
+    # A signed custom locator still has to satisfy percent encoding in
+    # every parameter, including a display name after a valid topic.
+    magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Sample"
+    for label, endpoint, ok in (("encoded", magnet + "%20File", True),
+                                ("malformed", magnet + "%ZZFile", False)):
+        obj = copy.deepcopy(rows["d15-transport-mls-admit"]["statement"]["payload"])
+        obj["subject"].update(transport="org.example/magnet", endpoint=endpoint)
+        signed = sl.sign_envelope(obj, [rm._base_invocation_fixture()["_keys"]["alice_gr"]["sk"]])
+        add("d28-magnet-display-" + label, ["SL-IDEN-006"], "raw_wire", {"object": signed},
+            "ADMIT" if ok else "REFUSE", None if ok else "WIRE_STRING",
+            "The optional display name of a magnet URI requires complete hexadecimal escapes.")
+
 
 def add_history_cases(cases, add):
     """Cover witness binding, fork continuity, durable retirement and redundant frame views."""

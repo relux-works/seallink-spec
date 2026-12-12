@@ -31,7 +31,7 @@ This Unit 1 draft revises the reference verifier, ledger observer and conformanc
 
 The initial 85 additions exercised the new decisions, including the P2WSH continuation witness, failure ordering across signed migration records, owner recovery and retry after invalid local configuration. The reference checks also assert the underlying refusal before the page runner maps it to a general proof error.
 
-Further reviewed batches add 199 cases to address coverage gaps measured on the initial suite. They cover statement watermarks, clock bounds, log continuity, guardian transitions, historical agreements, and atomic accounting across restarts. The last two batches cover restored statement metadata, issuer activation boundaries, rebind histories and structured checkpoint signatures across a role rotation. The eleven suites now yield 4,868 rows. The three security shards retain the 55 MiB limit.
+Further reviewed batches add 201 cases to address coverage gaps measured on the initial suite. They cover statement watermarks, clock bounds, log continuity, guardian transitions, historical agreements, and atomic accounting across restarts. The last three batches cover restored statement metadata, issuer activation boundaries, rebind histories, structured checkpoint signatures across a role rotation and percent encoding in magnet display names. The eleven suites now yield 4,870 rows. The three security shards retain the 55 MiB limit.
 
 ## [1.0.0-draft.27] - 2026-12-11
 
