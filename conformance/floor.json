@@ -32,10 +32,10 @@
       "logic": 281
     },
     "verifier": {
-      "refusal-return": 1816,
-      "wrong-code": 1132,
-      "boundary": 612,
-      "logic": 1438
+      "refusal-return": 1801,
+      "wrong-code": 1125,
+      "boundary": 603,
+      "logic": 1427
     },
     "adapter": {
       "refusal-return": 47,

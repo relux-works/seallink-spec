@@ -100,6 +100,8 @@ SealLink is an open protocol enabling **intelligent actors — people, organizat
 
 The portable suite has 4,870 rows, including 286 additions since draft.27. The three security shards hold 1,616, 1,497 and 1,179 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes.
 
+The [change log](CHANGELOG.md) records how removing repeated checks affected verifier site counts. All four site minima exceed their draft.27 values. Detection thresholds are unchanged.
+
 The identifiers below map the draft.27 review inputs to the draft.28 changes. This index describes scope. The pull request records verification results and any outstanding checks.
 
 | Change | Findings | Decision | Scope |
