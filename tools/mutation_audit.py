@@ -1212,6 +1212,9 @@ def _classify_outcome(proc: subprocess.CompletedProcess[str], *, vectors_only: b
     tail = combined.splitlines()[-1][:140] if combined else ""
     if proc.returncode == 0:
         return "survived", tail
+    if proc.returncode < 0:
+        # A child killed by a signal (e.g. SIGSEGV = -11) returned no conformance verdict: it is a crash, never a kill.
+        return "exception", f"signal {-proc.returncode}: {tail}"[:140]
     if "Traceback (most recent call last):" in combined:
         # D19-DEC-10B: Unhandled production AssertionError is ALWAYS runtime exception, NEVER semantic_fail!
         # Harness assertions (build_security_suite/build_refusal_matrix/speclint) are always semantic_fail;
@@ -1664,10 +1667,10 @@ def _run_forked_oracle(
                         if neg.get("stage") == "post_wire_mechanical_check" or neg["expected_refusal"] == "GRANT_TEXT_FORBIDDEN":
                             if ok_w:
                                 gp_ns = neg["object"]["payload"]
-                                mech_violated = "terms_text" in gp_ns and any(
-                                    (sv.ACTION_PROFILES.get(cap.get("action")) or {}).get("mechanical", True)
-                                    for cap in gp_ns.get("capabilities", [])
-                                    if isinstance(cap, dict)
+                                # Run the verifier's own Step 11c predicate rather than restating it here.
+                                mech_violated = sv.mechanical_terms_text_forbidden(
+                                    [sv.ACTION_PROFILES.get(cap.get("action")) for cap in gp_ns.get("capabilities", []) if isinstance(cap, dict)],
+                                    [gp_ns],
                                 )
                                 if mech_violated:
                                     ok_w, code_w = False, "GRANT_TEXT_FORBIDDEN"

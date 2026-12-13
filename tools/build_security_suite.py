@@ -575,6 +575,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 raw_message_bytes=raw_msg,
                 actual_quota_usage=step.get("actual_quota_usage"),
                 actual_message_meta=step.get("actual_message_meta"),
+                raw_input_bytes=bytes.fromhex(step["raw_input_hex"]) if "raw_input_hex" in step else None,
+                executed_resource_path=step.get("executed_resource_path"),
             )
             if (res.verdict, res.refusal_code) != (step["want_verdict"], step.get("want_refusal")):
                 return "REFUSE", f"PRE_STEP_MISMATCH:{step['label']}:{(res.verdict, res.refusal_code)}"
@@ -611,6 +613,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 raw_message_bytes=raw_msg,
                 actual_quota_usage=step.get("actual_quota_usage"),
                 actual_message_meta=step.get("actual_message_meta"),
+                raw_input_bytes=bytes.fromhex(step["raw_input_hex"]) if "raw_input_hex" in step else None,
+                executed_resource_path=step.get("executed_resource_path"),
             )
             if (res.verdict, res.refusal_code) != (step["want_verdict"], step.get("want_refusal")):
                 return "REFUSE", f"POST_STEP_MISMATCH:{step['label']}:{(res.verdict, res.refusal_code)}"

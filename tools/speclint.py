@@ -548,18 +548,25 @@ def execute_traces_and_matrix(
             for idx, (got_jw, exp_jw) in enumerate(zip(rc.journal_writes, exp_c["journal_chain"])):
                 _assert_journal_write(got_jw, exp_jw, f"trace-03/step_c[{idx}]", errors)
             exp_bals = exp_c["expected_settled_balances"]
+            exp_bal_keys: set[Any] = set()
             if isinstance(exp_bals, list):
                 for b_item in exp_bals:
                     qk_norm = sv._normalize_qkey(b_item["quota_key"])
+                    exp_bal_keys.add((b_item["account"], qk_norm, b_item["bucket_id"]))
                     got_bal = jr_a.quotas_used.get((b_item["account"], qk_norm, b_item["bucket_id"]))
                     if got_bal != b_item["used"]:
                         errors.append(f"trace-03 step_c balance {b_item['account']}|{qk_norm}: expected {b_item['used']}, got {got_bal}")
             else:
                 for bal_k, exp_bal in exp_bals.items():
                     sc, qk = bal_k.split("|", 1)
+                    exp_bal_keys.add((sc, sv._normalize_qkey(qk), "term"))
                     got_bal = jr_a.quotas_used.get((sc, sv._normalize_qkey(qk), "term"))
                     if got_bal != exp_bal:
                         errors.append(f"trace-03 step_c balance {bal_k}: expected {exp_bal}, got {got_bal}")
+            # The expected balances are the complete set: no other quota bucket may be debited.
+            extra_bal_keys = set(jr_a.quotas_used) - exp_bal_keys
+            if extra_bal_keys:
+                errors.append(f"trace-03 step_c unexpected quota buckets: {sorted(map(str, extra_bal_keys))}")
         _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-3", len(errors) == err_b3, rc.verdict, rc.refusal_code)
         exec_checks += 1
 
@@ -1174,6 +1181,15 @@ def verify_all_vectors(
     # 2. ledger-scripts-and-opreturn.json
     if "ledger-scripts-and-opreturn.json" in vectors:
         v = vectors["ledger-scripts-and-opreturn.json"]
+        # cpfp_anchor is a constant fixture: assert it as suite integrity without an NDJSON row (RUNNERS.md).
+        cpfp_want = {
+            "forbidden_bare_op_true_hex": "51", "p2a_bytes": len(sl.P2A_SCRIPTPUBKEY), "p2a_dust_floor_base_units": 240,
+            "p2a_script_pubkey_hex": sl.P2A_SCRIPTPUBKEY.hex(), "rule": "SL-LDGR-013", "truc_version": 3,
+        }
+        cpfp = v.get("cpfp_anchor")
+        if not isinstance(cpfp, dict) or any(cpfp.get(k) != want for k, want in cpfp_want.items()):
+            errors.append("ledger cpfp_anchor differs from SL-LDGR-013 (P2A 51024e73, 240 base units, TRUC v3)")
+        checked += 1
         for item in v["script_policies"]:
             spk, ws = sl.compile_script_policy(item["policy"])
             ok_sp = spk.hex() == item["script_pubkey_hex"] and (ws.hex() if ws else "") == item["witness_script_hex"]
@@ -1338,10 +1354,10 @@ def verify_all_vectors(
                 # Wire-valid; execute genuine SPEC-06 §4 Step 11c mechanical-action terms_text ban check!
                 if ok_w:
                     gp_ns = neg["object"]["payload"]
-                    mech_violated = "terms_text" in gp_ns and any(
-                        (sv.ACTION_PROFILES.get(cap.get("action")) or {}).get("mechanical", True)
-                        for cap in gp_ns.get("capabilities", [])
-                        if isinstance(cap, dict)
+                    # Run the verifier's own Step 11c predicate rather than restating it here.
+                    mech_violated = sv.mechanical_terms_text_forbidden(
+                        [sv.ACTION_PROFILES.get(cap.get("action")) for cap in gp_ns.get("capabilities", []) if isinstance(cap, dict)],
+                        [gp_ns],
                     )
                     if mech_violated:
                         ok_w, code_w = False, "GRANT_TEXT_FORBIDDEN"

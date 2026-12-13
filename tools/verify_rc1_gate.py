@@ -17,8 +17,10 @@ Enforces fail-closed verification of `conformance/independent-verification.json`
          stray backslashes, enabling zero-diff `vX.Y.Z-rcN -> vX.Y.Z` promotion audits).
   3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 11
      `vectors/*.json` files.
-  4. Exact `live_traces_sha256` over `conformance/traces-regtest/observed-traces.json`.
-  5. Live Python canonical NDJSON non-empty (`py_total > 0`) and byte-exact `canonical_ndjson_sha256`
+  4. Exact `live_traces_sha256` over `conformance/traces-regtest/observed-traces.json`, with every
+     `conformance/traces-regtest/SHA256SUMS` entry verified and every `trace-*.json` listed.
+  5. Live Python canonical NDJSON whose every line is a canonical `CanonicalNdjsonRow` of a pinned suite
+     (all 11 present), and byte-exact `canonical_ndjson_sha256`
      + `total_cases` parity across BOTH independent clean-room implementations (`go` AND `rust`).
   6. Exact 40-lowercase-hex `repo_commit` (`^[0-9a-f]{40}$`) and non-empty `toolchain` for both `go` and `rust`.
   7. Strict canonical ASCII signer-file grammar (`<principal> [namespaces="<ns>"] <keytype> <base64>`)
@@ -50,7 +52,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 ROOT = Path(os.environ.get("SEALLINK_ROOT") or Path(__file__).resolve().parent.parent).resolve()
 ATTESTATION_NAMESPACE = "seallink-rc-attestation-v1"
@@ -73,6 +75,8 @@ SCHEMA_ID_LINE_RE = re.compile(
     r'^(\s*\{?\s*"\$id"\s*:\s*"https://seallink\.org/releases/)([^"/\n]+)(/[^"\n]+)"(,?\s*\}?)$',
     re.MULTILINE,
 )
+# One JSON string token or structural character; ':' is implied by key position.
+JSON_TOKEN_RE = re.compile(r'"[^"\\]*(?:\\.[^"\\]*)*"|[{}\[\],]')
 
 ALLOWED_SSH_KEY_TYPES = frozenset({
     "ssh-ed25519",
@@ -361,6 +365,74 @@ def _check_label_regions(rel: str, text: str) -> None:
         raise RuntimeError(f"Reserved release placeholder in {rel}")
 
 
+def _json_string_tokens(text: str) -> Iterator[tuple[int, str, str, bool, str | None, int]]:
+    """Yield (offset, raw token, value, is_key, member, depth) for every string token of JSON text that
+    json.loads accepted. `member` names the object member holding a value (None for keys and array
+    items); `depth` counts the enclosing objects and arrays."""
+    stack: list[list[Any]] = []  # [is_object, expecting_key, member]
+    for m in JSON_TOKEN_RE.finditer(text):
+        tok = m.group()
+        if tok[0] == '"':
+            frame = stack[-1] if stack else [False, False, None]
+            value = json.loads(tok) if "\\" in tok else tok[1:-1]
+            is_key = frame[0] and frame[1]
+            if is_key:
+                frame[1], frame[2] = False, value
+            yield m.start(), tok, value, is_key, None if is_key or not frame[0] else frame[2], len(stack)
+        elif tok in "{[":
+            stack.append([tok == "{", True, None])
+        elif tok in "}]":
+            stack.pop()
+        else:
+            stack[-1][1] = True
+
+
+def _schema_tag_offsets(rel: str, text: str, tag: str) -> list[int]:
+    """Return the offsets of `tag` in the single root `$id` value and, for conformance schemas, at the
+    head of every release `$ref` value, whatever the JSON layout (BUG-027). Fails closed on any
+    non-root `$id` and on the release URL in any other key or value (BUG-009)."""
+    url = f"https://seallink.org/releases/{tag}/"
+    ref_head = f'"{url}schemas/'
+    skip = len('"https://seallink.org/releases/')
+    conformance = rel.startswith("conformance/schemas/")
+    offsets: list[int] = []
+    root_ids = refs = 0
+    for start, tok, value, is_key, member, depth in _json_string_tokens(text):
+        if is_key and value == "$id" and depth != 1:
+            raise RuntimeError(f"Non-root '$id' forbidden in {rel}")
+        if is_key and value == "$id" and tok != '"$id"':
+            raise RuntimeError(f"Escaped root '$id' key forbidden in {rel}")
+        if member == "$id" and depth == 1:
+            if root_ids or tok != f'"{url}{rel}"':
+                raise RuntimeError(f"Expected exactly 1 exact root '$id' value {url + rel!r} in {rel}")
+            root_ids += 1
+            offsets.append(start + skip)
+        elif member == "$ref":
+            # Other release URLs in a `$ref` stay unchanged and fail the residual-label check.
+            if conformance and tok.startswith(ref_head):
+                refs += 1
+                offsets.append(start + skip)
+        elif url in value:
+            raise RuntimeError(f"Release URL outside the root '$id' and '$ref' values in {rel}: {value[:80]!r}")
+    if not root_ids:
+        raise RuntimeError(f"Expected exactly 1 exact root '$id' value {url + rel!r} in {rel}")
+    if conformance and not refs:
+        raise RuntimeError(
+            f"Expected at least 1 release-tagged $ref prefix {ref_head!r} in {rel}, found 0 (D26-FIX-17 / H-S5-10)"
+        )
+    return offsets
+
+
+def _splice_tag(text: str, offsets: list[int], old: str, new: str) -> str:
+    """Replace `old` with `new` at each offset, keeping every other character."""
+    parts: list[str] = []
+    pos = 0
+    for off in offsets:
+        parts += (text[pos:off], new)
+        pos = off + len(old)
+    return "".join(parts) + text[pos:]
+
+
 def relabel(rel: str, raw: bytes, old_tag: str, new_tag: str) -> bytes:
     """Rewrite exact label regions, preserving unrelated bytes and line endings."""
     normalize_normative_file(rel, raw, old_tag)
@@ -375,10 +447,7 @@ def relabel(rel: str, raw: bytes, old_tag: str, new_tag: str) -> bytes:
             lambda m: m[1] + new_tag[1:] + m[3] if m[2] == old_tag[1:] else m[0], text
         )
     else:
-        text = SCHEMA_ID_LINE_RE.sub(lambda m: m[1] + new_tag + m[3] + '"' + m[4], text, count=1)
-        if rel.startswith("conformance/schemas/"):
-            text = text.replace(f'"https://seallink.org/releases/{old_tag}/schemas/',
-                                f'"https://seallink.org/releases/{new_tag}/schemas/')
+        text = _splice_tag(text, _schema_tag_offsets(rel, text, old_tag), old_tag, new_tag)
     return text.encode("utf-8")
 
 
@@ -455,19 +524,8 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
             raise RuntimeError(
                 f"Schema $id mismatch in {rel}: found {doc.get('$id') if isinstance(doc, dict) else None!r}, expected {exp_id!r}"
             )
-        id_matches = list(SCHEMA_ID_LINE_RE.finditer(text))
-        if len(id_matches) != 1 or id_matches[0].group(2) != tag or id_matches[0].group(3) != f"/{rel}":
-            raise RuntimeError(f"Expected exactly 1 exact root '$id' line matching {exp_id!r} in {rel}")
-        # D23-FIX-16 (R22-7 H2): Emit clean closing quote without stray backslash!
-        norm = SCHEMA_ID_LINE_RE.sub(r'\1<RELEASE_TAG>\3"\4', text, count=1)
-        if rel.startswith("conformance/schemas/"):
-            ref_prefix = f'"https://seallink.org/releases/{tag}/schemas/'
-            ref_count = norm.count(ref_prefix)
-            if ref_count < 1:
-                raise RuntimeError(
-                    f"Expected at least 1 release-tagged $ref prefix {ref_prefix!r} in {rel}, found 0 (D26-FIX-17 / H-S5-10)"
-                )
-            norm = norm.replace(ref_prefix, '"https://seallink.org/releases/<RELEASE_TAG>/schemas/')
+        # Rewrite the tag only inside the root `$id` and release `$ref` string values (BUG-009, BUG-027).
+        norm = _splice_tag(text, _schema_tag_offsets(rel, text, tag), tag, "<RELEASE_TAG>")
         norm_doc = json.loads(norm)
         exp_norm_id = f"https://seallink.org/releases/<RELEASE_TAG>/{rel}"
         if not isinstance(norm_doc, dict) or norm_doc.get("$id") != exp_norm_id:
@@ -935,19 +993,16 @@ def canonical_attestation_payload(
     return (json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def _validate_manifest_schema(root: Path, doc: dict[str, Any]) -> None:
-    """Validate independent-verification.json against closed independent-verification.schema.json.
-    Fails closed unconditionally if schema file or jsonschema/referencing dependency is missing (R22-5 L-15)."""
-    iv_schema_p = _assert_path_chain_no_symlink(root, "conformance/schemas/independent-verification.schema.json")
-    if not iv_schema_p.is_file():
-        raise RuntimeError(f"Missing required schema file: {iv_schema_p}")
+def _schema_validator(root: Path, schema: dict[str, Any], label: str) -> Any:
+    """Return a Draft 2020-12 validator for `schema` resolving `$ref`s against root's schemas.
+    Fails closed unconditionally if the jsonschema/referencing dependency is missing (R22-5 L-15)."""
     try:
         from jsonschema import Draft202012Validator
         from referencing import Registry, Resource
         from referencing.jsonschema import DRAFT202012
     except ImportError as exc:
         raise RuntimeError(
-            f"jsonschema/referencing packages are mandatory for independent-verification schema validation: {exc}"
+            f"jsonschema/referencing packages are mandatory for {label} schema validation: {exc}"
         ) from exc
     resources = []
     for sp in sorted((root / "schemas").glob("*.schema.json")) + sorted(
@@ -956,11 +1011,55 @@ def _validate_manifest_schema(root: Path, doc: dict[str, Any]) -> None:
         sd = json.loads(sp.read_text(encoding="utf-8"))
         uri = sd.get("$id", f"https://seallink.org/schemas/{sp.name}")
         resources.append((uri, Resource.from_contents(sd, default_specification=DRAFT202012)))
+    return Draft202012Validator(schema, registry=Registry().with_resources(resources))
+
+
+def _validate_manifest_schema(root: Path, doc: dict[str, Any]) -> None:
+    """Validate independent-verification.json against closed independent-verification.schema.json.
+    Fails closed unconditionally if schema file or jsonschema/referencing dependency is missing (R22-5 L-15)."""
+    iv_schema_p = _assert_path_chain_no_symlink(root, "conformance/schemas/independent-verification.schema.json")
+    if not iv_schema_p.is_file():
+        raise RuntimeError(f"Missing required schema file: {iv_schema_p}")
     iv_doc = json.loads(iv_schema_p.read_text(encoding="utf-8"))
-    val = Draft202012Validator(iv_doc, registry=Registry().with_resources(resources))
+    val = _schema_validator(root, iv_doc, "independent-verification")
     errs = list(val.iter_errors(doc))
     if errs:
         raise RuntimeError(f"independent-verification.json failed closed schema validation: {errs[0].message}")
+
+
+def _verify_canonical_ndjson(data: bytes, root: Path) -> tuple[str, int]:
+    """Require every LF-terminated NDJSON line to be one canonical JCS `CanonicalNdjsonRow` object of a
+    pinned suite, with every pinned suite present (RUNNERS.md §7.1, BUG-028). Returns (sha256, rows)."""
+    if not data:
+        raise RuntimeError("Live Python canonical NDJSON output is empty (py_total <= 0)")
+    if not data.endswith(b"\n"):
+        raise RuntimeError("Live Python canonical NDJSON must end with an LF row terminator")
+    rc_p = _assert_path_chain_no_symlink(root, "schemas/runner-contract.schema.json")
+    rc_doc = json.loads(rc_p.read_text(encoding="utf-8"))
+    defs = rc_doc.get("$defs") if isinstance(rc_doc, dict) else None
+    if not isinstance(defs, dict) or not isinstance(defs.get("CanonicalNdjsonRow"), dict):
+        raise RuntimeError("schemas/runner-contract.schema.json lacks $defs/CanonicalNdjsonRow")
+    row_val = _schema_validator(root, {"$ref": f"{rc_doc.get('$id')}#/$defs/CanonicalNdjsonRow"}, "CanonicalNdjsonRow")
+    lines = data[:-1].split(b"\n")
+    suites: set[str] = set()
+    for lineno, line in enumerate(lines, 1):
+        try:
+            text = line.decode("utf-8")
+            row = json.loads(text)
+        except ValueError as exc:
+            raise RuntimeError(f"Canonical NDJSON line {lineno} is not one JSON value: {exc}") from exc
+        if text != json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False):
+            raise RuntimeError(f"Canonical NDJSON line {lineno} is not a canonical single-line JCS object")
+        if not isinstance(row, dict) or row.get("suite") not in PINNED_VECTOR_SUITES:
+            raise RuntimeError(f"Canonical NDJSON line {lineno} is not a row of a pinned vector suite")
+        errs = list(row_val.iter_errors(row))
+        if errs:
+            raise RuntimeError(f"Canonical NDJSON line {lineno} fails CanonicalNdjsonRow: {errs[0].message}")
+        suites.add(row["suite"])
+    missing = sorted(set(PINNED_VECTOR_SUITES) - suites)
+    if missing:
+        raise RuntimeError(f"Canonical NDJSON has no rows for pinned suites {missing}")
+    return _sha256_bytes(data), len(lines)
 
 
 def _verify_ssh_attestation(
@@ -1194,6 +1293,50 @@ def _normalize_guide01_version(raw: bytes, expected_bare: str, label: str) -> by
     return MD_VERSION_LINE_RE.sub(r"\1<RELEASE_VERSION>\3", text, count=1).encode("utf-8")
 
 
+def _parse_trace_sums(raw: bytes) -> dict[str, str]:
+    """Strictly parse conformance/traces-regtest/SHA256SUMS into {file name: sha256}: two-token lines with
+    a lowercase hex digest, plain unique file names, and both required entries (M-26)."""
+    try:
+        text = raw.decode("ascii")
+    except UnicodeDecodeError as exc:
+        raise RuntimeError(f"Non-ASCII conformance/traces-regtest/SHA256SUMS: {exc}") from exc
+    entries: dict[str, str] = {}
+    for raw_ln in text.split("\n"):
+        ln = raw_ln.strip()
+        if not ln:
+            continue
+        parts = ln.split()
+        if len(parts) != 2 or not re.fullmatch(r"[0-9a-f]{64}", parts[0]):
+            raise RuntimeError(f"Malformed SHA256SUMS line: {ln!r}")
+        exp_h, fname = parts
+        if "/" in fname or "\\" in fname or fname in (".", "..") or fname in entries:
+            raise RuntimeError(f"Invalid or duplicate filename in SHA256SUMS: {fname!r}")
+        entries[fname] = exp_h
+    for req_tr in ("observed-traces.json", "trace-07-tier2-spv-fixture.json"):
+        if req_tr not in entries:
+            raise RuntimeError(f"conformance/traces-regtest/SHA256SUMS missing required entry {req_tr!r} (M-26)")
+    return entries
+
+
+def _verify_trace_sums(root: Path) -> None:
+    """Check every conformance/traces-regtest/SHA256SUMS entry against its file and require every
+    trace-*.json fixture to be listed (BUG-010)."""
+    sums = _assert_path_chain_no_symlink(root, "conformance/traces-regtest/SHA256SUMS")
+    if not sums.is_file():
+        raise RuntimeError(f"Missing conformance/traces-regtest/SHA256SUMS: {sums}")
+    entries = _parse_trace_sums(sums.read_bytes())
+    for fname, exp_h in entries.items():
+        rel_tr = f"conformance/traces-regtest/{fname}"
+        fp = _assert_path_chain_no_symlink(root, rel_tr)
+        if not fp.is_file():
+            raise RuntimeError(f"Missing SHA256SUMS-listed file: {rel_tr}")
+        if _sha256_bytes(fp.read_bytes()) != exp_h:
+            raise RuntimeError(f"{rel_tr} fails SHA256SUMS digest check")
+    unlisted = sorted(p.name for p in sums.parent.glob("trace-*.json") if p.name not in entries)
+    if unlisted:
+        raise RuntimeError(f"conformance/traces-regtest/SHA256SUMS does not list {unlisted}")
+
+
 def verify_promoted_from(
     *,
     root: Path,
@@ -1289,18 +1432,7 @@ def verify_promoted_from(
     rc_sums_bytes = rc_sums.read_bytes()
     if cur_sums_bytes != rc_sums_bytes:
         raise RuntimeError(f"Promotion conformance/traces-regtest/SHA256SUMS differs between {eff_rc_tag} and {tag} (M-26)")
-    seen_sum_files: set[str] = set()
-    for raw_ln in cur_sums_bytes.decode("utf-8").split("\n"):
-        ln = raw_ln.strip()
-        if not ln:
-            continue
-        parts = ln.split()
-        if len(parts) != 2 or not re.fullmatch(r"[0-9a-f]{64}", parts[0]):
-            raise RuntimeError(f"Malformed SHA256SUMS line during promotion check: {ln!r}")
-        exp_h, fname = parts
-        if "/" in fname or "\\" in fname or fname in (".", "..") or fname in seen_sum_files:
-            raise RuntimeError(f"Invalid or duplicate filename in SHA256SUMS: {fname!r}")
-        seen_sum_files.add(fname)
+    for fname, exp_h in _parse_trace_sums(cur_sums_bytes).items():
         rel_tr = f"conformance/traces-regtest/{fname}"
         cur_tf = _assert_path_chain_no_symlink(root, rel_tr)
         rc_tf = _assert_path_chain_no_symlink(rc_root, rel_tr)
@@ -1312,9 +1444,6 @@ def verify_promoted_from(
             raise RuntimeError(f"Promotion file {rel_tr} differs between {eff_rc_tag} and {tag} (M-26)")
         if _sha256_bytes(cur_tb) != exp_h:
             raise RuntimeError(f"Promotion file {rel_tr} fails SHA256SUMS digest check (M-26)")
-    for req_tr in ("observed-traces.json", "trace-07-tier2-spv-fixture.json"):
-        if req_tr not in seen_sum_files:
-            raise RuntimeError(f"conformance/traces-regtest/SHA256SUMS missing required entry {req_tr!r} (M-26)")
 
     # D25-FIX-02 (FORK #5 / H09 / L04 / L22): Strict whole-tree allowlist diff across EVERY file in both trees!
     cur_tree = _scan_whole_tree(root, f"target {tag}")
@@ -1501,6 +1630,8 @@ def verify_rc1_gate(
     if not obs_p.is_file():
         raise RuntimeError(f"Missing live regtest evidence file: {obs_p}")
     exp_live_sha = _sha256_bytes(obs_p.read_bytes())
+    # Every SHA256SUMS entry must match, not only the observed-traces.json line (BUG-010).
+    _verify_trace_sums(root)
     sums = _assert_path_chain_no_symlink(root, "conformance/traces-regtest/SHA256SUMS")
     observed = [line for line in sums.read_text(encoding="ascii").splitlines()
                 if line.endswith("observed-traces.json")]
@@ -1515,11 +1646,7 @@ def verify_rc1_gate(
     _assert_not_symlink(ndjson_path, "python canonical NDJSON")
     if not ndjson_path.is_file():
         raise RuntimeError(f"Missing live Python canonical NDJSON file: {ndjson_path}")
-    py_nd_bytes = ndjson_path.read_bytes()
-    py_nd_sha = _sha256_bytes(py_nd_bytes)
-    py_total = len(py_nd_bytes.splitlines())
-    if py_total <= 0:
-        raise RuntimeError("Live Python canonical NDJSON output is empty (py_total <= 0)")
+    py_nd_sha, py_total = _verify_canonical_ndjson(ndjson_path.read_bytes(), root)
 
     # Enforce strict canonical ASCII signer grammar and release/implementer key separation
     # on BOTH (wire_ktype, blob) AND canonical underlying cryptographic key material (D24-FIX-18 / BLK-4)!
@@ -1660,7 +1787,13 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
 
     tag = "v1.0.0-rc1"
     ndjson = scratch / "synthetic.ndjson"
-    ndjson.write_bytes(b'{"synthetic":true}\n')
+    # One canonical CanonicalNdjsonRow per pinned suite; REFUSE is valid for every suite (RUNNERS.md §7.1).
+    good_ndjson = "".join(
+        json.dumps({"id": f"synthetic#{n}", "ok": True, "refusal_code": "WIRE_JSON", "suite": suite, "verdict": "REFUSE"},
+                   sort_keys=True, separators=(",", ":")) + "\n"
+        for n, suite in enumerate(PINNED_VECTOR_SUITES)
+    ).encode("utf-8")
+    ndjson.write_bytes(good_ndjson)
     manifest = scratch / "synthetic.json"
     implementers = scratch / "synthetic-implementers"
     release = scratch / "synthetic-release"
@@ -1680,7 +1813,8 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
     entries = []
     for lang in ("go", "rust"):
         attrs = dict(language=lang, repo_commit=_sha256_bytes(lang.encode())[:40],
-                     toolchain="synthetic", total_cases=1, canonical_ndjson_sha256=_sha256_bytes(ndjson.read_bytes()))
+                     toolchain="synthetic", total_cases=len(PINNED_VECTOR_SUITES),
+                     canonical_ndjson_sha256=_sha256_bytes(ndjson.read_bytes()))
         signature = subprocess.run(
             ["ssh-keygen", "-Y", "sign", "-n", ATTESTATION_NAMESPACE, "-f", str(scratch / lang)],
             input=canonical_attestation_payload(**common, **attrs), check=True, capture_output=True,
@@ -1736,12 +1870,57 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
         reject(doc, "SHA256SUMS")
     finally:
         sums.write_bytes(original)
+    # BUG-010: every SHA256SUMS entry and every trace-*.json file is checked on the ordinary RC path.
+    trace7 = observed.parent / "trace-07-tier2-spv-fixture.json"
+    unlisted = observed.parent / "trace-08-unlisted.json"
+    t7_bytes = trace7.read_bytes()
+    t7_line = next(ln for ln in original.split(b"\n") if ln.endswith(b"  trace-07-tier2-spv-fixture.json"))
+    t7_sha = t7_line.split()[0]
+    for reason, sums_bytes, t7_new, extra in (
+        ("fails SHA256SUMS digest check", original, t7_bytes + b" ", None),  # stale entry
+        ("fails SHA256SUMS digest check", original.replace(t7_sha, b"0" * 64), None, None),  # mismatched entry
+        ("missing required entry", original.replace(t7_line + b"\n", b""), None, None),
+        ("Missing SHA256SUMS-listed file", original + b"0" * 64 + b"  trace-09-absent.json\n", None, None),
+        ("does not list", original, None, b"{}\n"),
+        ("duplicate filename", original + t7_line + b"\n", None, None),
+        ("Invalid or duplicate filename", original.replace(b"  trace-07", b"  ../trace-07"), None, None),
+        ("Malformed SHA256SUMS line", original.replace(t7_sha, t7_sha.upper()), None, None),
+    ):
+        try:
+            sums.write_bytes(sums_bytes)
+            if t7_new is not None:
+                trace7.write_bytes(t7_new)
+            if extra is not None:
+                unlisted.write_bytes(extra)
+            reject(doc, reason)
+        finally:
+            sums.write_bytes(original)
+            trace7.write_bytes(t7_bytes)
+            unlisted.unlink(missing_ok=True)
+    # BUG-028: every NDJSON line must be a canonical row of a pinned suite, and every suite must appear.
+    first_row, other_rows = good_ndjson.split(b"\n", 1)
+    try:
+        for reason, data in (
+            ("pinned vector suite", b"{}\n" + good_ndjson),
+            ("pinned vector suite", good_ndjson.replace(b'"wire-jcs-and-hashes.json"', b'"unknown-suite.json"')),
+            ("CanonicalNdjsonRow", good_ndjson.replace(b'"ok":true,', b"", 1)),
+            ("CanonicalNdjsonRow", good_ndjson.replace(b'"ok":true', b'"ok":"true"', 1)),
+            ("CanonicalNdjsonRow", good_ndjson.replace(b'"refusal_code":"WIRE_JSON"', b'"refusal_code":""', 1)),
+            ("not one JSON value", first_row + b"\n\n" + other_rows),
+            ("canonical single-line", good_ndjson.replace(b'"ok":true', b'"ok": true', 1)),
+            ("LF row terminator", good_ndjson[:-1]),
+            ("no rows for pinned suites", other_rows),
+        ):
+            ndjson.write_bytes(data)
+            reject(doc, reason)
+    finally:
+        ndjson.write_bytes(good_ndjson)
     # Distinct principals must not share even an unused signing key.
     implementers.write_text(identities["go"] + identities["rust"] + identities["rust"].replace("rust@", "go@"))
     reject(doc, "share an SSH public key")
     implementers.write_text(identities["go"] + identities["rust"])
     reject({**doc, "unknown": True}, "schema validation")
-    assert verify(doc)["py_total"] == 1
+    assert verify(doc)["py_total"] == len(PINNED_VECTOR_SUITES)
 
 
     # Re-verify the signed RC through the promotion path, independently of final manifest generation.
@@ -1751,7 +1930,7 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
     final_manifest.write_bytes(manifest.read_bytes())
     options = dict(root=final, tag="v1.0.0", rc_root=root, rc_tag=tag, ndjson_path=ndjson,
                    implementer_signers_path=implementers, release_signers_path=release,
-                   py_nd_sha=_sha256_bytes(ndjson.read_bytes()), py_total=1)
+                   py_nd_sha=_sha256_bytes(ndjson.read_bytes()), py_total=len(PINNED_VECTOR_SUITES))
 
     def reject_promotion(reason: str, **kwargs: Any) -> None:
         try:
@@ -2268,6 +2447,46 @@ def run_self_test() -> int:
         _cs_norm = normalize_normative_file("conformance/schemas/chainview.schema.json", _cs_two_refs, "v1.0.0-rc1")
         assert _cs_norm.count(b'"https://seallink.org/releases/<RELEASE_TAG>/schemas/') == 2
 
+        # 3f. BUG-009 / BUG-027: the tag is rewritten only inside the root `$id` and release `$ref` values, in any
+        # JSON layout; a release URL anywhere else, a non-root `$id`, or a leaked tag must fail closed.
+        _rel_u = "https://seallink.org/releases/v1.0.0-rc1/"
+        _cs_rel = "conformance/schemas/chainview.schema.json"
+        _cs_head = '{"$id":"' + _rel_u + _cs_rel + '","a":{"$ref":"' + _rel_u + 'schemas/common.schema.json#/$defs/Hex64"}'
+        _cs_compact = (_cs_head + ',"type":"object"}\n').encode()
+        _cs_final = _cs_compact.replace(b"v1.0.0-rc1", b"v1.0.0")
+        assert normalize_normative_file(_cs_rel, _cs_compact, "v1.0.0-rc1") == _cs_compact.replace(b"v1.0.0-rc1", b"<RELEASE_TAG>")
+        assert relabel(_cs_rel, _cs_compact, "v1.0.0-rc1", "v1.0.0") == _cs_final
+        assert relabel(_cs_rel, _cs_final, "v1.0.0", "v1.0.0-rc1") == _cs_compact
+        _sch_head = '{"$id":"' + _rel_u + 'schemas/common.schema.json","type":"object"'
+        _sch_compact = (_sch_head + "}\n").encode()
+        assert normalize_normative_file("schemas/common.schema.json", _sch_compact, "v1.0.0-rc1") == _sch_compact.replace(
+            b"v1.0.0-rc1", b"<RELEASE_TAG>"
+        )
+        _audit_009 = json.dumps(
+            {"$id": _rel_u + _cs_rel, "$ref": _rel_u + "schemas/common.schema.json", "description": _rel_u + "schemas/example"},
+            indent=2,
+        )
+        for _bad_rel, _bad_text, _why in (
+            (_cs_rel, _audit_009, "Release URL outside"),
+            (_cs_rel, _cs_head + ',"const":"' + _rel_u + 'schemas/x"}', "Release URL outside"),
+            (_cs_rel, _cs_head + ',"enum":["' + _rel_u + 'schemas/x"]}', "Release URL outside"),
+            (_cs_rel, _cs_head + ',"' + _rel_u + 'schemas/x":{}}', "Release URL outside"),
+            (_cs_rel, _cs_head + ',"description":"see \\"' + _rel_u + 'schemas/x\\""}', "Release URL outside"),
+            (_cs_rel, _cs_head + ',"b":{"$id":"' + _rel_u + 'schemas/x.json"}}', "Non-root '$id'"),
+            (_cs_rel, _cs_head + ',"b":{"$id":"x.json"}}', "Non-root '$id'"),
+            (_cs_rel, _cs_head + ',"$id":"' + _rel_u + _cs_rel + '"}', "exactly 1 exact root"),
+            (_cs_rel, _cs_head.replace('"$id"', '"\\u0024id"') + "}", "Escaped root '$id'"),
+            ("schemas/common.schema.json", _sch_head + ',"description":"' + _rel_u + 'schemas/x"}', "Release URL outside"),
+            ("schemas/common.schema.json", _sch_head + ',"$defs":{"X":{"$id":"' + _rel_u + 'schemas/x.json"}}}', "Non-root '$id'"),
+            ("schemas/common.schema.json", _sch_head + ',"title":"1.0.0-rc1"}', "Un-normalized"),
+        ):
+            try:
+                normalize_normative_file(_bad_rel, _bad_text.encode(), "v1.0.0-rc1")
+            except RuntimeError as exc_lbl:
+                assert _why in str(exc_lbl), (_why, str(exc_lbl))
+            else:
+                raise AssertionError(f"BUG-009/027 schema label control NOT rejected: {_bad_text!r}")
+
         _g_sub = Path(td) / "f20-sub"
         _g_sub.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=str(_g_sub), check=True)
@@ -2443,6 +2662,7 @@ def run_self_test() -> int:
         "BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, "
         "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, "
         "D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, "
+        "BUG-009/027 schema-label, BUG-010 SHA256SUMS & BUG-028 NDJSON row controls, "
         "seven lint invariants, signed synthetic RC and promotion controls, 41/11 pinned)"
     )
     return 0

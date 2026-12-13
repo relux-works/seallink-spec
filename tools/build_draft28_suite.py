@@ -27,6 +27,114 @@ def add_draft28_conformance_cases(cases, add):
     # the origin and journal fixtures, so they run after every base group.
     add_closure_identity(cases, add)
     add_closure_cases(cases, add)
+    add_external_audit_regressions(cases, add)
+
+
+def add_external_audit_regressions(cases, add):
+    """Pin the verdicts changed by the draft.27 external audit fixes (BUG-004/005/006/015/016)."""
+    import copy
+    import build_refusal_matrix as rm
+    import seallink_verifier as sv
+
+    source = {case["id"]: case["inputs"] for case in cases}
+
+    # BUG-004: staging reads the journal's manifest heads and durable closures
+    # through a private overlay and still writes nothing.
+    staged = copy.deepcopy(source["d21-fix28-migration-dest-manifest-rollback-refuse"])
+    src = staged["migration"]["payload"]["source_executor"]
+    seq = next(m["seq"] for m in staged["manifests"].values() if m["owner"] == src["name"])
+    heads = sv.FencedJournal(rm._h32("d28-stage-rollback"), chain_scope=("main", rm.GENESIS_MAIN))
+    heads.append("manifest-head", {
+        "anchoring_txid": staged["chain"]["names"][src["name"]]["updates"][-1]["txid"],
+        "manifest_sha256": rm._h32("d28-stage-higher-manifest"), "name": src["name"],
+        "registration": src["registration"], "seq": seq + 1,
+    })
+    staged["journal"] = {"journal_id": rm._h32("d28-stage-rollback"),
+                         "initial_entries": [{"kind": e["kind"], "body": e["body"]} for e in heads.entries]}
+    add("d28-migration-stage-manifest-rollback", ["SL-SERV-003", "SL-IDEN-008"], "migration",
+        {**staged, "mode": "stage", "expect_zero_writes": True}, "REFUSE", "MANIFEST_ROLLBACK",
+        "Staging checks the source manifest against the recorded head and writes nothing.",
+        module="service-migration")
+
+    ended = copy.deepcopy(source["d20-ward-forbid-14-migration-dest-executor-refuse"])
+    oid = next(iter(ended["origin_bundles_by_oid"]))
+    closure = {"cause": "SUBJECT_ENDED", "subject": {"subject_kind": "origin", "subject_id": oid},
+               "observed_at": ended["chain"]["now"], "observed_height": ended["chain"]["tip_height"]}
+    ended["journal"] = {"journal_id": rm._h32("d28-stage-ended"), "closures": {f"origin:{oid}": closure}}
+    add("d28-migration-stage-durable-end", ["SL-SERV-003", "SL-ORIG-002"], "migration",
+        {**ended, "expect_zero_writes": True}, "REFUSE", "SUBJECT_ENDED",
+        "Staging honours a durable end of the destination's origin before its live ward status.",
+        module="service-migration")
+
+    # BUG-005: a snapshot travels only with a cursor that has passed at_height.
+    # The caller expects the multisig whose P2WSH the cursor carries, so a
+    # cursor at at_height would otherwise report an unknown_unspent_spk owner.
+    early = copy.deepcopy(source["d26m-s12d-t2-unk-p2wsh-admit"])
+    early["at_height"] = early["expected_cursor"]["height"]
+    early["expected_owner_policy"] = {"kind": "multisig", "m": 1, "pks": sorted(
+        [rm._kp("d26m-s12d-t2")["comp"], rm._kp("d26m-s12d-t2b")["comp"]])}
+    early["page"].pop("final_owner_policy", None)
+    add("d28-t2-snapshot-before-at-height", ["SL-ARTF-005"], "tier2_name_history", early,
+        "REFUSE", "TICKET_PROOF_INVALID",
+        "A cursor at or below at_height carries neither a snapshot nor an unknown_unspent_spk owner.",
+        module="artifact-notarization")
+
+    # BUG-006: a continuation page past at_height must return the same snapshot.
+    crossed = copy.deepcopy(source["d25m-b-t2-p2-at-height-snapshot-valid-admit"])
+    page = crossed["page"]
+    page["has_more"] = True
+    page.pop("final_owner_policy", None)
+    probe = sv.Tier1Verifier(pinned_network=crossed["pinned_network"], pinned_genesis=crossed["pinned_genesis"],
+                             enabled_modules=sv.ALL_OPTIONAL_MODULES, enforce_schemas=False)
+    found = probe.verify_tier2_name_history_page(
+        page, crossed["expected_owner_policy"], trusted_checkpoint=crossed["trusted_checkpoint"],
+        expected_cursor=crossed["expected_cursor"], at_height=crossed["at_height"],
+        current_time=crossed["current_time"])
+    assert found.verdict == "ADMIT" and "at_height_snapshot" in found.details["next_cursor"], found
+    page["next_cursor"] = {k: v for k, v in found.details["next_cursor"].items() if k != "at_height_snapshot"}
+    add("d28-t2-next-cursor-drops-snapshot", ["SL-ARTF-005"], "tier2_name_history", crossed,
+        "REFUSE", "TICKET_PROOF_INVALID",
+        "A next_cursor past at_height must repeat the verified at_height_snapshot.",
+        module="artifact-notarization")
+
+    # A page that ends exactly at at_height has not passed it: no snapshot yet.
+    level = copy.deepcopy(source["d25m-b-t2-p2-at-height-snapshot-valid-admit"])
+    page = level["page"]
+    page["has_more"] = True
+    page.pop("final_owner_policy", None)
+    level["expected_cursor"].pop("at_height_snapshot")
+    level["at_height"] = page["updates"][-1]["block_height"]
+    found = probe.verify_tier2_name_history_page(
+        page, level["expected_owner_policy"], trusted_checkpoint=level["trusted_checkpoint"],
+        expected_cursor=level["expected_cursor"], at_height=level["at_height"],
+        current_time=level["current_time"])
+    assert found.verdict == "ADMIT" and "at_height_snapshot" not in found.details["next_cursor"], found
+    page["next_cursor"] = found.details["next_cursor"]
+    add("d28-t2-next-cursor-at-at-height", ["SL-ARTF-005"], "tier2_name_history", level,
+        "ADMIT", None,
+        "A next_cursor whose last update sits exactly at at_height carries no snapshot yet.",
+        module="artifact-notarization")
+
+    # BUG-015: the expected type is Step 6, ahead of the optional-module gate.
+    typed = copy.deepcopy(source["d28-recovery-in-place"])
+    manifests = typed["bundle"]["manifests"]
+    for key, manifest in manifests.items():
+        if manifest["owner"] == "id/alice":
+            manifests[key] = {"type": "seallink-ticket/1"}
+    typed["expect_zero_writes"] = True
+    add("d28-manifest-wrong-type-before-module", ["SL-WIRE-010"], "invocation", typed,
+        "REFUSE", "WIRE_TYPE",
+        "A ticket presented where a manifest is expected fails the type step, not the disabled module gate.")
+
+    # BUG-016: an empty binding for the full station target revokes it.
+    revoked = copy.deepcopy(source["d7-b10-issuance-prep-without-assent-addrs-admit"])
+    bindings = revoked["executor_cfg"]["station_slot_bindings"]
+    target, pins = next(iter(bindings.items()))
+    revoked["executor_cfg"]["station_slot_bindings"] = {target: [], target.rsplit(":", 1)[1]: pins}
+    revoked["expect_zero_writes"] = True
+    add("d28-station-slot-revoked", ["SL-GRNT-012", "SL-AGNT-002"], "invocation", revoked,
+        "REFUSE", "GRANT_TARGET_UNAUTHORIZED",
+        "An empty binding for the full station target wins over a bare slot key that still lists the issuer.")
 
 
 def add_wire_cases(cases, add):

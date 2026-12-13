@@ -389,6 +389,10 @@ def _collect_depth_and_value_errors(
         if not _validate_string(val, _path_allows_lf(root_type, path, allow_lf_paths, is_envelope=is_envelope)):
             errs.add("WIRE_STRING")
         return
+    if isinstance(val, (list, dict)) and depth + 1 > 16:
+        # Step 4a: the root object is container depth 1 (defence in depth behind the lexical scan).
+        errs.add("WIRE_SIZE")
+        return
     if isinstance(val, list):
         for item in val:
             _collect_depth_and_value_errors(item, root_type, path + ("[]",), depth + 1, errs, allow_lf_paths, is_envelope=is_envelope)
@@ -3510,6 +3514,11 @@ def capability_narrows(
 MAX_R85_DP_STATES = 4096
 
 
+def _quota_key_label(key: tuple[str, ...]) -> str:
+    """Join a quota key injectively: each part escapes the backslash and the `|` separator."""
+    return "|".join(part.replace("\\", "\\\\").replace("|", "\\|") for part in key)
+
+
 def check_whole_parent_budget_r85(
     delegate: dict[str, Any],
     parent_capabilities: list[dict[str, Any]] | None = None,
@@ -3549,7 +3558,7 @@ def check_whole_parent_budget_r85(
                 return False, {}
     for key, needed in totals.items():
         if key not in pools or needed > pools[key]:
-            return False, {"|".join(k): v for k, v in totals.items()}
+            return False, {_quota_key_label(k): v for k, v in totals.items()}
     # D26-FORK-3(1) / H-XM-10: Reject orphan & unmatched-window delegate.pools[] entries absent from all template capabilities!
     if any(qk not in totals for qk in pools):
         return False, {}
@@ -3775,7 +3784,7 @@ def check_whole_parent_budget_r85(
         if not _dp(0, matched_mask):
             return False, {}
 
-    return True, {"|".join(k): v for k, v in totals.items()}
+    return True, {_quota_key_label(k): v for k, v in totals.items()}
 
 
 def check_disjoint_ranges_r86(parent_payload: dict[str, Any]) -> bool:
@@ -6999,6 +7008,18 @@ def _self_test_impl() -> None:
     assert check_whole_parent_budget_r85(_r85_ov)[0]
     _r85_ov2 = {**_r85_ov, "groups": [{"ranges": [{"count": 2, "first": 0, "txid": _ptr32}], "template": _r85_ov["groups"][0]["template"]}]}
     assert not check_whole_parent_budget_r85(_r85_ov2)[0]
+    # Custom quota parts may contain the separator; reported totals keep distinct keys in either order.
+    _r85_sep = [{"kind": "org.example/count", "max": m, "resource": r, "unit": u, "window": "term"} for r, u, m in (("a|b", "c", "1"), ("a", "b|c", "2"))]
+    for _r85_q in (_r85_sep, _r85_sep[::-1]):
+        _r85_c = {"action": "org.example/run", "target": "x", "quotas": _r85_q}
+        assert check_whole_parent_budget_r85({"pools": _r85_q, "groups": [{"ranges": [{"count": 1}], "template": {"capabilities": [_r85_c]}}]}, [_r85_c])[1] == {
+            "org.example/count|a\\|b|c|term": 1, "org.example/count|a|b\\|c|term": 2}
+    assert _quota_key_label(("a\\", "|b")) == "a\\\\|\\|b" and _quota_key_label(("a\\|", "b")) != _quota_key_label(("a", "|b"))
+    # Step 4a AST depth: sixteen nested containers pass and a seventeenth is WIRE_SIZE even without the lexical scan.
+    for _d_n, _d_want in ((15, set()), (16, {"WIRE_SIZE"})):
+        _d_errs: set[str] = set()
+        _collect_depth_and_value_errors({"x": json.loads("[" * _d_n + "]" * _d_n)}, None, (), 0, _d_errs)
+        assert _d_errs == _d_want, (_d_n, _d_errs)
     assert check_disjoint_ranges_r86({"delegate": {"groups": [{"ranges": [{"count": 2048, "first": 0x100000000 - 2048, "txid": _ptr32, "stop_first": 0x100000000 - 2048, "stop_txid": sha256(b"st").hex()}]}]}})
     assert check_disjoint_ranges_r86({"delegate": {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": _ptr32, "stop_first": 0, "stop_txid": sha256(b"st").hex()}]}]}})
     assert not check_disjoint_ranges_r86({"delegate": {"groups": [{"ranges": [{"count": 0, "first": 0, "txid": _ptr32}]}]}})
