@@ -35,6 +35,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "network", "genesis", "profile", "contract_salt", "parties", "window", "clause_commitments"],
+      "if": { "anyOf": [{ "required": ["moderation"] }, { "required": ["arbiter_signing_policy"] }] },
+      "then": { "properties": { "window": { "properties": { "not_before_height": { "minimum": 1 } } } } },
       "properties": {
         "type": { "const": "seallink-contract/1" },
         "network": { "$ref": "common.schema.json#/$defs/Network" },

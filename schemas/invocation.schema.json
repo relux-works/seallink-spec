@@ -978,7 +978,15 @@
                   }
                 },
                 "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
-                "handover_next_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+                "handover_next_outpoint": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["txid", "vout"],
+                  "properties": {
+                    "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+                    "vout": { "type": "integer", "const": 1 }
+                  }
+                },
                 "handover_next_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
                 "tea_verified_at": {
                   "$ref": "common.schema.json#/$defs/Hex64",

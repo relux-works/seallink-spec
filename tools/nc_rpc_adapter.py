@@ -1240,9 +1240,10 @@ class ColdNamecoinObserver:
                         btx_copy["confirmations"] = max(1, tip_height - h + 1)
                         self._tx_cache[btx["txid"]] = btx_copy
                         return btx_copy, False
-            # A bounded scan miss is local to this outpoint. Even when the
-            # consumer needs a spender, return only independently proven UTXO
-            # absence below. The consumer must still demand the spend body.
+            # A partial scan cannot establish which branch spent the seal.
+            # Only simple revocations may rely on the final UTXO recheck.
+            if require_spender_tx and scan_end < tip_height:
+                raise RuntimeError(f"SPENDER_SCAN_LIMIT_EXCEEDED {txid}:{vout}")
         # 4. D18-B10 & D19-FIX-04 #4: Final gettxout re-check (both include_mempool=True AND include_mempool=False)
         # before emitting absent_from_utxo=True! If the UTXO is still present in confirmed chainstate
         # (include_mempool=False -> non-None) or a mempool RBF race occurred, fail closed with retryable
@@ -4279,10 +4280,11 @@ def self_test() -> None:
     cv_scan_simple = obs_d17.build_chain_view(extra_outpoints=[(ghost_seal_txid, 0)], max_spender_scan_blocks=2)
     assert cv_scan_simple["node_reachable"] is True
     assert cv_scan_simple["txs"][ghost_seal_txid]["outputs"]["0"].get("absent_from_utxo") is True
-    # (b) A bounded miss records absence locally even on a continuation seal.
+    # Continuations need the actual spend. Exceeding the scan window is
+    # retryable and cannot be reported as a confirmed simple revocation.
     cv_scan_cap = obs_d17.build_chain_view(wire_objects=[{"status_seal": {"txid": ghost_seal_txid, "vout": 0}}], max_spender_scan_blocks=2)
-    assert cv_scan_cap["node_reachable"] is True
-    assert cv_scan_cap["txs"][ghost_seal_txid]["outputs"]["0"].get("absent_from_utxo") is True
+    assert cv_scan_cap["node_reachable"] is False
+    assert not cv_scan_cap["txs"][ghost_seal_txid]["outputs"]["0"].get("absent_from_utxo")
 
     # Test 24 (L4-22, L4-20, L4-21, L4-13):
     # (a) L4-22: Unknown presenter recent_block (-5 Block not found) MUST NOT set node_reachable=False!
@@ -6197,7 +6199,7 @@ def self_test() -> None:
     assert _sp_eq is None and _abs_eq is True, (_sp_eq, _abs_eq)
 
     # 35. D25-FIX-03 (H07 / F-11): Verify prev_roster_outpoint (RosterRecord) and prev_outpoint (GuardianRecord)
-    # retain per-output UTXO absence even beyond the bounded scan window.
+    # require the spender before advancing a continuation past the scan window.
     assert "prev_roster_outpoint" in _CONTINUATION_SEAL_KEYS and "prev_outpoint" in _CONTINUATION_SEAL_KEYS
     assert "roster_prev_outpoint" not in _CONTINUATION_SEAL_KEYS
     _tx_d25_pr = hashlib.sha256(b"d25-prev-roster").hexdigest()
@@ -6223,8 +6225,8 @@ def self_test() -> None:
         _cv_c = ColdNamecoinObserver(
             _mr_d25_cont, [("peer-a", _mr_d25_cont)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True
         ).build_chain_view(wire_objects=[_w_cont], max_spender_scan_blocks=2)
-        assert _cv_c["node_reachable"] is True, (_w_cont, _cv_c["node_reachable"])
-        assert _cv_c["txs"][_t_cont]["outputs"]["0"].get("absent_from_utxo") is True, _cv_c["txs"][_t_cont]
+        assert _cv_c["node_reachable"] is False, _w_cont
+        assert not _cv_c["txs"][_t_cont]["outputs"]["0"].get("absent_from_utxo")
 
     # 36. D26-FIX-11 (H-S2-13): Self-funded NAME_FIRSTUPDATE updates[0] MUST attach prev_input pointing to spent OP_NAME_NEW!
     _u0_e2e = _cv23_raw["names"]["id/d22-b1"]["updates"][0]
@@ -6251,7 +6253,13 @@ def self_test() -> None:
             return {"hash": a[0], "height": _hh, "confirmations": _tip22 - _hh + 1, "time": _now22 - (_tip22 - _hh) * 600, "mediantime": _now22 - (_tip22 - _hh) * 600 - 300, "tx": []}
         return _mr_e2e(m, *a)
     _obs_su = ColdNamecoinObserver(_mr_d26_su, [("peer-a", _mr_d26_su)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
-    _cv_su_base = _obs_su.build_chain_view(extra_outpoints=[(_tx_su_create, 0)], extra_policies=[_su_pol], extra_spend_hints={(_tx_su_create, 0): _tx_su_use})
+    # A missing body after the scan bound must leave the single-use grant
+    # retryable. The same observer recovers it from the supplied spend hint.
+    _miss_su = _obs_su.build_chain_view(extra_outpoints=[(_tx_su_create, 0)], extra_policies=[_su_pol],
+                                        max_spender_scan_blocks=2)
+    assert not _miss_su["node_reachable"]
+    assert not _miss_su["txs"][_tx_su_create]["outputs"]["0"].get("absent_from_utxo")
+    _cv_su_base = _obs_su.build_chain_view(max_spender_scan_blocks=2, extra_outpoints=[(_tx_su_create, 0)], extra_policies=[_su_pol], extra_spend_hints={(_tx_su_create, 0): _tx_su_use})
     assert _cv_su_base["node_reachable"] is True and _cv_su_base["txs"][_tx_su_create]["outputs"]["0"].get("spent_by_txid") == _tx_su_use
     _cv_su_re = _obs_su.pre_effect_recheck(_cv_su_base, [(_tx_su_create, 0)], extra_policies=[_su_pol], extra_spend_hints={(_tx_su_create, 0): _tx_su_use})
     assert _cv_su_re["node_reachable"] is True and _cv_su_re["txs"][_tx_su_create]["outputs"]["0"].get("spent_by_txid") == _tx_su_use
@@ -6366,7 +6374,8 @@ def self_test() -> None:
     # Start cold so the prior successful hint does not seed a known spend.
     _obs_su._invalidate_caches()
     _cv_h9 = _obs_su.build_chain_view(extra_outpoints=[(_tx_su_create, 0)], extra_policies=[_su_pol], wire_objects=[_wrap_depth(_psh_payload, 9)], max_spender_scan_blocks=1)
-    assert _cv_h9["node_reachable"] is True and _cv_h9["txs"][_tx_su_create]["outputs"]["0"].get("absent_from_utxo") is True
+    assert _cv_h9["node_reachable"] is False
+    assert not _cv_h9["txs"][_tx_su_create]["outputs"]["0"].get("absent_from_utxo")
 
     # (41b) Unemancipated ward known-reg suppresses ward B_1 (kills L2610 or->and) & malformed nb_w.registration falls back to name (kills L2337 and->or)
     assert "id/d26-ward-suppressed" not in _rr_nh_seen, f"known-reg ward B_1 0x13 should be suppressed: {_rr_nh_seen}"

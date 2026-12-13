@@ -1261,10 +1261,10 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     )
 
     # 12.2 admit_and_reserve + _verify_named_recipient_auth + _verify_backing_grant_chain
-    # (a) bundle["manifests"] = "bad" -> WIRE_JSON
+    # (a) bundle["manifests"] = "bad" -> WIRE_MEMBER
     fx_bm = rm._base_invocation_fixture()
     fx_bm["bundle"]["manifests"] = "not-a-dict"
-    add("d17-mut-admit-bundle-manifests-nondict-refuse", ["SL-WIRE-001"], "invocation", {"bundle": fx_bm["bundle"], "chain": fx_bm["chain"], "executor_cfg": fx_bm["executor_cfg"], "invocation": fx_bm["invocation"], "journal": {"journal_id": _h32("f12-bm-j")}}, "REFUSE", "WIRE_JSON", "draft.17 (admit_and_reserve L10496): Non-dict bundle.manifests refuses WIRE_JSON.")
+    add("d17-mut-admit-bundle-manifests-nondict-refuse", ["SL-WIRE-017"], "invocation", {"bundle": fx_bm["bundle"], "chain": fx_bm["chain"], "executor_cfg": fx_bm["executor_cfg"], "invocation": fx_bm["invocation"], "journal": {"journal_id": _h32("f12-bm-j")}}, "REFUSE", "WIRE_MEMBER", "draft.17 (admit_and_reserve L10496): Non-dict bundle.manifests refuses WIRE_MEMBER.")
 
     # (b) FIDO2 recipient.mode == "key" without expected_rp_id (with allowed_fido2_origins + meta so mutant ADMITS!) -> WIRE_SIGNATURE
     fx_f2k = rm._base_invocation_fixture()

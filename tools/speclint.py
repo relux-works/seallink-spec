@@ -2903,7 +2903,7 @@ def main() -> int:
                                     wit_m = matched_ti["witness"]
                                     pspk_m = matched_ti.get("prevout_script_pubkey_hex")
                                     if not isinstance(pspk_m, str):
-                                        p_tx_m = txs_m.get(u_pi["txid"])
+                                        p_tx_m = txs.get(u_pi["txid"])
                                         if isinstance(p_tx_m, dict) and isinstance(p_tx_m.get("outputs"), dict):
                                             p_out_m = p_tx_m["outputs"].get(str(u_pi["vout"]))
                                             if isinstance(p_out_m, dict) and isinstance(p_out_m.get("script_pubkey_hex"), str):

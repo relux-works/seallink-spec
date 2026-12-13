@@ -90,7 +90,7 @@ def _origin_seal_evidence(rows, add):
         spend = txs[seal["txid"]]["outputs"][str(seal["vout"])]["spent_by_txid"]
         restrict_input(txs[spend])
         add("d28-" + label + "-spend-sighash", ["SL-ORIG-011" if label == "capacity" else "SL-ORIG-015"],
-            "origin_status", inp, "REFUSE", "ORIGIN_STATUS_INCOMPLETE",
+            "origin_status", inp, "REFUSE", "CHAIN_TX_CONSTRUCTION" if label == "capacity" else "ORIGIN_STATUS_INCOMPLETE",
             "A " + label + " transition must bind every input to the signed transaction.", normalize_chain=False)
 
 
@@ -871,7 +871,7 @@ def add_origin_exits(cases, add):
     assert witness[index].endswith("01")
     witness[index] = witness[index][:-2] + "81"
     add("d28-terminal-status-partial-sighash", ["SL-ORIG-012"], "origin_status", inp,
-        "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "A terminal status spend outside Profile W cannot establish that the subject ended.",
+        "REFUSE", "CHAIN_TX_CONSTRUCTION", "A terminal status spend outside Profile W cannot establish that the subject ended.",
         normalize_chain=False)
 
 

@@ -28,6 +28,7 @@ import html
 import importlib.util
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -703,6 +704,112 @@ def _archive_link(tag: str) -> str:
             'target="_blank" rel="noopener">GitHub Release</a>')
 
 
+def _signed_archive_tag(root: Path, tag: str, signers: Path) -> bool:
+    """Bind the SSH signature to both the tag object and the requested name."""
+    verified = subprocess.run(
+        ["git", "-c", f"gpg.ssh.allowedSignersFile={signers}", "tag", "-v", "--", tag],
+        cwd=root, capture_output=True,
+    )
+    if verified.returncode:
+        return False
+    signed = subprocess.run(
+        ["git", "cat-file", "tag", f"refs/tags/{tag}"], cwd=root, capture_output=True,
+    )
+    headers = signed.stdout.partition(b"\n\n")[0].splitlines()
+    return signed.returncode == 0 and b"tag " + tag.encode("ascii") in headers
+
+
+def _archive_snapshot(root: Path, revision: str, dest: Path) -> None:
+    """Read the exact regular files and modes without running checkout filters or tag code."""
+    entries = subprocess.check_output(
+        ["git", "ls-tree", "-rz", "--full-tree", revision], cwd=root, stderr=subprocess.PIPE,
+    )
+    dest.mkdir()
+    for entry in entries.rstrip(b"\0").split(b"\0"):
+        info, path = entry.split(b"\t", 1)
+        mode, kind, oid = info.decode("ascii").split()
+        rel = Path(path.decode("utf-8"))
+        if mode not in ("100644", "100755") or kind != "blob":
+            raise ValueError(f"Unsupported archived object at {rel}")
+        if rel.is_absolute() or ".." in rel.parts or ".git" in rel.parts:
+            raise ValueError(f"Invalid archive path {rel}")
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as stream:
+            subprocess.run(["git", "cat-file", "blob", oid], cwd=root, stdout=stream, stderr=subprocess.PIPE, check=True)
+        target.chmod(int(mode, 8) & 0o777)
+
+
+def _archive_gate_passes(tag: str, all_tags: list[str], root: Path, verify_signers: str | None) -> bool:
+    """Require the trusted release gate, including promotion evidence for a final archive."""
+    tools = Path(__file__).resolve().parent
+    gate = tools / "verify_rc1_gate.py"
+    # Deployment stages a trusted ref separately from the checked-out release.
+    # A local build uses the local main ref, never a candidate's own signers.
+    trust = "refs/seallink/trusted-main" if verify_signers else "refs/heads/main"
+    try:
+        with tempfile.TemporaryDirectory(prefix="seallink-archive-gate-") as directory:
+            tmp = Path(directory)
+            implementers = tmp / "implementer-signers"
+            implementers.write_bytes(subprocess.check_output(
+                ["git", "show", f"{trust}:conformance/implementer-signers"], cwd=root, stderr=subprocess.PIPE,
+            ))
+            if verify_signers:
+                release = Path(verify_signers).resolve()
+            else:
+                release = tmp / "ALLOWED_SIGNERS"
+                release.write_bytes(subprocess.check_output(
+                    ["git", "show", f"{trust}:ALLOWED_SIGNERS"], cwd=root, stderr=subprocess.PIPE,
+                ))
+
+            def snapshot(name: str) -> Path:
+                if not _signed_archive_tag(root, name, release):
+                    raise ValueError("Unsigned archive tag or incorrect embedded tag name")
+                revision = f"refs/tags/{name}"
+                subprocess.run(["git", "merge-base", "--is-ancestor", revision, trust],
+                               cwd=root, capture_output=True, check=True)
+                target = tmp / name
+                _archive_snapshot(root, revision, target)
+                if not (target / "conformance/independent-verification.json").is_file():
+                    raise ValueError("Missing independent verification")
+                return target
+
+            candidate = snapshot(tag)
+            promotion: list[str] = []
+            if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+                rc = subprocess.check_output(
+                    [sys.executable, "-I", str(gate), "--select-rc-tag", tag], input="\n".join(all_tags),
+                    text=True, cwd=tmp, stderr=subprocess.PIPE,
+                ).strip()
+                if not rc:
+                    return False
+                promotion = ["--promoted-from", str(snapshot(rc)), "--promoted-from-tag", rc]
+
+            # The trusted verifier reads selected registries relative to its own
+            # tools directory. Give it candidate data without importing candidate tools.
+            trusted = tmp / "tools"
+            trusted.mkdir()
+            for script in ("speclint", "seallink_ref", "seallink_verifier", "nc_rpc_adapter",
+                           "build_security_suite", "build_refusal_matrix", "mutation_audit"):
+                shutil.copyfile(tools / f"{script}.py", trusted / f"{script}.py")
+            shutil.copytree(candidate / "registry", tmp / "registry")
+            transcript = tmp / "canonical.ndjson"
+            subprocess.run(
+                [sys.executable, "-I", str(trusted / "speclint.py"), "--strict", "--require-jsonschema",
+                 "--vectors-only", "--emit-ndjson", str(transcript)],
+                env={**os.environ, "SEALLINK_ROOT": str(candidate)}, cwd=tmp, capture_output=True, check=True,
+            )
+            subprocess.run(
+                [sys.executable, "-I", str(gate), "--tag", tag, "--root", str(candidate),
+                 "--ndjson", str(transcript), "--implementer-signers", str(implementers),
+                 "--release-signers", str(release), "--require-explicit-signers", *promotion],
+                cwd=tmp, capture_output=True, check=True,
+            )
+            return True
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return False
+
+
 def _discover_archive_tags(
     version: str, archive_tags: str, root: Path = ROOT, verify_signers: str | None = None
 ) -> list[str]:
@@ -733,39 +840,18 @@ def _discover_archive_tags(
             if explicit_list:
                 raise ValueError(f"Invalid archive tag (semver regex rejected): {tag!r}")
             continue
-        if verify_signers:
-            vchk = subprocess.run(
-                ["git", "-c", f"gpg.ssh.allowedSignersFile={verify_signers}", "tag", "-v", "--", tag],
-                cwd=str(root),
-                capture_output=True,
-                text=True,
-            )
-            if vchk.returncode != 0:
-                if explicit_list:
-                    raise RuntimeError(f"Archive tag {tag!r} failed SSH signature verification")
+        draft = re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+", tag)
+        if not explicit_list and not draft:
+            if not _archive_gate_passes(tag, raw_tags, root, verify_signers):
+                print(f"Skipping archive {tag!r} because release verification failed", file=sys.stderr)
                 continue
-            # D19-FIX-19 (R184 H-1): Block tag-name replay spoof by verifying signed tag object's embedded `tag <name>` header!
-            cat_tag = subprocess.run(
-                ["git", "cat-file", "tag", f"refs/tags/{tag}"],
-                cwd=str(root),
-                capture_output=True,
-                text=True,
-            )
-            embedded_tag = ""
-            if cat_tag.returncode == 0:
-                for hdr_ln in cat_tag.stdout.splitlines():
-                    if hdr_ln == "":
-                        break
-                    if hdr_ln.startswith("tag "):
-                        embedded_tag = hdr_ln[4:].strip()
-                        break
-            if embedded_tag != tag:
-                if explicit_list:
-                    raise RuntimeError(f"Archive tag {tag!r} failed embedded tag-name verification (embedded={embedded_tag!r})")
-                continue
+        elif verify_signers and not _signed_archive_tag(root, tag, Path(verify_signers)):
+            if explicit_list:
+                raise RuntimeError(f"Archive tag {tag!r} failed signature or embedded tag-name verification")
+            continue
         # Only archive tags that published versioned /releases/<tag>/schemas/ $ids
         chk = subprocess.run(
-            ["git", "show", f"{tag}:schemas/common.schema.json"],
+            ["git", "show", f"refs/tags/{tag}:schemas/common.schema.json"],
             cwd=str(root),
             capture_output=True,
             text=True,
@@ -799,7 +885,7 @@ def _extract_archived_release(
     external_vectors: list[tuple[str, str]] = []
     for sub in ("schemas", "conformance/schemas", "registry", "vectors"):
         ls = subprocess.run(
-            ["git", "ls-tree", "--name-only", tag, "--", f"{sub}/"],
+            ["git", "ls-tree", "--name-only", f"refs/tags/{tag}", "--", f"{sub}/"],
             cwd=str(root),
             capture_output=True,
             text=True,
@@ -814,7 +900,7 @@ def _extract_archived_release(
             if not dest.is_relative_to(rel_dir):
                 raise ValueError(f"Path traversal blocked in archived release {tag}: {rel_path!r}")
             blob = subprocess.run(
-                ["git", "show", f"{tag}:{rel_path}"],
+                ["git", "show", f"refs/tags/{tag}:{rel_path}"],
                 cwd=str(root),
                 capture_output=True,
             )
@@ -830,7 +916,7 @@ def _extract_archived_release(
                 extracted_schemas.append(Path(rel_path).name)
     # Preserve conformance regtest SHA256SUMS if present on the historical tag
     for sum_rel in ("conformance/traces-regtest/SHA256SUMS", "conformance/p2a-regtest/SHA256SUMS"):
-        s_blob = subprocess.run(["git", "show", f"{tag}:{sum_rel}"], cwd=str(root), capture_output=True)
+        s_blob = subprocess.run(["git", "show", f"refs/tags/{tag}:{sum_rel}"], cwd=str(root), capture_output=True)
         if s_blob.returncode == 0 and s_blob.stdout:
             s_dest = (rel_dir / sum_rel).resolve()
             if s_dest.is_relative_to(rel_dir):
@@ -861,7 +947,7 @@ def _extract_archived_release(
         if not (staged_md and staged_html):
             tmp_arch = Path(tempfile.mkdtemp(prefix=f"seallink-arch-{tag}-")).resolve()
             try:
-                arc = subprocess.run(["git", "archive", "--format=tar", tag], cwd=str(root), capture_output=True)
+                arc = subprocess.run(["git", "archive", "--format=tar", f"refs/tags/{tag}"], cwd=str(root), capture_output=True)
                 if arc.returncode != 0 or not arc.stdout:
                     raise RuntimeError(f"Failed to export git archive for tag {tag}: {arc.stderr.decode('utf-8', errors='replace')}")
                 with tarfile.open(fileobj=io.BytesIO(arc.stdout), mode="r:") as tf:
@@ -940,7 +1026,7 @@ def _extract_archived_release(
 
 
 def _verify_tag_version_and_schema_ids(version: str, root: Path) -> None:
-    """D19-FIX-19 (R188 H09): Enforce Tag <-> Protocol-Version <-> all 16 schema $id URLs equality for semver tags."""
+    """D19-FIX-19 (R188 H09): Enforce Tag <-> Protocol-Version <-> all 17 schema $id URLs equality for semver tags."""
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?", version):
         return
     bare_ver = version[1:]
@@ -1858,7 +1944,8 @@ def main() -> int:
     parser.add_argument(
         "--archive-tags",
         default="auto",
-        help="Historical release tags to preserve under /releases/<tag>/: 'auto', 'none', or comma-separated tags",
+        help="Historical tags to preserve under /releases/<tag>/. Auto reruns the release gate on non-drafts. "
+             "Use 'none' or an explicit comma-separated list to override discovery.",
     )
     parser.add_argument(
         "--verify-signers",

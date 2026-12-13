@@ -1431,7 +1431,8 @@ def add_cases(add: Callable[..., None]) -> None:
         "C5 L8846/8847: Skipping seq 2 (cp3 spending cp1_tx:1 directly) fails rem == ex_head.max_seq.",
     )
     # 5.7 cur_op != ex_head["next_log_outpoint"] (kills L8847 & L8848!)
-    lh_ex_badop = {**copy.deepcopy(lh_cp1_eco), "next_log_outpoint": {"txid": eco["cp1_tx"], "vout": 2}}
+    # The seed keeps the fixed continuation index and names a different transaction.
+    lh_ex_badop = {**copy.deepcopy(lh_cp1_eco), "next_log_outpoint": {"txid": _h32("d19-mc5-forked-next-op"), "vout": 1}}
     add(
         "d19-mc5-utxo-exhead-next-op-mismatch-refuse",
         ["SL-CONT-012"],
