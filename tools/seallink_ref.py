@@ -2513,6 +2513,12 @@ def extract_witness_signature_items(
     return [bytes.fromhex(s) for s in sig_hexes]
 
 
+@functools.lru_cache(maxsize=128)
+def _p2wpkh_output(pubkey: bytes) -> bytes:
+    """Reuse the script of an already validated compressed public key across renewals."""
+    return bytes([OP_0, 20]) + hash160(pubkey)
+
+
 def compile_script_policy(policy: dict[str, Any]) -> tuple[bytes, bytes | None]:
     """Compile ScriptPolicy (incl. BranchKeySpec m-of-n) -> (scriptPubKey, witnessScript_or_None)."""
     if not isinstance(policy, dict):
@@ -2522,9 +2528,7 @@ def compile_script_policy(policy: dict[str, Any]) -> tuple[bytes, bytes | None]:
         pk_hex = policy.get("pk")
         if not isinstance(pk_hex, str) or not is_valid_compressed_pubkey(pk_hex):
             raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
-        pk = bytes.fromhex(pk_hex)
-        spk = bytes([OP_0, 20]) + hash160(pk)
-        return spk, None
+        return _p2wpkh_output(bytes.fromhex(pk_hex)), None
 
     if kind == "multisig":
         m = policy.get("m")
@@ -3371,7 +3375,18 @@ def validate_predicate(pred: dict[str, Any]) -> bool:
     return False
 
 
-def match_predicate(pred: dict[str, Any], arg: Any) -> bool:
+def argument_type_matches(value: Any, arg_type: str | None) -> bool:
+    """Check declared JSON types before applying any predicate conversions."""
+    if arg_type is None:
+        return True
+    if arg_type == "uint53":
+        return type(value) is int and 0 <= value <= MAX_UINT53
+    return type(value) is {"string": str, "boolean": bool}.get(arg_type)
+
+
+def match_predicate(pred: dict[str, Any], arg: Any, *, arg_type: str | None = None) -> bool:
+    if not argument_type_matches(arg, arg_type):
+        return False
     if not validate_predicate(pred):
         return False
     op, val = next(iter(pred.items()))
@@ -6008,6 +6023,8 @@ def validate_locator_uri(uri: str) -> bool:
 
 def safe_opaque_address(uri: str) -> bool:
     """Reject local host aliases and non-public numeric authorities in opaque addresses."""
+    if re.search(r"%(?:2f|5c|00)", uri, re.I):
+        return False
     scheme, _, remainder = uri.partition(":")
     if scheme.lower() in LOCATOR_NONPUBLIC_DNS_NAMES or scheme.lower().endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES):
         return False
@@ -6616,6 +6633,21 @@ def _self_test_impl() -> None:
     assert not is_valid_x25519_pubkey("ed" + "ff" * 30 + "7f")
     # Strict hash_eq (preimage only, never literal hex)
     _h_hello = sha256(b"hello").hex()
+    # Untyped legacy predicates can compare decimal strings to integers.
+    # An explicit JSON type always takes precedence over that conversion.
+    for typed_pred in ({"eq": "10"}, {"in": ["10", "11"]}, {"not_in": ["12"]}):
+        assert match_predicate(typed_pred, "10", arg_type="string")
+        assert not match_predicate(typed_pred, 10, arg_type="string")
+        assert match_predicate(typed_pred, 10, arg_type="uint53")
+    assert match_predicate({"eq": True}, True, arg_type="boolean")
+    assert not match_predicate({"eq": "1"}, 1, arg_type="boolean")
+    assert not match_predicate({"eq": True}, True, arg_type="uint53")
+    assert not match_predicate({"eq": "1"}, "1", arg_type="uint53")
+    assert not match_predicate({"eq": "1"}, "1", arg_type="other")
+    for number in (0, MAX_UINT53):
+        assert match_predicate({"eq": str(number)}, number, arg_type="uint53")
+    for number in (-1, MAX_UINT53 + 1):
+        assert not argument_type_matches(number, "uint53")
     assert match_predicate({"hash_eq": _h_hello}, "hello")
     assert not match_predicate({"hash_eq": _h_hello}, _h_hello)
     # 0x15..0x1f all forward_only (Q6)
@@ -9208,6 +9240,11 @@ def _self_test_impl() -> None:
         assert not safe_opaque_address(address), address
     for address in ("signal:alice.42", "matrix:example.org:8080/id", "custom:alice"):
         assert safe_opaque_address(address), address
+    # Opaque authorities must reject encoded delimiters before decoding.
+    for delimiter in ("%2f", "%2F", "%5c", "%5C", "%00"):
+        assert not safe_opaque_address("custom:localhost" + delimiter + "path")
+        assert not safe_opaque_address("custom:example.org" + delimiter + "path")
+    assert safe_opaque_address("custom:example.org/alice%20smith")
     # Reserved separators, a NUL and malformed escapes must fail before a fetch.
     for segment in ("a%2fb", "a%2Fb", "a%5Cb", "a%5cb", "a%00b", "a%zzb", "a//b"):
         assert not _is_safe_authority_path(segment)

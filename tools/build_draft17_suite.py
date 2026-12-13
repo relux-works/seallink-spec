@@ -365,6 +365,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d17-rh-j")},
             "steps": [
                 {"chain": ch_rh2, "expect_entries_delta": 1, "expected_owner_policy": fx_rh["_alice_owner_pol"], "expected_registration": fx_rh["_alice_reg"], "kind": "manifest", "label": "resolve-seq2", "manifests": {mh_rh2: man_rh2}, "name": "id/alice", "want_refusal": None, "want_verdict": "ADMIT"},
+                {"chain": ch_rh2, "expect_entries_delta": 0, "expected_owner_policy": fx_rh["_alice_owner_pol"], "expected_registration": fx_rh["_alice_reg"], "kind": "manifest", "label": "malformed-map", "manifests": {mh_rh2: "not-a-manifest"}, "name": "id/alice", "want_refusal": "WIRE_MEMBER", "want_verdict": "REFUSE"},
                 {"kind": "replay_restart", "label": "restart"},
                 {"chain": ch_rh1, "expect_entries_delta": 0, "expected_owner_policy": fx_rh["_alice_owner_pol"], "expected_registration": fx_rh["_alice_reg"], "kind": "manifest", "label": "rollback-seq1-refuse", "manifests": {mh_rh1: man_rh1}, "name": "id/alice", "want_refusal": "MANIFEST_ROLLBACK", "want_verdict": "REFUSE"},
             ],

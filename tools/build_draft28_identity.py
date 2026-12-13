@@ -38,7 +38,7 @@ def _statement_recovery(rows, add):
     for label, saved, incoming, accept, claim in (
         ("earlier-set", device, {**device, "devices_set_head_seq": 2}, False,
          "An earlier device set stays retired even at the largest sequence."),
-        ("newer-set", device, {**device, "devices_set_head_seq": 4, "seq": 1, "statement_id": new_id}, True,
+        ("newer-set", device, {**device, "devices_set_head_seq": 4, "seq": 1, "not_before": 51, "statement_id": new_id}, True,
          "The successor set starts afresh in the absence of an owner floor."),
         ("before-owner", owner, {**head, "devices_set_head_seq": 4}, False,
          "Resetting a device epoch cannot reset the owner floor."),
@@ -55,7 +55,7 @@ def _statement_recovery(rows, add):
             "ADMIT" if accept else "REFUSE", None if accept else "MANIFEST_ROLLBACK", claim)
 
     # Rank by the authenticated set first, independently of seed array order.
-    current = {**device, "devices_set_head_seq": 4, "seq": 1, "statement_id": new_id}
+    current = {**device, "devices_set_head_seq": 4, "seq": 1, "not_before": 51, "statement_id": new_id}
     key = sv._outpoint_key(head["issuer_registration"])
     alias = {k: v for k, v in current.items() if k != "issuer_registration"}
     alias["reg_key"] = key

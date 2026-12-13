@@ -598,8 +598,9 @@ def add_cases(add: Callable[..., None]) -> None:
         "Single-use spend tx with earlier fee input sharing vout=0 MUST still match seal input on (txid, vout) (kills L2613 and->or).",
     )
 
-    # L2615 (pass): non-empty script_sig_hex on seal-spending input -> baseline SEAL_SPENT vs mutant CHAIN_TX_CONSTRUCTION
+    # L2615 (pass): non-empty script_sig_hex on seal-spending input -> baseline SEAL_UNAVAILABLE vs mutant CHAIN_TX_CONSTRUCTION
     su2 = _mk_su_fixture("su-bad-scriptsig")
+    su2["chain"]["txs"][su2["seal_txid"]]["inputs"] = [sv.make_segwit_input(_h32("su2-funding"), 0)]
     su2["chain"]["txs"][su2["spend_txid"]]["inputs"][0]["script_sig_hex"] = "00"
     add(
         "d19-mc2-su-branch-nonzero-scriptsig",
@@ -614,12 +615,13 @@ def add_cases(add: Callable[..., None]) -> None:
             "_preserve_bad_witness_txids": [su2["spend_txid"]],
         },
         "REFUSE",
-        "SEAL_SPENT",
-        "Non-empty scriptSig on single-use seal spend makes branch unextractable (SEAL_SPENT; kills L2615 pass -> CHAIN_TX_CONSTRUCTION).",
+        "SEAL_UNAVAILABLE",
+        "Non-empty scriptSig on single-use seal spend makes branch unextractable (SEAL_UNAVAILABLE; kills L2615 pass -> CHAIN_TX_CONSTRUCTION).",
     )
 
-    # L2620 (or->and): ws_hex matches exp_ws_hex, selector valid, sig_hex bad -> baseline SEAL_SPENT vs mutant CHAIN_TX_CONSTRUCTION
+    # L2620 (or->and): ws_hex matches exp_ws_hex, selector valid, sig_hex bad -> baseline SEAL_UNAVAILABLE vs mutant CHAIN_TX_CONSTRUCTION
     su3 = _mk_su_fixture("su-bad-sig-ws-match")
+    su3["chain"]["txs"][su3["seal_txid"]]["inputs"] = [sv.make_segwit_input(_h32("su3-funding"), 0)]
     su3["chain"]["txs"][su3["spend_txid"]]["inputs"][0]["witness"][0] = "deadbeef"
     add(
         "d19-mc2-su-branch-bad-sig-matching-ws",
@@ -634,8 +636,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "_preserve_bad_witness_txids": [su3["spend_txid"]],
         },
         "REFUSE",
-        "SEAL_SPENT",
-        "Invalid DER sig with matching witnessScript makes single-use branch unextractable (SEAL_SPENT; kills L2620 or->and).",
+        "SEAL_UNAVAILABLE",
+        "Invalid DER sig with matching witnessScript makes single-use branch unextractable (SEAL_UNAVAILABLE; kills L2620 or->and).",
     )
 
     # L2713 (refusal-return & wrong-code): seal creation tx fails Witness Profile W
@@ -2360,7 +2362,7 @@ def add_cases(add: Callable[..., None]) -> None:
     su_spk_w, su_ws_w = sl.compile_script_policy(su_pol_w)
     assert su_ws_w is not None
     for cid_sw, bad_wit, exp_c_sw, note_sw in [
-        ("wit-len-2", [VALID_DER_SIG, su_ws_w.hex()], "SEAL_SPENT", "2-element witness on single_use_1_of_2 spend fails _extract_single_use_branch (kills L2588)."),
+        ("wit-len-2", [VALID_DER_SIG, su_ws_w.hex()], "SEAL_UNAVAILABLE", "2-element witness on single_use_1_of_2 spend fails _extract_single_use_branch (kills L2588)."),
     ]:
         ch_sw = _mk_chain(f"su-{cid_sw}")
         sw_stx, sw_utx, sw_ftx = _h32(f"sw-s-{cid_sw}"), _h32(f"sw-u-{cid_sw}"), _h32(f"sw-f-{cid_sw}")

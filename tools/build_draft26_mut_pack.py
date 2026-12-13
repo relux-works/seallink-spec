@@ -1923,7 +1923,7 @@ def _add_sec4_logs_pretea_checkpoints(add: Callable[..., None]) -> None:
         ("bad-reg", {"issuer_registration": {"txid": _h32("d26m-other-reg"), "vout": 0}}, "mismatched issuer_registration"),
         ("bad-txid", {"checkpoint_txid": _h32("d26m-other-tx")}, "mismatched checkpoint_txid"),
         ("bad-dr", {"denials_root": _h32("d26m-other-dr")}, "mismatched denials_root"),
-        ("bad-hno", {"handover_next_outpoint": {"txid": l1_t2, "vout": 2}}, "mismatched handover_next_outpoint"),
+        ("bad-hno", {"handover_next_outpoint": {"txid": l1_t1, "vout": 1}}, "mismatched handover_next_outpoint"),
         ("bad-lrh", {"log_root_height": 749900}, "mismatched log_root_height"),
         ("h-gt-tea", {"confirmed_height": 749906, "block_hash": bh_by_h[749906]}, "confirmed_height > h_tea"),
     ]:

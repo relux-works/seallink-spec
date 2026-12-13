@@ -885,7 +885,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
     )
     reinst32_p = {
         "denial_key": f"act:{_h32('d20-rev32-act')}|*", "genesis": GENESIS_MAIN, "issued_at": now0 - 50,
-        "issuer": iss_32_p, "log_id": ho1["l1_id"], "network": "main", "prev_record_id": sl.object_id(rev32_p),
+        "issuer": iss_32_p, "log_id": ho1["l1_id"], "network": "main", "prev_record_id": sl.content_addr(rev32_env),
         "reason_code": "cleared", "role": "notary", "state_seq": 2, "type": "seallink-log-reinstatement/1",
     }
     reinst32_env = sl.sign_envelope(reinst32_p, sks_32)
@@ -1698,7 +1698,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         [eco_gk["iss_role"]["sk"]],
     )
     gk_reinst2 = sl.sign_envelope(
-        {"denial_key": dkey_act_gk, "genesis": GENESIS_MAIN, "issued_at": now0 - 50, "issuer": eco_gk["iss_role_pin"], "log_id": eco_gk["log_id"], "network": "main", "prev_record_id": sl.object_id(gk_rev1["payload"]), "reason_code": "fixed", "role": "notary", "state_seq": 2, "type": "seallink-log-reinstatement/1"},
+        {"denial_key": dkey_act_gk, "genesis": GENESIS_MAIN, "issued_at": now0 - 50, "issuer": eco_gk["iss_role_pin"], "log_id": eco_gk["log_id"], "network": "main", "prev_record_id": sl.content_addr(gk_rev1), "reason_code": "fixed", "role": "notary", "state_seq": 2, "type": "seallink-log-reinstatement/1"},
         [eco_gk["iss_role"]["sk"]],
     )
     gk_rev1_leaf = sl.log_entry_digest(0x02, sl.content_addr(gk_rev1))
@@ -1809,7 +1809,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         module="artifact-notarization",
     )
     # 4.18b Equal-seq gossip (seq=2 == head_state_seq=2) is NOT superseded (strict >) -> REFUSE ARTIFACT_POLICY_DENIED!
-    gk_rev2_eq = sl.sign_envelope({**gk_rev1["payload"], "prev_record_id": sl.object_id(gk_rev1["payload"]), "state_seq": 2}, [eco_gk["iss_role"]["sk"]])
+    gk_rev2_eq = sl.sign_envelope({**gk_rev1["payload"], "prev_record_id": sl.content_addr(gk_rev1), "state_seq": 2}, [eco_gk["iss_role"]["sk"]])
     add(
         "d20-fix15-gatekeeper-gossip-equal-seq-not-superseded-refuse",
         ["SL-ARTF-003", "SL-CONT-012"],

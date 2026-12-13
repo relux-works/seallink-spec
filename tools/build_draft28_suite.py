@@ -6,6 +6,8 @@ def add_draft28_conformance_cases(cases, add):
     from build_draft28_identity import add_identity_cases
     from build_draft28_origins import add_origins_cases
     from build_draft28_journal import add_journal_cases
+    from build_draft28_closure_identity import add_closure_identity
+    from build_draft28_closure import add_closure_cases
 
     add_wire_cases(cases, add)
     add_history_cases(cases, add)
@@ -21,6 +23,10 @@ def add_draft28_conformance_cases(cases, add):
     add_identity_cases(cases, add)
     add_origins_cases(cases, add)
     add_journal_cases(cases, add)
+    # The final closure controls derive from rows built above, including
+    # the origin and journal fixtures, so they run after every base group.
+    add_closure_identity(cases, add)
+    add_closure_cases(cases, add)
 
 
 def add_wire_cases(cases, add):
@@ -30,13 +36,13 @@ def add_wire_cases(cases, add):
     import seallink_verifier as sv
 
     rows = {case["id"]: case["inputs"] for case in cases}
-    # The same invocation passes with the original integer schema.
+    # The same invocation passes with the original integer schema. The
+    # declared type still matches, so only the stricter local schema refuses.
     inp = copy.deepcopy(rows["d27-sbug001-string-eq-prefix-narrowing-admit"])
     profile = inp["executor_cfg"]["action_profiles"]["org.example/paged-read"]
     profile["args_schema"]["properties"]["page"] = {"type": "string"}
-    profile["arg_types"]["page"] = "string"
     add("d28-local-args-type-refuse", ["SL-WIRE-017"], "invocation", inp, "REFUSE", "WIRE_MEMBER",
-        "An integer page fails a local string schema before capability matching.")
+        "An integer page fails a local string schema before capability matching, even when its declared type matches.")
 
     # Only an authenticated successor set resets the device watermark.
     seq = rows["d27-sbug004-dev-superseded-by-role-updates-device-head"]
@@ -47,7 +53,7 @@ def add_wire_cases(cases, add):
             "seq": (1 << 53)-1, "signer_class": "device", "statement_id": rm._h32("old-device")}
     for label, step, epoch, when, deny in (
         ("device-same-set", dev, 1, 0, True),
-        ("device-new-set", dev, 0, 0, False),
+        ("device-new-set", dev, 0, -1, False),
         ("role-stale", role, 1, 0, True),
         ("role-fresh", role, 1, -1, False),
     ):
@@ -344,14 +350,8 @@ def add_contract_cases(cases, add):
             "contract_assents", data, "REFUSE" if overlap else "ADMIT", "WIRE_SIGNATURE" if overlap else None,
             "Role separation applies at assent as well as at the earlier seal funding height.")
 
-    # Confirmed reinstatement supersedes lower-sequence provisional gossip across epochs.
-    inp = clone("d20-fix15-gatekeeper-gossip-superseded-and-4site-catchup-admit")
-    rec = inp["provisional_revocations"][0]["payload"]
-    rec["log_id"] = rm._h32("d28-maturing-notary")
-    inp["provisional_revocations"] = [sl.sign_envelope(rec, [rm._kp("d20-gk-role")["sk"]])]
-    add("d28-newer-reinstatement-across-epochs", ["SL-ARTF-003"], "artifact_ticket", inp, "ADMIT", None,
-        "An authenticated newer reinstatement for the exact notary and denial key supersedes provisional gossip.",
-        module="artifact-notarization", normalize_chain=False)
+    from build_draft28_closure_logs import add_closure_logs
+    add_closure_logs(cases, add)
 
     # A release signer remains authoritative across pending handover.
     inp = clone("d22-fix19-cons-site3-4-5-ticket-all-jumps-admit")
@@ -716,12 +716,23 @@ def add_origin_configuration(cases, add):
         seed = step.pop("journal", {"journal_id": rm._h32("d28-config-" + runner)})
         step["kind"] = runner
         wrong = {**step, "executor_cfg": {**step.get("executor_cfg", {}), **bad}}
+        steps = [
+            {**wrong, "label": "bad-origin", "want_verdict": "REFUSE", "want_refusal": "WIRE_SIGNATURE",
+             "expect_entries_delta": 0, "expect_closures_delta": 0},
+        ]
+        # A malformed caller container is likewise refused before any journal
+        # work. Manifest maps hold wire objects and grants form an array.
+        refused = {"label": "bad-container", "want_verdict": "REFUSE", "want_refusal": "WIRE_MEMBER",
+                   "expect_entries_delta": 0, "expect_closures_delta": 0}
+        if runner in ("owner_command", "statement"):
+            steps.append({**step, **refused, "manifests": {"id/alice": "not-a-manifest"}})
+        elif runner == "invocation":
+            steps.append({**step, **refused, "bundle": {**step["bundle"], "grants": step["bundle"]["grants"][0]}})
+        steps.append({**step, "label": "retry", "want_verdict": "ADMIT"})
         add("d28-origin-config-" + runner.replace("_", "-"), ["SL-WIRE-012"], "multi_step_journal",
-            {"journal": seed, "steps": [
-                {**wrong, "label": "bad-origin", "want_verdict": "REFUSE", "want_refusal": "WIRE_SIGNATURE",
-                 "expect_entries_delta": 0, "expect_closures_delta": 0},
-                {**step, "label": "retry", "want_verdict": "ADMIT"},
-            ]}, "ADMIT", None, "A rejected web origin in the native client list leaves the signed request retryable.",
+            {"journal": seed, "steps": steps}, "ADMIT", None,
+            "A rejected web origin in the native client list leaves the signed request retryable." if len(steps) == 2
+            else "A rejected web origin or malformed container leaves the signed request retryable.",
             module="webauthn-fido2", normalize_chain=False)
 
     # A certificate proof cannot bypass the statement verifier's origin policy.
@@ -888,12 +899,15 @@ def add_replay_and_migration_cases(cases, add):
     common = {**activation, "kind": "migration"}
     add("d28-migration-carrier-validation-order", ["SL-SERV-005"], "multi_step_journal",
         {"journal": seed, "steps": [
+            {**common, "label": "manifest-map", "expect_entries_delta": 0,
+             "manifests": {**common["manifests"], next(iter(common["manifests"])): "not-a-manifest"},
+             "want_verdict": "REFUSE", "want_refusal": "WIRE_MEMBER"},
             {**common, "label": "key", "export_bundle": key, "expect_entries_delta": 0,
              "want_verdict": "REFUSE", "want_refusal": "WIRE_KEY"},
             {**common, "label": "signature", "export_bundle": signature, "expect_entries_delta": 0,
              "want_verdict": "REFUSE", "want_refusal": "WIRE_SIGNATURE"},
             {**common, "label": "activate", "want_verdict": "ADMIT"},
-        ]}, "ADMIT", None, "A destination key failure precedes a fence signature error without blocking a corrected activation.",
+        ]}, "ADMIT", None, "Container shape, then a destination key failure, precede a fence signature error without blocking a corrected activation.",
         module="service-migration")
 
     # A screening decision records a reservation and settlement before restart.

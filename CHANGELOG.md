@@ -31,20 +31,34 @@ This Unit 1 draft revises the reference verifier, ledger observer and conformanc
 
 The initial 85 additions exercised the new decisions, including the P2WSH continuation witness, failure ordering across signed migration records, owner recovery and retry after invalid local configuration. The reference checks also assert the underlying refusal before the page runner maps it to a general proof error.
 
-Further reviewed batches add 201 cases to address coverage gaps measured on the initial suite. They cover statement watermarks, clock bounds, log continuity, guardian transitions, historical agreements, and atomic accounting across restarts. The last three batches cover restored statement metadata, issuer activation boundaries, rebind histories, structured checkpoint signatures across a role rotation and percent encoding in magnet display names. The eleven suites now yield 4,870 rows. The three security shards retain the 55 MiB limit.
+Further reviewed batches add 201 cases to address coverage gaps measured on the initial suite. They cover statement watermarks, clock bounds, log continuity, guardian transitions, historical agreements, and atomic accounting across restarts. The last three batches cover restored statement metadata, issuer activation boundaries, rebind histories, structured checkpoint signatures across a role rotation and percent encoding in magnet display names. These batches brought the eleven suites to 4,870 rows.
+
+### Pre-merge closure
+
+The final pass on `a44447f` addresses 23 items from an independent replay of the draft.27 proofs of concept and a cold pre-merge review of that commit. Two were blockers and seven were high severity.
+
+- **Ward recovery and origin status.** The Option B opening of a superseded childhood binding is required only for post-trigger emancipation and only for the binding's initial output. A later P2WSH rotation stays a forbidden script but does not block recovery. Calendar emancipation compares majority with the MTP of the recovery transaction at `h_rec`. A late duplicate origin anchor cannot hide a confirmed end. A status spend outside Profile W returns `CHAIN_TX_CONSTRUCTION`. Any owner-authored malformed or reserved frame on a proposed rebind registration aborts only that candidate.
+- **Logs.** A `0x0b` break supports conviction only when its transaction confirmed strictly before introduction. `prev_record_id` is the content address of the complete signed predecessor envelope. Modes 2 and 3 and Gatekeeper gossip compare it for adjacent records. Authorship checks resolve the name history once and verify each distinct policy once. Handover log heads must use output one.
+- **Single-use seals.** Missing branch evidence returns a non-closing `SEAL_UNAVAILABLE`, so an honest presentation can be retried. The cold observer reports `CHAIN_UNHEALTHY` when a required spender lies beyond its scan window.
+- **Identity.** Dormant pin checks are polynomial: every subset up to eight keys, and above that singletons, pairs, all but one and the full set. A pinned manifest's receipt key is checked before a revealed grant policy is accepted. A device statement restarts its sequence under a new devices set only with a strictly later issuance time. Certificate membership checks no longer write closures before the statement signer authenticates.
+- **Contracts.** The on-chain `arbiter_or_both` arbiter is a neutral actor at formation and at the latest assent. A moderated or arbitrated contract needs a positive `not_before_height` in both the schema and the verifier.
+- **Inputs.** Declared argument types apply to every invocation and bearer call, with or without `args_schema`. Outer bundle and manifest containers are validated before any journal work. Encoded delimiters are rejected in opaque locators. A trailing slash is accepted after a bracketed IPv6 authority.
+- **Release tooling.** Automatic site archives of RC and final tags require the trusted release gate. Tag and runner version grammars reject `rc0` and leading zeros. A name error in a `tools/speclint.py` diagnostic path is fixed.
+
+This pass adds 20 portable rows, for 4,890 in total. It also updates 28 existing rows. In 22 of them the expected codes, reinstatement links or seeds follow the corrected rules. Six draft.17 and draft.28 multi-step and invocation rows gain malformed-container or schema-only steps, so the new `WIRE_MEMBER` guards are portable without adding rows. The three security shards hold 1,628, 1,500 and 1,184 cases and stay within the 55 MiB limit.
 
 ### Verifier mutation inventory
 
 The verifier has one publication step per authenticated journal decision. Migration and federation keep pending closures, economic writes and heads in that decision. The origin scheduler checks the retiring registration through the last block of its authority, and promotion or activation establishes the required depth. The last check of the active binding still verifies custody and writer authority.
 
-The following counts come from the unchanged site enumerator in `tools/mutation_audit.py`. The middle column records the intermediate draft.28 inventory at `2179c05`. All minimum detection percentages remain unchanged, including 100% in full mode.
+The following counts come from the unchanged site enumerator in `tools/mutation_audit.py`. The second column records the intermediate draft.28 inventory at `2179c05` and the third the simplified inventory at `a44447f`. All minimum detection percentages remain unchanged, including 100% in full mode.
 
-| Verifier operator | draft.27 | Before simplification | draft.28 |
-| --- | ---: | ---: | ---: |
-| Boundary | 575 | 612 | 602 |
-| Logic | 1,378 | 1,438 | 1,425 |
-| Refusal return | 1,735 | 1,816 | 1,801 |
-| Wrong code | 1,076 | 1,132 | 1,125 |
+| Verifier operator | draft.27 | Before simplification | After simplification | draft.28 |
+| --- | ---: | ---: | ---: | ---: |
+| Boundary | 575 | 612 | 602 | 604 |
+| Logic | 1,378 | 1,438 | 1,425 | 1,427 |
+| Refusal return | 1,735 | 1,816 | 1,801 | 1,821 |
+| Wrong code | 1,076 | 1,132 | 1,125 | 1,142 |
 
 The changes account for the following differences.
 
@@ -53,6 +67,7 @@ The changes account for the following differences.
 - Origin processing uses the scheduler's history and depth checks, one index of confirmed majority times and a single promotion path. The only successful exit from its bounded loop occurs after all candidates are exhausted. Removing repeated checks and the unreachable exit guard accounts for four boundary, eight logic, six refusal and six wrong-code sites.
 - The log verifier samples the interior of the signing window separately from its endpoints. It resolves inclusion membership once, uses one rollback decision and relies on the confirmed cutoff bound. Checkpoint state IDs commit to their sequence. Contract lookups use the returned state or manifest directly. Together these changes remove four boundary, four logic, two refusal and one wrong-code site.
 - Sharing the final journal publication step eliminates seven internal refusal returns from nested flushes and repeated origin checks. The combined admission and authenticated-closure decision adds one logic site.
+- The pre-merge closure adds input container checks, the non-closing single-use outcomes, the strict break and predecessor link tests and the separate Profile W status refusal. Each public entry point validates its caller containers in one guard, and the container predicates are single boolean expressions. The final column is pinned as the new site floor.
 
 ## [1.0.0-draft.27] - 2026-12-11
 

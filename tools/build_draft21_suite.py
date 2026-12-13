@@ -2853,8 +2853,8 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     add(
         "d21-fix28-orig-sseal-spend-non-w-refuse", ["SL-ORIG-005", "SL-LDGR-014"], "origin_status",
         {"_preserve_bad_witness_txids": [sp_nw_tx], "chain": ch_txb_ssp_nw, "origin_bundle": ob_txb, "trusted_origin_issuer_pins": pin_txb},
-        "REFUSE", "ORIGIN_STATUS_INCOMPLETE",
-        "D21-FIX-28: status_seal spend failing Profile W MUST refuse ORIGIN_STATUS_INCOMPLETE.",
+        "REFUSE", "CHAIN_TX_CONSTRUCTION",
+        "D21-FIX-28: status_seal spend failing Profile W MUST refuse CHAIN_TX_CONSTRUCTION.",
     )
 
     # 7i. tier2_name_history pagination, next_cursor, expected_cursor, max_history_steps & writer_verified closure (_compile_t2_owner_spk: ~26 kills!)
