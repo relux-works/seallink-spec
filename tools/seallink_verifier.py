@@ -35,6 +35,7 @@ import re
 import secrets
 import struct
 import unicodedata
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -2562,6 +2563,11 @@ def _arguments_match_profile(profile: dict[str, Any], arguments: Any) -> bool:
             and all(sl.argument_type_matches(value, types.get(key)) for key, value in arguments.items()))
 
 
+def mechanical_terms_text_forbidden(profiles: Iterable[Any], grant_payloads: Iterable[dict[str, Any]]) -> bool:
+    """SPEC-06 Step 11c: a mechanical action never runs under a grant path that carries terms_text."""
+    return any((p or {}).get("mechanical", True) for p in profiles) and any("terms_text" in gp for gp in grant_payloads)
+
+
 def _publish_journal_decision(overlay: ReadOnlyJournalOverlay, result: VerifierResult) -> VerifierResult:
     """Publish an authenticated decision once and report only its durable effects."""
     writes: list[dict[str, Any]] = []
@@ -2998,6 +3004,7 @@ class Tier1Verifier:
         max_bytes_override: int | None = None,
         allow_untyped: bool = False,
         allowed_fido2_origins: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
+        expected_type: str | None = None,
     ) -> tuple[bool, Any]:
         """Execute SPEC-01 §7 steps 1..9b on raw bytes. Returns (True, obj) or (False, refusal_code)."""
         max_b = max_bytes_override if max_bytes_override is not None else 1048576
@@ -3066,6 +3073,9 @@ class Tier1Verifier:
                     return False, err
         else:
             if not isinstance(obj_type, str) or obj_type not in reg:
+                return False, "WIRE_TYPE"
+            # Step 6 also binds the caller's expected type before size, module and schema checks.
+            if expected_type is not None and obj_type != expected_type:
                 return False, "WIRE_TYPE"
             # Step 7 per-type max_bytes runs BEFORE optional-module gate (SPEC-01 §7)
             type_max = reg[obj_type]["max_bytes"]
@@ -3207,18 +3217,12 @@ class Tier1Verifier:
         # D21-FIX-10: Honor registered >1 MiB per-type wire ceiling (4 MiB for seallink-tier2-name-history/1) at Step 1!
         reg_w = registered_types()
         max_b_ov = max(1048576, int(reg_w[expected_type]["max_bytes"])) if (expected_type is not None and expected_type in reg_w) else None
-        ok, res = self.verify_wire_bytes(
+        return self.verify_wire_bytes(
             raw,
             max_bytes_override=max_b_ov,
             allowed_fido2_origins=allowed_fido2_origins,
+            expected_type=expected_type,
         )
-        if not ok:
-            return False, res
-        if expected_type is not None:
-            got_type = res["payload"].get("type") if "payload" in res else res.get("type")
-            if got_type != expected_type:
-                return False, "WIRE_TYPE"
-        return True, res
 
     def _check_wire_semantics_step8_member(self, obj: dict[str, Any]) -> str | None:
         """Step 8 cross-field structural membership checks mapping to WIRE_MEMBER (SPEC-01 §7)."""
@@ -17616,6 +17620,9 @@ class Tier1Verifier:
                 or pp.get("cursor_height") != expected_cursor["height"]
             ):
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+            # A historical snapshot travels only with a cursor that has passed at_height.
+            if "at_height_snapshot" in expected_cursor and (at_height is None or expected_cursor["height"] <= at_height):
+                return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             entries_seen = expected_cursor["entries_seen"]
             writer_verified = expected_cursor["writer_verified"]
             tip_value_validated = expected_cursor["tip_value_validated"]
@@ -17624,7 +17631,7 @@ class Tier1Verifier:
             h_seg_t2 = expected_cursor["h_seg"]
             prev_tx_index_u = expected_cursor["last_tx_index"]
             cur_owner_pol = copy.deepcopy(expected_cursor["owner_policy"])
-            allow_cur_unk = ("at_height_snapshot" in expected_cursor) and (at_height is not None)
+            allow_cur_unk = "at_height_snapshot" in expected_cursor
             cur_owner_spk_opt = _compile_t2_owner_spk_or_unk(cur_owner_pol, allow_unk=allow_cur_unk)
             if cur_owner_spk_opt is None:
                 return VerifierResult("REFUSE", "CHAIN_SCRIPT_UNSUPPORTED")
@@ -17939,9 +17946,11 @@ class Tier1Verifier:
                 "tip_value_validated": at_height_tvv,
                 "writer_verified": at_height_wv,
             }
+        # The next cursor carries the snapshot exactly when it has passed at_height.
+        nc_ah_snap = computed_ah_snap if at_height is not None and prev_h_u is not None and prev_h_u > at_height else None
         if "next_cursor" in pp:
             nc = pp["next_cursor"]
-            allow_nc_unk = ("at_height_snapshot" in nc) and (computed_ah_snap is not None)
+            allow_nc_unk = nc_ah_snap is not None
             if (
                 nc.get("registration_height") != reg_h_t2
                 or nc.get("h_seg") != h_seg_t2
@@ -17953,7 +17962,7 @@ class Tier1Verifier:
                 or nc.get("writer_verified") is not writer_verified
                 or nc.get("tip_value_validated") is not tip_value_validated
                 or nc.get("custody_broken") is not custody_broken
-                or ("at_height_snapshot" in nc and nc["at_height_snapshot"] != computed_ah_snap)
+                or nc.get("at_height_snapshot") != nc_ah_snap
             ):
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             if verified_updates:
@@ -18055,8 +18064,8 @@ class Tier1Verifier:
                 "vout": expected_prev[1],
                 "writer_verified": writer_verified,
             }
-            if computed_ah_snap is not None:
-                nc_out["at_height_snapshot"] = computed_ah_snap
+            if nc_ah_snap is not None:
+                nc_out["at_height_snapshot"] = nc_ah_snap
             res_details["next_cursor"] = nc_out
         return VerifierResult("ADMIT", None, outcome="executed", details=res_details)
 
@@ -19724,7 +19733,8 @@ class Tier1Verifier:
             # G7-01 / M-7: Fail-closed station slot authority! Strict full NamePin ONLY (zero bare string fallbacks)!
             station_bindings = executor_cfg.get("station_slot_bindings")
             if isinstance(station_bindings, dict):
-                raw_pins = station_bindings.get(target_str) or station_bindings.get(s_slot) or []
+                # An explicit entry, even an empty revocation, overrides the bare slot key.
+                raw_pins = station_bindings[target_str] if target_str in station_bindings else station_bindings.get(s_slot, [])
                 pins = [raw_pins] if isinstance(raw_pins, dict) else (raw_pins if isinstance(raw_pins, list) else [])
                 slot_ok = any(_name_pin_equal(iss_pin, p) for p in pins if isinstance(p, dict))
             else:
@@ -20353,7 +20363,7 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", "INVOKE_ACTION_DENIED")
 
         # Step 11c: Mechanical effect text ban across EVERY grant in proof_path (root AND leaf, L3-48)
-        if act_meta.get("mechanical", True) and any("terms_text" in grants_by_id[pe["grant_id"]]["payload"] for pe in ppath):
+        if mechanical_terms_text_forbidden([act_meta], (grants_by_id[pe["grant_id"]]["payload"] for pe in ppath)):
             return VerifierResult("REFUSE", "GRANT_TEXT_FORBIDDEN")
 
         # Step 11d: Target Authority Verification
@@ -23777,8 +23787,11 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", j_err)
         decision_now = self._decision_now(chain)
         manifests = presented_manifests or {}
-        # Staging is read-only. Activation owns one decision for all four proofs.
-        mig_overlay = ReadOnlyJournalOverlay(journal, decision=True) if mode == "activate" else None
+        # Activation owns one decision for all four proofs. Staging reads the
+        # same durable heads and closures through a private overlay that is
+        # never published, so it still performs zero journal writes.
+        mig_overlay = ReadOnlyJournalOverlay(journal, decision=(mode == "activate"))
+        mig_decision = mig_overlay if mode == "activate" else None
         deferred_mhs_m: list[tuple[str, dict[str, Any], dict[str, Any]]] = []
         deferred_shs_m: list[dict[str, Any]] = []
         d_nrec_cached: list[dict[str, Any] | None] = [None]
@@ -23823,12 +23836,12 @@ class Tier1Verifier:
 
         def _mig_refuse(code: str) -> VerifierResult:
             if (
-                mig_overlay is not None
-                and mig_overlay._pending_closures
+                mig_decision is not None
+                and mig_decision._pending_closures
                 and code in ("SUBJECT_ENDED", "GUARDIAN_INACTIVE", "CRED_ISSUER_CLOSED", "NAME_ROLE_CHANGED", "SEAL_SPENT")
                 and _dest_accept_preauth_ok_mig()
             ):
-                return _publish_journal_decision(mig_overlay, VerifierResult("REFUSE", code))
+                return _publish_journal_decision(mig_decision, VerifierResult("REFUSE", code))
             return VerifierResult("REFUSE", code)
 
         # Validate export_bundle against closed MigrationExportBundle schema!
@@ -23973,7 +23986,6 @@ class Tier1Verifier:
         if mode == "stage":
             return VerifierResult("ADMIT", None, outcome="reserved", journal_writes=[], details={"mode": "stage", "migration_id": mid})
 
-        assert mig_overlay is not None
         # Proof (a4): ACTIVATE mode requires unique migration_id, monotonic per-(holder_name, holder_registration, service_type, label, source_name, source_registration) source_journal_pos (D21-FIX-23, D24-FIX-12 / F-32 7d),
         # source-signed migration-fence Statement, AND cryptographic active-chain verification that EVERY declared predecessor_grant_seals[] is confirmed spent!
         h_reg_k = _outpoint_key(mp["holder"]["registration"])
@@ -34613,8 +34625,9 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert v_ns.verify_artifact_ticket(_tkt32_ok, _pol_et_tea, _cc(_ch_u32)).refusal_code == "WIRE_MEMBER"
     assert v_ns.verify_artifact_ticket(_tkt32_ok, _pol_et_hb, _cc(_ch_u32)).refusal_code == "WIRE_MEMBER"
     # L16882-16883 x4 & L16886: unknown_unspent_spk invalid hex under v_rt_ns (enforce_schemas=False) via expected_cursor
-    _t2_hdr1 = ctx["_t2_full_pg"]["headers"][1]
-    _t2_cur_base = {"at_height_snapshot": {"custody_broken": False, "entries_seen": 1, "h_seg": 1, "owner_policy": ctx["_t2_ms_pol"], "tip_value_validated": True, "writer_verified": True}, "custody_broken": False, "entries_seen": 1, "h_seg": 1, "height": _t2_hdr1["height"], "last_block_hash": _h("t2-lbh"), "last_tx_index": 1, "name": ctx["_t2_full_pg"]["name"], "registration": ctx["_t2_full_pg"]["registration"], "registration_height": 1, "tip_value_validated": True, "txid": _h("t2-ct"), "vout": 0, "writer_verified": True}
+    # The cursor sits one block past at_height=1, where a carried snapshot is admissible.
+    _t2_hdr2 = ctx["_t2_full_pg"]["headers"][2]
+    _t2_cur_base = {"at_height_snapshot": {"custody_broken": False, "entries_seen": 1, "h_seg": 1, "owner_policy": ctx["_t2_ms_pol"], "tip_value_validated": True, "writer_verified": True}, "custody_broken": False, "entries_seen": 1, "h_seg": 1, "height": _t2_hdr2["height"], "last_block_hash": _h("t2-lbh"), "last_tx_index": 1, "name": ctx["_t2_full_pg"]["name"], "registration": ctx["_t2_full_pg"]["registration"], "registration_height": 1, "tip_value_validated": True, "txid": _h("t2-ct"), "vout": 0, "writer_verified": True}
     _t2_pg_cur = {**ctx["_t2_full_pg"], "cursor_height": _t2_cur_base["height"], "cursor_txid": _t2_cur_base["txid"], "cursor_vout": 0, "updates": []}
     for _bad_spk_t2 in ("0014" + "aa" * 10, "0014" + "GG" * 20, "0020" + "aa" * 10, "0020" + "GG" * 32, "76a9" + "00" * 20):
         assert v_rt_ns.verify_tier2_name_history_page(_t2_pg_cur, ctx["_t2_ms_pol"], expected_cursor={**_t2_cur_base, "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": _bad_spk_t2}}, at_height=1, current_time=1296688660).refusal_code == "CHAIN_SCRIPT_UNSUPPORTED"

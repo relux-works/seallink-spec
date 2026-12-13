@@ -28,6 +28,7 @@ This Unit 1 draft revises the reference verifier, ledger observer and conformanc
 | D28-FIX-18 | D28-H29, D28-M08 | D28-FORK-10 | Release promotion, attestation checks and site rendering |
 | D28-FIX-19 | Cross-cutting | | Targeted regression vectors across the existing eleven suites |
 | D28-FIX-20 | Cross-cutting | | Version metadata, conformance floors and live trace evidence |
+| D28-FIX-21 | External audit BUG-004–006, 009, 010, 012, 013, 015–033; SBUG-002–005, 007, 009, 012–014, 016–020 | BUG-007 WONTFIX (D18-H13) | Migration staging, Tier-2 snapshots, wire type order, release gate, cold observer, traces and harnesses |
 
 The initial 85 additions exercised the new decisions, including the P2WSH continuation witness, failure ordering across signed migration records, owner recovery and retry after invalid local configuration. The reference checks also assert the underlying refusal before the page runner maps it to a general proof error.
 
@@ -47,6 +48,20 @@ The final pass on `a44447f` addresses 23 items from an independent replay of the
 
 This pass adds 20 portable rows, for 4,890 in total. It also updates 28 existing rows. In 22 of them the expected codes, reinstatement links or seeds follow the corrected rules. Six draft.17 and draft.28 multi-step and invocation rows gain malformed-container or schema-only steps, so the new `WIRE_MEMBER` guards are portable without adding rows. The three security shards hold 1,628, 1,500 and 1,184 cases and stay within the 55 MiB limit.
 
+### External audit closure
+
+A further pass on `ac479a5` closes the findings of the external formal and differential audit of draft.27 that were still open (`.externalReports/2026-12-13_v1.0.0-draft.27_alexis/` on `main`).
+
+- **Verifier.** Staging a migration reads the journal's manifest heads and durable closures through a private overlay that is never published. It now refuses `MANIFEST_ROLLBACK` and `SUBJECT_ENDED` and still writes nothing (BUG-004). A Tier-2 cursor carries `at_height_snapshot` only after it has passed `at_height`. An earlier snapshot refuses `TICKET_PROOF_INVALID` and can no longer admit an `unknown_unspent_spk` owner (BUG-005). A continuation page past `at_height` must repeat the verified snapshot in its `next_cursor`, and the verifier returns the snapshot under the same rule (BUG-006). The expected wire type is checked at Step 6, before size, module and schema checks (BUG-015). An explicit empty `station_slot_bindings` entry for the full station target revokes it instead of falling back to the bare slot key (BUG-016).
+- **Reference.** Aggregate budget totals use an injective key that escapes `\` and `|` inside each part. Keys without those characters are unchanged, so Trace 03 is byte-identical (BUG-012). The AST walk enforces the Step 4a container depth itself (BUG-013).
+- **Release gate.** Schema normalization rewrites the release tag only in the root `$id` value and in release `$ref` values, and a release URL anywhere else fails (BUG-009). Compact single-line schemas normalize the same way (BUG-027). The ordinary RC path checks every `SHA256SUMS` entry with the strict parser of the promotion path (BUG-010). Every NDJSON line must be a canonical `CanonicalNdjsonRow` of a pinned suite, and every pinned suite must be present (BUG-028).
+- **Cold observer.** `credible_utc_interval` values must fit `uint53` (BUG-017). A comparison peer below the tip is reported unhealthy and without a `hash_at_tip` (BUG-018). The genesis hash is read inside the observation bracket (BUG-019). `unsupported_script` owner policies keep the observed trailing `spk_hex` (BUG-020). `opreturns[]` is omitted above 64 entries while `outputs` stays complete (BUG-021). BUG-007 is WONTFIX, intentional by `D18-H13`: the observer still requires a credible UTC interval outside test mode, to guard against local clock drift.
+- **Regtest traces.** The regtest BIP-143 builder hashes only the matching output for `SIGHASH_SINGLE` (BUG-022). AuxPoW proof extraction reads the chain merkle nonce after the chain root, with or without the `fabe6d6d` magic (BUG-023). SPV extraction finds spent name outputs with the consensus `CNameScript` parser (BUG-024). Traces 03 and 04 call `admit_and_reserve()` before they sign an executed receipt, and the Trace 04 receipt commits to a schema-valid `AgentGuardianMessageResult` whose `frame_sha256` hashes the admitted `AuthorityFrame` (BUG-025, BUG-026). The live nc28.0 evidence is regenerated (`live_traces_sha256` `994843f17d7667a7496d7c8371be5ea49b83f0f6386915ccf5eb55319e275ac1`).
+- **Harnesses.** `speclint` and `mutation_audit` call the verifier's Step 11c predicate, `mechanical_terms_text_forbidden`, which `admit_and_reserve` uses for every invocation, so the NDJSON rows are unchanged (BUG-029). The ledger runner asserts the `cpfp_anchor` constants without emitting a row (BUG-030). The restart runner passes `raw_input_hex` and `executed_resource_path` before and after the restart (BUG-031). A mutant child killed by a signal counts as an exception, never as a kill (BUG-032). The Trace 03 balance check rejects any quota bucket outside the expected set (BUG-033).
+- **Prose and registry.** `SPEC-01` places `#` fragments on `LocatorUri` at Step 8 inside the authority and at Step 9b.2 elsewhere (SBUG-002), and no longer lists `seallink-contract/1` as signed (SBUG-009). `SPEC-02` marks `txs` and `blocks` required and `history_truncated` optional with default `false` (SBUG-003), states the `20,000`-hex `output_script_hex` limit (SBUG-013) and the `0x14 LOG_CHECKPOINT` commitment rule (SBUG-012). `SPEC-03` gives `root-rotate` the same live-policy fallback as `root-cancel` (SBUG-004) and defines unchanged-pin renewals (SBUG-014). `SPEC-04` adds `0x12` to the `both_of_2(disposer_pk, arbiter_pk)` uses (SBUG-016). `SPEC-05` lets a log terminate permanently instead of handing over by `seq == 4096` (SBUG-017) and fixes the notary pin path (SBUG-018). `SPEC-06` lets quota-free receipts omit `settlements[]` (SBUG-019) and, with `PROFILE-agent-v1.md`, limits duration-only halt accounting to local action profile overrides (SBUG-020). `PROFILE-artifact-v1.md` makes `LOG_COMPROMISED` take precedence over a `"fail"` veto (SBUG-007), and `CRED_ANCHOR_MISSING` no longer covers shallow anchors (SBUG-005). The `LocatorUri` pattern and `ChainViewLineage.required` are unchanged.
+
+This pass adds seven portable rows, for 4,897 in total: one or two per verdict-changing fix, and a control for a next cursor that ends exactly at `at_height`. One existing row changes: `d25m-g-t2-cursor-snap-eq-prevh-admit` becomes `d25m-g-t2-cursor-snap-eq-prevh-refuse`, because its cursor sits at `at_height` with a snapshot, which BUG-005 now refuses. No other row changes. The three security shards hold 1,628, 1,503 and 1,188 rows. Every floor in `conformance/floor.json` stays or rises.
+
 ### Verifier mutation inventory
 
 The verifier has one publication step per authenticated journal decision. Migration and federation keep pending closures, economic writes and heads in that decision. The origin scheduler checks the retiring registration through the last block of its authority, and promotion or activation establishes the required depth. The last check of the active binding still verifies custody and writer authority.
@@ -55,10 +70,10 @@ The following counts come from the unchanged site enumerator in `tools/mutation_
 
 | Verifier operator | draft.27 | Before simplification | After simplification | draft.28 |
 | --- | ---: | ---: | ---: | ---: |
-| Boundary | 575 | 612 | 602 | 604 |
-| Logic | 1,378 | 1,438 | 1,425 | 1,427 |
+| Boundary | 575 | 612 | 602 | 606 |
+| Logic | 1,378 | 1,438 | 1,425 | 1,429 |
 | Refusal return | 1,735 | 1,816 | 1,801 | 1,821 |
-| Wrong code | 1,076 | 1,132 | 1,125 | 1,142 |
+| Wrong code | 1,076 | 1,132 | 1,125 | 1,143 |
 
 The changes account for the following differences.
 
@@ -67,7 +82,8 @@ The changes account for the following differences.
 - Origin processing uses the scheduler's history and depth checks, one index of confirmed majority times and a single promotion path. The only successful exit from its bounded loop occurs after all candidates are exhausted. Removing repeated checks and the unreachable exit guard accounts for four boundary, eight logic, six refusal and six wrong-code sites.
 - The log verifier samples the interior of the signing window separately from its endpoints. It resolves inclusion membership once, uses one rollback decision and relies on the confirmed cutoff bound. Checkpoint state IDs commit to their sequence. Contract lookups use the returned state or manifest directly. Together these changes remove four boundary, four logic, two refusal and one wrong-code site.
 - Sharing the final journal publication step eliminates seven internal refusal returns from nested flushes and repeated origin checks. The combined admission and authenticated-closure decision adds one logic site.
-- The pre-merge closure adds input container checks, the non-closing single-use outcomes, the strict break and predecessor link tests and the separate Profile W status refusal. Each public entry point validates its caller containers in one guard, and the container predicates are single boolean expressions. The final column is pinned as the new site floor.
+- The pre-merge closure adds input container checks, the non-closing single-use outcomes, the strict break and predecessor link tests and the separate Profile W status refusal. Each public entry point validates its caller containers in one guard, and the container predicates are single boolean expressions.
+- The external audit closure adds the Step 6 expected-type refusal, the Tier-2 snapshot placement refusal with its boundary, the boundary that decides when a next cursor carries the snapshot, and the shared Step 11c predicate. It removes the old post-parse type check and its error pass-through. The net change is two boundary, two logic and one wrong-code site, with the same number of refusal returns. The final column is pinned as the new site floor.
 
 ## [1.0.0-draft.27] - 2026-12-11
 

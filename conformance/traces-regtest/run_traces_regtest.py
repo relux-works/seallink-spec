@@ -270,12 +270,18 @@ def _bip143_sighash(
 ) -> bytes:
     prevouts = b"".join(bytes.fromhex(i["txid"])[::-1] + struct.pack("<I", i["vout"]) for i in inputs)
     seqs = b"".join(struct.pack("<I", i.get("sequence", 0xFFFFFFFD)) for i in inputs)
-    outs = b"".join(struct.pack("<Q", val) + varint(len(spk)) + spk for val, spk in outputs)
+    outs = [struct.pack("<Q", val) + varint(len(spk)) + spk for val, spk in outputs]
     inp = inputs[in_idx]
     base_sh = sighash_type & 0x1F
     h_prevouts = b"\x00" * 32 if (sighash_type & 0x80) else dsha256(prevouts)
     h_seqs = b"\x00" * 32 if ((sighash_type & 0x80) or base_sh in (0x02, 0x03)) else dsha256(seqs)
-    h_outs = b"\x00" * 32 if base_sh == 0x02 else dsha256(outs)
+    # BIP-143 hashOutputs: ALL hashes every output, SINGLE only outputs[in_idx] (00*32 past the last output), NONE none.
+    if base_sh not in (0x02, 0x03):
+        h_outs = dsha256(b"".join(outs))
+    elif base_sh == 0x03 and in_idx < len(outs):
+        h_outs = dsha256(outs[in_idx])
+    else:
+        h_outs = b"\x00" * 32
     preimage = (
         struct.pack("<I", version)
         + h_prevouts
@@ -2592,6 +2598,11 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     assert r_d_crash.verdict == "UNCERTAIN"
 
     # 2. Single-use #1 branch-0 0x11 -> two-phase ADMIT + commit_result(real receipt), then new-nonce replay -> INVOKE_REPLAY
+    # D8-M3 + R3 Blocker #2: True two-phase self-contained single_use restart recovery strictly from JournalEntry[] + witness!
+    p1_su1 = v.admit_and_reserve(inv1_env, {"grants": [g1_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, use_txid=use1_txid, raw_body_bytes=su1_body)
+    assert p1_su1.verdict == "ADMIT" and len(p1_su1.journal_writes) == 1, f"Trace 03 su1 Phase 1 failed: {p1_su1}"
+    assert p1_su1.journal_writes[0]["entry"]["body"].get("single_use") is True and p1_su1.journal_writes[0]["entry"]["body"].get("use_txid") == use1_txid
+    # Execute, then sign the executed receipt only after Phase 1 admission (SPEC-06 §2.2).
     rcpt_su1 = sl.sign_envelope(
         {
             "action": "mail/send",
@@ -2601,7 +2612,7 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
             "invocation_id": sl.object_id(inv1_env["payload"]),
             "network": "regtest",
             "outcome": "executed",
-            "recorded_at": ch.now,
+            "recorded_at": p1_su1.details["recorded_at"],
             "result_sha256": sl.sha256(b"t3-su1-res").hex(),
             "settlements": [{"account": "own", "kind": "seallink/count", "released": "0", "reserved": "1", "resource": "mailbox:id/t3-alice:su1", "settled": "1", "unit": "messages", "window": "term"}],
             "tip_hash": ch.tip_hash,
@@ -2610,10 +2621,6 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
         },
         [host_rcpt["sk"]],
     )
-    # D8-M3 + R3 Blocker #2: True two-phase self-contained single_use restart recovery strictly from JournalEntry[] + witness!
-    p1_su1 = v.admit_and_reserve(inv1_env, {"grants": [g1_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, use_txid=use1_txid, raw_body_bytes=su1_body)
-    assert p1_su1.verdict == "ADMIT" and len(p1_su1.journal_writes) == 1, f"Trace 03 su1 Phase 1 failed: {p1_su1}"
-    assert p1_su1.journal_writes[0]["entry"]["body"].get("single_use") is True and p1_su1.journal_writes[0]["entry"]["body"].get("use_txid") == use1_txid
     restarted_j = sv.FencedJournal.replay_persisted_entries(
         restarted_j.journal_id,
         json.loads(json.dumps(restarted_j.entries)),
@@ -3062,13 +3069,40 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
 
     inv_bad = _mk_agm_inv(gid_1of2, iss_bad_txid, "1of2")
     inv_ok = _mk_agm_inv(gid_2of2, iss_ok_txid, "2of2")
-    gm_result = {
-        "authority_frame_sha256": sl.sha256(b"t4-authority-frame:" + raw_msg).hex(),
-        "delivered": True,
-        "message_sha256": msg_sha,
-        "verified_guardians": ["id/t4-guardian-a", "id/t4-guardian-b"],
-        "verified_revision": 1,
+
+    # R1-A: True two-phase execution! Phase 1 admit_and_reserve() WITHOUT upfront receipt ->
+    # execute effect -> sign real receipt -> Phase 2 commit_result(rcpt_ok) -> separate-process restart!
+    r_bad = v.verify_invocation(inv_bad, {"grants": [g_1of2], "origin_bundle": origin_bundle}, ch, journal, exec_cfg, raw_message_bytes=raw_msg)
+    p1_t4 = v.admit_and_reserve(inv_ok, {"grants": [g_2of2], "origin_bundle": origin_bundle}, ch, journal, exec_cfg, raw_message_bytes=raw_msg)
+    assert (r_bad.verdict, r_bad.refusal_code) == ("REFUSE", "GUARDIAN_QUORUM_UNMET"), f"Trace 04 downgrade got {r_bad}"
+    assert p1_t4.verdict == "ADMIT" and len(p1_t4.journal_writes) == 1, f"Trace 04 Phase 1 failed: {p1_t4}"
+    # PROFILE-agent-v1 §5 step 5: only after admission build the canonical AuthorityFrame; the receipt commits to an
+    # AgentGuardianMessageResult with frame_sha256 = SHA256(JCS(AuthorityFrame)), both schema-validated.
+    gm_args = inv_ok["payload"]["arguments"]
+    gm_frame = {
+        "channel": gm_args["channel"],
+        "grant_id": p1_t4.details["grant_id"],
+        "invocation_id": p1_t4.details["invocation_id"],
+        "message_sha256": gm_args["message_sha256"],
+        "origin_id": gm_args["origin_id"],
+        "recorded_at": p1_t4.details["recorded_at"],
+        "revision": gm_args["revision"],
+        "subject_ward_name": gm_args["subject_ward_name"],
+        "verified_guardians": list(p1_t4.details["verified_guardians"]),
+        "verified_slots": list(p1_t4.details["verified_slots"]),
     }
+    gm_result = {
+        "delivered": True,
+        "frame_sha256": sl.sha256(sl.jcs_encode(gm_frame)).hex(),
+        "message_sha256": gm_frame["message_sha256"],
+        "recorded_at": gm_frame["recorded_at"],
+        "verified_guardians": gm_frame["verified_guardians"],
+        "verified_slots": gm_frame["verified_slots"],
+    }
+    assert (gm_frame["verified_slots"], gm_frame["verified_guardians"]) == ([1, 2], ["id/t4-guardian-a", "id/t4-guardian-b"]), f"Trace 04 admitted guardians: {gm_frame}"
+    assert gm_result["frame_sha256"] == p1_t4.details["frame_sha256"], f"Trace 04 AuthorityFrame differs from the admitted frame {p1_t4.details['authority_frame']}"
+    for gm_def, gm_obj in (("AuthorityFrame", gm_frame), ("AgentGuardianMessageResult", gm_result)):
+        assert sv.validate_against_schema(f"schemas/profile-agent.schema.json#/$defs/{gm_def}", gm_obj) is None, f"Trace 04 {gm_def} fails schemas/profile-agent.schema.json: {gm_obj}"
     rcpt_ok = sl.sign_envelope(
         {
             "action": "agent/guardian-message",
@@ -3078,7 +3112,7 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
             "invocation_id": sl.object_id(inv_ok["payload"]),
             "network": "regtest",
             "outcome": "executed",
-            "recorded_at": ch.now,
+            "recorded_at": p1_t4.details["recorded_at"],
             "result_sha256": sl.sha256(sl.jcs_encode(gm_result)).hex(),
             "tip_hash": ch.tip_hash,
             "tip_height": ch.tip_height,
@@ -3087,13 +3121,6 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
         [station_rcpt["sk"]],
     )
     rcpt_ok_ca = sl.content_addr(rcpt_ok)
-
-    # R1-A: True two-phase execution! Phase 1 admit_and_reserve() WITHOUT upfront receipt ->
-    # execute effect -> sign real receipt -> Phase 2 commit_result(rcpt_ok) -> separate-process restart!
-    r_bad = v.verify_invocation(inv_bad, {"grants": [g_1of2], "origin_bundle": origin_bundle}, ch, journal, exec_cfg, raw_message_bytes=raw_msg)
-    p1_t4 = v.admit_and_reserve(inv_ok, {"grants": [g_2of2], "origin_bundle": origin_bundle}, ch, journal, exec_cfg, raw_message_bytes=raw_msg)
-    assert (r_bad.verdict, r_bad.refusal_code) == ("REFUSE", "GUARDIAN_QUORUM_UNMET"), f"Trace 04 downgrade got {r_bad}"
-    assert p1_t4.verdict == "ADMIT" and len(p1_t4.journal_writes) == 1, f"Trace 04 Phase 1 failed: {p1_t4}"
     r_ok = v.commit_result(
         rcpt_ok,
         journal,
@@ -4238,13 +4265,21 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
             )
             assert sl.dsha256(parent_hdr)[::-1].hex() == pb["hash"], "reconstructed parent_hdr hash mismatch"
             c_branch = list(ap["chainmerklebranch"])
-            # Parse chain_merkle_nonce directly from parent coinbase scriptSig (after fabe6d6d + 32B root + 4B size)!
+            # Parse chain_merkle_nonce from the parent coinbase scriptSig: find the chain merkle root (header hash folded at
+            # chainindex) as CAuxPow::check does, then read the 4B size + 4B nonce after it (with or without fabe6d6d).
             pcb_parsed = sl.parse_raw_tx(bytes.fromhex(ap["tx"]["hex"]), allow_empty_vout=True)
             ss_b = pcb_parsed["vin"][0]["script_sig"]
-            magic_pos = ss_b.find(b"\xfa\xbe\x6d\x6d")
-            parsed_nonce = 0
-            if magic_pos != -1 and magic_pos + 4 + 32 + 8 <= len(ss_b):
-                parsed_nonce = struct.unpack("<I", ss_b[magic_pos + 40 : magic_pos + 44])[0]
+            c_idx = int(ap["chainindex"])
+            c_root = sl.dsha256(bytes.fromhex(ent["header_hex"]))
+            for c_i, c_sib in enumerate(c_branch):
+                c_sib_le = bytes.fromhex(c_sib)[::-1]
+                c_root = sl.dsha256(c_sib_le + c_root) if (c_idx >> c_i) & 1 else sl.dsha256(c_root + c_sib_le)
+            root_pos = ss_b.find(c_root[::-1])
+            assert root_pos != -1 and root_pos + 40 <= len(ss_b), f"chain merkle root commitment not found in parent coinbase at height {h_num}"
+            parsed_size, parsed_nonce = struct.unpack("<II", ss_b[root_pos + 32 : root_pos + 40])
+            assert parsed_size == 1 << len(c_branch) and sl.auxpow_expected_index(parsed_nonce, sl.NAMECOIN_AUX_CHAIN_ID, parsed_size) == c_idx, (
+                f"parent coinbase merkle size/nonce do not match chainindex at height {h_num}"
+            )
             ent["auxpow"] = {
                 "chain_branch": c_branch,
                 "chain_merkle_nonce": parsed_nonce,
@@ -4263,13 +4298,10 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         for vin in tx_parsed["vin"]:
             cand_raw = obs_rpc("getrawtransaction", vin["prev_txid"], False)
             cand_p = sl.parse_raw_tx(bytes.fromhex(cand_raw))
-            if vin["prev_vout"] < len(cand_p["vout"]):
-                try:
-                    sl.parse_name_output(cand_p["vout"][vin["prev_vout"]]["script_pubkey"])
-                    prev_raw_hex = cand_raw
-                    break
-                except ValueError:
-                    continue
+            # Consensus CNameScript parser (as the Tier-2 verifier uses), so OP_NOP-only name outputs are found too.
+            if vin["prev_vout"] < len(cand_p["vout"]) and sl.parse_name_output_raw(cand_p["vout"][vin["prev_vout"]]["script_pubkey"]) is not None:
+                prev_raw_hex = cand_raw
+                break
         assert prev_raw_hex is not None, f"could not locate name-input prevout for {target_txid}"
         bh = txd["blockhash"]
         b_raw_hex = obs_rpc("getblock", bh, 0)

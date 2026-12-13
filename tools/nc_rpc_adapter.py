@@ -32,7 +32,8 @@ Key Tier 1 guarantees enforced here (v1.0.0-draft.8):
      file-locked atomic read-modify-write merging `max(clock_watermark)` and `min(first_sight_by_hash)`;
      `clock_mode="regtest_deterministic"` is forbidden on `network="main"`.
   8. Strict `OP_RETURN` & `nSequence` extraction (`H-23`, `R3 H4`): collects all `OP_RETURN` outputs
-     with `value_sat` into `opreturns[]` and preserves input `sequence` for BIP-68 CSV checks.
+     with `value_sat` into `opreturns[]` (omitted above the schema's 64 items; `outputs` stays complete)
+     and preserves input `sequence` for BIP-68 CSV checks.
   9. Real `txindex` & comparison-peer `getblockhash(tip_height)` verification (`A-11`) and bounded
      presenter hint budgets (`A-12`).
 """
@@ -130,6 +131,15 @@ def _extract_opreturns(vouts: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "vout": int(vout.get("n", 0)),
             })
     return out
+
+
+def _chainview_opreturns(vouts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the optional `opreturns[]`, or [] when it would exceed the schema's `maxItems: 64`.
+
+    The transaction's indexed `outputs` still record every OP_RETURN, so omitting the redundant list loses nothing.
+    """
+    oprets = _extract_opreturns(vouts)
+    return oprets if len(oprets) <= 64 else []
 
 
 def _extract_slnk_opreturn_hex(vouts: list[dict[str, Any]]) -> str | None:
@@ -705,7 +715,11 @@ class ColdNamecoinObserver:
         supplied: tuple[int, int] | list[int] | None,
         decision_now: int,
     ) -> list[int]:
-        """Require caller-supplied or provider-attested credible_utc_interval unless allow_local_clock_for_testing=True (D18-H13)."""
+        """Require caller-supplied or provider-attested credible_utc_interval unless allow_local_clock_for_testing=True (D18-H13).
+
+        BUG-007: WONTFIX (INTENTIONAL BY D18-H13). The schema makes the interval optional for non-ward
+        snapshots, but this observer requires it to guard against local clock drift. Do not relax.
+        """
         raw = supplied
         if raw is None and self.credible_utc_interval_fn is not None:
             raw = self.credible_utc_interval_fn()
@@ -716,8 +730,9 @@ class ColdNamecoinObserver:
                 or any(isinstance(x, bool) or not isinstance(x, int) for x in raw)
                 or raw[0] < 0
                 or raw[0] > raw[1]
+                or raw[1] > sl.MAX_UINT53
             ):
-                raise ValueError("invalid credible_utc_interval: expected [min_unix, max_unix] with 0 <= min <= max")
+                raise ValueError("invalid credible_utc_interval: expected [min_unix, max_unix] with 0 <= min <= max <= 2**53 - 1")
             return [int(raw[0]), int(raw[1])]
         if self.allow_local_clock_for_testing:
             return [max(0, decision_now - 60), decision_now + 60]
@@ -939,17 +954,13 @@ class ColdNamecoinObserver:
             try:
                 c_info = crpc("getblockchaininfo")
                 p_h = int(c_info["blocks"])
-                healthy = not bool(c_info.get("initialblockdownload", False))
-                if p_h >= tip_height:
-                    hash_at_tip = str(crpc("getblockhash", tip_height))
-                else:
-                    hash_at_tip = str(c_info["bestblockhash"])
-                comp_peers.append({
-                    "hash_at_tip": hash_at_tip,
-                    "healthy": healthy,
-                    "height": p_h,
-                    "id": peer_id,
-                })
+                # A peer below `tip_height` has no block there, so it cannot attest the tip hash.
+                at_tip = p_h >= tip_height
+                healthy = at_tip and not bool(c_info.get("initialblockdownload", False))
+                peer: dict[str, Any] = {"healthy": healthy, "height": p_h, "id": peer_id}
+                if at_tip:
+                    peer["hash_at_tip"] = str(crpc("getblockhash", tip_height))
+                comp_peers.append(peer)
             except Exception:
                 comp_peers.append({"healthy": False, "id": peer_id})
         return comp_peers
@@ -1371,7 +1382,7 @@ class ColdNamecoinObserver:
             obj["block_hash"] = block_hash
         if block_time is not None:
             obj["block_time"] = block_time
-        oprets = _extract_opreturns(txd.get("vout", []))
+        oprets = _chainview_opreturns(txd.get("vout", []))
         if oprets:
             obj["opreturns"] = oprets
         opret_hex = _extract_slnk_opreturn_hex(txd.get("vout", []))
@@ -1460,7 +1471,7 @@ class ColdNamecoinObserver:
                         parent_rec["owner_policy"] = resolved_pol
                     elif (not is_p_p2wpkh and not is_p_p2wsh) or (isinstance(wit, list) and len(wit) >= 1):
                         # D20-FIX-09 #4: Spent non-SealLink P2WSH (e.g. P2WSH(OP_TRUE)) or non-SegWit MUST be unsupported_script!
-                        wit_pol = {"kind": "unsupported_script"}
+                        wit_pol = {"kind": "unsupported_script", "spk_hex": parent_spk_hex}
                         parent_rec["owner_policy"] = wit_pol
                 elif isinstance(wit_pol, dict) and wit_pol.get("kind") in ("key", "multisig", "branch"):
                     try:
@@ -1490,7 +1501,7 @@ class ColdNamecoinObserver:
                     parsed_any_for_name = True
                     t_spk_hex = parsed_m["trailing_script_pubkey"]
                     if not _is_sw_v0_hex(t_spk_hex):
-                        m_owner_pol: dict[str, Any] = {"kind": "unsupported_script"}
+                        m_owner_pol: dict[str, Any] = {"kind": "unsupported_script", "spk_hex": t_spk_hex}
                     else:
                         m_owner_pol = policies_by_spk.get(t_spk_hex) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
                     mu: dict[str, Any] = {
@@ -1509,7 +1520,7 @@ class ColdNamecoinObserver:
                     raw_mver = mtx.get("version")
                     if isinstance(raw_mver, int) and not isinstance(raw_mver, bool):
                         mu["version"] = raw_mver
-                    oprets = _extract_opreturns(mtx.get("vout", []))
+                    oprets = _chainview_opreturns(mtx.get("vout", []))
                     if oprets:
                         mu["opreturns"] = oprets
                     opret_hex = _extract_slnk_opreturn_hex(mtx.get("vout", []))
@@ -1628,7 +1639,7 @@ class ColdNamecoinObserver:
                 spk_b = bytes.fromhex(spk_hex)
                 is_firstupdate_prefix = spk_b.startswith(b"\x52")
                 # D20-DEC-5 / D20-FIX-09 #4: Binary-safe parse separates consensus-valid legacy/non-UTF-8
-                # name outputs (owner_policy={"kind": "unsupported_script"}, history_truncated=False) from
+                # name outputs (owner_policy={"kind": "unsupported_script", "spk_hex": ...}, history_truncated=False) from
                 # genuine RPC/corrupt history truncation!
                 parsed = sl.parse_name_output_raw(spk_b)
             except ValueError:
@@ -1695,7 +1706,7 @@ class ColdNamecoinObserver:
                 _h1, _bt1, next_txd, _nv, _np = lin[pos + 1]
                 t_spk_hex = prev_parsed["trailing_script_pubkey"]
                 if not _is_sw_v0_hex(t_spk_hex):
-                    derived_pols[pos] = {"kind": "unsupported_script"}
+                    derived_pols[pos] = {"kind": "unsupported_script", "spk_hex": t_spk_hex}
                     continue
                 spent_vin = next(
                     (v for v in next_txd.get("vin", []) if v.get("txid") == prev_txd["txid"] and int(v.get("vout", -1)) == prev_vout),
@@ -1723,7 +1734,7 @@ class ColdNamecoinObserver:
                         derived_pols[pos] = resolved_p
                     elif isinstance(wit, list) and len(wit) >= 1:
                         # D20-DEC-5 / D20-FIX-09 #4: Spent non-SealLink P2WSH (e.g. P2WSH(OP_TRUE)) MUST be unsupported_script!
-                        derived_pols[pos] = {"kind": "unsupported_script"}
+                        derived_pols[pos] = {"kind": "unsupported_script", "spk_hex": t_spk_hex}
 
             updates_v: list[dict[str, Any]] = []
             for pos, (h_conf, b_time, txd, vout_n, parsed) in enumerate(lin):
@@ -1731,7 +1742,8 @@ class ColdNamecoinObserver:
                 t_spk_hex = parsed["trailing_script_pubkey"]
                 is_sw_v0_u = _is_sw_v0_hex(t_spk_hex)
                 if not is_sw_v0_u:
-                    owner_pol: dict[str, Any] = {"kind": "unsupported_script"}
+                    # SPEC-02 §3.2: keep the observed trailing script, even an empty one.
+                    owner_pol: dict[str, Any] = {"kind": "unsupported_script", "spk_hex": t_spk_hex}
                 else:
                     owner_pol = derived_pols.get(pos) or policies_by_spk.get(t_spk_hex) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
                 u_obj: dict[str, Any] = {
@@ -1810,7 +1822,7 @@ class ColdNamecoinObserver:
                                     u_obj["owner_policy"] = resolved_fu
                                     policies_by_spk.setdefault(t_spk_hex, resolved_fu)
                                 elif _is_p2wsh_hex(t_spk_hex) and isinstance(wit_f, list) and bool(wit_f):
-                                    u_obj["owner_policy"] = {"kind": "unsupported_script"}
+                                    u_obj["owner_policy"] = {"kind": "unsupported_script", "spk_hex": t_spk_hex}
                             # D26-FIX-11 (H-S2-13): Attach prev_input pointing to spent OP_NAME_NEW outpoint on self-funded NAME_FIRSTUPDATE updates[0]
                             # so 0x0b KEY_COMPROMISE_BREAK on updates[0] reconstructs exact name_input instead of cyclic u["txid"]!
                             if fu_self:
@@ -1841,7 +1853,7 @@ class ColdNamecoinObserver:
                             "vout": prev_u["vout"],
                             "witness_policy": prev_u["owner_policy"],
                         }
-                oprets = _extract_opreturns(txd.get("vout", []))
+                oprets = _chainview_opreturns(txd.get("vout", []))
                 if oprets:
                     u_obj["opreturns"] = oprets
                 opret_hex = _extract_slnk_opreturn_hex(txd.get("vout", []))
@@ -2067,6 +2079,8 @@ class ColdNamecoinObserver:
             tip_hash = start_s["hash"]
             tip_time = start_s["header_time"]
             now_ts = start_s["now"]
+            # Read the genesis hash inside the bracket, before the closing tip sample.
+            genesis = self.genesis_hash
             comp_peers = self._poll_comparison_peers(tip_h)
             txindex_ok = self._check_txindex(tip_h)
             absent_sink = absent_txids if txindex_ok else None
@@ -2343,7 +2357,7 @@ class ColdNamecoinObserver:
             unemancipated_ward_names: set[str] = set()
             unemancipated_ward_regs: set[tuple[str, int]] = set()
 
-            history_verifier = sv.Tier1Verifier(pinned_network=self.network, pinned_genesis=self.genesis_hash)
+            history_verifier = sv.Tier1Verifier(pinned_network=self.network, pinned_genesis=genesis)
 
             def _promotable_target(frame: dict[str, Any], op: dict[str, Any], start: int, maturity: int) -> str | None:
                 """Prune the old binding only after checking the actual target through maturity."""
@@ -2945,7 +2959,7 @@ class ColdNamecoinObserver:
                 "clock_watermark": decision_wm,
                 "comparison_peers": comp_peers,
                 "credible_utc_interval": cred_utc,
-                "genesis": self.genesis_hash,
+                "genesis": genesis,
                 "in_ibd": bool(b_info["initialblockdownload"]),
                 "manifests": copy.deepcopy(manifests) if manifests else {},
                 "name_registrations": name_regs_view,
@@ -3329,6 +3343,13 @@ def self_test() -> None:
     _assert_raises(ValueError, _obs_utc_neg._resolve_credible_utc_interval, None, 100)
     _obs_utc_inv = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="regtest_deterministic", credible_utc_interval_fn=lambda: (10, 9))
     _assert_raises(ValueError, _obs_utc_inv._resolve_credible_utc_interval, None, 100)
+    # BUG-007 stays WONTFIX (D18-H13): no interval, provider or regtest local clock still refuses.
+    _obs_utc_req = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="regtest_deterministic")
+    _assert_raises(ValueError, _obs_utc_req._resolve_credible_utc_interval, None, 100)
+    # BUG-017: the interval must fit uint53; the exact maximum is accepted.
+    assert _assert_ok(_obs_utc_req._resolve_credible_utc_interval, (0, 9007199254740991), 100) == [0, 9007199254740991]
+    _assert_raises(ValueError, _obs_utc_req._resolve_credible_utc_interval, (0, 9007199254740992), 100)
+    _assert_raises(ValueError, _obs_utc_req._resolve_credible_utc_interval, [9007199254740992, 9007199254740992], 100)
     # _active_confirmed_height orphan hash check (L796) and _get_block_by_height missing block (L808)
     _bh_active = "aa" * 32
     _bh_orphan = "bb" * 32
@@ -5532,8 +5553,10 @@ def self_test() -> None:
     _cv_h4 = ColdNamecoinObserver(_mock_h4, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_names=["id/h4"])
     _h4_rec = _cv_h4["names"]["id/h4"]
     assert _h4_rec.get("history_truncated") is not True and len(_h4_rec["updates"]) == 3
-    assert _h4_rec["updates"][1]["owner_policy"] == {"kind": "unsupported_script"}, _h4_rec["updates"][1]
-    assert _h4_rec["updates"][2]["owner_policy"] == {"kind": "unsupported_script"}, _h4_rec["updates"][2]
+    # BUG-020: unsupported_script keeps the observed trailing script.
+    assert _h4_rec["updates"][1]["owner_policy"] == {"kind": "unsupported_script", "spk_hex": _p2wsh_optrue.hex()}, _h4_rec["updates"][1]
+    assert _h4_rec["updates"][2]["owner_policy"] == {"kind": "unsupported_script", "spk_hex": _p2pkh_tail.hex()}, _h4_rec["updates"][2]
+    assert _h4_rec["updates"][2]["prev_input"]["witness_policy"] == _h4_rec["updates"][1]["owner_policy"]
 
     # 30e. D20-FIX-09 #6: _check_txindex(tip_h) fails closed when best_block_height < tip_h!
     _obs_lag = ColdNamecoinObserver(
@@ -5638,7 +5661,8 @@ def self_test() -> None:
     _mp_par_wsh = {"txid": _u_optrue, "vout": 0, "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": _p2wsh_optrue.hex()}}
     _mp_child_wsh = {"txid": hashlib.sha256(b"mp-wsh-1").hexdigest(), "vin": [{"txid": _u_optrue, "vout": 0, "txinwitness": [_op_true_ws.hex()]}], "vout": [{"n": 0, "scriptPubKey": {"hex": (b"\x53\x05id/h4\x02{}\x6d\x75" + spk1).hex()}}]}
     _mu1 = _obs_fl._discover_mempool_name_updates("id/h4", _mp_par_wsh, {}, {_mp_child_wsh["txid"]: _mp_child_wsh})
-    assert len(_mu1) == 1 and _mp_par_wsh["owner_policy"] == {"kind": "unsupported_script"}
+    assert len(_mu1) == 1 and _mp_par_wsh["owner_policy"] == {"kind": "unsupported_script", "spk_hex": _p2wsh_optrue.hex()}
+    assert _mu1[0]["prev_input"]["witness_policy"] == _mp_par_wsh["owner_policy"]
     _mp_par_wsh_emp = {"txid": _u_optrue, "vout": 0, "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": _p2wsh_optrue.hex()}}
     _mp_child_wsh_emp = {"txid": hashlib.sha256(b"mp-wsh-0").hexdigest(), "vin": [{"txid": _u_optrue, "vout": 0, "txinwitness": []}], "vout": [{"n": 0, "scriptPubKey": {"hex": (b"\x53\x05id/h4\x02{}\x6d\x75" + spk1).hex()}}]}
     _obs_fl._discover_mempool_name_updates("id/h4", _mp_par_wsh_emp, {}, {_mp_child_wsh_emp["txid"]: _mp_child_wsh_emp})
@@ -5646,7 +5670,7 @@ def self_test() -> None:
     _mp_par_p2pkh = {"txid": _u_p2pkh, "vout": 0, "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": _p2pkh_tail.hex()}}
     _mp_child_p2pkh = {"txid": hashlib.sha256(b"mp-p2pkh-0").hexdigest(), "vin": [{"txid": _u_p2pkh, "vout": 0, "txinwitness": []}], "vout": [{"n": 0, "scriptPubKey": {"hex": (b"\x53\x05id/h4\x02{}\x6d\x75" + spk1).hex()}}]}
     _obs_fl._discover_mempool_name_updates("id/h4", _mp_par_p2pkh, {}, {_mp_child_p2pkh["txid"]: _mp_child_p2pkh})
-    assert _mp_par_p2pkh["owner_policy"] == {"kind": "unsupported_script"}
+    assert _mp_par_p2pkh["owner_policy"] == {"kind": "unsupported_script", "spk_hex": _p2pkh_tail.hex()}
     _ms_pol_1 = {"kind": "multisig", "m": 1, "pks": sorted([pk1, pk2])}
     _ms_spk_1, _ms_ws_1 = sl.compile_script_policy(_ms_pol_1)
     assert _ms_ws_1 is not None
@@ -6135,7 +6159,7 @@ def self_test() -> None:
         raise RuntimeError(f"unexpected RPC {m} {a}")
     _cv22_raw = ColdNamecoinObserver(_mr_e2e, [("peer-a", _mr_e2e)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], extra_names=["id/d22-emp"])
     assert not _cv22_raw["names"]["id/d22-emp"].get("history_truncated")
-    assert _cv22_raw["names"]["id/d22-emp"]["updates"][-1]["owner_policy"] == {"kind": "unsupported_script"}
+    assert _cv22_raw["names"]["id/d22-emp"]["updates"][-1]["owner_policy"] == {"kind": "unsupported_script", "spk_hex": ""}
     _v22_e2e = _T1V22(pinned_network="regtest", pinned_genesis=_rt_gen22, trusted_origin_issuer_pins=[{"name": "id/d22-iss", "registration": {"txid": _tx_iss_fu, "vout": 0}, "valid_from_height": 0}])
     _st22, _err22 = _v22_e2e.verify_origin_and_status(_ob22, _CV22(_cv22_raw))
     assert _err22 is None and _st22 is not None and _st22["binding"]["name"] == "id/d22-b2" and _st22["binding"]["seq"] == 2, (_st22, _err22)
@@ -6612,6 +6636,86 @@ def self_test() -> None:
     _cv_17, _seen_17 = _run_multi13(17, step_h=2, delay_b=2)
     assert _cv_17["node_reachable"] is True
     assert "id/d26-m13-b2-15" in _seen_17 and "id/d26-m13-b2-16" not in _seen_17, _seen_17
+
+    # 42. External audit BUG-018..BUG-021 on one cold chain at tip 10 (BUG-017 is checked in section 0).
+    _h42 = {h: gen if h == 0 else hashlib.sha256(f"bug42-blk-{h}".encode()).hexdigest() for h in range(11)}
+    _hh42 = {bh: h for h, bh in _h42.items()}
+    _ops42 = lambda n: [{"n": i, "value_sat": 0, "scriptPubKey": {"hex": "6a"}} for i in range(1, n + 1)]
+    _rand42 = b"\x42" * 20
+    _fu42, _u42, _mp42, _nnw42, _fuw42 = (hashlib.sha256(f"bug42-{s}".encode()).hexdigest() for s in ("fu", "u", "mp", "nnw", "fuw"))
+    _txs42 = {
+        # Legacy P2PKH registration with 64 OP_RETURN outputs, then a P2PKH update with 65.
+        _fu42: {"txid": _fu42, "version": 0x7100, "blockhash": _h42[8], "confirmations": 3, "vin": [],
+                "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _p2pkh_tail, name=b"id/bug42", rand=_rand42, value=b"{}").hex()}}] + _ops42(64)},
+        _u42: {"txid": _u42, "version": 0x7100, "blockhash": _h42[9], "confirmations": 2, "vin": [{"txid": _fu42, "vout": 0, "scriptSig": {"hex": "00"}}],
+               "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _p2pkh_tail, name=b"id/bug42", value=b"{}").hex()}}] + _ops42(65)},
+        # Mempool update to an empty trailing script, also with 65 OP_RETURN outputs.
+        _mp42: {"txid": _mp42, "version": 0x7100, "vin": [{"txid": _u42, "vout": 0, "scriptSig": {"hex": "00"}}],
+                "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", b"", name=b"id/bug42", value=b"{}").hex()}}] + _ops42(65)},
+        # Self-funded registration whose NAME_NEW spend reveals P2WSH(OP_TRUE).
+        _nnw42: {"txid": _nnw42, "version": 0x7100, "blockhash": _h42[6], "confirmations": 5, "vin": [],
+                 "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_NEW", _p2wsh_optrue, hash20=sl.hash160(_rand42 + b"id/bug42w")).hex()}}]},
+        _fuw42: {"txid": _fuw42, "version": 0x7100, "blockhash": _h42[7], "confirmations": 4,
+                 "vin": [{"txid": _nnw42, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [_op_true_ws.hex()]}],
+                 "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _p2wsh_optrue, name=b"id/bug42w", rand=_rand42, value=b"{}").hex()}}]},
+    }
+    _nh42 = {"id/bug42": [{"txid": _fu42, "vout": 0, "height": 8}, {"txid": _u42, "vout": 0, "height": 9}], "id/bug42w": [{"txid": _fuw42, "vout": 0, "height": 7}]}
+    _log42: list[tuple[Any, ...]] = []
+    def _rpc42(m: str, *a: Any) -> Any:
+        _log42.append((m, *a))
+        if m == "getblockchaininfo":
+            return {"chain": "regtest", "blocks": 10, "headers": 10, "bestblockhash": _h42[10], "initialblockdownload": False}
+        if m == "getblockheader":
+            return {"height": _hh42[a[0]], "confirmations": 11 - _hh42[a[0]], "time": 1795214000 + _hh42[a[0]] * 600, "mediantime": 1795213700 + _hh42[a[0]] * 600}
+        if m == "getblockhash":
+            return _h42[int(a[0])]
+        if m == "getindexinfo":
+            return {"txindex": {"synced": True, "best_block_height": 10}}
+        if m == "getrawmempool":
+            return [_mp42]
+        if m == "getrawtransaction":
+            return _txs42[a[0]]
+        if m == "name_history":
+            return _nh42[a[0]]
+        raise RuntimeError(f"unexpected RPC {m} {a}")
+    def _peer42(blocks: int, ibd: bool = False) -> RpcFn:
+        def _p(m: str, *a: Any) -> Any:
+            if m == "getblockchaininfo":
+                return {"blocks": blocks, "bestblockhash": _h42[blocks], "initialblockdownload": ibd}
+            if int(a[0]) > blocks:
+                raise RuntimeError("error code: -8: Block height out of range")
+            return _h42[int(a[0])]
+        return _p
+    _cv42 = ColdNamecoinObserver(
+        _rpc42, [("lag", _peer42(9)), ("tip", _peer42(10)), ("ibd", _peer42(10, True))],
+        network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True,
+    ).build_chain_view(extra_names=["id/bug42", "id/bug42w"])
+    # BUG-018: a peer one block behind has no hash at tip_height and is unhealthy; a peer at tip_height attests it.
+    assert _cv42["comparison_peers"] == [
+        {"healthy": False, "height": 9, "id": "lag"},
+        {"hash_at_tip": _h42[10], "healthy": True, "height": 10, "id": "tip"},
+        {"hash_at_tip": _h42[10], "healthy": False, "height": 10, "id": "ibd"},
+    ], _cv42["comparison_peers"]
+    _v42 = sv.Tier1Verifier(pinned_network="regtest", pinned_genesis=gen)
+    assert _v42.check_chain_observation(sv.ChainView(_cv42)) is None
+    assert _v42.check_chain_observation(sv.ChainView({**_cv42, "comparison_peers": _cv42["comparison_peers"][:1]})) == "CHAIN_UNHEALTHY"
+    # BUG-019: the genesis hash is read inside the bracket, before the closing tip sample.
+    _gbi42 = [i for i, c in enumerate(_log42) if c == ("getblockchaininfo",)]
+    assert _cv42["genesis"] == gen and _gbi42[0] < _log42.index(("getblockhash", 0)) < _gbi42[-1], _log42
+    # BUG-020: every unsupported_script record keeps the observed trailing script, even an empty one.
+    _rec42 = _cv42["names"]["id/bug42"]
+    _p2pkh42 = {"kind": "unsupported_script", "spk_hex": _p2pkh_tail.hex()}
+    assert [u["owner_policy"] for u in _rec42["updates"]] == [_p2pkh42, _p2pkh42], _rec42
+    assert _rec42["updates"][1]["prev_input"]["witness_policy"] == _p2pkh42
+    assert [u.get("owner_policy") for u in _rec42.get("mempool_updates", [])] == [{"kind": "unsupported_script", "spk_hex": ""}], _rec42
+    assert _cv42["names"]["id/bug42w"]["updates"][0]["owner_policy"] == {"kind": "unsupported_script", "spk_hex": _p2wsh_optrue.hex()}
+    # BUG-021: `opreturns[]` keeps exactly 64 entries and is omitted at 65, while `outputs` stays complete.
+    assert len(_rec42["updates"][0].get("opreturns", [])) == 64 and len(_cv42["txs"][_fu42].get("opreturns", [])) == 64
+    assert "opreturns" not in _rec42["updates"][1] and "opreturns" not in _rec42["mempool_updates"][0]
+    assert all("opreturns" not in _cv42["txs"][t] and len(_cv42["txs"][t]["outputs"]) == 66 for t in (_u42, _mp42))
+    if sv.jsonschema_available():
+        _errs42 = list(cv_val.iter_errors(_cv42))
+        assert not _errs42, f"_cv42 failed closed ChainViewSnapshot schema: {_errs42[0].message} at {list(_errs42[0].path)}"
 
 
 if __name__ == "__main__":

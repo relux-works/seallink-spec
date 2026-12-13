@@ -98,7 +98,7 @@ SealLink is an open protocol enabling **intelligent actors — people, organizat
 
 ## Unit 1 change index
 
-The portable suite has 4,890 rows, including 306 additions since draft.27. The final 20 cover the pre-merge closure described in the [change log](CHANGELOG.md). The three security shards hold 1,628, 1,500 and 1,184 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes.
+The portable suite has 4,897 rows, including 313 additions since draft.27. Twenty of them cover the pre-merge closure and the last seven the external audit closure, both described in the [change log](CHANGELOG.md). The three security shards hold 1,628, 1,503 and 1,188 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes.
 
 The [change log](CHANGELOG.md) records how removing repeated checks affected verifier site counts. All four site minima exceed their draft.27 values. Detection thresholds are unchanged.
 
@@ -126,10 +126,15 @@ The identifiers below map the draft.27 review inputs to the draft.28 changes. Th
 | D28-FIX-18 | D28-H29, D28-M08 | D28-FORK-10 | Release promotion, attestation checks and site rendering |
 | D28-FIX-19 | Cross-cutting | | Targeted regression vectors across the existing eleven suites |
 | D28-FIX-20 | Cross-cutting | | Version metadata, conformance floors and live trace evidence |
+| D28-FIX-21 | External audit BUG-004–006, 009, 010, 012, 013, 015–033; SBUG-002–005, 007, 009, 012–014, 016–020 | BUG-007 WONTFIX (D18-H13) | Migration staging, Tier-2 snapshots, wire type order, release gate, cold observer, traces and harnesses |
 
 ## Automated Verification and Release Bundles
 
-Run `python3 -m pip install --require-hashes -r tools/requirements-ci.txt` inside an isolated Python environment. Run `python3 -I tools/gen_vectors.py` to regenerate the eleven JSON suites in `vectors/`. The generator calls `tools/build_draft28_suite.py` through the security suite builder. The identity, origin and journal batches live in `tools/build_draft28_identity.py`, `tools/build_draft28_origins.py` and `tools/build_draft28_journal.py`. The pre-merge closure controls live in `tools/build_draft28_closure.py`, `tools/build_draft28_closure_identity.py` and `tools/build_draft28_closure_logs.py`. They reuse the same runner and generate no additional suites. Run `python3 -I tools/verify_rc1_gate.py --self-test` to check the release gate with temporary signing identities. The self-tests for `tools/seallink_ref.py` and `tools/nc_rpc_adapter.py` run with `python3 <path> --self-test` and report on stdout. Run `python3 -I tools/build_site.py --version v1.0.0-draft.28 --archive-tags none --out site` for a local preview in `site/`. See [the trace instructions](conformance/traces-regtest/README.md) for node setup and artifact paths.
+> **Reference tooling, not production code.** The Python scripts in `tools/`, including `tools/seallink_ref.py` and `tools/seallink_verifier.py`, exist for reference checks, conformance, regtest traces and release gates.
+> Their cryptography is pure Python and runs in variable time.
+> Production systems must use independent clean-room, constant-time implementations in a compiled language such as Go or Rust.
+
+Run `python3 -m pip install --require-hashes -r tools/requirements-ci.txt` inside an isolated Python environment. Run `python3 -I tools/gen_vectors.py` to regenerate the eleven JSON suites in `vectors/`. The generator calls `tools/build_draft28_suite.py` through the security suite builder. The identity, origin and journal batches live in `tools/build_draft28_identity.py`, `tools/build_draft28_origins.py` and `tools/build_draft28_journal.py`. The pre-merge closure controls live in `tools/build_draft28_closure.py`, `tools/build_draft28_closure_identity.py` and `tools/build_draft28_closure_logs.py`. The external audit regressions are the last group in `tools/build_draft28_suite.py`. They reuse the same runner and generate no additional suites. Run `python3 -I tools/verify_rc1_gate.py --self-test` to check the release gate with temporary signing identities. The self-tests for `tools/seallink_ref.py` and `tools/nc_rpc_adapter.py` run with `python3 <path> --self-test` and report on stdout. Run `python3 -I tools/build_site.py --version v1.0.0-draft.28 --archive-tags none --out site` for a local preview in `site/`. See [the trace instructions](conformance/traces-regtest/README.md) for node setup and artifact paths.
 
 Run the specification linter (validating the exact 10 normative registries, `SL-ARCH-010` prose-vs-registry/schema parity, cross-registry signer coherence, rule uniqueness, Draft 2020-12 metaschemas, closed `ChainViewSnapshot` / `runner-contract` / emitted `JournalEntry` schema validity, `tools/nc_rpc_adapter.py` offline self-test, cryptographic verification, live execution of every trace, all `90/90` refusal codes, all `39/39` object types, and verifier-check mutation self-tests), triple-file multi-operator mutation audits, and the single-file bundle check locally:
 
