@@ -1,0 +1,785 @@
+========================================================================
+SealLink v1.0.0-draft.28 (PR #14 Pre-Merge Candidate) Red-Team PoC Suite
+========================================================================
+Repo root:   /home/agent/.gemini/antigravity-cli/brain/f32cfdd5-19b3-4e14-b08b-db8c5476d756/scratch/wt-redteam-b
+HEAD commit: 10e613f819490f3f5e718d6a7d5746d0d8a332b7
+Target base: 59b1cd426a31261d7477f2fe73a1afec7c4ec3bb
+Clean tree vs 59b1cd426a31261d7477f2fe73a1afec7c4ec3bb outside audit-artifacts/draft28-premerge-redteam-b/: OK
+<stdin>:11: DeprecationWarning: Accessing jsonschema.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for jsonschema's version.
+Python:      3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
+jsonschema:  4.19.2 (Draft 2020-12 active: True)
+cryptography:46.0.5
+
+------------------------------------------------------------------------
+[Baseline] Running speclint --require-jsonschema --vectors-only
+------------------------------------------------------------------------
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+2 conformance) | 11 vector suites (558 crypto/logic checks, 4436 live verifier checks, verifier meta-mutations skipped (--vectors-only), 27640 Draft 2020-12 schema checks) | NDJSON: 4897 rows -> /tmp/seallink-baseline-PbhnHG.ndjson (sha256=47e2f2655ba818a880fe7e3d3ea0c23bed0d731c7360ba0dd5ddbf82912d9d30)
+PASS: 0 errors.
+Baseline rows:   4897 (expected 4897)
+Baseline sha256: 47e2f2655ba818a880fe7e3d3ea0c23bed0d731c7360ba0dd5ddbf82912d9d30
+
+------------------------------------------------------------------------
+[Hygiene] AST verification: 0 private _helper calls, 0 monkey-patching
+------------------------------------------------------------------------
+AST Hygiene OK: 0 violations across 28 Python files in pocs/
+
+========================================================================
+[PoC 1] poc_s1_extra_transport_and_stage_asymmetry.py
+========================================================================
+=== H-S1-08 (TransportBindingSubject.endpoint) ===
+  TB 'did:web:localhost': ADMIT
+  TB 'did:web:127.0.0.1': ADMIT
+  TB 'did:web:169.254.169.254': ADMIT
+  TB 'custom:localhost.': ADMIT
+  TB 'custom:meta.internal.': ADMIT
+  TB 'custom:127.0.0.1.': ADMIT
+  TB 'CUSTOM:localhost.': ADMIT
+  TB 'CUSTOM:foo:127.0.0.1': ADMIT
+  TB 'CUSTOM:alice.example': ADMIT
+  H-S1-08 TransportBindingSubject CONFIRMED!
+
+=== H-S1-07 Item 3: end-to-end admit_and_reserve with custom arg_types={'x':'string'} & omitted/permissive args_schema ===
+  omitted args_schema + int(10): REFUSE/WIRE_MEMBER
+  omitted args_schema + str('10'): ADMIT/None
+  conflicting permissive args_schema + int(10): REFUSE/WIRE_MEMBER
+  H-S1-07 Item 3 VERIFIED SECURE (defended)!
+
+=== H-S1-06 Extra: Ed25519 mixed-order A+T, delegate stop_script_policy, migration-fence predecessor_grant_seals ===
+  Ed25519 mixed-order A+T2 rejected by is_valid_ed25519_pubkey: True (pk_mixed=9f383200093f7e62...)
+  delegate stop_script_policy & migration-fence predecessor_grant_seals off-curve: WIRE_KEY (defended)
+
+=== H-S1-13 Item 4: auth-challenge vs auth-upgrade closure-write & refusal divergence (ended origin + colliding key) ===
+  verify_auth_challenge: REFUSE/SUBJECT_ENDED, journal_entries=1
+  verify_auth_upgrade:   REFUSE/NAME_VALUE_INVALID, journal_entries=0
+  H-S1-13(4) asymmetry empirically confirmed!
+
+EXTRA SCRIPT DONE!
+
+========================================================================
+[PoC 2] poc_s1_ssrf_fido2_disjointness.py
+========================================================================
+=== H-S1-08: Opaque scheme & unknown authority scheme SSRF bypasses ===
+  [BYPASS!] 'did:web:localhost': LocatorUri=True(ADMIT), Card.transport=True(ADMIT), TB=False(WIRE_MEMBER)
+  [BYPASS!] 'did:web:127.0.0.1': LocatorUri=True(ADMIT), Card.transport=True(ADMIT), TB=False(WIRE_MEMBER)
+  [BYPASS!] 'did:web:169.254.169.254': LocatorUri=True(ADMIT), Card.transport=True(ADMIT), TB=False(WIRE_MEMBER)
+  [BYPASS!] 'custom:localhost.': LocatorUri=True(ADMIT), Card.transport=True(ADMIT), TB=False(WIRE_MEMBER)
+  [BYPASS!] 'custom:meta.internal.': LocatorUri=True(ADMIT), Card.transport=True(ADMIT), TB=False(WIRE_MEMBER)
+  [BYPASS!] 'custom:127.0.0.1.': LocatorUri=True(ADMIT), Card.transport=True(ADMIT), TB=False(WIRE_MEMBER)
+  [BYPASS!] 'custom:localhost.:80/admin': LocatorUri=True(ADMIT), Card.transport=False(WIRE_STRING), TB=False(WIRE_MEMBER)
+  [BYPASS!] 'custom:169.254.169.254.:80/latest/meta-data': LocatorUri=True(ADMIT), Card.transport=False(WIRE_STRING), TB=False(WIRE_MEMBER)
+  Total LocatorUri bypasses: 8 -> ['did:web:localhost', 'did:web:127.0.0.1', 'did:web:169.254.169.254', 'custom:localhost.', 'custom:meta.internal.', 'custom:127.0.0.1.', 'custom:localhost.:80/admin', 'custom:169.254.169.254.:80/latest/meta-data']
+  Total Transport bypasses:  6 -> ['did:web:localhost', 'did:web:127.0.0.1', 'did:web:169.254.169.254', 'custom:localhost.', 'custom:meta.internal.', 'custom:127.0.0.1.']
+  H-S1-08 TESTED!
+
+=== H-S1-09: Path traversal, query-glued dots, empty port :/, IPv6 trailing slash & canonicalize, magnet x.pe, ssh://, age Bech32 ===
+  Double-encoded/CRLF check 'https://example.com/%252e%252e%252f': ok=True (ADMIT)
+  Double-encoded/CRLF check 'https://example.com/%0d%0a': ok=True (ADMIT)
+  IPv6 canonical scope keys equal?: True
+  5. ssh:// non-ssh rejected & age 32B Bech32 checksum enforced (defended in code; SPEC-01:241(2b) & (3) prose contradiction/ambiguity)
+  H-S1-09 TESTED!
+
+=== H-S1-10: WebAuthn https://localhost contradiction, sub.localhost RpIdStr, allowed_origins ===
+  1. https://localhost: allow_localhost_fido2=False -> (False, WIRE_SIGNATURE), True -> (True, None)
+  2a. sl.is_valid_rp_id('sub.localhost') -> True
+  2b. AuthEntry(rp_id='sub.localhost') via verify_wire_bytes -> ok=True
+  2c. AuthChallenge(rp_id='sub.localhost') via verify_wire_bytes(dev) -> (False, WIRE_SIGNATURE)
+  3a. Tier1Verifier(allowed_fido2_origins=['https://example.com']) raises ValueError: invalid native FIDO2 origin in allowed_fido2_origins: 'https://example.com'
+  3b. verify_statement w/ executor_cfg.expected_rp_id='sub.localhost': REFUSE/CHAIN_OBSERVATION_VOID (control bad rp_id='bad': WIRE_SIGNATURE)
+  3c. verify_wire_bytes(..., allowed_fido2_origins=['https://evil.example']): ok=True
+  H-S1-10 TESTED!
+
+=== H-S1-11: clientDataJSON I-JSON & authenticatorData Deterministic CBOR edge cases ===
+  I-JSON 0e1000: got=False, want=False
+  I-JSON -0.0e-1000: got=False, want=False
+  I-JSON 0e999: got=True, want=True
+  I-JSON underflow_0.000..1: got=False, want=False
+  I-JSON above_2p53_frac: got=False, want=False
+  I-JSON crossOrigin_null: got=False, want=False
+  I-JSON crossOrigin_0: got=False, want=False
+  I-JSON crossOrigin_str_false: got=False, want=False
+  I-JSON crossOrigin_false: got=True, want=True
+  I-JSON topOrigin_null: got=False, want=False
+  I-JSON topOrigin_empty: got=False, want=False
+  CBOR dup_0_and_f16_neg0: got=False, want=False
+  CBOR dup_f16_pos0_neg0: got=False, want=False
+  CBOR dup_tag2_f32_2p64: got=False, want=False
+  CBOR noncanon_f64_2p64: got=False, want=False
+  CBOR dup_two_f16_nan: got=False, want=False
+  CBOR noncanon_f16_nan: got=False, want=False
+  CBOR canon_f16_nan: got=True, want=True
+  CBOR tag2_non_bstr: got=False, want=False
+  CBOR tag2_8B: got=False, want=False
+  CBOR tag2_leading_zero: got=False, want=False
+  CBOR tag2_valid_9B: got=True, want=True
+  CBOR depth16_arr_ok: got=True, want=True
+  CBOR depth17_arr_bad: got=False, want=False
+  CBOR depth16_tag_ok: got=True, want=True
+  CBOR depth17_tag_bad: got=False, want=False
+  CBOR rfc8949_24_before_neg1_ok: got=True, want=True
+  CBOR ctap2_neg1_before_24_bad: got=False, want=False
+  BE=0 && BS=1 (flags=0x15): got=True (SPEC-01:85 does not reject BE=0&&BS=1)
+  H-S1-11 TESTED!
+
+=== H-S1-13 & NB-S1-03: SL-IDEN-003 dormant pins, AuthEntry/DeviceEntry in U, auth-challenge vs upgrade, manifest.sets={} ===
+  1a. H-S1-13(1) 2-key dormant pin {K_own, K_auth} via verify_auth_challenge: ADMIT/None
+  2. H-S1-13(2) 3-key subset of 9-key owner_policy dormant pin: nerr=None (control: 2-key subset -> NAME_VALUE_INVALID)
+  3. H-S1-13(3) Duplicate dormant pin across two roles: NAME_VALUE_INVALID (defended)
+  4. H-S1-13(4) auth-challenge colliding key + spent seal: REFUSE/NAME_VALUE_INVALID, writes=0 (SPEC-03:196 lists seal before SL-IDEN-003)
+  5. H-S1-13(5) manifest with sets={}: verify_wire_bytes -> (True, ADMIT)
+     resolve_manifest(sets={}): merr=None, journal entry={'anchoring_txid': '1e0279cdc49f554fa4bd61a2ab7714f1d9979013561207fa354f3a055a8b83c8', 'manifest_sha256': 'dcefb10dabe8e2aac3960c9b52ce38371e2ebfce970b5077c3bb828e8581887f', 'name': 'id/alice', 'registration': {'txid': 'e12e3f6fa9884ab5a796329baf5a1a7498368fec24350555be72407a5e6be11d', 'vout': 0}, 'seq': 1}
+  6a. [BRAND-NEW NB-S1-03a] verify_statement w/ link.grant([k1,k2]) sharing k2 w/ manifest.role_policies.cred([k2,k3]): ADMIT/None
+  6b. [BRAND-NEW NB-S1-03b] verify_statement receipt_key collision: via chain.manifests -> ADMIT/None, via owner_manifest -> REFUSE/NAME_VALUE_INVALID
+  H-S1-13 & NB-S1-03 TESTED!
+
+SCRIPT 3 DONE!
+
+========================================================================
+[PoC 3] poc_s1_statement_head_and_root_rotate.py
+========================================================================
+=== H-S1-01: statement-head device-at-equality replacement duplicate rank ===
+  Produced 3 statement-head journal entries:
+    [0] class=device set=1 seq=10 id=62c4e1015032...
+    [1] class=role set=None seq=10 id=3c06ee05f372...
+    [2] class=device set=1 seq=10 id=3c06ee05f372...
+  Order-independent seed (in-order) check_continuity -> JOURNAL_LOST
+  Post-reload verify_statement -> REFUSE / JOURNAL_LOST
+  H-S1-01 CONFIRMED (Class I) + paired control PASS!
+
+=== H-S1-02: statement-head silent rollback & idempotence break on reload ===
+  After statement_heads reload: D1 -> REFUSE/MANIFEST_ROLLBACK, superseded R1 -> ADMIT/None
+  After initial_entries reload: D1 -> REFUSE/MANIFEST_ROLLBACK, superseded R1 -> ADMIT/None
+  H-S1-02 CONFIRMED (Class I) + paired control PASS!
+
+=== H-S1-03: compromised-device resurrection after second role update ===
+  Live R2(seq=2, nb=NOW-600) -> ADMIT/None
+  After reload (statement_heads): compromised D1 -> ADMIT, owner R2 -> REFUSE/MANIFEST_ROLLBACK
+  H-S1-03 CONFIRMED (Class I) + paired control PASS!
+
+=== H-S1-12: root-rotate off-chain new_role_policy hijack surviving 0x0b(grant) ===
+  Step 1 (pre-0x0b off-chain root-rotate to K_attacker): ADMIT/None
+  Step 3a (post-0x0b attacker K_attacker root-cancel): ADMIT/None
+  Step 3b (post-0x0b owner K_safe root-rotate recovery against pinned K_attacker): REFUSE/WIRE_SIGNATURE
+  H-S1-12 CONFIRMED (Class I) + paired control PASS!
+
+ALL 4 TESTS PASSED!
+
+========================================================================
+[PoC 4] poc_s1_wire_migration_constraints.py
+========================================================================
+=== H-S1-04: allow_untyped ClauseObject wire-pipeline precedence & typed confusion ===
+  70KB_null: got (False, WIRE_SIZE) [canonical Steps 2-4 would be WIRE_VALUE]
+  70KB_dup: got (False, WIRE_SIZE) [canonical Steps 2-4 would be WIRE_DUPLICATE]
+  70KB_trailing_space: got (False, WIRE_SIZE) [canonical Steps 2-4 would be WIRE_JSON]
+  70KB_NaN: got (False, WIRE_SIZE) [canonical Steps 2-4 would be WIRE_JSON]
+  70KB_float: got (False, WIRE_SIZE) [canonical Steps 2-4 would be WIRE_NUMBER]
+  70KB_tab: got (False, WIRE_SIZE) [canonical Steps 2-4 would be WIRE_STRING]
+  70KB_malformed_num: got (False, WIRE_NUMBER) [canonical Steps 2-4 would be WIRE_NUMBER]
+  extra+LF (allow_untyped=True): WIRE_MEMBER (SPEC-01:21 says WIRE_STRING, SPEC-01:201 says WIRE_MEMBER)
+  extra+LF unsorted (allow_untyped=True): WIRE_NOT_CANONICAL
+  extra+LF (allow_untyped=False): WIRE_STRING
+  seallink-card/1 via verify_wire_bytes(allow_untyped=True): ok=True, type=seallink-card/1
+  Valid grant size=84131 bytes
+  >65536B valid grant via allow_untyped=True: ok=True, err=None
+  H-S1-04 TESTED!
+
+=== H-S1-05: Step 6 vs 7b, 7b crashes, Step 9a delegate skip, MigrationExportBundle & Ticket ===
+  1. Step 6 expected_type precedes Step 7b: VERIFIED (WIRE_TYPE vs ACTION_UNSUPPORTED)
+  2. Step 7b pre-schema hostile types: VERIFIED (all WIRE_MEMBER, zero crashes)
+  3. Step 9a delegate.groups[].template.capabilities[].where skip: VERIFIED (ADMIT)
+  4a. Tampered guardian_approvals in MigrationExportBundle(stage): REFUSE/WIRE_SIGNATURE
+  4b. FIDO2 fencing_statement in MigrationExportBundle(stage) w/ webauthn-fido2 DISABLED: ADMIT/None
+  4c. Illegal ScriptPolicy in MigrationExportBundle(stage): ADMIT/None
+  4d. SSRF LocatorUri in MigrationExportBundle(stage): ADMIT/None
+  H-S1-05 TESTED!
+
+=== H-S1-06: Step 9b.3 WIRE_KEY paths, DeviceSignatureEntry.pk length, noncharacters & UTF-16 ===
+  1. DeviceSignatureEntry.pk wrong length (64-hex on p256): WIRE_KEY (defended)
+  2. Secondary key paths (transport_key, transport-binding, log-checkpoint, log-head): all WIRE_KEY (defended)
+  3. Supplementary noncharacters & UTF-16 sort order: VERIFIED (defended)
+  H-S1-06 TESTED!
+
+=== H-S1-07: Typed Constraint Algebra narrowing, bool/int coercion, arg_types, delegate allowed_where ===
+  1. Standalone narrows_predicate operand pre-validation: VERIFIED (defended)
+  2. bool/int coercion & trailing newline: VERIFIED (defended)
+  3. Step 8 Invocation.arguments precedes Step 9a webauthn-fido2: VERIFIED (WIRE_MEMBER vs ACTION_UNSUPPORTED)
+  4. Step 9b.5 delegate template allowed_where_predicates: VERIFIED (WIRE_CONSTRAINT)
+  5. Standalone capability_narrows with invalid extra ccap.where['b']={'eq': 123}: True
+  6. prefix->eq schema-type-aware narrowing: VERIFIED (defended)
+  H-S1-07 TESTED!
+
+SCRIPT 2 DONE!
+
+========================================================================
+[PoC 5] poc_s2_cold_observer_nb.py
+========================================================================
+
+--- NB-S2-01 End-to-End via ColdNamecoinObserver.build_chain_view ---
+  [NB-S2-01 E2E] ColdNamecoinObserver emitted owner_policy for id/nb01bad: kind=branch, template=single_use_1_of_2, firstupdate_self_funded=True
+  [NB-S2-01 E2E] Tier1Verifier.resolve_name(id/nb01bad) -> err=None, role_policy={'m': 1, 'pks': ['e37e17fced02e82dc3642afb57cddc3cf287f1b2cd54e31ce9a70d215dcca99e']}, rerr=None
+  [NB-S2-01 E2E Control] without wire_hint: bad owner_policy.kind=unsupported_script -> resolve_name=CHAIN_SCRIPT_UNSUPPORTED; good key -> None
+
+--- H-S2-07 Part 3 (Remaining): Grant Anchor (seal_txid, seal_vout+2) at h_T==h_A ---
+  [Control] Anchor at h_A=102 spending (seal_txid, 1)@102 + (fund, 1)@101: ADMIT
+  [Defended] Anchor at h_A=102 ALSO spending (seal_txid, seal_vout+2)@102: REFUSE CHAIN_TX_CONSTRUCTION
+
+ALL s2_t5_nb_and_remaining.py assertions PASSED!
+
+========================================================================
+[PoC 6] poc_s2_opreturn_and_merkle.py
+========================================================================
+
+--- H-S2-04: OP_RETURN Merge-All Dedup, opreturn_hex Paradox, outputs{} Aliasing, Non-Minimal Push ---
+  [1] Two identical unindexed SLNK in opreturns[]: CHAIN_FRAME_INVALID
+  [2a] outputs['1'] omitted value_sat + opreturns(vout=1, value_sat=0): CHAIN_FRAME_INVALID
+  [2b] outputs['1'] + outputs['01'] key aliasing (passes chainview.schema.json!): err=None, breaks=1
+  [2b Control] outputs['1'] + outputs['2'] identical SLNK: CHAIN_FRAME_INVALID
+  [2c] value_sat=False runtime guard: CHAIN_FRAME_INVALID
+  [3a] ChainViewTx opreturn_hex with outputs={}: breaks=0; with outputs omitted: breaks=1
+  [3b] u.opreturns=[] + chain.txs[u.txid].opreturns=[0x0b]: err=None, breaks=1
+  [4] OP_PUSHDATA1 05 SLNK: is_slnk=True, resolve_name err=CHAIN_FRAME_INVALID
+  [4] OP_PUSHDATA2 0500 SLNK: is_slnk=True, resolve_name err=CHAIN_FRAME_INVALID
+  [4] OP_PUSHDATA4 05000000 SLNK: is_slnk=True, resolve_name err=CHAIN_FRAME_INVALID
+  [4] PUSH4 SLNK: is_slnk=False, resolve_name err=None
+  [4] combined PUSH47 SLNK...: is_slnk=False, resolve_name err=None
+
+--- H-S2-12: SPEC-02:292 0x04/0x09 'batch anchors' contradicts registry/opreturn-actions.json & code ---
+  MerkleProof anchored under 0x02: ADMIT None
+  MerkleProof anchored under 0x04: REFUSE CONTRACT_ASSENT_INVALID
+  MerkleProof anchored under 0x09: REFUSE CONTRACT_ASSENT_INVALID
+
+--- H-S2-13 (Tier-1): 0x0b h_c_le64 high-bit overflow & post-at_height mixed [valid 0x0b, 2nd SLNK] ---
+  h_c=0x20000000000001: live=CHAIN_FRAME_INVALID, at_height=11=None (breaks=0)
+  h_c=0x8000000000000000: live=CHAIN_FRAME_INVALID, at_height=11=None (breaks=0)
+  h_c=0xffffffffffffffff: live=CHAIN_FRAME_INVALID, at_height=11=None (breaks=0)
+  had_custody_break=True + h_c=0xffffffffffffffff: CHAIN_FRAME_INVALID
+  Post-at_height mixed [valid 0x0b, 2nd SLNK] at at_height=11: err=None, breaks=0
+
+ALL s2_t2_opreturn_and_merkle.py assertions PASSED!
+
+========================================================================
+[PoC 7] poc_s2_seals_witness_chainview.py
+========================================================================
+
+--- H-S2-06 Part 1: Past-256-block CHAIN_UNHEALTHY cross-notary DoS & LOG_COMPROMISED masking ---
+  [Honest Control] 2-of-3 standard with N2+N3: node_reachable=True, verdict=ADMIT
+  [EXPLOIT A] 2-of-3 standard with stale N1 + healthy N2,N3: node_reachable=False, verdict=REFUSE CHAIN_UNHEALTHY
+  [EXPLOIT B] UNTRUSTED third-party notary U_evil + healthy N2,N3: node_reachable=False, verdict=REFUSE CHAIN_UNHEALTHY
+  [EXPLOIT C] N2 LOG_COMPROMISED control=LOG_COMPROMISED; with U_evil=CHAIN_UNHEALTHY (MASKED!)
+
+--- H-S2-06 Parts 2 & 3: evaluate_seal / evaluate_single_use_seal closing precedence & unauthenticated spent_by_txid ---
+  [Part 3 Control] absent_from_utxo on script-mismatched creation tx: unavailable, SEAL_UNAVAILABLE, entries=0
+  [Part 3 EXPLOIT a] spent_by_txid -> MISSING tx: revoked, SEAL_SPENT, journal_entries=1
+  [Part 3 EXPLOIT b] spent_by_txid -> ORPHAN non-spending tx: revoked, SEAL_SPENT, journal_entries=1
+  [Part 2 Control a] single_use absent_from_utxo: unavailable, SEAL_UNAVAILABLE, entries=0
+  [Part 2b] single_use branch-0 0x81 on seal input + valid 0x11: unavailable, SEAL_UNAVAILABLE, entries=0
+  [Part 2c] single_use branch-0 malformed 0x11 (value_sat=546): revoked, SEAL_SPENT, entries=1
+  [Part 2d EXPLOIT] single_use ORPHAN spend_tx writes permanent closure: revoked, SEAL_SPENT, entries=1
+
+--- H-S2-07: Witness Profile W edge cases ---
+  [1] CNameScript prevout: version omitted -> CHAIN_TX_CONSTRUCTION; version=0x7100 -> unspent (None)
+  [2a EXPLOIT] guardian_slot_pending CSV at h_tx=prev_h+D-1 (153<154) seq=D: unspent (None); control seq=D-1: CHAIN_TX_CONSTRUCTION
+  [2b] Minimal CScriptNum round-trip for D in {1,16,17,127,128,32767,32768,65535}: ALL OK
+  [3a EXPLOIT] Self-spend cycle prev_txid==txid: unspent (None); control prev_h>h_tx: CHAIN_TX_CONSTRUCTION
+  [4] CastToBool selector='80': ready_once (None)
+  [4] CastToBool selector='0080': ready_once (None)
+  [4] CastToBool selector='8000': revoked (SEAL_SPENT)
+  [5] P2WSH off-curve / unsorted / 02X-03X dup / n=16 / >520B selector: ALL REJECTED cleanly
+
+--- H-S2-11: ChainView cross-field integrity checks ---
+  [1 DEFECT] block_times[tip] < tip_median_time_past: check_chain_observation -> None
+  [2 Control] block_times['21'] > tip(20): CHAIN_OBSERVATION_VOID
+  [3 DEFECT] tx.block_time != block_times[h] & retrograde (100 < 1700000500): None
+  [4 DEFECT] Healthy peer height(10)<tip(20) claiming hash_at_tip==tip_hash: None
+  [5 Control] rebracket_tip.clock_watermark > rebracket_tip.now: CHAIN_CLOCK_ERROR
+  [6 DEFECT] pre_effect_start != pre_effect_end with consistent=True: None
+  [7 DEFECT] blocks={} omitting tip_hash: None
+
+ALL s2_t3_seals_witness_chainview.py assertions PASSED!
+
+========================================================================
+[PoC 8] poc_s2_tier1_names_roles_mempool.py
+========================================================================
+
+--- H-S2-05: Unparseable Mempool, Chained M1->M2, & 2-Block Reorg NAME_ROLE_CHANGED Resurrection ---
+  [1] unparseable:true mempool update: NAME_HISTORY_UNAVAILABLE
+  [2a] Chained mempool M1(KA->KB)->M2(KB->KA): NAME_ROLE_CHANGED
+  [2b] Chained mempool M1(P->Q)->M2(Q->P): NAME_OWNER_MISMATCH
+  [2c] Chained mempool M1(0x81 P->P)->M2(0x01 P->P KA->KB): NAME_ROLE_CHANGED
+  [2d EXPLOIT A Step 1] M1(KA->KB)->M2(P->Q) in mempool: REFUSE NAME_OWNER_MISMATCH, closures=0
+  [2d EXPLOIT A Step 2] After mempool eviction of M1+M2, KA grant: ADMIT (RESURRECTED!)
+  [2d Control] M1 alone: NAME_ROLE_CHANGED (closures=1); post-eviction: NAME_ROLE_CHANGED
+  [3 EXPLOIT B Step 1] KA->KB@105 observed at tip=106: observed_height=106, retired_before_height=106
+  [3 EXPLOIT B Step 2] Post-2-block-reorg NEW KA grant (recent_h=106): ADMIT (RESURRECTED!)
+  [3 Control] 1-block reorg (observed_h=105 < floor=106) blocks G2: REFUSE NAME_ROLE_CHANGED
+
+--- H-S2-08: Tier-1 unknown_unspent_spk Non-SegWit & owner_policy/output_script_hex Desync ---
+  [EXPLOIT A1] Live unknown_unspent_spk(P2PKH) require_writer=False: err=None, owner_policy=unknown_unspent_spk
+  [EXPLOIT A2] Historical at_height=11 w/ unknown_unspent_spk(P2PKH): NAME_HISTORY_UNAVAILABLE (Control unsupported_script: live=CHAIN_SCRIPT_UNSUPPORTED, hist=None)
+  [EXPLOIT B] Historical updates[0] owner_policy vs output_script_hex desync: err=None; Control on tip: CHAIN_SCRIPT_UNSUPPORTED
+  [Controls] fu_self+unk=NAME_HISTORY_UNAVAILABLE, fu_self+bad_prev_input=NAME_WRITER_UNVERIFIED, updates[0]=NAME_UPDATE=NAME_HISTORY_UNAVAILABLE
+
+--- H-S2-09 (Tier-1): at_height > tip, inter-update expiry gap, retrograde heights, boundaries ---
+  [EXPLOIT A] Tier-1 resolve_name(at_height=65 > tip=60): err=None, admitted=True
+  [EXPLOIT B] Tier-1 resolve_name inter-update expiry gap (h0=10, h1=50 >= 10+30): err=None, admitted=True
+  [EXPLOIT C] Tier-1 resolve_name retrograde heights (u0@50, u1@20) at at_height=30: err=None, admitted=True
+  [Controls] Boundary matrix OK; cap=4 w/ 5 updates: live=NAME_HISTORY_UNAVAILABLE, at_h=13(4 entries)=None, at_h=14(5 entries)=NAME_HISTORY_UNAVAILABLE
+
+--- BRAND-NEW NB-S2-01: single_use_1_of_2 / guardian_slot_pending accepted as name owner_policy (owner_authored=True, custody_broken=False)! ---
+  [NB-S2-01 EXPLOIT] single_use_1_of_2 as name owner_policy: resolve_name err=None, role_policy={'m': 1, 'pks': ['03811b431736bfd4dd9654ad85740537b1aee504129333e1f3b2c36e9b018c04']}, 0x0b_breaks=1
+  [NB-S2-01 EXPLOIT] guardian_slot_pending(3-of-3 disp) as name owner_policy: resolve_name err=None, role_policy={'m': 1, 'pks': ['03811b431736bfd4dd9654ad85740537b1aee504129333e1f3b2c36e9b018c04']}, 0x0b_breaks=1
+  [Honest Control] common.schema.json#/$defs/OwnerScriptPolicy rejects both single_use_1_of_2 & guardian_slot_pending (accepts key)!
+
+ALL s2_t4_tier1_names_roles_mempool.py assertions PASSED!
+
+========================================================================
+[PoC 9] poc_s2_tier2_spv.py
+========================================================================
+
+--- H-S2-01: Tier-2 SPV multi-page last_block_hash bridge bricking ---
+  [Defect A] Page1[0..5, upd@1] -> Page2[5..9, upd=[]]: REFUSE TICKET_PROOF_INVALID
+  [Defect B] 2-hop post-reg header bridge Page3[5..9, cursor@1]: REFUSE TICKET_PROOF_INVALID
+  [Honest Control] Single-hop continuation starting at cursor.height=1: ADMIT
+  [Fork Splice Control] Fork-A cursor@1 onto Fork-B ckpt@2: REFUSE TICKET_PROOF_INVALID
+
+--- H-S2-02: Tier-2 Check-7 Post-at_height P2WSH (Side A 0x0b Erasure & Side B Spec Divergence) ---
+  [Side A EXPLOIT] Tier-2 key->branch + 0x0b(h_c=2) at at_height=2: ADMIT, stopped_at_h_seg=4, slnk_frames=[]
+  [Honest Control — Tier-1] Same exact chain at at_height=2: CRED_ISSUER_CLOSED
+  [Honest Control — Tier-2 key->key] slnk_frames=[{'action': '0x0b', 'version': 1, 'commitment': '673f4e6c58af5a6ef706b704b3c6c519d0a08d74683cf426dbc6b56618892242', 'h_c': 2, 'loc_type': '0x00'}]
+  [Side B Post-at_height 2-item custom P2WSH] ADMIT, stopped_at_h_seg=4
+  [Side B Registrar 2-item custom P2WSH w/ require_custody_chain=True] ADMIT, custody_broken=False
+
+--- H-S2-03: Tier-2 at_height_snapshot boundary checks ---
+  (a) Terminal missing snapshot when cursor.h(3)>at_h(2)>=reg(1): REFUSE NAME_HISTORY_UNAVAILABLE
+  (a2) Non-terminal missing snapshot when cursor.h(3)>at_h(2)>=reg(1): ADMIT None
+  (b) Mismatched snapshot.at_height: REFUSE TICKET_PROOF_INVALID
+  (c) Smuggled snapshot when at_height=None: REFUSE TICKET_PROOF_INVALID
+  (d) snapshot.custody_broken=True with cursor.custody_broken=False: ADMIT None
+  (e) Honest continuation with valid snapshot: ADMIT
+
+--- H-S2-09(T2), H-S2-10, H-S2-13(T2), H-S2-14 ---
+  [H-S2-14(1)] regtest h=0: nVersion=1(chain_id=0) -> True; chain_id=1 -> False (contradicts line 96)
+  [H-S2-14(2)] Historical terminal page mismatched final_owner_policy: REFUSE TICKET_PROOF_INVALID
+  [H-S2-09(T2)] at_height=-1: REFUSE NAME_HISTORY_UNAVAILABLE
+  [H-S2-09(T2)] at_height=0: REFUSE NAME_HISTORY_UNAVAILABLE
+  [H-S2-09(T2)] at_height=1: ADMIT None
+  [H-S2-09(T2)] at_height=2: ADMIT None
+  [H-S2-09(T2)] at_height=3: REFUSE TICKET_PROOF_INVALID
+  [H-S2-10(1)] Page1 reg_h(1)>at_h(0): entries_seen=0 -> ADMIT, entries_seen=1 -> REFUSE TICKET_PROOF_INVALID
+  [H-S2-10(2)] Consensus-valid 0x7100 with NAME_UPDATE + NAME_NEW: REFUSE TICKET_PROOF_INVALID
+  [H-S2-10(3)] Owner-authored non-minimal CNameScript push: REFUSE TICKET_PROOF_INVALID
+  [H-S2-10(3b)] Tier-2 SLNK value_sat=546: REFUSE TICKET_PROOF_INVALID
+  [H-S2-10(3b)] Tier-2 SLNK duplicate_SLNK: REFUSE TICKET_PROOF_INVALID
+  [H-S2-10(3b)] Tier-2 SLNK action_0x06: REFUSE TICKET_PROOF_INVALID
+  [H-S2-10(3b)] Tier-2 SLNK 0x20_loc_0x02: REFUSE TICKET_PROOF_INVALID
+  [H-S2-10(4)] nTime-current_time=+300: ADMIT; +7201: REFUSE TICKET_PROOF_INVALID
+  [H-S2-13(T2)] High-bit h_c refused; post-at_height dup SLNK at at_height=1: ADMIT
+
+ALL s2_t1_tier2_spv.py assertions PASSED!
+
+========================================================================
+[PoC 10] poc_s3_guardians_d26_and_time_boundary.py
+========================================================================
+
+=== H-S3-06: Mempool observed_height = tip + 1 guardian_slot Closure ===
+  [Exploit 1 Step 1 - V1 sees mempool halt at tip=749443]: slot1=halted, closures=[{'cause': 'SEAL_SPENT', 'observed_at': 1700265800, 'subject': {'origin_id': '73c559ccfe2f45affd21ba3e851f20d873265f51d7e8b301e9ca785531ed1915', 'outpoint': {'txid': '08bdbbe8fa5c1c0fdcba809ea8c9eff0dc1804e21479717d13ef6a5bcd5068c6', 'vout': 0}, 'subject_kind': 'guardian_slot'}, 'observed_height': 749444, 'spend_txid': '8c9a1b5ece81d3db2f104161d32eb628ec722de01c99ea8c14332869c5028ed2'}]
+  [Exploit 1 HONEST CONTROL - Fresh V2]: err=None, rev=2, slot1=active, g=id/hs306a-g2
+  [Exploit 1 DEFECT - V1 with mempool closure]: err=None, rev=2, slot1=contested_burned
+  [Exploit 2 HONEST CONTROL - Fresh V2 at h_anchor=749501]: slot1=active, verify_assent=ADMIT/None
+  [Exploit 2 DEFECT - V1 at h_anchor=749501]: slot1=halted, verify_assent=REFUSE/GUARDIAN_INACTIVE
+  => CONFIRMED CLASS I (BLOCKER): Mempool observed_height=tip+1 permanently burns Rev-2 successor G2 AND breaks historical contracts at h_anchor=tip+1!
+
+=== H-S3-07: Confirmed depth=1 active->vacant Spend Reorg Resurrection Across Domain Entrypoints ===
+  [HONEST CONTROL - depth=1 < min_depth=2]: closures_persisted=1, post-reorg=REFUSE/GUARDIAN_INACTIVE
+  [EXPLOIT Step 1 - depth=1 >= min_depth=1, authentic G1]: REFUSE/GUARDIAN_INACTIVE, closures_persisted=0
+  [EXPLOIT Step 2 - post 1-block reorg]: ADMIT/None
+  => CONFIRMED CLASS I (BLOCKER): At operator_min_depth=1, Pass-1 active->vacant skips _pending_slot_closure; 1-block reorg resurrects revoked guardian G1 to ADMIT!
+
+=== H-S3-08: D26-FORK-1 Key-Reuse Bypass (P2SH-P2WPKH / P2PK / P2TR) & Burn P2WSH ===
+  [HONEST CONTROL - P2PKH(G_2)]: err=GUARDIAN_TRANSFER_PENDING, res=None
+  [EXPLOIT - P2SH(G_2)]: err=None, cap=autonomous, eff_owner_is_G2=True
+  [EXPLOIT - P2PK(G_2)]: err=None, cap=autonomous, eff_owner_is_G2=True
+  [EXPLOIT - P2TR(G_2)]: err=None, cap=autonomous, eff_owner_is_G2=True
+  [Sub-part 3 DEFENDED - Path-2 pre-maturity rotation to G_1]: err=GUARDIAN_TRANSFER_PENDING, res=None
+  => CONFIRMED CLASS I (HIGH): P2SH-P2WPKH, P2PK, and P2TR on superseded B_1 bypass D26-FORK-1 key-reuse prohibition (Sub-part 3 defended; Sub-part 1 burn P2WSH per Rule 3)!
+
+=== H-S3-09: Pre-Majority Emancipation (t_high < T) & Missing block_times[h_rec] ===
+  [Sub-part (a) CONTROL - no 0x0c, t_high < T, mtp == T]: err=GUARDIAN_TIME_BOUNDARY, res=None
+  [Sub-part (b) EXPLOIT - Path-2 0x0c with t_high=T-100 < T, mtp=T]: err=None, cap=autonomous, emanc_by_maj=True
+  [Sub-part (c) CONTROL - block_times[h_rec]=T]: err=None, cap=autonomous
+  [Sub-part (c) DEFECT - block_times[h_rec] omitted, block_times[h_rec-1]=T]: err=GUARDIAN_TRANSFER_PENDING, res=None
+  => CONFIRMED CLASS I (HIGH): (b) Path-2 admits State-4 when t_high < T (ignoring GUARDIAN_TIME_BOUNDARY); (c) missing block_times[h_rec] returns GUARDIAN_TRANSFER_PENDING despite block_times[h_rec-1]>=T!
+
+=== H-S3-10: status_seal Profile-W Contradiction & Late Duplicate 0x09 Ward Closure Suppression ===
+  [Part 1 - non-Profile-W status_seal spend vs funding]: spend=CHAIN_TX_CONSTRUCTION (SPEC-04:49 vs :96), funding=ORIGIN_STATUS_INCOMPLETE
+  [Part 2 HONEST CONTROL - original 0x09 at 749100]: REFUSE/SUBJECT_ENDED, closures=1
+  [Part 2 DEFECT - late duplicate 0x09 at 749200]: REFUSE/SUBJECT_ENDED, closures=0
+  => CONFIRMED CLASS I/II (MEDIUM/HIGH): Part 1 confirms SPEC-04:49 vs :96 contradiction; Part 2 confirms late duplicate 0x09 suppresses ward SUBJECT_ENDED closure persistence!
+
+ALL s3_test_06_to_10 CHECKS COMPLETED SUCCESSFULLY!
+
+========================================================================
+[PoC 11] poc_s3_origin_rebind_and_emancipation.py
+========================================================================
+
+=== H-S3-01: Withheld opened_majority_unix State-4 Adult Identity Hijack ===
+  [HONEST CONTROL - with opened_majority_unix]: err=None, cap=autonomous, active=id/hs301-adult
+  [EXPLOIT - omitted opened_majority_unix]: err=None, cap=autonomous, active=id/hs301-hijack
+  => CONFIRMED CLASS I (BLOCKER): Stripping optional opened_majority_unix hijacks State-4 adult from id/hs301-adult -> id/hs301-hijack!
+
+=== H-S3-02: Childhood 0x0c Maturing Post-Path-1 Handover ===
+  [HONEST CONTROL - childhood 0x0c without Path-1]: err=GUARDIAN_TRANSFER_PENDING, res=None
+  [EXPLOIT - Path-1 at 749343 + childhood 0x0c maturing at 749344]: err=None, cap=autonomous, active=id/hs302-child-b2, eff_owner_is_guardian_key=True
+  => CONFIRMED CLASS I (BLOCKER): Childhood 0x0c with guardian's intended_owner_policy & zero u_self wipes K_adult and crowns guardian key State-4 Autonomous!
+
+=== H-S3-03: Missing Post-Phase-3 Step-3 Re-Check Traps B_2 in awaiting_activation ===
+  [MID-CHECK at 749360]: err=None, active=id/hs303-b2
+  [DEFECT - without dummy wake-up event]: err=None, active=id/hs303-b2
+  [CONTROL / NON-MONOTONIC FLIP - unrelated recovery_seal burn at 749380]: err=None, active=id/hs303-b3
+  => CONFIRMED CLASS I (HIGH/BLOCKER): Missing post-Phase-3 Step-3 re-check traps B_2 in awaiting_activation (ignoring valid B_2->B_3 0x13) and flips non-monotonically on unrelated burn!
+
+=== H-S3-04: Proposer B_1 <= H Late Veto & Truncation Split-Brain ===
+  [HONEST CONTROL - hostile B_1 bad SLNK at H+1=749345]: err=None, active=id/hs304-b2
+  [EXPLOIT A - Node A untruncated, B_1 malformed-SLNK at exact H=749344]: err=CHAIN_FRAME_INVALID, res=None
+  [EXPLOIT B - Node B truncated at feh=749344==cutoff]: err=None, active=id/hs304-b2
+  [EXPLOIT A - Node A untruncated, B_1 reserved-0x15 at exact H=749344]: err=ORIGIN_STATUS_INCOMPLETE, res=None
+  [EXPLOIT B - Node B truncated at feh=749344==cutoff]: err=None, active=id/hs304-b2
+  [EXPLOIT A - Node A untruncated, B_1 alien-origin at exact H=749344]: err=ORIGIN_BINDING_INVALID, res=None
+  [EXPLOIT B - Node B truncated at feh=749344==cutoff]: err=None, active=id/hs304-b2
+  => CONFIRMED CLASS I (BLOCKER): B_1 <= H check grants 1-block post-window permanent bricking AND live Node-A vs Node-B split-brain at feh == cutoff!
+
+=== H-S3-05: b2_reg Truncation Scoping & Same-Height H Boundaries ===
+  [Sub-part 1 - post-cancel b2_reg trunc at 749500]: err=None, active=id/hs305-ward
+  [Sub-part 2 - b2_reg trunc at exact feh=deadline=749344]: err=ORIGIN_STATUS_INCOMPLETE, res=None
+  [Sub-part 3a - cap=3, Step-3 #3 at exact H=749344]: err=None, active=id/hs305-ward, rebind_evs=[{'candidate_id': '70713ff83217a9a541f0e0445c506801c2a825387e907dedea3d6e389b0f9c2b', 'outcome': 'aborted_b2_invalid'}]
+  [Sub-part 3a CONTROL - cap=3, Step-3 #3 at H+1=749345]: err=None, active=id/hs305-b2
+  => H-S3-05 verified: Sub-parts 1 & 2 DEFENDED by code (note SPEC-04:250 min(H, deadline-1) wording gap vs code L7385); Sub-part 3a confirms same-height Step-3 #cap aborts while H+1 #cap admits!
+
+ALL s3_test_01_to_05 CHECKS COMPLETED SUCCESSFULLY!
+
+========================================================================
+[PoC 12] poc_s3_recovery_target_overlap_nb.py
+========================================================================
+
+=== H-S3-03 extra: Single-tx combined Step-3 + 0x10 in maturity block vs later block ===
+  [Combined Step-3 + 0x10 in maturity block H=749344]: err=None, active=id/hs303x-rec
+
+=== H-S3-05 extra: Semi-expired b2_reg (u_prev + 36000 - 1 == H) ===
+  [Semi-expired no-renewal]: err=None, active=id/hs305x-ward, rebind_evs=[{'candidate_id': 'e0110152e7c6e938b081e9583f80e8503ed375cb99777b1ed0b9578653b603de', 'outcome': 'aborted_b2_invalid'}]
+  [Semi-expired Step-3 at H]: err=None, active=id/hs305x-b2
+  [Semi-expired non-SIGHASH_ALL at H + Step-3 at H+1]: err=None, active=id/hs305x-b2
+
+=== H-S3-08 extra: Ex-guardian burn P2WSH on B_1 (Rule 3: bricks Path-1, Path-2 recovers) ===
+  [Path-1 after ex-guardian burn P2WSH]: err=ORIGIN_STATUS_INCOMPLETE, res=None
+  [Path-2 recovery after ex-guardian burn P2WSH]: err=None, cap=autonomous, active=id/hs308b-b3
+
+=== H-S3-11 extra: Part 2 (16 immediate aborted_b2_invalid cap) & Part 3 (dual-origin hostage veto) ===
+  [Part 2 DEFENDED - 16 immediate aborted_b2_invalid]: err=None, aborts=16, active=id/hs311p2-ward (17th inert!)
+  [Part 3 - dual-origin hostage veto (SPEC-04:259)]: err=ORIGIN_BINDING_INVALID, res=None
+
+=== H-S3-12 extra: Rev 2 updated appointment_delay_blocks & retain_vacant(initial_vacant) rejecting 0x12 ===
+  [Part 3b DEFENDED - Rev 2 0x0d with old delay 144 < 200]: err=None, slot1=contested_burned
+  [Part 3c DEFENDED - Rev 2 0x12 on retain_vacant(initial_vacant)]: err=None, slot1=contested_burned
+
+=== NB-S3-04 (BRAND-NEW): _promote_pending_rec skips _parse_update_value on updates[1..n] -> bricks B_1 instead of aborted_rec_invalid ===
+  [NB-S3-04 HONEST CONTROL - SL-IDEN-003 overlap on target updates[0] at maturity]: err=None, active=id/nbs304-ward, rec_evs=[{'candidate_id': 'c98ff3b8a9be26924474705a5ba25772a2cca58a0f94aeebdf9e0c0650d3cf91', 'next_recovery_seal': {'txid': 'ade9c9ea9194dad057cbc57973d63dca1d3d99e4d8db00f27a7c707efc72abe8', 'vout': 0, 'script_policy': {'keys': {'a': '02e6d6036b42dc87532673b30bea651f336ee0e6e196a028d3aa95d53cce2c76c3', 'b': '03ea919e05f3d86f43ec5d80fe435a59e7506387fce07f095e76ecac66a431bcdd'}, 'kind': 'branch', 'template': 'both_of_2'}}, 'outcome': 'aborted_rec_invalid'}]
+  [NB-S3-04 DEFECT - SL-IDEN-003 overlap on target updates[1] at 749250 < h_promo=749344]: err=ORIGIN_BINDING_INVALID, res=None
+  => CONFIRMED CLASS I (MEDIUM): _promote_pending_rec L8746 uses jcs_only on updates[1..n], promoting invalid target (bricking B_1) instead of aborted_rec_invalid!
+
+ALL s3_test_extra CHECKS COMPLETED SUCCESSFULLY!
+
+========================================================================
+[PoC 13] poc_s3_sameblock_precheck_and_reorg_nb.py
+========================================================================
+
+=== H-S3-11 & NB-S3-01: Same-Block Competing 0x13 + Time-Travel 0x10 ===
+  [H-S3-11 Part 1a - B_2a 0x10 at same block H]: err=None, active=id/hs311a-b2b, evs=[{'candidate_id': 'b0ea4dc3449031b12ea4a6744385423b2a06ff03a013c4882ae066d41fecd772', 'outcome': 'cancelled_restored'}, {'candidate_id': 'dd2d4179486ed0e0a13cf271790dc893b94afc9d3fe3d2b1451118e7095e5e31', 'outcome': 'promoted', 'superseded_id': '5e23c2417630f8afae4cb3c176cb6e3478234579d22252bd984309dd9d49d1a8'}]
+  [NB-S3-01 HONEST CONTROL - order 13a -> 10a -> 13b]: err=None, active=id/nbs301-b2b
+  [NB-S3-01 EXPLOIT - order 13a -> 13b -> 10a (10a AFTER 13b!)]: err=None, active=id/nbs301-b2b
+  => CONFIRMED CLASS I (HIGH): NB-S3-01 time-travels B_1 u_idx=3 0x10(cand_1) BEFORE u_idx=2 0x13(cand_2), promoting unauthorized B_2b (and H-S3-11 Part 1a promotes B_2b via unordered B_2a 0x10)!
+
+=== H-S3-12: 2-of-2 disposer_pk, Incoming Guardian Retroactive 0x0b, & 0x0f Edges ===
+  [Part 1 VERIFIED SECURE - 2-of-2 disposer_pk]: err=None, cap=ward, slot1=active, active_policy.a_type=str, b_type=dict, parsed_tpl=either_of_2
+  [Part 2 VERIFIED SECURE - retroactive 0x0b at h_break=749500 > h_init=749130 with h_c=749130]: err=None, slot1=zero_authority
+  [Part 3 VERIFIED SECURE - unconfirmed mempool 0x0f without JSON]: err=None, rev=1, slot1=active
+  => H-S3-12: CLASS III (Verified Secure) across all 3 parts!
+
+=== C-S3-04: Cold-Rotated Authority owner_policy on seallink-capacity/1 ===
+  [C-S3-04 - cold-rotated authority issuer.owner_policy != origin.issuer.owner_policy]: err=None, cap=autonomous
+  [C-S3-04 CONTROL - mismatched authority registration]: err=ORIGIN_STATUS_INCOMPLETE, res=None
+  => CONFIRMED CLASS II (MEDIUM): Verifier follows SPEC-04:45-48 (name, registration) matching, directly contradicting SPEC-04:54-55, 123 ('exact authority NamePin')!
+
+=== NB-S3-02 (BRAND-NEW): _ward_origin_precheck(journal=None) Ignores Pre-Closed Journal Closures ===
+  [Defect 2A HONEST CONTROL - verify_origin_and_status]: err=SUBJECT_ENDED
+  [Defect 2A DEFECT - verify_statement with pre-closed SUBJECT_ENDED]: REFUSE/RECOVERY_FORBIDDEN
+  [Defect 2B HONEST CONTROL - direct verify_origin+ward_approvals]: ok=False, err=GUARDIAN_INACTIVE
+  [Defect 2B DEFECT - verify_statement with pre-closed guardian_slot + 0x0b]: REFUSE/CRED_ISSUER_CLOSED
+  => CONFIRMED CLASS I (HIGH): NB-S3-02 _ward_origin_precheck(journal=None) bypasses durable SUBJECT_ENDED (SPEC-04:198) AND Pass-1 guardian_slot SEAL_SPENT precedence (SPEC-04:106-107)!
+
+=== NB-S3-03 (BRAND-NEW): Confirmed Burn Spend (contested_burned) Reorg Resurrection EVEN AT min_depth=6 ===
+  [HONEST CONTROL - mempool burn at min_depth=6]: step1=GUARDIAN_INACTIVE, closures=1, post-eviction=REFUSE/GUARDIAN_INACTIVE
+  [EXPLOIT Step 1 - confirmed 1-block burn at min_depth=6]: REFUSE/GUARDIAN_INACTIVE, closures=0
+  [EXPLOIT Step 2 - post 1-block reorg at min_depth=6]: ADMIT/None
+  => CONFIRMED CLASS I (BLOCKER): NB-S3-03 confirmed burn spend drops _pending_slot_closure EVEN AT operator_min_depth=6; 1-block reorg resurrects revoked guardian to ADMIT!
+
+ALL s3_test_11_12_nb CHECKS COMPLETED SUCCESSFULLY!
+
+========================================================================
+[PoC 14] poc_s4_contracts.py
+========================================================================
+
+=== TEST H-S4-01: h_formation Split-Brain & C-S4-01 ===
+  Part 1 Verdict   with 0x07=REFUSE/WIRE_SIGNATURE, omitting 0x07=ADMIT/None
+  Part 1 ArbTerm   with 0x07=REFUSE/WIRE_SIGNATURE, omitting 0x07=ADMIT/None
+  Part 2 Griefing  early 0x07=ADMIT, duplicate late 0x07=REFUSE/WIRE_SIGNATURE
+  Part 3 AssentGap hA=50,hB=70=ADMIT, control hA=50,hB=50=REFUSE/WIRE_SIGNATURE
+  Part 4 C-S4-01   shallow 0x07=CHAIN_FRAME_INVALID, non-W 0x07=CHAIN_FRAME_INVALID
+
+=== TEST H-S4-02: arbiter_or_both Neutrality & not_before_height == 0 ===
+  Wire Step 8 (nb=0, arbiter_or_both, no mod/arb_pol): ok=True
+  verify_contract_assents (biased seal.keys.arbiter): REFUSE/WIRE_SIGNATURE
+  verify_termination(both_together, biased seal.keys.arbiter): REFUSE/WIRE_SIGNATURE
+  nb=0 + unconfirmed seal=REFUSE/CHAIN_FRAME_INVALID, control nb=10=ADMIT
+
+=== TEST H-S4-12: 0x08 Closure Conflict, Non-W Spend, Historical Ward 0x08, & Verdict D28-FORK-1 ===
+  Part 1a Mempool 0x08: REFUSE/CHAIN_DEPTH_INSUFFICIENT, closures=1, registry creates_closure=False
+  Part 1a Confirmed retry: ADMIT
+  Part 1b Bad-0x08 confirmed spend: REFUSE/CHAIN_FRAME_INVALID, closures=0
+  Part 2 Ward 0x08 control (at spend_h=750100): ADMIT/None
+  Part 2 Ward 0x08 AFTER post-spend_h guardian rotation (rot_h=750103 > spend_h=750100): REFUSE/GUARDIAN_INACTIVE
+  Part 3 verify_verdict (party link.notary == mod_key): REFUSE/WIRE_SIGNATURE
+  Part 3 verify_verdict (dormant link.notary, missing manifest): REFUSE/WIRE_SIGNATURE
+
+=== TEST H-S4-11, NB-S4-01 (cold-rot+0x13), NB-S4-02 (0x13 neutrality bypass) ===
+  Using promoted 0x13 fixture: d11-p01-verify-assent-active-b2-admit
+  Origin 59922e1a42cb..: B_1=id/alice-v1 -> B_2=id/alice-v2
+  H-S4-11 Part 1 (0x13-rebound B_2 signs termination for B_1 contract): ADMIT/None
+  H-S4-11 Part 2 (post-0x13 B_1 impersonation): no_ob=ORIGIN_STATUS_INCOMPLETE, with_ob=ORIGIN_BINDING_INVALID
+  NB-S4-01 (cold-rotated B_1 pin + 0x13 -> B_2 termination): REFUSE/WIRE_SIGNATURE (control unrotated=ADMIT)
+  NB-S4-02 (0x13 neutrality bypass): without ob=REFUSE/WIRE_SIGNATURE, WITH ob=ADMIT/None
+
+ALL PART 1 CONTRACT TESTS PASSED!
+
+========================================================================
+[PoC 15] poc_s4_revocable_gatekeeper_spv.py
+========================================================================
+
+=== H-S4-09: Revocable 0x09 / 0x04 A->B->A backdating, pre-activation code & C-S4-05 ===
+  Part 1 (A->B->A @ h=70): cred_rev=ADMIT/None (control eternal=REFUSE/WIRE_SIGNATURE)
+                           notary_rev=ADMIT/None (control eternal=REFUSE/WIRE_SIGNATURE)
+  Part 2 (h_anchor=20 < first_active=30): live=REFUSE/CRED_ANCHOR_MISSING, post_rot+0x0b=REFUSE/WIRE_SIGNATURE (control h=35=ADMIT)
+  Part 3 (C-S4-05 precedence): with 0x0b=REFUSE/CRED_ISSUER_CLOSED closures=1; control no-0x0b=REFUSE/NAME_ROLE_CHANGED closures=0
+
+=== H-S4-06 (= H-S2-01): Tier-2 SPV multi-page header bridge bricking ===
+  Scenario A (post-FU bridge): Page1=ADMIT, Page2_bridge=ADMIT (nc.h=1, nhc.h=3), Page3=REFUSE/TICKET_PROOF_INVALID (control unbridged Page2=ADMIT)
+  Scenario B (conformance vector d14-b08): Page2=ADMIT (nc.h=749982, nhc.h=750011), Page3(terminal @ 750011)=REFUSE/TICKET_PROOF_INVALID
+  Scenario C (Page1 with 2 trailing headers h=1..3): Page1=ADMIT, Page2(h=3..4)=REFUSE/TICKET_PROOF_INVALID
+
+=== H-S4-13 (Parts 1-5) + NB-S4-05 + NB-S4-06 ===
+  Part 1 (gossip vs LOG_COMPROMISED, Class III): compromised+gossip=REFUSE/LOG_COMPROMISED, gossip_only=REFUSE/ARTIFACT_POLICY_DENIED, clean=ADMIT/None
+  Part 3 (wrong-network gossip, Class III): result=ADMIT (control same-net=REFUSE/ARTIFACT_POLICY_DENIED)
+  Part 2 (on-chain 0x0b live-key 2^53-1 gossip, Class III): ADMIT
+  NB-S4-05 (reorged 0x0b + durable journal closure, Class I): ticket=REFUSE/ARTIFACT_POLICY_DENIED (control verify_notary_act on same chain+journal=REFUSE/CRED_ISSUER_CLOSED)
+  Part 4 (FencedJournal handover vout==2 seed bypass, Class I): store_readable=True, warm_vout2=ADMIT (control cold=REFUSE/CHAIN_FRAME_INVALID); append_mismatched_txid=ACCEPTED
+  Part 5 (C-S4-12 custom P2WSH registrar, Class II): 1-item=[OP_TRUE] -> ADMIT (custody_broken=False, writer_verified=False); 2-item=[0x01,OP_DROP OP_TRUE] -> ADMIT (custody_broken=False); control post-at_height unk P2WSH custody_broken=True
+  NB-S4-06 (PROFILE-artifact-v1:30 vs _supersedes_log_record, Class II): reinst(seq=2, prev=R1) vs G1=REFUSE/ARTIFACT_POLICY_DENIED; control reinst(seq=2, prev=R1) vs R1=ADMIT; control reinst(seq=3) vs G1=ADMIT
+
+ALL PART 3 TESTS PASSED!
+
+========================================================================
+[PoC 16] poc_s4_transparency_logs.py
+========================================================================
+
+=== TEST H-S4-03: Mode 2c rec_b == rev after 0x0b (Code Safe vs SPEC-05:227/239 Defect) ===
+  Code verdict on honest log (rec_b == rev1, delta=1, 0x0b at h=25): REFUSE/CHAIN_FRAME_INVALID, closures=0
+  Control dishonest log (post-0x0b k1 reinst at h=30): ADMIT, closures=1
+
+=== TEST H-S4-04: Retired-Key Interval Widening Evasion (Genesis, Mode 2c, Mode 3) ===
+  Part 1 Genesis  live=CHAIN_FRAME_INVALID, Mode3(retired k1)=REFUSE/CHAIN_FRAME_INVALID, control(stranger)=ADMIT
+  Part 2 With exact SRI(h=150): Mode2c=REFUSE/CHAIN_FRAME_INVALID, Mode3=REFUSE/CHAIN_FRAME_INVALID
+  Part 3 Cross-epoch delta==1 (0x0b at h=25, L1 seq 2 at h=35, no SRI): ADMIT/None (DEFENDED)
+
+=== TEST H-S4-05 (0x0b(log_seal) Terminal Rollback Paradox) & NB-S4-04 ===
+  Warm verifier admits rogue cp3 pre-0x0b: ADMIT, max_seq=3, h=25
+  Frozen terminal cp2 (h=20 < h_c=25): COLD=ADMIT (frozen=True), WARM=REFUSE/LOG_COMPROMISED, warm_closures=2
+  Part 2 TEA(h=25 >= h_c=25): cp3=CRED_ISSUER_CLOSED, cp2=CHAIN_FRAME_INVALID
+  NB-S4-04 TEA(seq=1) -> nt2(seq=2) no-HIP: COLD=ADMIT, WARM_ROLLBACK=REFUSE/CHAIN_FRAME_INVALID
+
+=== TEST H-S4-07: prev_record_id Linkage at delta==2 & Mode 2 (Code Convicts vs SPEC-05:237/227) ===
+  delta=2 forged prev_record_id: Mode3=ADMIT, Mode2=ADMIT (code convicts, contradicting SPEC-05:237 & :227)
+  Control valid prev_record_id: Mode3=REFUSE/CHAIN_FRAME_INVALID
+
+=== TEST H-S4-08: Cross-TEA Mode 2/3 Fraud Deadlock & LogFraudProof Schema Omission ===
+  Control (no TEA): ADMIT, closures=1
+  With TEA(L2): +pred_chain=CHAIN_FRAME_INVALID, -pred_chain=CHAIN_FRAME_INVALID, target_L1=CHAIN_FRAME_INVALID, +pred_dr=WIRE_MEMBER
+
+=== TEST H-S4-10: Handover L2(seq=1) Smuggled 0x03 Reinstatement Bypassing 0x0b ===
+  Control (no handover-seq1 SRI): REFUSE/CHAIN_FRAME_INVALID
+  Exploit (handover L2 seq==1 SRI): ADMIT/None (REVOCATION ERASED POST-0x0b!)
+
+=== TEST NB-S4-03: verify_log_fraud Mode 4b Same-Seq Equivocation Leaves Warm Journal Unclosed ===
+  Control (cold journal): ADMIT, closures=1
+  Bug (warm journal max_seq=2): REFUSE/LOG_COMPROMISED, closures=0 (STILL UNCLOSED!)
+
+ALL PART 2 LOG TESTS PASSED!
+
+========================================================================
+[PoC 17] poc_s5_bearer_sessions.py
+========================================================================
+=== H-S5-11: Dynamic risk_class=1 locks out op='close' & session-terminate at tip_age=4000s while Class-2 mail/read keeps exfiltrating ===
+  [PASS] H-S5-11 CONFIRMED (Class I): At tip_age=4000s, BOTH op='close' and session-terminate refused CHAIN_TIP_STALE while stolen bearer token ADMITTED mail/read; control closed cleanly at 3500s.
+=== H-S5-12 (op='close' fails on expired/revoked grant; extend K2 seal gap) & NB-S5-01 (verify_session_open dup manifest-head) ===
+  [PASS] H-S5-12 CONFIRMED (Class I): op='close' refused GRANT_WINDOW_CLOSED on expired grant (contradicting SPEC-06:193), K2 extend seal2 untracked, unknown sid 0 writes; NB-S5-01 confirmed on verify_session_open (2 dup manifest-heads).
+=== H-S5-13: session-terminate semantics (unknown sid, expired sid, cross-scope nonce overwrite, disabled module) ===
+  [PASS] H-S5-13 VERIFIED: expired session closes cleanly (ADMIT), shared nonce overwrites (grant_id,nonce) without replay break, unknown sid returns idempotent ADMIT, disabled module refuses ACTION_UNSUPPORTED pre-schema.
+=== H-S5-14: (1) Multi-cap bearer session self-bricking incl. op='halt', (2) 96-line session-use WIRE_SIZE, (3) bundle.runtime_config_sha256 ===
+  [PASS] H-S5-14 CONFIRMED (Class I): [agent/session, agent/tool] self-bricked start/halt/tool & [mail/list, mail/read(bytes)] bricked mail/list; 96-line session-use (66469 B) refused WIRE_SIZE; bundle.runtime_config_sha256 substitution DEFENDED.
+ALL PART 4 TESTS PASSED!
+
+========================================================================
+[PoC 18] poc_s5_fenced_journal.py
+========================================================================
+=== H-S5-01: Unbounded fenced_at=1 + historical block clears 7200s fence immediately & bypasses all 3 recovery cutoffs ===
+  [PASS] H-S5-01 CONFIRMED (Class I): fenced_at=1 + height=10 cleared fence in 0s and bypassed all 3 cutoffs; honest control blocked all 3.
+=== H-S5-02: Multi-recovery prior_store_lost bricks post-loss grants + pos==1 auto-detect evasion ===
+  [PASS] H-S5-02 CONFIRMED (Class I): In-place recovery #2 bricked post-loss grant G_new (QUOTA_EXCEEDED), and pos=1 boundary evaded prior_store_lost auto-detect.
+=== H-S5-03: Settlement bucket/grant mismatch (DEFENDED) vs missing single_use_consumed & foreign closes_grant_id (LIVE) ===
+  [PASS] H-S5-03 CONFIRMED (Class I partial): bucket/grant mismatch defended, but single_use_consumed omission & foreign closes_grant_id succeed live and on replay.
+=== H-S5-04 & NB-S5-02: Pending/replay bypass of recovery_boundary_cleared==False, dup reservation lines, unchecked new_write_token, unauth boundary bricking ===
+  [PASS] H-S5-04 & NB-S5-02 CONFIRMED (Class I): Pending/replay advanced witness over unfenced entry; dup reservation lines & new_write_token=999 & unauth boundary=2^53-1 all succeeded.
+ALL PART 1 TESTS PASSED!
+
+========================================================================
+[PoC 19] poc_s5_journal_overlay.py
+========================================================================
+=== H-S5-05 (Step 5.5 Pre-Grant-Auth Defense) & NB-S5-01 (Duplicate manifest-head in admit_and_reserve) ===
+  [PASS] H-S5-05 VERIFIED (Class II spec contradiction SPEC-06:150 vs :208/:210; code DEFENDED: 0 writes on forged grant, 1 closure on authentic grant).
+  [PASS] NB-S5-01 (admit_and_reserve) CONFIRMED (Class I): emitted 2 identical manifest-head entries in ONE decision (+3 pos instead of +2); 0 on 2nd call.
+=== H-S5-06 (verify_cert_entry_proof SUBJECT_ENDED post-auth suppression) & NB-S5-01 (dup manifest-head) ===
+  [PASS] H-S5-06 CONFIRMED (Class I): verify_cert_entry_proof suppressed SUBJECT_ENDED closure on authentic statement (0 writes -> resurrected after mempool eviction); verify_statement control persisted closure.
+  [PASS] NB-S5-01 (verify_cert_entry_proof) CONFIRMED (Class I): emitted 2 identical manifest-head entries in ONE decision.
+=== H-S5-07 (verify_migration overlay isolation) & NB-S5-01 (holder == source_executor dup manifest-head) ===
+  [PASS] H-S5-07 VERIFIED SECURE (Class III: 0 writes on stage/forged activate, 1 closure on auth activate) + NB-S5-01 CONFIRMED on verify_migration (2 duplicate id/alice manifest-heads).
+ALL PART 2 TESTS PASSED!
+
+========================================================================
+[PoC 20] poc_s5_migration_bindings_federation.py
+========================================================================
+=== H-S5-15: verify_migration(activate) spend hints, >256, non-canonical vout, absent_from_utxo, source_journal_pos==0 ===
+  [PASS] H-S5-15 VERIFIED SECURE (Class III): All 6 migration attacks defended (hint spoof, absent_from_utxo, disagreeing hint, shallow spend, >256/non-canonical vout, back-to-back pos=0); cold-node valid hint & pos=1 control ADMITTED.
+=== H-S5-16: station_slot_bindings []/{} fail-closed, self-ownership without pin, mailbox_bindings owner_policy (C-S5-04) ===
+  [PASS] H-S5-16 CONFIRMED (Class I + Class II C-S5-04): station_slot_bindings []/{} & missing pin DEFENDED; mailbox_bindings optional owner_policy (19704) + SPEC-06:30,173/PROFILE-mail-v1:63 allows post-transfer mailbox takeover (ADMIT), while full NamePin (SPEC-06:208) blocks (GRANT_TARGET_UNAUTHORIZED).
+=== H-S5-17 (Fed defenses), H-S5-18 (D28-FORK-9 order & p anchor), H-S5-08 (Fed overlay isolation) ===
+  [PASS] H-S5-17 VERIFIED SECURE (Class III): Phase-1/2 prior_store_lost, Phase-2 multi-cap, Phase-1 repeated 4-tuple, & Phase-1 multi-cap ward quorum downgrade ALL defended (paired controls ADMITTED).
+  [PASS] H-S5-18 CONFIRMED (Class II D28-FORK-9): 65-quota Phase-1 emitted [res(64),set(64),res(1),set(1)] with constant p=0; Phase-2 emitted ['reservation', 'settlement', 'manifest-head', 'nonce'], diverging commitment under alt order (659c492873a3.. vs 6d1ea1c3d3b5..).
+  [PASS] H-S5-08 (Federation Phase-2) VERIFIED SECURE: bad route_hops=0 writes, forged approval+ended recipient=0 writes, valid approval+ended recipient=1 SUBJECT_ENDED closure.
+=== H-S5-08 (verify_verdict & verify_set_entry) + NB-S5-03 (C-S5-03 GUARDIAN_INACTIVE schema contradiction) ===
+  [PASS] H-S5-08 (verdict & set_entry) VERIFIED SECURE; NB-S5-03 (C-S5-03) CONFIRMED (Class II): GUARDIAN_INACTIVE rejected by JournalEntry schema (WIRE_MEMBER) while SEAL_SPENT passes.
+ALL PART 5 TESTS PASSED!
+
+========================================================================
+[PoC 21] poc_s5_r85_budgets.py
+========================================================================
+=== H-S5-09: R8.5 pcap_pool_sig memo-key soundness check ===
+  [PASS] H-S5-09 VERIFIED SECURE (Class III): SL-WIRE-017 forces every matched parent window into totals/pools/pcap_pool_sig -> mathematically immune to memo collision.
+=== H-S5-10: (1) 64x8 terminal-check CPU amplification, (2) Step-8 pre-anchor deferral, (3) Item-2 class collapse ===
+  [BENCH] H-S5-10(1) 64x8 worst-case unsatisfiable (4096 states x 64 terminal checks): 1209.5 ms (vs fast control: 1.44 ms)
+  [PASS] H-S5-10 VERIFIED: (1) 64x8 terminal-check amplification measured; (2) Step-8 pre-anchor DEFENDED via deferred_budgets; (3) Item-2 collapse confirmed (normative in SPEC-06:107).
+ALL PART 3 TESTS PASSED!
+
+========================================================================
+[PoC 22] poc_s6_cold_observer_and_adapter.py
+========================================================================
+=== H-S6-11: LRU block-cache thrashing & seal-kind misclassification ===
+  [CONFIRMED CLASS I H-S6-11(a)] LRU cache thrashing (_max_block_cache=128 < max_spender_scan_blocks=256): 1 outpoint -> 256 getblock RPCs, 4 outpoints at same height -> 1024 getblock RPCs (0% hit rate; 4096 outpoints = 1,048,576 RPCs)!
+  [CONFIRMED CLASS I H-S6-11(b)] pre_effect_recheck & build_chain_view without extra_policies misclassify single_use_1_of_2 / state-carrying seals spent >256 blocks ago as absent_from_utxo=True (node_reachable=True) instead of CHAIN_UNHEALTHY!
+
+=== H-S6-12 & NB-S6: Wallet change-reuse BFS self-bricking & RBF race defense ===
+  [CONFIRMED CLASS I NB-S6 / H-S6-12] Wallet change-reuse to issuer seal_policy key bricks ChainView with CHAIN_UNHEALTHY (hop=1 require_spender_tx=True -> SPENDER_SCAN_LIMIT_EXCEEDED); fresh change address cleanly observes spent_by_txid!
+  [DEFENDED H-S6-12] Dual-gettxout RBF/eviction race fails closed with node_reachable=False (CHAIN_UNHEALTHY) and NEVER emits false absent_from_utxo!
+
+=== H-S6-13: absent_txids false-positive guards ===
+  [DEFENDED H-S6-13] All non--5 errors, txindex=0 -5 wording, and lagging txindex block absent_txids emission & fail closed!
+
+=== H-S6-14: Float satoshi conversion, non-UTF-8 name_history, & ChainView schema validation ===
+  [CONFIRMED CLASS I H-S6-14(a)] nc_rpc_adapter uses IEEE-754 float satoshi conversion: 4e-9 -> 0, 90071992.54740993 -> 9007199254740994 (off-by-1), NaN -> unhandled ValueError crash!
+  [DEFENDED H-S6-14(b)] Non-UTF-8 name_history OP_NAME_UPDATE parsed cleanly via binary script parser (history_truncated=False)!
+  [CONFIRMED CLASS I H-S6-14(c) & NB-S6] check_chain_observation ACCEPTED 3 schema-invalid ChainViews (['non_hex_blockhash', 'confirmed_without_block_hash', 'anonymous_negative_height_peer']); missing propertyNames in chainview.schema.json lets uppercase txid / '00' vout / '١٠' pass BOTH schema & verifier AND lets schema-valid block_times={'²': ...} CRASH Tier1Verifier with ValueError!
+
+=== H-S6-15 & NB-S6: Comparison peers, clock guards, & _harvest_pred_hints crash ===
+  [CONFIRMED CLASS I H-S6-15(a)] _poll_comparison_peers accepts wrong-network/wrong-genesis peer, read_rpc self-aliasing, AND duplicate peer_ids (all pass Tier1Verifier); disagreeing peer cleanly rejected CHAIN_NODE_DISAGREEMENT!
+  [DEFENDED H-S6-15(b)] Mainnet rejects regtest_deterministic & allow_local_clock_for_testing; state_path atomically persists clock_watermark and detects clock regression as CHAIN_CLOCK_ERROR!
+  [CONFIRMED CLASS I NB-S6] Untrusted wire object with predecessor_seal_spend_hints key '<txid>:²' CRASHES ColdNamecoinObserver.build_chain_view() with unhandled ValueError!
+  [CONFIRMED CLASS I NB-S6 (LOW)] make_cli_rpc exposes -rpcpassword in process argv: ['-regtest', '-datadir=/tmp/p2-s6-cli-7l9cqehi', '-rpcport=18336', '-rpcconnect=127.0.0.1', '-stdin', '-rpcuser=u', '-rpcpassword=SUPER_SECRET_PASSWORD', 'getblockchaininfo']
+
+========================================================================
+[PoC 23] poc_s6_promotion_gate.py
+========================================================================
+=== H-S6-01: Bijective <RELEASE_TAG> Normalization in Normative JSON ===
+  [DEFENDED] const release URL: Release URL outside the root '$id' and '$ref' values in conformance/schemas/chainview.schema.json: 'https://seallink.org/releases/v1.0.0-rc1/schemas/x'
+  [DEFENDED] nested $id: Non-root '$id' forbidden in conformance/schemas/chainview.schema.json
+  [DEFENDED] unicode escape <RELEASE_TAG>: Reserved release placeholder in conformance/schemas/chainview.schema.json
+  [DEFENDED] escaped slash in $ref: Expected at least 1 release-tagged $ref prefix '"https://seallink.org/releases/v1.0.0-rc1/schemas/' in conformance/schemas/chainview.schema.json, found 0 (D26-FIX-17 / H-S5-10)
+  [FINDING H-S6-01 / NB-1] const:{"$ref":...} instance literal mutated across RC->Final with identical normative_content_sha256!
+  [FINDING H-S6-01 / NB-2] Escaped \u0024ref key accepted (whereas \u0024id is rejected)!
+  [FINDING H-S6-01 / NB-3] Duplicate root $id (null + valid string) accepted by normalize_normative_file (no duplicate-key hook)!
+  [FINDING H-S6-01 / NB-4] Duplicate root version in registry/*.json accepted!
+  [INFO] Compact registry JSON rejected fail-closed: Expected exactly 1 top-level '"version": "1.0.0-rc1"' line in registry/actions.json, found 0
+
+=== H-S6-02: Markdown Placeholder-Line Swap & GUIDE-01 Allowlist ===
+  [DEFENDED] placeholder swap line: Reserved release placeholder in CONFORMANCE.md
+  [DEFENDED] RUNNERS placeholder line 1: Reserved release placeholder in vectors/RUNNERS.md
+  [INFO] RUNNERS line-1 CRLF collapses in normalize_normative_file: norm_lf==norm_crlf -> True, relabel preserves CR -> False
+
+=== H-S6-03: --promoted-from, Tag Classification, Unsigned RC DoS ===
+  [DEFENDED] --skip-if-draft does NOT skip v1.0.0-rc1-draft.1: exit=1
+  [DEFENDED] --skip-if-draft does NOT skip v1.0.0-rc0: exit=1
+  [DEFENDED] --skip-if-draft does NOT skip v1.0.0-rc01: exit=1
+  [DEFENDED] --skip-if-draft does NOT skip v1.0.0-rc.0: exit=1
+  [INFO] --skip-if-draft on v1.0.0-draft.0: exit=0 (Draft tag v1.0.0-draft.0: non-draft RC/Final dual-implementation gate skipped (--skip-if-draft).)
+  [CONFIRMED H-S6-03(3)] select_latest_rc_tag selects unverified highest tag: honest=v1.0.0-rc1, with unsigned rc999=v1.0.0-rc999
+
+=== H-S6-04, H-S6-05, H-S6-09: Full Synthetic Gate (ok:false, duplicate rows, leading-dash principal, chain-tested, duplicate JSON keys, SSHSIG reserved) ===
+  [HONEST CONTROL] Valid RC1 manifest + ok:true NDJSON PASSED verify_rc1_gate.
+  [CONFIRMED CLASS I H-S6-09(1)] verify_rc1_gate ACCEPTED 100% FAILING (ok:false) NDJSON transcript!
+  [CONFIRMED CLASS I H-S6-09(2)] verify_rc1_gate ACCEPTED reverse-ordered suites + 51 duplicate (suite,id) rows!
+  [CONFIRMED CLASS II H-S6-04] verify_rc1_gate ACCEPTED 11/11 `chain-tested` with ZERO mainnet evidence + identical Go/Rust repo_commit!
+  [CONFIRMED NB-S6] verify_rc1_gate ACCEPTED duplicate top-level 'tag' key in independent-verification.json!
+  [INFO H-S6-05] Leading-dash principal '-f' verified cleanly without flag injection: {'go': '-f', 'rust': 'rust@test.invalid'}
+  [CONFIRMED CLASS I H-S6-05(3)] SSHSIG malleability: mutated non-empty reserved=b'NONEMPTY' (NO private key!) ACCEPTED by verify_rc1_gate + ssh-keygen!
+  [DEFENDED H-S6-05] Duplicate-principal ALLOWED_SIGNERS collision rejected: conformance/implementer-signers MUST NOT reuse any SSH key (or sk- key alias) from release ALLOWED_SIGNERS (D24-FIX-18 / BLK-4)
+  [DEFENDED H-S6-05] Compressed SEC1 P-256 point rejected: Malformed uncompressed SEC1 nistp256 ECDSA point (len=33)
+  [DEFENDED H-S6-06(1)] canonical_attestation_payload preserves raw UTF-8 and <>& with zero HTML escaping!
+
+========================================================================
+[PoC 24] poc_s6_site_floor_traces_runners.py
+========================================================================
+Skipping archive 'v1.0.0-rc1' because release verification failed
+=== H-S6-06: build_site.py (§4.1 OpenSSH digest, XSS, archives, CI isolation) ===
+  [DEFENDED H-S6-06(2)] CONFORMANCE.html §4.1 OpenSSH golden payload unescapes byte-exact to SHA-256 4dda6b712715e737
+  [VERIFIED] _headers CSP script-src hash matches window.print(): sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU=
+  [DEFENDED H-S6-06(3)] markdown_to_html neutralizes script/img/svg/javascript:/backslash-redirect/attr-breakout XSS payloads!
+  [CONFIRMED CLASS I NB-S6 / H-S6-06] build_site archived OFF-MAIN non-ancestor draft tag 'v1.0.0-draft.27' (no trusted-main ancestry check on draft archives; unsigned draft.26 cleanly skipped): ['v1.0.0-draft.27']
+  [DEFENDED H-S6-06(4)] build_site --archive-tags auto rejected unverified non-draft v1.0.0-rc1!
+  [CONFIRMED CLASS I NB-S6 / H-S6-06] build_site explicit --archive-tags v1.0.0-rc1 BYPASSED _archive_gate_passes (no independent-verification.json, off-main)!
+  [CONFIRMED CLASS I NB-S6 / H-S6-06] build_site --archived-assets-dir published UNSIGNED tampered HTML verbatim (bypassing ALLOWED_SIGNERS & HTML sanitizer)!
+
+=== H-S6-07: conformance/floor.json fail-closed parsing ===
+  [DEFENDED H-S6-07] load_floor_json_strict rejected all 12/12 malformed floor.json variants!
+  [CONFIRMED H-S6-07(a)] load_floor_json_strict ACCEPTED required_vector_suites gutted from 11 suites to 1!
+  [CONFIRMED CLASS I H-S6-07(b)] ci.yml/release.yml vectors_only_aggregate inline gate BYPASSED by NaN & false with 0% kills: OK: combined portable verifier --vectors-only kill rate = 0.00% (0/4999 >= nan%, exc=0, timeout=0)
+
+=== H-S6-08: SHA256SUMS parser & run_traces_regtest.py --self-check ===
+  [CONFIRMED CLASS II H-S6-08(a)] run_traces_regtest.py hashes only 17 non-py files (1/10 registries + 16/17 schemas), MISSING 9 registries ['registry/actions.json', 'registry/artifact-schemes.json', 'registry/constraints.json']... + ['conformance/schemas/independent-verification.schema.json']!
+  [CONFIRMED CLASS I H-S6-08(b)] run_traces_regtest.py --self-check PASSED with empty SHA256SUMS + corrupted trace-07, AND with '../../CONFORMANCE.md' traversal + duplicate + tab/CRLF!
+  [CONFIRMED CLASS II H-S6-08(c)] verify_rc1_gate ACCEPTED CRLF + tab-delimited SHA256SUMS that `sha256sum -c --strict` REJECTS (exit=1) and plain `sha256sum -c` silently skips trace-07 (sha256sum: WARNING: 1 line is improperly formatted)!
+
+=== H-S6-10: RUNNERS.md vs runner-contract.schema.json vs Reference Implementation ===
+  [CONFIRMED CLASS II H-S6-10(a)] Corrupted RUNNERS.md:78 row: | `log_checkpoint` | `is_head` | **`true`** | `trusted_origin_issuer_pins` |
+  [CONFIRMED CLASS II H-S6-10(b)] LogHeadSeed.denials_root documented OPTIONAL in RUNNERS.md:113 but REQUIRED in schema ('denials_root' is a required property)!
+  [CONFIRMED CLASS II H-S6-10(c)] MultiStepJournalStep declares recovery/session_open/bearer_session in RUNNERS.md:270 & schema (lacking slot_binding), yet execute_security_case crashes ValueError on all 3!
+  [CONFIRMED CLASS II H-S6-10(d)] resolve_manifest diverges from RUNNERS.md:139: chain.manifests[name] -> MANIFEST_UNAVAILABLE (honest chain.manifests[m.h] -> OK); stale presented[name] blocks chain.manifests[m.h] -> MANIFEST_MISMATCH!
+  [INFO H-S6-10(e)] JournalSeed write_token=0 continuity=None (write_token=0); fenced_at=0 continuity=JOURNAL_LOST (documented in RUNNERS.md:99)
+
+========================================================================
+ALL 24 / 24 STANDALONE PUBLIC-API PoC SUITES PASSED (EXIT 0)
+========================================================================
