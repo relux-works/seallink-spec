@@ -30,6 +30,7 @@ This Unit 1 draft revises the reference verifier, ledger observer and conformanc
 | D28-FIX-20 | Cross-cutting | | Version metadata, conformance floors and live trace evidence |
 | D28-FIX-21 | External audit BUG-004–006, 009, 010, 012, 013, 015–033; SBUG-002–005, 007, 009, 012–014, 016–020 | BUG-007 WONTFIX (D18-H13) | Migration staging, Tier-2 snapshots, wire type order, release gate, cold observer, traces and harnesses |
 | D28-FIX-22 | Pre-merge round 2: RT-B blockers, high, medium and low items (H-S1-01–H-S6-15, NB-*, C-S3-04); SWARM tier-2 and listed tier-3 items; PRERC1 H-01–H-04, M-01–M-03, L-01; SBUG-011, SBUG-015, BUG-002 | D28P2-FORK-1–D28P2-FORK-12 | Statement heads, wire and SSRF, Tier-2 SPV, ledger, cold observer, origin automaton, guardian slots, logs, contracts, journal, sessions, release gate and site |
+| D28-FIX-23 | External draft.28 audit residuals BUG-003, SBUG-D28-001, BUG-D28-001, BUG-D28-012 | | Guardian seal key schema at Step 8, rotated guardian tenures in neutrality, pre-chain window_only proof path members |
 
 The initial 85 additions exercised the new decisions, including the P2WSH continuation witness, failure ordering across signed migration records, owner recovery and retry after invalid local configuration. The reference checks also assert the underlying refusal before the page runner maps it to a general proof error.
 
@@ -97,6 +98,16 @@ Fixtures that change inputs only, with unchanged verdicts:
 
 The three security shards hold 1,643, 1,515 and 1,205 rows. Every floor in `conformance/floor.json` stays or rises. The live two-node Namecoin Core 28.0 regtest evidence is refreshed: 9/9 traces, 19/19 `OP_RETURN` actions and the 240-sat P2A in 1,485 s (`live_traces_sha256` `3d2a4f2af09580302640fca6ee8c8ce6c864bc437e42bb548307c7807d704b42`), with artifact digests over all 31 scripts, schemas and registries.
 
+### External draft.28 audit residuals
+
+A final pass on `35ff29e` closes the three P1 items and one linked P2 that the external formal and differential audit of draft.28 (`.externalReports/2026-12-14_v1.0.0-draft.28-pr14_alexis/` on `main`) still finds open at this head.
+
+- **Guardian seal key (SBUG-D28-001, BUG-D28-012).** `schemas/guardian.schema.json` again types `active_policy.keys.a` as a single `CompressedPubkey66` in both `GuardianRecord` variants, matching `SPEC-04` and `SPEC-02`, so a threshold `keys.a` fails the closed schema at Step 8. The `enforce_schemas=False` fallback moves from Step 9b.1 into the Step 8 member checks, so both modes refuse `WIRE_MEMBER` at the same step.
+- **Rotated guardian tenures (BUG-D28-001).** Historical guardians and the neutrality check deduplicate by `(name, registration, owner_policy)`, so every owner key a guardian disclosed across routine rotations stays a neutrality input. A moderator key equal to a guardian's earlier tenure key refuses `WIRE_SIGNATURE`, while the tenure is active and after it halts.
+- **Pre-chain window_only members (BUG-003).** `admit_and_reserve` refuses `issuance_txid` or `batch_proof` on any `window_only` `proof_path` entry at Step 3a with `WIRE_MEMBER`, before the Step 4 chain checks, as `SPEC-06 §4` requires.
+
+This pass adds three portable rows, for 4,944 in total, and changes no existing verdict. The three security shards hold 1,644, 1,516 and 1,206 rows, and every floor in `conformance/floor.json` stays or rises. The live two-node Namecoin Core 28.0 regtest evidence is refreshed for the changed schema and verifier: 9/9 traces and 19/19 `OP_RETURN` actions in 1,526 s (`live_traces_sha256` `22b365dded69382b7eff964e31122c0f3affe36146062a31ad39f229cf6aba6f`).
+
 ### Verifier mutation inventory
 
 The verifier has one publication step per authenticated journal decision. Migration and federation keep pending closures, economic writes and heads in that decision. The origin scheduler checks the retiring registration through the last block of its authority, and promotion or activation establishes the required depth. The last check of the active binding still verifies custody and writer authority.
@@ -106,9 +117,9 @@ The following counts come from the unchanged site enumerator in `tools/mutation_
 | Verifier operator | draft.27 | Before simplification | After simplification | draft.28 |
 | --- | ---: | ---: | ---: | ---: |
 | Boundary | 575 | 612 | 602 | 613 |
-| Logic | 1,378 | 1,438 | 1,425 | 1,441 |
-| Refusal return | 1,735 | 1,816 | 1,801 | 1,836 |
-| Wrong code | 1,076 | 1,132 | 1,125 | 1,154 |
+| Logic | 1,378 | 1,438 | 1,425 | 1,443 |
+| Refusal return | 1,735 | 1,816 | 1,801 | 1,837 |
+| Wrong code | 1,076 | 1,132 | 1,125 | 1,155 |
 
 The changes account for the following differences.
 
@@ -119,7 +130,8 @@ The changes account for the following differences.
 - Sharing the final journal publication step eliminates seven internal refusal returns from nested flushes and repeated origin checks. The combined admission and authenticated-closure decision adds one logic site.
 - The pre-merge closure adds input container checks, the non-closing single-use outcomes, the strict break and predecessor link tests and the separate Profile W status refusal. Each public entry point validates its caller containers in one guard, and the container predicates are single boolean expressions.
 - The external audit closure adds the Step 6 expected-type refusal, the Tier-2 snapshot placement refusal with its boundary, the boundary that decides when a next cursor carries the snapshot, and the shared Step 11c predicate. It removes the old post-parse type check and its error pass-through. The net change is two boundary, two logic and one wrong-code site, with the same number of refusal returns.
-- The pre-merge round 2 closure adds seven boundary, twelve logic, 15 refusal-return and eleven wrong-code sites net. The statement-head reducer, the shared journal validator and the shared `JOURNAL_LOST` refusal replace repeated checks, so most added sites belong to new refusals: recent recovery blocks, ChainView cross-checks, handover inclusion, the emancipation barrier and the anchor and formation rules. Because the ward precheck now reads durable closures through the overlay, the post-authentication journal pass of five ward entry points feeds the first-pass refusal instead of seven refusals that could no longer be reached. The final column is pinned as the new site floor.
+- The pre-merge round 2 closure adds seven boundary, twelve logic, 15 refusal-return and eleven wrong-code sites net. The statement-head reducer, the shared journal validator and the shared `JOURNAL_LOST` refusal replace repeated checks, so most added sites belong to new refusals: recent recovery blocks, ChainView cross-checks, handover inclusion, the emancipation barrier and the anchor and formation rules. Because the ward precheck now reads durable closures through the overlay, the post-authentication journal pass of five ward entry points feeds the first-pass refusal instead of seven refusals that could no longer be reached.
+- The external draft.28 residuals add the pre-chain `window_only` refusal of Step 3a: two logic, one refusal-return and one wrong-code site. The guardian seal key check moves from Step 9b.1 to Step 8 with its sites. The final column is pinned as the new site floor.
 
 ## [1.0.0-draft.27] - 2026-12-11
 

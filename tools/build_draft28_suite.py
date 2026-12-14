@@ -38,6 +38,7 @@ def add_draft28_conformance_cases(cases, add):
     add_premerge_contracts(cases, add)
     add_premerge_journal(cases, add)
     add_premerge_sessions(cases, add)
+    add_alexis_d28_regressions(cases, add)
 
 
 def add_premerge_identity(cases, add):
@@ -1659,6 +1660,123 @@ def add_premerge_sessions(cases, add):
     add("d28-mailbox-binding-without-owner-policy", ["SL-GRNT-005"], "invocation", mailbox,
         "REFUSE", "GRANT_TARGET_UNAUTHORIZED",
         "D28P2-FORK-11: A (name, registration) mailbox binding cannot authorize the read.")
+
+
+def add_alexis_d28_regressions(cases, add):
+    """External draft.28 audit (2026-12-14) residuals: SBUG-D28-001, BUG-D28-001 and BUG-003."""
+    import copy
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    source = {case["id"]: case for case in cases}
+
+    # SBUG-D28-001 / BUG-D28-012: guardian_seal_pk is a single CompressedPubkey66, so keys.a is always that
+    # string. A threshold disposer placed in keys.a fails the closed schema at Step 8 (WIRE_MEMBER).
+    g_pay = copy.deepcopy(source["d26-fix10-hs320-guardian-seal-pk-non-compressed-refuse"]["inputs"]["object"]["payload"])
+    g_thr = {"m": 2, "pks": sorted(rm._kp(f"d28-alexis-disposer-{i}")["comp"] for i in range(2))}
+    g_pay["active_policy"] = {"keys": {"a": g_thr, "b": rm._kp("d28-alexis-guardian-seal")["comp"]}, "kind": "branch", "template": "either_of_2"}
+    add("d28-alexis-sbug-d28-001-guardian-keys-a-multisig-step8", ["SL-ORIG-005", "SL-WIRE-005"], "raw_wire",
+        {"object": sl.sign_envelope(g_pay, [rm._kp("d28-alexis-guardian-signer")["sk"]])}, "REFUSE", "WIRE_MEMBER",
+        "SBUG-D28-001: a GuardianRecord whose active_policy.keys.a is a threshold policy fails Step 8 (WIRE_MEMBER).")
+
+    # Guardian id/parent-a serves Tenure 1 under K_o1, routinely rotates its owner
+    # to K_o2 and is re-appointed as Tenure 2 under K_o2. Tenure 2 then halts
+    # cleanly (the slot is vacant) and the owner rotates on to K_o3. The Tenure 2
+    # owner key stays a neutrality input, so it cannot moderate the ward's contract.
+    ward = copy.deepcopy(source["d13-m10-termination-by-ward-with-guardian-approvals-admit"]["inputs"])
+    ward.pop("termination")
+    chain, bundle, contract = ward["chain"], ward["origin_bundle"], ward["contract"]
+    owners = [rm._kp(f"d28-alexis-g1-owner-{i}") for i in (2, 3)]
+    pols = [{"kind": "key", "pk": k["comp"]} for k in owners]
+    old_rec = bundle["guardian_records"][1]
+    new_p = {**old_rec["payload"], "guardian": {**old_rec["payload"]["guardian"], "owner_policy": pols[0]}}
+    new_rec = sl.sign_envelope(new_p, [rm._kp("o-reg-cred")["sk"]])
+    old_id, new_id = sl.object_id(old_rec["payload"]), sl.object_id(new_p)
+    old_ass = next(a for a in bundle["guardian_assents"] if a["payload"]["target_id"] == old_id)
+    new_ass = sl.sign_envelope({**old_ass["payload"], "target_id": new_id}, [rm._kp("o-g1-gr")["sk"]])
+    # Re-point the 0x0d, 0x0e and incoming-assent 0x01 commitments to the re-pinned tenure.
+    swaps = {sl.content_addr(old_rec): sl.content_addr(new_rec), old_id: new_id,
+             sl.content_addr(old_ass): sl.content_addr(new_ass)}
+    moved = {}
+    for txid, tx in chain["txs"].items():
+        for out in (tx.get("outputs") or {}).values():
+            for old, new in swaps.items():
+                if out.get("script_pubkey_hex", "").startswith("6a") and old in out["script_pubkey_hex"]:
+                    out["script_pubkey_hex"] = out["script_pubkey_hex"].replace(old, new)
+                    moved[new] = txid
+    assert len(moved) == 3, moved
+    act_tx = moved[new_id]
+    bundle["guardian_records"][1] = new_rec
+    bundle["guardian_assents"] = [new_ass if a is old_ass else a for a in bundle["guardian_assents"]]
+    bundle["guardian_assent_anchors"][new_id] = bundle["guardian_assent_anchors"].pop(old_id)
+    # Tenure 2 is activated at the old tip. It halts two blocks later and the owner rotates after that.
+    spend_h = chain["tip_height"]
+    tip_hash = rm._h32("d28-alexis-g1-tip")
+    chain["blocks"][tip_hash] = spend_h + 10
+    rm.sync_chain_tip(chain, spend_h + 10, tip_hash)
+    halt = rm._h32("d28-alexis-g1-halt")
+    chain["txs"][act_tx]["outputs"]["0"]["spent_by_txid"] = halt
+    vacant = bundle["origin"]["payload"]["guardian_policy"]["roster_seal"]["script_policy"]
+    chain["txs"][halt] = {"confirmed_height": spend_h + 2, "inputs": [rm.make_policy_input(act_tx, 0, new_p["active_policy"])],
+                          "outputs": {"0": {"script_pubkey_hex": rm._spk_hex(vacant), "value_sat": 10000}}}
+    # Each owner rotation is followed by an owner-authored self-update keeping link.grant.
+    history = chain["names"]["id/parent-a"]["updates"]
+    value = sl.jcs_validate(sl.parse_name_output_raw(bytes.fromhex(history[-1]["output_script_hex"]))["value_bytes"])[1]
+    for idx, (height, pol) in enumerate(((749944, pols[0]), (749945, pols[0]), (spend_h + 3, pols[1]), (spend_h + 4, pols[1]))):
+        prev = history[-1]
+        history.append({
+            "op": "NAME_UPDATE", "txid": rm._h32(f"d28-alexis-g1-upd-{idx}"), "vout": 0, "confirmed_height": height,
+            "owner_policy": copy.deepcopy(pol),
+            "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(pol)[0],
+                                                       name=b"id/parent-a", value=sl.jcs_encode(value)).hex(),
+            "prev_input": {"txid": prev["txid"], "vout": prev["vout"], "witness_policy": copy.deepcopy(prev["owner_policy"]),
+                           "sighash_bytes": [1]}})
+    contract["moderation"] = {"moderator_key": owners[0]["xonly"], "moderator_kind": "agent",
+                              "rules_sha256": rm._h32("d28-alexis-rules")}
+    contract["window"]["not_before_height"] = spend_h + 5
+    ward["verdict"] = sl.sign_envelope({
+        "contract_id": sl.object_id(contract), "genesis": contract["genesis"], "network": "main", "ordinal": 1,
+        "grant_id": rm._h32("d28-alexis-grant"), "request_salted_sha256": rm._h32("d28-alexis-request"),
+        "response_salted_sha256": rm._h32("d28-alexis-response"), "rules_sha256": rm._h32("d28-alexis-rules"),
+        "tip_height": spend_h + 5, "type": "seallink-verdict/1", "violated_rule": "rule-1"}, [owners[0]["sk"]])
+    add("d28-alexis-bug-d28-001-rotated-guardian-tenure-neutrality", ["SL-ARCH-006", "SL-CONT-007"], "verdict", ward,
+        "REFUSE", "WIRE_SIGNATURE",
+        "BUG-D28-001: a halted guardian tenure's owner key stays a neutrality input after the owner rotates again.")
+
+    # BUG-003: Step 3a refuses issuance_txid on a window_only proof_path entry before the Step 4 chain checks,
+    # so a stale tip cannot mask it (CHAIN_TIP_STALE without the forbidden member).
+    def _h3(label):
+        return sl.sha256(("d28-alexis-bug003:" + label).encode()).hex()
+
+    sk_i3, sk_r3, sk_e3 = (sl.deterministic_privkey("d28-alexis-bug003:" + lbl) for lbl in ("issuer", "recipient", "executor"))
+    ex3 = {"key": sl.xonly_pubkey(sk_e3), "name": "id/alexis-e"}
+    gp3 = {
+        "capabilities": [{"action": "mail/read", "target": "mailbox:id/alexis-a:w"}], "executor": ex3, "genesis": rm.GENESIS_MAIN,
+        "issuer": {"name": "id/alexis-a", "owner_policy": {"kind": "key", "pk": sl.compressed_pubkey(sk_i3)},
+                   "registration": {"txid": _h3("reg"), "vout": 0}, "role_policy": {"m": 1, "pks": [sl.xonly_pubkey(sk_i3)]}},
+        "network": "main", "not_after_height": 110, "not_before_height": 100, "recent_block": _h3("rb"),
+        "recipient": {"key": sl.xonly_pubkey(sk_r3), "mode": "key"}, "revocation": {"mode": "window_only"}, "type": "seallink-grant/1",
+    }
+    ip3 = {
+        "action": "mail/read", "arguments": {"folder": "inbox", "max_bytes": "1024", "message_id": "m1"}, "executor": ex3, "exp": 8000,
+        "genesis": rm.GENESIS_MAIN, "iat": 1000, "network": "main", "nonce": _h3("nonce"),
+        "proof_path": [{"grant_id": sl.object_id(gp3), "issuance_txid": _h3("forbidden")}], "target": "mailbox:id/alexis-a:w",
+        "type": "seallink-invocation/1",
+    }
+    tip3 = _h3("tip")
+    stale3 = {
+        "best_header_height": 105, "blocks": {tip3: 105, _h3("rb"): 95}, "clock_watermark": 1000,
+        "comparison_peers": [{"hash_at_tip": tip3, "healthy": True, "height": 105, "id": "p1"}], "genesis": rm.GENESIS_MAIN,
+        "in_ibd": False, "network": "main", "node_reachable": True, "now": 7000,
+        "observation_bracket": {"consistent": True, "end": {"hash": tip3, "height": 105}, "start": {"hash": tip3, "height": 105}},
+        "names": {}, "tip_first_sight": 100, "tip_hash": tip3, "tip_header_time": 100, "tip_height": 105, "txindex": True, "txs": {},
+    }
+    add("d28-alexis-bug-003-window-only-proof-path-prechain", ["SL-GRNT-004", "SL-WIRE-005"], "invocation", {
+        "allow_window_only": True, "bundle": {"grants": [sl.sign_envelope(gp3, [sk_i3])]}, "chain": stale3, "executor_cfg": ex3,
+        "expect_zero_writes": True, "invocation": sl.sign_envelope(ip3, [sk_r3]), "journal": {"journal_id": _h3("journal")},
+    }, "REFUSE", "WIRE_MEMBER",
+        "BUG-003: a window_only proof_path entry with issuance_txid refuses at Step 3a, before the stale tip is examined.")
 
 
 def add_external_audit_regressions(cases, add):

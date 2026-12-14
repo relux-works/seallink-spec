@@ -130,7 +130,7 @@
                     "keys": {
                       "required": ["a", "b"],
                       "properties": {
-                        "a": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
+                        "a": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" },
                         "b": { "$ref": "common.schema.json#/$defs/BranchKeySpec" }
                       }
                     }
@@ -176,7 +176,7 @@
                     "keys": {
                       "required": ["a", "b"],
                       "properties": {
-                        "a": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
+                        "a": { "$ref": "common.schema.json#/$defs/CompressedPubkey66" },
                         "b": { "$ref": "common.schema.json#/$defs/BranchKeySpec" }
                       }
                     }

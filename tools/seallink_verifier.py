@@ -3342,6 +3342,14 @@ class Tier1Verifier:
                 pids = [pt.get("party_id") for pt in parties if isinstance(pt, dict) and "party_id" in pt]
                 if len(pids) != len(set(pids)):
                     return "WIRE_MEMBER"
+        elif t == "seallink-guardian/1":
+            # D26-FIX-10 (H-S3-20) / SBUG-D28-001: guardian_seal_pk is a single CompressedPubkey66, so the canonical
+            # either_of_2 keys.a is always a string. Step 8 enforces it even under enforce_schemas=False (BUG-D28-012).
+            ap_g = payload.get("active_policy")
+            if isinstance(ap_g, dict) and ap_g.get("kind") == "branch" and ap_g.get("template") == "either_of_2":
+                ks_g = ap_g.get("keys")
+                if isinstance(ks_g, dict) and not isinstance(ks_g.get("a"), str):
+                    return "WIRE_MEMBER"
         elif t == "seallink-notary/1":
             det = payload.get("details")
             target_field = {
@@ -3437,13 +3445,6 @@ class Tier1Verifier:
             ok_gi, code_gi = sl.check_guardian_policy_integers(payload)
             if not ok_gi:
                 return code_gi
-        elif t == "seallink-guardian/1":
-            # D26-FIX-10 (H-S3-20): guardian_seal_pk MUST be single CompressedPubkey66 (canonical either_of_2 keys.a is always CompressedPubkey66), enforced even under enforce_schemas=False!
-            ap_g = payload.get("active_policy")
-            if isinstance(ap_g, dict) and ap_g.get("kind") == "branch" and ap_g.get("template") == "either_of_2":
-                ks_g = ap_g.get("keys")
-                if isinstance(ks_g, dict) and not isinstance(ks_g.get("a"), str):
-                    return "WIRE_MEMBER"
         elif t is None and isinstance(payload.get("machine_terms"), dict):
             # Standalone untyped ClauseObject Step 9b.1 window ordering (D26-FIX-02 / D26-FORK-6(2))
             mt_c = payload["machine_terms"]
@@ -10489,7 +10490,8 @@ class Tier1Verifier:
         def _record_hist_guard(gpin_h: dict[str, Any]) -> None:
             if not isinstance(gpin_h, dict) or not isinstance(gpin_h.get("name"), str) or not isinstance(gpin_h.get("registration"), dict):
                 return
-            hk = (gpin_h["name"], _outpoint_key(gpin_h["registration"]))
+            # BUG-D28-001: a rotated owner_policy of the same (name, registration) is a distinct tenure to retain.
+            hk = (gpin_h["name"], _outpoint_key(gpin_h["registration"]), sl.jcs_encode(gpin_h.get("owner_policy")))
             if hk not in seen_hist_g:
                 seen_hist_g.add(hk)
                 historical_guardians.append(copy.deepcopy(gpin_h))
@@ -18706,7 +18708,7 @@ class Tier1Verifier:
             if oerr_w:
                 return oerr_w
             assert wst_w is not None
-            checked_gkeys: set[tuple[str, str]] = set()
+            checked_gkeys: set[tuple[str, str, bytes]] = set()
             all_gpins: list[dict[str, Any]] = []
             for hg_w in wst_w.get("historical_guardians", []):
                 if isinstance(hg_w, dict):
@@ -18721,11 +18723,12 @@ class Tier1Verifier:
                 if slot.get("state") == "active" and slot.get("guardian_pin")
             }
             for gpin_w in all_gpins:
-                gk_w = (gpin_w["name"], _outpoint_key(gpin_w["registration"]))
+                # BUG-D28-001: every owner_policy disclosed across a guardian's tenures stays a neutrality input.
+                gk_w = (gpin_w["name"], _outpoint_key(gpin_w["registration"]), sl.jcs_encode(gpin_w.get("owner_policy")))
                 if gk_w in checked_gkeys:
                     continue
                 checked_gkeys.add(gk_w)
-                g_err = _check_name_pin_actor(gpin_w, former=gk_w not in active_guards)
+                g_err = _check_name_pin_actor(gpin_w, former=(gpin_w["name"], _outpoint_key(gpin_w["registration"])) not in active_guards)
                 if g_err:
                     return g_err
             eb_w = wst_w.get("effective_binding", wst_w.get("binding"))
@@ -20681,6 +20684,13 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", "WIRE_MEMBER")
         root_gp = root_grant["payload"]
         leaf_gp = leaf_grant["payload"]
+        # SPEC-06 §4 Step 3a (BUG-003): no window_only proof_path entry may carry issuance_txid or batch_proof.
+        for pe_wo in ppath:
+            g_wo = grants_by_id.get(pe_wo["grant_id"])
+            if g_wo is not None and g_wo["payload"]["revocation"]["mode"] == "window_only" and (
+                "issuance_txid" in pe_wo or "batch_proof" in pe_wo
+            ):
+                return VerifierResult("REFUSE", "WIRE_MEMBER")
 
         # Step 4: Consistent chain observation (resolve action profile from registry/actions.json + optional local overrides)
         action = inv_p["action"]
@@ -34850,7 +34860,11 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert v_ns._check_wire_semantics_step8_member({"notarizations": [{**_tk_na_lt["notarizations"][0], "checkpoint_txid": _h("t")}], "type": "seallink-ticket/1"}) == "WIRE_MEMBER"
     assert v_ns._check_wire_semantics_step8_member({"notarizations": [{**_tk_na_lt["notarizations"][0], "checkpoint": {}}], "type": "seallink-ticket/1"}) == "WIRE_MEMBER"
     assert v_ns._check_wire_semantics_step8_member({"notarizations": [{**_tk_na_lt["notarizations"][0], "checkpoint": {}, "checkpoint_txid": _h("t")}], "type": "seallink-ticket/1"}) is None
-    assert v_ns._check_wire_semantics_pre_key({"payload": {"active_policy": {"kind": "branch", "keys": {"a": {"m": 1, "pks": [ctx["k_q_o"]["pk33"]]}, "b": ctx["k_q_o"]["pk33"]}, "template": "either_of_2"}, "type": "seallink-guardian/1"}}) == "WIRE_MEMBER"
+    # SBUG-D28-001 / BUG-D28-012: the single-key keys.a rule is a Step 8 member check, not a Step 9b.1 one.
+    _gk_ms = {"payload": {"active_policy": {"kind": "branch", "keys": {"a": {"m": 1, "pks": [ctx["k_q_o"]["pk33"]]}, "b": ctx["k_q_o"]["pk33"]}, "template": "either_of_2"}, "type": "seallink-guardian/1"}}
+    assert v_ns._check_wire_semantics_step8_member(_gk_ms) == "WIRE_MEMBER"
+    assert v_ns._check_wire_semantics_pre_key(_gk_ms) is None
+    assert v_ns._check_wire_semantics_step8_member({"payload": {**_gk_ms["payload"], "active_policy": {**_gk_ms["payload"]["active_policy"], "keys": {"a": ctx["k_q_o"]["pk33"], "b": {"m": 1, "pks": [ctx["k_q_o"]["pk33"]]}}}}}) is None
 
     # 32c: _extract_slnk_bytes_strict (L3266, L3279)
     _slnk32 = sl.encode_opreturn(0x01, _h("slnk32")).hex()
@@ -36670,6 +36684,49 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     _b1_bound = {"name": "id/c28-b1", "registration": _b1_reg, "owner_policy": _b1_own["owner_pol"]}
     for _b1_key, _b1_ok in ((_b1_own, True), (_b1_rot, True), (_b1_thief, False), (_kp32("c28-b1-other"), False)):
         assert v._pin_continues_binding(_b1_bound, {**_b1_bound, "owner_policy": _b1_key["owner_pol"]}, _b1_view) is _b1_ok
+    # BUG-D28-001 while Tenure 2 holds the slot: id/g1 halts Tenure 1 (K_o1), rotates its owner to K_o2, is
+    # re-appointed to slot 1 under K_o2 and rotates on to K_o3. Both tenures share (name, registration),
+    # so a key dedup on that pair alone would skip K_o2. (The vector row covers the halted Tenure 2.)
+    _tn_o2, _tn_o3, _tn_seal = _kp32("c28-tn-o2"), _kp32("c28-tn-o3"), ctx["_k_t6_s"]
+    _tn_gp, _tn_base = ctx["w_orig_p"]["guardian_policy"], ctx["ob_b06"]
+    _tn_aop = ctx["wst_b06"]["slots"][1]["active_outpoint"]
+    _tn_ch = copy.deepcopy(ctx["ch_b06"])
+    _tn_pend = {"kind": "branch", "template": "guardian_slot_pending", "delay_blocks": 144,
+                "keys": {"challenger": _tn_gp["challenger_pk"], "disposer": _tn_gp["disposer_pk"], "guardian": _tn_seal["pk33"]}}
+    _tn_act = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(_tn_seal["pk33"], _tn_gp["disposer_pk"])}
+    _tn_rec = sl.sign_envelope({
+        "activation_mode": "appointed", "active_policy": _tn_act, "effective_delay_blocks": 144, "genesis": genesis,
+        "guardian": {"name": "id/g1", "owner_policy": _tn_o2["owner_pol"], "registration": ctx["g1_reg"]},
+        "issuer": ctx["w_orig_p"]["issuer"], "network": "main", "origin_id": sl.object_id(ctx["w_orig_p"]),
+        "pending_policy": _tn_pend, "pending_vout": 0, "prev_outpoint": {"txid": _h("tn-halt"), "vout": 0}, "revision": 1,
+        "slot": 1, "term": {"mode": "indefinite"}, "type": "seallink-guardian/1"}, [ctx["ki_cred"]["sk"]])
+    _tn_ob = {**_tn_base, "guardian_records": _tn_base["guardian_records"] + [_tn_rec]}
+    _tn_aws = sl.compile_script_policy(_tn_base["guardian_records"][0]["payload"]["active_policy"])[1].hex()
+    _tn_ch["txs"][_tn_aop["txid"]]["outputs"][str(_tn_aop["vout"])]["spent_by_txid"] = _h("tn-halt")
+    _tn_ch["txs"][_h("tn-halt")] = {"confirmed_height": 749600, "inputs": [{"prev_txid": _tn_aop["txid"], "prev_vout": _tn_aop["vout"], "script_sig_hex": "", "witness": ["", ctx["sig_hex"], _tn_aws]}],
+                                    "outputs": {"0": {"script_pubkey_hex": ctx["vac_spk"], "value_sat": 1000, "spent_by_txid": _h("tn-0x0d")}}}
+    _tn_ch["txs"][_h("tn-0x0d")] = {"confirmed_height": 749620, "inputs": [{"prev_txid": _h("tn-halt"), "prev_vout": 0, "script_sig_hex": "", "witness": ["", ctx["sig_hex"], ctx["sig_hex"], ctx["vac_ws"].hex()]}],
+                                    "outputs": {"0": {"script_pubkey_hex": sl.compile_script_policy(_tn_pend)[0].hex(), "value_sat": 1000, "spent_by_txid": _h("tn-0x0e")},
+                                                "1": {"script_pubkey_hex": sl.encode_opreturn(0x0D, sl.content_addr(_tn_rec)).hex(), "value_sat": 0}}}
+    _tn_ch["txs"][_h("tn-0x0e")] = {"confirmed_height": 749770, "version": 2, "inputs": [make_guardian_csv_input(_h("tn-0x0d"), 0, _tn_pend)],
+                                    "outputs": {"0": {"script_pubkey_hex": sl.compile_script_policy(_tn_act)[0].hex(), "value_sat": 1000},
+                                                "1": {"script_pubkey_hex": sl.encode_opreturn(0x0E, sl.object_id(_tn_rec["payload"])).hex(), "value_sat": 0}}}
+    _tn_upds = _tn_ch["names"]["id/g1"]["updates"]
+    _tn_val = sl.jcs_encode({"link": {"grant": ctx["kg1_gr"]["xonly"]}})
+    for _tn_i, (_tn_hh, _tn_k) in enumerate(((749605, _tn_o2), (749606, _tn_o2), (749800, _tn_o3), (749801, _tn_o3))):
+        _tn_prev = _tn_upds[-1]
+        _tn_upds.append({"op": "NAME_UPDATE", "txid": _h(f"tn-upd-{_tn_i}"), "vout": 0, "confirmed_height": _tn_hh,
+                         "block_time": _tn_ch["block_times"][str(_tn_hh)], "owner_policy": _tn_k["owner_pol"],
+                         "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_tn_k["p2wpkh_spk"]), name=b"id/g1", value=_tn_val).hex(),
+                         "prev_input": {"txid": _tn_prev["txid"], "vout": _tn_prev["vout"], "witness_policy": _tn_prev["owner_policy"], "sighash_bytes": [1]}})
+    # Tenure 2 has no incoming assent, so it holds the slot as zero_authority with its K_o2 pin at 749900.
+    _tn_v = Tier1Verifier(pinned_genesis=genesis, operator_min_depth=6, trusted_origin_issuer_pins=[ctx["iss_pin"]], enabled_modules=ALL_OPTIONAL_MODULES)
+    _tn_c = {"parties": [{"party_id": "w", "role": "ward", "ward_origin_id": sl.object_id(ctx["w_orig_p"]), "name_pin": {
+        k: _tn_ob["name_binding"][k] for k in ("name", "owner_policy", "registration")}},
+        {"party_id": "p", "role": "school", "signing_policy": {"m": 1, "pks": [ctx["k_q_o"]["xonly"]]}}]}
+    _tn_view = _cc(_tn_ch)
+    for _tn_cand, _tn_err in ((_tn_o2["xonly"], "WIRE_SIGNATURE"), (ctx["k_q_a"]["xonly"], None)):
+        assert _tn_v._neutral_at_height(_tn_c, {"m": 1, "pks": [_tn_cand]}, _tn_view, 749900, _tn_ob, None, None) == _tn_err
 
     # Pre-merge round 2: fenced journal recovery, cutoffs and replay.
     def _jp_err(fn: Any, *args: Any, **kwargs: Any) -> str | None:
