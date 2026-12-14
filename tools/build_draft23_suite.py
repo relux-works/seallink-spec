@@ -1780,7 +1780,7 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
     )
     w23_ecfg = {
         **fx_bs["executor_cfg"],
-        "mailbox_bindings": {f"mailbox:{w23_name}:work": {"name": w23_name, "registration": w23_reg}},
+        "mailbox_bindings": {f"mailbox:{w23_name}:work": {"name": w23_name, "owner_policy": w23_pol, "registration": w23_reg}},
     }
     w23_bun = {**fx_bs["bundle"], "grants": [w23_ge], "origin_bundle": of_w23["origin_bundle"]}
     add(

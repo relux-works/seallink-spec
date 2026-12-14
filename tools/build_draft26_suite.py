@@ -2762,14 +2762,20 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
     )
 
     # 3d. H-S5-08: Second recovery entry with non-increasing new_write_token -> WIRE_INTEGER!
+    # The first recovery is live, so it names the tip block and the token its writer holds.
+    ch_wt = rm._base_invocation_fixture()["chain"]
+    ch_wt["block_times"] = {str(ch_wt["tip_height"]): ch_wt["tip_median_time_past"]}
     add(
         "d26-fix15-hs508-recovery-nonincreasing-token-refuse",
         ["SL-GRNT-008"], "journal_cas_fence",
         {
             "append_body": {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 2, "prev_write_token": 1},
             "append_kind": "recovery",
-            "initial_entries": [{"body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, "kind": "recovery"}],
+            "chain": ch_wt,
+            "external_witness": {"active_write_token": 2, "commitment": sl.journal_commit_init(_h32("d26-w4-rec-wt"), "main", GENESIS_MAIN), "genesis": GENESIS_MAIN, "journal_id": _h32("d26-w4-rec-wt"), "network": "main", "pos": 0},
+            "initial_entries": [{"body": {"block_hash": ch_wt["tip_hash"], "boundary_header_time": ch_wt["tip_median_time_past"], "boundary_height": ch_wt["tip_height"], "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, "kind": "recovery"}],
             "journal_id": _h32("d26-w4-rec-wt"),
+            "write_token": 2,
         },
         "REFUSE", "WIRE_INTEGER",
         "D26-FIX-15 (H-S5-08): Second recovery entry with new_write_token <= previous recovery new_write_token MUST refuse WIRE_INTEGER.",
@@ -3289,6 +3295,8 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
     ch_bnd_4b["clock_watermark"] = 1795220000 + 7900
     ch_bnd_4b.setdefault("blocks", {})[_h32("d26-w4-b-future")] = 750011
     ch_bnd_4b.setdefault("block_times", {})["750011"] = 1795220000 + 7201
+    ch_bnd_4b["blocks"][_h32("d26-749010")] = 750009
+    ch_bnd_4b["block_times"]["750009"] = 1795220000 + 7200
     add(
         "d26-fix15-hs508-boundary-above-tip-refuse",
         ["SL-GRNT-008"], "journal_cas_fence",
@@ -3296,7 +3304,7 @@ def _add_wave4_contracts_r85_journal_modules_cases(add: Callable[..., None]) -> 
             "append_body": {"block_hash": _h32("d26-w4-b-future"), "block_height": 750011, "header_time": 1795220000 + 7201},
             "append_kind": "boundary",
             "chain": ch_bnd_4b,
-            "initial_entries": [{"body": {"block_hash": _h32("d26-749010"), "boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
+            "initial_entries": [{"body": {"block_hash": _h32("d26-749010"), "boundary_header_time": 1795220000 + 7200, "boundary_height": 750009, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
             "journal_id": _h32("d26-w4-bnd-above-tip"),
         },
         "REFUSE", "CHAIN_FRAME_INVALID",

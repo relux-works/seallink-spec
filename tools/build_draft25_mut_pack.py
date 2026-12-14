@@ -625,14 +625,19 @@ def _add_sec_d_entrypoint_guards_and_auth(add: Callable[..., None]) -> None:
     add("d25m-d-verdict-anchor-bad-witness-w-refuse", ["SL-CONT-006"], "verdict", {"_preserve_bad_witness_txids": (v_wtx,), "anchor_txid": v_wtx, "chain": ch_vw, "contract": c_v, "verdict": v_ok}, "REFUSE", "CHAIN_TX_CONSTRUCTION", "D25-FIX-16: verify_verdict confirmed 0x03 anchor violating Witness Profile W refuses CHAIN_TX_CONSTRUCTION.", allow_malformed_chain=True)
 
     # --- Journal append guards (recovery fenced_at regression) ---
+    # A live recovery names a recent block of the bound chain: here the tip itself.
+    ch_rec = rm._base_invocation_fixture()["chain"]
+    rec_tip = {"block_hash": ch_rec["tip_hash"], "boundary_header_time": ch_rec["tip_median_time_past"], "boundary_height": ch_rec["tip_height"]}
+    ch_rec["block_times"] = {str(ch_rec["tip_height"]): ch_rec["tip_median_time_past"]}
     add(
         "d25m-d-journal-recovery-fenced-at-regression-refuse",
         ["SL-GRNT-009"], "journal_cas_fence",
         {
-            "append_body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220005, "new_write_token": 2, "prev_write_token": 1},
+            "append_body": {**rec_tip, "fenced_at": 1795220005, "new_write_token": 2, "prev_write_token": 1},
             "append_kind": "recovery",
+            "chain": copy.deepcopy(ch_rec),
             "chain_scope": ["main", GENESIS_MAIN],
-            "initial_entries": [{"body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
+            "initial_entries": [{"body": {**rec_tip, "fenced_at": 1795220010, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}],
             "journal_id": _h32("d25m-rec-j"),
         },
         "REFUSE", "WIRE_INTEGER",
@@ -1273,8 +1278,12 @@ def _add_sec_g_wire_journal_name_tier2(add: Callable[..., None]) -> None:
     add("d25m-g-wire-typed-lf-clause-disallowed-refuse", ["SL-WIRE-001"], "raw_wire", {"allow_untyped": False, "raw_bytes_utf8": '{"text":"a\\nb"}'}, "REFUSE", "WIRE_STRING", "D25-FIX-16: verify_wire_bytes(allow_untyped=False) refuses untyped LF clause object with WIRE_STRING (kills L2265 and->or).")
 
     # --- G2: FencedJournal.append boundaries + session-state + statement-head + closure monotonicity + FORK #4 duration-only anti-flood ---
-    rec_init = {"body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}
-    add("d25m-g-j-rec-equal-fenced-at-admit", ["SL-GRNT-009"], "journal_cas_fence", {"append_body": {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220010, "new_write_token": 2, "prev_write_token": 1}, "append_kind": "recovery", "chain_scope": ["main", GENESIS_MAIN], "initial_entries": [rec_init], "journal_id": _h32("d25mg-j1")}, "ADMIT", None, "D25-FIX-16: FencedJournal.append admits exact equal recovery fenced_at (kills < boundary).")
+    # One writer records at most one recovery (its new_write_token is the token it holds),
+    # so the equal-time bound is the latest recorded_at already in the journal.
+    ch_rq = rm._base_invocation_fixture()["chain"]
+    ch_rq["block_times"] = {str(ch_rq["tip_height"]): ch_rq["tip_median_time_past"]}
+    res_init = {"body": {"action": "mail/read", "expires_at": 1795220610, "grant_id": _h32("d25mg-g1"), "invocation_id": _h32("d25mg-i1"), "nonce": _h32("d25mg-n1"), "recorded_at": 1795220010, "reservations": []}, "kind": "reservation"}
+    add("d25m-g-j-rec-equal-fenced-at-admit", ["SL-GRNT-009"], "journal_cas_fence", {"append_body": {"block_hash": ch_rq["tip_hash"], "boundary_header_time": ch_rq["tip_median_time_past"], "boundary_height": ch_rq["tip_height"], "fenced_at": 1795220010, "new_write_token": 1, "prev_write_token": 0}, "append_kind": "recovery", "chain": ch_rq, "chain_scope": ["main", GENESIS_MAIN], "initial_entries": [res_init], "journal_id": _h32("d25mg-j1")}, "ADMIT", None, "D25-FIX-16: FencedJournal.append admits a recovery whose fenced_at equals the latest recorded_at (kills < boundary).")
     sid_j = _h32("d25mg-sid")
     sid_j2 = _h32("d25mg-sid2")
     gid_j = _h32("d25mg-gid")

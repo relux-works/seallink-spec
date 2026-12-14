@@ -182,11 +182,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "invocation":
         chain = sv.ChainView(inp["chain"])
-        journal = _from_j(inp["journal"])
-        if "external_witness" in inp:
+        # An explicit null journal passes journal = None (RUNNERS §2.2(a)).
+        journal = None if inp["journal"] is None else _from_j(inp["journal"])
+        if "external_witness" in inp and journal is not None:
             journal.external_witness = copy.deepcopy(inp["external_witness"])
             journal.write_token = inp.get("write_token", 1)
-        if "write_race" in inp:
+        if "write_race" in inp and journal is not None:
             race_mode = inp["write_race"]
             orig_append = journal.append
 
@@ -205,8 +206,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         raw_body = bytes.fromhex(inp["raw_body_hex"]) if "raw_body_hex" in inp else None
         raw_input = bytes.fromhex(inp["raw_input_hex"]) if "raw_input_hex" in inp else None
         raw_brief = bytes.fromhex(inp["raw_brief_hex"]) if "raw_brief_hex" in inp else None
-        before_cl = len(journal.closures)
-        before_entries = len(journal.entries)
+        before_cl = len(journal.closures) if journal is not None else 0
+        before_entries = len(journal.entries) if journal is not None else 0
         res = v.verify_invocation(
             inp["invocation"],
             inp["bundle"],
@@ -222,9 +223,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             actual_quota_usage=inp.get("actual_quota_usage"),
             actual_message_meta=inp.get("actual_message_meta"),
         )
-        if inp.get("expect_zero_closures") and len(journal.closures) != before_cl:
+        if journal is not None and inp.get("expect_zero_closures") and len(journal.closures) != before_cl:
             return "REFUSE", f"UNEXPECTED_CLOSURES:{len(journal.closures) - before_cl}"
-        if inp.get("expect_zero_writes") and len(journal.entries) != before_entries:
+        if journal is not None and inp.get("expect_zero_writes") and len(journal.entries) != before_entries:
             return "REFUSE", f"UNEXPECTED_WRITES:{len(journal.entries) - before_entries}"
         return res.verdict, res.refusal_code
     if runner == "migration":

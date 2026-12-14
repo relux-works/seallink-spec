@@ -189,7 +189,7 @@ Every chain-dependent decision executes inside one **consistent observation** (`
    ```
    Risk cutoffs:
    - **Class 1 (money, irreversible effects, custody/guardian transitions, issuance, `artifact_ticket` in `hardened` mode, and all entrypoints not explicitly listed as Class 2):** `tip_age <= 3600s` (60 min; default if unstated).
-   - **Class 2 (privileged/read-only actions, `verify_session_open` only when every capability is Class 2 and no bound contract requires Class 1, `verify_verdict`, `verify_artifact_ticket` in `standard` mode, and Class-2 `admit_and_reserve` / `verify_bearer_session` actions):** `tip_age <= 5400s` (90 min).
+   - **Class 2 (privileged/read-only actions, `verify_session_open` with `op = "close"`, or when every capability is Class 2 and no bound contract requires Class 1, `verify_owner_command` with `command = "session-terminate"`, `verify_verdict`, `verify_artifact_ticket` in `standard` mode, and Class-2 `admit_and_reserve` / `verify_bearer_session` actions):** `tip_age <= 5400s` (90 min).
    Exceeding cutoff refuses `CHAIN_TIP_STALE`.
 4. **Recency & confirmation depth:** Grant `recent_block` `R` MUST lie on the active chain (`getblockhash(R.height) == R.hash`); anchor height `A` MUST satisfy `R < A <= R + K` (`K = 432` blocks, ~72h on Namecoin; else `CHAIN_RECENCY_INVALID`). Confirmation depth is `H - h + 1`, requiring `>= max(signed_min_depth, operator_floor)` where `signed_min_depth` is `grant.min_depth` (default `1` if omitted) and `operator_floor` is `operator_min_depth` (`CHAIN_DEPTH_INSUFFICIENT`).
 5. **Pre-effect recheck:** Immediately before reserving or executing an irreversible effect, the executor MUST execute a bounded `pre_effect_recheck` that:

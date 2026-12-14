@@ -1268,6 +1268,8 @@ class FencedJournal:
         self.migration_label_pos: dict[tuple[str, str, str, str, str, str], int] = {}
         self.log_heads: dict[str, dict[str, Any]] = {}
         self.prior_store_lost = False
+        # Store-loss quota cutoff, raised only by recoveries that record a lost store (SPEC-06 §6(5)).
+        self.prior_store_lost_cutoff_height: int | None = None
         self.recovery_fenced_at: int | None = None
         self.recovery_boundary_height: int | None = None
         self.recovery_boundary_header_time: int | None = None
@@ -1299,6 +1301,34 @@ class FencedJournal:
         if peaks or tree_sz == 0 or (tree_sz & (tree_sz - 1)) == 0:
             return sl.rfc9162_root_from_peaks(peaks, tree_sz) == croot
         return isinstance(croot, str) and croot != sl.EMPTY_CHECKPOINTS_ROOT
+
+    @staticmethod
+    def _quota_line_key(ln: dict[str, Any]) -> tuple[Any, ...]:
+        """Identity of a reservation or settlement line within one invocation."""
+        return (
+            ln["account"],
+            ln["grant_id"],
+            ln.get("row_ordinal") if ln["account"] == "row" else None,
+            ln["quota_kind"],
+            ln["resource"],
+            ln["unit"],
+            ln["window"],
+            ln["bucket_id"],
+        )
+
+    @staticmethod
+    def _validate_log_head_links(body: dict[str, Any]) -> None:
+        """Log-head continuation links shared by entries and reloaded log_heads seeds."""
+        for field in ("next_log_outpoint", "handover_next_outpoint"):
+            if field not in body:
+                continue
+            next_op = body[field]
+            if not isinstance(next_op, dict) or type(next_op.get("vout")) is not int or next_op["vout"] != 1:
+                raise ValueError("WIRE_MEMBER")
+        if "tea_verified_at" in body and (
+            not isinstance(body["tea_verified_at"], str) or not sl.HEX64_RE.fullmatch(body["tea_verified_at"])
+        ):
+            raise ValueError("WIRE_MEMBER")
 
     @staticmethod
     def _validate_entry_body(kind: str, body: Any) -> None:
@@ -1339,6 +1369,10 @@ class FencedJournal:
             for ln in body["reservations"]:
                 if not isinstance(ln, dict) or any(k not in ln for k in r_req):
                     raise ValueError("WIRE_MEMBER")
+            # A repeated line would double-debit and could never be settled one-to-one.
+            r_keys = [FencedJournal._quota_line_key(ln) for ln in body["reservations"]]
+            if any(r_keys.index(r_key) != r_idx for r_idx, r_key in enumerate(r_keys)):
+                raise ValueError("WIRE_MEMBER")
         elif kind == "manifest-head":
             if ("sets" in body and (not isinstance(body["sets"], dict) or not body["sets"])) or (
                 "removed_sets" in body and (not isinstance(body["removed_sets"], dict) or not body["removed_sets"])
@@ -1381,16 +1415,7 @@ class FencedJournal:
                 if type(recent) is not int or not 0 <= recent <= sl.MAX_UINT53:
                     raise ValueError("WIRE_MEMBER")
         elif kind == "log-head":
-            for field in ("next_log_outpoint", "handover_next_outpoint"):
-                if field not in body:
-                    continue
-                next_op = body[field]
-                if not isinstance(next_op, dict) or type(next_op.get("vout")) is not int or next_op["vout"] != 1:
-                    raise ValueError("WIRE_MEMBER")
-            if "tea_verified_at" in body and (
-                not isinstance(body["tea_verified_at"], str) or not sl.HEX64_RE.fullmatch(body["tea_verified_at"])
-            ):
-                raise ValueError("WIRE_MEMBER")
+            FencedJournal._validate_log_head_links(body)
 
     def bind_chain(self, network: str, genesis: str) -> str | None:
         """Bind or verify this journal's (network, genesis) partition (SPEC-02 §1.2, SPEC-06 §6, D17-B11)."""
@@ -1580,6 +1605,12 @@ class FencedJournal:
         for lid, lhead in cfg.get("log_heads", {}).items():
             if not cls._validate_log_head_peaks(lhead):
                 j.store_readable = False
+            else:
+                # A reloaded head obeys the same continuation links as a log-head entry.
+                try:
+                    cls._validate_log_head_links(lhead)
+                except ValueError:
+                    j.store_readable = False
             j.log_heads[lid] = copy.deepcopy(lhead)
         # Snapshot aliases cannot undo a confirmed cutoff replayed from the log.
         fields = ("fenced_at", "boundary_height", "boundary_header_time")
@@ -1722,9 +1753,10 @@ class FencedJournal:
         )
 
     def lost_quota(self, grant: dict[str, Any]) -> bool:
+        # Only a recorded store loss moves this cutoff; later in-place failovers keep it.
         return (
-            self.prior_store_lost and self.recovery_boundary_height is not None
-            and grant["not_before_height"] <= self.recovery_boundary_height
+            self.prior_store_lost_cutoff_height is not None
+            and grant["not_before_height"] <= self.prior_store_lost_cutoff_height
             and any(c.get("quotas") for c in grant["capabilities"])
         )
 
@@ -1763,6 +1795,23 @@ class FencedJournal:
         if self.pos == self.witness_pos and self.commitment == self.witness_commitment:
             return None
         return "JOURNAL_LOST"
+
+    def _check_recovery_block(self, chain: ChainView | None, height: Any, block_hash: Any, header_time: Any) -> None:
+        """A live recovery or boundary names a recent confirmed block of the bound chain (SPEC-06 §6(5))."""
+        if chain is None:
+            raise ValueError("CHAIN_FRAME_INVALID")
+        elif (chain.raw.get("network"), chain.raw.get("genesis")) != self.chain_scope:
+            raise ValueError("CHAIN_MISMATCH")
+        elif (
+            not sl.HEX64_RE.fullmatch(str(block_hash))
+            or int(height) > chain.tip_height
+            or chain.raw.get("blocks", {}).get(block_hash) != int(height)
+            or chain.raw.get("block_times", {}).get(str(int(height))) != int(header_time)
+        ):
+            raise ValueError("CHAIN_FRAME_INVALID")
+        elif int(height) < max(self.recovery_boundary_height or 0, chain.tip_height - 6) or int(header_time) < chain.now - 3600:
+            # An old block would clear the fence at once and place every cutoff in the past.
+            raise ValueError("CHAIN_FRAME_INVALID")
 
     def record_closure(
         self,
@@ -1829,7 +1878,11 @@ class FencedJournal:
                 raise ValueError("WIRE_MEMBER")
         # Mark fresh-store takeover durably. Legacy seeds without the marker
         # describe in-place recovery and replay with their original commitment.
-        if kind == "recovery" and check_external_witness and self.pos == 0 and isinstance(body, dict):
+        # Only working entries prove an intact store: a leading boundary, closure
+        # or head entry before the first recovery cannot hide the loss.
+        if kind == "recovery" and check_external_witness and not any(
+            e["kind"] in ("reservation", "settlement", "session-state", "recovery") for e in self.entries
+        ) and isinstance(body, dict):
             if isinstance(body.get("prev_write_token"), int) and body["prev_write_token"] > 0:
                 body = {**body, "prior_store_lost": True}
         c_before = self.commitment
@@ -1855,7 +1908,10 @@ class FencedJournal:
                 )
                 if sch_err is not None:
                     raise ValueError(sch_err)
-            if kind == "log-head" and not self._validate_log_head_peaks(body):
+            # A live continuation link must name output 1 of this checkpoint transaction.
+            if kind == "log-head" and (not self._validate_log_head_peaks(body) or (check_external_witness and any(
+                body[f].get("txid") != body["checkpoint_txid"] for f in ("next_log_outpoint", "handover_next_outpoint") if f in body
+            ))):
                 raise ValueError("WIRE_MEMBER")
             # D26-FIX-16 (H-XM-15): Enforce canonical non-leading-zero uint53 BucketIdStr even when jsonschema is disabled!
             if kind in ("reservation", "session-use"):
@@ -1879,42 +1935,19 @@ class FencedJournal:
                     raise ValueError("WIRE_INTEGER")
                 if int(body["fenced_at"]) <= 0:
                     raise ValueError("WIRE_INTEGER")
-                clearing = int(body["boundary_header_time"]) > int(body["fenced_at"]) + 7200
-                if check_external_witness and clearing and chain is not None and (chain.raw.get("network"), chain.raw.get("genesis")) != self.chain_scope:
-                    raise ValueError("CHAIN_MISMATCH")
-                recovery_hash = body.get("block_hash")
-                if check_external_witness and not sl.HEX64_RE.fullmatch(str(recovery_hash)):
-                    raise ValueError("CHAIN_FRAME_INVALID")
-                if check_external_witness and clearing:
-                    bh_r = int(body["boundary_height"])
-                    bt_r = int(body["boundary_header_time"])
-                    if chain is None:
-                        raise ValueError("CHAIN_FRAME_INVALID")
-                    elif (
-                        bh_r > chain.tip_height
-                        or chain.raw.get("blocks", {}).get(recovery_hash) != bh_r
-                        or chain.raw.get("block_times", {}).get(str(bh_r)) != bt_r
+                if check_external_witness:
+                    self._check_recovery_block(chain, body["boundary_height"], body.get("block_hash"), body["boundary_header_time"])
+                    # A live recovery names the token this writer now holds, and its
+                    # fence cannot predate work this journal already recorded.
+                    if new_wt_r != self.write_token:
+                        raise ValueError("WIRE_INTEGER")
+                    if int(body["fenced_at"]) < max(
+                        (int(e["body"]["recorded_at"]) for e in self.entries if "recorded_at" in e["body"]), default=0
                     ):
-                        raise ValueError("CHAIN_FRAME_INVALID")
+                        raise ValueError("WIRE_INTEGER")
             elif kind == "boundary":
-                if (
-                    check_external_witness
-                    and self.recovery_fenced_at is not None
-                    and int(body["header_time"]) > self.recovery_fenced_at + 7200
-                ):
-                    bh_b = int(body["block_height"])
-                    bhash_b = body["block_hash"]
-                    bt_b = int(body["header_time"])
-                    if chain is None:
-                        raise ValueError("CHAIN_FRAME_INVALID")
-                    elif self.chain_scope is not None and (chain.raw.get("network"), chain.raw.get("genesis")) != self.chain_scope:
-                        raise ValueError("CHAIN_MISMATCH")
-                    elif (
-                        bh_b > chain.tip_height
-                        or chain.raw.get("blocks", {}).get(bhash_b) != bh_b
-                        or chain.raw.get("block_times", {}).get(str(bh_b)) != bt_b
-                    ):
-                        raise ValueError("CHAIN_FRAME_INVALID")
+                if check_external_witness:
+                    self._check_recovery_block(chain, body["block_height"], body["block_hash"], body["header_time"])
             elif kind == "session-state":
                 prev_ss_chk = self.sessions_by_id.get(body.get("session_id"))
                 op_ss_chk = body.get("op")
@@ -1959,33 +1992,14 @@ class FencedJournal:
                     raise ValueError("WIRE_MEMBER")
                 rlines_chk = u_res_chk.get("reservations", [])
                 slines_chk = body["settlements"] if "settlements" in body else ([body] if "quota_kind" in body else [])
-                r_map_chk = {
-                    (
-                        rln["account"],
-                        rln["grant_id"],
-                        rln.get("row_ordinal") if rln["account"] == "row" else None,
-                        rln["quota_kind"],
-                        rln["resource"],
-                        rln["unit"],
-                        rln["window"],
-                        rln["bucket_id"],
-                    ): int(rln["amount"])
-                    for rln in rlines_chk
-                }
-                s_map_chk = {
-                    (
-                        sln["account"],
-                        sln["grant_id"],
-                        sln.get("row_ordinal") if sln["account"] == "row" else None,
-                        sln["quota_kind"],
-                        sln["resource"],
-                        sln["unit"],
-                        sln["window"],
-                        sln["bucket_id"],
-                    ): int(sln["settled"]) + int(sln["released"])
-                    for sln in slines_chk
-                }
-                if len(rlines_chk) != len(r_map_chk) or len(slines_chk) != len(r_map_chk) or s_map_chk != r_map_chk:
+                r_map_chk = {self._quota_line_key(rln): int(rln["amount"]) for rln in rlines_chk}
+                s_map_chk = {self._quota_line_key(sln): int(sln["settled"]) + int(sln["released"]) for sln in slines_chk}
+                # Only the first settlement of a single-use reservation closes a grant: its own,
+                # with the reserved use_txid. No other settlement closes anything.
+                su_open = (u_res_chk.get("single_use"), u_res_chk.get("single_use_consumed_recorded", False)) == (True, False)
+                su_want = (True, u_res_chk.get("grant_id"), u_res_chk.get("use_txid")) if su_open else (None, None, None)
+                su_got = (body.get("single_use_consumed"), body.get("closes_grant_id"), body.get("use_txid"))
+                if len(rlines_chk) != len(r_map_chk) or len(slines_chk) != len(r_map_chk) or s_map_chk != r_map_chk or su_got != su_want:
                     raise ValueError("WIRE_MEMBER")
         c_after = sl.journal_commit_step(c_before, entry)
         # D18-H09 & D19-FIX-08: Always enforce continuity (even when external_witness is None!) before advancing state!
@@ -2031,6 +2045,11 @@ class FencedJournal:
                     if not (self.pos == self.witness_pos and self.commitment == self.witness_commitment):
                         if not self._pending_valid(self.witness_pos, self.witness_commitment):
                             raise RuntimeError("JOURNAL_LOST")
+            elif self.recovery_fenced_at is not None and not self.recovery_boundary_cleared:
+                # Replay and seed import obey the same attended-recovery fence, so a
+                # Pending tail can never carry an unfenced entry past the witness.
+                if kind not in ("boundary", "recovery"):
+                    raise RuntimeError("entry persisted behind an uncleared recovery")
         except Exception:
             self._staged_entry = None
             raise
@@ -2253,6 +2272,9 @@ class FencedJournal:
                 updated["member_entry_seal"] = copy.deepcopy(prev["member_entry_seal"])
             elif "member_entry_seal" in body:
                 updated["member_entry_seal"] = copy.deepcopy(body["member_entry_seal"])
+            # H-S5-12: every extender seal joins the halt set for the rest of the session.
+            if "extender_auth_seal" in body:
+                updated["extender_auth_seals"] = [*prev.get("extender_auth_seals", ()), copy.deepcopy(body["extender_auth_seal"])]
             if "token_sha256" in body:
                 if (
                     op_s == "extend"
@@ -2326,13 +2348,14 @@ class FencedJournal:
             self._last_recovery_write_token = int(body["new_write_token"])
             b_h = int(body["boundary_height"])
             b_t = int(body["boundary_header_time"])
-            self.prior_store_lost |= body.get("prior_store_lost") is True
+            if body.get("prior_store_lost") is True:
+                # The store-loss cutoff is separate from the fence of the latest failover.
+                self.prior_store_lost = True
+                self.prior_store_lost_cutoff_height = max(self.prior_store_lost_cutoff_height or 0, b_h)
+            # Both cutoffs advance on every recovery, cleared or not (H5-04).
             self.recovery_boundary_height = max(self.recovery_boundary_height or 0, b_h)
-            if b_t > fenced_at + 7200:
-                self.recovery_boundary_header_time = b_t if self.recovery_boundary_header_time is None else max(self.recovery_boundary_header_time, b_t)
-                self.recovery_boundary_cleared = True
-            else:
-                self.recovery_boundary_cleared = False
+            self.recovery_boundary_header_time = b_t if self.recovery_boundary_header_time is None else max(self.recovery_boundary_header_time, b_t)
+            self.recovery_boundary_cleared = b_t > fenced_at + 7200
             for u_inv_id, u_rec in list(self.unsettled_reservations.items()):
                 self.terminal_invocations[u_inv_id] = {
                     "outcome": "uncertain",
@@ -2350,11 +2373,11 @@ class FencedJournal:
             self.unsettled_reservations.clear()
         elif kind == "boundary":
             if self.recovery_fenced_at is not None:
-                self.recovery_boundary_height = max(self.recovery_boundary_height or 0, int(body["block_height"]))
-            if self.recovery_fenced_at is not None and int(body["header_time"]) > self.recovery_fenced_at + 7200:
                 b_t = int(body["header_time"])
+                self.recovery_boundary_height = max(self.recovery_boundary_height or 0, int(body["block_height"]))
                 self.recovery_boundary_header_time = b_t if self.recovery_boundary_header_time is None else max(self.recovery_boundary_header_time, b_t)
-                self.recovery_boundary_cleared = True
+                if b_t > self.recovery_fenced_at + 7200:
+                    self.recovery_boundary_cleared = True
         return {"entry": entry, "c_before": c_before, "c_after": c_after}
 
 
@@ -2420,6 +2443,32 @@ class ReadOnlyJournalOverlay:
     def log_heads(self) -> dict[str, dict[str, Any]]:
         return self._overlay_log_heads
 
+    def _staged(self) -> Any:
+        """The base journal, or this decision's private writer once it holds staged entries."""
+        return self._base if self._writer is None else self._writer
+
+    # Watermark reads observe entries already staged in this decision, so a second
+    # proof of the same name sees the first head and stages no duplicate (NB-S5-01).
+    @property
+    def manifest_heads(self) -> dict[tuple[str, str], dict[str, Any]]:
+        return self._staged().manifest_heads
+
+    @property
+    def statement_heads(self) -> dict[tuple[str, str, str, str], dict[str, Any]]:
+        return self._staged().statement_heads
+
+    @property
+    def statement_head_latest(self) -> dict[tuple[str, str, str], dict[str, Any]]:
+        return self._staged().statement_head_latest
+
+    @property
+    def closures(self) -> dict[str, dict[str, Any]]:
+        return self._staged().closures
+
+    @property
+    def nonces(self) -> dict[tuple[str, str] | str, str]:
+        return self._staged().nonces
+
     def __getattr__(self, name: str) -> Any:
         return getattr(self._base, name)
 
@@ -2450,7 +2499,7 @@ class ReadOnlyJournalOverlay:
                 return hit
         if legacy_key is not None and legacy_key in self._overlay_closures:
             return self._overlay_closures[legacy_key]
-        return self._base.lookup_closure(subject, legacy_key=legacy_key, cause=cause)
+        return self._staged().lookup_closure(subject, legacy_key=legacy_key, cause=cause)
 
     def record_closure(
         self,
@@ -3029,6 +3078,11 @@ class Tier1Verifier:
             and tx.get("block_hash") is None
             and tx.get("in_mempool") is True
         )
+
+    @staticmethod
+    def _journal_lost() -> VerifierResult:
+        """Refusal of a journal-required entrypoint called without a journal (RUNNERS §2.2(a))."""
+        return VerifierResult("REFUSE", "JOURNAL_LOST")
 
     def _check_journal(self, journal: FencedJournal | None) -> str | None:
         if journal is None:
@@ -6791,11 +6845,12 @@ class Tier1Verifier:
         # L3-27 / L5-M14: Mandatory expected_target_executor, journal, and trust_root_pin (fail closed if omitted!)
         if not expected_target_executor or p["target_executor"] != expected_target_executor:
             return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
-        obs_err = self.check_chain_observation(chain, risk_class=1)
+        # D28P2-FORK-10(2) (H-S5-11): session-terminate is revocation, never gated tighter than Class-2 bearer use.
+        obs_err = self.check_chain_observation(chain, risk_class=2 if p["command"] == "session-terminate" else 1)
         if obs_err:
             return VerifierResult("REFUSE", obs_err)
         if journal is None:
-            return VerifierResult("REFUSE", "JOURNAL_LOST")
+            return self._journal_lost()
         j_err = self._check_journal(journal)
         if j_err:
             return VerifierResult("REFUSE", j_err)
@@ -19274,6 +19329,29 @@ class Tier1Verifier:
             _persist_closures=False,
         )
         if se_res.verdict != "ADMIT":
+            if se_res.refusal_code == "SUBJECT_ENDED":
+                # H-S5-06 (SPEC-06 §6): a matching entry of an ended subject is not yet an authenticated
+                # caller. Authenticate the statement; its origin gate then commits the confirmed closure.
+                st_end = self.verify_statement(
+                    s_res,
+                    chain,
+                    device_proof=device_proof,
+                    is_foreign_service=is_foreign_service,
+                    owner_manifest=owner_manifest,
+                    presented_manifests=presented_manifests,
+                    journal=journal,
+                    origin_bundle=origin_bundle,
+                    origin_bundles_by_oid=origin_bundles_by_oid,
+                    trust_root_pin=trust_root_pin,
+                    expected_rp_id=expected_rp_id,
+                    expected_hosts=expected_hosts,
+                    executor_cfg=executor_cfg,
+                    local_host_id=local_host_id,
+                    private_body_bytes=private_body_bytes,
+                    private_body_salt_hex=private_body_salt_hex,
+                )
+                if st_end.refusal_code == "SUBJECT_ENDED":
+                    return st_end
             return se_res
         e_res = se_res.details.get("entry", {})
         h_res = se_res.details.get("head", {})
@@ -20090,7 +20168,9 @@ class Tier1Verifier:
                 else:
                     if iss_pin["name"] != m_owner or not _same_actor_reg(iss_pin, mb_bind):
                         return "GRANT_TARGET_UNAUTHORIZED"
-                    if "owner_policy" in mb_bind and not _name_pin_equal(iss_pin, mb_bind):
+                    # D28P2-FORK-11 (H-S5-16): A name binding is a full NamePin. Without owner_policy a buyer of the
+                    # same (name, registration) after a Namecoin transfer would take over the hosted mailbox.
+                    if "owner_policy" not in mb_bind or not _name_pin_equal(iss_pin, mb_bind):
                         return "GRANT_TARGET_UNAUTHORIZED"
             else:
                 if not is_self_hosted or iss_pin["name"] != m_owner:
@@ -20525,6 +20605,8 @@ class Tier1Verifier:
         actual_message_meta: dict[str, Any] | None = None,
     ) -> VerifierResult:
         """Phase 1 of SPEC-06 §4: deterministic 12-step admission + ONE atomic `reservation` journal entry."""
+        if journal is None:
+            return self._journal_lost()
         # Step 1: Invocation wire + Draft 2020-12 closed schema + profile action args schema check
         if self._invalid_origin_config(executor_cfg):
             return VerifierResult("REFUSE", "WIRE_SIGNATURE")
@@ -21179,14 +21261,19 @@ class Tier1Verifier:
         deferred_budgets: list[list[dict[str, Any]]] | None = None,
         risk_class: int = 1,
         decision_now: int | None = None,
+        session_close: bool = False,
     ) -> tuple[bool, VerifierResult | None, dict[str, Any]]:
-        """Shared SPEC-06 §4 Step 8 contract & framework verification (admit_and_reserve + federation, D17-H20, L3-20/26/28/45)."""
+        """Shared SPEC-06 §4 Step 8 contract & framework verification (admit_and_reserve + federation, D17-H20, L3-20/26/28/45).
+
+        `session_close` (a close of a recorded session, SPEC-06 §5) skips the contract's and framework's durable
+        closures, seals and calendar cutoffs, and the party assents that a bearer use does not re-verify either.
+        """
         observation_error = self.check_chain_observation(chain, risk_class=risk_class)
         if observation_error:
             return False, VerifierResult("REFUSE", observation_error), {}
         now_t = decision_now if decision_now is not None else self._decision_now(chain)
         active_not_after_unix: list[int] = []
-        if journal is not None:
+        if journal is not None and not session_close:
             c_cl = journal.lookup_closure(
                 {"subject_id": contract_id, "subject_kind": "contract"},
                 legacy_key=contract_id,
@@ -21238,7 +21325,7 @@ class Tier1Verifier:
             return True, None, {}
 
         if "framework_id" in c_obj:
-            if journal is not None:
+            if journal is not None and not session_close:
                 fw_cl = journal.lookup_closure(
                     {"subject_id": c_obj["framework_id"], "subject_kind": "contract"},
                     legacy_key=c_obj["framework_id"],
@@ -21280,7 +21367,7 @@ class Tier1Verifier:
                     return False, err_gp_fw, {}
                 fw_anchor_height = fw_gp_info.get("h")
                 fw_anchor_time = fw_gp_info.get("t")
-            fa_res = self.verify_contract_assents(
+            fa_res = VerifierResult("ADMIT") if session_close else self.verify_contract_assents(
                 fw_obj,
                 bundle.get("framework_assents", []),
                 origin_bundle,
@@ -21297,7 +21384,7 @@ class Tier1Verifier:
                 return False, VerifierResult("REFUSE", fa_res.refusal_code), {}
             if "seal" not in fw_obj:
                 return False, VerifierResult("REFUSE", "CONTRACT_SEAL_MISSING"), {}
-            fw_serr = self._evaluate_contract_seal(fw_obj["seal"], chain, journal, c_obj["framework_id"])
+            fw_serr = None if session_close else self._evaluate_contract_seal(fw_obj["seal"], chain, journal, c_obj["framework_id"])
             if fw_serr:
                 return False, VerifierResult("REFUSE", fw_serr), {}
             fww = fw_obj["window"]
@@ -21309,7 +21396,7 @@ class Tier1Verifier:
                 return False, VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH"), {}
             if "not_after_unix" in fww:
                 active_not_after_unix.append(int(fww["not_after_unix"]))
-                if now_t >= fww["not_after_unix"]:
+                if not session_close and now_t >= fww["not_after_unix"]:
                     return False, VerifierResult("REFUSE", "GRANT_WINDOW_CLOSED"), {}
             fw_disclosed = bundle.get("framework_disclosed_clauses")
             if fw_disclosed is None:
@@ -21340,7 +21427,7 @@ class Tier1Verifier:
                 return False, err_gp_c, {}
             c_anchor_height = c_gp_info.get("h")
             c_anchor_time = c_gp_info.get("t")
-        ca_res = self.verify_contract_assents(
+        ca_res = VerifierResult("ADMIT") if session_close else self.verify_contract_assents(
             c_obj,
             bundle.get("contract_assents", []),
             origin_bundle,
@@ -21357,7 +21444,7 @@ class Tier1Verifier:
             return False, VerifierResult("REFUSE", ca_res.refusal_code), {}
         if "seal" not in c_obj:
             return False, VerifierResult("REFUSE", "CONTRACT_SEAL_MISSING"), {}
-        c_serr = self._evaluate_contract_seal(c_obj["seal"], chain, journal, contract_id)
+        c_serr = None if session_close else self._evaluate_contract_seal(c_obj["seal"], chain, journal, contract_id)
         if c_serr:
             return False, VerifierResult("REFUSE", c_serr), {}
         cw = c_obj["window"]
@@ -21367,7 +21454,7 @@ class Tier1Verifier:
             return False, VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH"), {}
         if "not_after_unix" in cw:
             active_not_after_unix.append(int(cw["not_after_unix"]))
-            if now_t >= cw["not_after_unix"]:
+            if not session_close and now_t >= cw["not_after_unix"]:
                 return False, VerifierResult("REFUSE", "GRANT_WINDOW_CLOSED"), {}
         # Bind root grant issuer AND leaf grant recipient to distinct contract party identities!
         parties = [self._active_contract_party(pt, chain, origin_bundle, origin_bundles_by_oid)
@@ -21570,6 +21657,7 @@ class Tier1Verifier:
         for_session_open: bool = False,
         risk_class: int = 1,
         deferred_mhs: list[tuple[str, dict[str, Any], dict[str, Any]]] | None = None,
+        session_close: bool = False,
     ) -> tuple[bool, VerifierResult | None, dict[str, Any]]:
         """Transactional ReadOnlyJournalOverlay wrapper for SPEC-06 §4 Steps 6–10d backing-grant chain verification (D26-FIX-15: H-S5-03, F-06(a))."""
         bg_overlay = ReadOnlyJournalOverlay(journal)
@@ -21589,6 +21677,7 @@ class Tier1Verifier:
             for_session_open=for_session_open,
             risk_class=risk_class,
             deferred_mhs=deferred_mhs,
+            session_close=session_close,
         )
         if ok_bg:
             committed_writes: list[dict[str, Any]] = []
@@ -21648,6 +21737,7 @@ class Tier1Verifier:
         for_session_open: bool = False,
         risk_class: int = 1,
         deferred_mhs: list[tuple[str, dict[str, Any], dict[str, Any]]] | None = None,
+        session_close: bool = False,
     ) -> tuple[bool, VerifierResult | None, dict[str, Any]]:
         """Shared SPEC-06 §4 Steps 6–10d backing-grant chain verification (used by BOTH admit_and_reserve & verify_session_open, G7-03)."""
         root_gid = ppath[0]["grant_id"]
@@ -21705,14 +21795,17 @@ class Tier1Verifier:
             if role_cl_rot is not None:
                 if self._role_retired(role_cl_rot, root_recent_h, presented_rpol, chain):
                     return False, VerifierResult("REFUSE", "NAME_ROLE_CHANGED"), {}
-        if "contract_id" in leaf_gp:
+        # SPEC-06:190: a close of a recorded session skips the contract closure here and, in Step 8, the
+        # contract's seals, calendar cutoffs and assents.
+        if "contract_id" in leaf_gp and not session_close:
             c_cl = journal.lookup_closure(
                 {"subject_id": leaf_gp["contract_id"], "subject_kind": "contract"},
                 legacy_key=leaf_gp["contract_id"],
             )
             if c_cl is not None:
                 return False, VerifierResult("REFUSE", c_cl["cause"]), {}
-        for g in (root_grant, leaf_grant):
+        # SPEC-06:190: closing a recorded session skips the grants' seal checks (Step 6d, Step 10c) and window (Step 10a).
+        for g in () if session_close else (root_grant, leaf_grant):
             rev = g["payload"]["revocation"]
             # D17-H02 / L3-07: Raw seal-subject closures apply ONLY to revocable seals (NEVER to single_use_1_of_2!)
             if rev["mode"] == "seal":
@@ -21937,6 +22030,7 @@ class Tier1Verifier:
                 deferred_budgets=deferred_budgets,
                 risk_class=risk_class,
                 decision_now=self._decision_now(chain),
+                session_close=session_close,
             )
             if not ok_cf:
                 return False, err_cf, {}
@@ -22167,8 +22261,9 @@ class Tier1Verifier:
             gid = pe["grant_id"]
             if "not_after_unix" in gp:
                 active_not_after_unix.append(int(gp["not_after_unix"]))
-            if not (gp["not_before_height"] <= chain.tip_height < gp["not_after_height"]) or (
-                "not_after_unix" in gp and dec_now >= gp["not_after_unix"]
+            if not session_close and (
+                not (gp["not_before_height"] <= chain.tip_height < gp["not_after_height"])
+                or ("not_after_unix" in gp and dec_now >= gp["not_after_unix"])
             ):
                 return False, VerifierResult("REFUSE", "GRANT_WINDOW_CLOSED"), {}
             # L3-21: Validate recent_block on active chain AND not_before_height >= r_height for ALL grants (including window_only!)
@@ -22206,7 +22301,7 @@ class Tier1Verifier:
                 # resurrection), and defer persistence for executor_ref grants until executor_ref binding is checked!
                 if rev["kind"] == "revocable":
                     rev_seal_subj = {"outpoint": {"txid": seal_obj["txid"], "vout": seal_obj["vout"]}, "subject_kind": "seal"}
-                    _, serr, jw = self.evaluate_seal(
+                    _, serr, jw = (None, None, None) if session_close else self.evaluate_seal(
                         seal_obj, chain, required_depth=req_depth, journal=journal, closure_subject=rev_seal_subj
                     )
                     if jw:
@@ -22605,6 +22700,12 @@ class Tier1Verifier:
     # SPEC-06 §5 Bearer Sessions, SPEC-07 §2 Migration, SPEC-07 §3 Federation (Decision 2A / 6B)
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _session_halt_seals(sess: dict[str, Any]) -> list[dict[str, Any]]:
+        """Every recorded opener, member and extender seal whose spend halts the session (SPEC-06 §5)."""
+        seals = [sess.get("opener_auth_seal"), sess.get("member_entry_seal"), *sess.get("extender_auth_seals", ())]
+        return [s for s in seals if isinstance(s, dict)]
+
     @_journal_decision
     def verify_session_open(
         self,
@@ -22617,6 +22718,8 @@ class Tier1Verifier:
         bearer_token: str | None = None,
     ) -> VerifierResult:
         """Verify seallink-session-open/1 (`open` | `extend` | `close`) via full SPEC-06 §4 backing-grant admission (2A, D19-DEC-8A/B/C, D19-FIX-07/11)."""
+        if journal is None:
+            return self._journal_lost()
         if self._invalid_origin_config(executor_cfg):
             return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         eff_origins_s = self._resolve_fido2_allowed_origins(executor_cfg)
@@ -22689,6 +22792,10 @@ class Tier1Verifier:
             for cap in grant["capabilities"]:
                 profile = _effective_action_profile(cap["action"], local_action_profiles) or {}
                 risk_class = min(risk_class, profile.get("risk_class", 1))
+
+        # D28P2-FORK-10(2) (H-S5-11): A close only removes authority. It never needs fresher data than a Class-2 bearer use.
+        if op == "close":
+            risk_class = 2
         obs_err = self.check_chain_observation(chain, risk_class=risk_class)
         if obs_err:
             return VerifierResult("REFUSE", obs_err)
@@ -22776,6 +22883,15 @@ class Tier1Verifier:
         req_id = sl.object_id(sp)
         sid = req_id if op == "open" else sp["session_id"]
         existing = journal.sessions_by_id.get(sid)
+        # SPEC-06:193 (H-S5-12, SWARM H-S5-09): closing a recorded, non-closed session only halts it, so the
+        # backing grants' window and revocation seals no longer gate it (D28P2-FORK-10(2)).
+        close_recorded = (
+            op == "close"
+            and isinstance(existing, dict)
+            and not existing.get("closed")
+            and existing.get("grant_id") == grant_id
+            and existing.get("slot_binding") == sp["slot_binding"]
+        )
         if op == "extend":
             if (
                 not isinstance(existing, dict)
@@ -22785,8 +22901,7 @@ class Tier1Verifier:
                 or decision_now >= existing.get("exp", 0)
             ):
                 return VerifierResult("REFUSE", "SESSION_INVALID")
-            for seal_key_ext in ("opener_auth_seal", "member_entry_seal"):
-                ex_s_ext = existing.get(seal_key_ext)
+            for ex_s_ext in self._session_halt_seals(existing):
                 if isinstance(ex_s_ext, dict):
                     ex_s_subj = {"outpoint": {"txid": ex_s_ext["txid"], "vout": ex_s_ext["vout"]}, "subject_kind": "seal"}
                     if journal.lookup_closure(ex_s_subj, legacy_key=_outpoint_key(ex_s_ext)) is not None:
@@ -22817,6 +22932,7 @@ class Tier1Verifier:
             for_session_open=True,
             risk_class=risk_class,
             deferred_mhs=deferred_mhs_s,
+            session_close=close_recorded,
         )
         if not ok_bg:
             assert err_bg is not None
@@ -23009,6 +23125,10 @@ class Tier1Verifier:
             eff_opener_seal = opener_auth_seal
         if eff_opener_seal is not None and op in ("open", "extend"):
             body["opener_auth_seal"] = eff_opener_seal
+        # H-S5-12 (D28P2-FORK-10(2)): An extend signed by another sets.auth key also records that key's seal, so
+        # spending any seal that opened or extended the session halts it.
+        if op == "extend" and opener_auth_seal is not None and isinstance(existing, dict) and opener_auth_seal not in self._session_halt_seals(existing):
+            body["extender_auth_seal"] = copy.deepcopy(opener_auth_seal)
         # D20-FIX-23 / D26-FIX-15 (P2-S5-01): Lock existing member_entry_seal immutable across op == "extend" (identically to opener_auth_seal)!
         if op == "extend" and isinstance(existing, dict) and isinstance(existing.get("member_entry_seal"), dict):
             eff_member_seal = copy.deepcopy(existing["member_entry_seal"])
@@ -23553,6 +23673,8 @@ class Tier1Verifier:
         """Per-use bearer session verification (D17-H21, D17-H01, D17-B12, L3-18/19/20/22/33/36/42/48/49/50, L5-M06)."""
         if "bearer-sessions" not in self.enabled_modules:
             return VerifierResult("REFUSE", "ACTION_UNSUPPORTED")
+        if journal is None:
+            return self._journal_lost()
         local_action_profiles = (executor_cfg.get("action_profiles") or {}) if isinstance(executor_cfg, dict) else {}
         act_meta = _effective_action_profile(action, local_action_profiles)
         risk_cls = act_meta["risk_class"] if act_meta is not None else 1
@@ -23589,8 +23711,7 @@ class Tier1Verifier:
         )
         # D19-DEC-8C / D20-FIX-23: Instant fast-to-halt whenever opener_auth_seal OR member_entry_seal is closed or spent!
         if sess_ok and isinstance(sess, dict):
-            for seal_k_bs in ("opener_auth_seal", "member_entry_seal"):
-                oa_seal = sess.get(seal_k_bs)
+            for oa_seal in self._session_halt_seals(sess):
                 if isinstance(oa_seal, dict):
                     oa_subj = {"outpoint": {"txid": oa_seal["txid"], "vout": oa_seal["vout"]}, "subject_kind": "seal"}
                     if journal.lookup_closure(oa_subj, legacy_key=_outpoint_key(oa_seal)) is not None:
@@ -23943,7 +24064,8 @@ class Tier1Verifier:
                 for q in cand_cap_bs.get("quotas", [])
             }
             # D25-FIX-08 & D26-FIX-16 (H-S5-06 / F-31(b) all 3 quota filter bugs):
-            # (A) Suppress other_action_only_3tuples ONLY for seallink/count (NEVER suppress cross-action bytes/cost/tokens/duration/coins!);
+            # (A) D28P2-FORK-10(1): Suppress other_action_only_3tuples for EVERY quota kind, so a sibling capability's
+            #     quota never debits or refuses another action, including the emergency agent/session halt;
             # (B) Honor hierarchical mailbox:/station:/ward: prefix coverage via _resource_covers_target;
             # (C) Include global seallink/coins AND same-action global seallink/count in clause (iii)!
             def _resource_covers_target(res_s: str, tgt_s: str) -> bool:
@@ -23967,7 +24089,7 @@ class Tier1Verifier:
                 sq
                 for sq in sess.get("quotas", [])
                 if (sq["kind"], sq["resource"], sq["unit"], sq["window"]) not in matched_cap_qkeys
-                and not (sq["kind"] == "seallink/count" and (sq["kind"], sq["resource"], sq["unit"]) in other_action_only_3tuples)
+                and (sq["kind"], sq["resource"], sq["unit"]) not in other_action_only_3tuples
                 and (
                     (sq["kind"], sq["resource"], sq["unit"]) in matched_cap_3tuples
                     or _resource_covers_target(sq["resource"], target)
@@ -24146,6 +24268,8 @@ class Tier1Verifier:
         predecessor_seal_spend_hints: dict[str, str] | None = None,
     ) -> VerifierResult:
         """Verify exclusive service migration (`stage` vs mandatory-proof `activate`) per SPEC-07 §2 (#4, D17-B02/04/14, L3-25/40..43)."""
+        if journal is None:
+            return self._journal_lost()
         if not _valid_manifest_map(presented_manifests) or not isinstance(export_bundle, dict):
             return VerifierResult("REFUSE", "WIRE_MEMBER")
         ok_w, res = self._verify_object_wire(migration_env, expected_type="seallink-migration/1")
@@ -28480,18 +28604,18 @@ def self_test() -> None:
     assert FencedJournal(jid_u, chain_scope=None).check_continuity() == "JOURNAL_LOST"
     assert FencedJournal(jid_u, external_witness=dict(_mk_ext(), network="regtest"), chain_scope=j_scope).check_continuity() == "JOURNAL_LOST"
     assert FencedJournal(jid_u, external_witness=dict(_mk_ext(), journal_id=_h32("other-jid")), chain_scope=j_scope).check_continuity() == "JOURNAL_LOST"
-    _ch_rb_gt = ChainView({"block_times": {"750000": 1795227201}, "blocks": {_h32("rb-h"): 750000}, "genesis": genesis, "network": "main", "tip_height": 750000})
+    _ch_rb_gt = ChainView({"block_times": {"749999": 1795227200, "750000": 1795227201}, "blocks": {_h32("rb-h0"): 749999, _h32("rb-h"): 750000}, "genesis": genesis, "network": "main", "now": 1795227261, "tip_height": 750000})
     for r_mode, want_r in [("fenced", "JOURNAL_FENCED"), ("eq", "JOURNAL_FENCED"), ("gt", None), ("inline_eq", "JOURNAL_FENCED"), ("inline_gt", None)]:
-        jr_c = FencedJournal(jid_u, chain_scope=j_scope)
+        jr_c = FencedJournal(jid_u, chain_scope=j_scope, write_token=2)
         try:
             if r_mode == "inline_eq":
-                jr_c.append("recovery", {"block_hash": _h32("rb-h"), "boundary_header_time": 1795227200, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+                jr_c.append("recovery", {"block_hash": _h32("rb-h0"), "boundary_header_time": 1795227200, "boundary_height": 749999, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rb_gt)
             elif r_mode == "inline_gt":
                 jr_c.append("recovery", {"block_hash": _h32("rb-h"), "boundary_header_time": 1795227201, "boundary_height": 750000, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rb_gt)
             else:
-                jr_c.append("recovery", {"block_hash": _h32("rb-h"), "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+                jr_c.append("recovery", {"block_hash": _h32("rb-h0"), "boundary_header_time": 1795227200, "boundary_height": 749999, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rb_gt)
                 if r_mode == "eq":
-                    jr_c.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227200})
+                    jr_c.append("boundary", {"block_hash": _h32("rb-h0"), "block_height": 749999, "header_time": 1795227200}, chain=_ch_rb_gt)
                 elif r_mode == "gt":
                     jr_c.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227201}, chain=_ch_rb_gt)
         except (ValueError, PermissionError, RuntimeError) as _r_exc:
@@ -28538,7 +28662,7 @@ def self_test() -> None:
         else:
             ex_cas["commitment"] = _h32("bad-cas-commit")
         try:
-            ja_cas.append("recovery", {"block_hash": genesis, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": 1, "prev_write_token": 0})
+            ja_cas.append("recovery", {"block_hash": _h32("rb-h0"), "boundary_header_time": 1795227200, "boundary_height": 749999, "fenced_at": 1795220001, "new_write_token": 1, "prev_write_token": 0}, chain=_ch_rb_gt)
             raise AssertionError(f"expected {cas_err_t}")
         except cas_err_t as exc:
             assert str(exc) == want_cas, (cas_m, exc)
@@ -28956,7 +29080,7 @@ def self_test() -> None:
     assert _opened28.verdict == "ADMIT", _opened28
     _lost28 = FencedJournal(_h32("lost-j28"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
     _lost28.prior_store_lost = True
-    _lost28.recovery_boundary_height = q_g_p["not_before_height"]
+    _lost28.prior_store_lost_cutoff_height = q_g_p["not_before_height"]
     assert v.verify_session_open(_open28, _bundle28, _clean_ch(ch_q), _lost28, q_ecfg).refusal_code == "QUOTA_EXCEEDED"
     assert v.admit_and_reserve(q_inv, _bundle28, _clean_ch(ch_q), _lost28, q_ecfg,
             actual_message_meta={"folder": "Invoices"}).refusal_code == "QUOTA_EXCEEDED"
@@ -28966,7 +29090,7 @@ def self_test() -> None:
                   actual_message_meta={"folder": "Invoices"})
     _session_lost28 = copy.deepcopy(_journal28)
     _session_lost28.prior_store_lost = True
-    _session_lost28.recovery_boundary_height = q_g_p["not_before_height"]
+    _session_lost28.prior_store_lost_cutoff_height = q_g_p["not_before_height"]
     _token28 = _opened28.details["bearer_token"]
     assert v.verify_bearer_session(_token28, "inbox", _clean_ch(ch_q), _session_lost28, **_use28).refusal_code == "QUOTA_EXCEEDED"
     assert _session_lost28.pos == _journal28.pos and not _session_lost28.quotas_used
@@ -29142,8 +29266,8 @@ def self_test() -> None:
                                    "quotas": _dg_cap["quotas"]}, [k_q_a["sk"]])
     for lost in (False, True):
         journal = FencedJournal(_h32("parent-recovery"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
-        mtp = later_chain["block_times"]["749990"]
-        journal.append("recovery", {"block_hash": q_rb, "boundary_height": 749990,
+        mtp = later_chain["block_times"]["749996"]
+        journal.append("recovery", {"block_hash": _bh(749996), "boundary_height": 749996,
                        "boundary_header_time": mtp, "fenced_at": mtp - 7201, "prior_store_lost": lost,
                        "prev_write_token": 0, "new_write_token": 1}, chain=_clean_ch(later_chain))
         opening = v.verify_session_open(later_open, {**_bundle28, "grants": [_dg_root, later_child]},
@@ -29355,7 +29479,7 @@ def self_test() -> None:
     assert _j_d19.record_closure({**_rs_d19, "cutoff_height": 750000}, "CRED_ISSUER_CLOSED", observed_at=ch_q["now"], observed_height=750000) is None
     assert _j_d19.lookup_closure(_rs_d19, cause="CRED_ISSUER_CLOSED")["subject"].get("cutoff_height") is None  # type: ignore[index]
     # Recovery forcibly burns unsettled reservation (keeps quota debited, marks uncertain, sets iat/height cutoffs)
-    _j_rec = FencedJournal(_h32("d19-jrec"), chain_scope=j_scope)
+    _j_rec = FencedJournal(_h32("d19-jrec"), chain_scope=j_scope, write_token=2)
     _inv_rec1 = sl.sign_envelope({
         "action": "mail/read", "arguments": {"folder": "Invoices", "message_id": "m-r1"}, "executor": {"key": k_q_r["xonly"], "name": "id/qhost"},
         "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main",
@@ -29366,7 +29490,7 @@ def self_test() -> None:
     assert _p1_rec.verdict == "ADMIT"
     _rec_inv_id = _p1_rec.details["invocation_id"]
     _q_before = dict(_j_rec.quotas_used)
-    _ch_rec19 = ChainView({"block_times": {"750010": ch_q["now"] + 7201}, "blocks": {_h32("d19-rec-b"): 750010}, "genesis": genesis, "network": "main", "tip_height": 750010})
+    _ch_rec19 = ChainView({"block_times": {"750010": ch_q["now"] + 7201}, "blocks": {_h32("d19-rec-b"): 750010}, "genesis": genesis, "network": "main", "now": ch_q["now"] + 7261, "tip_height": 750010})
     try:
         _j_rec.append("recovery", {"block_hash": _h32("d19-rec-b"), "boundary_header_time": ch_q["now"] + 7201, "boundary_height": 750010, "fenced_at": ch_q["now"], "new_write_token": 2, "prev_write_token": 1}, chain=_ch_rec19)
     except (ValueError, PermissionError, RuntimeError) as _r19_exc:
@@ -29627,20 +29751,21 @@ def self_test() -> None:
     _ew_b1 = {"active_write_token": 1, "commitment": sl.journal_commit_init(_jid_b1, "main", genesis), "genesis": genesis, "journal_id": _jid_b1, "network": "main", "pos": 0}
     _j_rpl_off = FencedJournal.replay_persisted_entries(_jid_b1, [], external_witness=_ew_b1, write_token=1, write_token_active=False, chain_scope=j_scope)
     assert _j_rpl_off.write_token_active is False and _j_rpl_off.check_continuity() == "JOURNAL_FENCED"
-    _j_app = FencedJournal(_h32("d20-b1-japp"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope)
+    _j_app = FencedJournal(_h32("d20-b1-japp"), enabled_modules=ALL_OPTIONAL_MODULES, chain_scope=j_scope, write_token=2)
     _rec_b1 = {"block_hash": _bh(750000), "boundary_header_time": 1795217200, "boundary_height": 750000, "fenced_at": 1795210000, "new_write_token": 2, "prev_write_token": 1}
-    _assert_no_exc(_j_app.append, "recovery", _rec_b1)
+    _ch_b1_bnd = ChainView({"block_times": {"750000": 1795217200, "750001": 1795220100}, "blocks": {_bh(750000): 750000, _bh(750001): 750001}, "genesis": genesis, "network": "main", "now": 1795220160, "tip_height": 750001})
+    _assert_no_exc(_j_app.append, "recovery", _rec_b1, chain=_ch_b1_bnd)
     # Before boundary cleared: non-boundary/non-recovery raises JOURNAL_FENCED (both without and with external_witness!)
     _expect_exc(PermissionError, "JOURNAL_FENCED", _j_app.append, "nonce", {"expires_at": 1795230000, "invocation_id": _h32("iv-f1"), "nonce": _h32("nn-f1"), "scope": "auth"})
     _j_app_ew = FencedJournal(_h32("d20-b1-jew"), chain_scope=j_scope, external_witness={"active_write_token": 3, "commitment": sl.journal_commit_init(_h32("d20-b1-jew"), "main", genesis), "genesis": genesis, "journal_id": _h32("d20-b1-jew"), "network": "main", "pos": 0}, write_token=3)
-    _assert_no_exc(_j_app_ew.append, "recovery", _rec_b1)
+    _assert_no_exc(_j_app_ew.append, "recovery", {**_rec_b1, "new_write_token": 3, "prev_write_token": 2}, chain=_ch_b1_bnd)
     _expect_exc(PermissionError, "JOURNAL_FENCED", _j_app_ew.append, "nonce", {"expires_at": 1795230000, "invocation_id": _h32("iv-f2"), "nonce": _h32("nn-f2"), "scope": "auth"})
-    _ch_b1_bnd = ChainView({"block_times": {"750001": 1795220100}, "blocks": {_bh(750001): 750001}, "genesis": genesis, "network": "main", "tip_height": 750001})
     _assert_no_exc(_j_app_ew.append, "boundary", {"block_hash": _bh(750001), "block_height": 750001, "header_time": 1795220100}, chain=_ch_b1_bnd)
     _assert_no_exc(_j_app_ew.append, "nonce", {"expires_at": 1795230000, "invocation_id": _h32("iv-f2ok"), "nonce": _h32("nn-f2ok"), "scope": "auth"})
     # Recovery fenced_at monotonic & strictly increasing new_write_token: < refuses WIRE_INTEGER, == fenced_at with > write_token allowed!
     _expect_exc(ValueError, "WIRE_INTEGER", _j_app.append, "recovery", {**_rec_b1, "fenced_at": 1795209999, "new_write_token": 3, "prev_write_token": 2})
-    _assert_no_exc(_j_app.append, "recovery", {**_rec_b1, "fenced_at": 1795210000, "new_write_token": 3, "prev_write_token": 2})
+    _j_app.write_token = 3  # the next failover holds token 3
+    _assert_no_exc(_j_app.append, "recovery", {**_rec_b1, "fenced_at": 1795210000, "new_write_token": 3, "prev_write_token": 2}, chain=_ch_b1_bnd)
     _assert_no_exc(_j_app.append, "boundary", {"block_hash": _bh(750001), "block_height": 750001, "header_time": 1795220100}, chain=_ch_b1_bnd)
     # After boundary cleared: normal nonce succeeds; closed session cannot open/extend/close (SESSION_INVALID, P2-S5-01)!
     _assert_no_exc(_j_app.append, "nonce", {"expires_at": 1795230000, "invocation_id": _h32("iv-ok"), "nonce": _h32("nn-ok"), "scope": "auth"})
@@ -34477,7 +34602,7 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
         assert j_core.pos == 0
     # Fresh takeover persists loss even if the caller omits the flag. Marking
     # the fence does not wait for MTP to clear the time boundary.
-    fresh = FencedJournal(_h("d28-fresh"), chain_scope=j_scope)
+    fresh = FencedJournal(_h("d28-fresh"), chain_scope=j_scope, write_token=2)
     recovery = {"boundary_header_time": 100, "boundary_height": 749990,
                 "fenced_at": 100, "prev_write_token": 1, "new_write_token": 2}
     # Auto-detection of store loss must not coerce an invalid marker.
@@ -34485,7 +34610,9 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert _append_journal_checked(fresh, "recovery", invalid_flag) == (None, "WIRE_MEMBER")
     assert not fresh.entries and not fresh.prior_store_lost
     assert _append_journal_checked(fresh, "recovery", recovery) == (None, "CHAIN_FRAME_INVALID")
-    fresh.append("recovery", {**recovery, "block_hash": _h("d28-block")})
+    fresh.append("recovery", {**recovery, "block_hash": _h("d28-block")}, chain=ChainView({
+        "blocks": {_h("d28-block"): 749990}, "block_times": {"749990": 100}, "genesis": genesis,
+        "network": "main", "now": 160, "tip_height": 749990}))
     assert fresh.entries[0]["body"]["prior_store_lost"] and fresh.lost_quota(ctx["q_g_p"])
     assert fresh.recovery_boundary_height == 749990 and fresh.check_continuity() == "JOURNAL_FENCED"
     assert not fresh.lost_quota({**ctx["q_g_p"], "not_before_height": 749991})
@@ -34652,7 +34779,7 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     boundary = {"block_hash": _h("block28"), "boundary_height": 123, "boundary_header_time": 7202,
                 "fenced_at": 1, "prev_write_token": 0, "new_write_token": 1}
     headers = {"blocks": {boundary["block_hash"]: 123}, "block_times": {"123": 7202},
-               "network": "main", "genesis": genesis, "tip_height": 123}
+               "network": "main", "genesis": genesis, "now": 7262, "tip_height": 123}
     for change, code in (({"genesis": _h("other28")}, "CHAIN_MISMATCH"),
                          ({"blocks": {_h("other28"): 123}}, "CHAIN_FRAME_INVALID"),
                          ({"block_times": {"123": 7203}}, "CHAIN_FRAME_INVALID"),
@@ -34697,7 +34824,7 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert {key[-1] for key in metered.quotas_used} == {"sec:120", "sec:180", "blk:123", "blk:133"}
     assert metered.pos == 4 and not metered.unsettled_reservations
     metered.prior_store_lost = True
-    metered.recovery_boundary_height = 123
+    metered.prior_store_lost_cutoff_height = 123
     assert _screen_charge(metered, 240, 143) == "QUOTA_EXCEEDED" and metered.pos == 4
 
     # 32a: _is_sw_v0_hex (L222-223), ReadOnlyJournalOverlay.append (L2222), __init__ localhost flag conflict (L2583-2584)
@@ -36540,6 +36667,128 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     # Pre-merge round 2 (contracts) self-tests end.
 
     # Pre-merge round 2 (journal) self-tests begin.
+    def _jp_err(fn: Any, *args: Any, **kwargs: Any) -> str | None:
+        try:
+            fn(*args, **kwargs)
+        except (ValueError, PermissionError, RuntimeError) as exc:
+            return str(exc)
+        return None
+
+    def _jp_entries(jid: str, seq: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+        out, commit = [], sl.journal_commit_init(jid, *j_scope)
+        for pos, (kind, body) in enumerate(seq, 1):
+            entry = {"body": body, "journal_id": jid, "kind": kind, "pos": pos,
+                     "prev_commitment": commit, "type": "seallink-journal-entry/1"}
+            out.append(entry)
+            commit = sl.journal_commit_step(commit, entry)
+        return out
+
+    # H-S5-01 / NB-S5-02: every live recovery or boundary names a recent confirmed block.
+    _jp_raw = {"network": "main", "genesis": genesis, "tip_height": 1000, "now": 20000, "blocks": {
+        _h("jp-993"): 993, _h("jp-994"): 994, _h("jp-995"): 995, _h("jp-998"): 998, _h("jp-1000"): 1000,
+        _h("jp-1001"): 1001, "not-hex": 1000}, "block_times": {
+        "993": 19000, "994": 16400, "995": 16399, "998": 19900, "1000": 19940, "1001": 19950}}
+    _jp_ch = ChainView(_jp_raw)
+    _jp_blk = FencedJournal(_h("jp-blk"), chain_scope=j_scope)._check_recovery_block
+    assert _jp_err(_jp_blk, _jp_ch, 994, _h("jp-994"), 16400) is None  # height tip - 6 and time now - 3600
+    assert _jp_err(_jp_blk, _jp_ch, 1000, _h("jp-1000"), 19940) is None
+    for args, code in (
+        ((None, 1000, _h("jp-1000"), 19940), "CHAIN_FRAME_INVALID"),
+        ((ChainView({**_jp_raw, "network": "regtest"}), 1000, _h("jp-1000"), 19940), "CHAIN_MISMATCH"),
+        ((_jp_ch, 1000, "not-hex", 19940), "CHAIN_FRAME_INVALID"),
+        ((_jp_ch, 1001, _h("jp-1001"), 19950), "CHAIN_FRAME_INVALID"),
+        ((_jp_ch, 994, _h("jp-995"), 16400), "CHAIN_FRAME_INVALID"),
+        ((_jp_ch, 1000, _h("jp-1000"), 19941), "CHAIN_FRAME_INVALID"),
+        ((_jp_ch, 993, _h("jp-993"), 19000), "CHAIN_FRAME_INVALID"),
+        ((_jp_ch, 995, _h("jp-995"), 16399), "CHAIN_FRAME_INVALID"),
+    ):
+        assert _jp_err(_jp_blk, *args) == code, (args[1:], code)
+    _jp_wm = FencedJournal(_h("jp-wm"), chain_scope=j_scope)
+    _jp_wm.recovery_boundary_height = 999
+    assert _jp_err(_jp_wm._check_recovery_block, _jp_ch, 998, _h("jp-998"), 19900) == "CHAIN_FRAME_INVALID"
+    # A live recovery carries the writer's token and cannot fence before recorded work.
+    _jp_rec = {"block_hash": _h("jp-1000"), "boundary_header_time": 19940, "boundary_height": 1000,
+               "fenced_at": 12740, "new_write_token": 2, "prev_write_token": 1}
+    assert _jp_err(FencedJournal(_h("jp-t"), chain_scope=j_scope, write_token=3).append, "recovery", _jp_rec, chain=_jp_ch) == "WIRE_INTEGER"
+    _jp_res = {"action": "mail/read", "expires_at": 30000, "grant_id": _h("jp-g"), "invocation_id": _h("jp-i"),
+               "nonce": _h("jp-n"), "recorded_at": 12740, "reservations": []}
+    _jp_worked = FencedJournal(_h("jp-w"), chain_scope=j_scope, write_token=2)
+    _jp_worked.append("reservation", _jp_res)
+    assert _jp_err(_jp_worked.append, "recovery", {**_jp_rec, "fenced_at": 12739}, chain=_jp_ch) == "WIRE_INTEGER"
+    assert _jp_err(_jp_worked.append, "recovery", _jp_rec, chain=_jp_ch) is None
+    assert "prior_store_lost" not in _jp_worked.entries[-1]["body"] and _jp_worked.prior_store_lost_cutoff_height is None
+    # H-S5-02: a leading boundary cannot hide a fresh-store takeover.
+    _jp_lead = FencedJournal(_h("jp-lead"), chain_scope=j_scope, write_token=2)
+    _jp_lead.append("boundary", {"block_hash": _h("jp-1000"), "block_height": 1000, "header_time": 19940}, chain=_jp_ch)
+    _jp_lead.append("recovery", {**_jp_rec, "prior_store_lost": False}, chain=_jp_ch)
+    assert _jp_lead.entries[-1]["body"]["prior_store_lost"] is True and _jp_lead.prior_store_lost_cutoff_height == 1000
+    # H-S5-02: only a lost store moves the loss cutoff; BUG-002 keeps both cutoffs monotone.
+    _jp_two = FencedJournal(_h("jp-two"), chain_scope=j_scope)
+    _jp_two.append("recovery", {"boundary_header_time": 8200, "boundary_height": 600, "fenced_at": 1000,
+                                "new_write_token": 2, "prev_write_token": 1, "prior_store_lost": True}, check_external_witness=False)
+    assert (_jp_two.recovery_boundary_height, _jp_two.recovery_boundary_header_time, _jp_two.recovery_boundary_cleared) == (600, 8200, False)
+    _jp_two.append("boundary", {"block_hash": _h("jp-599"), "block_height": 599, "header_time": 8201}, check_external_witness=False)
+    assert (_jp_two.recovery_boundary_height, _jp_two.recovery_boundary_header_time, _jp_two.recovery_boundary_cleared) == (600, 8201, True)
+    _jp_two.append("recovery", {"boundary_header_time": 16000, "boundary_height": 700, "fenced_at": 1000,
+                                "new_write_token": 3, "prev_write_token": 2}, check_external_witness=False)
+    assert (_jp_two.prior_store_lost_cutoff_height, _jp_two.recovery_boundary_height) == (600, 700)
+    assert _jp_two.lost_quota({**ctx["q_g_p"], "not_before_height": 600})
+    assert not _jp_two.lost_quota({**ctx["q_g_p"], "not_before_height": 601})
+    # H-S5-04: replay and Pending completion obey the attended-recovery fence.
+    _jp_fid = _h("jp-fence")
+    _jp_unclr = {"block_hash": _h("jp-1000"), "boundary_header_time": 19940, "boundary_height": 1000,
+                 "fenced_at": 12740, "new_write_token": 2, "prev_write_token": 1, "prior_store_lost": True}
+    _jp_pend = _jp_entries(_jp_fid, [("recovery", _jp_unclr), ("reservation", {**_jp_res, "recorded_at": 19950})])
+    _jp_ew = {"active_write_token": 2, "commitment": _jp_pend[1]["prev_commitment"], "genesis": genesis,
+              "journal_id": _jp_fid, "network": "main", "pos": 1}
+    _jp_rp = FencedJournal.replay_persisted_entries(_jp_fid, _jp_pend, chain_scope=j_scope, external_witness=_jp_ew, write_token=2)
+    assert _jp_rp.check_continuity() == "JOURNAL_LOST" and _jp_ew["pos"] == 1
+    _jp_ok = _jp_entries(_jp_fid, [("recovery", {**_jp_unclr, "boundary_header_time": 19941}), ("reservation", _jp_res)])
+    assert FencedJournal.replay_persisted_entries(_jp_fid, _jp_ok, chain_scope=j_scope, witness_pos=2,
+                                                  witness_commitment=sl.journal_commit_step(_jp_ok[1]["prev_commitment"], _jp_ok[1])).check_continuity() is None
+    # H-S5-04: a reservation cannot repeat a quota line.
+    _jp_line = {"account": "own", "amount": "1", "bucket_id": "term", "grant_id": _h("jp-g"), "quota_kind": "seallink/count",
+                "resource": "mailbox:id/qalice:work", "unit": "messages", "window": "term"}
+    assert _jp_err(FencedJournal._validate_entry_body, "reservation", {**_jp_res, "reservations": [_jp_line, dict(_jp_line)]}) == "WIRE_MEMBER"
+    assert _jp_err(FencedJournal._validate_entry_body, "reservation", {**_jp_res, "reservations": [_jp_line, {**_jp_line, "bucket_id": "sec:60"}]}) is None
+    # H-S5-03: only the first settlement of a single-use reservation closes its own grant.
+    _jp_set = {"grant_id": _h("jp-g"), "invocation_id": _h("jp-i"), "outcome": "executed",
+               "receipt_sha256": _h("jp-r"), "recorded_at": 13000, "settlements": []}
+    _jp_close = {"single_use_consumed": True, "closes_grant_id": _h("jp-g"), "use_txid": _h("jp-u")}
+    _jp_nsu = FencedJournal(_h("jp-nsu"), chain_scope=j_scope)
+    _jp_nsu.append("reservation", _jp_res)
+    assert _jp_err(_jp_nsu.append, "settlement", {**_jp_set, **_jp_close}) == "WIRE_MEMBER"
+    _jp_su = FencedJournal(_h("jp-su"), chain_scope=j_scope)
+    _jp_su.append("reservation", {**_jp_res, "single_use": True, "use_txid": _h("jp-u")})
+    assert _jp_err(_jp_su.append, "settlement", {**_jp_set, **_jp_close, "closes_grant_id": _h("jp-other")}) == "WIRE_MEMBER"
+    _jp_su.append("settlement", {**_jp_set, **_jp_close, "outcome": "uncertain"})
+    assert _jp_err(_jp_su.append, "settlement", _jp_set) is None and "grant:" + _h("jp-g") in _jp_su.closures
+    # H-S4-13: live log-head links name output 1 of the checkpoint; reloads reject other outputs.
+    _jp_lh = {"log_id": _h("jp-lid"), "role": "notary", "issuer_name": "id/jplog",
+              "issuer_registration": {"txid": _h("jp-reg"), "vout": 0}, "max_seq": 1, "checkpoint_id": _h("jp-cid"),
+              "checkpoint_object_id": _h("jp-coid"), "checkpoint_state_id": _h("jp-csid"), "checkpoint_txid": _h("jp-ctx"),
+              "block_hash": _h("jp-cbh"), "confirmed_height": 100, "log_root_height": 100, "denials_root": _h("jp-dr"),
+              "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "checkpoints_peaks": [], "cumulative_entries_count": 1,
+              "terminal": False, "next_log_outpoint": {"txid": _h("jp-ctx"), "vout": 1},
+              "next_log_policy": ctx["k_q_o"]["owner_pol"]}
+    assert _jp_err(FencedJournal(_h("jp-lh"), chain_scope=j_scope).append, "log-head",
+                   {**_jp_lh, "next_log_outpoint": {"txid": _h("jp-other"), "vout": 1}}) == "WIRE_MEMBER"
+    for vout, readable in ((1, True), (2, False)):
+        _jp_seed = {"journal_id": _h("jp-lhs"), "log_heads": {_jp_lh["log_id"]: {**_jp_lh, "next_log_outpoint": {"txid": _h("jp-ctx"), "vout": vout}}}}
+        assert FencedJournal.from_dict(_jp_seed, default_chain_scope=j_scope).store_readable is readable
+    # NB-S5-01: reads inside one decision observe its staged heads and nonces.
+    _jp_base = FencedJournal(_h("jp-ov"), chain_scope=j_scope)
+    _jp_ov = ReadOnlyJournalOverlay(_jp_base, decision=True)
+    _jp_ov.append("manifest-head", {"anchoring_txid": _h("jp-at"), "manifest_sha256": _h("jp-m"), "name": "id/jpov",
+                                    "registration": {"txid": _h("jp-ovreg"), "vout": 0}, "seq": 1})
+    assert ("id/jpov", _h("jp-ovreg") + ":0") in _jp_ov.manifest_heads and not _jp_base.manifest_heads
+    assert _jp_ov.nonces is _jp_ov._writer.nonces and _jp_ov.closures is _jp_ov._writer.closures
+    assert _jp_ov.statement_heads is _jp_ov._writer.statement_heads and _jp_ov.statement_head_latest is _jp_ov._writer.statement_head_latest
+    # SWARM N-S5-01: journal-required entrypoints refuse a missing journal.
+    assert v.verify_invocation({}, {"grants": []}, None, None, {}).refusal_code == "JOURNAL_LOST"
+    assert v.verify_bearer_session("0" * 64, "inbox", None, None).refusal_code == "JOURNAL_LOST"
+    assert v.verify_session_open({}, {"grants": []}, None, None, {}).refusal_code == "JOURNAL_LOST"
+    assert v.verify_migration(ctx["mig_env"], ctx["eb_act"], None, None, ctx["_mig_mans"], mode="stage").refusal_code == "JOURNAL_LOST"
     # Pre-merge round 2 (journal) self-tests end.
 
     # Pre-merge round 2 (sessions) self-tests begin.

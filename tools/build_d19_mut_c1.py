@@ -621,22 +621,20 @@ def add_cases(add: Callable[..., None]) -> None:
             note_s,
         )
 
-    rec_fenced_exact = {"block_hash": _h32("rec7200"), "boundary_header_time": 1795220000 + 7200, "boundary_height": 749010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
-    rec_cleared_exact = {"block_hash": _h32("rec7201"), "boundary_header_time": 1795220000 + 7201, "boundary_height": 749011, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
+    # Live recovery and boundary blocks are recent: within six blocks of the tip (750010).
+    # The tip block keeps the chain's tip hash because a snapshot names one hash per height.
     ch_cas_bnd = copy.deepcopy(fx0["chain"])
     ch_cas_bnd["tip_header_time"] = 1795220000 + 8000
-    ch_cas_bnd["tip_median_time_past"] = 1795220000 + 8000
+    ch_cas_bnd["tip_median_time_past"] = 1795220000 + 7201
     ch_cas_bnd["tip_first_sight"] = 1795220000 + 8000
     ch_cas_bnd["now"] = 1795220000 + 8000
     ch_cas_bnd["clock_watermark"] = 1795220000 + 7900
-    ch_cas_bnd.setdefault("blocks", {})[_h32("rec7200")] = 749010
-    ch_cas_bnd["blocks"][_h32("rec7201")] = 749011
-    ch_cas_bnd["blocks"][_h32("b7200")] = 749012
-    ch_cas_bnd["blocks"][_h32("b7201")] = 749013
-    ch_cas_bnd.setdefault("block_times", {})["749010"] = 1795220000 + 7200
-    ch_cas_bnd["block_times"]["749011"] = 1795220000 + 7201
-    ch_cas_bnd["block_times"]["749012"] = 1795220000 + 7200
-    ch_cas_bnd["block_times"]["749013"] = 1795220000 + 7201
+    ch_cas_bnd.setdefault("blocks", {})[_h32("rec7200")] = 750009
+    ch_cas_bnd.setdefault("block_times", {})["750009"] = 1795220000 + 7200
+    ch_cas_bnd["block_times"]["750010"] = 1795220000 + 7201
+    tip_cas = ch_cas_bnd["tip_hash"]
+    rec_fenced_exact = {"block_hash": _h32("rec7200"), "boundary_header_time": 1795220000 + 7200, "boundary_height": 750009, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
+    rec_cleared_exact = {"block_hash": tip_cas, "boundary_header_time": 1795220000 + 7201, "boundary_height": 750010, "fenced_at": 1795220000, "new_write_token": 1, "prev_write_token": 0}
     add(
         "d19-mc1-cas-rec-boundary-7200-still-fenced",
         ["SL-GRNT-008"],
@@ -664,7 +662,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "journal_id": jid0,
             "initial_entries": [
                 {"kind": "recovery", "body": rec_fenced_exact},
-                {"kind": "boundary", "body": {"block_hash": _h32("b7200"), "block_height": 749012, "header_time": 1795220000 + 7200}},
+                {"kind": "boundary", "body": {"block_hash": _h32("rec7200"), "block_height": 750009, "header_time": 1795220000 + 7200}},
             ],
             "append_kind": "nonce",
             "append_body": good_nonce_body,
@@ -682,7 +680,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "journal_id": jid0,
             "initial_entries": [
                 {"kind": "recovery", "body": rec_fenced_exact},
-                {"kind": "boundary", "body": {"block_hash": _h32("b7201"), "block_height": 749013, "header_time": 1795220000 + 7201}},
+                {"kind": "boundary", "body": {"block_hash": tip_cas, "block_height": 750010, "header_time": 1795220000 + 7201}},
             ],
             "append_kind": "nonce",
             "append_body": good_nonce_body,
@@ -726,6 +724,12 @@ def add_cases(add: Callable[..., None]) -> None:
         "journal_cas_fence",
         {
             "journal_id": jid0,
+            # Replica B takes token 2 with a plain entry: a live recovery needs a recent authenticated block.
+            "replica_b_advance": {
+                "new_write_token": 2,
+                "append_kind": "nonce",
+                "append_body": {"expires_at": now0 + 600, "invocation_id": _h32("rb-inv-bad"), "nonce": _h32("rb-n-bad"), "scope": "invocation"},
+            },
             "use_closure_helper": True,
             "append_body": {"cause": "SEAL_SPENT", "observed_at": now0, "subject": {"subject_id": "not-hex", "subject_kind": "grant"}},
         },
@@ -1288,7 +1292,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "d19-mc1-jcf-noew-recovery-fenced",
         ["SL-GRNT-008"],
         "journal_cas_fence",
-        {"journal_id": jid0, "external_witness": None, "initial_entries": [{"kind": "recovery", "body": rec_fenced_exact}], "append_kind": "nonce", "append_body": good_nonce_body},
+        {"chain": copy.deepcopy(ch_cas_bnd), "journal_id": jid0, "external_witness": None, "initial_entries": [{"kind": "recovery", "body": rec_fenced_exact}], "append_kind": "nonce", "append_body": good_nonce_body},
         "REFUSE",
         "JOURNAL_FENCED",
         "external_witness=None with uncleared recovery fence MUST refuse JOURNAL_FENCED (kills L1253).",

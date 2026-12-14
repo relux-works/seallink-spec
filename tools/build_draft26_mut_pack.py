@@ -1238,6 +1238,11 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
     ch_jb["clock_watermark"] = now0 + 7100
     bh_tip = ch_jb["tip_hash"]
     ch_jb["block_times"][str(tip_h)] = now0 + 7201
+    # The uncleared recovery names the oldest recent block a live entry may use: tip_h - 6,
+    # with header time exactly now - 3600.
+    ch_jb["blocks"][_h32("d26m-jb-initial")] = tip_h - 6
+    ch_jb["block_times"][str(tip_h - 6)] = now0 + 7200
+    ch_jb["now"] = now0 + 7200 + 3600
     ch_jb_reg = copy.deepcopy(ch_jb)
     ch_jb_reg["network"] = "regtest"
     ch_jb_reg["genesis"] = GENESIS_REGTEST
@@ -1302,7 +1307,7 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
         "D26-FIX-15: Live recovery clearing fence without ChainView MUST refuse CHAIN_FRAME_INVALID.",
     )
     # Boundary clearing recovery fence: exact tip_h (ADMIT), no chain (REFUSE), foreign chain (CHAIN_MISMATCH), bt mismatch (CHAIN_FRAME_INVALID)
-    rec_init = [{"body": {"block_hash": _h32("d26m-jb-initial"), "boundary_header_time": now0 + 7200, "boundary_height": tip_h - 10, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}]
+    rec_init = [{"body": {"block_hash": _h32("d26m-jb-initial"), "boundary_header_time": now0 + 7200, "boundary_height": tip_h - 6, "fenced_at": now0, "new_write_token": 1, "prev_write_token": 0}, "kind": "recovery"}]
     add(
         "d26m-s3-boundary-clear-exact-tip-admit",
         ["SL-GRNT-008"],
@@ -1326,12 +1331,11 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
         {
             "append_body": {"block_hash": bh_tip, "block_height": tip_h, "header_time": now0 + 7201},
             "append_kind": "boundary",
-            "initial_entries": rec_init,
             "journal_id": _h32("d26m-s3-b-no-ch"),
         },
         "REFUSE",
         "CHAIN_FRAME_INVALID",
-        "D26-FIX-15: Live boundary clearing recovery fence without ChainView MUST refuse CHAIN_FRAME_INVALID.",
+        "D26-FIX-15: Live boundary without ChainView MUST refuse CHAIN_FRAME_INVALID.",
     )
     add(
         "d26m-s3-boundary-clear-foreign-chain-refuse",
@@ -1342,12 +1346,11 @@ def _add_sec3_journal_cl3_cl4_cl5_halt(add: Callable[..., None]) -> None:
             "append_kind": "boundary",
             "chain": ch_jb_reg,
             "chain_scope": ["main", GENESIS_MAIN],
-            "initial_entries": rec_init,
             "journal_id": _h32("d26m-s3-b-fchain"),
         },
         "REFUSE",
         "CHAIN_MISMATCH",
-        "D26-FIX-15: Live boundary clearing recovery fence against foreign-chain ChainView MUST refuse CHAIN_MISMATCH.",
+        "D26-FIX-15: Live boundary against foreign-chain ChainView MUST refuse CHAIN_MISMATCH.",
         normalize_chain=False,
     )
     add(

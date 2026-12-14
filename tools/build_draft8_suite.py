@@ -456,7 +456,8 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
 
     # G7-11: Replay without witness head fails closed with JOURNAL_LOST; CAS concurrent writer fails with JOURNAL_FENCED!
     j_nw = sv.FencedJournal(_h32("d8-nw-jid"), chain_scope=("main", GENESIS_MAIN))
-    j_nw.append("recovery", {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+    # Persisted fresh-store recovery entry: the marker is part of the logged body.
+    j_nw.append("recovery", {"block_hash": GENESIS_MAIN, "boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1, "prior_store_lost": True}, check_external_witness=False)
     add(
         "d8-g7-11-replay-without-witness-fails-closed-journal-lost",
         ["SL-GRNT-014"],
@@ -466,20 +467,23 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         "JOURNAL_LOST",
         "G7-11: FencedJournal.replay_persisted_entries with require_witness=True (default) MUST fail closed with JOURNAL_LOST when witness head is omitted.",
     )
+    # Both replicas name the authenticated tip block, as every live recovery must.
+    ch_cas = rm._base_invocation_fixture()["chain"]
+    ch_cas["block_times"] = {str(ch_cas["tip_height"]): ch_cas["tip_median_time_past"]}
+    tip_cas = {"block_hash": ch_cas["tip_hash"], "boundary_header_time": ch_cas["tip_median_time_past"], "boundary_height": ch_cas["tip_height"]}
     add(
         "d8-g7-11-concurrent-writer-cas-fenced-journal-fenced",
         ["SL-GRNT-014"],
         "journal_cas_fence",
         {
+            "chain": ch_cas,
             "journal_id": _h32("d8-cas-jid"),
             "write_token": 1,
             "replica_b_advance": {
                 "new_write_token": 2,
                 "append_kind": "recovery",
                 "append_body": {
-                    "block_hash": GENESIS_MAIN,
-                    "boundary_header_time": 0,
-                    "boundary_height": 0,
+                    **tip_cas,
                     "fenced_at": 1795220000,
                     "new_write_token": 2,
                     "prev_write_token": 1,
@@ -487,9 +491,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
             },
             "append_kind": "recovery",
             "append_body": {
-                "block_hash": GENESIS_MAIN,
-                "boundary_header_time": 0,
-                "boundary_height": 0,
+                **tip_cas,
                 "fenced_at": 1795220001,
                 "new_write_token": 1,
                 "prev_write_token": 0,

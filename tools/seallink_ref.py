@@ -3523,6 +3523,8 @@ def capability_narrows(
 
 
 MAX_R85_DP_STATES = 4096
+# H-S5-10: terminal evaluations of item 3 use their own counter, bounding each search at 4096 + 4096 steps.
+MAX_R85_TERMINAL_CHECKS = 4096
 
 
 def _quota_key_label(key: tuple[str, ...]) -> str:
@@ -3738,11 +3740,16 @@ def check_whole_parent_budget_r85(
         seen_failed: set[tuple[int, tuple[Any, ...]]] = set()
 
         expansions = 0
+        terminal_checks = 0
 
         def _dp(idx: int, mmask: int) -> bool | None:
             """Return None on overflow. A failed assignment alone permits backtracking."""
-            nonlocal expansions
+            nonlocal expansions, terminal_checks
             if idx == n_amb:
+                # Terminal assignment 4097 exceeds the separate terminal limit (SPEC-06 §3 item 4).
+                if terminal_checks == MAX_R85_TERMINAL_CHECKS:
+                    return None
+                terminal_checks += 1
                 return _pools_valid_for_mask(mmask)
             active_descs: list[tuple[Any, ...]] = []
             desc_by_j: dict[int, tuple[Any, ...]] = {}
@@ -9422,6 +9429,21 @@ def _self_test_impl() -> None:
     # Pre-merge round 2 (journal) self-tests end.
 
     # Pre-merge round 2 (sessions) self-tests begin.
+    # H-S5-10: the first terminal assignment (parent 0) fails item 3 and the second (parent 1) passes,
+    # so a terminal limit of 1 stops the search, while the default limit admits.
+    def _tc_q(limit: int) -> dict[str, str]:
+        return {"kind": "seallink/count", "max": str(limit), "resource": "r", "unit": "u", "window": "term"}
+
+    _tc_del = {"groups": [{"ranges": [{"count": 1, "first": 0, "txid": "11" * 32}], "template": {"capabilities": [
+        {"action": "a", "quotas": [_tc_q(5)], "target": "t"}]}}], "pools": [_tc_q(10)]}
+    _tc_par = [{"action": "a", "quotas": [_tc_q(6)], "target": "t"}, {"action": "a", "quotas": [_tc_q(10)], "target": "t"}]
+    assert check_whole_parent_budget_r85(_tc_del, parent_capabilities=_tc_par)[0] is True
+    _tc_saved = MAX_R85_TERMINAL_CHECKS
+    globals()["MAX_R85_TERMINAL_CHECKS"] = 1
+    try:
+        assert check_whole_parent_budget_r85(_tc_del, parent_capabilities=_tc_par) == (False, {})
+    finally:
+        globals()["MAX_R85_TERMINAL_CHECKS"] = _tc_saved
     # Pre-merge round 2 (sessions) self-tests end.
 
 

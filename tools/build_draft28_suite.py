@@ -1319,10 +1319,260 @@ def add_premerge_contracts(cases, add):
 
 def add_premerge_journal(cases, add):
     """Pre-merge round 2: fenced journal recovery, cutoffs and replay."""
+    import copy
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+
+    h = rm._h32
+    genesis = rm.GENESIS_MAIN
+
+    # H-S5-01: an authenticated block seven below the tip is too old for a live
+    # recovery, even though its time would clear the fence at once.
+    fx = rm._base_invocation_fixture()
+    ch, t = fx["chain"], fx["chain"]["tip_median_time_past"]
+    old_h = ch["tip_height"] - 7
+    ch["blocks"][h("d28p2-old-block")] = old_h
+    ch["block_times"] = {str(old_h): t - 1, str(ch["tip_height"]): t}
+    add("d28-recovery-stale-block", ["SL-GRNT-014"], "journal_cas_fence",
+        {"append_kind": "recovery", "chain": ch, "journal_id": h("d28p2-stale"),
+         "append_body": {"block_hash": h("d28p2-old-block"), "boundary_header_time": t - 1, "boundary_height": old_h,
+                         "fenced_at": 1, "new_write_token": 1, "prev_write_token": 0}},
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "A live recovery naming a confirmed block more than six blocks below the tip cannot clear the fence.")
+
+    # H-S5-02: an in-place failover after a store loss keeps the loss cutoff, so a
+    # quota grant issued after the loss stays usable. Equal fence times and an entry
+    # recorded between the failovers replay.
+    fx = rm._base_invocation_fixture()
+    gp = copy.deepcopy(fx["bundle"]["grants"][0]["payload"])
+    gp["capabilities"][0]["quotas"] = [{"kind": "seallink/count", "resource": gp["capabilities"][0]["target"],
+                                       "unit": "reads", "window": "term", "max": "5"}]
+    rm._reanchor_grant(fx, gp)
+    ch, t = fx["chain"], fx["chain"]["tip_median_time_past"]
+    lost = {"block_hash": h("d28p2-loss-block"), "boundary_header_time": t, "boundary_height": gp["not_before_height"] - 1,
+            "fenced_at": t - 7201, "new_write_token": 2, "prev_write_token": 1, "prior_store_lost": True}
+    in_place = {"block_hash": ch["tip_hash"], "boundary_header_time": t, "boundary_height": ch["tip_height"],
+                "fenced_at": t - 7201, "new_write_token": 3, "prev_write_token": 2}
+    nonce = {"expires_at": t + 600, "invocation_id": h("d28p2-between-i"), "nonce": h("d28p2-between-n"), "scope": "auth"}
+    fx["journal"] = {"journal_id": h("d28p2-two-failovers"),
+                     "initial_entries": [{"kind": "recovery", "body": lost}, {"kind": "nonce", "body": nonce},
+                                         {"kind": "recovery", "body": in_place}]}
+    add("d28-store-loss-cutoff-kept", ["SL-GRNT-014"], "invocation", fx, "ADMIT", None,
+        "An in-place failover after a store loss does not move the loss cutoff onto a grant issued after the loss.")
+
+    # H-S5-04: a Pending tail persisted behind an uncleared recovery fails replay,
+    # so continuity never advances the witness over the unfenced reservation.
+    jid = h("d28p2-pending-fence")
+    sequence = (
+        ("recovery", {"block_hash": h("d28p2-fence-block"), "boundary_header_time": 1795227200, "boundary_height": 750009,
+                      "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1, "prior_store_lost": True}),
+        ("reservation", {"action": "mail/read", "expires_at": 1795230000, "grant_id": h("d28p2-fence-g"),
+                         "invocation_id": h("d28p2-fence-i"), "nonce": h("d28p2-fence-n"), "recorded_at": 1795220010,
+                         "reservations": []}),
+    )
+    entries, commitment = [], sl.journal_commit_init(jid, "main", genesis)
+    for pos, (kind, body) in enumerate(sequence, 1):
+        entry = {"body": body, "journal_id": jid, "kind": kind, "pos": pos,
+                 "prev_commitment": commitment, "type": "seallink-journal-entry/1"}
+        entries.append(entry)
+        commitment = sl.journal_commit_step(commitment, entry)
+    add("d28-pending-behind-fence", ["SL-GRNT-014"], "replay_journal_tamper",
+        {"journal_id": jid, "entries": entries, "witness_pos": 1, "witness_commitment": entries[-1]["prev_commitment"]},
+        "REFUSE", "JOURNAL_LOST",
+        "A Pending reservation persisted while the recovery fence is uncleared fails replay instead of advancing the witness.")
+
+    # H-S5-04: a repeated reservation line would double-debit and never settle one-to-one.
+    line = {"account": "own", "amount": "1", "bucket_id": "term", "grant_id": h("d28p2-dup-g"),
+            "quota_kind": "seallink/count", "resource": "mailbox:id/alice:work", "unit": "messages", "window": "term"}
+    add("d28-reservation-duplicate-line", ["SL-GRNT-007", "SL-GRNT-014"], "journal_cas_fence",
+        {"append_kind": "reservation", "journal_id": h("d28p2-dup"),
+         "append_body": {"action": "mail/read", "expires_at": 1795220610, "grant_id": h("d28p2-dup-g"),
+                         "invocation_id": h("d28p2-dup-i"), "nonce": h("d28p2-dup-n"), "recorded_at": 1795220010,
+                         "reservations": [line, copy.deepcopy(line)]}},
+        "REFUSE", "WIRE_MEMBER", "A reservation that repeats a quota line is rejected before any quota is debited.")
+
+    # SWARM N-S5-01: a journal-required entrypoint refuses a missing journal instead of raising.
+    fx = rm._base_invocation_fixture()
+    fx["journal"] = None
+    fx["expect_zero_writes"] = True
+    add("d28-invocation-journal-null", ["SL-GRNT-014"], "invocation", fx, "REFUSE", "JOURNAL_LOST",
+        "An invocation verified without a journal refuses JOURNAL_LOST and writes nothing.")
 
 
 def add_premerge_sessions(cases, add):
     """Pre-merge round 2: bearer sessions, bindings and halts."""
+    import copy
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    source = {case["id"]: case["inputs"] for case in cases}
+    h = rm._h32
+    genesis = rm.GENESIS_MAIN
+
+    # H-S5-14 (D28P2-FORK-10(1)): a quota declared only on another action's capability
+    # never debits or refuses this action, the emergency agent/session halt included.
+    fx = rm._contract_fx()
+    tgt = "station:id/station-a:slot1"
+    q_starts = {"kind": "seallink/count", "max": "5", "resource": tgt, "unit": "starts", "window": "term"}
+    q_dur = {"kind": "seallink/duration", "max": "600", "resource": tgt, "unit": "seconds", "window": "term"}
+    q_calls = {"kind": "seallink/count", "max": "10", "resource": tgt, "unit": "calls", "window": "term"}
+    q_cost = {"kind": "seallink/cost", "max": "50000", "resource": tgt, "unit": "usd_micros", "window": "term"}
+    caps = [{"action": "agent/session", "quotas": [q_starts, q_dur], "target": tgt},
+            {"action": "agent/tool", "quotas": [q_calls, q_cost], "target": tgt}]
+    contract = copy.deepcopy(fx["bundle"]["contract"])
+    contract["window"]["not_after_unix"] = int(fx["chain"]["now"]) + 600
+    clause = copy.deepcopy(fx["bundle"]["disclosed_clauses"]["0"]["clause"])
+    clause["machine_terms"]["capabilities"] = copy.deepcopy(caps)
+    salt = h("d28-sibling-clause")
+    contract["clause_commitments"] = [sl.clause_commit(salt, clause)]
+    cid = sl.object_id(contract)
+    now = int(fx["chain"]["now"])
+    assents = [
+        sl.sign_envelope({"expires_at": now + 3600, "genesis": genesis, "issued_at": 1795219000, "network": "main",
+                          "nonce": h(f"d28-sibling-assent-{i}"), "party_id": party["party_id"], "party_role": party["role"],
+                          "target_id": cid, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
+                         [fx["_keys"][signer]["sk"]])
+        for i, (party, signer) in enumerate(zip(contract["parties"], ("alice_gr", "agent_req")))
+    ]
+    grant = copy.deepcopy(fx["bundle"]["grants"][0]["payload"])
+    grant["contract_id"] = cid
+    grant["capabilities"] = copy.deepcopy(caps)
+    rm._reanchor_grant(fx, grant)
+    proof = [{"grant_id": sl.object_id(grant), "issuance_txid": fx["invocation"]["payload"]["proof_path"][0]["issuance_txid"]}]
+    bundle = {"contract": contract, "contract_assents": assents, "grants": fx["bundle"]["grants"],
+              "disclosed_clauses": {"0": {"clause": clause, "salt_hex": salt}}}
+    rm.attach_assent_anchors(fx["chain"], bundle, assents, anchor_height=749500, tag="d28-sibling")
+    rm.normalize_chain_fixture(fx["chain"])
+    opening = sl.sign_envelope({
+        "exp": now + 300, "executor": {"key": fx["executor_cfg"]["key"], "name": fx["executor_cfg"]["name"]},
+        "genesis": genesis, "iat": now - 10, "network": "main", "nonce": h("d28-sibling-open"), "op": "open",
+        "proof_path": proof, "quotas": [q_starts, q_dur, q_calls, q_cost], "slot_binding": "slot-sibling",
+        "type": "seallink-session-open/1",
+    }, [fx["_keys"]["agent_req"]["sk"]])
+    cfg = h("cfg-agreed")
+    raw = b'{"q":"sibling"}'
+    seal = contract["seal"]
+    spent = copy.deepcopy(fx["chain"])
+    spend = h("d28-sibling-contract-spend")
+    spent["txs"][seal["txid"]]["outputs"][str(seal["vout"])]["spent_by_txid"] = spend
+    spent["txs"][spend] = {"confirmed_height": 750005, "inputs": [rm.make_policy_input(seal["txid"], seal["vout"], seal["script_policy"])], "outputs": {}}
+    late = copy.deepcopy(spent)
+    late["now"] = late["tip_header_time"] + 4000
+    closing = sl.sign_envelope({
+        "exp": late["now"] + 600, "executor": {"key": fx["executor_cfg"]["key"], "name": fx["executor_cfg"]["name"]},
+        "genesis": genesis, "iat": late["now"] - 5, "network": "main", "nonce": h("d28-sibling-close"), "op": "close",
+        "proof_path": proof, "session_id": sl.object_id(opening["payload"]), "slot_binding": "slot-sibling",
+        "type": "seallink-session-open/1",
+    }, [fx["_keys"]["agent_req"]["sk"]])
+    use = {"chain": fx["chain"], "contract_env": contract, "disclosed_clauses": bundle["disclosed_clauses"],
+           "grant_env": bundle["grants"][0], "kind": "bearer_session", "slot_binding": "slot-sibling", "target": tgt,
+           "token": "__FROM_OPEN__", "want_verdict": "ADMIT", "expect_debit_count": 4}
+    refused = {**{k: v for k, v in use.items() if k != "expect_debit_count"}, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"}
+    add("d28-bearer-sibling-quotas", ["SL-GRNT-013"], "session_lifecycle", {
+        "executor_cfg": fx["executor_cfg"], "journal": {"journal_id": h("d28-sibling-j")},
+        "steps": [
+            {"bundle": bundle, "chain": fx["chain"], "expect_bearer_token": True, "kind": "session_open",
+             "label": "open", "session_open": opening, "want_verdict": "ADMIT"},
+            {**use, "action": "agent/session", "label": "start",
+             "arguments": {"config_sha256": cfg, "max_wall_sec": "60", "op": "start", "session_slot": "slot1"}},
+            {**use, "action": "agent/session", "label": "halt",
+             "arguments": {"config_sha256": cfg, "op": "halt", "session_slot": "slot1"}},
+            {**use, "action": "agent/tool", "label": "tool", "raw_input_hex": raw.hex(),
+             "arguments": {"input_sha256": sl.sha256(raw).hex(), "max_cost": "100", "max_output_bytes": "1024", "tool_name": "search"}},
+            # D28P2-FORK-10(2): a use records the spent contract seal; the recorded session still closes after
+            # its contract's calendar cutoff, with the contract seal spent, on a 4000-second-old tip.
+            {**refused, "action": "agent/session", "chain": spent, "label": "use-after-contract-seal-spent",
+             "arguments": {"config_sha256": cfg, "max_wall_sec": "60", "op": "start", "session_slot": "slot1"}},
+            {"bundle": bundle, "chain": late, "kind": "session_open", "label": "close-after-contract-end",
+             "session_open": closing, "want_verdict": "ADMIT"},
+        ],
+    }, "ADMIT", None,
+        "D28P2-FORK-10(1)/(2): each action debits only its own capability's quotas, and the recorded session closes after its contract ended.",
+        module="bearer-sessions")
+
+    # H-S5-12, SWARM H-S5-09 and H-S5-11 (D28P2-FORK-10(2)): an extend by a second sets.auth key adds its seal
+    # to the halt set, and a recorded session can be closed after its grant expired, at Class-2 freshness.
+    fx = rm._base_invocation_fixture()
+    now = int(fx["chain"]["now"])
+    agent = "id/alice-acct-agent"
+    seals = []
+    for label in ("a", "b"):
+        seal_key = rm._kp(f"d28-extend-seal-{label}")
+        policy = {"kind": "key", "pk": seal_key["comp"]}
+        txid = h(f"d28-extend-seal-tx-{label}")
+        fx["chain"]["txs"][txid] = {"confirmed_height": 749990, "outputs": {"0": {"script_pubkey_hex": rm._spk_hex(policy)}}}
+        seals.append({"script_policy": policy, "txid": txid, "vout": 0})
+    devices = [rm._kp("d28-extend-dev-a"), rm._kp("d28-extend-dev-b")]
+    auth_head, auth_proofs = rm.make_salted_auth_set(agent, [
+        {"alg": "bip340", "key": devices[i]["xonly"], "label": f"dev-{label}", "seal": seals[i]} for i, label in enumerate("ab")])
+    agent_manifest = copy.deepcopy(fx["bundle"]["recipient_manifest"])
+    agent_manifest["sets"] = {"auth": {"seq": 1, "sha256": sl.content_addr(auth_head)}}
+    agent_hash = sl.content_addr(agent_manifest)
+    record = fx["chain"]["names"][agent]
+    fx["chain"]["names"][agent] = sv.make_name_history(agent, record["registration"], record["updates"][0]["owner_policy"],
+                                                       {"m": {"h": agent_hash, "s": 1}}, first_height=748000, update_height=749000)
+    fx["chain"]["manifests"][agent_hash] = agent_manifest
+    q_send = {"kind": "seallink/count", "max": "5", "resource": "mailbox:id/alice:work", "unit": "messages", "window": "term"}
+    grant = copy.deepcopy(fx["bundle"]["grants"][0]["payload"])
+    grant["recipient"] = {"mode": "name", "name": agent, "owner_policy": record["updates"][0]["owner_policy"],
+                          "registration": record["registration"]}
+    grant["capabilities"].append({"action": "mail/send", "quotas": [q_send], "target": "mailbox:id/alice:work"})
+    grant["not_after_unix"] = now + 600
+    rm._reanchor_grant(fx, grant)
+    proof = [{"grant_id": sl.object_id(grant), "issuance_txid": fx["invocation"]["payload"]["proof_path"][0]["issuance_txid"]}]
+    manifests = {**fx["bundle"]["manifests"], agent_hash: agent_manifest}
+    by_device = [{**fx["bundle"], "manifests": manifests, "recipient_auth_proof": auth_proofs[i], "recipient_manifest": agent_manifest}
+                 for i in range(2)]
+
+    def request(op, signer, iat, exp, **extra):
+        payload = {"executor": grant["executor"], "exp": exp, "genesis": genesis, "iat": iat, "network": "main",
+                   "nonce": h(f"d28-extend-{op}-{signer}"), "op": op, "proof_path": proof, "slot_binding": "slot-extend",
+                   "type": "seallink-session-open/1", **extra}
+        return sl.sign_envelope(payload, [devices[signer]["sk"]])
+
+    opened = request("open", 0, now, now + 300, quotas=[q_send])
+    session_id = sl.object_id(opened["payload"])
+    spent = copy.deepcopy(fx["chain"])
+    spend = h("d28-extend-spend-b")
+    spent["txs"][seals[1]["txid"]]["outputs"]["0"]["spent_by_txid"] = spend
+    spent["txs"][spend] = {"confirmed_height": 750005, "inputs": [rm.make_policy_input(seals[1]["txid"], 0, seals[1]["script_policy"])], "outputs": {}}
+    late = copy.deepcopy(fx["chain"])
+    late["now"] = late["tip_header_time"] + 4000
+    read = {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"},
+            "grant_env": fx["bundle"]["grants"][0], "kind": "bearer_session", "slot_binding": "slot-extend",
+            "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"}
+    add("d28-session-extender-seal-and-late-close", ["SL-GRNT-013"], "session_lifecycle", {
+        "executor_cfg": fx["executor_cfg"], "journal": {"journal_id": h("d28-extend-j")}, "manifests": manifests,
+        "steps": [
+            {"bundle": by_device[0], "chain": fx["chain"], "kind": "session_open", "label": "open-a", "session_open": opened,
+             "want_verdict": "ADMIT"},
+            {"bundle": by_device[1], "chain": fx["chain"], "kind": "session_open", "label": "extend-b", "want_verdict": "ADMIT",
+             "session_open": request("extend", 1, now, now + 600, quotas=[q_send], session_id=session_id)},
+            {**read, "chain": spent, "label": "use-after-b-spent"},
+            {"bundle": by_device[0], "chain": late, "kind": "session_open", "label": "close-a-expired-class-two",
+             "session_open": request("close", 0, late["now"] - 5, late["now"] + 600, session_id=session_id), "want_verdict": "ADMIT"},
+            {**read, "chain": late, "label": "use-after-close"},
+        ],
+    }, "ADMIT", None,
+        "D28P2-FORK-10(2): spending the second key's seal halts the session, and the recorded session closes after its grant expired at a 4000-second tip.",
+        module="bearer-sessions")
+
+    # H-S5-11: session-terminate is revocation and uses the Class-2 bound.
+    terminate = copy.deepcopy(source["d20-fix22-own-host-session-terminate-admit"])
+    for field in ("tip_header_time", "tip_first_sight", "tip_median_time_past"):
+        terminate["chain"][field] = terminate["chain"]["now"] - 4000
+    add("d28-session-terminate-class-two", ["SL-IDEN-011"], "owner_command", terminate, "ADMIT", None,
+        "D28P2-FORK-10(2): A 4000-second-old observation still admits session termination.", module="bearer-sessions")
+
+    # H-S5-16 (D28P2-FORK-11): a mailbox name binding without owner_policy is not a NamePin.
+    mailbox = copy.deepcopy(source["d28-recovery-in-place"])
+    target = mailbox["invocation"]["payload"]["target"]
+    mailbox["executor_cfg"]["mailbox_bindings"][target].pop("owner_policy")
+    mailbox["expect_zero_writes"] = True
+    add("d28-mailbox-binding-without-owner-policy", ["SL-GRNT-005"], "invocation", mailbox,
+        "REFUSE", "GRANT_TARGET_UNAUTHORIZED",
+        "D28P2-FORK-11: A (name, registration) mailbox binding cannot authorize the read.")
 
 
 def add_external_audit_regressions(cases, add):
