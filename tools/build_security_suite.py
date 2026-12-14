@@ -405,6 +405,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 inp["raw_bytes_utf8"].encode("utf-8"),
                 max_bytes_override=inp.get("max_bytes_override"),
                 allow_untyped=bool(inp.get("allow_untyped", False)),
+                expected_type=inp.get("expected_type"),
             )
             return ("ADMIT", None) if ok else ("REFUSE", res)
         if "raw_bytes_hex" in inp:
@@ -412,6 +413,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 bytes.fromhex(inp["raw_bytes_hex"]),
                 max_bytes_override=inp.get("max_bytes_override"),
                 allow_untyped=bool(inp.get("allow_untyped", False)),
+                expected_type=inp.get("expected_type"),
             )
             return ("ADMIT", None) if ok else ("REFUSE", res)
         ok, res = v._verify_object_wire(inp["object"], expected_type=inp.get("expected_type"))

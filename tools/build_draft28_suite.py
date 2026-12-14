@@ -28,6 +28,298 @@ def add_draft28_conformance_cases(cases, add):
     add_closure_identity(cases, add)
     add_closure_cases(cases, add)
     add_external_audit_regressions(cases, add)
+    add_premerge_identity(cases, add)
+    add_premerge_wire(cases, add)
+    add_premerge_tier2(cases, add)
+    add_premerge_ledger(cases, add)
+    add_premerge_origin(cases, add)
+    add_premerge_guardian(cases, add)
+    add_premerge_logs(cases, add)
+    add_premerge_contracts(cases, add)
+    add_premerge_journal(cases, add)
+    add_premerge_sessions(cases, add)
+
+
+def add_premerge_identity(cases, add):
+    """Pre-merge round 2: statement heads, root rotation and SL-IDEN-003."""
+    import copy
+    import json
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    source = {case["id"]: case["inputs"] for case in cases}
+    fx = rm._base_invocation_fixture()
+    reg, owner = fx["_alice_reg"], fx["_alice_owner_pol"]
+    now, tip = fx["chain"]["now"], fx["chain"]["tip_height"]
+    issuer = {"name": "id/alice", "owner_policy": owner, "registration": reg}
+
+    def alice(value, *extra):
+        chain = copy.deepcopy(fx["chain"])
+        chain["names"]["id/alice"] = sv.make_name_history("id/alice", reg, owner, value, extra_updates=list(extra))
+        return chain
+
+    # H-S1-12 (D28P2-FORK-2): a host pins only the confirmed live link.grant, so a
+    # later 0x0b(role="grant") break can always close the pinned policy.
+    old, safe = fx["_keys"]["alice_gr"], rm._kp("d28p2-rr-safe")
+    first = sv.make_name_history("id/alice", reg, owner, {"link": {"grant": old["xonly"]}})["updates"][-1]["txid"]
+
+    def grant_break(key, h_c, spent):
+        brk = {"compromised_policy": {"m": 1, "pks": [key["xonly"]]}, "genesis": rm.GENESIS_MAIN, "h_c": h_c,
+               "issuer": {"name": "id/alice", "registration": reg}, "name_input": {"txid": spent, "vout": 0},
+               "role": "grant", "type": "seallink-credential-break/1"}
+        return sl.encode_opreturn(0x0B, sl.signing_digest(brk).hex(), h_c=h_c).hex()
+
+    def rotate(new, signer):
+        return sl.sign_envelope({
+            "genesis": rm.GENESIS_MAIN, "issuer": issuer, "network": "main", "not_after": now + 3600,
+            "not_before": now - 60, "seq": 1, "statement_kind": "root-rotate",
+            "subject": {"host_id": "id/mail-host-a", "new_role_policy": {"m": 1, "pks": [new["xonly"]]}},
+            "type": "seallink-statement/1"}, [signer["sk"]])
+
+    rotated = {"confirmed_height": tip - 10, "txid": rm._h32("d28p2-rr-rotation"), "value": {"link": {"grant": safe["xonly"]}}}
+    pinned = {"expected_policy": {"m": 1, "pks": [old["xonly"]]}, "kind": "statement", "local_host_id": "id/mail-host-a"}
+    add("d28-root-rotate-confirmed-grant", ["SL-IDEN-012"], "multi_step_journal", {
+        "journal": {"journal_id": rm._h32("d28p2-root-rotate")},
+        "steps": [
+            {**pinned, "chain": alice({"link": {"grant": old["xonly"]}}), "expect_entries_delta": 0,
+             "label": "off-chain-policy", "statement": rotate(rm._kp("d28p2-rr-attacker"), old),
+             "want_refusal": "WIRE_SIGNATURE", "want_verdict": "REFUSE"},
+            {**pinned, "chain": alice({"link": {"grant": old["xonly"]}}, rotated, {
+                "confirmed_height": tip, "opreturn_hex": grant_break(safe, tip, rotated["txid"]),
+                "txid": rm._h32("d28p2-rr-safe-break"), "value": rotated["value"]}),
+             "expect_entries_delta": 0, "label": "live-grant-broken-at-tip", "statement": rotate(safe, old),
+             "want_refusal": "CRED_ISSUER_CLOSED", "want_verdict": "REFUSE"},
+            {**pinned, "chain": alice({"link": {"grant": old["xonly"]}}, {**rotated, "opreturn_hex": grant_break(old, tip - 10, first)}),
+             "expect_entries_delta": 1, "label": "confirmed-grant-after-break", "statement": rotate(safe, safe),
+             "want_verdict": "ADMIT"},
+        ],
+    }, "ADMIT", None,
+        "A root-rotate re-pins only to the confirmed live link.grant that no 0x0b break has closed at the tip.")
+
+    # H-S1-13 and NB-S1-03 (SL-IDEN-003): a disclosed auth key and every policy a
+    # verified manifest reveals join the key sets checked against dormant pins.
+    own_x = owner["pk"][2:]
+    auth, seal_key = rm._kp("d28p2-auth-key"), rm._kp("d28p2-auth-seal")
+    seal_txid = rm._h32("d28p2-auth-seal-tx")
+    seal_pol = {"kind": "key", "pk": seal_key["comp"]}
+    entry = {"type": "seallink-auth-entry/1", "network": "main", "owner": "id/alice", "salt": rm._h32("d28p2-auth-salt"),
+             "label": "login", "key": auth["xonly"], "seal": {"txid": seal_txid, "vout": 0, "script_policy": seal_pol}}
+    root, proofs = sl.build_salted_set_merkle([entry], depth=16, mask_seed=sl.sha256(b"d28p2-auth-mask"))
+    head = {"type": "seallink-set-head/1", "network": "main", "owner": "id/alice", "set_kind": "auth", "seq": 1,
+            "merkle_root": root}
+    auth_man = {"type": "seallink-manifest/1", "network": "main", "owner": "id/alice", "seq": 1,
+                "sets": {"auth": {"seq": 1, "sha256": sl.content_addr(head)}}}
+
+    def pin(*keys):
+        return {"p": sl.sha256(sl.jcs_encode({"m": 1, "pks": sorted(keys)})).hex()}
+
+    auth_chain = alice({"link": {"cred": pin(own_x, auth["xonly"])}, "m": {"h": sl.content_addr(auth_man), "s": 1}})
+    auth_chain["txs"][seal_txid] = {
+        "confirmed_height": 749000, "block_hash": fx["chain"]["names"]["id/alice"]["updates"][-1]["block_hash"],
+        "inputs": [sv.make_segwit_input(rm._h32("d28p2-auth-seal-in"), 0)],
+        "outputs": {"0": {"script_pubkey_hex": sl.compile_script_policy(seal_pol)[0].hex(), "value_sat": 1000}}}
+    nonce = rm._h32("d28p2-auth-nonce")
+    challenge = sl.sign_envelope({
+        "type": "seallink-auth-challenge/1", "network": "main", "genesis": rm.GENESIS_MAIN,
+        "service_id": "https://svc.example", "name": "id/alice", "nonce": nonce, "issued_at": now - 10,
+        "expires_at": now + 60, "auth_alg": "bip340", "auth_pubkey": auth["xonly"]}, [auth["sk"]])
+    k1, k2, k3 = (rm._kp("d28p2-nb03-" + t) for t in ("k1", "k2", "k3"))
+    grant = {"m": 1, "pks": sorted([k1["xonly"], k2["xonly"]])}
+    revealing = {"type": "seallink-manifest/1", "network": "main", "owner": "id/alice", "seq": 1,
+                 "role_policies": {"cred": {"m": 1, "pks": sorted([k2["xonly"], k3["xonly"]])}}}
+    receipt = {"type": "seallink-manifest/1", "network": "main", "owner": "id/alice", "seq": 1,
+               "service": {"service_type": "mail", "actions": [], "endpoint": "https://alice.example/mail",
+                           "receipt_key": k2["xonly"]}}
+    stored = alice({"link": {"grant": pin(*grant["pks"])}, "m": {"h": sl.content_addr(receipt), "s": 1}})
+    stored["manifests"][sl.content_addr(receipt)] = receipt
+    profile = sl.sign_envelope({
+        "type": "seallink-statement/1", "network": "main", "genesis": rm.GENESIS_MAIN, "issuer": issuer,
+        "statement_kind": "profile-section", "subject": {"section_kind": "example.com/bio"},
+        "body_sha256": rm._h32("d28p2-nb03-bio"), "seq": 1, "not_before": now - 10, "not_after": now + 3600},
+        [k1["sk"]], policy_pks=grant["pks"], m=1)
+    refused = {"expect_closures_delta": 0, "expect_entries_delta": 0, "want_refusal": "NAME_VALUE_INVALID",
+               "want_verdict": "REFUSE"}
+    add("d28-sl-iden-003-disclosed-keys", ["SL-IDEN-003"], "multi_step_journal", {
+        "journal": {"journal_id": rm._h32("d28p2-sl-iden-003"), "auth_nonces": {nonce: {
+            "purpose": "auth-challenge", "service_id": "https://svc.example", "issued_at": now - 10,
+            "expires_at": now + 60}}},
+        "steps": [
+            {**refused, "auth_proof": {"head": head, "entry": entry, "proof": proofs[sl.signing_digest(entry).hex()]},
+             "chain": auth_chain, "challenge": challenge, "kind": "auth_challenge", "label": "auth-key-in-owner-pin",
+             "manifests": {"id/alice": auth_man}, "service_id": "https://svc.example"},
+            {**refused, "chain": alice({"link": {"grant": pin(*grant["pks"]), "cred": pin(k2["xonly"], k3["xonly"])},
+                                        "m": {"h": sl.content_addr(revealing), "s": 1}}),
+             "kind": "statement", "label": "revealed-cred-policy", "owner_manifest": revealing, "statement": profile},
+            {**refused, "chain": stored, "kind": "statement", "label": "stored-receipt-key", "statement": profile},
+            # With a disjoint key the challenge passes SL-IDEN-003 and stops at the seal stage.
+            {"cause": "SEAL_SPENT", "expect_closures_delta": 1, "kind": "record_closure", "label": "seal-spent",
+             "observed_at": now, "observed_height": tip,
+             "subject": {"outpoint": {"txid": seal_txid, "vout": 0}, "subject_kind": "seal"}},
+            {**refused, "auth_proof": {"head": head, "entry": entry, "proof": proofs[sl.signing_digest(entry).hex()]},
+             "chain": alice({"m": {"h": sl.content_addr(auth_man), "s": 1}}), "challenge": challenge,
+             "kind": "auth_challenge", "label": "durable-seal-closure", "manifests": {"id/alice": auth_man},
+             "service_id": "https://svc.example", "want_refusal": "SEAL_SPENT"},
+        ],
+    }, "ADMIT", None,
+        "A disclosed auth key, a manifest-revealed role policy and a stored manifest's receipt key all join SL-IDEN-003, "
+        "which a challenge passes before its seal stage.")
+
+    # SWARM H-S1-11: the same multi-key search on the standalone set-entry path.
+    shared = copy.deepcopy(source["d16-mut-set-entry-auth-collides-dormant-pin-refuse"])
+    disclosed = shared["entry_proof"]["entry"]["key"]
+    history = shared["chain"]["names"]["id/alice"]["updates"]
+    owner_key = history[-1]["owner_policy"]["pk"][2:]
+    for upd in history:
+        parsed = sl.parse_name_output_raw(bytes.fromhex(upd["output_script_hex"]))
+        value = json.loads(parsed["value_bytes"])
+        value["link"]["notary"] = pin(disclosed, owner_key)
+        extra = {"rand": parsed["rand_bytes"]} if upd["op"] == "NAME_FIRSTUPDATE" else {}
+        upd["output_script_hex"] = sl.encode_name_output(
+            upd["op"], bytes.fromhex(parsed["trailing_script_pubkey"]), name=parsed["name_bytes"],
+            value=sl.jcs_encode(value), **extra).hex()
+    add("d28-set-entry-auth-key-in-owner-pin", ["SL-IDEN-003"], "set_entry", shared, "REFUSE",
+        "NAME_VALUE_INVALID", "A dormant pin over a disclosed auth key and an owner key collides with SL-IDEN-003.")
+
+
+def add_premerge_wire(cases, add):
+    """Pre-merge round 2: wire pipeline, SSRF, FIDO2 origins and action profile overrides."""
+    import copy
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+
+    rows = {case["id"]: case["inputs"] for case in cases}
+
+    # The development flag gates an https://localhost origin as well (PRERC1 H-03).
+    flag_off = copy.deepcopy(rows["d25-fix13-l12-auth-challenge-localhost-https-admit"])
+    flag_off["allow_localhost_fido2"] = False
+    add("d28-localhost-https-needs-flag", ["SL-IDEN-005", "SL-WIRE-012"], "auth_challenge", flag_off,
+        "REFUSE", "WIRE_SIGNATURE",
+        "An otherwise valid https://localhost assertion is refused without the local development flag.",
+        module="webauthn-fido2")
+
+    # Steps 1-5 precede the untyped clause ceiling, which therefore measures canonical bytes.
+    add("d28-clause-canonical-before-ceiling", ["SL-WIRE-018", "SL-WIRE-013"], "raw_wire",
+        {"allow_untyped": True, "raw_bytes_utf8": '{"text":"' + "\\u0061" * 11000 + '"}'},
+        "REFUSE", "WIRE_NOT_CANONICAL",
+        "A non-canonical clause whose canonical form fits the ceiling fails the canonical step, not the size step.")
+
+    # Staging verifies every embedded envelope of the export bundle like activation does.
+    staged = copy.deepcopy(rows["d26m-s7-mig-spend-eq-cre-admit"])
+    seed = staged.pop("journal")
+    bundle = staged["export_bundle"]
+    bundle["holder_assent"] = staged.pop("holder_assent")
+    bundle["dest_accept_stmt"] = staged.pop("dest_accept_stmt")
+    fence = bundle["fencing_statement"]["payload"]
+    public = rows["d15-transport-mls-admit"]["statement"]["payload"]
+    binding = copy.deepcopy(public)
+    binding["subject"].update(transport="org.example/opaque", endpoint="did:web:169.254.169.254")
+    branch = {"kind": "branch", "template": "either_of_2", "keys": {
+        "a": {"m": 2, "pks": sorted(rm._kp(f"d28-carrier-branch-{i}")["comp"] for i in range(2))},
+        "b": rm._kp("d28-carrier-branch-b")["comp"]}}
+    control = copy.deepcopy(bundle)
+    control["holder_assent"]["payload"]["party_role"] = "holder\u0007"
+    variants = (
+        ("fido2", {**bundle, "fencing_statement": sl.sign_envelope(
+            public, [sl.deterministic_p256_privkey("d28-carrier-fido2")], alg="fido2-es256", rp_id="example.org")},
+         "ACTION_UNSUPPORTED"),
+        ("string", control, "WIRE_STRING"),
+        ("locator", {**bundle, "fencing_statement": sl.sign_envelope(binding, [rm._kp("d28-carrier-locator")["sk"]])},
+         "WIRE_STRING"),
+        ("script", {**bundle, "fencing_statement": sl.sign_envelope(
+            {**fence, "issuer": {**fence["issuer"], "owner_policy": branch}}, [rm._kp("d28-carrier-script")["sk"]])},
+         "CHAIN_SCRIPT_UNSUPPORTED"),
+    )
+    common = {**staged, "kind": "migration", "mode": "stage", "expect_entries_delta": 0}
+    add("d28-migration-stage-carrier-passes", ["SL-SERV-003", "SL-WIRE-018"], "multi_step_journal",
+        {"journal": seed, "steps": [
+            *({**common, "label": label, "export_bundle": carrier, "want_verdict": "REFUSE", "want_refusal": code}
+              for label, carrier, code in variants),
+            {**common, "label": "staged", "export_bundle": bundle, "want_verdict": "ADMIT"},
+        ]}, "ADMIT", None,
+        "Staging refuses a disabled FIDO2 envelope, a bad string, a private locator and an invalid script policy.",
+        module="service-migration")
+
+    # A local override of a registered action keeps the registry's types but applies its other fields.
+    read = copy.deepcopy(rows["d7-b01-control-owner-mailbox-admit"])
+    eref = copy.deepcopy(rows["d19-mc6-bgc-eref-nonmut-disallowed-action-refuse"])
+    read_seed = read.pop("journal")
+    eref.pop("journal")
+
+    def override(base, action, fields, label, verdict, code):
+        step = copy.deepcopy(base)
+        step["executor_cfg"]["action_profiles"] = {action: fields}
+        return {**step, "kind": "invocation", "label": label, "want_verdict": verdict, "want_refusal": code,
+                **({"expect_entries_delta": 0} if code else {})}
+
+    quota = [{"kind": "seallink/count", "resource": "{target}", "unit": "reads"}]
+    add("d28-registered-profile-override", ["SL-GRNT-005", "SL-WIRE-017"], "multi_step_journal",
+        {"journal": read_seed, "steps": [
+            override(read, "mail/read", {"required_quotas": quota}, "quota", "REFUSE", "QUOTA_EXCEEDED"),
+            override(read, "mail/read", {"requires_contract": True}, "contract", "REFUSE", "GRANT_CONTRACT_REQUIRED"),
+            override(eref, "agent/brief", {"allows_executor_ref": True}, "executor-ref", "REFUSE",
+                     "GRANT_EXECUTOR_REF_FORBIDDEN"),
+            override(read, "mail/read", {"arg_types": {"folder": "uint53"}}, "types", "ADMIT", None),
+        ]}, "ADMIT", None,
+        "Operator fields tighten a registered profile, the executor_ref ban covers quota-consuming actions, and types stay registered.")
+
+    # Opaque addresses and relying party IDs cannot name a local host.
+    base = rows["d15-transport-mls-admit"]
+    signer = rm._base_invocation_fixture()["_keys"]["alice_gr"]["sk"]
+
+    def binding_step(endpoint, label, verdict, code, *, rp_id=None):
+        stmt = copy.deepcopy(base["statement"]["payload"])
+        stmt["subject"].update(transport="org.example/opaque", endpoint=endpoint)
+        step = {"kind": "statement", "label": label, "chain": copy.deepcopy(base["chain"]),
+                "statement": sl.sign_envelope(stmt, [signer]), "want_verdict": verdict, "want_refusal": code,
+                **({"expect_entries_delta": 0} if code else {})}
+        if rp_id is not None:
+            step["executor_cfg"] = {"expected_rp_id": rp_id}
+        return step
+
+    did_key = "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+    add("d28-opaque-local-hosts", ["SL-IDEN-006", "SL-WIRE-012"], "multi_step_journal",
+        {"journal": {"journal_id": rm._h32("d28-opaque-local-hosts")}, "steps": [
+            binding_step("custom:localhost.", "root-dot", "REFUSE", "WIRE_STRING"),
+            binding_step("custom:meta.internal.", "suffix-dot", "REFUSE", "WIRE_STRING"),
+            binding_step("CUSTOM:foo:127.0.0.1", "second-segment", "REFUSE", "WIRE_STRING"),
+            binding_step("did:web:localhost", "did-web", "REFUSE", "WIRE_STRING"),
+            binding_step(did_key, "rp-id", "REFUSE", "WIRE_SIGNATURE", rp_id="sub.localhost"),
+            binding_step(did_key, "did-key", "ADMIT", None),
+        ]}, "ADMIT", None,
+        "Trailing root dots, later segments and did:web hosts cannot reach a local host, nor can a localhost subdomain be an RP ID.")
+
+
+def add_premerge_tier2(cases, add):
+    """Pre-merge round 2: Tier-2 SPV pagination and custody."""
+
+
+def add_premerge_ledger(cases, add):
+    """Pre-merge round 2: ledger observation, name policies and seals."""
+
+
+def add_premerge_origin(cases, add):
+    """Pre-merge round 2: origin automaton and emancipation barrier."""
+
+
+def add_premerge_guardian(cases, add):
+    """Pre-merge round 2: guardian slot closures and status codes."""
+
+
+def add_premerge_logs(cases, add):
+    """Pre-merge round 2: transparency logs, TEA and fraud proofs."""
+
+
+def add_premerge_contracts(cases, add):
+    """Pre-merge round 2: contracts, neutrality and revocable anchors."""
+
+
+def add_premerge_journal(cases, add):
+    """Pre-merge round 2: fenced journal recovery, cutoffs and replay."""
+
+
+def add_premerge_sessions(cases, add):
+    """Pre-merge round 2: bearer sessions, bindings and halts."""
 
 
 def add_external_audit_regressions(cases, add):

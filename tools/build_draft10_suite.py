@@ -2837,8 +2837,8 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "migration",
         {"chain": ch_mig_ok, "dest_accept_stmt": m_acc, "export_bundle": {**eb_10, "fencing_statement": m_fence_badsp}, "holder_assent": m_ha, "journal": {"journal_id": _h32("l1-mig-j5")}, "local_executor_pin": d_pin, "manifests": fx_mig["bundle"]["manifests"], "migration": m_env, "mode": "activate"},
         "REFUSE",
-        "SERVICE_MIGRATION_INVALID",
-        "L1: migration-fence listing a predecessor_grant_seal with uncompilable ScriptPolicy (m=2 > len(pks)=1) MUST refuse SERVICE_MIGRATION_INVALID.",
+        "CHAIN_SCRIPT_UNSUPPORTED",
+        "L1: migration-fence listing a predecessor_grant_seal with uncompilable ScriptPolicy (m=2 > len(pks)=1) MUST refuse CHAIN_SCRIPT_UNSUPPORTED at Step 9b.6 of the export bundle.",
         module="service-migration",
     )
     add(

@@ -1089,43 +1089,78 @@ def _role_recovers(role: dict[str, Any], device: dict[str, Any]) -> bool:
             or role.get("not_before", 0) > device.get("not_before", sl.MAX_UINT53))
 
 
+StatementBucket = tuple[dict[str, Any] | None, dict[str, Any] | None]
+
+
+def _statement_latest(role: dict[str, Any] | None, device: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Derive the head in effect for a scope from its highest role and device heads."""
+    if role is None:
+        return device
+    if device is None:
+        return role
+    return role if _role_recovers(role, device) else device
+
+
+def _statement_ident(head: dict[str, Any]) -> tuple[Any, ...]:
+    """The recorded fields fixed by the statement payload."""
+    return head["statement_id"], head["statement_kind"], head["seq"], head.get("not_before")
+
+
+def _apply_statement_head_step(bucket: StatementBucket, entry: dict[str, Any]) -> StatementBucket:
+    """Fold one verified statement head into its scope's (role, device) heads (SPEC-03 §3.1).
+
+    This pure step is the only statement-head transition. Live append, replay
+    and seed reload all fold through it, so they agree on every state. A
+    repeat of the head in effect returns `bucket` itself (no write); any
+    other non-advance raises ValueError("MANIFEST_ROLLBACK").
+    """
+    role, device = bucket
+    head = copy.deepcopy(entry)
+    is_device = head["signer_class"] == "device"
+    own = device if is_device else role
+    latest = _statement_latest(role, device)
+    if own is not None:
+        # A device ranks by (devices set sequence, sequence), a role by its sequence.
+        epoch = head.get("devices_set_head_seq", 0) if is_device else 0
+        own_epoch = own.get("devices_set_head_seq", 0) if is_device else 0
+        if epoch < own_epoch or (epoch == own_epoch and head["seq"] < own["seq"]):
+            raise ValueError("MANIFEST_ROLLBACK")
+        if epoch == own_epoch and head["seq"] == own["seq"]:
+            # Equality never replaces a head. It only repeats the head in effect.
+            if _statement_ident(own) != _statement_ident(head) or _statement_ident(latest) != _statement_ident(head):
+                raise ValueError("MANIFEST_ROLLBACK")
+            return bucket
+        if epoch > own_epoch and head.get("not_before", 0) <= own.get("not_before", sl.MAX_UINT53):
+            # A republished devices set needs a strictly later statement.
+            raise ValueError("MANIFEST_ROLLBACK")
+    # Issuance time never moves back: a role against the head in effect, a
+    # device against the role head. Absent times count as zero.
+    ref = role if is_device else latest
+    if ref is not None and head.get("not_before", 0) < ref.get("not_before", 0):
+        raise ValueError("MANIFEST_ROLLBACK")
+    nxt = (role, head) if is_device else (head, device)
+    # The role supersedes the highest device head exactly when _role_recovers
+    # holds, so the new head (or an identical role head) must take effect.
+    if _statement_ident(_statement_latest(*nxt)) != _statement_ident(head):
+        raise ValueError("MANIFEST_ROLLBACK")
+    return nxt
+
+
+def _statement_bucket(heads: dict[tuple[str, str, str, str], dict[str, Any]], base: tuple[str, str, str]) -> StatementBucket:
+    return heads.get((*base, "role")), heads.get((*base, "device"))
+
+
+def _store_statement_bucket(journal: Any, base: tuple[str, str, str], bucket: StatementBucket) -> None:
+    for cls_name, head in zip(("role", "device"), bucket):
+        if head is not None:
+            journal.statement_heads[(*base, cls_name)] = head
+    journal.statement_head_latest[base] = copy.deepcopy(_statement_latest(*bucket))
+
+
 def _statement_advance(journal: Any, base: tuple[str, str, str], incoming: dict[str, Any]) -> bool:
     """Check the same watermark at verification and append. Return whether a write is needed."""
-    role = journal.statement_heads.get((*base, "role"))
-    device = journal.statement_heads.get((*base, "device"))
-    latest = journal.statement_head_latest.get(base)
-    is_device = incoming["signer_class"] == "device"
-    seq, sid = incoming["seq"], incoming["statement_id"]
-    latest_id = latest.get("statement_id") if latest else None
-    if is_device:
-        epoch = incoming.get("devices_set_head_seq", 0)
-        prior_epoch = (device or {}).get("devices_set_head_seq", 0)
-        if epoch < prior_epoch:
-            raise ValueError("MANIFEST_ROLLBACK")
-        if epoch > prior_epoch:
-            # Republishing the devices set resets only the sequence floor.
-            # Missing timestamps cannot prove a strict advance.
-            if device is not None:
-                if incoming.get("not_before", 0) <= device.get("not_before", sl.MAX_UINT53):
-                    raise ValueError("MANIFEST_ROLLBACK")
-            device = None
-    own = device if is_device else role
-    if own:
-        if seq < own["seq"]:
-            raise ValueError("MANIFEST_ROLLBACK")
-        if seq == own["seq"]:
-            if latest_id != sid or (own["statement_id"] != sid and not (
-                is_device and role and role["statement_id"] == sid and role["seq"] == seq
-            )):
-                raise ValueError("MANIFEST_ROLLBACK")
-            return own["statement_id"] != sid
-    if is_device:
-        if role and (seq < role["seq"] or (seq == role["seq"] and latest_id != sid)):
-            raise ValueError("MANIFEST_ROLLBACK")
-    elif latest is not None:
-        if latest.get("signer_class") == "device" and not _role_recovers(incoming, latest):
-            raise ValueError("MANIFEST_ROLLBACK")
-    return True
+    bucket = _statement_bucket(journal.statement_heads, base)
+    return _apply_statement_head_step(bucket, incoming) is not bucket
 
 
 def _enabled_modules(modules: Any) -> frozenset[str]:
@@ -1491,30 +1526,27 @@ class FencedJournal:
             except ValueError:
                 j.store_readable = False
                 continue
-            reg_k = _outpoint_key(record["issuer_registration"])
-            key = (record["issuer_name"], reg_k, record["scope_key"], cls_name)
+            base = (record["issuer_name"], _outpoint_key(record["issuer_registration"]), record["scope_key"])
             epoch = record.get("devices_set_head_seq", 0) if cls_name == "device" else 0
-            if epoch == 0:
-                record.pop("devices_set_head_seq", None)
-            versions = heads_by_rank.setdefault(key, {})
+            versions = heads_by_rank.setdefault(base, {}).setdefault(cls_name, {})
             prior = versions.setdefault((epoch, record["seq"]), record)
-            if any(prior.get(f) != record.get(f) for f in ("statement_id", "statement_kind", "not_before")):
+            if _statement_ident(prior) != _statement_ident(record):
                 j.store_readable = False
         # Resolve all ties before selecting a winner, even if a later head
-        # would supersede a conflict at a lower rank.
-        for key, versions in heads_by_rank.items():
-            j.statement_heads[key] = versions[max(versions)]
-        for name, registration, scope, _ in j.statement_heads:
-            base = (name, registration, scope)
-            role = j.statement_heads.get((*base, "role"))
-            device = j.statement_heads.get((*base, "device"))
-            if role is None:
-                latest = device
-            elif device is None:
-                latest = role
-            else:
-                latest = role if _role_recovers(role, device) else device
-            j.statement_head_latest[base] = copy.deepcopy(latest)
+        # would supersede a conflict at a lower rank. Then fold each scope's
+        # highest class heads through the live transition, the head in effect
+        # last. A state that no live sequence reaches is unreadable.
+        for base, classes in heads_by_rank.items():
+            role, device = (classes[c][max(classes[c])] if c in classes else None for c in ("role", "device"))
+            bucket = _statement_bucket(j.statement_heads, base)
+            try:
+                for head in (device, role) if _statement_latest(role, device) is role else (role, device):
+                    if head is not None:
+                        bucket = _apply_statement_head_step(bucket, head)
+            except ValueError:
+                j.store_readable = False
+                continue
+            _store_statement_bucket(j, base, bucket)
         for k, v in cfg.get("sessions", {}).items():
             s_copy = copy.deepcopy(v)
             j.sessions[k] = s_copy
@@ -2181,19 +2213,9 @@ class FencedJournal:
             self.manifest_heads[mh_key] = entry_mh
         elif kind == "statement-head":
             # D19-FIX-16 / D20-DEC-9 / D24-FIX-12 (F-30): Track per-class AND latest cross-class statement-head!
-            s_cls = body["signer_class"]
             sh_base_w = (body["issuer_name"], _outpoint_key(body["issuer_registration"]), body["scope_key"])
-            sh_rec = {
-                "seq": int(body["seq"]),
-                "signer_class": s_cls,
-                "statement_id": body["statement_id"],
-                "statement_kind": body["statement_kind"],
-            }
-            for field in ("devices_set_head_seq", "not_before"):
-                if field in body:
-                    sh_rec[field] = body[field]
-            self.statement_heads[(*sh_base_w, s_cls)] = sh_rec
-            self.statement_head_latest[sh_base_w] = copy.deepcopy(sh_rec)
+            sh_bucket_w = _statement_bucket(self.statement_heads, sh_base_w)
+            _store_statement_bucket(self, sh_base_w, _apply_statement_head_step(sh_bucket_w, body))
         elif kind == "session-state":
             sid = body["session_id"]
             op_s = body["op"]
@@ -2561,6 +2583,20 @@ def _arguments_match_profile(profile: dict[str, Any], arguments: Any) -> bool:
     types = profile.get("arg_types", {})
     return (isinstance(arguments, dict) and isinstance(types, dict)
             and all(sl.argument_type_matches(value, types.get(key)) for key, value in arguments.items()))
+
+
+def _effective_action_profile(action: Any, local_profiles: Any) -> Any:
+    """A local override replaces the registered fields it supplies, except the registry's type fields (D28P2-FORK-3)."""
+    registered = ACTION_PROFILES.get(action) if isinstance(action, str) else None
+    local = local_profiles.get(action) if isinstance(local_profiles, dict) and isinstance(action, str) else None
+    if registered is None or not isinstance(local, dict):
+        return registered if registered is not None else local
+    merged = {**registered, **local}
+    for field in ("arg_types", "args_schema", "result_schema"):
+        merged.pop(field, None)
+        if field in registered:
+            merged[field] = registered[field]
+    return merged
 
 
 def mechanical_terms_text_forbidden(profiles: Iterable[Any], grant_payloads: Iterable[dict[str, Any]]) -> bool:
@@ -3005,16 +3041,12 @@ class Tier1Verifier:
         allow_untyped: bool = False,
         allowed_fido2_origins: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
         expected_type: str | None = None,
+        *,
+        last_step: int = 10,
     ) -> tuple[bool, Any]:
-        """Execute SPEC-01 §7 steps 1..9b on raw bytes. Returns (True, obj) or (False, refusal_code)."""
+        """Execute SPEC-01 §7 steps 1..9b on raw bytes (1..8 when last_step is 8). Returns (True, obj) or (False, refusal_code)."""
         max_b = max_bytes_override if max_bytes_override is not None else 1048576
-        if allow_untyped and len(raw) > 65536:
-            try:
-                candidate = json.loads(raw)
-            except (ValueError, RecursionError):
-                candidate = None
-            if isinstance(candidate, dict) and "type" not in candidate and "payload" not in candidate:
-                return False, "WIRE_SIZE"
+        # Steps 1-5 precede any other parse, so an untyped clause meets its 65,536-byte ceiling only afterwards (NB-S1-01).
         ok, res = sl.jcs_validate(raw, max_bytes=max_b)
         if not ok:
             # D24-FIX-13 (H1-01) & D25-FIX-13 (M04c / F-19c): Standalone untyped ClauseObject permits LF in "text"
@@ -3126,6 +3158,9 @@ class Tier1Verifier:
         code_s8 = self._check_wire_semantics_step8_member(obj)
         if code_s8:
             return False, code_s8
+        # A carrier runs Steps 9a-10 once across all of its embedded envelopes (H-S1-05).
+        if last_step <= 8:
+            return True, obj
         # Step 9a: Optional webauthn-fido2 module gate BEFORE semantic/crypto passes (SPEC-01 §7 -> ACTION_UNSUPPORTED)
         root_type_w = sl._extract_root_type(obj)
         if "webauthn-fido2" not in self.enabled_modules and _uses_webauthn_fido2(obj, None, root_type_w):
@@ -3203,6 +3238,7 @@ class Tier1Verifier:
         expected_type: str | None = None,
         *,
         allowed_fido2_origins: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
+        last_step: int = 10,
     ) -> tuple[bool, Any]:
         """Validate raw wire bytes directly, or encode a Python dict to canonical JCS, via verify_wire_bytes."""
         if isinstance(obj, (bytes, bytearray)):
@@ -3222,6 +3258,7 @@ class Tier1Verifier:
             max_bytes_override=max_b_ov,
             allowed_fido2_origins=allowed_fido2_origins,
             expected_type=expected_type,
+            last_step=last_step,
         )
 
     def _check_wire_semantics_step8_member(self, obj: dict[str, Any]) -> str | None:
@@ -4998,13 +5035,12 @@ class Tier1Verifier:
                 return None, "WIRE_SIGNATURE"
             resolved = _normalize_policy(presented_role_policy)
             # SL-IDEN-003 & D19-FIX-12: Verify revealed {"p": H} policy keys are disjoint from owner_policy, other direct link.* keys, dormant {"p": H} pins, & ALL nostr.names keys
-            other_sets = self._collect_role_key_sets(name_rec, {})
-            receipt_key = name_rec.get("_verified_receipt_key")
-            if receipt_key:
-                other_sets.append({receipt_key})
+            # NB-S1-03: a manifest verified for this name discloses its other role policies and receipt key.
+            man_v = name_rec.get("_verified_manifest", {})
+            other_sets = self._collect_role_key_sets(name_rec, man_v, exclude_role=role)
             # Exclude only the current role. Other slots, even equal
             # commitments, must still be checked against its disclosed keys.
-            other_pin_hashes = self._collect_dormant_role_pin_hashes(name_rec, exclude_role=role)
+            other_pin_hashes = self._collect_dormant_role_pin_hashes(name_rec, exclude_role=role, man=man_v)
             rpks = set(resolved["pks"])
             if any(not rpks.isdisjoint(group) for group in other_sets) or self._dormant_pin_collides(
                 other_pin_hashes, [*other_sets, rpks], owner_policy=name_rec.get("owner_policy")
@@ -5617,7 +5653,7 @@ class Tier1Verifier:
         return live_error
 
     @staticmethod
-    def _collect_role_key_sets(name_rec: dict[str, Any], man: dict[str, Any]) -> list[set[str]]:
+    def _collect_role_key_sets(name_rec: dict[str, Any], man: dict[str, Any], *, exclude_role: str | None = None) -> list[set[str]]:
         """Collect BIP-340 x-only key sets across owner_policy, link.*, manifest.role_policies, manifest.service.receipt_key, and ALL nostr.names.*/nostr.relays keys (SL-IDEN-003, D14-H04, D26-FIX-04 / H-S1-05)."""
         vobj = name_rec.get("_value_obj", {})
         role_sets: list[set[str]] = []
@@ -5628,6 +5664,8 @@ class Tier1Verifier:
         rp_map = man.get("role_policies", {})
         for rname in ("grant", "cred", "notary", "release"):
             rk = link.get(rname)
+            if rname == exclude_role:
+                continue
             if isinstance(rk, str):
                 role_sets.append({rk})
             elif isinstance(rk, dict) and "p" in rk and isinstance(rp_map, dict) and rname in rp_map:
@@ -5654,16 +5692,21 @@ class Tier1Verifier:
         return role_sets
 
     @staticmethod
-    def _collect_dormant_role_pin_hashes(name_rec: dict[str, Any], *, exclude_role: str | None = None) -> set[str]:
-        """Collect all dormant 1-of-1/m-of-n {"p": H} policy hashes from link.* (SL-IDEN-003)."""
+    def _collect_dormant_role_pin_hashes(
+        name_rec: dict[str, Any], *, exclude_role: str | None = None, man: dict[str, Any] | None = None
+    ) -> set[str]:
+        """Collect the dormant 1-of-1/m-of-n {"p": H} policy hashes from link.*, less those `man` reveals (SL-IDEN-003)."""
         link = name_rec.get("_value_obj", {}).get("link", {})
         if not isinstance(link, dict):
             return set()
+        rp_map = (man or {}).get("role_policies")
+        revealed = {r: sl.sha256(sl.jcs_encode(p)).hex() for r, p in rp_map.items()} if isinstance(rp_map, dict) else {}
         return {
             link[r]["p"]
             for r in ("grant", "cred", "notary", "release")
             if r != exclude_role
             if isinstance(link.get(r), dict) and isinstance(link[r].get("p"), str)
+            if revealed.get(r) != link[r]["p"]
         }
 
     def _verify_set_entry_proof_core(
@@ -5761,11 +5804,13 @@ class Tier1Verifier:
             return None, unpinned_err
         # SL-IDEN-003: Disclosed BIP-340 auth/device key MUST be disjoint from owner_policy, all link.* role keys (incl. dormant {"p": H}), and nostr
         if entry_alg == "bip340":
-            for rset in self._collect_role_key_sets(name_rec, man):
+            role_sets_e = self._collect_role_key_sets(name_rec, man)
+            for rset in role_sets_e:
                 if e_res["key"] in rset:
                     return None, "NAME_VALUE_INVALID"
-            dormant_pins = self._collect_dormant_role_pin_hashes(name_rec)
-            if dormant_pins and sl.sha256(sl.jcs_encode({"m": 1, "pks": [e_res["key"]]})).hex() in dormant_pins:
+            # H-S1-13: the disclosed key joins the candidate sets R and their union U.
+            if self._dormant_pin_collides(self._collect_dormant_role_pin_hashes(name_rec, man=man),
+                                          [*role_sets_e, {e_res["key"]}], owner_policy=name_rec.get("owner_policy")):
                 return None, "NAME_VALUE_INVALID"
         if check_seal:
             seal_subj = {"outpoint": {"txid": e_res["seal"]["txid"], "vout": e_res["seal"]["vout"]}, "subject_kind": "seal"}
@@ -5868,11 +5913,13 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", rb_err)
         if set_kind in ("auth", "devices") and e_res.get("alg", "bip340") == "bip340":
             ek_b = e_res.get("key")
-            for rset in self._collect_role_key_sets(nrec, man):
+            role_sets_b = self._collect_role_key_sets(nrec, man)
+            for rset in role_sets_b:
                 if ek_b in rset:
                     return VerifierResult("REFUSE", "NAME_VALUE_INVALID")
-            dormant_pins = self._collect_dormant_role_pin_hashes(nrec)
-            if dormant_pins and isinstance(ek_b, str) and sl.sha256(sl.jcs_encode({"m": 1, "pks": [ek_b]})).hex() in dormant_pins:
+            # H-S1-13: the disclosed key joins the candidate sets R and their union U.
+            if isinstance(ek_b, str) and self._dormant_pin_collides(self._collect_dormant_role_pin_hashes(nrec, man=man),
+                                                                   [*role_sets_b, {ek_b}], owner_policy=nrec.get("owner_policy")):
                 return VerifierResult("REFUSE", "NAME_VALUE_INVALID")
         if "seal" in e_res:
             s_subj = {"outpoint": {"txid": e_res["seal"]["txid"], "vout": e_res["seal"]["vout"]}, "subject_kind": "seal"}
@@ -6063,8 +6110,7 @@ class Tier1Verifier:
             j_err = self._commit_manifest_head(name, name_rec, man, chain, journal)
             if j_err:
                 return None, j_err
-        if "receipt_key" in man.get("service", {}):
-            name_rec["_verified_receipt_key"] = man["service"]["receipt_key"]
+        name_rec["_verified_manifest"] = man
         return man, None
 
     @staticmethod
@@ -6312,41 +6358,8 @@ class Tier1Verifier:
             if merr:
                 return VerifierResult("REFUSE", merr)
             assert man is not None
-            _, matched_core_a, core_aerr = self._verify_set_entry_proof_core(
-                auth_proof,
-                set_key="auth",
-                entry_type="seallink-auth-entry/1",
-                owner_name=p["name"],
-                man=man,
-                chain=chain,
-                unpinned_err="AUTH_KEY_UNPINNED",
-                pin_mismatch_err="AUTH_KEY_UNPINNED",
-            )
-            key_matched_a = (
-                core_aerr is None
-                and matched_core_a is not None
-                and matched_core_a.get("alg", "bip340") == p["auth_alg"]
-                and matched_core_a.get("key") == p["auth_pubkey"]
-                and (sig_rp_id is None or matched_core_a.get("rp_id") == sig_rp_id)
-            )
-            if not key_matched_a:
-                return VerifierResult("REFUSE", core_aerr or "AUTH_KEY_UNPINNED")
-            assert matched_core_a is not None
-            if not sl.check_signature_set_presence(challenge_env["signatures"], matched_core_a.get("presence")):
-                return VerifierResult("REFUSE", "WIRE_SIGNATURE")
-            rb_err_a = self._verify_rebound_pin(
-                nrec,
-                {"name": p["name"], "registration": nrec["registration"], "owner_policy": nrec["owner_policy"]},
-                origin_bundle,
-                chain,
-                journal,
-                name_and_reg_only=True,
-                origin_bundles_by_oid=origin_bundles_by_oid,
-                enforce_origin_if_bound=True,
-                forbid_ward=True,
-            )
-            if rb_err_a:
-                return VerifierResult("REFUSE", rb_err_a)
+            # H-S1-13: The stage order of verify_auth_upgrade. SL-IDEN-003 runs with the
+            # entry proof, before presence, the origin gate and its closures, and the seal.
             matched_a, aerr = self._verify_salted_set_entry_proof(
                 auth_proof,
                 set_key="auth",
@@ -6362,10 +6375,38 @@ class Tier1Verifier:
                 pin_mismatch_err="AUTH_KEY_UNPINNED",
                 journal=journal,
                 expected_rp_id=sig_rp_id,
+                check_seal=False,
             )
             if aerr:
                 return VerifierResult("REFUSE", aerr)
             assert matched_a is not None
+            if not sl.check_signature_set_presence(challenge_env["signatures"], matched_a.get("presence")):
+                return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+            rb_err_a = self._verify_rebound_pin(
+                nrec,
+                {"name": p["name"], "registration": nrec["registration"], "owner_policy": nrec["owner_policy"]},
+                origin_bundle,
+                chain,
+                journal,
+                name_and_reg_only=True,
+                origin_bundles_by_oid=origin_bundles_by_oid,
+                enforce_origin_if_bound=True,
+                forbid_ward=True,
+            )
+            if rb_err_a:
+                return VerifierResult("REFUSE", rb_err_a)
+            ac_seal_subj = {"outpoint": {"txid": matched_a["seal"]["txid"], "vout": matched_a["seal"]["vout"]}, "subject_kind": "seal"}
+            if journal.lookup_closure(ac_seal_subj) is not None:
+                return VerifierResult("REFUSE", "SEAL_SPENT")
+            _, ac_serr, _ = self.evaluate_seal(
+                matched_a["seal"],
+                chain,
+                required_depth=self.operator_min_depth,
+                journal=journal,
+                closure_subject=ac_seal_subj,
+            )
+            if ac_serr:
+                return VerifierResult("REFUSE", ac_serr)
             mh_err = self._commit_manifest_head(p["name"], nrec, man, chain, journal)
             if mh_err:
                 return VerifierResult("REFUSE", mh_err)
@@ -19393,7 +19434,10 @@ class Tier1Verifier:
                 manifest_pin = nrec.get("_value_obj", {}).get("m")
                 if manifest_pin:
                     presented = {iss["name"]: owner_manifest} if owner_manifest is not None else (presented_manifests or {})
-                    if iss["name"] in presented or manifest_pin["h"] in presented:
+                    stored = chain.raw.get("manifests")
+                    if iss["name"] in presented or manifest_pin["h"] in presented or (
+                        isinstance(stored, dict) and manifest_pin["h"] in stored
+                    ):
                         _, manifest_error = self.resolve_manifest(
                             iss["name"], nrec, presented, chain, journal, record_head=False
                         )
@@ -19456,6 +19500,16 @@ class Tier1Verifier:
                             return VerifierResult("REFUSE", jw_err_st)
                     return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
                 verified_signer_class = "role"
+        if skind == "root-rotate":
+            # D28P2-FORK-2 (H-S1-12): A host may only re-pin to the issuer's live
+            # confirmed link.grant policy, which a later 0x0b(role="grant") can close.
+            new_pol, new_pol_err = self.resolve_role_policy(nrec, "grant", sp["subject"]["new_role_policy"])
+            if new_pol_err:
+                return VerifierResult("REFUSE", new_pol_err)
+            assert new_pol is not None
+            new_pol_hc = self._policy_compromised_cutoff(nrec, iss, "grant", new_pol, chain)
+            if new_pol_hc is not None and chain.tip_height >= new_pol_hc:
+                return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
         if "seal" in sp:
             st_seal_subj = {"outpoint": {"txid": sp["seal"]["txid"], "vout": sp["seal"]["vout"]}, "subject_kind": "seal"}
             if journal is not None and journal.lookup_closure(st_seal_subj) is not None:
@@ -20217,7 +20271,7 @@ class Tier1Verifier:
         # Step 4: Consistent chain observation (resolve action profile from registry/actions.json + optional local overrides)
         action = inv_p["action"]
         local_action_profiles = executor_cfg.get("action_profiles") or {}
-        act_meta = ACTION_PROFILES.get(action) or local_action_profiles.get(action)
+        act_meta = _effective_action_profile(action, local_action_profiles)
         if act_meta is not None and not _arguments_match_profile(act_meta, inv_p["arguments"]):
             return VerifierResult("REFUSE", "WIRE_MEMBER")
         if self.enforce_schemas and action not in ACTION_PROFILES and act_meta is not None:
@@ -21860,8 +21914,8 @@ class Tier1Verifier:
         # 10d. Executor binding: evaluate executor_ref strictly against leaf_gp["capabilities"] (G7-17: provider_of == iss_pin!)
         if "executor_ref" in leaf_gp:
             for cap in leaf_gp["capabilities"]:
-                cmeta = ACTION_PROFILES.get(cap["action"]) or local_action_profiles.get(cap["action"]) or {"allows_executor_ref": False, "external_mutation": True}
-                if cmeta.get("external_mutation", True) or not cmeta.get("allows_executor_ref", False):
+                cmeta = _effective_action_profile(cap["action"], local_action_profiles) or {"allows_executor_ref": False, "external_mutation": True}
+                if cmeta.get("external_mutation", True) or cmeta.get("quota_consuming", False) or not cmeta.get("allows_executor_ref", False):
                     return False, VerifierResult("REFUSE", "GRANT_EXECUTOR_REF_FORBIDDEN"), {}
             eref = leaf_gp["executor_ref"]
             if eref["provider_of"] != iss_pin["name"]:
@@ -22298,7 +22352,7 @@ class Tier1Verifier:
             if "contract_id" in grant:
                 risk_class = 1  # Contracts require Class 1 assent verification.
             for cap in grant["capabilities"]:
-                profile = ACTION_PROFILES.get(cap["action"]) or local_action_profiles.get(cap["action"], {})
+                profile = _effective_action_profile(cap["action"], local_action_profiles) or {}
                 risk_class = min(risk_class, profile.get("risk_class", 1))
         obs_err = self.check_chain_observation(chain, risk_class=risk_class)
         if obs_err:
@@ -22443,7 +22497,7 @@ class Tier1Verifier:
         matched_tpl_so = bg.get("matched_parent_template")
         for cap in leaf_gp.get("capabilities", []):
             c_act = cap["action"]
-            c_meta = ACTION_PROFILES.get(c_act) or local_action_profiles.get(c_act)
+            c_meta = _effective_action_profile(c_act, local_action_profiles)
             if c_meta is None or (executor_cfg.get("actions") is not None and c_act not in executor_cfg["actions"]):
                 return VerifierResult("REFUSE", "INVOKE_ACTION_DENIED")
             if not c_meta.get("allows_bearer_session", False):
@@ -23165,7 +23219,7 @@ class Tier1Verifier:
         if "bearer-sessions" not in self.enabled_modules:
             return VerifierResult("REFUSE", "ACTION_UNSUPPORTED")
         local_action_profiles = (executor_cfg.get("action_profiles") or {}) if isinstance(executor_cfg, dict) else {}
-        act_meta = (ACTION_PROFILES.get(action) or local_action_profiles.get(action)) if isinstance(action, str) else None
+        act_meta = _effective_action_profile(action, local_action_profiles)
         risk_cls = act_meta["risk_class"] if act_meta is not None else 1
         obs_err = self.check_chain_observation(chain, risk_class=risk_cls)
         if obs_err:
@@ -23853,12 +23907,32 @@ class Tier1Verifier:
             )
             if eb_err is not None:
                 return VerifierResult("REFUSE", "SERVICE_MIGRATION_INVALID")
-        bad_key, bad_sig, _ = _collect_curve_key_errors(export_bundle, root_type="seallink-migration/1")
+        # In both modes each embedded envelope passes Steps 1-8 for its own type, then
+        # Steps 9a-9b.6 run across the whole bundle as one document (H-S1-05, NB-S1-02).
+        emb_envs: list[dict[str, Any]] = []
+        for emb_k, emb_t in (("fencing_statement", "seallink-statement/1"), ("holder_assent", "seallink-assent/1"),
+                             ("dest_accept_stmt", "seallink-statement/1")):
+            if emb_k in export_bundle:
+                ok_emb, emb_res = self._verify_object_wire(export_bundle[emb_k], expected_type=emb_t, last_step=8)
+                if not ok_emb:
+                    return VerifierResult("REFUSE", emb_res)
+                emb_envs.append(emb_res)
+        if "webauthn-fido2" not in self.enabled_modules and _uses_webauthn_fido2(export_bundle, None, "seallink-migration/1"):
+            return VerifierResult("REFUSE", "ACTION_UNSUPPORTED")
+        for emb in emb_envs:
+            emb_pre = self._check_wire_semantics_pre_key(emb)
+            if emb_pre:
+                return VerifierResult("REFUSE", emb_pre)
+        bad_key, bad_sig, bad_script = _collect_curve_key_errors(export_bundle, root_type="seallink-migration/1")
         if bad_key or bad_sig:
             return VerifierResult("REFUSE", "WIRE_KEY" if bad_key else "WIRE_SIGNATURE")
         nested_err = self._verify_container_signatures(export_bundle)
         if nested_err:
             return VerifierResult("REFUSE", nested_err)
+        for emb in emb_envs:
+            emb_post = self._check_wire_semantics_post_key(emb, bad_script)
+            if emb_post:
+                return VerifierResult("REFUSE", emb_post)
 
         # Proof (a2): Verify source_executor with unconditional universal origin/ward/end gate + manifest service.receipt_key!
         src = mp["source_executor"]
@@ -25534,10 +25608,10 @@ def self_test() -> None:
         _script28 = _prefix28 + _hash28.hex() + _suffix28
         assert _v0._extract_unspent_pkh20(_script28) == (_hash28 if _valid28 else None)
 
-    # Tab is valid JSON when escaped, but forbidden in clause text. At the
-    # last allowed byte the string error wins. One byte later size wins.
+    # Tab is valid JSON when escaped, but forbidden in clause text. Steps 1-4
+    # precede the clause ceiling, so the string error wins on both sides of it.
     _tab28 = json.dumps({"text": "\t"}, separators=(",", ":")).encode()
-    for _size28, _reason28 in ((65536, "WIRE_STRING"), (65537, "WIRE_SIZE")):
+    for _size28, _reason28 in ((65536, "WIRE_STRING"), (65537, "WIRE_STRING")):
         _wire28 = _tab28[:-2] + b"a" * (_size28 - len(_tab28)) + _tab28[-2:]
         assert len(_wire28) == _size28 and json.loads(_wire28)["text"].startswith("\t")
         assert _v0.verify_wire_bytes(_wire28, allow_untyped=True) == (False, _reason28)
@@ -35500,14 +35574,14 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert v.verify_statement(_st27_dev_b, _cc(_ch_st27), journal=_j_st27a, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).verdict == "ADMIT"
     assert v.verify_statement(_st27_role_b, _cc(_ch_st27), journal=_j_st27a).verdict == "ADMIT"
     assert len(_j_st27a.entries) == _n_st27a_2
-    # (3b) Device writes (5, S_a), Role supersedes at (5, S_b) (prev_role was None), then Device signs (5, S_b) -> updates device head S_a -> S_b!
+    # (3b) Device writes (5, S_a), Role supersedes at (5, S_b) (prev_role was None), then Device signs (5, S_b) -> refused: equality never replaces a head (H-S1-01)!
     _j_st27b = FencedJournal(_h("jst27-b"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
     assert v.verify_statement(_st27_dev_a, _cc(_ch_st27), journal=_j_st27b, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).verdict == "ADMIT"
     assert v.verify_statement(_st27_role_b, _cc(_ch_st27), journal=_j_st27b).verdict == "ADMIT"
     _n_st27b_2 = len(_j_st27b.entries)
-    assert v.verify_statement(_st27_dev_b, _cc(_ch_st27), journal=_j_st27b, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).verdict == "ADMIT"
-    assert len(_j_st27b.entries) == _n_st27b_2 + 1
-    assert _j_st27b.statement_heads[(*_sh_k27, "device")]["statement_id"] == sl.object_id(_st27_b_p)
+    assert v.verify_statement(_st27_dev_b, _cc(_ch_st27), journal=_j_st27b, owner_manifest=_man_d27, device_proof=_dp27, trust_root_pin=_qa_pin27).refusal_code == "MANIFEST_ROLLBACK"
+    assert len(_j_st27b.entries) == _n_st27b_2
+    assert _j_st27b.statement_heads[(*_sh_k27, "device")]["statement_id"] == sl.object_id(_st27_a_p)
 
     # A device may echo the superseding role ID only at that role's
     # sequence. Copying a later ID onto the old watermark must fail atomically.
@@ -35515,7 +35589,7 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     _next_role28 = sl.sign_envelope(_next_p28, [ctx["k_q_g"]["sk"]])
     _next_dev28 = sl.sign_envelope(_next_p28, [_k_dev27["sk"]])
     _journal_st28 = copy.deepcopy(_j_st27b)
-    _prior_dev28 = _journal_st28.entries[-1]["body"]
+    _prior_dev28 = next(e["body"] for e in reversed(_journal_st28.entries) if e["body"].get("signer_class") == "device")
     assert v.verify_statement(_next_role28, _cc(_ch_st27), journal=_journal_st28).verdict == "ADMIT"
     _pos_st28, _commit_st28 = _journal_st28.pos, _journal_st28.commitment
     _mismatched28 = {**_prior_dev28, "statement_id": sl.object_id(_next_p28)}
@@ -35737,6 +35811,148 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert _ws_noh_h is not None and _ws_noh_h["slots"][1]["state"] == "active"
     _ws_noh_live, _ = _v_orig32.verify_origin_and_status(ctx["ob_b06"], _cc(ctx["ch_b06"]), journal=_j_g27_noh)
     assert _ws_noh_live is not None and _ws_noh_live["slots"][1]["state"] == "halted"
+
+
+    # Pre-merge round 2 (identity) self-tests begin.
+    # D28P2-FORK-1 (H-S1-01/02/03): one pure statement-head step serves live append, replay and seeds.
+    def _p2_head(cls: str, seq: int, nb: int | None, tag: str, epoch: int | None = None) -> dict[str, Any]:
+        head = {"issuer_name": "id/qalice", "issuer_registration": _qa_reg27, "scope_key": "p2-identity",
+                "statement_kind": "config-section", "signer_class": cls, "seq": seq, "statement_id": _h("p2-" + tag)}
+        if nb is not None:
+            head["not_before"] = nb
+        if epoch is not None:
+            head["devices_set_head_seq"] = epoch
+        return head
+
+    def _p2_step(bucket: Any, head: dict[str, Any]) -> Any:
+        try:
+            return _apply_statement_head_step(bucket, head)
+        except ValueError as exc:
+            assert str(exc) == "MANIFEST_ROLLBACK"
+            return None
+
+    _r5_p2, _d5_p2 = _p2_head("role", 5, 100, "r5"), _p2_head("device", 5, 100, "d5", 1)
+    _tie_p2 = {**_r5_p2, "signer_class": "device", "devices_set_head_seq": 1}
+    _b_p2 = _p2_step(_p2_step((None, None), _d5_p2), _r5_p2)
+    assert _b_p2 is not None and _statement_latest(*_b_p2) is _b_p2[0]
+    assert _p2_step(_b_p2, _tie_p2) is None and _p2_step(_b_p2, _d5_p2) is None
+    assert _p2_step(_b_p2, _r5_p2) is _b_p2
+    _bt_p2 = _p2_step(_p2_step((None, None), _r5_p2), _tie_p2)
+    assert _bt_p2 is not None and _statement_latest(*_bt_p2) is _bt_p2[0] and _p2_step(_bt_p2, _tie_p2) is _bt_p2
+    _b2_p2 = _p2_step((None, None), _p2_head("role", 1, 100, "r1"))
+    assert _p2_step(_b2_p2, _p2_head("device", 2, 99, "d2-early", 1)) is None
+    assert _p2_step(_b2_p2, _p2_head("device", 2, 100, "d2", 1)) is not None
+    _b3_p2 = _p2_step(_p2_step((None, None), _p2_head("device", 100, 50, "d100", 1)), _p2_head("role", 1, 100, "r1b"))
+    assert _b3_p2 is not None and _statement_latest(*_b3_p2) is _b3_p2[0]
+    assert _p2_step(_b3_p2, _p2_head("role", 2, 60, "r2-early")) is None
+    assert _p2_step(_b3_p2, _p2_head("role", 2, 100, "r2")) is not None
+    _b4_p2 = _p2_step((None, None), _p2_head("device", 10, 100, "d10", 1))
+    assert _p2_step(_b4_p2, _p2_head("role", 5, 100, "r5-equal-time")) is None
+    assert _p2_step(_b4_p2, _p2_head("role", 5, 101, "r5-later")) is not None
+    assert _p2_step(_p2_step((None, None), _r5_p2), _p2_head("device", 4, 200, "d4", 1)) is None
+    _b6_p2 = _p2_step((None, None), _p2_head("device", 5, 100, "s1", 1))
+    assert _p2_step(_b6_p2, _p2_head("device", 4, 200, "s1-lower", 1)) is None
+    assert _p2_step(_b6_p2, _p2_head("device", 9, 200, "s0", 0)) is None
+    assert _p2_step(_b6_p2, _p2_head("device", 6, 90, "s1-next", 1)) is not None
+    assert _p2_step(_b6_p2, _p2_head("device", 1, 100, "s2-equal-time", 2)) is None
+    assert _p2_step(_b6_p2, _p2_head("device", 1, None, "s2-no-time", 2)) is None
+    assert _p2_step(_b6_p2, _p2_head("device", 1, 101, "s2", 2)) is not None
+    # Live append, replayed entries and unordered seeds reach identical heads.
+    _j_p2 = FencedJournal(_h("p2-live"), chain_scope=j_scope)
+    for _hd_p2 in (_d5_p2, _r5_p2, _p2_head("device", 6, 100, "d6", 1), _p2_head("role", 7, 120, "r7")):
+        _j_p2.append("statement-head", _hd_p2)
+    _bodies_p2 = [e["body"] for e in _j_p2.entries]
+    for _cfg_p2 in ({"statement_heads": _bodies_p2[::-1]},
+                    {"initial_entries": [{"kind": "statement-head", "body": b} for b in _bodies_p2]}):
+        _re_p2 = FencedJournal.from_dict({"journal_id": _h("p2-live"), **_cfg_p2}, default_chain_scope=j_scope)
+        assert _re_p2.check_continuity() is None and _re_p2.statement_heads == _j_p2.statement_heads
+        assert _re_p2.statement_head_latest == _j_p2.statement_head_latest
+    # A seed no live sequence reaches (the role wins by sequence but predates the device) is unreadable.
+    _bad_p2 = FencedJournal.from_dict({"journal_id": _h("p2-bad"), "statement_heads": [
+        _p2_head("role", 5, 1, "rb"), _p2_head("device", 3, 9, "db", 1)]}, default_chain_scope=j_scope)
+    assert _bad_p2.check_continuity() == "JOURNAL_LOST"
+
+    # H-S1-13: a disjoint BIP-340 device entry still verifies through the extended dormant-pin search.
+    assert v.verify_set_entry(_dp27, "devices", "id/qalice", _cc(_ch_st27), owner_manifest=_man_d27).verdict == "ADMIT"
+
+    # NB-S1-03: a verified manifest's role policies join every later role resolution for the name.
+    _ka_p2, _kb_p2, _kc_p2, _kd_p2 = (_kp32("p2-nb03-" + t)["xonly"] for t in "abcd")
+    _gp_p2 = {"m": 1, "pks": sorted([_ka_p2, _kb_p2])}
+
+    def _pp_p2(policy: dict[str, Any]) -> dict[str, str]:
+        return {"p": sl.sha256(sl.jcs_encode(policy)).hex()}
+
+    for _cp_p2, _ok_p2 in (({"m": 1, "pks": sorted([_kb_p2, _kc_p2])}, False), ({"m": 1, "pks": sorted([_kc_p2, _kd_p2])}, True)):
+        _nr_p2 = {"_name": "id/p2", "owner_policy": _kp32("p2-owner")["owner_pol"],
+                  "_value_obj": {"link": {"grant": _pp_p2(_gp_p2), "cred": _pp_p2(_cp_p2)}}}
+        assert v.resolve_role_policy(_nr_p2, "grant", _gp_p2)[1] is None
+        for _man_p2 in ({"role_policies": {"cred": _cp_p2}}, {"role_policies": {"cred": _cp_p2, "grant": _gp_p2}}):
+            _got_p2 = v.resolve_role_policy({**_nr_p2, "_verified_manifest": _man_p2}, "grant", _gp_p2)[1]
+            assert _got_p2 == (None if _ok_p2 else "NAME_VALUE_INVALID")
+    for _rk_p2, _want_p2 in ((_kc_p2, None), (_kb_p2, "NAME_VALUE_INVALID")):
+        _man_p2 = {"service": {"receipt_key": _rk_p2}}
+        assert v.resolve_role_policy({**_nr_p2, "_verified_manifest": _man_p2}, "grant", _gp_p2)[1] == _want_p2
+    # Pre-merge round 2 (identity) self-tests end.
+
+    # Pre-merge round 2 (wire) self-tests begin.
+    # NB-S1-01 / H-S1-04: Steps 1-5 run before any other parse and before the untyped clause ceiling.
+    _pmw_big = b"a" * 70000
+    assert v.verify_wire_bytes(b'{"a":null,"text":"' + _pmw_big + b'"}', allow_untyped=True) == (False, "WIRE_VALUE")
+    assert v.verify_wire_bytes(b'{"text":"' + b"\\u0061" * 11000 + b'"}', allow_untyped=True) == (False, "WIRE_NOT_CANONICAL")
+    assert v.verify_wire_bytes(b'{"text":"' + b"a" * 1048576 + b'"}', allow_untyped=True) == (False, "WIRE_SIZE")
+    # H-S1-05 / NB-S1-02: staging verifies each embedded envelope through Step 8, then the
+    # whole bundle through Steps 9a-9b.6, exactly as activation does. A string that only
+    # fails canonical encoding is a refusal, never an exception.
+    def _pmw_stage(verifier: Tier1Verifier, **members: Any) -> tuple[str, str | None]:
+        res = verifier.verify_migration(
+            ctx["mig_env"], {**ctx["eb_act"], **members},
+            FencedJournal(_h("pmw-stage"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES),
+            _cc(ctx["ch_mig"]), ctx["_mig_mans"], mode="stage")
+        return res.verdict, res.refusal_code
+
+    _pmw_pub = {**ctx["eb_act"]["fencing_statement"]["payload"], "statement_kind": "transport-binding", "subject": {
+        "transport": "org.example/opaque", "endpoint": "did:web:example.org", "key_alg": "ed25519",
+        "key_hex": "072d1c04dd3272975418dfc506d87fcd61bcd23fd529e5d9d9b1451b6443226b"}}
+    _pmw_f2 = sl.sign_envelope(_pmw_pub, [sl.deterministic_p256_privkey("pmw-fido2")], alg="fido2-es256", rp_id="example.org")
+    _pmw_nf = Tier1Verifier(pinned_genesis=genesis, enabled_modules={"core", "service-migration"})
+    assert _pmw_stage(_pmw_nf, fencing_statement=_pmw_f2) == ("REFUSE", "ACTION_UNSUPPORTED")
+    _pmw_assent = copy.deepcopy(ctx["eb_act"]["holder_assent"])
+    _pmw_assent["payload"]["party_role"] = "holder\u0007"
+    assert _pmw_stage(v, holder_assent=_pmw_assent) == ("REFUSE", "WIRE_STRING")
+    # D28P2-FORK-3: a local override refines a registered profile but never its type fields.
+    _pmw_reg = ACTION_PROFILES["mail/read"]
+    _pmw_eff = _effective_action_profile("mail/read", {"mail/read": {
+        "requires_contract": True, "arg_types": {}, "args_schema": {"type": "object"}, "result_schema": "x"}})
+    assert _pmw_eff["requires_contract"] is True and _pmw_eff["risk_class"] == _pmw_reg["risk_class"]
+    assert all(_pmw_eff[f] == _pmw_reg[f] for f in ("arg_types", "args_schema", "result_schema"))
+    assert _effective_action_profile("mail/read", {"mail/read": "bad"}) is _pmw_reg
+    assert _effective_action_profile("org.example/x", {"org.example/x": {"risk_class": 2}}) == {"risk_class": 2}
+    assert _effective_action_profile(None, {}) is None and _effective_action_profile("org.example/x", None) is None
+    # Pre-merge round 2 (wire) self-tests end.
+
+    # Pre-merge round 2 (tier2) self-tests begin.
+    # Pre-merge round 2 (tier2) self-tests end.
+
+    # Pre-merge round 2 (ledger) self-tests begin.
+    # Pre-merge round 2 (ledger) self-tests end.
+
+    # Pre-merge round 2 (origin) self-tests begin.
+    # Pre-merge round 2 (origin) self-tests end.
+
+    # Pre-merge round 2 (guardian) self-tests begin.
+    # Pre-merge round 2 (guardian) self-tests end.
+
+    # Pre-merge round 2 (logs) self-tests begin.
+    # Pre-merge round 2 (logs) self-tests end.
+
+    # Pre-merge round 2 (contracts) self-tests begin.
+    # Pre-merge round 2 (contracts) self-tests end.
+
+    # Pre-merge round 2 (journal) self-tests begin.
+    # Pre-merge round 2 (journal) self-tests end.
+
+    # Pre-merge round 2 (sessions) self-tests begin.
+    # Pre-merge round 2 (sessions) self-tests end.
 
 
 if __name__ == "__main__":

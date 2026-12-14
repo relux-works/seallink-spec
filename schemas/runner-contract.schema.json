@@ -1579,6 +1579,9 @@
         "expected_owner_policy": {
           "type": "object"
         },
+        "expected_policy": {
+          "type": "object"
+        },
         "expected_provisional_auth_alg": {
           "type": "string"
         },
@@ -9334,7 +9337,7 @@
     "ActionProfileOverride": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed local SLIP action profile override entry in ExecutorCfg.action_profiles (RUNNERS.md §2.2).",
+      "description": "Closed local SLIP action profile override entry in ExecutorCfg.action_profiles (RUNNERS.md §2.2). For a registered action it replaces only the fields it supplies, never arg_types, args_schema or result_schema (SPEC-01 §6.2); allows_executor_ref = true excludes external_mutation = true and quota_consuming = true (SPEC-06 §1.3).",
       "properties": {
         "action": {
           "type": "string",
@@ -9464,6 +9467,26 @@
         "target_pattern": {
           "type": "string",
           "minLength": 1
+        }
+      },
+      "if": {
+        "required": [
+          "allows_executor_ref"
+        ],
+        "properties": {
+          "allows_executor_ref": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "external_mutation": {
+            "const": false
+          },
+          "quota_consuming": {
+            "const": false
+          }
         }
       }
     }

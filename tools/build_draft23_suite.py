@@ -1669,10 +1669,20 @@ def add_draft23_conformance_cases(add_raw: Callable[..., None]) -> None:
         },
         [fx0["_keys"]["alice_gr"]["sk"]],
     )
+    # D28P2-FORK-2 (H-S1-12): the new pin must be the confirmed link.grant, so the
+    # rotation is published first and the live link.grant signs the statement.
+    k_rr_new = _kp("d23-rr-new")
+    ch_rr = copy.deepcopy(fx0["chain"])
+    u_rr_prev = ch_rr["names"]["id/alice"]["updates"][-1]
+    v_rr = json.loads(sl.parse_name_output_raw(bytes.fromhex(u_rr_prev["output_script_hex"]))["value_bytes"])
+    v_rr["link"]["grant"] = k_rr_new["xonly"]
+    ch_rr["names"]["id/alice"]["updates"].append(_name_upd(
+        "id/alice", fx0["_alice_owner_pol"], v_rr, txid=_h32("d23-rr-rotation"), height=749500,
+        prev_txid=u_rr_prev["txid"], prev_pol=fx0["_alice_owner_pol"]))
     add(
         "d23-fix14-m23-root-rotate-link-grant-admit",
         ["SL-IDEN-012"], "statement",
-        {"chain": fx0["chain"], "local_host_id": "id/station-a", "statement": rr_st_ok},
+        {"chain": ch_rr, "local_host_id": "id/station-a", "statement": sl.sign_envelope(rr_st_ok["payload"], [k_rr_new["sk"]])},
         "ADMIT", None,
         "D23-FIX-14 (M-23 / SPEC-03 §6): root-rotate signed by link.grant matching local_host_id ADMITS cleanly.",
     )

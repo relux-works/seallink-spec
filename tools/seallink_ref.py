@@ -856,6 +856,9 @@ RP_ID_RE = re.compile(
 
 def is_valid_rp_id(rp_id: Any) -> bool:
     """Validate strict RFC-1035 lowercase multi-label WebAuthn rp_id with alphabetic-leading final label or 'localhost' (SPEC-01 §4.1)."""
+    # A subdomain of localhost is never a relying party ID (SPEC-01 §7, H-S1-10).
+    if isinstance(rp_id, str) and rp_id.endswith(".localhost"):
+        return False
     return isinstance(rp_id, str) and 3 <= len(rp_id) <= 253 and bool(RP_ID_RE.match(rp_id))
 
 # --- RFC 8032 Ed25519 (Twisted Edwards: -x^2 + y^2 = 1 + d*x^2*y^2 mod p) ---
@@ -3508,7 +3511,9 @@ def capability_narrows(
     # D24-FIX-11 (F-07): Reject duplicate 4-tuple quota keys (preventing ceiling overwrite e.g. [5, 100])!
     if len(p_quotas) != len(p_qlist) or len(c_quotas) != len(c_qlist):
         return False
-    return all(k in c_quotas and c_quotas[k] <= v for k, v in p_quotas.items())
+    # A child predicate on an argument the parent leaves open is still a predicate (NB-S1-05).
+    return all(k in c_quotas and c_quotas[k] <= v for k, v in p_quotas.items()) and all(
+        validate_predicate(cpred) for cpred in ccap.get("where", {}).values())
 
 
 MAX_R85_DP_STATES = 4096
@@ -6042,13 +6047,29 @@ def safe_opaque_address(uri: str) -> bool:
     if "." in scheme:
         host, port = split_authority_host_port(uri.partition("/")[0].partition("?")[0])
         return host is not None and port is not None and is_public_locator_host(host)
-    candidate = urllib.parse.unquote(remainder.partition("/")[0].partition("?")[0])
+    opaque = remainder.partition("/")[0].partition("?")[0]
+    # did:web:<host>[%3A<port>][:<path>...] names a fetched host before its path segments (H-S1-08).
+    if scheme.lower() == "did" and opaque.lower().startswith("web:"):
+        web_segments = opaque.split(":")[1:]
+        host, _port = split_authority_host_port(urllib.parse.unquote(web_segments[0]))
+        return host is not None and is_public_locator_host(host.rstrip(".")) and all(
+            _opaque_segment_is_public(urllib.parse.unquote(seg)) for seg in web_segments[1:] if not seg.isdigit())
+    candidate = urllib.parse.unquote(opaque)
     if candidate.startswith("[") or "." in candidate.partition(":")[0] or candidate.count(":") > 1:
         host, port = split_authority_host_port(candidate)
         if host is None:
             return False
+        segments = [host]
     else:
-        host = candidate.partition(":")[0]
+        # A later segment may name a host too. An all-digit one is a port or a numeric identifier.
+        first, *rest = candidate.split(":")
+        segments = [first, *(seg for seg in rest if not seg.isdigit())]
+    return all(_opaque_segment_is_public(seg) for seg in segments)
+
+
+def _opaque_segment_is_public(segment: str) -> bool:
+    """A host-like opaque segment must be public once its trailing root dots are removed (H-S1-08)."""
+    host = segment.rstrip(".")
     if (host.lower() in LOCATOR_NONPUBLIC_DNS_NAMES or host.lower().endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES)
             or host.startswith("[") or _LOCATOR_BARE_IP_LIKE_RE.fullmatch(host)):
         return is_public_locator_host(host)
@@ -9319,6 +9340,54 @@ def _self_test_impl() -> None:
     assert check_whole_parent_budget_r85(_r85_d27, parent_capabilities=[{**_cn_p, "quotas": [_q(1)]}], arg_types_by_action={"mail/list": {"page": "string"}})[0] is True
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
+
+    # Pre-merge round 2 (identity) self-tests begin.
+    # Pre-merge round 2 (identity) self-tests end.
+
+    # Pre-merge round 2 (wire) self-tests begin.
+    # H-S1-08: trailing root dots, later segments and did:web hosts cannot name a private host.
+    for _pmw_bad in ("did:web:localhost", "did:web:127.0.0.1", "did:web:169.254.169.254", "did:web:localhost%3A8080",
+                     "did:web:example.org:localhost", "did:web:", "custom:localhost.", "custom:meta.internal.",
+                     "custom:127.0.0.1.", "custom:localhost.:80/admin", "custom:169.254.169.254.:80/x",
+                     "CUSTOM:foo:127.0.0.1", "custom:foo:0x7f000001", "custom:[::1]."):
+        assert not safe_opaque_address(_pmw_bad), _pmw_bad
+    for _pmw_ok in ("did:web:example.org", "did:web:example.org%3A8443:user:alice", "did:web:example.org.:users:42",
+                    "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK", "custom:foo:8080", "urn:isbn:0451450523"):
+        assert safe_opaque_address(_pmw_ok), _pmw_ok
+    # H-S1-10: a localhost subdomain is never a relying party ID.
+    assert not is_valid_rp_id("sub.localhost") and is_valid_rp_id("localhost") and is_valid_rp_id("localhost.example")
+    # NB-S1-05: a child predicate on an argument the parent leaves open must still be well formed.
+    _pmw_p = {"action": "custom/op", "target": "t:1", "where": {"a": {"eq": "ok"}}}
+    _pmw_c = {**_pmw_p, "where": {"a": {"eq": "ok"}, "b": {"eq": "x"}}}
+    assert capability_narrows(_pmw_c, _pmw_p) is True
+    assert capability_narrows({**_pmw_c, "where": {"a": {"eq": "ok"}, "b": {"eq": 123}}}, _pmw_p) is False
+    _pmw_q = {"kind": "seallink/count", "max": "5", "resource": "r", "unit": "calls", "window": "term"}
+    assert capability_narrows(_pmw_c, {**_pmw_p, "quotas": [_pmw_q]}) is False
+    # Pre-merge round 2 (wire) self-tests end.
+
+    # Pre-merge round 2 (tier2) self-tests begin.
+    # Pre-merge round 2 (tier2) self-tests end.
+
+    # Pre-merge round 2 (ledger) self-tests begin.
+    # Pre-merge round 2 (ledger) self-tests end.
+
+    # Pre-merge round 2 (origin) self-tests begin.
+    # Pre-merge round 2 (origin) self-tests end.
+
+    # Pre-merge round 2 (guardian) self-tests begin.
+    # Pre-merge round 2 (guardian) self-tests end.
+
+    # Pre-merge round 2 (logs) self-tests begin.
+    # Pre-merge round 2 (logs) self-tests end.
+
+    # Pre-merge round 2 (contracts) self-tests begin.
+    # Pre-merge round 2 (contracts) self-tests end.
+
+    # Pre-merge round 2 (journal) self-tests begin.
+    # Pre-merge round 2 (journal) self-tests end.
+
+    # Pre-merge round 2 (sessions) self-tests begin.
+    # Pre-merge round 2 (sessions) self-tests end.
 
 
 if __name__ == "__main__":
