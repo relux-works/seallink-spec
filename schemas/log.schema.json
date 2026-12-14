@@ -461,7 +461,7 @@
       }
     },
     "LogFraudProof": {
-      "description": "3-mode confirmed on-chain fraud proof (revocation_omission, illegal_reversion, invalid_checkpoint_chain). Offline equivocation is excluded; UTXO spend uniqueness + FencedJournal checkpoint_state_id reorg checks prevent same-seq equivocation.",
+      "description": "3-mode confirmed on-chain fraud proof (revocation_omission, illegal_reversion, invalid_checkpoint_chain). Offline equivocation is excluded; UTXO spend uniqueness + FencedJournal checkpoint_state_id reorg checks prevent same-seq equivocation. In Modes 2 and 3 on a pinned TEA epoch, predecessor_terminal_denials_root is REQUIRED iff the pre-TEA epoch holding cp_a ends in a non-root terminal at seq >= 2, and forbidden otherwise (SPEC-05 §6(4)).",
       "oneOf": [
         {
           "type": "object",
@@ -499,7 +499,11 @@
               "minItems": 1,
               "maxItems": 64,
               "items": { "$ref": "#/$defs/PredecessorTerminalCheckpoint" }
-            }
+            },
+            "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" }
+          },
+          "dependentRequired": {
+            "predecessor_terminal_denials_root": ["predecessor_log_id"]
           },
           "not": { "required": ["rec_b", "rec_b_raw_hex"] },
           "allOf": [
@@ -549,7 +553,8 @@
               "minItems": 1,
               "maxItems": 64,
               "items": { "$ref": "#/$defs/PredecessorTerminalCheckpoint" }
-            }
+            },
+            "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" }
           },
           "dependentRequired": {
             "cp_a": ["cp_a_txid", "smt_proof_a"],
@@ -557,7 +562,8 @@
             "smt_proof_a": ["cp_a", "cp_a_txid"],
             "rec_a": ["smt_proof_a"],
             "checkpoints_proof": ["cp_a"],
-            "predecessor_chain": ["cp_a"]
+            "predecessor_chain": ["cp_a"],
+            "predecessor_terminal_denials_root": ["cp_a", "predecessor_log_id"]
           },
           "not": { "required": ["rec_b", "rec_b_raw_hex"] },
           "allOf": [

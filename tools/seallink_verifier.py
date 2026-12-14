@@ -5642,25 +5642,27 @@ class Tier1Verifier:
         rpol, rerr = self.resolve_role_policy(nrec, role, issuer_pin.get("role_policy"))
         live_error = None
         if resolve_at_tip and role in ("cred", "notary") and env["payload"].get("lifecycle") == "revocable":
-            # A signed anchor must postdate the policy's first activation, even
-            # when the policy is still live. A retired pin can prove compromise
-            # but can never independently authorize a revocable object.
+            # The pinned policy must be the active role exactly at the anchor
+            # height, even when it is live again. An earlier activation cannot
+            # authorize an anchor made after a rotation away (A -> B -> A).
+            # A retired pin can prove compromise but can never independently
+            # authorize a revocable object.
             pinned_policy = issuer_pin.get("role_policy")
             if not isinstance(pinned_policy, dict):
                 return "WIRE_SIGNATURE"
-            active_at_or_before_anchor = False
+            active_at_anchor = False
             history = nrec["updates"]
             for idx, upd in enumerate(history):
                 if upd["confirmed_height"] > anchor_height:
                     break
-                if not self._classify_name_update_authorship(history, idx)["owner_authored"]:
-                    continue
-                value, _ = self._parse_update_value_jcs_only(upd, issuer_pin["name"])
+                # The last update at or below the anchor sets the role. A
+                # non-owner-authored value is inert and leaves no role active.
+                value = None
+                if self._classify_name_update_authorship(history, idx)["owner_authored"]:
+                    value, _ = self._parse_update_value_jcs_only(upd, issuer_pin["name"])
                 link = (value or {}).get("link")
-                if isinstance(link, dict) and _role_entry_canonical_hash(link.get(role)) == _policy_sha256(pinned_policy):
-                    active_at_or_before_anchor = True
-                    break
-            if not active_at_or_before_anchor:
+                active_at_anchor = isinstance(link, dict) and _role_entry_canonical_hash(link.get(role)) == _policy_sha256(pinned_policy)
+            if not active_at_anchor:
                 return rerr or "CRED_ANCHOR_MISSING"
             if rerr in ("WIRE_SIGNATURE", "NAME_ROLE_CHANGED"):
                 live_error, rerr = rerr, None
@@ -11887,7 +11889,8 @@ class Tier1Verifier:
             covered.add(pid)
         if covered != expected_ids:
             return VerifierResult("REFUSE", "CONTRACT_ASSENT_INVALID")
-        # D28-FORK-1: check both authenticated slices whenever neutrality is declared.
+        # D28-FORK-1: check formation and every party's authenticated assent
+        # height whenever a neutral actor is declared.
         neutral_pols_ca: list[dict[str, Any] | None] = []
         if isinstance(contract_obj.get("arbiter_signing_policy"), dict):
             neutral_pols_ca.append(contract_obj["arbiter_signing_policy"])
@@ -11905,7 +11908,7 @@ class Tier1Verifier:
                 origin_bundles_by_oid=origin_bundles_by_oid,
                 manifests=manifests,
                 contract_anchor_txid=contract_anchor_txid,
-                assent_height=max(assent_heights, default=None),
+                assent_heights=assent_heights,
             )
             if disj_err_ca:
                 return VerifierResult("REFUSE", disj_err_ca)
@@ -13427,6 +13430,10 @@ class Tier1Verifier:
             or icp_pre["log_id"] not in valid_lids_pre
         ):
             return None, None, None
+        # D28P2 (H-S4-10): A handover seq == 1 checkpoint copies its predecessor's denial state and introduces no
+        # state record, so it is never cp_intro; every caller refuses CHAIN_FRAME_INVALID (TICKET_PROOF_INVALID in tickets).
+        if icp_pre.get("seq") == 1 and icp_pre.get("predecessor_log_id") is not None:
+            return None, None, None
         # D26-FIX-05 (P2-S4-01): Reset inc_pred_chain = None by default so child predecessor_chain NEVER leaks into root L0 or TEA epochs!
         inc_pred_chain: list[dict[str, Any]] | None = None
         inc_lid_hint = icp_pre["log_id"]
@@ -14139,6 +14146,20 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
         if prev_op["txid"] in _forbidden_utxo_txids:
             return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+        # D28P2-FORK-7 (H-S4-05): Cut first. A 0x0b(log_seal, h_c) freeze discards a pinned TEA confirmed at or above h_c
+        # before any anchor bound applies, so a checkpoint of that lineage verifies as if no anchor were configured.
+        if trusted_epoch_anchor is not None:
+            tea_cut_lids = {
+                trusted_epoch_anchor["log_id"], trusted_epoch_anchor["root_log_id"],
+                trusted_epoch_anchor.get("predecessor_log_id"), *(trusted_epoch_anchor.get("ancestor_log_ids") or ()),
+            }
+            if log_id in tea_cut_lids:
+                tea_cut_h = self._tx_confirmed_height(chain.get_tx(trusted_epoch_anchor["checkpoint_txid"]), chain)
+                tea_cut_hc, _ = self._log_seal_freeze_for_issuer(
+                    p["issuer"], tea_cut_lids, chain, journal, log_root_height=int(trusted_epoch_anchor["log_root_height"])
+                )
+                if tea_cut_h is not None and tea_cut_hc is not None and tea_cut_h >= tea_cut_hc:
+                    trusted_epoch_anchor = None
         # D26-FIX-05 (D26-FORK-8(2) / H-XM-06): Enforce custody chain unconditionally whenever TEA / expected_log_id / verified log_root_height precedes a custody break <= h_cp!
         pre_hseg_force_cc = False
         if not require_custody_chain and not _skip_pre_hseg_custody_override:
@@ -14566,9 +14587,9 @@ class Tier1Verifier:
                 and int(ex_head["confirmed_height"]) >= freeze_hc
             )
             # A terminal predecessor contradicts a later authenticated state,
-            # even on a historical read. A freeze permits a nonterminal
-            # rollback, but cannot undo a contradiction about termination.
-            if ((below_head and p["terminal"] is True)
+            # even on a historical read. Cut first: a freeze discards a cached
+            # head at or above h_c, so it never contradicts the frozen head.
+            if ((below_head and p["terminal"] is True and not rolling_back)
                     or (p["seq"] == ex_head["max_seq"] and cp_state_id != ex_state_id)):
                 _, jw_err = _record_closure_checked(
                     journal,
@@ -14779,7 +14800,8 @@ class Tier1Verifier:
             anc_cr_t = trusted_epoch_anchor["checkpoints_root"]
             anc_sid_t = trusted_epoch_anchor["checkpoint_state_id"]
             anc_pow2 = anc_sz_t == 0 or (anc_sz_t & (anc_sz_t - 1)) == 0
-            if rolling_back or p["seq"] >= anc_seq_t + 2 or not anc_pow2:
+            # D28P2 (NB-S4-04): A rollback to TEA.seq + 1 uses the direct anchor binding, exactly as a cold read does.
+            if p["seq"] >= anc_seq_t + 2 or not anc_pow2:
                 if not (
                     isinstance(head_inclusion_proof, dict)
                     and head_inclusion_proof.get("leaf_index") == anc_sz_t
@@ -15306,10 +15328,13 @@ class Tier1Verifier:
             and fraud_pred_lid == trusted_epoch_anchor.get("predecessor_log_id")
         )
         lf_overlay = ReadOnlyJournalOverlay(journal) if journal is not None else None
+        cp_a_f = f_res.get("cp_a")
+        pre_tea_cp_a = isinstance(cp_a_f, dict) and isinstance(cp_a_f.get("payload"), dict) and cp_a_f["payload"].get("log_id") != log_id
         if fraud_pred_lid is not None:
             if anchor_matches_fraud_log and trusted_epoch_anchor is not None:
                 # D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Never walk below TEA when fraud log itself is on TEA!
-                if eff_pred_chain_f or eff_pred_term_f is not None:
+                # D28P2 (H-S4-08): A predecessor_chain tail rooted at the TEA only authenticates a pre-TEA cp_a epoch.
+                if (eff_pred_chain_f and not pre_tea_cp_a) or eff_pred_term_f is not None:
                     return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                 pred_term_dr = trusted_epoch_anchor.get("predecessor_terminal_denials_root")
                 fraud_log_root_h = int(trusted_epoch_anchor["log_root_height"])
@@ -15355,6 +15380,42 @@ class Tier1Verifier:
                 valid_lids.add(trusted_epoch_anchor["predecessor_log_id"])
             for _aid_vf in trusted_epoch_anchor.get("ancestor_log_ids") or ():
                 valid_lids.add(_aid_vf)
+        # D28P2 (H-S4-08): On the pinned TEA epoch, bind the pre-TEA epoch holding cp_a from the TEA down. Either cp_a is the
+        # TEA's predecessor terminal or a predecessor_chain tail rooted at the TEA ends at cp_a's epoch with no trailing entry.
+        # predecessor_terminal_denials_root stands in for L_0 when that epoch's terminal is a non-root seq >= 2 checkpoint.
+        tail_ptdr = f_res.get("predecessor_terminal_denials_root")
+        tail_need_ptdr = False
+        tail_ok, tail_err = True, None
+        if anchor_matches_fraud_log and trusted_epoch_anchor is not None and pre_tea_cp_a:
+            tail_chain = list(eff_pred_chain_f) if isinstance(eff_pred_chain_f, list) else []
+            tail_items = tail_chain or [{"checkpoint": cp_a_f, "checkpoint_txid": f_res.get("cp_a_txid")}]
+            tail_last = tail_items[-1]
+            tail_term_cp = tail_last.get("checkpoint") if isinstance(tail_last, dict) else None
+            tail_term_p = tail_term_cp.get("payload") if isinstance(tail_term_cp, dict) else None
+            tail_need_ptdr = (
+                isinstance(tail_term_p, dict)
+                and isinstance(tail_term_p.get("predecessor_log_id"), str)
+                and tail_term_p.get("seq") != 1
+            )
+            tail_ok, tail_err, tail_info = self._resolve_pre_tea_terminal_for_epoch(
+                cp_a_f["payload"]["log_id"], f_res.get("cp_a_txid"), cp_a_f["payload"], trusted_epoch_anchor, role,
+                target_issuer_cp["payload"]["issuer"], chain, journal=lf_overlay, pre_tea_pred_chain=eff_pred_chain_f,
+                valid_lids=valid_lids, ctx_pred_dr=tail_ptdr, require_custody_chain=False, risk_class=risk_class,
+                origin_bundle=origin_bundle, origin_bundles_by_oid=origin_bundles_by_oid,
+                _step_budget=budget, _verified_nodes=verified_0x14_nodes,
+            )
+            if tail_ok:
+                # Record only supplied terminals: a journal-only binding leaves cp_a's terminal unknown, so cp_a refuses below.
+                tail_src = tail_chain or (tail_items if tail_info.get("is_direct_terminal") else [])
+                for tail_ent, tail_next in zip(tail_src, [*tail_src[1:], None]):
+                    tail_cp = tail_ent["checkpoint"]
+                    tail_dr = (
+                        tail_next["checkpoint"]["payload"]["denials_root"] if tail_next is not None
+                        else tail_cp["payload"].get("predecessor_terminal_denials_root", tail_ptdr)
+                    )
+                    pred_cps_by_lid[tail_cp["payload"]["log_id"]] = {**tail_cp, "_pred_dr": tail_dr}
+        if not tail_ok or (tail_ptdr is not None) != tail_need_ptdr:
+            return VerifierResult("REFUSE", tail_err or "CHAIN_FRAME_INVALID")
 
         _check_sig_window = functools.partial(
             self._check_log_authorship, role=role, chain=chain, origin_bundle=origin_bundle,
@@ -15369,6 +15430,7 @@ class Tier1Verifier:
             allow_seq_above_cap: bool = False,
             verify_utxo_chain: bool = True,
             previous_height: int | None = None,
+            allow_seq_replay: bool = False,
         ) -> tuple[int | None, str | None]:
             cp_p = cp_e["payload"]
             if cp_p["network"] != self.pinned_network or cp_p["genesis"] != self.pinned_genesis or cp_p["role"] != role:
@@ -15404,7 +15466,7 @@ class Tier1Verifier:
                 pp_dr = pred_cps_by_lid[pp_lid]["payload"]["denials_root"] if (pp_lid is not None and pp_lid in pred_cps_by_lid) else (
                     trusted_epoch_anchor.get("predecessor_terminal_denials_root")
                     if (trusted_epoch_anchor is not None and cp_p["log_id"] == trusted_epoch_anchor.get("log_id"))
-                    else None
+                    else pred_ent.get("_pred_dr")
                 )
                 if (
                     cp_p.get("predecessor_log_id") != pp_lid
@@ -15551,7 +15613,8 @@ class Tier1Verifier:
             if i_e:
                 return None, i_e
             # D25-FIX-05 (SPEC-05:189): Enforce same-seq equivocation against persisted journal head inside verify_log_fraud (zero pre-conviction journal mutation)!
-            if ex_f is not None:
+            # D28P2 (NB-S4-03): A Mode 4b successor that repeats or skips the sequence is the fraud under proof, so it is exempt.
+            if ex_f is not None and not allow_seq_replay:
                 ex_f_sid = ex_f.get("checkpoint_state_id", ex_f.get("checkpoint_object_id"))
                 if cp_p["seq"] == ex_f["max_seq"] and sl.checkpoint_state_id(cp_p) != ex_f_sid:
                     return None, "LOG_COMPROMISED"
@@ -16165,7 +16228,8 @@ class Tier1Verifier:
                         return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                     # Authenticate cp_next tx, commitment, log_id, and signature INDEPENDENTLY of cp_next.seq (makes Mode 4b & L1_zombie reachable!)
                     _, e_n = _auth_cp(cp_next, cp_next_txid, allow_seq_above_cap=True,
-                                      verify_utxo_chain=False, previous_height=h_prev_struct)
+                                      verify_utxo_chain=False, previous_height=h_prev_struct,
+                                      allow_seq_replay=np_c["seq"] != pp_c["seq"] + 1)
                     if e_n:
                         return VerifierResult("REFUSE", e_n)
                     # Verify cp_next_tx physically spends (cp_prev_txid, 1) directly OR descends from terminal cp_prev along 0x14 vout=1 (L1_zombie on L2!)
@@ -17048,9 +17112,11 @@ class Tier1Verifier:
                     key_matches = True
             if not matched_trust or not key_matches:
                 continue
-            # D25-FIX-07 (F-16C): Verify provisional gossip revocations strictly read-only (journal=None -> zero pre-auth journal mutation!)
+            # D25-FIX-07 (F-16C): Verify provisional gossip revocations strictly read-only (zero pre-auth journal mutation!)
+            # D28P2 (NB-S4-05): Read through an uncommitted overlay so a durable closure still rejects the signer after a reorg.
             g_err = self.verify_issuer_role_at_height(
-                prp["issuer"], pr_res, prp["role"], chain.tip_height, chain, resolve_at_tip=True, journal=None,
+                prp["issuer"], pr_res, prp["role"], chain.tip_height, chain, resolve_at_tip=True,
+                journal=ReadOnlyJournalOverlay(journal) if journal is not None else None,
                 origin_bundle=_pick_ob_for_actor(prp["issuer"]),
                 origin_bundles_by_oid=origin_bundles_by_oid,
                 require_custody_chain=True,
@@ -18383,9 +18449,21 @@ class Tier1Verifier:
                        *ob.get("voluntary_rebind_bindings", [])]
             for obj in objects:
                 if (isinstance(obj, dict) and obj.get("origin_id") == state["origin_id"]
-                        and _name_pin_equal(obj, pin) and sl.object_id(obj) in prior_ids):
+                        and _same_actor_reg(obj, pin) and self._pin_continues_binding(obj, pin, chain)
+                        and sl.object_id(obj) in prior_ids):
                     return {**party, "name_pin": active}
         return party
+
+    def _pin_continues_binding(self, binding: dict[str, Any], pin: dict[str, Any], chain: ChainView) -> bool:
+        """Accept the bound owner, or a cold rotation of it reached without a custody break."""
+        if _name_pin_equal(binding, pin):
+            return True
+        rec = chain.get_name_for_registration(pin["name"], pin["registration"], historical=True) or {}
+        updates = rec.get("updates", [])
+        steps = [self._classify_name_update_authorship(updates, idx) for idx in range(len(updates))]
+        want = _compile_spk_safe(pin["owner_policy"])
+        reach = next((idx for idx, step in enumerate(steps) if step.get("owner_spk") == want), None)
+        return reach is not None and all((step["status"], step["custody_broken"]) == ("ok", False) for step in steps[: reach + 1])
 
     def _contract_anchor(self, contract: dict[str, Any], chain: ChainView, txid: str) -> dict[str, Any] | None:
         """A third party publishing a contract hash cannot select its formation height."""
@@ -18426,10 +18504,17 @@ class Tier1Verifier:
     def _resolve_contract_formation_height(
         self, c_res: dict[str, Any], chain: ChainView, *, contract_anchor_txid: str | None = None,
     ) -> int | None:
-        """Use a verified anchor, the confirmed seal or the committed positive lower bound."""
-        if contract_anchor_txid is not None:
-            tx = self._contract_anchor(c_res, chain, contract_anchor_txid)
-            return tx["confirmed_height"] if tx else None
+        """Use the earliest verified anchor, the confirmed seal or the committed positive lower bound."""
+        if contract_anchor_txid is not None and self._contract_anchor(c_res, chain, contract_anchor_txid) is None:
+            return None
+        # Formation is the earliest valid 0x07 on the active chain. A later
+        # duplicate cannot move it, and omitting the anchor cannot hide it.
+        cid = sl.object_id(c_res)
+        anchored = [tx["confirmed_height"] for txid, tx in chain.raw.get("txs", {}).items()
+                    if self._decode_opreturn_tx(tx, chain=chain, expected_action="0x07", expected_commitment=cid) is not None
+                    and self._contract_anchor(c_res, chain, txid) is not None]
+        if anchored:
+            return min(anchored)
         seal = c_res.get("seal")
         if seal:
             height = self._tx_confirmed_height(chain.get_tx(seal["txid"]), chain)
@@ -18462,13 +18547,13 @@ class Tier1Verifier:
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
         manifests: dict[str, dict[str, Any]] | None = None,
         contract_anchor_txid: str | None = None,
-        assent_height: int | None = None,
+        assent_heights: list[int] | None = None,
     ) -> str | None:
-        """Check formation and, when present, the last authenticated assent."""
+        """Check formation and every authenticated assent height."""
         formation = self._resolve_contract_formation_height(c_res, chain, contract_anchor_txid=contract_anchor_txid)
         if formation is None:
             return "CHAIN_FRAME_INVALID"
-        for height in sorted({formation, assent_height if assent_height is not None else formation}):
+        for height in sorted({formation, *(assent_heights or [])}):
             err = self._neutral_at_height(c_res, cand_pol, chain, height, origin_bundle, origin_bundles_by_oid, manifests)
             if err:
                 return err
@@ -18538,9 +18623,15 @@ class Tier1Verifier:
                 continue
             if "name_pin" in pt_an:
                 actor = self._active_contract_party(pt_an, chain, origin_bundle, origin_bundles_by_oid, at_height=height)
-                an_err = _check_name_pin_actor(actor["name_pin"], pt_an.get("signing_policy"))
-                if an_err:
-                    return an_err
+                # A rebound party stays bound by its active binding B_2 and by
+                # its pinned registration B_1, which is checked like a former actor.
+                pins_an = [(actor["name_pin"], False)]
+                if actor is not pt_an:
+                    pins_an.append((pt_an["name_pin"], True))
+                for pin_an, former_an in pins_an:
+                    an_err = _check_name_pin_actor(pin_an, pt_an.get("signing_policy"), former=former_an)
+                    if an_err:
+                        return an_err
 
         # Check ALL ward parties' complete historical guardians (active/replaced/pre-emancipation at <= h_formation) and ward binding at h_formation
         for pt_w in c_res.get("parties", []):
@@ -18896,7 +18987,8 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "WIRE_SIGNATURE")
             ob_w = self._pick_origin_bundle_for_oid(gc["origin_id"], origin_bundle, origin_bundles_by_oid)
             # D22-FIX-05 (R21-3 H-01): Evaluate ward origin & guardian approvals read-only (journal=None) BEFORE persisting closures!
-            wstate, oerr = self._ward_origin_precheck(term_env, ob_w, chain, journal, origin_bundles_by_oid)
+            # A confirmed 0x08 is authorized by the roster, slots and keys at its spend height.
+            wstate, oerr = self._ward_origin_precheck(term_env, ob_w, chain, journal, origin_bundles_by_oid, at_height=spend_h)
             if oerr:
                 return VerifierResult("REFUSE", oerr)
             assert wstate is not None
@@ -18907,17 +18999,20 @@ class Tier1Verifier:
                 if not _name_pin_equal(eb_w, ward_pt["name_pin"]):
                     return VerifierResult("REFUSE", "ORIGIN_BINDING_INVALID")
             ok_g, gerr, gdet = self.verify_ward_approvals(
-                term_env, wstate, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid, persist_halted_only=True
+                term_env, wstate, chain, at_height=spend_h, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid,
+                persist_halted_only=True,
             )
             if not ok_g:
                 return VerifierResult("REFUSE", gerr)
             if journal is not None:
-                wstate_j, oerr_j = self.verify_origin_and_status(ob_w, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid)
+                wstate_j, oerr_j = self.verify_origin_and_status(
+                    ob_w, chain, journal=journal, at_height=spend_h, origin_bundles_by_oid=origin_bundles_by_oid
+                )
                 if oerr_j:
                     return VerifierResult("REFUSE", oerr_j)
                 assert wstate_j is not None
                 ok_gj, gerr_j, gdet = self.verify_ward_approvals(
-                    term_env, wstate_j, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
+                    term_env, wstate_j, chain, at_height=spend_h, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
                 )
                 if not ok_gj:
                     return VerifierResult("REFUSE", gerr_j)
@@ -19013,7 +19108,7 @@ class Tier1Verifier:
                     if ob_wp is None:
                         continue
                     wst_wp, oerr_wp = self.verify_origin_and_status(
-                        ob_wp, chain, journal=None, origin_bundles_by_oid=origin_bundles_by_oid
+                        ob_wp, chain, journal=None, at_height=spend_h, origin_bundles_by_oid=origin_bundles_by_oid
                     )
                     if oerr_wp is not None or wst_wp is None or wst_wp["capacity"] != "autonomous":
                         continue
@@ -19046,7 +19141,7 @@ class Tier1Verifier:
         if matched_emanc_pin is not None and matched_emanc_ob is not None:
             if journal is not None:
                 _, oerr_wpj = self.verify_origin_and_status(
-                    matched_emanc_ob, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
+                    matched_emanc_ob, chain, journal=journal, at_height=spend_h, origin_bundles_by_oid=origin_bundles_by_oid
                 )
                 if oerr_wpj:
                     return VerifierResult("REFUSE", oerr_wpj)
@@ -36398,9 +36493,50 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     # Pre-merge round 2 (guardian) self-tests end.
 
     # Pre-merge round 2 (logs) self-tests begin.
+    # D28P2 (H-S4-05): _ch_frz freezes at exactly the e0 seq-2 height. A TEA pinned there is cut before the
+    # anchor bound applies, so the frozen checkpoint below it verifies as if no anchor were configured.
+    _cv_pm = _cc(_ch_frz)
+    _p2_pm = ctx["_u31_e0_cp2"]["payload"]
+    _tea_pm = {
+        "log_id": _e0_32["lid"], "root_log_id": _e0_32["lid"], "seq": 2, "terminal": True,
+        "issuer_name": _ip32["name"], "issuer_registration": ctx["_t6_reg"],
+        "genesis_seal_outpoint": _p2_pm["genesis_seal_outpoint"], "checkpoint_state_id": sl.checkpoint_state_id(_p2_pm),
+        "checkpoint_txid": _e0_32["tx2"], "denials_root": _p2_pm["denials_root"],
+        "checkpoints_root": _p2_pm["checkpoints_root"], "log_root_height": 749060,
+    }
+    assert v.verify_log_checkpoint(_e0_32["cp1"], _e0_32["tx1"], _cv_pm, trusted_epoch_anchor=_tea_pm).verdict == "ADMIT"
+    # D28P2 (H-S4-08): only a TEA-rooted tail may carry a predecessor terminal root. The control fails later,
+    # at the unanchored cp_a, so the refusal below is the strictness check itself.
+    _iss_pm = {"name": "id/d28-logs-pm", "registration": {"txid": _h("pm-reg"), "vout": 0}}
+    _gen_pm = {"txid": _h("pm-gen"), "vout": 0}
+    _lid_pm = sl.compute_log_id("main", genesis, "notary", _iss_pm["name"], _iss_pm["registration"], _gen_pm)
+    _cp_pm = {"payload": {"genesis": genesis, "genesis_seal_outpoint": _gen_pm, "issuer": _iss_pm, "log_id": _lid_pm,
+                          "network": "main", "prev_log_outpoint": _gen_pm, "role": "notary", "seq": 1, "terminal": False}}
+    _fr_pm = {"cp_a": _cp_pm, "cp_a_txid": _h("pm-a"), "cp_b": _cp_pm, "cp_b_txid": _h("pm-b"),
+              "fraud_mode": "revocation_omission", "genesis": genesis, "genesis_seal_outpoint": _gen_pm,
+              "log_id": _lid_pm, "network": "main", "role": "notary", "type": "seallink-log-fraud/1"}
+    assert v_ns.verify_log_fraud(_fr_pm, _cv_pm).refusal_code == "CRED_ANCHOR_MISSING"
+    _fr_pm["predecessor_terminal_denials_root"] = _h("pm-dr")
+    assert v_ns.verify_log_fraud(_fr_pm, _cv_pm).refusal_code == "CHAIN_FRAME_INVALID"
     # Pre-merge round 2 (logs) self-tests end.
 
     # Pre-merge round 2 (contracts) self-tests begin.
+    # A superseded binding is followed from a cold-rotated pin only through
+    # owner custody. A pin reached after a custody break, or never reached,
+    # is not the bound actor.
+    _b1_own, _b1_rot, _b1_thief = _kp32("c28-b1-own"), _kp32("c28-b1-rot"), _kp32("c28-b1-thief")
+    _b1_reg = {"txid": _h("c28-b1-reg"), "vout": 0}
+    _b1_hist = make_name_history(
+        "id/c28-b1", _b1_reg, _b1_own["owner_pol"], {}, first_height=748000, update_height=748100,
+        firstupdate_self_funded=True, extra_updates=[
+            {"txid": _h("c28-b1-rotate"), "confirmed_height": 748200, "owner_policy": _b1_rot["owner_pol"], "value": {}},
+            {"txid": _h("c28-b1-steal"), "confirmed_height": 748300, "owner_policy": _b1_thief["owner_pol"],
+             "value": {}, "sighash_bytes": [0x83]},
+        ])
+    _b1_view = ChainView({"names": {"id/c28-b1": _b1_hist}})
+    _b1_bound = {"name": "id/c28-b1", "registration": _b1_reg, "owner_policy": _b1_own["owner_pol"]}
+    for _b1_key, _b1_ok in ((_b1_own, True), (_b1_rot, True), (_b1_thief, False), (_kp32("c28-b1-other"), False)):
+        assert v._pin_continues_binding(_b1_bound, {**_b1_bound, "owner_policy": _b1_key["owner_pol"]}, _b1_view) is _b1_ok
     # Pre-merge round 2 (contracts) self-tests end.
 
     # Pre-merge round 2 (journal) self-tests begin.

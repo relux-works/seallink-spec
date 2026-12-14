@@ -901,10 +901,420 @@ def add_premerge_guardian(cases, add):
 
 def add_premerge_logs(cases, add):
     """Pre-merge round 2: transparency logs, TEA and fraud proofs."""
+    import copy
+    import hashlib
+    import build_refusal_matrix as rm
+    import build_security_suite as bss
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    gen = rm.GENESIS_MAIN
+    now = 1795220000
+    sig = "30440220" + "11" * 32 + "0220" + "22" * 32 + "01"
+
+    def h32(label):
+        return hashlib.sha256(f"d28-logs:{label}".encode()).hexdigest()
+
+    def key(label):
+        sk = sl.deterministic_privkey(f"d28-logs:{label}")
+        pol = {"kind": "key", "pk": sl.compressed_pubkey(sk)}
+        return {"sk": sk, "cpk": pol["pk"], "pol": pol, "rpol": {"m": 1, "pks": [sl.xonly_pubkey(sk)]},
+                "xpk": sl.xonly_pubkey(sk), "spk": sl.compile_script_policy(pol)[0].hex()}
+
+    def fixture(label, tip):
+        times = {str(h): now - (tip - h) * 600 - 15 for h in range(tip + 1)}
+        top = h32(f"{label}-blk-{tip}")
+        chain = {"network": "main", "genesis": gen, "node_reachable": True, "in_ibd": False, "txindex": True,
+                 "tip_height": tip, "best_header_height": tip, "tip_hash": top, "tip_header_time": times[str(tip)] + 5,
+                 "tip_median_time_past": times[str(tip)], "tip_first_sight": now - 10, "clock_watermark": now - 20,
+                 "now": now, "comparison_peers": [{"id": "peer-1", "healthy": True, "height": tip, "hash_at_tip": top}],
+                 "observation_bracket": {"consistent": True, "start": {"height": tip, "hash": top},
+                                         "end": {"height": tip, "hash": top}},
+                 "blocks": {h32(f"{label}-blk-{h}"): h for h in range(tip + 1)}, "block_times": times,
+                 "names": {}, "txs": {}}
+        return {"label": label, "chain": chain}
+
+    def put_tx(fx, txid, height, inputs, outputs, version=2):
+        fx["chain"]["txs"][txid] = {"version": version, "confirmed_height": height,
+                                    "block_hash": h32(f"{fx['label']}-blk-{height}"),
+                                    "block_time": fx["chain"]["block_times"][str(height)],
+                                    "inputs": inputs, "outputs": outputs}
+
+    def spend(txid, vout, k):
+        return {"prev_txid": txid, "prev_vout": vout, "prevout_script_pubkey_hex": k["spk"], "script_sig_hex": "",
+                "witness": [sig, k["cpk"]]}
+
+    def name(fx, nm, specs):
+        """Owner-authored name history. A spec may carry break=(role, h_c, compromised_policy or None)."""
+        updates, reg, prev = [], None, None
+        for idx, spec in enumerate(specs):
+            own, height = spec["own"], spec["h"]
+            txid = h32(f"{fx['label']}-{nm}-u{idx}")
+            value = sl.jcs_encode(spec["val"])
+            trailing = sl.compile_script_policy(own["pol"])[0]
+            if idx == 0:
+                spk = sl.encode_name_output("NAME_FIRSTUPDATE", trailing, name=nm.encode(),
+                                            rand=bytes.fromhex(h32(f"{nm}-rand")[:40]), value=value).hex()
+            else:
+                spk = sl.encode_name_output("NAME_UPDATE", trailing, name=nm.encode(), value=value).hex()
+            upd = {"op": "NAME_FIRSTUPDATE" if idx == 0 else "NAME_UPDATE", "txid": txid, "vout": 0,
+                   "confirmed_height": height, "block_hash": h32(f"{fx['label']}-blk-{height}"),
+                   "block_time": fx["chain"]["block_times"][str(height)], "output_script_hex": spk,
+                   "owner_policy": copy.deepcopy(own["pol"])}
+            outs = {"0": {"script_pubkey_hex": spk, "value_sat": 1000000}}
+            if idx == 0:
+                upd["firstupdate_self_funded"] = True
+                reg = {"txid": txid, "vout": 0}
+                signer = own
+            else:
+                signer = specs[idx - 1]["own"]
+                upd["prev_input"] = {"txid": prev[0], "vout": 0, "sighash_bytes": [1],
+                                     "witness_policy": copy.deepcopy(signer["pol"])}
+            if "break" in spec:
+                role, h_c, policy = spec["break"]
+                frame = {"genesis": gen, "h_c": h_c, "issuer": {"name": nm, "registration": reg},
+                         "name_input": {"txid": prev[0], "vout": 0}, "role": role,
+                         "type": "seallink-credential-break/1"}
+                if policy is not None:
+                    frame["compromised_policy"] = copy.deepcopy(policy)
+                op = sl.encode_opreturn(0x0B, sl.signing_digest(frame).hex(), h_c=h_c).hex()
+                outs["1"] = {"script_pubkey_hex": op, "value_sat": 0}
+                upd["opreturns"] = [{"vout": 1, "script_pubkey_hex": op, "value_sat": 0}]
+            funding = spend(prev[0], 0, signer) if prev else spend(h32(f"{nm}-new"), 0, own)
+            if prev:
+                funding["prevout_script_pubkey_hex"] = prev[1]
+            put_tx(fx, txid, height, [funding], outs, version=0x7100)
+            updates.append(upd)
+            prev = (txid, spk)
+        fx["chain"]["names"][nm] = {"registration": reg, "updates": updates}
+        return reg
+
+    def new_log(fx, label, pin, seal, *, gen_h=12, gen_op=None, pred=None, pred_cp=None):
+        if gen_op is None:
+            gen_op = {"txid": h32(f"{label}-gen"), "vout": 0}
+            put_tx(fx, gen_op["txid"], gen_h, [spend(h32(f"{label}-fund"), 0, key(f"{label}-fund"))],
+                   {"0": {"script_pubkey_hex": seal["spk"], "value_sat": 10000}})
+        pred_dr = pred_cp["env"]["payload"]["denials_root"] if pred_cp is not None else None
+        lid = sl.compute_log_id("main", gen, "notary", pin["name"], pin["registration"], gen_op,
+                                predecessor_log_id=pred, predecessor_terminal_denials_root=pred_dr)
+        return {"fx": fx, "label": label, "pin": pin, "seal": seal, "gen_op": gen_op, "lid": lid, "pred": pred,
+                "pred_dr": pred_dr, "prev_op": dict(gen_op), "prev_sid": None, "leaves": [], "cum": 0,
+                "smt": dict(pred_cp["smt"]) if pred_cp is not None else {}, "count": 0}
+
+    def checkpoint(log, height, role_k, *, items=(), revoke=None, terminal=False, handover=False, seq=None):
+        seq = log["count"] + 1 if seq is None else seq
+        digests = [sl.log_entry_digest(kind, sl.content_addr(obj)) for kind, obj in items]
+        b_root, proofs = sl.build_log_batch_root(digests) if digests else (sl.EMPTY_BATCH_ROOT, {})
+        log["smt"].update(revoke or {})
+        p = {"type": "seallink-log-checkpoint/1", "network": "main", "genesis": gen, "role": "notary",
+             "issuer": {**copy.deepcopy(log["pin"]), "role_policy": role_k["rpol"]}, "log_id": log["lid"],
+             "genesis_seal_outpoint": dict(log["gen_op"]), "seq": seq, "prev_log_outpoint": dict(log["prev_op"]),
+             "terminal": terminal, "batch_count": len(digests), "cumulative_entries_count": log["cum"] + len(digests),
+             "batch_root": b_root, "denials_root": sl.smt_root(log["smt"]),
+             "checkpoints_root": sl.rfc9162_mth(log["leaves"]).hex() if log["leaves"] else sl.EMPTY_CHECKPOINTS_ROOT}
+        if seq >= 2:
+            p["prev_checkpoint_id"] = log["prev_sid"]
+        if log["pred"] is not None:
+            p["predecessor_log_id"] = log["pred"]
+            if seq == 1:
+                p["predecessor_terminal_denials_root"] = log["pred_dr"]
+        if not terminal:
+            p.update(next_log_vout=1, next_log_policy=copy.deepcopy(log["seal"]["pol"]))
+        elif handover:
+            p.update(handover_next_vout=1, handover_next_policy=copy.deepcopy(log["seal"]["pol"]))
+        env = sl.sign_envelope(p, [role_k["sk"]])
+        txid = h32(f"{log['label']}-cp{seq}-h{height}")
+        outs = {"0": {"script_pubkey_hex": sl.encode_opreturn(0x14, sl.content_addr(env)).hex(), "value_sat": 0}}
+        if not terminal or handover:
+            outs["1"] = {"script_pubkey_hex": log["seal"]["spk"], "value_sat": 10000}
+        fx = log["fx"]
+        fx["chain"]["txs"][log["prev_op"]["txid"]]["outputs"][str(log["prev_op"]["vout"])]["spent_by_txid"] = txid
+        put_tx(fx, txid, height, [spend(log["prev_op"]["txid"], log["prev_op"]["vout"], log["seal"])], outs)
+        rec = {"env": env, "txid": txid, "sid": sl.checkpoint_state_id(p), "proofs": proofs,
+               "smt": dict(log["smt"]), "leaves": list(log["leaves"])}
+        log.update(count=log["count"] + 1, prev_op={"txid": txid, "vout": 1}, prev_sid=rec["sid"],
+                   cum=log["cum"] + len(digests))
+        log["leaves"].append(sl.ckpt_leaf(seq, rec["sid"]))
+        return rec
+
+    def record(pin, role_k, lid, denial_key, state_seq, prev=None):
+        p = {"type": "seallink-log-revocation/1" if prev is None else "seallink-log-reinstatement/1",
+             "network": "main", "genesis": gen, "role": "notary", "issuer": copy.deepcopy(pin), "log_id": lid,
+             "denial_key": denial_key, "state_seq": state_seq, "reason_code": "revoked" if prev is None else "reinstated",
+             "issued_at": 1795210000 + state_seq}
+        if prev is not None:
+            p["prev_record_id"] = prev
+        return sl.sign_envelope(p, [role_k["sk"]])
+
+    def issuer(fx, nm, own, role_k, extra=()):
+        reg = name(fx, nm, [{"h": 10, "own": own, "val": {"link": {"notary": role_k["xpk"]}}}, *extra])
+        return {"name": nm, "registration": reg, "owner_policy": own["pol"], "role_policy": role_k["rpol"]}
+
+    def anchor(log, rec, seq, log_root_height, root, **extra):
+        p = rec["env"]["payload"]
+        return {"log_id": log["lid"], "root_log_id": root, "seq": seq, "terminal": p["terminal"],
+                "issuer_name": log["pin"]["name"], "issuer_registration": log["pin"]["registration"],
+                "genesis_seal_outpoint": log["gen_op"], "checkpoint_state_id": rec["sid"],
+                "checkpoint_txid": rec["txid"], "denials_root": p["denials_root"],
+                "checkpoints_root": p["checkpoints_root"], "log_root_height": log_root_height, **extra}
+
+    # H-S4-08: L_0 -> L_1 -> L_2 with a pinned TEA on L_2. L_1's terminal batch
+    # holds a revocation that its denials_root omits. A tail rooted at the TEA
+    # authenticates L_1's terminal, and the fraud proof supplies L_0's terminal
+    # root in place of L_0 itself.
+    fx = fixture("tail", 40)
+    own, role, seal = key("tail-own"), key("tail-role"), key("tail-seal")
+    pin = issuer(fx, "id/d28-logs-tail", own, role)
+    l0 = new_log(fx, "tail-l0", pin, seal)
+    l0_term = checkpoint(l0, 15, role, terminal=True, handover=True)
+    l1 = new_log(fx, "tail-l1", pin, seal, gen_op={"txid": l0_term["txid"], "vout": 1}, pred=l0["lid"], pred_cp=l0_term)
+    checkpoint(l1, 20, role)
+    denial = f"target:{h32('tail-artifact')}|*"
+    revocation = record(pin, role, l1["lid"], denial, 1)
+    l1_term = checkpoint(l1, 25, role, items=[(0x02, revocation)], terminal=True, handover=True)
+    l2 = new_log(fx, "tail-l2", pin, seal, gen_op={"txid": l1_term["txid"], "vout": 1}, pred=l1["lid"], pred_cp=l1_term)
+    l2_cp1 = checkpoint(l2, 30, role)
+    l2_cp2 = checkpoint(l2, 35, role)
+    l0_root = l0_term["env"]["payload"]["denials_root"]
+    proof = {"type": "seallink-log-fraud/1", "network": "main", "genesis": gen, "role": "notary",
+             "log_id": l2["lid"], "genesis_seal_outpoint": l2["gen_op"], "predecessor_log_id": l1["lid"],
+             "fraud_mode": "revocation_omission", "cp_a": l1_term["env"], "cp_a_txid": l1_term["txid"],
+             "cp_b": l2_cp2["env"], "cp_b_txid": l2_cp2["txid"], "revocation": revocation,
+             "batch_proof": l1_term["proofs"][sl.log_entry_digest(0x02, sl.content_addr(revocation))],
+             "smt_proof": sl.smt_prove(l2_cp2["smt"], denial),
+             "predecessor_chain": [{"checkpoint": l1_term["env"], "checkpoint_txid": l1_term["txid"]}],
+             "predecessor_terminal_denials_root": l0_root}
+    tea = anchor(l2, l2_cp1, 1, 15, l0["lid"], predecessor_log_id=l1["lid"], ancestor_log_ids=[l0["lid"], l1["lid"]],
+                 predecessor_terminal_denials_root=l1_term["env"]["payload"]["denials_root"])
+    add("d28-logs-fraud-tail-from-anchor", ["SL-CONT-012"], "log_fraud",
+        {"chain": copy.deepcopy(fx["chain"]), "fraud": copy.deepcopy(proof), "trusted_epoch_anchor": tea,
+         "journal": {"journal_id": h32("tail-journal")}},
+        "ADMIT", None,
+        "A tail rooted at the pinned anchor binds the predecessor's terminal, so its omission convicts without the root epoch.")
+    # Without a pinned anchor the full chain to the root is required, and a
+    # predecessor root on the fraud proof itself is superfluous.
+    proof["predecessor_chain"].append({"checkpoint": l0_term["env"], "checkpoint_txid": l0_term["txid"]})
+    add("d28-logs-fraud-predecessor-root-unanchored", ["SL-CONT-012"], "log_fraud",
+        {"chain": copy.deepcopy(fx["chain"]), "fraud": proof, "journal": {"journal_id": h32("tail-unanchored")},
+         "expect_zero_writes": True},
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "A fraud proof that walks to the root epoch must not also carry a predecessor terminal root.")
+
+    # H-S4-10: a handover successor's first checkpoint copies the terminal
+    # denial state. A reinstatement smuggled into its batch never establishes
+    # an introduction height, even when signed before a later key break.
+    fx = fixture("handover", 70)
+    own, k1, k2, seal = key("handover-own"), key("handover-k1"), key("handover-k2"), key("handover-seal")
+    pin = issuer(fx, "id/d28-logs-handover", own, k1, [
+        {"h": 50, "own": own, "val": {"link": {"notary": k2["xpk"]}}, "break": ("notary", 45, k1["rpol"])}])
+    first = new_log(fx, "handover-l1", pin, seal)
+    artifact = {"scheme": "sha256", "digest": h32("handover-artifact")}
+    act = sl.sign_envelope({
+        "type": "seallink-notary/1", "network": "main", "genesis": gen, "act_kind": "artifact-notarization",
+        "notary": copy.deepcopy(pin), "target_sha256": sl.artifact_target_id(artifact), "lifecycle": "log_tracked",
+        "log_id": first["lid"], "tip_height": 15, "tip_hash": h32("handover-blk-15"), "attested_at": 1795210000,
+        "details": {"kind": "artifact-notarization", "artifact_identity": artifact,
+                    "claims": [{"claim_id": "build/ok", "verdict": "pass"}]}}, [k1["sk"]])
+    denial = f"act:{sl.object_id(act['payload'])}|*"
+    issued = checkpoint(first, 20, k1, items=[(0x01, act)])
+    revocation = record(pin, k1, first["lid"], denial, 1)
+    term = checkpoint(first, 30, k1, items=[(0x02, revocation)], revoke={denial: sl.content_addr(revocation)},
+                      terminal=True, handover=True)
+    second = new_log(fx, "handover-l2", pin, seal, gen_op={"txid": term["txid"], "vout": 1}, pred=first["lid"],
+                     pred_cp=term)
+    reinstatement = record(pin, k1, second["lid"], denial, 2, prev=sl.content_addr(revocation))
+    smuggled = checkpoint(second, 40, k1, items=[(0x03, reinstatement)])
+    head = checkpoint(second, 60, k2, revoke={denial: sl.content_addr(reinstatement)})
+    log_ctx = {
+        "checkpoint": issued["env"], "checkpoint_txid": issued["txid"],
+        "batch_proof": issued["proofs"][sl.log_entry_digest(0x01, sl.content_addr(act))],
+        "checkpoints_proof": sl.rfc9162_inclusion_proof(term["leaves"], 0),
+        "head_checkpoint": head["env"], "head_checkpoint_txid": head["txid"],
+        "predecessor_chain": [{"checkpoint": term["env"], "checkpoint_txid": term["txid"]}],
+        "smt_proof": sl.smt_prove(head["smt"], denial), "state_record": reinstatement,
+        "state_record_inclusion": {
+            "checkpoint": smuggled["env"], "checkpoint_txid": smuggled["txid"],
+            "batch_proof": smuggled["proofs"][sl.log_entry_digest(0x03, sl.content_addr(reinstatement))],
+            "checkpoints_proof": sl.rfc9162_inclusion_proof(head["leaves"], 0)}}
+    add("d28-logs-handover-first-checkpoint-inclusion", ["SL-CONT-012"], "notary_act",
+        {"chain": fx["chain"], "notary": act, "log_ctx": log_ctx}, "REFUSE", "CHAIN_FRAME_INVALID",
+        "A state record inclusion never points at a handover successor's first checkpoint.")
+
+    # NB-S4-03: a warm journal already holds sequence two. A confirmed
+    # successor that repeats it is the Mode 4b fraud itself, so the proof
+    # closes the log instead of stopping at the equivocation check.
+    fx = fixture("replay", 40)
+    own, role, seal = key("replay-own"), key("replay-role"), key("replay-seal")
+    pin = issuer(fx, "id/d28-logs-replay", own, role)
+    log = new_log(fx, "replay", pin, seal)
+    checkpoint(log, 15, role)
+    prev = checkpoint(log, 20, role)
+    warm = sv.FencedJournal(h32("replay-journal"), chain_scope=("main", gen))
+    seen = sv.Tier1Verifier(pinned_network="main", pinned_genesis=gen).verify_log_checkpoint(
+        prev["env"], prev["txid"], sv.ChainView(copy.deepcopy(fx["chain"])), journal=warm)
+    assert seen.verdict == "ADMIT" and warm.log_heads[log["lid"]]["max_seq"] == 2, seen
+    denial = f"target:{h32('replay-artifact')}|*"
+    revocation = record(pin, role, log["lid"], denial, 1)
+    replay = checkpoint(log, 25, role, items=[(0x02, revocation)], revoke={denial: sl.content_addr(revocation)}, seq=2)
+    add("d28-logs-fraud-replayed-warm-sequence", ["SL-CONT-012"], "log_fraud",
+        {"chain": fx["chain"], "journal": {"journal_id": warm.journal_id, "initial_entries": warm.entries},
+         "fraud": {"type": "seallink-log-fraud/1", "network": "main", "genesis": gen, "role": "notary",
+                   "log_id": log["lid"], "genesis_seal_outpoint": log["gen_op"],
+                   "fraud_mode": "invalid_checkpoint_chain", "cp_prev": prev["env"], "cp_prev_txid": prev["txid"],
+                   "cp_next": replay["env"], "cp_next_txid": replay["txid"]}},
+        "ADMIT", None, "A successor repeating the persisted sequence is the proven fraud and closes the log.")
+
+    # H-S4-05: extend the freeze ratchet row. A warm verifier admitted a rogue
+    # post-terminal checkpoint before 0x0b(log_seal, h_c) cut it. The freeze
+    # discards that head and a TEA pinned on it, so the terminal frozen head
+    # ratchets down without a contradiction closure.
+    fx = fixture("freeze", 40)
+    own, role, seal = key("freeze-own"), key("freeze-role"), key("freeze-seal")
+    pin = issuer(fx, "id/d28-logs-freeze", own, role)
+    log = new_log(fx, "freeze", pin, seal)
+    checkpoint(log, 15, role)
+    frozen = checkpoint(log, 20, role, terminal=True, handover=True)
+    rogue = checkpoint(log, 25, role)
+    before = copy.deepcopy(fx["chain"])
+    name(fx, pin["name"], [{"h": 10, "own": own, "val": {"link": {"notary": role["xpk"]}}},
+                           {"h": 28, "own": own, "val": {"link": {"notary": role["xpk"]}}, "break": ("log_seal", 25, None)}])
+    for chain in (before, fx["chain"]):
+        rm.normalize_chain_fixture(chain)
+    ratchet = next(c for c in cases if c["id"] == "d26m-s12e-ratchet-curex-eq-freeze-hc-step")
+    ratchet["inputs"]["steps"] += [
+        {"chain": before, "checkpoint": rogue["env"], "checkpoint_txid": rogue["txid"], "kind": "log_checkpoint",
+         "label": "d28-logs-rogue-head", "want_verdict": "ADMIT", "expect_entries_delta": 1},
+        {"chain": copy.deepcopy(fx["chain"]), "checkpoint": frozen["env"], "checkpoint_txid": frozen["txid"],
+         "kind": "log_checkpoint", "label": "d28-logs-terminal-ratchet", "want_verdict": "ADMIT",
+         "expect_closures_delta": 1, "expect_entries_delta": 2},
+        {"chain": copy.deepcopy(fx["chain"]), "checkpoint": frozen["env"], "checkpoint_txid": frozen["txid"],
+         "kind": "log_checkpoint", "label": "d28-logs-cut-anchor", "want_verdict": "ADMIT",
+         "trusted_epoch_anchor": anchor(log, rogue, 3, 15, log["lid"])},
+    ]
+    assert bss.execute_security_case(ratchet) == ("ADMIT", None)
 
 
 def add_premerge_contracts(cases, add):
     """Pre-merge round 2: contracts, neutrality and revocable anchors."""
+    import copy
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    rows = {c["id"]: c["inputs"] for c in cases}
+    mod = rm._kp("d28p2-moderator")
+
+    def notary_history(fx, steps):
+        link = {"grant": fx["_keys"]["alice_gr"]["xonly"]}
+        extra = [{"confirmed_height": height, "txid": rm._h32(f"d28p2-notary-{height}"),
+                  "value": {"link": {**link, "notary": mod["xonly"]} if biased else link}}
+                 for height, biased in steps]
+        return sv.make_name_history("id/alice", fx["_alice_reg"], fx["_alice_owner_pol"], {"link": link},
+                                    first_height=748000, update_height=749000, firstupdate_self_funded=True,
+                                    extra_updates=extra)
+
+    def moderated(fx):
+        contract = copy.deepcopy(fx["bundle"]["contract"])
+        contract["parties"][0]["name_pin"] = {"name": "id/alice", "owner_policy": fx["_alice_owner_pol"],
+                                              "registration": fx["_alice_reg"]}
+        contract["moderation"] = {"moderator_key": mod["xonly"], "moderator_kind": "agent",
+                                  "rules_sha256": rm._h32("d28p2-rules")}
+        return contract
+
+    # The earliest valid 0x07 fixes formation. A party's notary key was the
+    # moderator there, so a later party-authored anchor cannot move formation
+    # to a height where the moderator looks neutral.
+    fx = rm._contract_fx()
+    contract = moderated(fx)
+    cid = sl.object_id(contract)
+    chain = fx["chain"]
+    chain["names"]["id/alice"] = notary_history(fx, ((749400, True), (749600, False)))
+    anchors = []
+    for height, signer in ((749500, "alice_gr"), (749700, "agent_req")):
+        txid = rm._h32(f"d28p2-formation-{height}")
+        fund = rm.make_policy_input(rm._h32(f"d28p2-formation-fund-{height}"), 0,
+                                    {"kind": "key", "pk": fx["_keys"][signer]["comp"]})
+        chain["txs"][txid] = {"confirmed_height": height, "inputs": [fund],
+                              "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x07, cid).hex(), "value_sat": 0}}}
+        anchors.append(txid)
+    verdict = sl.sign_envelope({
+        "contract_id": cid, "genesis": contract["genesis"], "network": "main", "ordinal": 1,
+        "grant_id": sl.object_id(fx["bundle"]["grants"][0]["payload"]),
+        "request_salted_sha256": rm._h32("d28p2-request"), "response_salted_sha256": rm._h32("d28p2-response"),
+        "rules_sha256": rm._h32("d28p2-rules"), "tip_height": 750000, "type": "seallink-verdict/1",
+        "violated_rule": "rule-1"}, [mod["sk"]])
+    add("d28p2-formation-earliest-anchor", ["SL-CONT-005", "SL-CONT-007"], "verdict",
+        {"chain": chain, "contract": contract, "contract_anchor_txid": anchors[1], "verdict": verdict},
+        "REFUSE", "WIRE_SIGNATURE",
+        "Formation is the earliest valid contract anchor, so selecting a later anchor cannot hide a party-held moderator key.")
+
+    # Neutrality holds at every party's authenticated assent height, not only
+    # at formation and the latest assent.
+    fx = rm._contract_fx()
+    chain = fx["chain"]
+    contract = moderated(fx)
+    chain["names"]["id/alice"] = notary_history(fx, ((749300, True), (749450, False)))
+    assents = [sl.sign_envelope({**item["payload"], "target_id": sl.object_id(contract)}, [fx["_keys"][signer]["sk"]])
+               for item, signer in zip(fx["bundle"]["contract_assents"], ("alice_gr", "agent_req"))]
+    data = {"chain": chain, "contract": contract, "assents": assents, "anchor_height": 749505,
+            "anchor_time": 1795219490, "assent_anchors": {}}
+    for env, height in zip(assents, (749350, 749500)):
+        data["assent_anchors"].update(rm.attach_assent_anchors(chain, {}, [env], anchor_height=height, tag="d28p2-assent"))
+    add("d28p2-neutrality-at-each-assent", ["SL-CONT-004", "SL-CONT-005"], "contract_assents", data,
+        "REFUSE", "WIRE_SIGNATURE",
+        "An earlier party assent is a neutrality slice even when formation and the last assent are disjoint.")
+
+    # A revocable signer must be the active role at the anchor height. An
+    # earlier activation cannot authorize an anchor after rotation (A -> B -> A).
+    cred = copy.deepcopy(rows["d18-pos-revocable-credential-admit"])
+    pin = cred["credential"]["payload"]["issuer"]
+    cred_key, other = rm._kp("d18-rev-iss-cred"), rm._kp("d28p2-rotated-cred")
+    notary = rm._kp("d18-rev-iss-not")["xonly"]
+    cred["chain"]["names"][pin["name"]] = sv.make_name_history(
+        pin["name"], pin["registration"], pin["owner_policy"], {"link": {"cred": cred_key["xonly"], "notary": notary}},
+        first_height=748000, update_height=749000, extra_updates=[
+            {"confirmed_height": 749200, "txid": rm._h32("d28p2-role-away"),
+             "value": {"link": {"cred": other["xonly"], "notary": notary}}},
+            {"confirmed_height": 749400, "txid": rm._h32("d28p2-role-back"),
+             "value": {"link": {"cred": cred_key["xonly"], "notary": notary}}}])
+    add("d28p2-revocable-role-restored", ["SL-CONT-010"], "issuer_role",
+        {"issuer_pin": pin, "chain": cred["chain"], "role": "cred", "anchor_height": 749300, "resolve_at_tip": True,
+         "envelope": cred["credential"], "expect_zero_writes": True},
+        "REFUSE", "CRED_ANCHOR_MISSING", "A restored signing policy cannot authorize an anchor made while it was retired.")
+
+    # A confirmed ward 0x08 is authorized by the guardians active at its spend
+    # height. A later routine guardian key rotation does not invalidate it.
+    ward = copy.deepcopy(rows["d13-m10-termination-by-ward-with-guardian-approvals-admit"])
+    chain, seal, term = ward["chain"], ward["contract"]["seal"], ward["termination"]
+    spend_h = chain["tip_height"]
+    tip_hash = rm._h32("d28p2-ward-tip")
+    chain["blocks"][tip_hash] = spend_h + 5
+    rm.sync_chain_tip(chain, spend_h + 5, tip_hash)
+    spend = rm._h32("d28p2-ward-0x08")
+    funder = {"kind": "key", "pk": rm._kp("d28p2-ward-funder")["comp"]}
+    chain["txs"][seal["txid"]] = {
+        "confirmed_height": spend_h - 20, "inputs": [rm.make_policy_input(rm._h32("d28p2-ward-fund"), 0, funder)],
+        "outputs": {str(seal["vout"]): {"script_pubkey_hex": rm._spk_hex(seal["script_policy"]),
+                                        "spent_by_txid": spend, "value_sat": 10000}}}
+    chain["txs"][spend] = {
+        "confirmed_height": spend_h, "inputs": [rm.make_policy_input(seal["txid"], seal["vout"], seal["script_policy"])],
+        "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x08, sl.signing_digest(term["payload"]).hex()).hex(),
+                          "value_sat": 0}}}
+    guardian = term["guardian_approvals"][0]["guardian_name"]
+    history = chain["names"][guardian]["updates"]
+    last = history[-1]
+    value = sl.jcs_validate(sl.parse_name_output_raw(bytes.fromhex(last["output_script_hex"]))["value_bytes"])[1]
+    value["link"]["grant"] = rm._kp("d28p2-guardian-rotated")["xonly"]
+    history.append({
+        "op": "NAME_UPDATE", "txid": rm._h32("d28p2-guardian-rotation"), "vout": 0, "confirmed_height": spend_h + 3,
+        "owner_policy": copy.deepcopy(last["owner_policy"]),
+        "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(last["owner_policy"])[0],
+                                                   name=guardian.encode("utf-8"), value=sl.jcs_encode(value)).hex(),
+        "prev_input": {"txid": last["txid"], "vout": last["vout"], "witness_policy": copy.deepcopy(last["owner_policy"]),
+                       "sighash_bytes": [1]}})
+    ward["spend_txid"] = spend
+    add("d28p2-ward-termination-at-spend", ["SL-CONT-005", "SL-ORIG-006"], "termination", ward, "ADMIT", None,
+        "Guardian approvals of a confirmed termination spend are evaluated at the spend height.")
 
 
 def add_premerge_journal(cases, add):

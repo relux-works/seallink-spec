@@ -270,8 +270,8 @@ def _checkpoint_proofs(add):
     add("d28-inclusion-from-same-sequence", ["SL-CONT-012"], "log_checkpoint", replay,
         "REFUSE", "CHAIN_FRAME_INVALID", "The proof starts below the highest applicable persisted sequence.")
 
-    # A freeze at sequence four permits a rollback to three. A fresh proof
-    # from the pinned sequence two is still mandatory for this adjacent pair.
+    # A freeze at sequence four permits a rollback to three. The pinned
+    # sequence two binds this adjacent pair directly, as on a cold read.
     rollback = at(3)
     rollback["trusted_epoch_anchor"] = bd24._mk_tea_from_log4(log, 1)
     journal = sv.FencedJournal(rm._h32("d28-freeze"), chain_scope=("main", log["cps"][0]["payload"]["genesis"]))
@@ -292,7 +292,7 @@ def _checkpoint_proofs(add):
     rollback["chain"]["blocks"].pop(log["cp_blks"][3], None)
     rollback["head_inclusion_proof"] = sl.rfc9162_inclusion_proof(log["leaves"][:2], 1)
     add("d28-freeze-missing-consistency", ["SL-CONT-012"], "log_checkpoint", copy.deepcopy(rollback),
-        "REFUSE", "CHAIN_FRAME_INVALID", "An inclusion proof alone cannot certify a rollback from a frozen journal head.")
+        "ADMIT", None, "A rollback to the sequence after the anchor needs no consistency proof; a supplied inclusion proof is still checked.")
     rollback["head_consistency_proof"] = sl.rfc9162_consistency_proof(log["leaves"][:2], 1, 2)
     rollback["expect_log_head_txid"] = rollback["checkpoint_txid"]
     rollback["expect_journal_writes"] = 1

@@ -80,7 +80,10 @@
           "additionalProperties": false,
           "required": ["not_before_height"],
           "properties": {
-            "not_before_height": { "$ref": "common.schema.json#/$defs/Uint53" },
+            "not_before_height": {
+              "$ref": "common.schema.json#/$defs/Uint53",
+              "description": "Committed lower block-height bound. A contract declaring moderation or arbiter_signing_policy requires a value >= 1. Another contract, including a seal-only arbiter_or_both contract, may commit 0. A neutrality check then takes formation from a valid 0x07 anchor or the confirmed seal and refuses CHAIN_FRAME_INVALID without either (SPEC-05 §2.3 item 3)."
+            },
             "not_after_height": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
             "not_after_unix": { "$ref": "common.schema.json#/$defs/Uint53" }
           }
