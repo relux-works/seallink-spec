@@ -3163,6 +3163,7 @@ def main() -> int:
 
     # 8a. Canonical NDJSON conformance self-consistency check & emission (vectors/RUNNERS.md §7, D20-DEC-10, D21-FIX-01)
     ndjson_summary = ""
+    nd_emit: tuple[Path, bytes, int] | None = None
     if ndjson_rows is not None and not (args.fail_fast and errors):
         _direct_suites = {
             "constraints-and-schemas.json",
@@ -3419,11 +3420,7 @@ def main() -> int:
                     break
         if args.emit_ndjson:
             nd_bytes = b"".join(sl.jcs_encode(r_nd) + b"\n" for r_nd in ordered_rows)
-            out_nd_path = Path(args.emit_ndjson)
-            out_nd_path.parent.mkdir(parents=True, exist_ok=True)
-            out_nd_path.write_bytes(nd_bytes)
-            nd_sha = hashlib.sha256(nd_bytes).hexdigest()
-            ndjson_summary = f" | NDJSON: {len(ordered_rows)} rows -> {out_nd_path} (sha256={nd_sha})"
+            nd_emit = (Path(args.emit_ndjson), nd_bytes, len(ordered_rows))
 
     # 8b. Enforce monotonic conformance floors (conformance/floor.json — shared strict duplicate-key & closed top+nested schema validator, D25-FIX-03 / L01)
     floor_path = ROOT / "conformance" / "floor.json"
@@ -3514,6 +3511,16 @@ def main() -> int:
         for w in warnings:
             errors.append(f"[--strict] {w}")
         warnings.clear()
+
+    # RT-B H-S6-09: write the canonical NDJSON transcript only after every check has run with zero errors.
+    if nd_emit is not None:
+        if errors:
+            ndjson_summary = f" | NDJSON: not written ({len(errors)} error(s))"
+        else:
+            out_nd_path, nd_bytes, nd_rows = nd_emit
+            out_nd_path.parent.mkdir(parents=True, exist_ok=True)
+            out_nd_path.write_bytes(nd_bytes)
+            ndjson_summary = f" | NDJSON: {nd_rows} rows -> {out_nd_path} (sha256={hashlib.sha256(nd_bytes).hexdigest()})"
 
     mut_summary = (
         "verifier meta-mutations skipped (--vectors-only)"

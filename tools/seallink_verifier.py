@@ -1370,7 +1370,9 @@ class FencedJournal:
                 if not isinstance(ln, dict) or any(k not in ln for k in r_req):
                     raise ValueError("WIRE_MEMBER")
             # A repeated line would double-debit and could never be settled one-to-one.
-            r_keys = [FencedJournal._quota_line_key(ln) for ln in body["reservations"]]
+            # Key only well-formed lines, so this check never relies on the shape check above.
+            r_keys = [FencedJournal._quota_line_key(ln) for ln in body["reservations"]
+                      if isinstance(ln, dict) and all(k in ln for k in r_req)]
             if any(r_keys.index(r_key) != r_idx for r_idx, r_key in enumerate(r_keys)):
                 raise ValueError("WIRE_MEMBER")
         elif kind == "manifest-head":
@@ -4143,7 +4145,8 @@ class Tier1Verifier:
                                 if not self._csv_delay_satisfied(tx, inp, tpl_pol["delay_blocks"]):
                                     return False
                                 # H-S2-07: BIP-68 lets a confirmed CSV spend in only after its relative lock has matured.
-                                if prev_h_w is not None and not sl.bip68_height_lock_met(prev_h_w, h_tx_w, inp["sequence"]):
+                                seq_w = inp.get("sequence")
+                                if prev_h_w is not None and not sl.bip68_height_lock_met(prev_h_w, h_tx_w, seq_w if isinstance(seq_w, int) else 0):
                                     return False
             else:
                 return False
@@ -11742,10 +11745,9 @@ class Tier1Verifier:
                         at_time=anchor_time,
                         origin_bundles_by_oid=origin_bundles_by_oid,
                     )
-                    if oerr_j:
-                        return VerifierResult("REFUSE", oerr_j)
-                    assert wstate_j is not None
-                    ok_gj, gerr_j, details = self.verify_ward_approvals(
+                    # NB-S3-02: the first pass already read the durable closures, so a journal-pass origin
+                    # refusal shares the second-pass approvals refusal.
+                    ok_gj, gerr_j, details = (False, oerr_j, details) if oerr_j else self.verify_ward_approvals(
                         assent_env,
                         wstate_j,
                         chain,
@@ -19057,20 +19059,17 @@ class Tier1Verifier:
                 term_env, wstate, chain, at_height=spend_h, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid,
                 persist_halted_only=True,
             )
+            # NB-S3-02: the post-auth journal pass runs only after the first pass and shares its refusal.
+            if ok_g:
+                if journal is not None:
+                    wstate_j, oerr_j = self.verify_origin_and_status(
+                        ob_w, chain, journal=journal, at_height=spend_h, origin_bundles_by_oid=origin_bundles_by_oid
+                    )
+                    ok_g, gerr, gdet = (False, oerr_j, gdet) if oerr_j else self.verify_ward_approvals(
+                        term_env, wstate_j, chain, at_height=spend_h, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
+                    )
             if not ok_g:
                 return VerifierResult("REFUSE", gerr)
-            if journal is not None:
-                wstate_j, oerr_j = self.verify_origin_and_status(
-                    ob_w, chain, journal=journal, at_height=spend_h, origin_bundles_by_oid=origin_bundles_by_oid
-                )
-                if oerr_j:
-                    return VerifierResult("REFUSE", oerr_j)
-                assert wstate_j is not None
-                ok_gj, gerr_j, gdet = self.verify_ward_approvals(
-                    term_env, wstate_j, chain, at_height=spend_h, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
-                )
-                if not ok_gj:
-                    return VerifierResult("REFUSE", gerr_j)
             sp_err = _verify_0x08_spend()
             if sp_err:
                 return VerifierResult("REFUSE", sp_err)
@@ -19581,10 +19580,8 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", gerr)
             if journal is not None:
                 wstate_j, oerr_j = self.verify_origin_and_status(ob, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid)
-                if oerr_j:
-                    return VerifierResult("REFUSE", oerr_j)
-                assert wstate_j is not None
-                ok_gj, gerr_j, _ = self.verify_ward_approvals(
+                # NB-S3-02: a journal-pass origin refusal shares the second-pass approvals refusal.
+                ok_gj, gerr_j, _ = (False, oerr_j, None) if oerr_j else self.verify_ward_approvals(
                     stmt_env, wstate_j, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
                 )
                 if not ok_gj:
@@ -21866,22 +21863,18 @@ class Tier1Verifier:
             ok_wa, werr, ward_details = self.verify_ward_approvals(
                 root_grant, wstate, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
             )
+            if ok_wa:
+                # Re-verify origin with journal strictly AFTER guardian quorum authentication to persist durable origin closures!
+                wstate, oerr_j = self.verify_origin_and_status(
+                    ob_iss_cand, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
+                )
+                # D24-FIX-08 (F-02): Re-run verify_ward_approvals on the journal state so persisted guardian_slot SEAL_SPENT
+                # closures are enforced; both post-auth results share the first-pass refusal (NB-S3-02).
+                ok_wa, werr, ward_details = (False, oerr_j, ward_details) if oerr_j else self.verify_ward_approvals(
+                    root_grant, wstate, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
+                )
             if not ok_wa:
                 return False, VerifierResult("REFUSE", werr), {}
-            # Re-verify origin with journal strictly AFTER guardian quorum authentication to persist durable origin closures!
-            wstate_j, oerr_j = self.verify_origin_and_status(
-                ob_iss_cand, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
-            )
-            if oerr_j:
-                return False, VerifierResult("REFUSE", oerr_j), {}
-            assert wstate_j is not None
-            # D24-FIX-08 (F-02): Re-run verify_ward_approvals on wstate_j so journal-persisted guardian_slot SEAL_SPENT closures are enforced!
-            ok_wa_j, werr_j, ward_details = self.verify_ward_approvals(
-                root_grant, wstate_j, chain, journal=journal, origin_bundles_by_oid=origin_bundles_by_oid
-            )
-            if not ok_wa_j:
-                return False, VerifierResult("REFUSE", werr_j), {}
-            wstate = wstate_j
         else:
             # D21-FIX-24 (R20-6 H-01): Verify root_grant signature BEFORE writing CRED_ISSUER_CLOSED / SUBJECT_ENDED / NAME_ROLE_CHANGED closures!
             sig_matched_presented = (
@@ -25249,10 +25242,8 @@ class Tier1Verifier:
             wstate_fj, woerr_fj = self.verify_origin_and_status(
                 ob_iss_f, chain, journal=journal, origin_bundles_by_oid=fed_obs_map
             )
-            if woerr_fj:
-                return VerifierResult("REFUSE", woerr_fj)
-            assert wstate_fj is not None
-            ok_wfj, werr_fj, _ = self.verify_ward_approvals(
+            # NB-S3-02: a journal-pass origin refusal shares the second-pass approvals refusal.
+            ok_wfj, werr_fj, _ = (False, woerr_fj, None) if woerr_fj else self.verify_ward_approvals(
                 g_res, wstate_fj, chain, journal=journal, origin_bundles_by_oid=fed_obs_map
             )
             if not ok_wfj:
@@ -34485,6 +34476,7 @@ def self_test() -> None:
         "k_q_o": k_q_o, "k_q_g": k_q_g, "k_q_a": k_q_a, "k_q_r": k_q_r,
         "_c_self": _c_self, "_dur_only_g": _dur_only_g, "_dur_only_p": _dur_only_p, "_dur_gid": _dur_gid,
         "_ch_do": _ch_do, "_ecfg_do": _ecfg_do, "_do_tgt": _do_tgt,
+        "_s5_later": (later_open, {**_bundle28, "grants": [_dg_root, later_child]}, later_chain),
         "ch_o": ch_o, "ob_o": ob_o, "iss_pin": iss_pin, "kb1_o": kb1_o, "reg_o": b1_reg,
         "ch_b06": ch_b06, "ob_b06": ob_b06, "wst_b06": wst_b06, "kg1_gr": kg1_gr, "kg1_o": kg1_o,
         "g1_reg": g1_reg, "g1_assent_env": g1_assent_env, "g1_assent_p": g1_assent_p,
@@ -36299,7 +36291,7 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert _ws_noh_live is not None and _ws_noh_live["slots"][1]["state"] == "halted"
 
 
-    # Pre-merge round 2 (identity) self-tests begin.
+    # Pre-merge round 2: statement heads, root rotation and SL-IDEN-003.
     # D28P2-FORK-1 (H-S1-01/02/03): one pure statement-head step serves live append, replay and seeds.
     def _p2_head(cls: str, seq: int, nb: int | None, tag: str, epoch: int | None = None) -> dict[str, Any]:
         head = {"issuer_name": "id/qalice", "issuer_registration": _qa_reg27, "scope_key": "p2-identity",
@@ -36378,9 +36370,8 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     for _rk_p2, _want_p2 in ((_kc_p2, None), (_kb_p2, "NAME_VALUE_INVALID")):
         _man_p2 = {"service": {"receipt_key": _rk_p2}}
         assert v.resolve_role_policy({**_nr_p2, "_verified_manifest": _man_p2}, "grant", _gp_p2)[1] == _want_p2
-    # Pre-merge round 2 (identity) self-tests end.
 
-    # Pre-merge round 2 (wire) self-tests begin.
+    # Pre-merge round 2: wire pipeline, SSRF, FIDO2 origins and action profile overrides.
     # NB-S1-01 / H-S1-04: Steps 1-5 run before any other parse and before the untyped clause ceiling.
     _pmw_big = b"a" * 70000
     assert v.verify_wire_bytes(b'{"a":null,"text":"' + _pmw_big + b'"}', allow_untyped=True) == (False, "WIRE_VALUE")
@@ -36414,9 +36405,8 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert _effective_action_profile("mail/read", {"mail/read": "bad"}) is _pmw_reg
     assert _effective_action_profile("org.example/x", {"org.example/x": {"risk_class": 2}}) == {"risk_class": 2}
     assert _effective_action_profile(None, {}) is None and _effective_action_profile("org.example/x", None) is None
-    # Pre-merge round 2 (wire) self-tests end.
 
-    # Pre-merge round 2 (tier2) self-tests begin.
+    # Pre-merge round 2: Tier-2 SPV pagination and custody.
     # Multi-page header bridges: the checkpoint returned with a cursor names its
     # block, so the next page may start more than one block above the cursor.
     _t2_kn28, _t2_reg28 = ctx["kn"]["owner_pol"], ctx["_t2_reg"]
@@ -36478,9 +36468,8 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     for _bad28 in (_cur2_28, {**_cur2_28, "at_height_snapshot": {**_snap28, "custody_broken": True}},
                    {**_cur2_28, "at_height_snapshot": {**_snap28, "height": 2}}):
         assert _ah28(_bad28).refusal_code == "TICKET_PROOF_INVALID", _bad28
-    # Pre-merge round 2 (tier2) self-tests end.
 
-    # Pre-merge round 2 (ledger) self-tests begin.
+    # Pre-merge round 2: ledger observation, name policies and seals.
     # H-S2-07: Witness Profile W refuses a transaction that spends its own output.
     _lk = _kp32("ledger-w")
     _l_tip, _l_self, _l_par = _h("ledger-tip"), _h("ledger-self-spend"), _h("ledger-parent")
@@ -36534,9 +36523,10 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     # NB-S6-05: a non-ASCII or overlong height key refuses instead of crashing int().
     for _l_key in ("١٠", "²", "1" * 5000):
         assert v.check_chain_observation(ChainView({**_l_obs, "block_times": {_l_key: 0}})) == "CHAIN_OBSERVATION_VOID"
-    # Pre-merge round 2 (ledger) self-tests end.
+    # H-S2-05 epoch scoping: the first role entry at the recent block is the baseline, not a change; the next change ends the epoch.
+    assert v._first_role_change_height({**_l_ch["names"]["id/ledger"], "_name": "id/ledger"}, "grant", 749998, _l_rch) == 750000
 
-    # Pre-merge round 2 (origin) self-tests begin.
+    # Pre-merge round 2: origin automaton and emancipation barrier.
     # D28P2 (H-S3-08 / SWARM H-S3-14): every encoding that commits to a guardian x-coordinate blocks reuse.
     _x_o2 = sl.xonly_pubkey(sl.deterministic_privkey("d28p2-origin-st-x"))
     _xb_o2 = bytes.fromhex(_x_o2)
@@ -36565,9 +36555,8 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
         (None, None),
     ):
         assert Tier1Verifier._extract_spk_key_material(_spk_o2) == _want_o2, _spk_o2
-    # Pre-merge round 2 (origin) self-tests end.
 
-    # Pre-merge round 2 (guardian) self-tests begin.
+    # Pre-merge round 2: guardian slot closures and status codes.
     # D28P2-FORK-5/6 (H-S3-07, NB-S3-03, NB-S3-02): every halt or burn of an active slot seal closes it at
     # its confirmed spend height. A read-only Pass-1 probe buffers that closure, stages it through the vacant
     # and pending walk, and only the cited guardian's own signature persists a staged one.
@@ -36617,9 +36606,8 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
         assert _vg.verify_ward_approvals(_env_g, _wb_g, _cv_gb, journal=_jw_g) == (False, "GUARDIAN_INACTIVE", {})
         assert len(_jw_g.closures) == _n_g
     assert (_jw_g.lookup_closure(_subj_g) or {}).get("spend_txid") == _h("gp2-burn")
-    # Pre-merge round 2 (guardian) self-tests end.
 
-    # Pre-merge round 2 (logs) self-tests begin.
+    # Pre-merge round 2: transparency logs, TEA and fraud proofs.
     # D28P2 (H-S4-05): _ch_frz freezes at exactly the e0 seq-2 height. A TEA pinned there is cut before the
     # anchor bound applies, so the frozen checkpoint below it verifies as if no anchor were configured.
     _cv_pm = _cc(_ch_frz)
@@ -36645,9 +36633,27 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert v_ns.verify_log_fraud(_fr_pm, _cv_pm).refusal_code == "CRED_ANCHOR_MISSING"
     _fr_pm["predecessor_terminal_denials_root"] = _h("pm-dr")
     assert v_ns.verify_log_fraud(_fr_pm, _cv_pm).refusal_code == "CHAIN_FRAME_INVALID"
-    # Pre-merge round 2 (logs) self-tests end.
+    # An inclusion at exactly the pinned sequence of the root epoch e0 (no handover seq-1 refusal applies)
+    # refuses before any checkpoint walk when the TEA transaction is missing.
+    assert v._verify_state_record_inclusion_height(
+        ctx["_u31_ctx_base"]["state_record"], "seallink-log-revocation/1",
+        {"checkpoint": ctx["_u31_e0_cp2"], "checkpoint_txid": _e0_32["tx2"], "batch_proof": {}},
+        _e0_32["lid"], "notary", _ip32, ctx["_u31_e0_cp2"], _cv_pm, valid_log_ids={_e0_32["lid"]},
+        trusted_epoch_anchor={**_tea_pm, "checkpoint_txid": _h("pm-miss-tea")},
+    ) == (None, None, None)
+    # A seal-chain node is never its own ancestor, and a cycle on the 0x14 spine never reaches genesis,
+    # even when the chain view marks vout 1 as spent by the same checkpoint or by its successor.
+    _raw_pm = _cv_pm.raw
+    _tx1_pm, _tx2_pm = _e0_32["tx1"], _e0_32["tx2"]
+    _t1_pm, _t2_pm = _raw_pm["txs"][_tx1_pm], _raw_pm["txs"][_tx2_pm]
+    _self_pm = ChainView({**_raw_pm, "txs": {**_raw_pm["txs"], _tx1_pm: {
+        **_t1_pm, "outputs": {**_t1_pm["outputs"], "1": {**_t1_pm["outputs"]["1"], "spent_by_txid": _tx1_pm}}}}})
+    assert v._is_0x14_seal_chain_ancestor(_tx1_pm, _tx1_pm, _self_pm) is False
+    _loop_pm = ChainView({**_raw_pm, "txs": {**_raw_pm["txs"], _tx2_pm: {
+        **_t2_pm, "outputs": {**_t2_pm["outputs"], "1": {**_t2_pm["outputs"]["1"], "spent_by_txid": _tx1_pm}}}}})
+    assert v._verify_0x14_utxo_chain(5, {"txid": _tx2_pm, "vout": 1}, None, _p2_pm["genesis_seal_outpoint"], _loop_pm) is False
 
-    # Pre-merge round 2 (contracts) self-tests begin.
+    # Pre-merge round 2: contracts, neutrality and revocable anchors.
     # A superseded binding is followed from a cold-rotated pin only through
     # owner custody. A pin reached after a custody break, or never reached,
     # is not the bound actor.
@@ -36664,9 +36670,8 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     _b1_bound = {"name": "id/c28-b1", "registration": _b1_reg, "owner_policy": _b1_own["owner_pol"]}
     for _b1_key, _b1_ok in ((_b1_own, True), (_b1_rot, True), (_b1_thief, False), (_kp32("c28-b1-other"), False)):
         assert v._pin_continues_binding(_b1_bound, {**_b1_bound, "owner_policy": _b1_key["owner_pol"]}, _b1_view) is _b1_ok
-    # Pre-merge round 2 (contracts) self-tests end.
 
-    # Pre-merge round 2 (journal) self-tests begin.
+    # Pre-merge round 2: fenced journal recovery, cutoffs and replay.
     def _jp_err(fn: Any, *args: Any, **kwargs: Any) -> str | None:
         try:
             fn(*args, **kwargs)
@@ -36789,10 +36794,20 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     assert v.verify_bearer_session("0" * 64, "inbox", None, None).refusal_code == "JOURNAL_LOST"
     assert v.verify_session_open({}, {"grants": []}, None, None, {}).refusal_code == "JOURNAL_LOST"
     assert v.verify_migration(ctx["mig_env"], ctx["eb_act"], None, None, ctx["_mig_mans"], mode="stage").refusal_code == "JOURNAL_LOST"
-    # Pre-merge round 2 (journal) self-tests end.
 
-    # Pre-merge round 2 (sessions) self-tests begin.
-    # Pre-merge round 2 (sessions) self-tests end.
+    # Pre-merge round 2: bearer sessions, bindings and halts.
+    # D17-H07: a hosted mailbox bound to the issuer's own NamePin still belongs to the owner its target names.
+    _s5_iss = ctx["q_g_p"]["issuer"]
+    _s5_cfg = {**ctx["q_ecfg"], "mailbox_bindings": {"mailbox:id/qbob:work": {k: _s5_iss[k] for k in ("name", "owner_policy", "registration")}}}
+    assert v._check_target_authority("mailbox:id/qbob:work", ACTION_PROFILES["mail/read"], _s5_iss, {}, {"executor_ref": {"label": "work"}},
+                                     {}, None, None, _s5_cfg) == "GRANT_TARGET_UNAUTHORIZED"
+    # A child that begins after a lost-store cutoff cannot open a session on its parent's lost budget.
+    _s5_open, _s5_bundle, _s5_chain = ctx["_s5_later"]
+    _s5_lost = FencedJournal(_h("s5-lost-root"), chain_scope=j_scope, enabled_modules=ALL_OPTIONAL_MODULES)
+    _s5_lost.prior_store_lost = True
+    _s5_lost.prior_store_lost_cutoff_height = 749990  # the root's not_before_height; the child begins at 749991
+    assert v_ns.verify_session_open(_s5_open, _s5_bundle, ChainView(_s5_chain), _s5_lost, ctx["q_ecfg"]).refusal_code == "QUOTA_EXCEEDED"
+    assert _s5_lost.pos == 0 and not _s5_lost.sessions
 
 
 if __name__ == "__main__":

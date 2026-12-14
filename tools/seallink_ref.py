@@ -9361,10 +9361,7 @@ def _self_test_impl() -> None:
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 
-    # Pre-merge round 2 (identity) self-tests begin.
-    # Pre-merge round 2 (identity) self-tests end.
-
-    # Pre-merge round 2 (wire) self-tests begin.
+    # Pre-merge round 2: wire pipeline, SSRF, FIDO2 origins and action profile overrides.
     # H-S1-08: trailing root dots, later segments and did:web hosts cannot name a private host.
     for _pmw_bad in ("did:web:localhost", "did:web:127.0.0.1", "did:web:169.254.169.254", "did:web:localhost%3A8080",
                      "did:web:example.org:localhost", "did:web:", "custom:localhost.", "custom:meta.internal.",
@@ -9383,9 +9380,8 @@ def _self_test_impl() -> None:
     assert capability_narrows({**_pmw_c, "where": {"a": {"eq": "ok"}, "b": {"eq": 123}}}, _pmw_p) is False
     _pmw_q = {"kind": "seallink/count", "max": "5", "resource": "r", "unit": "calls", "window": "term"}
     assert capability_narrows(_pmw_c, {**_pmw_p, "quotas": [_pmw_q]}) is False
-    # Pre-merge round 2 (wire) self-tests end.
 
-    # Pre-merge round 2 (tier2) self-tests begin.
+    # Pre-merge round 2: Tier-2 SPV pagination and custody.
     # A post-at_height spend that reveals a branch owner policy is out of Tier-2
     # scope, while a non-template witnessScript stays an unsupported custody hop.
     _br28_pol = {"kind": "branch", "template": "arbiter_or_both", "keys": {
@@ -9404,31 +9400,14 @@ def _self_test_impl() -> None:
         _mk_spv_proof(_ot28_out, _ot28_out, lambda _u: [b"\x01", _ot28_ws]),
         {"kind": "unknown_unspent_spk", "spk_hex": "0020" + sha256(_ot28_ws).hex()}, "id/t", allow_unknown_prev_spk=True)
     assert _ot28_ok is True and isinstance(_ot28_res, dict) and _ot28_res["unsupported_prev_script"] is True
-    # Pre-merge round 2 (tier2) self-tests end.
 
-    # Pre-merge round 2 (ledger) self-tests begin.
+    # Pre-merge round 2: ledger observation, name policies and seals.
     # H-S2-07: a BIP-68 height lock matures exactly D blocks after the spent output; only the low 16 bits count.
     assert bip68_height_lock_met(100, 116, 16) is True
     assert bip68_height_lock_met(100, 115, 16) is False
     assert bip68_height_lock_met(100, 116, 0x10010) is True
-    # Pre-merge round 2 (ledger) self-tests end.
 
-    # Pre-merge round 2 (origin) self-tests begin.
-    # Pre-merge round 2 (origin) self-tests end.
-
-    # Pre-merge round 2 (guardian) self-tests begin.
-    # Pre-merge round 2 (guardian) self-tests end.
-
-    # Pre-merge round 2 (logs) self-tests begin.
-    # Pre-merge round 2 (logs) self-tests end.
-
-    # Pre-merge round 2 (contracts) self-tests begin.
-    # Pre-merge round 2 (contracts) self-tests end.
-
-    # Pre-merge round 2 (journal) self-tests begin.
-    # Pre-merge round 2 (journal) self-tests end.
-
-    # Pre-merge round 2 (sessions) self-tests begin.
+    # Pre-merge round 2: bearer sessions, bindings and halts.
     # H-S5-10: the first terminal assignment (parent 0) fails item 3 and the second (parent 1) passes,
     # so a terminal limit of 1 stops the search, while the default limit admits.
     def _tc_q(limit: int) -> dict[str, str]:
@@ -9444,7 +9423,6 @@ def _self_test_impl() -> None:
         assert check_whole_parent_budget_r85(_tc_del, parent_capabilities=_tc_par) == (False, {})
     finally:
         globals()["MAX_R85_TERMINAL_CHECKS"] = _tc_saved
-    # Pre-merge round 2 (sessions) self-tests end.
 
 
 if __name__ == "__main__":

@@ -168,8 +168,22 @@ def _no_duplicate_json_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def load_floor_json_strict(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
     """Shared strict duplicate-key-rejecting loader + closed top-level & nested validator for
-    conformance/floor.json, invoked identically by BOTH tools/speclint.py and tools/mutation_audit.py
-    (D25-FIX-03 / L01)."""
+    conformance/floor.json, invoked identically by tools/speclint.py, tools/mutation_audit.py,
+    tools/verify_rc1_gate.py and the CI aggregate floor gates (D25-FIX-03 / L01, RT-B H-S6-07).
+    `required_vector_suites` must be exactly the pinned 11 suites in canonical order."""
+    pinned_vector_suites = [
+        "constraints-and-schemas.json",
+        "ledger-scripts-and-opreturn.json",
+        "refusal-coverage-matrix.json",
+        "security-conformance-01-wire-identity-origin.json",
+        "security-conformance-02-logs-contracts-spv.json",
+        "security-conformance-03-grants-sessions-modules.json",
+        "trace-01-mail-offline-revoke.json",
+        "trace-02-guardian-succession-assent.json",
+        "trace-03-delegation-pool-single-use.json",
+        "trace-04-agent-guardian-intake.json",
+        "wire-jcs-and-hashes.json",
+    ]
     if not path.is_file():
         return None, ["Missing required conformance/floor.json"]
     try:
@@ -177,6 +191,12 @@ def load_floor_json_strict(path: Path) -> tuple[dict[str, Any] | None, list[str]
     except Exception as exc:
         return None, [f"conformance/floor.json: invalid JSON ({exc})"]
     errs = _validate_floor_schema(raw_doc)
+    if not errs and raw_doc.get("required_vector_suites") != pinned_vector_suites:
+        errs = [
+            "conformance/floor.json: 'required_vector_suites' must be exactly the pinned 11 suites in canonical order "
+            f"(missing={sorted(set(pinned_vector_suites) - set(raw_doc['required_vector_suites']))}, "
+            f"extra={sorted(set(raw_doc['required_vector_suites']) - set(pinned_vector_suites))})"
+        ]
     if errs:
         return None, errs
     return raw_doc, []

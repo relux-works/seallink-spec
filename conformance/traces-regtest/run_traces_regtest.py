@@ -147,14 +147,14 @@ def _read_current_spec_version() -> str:
 
 
 def _artifact_targets() -> list[Path]:
+    """The 4 executable Python scripts plus all 27 normative schemas and registries (15 `schemas/`, 2
+    `conformance/schemas/`, 10 `registry/`) of the pinned 41-file corpus (RT-B H-S6-08 / C-S6-02)."""
     return [
         REPO_ROOT / "conformance" / "traces-regtest" / "run_traces_regtest.py",
-        REPO_ROOT / "registry" / "opreturn-actions.json",
         REPO_ROOT / "tools" / "seallink_ref.py",
         REPO_ROOT / "tools" / "seallink_verifier.py",
         REPO_ROOT / "tools" / "nc_rpc_adapter.py",
-        REPO_ROOT / "conformance" / "schemas" / "chainview.schema.json",
-    ] + sorted((REPO_ROOT / "schemas").glob("*.schema.json"))
+    ] + [REPO_ROOT / rel for rel in rc1_gate.PINNED_NORMATIVE_FILES if rel.endswith(".json")]
 
 
 def _collect_artifact_hashes() -> dict[str, str]:
@@ -1152,7 +1152,7 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     exec_ref = {"key": host_rcpt["xonly"], "name": "id/t1-mail-host"}
     exec_cfg = {
         **exec_ref,
-        "mailbox_bindings": {"mailbox:id/t1-alice:work": {"name": "id/t1-alice", "registration": names["id/t1-alice"]["registration"]}},
+        "mailbox_bindings": {"mailbox:id/t1-alice:work": {"name": "id/t1-alice", "owner_policy": alice_pol, "registration": names["id/t1-alice"]["registration"]}},
         "pin": {"name": "id/t1-mail-host", "owner_policy": host_pol, "registration": names_a["id/t1-mail-host"]["registration"]},
     }
     v = sv.Tier1Verifier(pinned_network="regtest", pinned_genesis=cl.genesis_hash, require_jsonschema=True, require_observation_bracket=True)
@@ -2226,7 +2226,7 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     exec_cfg = {
         **exec_ref,
         "mailbox_bindings": {
-            f"mailbox:id/t3-alice:{lbl}": {"name": "id/t3-alice", "registration": names["id/t3-alice"]["registration"]}
+            f"mailbox:id/t3-alice:{lbl}": {"name": "id/t3-alice", "owner_policy": alice_pol, "registration": names["id/t3-alice"]["registration"]}
             for lbl in ("del", "su1", "su2", "p2a")
         },
         "pin": host_pin_t3,
@@ -5302,7 +5302,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
         sv.FencedJournal(sl.sha256(b"t8-na-j").hex()),
         {
             "key": na_exec_rcpt["xonly"],
-            "mailbox_bindings": {"mailbox:id/t8-org:inbox": {"name": "id/t8-org", "registration": org_rec["registration"]}},
+            "mailbox_bindings": {"mailbox:id/t8-org:inbox": {"name": "id/t8-org", "owner_policy": org_pol, "registration": org_rec["registration"]}},
             "name": "id/t8-na-host",
             "pin": {"name": "id/t8-na-host", "owner_policy": na_exec_pol, "registration": na_host_rec["registration"]},
         },
@@ -5512,7 +5512,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     exec_ref_9 = {"key": h1_rcpt["xonly"], "name": "id/t9-host"}
     exec_cfg_9 = {
         **exec_ref_9,
-        "mailbox_bindings": {"mailbox:id/t9-alice:work": {"name": "id/t9-alice", "registration": al_rec["registration"]}},
+        "mailbox_bindings": {"mailbox:id/t9-alice:work": {"name": "id/t9-alice", "owner_policy": al_pol, "registration": al_rec["registration"]}},
         "pin": h1_pin,
     }
     t9_mans = {h1_man_ca: h1_man, h2_man_ca: h2_man, al_man_v1_ca: al_man_v1}
@@ -6626,7 +6626,9 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     txs_mem = copy.deepcopy(txs_d6)
     mem_rev = sl.sha256(b"sc-mem-rev").hex()
     txs_mem[s3_tx]["outputs"]["2"]["spent_by_txid"] = mem_rev
-    txs_mem[mem_rev] = {"confirmed_height": None, "in_mempool": True, "outputs": {}}
+    # A reported spender closes the seal only when it really spends the outpoint (RT-B H-S2-06).
+    txs_mem[mem_rev] = {"confirmed_height": None, "in_mempool": True, "outputs": {},
+                        "inputs": [sv.make_segwit_input(s3_tx, 2, witness_extra=[om_s["comp"]])]}
     r_ms = v_core.verify_set_entry(mpf, "members", "id/t8-org", sv.ChainView(_base_ch(names_sc, txs_mem)), owner_manifest=org_man)
     assert (r_ms.verdict, r_ms.refusal_code) == ("REFUSE", "SEAL_SPENT"), r_ms
 
@@ -6674,7 +6676,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     ch_na_ok = _base_ch(names_sc, na_txs, blocks={na_blk: tip_h - 3, tip_hash: tip_h})
     na_ecfg = {
         "key": na_r["xonly"],
-        "mailbox_bindings": {"mailbox:id/t8-org:inbox": {"name": "id/t8-org", "registration": org_reg}},
+        "mailbox_bindings": {"mailbox:id/t8-org:inbox": {"name": "id/t8-org", "owner_policy": org_pol, "registration": org_reg}},
         "name": "id/t8-na-host",
         "pin": {"name": "id/t8-na-host", "owner_policy": na_pol, "registration": na_reg},
     }
@@ -6710,23 +6712,21 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         obs_path = tr_dir / "observed-traces.json"
         assert sums_path.is_file(), f"Missing {sums_path}"
         assert obs_path.is_file(), f"Missing {obs_path}"
-        for raw_ln in sums_path.read_text(encoding="utf-8").splitlines():
-            ln = raw_ln.strip()
-            if not ln:
-                continue
-            parts = ln.split()
-            assert len(parts) == 2, f"Malformed SHA256SUMS line: {ln!r}"
-            exp_h, fname = parts
-            fpath = tr_dir / fname
-            assert fpath.is_file(), f"SHA256SUMS references missing file {fpath}"
-            got_h = hashlib.sha256(fpath.read_bytes()).hexdigest()
-            assert got_h == exp_h, f"SHA256SUMS mismatch for {fname}: expected {exp_h}, got {got_h}"
+        # RT-B H-S6-08: the release gate's strict SHA256SUMS check (non-empty `sha256sum` text-mode lines, no CR,
+        # tab, path, duplicate or unexpected name; both required entries; every listed file matches; every
+        # trace-*.json fixture listed).
+        sums_entries = rc1_gate._verify_trace_sums(REPO_ROOT)
+        assert set(sums_entries) == {"observed-traces.json"} | {p.name for p in tr_dir.glob("trace-*.json")}, sorted(sums_entries)
         obs_doc = json.loads(obs_path.read_text(encoding="utf-8"))
         cur_ver = _read_current_spec_version()
         cur_tag = f"v{cur_ver}"
         obs_ver = obs_doc.get("spec_version")
         exp_art = _collect_artifact_hashes()
         exp_cart = _collect_artifact_content_hashes(cur_tag)
+        exp_json = sorted(rel for rel in rc1_gate.PINNED_NORMATIVE_FILES if rel.endswith(".json"))
+        assert len(exp_json) == 27 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
+            f"Artifact digests must cover all 27 normative schemas and registries, got {sorted(exp_cart)}"
+        )
         got_art = obs_doc.get("artifact_sha256")
         got_cart = obs_doc.get("artifact_content_sha256")
         assert isinstance(got_art, dict) and set(got_art.keys()) == set(exp_art.keys()), (
@@ -6751,7 +6751,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             )
         elif is_final_from_rc:
             # D23-FIX-15 (FORK #1 Option A / CAA-1 Trap #1): Byte-identical RC -> Final promotion verifies
-            # exact raw bytes of all 4 Python scripts AND exact normalized content hashes of all 17 schemas/registries.
+            # exact raw bytes of all 4 Python scripts AND exact normalized content hashes of all 27 schemas/registries.
             py_keys = sorted(k for k in exp_art if k.endswith(".py"))
             assert len(py_keys) == 4, f"Expected 4 executable Python script hashes, found {py_keys}"
             bad_py = [k for k in py_keys if got_art.get(k) != exp_art[k]]

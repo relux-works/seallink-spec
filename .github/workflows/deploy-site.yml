@@ -12,6 +12,8 @@ name: Deploy seallink.org
 #   2. Tag signature + embedded tag-name replay check + optional tag_commit TOCTOU pin + Tag<->$id equality.
 #   3. Build runs in a zero-secret job uploading an immutable site artifact;
 #      Cloudflare credentials exist ONLY in the separate `deploy` job bound to `environment: production`.
+#   4. Archived release bundles are rebuilt from verified signed tag trees by the trusted builder; unsigned
+#      assets from mutable GitHub Releases are never published (RT-B H-S6-06 / NB-S6-01).
 on:
   workflow_call:
     inputs:
@@ -71,7 +73,17 @@ jobs:
           elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF_NAME}"
           else
-            TAG=$(git tag --list 'v*' | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-latest-tag)
+            # RT-B H-S6-03: pick the latest tag only among tags signed by ALLOWED_SIGNERS (embedded name bound) whose
+            # commit is an ancestor of refs/seallink/trusted-main, so an unsigned or off-main tag cannot block deploys.
+            TAG_CANDIDATES=""
+            while IFS= read -r CAND; do
+              if git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${CAND}" >/dev/null 2>&1 \
+                && [[ "$(git cat-file tag "refs/tags/${CAND}" | sed -n 's/^tag //p' | head -n 1)" == "${CAND}" ]] \
+                && git merge-base --is-ancestor "refs/tags/${CAND}" refs/seallink/trusted-main; then
+                TAG_CANDIDATES+="${CAND}"$'\n'
+              fi
+            done < <(git tag --list 'v*')
+            TAG=$(printf '%s' "${TAG_CANDIDATES}" | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-latest-tag)
           fi
           if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]]; then
             echo "ERROR: deploy-site requires a valid semver release tag (got '${TAG}')." >&2
@@ -137,6 +149,7 @@ jobs:
           print(f"OK: Tag {tag} matches all specs and {total_sch} schema $id URLs.")
           PY
           echo "version=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -149,6 +162,7 @@ jobs:
       - name: Validate tagged specification using refs/heads/main speclint & unified verify_rc1_gate.py (complete tag isolation, D25-FIX-01)
         env:
           TAG: ${{ steps.ver.outputs.version }}
+          TAG_COMMIT: ${{ steps.ver.outputs.tag_commit }}
         run: |
           SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson"
           if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$ ]]; then
@@ -160,7 +174,17 @@ jobs:
                 echo "ERROR: shadow tag under refs/tags/origin/* detected" >&2
                 exit 1
               fi
-              RC_TAG=$(git tag --list "${TAG}-rc*" | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-rc-tag "${TAG}")
+              # PRERC1 M-01 / RT-B H-S6-03: select only among RC tags signed by ALLOWED_SIGNERS (embedded name bound)
+              # whose commit is an ancestor of the verified final commit, so a stray RC tag cannot block the deploy.
+              RC_CANDIDATES=""
+              while IFS= read -r CAND; do
+                if git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${CAND}" >/dev/null 2>&1 \
+                  && [[ "$(git cat-file tag "refs/tags/${CAND}" | sed -n 's/^tag //p' | head -n 1)" == "${CAND}" ]] \
+                  && git merge-base --is-ancestor "refs/tags/${CAND}" "${TAG_COMMIT}"; then
+                  RC_CANDIDATES+="${CAND}"$'\n'
+                fi
+              done < <(git tag --list "${TAG}-rc*")
+              RC_TAG=$(printf '%s' "${RC_CANDIDATES}" | python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" --select-rc-tag "${TAG}")
               if [[ -z "${RC_TAG}" ]]; then
                 echo "ERROR: final release ${TAG} requires a prior SSH-signed ${TAG}-rc* tag for promotion verification (D23-FIX-18)." >&2
                 exit 1
@@ -201,23 +225,6 @@ jobs:
           fi
           rm -f "${RUNNER_TEMP}/sl-ds-py.ndjson"
 
-      - name: Stage verbatim historical release assets from immutable GitHub Releases (R20-7 H5 / D21-FIX-30)
-        env:
-          VERSION: ${{ steps.ver.outputs.version }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "${RUNNER_TEMP}/archived-assets"
-          for T in $(git -c versionsort.suffix=- tag --list 'v*' --sort=v:refname); do
-            if [[ "${T}" == "${VERSION}" || "${T}" == "v1.0.0-draft.1" ]]; then
-              continue
-            fi
-            mkdir -p "${RUNNER_TEMP}/archived-assets/${T}"
-            gh release download "${T}" \
-              --repo "${GITHUB_REPOSITORY}" \
-              --pattern "seallink-spec-${T}.*" \
-              --dir "${RUNNER_TEMP}/archived-assets/${T}" || true
-          done
-
       - name: Build static site, archived releases & live schema endpoints
         env:
           VERSION: ${{ steps.ver.outputs.version }}
@@ -226,7 +233,6 @@ jobs:
             --root . \
             --version "${VERSION}" \
             --archive-tags auto \
-            --archived-assets-dir "${RUNNER_TEMP}/archived-assets" \
             --verify-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS" \
             --out site
           if grep -qE '(^|[^0-9])0/90' site/index.html; then

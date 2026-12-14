@@ -98,7 +98,7 @@ SealLink is an open protocol enabling **intelligent actors — people, organizat
 
 ## Unit 1 change index
 
-The portable suite has 4,897 rows, including 313 additions since draft.27. Twenty of them cover the pre-merge closure and the last seven the external audit closure, both described in the [change log](CHANGELOG.md). The three security shards hold 1,628, 1,503 and 1,188 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes.
+The portable suite has 4,941 rows, including 357 additions since draft.27. Twenty of them cover the pre-merge closure, seven the external audit closure and the last 44 the second pre-merge round, all described in the [change log](CHANGELOG.md). The three security shards hold 1,643, 1,515 and 1,205 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes.
 
 The [change log](CHANGELOG.md) records how removing repeated checks affected verifier site counts. All four site minima exceed their draft.27 values. Detection thresholds are unchanged.
 
@@ -127,6 +127,7 @@ The identifiers below map the draft.27 review inputs to the draft.28 changes. Th
 | D28-FIX-19 | Cross-cutting | | Targeted regression vectors across the existing eleven suites |
 | D28-FIX-20 | Cross-cutting | | Version metadata, conformance floors and live trace evidence |
 | D28-FIX-21 | External audit BUG-004–006, 009, 010, 012, 013, 015–033; SBUG-002–005, 007, 009, 012–014, 016–020 | BUG-007 WONTFIX (D18-H13) | Migration staging, Tier-2 snapshots, wire type order, release gate, cold observer, traces and harnesses |
+| D28-FIX-22 | Pre-merge round 2: RT-B blockers, high, medium and low items (H-S1-01–H-S6-15, NB-*, C-S3-04); SWARM tier-2 and listed tier-3 items; PRERC1 H-01–H-04, M-01–M-03, L-01; SBUG-011, SBUG-015, BUG-002 | D28P2-FORK-1–D28P2-FORK-12 | Statement heads, wire and SSRF, Tier-2 SPV, ledger, cold observer, origin automaton, guardian slots, logs, contracts, journal, sessions, release gate and site |
 
 ## Automated Verification and Release Bundles
 

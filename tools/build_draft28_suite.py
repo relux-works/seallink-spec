@@ -903,6 +903,7 @@ def add_premerge_logs(cases, add):
     """Pre-merge round 2: transparency logs, TEA and fraud proofs."""
     import copy
     import hashlib
+    import json
     import build_refusal_matrix as rm
     import build_security_suite as bss
     import seallink_ref as sl
@@ -1192,6 +1193,91 @@ def add_premerge_logs(cases, add):
          "trusted_epoch_anchor": anchor(log, rogue, 3, 15, log["lid"])},
     ]
     assert bss.execute_security_case(ratchet) == ("ADMIT", None)
+
+    # SWARM H-S4-03: re-commit the published lawful delta == 2 proof to a
+    # reinstatement at rec_a.state_seq + 1 whose prev_record_id is broken.
+    # The immediate predecessor is verified alongside, so this convicts.
+    rows = {c["id"]: c["inputs"] for c in cases}
+    lawful = copy.deepcopy(rows["d11-fraud-mode3-lawful-revoke1-reinstate2-revoke3-not-fraud-refuse"])
+    broken = rows["d11-fraud-mode3c-adjacent-broken-prev-record-id-admit"]["fraud"]["rec_b"]
+    proof = lawful["fraud"]
+    denial = proof["rec_a"]["payload"]["denial_key"]
+    leaf = sl.content_addr(broken)
+    batch_root, _ = sl.build_log_batch_root([sl.log_entry_digest(0x03, leaf)])
+    cp_b = sl.sign_envelope(dict(proof["cp_b"]["payload"], denials_root=sl.smt_root({denial: leaf}), batch_root=batch_root),
+                            [sl.deterministic_privkey("d11:nlog1-role")])
+    lawful["chain"]["txs"][proof["cp_b_txid"]]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(
+        0x14, sl.content_addr(cp_b)).hex()
+    proof.update(cp_b=cp_b, rec_b=broken, smt_proof_b=sl.smt_prove({denial: leaf}, denial))
+    # Keep only the log issuer and the transactions reachable from the proof;
+    # the rest of the published fixture belongs to unrelated invocation cases.
+    chain = lawful["chain"]
+    chain["names"] = {k: v for k, v in chain["names"].items() if k == cp_b["payload"]["issuer"]["name"]}
+    chain.pop("manifests", None)
+    keep, frontier = set(), json.dumps([proof, chain["names"]])
+    while found := {t for t in chain["txs"] if t not in keep and t in frontier}:
+        keep |= found
+        frontier = json.dumps([chain["txs"][t] for t in sorted(found)])
+    chain["txs"] = {t: tx for t, tx in chain["txs"].items() if t in keep}
+    add("d28-logs-fraud-delta2-broken-link", ["SL-CONT-012"], "log_fraud", lawful, "ADMIT", None,
+        "At a distance of two checkpoints a reinstatement at the next state sequence must still link to the revocation.")
+
+    # NB-S4-05: a reorg removed notary B's 0x0b break, but the journal keeps
+    # the durable cutoff. A gossip veto from B's compromised key is ignored.
+    fx = fixture("gossip", 70)
+    own_a, role_a, seal_a = key("gossip-a-own"), key("gossip-a-role"), key("gossip-a-seal")
+    own_b, role_b = key("gossip-b-own"), key("gossip-b-role")
+    pin_a = issuer(fx, "id/d28-logs-gossip-a", own_a, role_a)
+    pin_b = issuer(fx, "id/d28-logs-gossip-b", own_b, role_b)
+    log = new_log(fx, "gossip-a", pin_a, seal_a)
+    artifact = {"scheme": "sha256", "digest": h32("gossip-artifact")}
+    target = sl.artifact_target_id(artifact)
+    act = sl.sign_envelope({
+        "type": "seallink-notary/1", "network": "main", "genesis": gen, "act_kind": "artifact-notarization",
+        "notary": copy.deepcopy(pin_a), "target_sha256": target, "lifecycle": "log_tracked", "log_id": log["lid"],
+        "tip_height": 25, "tip_hash": h32("gossip-blk-25"), "attested_at": fx["chain"]["block_times"]["25"],
+        "details": {"kind": "artifact-notarization", "artifact_identity": artifact,
+                    "claims": [{"claim_id": "build/ok", "verdict": "pass"}]}}, [role_a["sk"]])
+    issued = checkpoint(log, 30, role_a, items=[(0x01, act)])
+    lid_b = sl.compute_log_id("main", gen, "notary", pin_b["name"], pin_b["registration"],
+                              {"txid": h32("gossip-b-gen"), "vout": 0})
+    before = {"label": "gossip", "chain": copy.deepcopy(fx["chain"])}
+    name(before, pin_b["name"], [
+        {"h": 10, "own": own_b, "val": {"link": {"notary": role_b["xpk"]}}},
+        {"h": 60, "own": own_b, "val": {"link": {"notary": role_b["xpk"]}}, "break": ("notary", 50, role_b["rpol"])}])
+    fact = sl.sign_envelope({
+        "type": "seallink-notary/1", "network": "main", "genesis": gen, "act_kind": "fact-attestation",
+        "notary": copy.deepcopy(pin_b), "lifecycle": "eternal", "target_sha256": h32("gossip-fact"),
+        "details": {"kind": "fact-attestation", "fact_sha256": h32("gossip-fact"), "fact_schema": "t/v1"},
+        "tip_height": 60, "tip_hash": h32("gossip-blk-60"), "attested_at": before["chain"]["block_times"]["60"]},
+        [role_b["sk"]])
+    put_tx(before, h32("gossip-fact-anchor"), 60, [spend(h32("gossip-fact-fund"), 0, own_b)],
+           {"0": {"script_pubkey_hex": sl.encode_opreturn(0x04, sl.content_addr(fact)).hex(), "value_sat": 0}})
+    durable = sv.FencedJournal(h32("gossip-journal"), chain_scope=("main", gen), enabled_modules=sv.ALL_OPTIONAL_MODULES)
+    seen = sv.Tier1Verifier(pinned_network="main", pinned_genesis=gen).verify_notary_act(
+        fact, h32("gossip-fact-anchor"), sv.ChainView(before["chain"]), journal=durable)
+    assert seen.refusal_code == "CRED_ISSUER_CLOSED" and durable.closures, seen
+    veto = sl.sign_envelope({
+        "type": "seallink-log-revocation/1", "network": "main", "genesis": gen, "log_id": lid_b, "role": "notary",
+        "issuer": copy.deepcopy(pin_b), "denial_key": f"target:{target}|*", "state_seq": sl.MAX_UINT53,
+        "prev_record_id": h32("gossip-prev"), "reason_code": "lockup",
+        "issued_at": fx["chain"]["block_times"]["65"]}, [role_b["sk"]])
+    add("d28-logs-gossip-durable-break", ["SL-ARTF-003", "SL-CONT-012"], "artifact_ticket",
+        {"chain": fx["chain"], "journal": {"journal_id": durable.journal_id, "initial_entries": durable.entries},
+         "provisional_revocations": [veto],
+         "policy": {"mode": "standard", "quorum_m": 1, "required_claims": ["build/ok"], "allow_reinstatement": True,
+                    "trusted_notaries": [{"notary_pin": {"name": pin_a["name"], "registration": pin_a["registration"]},
+                                          "log_id": log["lid"]},
+                                         {"notary_pin": {"name": pin_b["name"], "registration": pin_b["registration"]},
+                                          "log_id": lid_b}]},
+         "ticket": {"type": "seallink-ticket/1", "network": "main", "genesis": gen, "artifact_identity": artifact,
+                    "target_sha256": target, "notarizations": [{
+                        "notary_act": act, "checkpoint": issued["env"], "checkpoint_txid": issued["txid"],
+                        "batch_proof": issued["proofs"][sl.log_entry_digest(0x01, sl.content_addr(act))],
+                        "act_smt_proof": sl.smt_prove({}, f"act:{sl.object_id(act['payload'])}|*"),
+                        "target_smt_proof": sl.smt_prove({}, f"target:{target}|*")}]}},
+        "ADMIT", None, "A durable issuer cutoff survives a reorg and rejects a gossip veto from the compromised key.",
+        module="artifact-notarization")
 
 
 def add_premerge_contracts(cases, add):

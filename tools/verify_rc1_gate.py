@@ -17,10 +17,12 @@ Enforces fail-closed verification of `conformance/independent-verification.json`
          stray backslashes, enabling zero-diff `vX.Y.Z-rcN -> vX.Y.Z` promotion audits).
   3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 11
      `vectors/*.json` files.
-  4. Exact `live_traces_sha256` over `conformance/traces-regtest/observed-traces.json`, with every
-     `conformance/traces-regtest/SHA256SUMS` entry verified and every `trace-*.json` listed.
-  5. Live Python canonical NDJSON whose every line is a canonical `CanonicalNdjsonRow` of a pinned suite
-     (all 11 present), and byte-exact `canonical_ndjson_sha256`
+  4. Exact `live_traces_sha256` over `conformance/traces-regtest/observed-traces.json`, with a strict
+     `sha256sum`-format `conformance/traces-regtest/SHA256SUMS` whose every entry is verified and every
+     `trace-*.json` listed.
+  5. Live Python canonical NDJSON whose every line is a passing (`ok: true`) canonical `CanonicalNdjsonRow`
+     of a pinned suite (all 11 present, unique `(suite, id)`, canonical order, matrix and security counts at
+     or above `conformance/floor.json`), and byte-exact `canonical_ndjson_sha256`
      + `total_cases` parity across BOTH independent clean-room implementations (`go` AND `rust`).
   6. Exact 40-lowercase-hex `repo_commit` (`^[0-9a-f]{40}$`) and non-empty `toolchain` for both `go` and `rust`.
   7. Strict canonical ASCII signer-file grammar (`<principal> [namespaces="<ns>"] <keytype> <base64>`)
@@ -32,7 +34,9 @@ Enforces fail-closed verification of `conformance/independent-verification.json`
        - neither signing key nor any implementer signer key appears in release `ALLOWED_SIGNERS`.
   8. Unconditional closed Draft 2020-12 JSON Schema validation (`jsonschema` / `referencing` required;
      fails closed if absent or if the 17th schema file is missing).
-  9. Strict `--promoted-from` RC-to-Final promotion verification requiring a valid matching RC tag
+  9. The exact `- **Evidence / Maturity:** `dual-impl`` header on all 11 decided documents; `chain-tested`
+     is refused while OQ-006 is open (D28P2-FORK-12).
+ 10. Strict `--promoted-from` RC-to-Final promotion verification requiring a valid matching RC tag
      (`^vX.Y.Z-rc\\.?N$`), a non-symlink RC manifest re-verified through the full gate, and exact
      parity of `normative_content_sha256`, `vectors_tree_sha256`, `live_traces_sha256`,
      `canonical_ndjson_sha256`, and `total_cases`.
@@ -65,10 +69,12 @@ PRINCIPAL_ASCII_RE = re.compile(r"^[A-Za-z0-9._@+-]+$")
 NAMESPACES_OPT_RE = re.compile(r'^namespaces="([A-Za-z0-9._-]+)"$')
 
 MD_VERSION_LINE_RE = re.compile(r"^(- \*\*Version:\*\*\s*`)([^`\n]+)(`)$", re.MULTILINE)
-MD_MATURITY_LINE_RE = re.compile(
-    r"^(- \*\*Evidence / Maturity:\*\*[ \t]+`)([^`\n]+)(`)(?: \([^)\n]+\))?$",
-    re.MULTILINE,
-)
+# The exact quoted non-draft header line (CONFORMANCE.md §4): one space, one backticked label, no suffix.
+MD_MATURITY_LINE_RE = re.compile(r"^(- \*\*Evidence / Maturity:\*\* `)([^`\n]+)(`)$", re.MULTILINE)
+# Every Evidence / Maturity header line in any list form, so a second or malformed header is counted.
+MD_MATURITY_HEADER_RE = re.compile(r"^[ \t]*[-*+][ \t]+\*\*Evidence / Maturity:\*\*.*$", re.MULTILINE)
+# The only maturity a non-draft tag may carry while OQ-006 (`Blocks: chain-tested`) is open (D28P2-FORK-12).
+NON_DRAFT_MATURITY = "dual-impl"
 RUNNERS_TITLE_RE = re.compile(r"^(# SealLink Conformance Vector Runner Contract \(`)([^`\n]+)(`\))$")
 REG_VERSION_LINE_RE = re.compile(r'^(\s*"version"\s*:\s*")([^"\n]+)("(?:,)?)$', re.MULTILINE)
 SCHEMA_ID_LINE_RE = re.compile(
@@ -77,6 +83,12 @@ SCHEMA_ID_LINE_RE = re.compile(
 )
 # One JSON string token or structural character; ':' is implied by key position.
 JSON_TOKEN_RE = re.compile(r'"[^"\\]*(?:\\.[^"\\]*)*"|[{}\[\],]')
+# Schema keywords whose values are instance data, and keywords whose object members are subschema names.
+SCHEMA_LITERAL_KEYWORDS = frozenset({"const", "enum", "default", "examples"})
+SCHEMA_NAME_MAP_KEYWORDS = frozenset({"properties", "patternProperties", "$defs", "definitions", "dependentSchemas"})
+# One `sha256sum` text-mode line: lowercase digest, two spaces, plain file name (RT-B H-S6-08).
+TRACE_SUMS_LINE_RE = re.compile(r"([0-9a-f]{64})  (\S+)")
+TRACE_SUMS_NAME_RE = re.compile(r"observed-traces\.json|trace-[A-Za-z0-9][A-Za-z0-9._-]*\.json")
 
 ALLOWED_SSH_KEY_TYPES = frozenset({
     "ssh-ed25519",
@@ -161,7 +173,8 @@ PINNED_NORMATIVE_FILES: tuple[str, ...] = (
     "vectors/RUNNERS.md",
 )
 
-# Exact pinned 11 decided SPEC/PROFILE documents requiring `Evidence / Maturity: dual-impl` on non-draft tags (D26-FORK-7 / M1).
+# Exact pinned 11 decided SPEC/PROFILE documents requiring the exact header `- **Evidence / Maturity:** `dual-impl``
+# on non-draft tags while OQ-006 is open (D26-FORK-7 / M1, D28P2-FORK-12).
 PINNED_MATURITY_DOCS: tuple[str, ...] = (
     "profiles/PROFILE-agent-v1.md",
     "profiles/PROFILE-artifact-v1.md",
@@ -190,10 +203,39 @@ PINNED_VECTOR_SUITES: tuple[str, ...] = (
     "trace-04-agent-guardian-intake.json",
     "wire-jcs-and-hashes.json",
 )
+# Canonical NDJSON suite classes (RUNNERS.md §7.2) and the floor.json keys that bound their row counts.
+NDJSON_DIRECT_SUITES = frozenset({
+    "constraints-and-schemas.json",
+    "ledger-scripts-and-opreturn.json",
+    "wire-jcs-and-hashes.json",
+})
+NDJSON_MATRIX_SUITE = "refusal-coverage-matrix.json"
+NDJSON_SECURITY_SUITES: tuple[str, ...] = (
+    "security-conformance-01-wire-identity-origin.json",
+    "security-conformance-02-logs-contracts-spv.json",
+    "security-conformance-03-grants-sessions-modules.json",
+)
 
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_loads(text: str, label: str) -> Any:
+    """Parse JSON whose objects carry no duplicate key at any depth (RT-B H-S6-01 / NB-S6-06)."""
+    try:
+        return json.loads(text, object_pairs_hook=_reject_duplicate_keys)
+    except ValueError as exc:
+        raise RuntimeError(f"Invalid JSON in {label}: {exc}") from exc
 
 
 def _assert_not_symlink(path: Path, label: str) -> None:
@@ -360,27 +402,34 @@ def _check_label_regions(rel: str, text: str) -> None:
         if rel == "vectors/RUNNERS.md":
             regions.append(text.partition("\n")[0])
     else:
-        regions = [text, json.dumps(json.loads(text), ensure_ascii=False)]
+        regions = [text, json.dumps(_strict_json_loads(text, rel), ensure_ascii=False)]
     if any(token in region for region in regions for token in ("<RELEASE_TAG>", "<RELEASE_VERSION>")):
         raise RuntimeError(f"Reserved release placeholder in {rel}")
 
 
-def _json_string_tokens(text: str) -> Iterator[tuple[int, str, str, bool, str | None, int]]:
-    """Yield (offset, raw token, value, is_key, member, depth) for every string token of JSON text that
-    json.loads accepted. `member` names the object member holding a value (None for keys and array
-    items); `depth` counts the enclosing objects and arrays."""
-    stack: list[list[Any]] = []  # [is_object, expecting_key, member]
+def _json_string_tokens(text: str) -> Iterator[tuple[int, str, str, bool, str | None, int, bool]]:
+    """Yield (offset, raw token, value, is_key, member, depth, schema_member) for every string token of
+    JSON text that json.loads accepted. `member` names the object member holding a value (None for keys
+    and array items); `depth` counts the enclosing objects and arrays; `schema_member` is False inside a
+    `const`/`enum`/`default`/`examples` instance literal and directly inside a subschema name map such as
+    `properties`, where a `$ref` member is data rather than a reference (RT-B H-S6-01)."""
+    stack: list[list[Any]] = []  # [is_object, expecting_key, member, literal, name_map]
     for m in JSON_TOKEN_RE.finditer(text):
         tok = m.group()
         if tok[0] == '"':
-            frame = stack[-1] if stack else [False, False, None]
+            frame = stack[-1] if stack else [False, False, None, False, False]
             value = json.loads(tok) if "\\" in tok else tok[1:-1]
             is_key = frame[0] and frame[1]
             if is_key:
                 frame[1], frame[2] = False, value
-            yield m.start(), tok, value, is_key, None if is_key or not frame[0] else frame[2], len(stack)
+            yield (m.start(), tok, value, is_key, None if is_key or not frame[0] else frame[2], len(stack),
+                   not (frame[3] or frame[4]))
         elif tok in "{[":
-            stack.append([tok == "{", True, None])
+            parent = stack[-1] if stack else None
+            keyword = parent is not None and parent[0] and not (parent[3] or parent[4])
+            literal = parent is not None and (parent[3] or (keyword and parent[2] in SCHEMA_LITERAL_KEYWORDS))
+            name_map = tok == "{" and keyword and parent[2] in SCHEMA_NAME_MAP_KEYWORDS
+            stack.append([tok == "{", True, None, literal, name_map])
         elif tok in "}]":
             stack.pop()
         else:
@@ -390,30 +439,34 @@ def _json_string_tokens(text: str) -> Iterator[tuple[int, str, str, bool, str | 
 def _schema_tag_offsets(rel: str, text: str, tag: str) -> list[int]:
     """Return the offsets of `tag` in the single root `$id` value and, for conformance schemas, at the
     head of every release `$ref` value, whatever the JSON layout (BUG-027). Fails closed on any
-    non-root `$id` and on the release URL in any other key or value (BUG-009)."""
+    non-root `$id`, on an escaped `$id`/`$ref` key, and on the release URL in any other key or value,
+    including a `$ref` member of a `const`/`enum`/`default`/`examples` instance literal (BUG-009,
+    RT-B H-S6-01)."""
     url = f"https://seallink.org/releases/{tag}/"
     ref_head = f'"{url}schemas/'
     skip = len('"https://seallink.org/releases/')
     conformance = rel.startswith("conformance/schemas/")
     offsets: list[int] = []
     root_ids = refs = 0
-    for start, tok, value, is_key, member, depth in _json_string_tokens(text):
+    for start, tok, value, is_key, member, depth, schema_member in _json_string_tokens(text):
         if is_key and value == "$id" and depth != 1:
             raise RuntimeError(f"Non-root '$id' forbidden in {rel}")
         if is_key and value == "$id" and tok != '"$id"':
             raise RuntimeError(f"Escaped root '$id' key forbidden in {rel}")
+        if is_key and value == "$ref" and tok != '"$ref"':
+            raise RuntimeError(f"Escaped '$ref' key forbidden in {rel}")
         if member == "$id" and depth == 1:
             if root_ids or tok != f'"{url}{rel}"':
                 raise RuntimeError(f"Expected exactly 1 exact root '$id' value {url + rel!r} in {rel}")
             root_ids += 1
             offsets.append(start + skip)
-        elif member == "$ref":
+        elif member == "$ref" and schema_member:
             # Other release URLs in a `$ref` stay unchanged and fail the residual-label check.
             if conformance and tok.startswith(ref_head):
                 refs += 1
                 offsets.append(start + skip)
         elif url in value:
-            raise RuntimeError(f"Release URL outside the root '$id' and '$ref' values in {rel}: {value[:80]!r}")
+            raise RuntimeError(f"Release URL outside the root '$id' and schema '$ref' values in {rel}: {value[:80]!r}")
     if not root_ids:
         raise RuntimeError(f"Expected exactly 1 exact root '$id' value {url + rel!r} in {rel}")
     if conformance and not refs:
@@ -495,7 +548,7 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
         return norm.encode("utf-8")
 
     if rel.startswith("registry/") and rel.endswith(".json"):
-        doc = json.loads(text)
+        doc = _strict_json_loads(text, rel)
         if not isinstance(doc, dict) or doc.get("version") != bare:
             raise RuntimeError(
                 f"Registry version mismatch in {rel}: found {doc.get('version') if isinstance(doc, dict) else None!r}, expected {bare!r}"
@@ -509,7 +562,7 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
             lambda m: f'{m.group(1)}<RELEASE_VERSION>{m.group(3)}' if m.group(2) == bare else m.group(0),
             text,
         )
-        norm_doc = json.loads(norm)
+        norm_doc = _strict_json_loads(norm, rel)
         if not isinstance(norm_doc, dict) or norm_doc.get("version") != "<RELEASE_VERSION>":
             raise RuntimeError(f"Normalized registry JSON verification failed for {rel}")
         decoded = json.dumps(norm_doc, ensure_ascii=False)
@@ -518,7 +571,7 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
         return norm.encode("utf-8")
 
     if rel.endswith(".schema.json") and (rel.startswith("schemas/") or rel.startswith("conformance/schemas/")):
-        doc = json.loads(text)
+        doc = _strict_json_loads(text, rel)
         exp_id = f"https://seallink.org/releases/{tag}/{rel}"
         if not isinstance(doc, dict) or doc.get("$id") != exp_id:
             raise RuntimeError(
@@ -526,7 +579,7 @@ def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
             )
         # Rewrite the tag only inside the root `$id` and release `$ref` string values (BUG-009, BUG-027).
         norm = _splice_tag(text, _schema_tag_offsets(rel, text, tag), tag, "<RELEASE_TAG>")
-        norm_doc = json.loads(norm)
+        norm_doc = _strict_json_loads(norm, rel)
         exp_norm_id = f"https://seallink.org/releases/<RELEASE_TAG>/{rel}"
         if not isinstance(norm_doc, dict) or norm_doc.get("$id") != exp_norm_id:
             raise RuntimeError(f"Normalized schema JSON $id check failed for {rel}: got {norm_doc.get('$id')!r}")
@@ -561,7 +614,7 @@ def _detect_root_tag(root: Path) -> str:
     mp = root / "conformance" / "independent-verification.json"
     _assert_not_symlink(mp, "--promoted-from independent-verification.json")
     if mp.is_file():
-        doc = json.loads(mp.read_text(encoding="utf-8"))
+        doc = _strict_json_loads(mp.read_text(encoding="utf-8"), str(mp))
         if isinstance(doc, dict) and isinstance(doc.get("tag"), str) and SEMVER_TAG_RE.fullmatch(doc["tag"]):
             return doc["tag"]
     cm = root / "CONFORMANCE.md"
@@ -854,7 +907,9 @@ def _ssh_pubkey_fingerprint(blob: bytes) -> str:
 
 def _extract_sshsig_pubkey(sig_armored: str, *, expected_namespace: str = ATTESTATION_NAMESPACE) -> tuple[str, bytes, str]:
     """Parse binary PROTOCOL.sshsig armor directly and extract exact (key_type, pubkey_blob, SHA256 fingerprint).
-    Rejects SSH certificates and namespace mismatches (D23-FIX-16 / R22-4 F-02 / R22-5 BLK-7)."""
+    Rejects SSH certificates, namespace mismatches, non-canonical base64 and a non-empty `reserved` field, which
+    OpenSSH ignores on verify, so any other value would make a valid signature malleable (D23-FIX-16 /
+    R22-4 F-02 / R22-5 BLK-7, RT-B H-S6-05)."""
     if not isinstance(sig_armored, str):
         raise RuntimeError("SSH attestation signature must be a string")
     lines = [ln.strip() for ln in sig_armored.strip().splitlines() if ln.strip()]
@@ -865,6 +920,8 @@ def _extract_sshsig_pubkey(sig_armored: str, *, expected_namespace: str = ATTEST
         raw = base64.b64decode(b64_body.encode("ascii"), validate=True)
     except Exception as exc:
         raise RuntimeError(f"Invalid base64 in SSH signature armor: {exc}") from exc
+    if base64.b64encode(raw).decode("ascii") != b64_body:
+        raise RuntimeError("Non-canonical base64 in SSH signature armor")
     if len(raw) < 10 or raw[:6] != b"SSHSIG":
         raise RuntimeError("Invalid PROTOCOL.sshsig magic prefix")
     (sig_ver,) = struct.unpack_from(">I", raw, 6)
@@ -873,11 +930,13 @@ def _extract_sshsig_pubkey(sig_armored: str, *, expected_namespace: str = ATTEST
     off = 10
     pubkey_blob, off = _read_ssh_string(raw, off)
     ns_b, off = _read_ssh_string(raw, off)
-    _reserved, off = _read_ssh_string(raw, off)
+    reserved, off = _read_ssh_string(raw, off)
     _hash_alg, off = _read_ssh_string(raw, off)
     _sig_blob, off = _read_ssh_string(raw, off)
     if off != len(raw):
         raise RuntimeError("Trailing bytes in PROTOCOL.sshsig binary blob")
+    if reserved != b"":
+        raise RuntimeError("Non-empty PROTOCOL.sshsig reserved field")
     try:
         ns_str = ns_b.decode("ascii")
     except UnicodeDecodeError as exc:
@@ -896,7 +955,8 @@ def parse_ssh_allowed_signers(
 ) -> tuple[set[tuple[str, bytes]], dict[str, set[tuple[str, bytes]]]]:
     """Parse an OpenSSH allowed_signers file under strict canonical ASCII grammar (D23-FIX-16 / R22-5 BLK-7).
     Permits ONLY `<principal> [namespaces="<ns>"] <keytype> <base64-pubkey>` (forbidding wildcards *, ?, !,
-    cert-authority, extra/quoted options, trailing comments, non-ASCII/control characters, and SSH certs)."""
+    cert-authority, extra/quoted options, trailing comments, non-ASCII/control characters, non-canonical
+    base64, and SSH certs)."""
     _assert_not_symlink(path, label)
     if not path.is_file():
         raise RuntimeError(f"Missing required {label} file: {path}")
@@ -950,6 +1010,9 @@ def parse_ssh_allowed_signers(
             blob = base64.b64decode(b64_tok.encode("ascii"), validate=True)
         except Exception as exc:
             raise RuntimeError(f"Invalid base64 SSH key in {label} at line {lineno}: {exc}") from exc
+        # Stock OpenSSH rejects non-zero pad bits, so the documented `ssh-keygen -Y verify -f` must read this file (SWARM H-S6-08).
+        if base64.b64encode(blob).decode("ascii") != b64_tok:
+            raise RuntimeError(f"Non-canonical base64 SSH key in {label} at line {lineno}")
         wire_ktype = _parse_ssh_wire_pubkey_blob(blob)
         if wire_ktype != ktype_tok:
             raise RuntimeError(
@@ -1008,7 +1071,7 @@ def _schema_validator(root: Path, schema: dict[str, Any], label: str) -> Any:
     for sp in sorted((root / "schemas").glob("*.schema.json")) + sorted(
         (root / "conformance" / "schemas").glob("*.schema.json")
     ):
-        sd = json.loads(sp.read_text(encoding="utf-8"))
+        sd = _strict_json_loads(sp.read_text(encoding="utf-8"), str(sp))
         uri = sd.get("$id", f"https://seallink.org/schemas/{sp.name}")
         resources.append((uri, Resource.from_contents(sd, default_specification=DRAFT202012)))
     return Draft202012Validator(schema, registry=Registry().with_resources(resources))
@@ -1020,45 +1083,90 @@ def _validate_manifest_schema(root: Path, doc: dict[str, Any]) -> None:
     iv_schema_p = _assert_path_chain_no_symlink(root, "conformance/schemas/independent-verification.schema.json")
     if not iv_schema_p.is_file():
         raise RuntimeError(f"Missing required schema file: {iv_schema_p}")
-    iv_doc = json.loads(iv_schema_p.read_text(encoding="utf-8"))
+    iv_doc = _strict_json_loads(iv_schema_p.read_text(encoding="utf-8"), str(iv_schema_p))
     val = _schema_validator(root, iv_doc, "independent-verification")
     errs = list(val.iter_errors(doc))
     if errs:
         raise RuntimeError(f"independent-verification.json failed closed schema validation: {errs[0].message}")
 
 
+def _load_conformance_floor(root: Path) -> dict[str, Any]:
+    """Load the tagged conformance/floor.json through the shared strict loader of tools/mutation_audit.py and
+    require its suites to be the pinned 11 in canonical order (D25-FIX-03, RT-B H-S6-07 / H-S6-09)."""
+    floor_p = _assert_path_chain_no_symlink(root, "conformance/floor.json")
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import mutation_audit
+
+    doc, errs = mutation_audit.load_floor_json_strict(floor_p)
+    if errs or not isinstance(doc, dict):
+        raise RuntimeError("conformance/floor.json fails strict validation: " + "; ".join(errs or ["not an object"]))
+    if doc["required_vector_suites"] != list(PINNED_VECTOR_SUITES):
+        raise RuntimeError("conformance/floor.json required_vector_suites must be the pinned 11 suites in canonical order")
+    return doc
+
+
 def _verify_canonical_ndjson(data: bytes, root: Path) -> tuple[str, int]:
     """Require every LF-terminated NDJSON line to be one canonical JCS `CanonicalNdjsonRow` object of a
-    pinned suite, with every pinned suite present (RUNNERS.md §7.1, BUG-028). Returns (sha256, rows)."""
+    pinned suite with `ok: true`, unique `(suite, id)` keys in the canonical suite, section and trace-step
+    order, every pinned suite present, and the matrix and security row counts at or above the tagged
+    conformance/floor.json floors (RUNNERS.md §7, BUG-028, RT-B H-S6-09). Returns (sha256, rows)."""
     if not data:
         raise RuntimeError("Live Python canonical NDJSON output is empty (py_total <= 0)")
     if not data.endswith(b"\n"):
         raise RuntimeError("Live Python canonical NDJSON must end with an LF row terminator")
+    floor = _load_conformance_floor(root)
     rc_p = _assert_path_chain_no_symlink(root, "schemas/runner-contract.schema.json")
-    rc_doc = json.loads(rc_p.read_text(encoding="utf-8"))
+    rc_doc = _strict_json_loads(rc_p.read_text(encoding="utf-8"), "schemas/runner-contract.schema.json")
     defs = rc_doc.get("$defs") if isinstance(rc_doc, dict) else None
     if not isinstance(defs, dict) or not isinstance(defs.get("CanonicalNdjsonRow"), dict):
         raise RuntimeError("schemas/runner-contract.schema.json lacks $defs/CanonicalNdjsonRow")
     row_val = _schema_validator(root, {"$ref": f"{rc_doc.get('$id')}#/$defs/CanonicalNdjsonRow"}, "CanonicalNdjsonRow")
     lines = data[:-1].split(b"\n")
-    suites: set[str] = set()
+    order = {suite: index for index, suite in enumerate(PINNED_VECTOR_SUITES)}
+    counts = dict.fromkeys(PINNED_VECTOR_SUITES, 0)
+    seen: set[tuple[str, str]] = set()
+    prev_key: tuple[int, str] | None = None
+    security_refusals = 0
     for lineno, line in enumerate(lines, 1):
         try:
             text = line.decode("utf-8")
-            row = json.loads(text)
+            row = json.loads(text, object_pairs_hook=_reject_duplicate_keys)
         except ValueError as exc:
             raise RuntimeError(f"Canonical NDJSON line {lineno} is not one JSON value: {exc}") from exc
         if text != json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False):
             raise RuntimeError(f"Canonical NDJSON line {lineno} is not a canonical single-line JCS object")
-        if not isinstance(row, dict) or row.get("suite") not in PINNED_VECTOR_SUITES:
+        if not isinstance(row, dict) or row.get("suite") not in PINNED_VECTOR_SUITES or not isinstance(row.get("id"), str):
             raise RuntimeError(f"Canonical NDJSON line {lineno} is not a row of a pinned vector suite")
+        if row.get("ok") is not True:
+            raise RuntimeError(f"Canonical NDJSON line {lineno} is not a passing CanonicalNdjsonRow (ok must be true)")
         errs = list(row_val.iter_errors(row))
         if errs:
             raise RuntimeError(f"Canonical NDJSON line {lineno} fails CanonicalNdjsonRow: {errs[0].message}")
-        suites.add(row["suite"])
-    missing = sorted(set(PINNED_VECTOR_SUITES) - suites)
+        suite, row_id = row["suite"], row["id"]
+        if (suite, row_id) in seen:
+            raise RuntimeError(f"Canonical NDJSON line {lineno} duplicates (suite, id) {(suite, row_id)!r}")
+        seen.add((suite, row_id))
+        key = (order[suite], row_id.split("#", 1)[0] if suite in NDJSON_DIRECT_SUITES else "")
+        if prev_key is not None and key < prev_key:
+            raise RuntimeError(f"Canonical NDJSON line {lineno} breaks the canonical suite and section order (RUNNERS.md §7.2)")
+        prev_key = key
+        counts[suite] += 1
+        if suite.startswith("trace-") and row_id != f"{suite[:8]}#step-{counts[suite]}":
+            raise RuntimeError(f"Canonical NDJSON line {lineno} is not step {counts[suite]} of {suite} (RUNNERS.md §7.2)")
+        if suite in NDJSON_SECURITY_SUITES and row["verdict"] == "REFUSE":
+            security_refusals += 1
+    missing = sorted(suite for suite, count in counts.items() if not count)
     if missing:
         raise RuntimeError(f"Canonical NDJSON has no rows for pinned suites {missing}")
+    for label, actual, floor_key in (
+        (NDJSON_MATRIX_SUITE, counts[NDJSON_MATRIX_SUITE], "min_matrix_cases"),
+        ("security-conformance rows", sum(counts[s] for s in NDJSON_SECURITY_SUITES), "min_security_cases"),
+        ("security-conformance REFUSE rows", security_refusals, "min_security_refuse_cases"),
+    ):
+        if actual < floor[floor_key]:
+            raise RuntimeError(f"Canonical NDJSON {label} = {actual} < conformance/floor.json {floor_key} = {floor[floor_key]}")
     return _sha256_bytes(data), len(lines)
 
 
@@ -1237,9 +1345,10 @@ def _scan_whole_tree(base: Path, label: str) -> dict[str, tuple[str, bytes]]:
 
 
 def _verify_maturity_headers(root: Path, tag: str) -> dict[str, str]:
-    """On non-draft (RC and final) tags, enforce exact `- **Evidence / Maturity:** `dual-impl``
-    across all 11 decided SPEC-00..07 and PROFILE-* documents (D26-FORK-7 / R25-3 M1).
-    Draft tags (`-draft.N`) retain draft maturity values and skip this check."""
+    """On non-draft (RC and final) tags, require exactly one Evidence / Maturity header in each of the 11
+    decided SPEC-00..07 and PROFILE-* documents, equal to the exact line `- **Evidence / Maturity:** `dual-impl``
+    (one space, no suffix). `chain-tested` is refused while OQ-006 is open: no manifest field can attest
+    its mainnet evidence (D26-FORK-7 / R25-3 M1, D28P2-FORK-12). Draft tags (`-draft.N`) skip this check."""
     if DRAFT_TAG_RE.fullmatch(tag):
         return {}
     root = root.resolve()
@@ -1255,21 +1364,25 @@ def _verify_maturity_headers(root: Path, tag: str) -> dict[str, str]:
         except UnicodeDecodeError as exc:
             failures.append(f"{rel}: non-UTF-8 ({exc})")
             continue
-        matches = list(MD_MATURITY_LINE_RE.finditer(text))
-        if len(matches) != 1:
-            failures.append(f"{rel}: expected exactly 1 Evidence / Maturity header, found {len(matches)}")
+        headers = MD_MATURITY_HEADER_RE.findall(text)
+        if len(headers) != 1:
+            failures.append(f"{rel}: expected exactly 1 Evidence / Maturity header, found {len(headers)}")
             continue
-        tok = matches[0].group(2)
-        if tok not in ("dual-impl", "chain-tested"):
-            failures.append(f"{rel}: found {tok!r} (expected 'dual-impl' or 'chain-tested')")
+        exact = MD_MATURITY_LINE_RE.fullmatch(headers[0])
+        if exact is None:
+            failures.append(f"{rel}: found {headers[0][:120]!r} (expected exactly '- **Evidence / Maturity:** `{NON_DRAFT_MATURITY}`')")
+            continue
+        tok = exact.group(2)
+        if tok != NON_DRAFT_MATURITY:
+            failures.append(f"{rel}: found {tok!r} (expected {NON_DRAFT_MATURITY!r} while OQ-006 is open)")
             continue
         verified[rel] = tok
     if failures:
         passed = len(PINNED_MATURITY_DOCS) - len(failures)
         raise RuntimeError(
-            f"Non-draft tag {tag!r} requires dual-impl or chain-tested across all "
+            f"Non-draft tag {tag!r} requires the exact {NON_DRAFT_MATURITY} header across all "
             f"{len(PINNED_MATURITY_DOCS)} decided SPEC/PROFILE docs "
-            f"({passed}/{len(PINNED_MATURITY_DOCS)} passed; D26-FORK-7 / M1): " + "; ".join(failures)
+            f"({passed}/{len(PINNED_MATURITY_DOCS)} passed; D26-FORK-7 / M1, D28P2-FORK-12): " + "; ".join(failures)
         )
     return verified
 
@@ -1294,22 +1407,25 @@ def _normalize_guide01_version(raw: bytes, expected_bare: str, label: str) -> by
 
 
 def _parse_trace_sums(raw: bytes) -> dict[str, str]:
-    """Strictly parse conformance/traces-regtest/SHA256SUMS into {file name: sha256}: two-token lines with
-    a lowercase hex digest, plain unique file names, and both required entries (M-26)."""
+    """Strictly parse conformance/traces-regtest/SHA256SUMS into {file name: sha256}. The file is non-empty
+    ASCII made only of LF-terminated `sha256sum` text-mode lines `<64 lowercase hex>  <name>`: no CR, tab,
+    blank line, `*` binary marker or path. Names are unique, limited to `observed-traces.json` and
+    `trace-*.json`, and both required entries are present (M-26, RT-B H-S6-08)."""
+    if not raw:
+        raise RuntimeError("conformance/traces-regtest/SHA256SUMS is empty")
     try:
         text = raw.decode("ascii")
     except UnicodeDecodeError as exc:
         raise RuntimeError(f"Non-ASCII conformance/traces-regtest/SHA256SUMS: {exc}") from exc
+    if not text.endswith("\n"):
+        raise RuntimeError("conformance/traces-regtest/SHA256SUMS must end with an LF line terminator")
     entries: dict[str, str] = {}
-    for raw_ln in text.split("\n"):
-        ln = raw_ln.strip()
-        if not ln:
-            continue
-        parts = ln.split()
-        if len(parts) != 2 or not re.fullmatch(r"[0-9a-f]{64}", parts[0]):
+    for ln in text[:-1].split("\n"):
+        m = TRACE_SUMS_LINE_RE.fullmatch(ln)
+        if m is None:
             raise RuntimeError(f"Malformed SHA256SUMS line: {ln!r}")
-        exp_h, fname = parts
-        if "/" in fname or "\\" in fname or fname in (".", "..") or fname in entries:
+        exp_h, fname = m.groups()
+        if not TRACE_SUMS_NAME_RE.fullmatch(fname) or fname in entries:
             raise RuntimeError(f"Invalid or duplicate filename in SHA256SUMS: {fname!r}")
         entries[fname] = exp_h
     for req_tr in ("observed-traces.json", "trace-07-tier2-spv-fixture.json"):
@@ -1318,9 +1434,10 @@ def _parse_trace_sums(raw: bytes) -> dict[str, str]:
     return entries
 
 
-def _verify_trace_sums(root: Path) -> None:
+def _verify_trace_sums(root: Path) -> dict[str, str]:
     """Check every conformance/traces-regtest/SHA256SUMS entry against its file and require every
-    trace-*.json fixture to be listed (BUG-010)."""
+    trace-*.json fixture to be listed, so the listed set is exactly observed-traces.json plus every
+    trace fixture (BUG-010, RT-B H-S6-08). Also used by run_traces_regtest.py --self-check."""
     sums = _assert_path_chain_no_symlink(root, "conformance/traces-regtest/SHA256SUMS")
     if not sums.is_file():
         raise RuntimeError(f"Missing conformance/traces-regtest/SHA256SUMS: {sums}")
@@ -1335,6 +1452,7 @@ def _verify_trace_sums(root: Path) -> None:
     unlisted = sorted(p.name for p in sums.parent.glob("trace-*.json") if p.name not in entries)
     if unlisted:
         raise RuntimeError(f"conformance/traces-regtest/SHA256SUMS does not list {unlisted}")
+    return entries
 
 
 def verify_promoted_from(
@@ -1377,7 +1495,8 @@ def verify_promoted_from(
             f"Promotion semver core mismatch: RC {eff_rc_tag!r} (core {m_rc.group(1)!r}) != target {tag!r} (core {m_fin.group(1)!r})"
         )
 
-    # D26-FORK-7 / M1: Both RC and promoted final trees MUST carry 11/11 `dual-impl` maturity headers.
+    # D26-FORK-7 / M1, D28P2-FORK-12: both RC and promoted final trees carry the exact 11/11 `dual-impl` header
+    # (`chain-tested` is refused while OQ-006 is open).
     _verify_maturity_headers(rc_root, eff_rc_tag)
     _verify_maturity_headers(root, tag)
 
@@ -1571,7 +1690,8 @@ def verify_rc1_gate(
     # 120000 symlinks, forbidden tool shadows, and missing tracked index entries fail closed at RC entry too.
     if not DRAFT_TAG_RE.fullmatch(tag):
         _scan_whole_tree(root, f"tag {tag}")
-    # D26-FORK-7 / M1: Enforce 11/11 `Evidence / Maturity: dual-impl` on all non-draft (RC and final) tags.
+    # D26-FORK-7 / M1, D28P2-FORK-12: enforce the exact 11/11 `- **Evidence / Maturity:** `dual-impl`` header on all
+    # non-draft (RC and final) tags; `chain-tested` is refused while OQ-006 is open.
     _verify_maturity_headers(root, tag)
     if require_explicit_signers and (implementer_signers_path is None or release_signers_path is None):
         raise RuntimeError(
@@ -1592,7 +1712,7 @@ def verify_rc1_gate(
             f"Non-draft tag {tag} requires {mp} proving independent Go + Rust clean-room conformance (D21-FIX-30)"
         )
     try:
-        doc = json.loads(mp.read_text(encoding="utf-8"))
+        doc = json.loads(mp.read_text(encoding="utf-8"), object_pairs_hook=_reject_duplicate_keys)
     except ValueError as exc:
         raise RuntimeError(f"Invalid JSON in {mp}: {exc}") from exc
     if not isinstance(doc, dict):
@@ -1631,11 +1751,7 @@ def verify_rc1_gate(
         raise RuntimeError(f"Missing live regtest evidence file: {obs_p}")
     exp_live_sha = _sha256_bytes(obs_p.read_bytes())
     # Every SHA256SUMS entry must match, not only the observed-traces.json line (BUG-010).
-    _verify_trace_sums(root)
-    sums = _assert_path_chain_no_symlink(root, "conformance/traces-regtest/SHA256SUMS")
-    observed = [line for line in sums.read_text(encoding="ascii").splitlines()
-                if line.endswith("observed-traces.json")]
-    if observed != [f"{exp_live_sha}  observed-traces.json"]:
+    if _verify_trace_sums(root)["observed-traces.json"] != exp_live_sha:
         raise RuntimeError("observed-traces.json disagrees with SHA256SUMS")
     if doc.get("live_traces_sha256") != exp_live_sha:
         raise RuntimeError(
@@ -1787,9 +1903,11 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
 
     tag = "v1.0.0-rc1"
     ndjson = scratch / "synthetic.ndjson"
-    # One canonical CanonicalNdjsonRow per pinned suite; REFUSE is valid for every suite (RUNNERS.md §7.1).
+    # One canonical CanonicalNdjsonRow per pinned suite; REFUSE is valid for every suite (RUNNERS.md §7.1),
+    # and a trace suite starts at step 1 (RUNNERS.md §7.2). The synthetic floor admits one row per suite.
     good_ndjson = "".join(
-        json.dumps({"id": f"synthetic#{n}", "ok": True, "refusal_code": "WIRE_JSON", "suite": suite, "verdict": "REFUSE"},
+        json.dumps({"id": f"{suite[:8]}#step-1" if suite.startswith("trace-") else f"synthetic#{n}", "ok": True,
+                    "refusal_code": "WIRE_JSON", "suite": suite, "verdict": "REFUSE"},
                    sort_keys=True, separators=(",", ":")) + "\n"
         for n, suite in enumerate(PINNED_VECTOR_SUITES)
     ).encode("utf-8")
@@ -1885,6 +2003,16 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
         ("duplicate filename", original + t7_line + b"\n", None, None),
         ("Invalid or duplicate filename", original.replace(b"  trace-07", b"  ../trace-07"), None, None),
         ("Malformed SHA256SUMS line", original.replace(t7_sha, t7_sha.upper()), None, None),
+        # RT-B H-S6-08: empty, CRLF, tab, single space, blank line, missing LF, binary marker, paths, extra names.
+        ("SHA256SUMS is empty", b"", None, None),
+        ("Malformed SHA256SUMS line", original.replace(b"\n", b"\r\n"), None, None),
+        ("Malformed SHA256SUMS line", original.replace(b"  trace-07", b"\ttrace-07"), None, None),
+        ("Malformed SHA256SUMS line", original.replace(b"  trace-07", b" trace-07"), None, None),
+        ("Malformed SHA256SUMS line", original.replace(b"  trace-07", b" *trace-07"), None, None),
+        ("Malformed SHA256SUMS line", b"\n" + original, None, None),
+        ("LF line terminator", original[:-1], None, None),
+        ("Invalid or duplicate filename", original.replace(b"  trace-07", b"  ./trace-07"), None, None),
+        ("Invalid or duplicate filename", original + b"0" * 64 + b"  README.md\n", None, None),
     ):
         try:
             sums.write_bytes(sums_bytes)
@@ -1910,11 +2038,87 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
             ("canonical single-line", good_ndjson.replace(b'"ok":true', b'"ok": true', 1)),
             ("LF row terminator", good_ndjson[:-1]),
             ("no rows for pinned suites", other_rows),
+            # RT-B H-S6-09: failing rows, duplicate keys and rows, non-canonical order, trace steps and floors.
+            ("passing CanonicalNdjsonRow", good_ndjson.replace(b'"ok":true', b'"ok":false')),
+            ("duplicate JSON key", good_ndjson.replace(b'{"id":', b'{"id":"x","id":', 1)),
+            ("duplicates (suite, id)", good_ndjson + good_ndjson.split(b"\n")[-2] + b"\n"),
+            ("canonical suite and section order", other_rows + first_row + b"\n"),
+            ("is not step 1 of trace-01", good_ndjson.replace(b'"trace-01#step-1"', b'"trace-01#step-2"')),
+            ("min_security_refuse_cases", good_ndjson.replace(
+                b'"refusal_code":"WIRE_JSON","suite":"security-conformance-01-wire-identity-origin.json","verdict":"REFUSE"',
+                b'"refusal_code":"","suite":"security-conformance-01-wire-identity-origin.json","verdict":"ADMIT"')),
         ):
             ndjson.write_bytes(data)
             reject(doc, reason)
     finally:
         ndjson.write_bytes(good_ndjson)
+    # The schema itself admits only passing rows (RT-B H-S6-09).
+    rc_schema_id = json.loads((root / "schemas/runner-contract.schema.json").read_text(encoding="utf-8"))["$id"]
+    row_schema = _schema_validator(root, {"$ref": f"{rc_schema_id}#/$defs/CanonicalNdjsonRow"}, "CanonicalNdjsonRow")
+    failing_row = {"id": "synthetic#0", "ok": False, "refusal_code": "WIRE_JSON", "suite": PINNED_VECTOR_SUITES[0], "verdict": "REFUSE"}
+    assert list(row_schema.iter_errors(failing_row)) and not list(row_schema.iter_errors({**failing_row, "ok": True}))
+    # The tagged floor.json bounds the transcript and must itself be strict (RT-B H-S6-07 / H-S6-09).
+    floor_path = root / "conformance/floor.json"
+    floor_bytes = floor_path.read_bytes()
+    floor_doc = json.loads(floor_bytes)
+    try:
+        for reason, floor_new in (
+            ("min_matrix_cases", json.dumps({**floor_doc, "min_matrix_cases": 2}).encode()),
+            ("min_security_cases", json.dumps({**floor_doc, "min_security_cases": 4}).encode()),
+            ("required_vector_suites", json.dumps({**floor_doc, "required_vector_suites": PINNED_VECTOR_SUITES[:1]}).encode()),
+            ("floor.json", json.dumps({**floor_doc, "min_matrix_cases": False}).encode()),
+            ("floor.json", floor_bytes.replace(b'"min_schemas"', b'"min_schemas": 0, "min_schemas"', 1)),
+            ("floor.json", None),
+        ):
+            if floor_new is None:
+                floor_path.unlink()
+            else:
+                floor_path.write_bytes(floor_new)
+            reject(doc, reason)
+    finally:
+        floor_path.write_bytes(floor_bytes)
+    # Duplicate manifest keys cannot hide a second tag (RT-B NB-S6-06).
+    try:
+        manifest.write_text('{"tag":"v9.9.9-spoof",' + json.dumps(doc)[1:])
+        verify_rc1_gate(root=root, tag=tag, ndjson_path=ndjson, manifest_path=manifest,
+                        implementer_signers_path=implementers, release_signers_path=release,
+                        require_explicit_signers=True)
+    except RuntimeError as exc:
+        assert "duplicate JSON key" in str(exc), str(exc)
+    else:
+        raise AssertionError("Gate accepted a manifest with a duplicate tag key")
+    # A non-empty SSHSIG reserved field or non-canonical armor would make a valid signature malleable (RT-B H-S6-05).
+    sig_lines = entries[0]["attestation_sig"].strip().splitlines()
+    sig_raw = base64.b64decode("".join(sig_lines[1:-1]))
+    off = 10
+    sig_fields = []
+    for _ in range(5):
+        field, off = _read_ssh_string(sig_raw, off)
+        sig_fields.append(field)
+    assert sig_fields[2] == b""
+
+    def armor(raw_b64: str) -> str:
+        body = "\n".join(raw_b64[i:i + 70] for i in range(0, len(raw_b64), 70))
+        return f"-----BEGIN SSH SIGNATURE-----\n{body}\n-----END SSH SIGNATURE-----\n"
+
+    resv_raw = sig_raw[:10] + b"".join(
+        struct.pack(">I", len(f)) + f for f in (sig_fields[0], sig_fields[1], b"X", sig_fields[3], sig_fields[4])
+    )
+    canon_b64 = base64.b64encode(sig_raw).decode("ascii")
+    pad_at = canon_b64.index("=") - 1
+    b64_alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    padded_b64 = canon_b64[:pad_at] + b64_alphabet[b64_alphabet.index(canon_b64[pad_at]) | 1] + canon_b64[pad_at + 1:]
+    assert base64.b64decode(padded_b64) == sig_raw and padded_b64 != canon_b64
+    for reason, sig_new in (
+        ("reserved field", armor(base64.b64encode(resv_raw).decode("ascii"))),
+        ("Non-canonical base64 in SSH signature armor", armor(padded_b64)),
+    ):
+        changed = copy.deepcopy(doc)
+        changed["implementations"][0]["attestation_sig"] = sig_new
+        reject(changed, reason)
+    changed = copy.deepcopy(doc)
+    changed["implementations"][0]["attestation_sig"] = armor(canon_b64)
+    assert verify(changed)["py_total"] == len(PINNED_VECTOR_SUITES)
     # Distinct principals must not share even an unused signing key.
     implementers.write_text(identities["go"] + identities["rust"] + identities["rust"].replace("rust@", "go@"))
     reject(doc, "share an SSH public key")
@@ -2071,6 +2275,14 @@ def run_self_test() -> int:
     _ec_p256 = _ssh_str(b"ecdsa-sha2-nistp256") + _ssh_str(b"nistp256") + _ssh_str(_valid_p256_q)
     _sk_p256 = _ssh_str(b"sk-ecdsa-sha2-nistp256@openssh.com") + _ssh_str(b"nistp256") + _ssh_str(_valid_p256_q) + _ssh_str(b"ssh:x")
     assert _extract_canonical_ssh_key_material(_ec_p256) == _extract_canonical_ssh_key_material(_sk_p256) == ("nistp256", _valid_p256_q)
+    # SWARM H-S6-08: the 104-byte P-256 blob leaves two base64 pad bits; non-zero pad bits decode to the same
+    # key, but stock OpenSSH rejects the line, so the signer grammar requires canonical base64.
+    _p256_b64 = base64.b64encode(_ec_p256).decode("ascii")
+    _b64_alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    assert _p256_b64.endswith("=") and not _p256_b64.endswith("==")
+    _p256_padbits = _p256_b64[:-2] + _b64_alpha[_b64_alpha.index(_p256_b64[-2]) | 1] + "="
+    assert base64.b64decode(_p256_padbits) == _ec_p256 and _p256_padbits != _p256_b64
+    bad_signer_lines.append(f"go@test.invalid ecdsa-sha2-nistp256 {_p256_padbits}\n")
     # Also test 3 BLK-4 sk- alias collision scenarios directly:
     # (A1) ssh-ed25519 + sk-ssh-ed25519 same key; (A2) two sk- apps same key; (A3) release key reused as sk- alias!
     assert not {_extract_canonical_ssh_key_material(golden_blob)}.isdisjoint({_extract_canonical_ssh_key_material(_sk_ed_app1)})
@@ -2156,6 +2368,16 @@ def run_self_test() -> int:
         )
         ak, byp = parse_ssh_allowed_signers(good_fp, "good", expected_namespace=ATTESTATION_NAMESPACE)
         assert ("ssh-ed25519", golden_blob) in ak and ("ssh-ed25519", golden_blob) in byp["example-go@test.invalid"]
+        p256_fp = Path(td) / "p256"
+        p256_fp.write_text(f"go@test.invalid ecdsa-sha2-nistp256 {_p256_b64}\n", encoding="ascii")
+        assert ("ecdsa-sha2-nistp256", _ec_p256) in parse_ssh_allowed_signers(p256_fp, "p256")[0]
+        p256_fp.write_text(f"go@test.invalid ecdsa-sha2-nistp256 {_p256_padbits}\n", encoding="ascii")
+        try:
+            parse_ssh_allowed_signers(p256_fp, "p256")
+        except RuntimeError as err:
+            assert "Non-canonical base64" in str(err), str(err)
+        else:
+            raise AssertionError("SWARM H-S6-08 non-canonical base64 pad bits were NOT rejected")
 
         # 3c. D24-FIX-18 (L-22): Non-git executable file mode rejection test!
         exec_p = Path(td) / "exec-file.md"
@@ -2227,7 +2449,10 @@ def run_self_test() -> int:
                     encoding="utf-8",
                 )
                 (tr_d / "run_traces_regtest.py").write_text("# stub runner\n", encoding="utf-8")
-                (dst_d / "conformance" / "floor.json").write_text('{"min_schemas":15}\n', encoding="utf-8")
+                # A strict floor.json whose case floors admit the one-row-per-suite synthetic transcript.
+                syn_floor = json.loads((ROOT / "conformance" / "floor.json").read_text(encoding="utf-8"))
+                syn_floor.update(min_matrix_cases=1, min_security_cases=3, min_security_refuse_cases=3)
+                (dst_d / "conformance" / "floor.json").write_text(json.dumps(syn_floor, indent=2) + "\n", encoding="utf-8")
                 p2a_d = dst_d / "conformance" / "p2a-regtest"
                 p2a_d.mkdir(parents=True, exist_ok=True)
                 (p2a_d / "observed-result.json").write_text('{"ok":true}\n', encoding="utf-8")
@@ -2257,12 +2482,9 @@ def run_self_test() -> int:
                     raise AssertionError("D26-FORK-7 0/11 stale maturity headers NOT rejected in verify_promoted_from")
 
             def _set_doc_maturity(doc_path: Path, tok: str) -> None:
+                # Write the exact quoted header line, dropping any draft evidence suffix.
                 raw_m = doc_path.read_text(encoding="utf-8")
-                new_m = MD_MATURITY_LINE_RE.sub(
-                    lambda m: m.group(1) + tok + m.group(3) + m.group(0)[m.end(3) - m.start(0) :],
-                    raw_m,
-                    count=1,
-                )
+                new_m = MD_MATURITY_HEADER_RE.sub(lambda m: f"- **Evidence / Maturity:** `{tok}`", raw_m, count=1)
                 doc_path.write_bytes(new_m.encode("utf-8"))
 
             # (b) Upgrade 10/11 docs to dual-impl (leaving SPEC-00 stale) -> MUST FAIL (10/11)!
@@ -2311,12 +2533,27 @@ def run_self_test() -> int:
             assert len(_verify_maturity_headers(rc_dir, "v1.0.0-rc1")) == 11
             assert len(_verify_maturity_headers(fin_dir, "v1.0.0")) == 11
 
-            # A higher maturity must still satisfy the full signature gate.
-            _set_doc_maturity(rc_dir / _mrel, "chain-tested")
-            _set_doc_maturity(fin_dir / _mrel, "chain-tested")
+            # (e) D28P2-FORK-12 (SWARM H-S6-01 / H-S6-02): while OQ-006 is open `chain-tested` is refused, and so are a
+            # TAB, a double space, a suffix after the label and a second header; only the exact line passes.
+            _s2_rc_p = rc_dir / "spec/SPEC-02-ledger-and-names.md"
+            _orig_s2_rc = _s2_rc_p.read_bytes()
+            for _bad_line, _why in (
+                (b"- **Evidence / Maturity:** `chain-tested`", "found 'chain-tested'"),
+                (b"- **Evidence / Maturity:**\t`dual-impl`", "SPEC-02"),
+                (b"- **Evidence / Maturity:**  `dual-impl`", "SPEC-02"),
+                (b"- **Evidence / Maturity:** `dual-impl` (not yet qualified)", "SPEC-02"),
+                (b"- **Evidence / Maturity:** `dual-impl`\n* **Evidence / Maturity:** `vectors`", "found 2"),
+            ):
+                _s2_rc_p.write_bytes(_orig_s2_rc.replace(b"- **Evidence / Maturity:** `dual-impl`", _bad_line, 1))
+                try:
+                    _verify_maturity_headers(rc_dir, "v1.0.0-rc1")
+                except RuntimeError as exc_ct:
+                    assert "10/11 passed" in str(exc_ct) and _why in str(exc_ct), str(exc_ct)
+                else:
+                    raise AssertionError(f"D28P2-FORK-12 maturity header {_bad_line!r} was NOT rejected")
+            _s2_rc_p.write_bytes(_orig_s2_rc)
+            # The exact 11/11 `dual-impl` headers must still satisfy the full signature gate.
             _exercise_signed_rc(rc_dir, fin_dir, Path(td))
-            _set_doc_maturity(fin_dir / _mrel, "dual-impl")
-            _set_doc_maturity(rc_dir / _mrel, "dual-impl")
             # Clean synthetic promotion MUST PASS!
             p_ok = verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
             assert p_ok["normative_files_checked"] == 41
@@ -2474,11 +2711,21 @@ def run_self_test() -> int:
             (_cs_rel, _cs_head + ',"description":"see \\"' + _rel_u + 'schemas/x\\""}', "Release URL outside"),
             (_cs_rel, _cs_head + ',"b":{"$id":"' + _rel_u + 'schemas/x.json"}}', "Non-root '$id'"),
             (_cs_rel, _cs_head + ',"b":{"$id":"x.json"}}', "Non-root '$id'"),
-            (_cs_rel, _cs_head + ',"$id":"' + _rel_u + _cs_rel + '"}', "exactly 1 exact root"),
+            (_cs_rel, _cs_head + ',"$id":"' + _rel_u + _cs_rel + '"}', "duplicate JSON key"),
             (_cs_rel, _cs_head.replace('"$id"', '"\\u0024id"') + "}", "Escaped root '$id'"),
             ("schemas/common.schema.json", _sch_head + ',"description":"' + _rel_u + 'schemas/x"}', "Release URL outside"),
             ("schemas/common.schema.json", _sch_head + ',"$defs":{"X":{"$id":"' + _rel_u + 'schemas/x.json"}}}', "Non-root '$id'"),
             ("schemas/common.schema.json", _sch_head + ',"title":"1.0.0-rc1"}', "Un-normalized"),
+            # RT-B H-S6-01 / NB-S6-06: a `$ref` member of an instance literal is data, not a reference, so its release
+            # URL fails closed; escaped `$ref` keys and duplicate keys fail closed too.
+            (_cs_rel, _cs_head + ',"properties":{"x":{"const":{"$ref":"' + _rel_u + 'schemas/mutated"}}}}', "Release URL outside"),
+            (_cs_rel, _cs_head + ',"enum":[{"$ref":"' + _rel_u + 'schemas/x"}]}', "Release URL outside"),
+            (_cs_rel, _cs_head + ',"default":{"a":[{"$ref":"' + _rel_u + 'schemas/x"}]}}', "Release URL outside"),
+            (_cs_rel, _cs_head + ',"examples":[{"$ref":"' + _rel_u + 'schemas/x"}]}', "Release URL outside"),
+            (_cs_rel, _cs_head + ',"properties":{"$ref":"' + _rel_u + 'schemas/x"}}', "Release URL outside"),
+            (_cs_rel, _cs_head.replace('"$ref"', '"\\u0024ref"') + "}", "Escaped '$ref' key"),
+            (_cs_rel, '{"$id":null,' + _cs_head[1:] + "}", "duplicate JSON key"),
+            ("registry/actions.json", '{\n  "version": "0.0.0",\n  "version": "1.0.0-rc1"\n}\n', "duplicate JSON key"),
         ):
             try:
                 normalize_normative_file(_bad_rel, _bad_text.encode(), "v1.0.0-rc1")
@@ -2486,6 +2733,13 @@ def run_self_test() -> int:
                 assert _why in str(exc_lbl), (_why, str(exc_lbl))
             else:
                 raise AssertionError(f"BUG-009/027 schema label control NOT rejected: {_bad_text!r}")
+        # Subschemas named like literal keywords (`properties.default`, `$defs.enum`) keep their release `$ref`.
+        _cs_named = (
+            _cs_head + ',"properties":{"default":{"$ref":"' + _rel_u + 'schemas/common.schema.json#/$defs/Hex64"}},'
+            '"$defs":{"enum":{"$ref":"' + _rel_u + 'schemas/common.schema.json"}}}\n'
+        ).encode()
+        assert normalize_normative_file(_cs_rel, _cs_named, "v1.0.0-rc1") == _cs_named.replace(b"v1.0.0-rc1", b"<RELEASE_TAG>")
+        assert relabel(_cs_rel, relabel(_cs_rel, _cs_named, "v1.0.0-rc1", "v1.0.0"), "v1.0.0", "v1.0.0-rc1") == _cs_named
 
         _g_sub = Path(td) / "f20-sub"
         _g_sub.mkdir()
@@ -2494,7 +2748,7 @@ def run_self_test() -> int:
         subprocess.run(["git", "config", "user.name", "Test"], cwd=str(_g_sub), check=True)
         (_g_sub / "evil.txt").write_text("sub\n", encoding="utf-8")
         subprocess.run(["git", "add", "evil.txt"], cwd=str(_g_sub), check=True)
-        subprocess.run(["git", "commit", "-q", "-m", "sub"], cwd=str(_g_sub), check=True)
+        subprocess.run(["git", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "sub"], cwd=str(_g_sub), check=True)
         _sub_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(_g_sub), text=True).strip()
 
         def _mk_f20_repo(rname: str) -> Path:
@@ -2505,7 +2759,7 @@ def run_self_test() -> int:
             subprocess.run(["git", "config", "user.name", "Test"], cwd=str(rp), check=True)
             (rp / "README.md").write_text("ok\n", encoding="utf-8")
             subprocess.run(["git", "add", "README.md"], cwd=str(rp), check=True)
-            subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=str(rp), check=True)
+            subprocess.run(["git", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "init"], cwd=str(rp), check=True)
             return rp
 
         _g_clean = _mk_f20_repo("f20-clean")
@@ -2576,10 +2830,14 @@ def run_self_test() -> int:
     _opr_b = _sl_d27.encode_opreturn(0x01, "22" * 32).hex()
     _tx_a, _tx_b = "aa" * 32, "bb" * 32
     _bh_a, _bh_b = "cc" * 32, "dd" * 32
-    # (1) Empty outputs: {} + non-empty opreturn_hex -> D27-FIX-01(1) + runtime _collect_rec_opreturns == []
+    # (1) Empty outputs: {} + non-empty opreturn_hex -> D27-FIX-01(1). At runtime the outputs map is authoritative for
+    # values, so the bare frame beside it is surfaced unindexed and value-less and the strict SLNK extraction refuses
+    # it as malformed instead of dropping it (RT-B H-S2-04, SWARM H-S2-02).
     _e1 = _spl_d27.audit_d27_fix01_chain_txs({"txs": {_tx_a: {"opreturn_hex": _opr_a, "outputs": {}}}}, "st-1")
     assert any("D27-FIX-01(1)" in x for x in _e1), _e1
-    assert _sv_d27.Tier1Verifier._collect_rec_opreturns({"opreturn_hex": _opr_a, "outputs": {}}) == []
+    _ops_e1 = _sv_d27.Tier1Verifier._collect_rec_opreturns({"opreturn_hex": _opr_a, "outputs": {}})
+    assert [(o["script_pubkey_hex"], o["vout"], o["has_value_sat"]) for o in _ops_e1] == [(_opr_a, None, False)], _ops_e1
+    assert _sv_d27.Tier1Verifier._extract_slnk_bytes_strict({"opreturn_hex": _opr_a, "outputs": {}}) == (None, True)
     _ops_ok1 = _sv_d27.Tier1Verifier._collect_rec_opreturns({"outputs": {"0": {"script_pubkey_hex": _opr_a, "value_sat": 0}}})
     assert len(_ops_ok1) == 1 and _ops_ok1[0]["script_pubkey_hex"] == _opr_a and _ops_ok1[0]["value_sat"] == 0
     assert _spl_d27.audit_d27_fix01_chain_txs({"txs": {_tx_a: {"opreturn_hex": _opr_a, "outputs": {"0": {"script_pubkey_hex": _opr_a, "value_sat": 0}}}}}, "st-1-ok") == []
@@ -2658,11 +2916,14 @@ def run_self_test() -> int:
 
     print(
         "verify_rc1_gate --self-test PASS "
-        "(stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, "
+        "(stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 16/16 BLK-7/H-1 controls, "
         "BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, "
         "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, "
-        "D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, "
-        "BUG-009/027 schema-label, BUG-010 SHA256SUMS & BUG-028 NDJSON row controls, "
+        "D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, FORK-12 exact dual-impl header (chain-tested/TAB/suffix refused), "
+        "F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, "
+        "BUG-009/027 schema-label + H-S6-01 literal $ref/escaped $ref/duplicate-key controls, "
+        "BUG-010 + H-S6-08 strict SHA256SUMS, BUG-028 + H-S6-09 NDJSON ok/unique/order/floor controls, "
+        "H-S6-05 SSHSIG reserved/canonical armor + canonical signer base64, "
         "seven lint invariants, signed synthetic RC and promotion controls, 41/11 pinned)"
     )
     return 0

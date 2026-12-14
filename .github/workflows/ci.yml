@@ -172,15 +172,14 @@ jobs:
         run: |
           python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
           import json, pathlib, sys
+          # RT-B H-S6-07: parse floor.json only through the shared strict loader (closed schema, no NaN/Infinity/bool
+          # floors, no duplicate keys, the pinned 11 required_vector_suites) instead of inline parsing.
+          sys.path.insert(0, str(pathlib.Path("tools").resolve()))
+          import mutation_audit
           rdir = pathlib.Path(sys.argv[1])
-          def _no_dup(pairs):
-              d = {}
-              for k, v in pairs:
-                  if k in d:
-                      raise SystemExit(f"ERROR: duplicate key {k!r} in conformance/floor.json")
-                  d[k] = v
-              return d
-          floor = json.loads(pathlib.Path("conformance/floor.json").read_text(encoding="utf-8"), object_pairs_hook=_no_dup)
+          floor, floor_errs = mutation_audit.load_floor_json_strict(pathlib.Path("conformance/floor.json"))
+          if floor_errs or not isinstance(floor, dict):
+              raise SystemExit("ERROR: conformance/floor.json failed strict validation: " + "; ".join(floor_errs))
           min_all = float(floor["mutation_min_kill_pct"]["vectors_only"]["verifier"]["all"])
           min_sites = floor["mutation_min_sites"]["verifier"]
           modes = ("refusal-return", "wrong-code", "boundary", "logic")
@@ -190,16 +189,18 @@ jobs:
               if not p.is_file():
                   raise SystemExit(f"ERROR: missing portable verifier report for mode {m!r}: {p}")
               res = json.loads(p.read_text(encoding="utf-8"))["results"]
-              if len(res) < int(min_sites[m]):
+              if not isinstance(res, list):
+                  raise SystemExit(f"ERROR: malformed portable verifier report for mode {m!r}: {p}")
+              if len(res) < min_sites[m]:
                   raise SystemExit(f"ERROR: mode {m} site count {len(res)} < floor {min_sites[m]}")
               tot += len(res)
-              killed += sum(1 for r in res if r.get("killed"))
+              killed += sum(1 for r in res if r.get("killed") is True)
               exc += sum(1 for r in res if r.get("outcome") == "exception")
               to += sum(1 for r in res if r.get("outcome") == "timeout")
           pct = 100.0 * killed / tot if tot else 0.0
           if exc != 0 or to != 0:
               raise SystemExit(f"ERROR: portable verifier aggregate had exc={exc}, timeout={to}")
-          if pct < min_all:
+          if not tot or pct < min_all:
               raise SystemExit(f"ERROR: combined portable verifier kill rate {pct:.2f}% ({killed}/{tot}) < floor {min_all:.2f}%")
           print(f"OK: combined portable verifier --vectors-only kill rate = {pct:.2f}% ({killed}/{tot} >= {min_all:.2f}%, exc=0, timeout=0)")
           PY

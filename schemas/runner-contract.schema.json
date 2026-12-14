@@ -1651,10 +1651,7 @@
             "record_closure",
             "replay_restart",
             "log_checkpoint",
-            "migration",
-            "recovery",
-            "session_open",
-            "bearer_session"
+            "migration"
           ]
         },
         "label": {
@@ -7477,7 +7474,7 @@
           }
         },
         "ok": {
-          "type": "boolean"
+          "const": true
         },
         "refusal_code": {
           "type": "string",
