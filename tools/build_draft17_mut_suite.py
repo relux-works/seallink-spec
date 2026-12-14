@@ -669,6 +669,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
         add(f"d17-mut-0x10-state3-{lbl_s3}", ["SL-ORIG-015"], "origin_status", {"chain": of_s3["chain"], "expect_recovery_outcome": want_out_s3, "origin_bundle": of_s3["origin_bundle"], "trusted_origin_issuer_pins": of_s3["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, f"draft.17 (_check_0x10_at_h L5242): State-3 capacity lockout boundary {lbl_s3} yields {want_out_s3}.")
 
     # _check_0x10_at_h L5241 (h_q <= h_emancipated vs <): Same-block emancipation handover AND 0x10 cancel at exact h_q == h_emancipated == 750000 -> locked out -> recovery promotes!
+    # D28P2-FORK-5 (H-S3-02): emancipation voids a recovery opened before it, so this recovery opens in the emancipation block itself.
     of_s3e = rm._base_origin_fixture()
     stat_pol_s3e = of_s3e["origin_bundle"]["origin"]["payload"]["status_seal"]["script_policy"]
     rec_seal_s3e = of_s3e["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]
@@ -686,7 +687,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     of_s3e["origin_bundle"]["recovery_bindings"] = [b_rec_obj_e]
     sp_0c_e = _h32("s3e-0c")
     of_s3e["chain"]["txs"][rec_seal_s3e["txid"]]["outputs"][str(rec_seal_s3e["vout"])]["spent_by_txid"] = sp_0c_e
-    of_s3e["chain"]["txs"][sp_0c_e] = {"confirmed_height": 749950, "inputs": [rm.make_policy_input(rec_seal_s3e["txid"], rec_seal_s3e["vout"], rec_pol_s3e)], "opreturn_hex": rm.encode_0c(b_rec_obj_e).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol_s3e)}}}
+    of_s3e["chain"]["txs"][sp_0c_e] = {"confirmed_height": 750000, "inputs": [rm.make_policy_input(rec_seal_s3e["txid"], rec_seal_s3e["vout"], rec_pol_s3e)], "opreturn_hex": rm.encode_0c(b_rec_obj_e).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol_s3e)}}}
     adult_pol_e = {"kind": "key", "pk": _kp("s3e-adult")["comp"]}
     cap_e = sl.sign_envelope({"basis_sha256": _h32("s3e-cb"), "genesis": GENESIS_MAIN, "issued_at": 1795220000, "issuer": of_s3e["origin_bundle"]["origin"]["payload"]["issuer"], "network": "main", "next_status_policy": stat_pol_s3e, "next_status_vout": 0, "origin_id": of_s3e["_origin_id"], "status_prev_outpoint": {"txid": rm._h32("ostat-tx"), "vout": 0}, "subject_new_owner_policy": adult_pol_e, "type": "seallink-capacity/1"}, [of_s3e["_keys"]["reg_cred"]["sk"]])
     cap_tx_e = _h32("s3e-cap-tx")
@@ -704,11 +705,11 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
         {"block_time": 1795220200, "confirmed_height": 750000, "op": "NAME_UPDATE", "opreturn_hex": op_10_e, "output_script_hex": out_ad_e, "owner_policy": adult_pol_e, "prev_input": {"sighash_bytes": [0x01], "txid": ak_e, "vout": 0, "witness_policy": adult_pol_e}, "txid": c10_e, "vout": 0},
     ])
     of_s3e["chain"]["txs"][c10_e] = {"confirmed_height": 750000, "opreturn_hex": op_10_e, "outputs": {}}
-    of_s3e["chain"]["tip_height"] = 750120
+    of_s3e["chain"]["tip_height"] = 750200
     of_s3e["chain"]["tip_hash"] = _h32("s3e-tip")
-    of_s3e["chain"]["best_header_height"] = 750120
+    of_s3e["chain"]["best_header_height"] = 750200
     for _cp_e in of_s3e["chain"].get("comparison_peers", []):
-        _cp_e["height"] = 750120
+        _cp_e["height"] = 750200
         _cp_e["hash_at_tip"] = of_s3e["chain"]["tip_hash"]
     add("d17-mut-0x10-same-block-as-emancipation-locked-out", ["SL-ORIG-015"], "origin_status", {"chain": of_s3e["chain"], "expect_recovery_outcome": "promoted", "origin_bundle": of_s3e["origin_bundle"], "trusted_origin_issuer_pins": of_s3e["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "draft.17 (_check_0x10_at_h L5241): 0x10 cancel in exact same block as emancipation handover (h_q == h_emancipated) stays locked out so recovery promotes.")
 

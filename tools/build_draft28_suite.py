@@ -522,10 +522,381 @@ def add_premerge_ledger(cases, add):
 
 def add_premerge_origin(cases, add):
     """Pre-merge round 2: origin automaton and emancipation barrier."""
+    import copy
+    import build_draft11_suite as bd11
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    rows = {c["id"]: c["inputs"] for c in cases}
+
+    def h32(label):
+        return rm._h32("d28p2-origin-" + label)
+
+    def key_pol(label):
+        return {"kind": "key", "pk": rm._kp("d28p2-origin-" + label)["comp"]}
+
+    def recovery(oid, rec_pol, name, pol, seq, prev_id):
+        return {
+            "binding_mode": "recovery", "genesis": rm.GENESIS_MAIN, "name": name, "network": "main",
+            "next_recovery_policy": rec_pol, "next_recovery_vout": 0, "origin_id": oid, "owner_policy": pol,
+            "registration": {"txid": h32(name + "-reg"), "vout": 0}, "seq": seq,
+            "supersedes_binding_id": prev_id, "type": "seallink-name-binding/1",
+        }
+
+    def voluntary(oid, name, pol, reg, consent, seq, prev_id):
+        return {
+            "binding_mode": "voluntary", "consent_outpoint": consent, "delay_blocks": 144, "genesis": rm.GENESIS_MAIN,
+            "name": name, "network": "main", "origin_id": oid, "owner_policy": pol, "registration": reg,
+            "seq": seq, "supersedes_binding_id": prev_id, "type": "seallink-name-binding/1",
+        }
+
+    def register(ch, oid, binding, fu_h, self_h=None):
+        ch["names"][binding["name"]] = sv.make_name_history(
+            binding["name"], binding["registration"], binding["owner_policy"], {"link": {"origin": oid}},
+            first_height=fu_h, update_height=self_h or fu_h, first_only=self_h is None, firstupdate_self_funded=True)
+
+    def update(ch, name, label, height, *, pol=None, value=None, frame=None):
+        updates = ch["names"][name]["updates"]
+        prev = updates[-1]
+        pol = pol or prev["owner_policy"]
+        upd = {
+            "confirmed_height": height, "op": "NAME_UPDATE", "owner_policy": pol, "txid": h32(label), "vout": 0,
+            "output_script_hex": sl.encode_name_output(
+                "NAME_UPDATE", sl.compile_script_policy(pol)[0], name=name.encode("utf-8"),
+                value=sl.jcs_encode({} if value is None else value)).hex(),
+            "prev_input": {"sighash_bytes": [0x01] * prev["owner_policy"].get("m", 1), "txid": prev["txid"],
+                           "vout": prev["vout"], "witness_policy": prev["owner_policy"]},
+        }
+        if frame is not None:
+            upd["opreturn_hex"] = frame
+            ch["txs"][upd["txid"]] = {"confirmed_height": height, "opreturn_hex": frame, "outputs": {}}
+        updates.append(upd)
+        return upd
+
+    def open_recovery(ch, rec_pol, seal_txid, binding, label, height):
+        ch["txs"][seal_txid]["outputs"]["0"]["spent_by_txid"] = h32(label)
+        ch["txs"][h32(label)] = {
+            "confirmed_height": height, "inputs": [rm.make_policy_input(seal_txid, 0, rec_pol)],
+            "opreturn_hex": rm.encode_0c(binding).hex(), "outputs": {"0": {"script_pubkey_hex": rm._spk_hex(rec_pol)}},
+        }
+        return h32(label)
+
+    def capacity(fx, subject_pol, height, issued_at, label):
+        ob, ch = fx["origin_bundle"], fx["chain"]
+        seal = ob["origin"]["payload"]["status_seal"]
+        cap = sl.sign_envelope({
+            "basis_sha256": h32(label + "-basis"), "genesis": rm.GENESIS_MAIN, "issued_at": issued_at,
+            "issuer": ob["origin"]["payload"]["issuer"], "network": "main",
+            "next_status_policy": seal["script_policy"], "next_status_vout": 0, "origin_id": fx["_origin_id"],
+            "status_prev_outpoint": {"txid": seal["txid"], "vout": seal["vout"]},
+            "subject_new_owner_policy": subject_pol, "type": "seallink-capacity/1",
+        }, [fx["_keys"]["reg_cred"]["sk"]])
+        ch["txs"][seal["txid"]]["outputs"]["0"]["spent_by_txid"] = h32(label)
+        ch["txs"][h32(label)] = {
+            "confirmed_height": height, "inputs": [rm.make_policy_input(seal["txid"], 0, seal["script_policy"])],
+            "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(cap)).hex(),
+            "outputs": {"0": {"script_pubkey_hex": rm._spk_hex(seal["script_policy"])}},
+        }
+        ob["capacity_record"] = cap
+
+    def set_clock(ch, times, tip, mtp, now, interval):
+        ch["block_times"] = {str(height): t for height, t in times.items()}
+        ch.update(tip_median_time_past=mtp, tip_header_time=mtp + 10, now=now, tip_first_sight=now - 5,
+                  clock_watermark=now - 100, credible_utc_interval=interval)
+        rm.sync_chain_tip(ch, height=tip, tip_hash=h32("tip-" + str(tip)))
+
+    def veto(cand):
+        return sl.encode_opreturn(0x10, sl.object_id(cand)).hex()
+
+    # H-S3-01 (D28P2-FORK-5): a Path-2 calendar emancipation is hidden when the
+    # majority opening is withheld. A later capacity record must not lock out the
+    # adult's veto of a recovery onto another registration.
+    fx = rm._base_origin_fixture()
+    ch, ob, oid, maj, rec_pol = fx["chain"], fx["origin_bundle"], fx["_origin_id"], fx["_maj_unix"], fx["_rec_pol"]
+    seal_txid = ob["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"]
+    adult = recovery(oid, rec_pol, "id/child-leo-adult", key_pol("adult"), 2, sl.object_id(ob["name_binding"]))
+    hijack = recovery(oid, rec_pol, "id/child-leo-hijack", key_pol("hijack"), 3, sl.object_id(adult))
+    register(ch, oid, adult, 749190, 749300)
+    register(ch, oid, hijack, 750005, 750050)
+    first = open_recovery(ch, rec_pol, seal_txid, adult, "adult-0x0c", 749200)
+    capacity(fx, key_pol("rogue"), 750000, maj + 990, "rogue-cap")
+    open_recovery(ch, rec_pol, first, hijack, "hijack-0x0c", 750010)
+    update(ch, adult["name"], "adult-veto", 750020, frame=veto(hijack))
+    set_clock(ch, {749190: maj + 50, 749200: maj + 100, 749300: maj + 200, 750000: maj + 1000, 750005: maj + 1010,
+                   750010: maj + 1020, 750020: maj + 1030, 750050: maj + 1060},
+              750200, maj + 1500, maj + 1510, [maj + 1500, maj + 1520])
+    ob["recovery_bindings"] = [adult, hijack]
+    ob.pop("opened_majority_unix")
+    ob.pop("majority_salt_hex")
+    add("d28-withheld-opening-capacity-veto", ["SL-ORIG-011", "SL-ORIG-014"], "origin_status",
+        {"chain": ch, "origin_bundle": ob, "trusted_origin_issuer_pins": fx["trusted_origin_issuer_pins"]},
+        "REFUSE", "ORIGIN_STATUS_INCOMPLETE",
+        "Without the majority opening a capacity record cannot decide the veto of a subject that may already be adult.")
+
+    # H-S3-02 (D28P2-FORK-5): completing the Path-1 handover voids a childhood
+    # recovery that is still pending, even though its veto lands in the same block.
+    fx = rm._base_origin_fixture()
+    ch, ob, oid, rec_pol = fx["chain"], fx["origin_bundle"], fx["_origin_id"], fx["_rec_pol"]
+    seal_txid = ob["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"]
+    childhood = recovery(oid, rec_pol, "id/child-leo-kept", ob["name_binding"]["owner_policy"], 2,
+                         sl.object_id(ob["name_binding"]))
+    register(ch, oid, childhood, 749190)
+    open_recovery(ch, rec_pol, seal_txid, childhood, "kept-0x0c", 749200)
+    adult_pol = key_pol("handover-adult")
+    capacity(fx, adult_pol, 749340, ch["now"] - 500, "handover-cap")
+    update(ch, "id/child-leo", "handover-transfer", 749342, pol=adult_pol)
+    update(ch, "id/child-leo", "handover-self", 749343)
+    update(ch, "id/child-leo", "handover-veto", 749343, frame=veto(childhood))
+    ob["recovery_bindings"] = [childhood]
+    add("d28-emancipation-voids-childhood-recovery", ["SL-ORIG-011", "SL-ORIG-014"], "origin_status",
+        {"chain": ch, "expect_active_name": "id/child-leo", "expect_recovery_outcome": "voided_by_emancipation",
+         "origin_bundle": ob, "trusted_origin_issuer_pins": fx["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS", None, "Emancipation voids the childhood recovery opened before it, so it never matures.")
+
+    # H-S3-08 (SWARM H-S3-14): a guardian rotation to the BIP-86 key-path output
+    # key of the later emancipated key reuses that key.
+    inp = copy.deepcopy(rows["d26-fix09-fork1-p2pkh-collision-refuse"])
+    pk = bytes.fromhex(inp["origin_bundle"]["recovery_bindings"][0]["owner_policy"]["pk"])
+    tweak = int.from_bytes(sl.tagged_hash("TapTweak", pk[1:]), "big")
+    out_key = sl._point_add(sl._lift_x(int.from_bytes(pk[1:], "big")), sl._point_mul(sl._G, tweak))
+    upd = inp["chain"]["names"]["id/child-leo"]["updates"][-1]
+    upd["output_script_hex"] = sl.encode_name_output(
+        "NAME_UPDATE", b"\x51\x20" + out_key[0].to_bytes(32, "big"), name=b"id/child-leo", value=b"{}").hex()
+    add("d28-guardian-taproot-tweak", ["SL-ORIG-011"], "origin_status", inp, "REFUSE", "GUARDIAN_TRANSFER_PENDING",
+        "A guardian rotation to the BIP-86 output key of the emancipated key blocks emancipation.", normalize_chain=False)
+
+    # H-S3-09: a recovery confirmed after T does not emancipate while the live
+    # interval still precedes T, and a later recovery without block_times[h_rec]
+    # cannot be placed before or after T.
+    fx = rm._base_origin_fixture()
+    ch, ob, oid, maj, rec_pol = fx["chain"], fx["origin_bundle"], fx["_origin_id"], fx["_maj_unix"], fx["_rec_pol"]
+    seal_txid = ob["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"]
+    early = recovery(oid, rec_pol, "id/child-leo-early", key_pol("early"), 2, sl.object_id(ob["name_binding"]))
+    late = recovery(oid, rec_pol, "id/child-leo-late", key_pol("late"), 3, sl.object_id(early))
+    register(ch, oid, early, 749190, 749250)
+    register(ch, oid, late, 749390, 749450)
+    first = open_recovery(ch, rec_pol, seal_txid, early, "early-0x0c", 749200)
+    open_recovery(ch, rec_pol, first, late, "late-0x0c", 749400)
+    set_clock(ch, {749190: maj - 50, 749200: maj, 749250: maj + 9, 749390: maj + 33, 749450: maj + 43},
+              749600, maj + 70, maj - 200, [maj - 300, maj - 100])
+    ob["recovery_bindings"] = [early, late]
+    add("d28-majority-boundary-recovery-time", ["SL-ORIG-010", "SL-ORIG-011"], "origin_status",
+        {"chain": ch, "origin_bundle": ob, "trusted_origin_issuer_pins": fx["trusted_origin_issuer_pins"],
+         "_preserve_missing_block_time_txids": {h32("late-0x0c")}},
+        "REFUSE", "ORIGIN_STATUS_INCOMPLETE",
+        "A recovery without its block time is undecidable, and the earlier one cannot emancipate at the time boundary.")
+
+    # NB-S3-01, H-S3-11, H-S3-03 and NB-S3-04 (D28P2-FORK-6) on one autonomous origin:
+    # a B_1 veto after a competing proposal and an unordered b2_reg veto cannot open
+    # the competing proposal; a veto that cancels a recovery re-checks Step 3, so the
+    # next rebind proceeds; and a recovery target with an invalid value aborts.
+    fx = bd11._build_autonomous_origin_rebind_fixture("d28p2-order", h_offer=749500, h_13=749600, h_act=None,
+                                                       tip_h=750200)
+    ch, ob, oid = fx["chain"], fx["origin_bundle"], fx["_oid"]
+    b1_updates = ch["names"]["id/alice-v1"]["updates"]
+    t_rebind = b1_updates.pop()
+
+    def offer(name, pol, fu_h, offer_h):
+        reg = {"txid": h32(name + "-reg"), "vout": 0}
+        ch["names"][name] = sv.make_name_history(name, reg, pol, {}, first_height=fu_h, first_only=True,
+                                                 firstupdate_self_funded=True)
+        upd = update(ch, name, name + "-offer", offer_h)
+        ch["txs"][upd["txid"]] = {
+            "confirmed_height": offer_h, "version": 0x7100, "inputs": [rm.make_policy_input(reg["txid"], 0, pol)],
+            "outputs": {"0": {"script_pubkey_hex": upd["output_script_hex"]}, "2": {"script_pubkey_hex": rm._spk_hex(pol)}},
+        }
+        return reg, {"txid": upd["txid"], "vout": 2}
+
+    def propose(proposer, label, height, cand):
+        frame = sl.encode_opreturn(0x13, sl.object_id(cand), b2_reg_txid_hex=cand["registration"]["txid"],
+                                   b2_reg_vout=cand["registration"]["vout"], delay_blocks=144).hex()
+        prev = ch["names"][proposer]["updates"][-1]
+        update(ch, proposer, label, height, frame=frame)
+        consent = cand["consent_outpoint"]
+        ch["txs"][h32(label)].update(version=0x7100, inputs=[
+            rm.make_policy_input(prev["txid"], prev["vout"], prev["owner_policy"]),
+            rm.make_policy_input(consent["txid"], consent["vout"], cand["owner_policy"]),
+        ])
+        ch["txs"][consent["txid"]]["outputs"][str(consent["vout"])]["spent_by_txid"] = h32(label)
+
+    cands = []
+    for suffix in ("a", "b"):
+        pol = key_pol("order-v2" + suffix)
+        reg, consent = offer("id/alice-v2" + suffix, pol, 749250, 749280)
+        cands.append(voluntary(oid, "id/alice-v2" + suffix, pol, reg, consent, 2, fx["_b1_id"]))
+    # Update order on B_1: proposal a, proposal b, then the B_1 veto of a. B_2a also vetoes a in that block.
+    propose("id/alice-v1", "order-13a", 749300, cands[0])
+    propose("id/alice-v1", "order-13b", 749300, cands[1])
+    update(ch, "id/alice-v1", "order-10a", 749300, frame=veto(cands[0]))
+    update(ch, "id/alice-v2a", "order-10a-b2", 749300, frame=veto(cands[0]))
+    last = b1_updates[-1]
+    old_input = t_rebind["prev_input"]["txid"]
+    t_rebind["prev_input"].update(txid=last["txid"], vout=last["vout"])
+    b1_updates.append(t_rebind)
+    reb_tx = ch["txs"][fx["_t_rebind_txid"]]
+    reb_tx["inputs"] = [i for i in reb_tx["inputs"] if i["prev_txid"] != old_input] + [
+        rm.make_policy_input(last["txid"], last["vout"], last["owner_policy"])]
+    # B_2 matures at 749744. A malformed frame and an alien origin that B_1 writes in
+    # the maturity block lie outside the proposer history (H-S3-04). A recovery then
+    # opens, Step 3 confirms while it is pending, and the B_2 veto cancels the recovery.
+    update(ch, "id/alice-v1", "order-b1-at-maturity", 749744, value={"link": {"origin": h32("alien-origin")}},
+           frame="6a05534c4e4b100100")
+    rescue = recovery(oid, fx["_rec_pol"], "id/alice-rescue", key_pol("order-rescue"), 3, fx["_b2_id"])
+    register(ch, oid, rescue, 749745)
+    first = open_recovery(ch, fx["_rec_pol"], fx["_rec_seal_tx"], rescue, "order-0x0c", 749750)
+    update(ch, "id/alice-v2", "order-step3", 749760, value={"link": {"origin": oid}})
+    update(ch, "id/alice-v2", "order-10-rescue", 749770, frame=veto(rescue))
+    pol3 = key_pol("order-v3")
+    reg3, consent3 = offer("id/alice-v3", pol3, 749780, 749790)
+    third = voluntary(oid, "id/alice-v3", pol3, reg3, consent3, 3, fx["_b2_id"])
+    propose("id/alice-v2", "order-13c", 749800, third)
+    update(ch, "id/alice-v3", "order-step3-v3", 749950, value={"link": {"origin": oid}})
+    # The next recovery target publishes a value that overlaps its own key before maturity.
+    bad_kp = rm._kp("d28p2-origin-order-bad")
+    bad = recovery(oid, fx["_rec_pol"], "id/alice-bad", {"kind": "key", "pk": bad_kp["comp"]}, 4, sl.object_id(third))
+    register(ch, oid, bad, 749955)
+    update(ch, "id/alice-bad", "order-bad-value", 749970, value={"link": {"grant": bad_kp["xonly"], "origin": oid}})
+    open_recovery(ch, fx["_rec_pol"], first, bad, "order-0x0c-bad", 749960)
+    ob["voluntary_rebind_bindings"] += cands + [third]
+    ob["recovery_bindings"] = [rescue, bad]
+    add("d28-same-block-rebind-veto-order", ["SL-ORIG-017", "SL-ORIG-014"], "origin_status",
+        {"chain": ch, "expect_active_name": "id/alice-v3", "expect_rebind_outcome": "promoted",
+         "expect_recovery_outcome": "aborted_rec_invalid", "origin_bundle": ob,
+         "trusted_origin_issuer_pins": fx["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS", None,
+        "Same-block vetoes follow update order, a veto of a recovery lets Step 3 take effect, and an invalid target aborts.")
 
 
 def add_premerge_guardian(cases, add):
     """Pre-merge round 2: guardian slot closures and status codes."""
+    import copy
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    # A two-slot ward whose identity-link statement both initial guardians approve.
+    base = copy.deepcopy(next(c["inputs"] for c in cases if c["id"] == "d26m-s12e-stmt-ward-by-oid-map-admit"))
+    (oid, ob), = base["origin_bundles_by_oid"].items()
+    op = ob["origin"]["payload"]
+    gpol = op["guardian_policy"]
+    ch0, stmt, pins = base["chain"], base["statement"], base["trusted_origin_issuer_pins"]
+    vacant = sl.compile_script_policy({"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(
+        gpol["disposer_pk"], gpol["arbiter_pk"])})[0].hex()
+    burnt = sl.compile_script_policy({"kind": "key", "pk": rm._kp("d28p2-guardian-burn")["comp"]})[0].hex()
+    # A stranger key signs slot 1: the envelope is well formed but unauthenticated.
+    forged = sl.sign_guardian_envelope(stmt["payload"], [
+        {"slot": 1, "revision": 1, "guardian_name": "id/parent-a", "signers": [rm._kp("d28p2-guardian-stranger")["sk"]]},
+        {"slot": 2, "revision": 1, "guardian_name": "id/parent-b", "signers": [rm._kp("o-g2-gr")["sk"]]},
+    ])
+    second = {"guardian_approvals": stmt["guardian_approvals"][1:], "payload": stmt["payload"]}
+
+    def seal(slot):
+        vac = next(s["vacant_utxo"] for s in gpol["slots"] if s["slot"] == slot)
+        rec = next(g["payload"] for g in ob["guardian_records"] if g["payload"]["slot"] == slot)
+        txid = ch0["txs"][vac["txid"]]["outputs"][str(vac["vout"])]["spent_by_txid"]
+        return {"txid": txid, "vout": rec["active_vout"]}, rec["active_policy"]
+
+    def spent(slot, script, label, height):
+        """Spend the slot's active seal to `script`, confirmed at `height` or in the mempool."""
+        ch = copy.deepcopy(ch0)
+        out, policy = seal(slot)
+        txid = rm._h32("d28p2-guardian-" + label)
+        tx = {"inputs": [rm.make_policy_input(out["txid"], out["vout"], policy)],
+              "outputs": {"0": {"script_pubkey_hex": script, "value_sat": 1000}}}
+        tx.update({"in_mempool": True} if height is None else {"confirmed_height": height})
+        ch["txs"][txid] = tx
+        ch["txs"][out["txid"]]["outputs"][str(out["vout"])]["spent_by_txid"] = txid
+        return ch
+
+    def statement(label, env, ch, want, code, delta, bundle=ob):
+        return {"kind": "statement", "label": label, "statement": env, "chain": ch,
+                "origin_bundles_by_oid": {oid: bundle}, "want_verdict": want, "want_refusal": code,
+                "expect_closures_delta": delta}
+
+    # H-S3-07 / NB-S3-03: a clean halt at operator_min_depth and a shallow burn
+    # each close the slot once the cited guardian authenticates; a reorg that
+    # drops the spend cannot restore the guardian, and a forged request writes nothing.
+    halt, burn = spent(1, vacant, "halt", 750095), spent(2, burnt, "burn", 750099)
+    add("d28p2-guardian-spend-reorg", ["SL-ORIG-007", "SL-ORIG-006"], "multi_step_journal", {
+        "journal": {"journal_id": rm._h32("d28p2-guardian-spend-reorg")},
+        "operator_min_depth": 6, "trusted_origin_issuer_pins": pins,
+        "steps": [
+            statement("forged halt", forged, halt, "REFUSE", "GUARDIAN_INACTIVE", 0),
+            statement("deep halt", stmt, halt, "REFUSE", "GUARDIAN_INACTIVE", 1),
+            statement("halt reorged", stmt, ch0, "REFUSE", "GUARDIAN_INACTIVE", 0),
+            statement("shallow burn", second, burn, "REFUSE", "GUARDIAN_INACTIVE", 1),
+            statement("burn reorged", second, ch0, "REFUSE", "GUARDIAN_INACTIVE", 0),
+        ],
+    }, "ADMIT", None, "Every confirmed halt or burn of an active slot seal persists its closure after the cited guardian authenticates.")
+
+    # H-S3-07: a guardian retained by the 0x0f whose seal is halted by eff_h(2)
+    # keeps the staged closure on the burned revision-2 slot.
+    ret = copy.deepcopy(next(c["inputs"] for c in cases if c["id"] == "d13-c2-stmt-ward-identity-link-guardian-quorum-admit"))
+    rob, rch = ret["origin_bundle"], ret["chain"]
+    rrec = next(g["payload"] for g in rob["guardian_records"] if g["payload"]["activation_mode"] == "initial")
+    rout = next(s for s in rob["roster_records"][0]["payload"]["slots"] if s["action"] == "retain_active")["active_outpoint"]
+    rpol = rob["roster_records"][0]["payload"]
+    # The source burns this seal after eff_h(2); without that burn, G1 stays retained.
+    rch["txs"].pop(rch["txs"][rout["txid"]]["outputs"][str(rout["vout"])].pop("spent_by_txid"))
+    rhalt = copy.deepcopy(rch)
+    rtx = rm._h32("d28p2-guardian-retained-halt")
+    rhalt["txs"][rtx] = {"confirmed_height": 749900, "inputs": [rm.make_policy_input(rout["txid"], rout["vout"], rrec["active_policy"])],
+                         "outputs": {"0": {"script_pubkey_hex": sl.compile_script_policy({"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(
+                             rpol["disposer_pk"], rpol["arbiter_pk"])})[0].hex(), "value_sat": 1000}}}
+    rhalt["txs"][rout["txid"]]["outputs"][str(rout["vout"])]["spent_by_txid"] = rtx
+    renv = sl.sign_guardian_envelope(ret["statement"]["payload"], [
+        {"slot": 1, "revision": 2, "guardian_name": rrec["guardian"]["name"], "signers": [rm._kp("o-g1-gr")["sk"]]}])
+    add("d28p2-guardian-retained-halt", ["SL-ORIG-015", "SL-ORIG-007"], "multi_step_journal", {
+        "journal": {"journal_id": rm._h32("d28p2-guardian-retained-halt")},
+        "trusted_origin_issuer_pins": ret["trusted_origin_issuer_pins"],
+        "steps": [{"kind": "statement", "label": label, "statement": renv, "chain": ch, "origin_bundle": rob,
+                   "want_verdict": "REFUSE", "want_refusal": "GUARDIAN_INACTIVE", "expect_closures_delta": delta}
+                  for label, ch, delta in (("retained seal halted", rhalt, 1), ("halt reorged", rch, 0))],
+    }, "ADMIT", None, "A retained guardian whose seal is halted by eff_h persists its closure through the next revision's slot.")
+
+    # H-S3-06: a spend confirmed above the cutoff supersedes the mempool closure
+    # floor (tip + 1) that an earlier observation recorded at or below it.
+    out1, _ = seal(1)
+    floor = {"cause": "SEAL_SPENT", "observed_at": ch0["now"], "observed_height": 750051,
+             "subject": {"origin_id": oid, "outpoint": out1, "subject_kind": "guardian_slot"}}
+    add("d28p2-guardian-confirmed-spend-floor", ["SL-ORIG-007"], "origin_status", {
+        "chain": spent(1, vacant, "late", 750080), "origin_bundle": ob, "at_height": 750060,
+        "journal": {"journal_id": rm._h32("d28p2-guardian-confirmed-spend-floor"),
+                    "closures": {f"guardian_slot:{oid}:{out1['txid']}:{out1['vout']}": floor}},
+        "expect_slot_states": {"1": "active"}, "trusted_origin_issuer_pins": pins,
+    }, "ADMIT_WARD", None, "A historical cutoff applies a mempool slot closure only while no confirmed spend height is visible.")
+
+    # H-S3-10 / NB-S3-02: a late duplicate 0x09 cannot suppress the durable end,
+    # and the durable end then precedes the envelope's own approval checks.
+    ended = copy.deepcopy(ch0)
+    dup = rm._h32("d28p2-guardian-dup-origin")
+    ended["txs"][dup] = {"confirmed_height": 749500, "version": 2,
+                         "inputs": [sv.make_segwit_input(rm._h32("d28p2-guardian-dup-funding"), 0)],
+                         "outputs": copy.deepcopy(ended["txs"][ob["origin_anchor_txid"]]["outputs"])}
+    status_seal = op["status_seal"]
+    end_env = sl.sign_envelope({
+        "basis_sha256": rm._h32("d28p2-guardian-end-basis"), "genesis": op["genesis"], "issued_at": ch0["now"] - 60000,
+        "issuer": op["issuer"], "network": op["network"], "origin_id": oid, "reason": "death",
+        "status_prev_outpoint": {"txid": status_seal["txid"], "vout": status_seal["vout"]}, "type": "seallink-end/1",
+    }, [rm._kp("o-reg-cred")["sk"]])
+    end_tx = rm._h32("d28p2-guardian-end")
+    ended["txs"][end_tx] = {
+        "confirmed_height": 750000,
+        "inputs": [rm.make_policy_input(status_seal["txid"], status_seal["vout"], status_seal["script_policy"])],
+        "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x09, sl.content_addr(end_env)).hex(), "value_sat": 0}},
+    }
+    ended["txs"][status_seal["txid"]]["outputs"][str(status_seal["vout"])]["spent_by_txid"] = end_tx
+    dup_end = {**copy.deepcopy(ob), "end_record": end_env, "origin_anchor_txid": dup}
+    add("d28p2-ward-late-anchor-end", ["SL-ORIG-012", "SL-ORIG-006"], "multi_step_journal", {
+        "journal": {"journal_id": rm._h32("d28p2-ward-late-anchor-end")},
+        "trusted_origin_issuer_pins": pins,
+        "steps": [
+            statement("forged at end", forged, ended, "REFUSE", "SUBJECT_ENDED", 0, dup_end),
+            statement("late anchor end", stmt, ended, "REFUSE", "SUBJECT_ENDED", 1, dup_end),
+            statement("end reorged", forged, ch0, "REFUSE", "SUBJECT_ENDED", 0),
+        ],
+    }, "ADMIT", None, "A late duplicate origin anchor still persists the authenticated end, which then precedes approval checks.")
 
 
 def add_premerge_logs(cases, add):
@@ -1406,7 +1777,9 @@ def add_formation_and_promotion_cases(cases, add):
 
     rows = {r["id"]: r["inputs"] for r in cases}
     # The existing same-height positive control promotes B_2. The proposer
-    # remains accountable for its own origin and frames through that block.
+    # remains accountable for its own origin and frames through H - 1, the
+    # last veto block (D28P2-FORK-6 / H-S3-04); maturity itself is pinned by
+    # d28-same-block-rebind-veto-order.
     for label, frame, value, cause in (
         ("malformed", "6a05534c4e4b100100", {}, "CHAIN_FRAME_INVALID"),
         ("reserved", "6a05534c4e4b150100", {}, "ORIGIN_STATUS_INCOMPLETE"),
@@ -1418,14 +1791,14 @@ def add_formation_and_promotion_cases(cases, add):
         chain = inp["chain"]
         updates = chain["names"]["id/alice-v1"]["updates"]
         prev = updates[-1]
-        height = chain["names"]["id/alice-v2"]["updates"][-1]["confirmed_height"]
+        height = chain["names"]["id/alice-v2"]["updates"][-1]["confirmed_height"] - 1
         updates.append(bd27._name_upd(
             "id/alice-v1", prev["owner_policy"], value, txid=rm._h32("d28-proposer-" + label),
             height=height, prev_txid=prev["txid"], prev_vout=prev["vout"], prev_pol=prev["owner_policy"],
             opreturn_hex=frame,
         ))
         add("d28-proposer-at-maturity-" + label, ["SL-ORIG-017"], "origin_status", inp,
-            "REFUSE", cause, "A " + label + " update on the proposing registration at maturity blocks promotion.")
+            "REFUSE", cause, "A " + label + " update on the proposing registration in the last block before maturity blocks promotion.")
 
     # A key-only party is identified by its signing policy and party ID.
     fx = rm._contract_fx()

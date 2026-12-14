@@ -6150,14 +6150,18 @@ def _add_sec12d_t2_clock_fraud_origin_topup(add: Callable[..., None]) -> None:
     other_h20 = sl.hash160(bytes.fromhex(_kp("d26m-s12d-other-p2pkh")["comp"])).hex()
     pt_p2pkh_ok = _mk_emancip_pretrig_spk("p2pkh-ok", {"kind": "unsupported_script"}, "76a914" + other_h20 + "88ac")
     add("d26m-s12d-emancip-pretrig-p2pkh-disjoint-custody-refuse", ["SL-ORIG-004"], "origin_status", pt_p2pkh_ok, "REFUSE", "ORIGIN_BINDING_INVALID", "D26-FORK-1: Pre-trigger legacy P2PKH disjoint from adult key passes key-reuse check and reaches ORIGIN_BINDING_INVALID (kills L6629).", normalize_chain=False)
-    # Non-P2PKH / non-P2WPKH malformed trailing scripts fail _extract_unspent_pkh20 -> unknown_pre_trigger_p2wsh -> ORIGIN_STATUS_INCOMPLETE (kills L6627 & L6629 x2!)
-    for tag_np, bad_spk_np in [
-        ("bad-p2pkh-end", "76a914" + other_h20 + "88ad"),
-        ("bad-p2pkh-pfx", "76a915" + other_h20 + "88ac"),
-        ("bad-p2wpkh-pfx", "0015" + other_h20),
+    # Non-P2PKH / non-P2WPKH malformed trailing scripts fail _extract_unspent_pkh20. A tail that still tokenizes
+    # breaks custody; one that cannot be tokenized may hide a key and blocks Path 1 (D28P2 / H-S3-08).
+    for tag_np, bad_spk_np, want_np in [
+        ("bad-p2pkh-end", "76a914" + other_h20 + "88ad", "ORIGIN_BINDING_INVALID"),
+        ("bad-p2pkh-pfx", "76a915" + other_h20 + "88ac", "ORIGIN_BINDING_INVALID"),
+        ("bad-p2wpkh-pfx", "0015" + other_h20, "ORIGIN_STATUS_INCOMPLETE"),
     ]:
         pt_np = _mk_emancip_pretrig_spk(tag_np, {"kind": "unsupported_script"}, bad_spk_np)
-        add(f"d26m-s12d-emancip-pretrig-{tag_np}-refuse", ["SL-ORIG-004"], "origin_status", pt_np, "REFUSE", "ORIGIN_BINDING_INVALID", f"D28-FORK-4: Non-standard trailing script ({tag_np}) breaks custody and does not require the P2WSH opening.", normalize_chain=False)
+        note_np = (f"D28-FORK-4: Non-standard trailing script ({tag_np}) breaks custody and does not require the P2WSH opening."
+                   if want_np == "ORIGIN_BINDING_INVALID" else
+                   f"D28P2 (H-S3-08): A trailing script ({tag_np}) that cannot be tokenized blocks Path 1 like an unknown P2WSH.")
+        add(f"d26m-s12d-emancip-pretrig-{tag_np}-refuse", ["SL-ORIG-004"], "origin_status", pt_np, "REFUSE", want_np, note_np, normalize_chain=False)
 
     # =========================================================================
     # 12d-3: Tier-2 SPV _compile_t2_owner_spk_or_unk P2WSH ADMIT (L16909 x2, L17191!)
@@ -7006,9 +7010,9 @@ def _add_sec12e_r4_boundary_logic_closure(add: Callable[..., None]) -> None:
         return {"chain": ch_u, "origin_bundle": ob_u, "trusted_origin_issuer_pins": of_u["trusted_origin_issuer_pins"]}
 
     # 1) is_path2_elig_fin (L9557 x2, L9558, L9559 x2 — 5 touched kills!)
-    add("d26m-s12e-p2fin-unk-cap-eq-reuse-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-capeq", use_cap=True, cap_h=750044, use_maj=False, reuse_key=True), "REFUSE", "GUARDIAN_TRANSFER_PENDING", "D26-FORK-1: Path-2 eligible (seq==2, h_promo==cap_h) with unknown_pre_trigger_p2wsh and reused key skips INCOMPLETE -> GUARDIAN_TRANSFER_PENDING (kills L9557/9558/9559).", normalize_chain=False)
-    add("d26m-s12e-p2fin-unk-maj-eq-reuse-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-majeq", use_cap=False, use_maj=True, reuse_key=True), "REFUSE", "GUARDIAN_TRANSFER_PENDING", "D26-FORK-1: Path-2 eligible via majority (promo_bt==opened_majority) with unknown_pre_trigger_p2wsh skips INCOMPLETE -> GUARDIAN_TRANSFER_PENDING (kills L9559 >= -> >).", normalize_chain=False)
-    add("d26m-s12e-p2fin-unk-cap-after-promo-incomp", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-capgt", use_cap=True, cap_h=750050, use_maj=False, reuse_key=True), "REFUSE", "GUARDIAN_TRANSFER_PENDING", "D28-FORK-4: unsupported scripts do not turn a childhood recovery into Path 2.", normalize_chain=False)
+    add("d26m-s12e-p2fin-unk-cap-eq-reuse-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-capeq", use_cap=True, cap_h=750044, use_maj=False, reuse_key=True), "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "D28P2 (H-S3-08): An untokenizable childhood tail blocks Path 1, and a recovery confirmed before capacity (h_promo == cap_h) is not Path-2 eligible.", normalize_chain=False)
+    add("d26m-s12e-p2fin-unk-maj-eq-reuse-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-majeq", use_cap=False, use_maj=True, reuse_key=True), "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "D28P2 (H-S3-08): An untokenizable childhood tail blocks Path 1, and a recovery confirmed before majority (promo_bt == opened_majority) is not Path-2 eligible.", normalize_chain=False)
+    add("d26m-s12e-p2fin-unk-cap-after-promo-incomp", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("fin-capgt", use_cap=True, cap_h=750050, use_maj=False, reuse_key=True), "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "D28P2 (H-S3-08): An untokenizable childhood tail blocks Path 1, and a childhood recovery never becomes Path 2.", normalize_chain=False)
     # 2) _check_0x10_at_h is_path2_elig_10 (L8084 x2, L8085, L8086 x2, L8109 — 6 touched kills!)
     add("d26m-s12e-p2c10-unk-cap-eq-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("c10-capeq", use_cap=True, cap_h=750044, use_maj=False, reuse_key=True, add_0x10=True, add_0x10_at=750045), "REFUSE", "RECOVERY_FORBIDDEN", "D26-FORK-1: 0x10 cancel during Path-2 eligible (h_promo==cap_h) with unknown_pre_trigger_p2wsh locks out without INCOMPLETE -> RECOVERY_FORBIDDEN (kills L8084/8085/8086).", normalize_chain=False)
     add("d26m-s12e-p2c10-unk-maj-eq-pend", ["SL-ORIG-011"], "origin_status", _mk_p2_unk_fx("c10-majeq", use_cap=False, use_maj=True, reuse_key=True, add_0x10=True, add_0x10_at=750045), "REFUSE", "RECOVERY_FORBIDDEN", "D26-FORK-1: 0x10 cancel during Path-2 eligible via majority (promo_bt==opened_majority) locks out without INCOMPLETE -> RECOVERY_FORBIDDEN (kills L8086 >= -> >).", normalize_chain=False)

@@ -185,13 +185,15 @@ def _origin_rebind_timing(rows, add):
             "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "Missing authority evidence on the last veto block prevents a final decision.")
 
     # The proposer prefix ends just before maturity. A renewal one block
-    # earlier puts four entries inside a three-entry limit.
+    # earlier puts four entries inside a three-entry limit. Its malformed
+    # frame lies outside the indexed prefix, so the budget decides.
     for h in (749743, 749744):
         inp = bd11._build_autonomous_origin_rebind_fixture("d28-prefix", recovery_mode="none", h_act=749745)
         upd = inp["chain"]["names"]["id/alice-v1"]["updates"]
         prev = upd[-1]
         upd.append(bd27._name_upd("id/alice-v1", prev["owner_policy"], {}, txid=rm._h32("prefix-renewal"),
-                                  height=h, prev_txid=prev["txid"], prev_vout=prev["vout"], prev_pol=prev["owner_policy"]))
+                                  height=h, prev_txid=prev["txid"], prev_vout=prev["vout"], prev_pol=prev["owner_policy"],
+                                  opreturn_hex="6a05534c4e4b100100" if h == 749743 else None))
         inp.update(max_history_steps=3, expect_active_name="id/alice-v2")
         add("d28-rebind-proposer-cutoff-" + str(h), ["SL-ORIG-017"], "origin_status", inp,
             "ADMIT_AUTONOMOUS" if h == 749744 else "REFUSE", None if h == 749744 else "ORIGIN_STATUS_INCOMPLETE",

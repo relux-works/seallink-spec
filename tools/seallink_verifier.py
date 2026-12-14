@@ -7184,6 +7184,9 @@ class Tier1Verifier:
                     out.update(Tier1Verifier._extract_policy_pubkeys(v))
         return out
 
+    # D28P2 (H-S3-08): opcodes that start a data push (OP_0 .. OP_PUSHDATA4).
+    _PUSH_OPCODES = frozenset(range(0x4F))
+
     @staticmethod
     def _extract_unspent_pkh20(spk_hex: Any) -> bytes | None:
         """D26-FORK-1(1): Extract 20-byte pubkey hash from P2WPKH (0014<h20>) or legacy P2PKH (76a914<h20>88ac)."""
@@ -7199,8 +7202,48 @@ class Tier1Verifier:
         return None
 
     @staticmethod
+    def _extract_spk_key_material(spk_hex: Any) -> tuple[set[str], set[bytes]] | None:
+        """D28P2 (H-S3-08 / SWARM H-S3-14): key material pushed in the clear by a legacy or taproot script.
+
+        Returns (x-coordinates, commitments). A pushed 33- or 65-byte public key (bare P2PK, bare multisig)
+        gives its x-coordinate, a 20-byte push a HASH160 commitment (P2PKH, P2SH, P2SH-P2WPKH), and a 32-byte
+        push both an x-only key (P2TR output key) and a commitment for the BIP-86 check. None means the
+        script cannot be tokenized, so it may hide a key.
+        """
+        try:
+            script = bytes.fromhex(spk_hex)
+        except (TypeError, ValueError):
+            return None
+        keys: set[str] = set()
+        commits: set[bytes] = set()
+        complete = True
+        pos = 0
+        while pos < len(script):
+            push = sl._read_consensus_push_info(script, pos)
+            if push is None:
+                if script[pos] in Tier1Verifier._PUSH_OPCODES:
+                    complete = False
+                    break
+                pos += 1
+                continue
+            data, pos, _ = push
+            if len(data) in (33, 65):
+                if data[0] in (2, 3, 4, 6, 7):
+                    keys.add(data[1:33].hex())
+            elif len(data) == 20:
+                commits.add(data)
+            elif len(data) == 32:
+                keys.add(data.hex())
+                commits.add(data)
+        return (keys, commits) if complete else None
+
+    @staticmethod
     def _pks_disjoint_from_h20s(pks: set[str], h20s: set[bytes]) -> bool:
-        """Reject both parities in compressed and legacy uncompressed form."""
+        """Reject both parities in compressed and legacy uncompressed form.
+
+        D28P2 (H-S3-08 / SWARM H-S3-14): also reject hybrid 06/07 encodings, P2SH-P2WPKH wrappers, and a
+        recorded 32-byte P2TR output key that equals the BIP-86 key-path tweak of a candidate key.
+        """
         if not h20s:
             return True
         for x_hex in pks:
@@ -7212,11 +7255,21 @@ class Tier1Verifier:
                 continue
             if sl.hash160(b"\x02" + xb) in h20s or sl.hash160(b"\x03" + xb) in h20s:
                 return False
+            # A P2SH-P2WPKH redeem script is 0x0014 || HASH160(compressed key).
+            commits = {sl.hash160(b"\x00\x14" + sl.hash160(pfx + xb)) for pfx in (b"\x02", b"\x03")}
             point = sl._lift_x(int(x_hex, 16))
             if point is not None:
                 for y in (point[1], sl._P - point[1]):
                     if sl.hash160(b"\x04" + xb + y.to_bytes(32, "big")) in h20s:
                         return False
+                    commits.update(sl.hash160(pfx + xb + y.to_bytes(32, "big")) for pfx in (b"\x06", b"\x07"))
+                if any(len(c) == 32 for c in h20s):
+                    tweak = int.from_bytes(sl.tagged_hash("TapTweak", xb), "big")
+                    out_key = sl._point_add(point, sl._point_mul(sl._G, tweak))
+                    if out_key is not None:
+                        commits.add(out_key[0].to_bytes(32, "big"))
+            if not h20s.isdisjoint(commits):
+                return False
         return True
 
     def _name_updates_active_chain_ok(
@@ -8217,15 +8270,27 @@ class Tier1Verifier:
                 return
             if isinstance(pol_pt, dict) and pol_pt.get("kind") == "unsupported_script":
                 h20_leg: bytes | None = None
+                tail_pt: Any = None
                 if isinstance(raw_out_hex, str) and raw_out_hex:
                     try:
                         p_raw_pt = sl.parse_name_output_raw(bytes.fromhex(raw_out_hex))
                     except ValueError:
                         p_raw_pt = None
                     if isinstance(p_raw_pt, dict):
-                        h20_leg = self._extract_unspent_pkh20(p_raw_pt.get("trailing_script_pubkey"))
+                        tail_pt = p_raw_pt.get("trailing_script_pubkey")
+                        h20_leg = self._extract_unspent_pkh20(tail_pt)
                 if h20_leg is not None:
                     pre_trigger_pkh20s.add(h20_leg)
+                    return
+                # D28P2 (H-S3-08 / SWARM H-S3-14): keys and key hashes pushed in the clear are forbidden.
+                # A tail that cannot be tokenized may hide a guardian key, so Path 1 needs the same proof
+                # as an unknown P2WSH.
+                material_pt = self._extract_spk_key_material(tail_pt)
+                if material_pt is None:
+                    unknown_pre_trigger_p2wsh = True
+                    return
+                pre_trigger_pks.update(material_pt[0])
+                pre_trigger_pkh20s.update(material_pt[1])
                 return
             pre_trigger_pks.update(self._extract_policy_pubkeys(pol_pt))
 
@@ -8617,6 +8682,7 @@ class Tier1Verifier:
             anchor_txid: str | None = None,
             bnd_obj: dict[str, Any] | None = None,
             min_u_idx_at_h: int | None = None,
+            max_u_idx_at_h: int | None = None,
         ) -> str:
             nrec_c = chain.get_name_for_registration(bnd_name, bnd_reg, historical=True)
             if not self._binding_history_ok_until(nrec_c, h_q, check_cap=False):
@@ -8641,6 +8707,9 @@ class Tier1Verifier:
             if min_u_idx_at_h is not None:
                 lo_idx = max(lo_idx, min_u_idx_at_h)
             hi_idx = min(bisect.bisect_right(upd_hs_c, h_q), self.max_history_steps)
+            if max_u_idx_at_h is not None:
+                # D28P2-FORK-6 (NB-S3-01): a same-block veto counts only before the next competing proposal.
+                hi_idx = min(hi_idx, max_u_idx_at_h)
             for u_idx in range(lo_idx, hi_idx):
                 u_c = upds_c[u_idx]
                 if pref_unav[u_idx] - pref_unav[anchor_idx_c + 1] > 0:
@@ -8695,6 +8764,10 @@ class Tier1Verifier:
                             allow_path1=not unknown_pre_trigger_p2wsh,
                         )
                         if not already_s4:
+                            # D28P2-FORK-5 (H-S3-01): before emancipation a withheld majority opening can hide
+                            # an earlier State 4, so a known capacity trigger never decides this veto.
+                            if majority_opening_missing and not is_autonomous:
+                                return "INCOMPLETE"
                             # A known trigger locks out every guardian veto in State 3.
                             # Only uncertainty about the trigger itself is terminal.
                             if not (locked_by_cap or locked_by_maj):
@@ -8858,8 +8931,9 @@ class Tier1Verifier:
             ):
                 _abort_rec_invalid()
                 return None
-            # A recovery cannot replace a live binding with a target that
-            # broke custody or published a foreign origin during the delay.
+            # A recovery cannot replace a live binding with a target that broke
+            # custody, published a foreign origin or wrote an invalid value during
+            # the delay (D28P2 / NB-S3-04: full name-value and SL-IDEN-003 checks).
             for idx, upd in enumerate(cand_upds_promo[1:], 1):
                 cls = self._classify_name_update_authorship(cand_upds_promo, idx)
                 if cls["status"] == "unavailable":
@@ -8869,7 +8943,7 @@ class Tier1Verifier:
                     _abort_rec_invalid()
                     return None
                 if cls["owner_authored"]:
-                    val, err = self._parse_update_value_jcs_only(upd, rec_name)
+                    val, err = self._parse_update_value(upd, rec_name)
                     link = val.get("link") if isinstance(val, dict) else None
                     if err or (isinstance(link, dict) and link.get("origin", origin_id) != origin_id):
                         _abort_rec_invalid()
@@ -8888,6 +8962,9 @@ class Tier1Verifier:
             rec_bt = _block_time_at(h_r)
             post_trigger = ((cap_confirmed_height is not None and h_r >= cap_confirmed_height)
                             or (opened_majority is not None and rec_bt is not None and rec_bt >= opened_majority))
+            # D28P2 (H-S3-09): without block_times[h_rec] the recovery cannot be placed before or after T.
+            if not is_autonomous and not post_trigger and opened_majority is not None and rec_bt is None:
+                return "ORIGIN_STATUS_INCOMPLETE"
             if not is_autonomous:
                 # The scheduler verified this registration through deadline - 1.
                 prev = chain.get_name_for_registration(active_name, active_reg, historical=True)
@@ -8943,7 +9020,9 @@ class Tier1Verifier:
                 # a superseded childhood registration remains unopened.
                 if post_trigger and missing_childhood_opening:
                     return "ORIGIN_STATUS_INCOMPLETE"
-                maj_reached_here = maj_reached
+                # D28P2 (H-S3-09): a Path-2 promotion never emancipates by majority while the live
+                # interval leaves T undecided (GUARDIAN_TIME_BOUNDARY after the walk).
+                maj_reached_here = maj_reached and majority_boundary_err is None
                 cap_reached_here = cap_confirmed_height is not None and h_promo >= cap_confirmed_height
                 if cap_reached_here or maj_reached_here:
                     est_out_r: list[str] = []
@@ -9381,7 +9460,7 @@ class Tier1Verifier:
                 return True, None
             return False, None
 
-        def _apply_0x10_cancel_reb(h_q: int) -> tuple[bool, str | None]:
+        def _apply_0x10_cancel_reb(h_q: int, *, b1_before_idx: int | None = None) -> tuple[bool, str | None]:
             nonlocal pending_reb, rebind_attempts_on_active
             assert pending_reb is not None
             # D20-FIX-01: Accept 0x10(cand_id) on B_1 from current unbroken owner-authored successor policy (exp_prev_spk_hex=None)!
@@ -9395,8 +9474,10 @@ class Tier1Verifier:
                 anchor_txid=(active_onchain_reb["consent_outpoint"]["txid"] if active_onchain_reb is not None else None),
                 bnd_obj=active_binding,
                 min_u_idx_at_h=(pending_reb["idx13"] + 1 if h_q == pending_reb["h_start"] else None),
+                max_u_idx_at_h=b1_before_idx,
             )
-            c_b2 = _check_0x10_at_h(
+            # D28P2-FORK-6 (H-S3-11): a b2_reg veto has no order relative to B_1's same-block proposals.
+            c_b2 = "NONE" if b1_before_idx is not None else _check_0x10_at_h(
                 pending_reb["b2_name"],
                 pending_reb["b2_reg"],
                 pending_reb["cand_id"],
@@ -9693,7 +9774,8 @@ class Tier1Verifier:
                         cap_confirmed_height=cap_confirmed_height,
                         last_recovery_confirmed_height=last_recovery_confirmed_height,
                         last_recovery_confirmed_time=last_recovery_confirmed_time,
-                        majority_cutoff_reached=maj_reached,
+                        # D28P2 (H-S3-09): majority never emancipates while the live interval leaves T undecided.
+                        majority_cutoff_reached=maj_reached and majority_boundary_err is None,
                         opened_majority=opened_majority,
                         pre_trigger_pks=pre_trigger_pks,
                         pre_trigger_pkh20s=pre_trigger_pkh20s,
@@ -9713,6 +9795,15 @@ class Tier1Verifier:
                         if maj_reached and not cap_at_h:
                             emancipated_by_majority = True
                         step_changed_state = True
+                        # D28P2-FORK-5 (H-S3-02): emancipation is an atomic barrier. A recovery opened
+                        # before it (h_rec < H) is void and can never mature into the adult binding.
+                        if pending_rec is not None:
+                            recovery_events.append({
+                                "candidate_id": pending_rec["cand_id"],
+                                "next_recovery_seal": pending_rec["next_rec_seal"],
+                                "outcome": "voided_by_emancipation",
+                            })
+                            pending_rec = None
                 elif (majority_cutoff_reached or majority_boundary_err is not None) and _block_time_at(H) is None:
                     return None, "ORIGIN_STATUS_INCOMPLETE"
             # D26-FIX-10 (H-S3-05): Gate Phase-1 Step-3 activation strictly on pending_rec is None!
@@ -9764,13 +9855,15 @@ class Tier1Verifier:
                 # D26-FIX-09 (H-S3-03 Facet A1): If proposing B_1 exceeded max_history_steps by maturity H
                 # (silencing B_1's 0x10 cancellation veto), deterministically abort pending_reb instead of promoting B_2!
                 nrec_b1_mat = chain.get_name_for_registration(active_name, active_reg, historical=True)
-                if _has_in_range(act_ni["bad_hs"], 0, H):
+                # D28P2-FORK-6 (H-S3-04): the proposer history ends strictly before maturity, [h_fu, H - 1],
+                # matching the half-open veto window and a truncation at first_error_height == H.
+                if _has_in_range(act_ni["bad_hs"], 0, H - 1):
                     return None, "CHAIN_FRAME_INVALID"
-                if _has_in_range(act_ni["fwd_hs"], 0, H):
+                if _has_in_range(act_ni["fwd_hs"], 0, H - 1):
                     return None, "ORIGIN_STATUS_INCOMPLETE"
                 # The pending-rebind scheduler checked B_1 history through H - 1.
                 for i, upd in enumerate(act_ni["upds"]):
-                    if upd["confirmed_height"] > H:
+                    if upd["confirmed_height"] >= H:
                         break
                     if act_ni["cls"][i]["owner_authored"]:
                         value, _ = self._parse_update_value_jcs_only(upd, active_name)
@@ -9891,6 +9984,31 @@ class Tier1Verifier:
                     rec_spend_h, rec_spend_txid, rec_spend_tx, r_err3 = _inspect_active_rec_seal()
                     if r_err3 is not None:
                         return None, r_err3
+                    # D28P2-FORK-6 (H-S3-03): Phase 2b ran while this recovery was still open, so re-check
+                    # Step 3 over [maturity, H] now. The activation is no newer than this veto, whose depth was checked.
+                    if awaiting_activation and awaiting_activation_since is not None and awaiting_activation_b2_spk_hex is not None:
+                        s3_tx_p3: list[str] = []
+                        s3_ok_p3, s3_pol_p3 = self._check_b2_step3_activated_onchain(
+                            active_name,
+                            active_reg,
+                            awaiting_activation_b2_spk_hex,
+                            origin_id,
+                            awaiting_activation_since,
+                            H,
+                            chain,
+                            h_offer=awaiting_activation_h_offer,
+                            require_writer_at_until=False,
+                            act_txid_out=s3_tx_p3,
+                        )
+                        if s3_ok_p3 and s3_pol_p3 is not None:
+                            awaiting_activation = False
+                            awaiting_activation_since = None
+                            awaiting_activation_b2_spk_hex = None
+                            awaiting_activation_h_offer = None
+                            h_step3_activated = H
+                            step3_act_reg = (active_name, _outpoint_key(active_reg))
+                            step3_act_txid = s3_tx_p3[0] if s3_tx_p3 else None
+                            emancipated_owner_policy = s3_pol_p3
             if pending_reb is not None:
                 if rec_spend_h == H and rec_spend_txid is not None and rec_spend_tx is not None and not recovery_burned:
                     new_prec, o_err = _try_open_0x0c(rec_spend_txid, rec_spend_tx, H)
@@ -9951,6 +10069,12 @@ class Tier1Verifier:
                     break
                 cid13 = dec13["commitment"]
                 processed_13_txids.add(u13["txid"])
+                # D28P2-FORK-6 (NB-S3-01): a B_1 veto on a proposal opened in this block counts
+                # here only if it precedes this competing proposal in update order.
+                if pending_reb is not None and pending_reb["h_start"] == H:
+                    _, cancel_err = _apply_0x10_cancel_reb(H, b1_before_idx=idx13)
+                    if cancel_err:
+                        return None, cancel_err
                 # D20-FIX-01 / D24-FIX-09 (F-18, F-19): Any 0x13 at or before State-4/Step-3 activation in block H,
                 # or beyond 16 aborted/cancelled attempts on active_binding, is strictly inert!
                 precond_ok = (
@@ -9992,11 +10116,13 @@ class Tier1Verifier:
                     "idx13": idx13,
                     "txid": u13["txid"],
                 }
-                # Process B_1 vetoes in transaction order between proposals.
+                step_changed_state = True
+            # D28P2-FORK-6 (NB-S3-01 / H-S3-11): after the last competing proposal in this block, apply the
+            # remaining same-block vetoes, including an unordered b2_reg veto that could not unblock a proposal.
+            if pending_reb is not None and pending_reb["h_start"] == H:
                 _, cancel_err = _apply_0x10_cancel_reb(H)
                 if cancel_err:
                     return None, cancel_err
-                step_changed_state = True
 
             # ---- Phase 4b: Same-block 0x10 on newly opened transitions at H (inclusive [h_start, deadline)) ----
             if opened_rec_at_h and pending_rec is not None:
@@ -10320,6 +10446,9 @@ class Tier1Verifier:
             # during live tip evaluation (at_height is None), 0x0f retain_active snapshotting MUST still persist/check durable SEAL_SPENT closures!
             has_cutoff = (at_height is not None) or (max_h is not None)
             is_hist_cutoff = at_height is not None
+            # D28P2-FORK-5/6: A live Pass-1 probe (no journal, or a read-only overlay) stages every slot-seal
+            # closure for the post-auth write in verify_ward_approvals.
+            stage_cl = not is_hist_cutoff and (journal is None or isinstance(journal, ReadOnlyJournalOverlay))
             cur = copy.deepcopy(st)
             exp_vac_spk, _ = sl.compile_script_policy(
                 {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(roster_ctx["disposer_pk"], roster_ctx["arbiter_pk"])}
@@ -10572,6 +10701,7 @@ class Tier1Verifier:
                             "delay_blocks": gp_rec["effective_delay_blocks"],
                             "guardian_record": grec,
                             "incoming_assent_ok": assent_ok_0d,
+                            **{k_s: cur[k_s] for k_s in ("guardian_name", "guardian_pin", "_pending_slot_closure") if k_s in cur},
                         }
                         continue
                     cur["state"] = "contested_burned"
@@ -10645,7 +10775,11 @@ class Tier1Verifier:
                         # L3-37 / D19-DEC-10B: Enforce operator_min_depth + Profile W on pending_delay -> vacant transition!
                         if chain.tip_height - h_stx_p + 1 < self.operator_min_depth:
                             return cur
-                        cur = {"state": "vacant", "vacant_outpoint": {"txid": stxid, "vout": 0}}
+                        cur = {
+                            "state": "vacant",
+                            "vacant_outpoint": {"txid": stxid, "vout": 0},
+                            **{k_s: cur[k_s] for k_s in ("guardian_name", "guardian_pin", "_pending_slot_closure") if k_s in cur},
+                        }
                         continue
                     cur["state"] = "contested_burned"
                     return cur
@@ -10679,10 +10813,29 @@ class Tier1Verifier:
                             if has_cutoff:
                                 return halted if closed else cur
                         elif has_cutoff and h_stx_a > limit_h:
-                            return halted if closed else cur
+                            # H-S3-06: A visible confirmed spend height supersedes a mempool closure floor (tip + 1).
+                            return cur
                         if h_stx_a is not None and h_stx_a < h_origin:
                             cur["state"] = "contested_burned"
                             return cur
+                        # D28P2-FORK-5/6 (H-S3-07, NB-S3-03): Every halt or burn of an active slot seal, at any depth, closes
+                        # (origin_id, active_outpoint) at its spend height BEFORE the walk advances, so a reorg dropping the
+                        # spend NEVER resurrects the revoked guardian. A Pass-1 probe stages it for verify_ward_approvals.
+                        h_spend_a = chain.tip_height + 1 if h_stx_a is None else h_stx_a
+                        if not is_hist_cutoff and journal is not None:
+                            _, jw_err = _record_closure_checked(
+                                journal,
+                                slot_subj,
+                                "SEAL_SPENT",
+                                observed_at=chain.now,
+                                observed_height=h_spend_a,
+                                spend_txid=stxid,
+                            )
+                            if jw_err is not None:
+                                return {"state": "_journal_err", "err": jw_err}
+                        staged = {**prev_cur_meta, "_pending_slot_closure": {
+                            "subject": slot_subj, "cause": "SEAL_SPENT", "spend_txid": stxid, "observed_height": h_spend_a,
+                        }} if stage_cl else {}
                         vout0 = chain.get_output(stxid, 0)
                         clean_vacant_spend = (
                             vout0 is not None
@@ -10691,56 +10844,20 @@ class Tier1Verifier:
                             and self._tx_satisfies_witness_w(stx, chain)
                         )
                         if clean_vacant_spend:
-                            # D20-FIX-06: ALWAYS persist durable SEAL_SPENT closure BEFORE advancing active -> vacant (even when depth >= min_depth)
-                            # so a 1-block reorg dropping the clean halt spend NEVER resurrects the revoked guardian!
-                            if not is_hist_cutoff and journal is not None:
-                                _, jw_err = _record_closure_checked(
-                                    journal,
-                                    slot_subj,
-                                    "SEAL_SPENT",
-                                    observed_at=chain.now,
-                                    observed_height=chain.tip_height + int(h_stx_a is None),
-                                    spend_txid=stxid,
-                                )
-                                if jw_err is not None:
-                                    return {"state": "_journal_err", "err": jw_err}
                             if h_stx_a is not None and (chain.tip_height - h_stx_a + 1) >= self.operator_min_depth:
-                                cur = {"state": "vacant", "vacant_outpoint": {"txid": stxid, "vout": 0}}
+                                cur = {"state": "vacant", "vacant_outpoint": {"txid": stxid, "vout": 0}, **staged}
                                 continue
-                            cur = {
+                            return {
                                 "state": "halted",
                                 "pending_vacant_outpoint": {"txid": stxid, "vout": 0},
                                 "prev_active_outpoint": aop,
+                                **staged,
                             }
-                            if not is_hist_cutoff and journal is None and "guardian_name" in prev_cur_meta:
-                                cur["guardian_name"] = prev_cur_meta["guardian_name"]
-                                cur["guardian_pin"] = prev_cur_meta["guardian_pin"]
-                                cur["_pending_slot_closure"] = {"subject": slot_subj, "cause": "SEAL_SPENT", "spend_txid": stxid, "observed_height": chain.tip_height + int(h_stx_a is None)}
-                            return cur
-                        # Non-clean / burning / invalid-witness spend of active_outpoint -> durable SEAL_SPENT + contested_burned
-                        if not is_hist_cutoff and journal is not None:
-                            _, jw_err = _record_closure_checked(
-                                journal,
-                                slot_subj,
-                                "SEAL_SPENT",
-                                observed_at=chain.now,
-                                observed_height=chain.tip_height + int(h_stx_a is None),
-                                spend_txid=stxid,
-                            )
-                            if jw_err is not None:
-                                return {"state": "_journal_err", "err": jw_err}
                         # D21-FIX-22 (R20-5 GUARD-06): Reserve contested_burned for CONFIRMED structural defects; mempool spend -> halted!
                         if h_stx_a is None:
-                            cur = {
-                                "state": "halted",
-                                "prev_active_outpoint": aop,
-                            }
-                            if not is_hist_cutoff and journal is None and "guardian_name" in prev_cur_meta:
-                                cur["guardian_name"] = prev_cur_meta["guardian_name"]
-                                cur["guardian_pin"] = prev_cur_meta["guardian_pin"]
-                                cur["_pending_slot_closure"] = {"subject": slot_subj, "cause": "SEAL_SPENT", "spend_txid": stxid, "observed_height": chain.tip_height + int(h_stx_a is None)}
-                            return cur
+                            return {"state": "halted", "prev_active_outpoint": aop, **staged}
                         cur["state"] = "contested_burned"
+                        cur.update(staged)
                         return cur
                     # No spend visible in ChainView (unspent OR mempool/shallow halt tx evicted/reorged):
                     # durable journal SEAL_SPENT holds the slot permanently in halted (NEVER resurrecting revoked guardian!).
@@ -10763,7 +10880,7 @@ class Tier1Verifier:
                             "state": "halted",
                             "prev_active_outpoint": aop,
                         }
-                        if not is_hist_cutoff and journal is None and "guardian_name" in prev_cur_meta:
+                        if stage_cl and "guardian_name" in prev_cur_meta:
                             cur["guardian_name"] = prev_cur_meta["guardian_name"]
                             cur["guardian_pin"] = prev_cur_meta["guardian_pin"]
                             cur["_pending_slot_closure"] = {"subject": slot_subj, "cause": "SEAL_SPENT", "spend_txid": "0" * 64}
@@ -10881,6 +10998,13 @@ class Tier1Verifier:
                     prev_active_by_op[_outpoint_key(ps["active_outpoint"])] = ps
                 elif ps.get("state") in ("vacant", "initial_vacant") and "vacant_outpoint" in ps:
                     prev_vacant_by_op[_outpoint_key(ps["vacant_outpoint"])] = ps
+            # D28P2-FORK-5/6: A retained seal spent by eff_h(R + 1) keeps its staged closure on the burned slot of R + 1.
+            staged_by_op = {
+                _outpoint_key(ps["_pending_slot_closure"]["subject"]["outpoint"]): {
+                    k_s: ps[k_s] for k_s in ("guardian_name", "guardian_pin", "_pending_slot_closure") if k_s in ps
+                }
+                for ps in prev_slot_states.values() if "_pending_slot_closure" in ps
+            }
             used_carried_ops: set[str] = set()
 
             active_roster = {
@@ -10912,7 +11036,7 @@ class Tier1Verifier:
                         or prev_s_gid != sspec["guardian_id"]
                         or not grec
                     ):
-                        new_slot_states[sn] = {"state": "contested_burned"}
+                        new_slot_states[sn] = {"state": "contested_burned", **staged_by_op.get(opk, {})}
                     else:
                         used_carried_ops.add(opk)
                         new_slot_states[sn] = copy.deepcopy(prev_s)
@@ -10996,8 +11120,11 @@ class Tier1Verifier:
         at_time: int | None = None,
     ) -> tuple[dict[str, Any] | None, str | None]:
         """Authenticate a terminal ward envelope against the last pre-end roster."""
+        # NB-S3-02: Pass 1 reads durable SUBJECT_ENDED and guardian_slot closures through a read-only overlay
+        # that is never committed; slot closures observed here are staged for verify_ward_approvals.
         state, err = self.verify_origin_and_status(
-            bundle, chain, journal=None, origin_bundles_by_oid=origins, at_height=at_height, at_time=at_time
+            bundle, chain, journal=ReadOnlyJournalOverlay(journal) if journal is not None else None,
+            origin_bundles_by_oid=origins, at_height=at_height, at_time=at_time
         )
         if err != "SUBJECT_ENDED":
             return state, err
@@ -11024,7 +11151,16 @@ class Tier1Verifier:
         h_end = self._tx_confirmed_height(chain.get_tx(spend_txid), chain)
         if not h_end:
             return state, err
-        prior, _ = self.verify_origin_and_status(bundle, chain, at_height=h_end - 1, origin_bundles_by_oid=origins)
+        # H-S3-10: A late duplicate 0x09 cannot hide the last pre-end roster. Evaluate it from the earliest
+        # confirmed 0x09 that commits the same origin envelope as the verified presented anchor.
+        anchor_c = (self._decode_opreturn_tx(chain.get_tx(bundle.get("origin_anchor_txid")), chain=chain) or {}).get("commitment")
+        anchors = sorted(
+            (self._tx_confirmed_height(a_tx, chain), a_id)
+            for a_id, a_tx in chain.raw.get("txs", {}).items()
+            if self._decode_opreturn_tx(a_tx, chain=chain, expected_action="0x09", expected_commitment=anchor_c or "-") is not None
+        )
+        prior_bundle = {**bundle, "origin_anchor_txid": anchors[0][1]} if anchors else bundle
+        prior, _ = self.verify_origin_and_status(prior_bundle, chain, at_height=h_end - 1, origin_bundles_by_oid=origins)
         if prior is not None and prior["capacity"] == "ward":
             ok, _, _ = self.verify_ward_approvals(
                 env, prior, chain, at_height=h_end - 1, journal=None, origin_bundles_by_oid=origins
@@ -11104,14 +11240,14 @@ class Tier1Verifier:
             sn = item["slot"]
             st = ward_state["slots"].get(sn)
             if not st or st.get("state") != "active":
-                # D24-FIX-09 (F-20 #2A): When a halted slot has an observed unpersisted spend from a journal=None Pass-1
-                # origin check, verify the halted guardian's cryptographic signature BEFORE persisting durable SEAL_SPENT
-                # so mempool eviction cannot resurrect the revoked guardian while forged requests still write 0 closures!
+                # D24-FIX-09 (F-20 #2A) / D28P2-FORK-5/6: When a halted, vacant or burned slot carries an unpersisted spend
+                # of its active seal staged by a Pass-1 probe (halt or burn, at any depth), verify the cited guardian's
+                # signature BEFORE persisting durable SEAL_SPENT so a reorg or eviction cannot resurrect the revoked
+                # guardian while forged requests still write 0 closures!
                 if (
                     journal is not None
                     and at_height is None
                     and isinstance(st, dict)
-                    and st.get("state") == "halted"
                     and isinstance(st.get("_pending_slot_closure"), dict)
                     and st.get("guardian_name") == item.get("guardian_name")
                     and isinstance(st.get("guardian_pin"), dict)
@@ -26325,13 +26461,14 @@ def self_test() -> None:
         _unrelated28 = {**_party28, "name_pin": {**_party28["name_pin"], **_pin28}}
         assert v_orig._active_contract_party(_unrelated28, _clean_ch(ch_o_p2b), None, {oid: ob_with_b2}) == _unrelated28
     assert v_orig._active_contract_party(_party28, _clean_ch(ch_o_p2b), ob_with_b2, None, at_height=749143) == _party28
-    # A bad proposer history up to and including maturity cannot be erased by promotion.
+    # A bad proposer history before maturity cannot be erased by promotion. The
+    # proposer history ends at H - 1 (D28P2-FORK-6 / H-S3-04), so maturity itself is clean.
     for _defect28, _cause28 in (
         ({"value": {"link": {"origin": _h32("foreign-origin")}}}, "ORIGIN_BINDING_INVALID"),
         ({"opreturn_hex": "6a05534c4e4b150100"}, "ORIGIN_STATUS_INCOMPLETE"),
         ({"opreturn_hex": "6a05534c4e4b100100"}, "CHAIN_FRAME_INVALID"),
     ):
-        for _height28 in (749144, 749145):
+        for _height28 in (749143, 749144):
             _ch28 = copy.deepcopy(ch_o_p2b)
             _add_name(_ch28, "id/b1", b1_reg, kb1_o["owner_pol"], {"link": {"origin": oid}},
                       first_h=748400, upd_h=748600, extra_updates=[
@@ -26339,7 +26476,7 @@ def self_test() -> None:
                           {"txid": _h32("proposer-tail"), "confirmed_height": _height28, "value": {}, **_defect28},
                       ])
             _state28, _err28 = v_orig.verify_origin_and_status(ob_with_b2, _clean_ch(_ch28), at_height=749145)
-            if _height28 == 749144:
+            if _height28 == 749143:
                 assert _state28 is None and _err28 == _cause28, (_height28, _cause28, _err28)
             else:
                 assert _err28 is None and _state28["binding"]["name"] == "id/b2"
@@ -26522,13 +26659,14 @@ def self_test() -> None:
     assert len(jg_sh.closures) == 1, "D19-DEC-4: shallow confirmed halt MUST write durable SEAL_SPENT closure!"
 
     # Mempool observations start at tip+1. A prior closure at the cutoff is
-    # authoritative even if a spender later appears in the mempool or above it.
+    # authoritative while the spender is unconfirmed; a spend confirmed above
+    # the cutoff supersedes it (H-S3-06).
     _slot28 = {"subject_kind": "guardian_slot", "origin_id": w_oid, "outpoint": {"txid": act_tx, "vout": 1}}
     assert jg.lookup_closure(_slot28)["observed_height"] == ch_g["tip_height"] + 1
     _jg28 = FencedJournal(_h32("slot-cutoff"), chain_scope=_j_sc)
     _jg28.record_closure(_slot28, "SEAL_SPENT", observed_at=ch_g["now"], observed_height=749900)
-    for _view28 in (ch_g, ch_g_sh):
-        for _cut28, _expected28 in ((749899, "active"), (749900, "halted")):
+    for _view28, _halted28 in ((ch_g, "halted"), (ch_g_sh, "active")):
+        for _cut28, _expected28 in ((749899, "active"), (749900, _halted28)):
             _state28, _err28 = v_w6.verify_origin_and_status(ob_g, _clean_ch(_view28), journal=_jg28, at_height=_cut28)
             assert _err28 is None and _state28["slots"][1]["state"] == _expected28
     assert len(_jg28.entries) == 1
@@ -36177,9 +36315,86 @@ def _self_test_impl(ctx: dict[str, Any]) -> None:
     # Pre-merge round 2 (ledger) self-tests end.
 
     # Pre-merge round 2 (origin) self-tests begin.
+    # D28P2 (H-S3-08 / SWARM H-S3-14): every encoding that commits to a guardian x-coordinate blocks reuse.
+    _x_o2 = sl.xonly_pubkey(sl.deterministic_privkey("d28p2-origin-st-x"))
+    _xb_o2 = bytes.fromhex(_x_o2)
+    _pt_o2 = sl._lift_x(int(_x_o2, 16))
+    _y_o2 = [y.to_bytes(32, "big") for y in (_pt_o2[1], sl._P - _pt_o2[1])]
+    _tw_o2 = sl._point_add(_pt_o2, sl._point_mul(sl._G, int.from_bytes(sl.tagged_hash("TapTweak", _xb_o2), "big")))
+    for _commit_o2 in (
+        sl.hash160(b"\x06" + _xb_o2 + _y_o2[0]), sl.hash160(b"\x07" + _xb_o2 + _y_o2[1]),
+        sl.hash160(b"\x00\x14" + sl.hash160(b"\x02" + _xb_o2)), sl.hash160(b"\x00\x14" + sl.hash160(b"\x03" + _xb_o2)),
+        _tw_o2[0].to_bytes(32, "big"),
+    ):
+        assert not Tier1Verifier._pks_disjoint_from_h20s({_x_o2}, {_commit_o2})
+    assert Tier1Verifier._pks_disjoint_from_h20s({_x_o2}, {sl.hash160(b"\x00\x14" + _xb_o2[:20]), _xb_o2[::-1]})
+    _xo_o2 = sl.xonly_pubkey(sl.deterministic_privkey("d28p2-origin-st-y"))
+    _h20_o2 = "11" * 20
+    for _spk_o2, _want_o2 in (
+        ("21" + "02" + _x_o2 + "ac", ({_x_o2}, set())),
+        ("41" + (b"\x06" + _xb_o2 + _y_o2[0]).hex() + "ac", ({_x_o2}, set())),
+        ("5121" + "03" + _x_o2 + "21" + "02" + _xo_o2 + "52ae", ({_x_o2, _xo_o2}, set())),
+        ("5120" + _x_o2, ({_x_o2}, {_xb_o2})),
+        ("a914" + _h20_o2 + "87", (set(), {bytes.fromhex(_h20_o2)})),
+        ("76a915" + _h20_o2 + "88ac", (set(), set())),
+        ("51", (set(), set())),
+        ("0015" + _h20_o2, None),
+        ("4c", None),
+        (None, None),
+    ):
+        assert Tier1Verifier._extract_spk_key_material(_spk_o2) == _want_o2, _spk_o2
     # Pre-merge round 2 (origin) self-tests end.
 
     # Pre-merge round 2 (guardian) self-tests begin.
+    # D28P2-FORK-5/6 (H-S3-07, NB-S3-03, NB-S3-02): every halt or burn of an active slot seal closes it at
+    # its confirmed spend height. A read-only Pass-1 probe buffers that closure, stages it through the vacant
+    # and pending walk, and only the cited guardian's own signature persists a staged one.
+    _vg = Tier1Verifier(pinned_genesis=genesis, operator_min_depth=6, trusted_origin_issuer_pins=[ctx["iss_pin"]], enabled_modules=ALL_OPTIONAL_MODULES)
+    _gp_g, _ob_g = ctx["w_orig_p"]["guardian_policy"], ctx["ob_b06"]
+    _aop_g = ctx["wst_b06"]["slots"][1]["active_outpoint"]
+    _subj_g = {"origin_id": sl.object_id(ctx["w_orig_p"]), "outpoint": _aop_g, "subject_kind": "guardian_slot"}
+    _aws_g = sl.compile_script_policy(_ob_g["guardian_records"][0]["payload"]["active_policy"])[1].hex()
+
+    def _spent_g(lbl: str, h_sp: int, spk: str, base: dict[str, Any]) -> dict[str, Any]:
+        ch_s = copy.deepcopy(base)
+        ch_s["txs"][_aop_g["txid"]]["outputs"][str(_aop_g["vout"])]["spent_by_txid"] = _h(lbl)
+        ch_s["txs"][_h(lbl)] = {"confirmed_height": h_sp, "inputs": [{"prev_txid": _aop_g["txid"], "prev_vout": _aop_g["vout"], "script_sig_hex": "", "witness": ["", ctx["sig_hex"], _aws_g]}], "outputs": {"0": {"script_pubkey_hex": spk, "value_sat": 1000}}}
+        return ch_s
+
+    _kg2_g = _kp32("gp2-g2-seal")
+    _pend_g = {"kind": "branch", "template": "guardian_slot_pending", "delay_blocks": 144, "keys": {"challenger": _gp_g["challenger_pk"], "disposer": _gp_g["disposer_pk"], "guardian": _kg2_g["pk33"]}}
+    _app_g = sl.sign_envelope({
+        "activation_mode": "appointed", "active_policy": {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(_kg2_g["pk33"], _gp_g["disposer_pk"])},
+        "effective_delay_blocks": 144, "genesis": genesis, "guardian": {"name": "id/g2p", "owner_policy": _kg2_g["owner_pol"], "registration": {"txid": _h("gp2-g2-reg"), "vout": 0}},
+        "issuer": ctx["w_orig_p"]["issuer"], "network": "main", "origin_id": _subj_g["origin_id"], "pending_policy": _pend_g, "pending_vout": 0,
+        "prev_outpoint": {"txid": _h("gp2-halt"), "vout": 0}, "revision": 1, "slot": 1, "term": {"mode": "indefinite"}, "type": "seallink-guardian/1",
+    }, [ctx["ki_cred"]["sk"]])
+    _ob_gd = {**_ob_g, "guardian_records": _ob_g["guardian_records"] + [_app_g]}
+    # A halt and a re-appointment in the same block keep the halted guardian's staged closure.
+    _ch_gd = _spent_g("gp2-halt", 749990, ctx["vac_spk"], ctx["ch_b06"])
+    _ch_gd["txs"][_h("gp2-halt")]["outputs"]["0"]["spent_by_txid"] = _h("gp2-0x0d")
+    _ch_gd["txs"][_h("gp2-0x0d")] = {"confirmed_height": 749990, "inputs": [{"prev_txid": _h("gp2-halt"), "prev_vout": 0, "script_sig_hex": "", "witness": ["", ctx["sig_hex"], ctx["sig_hex"], ctx["vac_ws"].hex()]}], "outputs": {"0": {"script_pubkey_hex": sl.compile_script_policy(_pend_g)[0].hex(), "value_sat": 1000}, "1": {"script_pubkey_hex": sl.encode_opreturn(0x0D, sl.content_addr(_app_g)).hex(), "value_sat": 0}}}
+    _probe_g = ReadOnlyJournalOverlay(FencedJournal(_h("gp2-probe"), chain_scope=j_scope))
+    _sd_g = _vg.verify_origin_and_status(_ob_gd, _cc(_ch_gd), journal=_probe_g)[0]["slots"][1]
+    assert _sd_g["state"] == "pending_delay" and _sd_g.get("guardian_name") == "id/g1"
+    assert _sd_g.get("_pending_slot_closure") == {"subject": _subj_g, "cause": "SEAL_SPENT", "spend_txid": _h("gp2-halt"), "observed_height": 749990}
+    # The overlay buffers the same closure at the confirmed height, never the tip.
+    assert (_probe_g.lookup_closure(_subj_g) or {}).get("observed_height") == 749990 and _probe_g._base.entries == []
+    # A burn of the retained seal at eff_h(2) of the roster fixture is staged on the burned slot and carried
+    # onto revision 2's burned slot, where only the burned guardian's own signature persists it.
+    _cv_gb = _cc(_spent_g("gp2-burn", 749244, _kg2_g["p2wpkh_spk"], ctx["_ch_r0f"]))
+    _wb_g = _vg.verify_origin_and_status({**_ob_g, "roster_records": [sl.sign_envelope(ctx["_r0f_base"], [ctx["ki_cred"]["sk"]])]}, _cv_gb)[0]
+    assert _wb_g["roster"]["revision"] == 2 and _wb_g["slots"][1]["state"] == "contested_burned"
+    assert _wb_g["slots"][1].get("_pending_slot_closure", {}).get("observed_height") == 749244
+    _jw_g = FencedJournal(_h("gp2-wa"), chain_scope=j_scope)
+    _wa_g = {**ctx["_wa_p_ok"], "guardian_context": {**ctx["_wa_p_ok"]["guardian_context"], "revision": 2}}
+    _dig_g = sl.guardian_approval_digest(_wa_g, 1, "id/g1")
+    for _k_g, _n_g in ((_kg2_g, 0), (ctx["kg1_gr"], 1)):
+        _sig_g = {"policy": {"m": 1, "pks": [_k_g["xonly"]]}, "sigs": [{"pk": _k_g["xonly"], "sig": sl.schnorr_sign(_dig_g, _k_g["sk"])}]}
+        _env_g = {"guardian_approvals": [{"guardian_name": "id/g1", "revision": 2, "signatures": _sig_g, "slot": 1}], "payload": _wa_g}
+        assert _vg.verify_ward_approvals(_env_g, _wb_g, _cv_gb, journal=_jw_g) == (False, "GUARDIAN_INACTIVE", {})
+        assert len(_jw_g.closures) == _n_g
+    assert (_jw_g.lookup_closure(_subj_g) or {}).get("spend_txid") == _h("gp2-burn")
     # Pre-merge round 2 (guardian) self-tests end.
 
     # Pre-merge round 2 (logs) self-tests begin.
