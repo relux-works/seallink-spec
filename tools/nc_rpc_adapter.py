@@ -42,6 +42,8 @@ from __future__ import annotations
 
 from collections import OrderedDict
 import copy
+import decimal
+from decimal import Decimal
 import fcntl
 import hashlib
 import json
@@ -73,7 +75,11 @@ def make_cli_rpc(
     rpcuser: str | None = None,
     rpcpassword: str | None = None,
 ) -> RpcFn:
-    """Create a `namecoin-cli` RPC callable for a Namecoin Core node (supports dedicated rpcwhitelist credentials, A-13/A-14)."""
+    """Create a `namecoin-cli` RPC callable for a Namecoin Core node (supports dedicated rpcwhitelist credentials, A-13/A-14).
+
+    The password travels as the first stdin line (`-stdinrpcpass`), never in the process argv
+    (NB-S6-07, R19-3). JSON numbers parse as `Decimal`, so amounts never pass through binary floats (H-S6-14).
+    """
     cli = str(bin_dir / "namecoin-cli")
     base = [cli] + (["-regtest"] if regtest else []) + [
         f"-datadir={datadir}",
@@ -83,15 +89,19 @@ def make_cli_rpc(
     ]
     if rpcuser is not None:
         base.append(f"-rpcuser={rpcuser}")
+    secret_lines: list[str] = []
     if rpcpassword is not None:
-        base.append(f"-rpcpassword={rpcpassword}")
+        if "\n" in rpcpassword or "\r" in rpcpassword:
+            raise ValueError("rpcpassword must be a single line for -stdinrpcpass")
+        base.append("-stdinrpcpass")
+        secret_lines.append(rpcpassword)
 
     def _call(method: str, *args: Any, wait: bool = False) -> Any:
         cmd = list(base)
         if wait:
             cmd.extend(["-rpcwait", "-rpcwaittimeout=25"])
         cmd.append(method)
-        vals = [v if isinstance(v, str) else json.dumps(v, separators=(",", ":")) for v in args]
+        vals = secret_lines + [v if isinstance(v, str) else json.dumps(v, separators=(",", ":")) for v in args]
         try:
             p = subprocess.run(
                 cmd,
@@ -108,11 +118,47 @@ def make_cli_rpc(
         if not out:
             return None
         try:
-            return json.loads(out)
+            return json.loads(out, parse_float=Decimal, parse_constant=Decimal)
         except ValueError:
             return out
 
+    # H-S6-15: lets an observer recognise two handles on one node (see `_same_rpc_endpoint`).
+    _call.rpc_endpoint = ("127.0.0.1", int(rpcport))  # type: ignore[attr-defined]
     return _call
+
+
+# H-S6-14: exact decimal arithmetic for NMC -> satoshi. Inexact, overflowing and invalid operations raise,
+# and the small exponent range keeps a hostile `1E+999990` from becoming a million-digit integer.
+_SAT_CONTEXT = decimal.Context(prec=60, Emax=60, Emin=-60, traps=[decimal.Inexact, decimal.Overflow, decimal.InvalidOperation])
+
+
+def _vout_value_sat(vout: dict[str, Any]) -> int | None:
+    """Return the exact satoshi amount an RPC output reports, or None when it reports none (H-S6-14).
+
+    `value_sat` must be an integer. `value` is NMC as a `Decimal` (`make_cli_rpc` parses JSON numbers
+    that way) or an integer; a float from another transport converts through its shortest repr, never
+    through binary arithmetic. NaN, infinities, booleans, sub-satoshi, negative and above-`2**53 - 1`
+    amounts raise ValueError, so callers fail closed.
+    """
+    if "value_sat" in vout:
+        sat: Any = vout["value_sat"]
+    elif "value" in vout:
+        raw = vout["value"]
+        sat = None
+        if isinstance(raw, (int, float, Decimal)) and not isinstance(raw, bool):
+            try:
+                sat_dec = _SAT_CONTEXT.multiply(Decimal(repr(raw)) if isinstance(raw, float) else Decimal(raw), 100_000_000)
+                sat = int(sat_dec)
+            except (ArithmeticError, ValueError):
+                sat = None
+            else:
+                if sat != sat_dec:
+                    sat = None
+    else:
+        return None
+    if isinstance(sat, bool) or not isinstance(sat, int) or not 0 <= sat <= sl.MAX_UINT53:
+        raise ValueError("RPC output amount is not an exact satoshi count")
+    return sat
 
 
 def _extract_opreturns(vouts: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -121,13 +167,14 @@ def _extract_opreturns(vouts: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for vout in vouts:
         spk_hex = vout.get("scriptPubKey", {}).get("hex", "")
         if isinstance(spk_hex, str) and spk_hex.startswith("6a"):
-            if "value_sat" in vout:
-                val_sat = int(vout["value_sat"])
-            else:
-                val_sat = int(round(float(vout.get("value", 0)) * 100_000_000))
+            try:
+                val_sat = _vout_value_sat(vout)
+            except ValueError:
+                # H-S6-14: an inexact amount is never a zero-value frame; `_txd_to_view` fails the view closed.
+                continue
             out.append({
                 "script_pubkey_hex": spk_hex,
-                "value_sat": val_sat,
+                "value_sat": 0 if val_sat is None else val_sat,
                 "vout": int(vout.get("n", 0)),
             })
     return out
@@ -209,6 +256,60 @@ def _is_p2wsh_hex(spk_hex: str) -> bool:
 
 def _is_sw_v0_hex(spk_hex: str) -> bool:
     return _is_p2wpkh_hex(spk_hex) or _is_p2wsh_hex(spk_hex)
+
+
+# H-S6-11: frames whose outputs carry the next state, so a spend must be read from its spending transaction.
+_STATE_SEAL_ACTIONS = frozenset({"0x09", "0x0c", "0x0d", "0x0e", "0x0f", "0x12", "0x14"})
+# NB-S6-03: state-continuation frames whose spender may return a seal to a known policy without a declared vout.
+_STATE_CONTINUATION_ACTIONS = frozenset({"0x0d", "0x0e", "0x0f", "0x12", "0x14"})
+# NB-S2-01: OwnerScriptPolicy branch templates; single_use_1_of_2 and guardian_slot_pending never own a name.
+_OWNER_BRANCH_TEMPLATES = frozenset({"either_of_2", "both_of_2", "arbiter_or_both"})
+
+
+def _owner_policy(pol: Any) -> dict[str, Any] | None:
+    """Return `pol` only when it is an OwnerScriptPolicy: `key`, `multisig`, or an `either_of_2`,
+    `both_of_2` or `arbiter_or_both` branch. A seal template harvested from unrelated wire objects
+    never becomes a name's `owner_policy` (NB-S2-01)."""
+    if not isinstance(pol, dict):
+        return None
+    if pol.get("kind") in ("key", "multisig"):
+        return pol
+    if pol.get("kind") == "branch" and pol.get("template") in _OWNER_BRANCH_TEMPLATES:
+        return pol
+    return None
+
+
+def _slnk_action(opret_hex: str | None) -> str | None:
+    """Return the action (for example `0x14`) of a strict SLNK OP_RETURN frame, or None."""
+    if opret_hex is None:
+        return None
+    try:
+        return str(sl.decode_opreturn(bytes.fromhex(opret_hex))["action"])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def _needs_spend_body(spk_hex: Any, policy: Any, creator_action: str | None) -> bool:
+    """Return True when a spend of this seal output must be read from its spending transaction (H-S6-11).
+
+    That holds for outputs of state-carrying frames (the spender carries the next state), for
+    `single_use_1_of_2` (the spending branch decides revocation versus use), and for a P2WSH output
+    whose policy is unknown, since it may be `single_use_1_of_2`. A simple seal may close on a proven
+    UTXO absence alone.
+    """
+    if creator_action in _STATE_SEAL_ACTIONS:
+        return True
+    if isinstance(policy, dict):
+        return policy.get("template") == "single_use_1_of_2"
+    return isinstance(spk_hex, str) and _is_p2wsh_hex(spk_hex)
+
+
+def _same_rpc_endpoint(a: RpcFn, b: RpcFn) -> bool:
+    """Return True when two RPC callables are one object or `make_cli_rpc` handles on one endpoint (H-S6-15)."""
+    if a is b:
+        return True
+    ep_a = getattr(a, "rpc_endpoint", None)
+    return ep_a is not None and ep_a == getattr(b, "rpc_endpoint", None)
 
 
 _RPC_MINUS5_RE = re.compile(r'(?:error code:?\s*-5|"code"\s*:\s*-5)(?![0-9])')
@@ -612,6 +713,51 @@ def _collect_wire_hints(
         )
 
 
+def _scope_ticket_notaries(
+    wire_objects: list[Any],
+    gatekeeper_policy: dict[str, Any] | None,
+) -> tuple[list[Any], list[tuple[str, dict[str, Any], set[str], bool]]]:
+    """Lift ticket entries out of top-level `seallink-ticket/1` wire objects (H-S2-06 Part 1).
+
+    Returns the wire objects without `notarizations[]` and `absent_notary_proofs[]`, plus
+    `(actor_key, entry, log_ids, is_notarization)` per entry, so that each entry's log chain is
+    observed on its own. With a Gatekeeper policy only entries whose actor `(name, registration)`
+    matches a `trusted_notaries[]` pin are kept: the Gatekeeper skips the others before it reads
+    the chain, so they are never scanned.
+    """
+    pins = None if gatekeeper_policy is None else [tn for tn in (gatekeeper_policy.get("trusted_notaries") or []) if isinstance(tn, dict)]
+    scoped: list[Any] = []
+    entries: list[tuple[str, dict[str, Any], set[str], bool]] = []
+    for wo in wire_objects:
+        if not (isinstance(wo, dict) and wo.get("type") == "seallink-ticket/1"):
+            scoped.append(wo)
+            continue
+        scoped.append({k: v for k, v in wo.items() if k not in ("notarizations", "absent_notary_proofs")})
+        for list_k, env_k, actor_k in (("notarizations", "notary_act", "notary"), ("absent_notary_proofs", "head_checkpoint", "issuer")):
+            items = wo.get(list_k)
+            for ent in (items if isinstance(items, list) else []):
+                env = ent.get(env_k) if isinstance(ent, dict) else None
+                pl = env.get("payload") if isinstance(env, dict) else None
+                actor = pl.get(actor_k) if isinstance(pl, dict) else None
+                if pins is None:
+                    pin: dict[str, Any] | None = {}
+                else:
+                    pin = next((tn for tn in pins if sv._same_actor_reg(actor, tn.get("notary_pin"))), None)
+                if pin is None or not isinstance(ent, dict):
+                    continue
+                pl_d = pl if isinstance(pl, dict) else {}
+                actor_d = actor if isinstance(actor, dict) else {}
+                lids_raw: list[Any] = [pl_d.get("log_id"), pin.get("log_id"), ent.get("log_id")]
+                for cp_k in ("checkpoint", "head_checkpoint"):
+                    cp_env = ent.get(cp_k)
+                    cp_pl = cp_env.get("payload") if isinstance(cp_env, dict) else None
+                    if isinstance(cp_pl, dict):
+                        lids_raw.append(cp_pl.get("log_id"))
+                actor_key = json.dumps([actor_d.get("name"), actor_d.get("registration")], sort_keys=True)
+                entries.append((actor_key, ent, {x for x in lids_raw if isinstance(x, str)}, list_k == "notarizations"))
+    return scoped, entries
+
+
 def _expand_delegate_range_outpoints(
     *,
     delegate_ranges_by_grant: dict[str, list[dict[str, Any]]],
@@ -690,6 +836,12 @@ class ColdNamecoinObserver:
             raise ValueError(f"allow_local_clock_for_testing=True is forbidden on non-regtest network={network!r} (D18-H13)")
         self.read_rpc = read_rpc
         self.compare_rpcs = list(compare_rpcs)
+        # H-S6-15: every comparison peer needs its own id and must be a node other than the reading node.
+        peer_ids = [peer_id for peer_id, _ in self.compare_rpcs]
+        if len(set(peer_ids)) != len(peer_ids):
+            raise ValueError("comparison peer ids must be unique (H-S6-15)")
+        if any(_same_rpc_endpoint(crpc, read_rpc) for _, crpc in self.compare_rpcs):
+            raise ValueError("a comparison peer must not alias read_rpc (H-S6-15)")
         self.network = network
         self.clock_mode = clock_mode
         self.clock_now_fn = clock_now_fn or (lambda: int(time.time()))
@@ -698,7 +850,8 @@ class ColdNamecoinObserver:
         self.allow_local_clock_for_testing = bool(allow_local_clock_for_testing)
         self.credible_utc_interval_fn = credible_utc_interval_fn
         self._tx_rpc_failed = False
-        self._max_block_cache = 128
+        # H-S6-11: at least twice max_spender_scan_blocks, so one 256-block spend scan never evicts itself.
+        self._max_block_cache = 512
         self._block_cache: OrderedDict[int, dict[str, Any]] = OrderedDict()
         self._tx_cache: dict[str, dict[str, Any]] = {}
         self._hdr_cache: dict[str, dict[str, Any]] = {}
@@ -948,12 +1101,18 @@ class ColdNamecoinObserver:
         return True
 
     def _poll_comparison_peers(self, tip_height: int) -> list[dict[str, Any]]:
-        """Poll each comparison peer and verify its active block hash at `tip_height` (`A-11`)."""
+        """Poll each comparison peer and verify its active block hash at `tip_height` (`A-11`).
+
+        A peer on another network, or with another genesis block, attests nothing (H-S6-15).
+        """
         comp_peers: list[dict[str, Any]] = []
         for peer_id, crpc in self.compare_rpcs:
             try:
                 c_info = crpc("getblockchaininfo")
                 p_h = int(c_info["blocks"])
+                if c_info.get("chain") != self.network or crpc("getblockhash", 0) != self.genesis_hash:
+                    comp_peers.append({"healthy": False, "id": peer_id})
+                    continue
                 # A peer below `tip_height` has no block there, so it cannot attest the tip hash.
                 at_tip = p_h >= tip_height
                 healthy = at_tip and not bool(c_info.get("initialblockdownload", False))
@@ -1346,10 +1505,14 @@ class ColdNamecoinObserver:
                                 po_spk = po.get("scriptPubKey", {}).get("hex") if isinstance(po, dict) else None
                                 if isinstance(po_n, int) and not isinstance(po_n, bool) and isinstance(po_spk, str) and po_spk:
                                     p_ent: dict[str, Any] = {"script_pubkey_hex": po_spk}
-                                    if isinstance(po.get("value_sat"), int) and not isinstance(po.get("value_sat"), bool):
-                                        p_ent["value_sat"] = int(po["value_sat"])
-                                    elif isinstance(po.get("value"), (int, float)) and not isinstance(po.get("value"), bool):
-                                        p_ent["value_sat"] = int(round(float(po["value"]) * 100_000_000))
+                                    try:
+                                        po_sat = _vout_value_sat(po)
+                                    except ValueError:
+                                        # H-S6-14: an inexact amount fails the observation closed.
+                                        po_sat = None
+                                        self._tx_rpc_failed = True
+                                    if po_sat is not None:
+                                        p_ent["value_sat"] = po_sat
                                     stub["outputs"].setdefault(str(po_n), p_ent)
                         elif isinstance(pspk_prev, str) and pspk_prev:
                             inp_ent["prevout_script_pubkey_hex"] = pspk_prev
@@ -1359,10 +1522,14 @@ class ColdNamecoinObserver:
             n = int(vout["n"])
             spk_hex = vout["scriptPubKey"]["hex"]
             o_ent: dict[str, Any] = {"script_pubkey_hex": spk_hex}
-            if isinstance(vout.get("value_sat"), int) and not isinstance(vout.get("value_sat"), bool):
-                o_ent["value_sat"] = int(vout["value_sat"])
-            elif isinstance(vout.get("value"), (int, float)) and not isinstance(vout.get("value"), bool):
-                o_ent["value_sat"] = int(round(float(vout["value"]) * 100_000_000))
+            try:
+                v_sat = _vout_value_sat(vout)
+            except ValueError:
+                # H-S6-14: NaN, infinite, sub-satoshi or out-of-range amounts fail the observation closed.
+                v_sat = None
+                self._tx_rpc_failed = True
+            if v_sat is not None:
+                o_ent["value_sat"] = v_sat
             if (txid, n) in spent_map:
                 o_ent["spent_by_txid"] = spent_map[(txid, n)]
             elif (txid, n) in absent_outpoints:
@@ -1503,7 +1670,8 @@ class ColdNamecoinObserver:
                     if not _is_sw_v0_hex(t_spk_hex):
                         m_owner_pol: dict[str, Any] = {"kind": "unsupported_script", "spk_hex": t_spk_hex}
                     else:
-                        m_owner_pol = policies_by_spk.get(t_spk_hex) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
+                        # NB-S2-01: only an OwnerScriptPolicy template may own a name.
+                        m_owner_pol = _owner_policy(policies_by_spk.get(t_spk_hex)) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
                     mu: dict[str, Any] = {
                         "op": "NAME_UPDATE",
                         "output_script_hex": m_spk_hex,
@@ -1745,7 +1913,8 @@ class ColdNamecoinObserver:
                     # SPEC-02 §3.2: keep the observed trailing script, even an empty one.
                     owner_pol: dict[str, Any] = {"kind": "unsupported_script", "spk_hex": t_spk_hex}
                 else:
-                    owner_pol = derived_pols.get(pos) or policies_by_spk.get(t_spk_hex) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
+                    # NB-S2-01: a harvested single_use_1_of_2 or guardian_slot_pending template never owns a name.
+                    owner_pol = derived_pols.get(pos) or _owner_policy(policies_by_spk.get(t_spk_hex)) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
                 u_obj: dict[str, Any] = {
                     "confirmed_height": h_conf,
                     "op": parsed["op"],
@@ -1907,14 +2076,21 @@ class ColdNamecoinObserver:
         spender: dict[str, Any],
         continuation_vouts_by_frame: dict[tuple[str, str], set[int]],
         policies_by_spk: dict[str, dict[str, Any]],
+        *,
+        spends_state_seal: bool = False,
     ) -> list[int]:
         """Derive continuation outputs strictly from the spender's SLNK frame + verified record vout
         fields (pending_vout, active_vout, next_roster_vout, new_vacant_vout, next_status_vout,
-        next_recovery_vout, fixed 0x0e vout 0) or known-seal-policy matches (D20-FIX-09 #7)."""
+        next_recovery_vout, fixed 0x0e vout 0) or known-seal-policy matches (D20-FIX-09 #7).
+
+        Known-seal-policy matches count only when the spender carries a state-continuation frame or
+        `spends_state_seal` says it spends a declared state-carrying seal (NB-S6-03).
+        """
         vouts = spender.get("vout", [])
         out_by_n = {int(o["n"]): o.get("scriptPubKey", {}).get("hex", "") for o in vouts}
         selected: set[int] = set()
 
+        dec: dict[str, Any] | None = None
         opret_hex = _extract_slnk_opreturn_hex(vouts)
         if opret_hex is not None:
             try:
@@ -1931,10 +2107,13 @@ class ColdNamecoinObserver:
 
         # D19-FIX-04 #2 / D20-FIX-09 #7: Follow outputs whose on-chain scriptPubKey matches a known seal ScriptPolicy
         # (covering guardian vacant_seal frameless returns WITHOUT chasing arbitrary wallet change outputs!).
+        # NB-S6-03: only inside a state continuation; change after a simple seal spend is never walked.
         p2a_hex = sl.P2A_SCRIPTPUBKEY.hex()
-        for n, spk_hex in out_by_n.items():
-            if spk_hex != p2a_hex and spk_hex in policies_by_spk:
-                selected.add(n)
+        state_frame = isinstance(dec, dict) and dec.get("action") in _STATE_CONTINUATION_ACTIONS
+        if spends_state_seal or state_frame:
+            for n, spk_hex in out_by_n.items():
+                if spk_hex != p2a_hex and spk_hex in policies_by_spk:
+                    selected.add(n)
 
         def _is_non_continuation_spk(h: str) -> bool:
             if h.startswith("6a") or h == p2a_hex:
@@ -1974,6 +2153,8 @@ class ColdNamecoinObserver:
         max_hint_blocks: int = 64,
         credible_utc_interval: tuple[int, int] | list[int] | None = None,
         trusted_log_heads: list[str] | set[str] | None = None,
+        gatekeeper_policy: dict[str, Any] | None = None,
+        journal: Any = None,
     ) -> dict[str, Any]:
         """Build a bracket-verified SealLink `ChainView` strictly from read-only Node B + comparison peers.
 
@@ -1981,10 +2162,19 @@ class ColdNamecoinObserver:
         (`SPEC-02 §4`). If the tip changes mid-read and `retry_on_tip_change > 0`, discards the
         inconsistent snapshot and retries on the new tip; otherwise returns the snapshot with its
         true mismatched `rebracket_tip` so `Tier1Verifier` fails closed with `CHAIN_OBSERVATION_VOID`.
+
+        Each entry of a top-level `seallink-ticket/1` is observed on its own (H-S2-06 Part 1). When the
+        spend of an entry's log head lies beyond the spend-scan window, that output reads
+        `absent_from_utxo`, so the Gatekeeper refuses that entry alone. With `gatekeeper_policy` (a
+        PROFILE-artifact-v1 `GatekeeperPolicy`), entries of notaries outside `trusted_notaries[]` are
+        never scanned, and the node is reported unreachable when the failed notaries are needed:
+        `hardened` mode, or fewer than `quorum_m` other presented trusted notaries, unless `journal`
+        holds a durable closure for a presented trusted notary log, which the Gatekeeper refuses as
+        `LOG_COMPROMISED` before any proof error.
         """
         target_names: set[str] = set(extra_names or [])
         policies_by_spk: dict[str, dict[str, Any]] = {}
-        target_outpoints: set[tuple[str, int]] = set(extra_outpoints or [])
+        target_outpoints: set[tuple[str, int]] = set()
         continuation_outpoints: set[tuple[str, int]] = set()
         log_outpoints: set[tuple[str, int]] = set()
         log_genesis_outpoints: set[tuple[str, int]] = set()
@@ -2006,7 +2196,8 @@ class ColdNamecoinObserver:
                 policies_by_spk[sl.compile_script_policy(pol)[0].hex()] = pol
             except (ValueError, KeyError, TypeError):
                 pass
-        for wo in (wire_objects or []):
+        wire_items, notary_entries = _scope_ticket_notaries(list(wire_objects or []), gatekeeper_policy)
+        for wo in wire_items:
             _collect_wire_hints(
                 wo,
                 names=target_names,
@@ -2048,6 +2239,46 @@ class ColdNamecoinObserver:
                 standalone_ranges=standalone_ranges,
                 continuation_outpoints=continuation_outpoints,
             )
+        # H-S2-06 Part 1: collect each trusted notary entry on its own, tagging its outpoints with the notary.
+        notary_of_op: dict[tuple[str, int], str] = {}
+        for n_key, n_ent, _n_lids, _n_counts in notary_entries:
+            n_ops: set[tuple[str, int]] = set()
+            n_log_ops: set[tuple[str, int]] = set()
+            n_gen_ops: set[tuple[str, int]] = set()
+            _collect_wire_hints(
+                n_ent,
+                names=target_names,
+                policies_by_spk=policies_by_spk,
+                outpoints=n_ops,
+                txids=target_txids,
+                block_hashes=target_blocks,
+                continuation_vouts_by_frame=continuation_vouts_by_frame,
+                log_outpoints=n_log_ops,
+                log_genesis_outpoints=n_gen_ops,
+                log_genesis_by_txid=log_genesis_by_txid,
+                active_log_txids=active_log_txids,
+                passive_log_txids=passive_log_txids,
+                log_backwalk_bridge_ops=log_backwalk_bridge_ops,
+                recovery_delays=recovery_delays,
+                used_parent_ordinals=used_parent_ordinals,
+                delegate_ranges_by_grant=delegate_ranges_by_grant,
+                standalone_ranges=standalone_ranges,
+                continuation_outpoints=continuation_outpoints,
+                _depth=2,
+            )
+            for n_op in n_ops | n_log_ops | n_gen_ops:
+                notary_of_op.setdefault(n_op, n_key)
+            target_outpoints |= n_ops
+            log_outpoints |= n_log_ops
+            log_genesis_outpoints |= n_gen_ops
+        presented_notaries = {n_key for n_key, _e, _l, n_counts in notary_entries if n_counts}
+        # "Check LOG_COMPROMISED closures before the health gate": a durable closure on any presented
+        # trusted notary log decides the ticket, so no scan limit on another notary may mask it.
+        closed_notary_log = journal is not None and any(
+            journal.lookup_closure({"log_id": lid, "role": "notary", "subject_kind": "log"}) is not None
+            for _k, _e, n_lids, _c in notary_entries
+            for lid in sorted(n_lids)
+        )
         _expand_delegate_range_outpoints(
             delegate_ranges_by_grant=delegate_ranges_by_grant,
             used_parent_ordinals=used_parent_ordinals,
@@ -2055,6 +2286,9 @@ class ColdNamecoinObserver:
             outpoints=target_outpoints,
             txids=target_txids,
         )
+        # H-S6-11: outpoints that wire objects describe, unlike caller-supplied `extra_outpoints`.
+        wire_outpoints = set(target_outpoints)
+        target_outpoints |= set(extra_outpoints or [])
 
         # Bound presenter hint expansion (A-12 / L4-19)
         all_hint_outpoints = target_outpoints | log_outpoints | log_genesis_outpoints
@@ -2241,6 +2475,8 @@ class ColdNamecoinObserver:
             visited_ops: set[tuple[str, int]] = set()
             step4_discovered_txids: set[str] = set()
             utxo_rpc_failed = False
+            op_notary = dict(notary_of_op)
+            failed_notary_ops: dict[tuple[str, int], str] = {}
             spend_hints_map = dict(extra_spend_hints or {})
             # D26-FORK-8(3) (H-XM-07): Harvest optional predecessor_seal_spend_hints from MigrationExportBundle wire objects for O(1) cold-node lookup!
             def _harvest_pred_hints(node: Any, depth: int = 0) -> None:
@@ -2254,7 +2490,12 @@ class ColdNamecoinObserver:
                                 t_p, v_p = op_k.rsplit(":", 1)
                                 if not _is_hex64(t_p):
                                     continue
+                                # NB-S6-04: str.isdigit() also admits U+00B2, which int() rejects; take 1-10 ASCII digits.
+                                if not v_p.isascii():
+                                    continue
                                 if not v_p.isdigit():
+                                    continue
+                                if len(v_p) > 10:
                                     continue
                                 spend_hints_map.setdefault((t_p, int(v_p)), sp_txid)
                     for val in node.values():
@@ -2308,6 +2549,10 @@ class ColdNamecoinObserver:
                     if sl.is_name_op_script(om_b):
                         continue
                 is_su_spk = isinstance(policies_by_spk.get(om_hex), dict) and policies_by_spk[om_hex].get("template") == "single_use_1_of_2"
+                # H-S6-11: an outpoint no wire object describes may still be a single-use or state-carrying seal.
+                unhinted_body = False
+                if (op_txid, op_vout) not in wire_outpoints:
+                    unhinted_body = _needs_spend_body(om_hex, policies_by_spk.get(om_hex), _slnk_action(_extract_slnk_opreturn_hex(txd.get("vout", []))))
                 if (op_txid, op_vout) in spent_map:
                     spender = collected_txs.get(spent_map[(op_txid, op_vout)])
                     absent = False
@@ -2322,10 +2567,15 @@ class ColdNamecoinObserver:
                             mempool_set=mempool_set,
                             spend_txid_hint=spend_hints_map.get((op_txid, op_vout)),
                             max_spender_scan_blocks=max_spender_scan_blocks,
-                            require_spender_tx=(is_log_chain or hop > 0 or is_su_spk or ((op_txid, op_vout) in continuation_outpoints)),
+                            require_spender_tx=(is_log_chain or hop > 0 or is_su_spk or ((op_txid, op_vout) in continuation_outpoints) or unhinted_body),
                         )
-                    except RuntimeError:
-                        utxo_rpc_failed = True
+                    except RuntimeError as exc:
+                        n_key_f = op_notary.get((op_txid, op_vout))
+                        if n_key_f is not None and str(exc).startswith("SPENDER_SCAN_LIMIT_EXCEEDED"):
+                            # H-S2-06 Part 1: a trusted notary log spent beyond the scan window, decided after the walk.
+                            failed_notary_ops[(op_txid, op_vout)] = n_key_f
+                        else:
+                            utxo_rpc_failed = True
                         spender, absent = None, False
                 if spender is not None:
                     stxid = spender["txid"]
@@ -2333,10 +2583,29 @@ class ColdNamecoinObserver:
                     step4_discovered_txids.add(stxid)
                     spent_map[(op_txid, op_vout)] = stxid
                     child_is_log = is_log_chain or _is_0x14_tx(spender)
-                    for next_vout in self._continuation_vouts_for_spender(spender, continuation_vouts_by_frame, policies_by_spk):
+                    for next_vout in self._continuation_vouts_for_spender(
+                        spender,
+                        continuation_vouts_by_frame,
+                        policies_by_spk,
+                        spends_state_seal=(is_log_chain or hop > 0 or ((op_txid, op_vout) in continuation_outpoints and not is_su_spk)),
+                    ):
                         queue.append((stxid, next_vout, hop + 1, child_is_log))
+                        if (op_txid, op_vout) in op_notary:
+                            op_notary.setdefault((stxid, next_vout), op_notary[(op_txid, op_vout)])
                 elif absent:
                     absent_outpoints.add((op_txid, op_vout))
+            if failed_notary_ops:
+                # H-S2-06 Part 1: a spent head proves nothing, so the failed notaries' outputs read absent and the
+                # Gatekeeper refuses only their entries. The observation fails closed only when the policy needs
+                # them: hardened mode, or fewer than quorum_m other presented trusted notaries, and no presented
+                # trusted log under a durable closure (which the Gatekeeper refuses first as LOG_COMPROMISED).
+                healthy_n = len(presented_notaries - set(failed_notary_ops.values()))
+                q_m = (gatekeeper_policy or {}).get("quorum_m")
+                quorum_spare = isinstance(q_m, int) and (gatekeeper_policy or {}).get("mode") == "standard" and healthy_n >= q_m
+                if gatekeeper_policy is None or closed_notary_log or quorum_spare:
+                    absent_outpoints.update(failed_notary_ops)
+                else:
+                    utxo_rpc_failed = True
 
             # 4b. D17-B01 (#2) + D18-B03 + D19-DEC-2A/2C + D19-FIX-04 #3 + D20-DEC-8 + D20-FIX-09 #1/#2 + D21-FIX-27(a) + D26-FIX-09 (P2-S3-03):
             # Bounded fixed-point cold discovery of self-describing 82B 0x13 (strictly ACTIONABLE confirmed
@@ -2858,14 +3127,14 @@ class ColdNamecoinObserver:
                                 if isinstance(op_bf, dict) and op_bf.get("kind") == "unknown_unspent_spk":
                                     spk_bf = op_bf.get("spk_hex")
                                     if isinstance(spk_bf, str) and spk_bf in policies_by_spk:
-                                        u_bf["owner_policy"] = policies_by_spk[spk_bf]
+                                        u_bf["owner_policy"] = _owner_policy(policies_by_spk[spk_bf]) or op_bf
                                 pi_bf = u_bf.get("prev_input")
                                 if isinstance(pi_bf, dict):
                                     wp_bf = pi_bf.get("witness_policy")
                                     if isinstance(wp_bf, dict) and wp_bf.get("kind") == "unknown_unspent_spk":
                                         wspk_bf = wp_bf.get("spk_hex")
                                         if isinstance(wspk_bf, str) and wspk_bf in policies_by_spk:
-                                            pi_bf["witness_policy"] = policies_by_spk[wspk_bf]
+                                            pi_bf["witness_policy"] = _owner_policy(policies_by_spk[wspk_bf]) or wp_bf
 
             known_txids = set(collected_txs.keys())
             funding_prevouts: dict[str, dict[str, Any]] = {}
@@ -3069,13 +3338,12 @@ class ColdNamecoinObserver:
         blocks_map = fresh.setdefault("blocks", {})
         block_times_map = fresh.setdefault("block_times", {})
         recheck_hints_map = dict(extra_spend_hints or {})
-        single_use_scripts = set()
+        recheck_pols: dict[str, Any] = {}
         for policy in extra_policies or []:
-            if isinstance(policy, dict) and policy.get("template") == "single_use_1_of_2":
-                try:
-                    single_use_scripts.add(sl.compile_script_policy(policy)[0].hex())
-                except (ValueError, KeyError, TypeError):
-                    pass
+            try:
+                recheck_pols[sl.compile_script_policy(policy)[0].hex()] = policy
+            except (ValueError, KeyError, TypeError):
+                pass
         for op_txid, op_vout in seal_outpoints:
             tx_entry = fresh["txs"].get(op_txid)
             created_h = (
@@ -3086,6 +3354,12 @@ class ColdNamecoinObserver:
             # Require a spend body for single-use policies, but allow a simple
             # revocable seal to close on a proven UTXO absence alone.
             previous_output = (tx_entry or {}).get("outputs", {}).get(str(op_vout), {})
+            # H-S6-11: without extra_policies a P2WSH seal may be single_use_1_of_2, and a state frame on the
+            # creating transaction marks a state seal; an absence the snapshot already proved stays a simple seal.
+            prev_spk = previous_output.get("script_pubkey_hex")
+            body_required = _needs_spend_body(prev_spk, recheck_pols.get(prev_spk), _slnk_action((tx_entry or {}).get("opreturn_hex")))
+            if previous_output.get("absent_from_utxo") is True:
+                body_required = False
             existing_hint = recheck_hints_map.get((op_txid, op_vout))
             if existing_hint is None and isinstance(tx_entry, dict):
                 ex_o = (tx_entry.get("outputs") or {}).get(str(op_vout))
@@ -3100,7 +3374,7 @@ class ColdNamecoinObserver:
                     mempool_txs=mempool_txs,
                     mempool_set=mempool_set,
                     spend_txid_hint=existing_hint,
-                    require_spender_tx=previous_output.get("script_pubkey_hex") in single_use_scripts,
+                    require_spender_tx=body_required,
                 )
             except RuntimeError:
                 utxo_rpc_failed = True
@@ -3334,17 +3608,20 @@ def self_test() -> None:
         subprocess.run = orig_sub_run  # type: ignore[assignment]
     # ColdNamecoinObserver clock_mode / credible_utc_interval / regtest local-clock boundary checks (L477, L519, L520, L521)
     _noop_rpc = lambda m, *a: {}
-    _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
-    _assert_raises(ValueError, ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="mainnet", allow_local_clock_for_testing=True)
-    _assert_raises(ValueError, ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="invalid", allow_local_clock_for_testing=True)
-    _obs_utc0 = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="regtest_deterministic", credible_utc_interval_fn=lambda: (0, 0))
+    def _as_peer(fn: RpcFn) -> RpcFn:
+        """A comparison-peer handle distinct from the read handle over one mock node (H-S6-15 forbids aliasing)."""
+        return lambda m, *a: fn(m, *a)
+    _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
+    _assert_raises(ValueError, ColdNamecoinObserver, _noop_rpc, [("p", _as_peer(_noop_rpc))], network="mainnet", allow_local_clock_for_testing=True)
+    _assert_raises(ValueError, ColdNamecoinObserver, _noop_rpc, [("p", _as_peer(_noop_rpc))], network="regtest", clock_mode="invalid", allow_local_clock_for_testing=True)
+    _obs_utc0 = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _as_peer(_noop_rpc))], network="regtest", clock_mode="regtest_deterministic", credible_utc_interval_fn=lambda: (0, 0))
     assert _assert_ok(_obs_utc0._resolve_credible_utc_interval, None, 100) == [0, 0]
-    _obs_utc_neg = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="regtest_deterministic", credible_utc_interval_fn=lambda: (-1, 10))
+    _obs_utc_neg = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _as_peer(_noop_rpc))], network="regtest", clock_mode="regtest_deterministic", credible_utc_interval_fn=lambda: (-1, 10))
     _assert_raises(ValueError, _obs_utc_neg._resolve_credible_utc_interval, None, 100)
-    _obs_utc_inv = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="regtest_deterministic", credible_utc_interval_fn=lambda: (10, 9))
+    _obs_utc_inv = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _as_peer(_noop_rpc))], network="regtest", clock_mode="regtest_deterministic", credible_utc_interval_fn=lambda: (10, 9))
     _assert_raises(ValueError, _obs_utc_inv._resolve_credible_utc_interval, None, 100)
     # BUG-007 stays WONTFIX (D18-H13): no interval, provider or regtest local clock still refuses.
-    _obs_utc_req = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="regtest_deterministic")
+    _obs_utc_req = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _as_peer(_noop_rpc))], network="regtest", clock_mode="regtest_deterministic")
     _assert_raises(ValueError, _obs_utc_req._resolve_credible_utc_interval, None, 100)
     # BUG-017: the interval must fit uint53; the exact maximum is accepted.
     assert _assert_ok(_obs_utc_req._resolve_credible_utc_interval, (0, 9007199254740991), 100) == [0, 9007199254740991]
@@ -3361,7 +3638,7 @@ def self_test() -> None:
         if m == "getblock":
             return None
         return None
-    _obs_act = ColdNamecoinObserver(_mock_active_chk, [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    _obs_act = ColdNamecoinObserver(_mock_active_chk, [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
     assert _obs_act._active_confirmed_height(_bh_orphan) is None
     assert _obs_act._active_confirmed_height(_bh_active) == (50, 1700000000)
     _assert_raises(RuntimeError, _obs_act._get_block_by_height, -1)
@@ -3381,7 +3658,7 @@ def self_test() -> None:
             if m == "getrawtransaction" and sp_tx is not None and a[0] == sp_tx["txid"]:
                 return sp_tx
             raise RuntimeError("error code: -5")
-        return ColdNamecoinObserver(_mr, [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+        return ColdNamecoinObserver(_mr, [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
     _assert_raises(RuntimeError, _mk_utxo_obs(err=True)._find_spender_cold, _tx_u, 0, 10, tip_height=10, mempool_txs={})
     assert _assert_ok(_mk_utxo_obs(ret_val={"scriptPubKey": {"hex": "00"}, "confirmations": 0})._find_spender_cold, _tx_u, 0, 10, tip_height=10, mempool_txs={}) == (None, False)
     assert _assert_ok(_mk_utxo_obs(ret_val=None)._find_spender_cold, _tx_u, 0, 10, tip_height=9, mempool_txs={}) == (None, True)
@@ -3391,7 +3668,7 @@ def self_test() -> None:
     _mp_pre = {_tx_sp_h: {"txid": _tx_sp_h, "vin": [], "vout": []}}
     assert _assert_ok(_mk_utxo_obs(ret_val=None, fresh_mp=[_tx_sp_h], sp_tx=_mp_pre[_tx_sp_h])._find_spender_cold, _tx_u, 0, 10, tip_height=9, mempool_txs=_mp_pre, spend_txid_hint=_tx_sp_h) == (None, True)
     # _continuation_vouts_for_spender: non-0x14 with vout 1 must NOT select vout 1; 0x14 with P2A vout 1 must NOT select vout 1 (L1568)
-    _obs_c = ColdNamecoinObserver(_noop_rpc, [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    _obs_c = ColdNamecoinObserver(_noop_rpc, [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
     _v_09 = [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": op09_hex}}, {"n": 1, "value_sat": 500000, "scriptPubKey": {"hex": "0014" + "11" * 20}}]
     assert _obs_c._continuation_vouts_for_spender({"vout": _v_09}, {}, {}) == []
     _op14_hex = sl.encode_opreturn(0x14, "33" * 32).hex()
@@ -4093,11 +4370,13 @@ def self_test() -> None:
     blocks_by_h[204]["tx"].append(txs[hop2_txid])
     state["spent_utxos"] = {(hop_root_txid, 0), (hop1_txid, 0)}
     # With max_spend_hops=0, hop1_txid:0 is queued at hop=1 (>0) and gettxout returns None -> node_reachable=False!
-    cv_trunc = obs_d17.build_chain_view(extra_outpoints=[(hop_root_txid, 0)], extra_policies=[pol1], max_spend_hops=0)
+    # NB-S6-03: only a declared state-carrying seal (here a status_seal) walks a frameless spend into its known-policy output.
+    _hop_wire = [{"status_seal": {"txid": hop_root_txid, "vout": 0}}]
+    cv_trunc = obs_d17.build_chain_view(wire_objects=_hop_wire, extra_policies=[pol1], max_spend_hops=0)
     assert cv_trunc["node_reachable"] is False, "Truncated spent chain beyond max_spend_hops MUST fail closed!"
     assert v_strict.check_chain_observation(sv.ChainView(cv_trunc)) == "CHAIN_UNHEALTHY"
     # With default max_spend_hops=257, hop2_txid:0 is unspent -> node_reachable=True!
-    cv_full_hop = obs_d17.build_chain_view(extra_outpoints=[(hop_root_txid, 0)], extra_policies=[pol1])
+    cv_full_hop = obs_d17.build_chain_view(wire_objects=_hop_wire, extra_policies=[pol1])
     assert cv_full_hop["node_reachable"] is True
     assert cv_full_hop["txs"][hop1_txid]["outputs"]["0"]["spent_by_txid"] == hop2_txid
     state["spent_utxos"] = set()
@@ -4422,7 +4701,7 @@ def self_test() -> None:
             raise RuntimeError("index err")
         return mock_rpc_d17(method, *args)
 
-    obs_zmtp = ColdNamecoinObserver(_mock_zero_mtp, [("peer-eq", lambda m, *a: {"blocks": 204, "bestblockhash": "ee" * 32, "initialblockdownload": False} if m == "getblockchaininfo" else b204)], network="regtest", allow_local_clock_for_testing=True, clock_mode="regtest_deterministic")
+    obs_zmtp = ColdNamecoinObserver(_mock_zero_mtp, [("peer-eq", lambda m, *a: {"chain": "regtest", "blocks": 204, "bestblockhash": "ee" * 32, "initialblockdownload": False} if m == "getblockchaininfo" else (gen if a == (0,) else b204))], network="regtest", allow_local_clock_for_testing=True, clock_mode="regtest_deterministic")
     assert obs_zmtp._sample_tip()["mediantime"] == hdrs[b204]["mediantime"]
     assert obs_zmtp._check_txindex() is False
     assert obs_zmtp._poll_comparison_peers(204)[0]["hash_at_tip"] == b204
@@ -4521,13 +4800,13 @@ def self_test() -> None:
 
     # max_spend_hops exact boundary (hop == max_spend_hops still resolves!) + truncated confs == 0 -> unspent OK
     state["spent_utxos"] = {(hop_root_txid, 0), (hop1_txid, 0)}
-    cv_hop1 = obs_d17.build_chain_view(extra_outpoints=[(hop_root_txid, 0)], extra_policies=[pol1], max_spend_hops=1)
+    cv_hop1 = obs_d17.build_chain_view(wire_objects=_hop_wire, extra_policies=[pol1], max_spend_hops=1)
     assert hop1_txid in cv_hop1["txs"] and cv_hop1["txs"][hop1_txid]["outputs"]["0"].get("spent_by_txid") == hop2_txid
     obs_trunc0 = ColdNamecoinObserver(
         lambda m, *a: (None if (m == "gettxout" and a[0] == hop_root_txid) else ({"confirmations": 0, "scriptPubKey": {"hex": spk1.hex()}} if (m == "gettxout" and a[0] == hop1_txid) else mock_rpc_d17(m, *a))),
         [("peer-a", mock_compare_rpc)], network="regtest", allow_local_clock_for_testing=True, clock_mode="regtest_deterministic",
     )
-    cv_tr0 = obs_trunc0.build_chain_view(extra_outpoints=[(hop_root_txid, 0)], extra_policies=[pol1], max_spend_hops=0)
+    cv_tr0 = obs_trunc0.build_chain_view(wire_objects=_hop_wire, extra_policies=[pol1], max_spend_hops=0)
     assert cv_tr0["node_reachable"] is True
     state["spent_utxos"] = set()
 
@@ -4708,7 +4987,7 @@ def self_test() -> None:
     ) == []
     assert obs_d17._continuation_vouts_for_spender(
         {"vout": [{"n": 0, "scriptPubKey": {"hex": wit_v2_hex}}, {"n": 1, "scriptPubKey": {"hex": name_out_hex}}]},
-        {}, {wit_v2_hex: pol1, name_out_hex: pol1},
+        {}, {wit_v2_hex: pol1, name_out_hex: pol1}, spends_state_seal=True,
     ) == [0]
 
     # 26f. _discover_mempool_name_updates: wrong-name mempool spend -> unparseable, P2WPKH unknown_unspent_spk recovery, missing_mempool_txs spent frontier -> unparseable!
@@ -5566,9 +5845,9 @@ def self_test() -> None:
     assert _obs_lag._check_txindex(203) is True and _obs_lag._check_txindex(204) is False
 
     # 30f. D20-FIX-09 #7: Frameless wallet change vout 0 does NOT chase unknown outputs past max_spend_hops!
-    _obs_fl = ColdNamecoinObserver(_noop_rpc, [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    _obs_fl = ColdNamecoinObserver(_noop_rpc, [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
     assert _obs_fl._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": other_spk.hex()}}]}, {}, {spk1.hex(): pol1}) == []
-    assert _obs_fl._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": spk1.hex()}}]}, {}, {spk1.hex(): pol1}) == [0]
+    assert _obs_fl._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": spk1.hex()}}]}, {}, {spk1.hex(): pol1}, spends_state_seal=True) == [0]
 
     # 30g. D20-FIX-09 #8: Mempool 0x14 sweeping P2A vout=2 MUST NOT trigger backward 0x14 walk!
     _p2a_src = hashlib.sha256(b"d20-p2a-src").hexdigest()
@@ -5628,16 +5907,16 @@ def self_test() -> None:
     assert _is_sw_v0_hex("0014" + "aa" * 20) is True and _is_sw_v0_hex("0020" + "bb" * 32) is True and _is_sw_v0_hex("76a914" + "00" * 20 + "88ac") is False
     for _tok_e in _RPC_TRANSPORT_ERR_TOKENS:
         assert _is_rpc_not_found(RuntimeError(f"rpc {_tok_e} error code: -5")) is False
-        _obs_ge = ColdNamecoinObserver(lambda m, *a, _t=_tok_e: (_ for _ in ()).throw(RuntimeError(f"rpc {_t} error code: -8")), [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+        _obs_ge = ColdNamecoinObserver(lambda m, *a, _t=_tok_e: (_ for _ in ()).throw(RuntimeError(f"rpc {_t} error code: -8")), [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
         _obs_ge._hdr_rpc_failed = False
         assert _obs_ge._get_active_blockhash(9999) is None and _obs_ge._hdr_rpc_failed is True
-    _obs_g404 = ColdNamecoinObserver(lambda m, *a: (_ for _ in ()).throw(RuntimeError("HTTP 404 block height out of range")), [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    _obs_g404 = ColdNamecoinObserver(lambda m, *a: (_ for _ in ()).throw(RuntimeError("HTTP 404 block height out of range")), [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
     _obs_g404._hdr_rpc_failed = False
     assert _obs_g404._get_active_blockhash(9999) is None and _obs_g404._hdr_rpc_failed is True
-    _obs_g404ok = ColdNamecoinObserver(lambda m, *a: (_ for _ in ()).throw(RuntimeError("HTTP 404 error code: -8")), [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    _obs_g404ok = ColdNamecoinObserver(lambda m, *a: (_ for _ in ()).throw(RuntimeError("HTTP 404 error code: -8")), [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
     _obs_g404ok._hdr_rpc_failed = False
     assert _obs_g404ok._get_active_blockhash(9999) is None and _obs_g404ok._hdr_rpc_failed is False
-    _obs_gunk = ColdNamecoinObserver(lambda m, *a: (_ for _ in ()).throw(RuntimeError("weird rpc failure")), [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    _obs_gunk = ColdNamecoinObserver(lambda m, *a: (_ for _ in ()).throw(RuntimeError("weird rpc failure")), [("p", _as_peer(_noop_rpc))], network="regtest", allow_local_clock_for_testing=True)
     _obs_gunk._hdr_rpc_failed = False
     assert _obs_gunk._get_active_blockhash(9999) is None and _obs_gunk._hdr_rpc_failed is True
     _ho_mis: set[tuple[str, int]] = set()
@@ -5775,7 +6054,7 @@ def self_test() -> None:
         "head_checkpoint": {"payload": {"genesis_seal_outpoint": {"txid": _t_p5_gen, "vout": 0}, "prev_log_outpoint": {"txid": _t_p5_cp3, "vout": 1}, "terminal": False, "next_log_vout": 1}},
         "head_checkpoint_txid": _t_p5_cp4,
     }
-    _cv_p5 = ColdNamecoinObserver(_mock_p5, [("peer-a", _mock_p5)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_p5_wire], trusted_log_heads=[_t_p5_cp3])
+    _cv_p5 = ColdNamecoinObserver(_mock_p5, [("peer-a", _as_peer(_mock_p5))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_p5_wire], trusted_log_heads=[_t_p5_cp3])
     assert _cv_p5["node_reachable"] is True and _t_p5_cp4 in _cv_p5["txs"] and _t_p5_cp2 not in _cv_p5["txs"]
 
     # 31. Draft.21 Wave-3 Regression Suite (D21-FIX-08 / D21-FIX-13 / D21-FIX-27(a,b,c))
@@ -5879,9 +6158,9 @@ def self_test() -> None:
         "release_reorg_prev_checkpoint": _p5_wire["checkpoint"],
         "release_reorg_prev_checkpoint_txid": _t_p5_rp,
     }
-    _cv_p5_adv = ColdNamecoinObserver(_mock_p5, [("peer-a", _mock_p5)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_p5_wire_full], trusted_log_heads=[_t_p5_cp3])
+    _cv_p5_adv = ColdNamecoinObserver(_mock_p5, [("peer-a", _as_peer(_mock_p5))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_p5_wire_full], trusted_log_heads=[_t_p5_cp3])
     assert _cv_p5_adv["node_reachable"] is True and _t_p5_rp in _cv_p5_adv["txs"] and _t_p5_cp2 not in _cv_p5_adv["txs"]
-    _cv_p5_rep = ColdNamecoinObserver(_mock_p5, [("peer-a", _mock_p5)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_p5_wire_full], trusted_log_heads=[_t_p5_cp4])
+    _cv_p5_rep = ColdNamecoinObserver(_mock_p5, [("peer-a", _as_peer(_mock_p5))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_p5_wire_full], trusted_log_heads=[_t_p5_cp4])
     assert _cv_p5_rep["node_reachable"] is True and _t_p5_cp3 in _cv_p5_rep["txs"] and _t_p5_cp2 not in _cv_p5_rep["txs"]
 
     # 31e. D21-FIX-08: Consensus non-canonical DROP (OP_DROP OP_DROP OP_DROP) + non-UTF-8 value_bytes parses cleanly with history_truncated=False!
@@ -5996,7 +6275,7 @@ def self_test() -> None:
                 _seen_tgt["hit"] = True
                 return [{"txid": _b2_fu, "vout": 0, "height": 150}, {"txid": _b2_off, "vout": 0, "height": offer_h}]
             return mock_rpc_d17(m, *a)
-        ColdNamecoinObserver(_mr, [("peer-a", _mr)], network=net, clock_mode="operational" if net != "regtest" else "regtest_deterministic", allow_local_clock_for_testing=(net == "regtest"), credible_utc_interval_fn=(lambda: (1795220000, 1795220010)) if net != "regtest" else None).build_chain_view(extra_names=["id/d21-src"])
+        ColdNamecoinObserver(_mr, [("peer-a", _as_peer(_mr))], network=net, clock_mode="operational" if net != "regtest" else "regtest_deterministic", allow_local_clock_for_testing=(net == "regtest"), credible_utc_interval_fn=(lambda: (1795220000, 1795220010)) if net != "regtest" else None).build_chain_view(extra_names=["id/d21-src"])
         return _seen_tgt["hit"]
     assert _run_0x13_probe("ok-144", d_blk=144) is True
     assert _run_0x13_probe("ok-35000", d_blk=35000) is True
@@ -6157,7 +6436,7 @@ def self_test() -> None:
                 "id/d22-emp": [{"txid": _tx_emp_fu, "vout": 0, "height": 380}, {"txid": _tx_emp_u1, "vout": 0, "height": 385}],
             }.get(a[0], [])
         raise RuntimeError(f"unexpected RPC {m} {a}")
-    _cv22_raw = ColdNamecoinObserver(_mr_e2e, [("peer-a", _mr_e2e)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], extra_names=["id/d22-emp"])
+    _cv22_raw = ColdNamecoinObserver(_mr_e2e, [("peer-a", _as_peer(_mr_e2e))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], extra_names=["id/d22-emp"])
     assert not _cv22_raw["names"]["id/d22-emp"].get("history_truncated")
     assert _cv22_raw["names"]["id/d22-emp"]["updates"][-1]["owner_policy"] == {"kind": "unsupported_script", "spk_hex": ""}
     _v22_e2e = _T1V22(pinned_network="regtest", pinned_genesis=_rt_gen22, trusted_origin_issuer_pins=[{"name": "id/d22-iss", "registration": {"txid": _tx_iss_fu, "vout": 0}, "valid_from_height": 0}])
@@ -6204,7 +6483,7 @@ def self_test() -> None:
                     return _enh[a[0]]
                 return _mr_e2e(m, *a)
             return _mr_e2e(m, *a)
-        _cv23_raw = ColdNamecoinObserver(_mr_b01, [("peer-a", _mr_b01)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22])
+        _cv23_raw = ColdNamecoinObserver(_mr_b01, [("peer-a", _as_peer(_mr_b01))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22])
         if _b01_mode == "thief_decoy":
             assert "id/d23-stranger" not in _nh_calls_23, _nh_calls_23
             assert _tx_str_fu in _cv23_raw["txs"]
@@ -6212,7 +6491,7 @@ def self_test() -> None:
         assert _err23 is None and _st23 is not None and _st23["binding"]["name"] == "id/d22-b2" and _st23["binding"]["seq"] == 2, (_b01_mode, _st23, _err23)
 
     # 34. D24-FIX-09 (F-12): Exact total_span == max_spender_scan_blocks with require_spender_tx=True MUST NOT raise SPENDER_SCAN_LIMIT_EXCEEDED (kills L1208 > -> >=)!
-    _obs_f12 = ColdNamecoinObserver(_mr_e2e, [("peer-a", _mr_e2e)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    _obs_f12 = ColdNamecoinObserver(_mr_e2e, [("peer-a", _as_peer(_mr_e2e))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
     try:
         _sp_eq, _abs_eq = _obs_f12._find_spender_cold(
             hashlib.sha256(b"d24-f12-unspent-absent").hexdigest(), 0, _tip22 - 2, _tip22, {},
@@ -6247,7 +6526,7 @@ def self_test() -> None:
         ({"payload": {"type": "seallink-guardian/1", "prev_outpoint": {"txid": _tx_d25_pg, "vout": 0}}}, _tx_d25_pg),
     ):
         _cv_c = ColdNamecoinObserver(
-            _mr_d25_cont, [("peer-a", _mr_d25_cont)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True
+            _mr_d25_cont, [("peer-a", _as_peer(_mr_d25_cont))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True
         ).build_chain_view(wire_objects=[_w_cont], max_spender_scan_blocks=2)
         assert _cv_c["node_reachable"] is False, _w_cont
         assert not _cv_c["txs"][_t_cont]["outputs"]["0"].get("absent_from_utxo")
@@ -6276,7 +6555,7 @@ def self_test() -> None:
             _hh = _e2e_bh_to_h[a[0]]
             return {"hash": a[0], "height": _hh, "confirmations": _tip22 - _hh + 1, "time": _now22 - (_tip22 - _hh) * 600, "mediantime": _now22 - (_tip22 - _hh) * 600 - 300, "tx": []}
         return _mr_e2e(m, *a)
-    _obs_su = ColdNamecoinObserver(_mr_d26_su, [("peer-a", _mr_d26_su)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    _obs_su = ColdNamecoinObserver(_mr_d26_su, [("peer-a", _as_peer(_mr_d26_su))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
     # A missing body after the scan bound must leave the single-use grant
     # retryable. The same observer recovers it from the supplied spend hint.
     _miss_su = _obs_su.build_chain_view(extra_outpoints=[(_tx_su_create, 0)], extra_policies=[_su_pol],
@@ -6298,7 +6577,7 @@ def self_test() -> None:
         if m == "getrawtransaction" and a[0] in _txs26_ga:
             return _txs26_ga[a[0]]
         return _mr_e2e(m, *a)
-    _cv_ga = ColdNamecoinObserver(_mr_d26_ga, [("peer-a", _mr_d26_ga)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[{**_ob22, "guardian_assent_anchors": {"11" * 32: _tx_ga_anc}}])
+    _cv_ga = ColdNamecoinObserver(_mr_d26_ga, [("peer-a", _as_peer(_mr_d26_ga))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[{**_ob22, "guardian_assent_anchors": {"11" * 32: _tx_ga_anc}}])
     assert _tx_ga_anc in _cv_ga["txs"], _cv_ga["txs"].keys()
 
     # 39. D26-FIX-09 (P2-S3-03): Inert post-supersession 0x13 spam on dead B_1 MUST NOT flip node_reachable=False or exhaust max_hint_names!
@@ -6326,7 +6605,7 @@ def self_test() -> None:
         if m == "name_history" and a[0] == "id/d22-b1":
             return _nh_spam_b1
         return _mr_e2e(m, *a)
-    _cv_spam = ColdNamecoinObserver(_mr_d26_spam, [("peer-a", _mr_d26_spam)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], max_hint_names=8)
+    _cv_spam = ColdNamecoinObserver(_mr_d26_spam, [("peer-a", _as_peer(_mr_d26_spam))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], max_hint_names=8)
     assert _cv_spam["node_reachable"] is True, _cv_spam["node_reachable"]
 
     # 40. D26-FIX-09 (P2-S3-03 / Defect #8a): Distinct re-registered autonomous lineage sharing the same name as a known-reg unemancipated ward MUST NOT be suppressed by name!
@@ -6365,7 +6644,7 @@ def self_test() -> None:
     _ob_ward_known.pop("recovery_bindings", None)
     _ob_ward_known["origin"]["payload"].pop("name_recovery", None)
     _ob_ward_known["origin"]["payload"]["guardian_policy"] = {"revision": 1}
-    _cv_rr = ColdNamecoinObserver(_mr_d26_rr, [("peer-a", _mr_d26_rr)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_ward_known])
+    _cv_rr = ColdNamecoinObserver(_mr_d26_rr, [("peer-a", _as_peer(_mr_d26_rr))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_ward_known])
     assert "id/d26-rereg-target" in _rr_nh_seen, f"distinct re-registered lineage sharing name with known-reg ward was wrongly suppressed: {_rr_nh_seen}"
     # 41. D26-FIX-19: Exact boundary & logic closure for _harvest_pred_hints, _scan_origins_for_step4b, and _iter_step4b_candidates
     # (41a) _harvest_pred_hints depth boundary (depth==8 harvested, depth==9 ignored; kills L2212 > -> >=)
@@ -6387,10 +6666,12 @@ def self_test() -> None:
     )
     assert continuation_ops == {(_tx_rs, 0), (_tx_su_create, 0)}
 
-    # For a bare root outpoint a stale observation must not implicitly act as
-    # an explicit spender hint. A signed continuation can reuse a proven spend.
+    # H-S6-11: an unhinted P2WSH bare root may be single_use_1_of_2, so a cold observer that cannot
+    # reach its spender inside the scan window fails closed instead of reporting absent_from_utxo.
+    _obs_su._invalidate_caches()
     bare_root = _obs_su.build_chain_view(extra_outpoints=[(_tx_su_create, 0)], max_spender_scan_blocks=1)
-    assert bare_root["txs"][_tx_su_create]["outputs"]["0"].get("absent_from_utxo") is True
+    assert bare_root["node_reachable"] is False
+    assert not bare_root["txs"][_tx_su_create]["outputs"]["0"].get("absent_from_utxo")
     # Cold lookup of the depth-eight hint must work without the warm cache.
     _obs_su._invalidate_caches()
     _cv_h8 = _obs_su.build_chain_view(extra_outpoints=[(_tx_su_create, 0)], extra_policies=[_su_pol], wire_objects=[_wrap_depth(_psh_payload, 8)], max_spender_scan_blocks=1)
@@ -6410,7 +6691,7 @@ def self_test() -> None:
         if m == "name_history":
             _rr_nh_badreg.append(a[0])
         return _mr_d26_rr(m, *a)
-    ColdNamecoinObserver(_mr_d26_badreg, [("peer-a", _mr_d26_badreg)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_ward_badreg])
+    ColdNamecoinObserver(_mr_d26_badreg, [("peer-a", _as_peer(_mr_d26_badreg))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_ward_badreg])
     assert "id/d26-rereg-target" not in _rr_nh_badreg and "id/d26-ward-suppressed" not in _rr_nh_badreg, _rr_nh_badreg
 
     # (41c) _scan_origins_for_step4b 0x0c maturation, 0x10 cancellation window [h_0c, mat_h_0c), commitment match, lineage match, and uh_4b >= sup_cut (kills L2396, L2400x2, L2407, L2414x2, L2622)
@@ -6545,7 +6826,7 @@ def self_test() -> None:
                 if a[0] == "id/d26-41-spam-b2":
                     return [{"txid": _tx_postb2_41, "vout": 0, "height": h_13 - 1}]
             return _mr_e2e(m, *a)
-        ColdNamecoinObserver(_mr_41, [("peer-a", _mr_41)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_41], max_hint_names=hint_limit, extra_spend_hints={(_tx_rs_41, 0): _tx_0c_41})
+        ColdNamecoinObserver(_mr_41, [("peer-a", _as_peer(_mr_41))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob_41], max_hint_names=hint_limit, extra_spend_hints={(_tx_rs_41, 0): _tx_0c_41})
         return _nh_seen_41
 
     # Uncancelled 0x0c maturing at EXACT mat_h_0c == tip_ov (210+10=220) suppresses 0x13 at exact uh_4b == sup_cut (220)! Kills L2414 <=-> < & L2622 >= -> >
@@ -6625,7 +6906,7 @@ def self_test() -> None:
                 if a[0] in _b2_map:
                     return _b2_map[a[0]]
             return _mr_e2e(m, *a)
-        _cv_m = ColdNamecoinObserver(_mr_m13, [("peer-a", _mr_m13)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], max_hint_names=32)
+        _cv_m = ColdNamecoinObserver(_mr_m13, [("peer-a", _as_peer(_mr_m13))], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], max_hint_names=32)
         return _cv_m, _nh_seen_m13
 
     # Only a matching confirmed cancellation lifts the overlapping-proposal filter.
@@ -6681,7 +6962,7 @@ def self_test() -> None:
     def _peer42(blocks: int, ibd: bool = False) -> RpcFn:
         def _p(m: str, *a: Any) -> Any:
             if m == "getblockchaininfo":
-                return {"blocks": blocks, "bestblockhash": _h42[blocks], "initialblockdownload": ibd}
+                return {"chain": "regtest", "blocks": blocks, "bestblockhash": _h42[blocks], "initialblockdownload": ibd}
             if int(a[0]) > blocks:
                 raise RuntimeError("error code: -8: Block height out of range")
             return _h42[int(a[0])]
@@ -6716,6 +6997,258 @@ def self_test() -> None:
     if sv.jsonschema_available():
         _errs42 = list(cv_val.iter_errors(_cv42))
         assert not _errs42, f"_cv42 failed closed ChainViewSnapshot schema: {_errs42[0].message} at {list(_errs42[0].path)}"
+
+    # Pre-merge round 2 (adapter) self-tests begin.
+    # NB-S6-07: the password travels on stdin (-stdinrpcpass), never in argv. H-S6-14: JSON numbers parse as Decimal.
+    _cli_seen: list[tuple[list[str], str]] = []
+    def _fake_cli_run(cmd: list[str], **kw: Any) -> Any:
+        _cli_seen.append((list(cmd), str(kw.get("input", ""))))
+        return subprocess.CompletedProcess(args=cmd, returncode=0, stdout='{"value": 90071992.54740991, "bad": NaN}', stderr="")
+    _orig_run_r2 = subprocess.run
+    try:
+        subprocess.run = _fake_cli_run  # type: ignore[assignment]
+        _cli_res = make_cli_rpc(Path("/bin"), Path("/tmp"), 18443, rpcuser="u", rpcpassword="pw-secret")("gettxout", "aa" * 32, 0)
+        assert "-stdinrpcpass" in _cli_seen[-1][0] and not any("pw-secret" in x for x in _cli_seen[-1][0]), _cli_seen[-1]
+        assert _cli_seen[-1][1] == "pw-secret\n" + "aa" * 32 + "\n0\n", _cli_seen[-1]
+        assert type(_cli_res["value"]) is Decimal and _cli_res["value"] == Decimal("90071992.54740991") and _cli_res["bad"].is_nan()
+        make_cli_rpc(Path("/bin"), Path("/tmp"), 18443)("getblockcount")
+        assert "-stdinrpcpass" not in _cli_seen[-1][0] and _cli_seen[-1][1] == "", _cli_seen[-1]
+    finally:
+        subprocess.run = _orig_run_r2  # type: ignore[assignment]
+    _assert_raises(ValueError, make_cli_rpc, Path("/bin"), Path("/tmp"), 18443, rpcpassword="a\nb")
+    _assert_raises(ValueError, make_cli_rpc, Path("/bin"), Path("/tmp"), 18443, rpcpassword="a\rb")
+
+    # H-S6-14: exact satoshi amounts; NaN, infinities, sub-satoshi, negative and > 2**53 - 1 amounts fail closed.
+    assert _assert_ok(_vout_value_sat, {"value_sat": 0}) == 0
+    assert _assert_ok(_vout_value_sat, {"value_sat": sl.MAX_UINT53}) == sl.MAX_UINT53
+    assert _assert_ok(_vout_value_sat, {"value": Decimal("90071992.54740991")}) == sl.MAX_UINT53
+    assert _assert_ok(_vout_value_sat, {"value": 0.0001}) == 10000 and _assert_ok(_vout_value_sat, {"value": 2}) == 200000000
+    assert _assert_ok(_vout_value_sat, {"n": 0}) is None
+    for _bad_amt in (
+        {"value_sat": -1}, {"value_sat": sl.MAX_UINT53 + 1}, {"value_sat": True}, {"value_sat": 5.0},
+        {"value": Decimal("4E-9")}, {"value": Decimal("NaN")}, {"value": Decimal("Infinity")}, {"value": float("nan")},
+        {"value": float("inf")}, {"value": Decimal("1E+999990")}, {"value": Decimal("-0.00000001")}, {"value": "0.1"}, {"value": True},
+    ):
+        _assert_raises(ValueError, _vout_value_sat, _bad_amt)
+    _amt_tx = hashlib.sha256(b"r2-amount-exact").hexdigest()
+    _nan_tx = hashlib.sha256(b"r2-amount-nan").hexdigest()
+    _op01_r2 = sl.encode_opreturn(0x01, "77" * 32).hex()
+    txs[_amt_tx] = {"txid": _amt_tx, "blockhash": b200, "confirmations": 5, "vin": [], "vout": [
+        {"n": 0, "value": Decimal("90071992.54740991"), "scriptPubKey": {"hex": spk1.hex()}},
+        {"n": 1, "value": Decimal("0E-8"), "scriptPubKey": {"hex": _op01_r2}}]}
+    txs[_nan_tx] = {"txid": _nan_tx, "blockhash": b200, "confirmations": 5, "vin": [], "vout": [
+        {"n": 0, "value": Decimal("NaN"), "scriptPubKey": {"hex": spk1.hex()}}]}
+    _cv_amt = obs_d17.build_chain_view(extra_txids=[_amt_tx])
+    assert _cv_amt["node_reachable"] is True and _cv_amt["txs"][_amt_tx]["outputs"]["0"]["value_sat"] == sl.MAX_UINT53
+    assert _cv_amt["txs"][_amt_tx]["opreturns"] == [{"script_pubkey_hex": _op01_r2, "value_sat": 0, "vout": 1}]
+    _cv_nan = obs_d17.build_chain_view(extra_txids=[_nan_tx])
+    assert _cv_nan["node_reachable"] is False and "value_sat" not in _cv_nan["txs"][_nan_tx]["outputs"]["0"]
+
+    # NB-S2-01: a harvested single_use_1_of_2 (or guardian_slot_pending) template never becomes a name owner_policy.
+    _su_r2 = {"kind": "branch", "template": "single_use_1_of_2", "keys": {"issuer": pk1, "grantee": pk2}}
+    assert _owner_policy(_su_r2) is None and _owner_policy(None) is None and _owner_policy({"kind": "unsupported_script"}) is None
+    assert _owner_policy(pol1) == pol1 and _owner_policy(ms_pol) == ms_pol and _owner_policy(br_pol) == br_pol
+    _su_spk_r2, _su_ws_r2 = sl.compile_script_policy(_su_r2)
+    assert _su_ws_r2 is not None
+    _nn_r2 = hashlib.sha256(b"r2-su-name-new").hexdigest()
+    _fu_r2 = hashlib.sha256(b"r2-su-name-fu").hexdigest()
+    txs[_nn_r2] = {"txid": _nn_r2, "version": 0x7100, "blockhash": b200, "confirmations": 5, "vin": [], "vout": [
+        {"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_NEW", _su_spk_r2, hash20=sl.hash160(b"\x31" * 20 + b"id/r2su")).hex()}}]}
+    txs[_fu_r2] = {"txid": _fu_r2, "version": 0x7100, "blockhash": b203, "confirmations": 2,
+                   "vin": [{"txid": _nn_r2, "vout": 0, "sequence": 0xFFFFFFFF, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, "01", _su_ws_r2.hex()]}],
+                   "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _su_spk_r2, name=b"id/r2su", rand=b"\x31" * 20, value=v1_b).hex()}}]}
+    def _mr_r2nm(m: str, *a: Any) -> Any:
+        if m == "name_history" and a[0] == "id/r2su":
+            return [{"txid": _fu_r2, "vout": 0, "height": 203}]
+        return mock_rpc_d17(m, *a)
+    _cv_su_nm = ColdNamecoinObserver(_mr_r2nm, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(
+        wire_objects=[{"script_policy": _su_r2}], extra_names=["id/r2su"])
+    assert _cv_su_nm["names"]["id/r2su"]["updates"][0]["owner_policy"] == {"kind": "unsupported_script", "spk_hex": _su_spk_r2.hex()}, _cv_su_nm["names"]["id/r2su"]
+
+    # H-S6-15: unique peer ids, no alias of read_rpc, and a healthy peer must share the network and genesis block.
+    _assert_raises(ValueError, ColdNamecoinObserver, mock_rpc, [("p1", mock_compare_rpc), ("p1", _as_peer(mock_compare_rpc))], network="regtest", allow_local_clock_for_testing=True)
+    _assert_raises(ValueError, ColdNamecoinObserver, mock_rpc, [("p1", mock_compare_rpc), ("self", mock_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    _ep_read = make_cli_rpc(Path("/bin"), Path("/node-b"), 18443)
+    _assert_raises(ValueError, ColdNamecoinObserver, _ep_read, [("p1", make_cli_rpc(Path("/bin"), Path("/other"), 18443))], network="regtest", allow_local_clock_for_testing=True)
+    _assert_ok(ColdNamecoinObserver, _ep_read, [("p1", make_cli_rpc(Path("/bin"), Path("/node-b"), 18444))], network="regtest", allow_local_clock_for_testing=True)
+    _peer_test_net = lambda m, *a: {**mock_compare_rpc(m, *a), "chain": "test"} if m == "getblockchaininfo" else mock_compare_rpc(m, *a)
+    _peer_other_gen = lambda m, *a: ("ab" * 32) if (m == "getblockhash" and a == (0,)) else mock_compare_rpc(m, *a)
+    _obs_cmp = ColdNamecoinObserver(mock_rpc, [("good", mock_compare_rpc), ("net", _peer_test_net), ("gen", _peer_other_gen)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    _pp_r2 = _obs_cmp._poll_comparison_peers(204)
+    assert _pp_r2 == [{"hash_at_tip": active_hashes[204], "healthy": True, "height": state["tip_h"], "id": "good"}, {"healthy": False, "id": "net"}, {"healthy": False, "id": "gen"}], _pp_r2
+
+    # NB-S6-03: known-policy outputs are walked only after a state-continuation frame or a declared state seal.
+    _sp_0d_r2 = {"vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0D, "12" * 32).hex()}}, {"n": 1, "scriptPubKey": {"hex": spk1.hex()}}]}
+    _sp_0a_r2 = {"vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0A, "13" * 32).hex()}}, {"n": 1, "scriptPubKey": {"hex": spk1.hex()}}]}
+    assert _obs_fl._continuation_vouts_for_spender(_sp_0d_r2, {}, {spk1.hex(): pol1}) == [1]
+    assert _obs_fl._continuation_vouts_for_spender(_sp_0a_r2, {}, {spk1.hex(): pol1}) == []
+    assert _obs_fl._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": spk1.hex()}}]}, {}, {spk1.hex(): pol1}) == []
+
+    # A compact long chain (tip 300); `add` confirms a transaction at a height and keeps the UTXO set.
+    def _long_chain(tag: str, tip_l: int = 300) -> tuple[Callable[..., None], RpcFn, RpcFn, dict[str, int]]:
+        hashes_l = {h: (gen if h == 0 else hashlib.sha256(f"r2-{tag}-{h}".encode()).hexdigest()) for h in range(tip_l + 1)}
+        height_l = {bh: h for h, bh in hashes_l.items()}
+        blocks_l: dict[int, list[dict[str, Any]]] = {}
+        txs_l: dict[str, dict[str, Any]] = {}
+        utxo_l: dict[tuple[str, int], dict[str, Any]] = {}
+        calls_l: dict[str, int] = {}
+        def _add(h: int, tx: dict[str, Any]) -> None:
+            t = {**tx, "blockhash": hashes_l[h], "confirmations": tip_l - h + 1}
+            txs_l[t["txid"]] = t
+            blocks_l.setdefault(h, []).append(t)
+            for vin_l in t.get("vin", []):
+                utxo_l.pop((vin_l["txid"], vin_l["vout"]), None)
+            for o_l in t["vout"]:
+                if not o_l["scriptPubKey"]["hex"].startswith("6a"):
+                    utxo_l[(t["txid"], o_l["n"])] = {"confirmations": tip_l - h + 1, "scriptPubKey": dict(o_l["scriptPubKey"])}
+        def _rpc(m: str, *a: Any) -> Any:
+            calls_l[m] = calls_l.get(m, 0) + 1
+            if m == "getblockchaininfo":
+                return {"chain": "regtest", "blocks": tip_l, "headers": tip_l, "bestblockhash": hashes_l[tip_l], "initialblockdownload": False, "mediantime": 1700000000 + tip_l * 600}
+            if m == "getblockhash":
+                return hashes_l[int(a[0])]
+            if m == "getblockheader":
+                return {"hash": a[0], "height": height_l[a[0]], "confirmations": tip_l - height_l[a[0]] + 1, "time": 1700000000 + height_l[a[0]] * 600, "mediantime": 1699999700 + height_l[a[0]] * 600}
+            if m == "getblock":
+                return {"hash": a[0], "height": height_l[a[0]], "tx": list(blocks_l.get(height_l[a[0]], []))}
+            if m == "getindexinfo":
+                return {"txindex": {"synced": True, "best_block_height": tip_l}}
+            if m == "getrawmempool":
+                return []
+            if m == "gettxspendingprevout":
+                return [{"txid": a[0][0]["txid"], "vout": a[0][0]["vout"]}]
+            if m == "getrawtransaction" and a[0] in txs_l:
+                return txs_l[a[0]]
+            if m == "getrawtransaction":
+                raise RuntimeError("error code: -5\nerror message:\nNo such mempool or blockchain transaction")
+            if m == "gettxout":
+                if (a[0], a[1]) == ("ee" * 32, 1):
+                    raise RuntimeError("namecoin-cli gettxout failed: connection reset by peer")
+                return utxo_l.get((a[0], a[1]))
+            if m == "name_history":
+                raise RuntimeError("error code: -4: name not found")
+            raise RuntimeError(f"unexpected RPC {m}")
+        def _peer(m: str, *a: Any) -> Any:
+            if m == "getblockchaininfo":
+                return {"chain": "regtest", "blocks": tip_l, "bestblockhash": hashes_l[tip_l], "initialblockdownload": False}
+            return hashes_l[int(a[0])]
+        return _add, _rpc, _peer, calls_l
+    def _lc_obs(rpc_l: RpcFn, peer_l: RpcFn) -> ColdNamecoinObserver:
+        return ColdNamecoinObserver(rpc_l, [("peer-l", peer_l)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    def _r2tx(tag: str) -> str:
+        return hashlib.sha256(f"r2-tx-{tag}".encode()).hexdigest()
+    def _spend(tag: str, prev: tuple[str, int], spk_out: bytes) -> dict[str, Any]:
+        return {"txid": _r2tx(tag), "vin": [{"txid": prev[0], "vout": prev[1], "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk1]}],
+                "vout": [{"n": 0, "value_sat": 900, "scriptPubKey": {"hex": spk_out.hex()}}]}
+
+    # H-S6-11(a): a 512-block LRU keeps one 256-block spend scan, so four seals created together scan it once.
+    _add_a, _rpc_a, _peer_a, _calls_a = _long_chain("lru")
+    _lru_ops = [(_r2tx(f"lru-seal-{i}"), 0) for i in range(4)]
+    for _i, (_lru_tx, _v) in enumerate(_lru_ops):
+        _add_a(10, {"txid": _lru_tx, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]})
+        _add_a(290, _spend(f"lru-spend-{_i}", (_lru_tx, 0), spk2))
+    _cv_lru = _lc_obs(_rpc_a, _peer_a).build_chain_view(extra_outpoints=_lru_ops)
+    assert _cv_lru["node_reachable"] is True and _calls_a["getblock"] == 256, _calls_a
+    assert all(_cv_lru["txs"][t]["outputs"]["0"].get("absent_from_utxo") is True for t, _v in _lru_ops)
+
+    # H-S6-11(b): without policies a single-use or state-carrying seal spent beyond the scan window fails closed,
+    # in build_chain_view and in pre_effect_recheck; a known simple P2WSH seal still closes on its absence.
+    _add_b, _rpc_b, _peer_b, _calls_b = _long_chain("kind")
+    _su_seal_r2, _ms_seal_r2, _st_seal_r2 = _r2tx("su-seal"), _r2tx("ms-seal"), _r2tx("state-seal")
+    _ms_spk_r2 = sl.compile_script_policy(ms_pol)[0]
+    _add_b(10, {"txid": _su_seal_r2, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": _su_spk_r2.hex()}}]})
+    _add_b(10, {"txid": _ms_seal_r2, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": _ms_spk_r2.hex()}}]})
+    _add_b(10, {"txid": _st_seal_r2, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x09, "14" * 32).hex()}},
+                                                         {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]})
+    for _tag_b, _op_b in (("su", (_su_seal_r2, 0)), ("ms", (_ms_seal_r2, 0)), ("st", (_st_seal_r2, 1))):
+        _add_b(290, _spend(f"kind-spend-{_tag_b}", _op_b, spk2))
+    _obs_b = _lc_obs(_rpc_b, _peer_b)
+    for _op_b, _pols_b in (((_su_seal_r2, 0), None), ((_su_seal_r2, 0), [_su_r2]), ((_st_seal_r2, 1), None)):
+        _cv_b = _obs_b.build_chain_view(extra_outpoints=[_op_b], extra_policies=_pols_b, max_spender_scan_blocks=4)
+        assert _cv_b["node_reachable"] is False and not _cv_b["txs"][_op_b[0]]["outputs"][str(_op_b[1])].get("absent_from_utxo"), (_op_b, _pols_b)
+    _cv_ms_b = _obs_b.build_chain_view(extra_outpoints=[(_ms_seal_r2, 0)], extra_policies=[ms_pol], max_spender_scan_blocks=4)
+    assert _cv_ms_b["node_reachable"] is True and _cv_ms_b["txs"][_ms_seal_r2]["outputs"]["0"].get("absent_from_utxo") is True
+    _base_b = _obs_b.build_chain_view(extra_txids=[_su_seal_r2, _st_seal_r2])
+    assert _base_b["node_reachable"] is True
+    for _op_b in ((_su_seal_r2, 0), (_st_seal_r2, 1)):
+        _re_b = _obs_b.pre_effect_recheck(_base_b, [_op_b])
+        assert _re_b["node_reachable"] is False and not _re_b["txs"][_op_b[0]]["outputs"][str(_op_b[1])].get("absent_from_utxo"), _op_b
+    # The snapshot already proved the simple multisig seal absent, so the recheck keeps that classification.
+    _re_ms_b = _obs_b.pre_effect_recheck(_cv_ms_b, [(_ms_seal_r2, 0)])
+    assert _re_ms_b["node_reachable"] is True and _re_ms_b["txs"][_ms_seal_r2]["outputs"]["0"].get("absent_from_utxo") is True
+
+    # NB-S6-04: a predecessor_seal_spend_hints key needs 1-10 ASCII digits; anything else is ignored, never a crash.
+    _add_h, _rpc_h, _peer_h, _calls_h = _long_chain("hint", 40)
+    _hint_seal = _r2tx("hint-seal")
+    _add_h(10, {"txid": _hint_seal, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]})
+    _add_h(30, _spend("hint-spend", (_hint_seal, 0), spk2))
+    _obs_h = _lc_obs(_rpc_h, _peer_h)
+    def _hint_cv(key_vout: str) -> dict[str, Any]:
+        return _obs_h.build_chain_view(wire_objects=[{"predecessor_seal_spend_hints": {f"{_hint_seal}:{key_vout}": _r2tx("hint-spend")}}],
+                                       extra_outpoints=[(_hint_seal, 0)], max_spender_scan_blocks=4)
+    assert _hint_cv("0000000000")["txs"][_hint_seal]["outputs"]["0"].get("spent_by_txid") == _r2tx("hint-spend")
+    for _bad_key in ("00000000000", "²", "٠", "x"):
+        _o_bad = _assert_ok(_hint_cv, _bad_key)["txs"][_hint_seal]["outputs"]["0"]
+        assert _o_bad.get("absent_from_utxo") is True and "spent_by_txid" not in _o_bad, (_bad_key, _o_bad)
+
+    # NB-S6-03: revoking a simple grant seal with change back to the issuer key never walks that change.
+    _add_c, _rpc_c, _peer_c, _calls_c = _long_chain("chg", 40)
+    _grant_r2, _rev_r2 = _r2tx("grant-seal"), _r2tx("grant-revoke")
+    _add_c(10, {"txid": _grant_r2, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]})
+    _add_c(10, {**_spend("grant-revoke", (_grant_r2, 0), spk1), "txid": _rev_r2})
+    _add_c(30, _spend("change-spend", (_rev_r2, 0), spk2))
+    _cv_chg_r2 = _lc_obs(_rpc_c, _peer_c).build_chain_view(
+        wire_objects=[{"type": "seallink-grant/1", "seal_outpoint": {"txid": _grant_r2, "vout": 0}, "seal_policy": pol1}], max_spender_scan_blocks=4)
+    assert _cv_chg_r2["node_reachable"] is True and _cv_chg_r2["txs"][_grant_r2]["outputs"]["0"].get("spent_by_txid") == _rev_r2
+    assert not {"spent_by_txid", "absent_from_utxo"} & set(_cv_chg_r2["txs"][_rev_r2]["outputs"]["0"])
+
+    # H-S2-06 Part 1: Gatekeeper-scoped notary scans. Untrusted entries are never scanned; a trusted notary whose
+    # log head was spent beyond the scan window fails only its own entry when quorum or a durable closure allows.
+    _add_g, _rpc_g, _peer_g, _calls_g = _long_chain("gk", 40)
+    def _notary_r2(tag: str, stale: bool) -> tuple[dict[str, Any], dict[str, Any], str]:
+        reg_g = {"txid": _r2tx(f"{tag}-reg"), "vout": 0}
+        cp_g = "ee" * 32 if tag == "n-rpc" else _r2tx(f"{tag}-cp")
+        lid_g = hashlib.sha256(f"r2-lid-{tag}".encode()).hexdigest()
+        _add_g(10, {"txid": cp_g, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x14, "15" * 32).hex()}},
+                                                     {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]})
+        if stale:
+            _add_g(30, _spend(f"{tag}-head-spend", (cp_g, 1), spk2))
+        entry_g = {"notary_act": {"payload": {"notary": {"name": f"id/{tag}", "registration": reg_g}, "log_id": lid_g}},
+                   "head_checkpoint": {"payload": {"log_id": lid_g, "terminal": False, "next_log_vout": 1}}, "head_checkpoint_txid": cp_g}
+        return entry_g, {"notary_pin": {"name": f"id/{tag}", "registration": reg_g}, "log_id": lid_g}, cp_g
+    _e_n1, _t_n1, _cp_n1 = _notary_r2("n1", True)
+    _e_n2, _t_n2, _cp_n2 = _notary_r2("n2", False)
+    _e_n3, _t_n3, _cp_n3 = _notary_r2("n3", False)
+    _e_ev, _t_ev, _cp_ev = _notary_r2("evil", True)
+    _e_rpc, _t_rpc, _cp_rpc = _notary_r2("n-rpc", False)
+    _obs_g = _lc_obs(_rpc_g, _peer_g)
+    def _gk_cv(entries: list[dict[str, Any]], trusted: list[dict[str, Any]], mode: str = "standard", quorum: int = 2, journal_g: Any = None) -> dict[str, Any]:
+        ticket_g = {"type": "seallink-ticket/1", "notarizations": entries}
+        policy_g = {"mode": mode, "trusted_notaries": trusted, "quorum_m": quorum, "required_claims": [], "allow_reinstatement": False}
+        return _obs_g.build_chain_view(wire_objects=[ticket_g], gatekeeper_policy=policy_g, journal=journal_g, max_spender_scan_blocks=4)
+    _trusted3 = [_t_n1, _t_n2, _t_n3]
+    _cv_g = _gk_cv([_e_n1, _e_n2, _e_n3], _trusted3)
+    assert _cv_g["node_reachable"] is True and _cv_g["txs"][_cp_n1]["outputs"]["1"].get("absent_from_utxo") is True
+    assert not {"spent_by_txid", "absent_from_utxo"} & set(_cv_g["txs"][_cp_n2]["outputs"]["1"])
+    _cv_g_hard = _gk_cv([_e_n1, _e_n2, _e_n3], _trusted3, mode="hardened")
+    assert _cv_g_hard["node_reachable"] is False and not _cv_g_hard["txs"][_cp_n1]["outputs"]["1"].get("absent_from_utxo")
+    assert _gk_cv([_e_n1, _e_n2], _trusted3)["node_reachable"] is False
+    _cv_g_ev = _gk_cv([_e_ev, _e_n2, _e_n3], _trusted3, quorum=3)
+    assert _cv_g_ev["node_reachable"] is True and _cp_ev not in _cv_g_ev["txs"]
+    # Without a policy no entry is known to be needed: the stale head reads absent and the node stays reachable.
+    _cv_g_np = _obs_g.build_chain_view(wire_objects=[{"type": "seallink-ticket/1", "notarizations": [_e_ev, _e_n2]}], max_spender_scan_blocks=4)
+    assert _cv_g_np["node_reachable"] is True and _cv_g_np["txs"][_cp_ev]["outputs"]["1"].get("absent_from_utxo") is True
+    class _ClosedLogs:
+        def __init__(self, lids: set[str]) -> None:
+            self.lids = lids
+        def lookup_closure(self, subject: dict[str, Any], legacy_key: str | None = None) -> dict[str, Any] | None:
+            return {"cause": "LOG_COMPROMISED"} if subject.get("subject_kind") == "log" and subject.get("log_id") in self.lids else None
+    _cv_g_cl = _gk_cv([_e_n1, _e_n2, _e_n3], _trusted3, quorum=3, journal_g=_ClosedLogs({_t_n2["log_id"]}))
+    assert _cv_g_cl["node_reachable"] is True and _cv_g_cl["txs"][_cp_n1]["outputs"]["1"].get("absent_from_utxo") is True
+    assert _gk_cv([_e_n1, _e_n2, _e_n3], _trusted3, quorum=3, journal_g=_ClosedLogs({"00" * 32}))["node_reachable"] is False
+    # A transport failure on a trusted notary's head is a node failure, never an isolated entry.
+    assert _gk_cv([_e_rpc, _e_n2, _e_n3], [_t_rpc, _t_n2, _t_n3])["node_reachable"] is False
+    # Pre-merge round 2 (adapter) self-tests end.
 
 
 if __name__ == "__main__":

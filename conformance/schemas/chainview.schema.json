@@ -53,14 +53,14 @@
     },
     "ChainViewOwnerPolicy": {
       "oneOf": [
-        { "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/ScriptPolicy" },
+        { "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/OwnerScriptPolicy" },
         {
           "type": "object",
           "additionalProperties": false,
           "required": ["kind", "spk_hex"],
           "properties": {
             "kind": { "const": "unknown_unspent_spk" },
-            "spk_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "maxLength": 20000, "not": { "pattern": "\n" } }
+            "spk_hex": { "type": "string", "pattern": "^(0014[0-9a-f]{40}|0020[0-9a-f]{64})$", "not": { "pattern": "\n" }, "description": "Unspent native SegWit v0 trailing scriptPubKey (P2WPKH or P2WSH) whose policy is not yet revealed; any other script is unsupported_script." }
           }
         },
         {
@@ -159,8 +159,11 @@
       "properties": {
         "registration": { "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/Outpoint" },
         "updates": { "type": "array", "items": { "$ref": "#/$defs/ChainViewConfirmedNameUpdate" } },
-        "expired": { "type": "boolean" },
-        "expires_at_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/Uint53" },
+        "expired": { "type": "boolean", "description": "Advisory: tip_height >= expires_at_height. Verifiers recompute liveness from updates and the profile's D (SPEC-02 §2.1)." },
+        "expires_at_height": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/Uint53",
+          "description": "Advisory: h + D for the latest confirmed update height h, the first height at which the lineage is no longer live (SPEC-02 §2.1). Verifiers ignore it."
+        },
         "history_truncated": { "type": "boolean" },
         "first_error_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/Uint53" },
         "mempool_updates": { "type": "array", "items": { "$ref": "#/$defs/ChainViewMempoolUpdate" } }
@@ -221,21 +224,22 @@
         "inputs": { "type": "array", "items": { "$ref": "#/$defs/ChainViewInput" } },
         "outputs": {
           "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,9})$", "not": { "pattern": "\n" } },
           "additionalProperties": { "$ref": "#/$defs/ChainViewOutput" },
-          "description": "Authoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN). Merge OP_RETURN records across all sources on (vout, script_pubkey_hex, value_sat), retaining conflicting values. Match unindexed reports one-to-one by script and amount."
+          "description": "Authoritative indexed transaction outputs map keyed by canonical decimal vout (e.g., '0' for zero-value OP_RETURN). Merge OP_RETURN records across all sources on (vout, script_pubkey_hex, value_sat), retaining conflicting values. Match unindexed reports one-to-one by script and amount."
         },
         "opreturn_hex": {
           "type": "string",
           "pattern": "^([0-9a-f]{2})*$",
           "maxLength": 20000,
           "not": { "pattern": "\n" },
-          "description": "Deprecated bare OP_RETURN field retained strictly for malformed-frame negative fixtures (NEVER valid as a zero-value SLNK output when outputs{} is empty; positive, UNCERTAIN, and prerequisite transactions MUST materialize indexed outputs)."
+          "description": "Deprecated bare OP_RETURN field retained strictly for malformed-frame negative fixtures. Beside an outputs map (empty or not) it carries no value of its own: it only restates an identical indexed or listed zero-value output and is otherwise a malformed frame. Positive, UNCERTAIN, and prerequisite transactions MUST materialize indexed outputs."
         },
         "opreturns": {
           "type": "array",
           "maxItems": 64,
           "items": { "$ref": "#/$defs/ChainViewOpReturn" },
-          "description": "Merge this list with 6a outputs and eligible legacy opreturn_hex, including when the list is empty."
+          "description": "Merge this list with 6a outputs and any opreturn_hex (matched last, as described there), including when the list is empty."
         }
       },
       "if": { "required": ["confirmed_height"] },
@@ -324,14 +328,19 @@
         },
         "blocks": {
           "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[0-9a-f]+$", "not": { "pattern": "\n" } },
+          "description": "Active-chain block_hash -> height. Keys are lowercase hex; a verifier refuses any key that is not exactly 64 hex digits (CHAIN_OBSERVATION_VOID, SPEC-02 §2.2).",
           "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/Uint53" }
         },
         "block_times": {
           "type": "object",
+          "propertyNames": { "type": "string", "pattern": "^[0-9a-z-]+$", "maxLength": 64, "not": { "pattern": "\n" } },
+          "description": "Keyed by canonical decimal height (ASCII digits, no leading zero; SPEC-02 §2.2). The pattern admits other short lowercase ASCII keys so that their refusal stays testable: a verifier resolves a key present in blocks and refuses any other key (CHAIN_OBSERVATION_VOID).",
           "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/Uint53" }
         },
         "txs": {
           "type": "object",
+          "propertyNames": { "$ref": "https://seallink.org/releases/v1.0.0-draft.28/schemas/common.schema.json#/$defs/Hex64" },
           "additionalProperties": { "$ref": "#/$defs/ChainViewTx" }
         },
         "absent_txids": {

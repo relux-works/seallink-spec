@@ -226,10 +226,10 @@ def _add_sec_b_tier2_at_height(add: Callable[..., None]) -> None:
     # (6) Page-2 continuation with at_height_snapshot (valid + invalid snapshot mutations: wrong at_height, height < reg_h, height > at_height, height > prev_h, bad next_cursor.last_block_hash)
     cur_p2_base = {
         "at_height_snapshot": {"at_height": 101, "custody_broken": False, "height": 101, "owner_policy": pol1, "tip_value_validated": True, "writer_verified": True},
-        "custody_broken": False, "entries_seen": 2, "h_seg": 101, "height": 102,
+        "custody_broken": False, "entries_seen": 1, "h_seg": 101, "height": 102,
         "last_block_hash": pr_u2["block_hash"], "last_tx_index": int(pr_u2["tx_index"]), "name": "id/d25m-t2",
         "owner_policy": pol1, "registration": reg, "registration_height": 101,
-        "tip_value_validated": True, "txid": sl.parse_raw_tx(bytes.fromhex(pr_u2["tx_hex"]))["txid"], "vout": 0, "writer_verified": True,
+        "tip_value_validated": False, "txid": sl.parse_raw_tx(bytes.fromhex(pr_u2["tx_hex"]))["txid"], "vout": 0, "writer_verified": True,
     }
     cp2 = {"block_hash": sl.dsha256(hdr2)[::-1].hex(), "epoch_start_time": 1795219800, "height": 102, "nbits_hex": "207fffff", "recent_11_times": r11[2:] + [1795220000, 1795220010]}
     pg_p2_term = {**bd13._mk_t2_page("id/d25m-t2", [pr_u3], registration=reg, headers=[{"header_hex": hdr2.hex(), "height": 102}, {"header_hex": hdr3.hex(), "height": 103}], cursor_height=102, cursor_txid=cur_p2_base["txid"], cursor_vout=0, cursor_owner_policy=pol1, has_more=False), "genesis": GENESIS_REGTEST}
@@ -257,7 +257,8 @@ def _add_sec_b_tier2_at_height(add: Callable[..., None]) -> None:
             module="artifact-notarization",
         )
     # Page-2 continuation with prev_h_u <= at_height (at_height=102 == prev_h_u=102 -> boundary <=)
-    cur_p2_nosnap = {k: v for k, v in cur_p2_base.items() if k != "at_height_snapshot"}
+    # At at_height=102 the update at 102 counts and its value was validated.
+    cur_p2_nosnap = {**{k: v for k, v in cur_p2_base.items() if k != "at_height_snapshot"}, "entries_seen": 2, "tip_value_validated": True}
     add(
         "d25m-b-t2-p2-prev-h-eq-at-height-admit",
         ["SL-ARTF-005"], "tier2_name_history",
@@ -2294,11 +2295,13 @@ def _add_sec_k_final_85pct_closure(add: Callable[..., None]) -> None:
         "tip_value_validated": True, "txid": u2k_txid, "vout": 0, "writer_verified": True,
     }
     pg_p2_k = {**bd13._mk_t2_page("id/d25mk-t2", [pr_u3k], registration=reg_t2k, headers=hdrs_k, has_more=False, cursor_txid=u2k_txid, cursor_vout=0, cursor_height=102), "genesis": GENESIS_REGTEST}
+    # At at_height=101 the cursor counts only the update at 101 and leaves the 102 value unvalidated.
+    cur_p2_hist = {**cur_p2_base, "entries_seen": 1, "tip_value_validated": False}
     # (a) prev_h_u=102 > at_height=101 with schema-valid at_height_snapshot violating snap_ah["height"] > at_height -> kills L14983!
-    add("d25m-k-t2-p2-bad-snap-height-refuse", ["SL-ARTF-005"], "tier2_name_history", {"at_height": 101, "current_time": 1795220120, "expected_cursor": {**cur_p2_base, "at_height_snapshot": {**cur_p2_base["at_height_snapshot"], "height": 102}}, "expected_owner_policy": pol1k, "page": pg_p2_k, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "trusted_checkpoint": cp0k}, "REFUSE", "TICKET_PROOF_INVALID", "D25-FIX-16: Tier-2 page-2 (prev_h_u > at_height) with at_height_snapshot.height > at_height refuses TICKET_PROOF_INVALID (L14983).", module="artifact-notarization")
+    add("d25m-k-t2-p2-bad-snap-height-refuse", ["SL-ARTF-005"], "tier2_name_history", {"at_height": 101, "current_time": 1795220120, "expected_cursor": {**cur_p2_hist, "at_height_snapshot": {**cur_p2_base["at_height_snapshot"], "height": 102}}, "expected_owner_policy": pol1k, "page": pg_p2_k, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "trusted_checkpoint": cp0k}, "REFUSE", "TICKET_PROOF_INVALID", "D25-FIX-16: Tier-2 page-2 (prev_h_u > at_height) with at_height_snapshot.height > at_height refuses TICKET_PROOF_INVALID (L14983).", module="artifact-notarization")
     # (b) custody_broken=False with h_seg != registration_height (L14920), bad snap owner_policy mismatch + tip-mode owner_policy mismatch (L15299 TOUCHED!)
-    add("d25m-k-t2-p2-bad-hseg-refuse", ["SL-ARTF-005"], "tier2_name_history", {"at_height": 101, "current_time": 1795220120, "expected_cursor": {**cur_p2_base, "h_seg": 102}, "expected_owner_policy": pol1k, "page": pg_p2_k, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "trusted_checkpoint": cp0k}, "REFUSE", "TICKET_PROOF_INVALID", "D25-FIX-16: Tier-2 page-2 expected_cursor with custody_broken=False and h_seg != registration_height refuses TICKET_PROOF_INVALID (L14920).", module="artifact-notarization")
-    add("d25m-k-t2-p2-snap-owner-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"at_height": 101, "current_time": 1795220120, "expected_cursor": cur_p2_base, "expected_owner_policy": pol2k, "page": pg_p2_k, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "trusted_checkpoint": cp0k}, "REFUSE", "TICKET_PROOF_INVALID", "D25-FIX-16: Tier-2 page-2 at_height_snapshot owner_policy mismatch against expected_owner_policy refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    add("d25m-k-t2-p2-bad-hseg-refuse", ["SL-ARTF-005"], "tier2_name_history", {"at_height": 101, "current_time": 1795220120, "expected_cursor": {**cur_p2_hist, "h_seg": 102}, "expected_owner_policy": pol1k, "page": pg_p2_k, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "trusted_checkpoint": cp0k}, "REFUSE", "TICKET_PROOF_INVALID", "D25-FIX-16: Tier-2 page-2 expected_cursor with custody_broken=False and h_seg != registration_height refuses TICKET_PROOF_INVALID (L14920).", module="artifact-notarization")
+    add("d25m-k-t2-p2-snap-owner-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"at_height": 101, "current_time": 1795220120, "expected_cursor": cur_p2_hist, "expected_owner_policy": pol2k, "page": pg_p2_k, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "trusted_checkpoint": cp0k}, "REFUSE", "TICKET_PROOF_INVALID", "D25-FIX-16: Tier-2 page-2 at_height_snapshot owner_policy mismatch against expected_owner_policy refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     add("d25m-k-t2-tip-owner-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"current_time": 1795220120, "expected_cursor": {k: v for k, v in cur_p2_base.items() if k != "at_height_snapshot"}, "expected_owner_policy": pol2k, "page": pg_p2_k, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "trusted_checkpoint": cp0k}, "REFUSE", "TICKET_PROOF_INVALID", "D25-FIX-16: Tier-2 terminal tip page with mismatched expected_owner_policy refuses TICKET_PROOF_INVALID (kills L15299).", module="artifact-notarization")
     # (c) Page-1 with has_more=True + next_cursor mismatches (kills _validate_at_height_snap L15226, L15241..L15255!)
     pg_p1_base = {**bd13._mk_t2_page("id/d25mk-t2", [pr_fuk, pr_u2k], registration=reg_t2k, headers=hdrs_k[:3], has_more=True), "genesis": GENESIS_REGTEST}

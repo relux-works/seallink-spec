@@ -5653,7 +5653,7 @@ def _add_sec12b_contracts_origin_roles(add: Callable[..., None]) -> None:
     ch_wg.setdefault("manifests", {})[ward_man_h] = ward_man_wg
     rm.normalize_chain_fixture(ch_wg)
     b_wg = {**copy.deepcopy(fx_wg["bundle"]), "grants": [g_wg], "manifests": {**copy.deepcopy(fx_wg["bundle"]["manifests"]), ward_man_h: ward_man_wg}, "origin_bundle": copy.deepcopy(of_wg["origin_bundle"])}
-    add("d26m-s12b-ward-grant-rbh-eq-recent-h-admit", ["SL-ORIG-005"], "invocation", {"actual_message_meta": fx_wg["actual_message_meta"], "bundle": b_wg, "chain": ch_wg, "executor_cfg": ecfg_wg, "invocation": inv_wg, "journal": j_wg_rbh, "trusted_origin_issuer_pins": of_wg["trusted_origin_issuer_pins"]}, "ADMIT", None, "D26-FIX-15: Ward grant with recent_block height == guardian NAME_ROLE_CHANGED retired_before_height MUST ADMIT (kills L10639 < -> <=).", normalize_chain=False)
+    add("d26m-s12b-ward-grant-rbh-eq-recent-h-refuse", ["SL-ORIG-005"], "invocation", {"actual_message_meta": fx_wg["actual_message_meta"], "bundle": b_wg, "chain": ch_wg, "executor_cfg": ecfg_wg, "invocation": inv_wg, "journal": j_wg_rbh, "trusted_origin_issuer_pins": of_wg["trusted_origin_issuer_pins"]}, "REFUSE", "GUARDIAN_INACTIVE", "D26-FIX-15 / H-S2-05: A ward grant at recent_block height == the guardian's retired_before_height stays closed without a confirmed departure and return of the guardian's role on the active chain.", normalize_chain=False)
 
     # =========================================================================
     # 12b-4: Origin Automaton: status_seal spend @ h_origin & pre-h_bind emancipation (L7452, L8837, L8841, L8847, L8875 x2, L8876 x2, L8882),

@@ -2354,6 +2354,12 @@ def parse_selector_bool(sel: Any) -> bool | None:
     return cast_to_bool(bytes.fromhex(sel))
 
 
+def bip68_height_lock_met(prev_height: int, spend_height: int, sequence: int) -> bool:
+    """BIP-68 block-height relative lock: an input mined at `spend_height` spends an output mined
+    at `prev_height` only once `spend_height - prev_height >= sequence & 0xffff` (H-S2-07)."""
+    return spend_height - prev_height >= (sequence & 0xFFFF)
+
+
 def parse_p2wsh_supported_template(ws: bytes) -> dict[str, Any] | None:
     """Strictly parse a P2WSH witnessScript into a canonical supported SealLink template (D19-FIX-05, D20-DEC-4).
 
@@ -4762,7 +4768,10 @@ def derive_tier2_owner_policy_from_witness(
     spent_vout: int,
     expected_trailing_spk_hex: str,
 ) -> dict[str, Any] | None:
-    """Derive a Tier-2 owner_policy (key or multisig) from the native SegWit witness spending (spent_txid, spent_vout) (D19-DEC-9A)."""
+    """Derive a Tier-2 owner_policy (key, multisig or branch) from the native SegWit witness spending (spent_txid, spent_vout) (D19-DEC-9A).
+
+    A branch policy is returned so the caller refuses CHAIN_SCRIPT_UNSUPPORTED for that hop.
+    """
     if (
         not isinstance(spending_tx_hex, str)
         or not HEX_EVEN_LOWER_RE.match(spending_tx_hex)
@@ -4785,7 +4794,7 @@ def derive_tier2_owner_policy_from_witness(
             if len(wit_n) == 2 and len(wit_n[1]) == 33 and is_valid_compressed_pubkey(wit_n[1].hex()):
                 cand_pol = {"kind": "key", "pk": wit_n[1].hex()}
             elif len(wit_n) >= 3:
-                cand_pol = parse_p2wsh_multisig_script(wit_n[-1])
+                cand_pol = parse_p2wsh_owner_policy(wit_n[-1])
             if cand_pol is not None:
                 try:
                     if compile_script_policy(cand_pol)[0].hex() == expected_trailing_spk_hex:
@@ -5114,6 +5123,10 @@ def verify_segwit_name_update_proof(
                 prev_owner_sighash_all = is_all
                 if not is_all:
                     owner_authored = False
+            elif parse_p2wsh_branch_script(wit[-1]) is not None:
+                # A branch OwnerScriptPolicy may author SLNK frames under Tier-1.
+                # Tier-2 cannot evaluate it, so it must not treat it as a break.
+                return False, "CHAIN_SCRIPT_UNSUPPORTED"
             else:
                 # A spent non-template witnessScript (including OP_TRUE)
                 # breaks custody even when the new output repeats the script.
@@ -9366,9 +9379,31 @@ def _self_test_impl() -> None:
     # Pre-merge round 2 (wire) self-tests end.
 
     # Pre-merge round 2 (tier2) self-tests begin.
+    # A post-at_height spend that reveals a branch owner policy is out of Tier-2
+    # scope, while a non-template witnessScript stays an unsupported custody hop.
+    _br28_pol = {"kind": "branch", "template": "arbiter_or_both", "keys": {
+        "a": min(_spv_pk, _spv_pk2), "b": max(_spv_pk, _spv_pk2), "arbiter": compressed_pubkey(deterministic_privkey("spv-st-28-arb"))}}
+    _br28_spk, _br28_ws = compile_script_policy(_br28_pol)
+    assert _br28_ws is not None
+    _br28_out = encode_name_output("NAME_UPDATE", _br28_spk, name=b"id/t", value=b"")
+    _br28_pf = _mk_spv_proof(_br28_out, _br28_out, lambda _u: [b"\x01", b"", _br28_ws])
+    _br28_unk = {"kind": "unknown_unspent_spk", "spk_hex": _br28_spk.hex()}
+    assert verify_segwit_name_update_proof(_br28_pf, _br28_unk, "id/t", allow_unknown_prev_spk=True) == (False, "CHAIN_SCRIPT_UNSUPPORTED")
+    _br28_prev = parse_raw_tx(bytes.fromhex(_br28_pf["prevout_tx_hex"]))["txid"]
+    assert derive_tier2_owner_policy_from_witness(_br28_pf["tx_hex"], _br28_prev, 0, _br28_spk.hex()) == _br28_pol
+    _ot28_ws = b"\x75\x51"
+    _ot28_out = encode_name_output("NAME_UPDATE", b"\x00\x20" + sha256(_ot28_ws), name=b"id/t", value=b"")
+    _ot28_ok, _ot28_res = verify_segwit_name_update_proof(
+        _mk_spv_proof(_ot28_out, _ot28_out, lambda _u: [b"\x01", _ot28_ws]),
+        {"kind": "unknown_unspent_spk", "spk_hex": "0020" + sha256(_ot28_ws).hex()}, "id/t", allow_unknown_prev_spk=True)
+    assert _ot28_ok is True and isinstance(_ot28_res, dict) and _ot28_res["unsupported_prev_script"] is True
     # Pre-merge round 2 (tier2) self-tests end.
 
     # Pre-merge round 2 (ledger) self-tests begin.
+    # H-S2-07: a BIP-68 height lock matures exactly D blocks after the spent output; only the low 16 bits count.
+    assert bip68_height_lock_met(100, 116, 16) is True
+    assert bip68_height_lock_met(100, 115, 16) is False
+    assert bip68_height_lock_met(100, 116, 0x10010) is True
     # Pre-merge round 2 (ledger) self-tests end.
 
     # Pre-merge round 2 (origin) self-tests begin.

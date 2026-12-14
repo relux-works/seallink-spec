@@ -292,10 +292,232 @@ def add_premerge_wire(cases, add):
 
 def add_premerge_tier2(cases, add):
     """Pre-merge round 2: Tier-2 SPV pagination and custody."""
+    import copy
+    import build_draft11_suite as bd11
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    source = {case["id"]: case["inputs"] for case in cases}
+
+    # A page may resume from the checkpoint returned with the cursor even when
+    # it lies more than one block above it: here Page 3 after the published
+    # post-registration header bridge, whose cursor sits 29 blocks lower.
+    bridged = copy.deepcopy(source["d14-b08-tier2-post-fu-bridging-before-expiry-admit"])
+    page2 = bridged["page"]
+    probe = sv.Tier1Verifier(pinned_network=bridged["pinned_network"], pinned_genesis=page2["genesis"],
+                             enabled_modules=sv.ALL_OPTIONAL_MODULES)
+    found = probe.verify_tier2_name_history_page(
+        page2, bridged["expected_owner_policy"], trusted_checkpoint=bridged["trusted_checkpoint"],
+        expected_cursor=bridged["expected_cursor"])
+    assert found.verdict == "ADMIT", found
+    cursor, checkpoint = found.details["next_cursor"], found.details["next_header_checkpoint"]
+    assert checkpoint["height"] > cursor["height"] + 1 and checkpoint["cursor_last_block_hash"] == cursor["last_block_hash"]
+    page3 = {key: page2[key] for key in ("type", "network", "genesis", "name", "registration", "limit")}
+    page3.update(headers=page2["headers"][-1:], updates=[], has_more=False, cursor_height=cursor["height"],
+                 cursor_txid=cursor["txid"], cursor_vout=cursor["vout"], cursor_owner_policy=cursor["owner_policy"])
+    bridged.update(page=page3, trusted_checkpoint=checkpoint, expected_cursor=cursor)
+    add("d28-t2-bridge-resumes-from-bound-checkpoint", ["SL-ARTF-005"], "tier2_name_history", bridged,
+        "ADMIT", None,
+        "A page resumes from the next_header_checkpoint returned with its cursor, however far above the cursor it lies.",
+        module="artifact-notarization")
+
+    # Only that checkpoint can: one bound to another block (a different page or fork) cannot.
+    spliced = copy.deepcopy(bridged)
+    spliced["trusted_checkpoint"]["cursor_last_block_hash"] = source[
+        "d14-b08-tier2-post-fu-bridging-before-expiry-admit"]["trusted_checkpoint"]["block_hash"]
+    add("d28-t2-bridge-checkpoint-bound-to-other-block", ["SL-ARTF-005"], "tier2_name_history", spliced,
+        "REFUSE", "TICKET_PROOF_INVALID",
+        "A checkpoint more than one block above the cursor must name the cursor block in cursor_last_block_hash.",
+        module="artifact-notarization")
+
+    # A historical cursor rotated after at_height into a P2WSH branch policy.
+    # Its owner may author SLNK frames, here a 0x0b, which Tier-2 cannot
+    # evaluate: the page refuses as out of scope instead of erasing the frame.
+    branchy = copy.deepcopy(source["d26m-s12d-t2-unk-p2wsh-admit"])
+    page, cursor = branchy["page"], branchy["expected_cursor"]
+    arbiter = rm._kp("d28-t2-branch-arbiter")
+    owners = sorted([rm._kp("d28-t2-branch-a")["comp"], rm._kp("d28-t2-branch-b")["comp"]])
+    branch_pol = {"kind": "branch", "template": "arbiter_or_both",
+                  "keys": {"a": owners[0], "b": owners[1], "arbiter": arbiter["comp"]}}
+    revoke = sl.encode_opreturn(0x0B, rm._h32("d28-t2-branch-0b"), loc_type=0x00, h_c=1)
+    proof, header = bd11._build_synthetic_spv_proof(
+        "d28-t2-branch", branch_pol, [arbiter["sk"]], page["name"], "{}", block_height=2, block_time=1795220060,
+        opreturns=[revoke], prev_block_hash_le=bytes.fromhex(cursor["last_block_hash"])[::-1],
+        witness_transform=lambda stack: [stack[1], b"", stack[-1]],
+    )
+    unknown = {"kind": "unknown_unspent_spk", "spk_hex": sl.compile_script_policy(branch_pol)[0].hex()}
+    cursor.update(txid=sl.parse_raw_tx(bytes.fromhex(proof["prevout_tx_hex"]))["txid"], owner_policy=unknown)
+    page.pop("final_owner_policy")
+    page.update(updates=[proof], cursor_txid=cursor["txid"], cursor_owner_policy=unknown)
+    page["headers"][-1]["header_hex"] = header.hex()
+    add("d28-t2-branch-owner-after-at-height", ["SL-ARTF-005", "SL-LDGR-007"], "tier2_name_history", branchy,
+        "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED",
+        "A post-at_height spend that reveals a branch owner policy refuses as out of Tier-2 scope, never as a custody break.",
+        module="artifact-notarization")
 
 
 def add_premerge_ledger(cases, add):
     """Pre-merge round 2: ledger observation, name policies and seals."""
+    import copy
+    import json
+    import build_refusal_matrix as rm
+    import seallink_ref as sl
+    import seallink_verifier as sv
+
+    rows = {case["id"]: case["inputs"] for case in cases}
+    h = rm._h32
+
+    # H-S2-11: one MTP per height. The tip's block time is the tip MTP and a
+    # confirmed transaction carries the block time of its own height.
+    obs = copy.deepcopy(rows["d26m-s2-obs-bt-zero-val-mtp-zero-admit"]["chain"])
+    obs.pop("manifests", None)
+    obs["tip_median_time_past"] = 90
+    tip_bt = copy.deepcopy(obs)
+    tip_bt["block_times"][str(obs["tip_height"])] = 89
+    add("d28-ledger-tip-block-time-below-mtp", ["SL-LDGR-015"], "chain_obs", {"chain": tip_bt},
+        "REFUSE", "CHAIN_CLOCK_ERROR", "H-S2-11: block_times at the tip height is the tip median time past.",
+        normalize_chain=False, allow_malformed_chain=True)
+    tx_bt = copy.deepcopy(obs)
+    tx_bt["blocks"][h("d28-ledger-blk-3")] = 3
+    tx_bt["block_times"]["3"] = 50
+    tx_bt["txs"][h("d28-ledger-tx-3")] = {"block_hash": h("d28-ledger-blk-3"), "block_time": 40,
+                                         "confirmed_height": 3, "outputs": {}}
+    add("d28-ledger-tx-block-time-mismatch", ["SL-LDGR-015"], "chain_obs", {"chain": tx_bt},
+        "REFUSE", "CHAIN_CLOCK_ERROR", "H-S2-11: a confirmed transaction's block_time equals block_times at its height.",
+        normalize_chain=False, allow_malformed_chain=True)
+
+    # H-S2-09: no history exists above the observed tip, and each update of a
+    # registration confirms before the previous one expires.
+    future = copy.deepcopy(rows["d19-mc2-role-historical-ignores-mempool"])
+    future["at_height"] = future["chain"]["tip_height"] + 1
+    add("d28-ledger-name-at-height-above-tip", ["SL-LDGR-003", "SL-IDEN-004"], "name_resolve", future,
+        "REFUSE", "NAME_HISTORY_UNAVAILABLE", "H-S2-09: a historical lookup above the observed tip has no history.",
+        normalize_chain=False)
+    gap = copy.deepcopy(rows["bnd-name-resolve-exact-at-height-admit"])
+    gap.pop("at_height")
+    gap_ch = gap["chain"]
+    gap_ch.pop("manifests", None)
+    gap_ch["names"] = {gap["name"]: gap_ch["names"][gap["name"]]}
+    gap_ch["txs"] = {}
+    first, second = gap_ch["names"][gap["name"]]["updates"][:2]
+    first.pop("block_time", None)
+    first["confirmed_height"] = second["confirmed_height"] - sv.DEFAULT_BINDING_PROFILES["main"].name_expiry_blocks
+    first["block_hash"] = h("d28-ledger-blk-gap")
+    gap_ch["blocks"][first["block_hash"]] = first["confirmed_height"]
+    add("d28-ledger-name-update-expiry-gap", ["SL-LDGR-003", "SL-IDEN-004"], "name_resolve", gap,
+        "REFUSE", "NAME_HISTORY_UNAVAILABLE", "H-S2-09: an update exactly D blocks after the previous one follows an expiry.",
+        normalize_chain=False)
+
+    # One signed invocation against isolated ledger defects in a shared journal.
+    base = rows["d7-b01-control-owner-mailbox-admit"]
+    seal = base["bundle"]["grants"][0]["payload"]["revocation"]["seal"]
+    alice = base["chain"]["names"]["id/alice"]["updates"]
+    owner_pol = alice[-1]["owner_policy"]
+    step = {key: base[key] for key in ("invocation", "bundle", "executor_cfg", "actual_message_meta")}
+    step["kind"] = "invocation"
+    steps = []
+
+    def chain():
+        return copy.deepcopy(base["chain"])
+
+    def block_at(ch, height):
+        found = [bh for bh, bh_h in ch["blocks"].items() if bh_h == height]
+        if found:
+            return found[0]
+        ch["blocks"][h(f"d28-ledger-blk-{height}")] = height
+        return h(f"d28-ledger-blk-{height}")
+
+    def refuse(label, ch, code, closures=0):
+        steps.append({**step, "label": label, "chain": ch, "want_verdict": "REFUSE", "want_refusal": code,
+                      "expect_closures_delta": closures, "expect_entries_delta": closures})
+
+    def name_script(spk, value):
+        return sl.encode_name_output("NAME_UPDATE", spk, name=b"id/alice", value=sl.jcs_encode(value)).hex()
+
+    value = json.loads(sl.parse_name_output_raw(bytes.fromhex(alice[-1]["output_script_hex"]))["value_bytes"])
+    tip = base["chain"]["tip_height"]
+
+    # H-S2-11: a consistent recheck bracket opens and closes at the tip, a
+    # healthy peer cannot be below the tip, and blocks records the tip.
+    ch = chain()
+    ch["observation_bracket"].update(pre_effect_rechecked=True, pre_effect_start={"hash": ch["tip_hash"], "height": tip},
+                                     pre_effect_end={"hash": h("d28-ledger-recheck-end"), "height": tip})
+    refuse("recheck-moved", ch, "CHAIN_OBSERVATION_VOID")
+    ch = chain()
+    for peer in ch["comparison_peers"]:
+        peer["height"] = tip - 1
+    refuse("peer-below-tip", ch, "CHAIN_UNHEALTHY")
+    ch = chain()
+    ch["blocks"].pop(ch["tip_hash"])
+    refuse("blocks-without-tip", ch, "CHAIN_OBSERVATION_VOID")
+
+    # H-S2-08: a superseded update pays the script of its recorded owner, even
+    # an inert (non-SIGHASH_ALL) one that the role walk never parses.
+    ch = chain()
+    upds = ch["names"]["id/alice"]["updates"]
+    moved = {**copy.deepcopy(upds[-1]), "txid": h("d28-ledger-alice-u2"), "confirmed_height": tip - 20}
+    moved.pop("block_time", None)
+    moved["block_hash"] = block_at(ch, moved["confirmed_height"])
+    moved["prev_input"] = {**upds[-1]["prev_input"], "txid": upds[-1]["txid"], "vout": upds[-1]["vout"]}
+    upds[-1]["prev_input"]["sighash_bytes"] = [0x81]
+    upds[-1]["output_script_hex"] = name_script(bytes.fromhex(rm._spk_hex({"kind": "key", "pk": rm._kp("d28-ledger-other")["comp"]})), value)
+    upds.append(moved)
+    refuse("superseded-script-mismatch", ch, "CHAIN_SCRIPT_UNSUPPORTED")
+
+    # H-S2-06: a reported spender must spend the seal on the active chain.
+    ch = chain()
+    orphan = h("d28-ledger-orphan-spend")
+    ch["txs"][seal["txid"]]["outputs"][str(seal["vout"])]["spent_by_txid"] = orphan
+    ch["txs"][orphan] = {"block_hash": h("d28-ledger-orphan-blk"), "confirmed_height": tip - 1, "outputs": {},
+                         "inputs": [{"prev_txid": seal["txid"], "prev_vout": seal["vout"], "script_sig_hex": "", "witness": []}]}
+    refuse("orphan-seal-spender", ch, "SEAL_UNAVAILABLE")
+
+    # H-S2-07: Witness Profile W refuses a CSV spend before BIP-68 maturity.
+    ch = chain()
+    seal_tx = ch["txs"][seal["txid"]]
+    gsp = {"kind": "branch", "template": "guardian_slot_pending", "delay_blocks": 16,
+           "keys": {"disposer": rm._kp("d28-ledger-disposer")["comp"], "challenger": rm._kp("d28-ledger-challenger")["comp"],
+                    "guardian": rm._kp("d28-ledger-guardian")["comp"]}}
+    gsp_spk, gsp_ws = sl.compile_script_policy(gsp)
+    parent = h("d28-ledger-csv-parent")
+    parent_h = seal_tx["confirmed_height"] - gsp["delay_blocks"] + 1
+    ch["txs"][parent] = {"block_hash": block_at(ch, parent_h), "confirmed_height": parent_h,
+                         "outputs": {"0": {"script_pubkey_hex": gsp_spk.hex(), "spent_by_txid": seal["txid"], "value_sat": 10000}}}
+    seal_tx["version"] = 2
+    seal_tx["inputs"].append({"prev_txid": parent, "prev_vout": 0, "script_sig_hex": "", "sequence": gsp["delay_blocks"],
+                              "witness": [seal_tx["inputs"][0]["witness"][0], "", "", gsp_ws.hex()]})
+    refuse("immature-csv-funding", ch, "CHAIN_TX_CONSTRUCTION")
+
+    # H-S2-06: an orphaned single-use spender identifies no branch.
+    single = copy.deepcopy(rows["d17-bs2-single-use-named-recipient-retry-cached-receipt"])
+    single["chain"]["txs"][single["use_txid"]]["block_hash"] = h("d28-ledger-orphan-use-blk")
+    steps.append({**{key: single[key] for key in ("invocation", "bundle", "executor_cfg", "actual_message_meta")},
+                  "kind": "invocation", "label": "orphan-single-use-spender", "chain": single["chain"],
+                  "use_txid": single["use_txid"], "want_verdict": "REFUSE", "want_refusal": "SEAL_UNAVAILABLE",
+                  "expect_closures_delta": 0, "expect_entries_delta": 0})
+
+    # H-S2-05: an owner role change in the mempool is closed durably even when
+    # a chained mempool transfer follows it, and stays closed after eviction.
+    ch = chain()
+    rotated = copy.deepcopy(value)
+    rotated["link"]["grant"] = rm._kp("d28-ledger-next-grant")["xonly"]
+    buyer = {"kind": "key", "pk": rm._kp("d28-ledger-buyer")["comp"]}
+    owner_spk = bytes.fromhex(rm._spk_hex(owner_pol))
+    m1 = {"op": "NAME_UPDATE", "txid": h("d28-ledger-m1"), "vout": 0, "owner_policy": owner_pol,
+          "output_script_hex": name_script(owner_spk, rotated),
+          "prev_input": {"txid": alice[-1]["txid"], "vout": alice[-1]["vout"], "sighash_bytes": [1], "witness_policy": owner_pol}}
+    m2 = {"op": "NAME_UPDATE", "txid": h("d28-ledger-m2"), "vout": 0, "owner_policy": buyer,
+          "output_script_hex": name_script(bytes.fromhex(rm._spk_hex(buyer)), {}),
+          "prev_input": {"txid": m1["txid"], "vout": 0, "sighash_bytes": [1], "witness_policy": owner_pol}}
+    ch["names"]["id/alice"]["mempool_updates"] = [m1, m2]
+    refuse("role-change-then-transfer", ch, "NAME_ROLE_CHANGED", closures=1)
+    refuse("after-eviction", chain(), "NAME_ROLE_CHANGED")
+    add("d28-ledger-observation-and-history", ["SL-LDGR-007", "SL-LDGR-009", "SL-LDGR-011", "SL-LDGR-012", "SL-LDGR-015"],
+        "multi_step_journal", {"journal": {"journal_id": h("d28-ledger-journal")}, "steps": steps}, "ADMIT", None,
+        "Pre-merge ledger checks: recheck bracket, peers, tip block, superseded owner scripts, "
+        "seal spenders, BIP-68 maturity under Witness Profile W, and a mempool role change before a transfer.",
+        normalize_chain=False)
 
 
 def add_premerge_origin(cases, add):
@@ -395,6 +617,8 @@ def add_external_audit_regressions(cases, add):
     page["has_more"] = True
     page.pop("final_owner_policy", None)
     level["expected_cursor"].pop("at_height_snapshot")
+    # The source cursor is the at_height=101 one; at 103 the update at 102 counts too.
+    level["expected_cursor"].update(entries_seen=2, tip_value_validated=True)
     level["at_height"] = page["updates"][-1]["block_height"]
     found = probe.verify_tier2_name_history_page(
         page, level["expected_owner_policy"], trusted_checkpoint=level["trusted_checkpoint"],

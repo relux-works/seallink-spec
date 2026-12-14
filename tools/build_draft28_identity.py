@@ -150,7 +150,7 @@ def add_seed_boundaries(cases, add):
     for closure in stale["journal"]["closures"].values():
         closure["observed_height"] = closure["subject"]["retired_before_height"]
     add("d28-confirmed-role-floor-equality", ["SL-IDEN-004"], "invocation", stale,
-        "ADMIT", None, "A confirmed rotation retirement ending at the recent block excludes only earlier requests.",
+        "REFUSE", "NAME_ROLE_CHANGED", "A confirmed retirement whose rotation is no longer on the active chain, as after a reorg, still closes a request at the recent block (H-S2-05).",
         normalize_chain=False)
 
 

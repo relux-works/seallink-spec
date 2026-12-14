@@ -5606,7 +5606,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         module="federated-screening",
     )
     add(
-        "d12-mut-fed-role-changed-exact-rbh-admit",
+        "d12-mut-fed-role-changed-exact-rbh-refuse",
         ["SL-SERV-004", "SL-IDEN-004"],
         "federation",
         {
@@ -5620,8 +5620,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             },
             "peer_ctx": g8_ctx, "policy": g8_pol_fed,
         },
-        "ADMIT",
-        None,
-        "SL-SERV-004 H5: Federation screening admits new-epoch grant at exact recent_block height == retired_before_height (749990, boundary <).",
+        "REFUSE",
+        "NAME_ROLE_CHANGED",
+        "SL-SERV-004 H5 / H-S2-05: At recent_block height == retired_before_height (749990) the retired policy stays closed, because no confirmed departure and return is on the active chain.",
         module="federated-screening",
     )
