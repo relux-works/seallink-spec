@@ -1,0 +1,419 @@
+# draft28-premerge-redteam-swarm repro log
+# pinned commit: 59b1cd426a31261d7477f2fe73a1afec7c4ec3bb (tree 2366c0bf68ed587b0c711a8f2399659be95eb848)
+# HEAD:          df438e8f9f80d60a1ae173aade59057884d8ac65
+# python:        3.12.16
+# jsonschema:    4.23.0
+
+=== test_h_s1_01_localhost_https_flag.py
+DEMONSTRATION: ok auth_challenge https://localhost, flag=false -> ('REFUSE', 'WIRE_SIGNATURE') (SPEC-01:93 reading admits; SPEC-01:203 refuses)
+DEMONSTRATION: ok fido2_wire_checks d25-localhost-https-admit with allow_localhost_fido2=false -> REFUSE/WIRE_SIGNATURE
+CONTROL: ok d25-fix13-l12-auth-challenge-localhost-https-admit (flag=true) -> ADMIT
+CONTROL: ok fido2_wire_checks d25-localhost-https-admit (flag=true) -> PASS
+CONTROL: ok published partial pin (https://localhost clientData, flag=false) -> REFUSE/WIRE_SIGNATURE
+RESULT: CONFIRMED H-S1-01
+--- PASS
+
+=== test_h_s1_02_invalid_origin_list_placement.py
+DEMONSTRATION: ok top-level allowed_fido2_origins variant is a schema-valid SecurityCase
+DEMONSTRATION: ok owner_command + top-level invalid list -> ('EXCEPTION', 'ValueError') (no closed-enum verdict; SPEC-01:203 says WIRE_SIGNATURE)
+DEMONSTRATION: ok owner_command + executor_cfg invalid list -> ('REFUSE', 'WIRE_SIGNATURE')
+DEMONSTRATION: ok init_verifier + same invalid list -> ('REFUSE', 'ORIGIN_UNVERIFIED')
+DEMONSTRATION: ok same invalid list, three different observable outcomes
+CONTROL: ok owner_command + valid native top-level origin -> ADMIT
+CONTROL: ok published d28-cert-invalid-native-origin (executor_cfg) -> WIRE_SIGNATURE
+CONTROL: ok owner-command-ed25519-admit unmodified -> ADMIT
+RESULT: CONFIRMED H-S1-02
+--- PASS
+
+=== test_h_s1_04_clause_cap_measure.py
+DEMONSTRATION: ok raw 66011 B / canonical 11011 B clause -> ('REFUSE', 'WIRE_SIZE'); SPEC-05:30 canonical measure is within the cap (-> Step 5 WIRE_NOT_CANONICAL)
+CONTROL: ok escaped clause under the cap -> WIRE_NOT_CANONICAL
+CONTROL: ok canonical form (11011 B) -> ADMIT
+CONTROL: ok published exact-65536 -> ADMIT
+CONTROL: ok published 65537 -> WIRE_SIZE
+CONTROL: ok published d28-clause-size-first (position pin) -> WIRE_SIZE
+RESULT: CONFIRMED H-S1-04
+--- PASS
+
+=== test_h_s1_05_untyped_uint53_coercion.py
+DEMONSTRATION: ok untyped page=10 vs where eq('10') -> ('ADMIT', None); SPEC-01:177 requires a schema-typed uint53 for coercion -> INVOKE_CONSTRAINT_FAILED
+DEMONSTRATION: ok untyped page=10 vs where range(5,20) -> ('ADMIT', None) (SPEC-01:182 also requires schema-typed uint53)
+DEMONSTRATION: ok public match_predicate coerces an int whose arg_type is None (registry/constraints.json:12 reading)
+CONTROL: ok typed uint53 page=10 vs eq('10') -> ADMIT
+CONTROL: ok typed uint53 page=11 vs eq('10') -> INVOKE_CONSTRAINT_FAILED
+CONTROL: ok d27-sbug001-string-eq-prefix-narrowing-admit unmodified -> ADMIT
+RESULT: CONFIRMED H-S1-05
+--- PASS
+
+=== test_h_s1_06_registered_profile_override_ignored.py
+DEMONSTRATION: ok mail/read + local override required_quotas[count/reads] (grant lacks it) -> ('ADMIT', None); RUNNERS:122 effective profile requires the quota
+DEMONSTRATION: ok mail/read + local override requires_contract=true, no contract -> ('ADMIT', None)
+DEMONSTRATION: ok mail/read + local override target_pattern '^nomatch$' -> ('ADMIT', None)
+CONTROL: ok unregistered action + same required_quotas override -> ('REFUSE', 'QUOTA_EXCEEDED')
+CONTROL: ok d7-b01-control-owner-mailbox-admit unmodified -> ADMIT
+CONTROL: ok d27-sbug001-string-eq-prefix-narrowing-admit unmodified -> ADMIT
+RESULT: CONFIRMED H-S1-06
+--- PASS
+
+=== test_h_s1_11_dormant_pin_auth_key_subset.py
+DEMONSTRATION: ok dormant notary pin H(1-of-[auth a, owner o]) -> ('ADMIT', None); selective-disclosure reading -> NAME_VALUE_INVALID
+DEMONSTRATION: ok dormant notary pin H(1-of-[auth a, link.grant g]) -> ('ADMIT', None)
+CONTROL: ok d16-mut-set-entry-auth-collides-dormant-pin-refuse (pin H(1-of-[a])) -> NAME_VALUE_INVALID
+CONTROL: ok pin H(1-of-[owner o, link.grant g]) -> NAME_VALUE_INVALID (subset search)
+CONTROL: ok pin over an unrelated key -> ADMIT
+RESULT: CONFIRMED H-S1-11
+--- PASS
+
+=== test_h_s1_12_ticket_provisional_revocations_embedding.py
+DEMONSTRATION: ok closed ArtifactTicket schema has no provisional-revocation member
+DEMONSTRATION: ok ticket + provisional revocation with tampered signature -> ('ADMIT', None); SPEC-01:252 reading -> REFUSE/WIRE_SIGNATURE
+DEMONSTRATION: ok embedding the veto inside the ticket -> ('REFUSE', 'WIRE_MEMBER') (the 'embedded' path is unreachable)
+CONTROL: ok d11-artf-provisional-gossip-deny-wins-refuse (intact veto) -> ARTIFACT_POLICY_DENIED
+CONTROL: ok same ticket without any veto -> ADMIT
+CONTROL: ok stage migration with tampered holder_assent inside MigrationExportBundle -> WIRE_SIGNATURE
+CONTROL: ok published stage migration -> ADMIT
+RESULT: CONFIRMED H-S1-12
+--- PASS
+
+=== test_h_s2_01_chainview_malformed_codes.py
+CONTROL: ok published fixture chainview-missing-clock-watermark pins CHAIN_UNHEALTHY
+DEMONSTRATION: ok reference verifier on the same published document chainview-missing-clock-watermark -> CHAIN_CLOCK_ERROR (RUNNERS:332 fixture says CHAIN_UNHEALTHY)
+CONTROL: ok published fixture chainview-missing-observation-bracket pins CHAIN_UNHEALTHY
+DEMONSTRATION: ok reference verifier on the same published document chainview-missing-observation-bracket -> CHAIN_OBSERVATION_VOID (RUNNERS:332 fixture says CHAIN_UNHEALTHY)
+CONTROL: ok published canonical bracket -> ADMIT
+CONTROL: ok default flag, bracket missing -> CHAIN_OBSERVATION_VOID
+DEMONSTRATION: ok flag=false, bracket missing, rebracket_tip present -> ('ADMIT', None) (SPEC-02:66: ALWAYS VOID even if rebracket_tip present)
+CONTROL: ok same snapshot with default flag -> CHAIN_OBSERVATION_VOID
+RESULT: CONFIRMED H-S2-01
+--- PASS
+
+=== test_h_s2_02_bare_opreturn_hex_default_zero.py
+CONTROL: ok published checkpoint with materialized zero-value output -> ADMIT
+DEMONSTRATION: ok schema-valid anchor whose SLNK frame exists only as bare opreturn_hex (value defaulted to 0) -> ('ADMIT', None)
+CONTROL: ok same frame materialized in outputs{} without value_sat -> refused (no default to 0)
+CONTROL: ok bare frame with outputs {} -> refused (cf. published d28-empty-outputs)
+CONTROL: ok published d28-empty-outputs -> CRED_ANCHOR_MISSING
+RESULT: CONFIRMED H-S2-02
+--- PASS
+
+=== test_h_s2_06_cursor_without_snapshot.py
+CONTROL: ok published continuation with at_height_snapshot -> ADMIT
+CONTROL: ok published snapshot.at_height != at_height -> TICKET_PROOF_INVALID (binding pinned)
+DEMONSTRATION: ok cursor past at_height without snapshot -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE'), although cursor.registration_height (101) <= at_height (101); rulebook states neither this code nor TICKET_PROOF_INVALID for the missing snapshot
+RESULT: CONFIRMED H-S2-06
+--- PASS
+
+=== test_h_s2_10_rebracket_fabricated_tip_time.py
+CONTROL: ok published stale rebracket -> CHAIN_TIP_STALE
+CONTROL: ok only tip_first_sight omitted -> CHAIN_TIP_STALE
+CONTROL: ok only tip_header_time omitted -> CHAIN_TIP_STALE
+DEMONSTRATION: ok rebracket runner admits a 10005 s stale tip once tip_header_time+tip_first_sight are omitted: ('ADMIT', None)
+CONTROL: ok full observation path -> CHAIN_CLOCK_ERROR
+DEMONSTRATION: ok rebracket runner with `now` omitted -> KeyError('now') (SPEC-02:64 requires CHAIN_CLOCK_ERROR)
+CONTROL: ok published fresh rebracket vector -> ADMIT
+DEMONSTRATION: ok rebracket runner with clock_watermark omitted -> ('ADMIT', None) (SPEC-02:64 requires CHAIN_CLOCK_ERROR)
+CONTROL: ok full path without clock_watermark -> CHAIN_CLOCK_ERROR
+RESULT: CONFIRMED H-S2-10
+--- PASS
+
+=== test_h_s2_12_slnk_prefixed_direct_push.py
+CONTROL: ok published advisory-frame name history -> ADMIT
+DEMONSTRATION: ok reference does not classify a 42-byte direct push beginning 'SLNK' as an SLNK OP_RETURN
+DEMONSTRATION: ok owner-authored update carrying 6a2a'SLNK'0b... -> ('ADMIT', None) (ignored, not CHAIN_FRAME_INVALID)
+CONTROL: ok non-minimal PUSHDATA1 SLNK prefix is recognized
+CONTROL: ok owner-authored update carrying 6a4c05'SLNK'0b... -> CHAIN_FRAME_INVALID (pinned by SPEC-02:274)
+RESULT: CONFIRMED H-S2-12
+--- PASS
+
+=== test_h_s2_14_anchor_at_expiry_height.py
+CONTROL: ok published fixture (anchor at 745000) -> ADMIT
+CONTROL: ok anchor at h + D - 1 = 776999 -> ('ADMIT', None)
+DEMONSTRATION: ok anchor at the fixture's own expires_at_height 777000 -> ('REFUSE', 'NAME_EXPIRED'); RUNNERS:140 'h_anchor <= expiry_height remain valid' with expiry_height = expires_at_height admits it
+RESULT: CONFIRMED H-S2-14
+--- PASS
+
+=== test_h_s3_01_status_spend_profile_w_code.py
+SETUP: ok live evaluation; the end/1 status spend carries a 0x81 (ANYONECANPAY) DER signature
+DEMONSTRATION: ok status_seal spend outside Profile W -> ('REFUSE', 'CHAIN_TX_CONSTRUCTION'); SPEC-04:96 requires ORIGIN_STATUS_INCOMPLETE for the status_seal spine during live evaluation, SPEC-04:49 requires CHAIN_TX_CONSTRUCTION
+DEMONSTRATION: ok roster_seal spend outside Profile W -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'): the same SPEC-04:96 sentence is applied to the roster spine only
+DEMONSTRATION: ok published vector d21-fix28-orig-sseal-spend-non-w-refuse pins the SPEC-04:49 code for status spends -> ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+DEMONSTRATION: ok published vector d28-capacity-spend-sighash pins the SPEC-04:49 code for status spends -> ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+DEMONSTRATION: ok published vector d28-end-after-capacity-profile-w pins the SPEC-04:49 code for status spends -> ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+SETUP: ok control is the same end/1 spend with SIGHASH_ALL (0x01) signatures
+CONTROL: ok the same status spend inside Profile W -> ('REFUSE', 'SUBJECT_ENDED')
+RESULT: CONFIRMED H-S3-01
+--- PASS
+
+=== test_h_s3_03_binding_legacy_0x0c_frame.py
+SETUP: ok published vector admits the ward
+SETUP: ok binding tx carries exactly one SLNK 0x0c output
+SETUP: ok original frame is the 78-byte self-describing 0x0c
+SETUP: ok the 42-byte legacy 0x0c frame is rejected by the public frame decoder as CHAIN_FRAME_INVALID
+DEMONSTRATION: ok W-valid binding_seal spend with a legacy 42-byte 0x0c frame -> ('REFUSE', 'ORIGIN_BINDING_INVALID'); SPEC-02:245 requires CHAIN_FRAME_INVALID, SPEC-04:96 requires CHAIN_TX_CONSTRUCTION, SPEC-04:63 permits ORIGIN_BINDING_INVALID
+CONTROL: ok same binding spend with the 78-byte frame -> ('ADMIT_WARD', None)
+RESULT: CONFIRMED H-S3-03
+--- PASS
+
+=== test_h_s3_07_rebind_during_pending_recovery.py
+SETUP: ok published vector: 0x0c (target FIRSTUPDATE 749590) and 0x13 on id/alice-v1 both at 749600, delays 144
+SETUP: ok the moved 0x0c opens at 749589 and aborts at maturity (aborted_rec_invalid); B_1 is active at tip
+SETUP: ok the reference records no event at all for the 0x13 at 749600 (dropped before scheduling)
+DEMONSTRATION: ok at_height 749740 (inside [h_13, h_13+D) = [749600, 749744), after the 0x0c aborted) -> ('ADMIT_AUTONOMOUS', None); SPEC-04:258 requires RECOVERY_FORBIDDEN for B_1 while the unfiltered 0x13 is pending
+DEMONSTRATION: ok tip 749900 (after 0x13 maturity 749744) -> ('ADMIT_AUTONOMOUS', None); SPEC-04:250/252 promote B_2 (awaiting activation), so B_1 would refuse ORIGIN_BINDING_INVALID
+CONTROL: ok same 0x13 without any recovery: window -> ('REFUSE', 'RECOVERY_FORBIDDEN'), tip -> ('REFUSE', 'ORIGIN_BINDING_INVALID') (passes the filter and promotes B_2, SPEC-04:250/258)
+CONTROL: ok published same-block vector (0x0c beats 0x13, SPEC-04:265) -> ('ADMIT_AUTONOMOUS', None)
+RESULT: CONFIRMED H-S3-07
+--- PASS
+
+=== test_h_s3_08_step3_after_cancelled_recovery.py
+SETUP: ok 0x0c opened at 749745 (deadline 749889 == tip); 0x13 matured at 749744
+DEMONSTRATION: ok Step-3 at 749760 inside the pending 0x0c window, 0x10 cancel at 749770 -> ('ADMIT_AUTONOMOUS', None) (B_2 activated); Phase 1 (SPEC-04:259) cannot run at 749760 and Phase 2b (SPEC-04:263) runs before the Phase-3 cancel at 749770 with no later scheduled height, so the per-height procedure leaves awaiting_activation and refuses ORIGIN_BINDING_INVALID
+CONTROL: ok Step-3 at 749780 after the cancel (Phase 1 with pending_rec None, unambiguous) -> ('ADMIT_AUTONOMOUS', None)
+CONTROL: ok cancel without any Step-3 update: at 749769 -> ('REFUSE', 'RECOVERY_FORBIDDEN') (recovery pending), at 749770 -> ('REFUSE', 'ORIGIN_BINDING_INVALID') (veto effective, B_2 still awaiting activation; the veto does not substitute for Step 3, SPEC-04:256), tip -> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+RESULT: CONFIRMED H-S3-08
+--- PASS
+
+=== test_h_s3_10_guardian_id_undefined.py
+SETUP: ok prose/registry occurrences of guardian_id: ['spec/SPEC-04-origin-and-guardianship.md:159']
+SETUP: ok the chain anchors guardian records by content_addr (0x12, 0x0d) and by id (0x0e)
+SETUP: ok published roster uses guardian_id = id(record)
+SETUP: ok the slot-1 0x12 anchor commits content_addr(record)
+SETUP: ok roster signed by the builder issuer key
+DEMONSTRATION: ok retain_active with guardian_id = content_addr(record) (the 0x12 commitment) -> ('ADMIT_WARD', None) with slots 1 and 2 contested_burned; the rulebook never says which 32-byte identifier guardian_id is
+CONTROL: ok guardian_id = id(record): published vector -> ('ADMIT_WARD', None), re-signed copy -> ('ADMIT_WARD', None), slot 1 active
+RESULT: CONFIRMED H-S3-10
+--- PASS
+
+=== test_h_s3_12_roster_delay_floor_code.py
+SETUP: ok revision-2 roster with effective_delay_blocks 10 < origin appointment_delay_blocks 144, live evaluation
+DEMONSTRATION: ok delay-floor shortfall -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'); SPEC-04:96 offers GUARDIAN_INACTIVE / ORIGIN_STATUS_INCOMPLETE, SPEC-04:162 lists the same invariant under '-> CHAIN_SCRIPT_UNSUPPORTED'
+DEMONSTRATION: ok key-rotation item of the same SPEC-04:162 list -> ('REFUSE', 'CHAIN_SCRIPT_UNSUPPORTED'): the reference binds the arrow to the last item only
+SETUP: ok roster signed by the builder issuer key
+CONTROL: ok re-signed roster: effective_delay_blocks 143 -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'), 144 (exact floor) -> ('ADMIT_WARD', None)
+RESULT: CONFIRMED H-S3-12
+--- PASS
+
+=== test_h_s3_14_disjointness_p2pk_hybrid.py
+SETUP: ok last child-leo update (749500) is a guardian-multisig rotation to an unsupported_script tail
+SETUP: ok x of the emancipated key is on the curve
+DEMONSTRATION: ok guardian rotation to bare P2PK(02||x) reusing the emancipated x-coordinate -> ('ADMIT_AUTONOMOUS', None); SPEC-04:195 requires GUARDIAN_TRANSFER_PENDING on any shared x-coordinate
+DEMONSTRATION: ok guardian rotation to bare P2PK(03||x) reusing the emancipated x-coordinate -> ('ADMIT_AUTONOMOUS', None); SPEC-04:195 requires GUARDIAN_TRANSFER_PENDING on any shared x-coordinate
+DEMONSTRATION: ok guardian rotation to bare P2PK(04||x||y) reusing the emancipated x-coordinate -> ('ADMIT_AUTONOMOUS', None); SPEC-04:195 requires GUARDIAN_TRANSFER_PENDING on any shared x-coordinate
+DEMONSTRATION: ok guardian rotation to hybrid P2PKH(06||x||y_even) reusing the emancipated x-coordinate -> ('ADMIT_AUTONOMOUS', None); SPEC-04:195 requires GUARDIAN_TRANSFER_PENDING on any shared x-coordinate
+DEMONSTRATION: ok guardian rotation to hybrid P2PKH(07||x||y_odd) reusing the emancipated x-coordinate -> ('ADMIT_AUTONOMOUS', None); SPEC-04:195 requires GUARDIAN_TRANSFER_PENDING on any shared x-coordinate
+CONTROL: ok published vector, P2PKH(04||x||y) -> ('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+CONTROL: ok guardian rotation to P2PKH(02||x) -> ('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+CONTROL: ok guardian rotation to P2PKH(03||x) -> ('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+CONTROL: ok guardian rotation to P2PKH(04||x||y_odd) -> ('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+CONTROL: ok guardian rotation to an unrelated key's P2PKH -> ('ADMIT_AUTONOMOUS', None)
+RESULT: CONFIRMED H-S3-14
+--- PASS
+
+=== test_h_s4_01_contract_anchor_codes.py
+SETUP: ok 0x07 anchor depth 506
+DEMONSTRATION: ok 0x07 anchor one block below operator_min_depth -> ('REFUSE', 'CHAIN_FRAME_INVALID'); SPEC-05:43 step (4) requires CHAIN_DEPTH_INSUFFICIENT, SPEC-05:58 requires CHAIN_FRAME_INVALID
+DEMONSTRATION: ok published vector d26m-s6-assent-shallow-contract-anchor-depth-refuse pins CHAIN_FRAME_INVALID (SPEC-05:58 reading) -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+DEMONSTRATION: ok published vector d19-mc4-assent-contract-anchor-bad-witness-refuse pins CHAIN_FRAME_INVALID (SPEC-05:58 reading) -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+CONTROL: ok same anchor at exactly operator_min_depth admits -> ('ADMIT', None)
+RESULT: CONFIRMED H-S4-01
+--- PASS
+
+=== test_h_s4_02_rotated_role_0x0b_order.py
+SETUP: ok published eternal twin (resolved at h_anchor=749500) refuses CRED_ISSUER_CLOSED
+SETUP: ok credential signer = key A
+SETUP: ok issuer history: rotation A->B with 0x0b frame at 749600 (h_c = 749400)
+DEMONSTRATION: ok revocable, live role rotated A->B, 0x0b(A,h_c=749400), anchor 749500 -> ('REFUSE', 'CRED_ISSUER_CLOSED'); SPEC-05:124 preamble gives CRED_ISSUER_CLOSED, SPEC-05:131 exact numbered order (6e before 6g) gives the 6e rotation code
+CONTROL: ok same input anchored before the cutoff (749300 < h_c) -> ('REFUSE', 'WIRE_SIGNATURE'): the (6e) live-rotation code; both readings agree
+RESULT: CONFIRMED H-S4-02
+--- PASS
+
+=== test_h_s4_03_mode3_prev_record_id.py
+BASELINE: ok published lawful delta=2 vector reproduces CHAIN_FRAME_INVALID
+SETUP: ok same epoch, delta = 5 - 3 = 2
+SETUP: ok cp_b signer is d11:nlog1-role
+SETUP: ok honest twin is byte-identical to the vector's own reinstate(2) (its content address is rev(3).prev_record_id)
+SETUP: ok published broken-prev rec_b is signed by the same role key
+SETUP: ok bad rec_b: state_seq = rec_a+1, prev_record_id != content_addr(rec_a)
+SETUP: ok good rec_b: state_seq = rec_a+1, prev_record_id == content_addr(rec_a)
+DEMONSTRATION: ok delta=2, rec_b.state_seq=rec_a+1 with wrong prev_record_id -> reference convicts LOG_COMPROMISED ('ADMIT', None); SPEC-05:237 (3c) declares this rec_b valid at delta >= 2 (expected REFUSE CHAIN_FRAME_INVALID)
+CONTROL: ok same delta=2 input with matching prev_record_id is lawful -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+RESULT: CONFIRMED H-S4-03
+--- PASS
+
+=== test_h_s4_05_moderator_arbiter_fallback.py
+SETUP: ok registry termination signer description includes moderator_key fallback
+SETUP: ok published d28-termination-moderator (explicit policy present) refuses WIRE_SIGNATURE
+SETUP: ok moderator key label
+DEMONSTRATION: ok moderation present, arbiter_signing_policy absent, moderator-signed arbiter branch -> ('ADMIT', None); SPEC-05:78 + registry permit it, RUNNERS.md:244 requires an explicit arbiter_signing_policy
+CONTROL: ok same contract, non-moderator signer -> ('REFUSE', 'WIRE_SIGNATURE')
+RESULT: CONFIRMED H-S4-05
+--- PASS
+
+=== test_h_s4_11_gossip_veto_vs_log_compromised.py
+SETUP: ok gossip veto by id/nlog1-op; second trusted notary id/nlog2-op has a notarization in the ticket
+DEMONSTRATION: ok valid gossip veto (notary 1) + durably compromised log (notary 2) -> ('REFUSE', 'LOG_COMPROMISED'); PROFILE:30 step 2 + RUNNERS:178/192 fixed stage order yield ARTIFACT_POLICY_DENIED, PROFILE:36 precedence (written for 'fail' only) yields LOG_COMPROMISED
+CONTROL: ok gossip only -> ('REFUSE', 'ARTIFACT_POLICY_DENIED'); compromised log only -> ('REFUSE', 'LOG_COMPROMISED'); neither -> ('ADMIT', None)
+RESULT: CONFIRMED H-S4-11
+--- PASS
+
+=== test_h_s5_08_reservation_op_field.py
+DEMONSTRATION: ok start reservation omits `op`; recording op='start' (schema-valid) yields a different c(n)
+CONTROL: ok halt reservation carries op='halt'
+CONTROL: ok d26m-s10-zero-debit-halt-inv-1st-admit-2nd-refuse (2nd halt QUOTA_EXCEEDED) passes
+RESULT: CONFIRMED H-S5-08
+--- PASS
+
+=== test_h_s5_09_close_after_grant_expiry.py
+DEMONSTRATION: ok fresh close on expired session after grant not_after_unix -> reference ('REFUSE', "SESSION_STEP_MISMATCH:close-after-expiry:('REFUSE', 'GRANT_WINDOW_CLOSED')") (SPEC-06:193 requires ADMIT)
+DEMONSTRATION: ok reference: REFUSE GRANT_WINDOW_CLOSED with zero writes
+CONTROL: ok close before grant not_after_unix admits
+CONTROL: ok d28-close-without-quotas (expired session, live grant) admits
+RESULT: CONFIRMED H-S5-09
+--- PASS
+
+=== test_h_s5_10_session_terminate_close_entry.py
+CONTROL: ok live session terminate -> ADMIT writes=['session-state', 'manifest-head', 'nonce']
+DEMONSTRATION: ok terminate of unknown session -> ADMIT writes=['manifest-head', 'nonce'] (SPEC-03:211 mandates a close append; SPEC-06:193 refuses an orphan close with SESSION_INVALID)
+DEMONSTRATION: ok terminate of closed session -> ADMIT writes=['manifest-head', 'nonce']
+DEMONSTRATION: ok terminate close.expires_at=1795220610 = session exp (command exp=1795220310)
+DEMONSTRATION: ok session-open close.expires_at=1795228510 = close request exp (session exp=1795221210)
+RESULT: CONFIRMED H-S5-10
+--- PASS
+
+=== test_h_s5_11_outer_commit_write_order.py
+DEMONSTRATION: ok terminate writes ['session-state', 'manifest-head', 'nonce']; SPEC-03:209 listed order gives a different head commitment
+DEMONSTRATION: ok policy-apply writes ['statement-head', 'manifest-head', 'nonce']; SPEC-03:209 listed order gives a different head commitment
+DEMONSTRATION: ok session open writes ['manifest-head', 'session-state'] (manifest-head first, unlike terminate)
+CONTROL: ok SPEC-03:211 session-state precedes nonce
+RESULT: CONFIRMED H-S5-11
+--- PASS
+
+=== test_h_s5_13_stage_pin_vs_chain_order.py
+DEMONSTRATION: ok stage with chain mismatch AND wrong local_executor_pin -> ('REFUSE', 'GRANT_EXECUTOR_MISMATCH') (SPEC-07:36 order gives CHAIN_MISMATCH)
+CONTROL: ok chain mismatch alone
+CONTROL: ok pin mismatch alone
+CONTROL: ok d10-l1-migration-benign-prose-filename-stage-admit
+RESULT: CONFIRMED H-S5-13
+--- PASS
+
+=== test_h_s5_14_self_hosted_mailbox_bindings.py
+DEMONSTRATION: ok self_hosted owner with mailbox_bindings lacking its own target -> ('REFUSE', 'GRANT_TARGET_UNAUTHORIZED') (SPEC-06:30/:173 reading admits)
+CONTROL: ok d19-mc6-target-auth-self-hosted-no-manifest-admit
+CONTROL: ok own mailbox bound -> ADMIT
+CONTROL: ok d28-mailbox-owner-pin-mismatch
+RESULT: CONFIRMED H-S5-14
+--- PASS
+
+=== test_h_s5_15_phase2_one_capability.py
+DEMONSTRATION: ok Phase-2 grant [mail/read, mail/list] -> ('REFUSE', 'FEDERATION_POLICY_DENIED') ('at least one' reading of SPEC-07:77 proceeds)
+CONTROL: ok re-signed single mail/read capability admits
+CONTROL: ok re-signed single mail/list capability admits
+CONTROL: ok d26m-s7-fed-p2-valid-admit
+RESULT: CONFIRMED H-S5-15
+--- PASS
+
+=== test_h_s5_16_executor_ref_quota_consuming.py
+DEMONSTRATION: ok executor_ref grant with a quota_consuming capability -> ('ADMIT', None) (SPEC-06:30 makes concrete executor MANDATORY)
+CONTROL: ok quota_consuming=false executor_ref grant admits
+CONTROL: ok allows_executor_ref=false refuses
+CONTROL: ok external_mutation=true refuses
+CONTROL: ok d19-mc6-bgc-eref-nonmut-disallowed-action-refuse
+RESULT: CONFIRMED H-S5-16
+--- PASS
+
+=== test_h_s6_01_gate_maturity_label_set.py
+CONTROL: ok 11/11 `dual-impl` signed RC passes the gate (PASS principals={'go': 'go@test.invalid', 'rust': 'rust@test.invalid'})
+DEMONSTRATION: ok RC with SPEC-02 `chain-tested` (10/11 `dual-impl`) PASSES verify_rc1_gate, although CONFORMANCE.md:70 says the gate enforces 11/11 `dual-impl` (the reference follows :76) -> PASS principals={'go': 'go@test.invalid', 'rust': 'rust@test.invalid'}
+CONTROL: ok RC with SPEC-02 `vectors` is refused by the gate (both readings agree)
+SETUP: ok SPEC-00 carries exactly the bare `dual-impl` header line
+DEMONSTRATION: ok secondary: TAB separator + free-form trailing `(...)` text after the label also passes (PASS principals={'go': 'go@test.invalid', 'rust': 'rust@test.invalid'})
+CONTROL: ok a non-parenthesised suffix after the label is still refused
+RESULT: CONFIRMED H-S6-01
+--- PASS
+
+=== test_h_s6_02_chain_tested_unverifiable.py
+SETUP: ok allowlisted vector traces = ['trace-01', 'trace-02', 'trace-03', 'trace-04']; reference-only regtest evidence holds 9 traces
+SETUP: ok closed manifest fields carry no chain-tested evidence: ['attestation_principal', 'attestation_sig', 'canonical_ndjson_sha256', 'implementations', 'language', 'live_traces_sha256', 'normative_content_sha256', 'normative_tree_sha256', 'repo_commit', 'status', 'tag', 'toolchain', 'total_cases', 'vector_suite_sha256', 'vectors_tree_sha256']
+DEMONSTRATION: ok RC whose 11/11 decided docs claim `chain-tested` (OQ-006 still open, no mainnet / traces 05-09 Go+Rust evidence anywhere in the manifest) PASSES verify_rc1_gate -> PASS principals={'go': 'go@test.invalid', 'rust': 'rust@test.invalid'}
+CONTROL: ok the same RC with `prose` headers is refused (0/11)
+CONTROL: ok the same RC with the earned `dual-impl` label passes (PASS principals={'go': 'go@test.invalid', 'rust': 'rust@test.invalid'})
+RESULT: CONFIRMED H-S6-02
+--- PASS
+
+=== test_h_s6_04_core_wire_role_scope.py
+DEMONSTRATION: ok Core Wire suites carry 8 untagged SPEC-04 ['SL-ORIG-015', 'SL-ORIG-016'] rows (reference refusals come from the guardian-policy checker), 17 untagged rows validated against conformance/schemas/chainview.schema.json, and the untagged artifact-notarization CAuxPow row (rules ['SL-ARTF-002', 'SL-CONT-012'], REFUSE/TICKET_PROOF_INVALID) - all outside the Core Wire spec/schema columns and with no SKIP verdict for a role that does not implement them
+CONTROL: ok in-scope row negative_schema_fixtures#grant-neither-issuer-nor-parent -> core-only Tier1Verifier REFUSE/WIRE_MEMBER
+CONTROL: ok all 77 fido2_wire_checks rows carry module=webauthn-fido2, so a core-only runner can deselect them
+RESULT: CONFIRMED H-S6-04
+--- PASS
+
+=== test_h_s6_08_signer_base64_pad_bits.py
+SETUP: ok same key blob, different base64 text (...h0M4= vs ...h0M5=)
+CONTROL: ok canonical implementer-signers: gate passes and stock OpenSSH verifies the Go attestation (Good "seallink-rc-attestation-v1" signature for go@test.inva)
+DEMONSTRATION: ok non-canonical base64 pad bits: verify_rc1_gate PASSES (PASS principals={'go': 'go@tes) while the documented `ssh-keygen -Y verify -f implementer-signers` on the same file fails ('/tmp/s6-08-hywmlwgz/ecdsa/implementer-signers:1: invalid key')
+CONTROL: ok Go signing key re-listed in ALLOWED_SIGNERS as an sk-ssh-ed25519 alias is refused (headline sketch refuted)
+RESULT: CONFIRMED H-S6-08
+--- PASS
+
+=== test_n_s1_01_native_origin_localhost_rpid.py
+DEMONSTRATION: ok rp_id=localhost, native origin in allowed_origins, flag=false -> REFUSE/WIRE_SIGNATURE; SPEC-01:92 branch (a) is satisfied
+CONTROL: ok rp_id=auth.example.org, same native origin, flag=false -> PASS
+CONTROL: ok rp_id=localhost, native origin, flag=true -> PASS
+CONTROL: ok native origin not in allowed_origins -> REFUSE
+CONTROL: ok published native-origin-ios-bundle-admit -> PASS
+RESULT: CONFIRMED N-S1-01
+--- PASS
+
+=== test_n_s1_02_untyped_clause_lf_key_subset.py
+DEMONSTRATION: ok {"text":"line\nline","unexpected":true} -> ('REFUSE', 'WIRE_MEMBER'); RUNNERS:210 / SPEC-05:30 key-subset gate -> Step 4d WIRE_STRING
+DEMONSTRATION: ok LF in text + unknown member after known keys -> WIRE_MEMBER (Step 4d skipped for text LF despite keys not a subset)
+CONTROL: ok TAB in text + unknown member -> WIRE_STRING
+CONTROL: ok LF in text, keys subset of {text,title} -> ADMIT
+CONTROL: ok LF in text with `type` present -> WIRE_STRING
+RESULT: CONFIRMED N-S1-02
+--- PASS
+
+=== test_n_s1_03_raw_wire_expected_type_ignored.py
+DEMONSTRATION: ok grant bytes with expected_type=seallink-card/1: raw_bytes_utf8 -> ('ADMIT', None), object -> ('REFUSE', 'WIRE_TYPE')
+DEMONSTRATION: ok 18 published raw-byte raw_wire vectors carry an expected_type the runner never reads
+CONTROL: ok d26m-s8-grant-range-first-exact-2p32-admit (raw, matching expected_type) -> ADMIT
+CONTROL: ok same grant as object with matching expected_type -> ADMIT
+CONTROL: ok published object-form mismatch -> WIRE_TYPE
+RESULT: CONFIRMED N-S1-03
+--- PASS
+
+=== test_n_s2_01_unreachable_historical_cursor.py
+DEMONSTRATION: ok reference Page 1 at at_height=101 admits only next_cursor (entries_seen, writer_verified, tip_value_validated) = [(1, True, False)]
+DEMONSTRATION: ok the cursor (2, True, True) fed by the published continuation vectors is unreachable
+CONTROL: ok d25m-b-t2-p2-at-height-snapshot-valid-admit: published and reachable cursor both give ('ADMIT', None)
+CONTROL: ok d25m-b-t2-p2-snap-wrong-at-height-refuse: published and reachable cursor both give ('REFUSE', 'TICKET_PROOF_INVALID')
+CONTROL: ok d25m-b-t2-p2-snap-height-lt-reg-refuse: published and reachable cursor both give ('REFUSE', 'TICKET_PROOF_INVALID')
+CONTROL: ok d25m-b-t2-p2-snap-height-gt-at-refuse: published and reachable cursor both give ('REFUSE', 'TICKET_PROOF_INVALID')
+CONTROL: ok d25m-k-t2-p2-bad-snap-height-refuse: published and reachable cursor both give ('REFUSE', 'TICKET_PROOF_INVALID')
+CONTROL: ok d25m-k-t2-p2-bad-hseg-refuse: published and reachable cursor both give ('REFUSE', 'TICKET_PROOF_INVALID')
+CONTROL: ok d25m-k-t2-p2-snap-owner-mismatch-refuse: published and reachable cursor both give ('REFUSE', 'TICKET_PROOF_INVALID')
+RESULT: CONFIRMED N-S2-01
+--- PASS
+
+=== test_n_s2_02_guardian_slot_owner_sig_count.py
+CONTROL: ok published key-owned history -> ADMIT
+CONTROL: ok arbiter_or_both 2-of-2 arbiter self-update with exactly m=2 SIGHASH_ALL bytes -> owner-authored (ADMIT)
+CONTROL: ok arbiter_or_both 2-of-2 arbiter self-update with 1 byte -> NAME_WRITER_UNVERIFIED
+DEMONSTRATION: ok guardian_slot_pending 2-of-2 disposer self-update with exactly m=2 bytes -> ('REFUSE', 'NAME_WRITER_UNVERIFIED') (text: owner-authored)
+DEMONSTRATION: ok guardian_slot_pending 2-of-2 disposer self-update with 1 byte (under-count) -> ('ADMIT', None) (text: not authored)
+RESULT: CONFIRMED N-S2-02
+--- PASS
+
+=== test_n_s5_01_journal_none_crash.py
+DEMONSTRATION: ok verify_invocation(journal=None) -> ('EXCEPTION', 'AttributeError')
+DEMONSTRATION: ok verify_bearer_session(journal=None) -> ('EXCEPTION', 'AttributeError')
+DEMONSTRATION: ok verify_migration(journal=None) -> {'stage': ('EXCEPTION', 'AttributeError'), 'activate': ('EXCEPTION', 'AttributeError')}
+CONTROL: ok verify_owner_command(journal=None) -> ('REFUSE', 'JOURNAL_LOST')
+CONTROL: ok verify_federation_disclosure(journal=None) -> ('REFUSE', 'JOURNAL_LOST')
+CONTROL: ok auth_challenge runner with journal=None -> JOURNAL_LOST
+CONTROL: ok invocation with journal admits
+CONTROL: ok migration stage with journal admits
+RESULT: CONFIRMED N-S5-01
+--- PASS
+
+SUMMARY: 43 confirmed, 0 failed (of 43 tests)
