@@ -4020,7 +4020,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     # The v2 policy gate forbids classical application authority before crypto;
     # existing v1 matrix cases and their signatures remain unchanged.
     from build_pqc_wire_v2_suite import crypto_policy_refusal_fixture
-    add("CRYPTO_POLICY_DENIED", "SL-WIRE-021", "pqc_wire_v2", {"envelope": crypto_policy_refusal_fixture()})
+    add("CRYPTO_POLICY_DENIED", "SL-WIRE-022", "pqc_wire_v2", {"envelope": crypto_policy_refusal_fixture()})
 
     # Verify 100% coverage against registry/refusal-codes.json
     reg_codes = {e["code"] for e in json.loads((ROOT / "registry" / "refusal-codes.json").read_text(encoding="utf-8"))["codes"]}

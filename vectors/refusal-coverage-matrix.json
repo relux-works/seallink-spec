@@ -21070,7 +21070,7 @@
         }
       },
       "module": "core",
-      "rule": "SL-WIRE-021",
+      "rule": "SL-WIRE-022",
       "runner": "pqc_wire_v2"
     },
     {

@@ -155,8 +155,9 @@ def execute_case(case: dict[str, Any], suite: dict[str, Any] | None = None) -> t
     kind = case["kind"]
     if kind == "ingress":
         import seallink_verifier as sv
-        verifier = sv.Tier1Verifier(enabled_profiles=frozenset(case.get("enabled_profiles", ["seallink_v2"])),
-                                   enabled_modules={"core", "devices-auth-v1", "artifact-release-v1"})
+        profiles = frozenset(case.get("enabled_profiles", ["seallink_v2"]))
+        modules = {"core", "devices-auth-v1", "artifact-release-v1"} if "seallink_v2" in profiles else {"core"}
+        verifier = sv.Tier1Verifier(enabled_profiles=profiles, enabled_modules=case.get("enabled_modules", modules))
         if "base_id" in case:
             value = fixture_json_bytes(resolve_envelope(case, suite))
         elif "repeat_raw" in case:
@@ -201,8 +202,9 @@ def execute_case(case: dict[str, Any], suite: dict[str, Any] | None = None) -> t
         return "PASS", ""
     env = resolve_envelope(case, suite)
     import seallink_verifier as sv
-    verifier = sv.Tier1Verifier(enabled_profiles=frozenset(case.get("enabled_profiles", ["seallink_v2"])),
-                                enabled_modules=case.get("enabled_modules", {"core", "devices-auth-v1", "artifact-release-v1"}))
+    profiles = frozenset(case.get("enabled_profiles", ["seallink_v2"]))
+    modules = {"core", "devices-auth-v1", "artifact-release-v1"} if "seallink_v2" in profiles else {"core"}
+    verifier = sv.Tier1Verifier(enabled_profiles=profiles, enabled_modules=case.get("enabled_modules", modules))
     before = copy.deepcopy(case.get("journal", {}))
     observed = verifier.verify_wire_v2(env, expected_type=case.get("expected_type"), policy_cfg=case.get("policy_cfg"))
     # This stateless wire boundary has no journal argument and cannot write it.
@@ -212,6 +214,32 @@ def execute_case(case: dict[str, Any], suite: dict[str, Any] | None = None) -> t
 
 def _execute_helper(case: dict[str, Any], suite: dict[str, Any]) -> bool:
     name = case["helper"]
+    if name == "module_constructors":
+        import seallink_verifier as sv
+        if not case["checks"]:
+            return False
+        for control in case["checks"]:
+            kwargs = {}
+            if "enabled_modules" in control:
+                kwargs["enabled_modules"] = control["enabled_modules"]
+            if "profiles" in control:
+                kwargs["enabled_profiles"] = frozenset(control["profiles"])
+            try:
+                if control["api"] == "verifier":
+                    instance = sv.Tier1Verifier(**kwargs)
+                elif control["api"] == "journal":
+                    instance = sv.FencedJournal(h("module-helper"), **kwargs)
+                else:
+                    return False
+            except (ValueError, TypeError) as exc:
+                if type(exc) is not ValueError or control.get("expected_error") != str(exc):
+                    return False
+                continue
+            if "expected_error" in control or instance.enabled_modules != frozenset(control["expected_legacy_modules"]):
+                return False
+            if control["api"] == "verifier" and instance.enabled_v2_wire_modules != frozenset(control["expected_v2_wire_modules"]):
+                return False
+        return True
     if name == "profile_constructor":
         import seallink_verifier as sv
         profiles = frozenset(case["profiles"]) if case["representation"] == "frozenset" else case["profiles"]
@@ -546,6 +574,64 @@ def _build_helper_controls(suite, key):
     for label, keys, code in controls:
         cases.append({"id": "H-key-inventory-" + label, "kind": "key_inventory", "keys": keys,
                       "expected_verdict": "REFUSE" if code else "PASS", "expected_refusal": code})
+    cases.extend(module_helper_cases())
+
+
+def module_helper_cases() -> list[dict[str, Any]]:
+    """Paired public constructor contracts keep v2 wire selectors out of v1 state."""
+    legacy = sorted(["core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"])
+    active = ["devices-auth-v1", "artifact-release-v1"]
+    future = ["contracts-v1", "mail-v1", "agent-rental-v1", "transparency-v1", "delegation-pools-v1"]
+
+    def accepted(api, modules, profiles=None, wire=()):
+        control = {"api": api, "enabled_modules": modules,
+                   "expected_legacy_modules": [m for m in (modules or ["core"]) if m not in active]}
+        if api == "verifier":
+            control["expected_v2_wire_modules"] = list(wire)
+        if profiles is not None:
+            control["profiles"] = profiles
+        return control
+
+    def rejected(api, modules, profiles=None, error=None):
+        control = {"api": api, "enabled_modules": modules,
+                   "expected_error": error or f"invalid enabled_modules: {sorted(modules)}"}
+        if profiles is not None:
+            control["profiles"] = profiles
+        return control
+
+    def row(label, checks):
+        return {"id": "H-modules-" + label, "kind": "helper", "helper": "module_constructors",
+                "checks": checks, "expected_verdict": "PASS", "expected_refusal": ""}
+
+    # Exact legacy-set success detects a strict-subset boundary regression.
+    rows = [row("legacy-verifier-full", [accepted("verifier", legacy), accepted("verifier", legacy, ["seallink_v1"])]),
+            row("legacy-journal-full", [accepted("journal", legacy)])]
+    checks = []
+    for tag in active + future:
+        checks.append(rejected("journal", ["core", tag]))
+        for profiles in (None, ["seallink_v1"], []):
+            checks.append(rejected("verifier", ["core", tag], profiles))
+    rows.append(row("v1-rejects-v2-tags", checks))
+    checks = []
+    for profiles in (["seallink_v2"], ["seallink_v1", "seallink_v2"]):
+        checks.extend([accepted("verifier", None, profiles),
+                       accepted("verifier", ["core", active[0]], profiles, [active[0]]),
+                       accepted("verifier", ["core", active[1]], profiles, [active[1]]),
+                       accepted("verifier", ["core", *active], profiles, active),
+                       accepted("verifier", [*legacy, *active], profiles, active)])
+    rows.append(row("v2-explicit-wire-selectors", checks))
+    checks = []
+    for profiles in (["seallink_v2"], ["seallink_v1", "seallink_v2"]):
+        checks.extend(rejected("verifier", ["core", tag], profiles) for tag in future)
+    # New profile opt-in retains the original collection/type/core checks.
+    for modules, error in (("core", "enabled_modules must be a collection of registered module names"),
+                           ({"core": True}, "enabled_modules must be a collection of registered module names"),
+                           (["core", 1], "invalid enabled_modules"),
+                           (["core", []], "invalid enabled_modules"),
+                           ([active[0]], "invalid enabled_modules: []")):
+        checks.append(rejected("verifier", modules, ["seallink_v2"], error))
+    rows.append(row("v2-defers-future-and-invalid-modules", checks))
+    return rows
 
 
 def _build_hybrids(suite, key):
@@ -595,6 +681,13 @@ def _build_boundaries(suite, key):
                       "expected_refusal": code, **data})
 
     ingress("raw-valid", "", entrypoint="raw", base_id="B-ml-dsa-65-grant")
+    # The same genuine signed bytes reject duplicate members and whitespace
+    # before signature processing; raw-valid is their nearby positive control.
+    signed_grant = _find(suite, "B-ml-dsa-65-grant")["envelope"]
+    raw_grant = fixture_json_bytes(signed_grant)
+    duplicate = raw_grant[:-1] + b',"policy":' + fixture_json_bytes(signed_grant["policy"]) + b"}"
+    ingress("raw-duplicate-member", "WIRE_DUPLICATE", entrypoint="raw", raw_hex=duplicate.hex())
+    ingress("raw-noncanonical-whitespace", "WIRE_NOT_CANONICAL", entrypoint="raw", raw_hex=(b"{ " + raw_grant[1:]).hex())
     ingress("bytes-through-wrapper", "", entrypoint="object", base_id="B-ml-dsa-65-grant")
     ingress("raw-disabled-profile", "ACTION_UNSUPPORTED", entrypoint="raw", raw_hex="7b", enabled_profiles=["seallink_v1"])
     ingress("wrapper-disabled-null", "ACTION_UNSUPPORTED", entrypoint="object", input_value=None, enabled_profiles=["seallink_v1"])

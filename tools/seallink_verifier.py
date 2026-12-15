@@ -2932,8 +2932,6 @@ ALL_OPTIONAL_MODULES: frozenset[str] = frozenset({
     "federated-screening",
     "artifact-notarization",
     "webauthn-fido2",
-    "devices-auth-v1", "contracts-v1", "mail-v1", "agent-rental-v1",
-    "artifact-release-v1", "transparency-v1", "delegation-pools-v1",
 })
 
 
@@ -3049,7 +3047,15 @@ class Tier1Verifier:
         self.lag_limit = int(lag_limit)
         self.future_bound_s = int(future_bound_s)
         self.recency_k = int(recency_k) if recency_k is not None else default_rec_k
-        self.enabled_modules = _enabled_modules(enabled_modules)
+        # V2 wire selectors never enter the legacy runtime/journal module set.
+        legacy_modules = enabled_modules
+        self.enabled_v2_wire_modules: frozenset[str] = frozenset()
+        if "seallink_v2" in self.enabled_profiles:
+            if isinstance(enabled_modules, (set, frozenset, list, tuple)):
+                wire_selectors = ("devices-auth-v1", "artifact-release-v1")
+                self.enabled_v2_wire_modules = frozenset(m for m in enabled_modules if m in wire_selectors)
+                legacy_modules = [m for m in enabled_modules if m not in wire_selectors]
+        self.enabled_modules = _enabled_modules(legacy_modules)
 
     def _name_expiry_blocks(self, chain: ChainView) -> int:
         if self.binding_profile is None:
@@ -3146,7 +3152,7 @@ class Tier1Verifier:
         error = validate_against_schema("schemas/wire-v2.schema.json", obj)
         if error is not None:
             return False, error
-        if obj["policy"]["alg"] == "ssh-mldsa44-ed25519" and "devices-auth-v1" not in self.enabled_modules:
+        if obj["policy"]["alg"] == "ssh-mldsa44-ed25519" and "devices-auth-v1" not in self.enabled_v2_wire_modules:
             return False, "ACTION_UNSUPPORTED"
         return sl._verify_v2_crypto(obj, policy_cfg)
 
