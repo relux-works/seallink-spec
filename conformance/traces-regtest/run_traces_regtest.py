@@ -147,8 +147,8 @@ def _read_current_spec_version() -> str:
 
 
 def _artifact_targets() -> list[Path]:
-    """The 4 executable Python scripts plus all 27 normative schemas and registries (15 `schemas/`, 2
-    `conformance/schemas/`, 10 `registry/`) of the pinned 41-file corpus (RT-B H-S6-08 / C-S6-02)."""
+    """The 4 executable Python scripts plus all 28 normative schemas and registries (15 `schemas/`, 2
+    `conformance/schemas/`, 11 `registry/`) of the pinned 42-file corpus (RT-B H-S6-08 / C-S6-02)."""
     return [
         REPO_ROOT / "conformance" / "traces-regtest" / "run_traces_regtest.py",
         REPO_ROOT / "tools" / "seallink_ref.py",
@@ -6724,9 +6724,11 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         exp_art = _collect_artifact_hashes()
         exp_cart = _collect_artifact_content_hashes(cur_tag)
         exp_json = sorted(rel for rel in rc1_gate.PINNED_NORMATIVE_FILES if rel.endswith(".json"))
-        assert len(exp_json) == 27 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
-            f"Artifact digests must cover all 27 normative schemas and registries, got {sorted(exp_cart)}"
+        assert len(exp_json) == 28 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
+            f"Artifact digests must cover all 28 normative schemas and registries, got {sorted(exp_cart)}"
         )
+        # Each provenance map must cover 4 scripts plus exactly 28 normative JSON files.
+        assert len(exp_art) == len(exp_cart) == 32, "Expected 32 hashes in each provenance map"
         got_art = obs_doc.get("artifact_sha256")
         got_cart = obs_doc.get("artifact_content_sha256")
         assert isinstance(got_art, dict) and set(got_art.keys()) == set(exp_art.keys()), (
@@ -6751,7 +6753,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             )
         elif is_final_from_rc:
             # D23-FIX-15 (FORK #1 Option A / CAA-1 Trap #1): Byte-identical RC -> Final promotion verifies
-            # exact raw bytes of all 4 Python scripts AND exact normalized content hashes of all 27 schemas/registries.
+            # exact raw bytes of all 4 Python scripts AND exact normalized content hashes of all 28 schemas/registries.
             py_keys = sorted(k for k in exp_art if k.endswith(".py"))
             assert len(py_keys) == 4, f"Expected 4 executable Python script hashes, found {py_keys}"
             bad_py = [k for k in py_keys if got_art.get(k) != exp_art[k]]

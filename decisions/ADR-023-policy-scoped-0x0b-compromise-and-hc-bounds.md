@@ -1,6 +1,7 @@
 # ADR-023: Policy-Scoped `0x0b` (`KEY_COMPROMISE_BREAK`) and Physical Height Bounds (`registration_height <= h_c <= confirmed_height`)
 
 - **Status:** `Accepted (v1.0)`
+- **Amendment:** Amended in draft.29 by [ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md).
 - **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
 - **History:** `draft.5` (`0x0b`) -> `draft.12` (`BLK-6` registration-bound across cold rotations) -> `draft.17` (`L5-M09` lower bound `registration_height`) -> `draft.19` (`D19-DEC-1C` non-retroactive isolation from `0x14` checkpoint spine; `D19-DEC-1D` owner freeze `0x0b(role="log_seal", log_id?)`) -> `draft.20` (`D20-DEC-5` dedicated self-update `0x0b` rule; `D20-DEC-7` spent authority seal `0x0b(cred)` isolation; `D20-DEC-9` `ClosureSubject(log_seal)` monotonic `min(cutoff_height)`; `D20-FIX-11` handover lineage propagation + post-expiry scan independence + frozen rollback allowance) -> `draft.21` (`D21-FIX-32` / `M-32` forward-only `CHAIN_FRAME_INVALID` / Tier-2 `TICKET_PROOF_INVALID` refusal on out-of-range `h_c` frames) -> `draft.22` (`D22-FIX-12` `role == "log_seal"` forbids `compromised_policy`) -> `draft.23` (`D23-FIX-07b` post-custody-break `h_seg` isolation; `D23-FIX-14` optional `log_id` clarification)
 - **Normative Anchors:** [`SPEC-05 §4.1`](../spec/SPEC-05-contracts-and-credentials.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-CONT-009`

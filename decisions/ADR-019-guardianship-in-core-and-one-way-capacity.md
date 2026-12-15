@@ -1,6 +1,7 @@
 # ADR-019: Guardianship (`SPEC-04`) Inside Core v1.0 and Strictly One-Way Legal Capacity (`ward -> autonomous`)
 
 - **Status:** `Accepted (v1.0)` *(Reversible adult conservatorship: `Deferred to v2 / SLIP`)*
+- **Amendment:** Amended in draft.29 by [ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md).
 - **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
 - **History:** `draft.1` -> `draft.8` (Decision 1B unified emancipation) -> reaffirmed in Core `draft.15`–`draft.17` -> `draft.18` (explicit operational separation between autonomous guardians vs. `disposer`/`arbiter`) -> `draft.19` (`D19-DEC-3` unified custody continuity & sticky adult State-4 privacy without `OQ-001` or disclosing `majority_unix`; `D19-DEC-7A` `max_slots = 8` + `128 KB` ward envelopes) -> `draft.20` (`D20-FIX-04` State-4 `0x10`-during-`pending_rec` `majority_unix` disambiguation, `D20-DEC-7` spent `status_seal`/`roster_seal` `0x0b(cred)` isolation, `D20-FIX-07` uniform `origin_bundles_by_oid` forwarding + cycle/depth-8 guard, `D20-FIX-37` 64 KB raw origin cap) -> `draft.22` (`D22-FIX-12` `D21-FIX-15` `capacity/1`-only State-4 exemption & withheld-majority fail-closed rule)
 - **Normative Anchors:** [`SPEC-00 §1.1, §3.1`](../spec/SPEC-00-architecture.md), [`SPEC-04 §1, §5, §7`](../spec/SPEC-04-origin-and-guardianship.md), `SL-ORIG-001`..`SL-ORIG-011`, [`OPEN-QUESTIONS.md §4`](../OPEN-QUESTIONS.md)

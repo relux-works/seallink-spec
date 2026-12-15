@@ -6,7 +6,7 @@ Zero external dependencies (Python 3.9+ stdlib). Generates a Cloudflare Pages
 ready directory (`site/` by default) containing:
   - Clean technical landing page (`/index.html`)
   - Rendered HTML pages for SPEC-00..07, PROFILE-*, CONFORMANCE, OPEN-QUESTIONS,
-    SLIP-TEMPLATE, CHANGELOG, and GUIDE-01
+    SLIP-TEMPLATE, CHANGELOG, GUIDE-01, and GUIDE-03
   - Single-page print-ready HTML edition (`/releases/<tag>/seallink-spec-<tag>.html`)
     for direct browser viewing and clean Print-to-PDF export
   - Exact single-file Markdown bundle + SHA-256 (`/releases/<tag>/seallink-spec-<tag>.md{,.sha256}`)
@@ -49,6 +49,7 @@ NORMATIVE_REGISTRIES: tuple[str, ...] = (
     "crypto-algorithms.json",
     "key-roles.json",
     "locator-schemes.json",
+    "modules.json",
     "object-types.json",
     "opreturn-actions.json",
     "refusal-codes.json",
@@ -640,6 +641,7 @@ def render_page(
     inline_css: bool = False,
     show_decisions: bool = False,
 ) -> str:
+    title = re.sub(r"`([^`]+)`", r"\1", title)
     toc_html = ""
     if toc:
         items = "\n".join(
@@ -1091,7 +1093,7 @@ def build_site(
     expected_reg_names = sorted(NORMATIVE_REGISTRIES)
     if actual_reg_names != expected_reg_names:
         raise RuntimeError(
-            f"registry/ mismatch against 10-registry normative allowlist: actual={actual_reg_names}, expected={expected_reg_names}"
+            f"registry/ mismatch against 11-registry normative allowlist: actual={actual_reg_names}, expected={expected_reg_names}"
         )
     registry_files = [root / "registry" / name for name in expected_reg_names]
     for rf in registry_files:
@@ -1102,15 +1104,27 @@ def build_site(
     wire_schema_files = [sf for sf in schema_files if sf.name != "runner-contract.schema.json"]
     harness_schema_files = [sf for sf in schema_files if sf.name == "runner-contract.schema.json"]
     vector_files = sorted((root / "vectors").glob("*.json"))
+    guide_files = [
+        root / "guides" / name for name in (
+            "GUIDE-01-custody-and-signers.md", "GUIDE-03-curator-v2-interop.md"
+        ) if (root / "guides" / name).is_file()
+    ]
+    prereq_rel = "conformance/joint-interop-v2-prereq.json"
+    prereq_file = root / prereq_rel
+    for required in (
+        "decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md",
+        "guides/GUIDE-03-curator-v2-interop.md", prereq_rel,
+    ):
+        if not (root / required).is_file():
+            raise RuntimeError(f"Missing current-release architecture/prerequisite artifact: {required}")
     doc_files = [
         (root / "CONFORMANCE.md", "CONFORMANCE.html"),
         (root / "OPEN-QUESTIONS.md", "OPEN-QUESTIONS.html"),
         (root / "SLIP-TEMPLATE.md", "SLIP-TEMPLATE.html"),
         (root / "CHANGELOG.md", "CHANGELOG.html"),
-        (root / "guides" / "GUIDE-01-custody-and-signers.md", "GUIDE-01-custody-and-signers.html"),
         (root / "archive" / "rule-inventory.md", "rule-inventory.html"),
         (root / "vectors" / "RUNNERS.md", "RUNNERS.html"),
-    ]
+    ] + [(guide, f"{guide.stem}.html") for guide in guide_files]
 
     rel_base = out_dir / "releases" / version
     (rel_base / "schemas").mkdir(parents=True, exist_ok=True)
@@ -1127,6 +1141,11 @@ def build_site(
     if decision_readme.is_file() or decision_files:
         (out_dir / "decisions").mkdir(parents=True, exist_ok=True)
     (out_dir / "docs").mkdir(parents=True, exist_ok=True)
+
+    # Publish the generated prerequisite handoff verbatim; pinned suites remain its normative source.
+    if prereq_file.is_file():
+        shutil.copy2(prereq_file, rel_base / prereq_rel)
+        shutil.copy2(prereq_file, out_dir / prereq_rel)
 
     # 3. Copy schemas, registries, and vectors verbatim to both /releases/<version>/... and latest aliases.
     # Vector files exceeding Cloudflare Pages' per-file size limit are externalized to immutable tagged
@@ -1198,12 +1217,14 @@ def build_site(
         "CHANGELOG.md": "/docs/CHANGELOG.html",
         "LICENSE.md": "https://github.com/relux-works/seallink-spec/blob/main/LICENSE.md",
         "ALLOWED_SIGNERS": "https://github.com/relux-works/seallink-spec/blob/main/ALLOWED_SIGNERS",
-        "guides/GUIDE-01-custody-and-signers.md": "/docs/GUIDE-01-custody-and-signers.html",
+        "conformance/joint-interop-v2-prereq.json": f"/releases/{version}/conformance/joint-interop-v2-prereq.json",
         "archive/rule-inventory.md": "/docs/rule-inventory.html",
         "vectors/RUNNERS.md": "/docs/RUNNERS.html",
         "conformance/floor.json": "https://github.com/relux-works/seallink-spec/blob/main/conformance/floor.json",
         "conformance/p2a-regtest/": "https://github.com/relux-works/seallink-spec/tree/main/conformance/p2a-regtest",
         "conformance/traces-regtest/": "https://github.com/relux-works/seallink-spec/tree/main/conformance/traces-regtest",
+        "conformance/traces-regtest/run_traces_regtest.py": "https://github.com/relux-works/seallink-spec/blob/main/conformance/traces-regtest/run_traces_regtest.py",
+        "conformance/schemas/": "/#schemas",
         "conformance/schemas/chainview.schema.json": f"/releases/{version}/conformance/schemas/chainview.schema.json",
         "tools/mutation_audit.py": "https://github.com/relux-works/seallink-spec/blob/main/tools/mutation_audit.py",
         "decisions/": "/decisions/",
@@ -1212,9 +1233,14 @@ def build_site(
         "profiles/drafts/README.md": "/#draft-profiles",
         "drafts/README.md": "/#draft-profiles",
         "registry/": "/#schemas",
+        "registry/payment-schemes.json": "https://github.com/relux-works/seallink-spec/blob/main/profiles/drafts/registry/payment-schemes.json",
+        "profiles/drafts/registry/payment-schemes.json": "https://github.com/relux-works/seallink-spec/blob/main/profiles/drafts/registry/payment-schemes.json",
         "schemas/": "/#schemas",
         "vectors/": "/#vectors",
     }
+    for guide in guide_files:
+        link_map[f"guides/{guide.name}"] = f"/docs/{guide.stem}.html"
+        link_map[guide.name] = f"/docs/{guide.stem}.html"
     for csf in conformance_schema_files:
         link_map[f"conformance/schemas/{csf.name}"] = f"/releases/{version}/conformance/schemas/{csf.name}"
     for sf in spec_files:
@@ -1293,7 +1319,7 @@ def build_site(
             '<strong>Architecture Decision Records (Non-Normative):</strong> This section preserves design rationale, '
             'rejected alternatives, accepted trade-offs, and <code>v2</code>/SLIP evolution paths. '
             'It is <strong>not</strong> part of the normative release bundle; in any discrepancy, '
-            '<a href="/#specifications">Core Specs</a> and <a href="/#schemas">Draft 2020-12 Schemas &amp; 10 Registries</a> '
+            '<a href="/#specifications">Core Specs</a> and <a href="/#schemas">Draft 2020-12 Schemas &amp; 11 Registries</a> '
             'prevail (<code>SL-ARCH-010</code>).'
             "</div>\n"
         )
@@ -1365,6 +1391,16 @@ def build_site(
                     if fname not in valid_dec_files:
                         raise RuntimeError(f"Broken /decisions/ link {m_href!r} in {rendered_dec.name}")
 
+    # ADR-039 must resolve both informative evidence links on the published site.
+    adr039 = out_dir / "decisions" / "ADR-039-lean-core-pqc-first-and-controller-continuity.html"
+    if not adr039.is_file():
+        raise RuntimeError("Missing current-release ADR-039 rendered page")
+    adr_html = adr039.read_text(encoding="utf-8")
+    for rel in ("guides/GUIDE-03-curator-v2-interop.md", prereq_rel):
+        target = link_map.get(rel)
+        if target is None or f'href="{target}"' not in adr_html or not (out_dir / target.lstrip("/")).is_file():
+            raise RuntimeError(f"Broken ADR-039 published evidence link: {rel}")
+
     # Full single-page HTML edition (with Print-to-PDF button & canonical release checksum link)
     full_body, full_toc = markdown_to_html(bundle_md, link_map)
     print_banner = (
@@ -1392,6 +1428,15 @@ def build_site(
     full_html_sha = hashlib.sha256(full_html_bytes).hexdigest()
     (rel_base / html_name).write_bytes(full_html_bytes)
     (rel_base / f"{html_name}.sha256").write_text(f"{full_html_sha}  {html_name}\n", encoding="utf-8")
+
+    guide_nav = "\n".join(
+        f'<li><a href="/docs/{html.escape(guide.stem, quote=True)}.html">{html.escape(bb.first_heading(guide))}</a></li>'
+        for guide in guide_files
+    )
+    prereq_nav = (
+        f'<li><a href="/releases/{html.escape(version)}/{prereq_rel}">Joint Interop v2 Prerequisites (Generated, Runtime Unimplemented)</a></li>'
+        if prereq_file.is_file() else ""
+    )
 
     # 6. Build landing page `/index.html`
     reg_obj = json.loads((root / "registry" / "object-types.json").read_text(encoding="utf-8"))
@@ -1658,7 +1703,8 @@ def build_site(
       <li><a href="/docs/OPEN-QUESTIONS.html">Open Questions &amp; Provisional Constants</a></li>
       <li><a href="/docs/SLIP-TEMPLATE.html">SLIP Extension Template</a></li>
       {f'<li><a href="/decisions/">Architecture Decision Records ({len(decision_files)} ADRs, Non-Normative)</a></li>' if decision_files else ""}
-      <li><a href="/docs/GUIDE-01-custody-and-signers.html">GUIDE-01: Custody, Signers &amp; Agent Runtimes</a></li>
+      {guide_nav}
+      {prereq_nav}
       <li><a href="/docs/CHANGELOG.html">Changelog</a></li>
     </ul>
   </div>
@@ -1845,6 +1891,13 @@ def build_site(
         "/registry/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300",
         "/.well-known/seallink/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable",
     ]
+    if prereq_file.is_file():
+        header_blocks.append(
+            f"/releases/{version}/{prereq_rel}\n  Content-Type: application/json; charset=utf-8"
+        )
+        header_blocks.append(
+            f"/{prereq_rel}\n  Content-Type: application/json; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300"
+        )
     if (out_dir / ".well-known" / "nostr.json").is_file():
         header_blocks.append(
             "/.well-known/nostr.json\n  Content-Type: application/json; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300"
@@ -1939,7 +1992,7 @@ def build_site(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static website & live schema host for seallink.org.")
-    parser.add_argument("--version", default="v1.0.0-draft.28", help="Release version label (e.g. v1.0.0-draft.28)")
+    parser.add_argument("--version", default="v1.0.0-draft.29", help="Release version label (e.g. v1.0.0-draft.29)")
     parser.add_argument("--root", default=str(ROOT), help="Repository root containing spec/, schemas/, registry/, vectors/, tools/")
     parser.add_argument("--out", default=None, help="Output directory for generated static site (default: <root>/site)")
     parser.add_argument(

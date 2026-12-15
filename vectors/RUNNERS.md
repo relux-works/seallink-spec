@@ -1,11 +1,11 @@
-# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.28`)
+# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.29`)
 
-- **Version:** `1.0.0-draft.28`
+- **Version:** `1.0.0-draft.29`
 - **Status:** `decided` (normative conformance harness specification)
 - **Companion Schema:** [`schemas/runner-contract.schema.json`](../schemas/runner-contract.schema.json)
 - **ChainView ABI Schema:** [`conformance/schemas/chainview.schema.json`](../conformance/schemas/chainview.schema.json)
 
-This document specifies the **complete, language-independent execution contract** for all 11 conformance vector suites under `vectors/` so an independent clean-room verifier (Rust, Go, TypeScript, C, Python, etc.) can execute **100%** of `vectors/*.json` strictly from the clean-room reader allowlist defined in `CONFORMANCE.md §4.1` item 1 (the 41-file normative corpus, all 11 `vectors/*.json` suites, `conformance/traces-regtest/SHA256SUMS`, and `conformance/floor.json`) without reading any reference implementation.
+This document specifies the **complete, language-independent execution contract** for all 11 conformance vector suites under `vectors/` so an independent clean-room verifier (Rust, Go, TypeScript, C, Python, etc.) can execute **100%** of `vectors/*.json` strictly from the clean-room reader allowlist defined in `CONFORMANCE.md §4.1` item 1 (the 42-file normative corpus, all 11 `vectors/*.json` suites, `conformance/traces-regtest/SHA256SUMS`, and `conformance/floor.json`) without reading any reference implementation.
 
 ---
 
@@ -284,6 +284,7 @@ Return convention:
 
 ### 5.1 `vectors/wire-jcs-and-hashes.json`
 Every top-level test section and exact NDJSON row-ID pattern (`§7.2`):
+- `joint_prerequisites`: `53` architecture prerequisite rows, in the exact order and with the execution rules in `§5.4`.
 - `jcs_positive[]`: raw UTF-8 strings (`input_utf8`) passing `SPEC-01 §7` Steps 1–5 (`id = "jcs_positive#<item.id>"`, `verdict = "PASS"`).
 - `jcs_negative[]`: raw byte hex (`input_hex`) failing Steps 1–5 with `expected_refusal` (incl. Unicode noncharacters -> `WIRE_STRING`, malformed numeric tokens -> `WIRE_NUMBER`; `id = "jcs_negative#<item.id>"`, `verdict = "REFUSE"`).
 - `jcs_html_escaping_goldens[]`: raw UTF-8 JCS strings containing `& < >` verifying zero HTML escaping (`id = "jcs_html_escaping_goldens#<item.id>"`, `verdict = "PASS"`).
@@ -330,12 +331,156 @@ Every top-level test section and exact NDJSON row-ID pattern (`§7.2`):
 
 ### 5.3 `vectors/constraints-and-schemas.json`
 Every top-level test section and exact NDJSON row-ID pattern (`§7.2`):
+- `joint_prerequisites`: `58` architecture prerequisite rows, in the exact order and with the execution rules in `§5.4`.
 - `negative_chainview_schema_fixtures[]`: invalid `ChainView` documents validated against `conformance/schemas/chainview.schema.json`, each declaring `expected_refusal: "CHAIN_UNHEALTHY"` (`id = "negative_chainview_schema_fixtures#<item.id>"`, `verdict = "REFUSE"`, `refusal_code = "CHAIN_UNHEALTHY"`).
 - `negative_guardian_consistency_fixtures[]`: `SL-ORIG-016` guardian policy structural checks (passing optional `prev_roster` when validating a cross-revision `seallink-guardian-roster/1` transition, `id = "negative_guardian_consistency_fixtures#<item.id>"`, `verdict = "REFUSE"`, `refusal_code = <expected_refusal>`).
 - `negative_schema_fixtures[]`: wire objects failing Step 8 closed Draft 2020-12 schema validation against the fixture's `schema` pointer (`schemas/<file>#/$defs/<def>`, `id = "negative_schema_fixtures#<item.id>"`, `verdict = "REFUSE"`, `refusal_code = "WIRE_MEMBER"`).
 - `negative_semantic_fixtures[]`: schema-valid objects failing Step 7b/9a (`ACTION_UNSUPPORTED`), Step 9b (`WIRE_INTEGER`..`CHAIN_SCRIPT_UNSUPPORTED`), or Step 10 (`ORIGIN_UNVERIFIED`). Entries tagged `"stage": "post_wire_mechanical_check"` (such as `grant-terms-text-on-mechanical-mail`) MUST execute the real `SPEC-06 §4 Step 11b` mechanical-action terms-text ban check, emitting `verdict = "REFUSE"`, `refusal_code = "GRANT_TEXT_FORBIDDEN"` (`id = "negative_semantic_fixtures#<item.id>"`).
 - `predicate_matches[]`: Constraint Algebra evaluation (`eq`, `in`, `not_in`, `prefix`, `suffix`, `range`, `hash_eq`; enforcing `SPEC-01 §6.2` `Operand Form` / `registry/constraints.json` `operand_types` validation strictly BEFORE match evaluation so out-of-domain predicates such as `{"eq": 100}` deterministically evaluate to `false`, `D25-FIX-14` / `M11`) -> `verdict = "PASS"` when `expected == true`, OR **`verdict = "FAIL"`, `refusal_code = ""`** when `expected == false` (`id = "predicate_matches#<item.id>"`).
 - `predicate_narrowing[]`: monotonic child-vs-parent narrowing checks (accepting optional `arg_type ∈ {"string", "uint53", "boolean"}` [absent means unknown] for schema-type-aware `eq`/`in <= prefix`/`suffix` narrowing per `SPEC-01 §6.2`, `D27-FORK-2`) -> `verdict = "PASS"` when narrowed (`expected == true`), OR `verdict = "REFUSE"`, `refusal_code = "GRANT_CHILD_WIDER"` when widened (`expected == false`) (`id = "predicate_narrowing#<item.id>"`).
+
+### 5.4 Joint Interoperability Architecture Prerequisites (`111` Rows)
+
+The `joint_prerequisites` sections of the existing wire and constraint suites contain inert prerequisite inputs, expected hashes, boundary refusals, controller-chain shapes, evidence-policy shapes, and declarative module graph edits. Execute them under the binding architecture contracts in `SPEC-00 §§8–10` and `CONFORMANCE §§1.2–1.4`. These controls prove byte formulas, legacy refusal, and architecture predicates; they do not prove live PQ signatures, a live controller transition, artifact admission, external execution, or Curator qualification. Historical `seallink_v1` cases and the other nine suites retain their execution contracts.
+
+Each assertion emits exactly one canonical row with prefix `joint_prerequisites#`. The tables below give the complete suffixes, emission order within each suite, and expected `(verdict, refusal_code)`; `—` means the empty string. Preserve table order, not lexicographic suffix order, within this section. Section ordering remains `§7.2`. A matching assertion emits `PASS` with an empty refusal code, including an assertion that a policy shape or graph is invalid, or that a legacy nested-v2 lookup has no resolved result. An actual typed boundary refusal emits `REFUSE` with the returned code. In both cases `ok` is true exactly when the result agrees with the fixture's expectation. Here `PASS` describes the assertion result; it implies neither live artifact admission nor validity of the supplied module graph. These prerequisite assertions never emit `FAIL`; the existing `predicate_matches#` contract retains its separate false-predicate `FAIL` behavior. Preservation assertions emit `PASS` only when inputs remain byte-equivalent as JSON data.
+
+**Wire-suite execution:**
+
+- **Joint 1:** Validate `artifact_identity.positive` and `.negative` against `schemas/log.schema.json#/$defs/ArtifactIdentity`; compute the positive target with `H_tag("seallink-artifact-id/1", UTF8(JCS({digest, scheme})))`, excluding `params`. The SHA-512 scheme must return `WIRE_MEMBER`; do not transform its digest.
+- **Joint 2:** JCS-encode `name_value.nested`, its copy with `m.s = maximum_sequence`, `legacy_control`, `flat_rejected_design`, and its maximum-sequence copy. Check `181`, `196`, `168`, `172`, and `187` bytes respectively, with the nested maximum within `520` bytes. Validate the three named shapes against the unchanged legacy name-value schema, then resolve each through a fresh healthy legacy Tier-1 name-history fixture (`network = "main"`, Namecoin mainnet genesis, name `id/pr1`, registration `"f" * 64:0`, tip height `750000`, tip hash `"e" * 64`, current time `1765756800`, and valid owner-authored native-v0-SegWit history). Supply each shape as the actual observed name value. The legacy and flat controls resolve; nested v2 returns `NAME_VALUE_INVALID` and no resolved result. No manifest verification or v2 reader is invoked by this name-resolution check.
+- **Joint 3:** Compute `SHA256(UTF8(JCS(signing.payload)))` and `H_tag512(payload.type, UTF8(JCS(payload)))`. Independently mutate both the type inside the payload and the tag alone; each changes the signing digest. Iterate `signing.contexts` by sorted algorithm key: compare the exact context bytes, distinguish them from `legacy_context_hex`, and confirm changing context does not alter the payload digest. Confirm the two algorithm contexts differ. Each `invalid_algorithms` item is rejected with `WIRE_VALUE`; the context helper supports the five registered pure ML-DSA/SLH-DSA IDs; these vectors pin the two Core contexts and refuse hybrid IDs pending their component-preimage contract. No signing is activated.
+- **Joint 4:** Derive the actor from the closed six-field `actor.genesis_preimage`, checking its JCS byte length and pinned digest. Project those same six fields from the synthetic signing payload after separately changing `role_policies_sha256` and `controller_epoch`; both projections retain the actor. Iterate `actor.mutations` by sorted field name: compute the raw tagged hash independently and require it to change. Valid changed preimages derive that same raw hash. For `network = "main"`, compare `legacy_alias_raw_hash` but reject derivation with `WIRE_VALUE`. The closed helper requires canonical `namecoin:main`, six non-null fields, lowercase `Hex64` hashes, and an integer `created_at` in `1..9007199254740991`, excluding booleans. Non-object inputs or a null value in any supplied member return `WIRE_VALUE` before membership checks. Otherwise unknown or absent members return `WIRE_MEMBER`; invalid field values return `WIRE_VALUE`.
+
+**Constraint-suite execution:**
+
+- Iterate `actor_invalid` and `actor_valid_boundaries` in fixture order. The latter computes its expected digest independently from the six-field tagged-hash formula. Required fields and null/extra-member precedence follow the closed-helper rules above.
+- Iterate `controller_chains` as shape checks over the supplied record arrays, without signatures or ledger effects. Empty/non-object arrays return `WIRE_MEMBER`; a null top-level record value returns `WIRE_VALUE`. The first record omits `prev_ctrl_id` and has integer epoch `1`; otherwise return `WIRE_MEMBER`. Project its six genesis fields to derive the actor; if a supplied first-record `actor_id` differs, return `WIRE_VALUE`. Every record type is `seallink-controller-record/2`. Every successor supplies `prev_ctrl_id` and `actor_id` (missing either returns `WIRE_MEMBER`), pins the preceding payload's object ID, retains the original actor, and has integer epoch `1` (a mismatch returns `WIRE_VALUE`). This distinguishes genesis from planned rotation during the same epoch.
+- Iterate `evidence_policy_shapes` in fixture order. Treat these as closed illustrative observations: the common fields are `evidence_mode`, `veto_coverage`, `issuer`, `release_id`, `content_addr`, `product`, `version`, `sequence`, `artifact_identity`, `target_sha256`, `subject_mapping_version`, `break_status`, `observation_point`, and `presented_acts`. Direct release adds only `release_anchor`, with exactly `txid`, `block_height`, `block_hash`, and `seal_opcode = "0x09"`, and permits only `none` or `presented_only` coverage. Transparency adds only `per_authority_status` and permits `none`, `presented_only`, or `complete`. A wrong mode, field set, or direct anchor returns `(false, "invalid_evidence_shape")`. If veto coverage is required, require transparency mode, complete coverage, a nonempty `required_veto_authorities`, and fresh notary rows covering both `act:` and `target:` for every required authority; otherwise return `(false, "veto_coverage_required")`. Remaining shapes return `(true, "qualified_shape")`. Compare the expected boolean/reason, then assert the observation and policy were not mutated. These reason labels are shape-test explanations, not new runtime refusal codes.
+- Iterate `module_graph` in fixture order against independent deep copies of `registry/modules.json`. Apply each `edits` array in order: `append_requires` appends `target` to the named module's `requires`; `set_operation` replaces the named operation's targets; `remove_operation` removes that operation; `add_helper` adds `pr1-helper` with the supplied target as its sole unconditional dependency, empty operation dependencies and owned object types, `kind = "product_module"`, `status = "proposed"`, `runtime_status = "unimplemented"`, `disabled_refusal = "ACTION_UNSUPPORTED"`, and `disabled_journal_mutation = false`. Validate graph existence, acyclicity, mandatory/forbidden transitive dependencies, and required mail operation edges per the normative module contract. Compare `expected_valid`, and on a negative case require the intended error identified by `expected_error`; an unrelated error does not satisfy the control. These are boolean graph predicates, not runtime module calls.
+
+The generated `conformance/joint-interop-v2-prereq.json` is not another normative file or vector suite. Its exact bytes are UTF-8 pretty JSON (`indent = 2`, lexicographically sorted object keys, no ASCII escaping), followed by one LF, with root fields `format = "seallink-joint-interop-v2-prereq/1"`, `status = "prerequisite_only_not_live_pqc_or_interop"`, and `source_suites` mapping the two suite filenames to their complete pinned `joint_prerequisites` sections. Invalid null/overflow inputs remain inert data in that projection. Mechanical validation requires byte equality to this derivation.
+
+**`wire-jcs-and-hashes.json` (`53` rows):**
+
+| ID suffix after `joint_prerequisites#` | Verdict | Refusal code |
+| --- | --- | --- |
+| `joint-1-artifact-schema` | `PASS` | — |
+| `joint-1-artifact-target` | `PASS` | — |
+| `joint-1-sha512-refusal` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-2-bytes` | `PASS` | — |
+| `joint-2-max-bytes` | `PASS` | — |
+| `joint-2-name-budget` | `PASS` | — |
+| `joint-2-control-bytes` | `PASS` | — |
+| `joint-2-flat-bytes` | `PASS` | — |
+| `joint-2-flat-max-bytes` | `PASS` | — |
+| `joint-2-v1-control-schema` | `PASS` | — |
+| `joint-2-v1-control-resolver` | `PASS` | — |
+| `joint-2-v1-control-resolution` | `PASS` | — |
+| `joint-2-flat-v2-leak-schema` | `PASS` | — |
+| `joint-2-flat-v2-leak-resolver` | `PASS` | — |
+| `joint-2-flat-v2-leak-resolution` | `PASS` | — |
+| `joint-2-nested-v2-schema` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-2-nested-v2-resolver` | `REFUSE` | `NAME_VALUE_INVALID` |
+| `joint-2-nested-v2-resolution` | `PASS` | — |
+| `joint-3-object-ID` | `PASS` | — |
+| `joint-3-signing-digest` | `PASS` | — |
+| `joint-3-changed-payload-type` | `PASS` | — |
+| `joint-3-changed-tag-only` | `PASS` | — |
+| `joint-3-context-ml-dsa-65` | `PASS` | — |
+| `joint-3-profile-separation-ml-dsa-65` | `PASS` | — |
+| `joint-3-context-independent-digest-ml-dsa-65` | `PASS` | — |
+| `joint-3-context-slh-dsa-sha2-192s` | `PASS` | — |
+| `joint-3-profile-separation-slh-dsa-sha2-192s` | `PASS` | — |
+| `joint-3-context-independent-digest-slh-dsa-sha2-192s` | `PASS` | — |
+| `joint-3-algorithm-separation` | `PASS` | — |
+| `joint-3-inactive-classical-bip340` | `REFUSE` | `WIRE_VALUE` |
+| `joint-3-inactive-classical-p256` | `REFUSE` | `WIRE_VALUE` |
+| `joint-3-inactive-classical-ed25519` | `REFUSE` | `WIRE_VALUE` |
+| `joint-3-inactive-inactive-p256-hybrid` | `REFUSE` | `WIRE_VALUE` |
+| `joint-3-inactive-inactive-ssh-hybrid` | `REFUSE` | `WIRE_VALUE` |
+| `joint-3-inactive-unknown` | `REFUSE` | `WIRE_VALUE` |
+| `joint-3-inactive-bad-suffix` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-preimage-bytes` | `PASS` | — |
+| `joint-4-actor` | `PASS` | — |
+| `joint-4-projection-role_policies_sha256` | `PASS` | — |
+| `joint-4-projection-controller_epoch` | `PASS` | — |
+| `joint-4-changed-controller_policy_sha256` | `PASS` | — |
+| `joint-4-valid-changed-controller_policy_sha256` | `PASS` | — |
+| `joint-4-changed-created_at` | `PASS` | — |
+| `joint-4-valid-changed-created_at` | `PASS` | — |
+| `joint-4-changed-genesis` | `PASS` | — |
+| `joint-4-valid-changed-genesis` | `PASS` | — |
+| `joint-4-changed-genesis_nonce` | `PASS` | — |
+| `joint-4-valid-changed-genesis_nonce` | `PASS` | — |
+| `joint-4-changed-network` | `PASS` | — |
+| `joint-4-alias-raw-hash` | `PASS` | — |
+| `joint-4-alias-refusal` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-changed-recovery_policy_sha256` | `PASS` | — |
+| `joint-4-valid-changed-recovery_policy_sha256` | `PASS` | — |
+
+**`constraints-and-schemas.json` (`58` rows):**
+
+| ID suffix after `joint_prerequisites#` | Verdict | Refusal code |
+| --- | --- | --- |
+| `joint-4-extra-actor_id` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-extra-signatures` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-extra-prev_ctrl_id` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-extra-role_policies_sha256` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-extra-unknown` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-null-controller_policy_sha256` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-null-created_at` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-null-genesis` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-null-genesis_nonce` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-null-network` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-null-recovery_policy_sha256` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-missing-controller_policy_sha256` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-missing-created_at` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-missing-genesis` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-missing-genesis_nonce` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-missing-network` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-missing-recovery_policy_sha256` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-alias` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-empty-recovery` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-boolean-created` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-zero-created` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-overflow-created` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-upper-hex` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-nondict` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-null-unknown` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-malformed-hex` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-created-min` | `PASS` | — |
+| `joint-4-created-max` | `PASS` | — |
+| `joint-4-epoch1-rotation` | `PASS` | — |
+| `joint-4-epoch1-missing-prev` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-epoch1-wrong-prev` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-epoch1-null-prev` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-epoch1-rederived-actor` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-genesis-null-prev` | `REFUSE` | `WIRE_VALUE` |
+| `joint-4-genesis-bool-epoch` | `REFUSE` | `WIRE_MEMBER` |
+| `joint-4-genesis-wrong-actor` | `REFUSE` | `WIRE_VALUE` |
+| `joint-5-direct-publication` | `PASS` | — |
+| `joint-5-direct-publication-no-mutation` | `PASS` | — |
+| `joint-5-direct-veto-required` | `PASS` | — |
+| `joint-5-direct-veto-required-no-mutation` | `PASS` | — |
+| `joint-5-transparency-complete` | `PASS` | — |
+| `joint-5-transparency-complete-no-mutation` | `PASS` | — |
+| `joint-5-direct-fake-complete` | `PASS` | — |
+| `joint-5-direct-fake-complete-no-mutation` | `PASS` | — |
+| `joint-5-direct-fake-checkpoint` | `PASS` | — |
+| `joint-5-direct-fake-checkpoint-no-mutation` | `PASS` | — |
+| `joint-5-transparency-missing-authority` | `PASS` | — |
+| `joint-5-transparency-missing-authority-no-mutation` | `PASS` | — |
+| `joint-5-publisher-cannot-veto` | `PASS` | — |
+| `joint-5-publisher-cannot-veto-no-mutation` | `PASS` | — |
+| `joint-5-stale-authority` | `PASS` | — |
+| `joint-5-stale-authority-no-mutation` | `PASS` | — |
+| `joint-module-dag-clean` | `PASS` | — |
+| `joint-module-dag-cycle` | `PASS` | — |
+| `joint-module-dag-unknown-operation` | `PASS` | — |
+| `joint-module-dag-indirect-spv` | `PASS` | — |
+| `joint-module-dag-core-optional` | `PASS` | — |
+| `joint-module-dag-missing-operation` | `PASS` | — |
 
 ---
 

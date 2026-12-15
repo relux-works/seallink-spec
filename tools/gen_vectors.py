@@ -34,7 +34,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.28"
+VERSION = "1.0.0-draft.29"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -97,6 +97,112 @@ def unsigned_record(obj: dict[str, Any], schema_ref: str) -> dict[str, Any]:
         "object_id": sl.object_id(obj),
         "content_addr": sl.content_addr(obj),
     }
+
+
+def build_joint_prerequisite_vectors() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Frozen Joint ADR 1–5 inputs/independent golden expectations; no live v2 claims."""
+    genesis = {"controller_policy_sha256": "1" * 64, "created_at": 1765756800,
+               "genesis": GENESIS_MAIN, "genesis_nonce": "4" * 64,
+               "network": "namecoin:main", "recovery_policy_sha256": "2" * 64}
+    payload = {**genesis, "controller_epoch": 1, "role_policies_sha256": "3" * 64,
+               "type": "seallink-controller-record/2"}
+    actor_id = "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3"
+    identity = {"scheme": "works.relux.curator/dir-tree-sha256",
+                "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d"}
+    target = "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105"
+    nested = {"link": {"c": "r", "ctrl": "a" * 64, "v": 2}, "m": {"h": "b" * 64, "s": 1}}
+    rotated = {**payload, "controller_policy_sha256": "5" * 64, "actor_id": actor_id,
+               "prev_ctrl_id": "6fde67bfec0010d72d68e6d02ad06895fac9c058e676daadd8eb012844a63c65"}
+    direct = {"evidence_mode": "seallink_direct_release", "veto_coverage": "presented_only",
+              "issuer": {"actor_id": actor_id, "controller_epoch": 1, "name": "id/publisher",
+                         "role_policy_sha256": "3" * 64},
+              "release_id": "6" * 64, "content_addr": "7" * 64, "product": "curator",
+              "version": "14B", "sequence": 1, "artifact_identity": identity, "target_sha256": target,
+              "subject_mapping_version": "seallink-object-id-sha256-v2", "break_status": "none",
+              "observation_point": {"block_height": 750000, "block_hash": "8" * 64, "timestamp": 1765756800},
+              "release_anchor": {"txid": "9" * 64, "block_height": 749999,
+                                 "block_hash": "a" * 64, "seal_opcode": "0x09"},
+              "presented_acts": [{"act_id": "b" * 64, "notary": "id/notary-a", "act_kind": "artifact-notarization",
+                                  "claims": [{"claim_id": "build-repro", "verdict": "pass"}],
+                                  "anchor": {"txid": "c" * 64}, "withdrawal_status": "none"}]}
+    transparency = {k: v for k, v in direct.items() if k != "release_anchor"}
+    transparency.update({"evidence_mode": "seallink_transparency", "veto_coverage": "complete",
+                         "per_authority_status": [{"authority": "id/notary-a", "role": "notary",
+                                                   "fresh": True, "coverage": ["act:", "target:"]}]})
+    wire = {
+        "status": "prerequisite_only_not_live_pqc_or_interop",
+        "artifact_identity": {"id": "joint-1-artifact", "positive": identity,
+                              "expected_target_sha256": target, "negative": {"scheme": "works.relux.curator/dir-tree-sha512", "digest": "ab" * 64},
+                              "expected_negative_refusal": "WIRE_MEMBER"},
+        "name_value": {"id": "joint-2-nested-name", "nested": nested, "expected_bytes": 181,
+                       "legacy_control": {"link": {"grant": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"}, "m": {"h": "b" * 64, "s": 1}},
+                       "flat_rejected_design": {"v": 2, "c": "r", "ctrl": "a" * 64, "m": {"h": "b" * 64, "s": 1}},
+                       "maximum_sequence": 9007199254740991, "expected_maximum_bytes": 196,
+                       "expected_legacy_schema_refusal": "WIRE_MEMBER", "expected_legacy_resolver_refusal": "NAME_VALUE_INVALID"},
+        "signing": {"id": "joint-3-preimage", "payload": payload,
+                    "expected_object_id": "6fde67bfec0010d72d68e6d02ad06895fac9c058e676daadd8eb012844a63c65",
+                    "expected_signing_digest": "f72ddaa4c7ecbad931af0118823f29a9520c7e5c8a55e3e1838ee23821a552f7764d27ae5c1c6c5166d48fa1c89fa188e154f59c53f093e96d62d26eda0d143d",
+                    "contexts": {"ml-dsa-65": "7365616c6c696e6b2d76323a6d6c2d6473612d3635",
+                                 "slh-dsa-sha2-192s": "7365616c6c696e6b2d76323a736c682d6473612d736861322d31393273"},
+                    "legacy_context_hex": "7365616c6c696e6b2d76313a6d6c2d6473612d3635",
+                    "negative_type": "seallink-controller-record/1",
+                    "invalid_algorithms": [{"id": "classical-bip340", "alg": "bip340"}, {"id": "classical-p256", "alg": "p256"},
+                                           {"id": "classical-ed25519", "alg": "ed25519"}, {"id": "inactive-p256-hybrid", "alg": "p256+ml-dsa-65"},
+                                           {"id": "inactive-ssh-hybrid", "alg": "ssh-mldsa44-ed25519"}, {"id": "unknown", "alg": "unknown"},
+                                           {"id": "bad-suffix", "alg": "ml-dsa-65\n"}]},
+        "actor": {"id": "joint-4-genesis", "genesis_preimage": genesis, "expected_preimage_bytes": 397,
+                  "expected_actor_id": actor_id,
+                  "legacy_alias_raw_hash": "61b1ae6ab3fa4dd3040c7b24501681018335540a531c2aec6a61e3553bb7b7fe",
+                  "mutations": {"controller_policy_sha256": "5" * 64, "created_at": 1765756801,
+                                "genesis": "6" * 64, "genesis_nonce": "7" * 64, "network": "main",
+                                "recovery_policy_sha256": "8" * 64}}
+    }
+    invalid = []
+    for key in ("actor_id", "signatures", "prev_ctrl_id", "role_policies_sha256", "unknown"):
+        invalid.append({"id": "joint-4-extra-" + key, "input": {**genesis, key: "0" * 64}, "expected_refusal": "WIRE_MEMBER"})
+    for key in genesis:
+        invalid.append({"id": "joint-4-null-" + key, "input": {**genesis, key: None}, "expected_refusal": "WIRE_VALUE"})
+    for key in genesis:
+        invalid.append({"id": "joint-4-missing-" + key, "input": {k: v for k, v in genesis.items() if k != key}, "expected_refusal": "WIRE_MEMBER"})
+    for label, patch in (("alias", {"network": "main"}), ("empty-recovery", {"recovery_policy_sha256": ""}),
+                         ("boolean-created", {"created_at": True}), ("zero-created", {"created_at": 0}),
+                         ("overflow-created", {"created_at": 9007199254740992}), ("upper-hex", {"genesis_nonce": "A" * 64})):
+        invalid.append({"id": "joint-4-" + label, "input": {**genesis, **patch}, "expected_refusal": "WIRE_VALUE"})
+    constraints = {
+        "status": "prerequisite_only_not_live_pqc_or_interop",
+        "module_graph": [
+            {"id": "joint-module-dag-clean", "edits": [], "expected_valid": True, "expected_error": None},
+            {"id": "joint-module-dag-cycle", "edits": [{"op": "append_requires", "module": "contracts-v1", "target": "devices-auth-v1"}, {"op": "append_requires", "module": "devices-auth-v1", "target": "contracts-v1"}], "expected_valid": False, "expected_error": "modules: cycle through"},
+            {"id": "joint-module-dag-unknown-operation", "edits": [{"op": "set_operation", "module": "mail-v1", "operation": "service-migration", "targets": ["missing-module"]}], "expected_valid": False, "expected_error": "unknown dependency mail-v1 -> missing-module"},
+            {"id": "joint-module-dag-indirect-spv", "edits": [{"op": "add_helper", "target": "slip-spv"}, {"op": "append_requires", "module": "transparency-v1", "target": "pr1-helper"}], "expected_valid": False, "expected_error": "forbidden transitive dependency transparency-v1 -> slip-spv"},
+            {"id": "joint-module-dag-core-optional", "edits": [{"op": "append_requires", "module": "core", "target": "devices-auth-v1"}], "expected_valid": False, "expected_error": "core must have zero dependencies"},
+            {"id": "joint-module-dag-missing-operation", "edits": [{"op": "remove_operation", "module": "mail-v1", "operation": "approve-pii-disclosure"}], "expected_valid": False, "expected_error": "missing mail operation dependency approve-pii-disclosure"}],
+        "actor_invalid": invalid + [
+            {"id": "joint-4-nondict", "input": [], "expected_refusal": "WIRE_VALUE"},
+            {"id": "joint-4-null-unknown", "input": {**genesis, "unknown": None}, "expected_refusal": "WIRE_VALUE"},
+            {"id": "joint-4-malformed-hex", "input": {**genesis, "genesis_nonce": "g" * 64}, "expected_refusal": "WIRE_VALUE"}],
+        "actor_valid_boundaries": [{"id": "joint-4-created-min", "input": {**genesis, "created_at": 1}},
+                                   {"id": "joint-4-created-max", "input": {**genesis, "created_at": 9007199254740991}}],
+        "controller_chains": [
+            {"id": "joint-4-epoch1-rotation", "records": [payload, rotated], "expected_actor_id": actor_id, "expected_refusal": None},
+            {"id": "joint-4-epoch1-missing-prev", "records": [payload, {k: v for k, v in rotated.items() if k != "prev_ctrl_id"}], "expected_refusal": "WIRE_MEMBER"},
+            {"id": "joint-4-epoch1-wrong-prev", "records": [payload, {**rotated, "prev_ctrl_id": "0" * 64}], "expected_refusal": "WIRE_VALUE"},
+            {"id": "joint-4-epoch1-null-prev", "records": [payload, {**rotated, "prev_ctrl_id": None}], "expected_refusal": "WIRE_VALUE"},
+            {"id": "joint-4-epoch1-rederived-actor", "records": [payload, {**rotated, "actor_id": "0" * 64}], "expected_refusal": "WIRE_VALUE"},
+            {"id": "joint-4-genesis-null-prev", "records": [{**payload, "prev_ctrl_id": None}], "expected_refusal": "WIRE_VALUE"},
+            {"id": "joint-4-genesis-bool-epoch", "records": [{**payload, "controller_epoch": True}], "expected_refusal": "WIRE_MEMBER"},
+            {"id": "joint-4-genesis-wrong-actor", "records": [{**payload, "actor_id": "0" * 64}], "expected_refusal": "WIRE_VALUE"}],
+        "evidence_policy_shapes": [
+            {"id": "joint-5-direct-publication", "observation": direct, "policy": {"require_veto_coverage": False}, "expected_qualified": True, "expected_reason": "qualified_shape"},
+            {"id": "joint-5-direct-veto-required", "observation": direct, "policy": {"require_veto_coverage": True, "required_veto_authorities": ["id/notary-a"]}, "expected_qualified": False, "expected_reason": "veto_coverage_required"},
+            {"id": "joint-5-transparency-complete", "observation": transparency, "policy": {"require_veto_coverage": True, "required_veto_authorities": ["id/notary-a"]}, "expected_qualified": True, "expected_reason": "qualified_shape"},
+            {"id": "joint-5-direct-fake-complete", "observation": {**direct, "veto_coverage": "complete"}, "policy": {"require_veto_coverage": False}, "expected_qualified": False, "expected_reason": "invalid_evidence_shape"},
+            {"id": "joint-5-direct-fake-checkpoint", "observation": {**direct, "checkpoint": "d" * 64}, "policy": {"require_veto_coverage": False}, "expected_qualified": False, "expected_reason": "invalid_evidence_shape"},
+            {"id": "joint-5-transparency-missing-authority", "observation": transparency, "policy": {"require_veto_coverage": True, "required_veto_authorities": ["id/notary-a", "id/notary-b"]}, "expected_qualified": False, "expected_reason": "veto_coverage_required"},
+            {"id": "joint-5-publisher-cannot-veto", "observation": {**transparency, "per_authority_status": [{"authority": "id/notary-a", "role": "release", "fresh": True, "coverage": ["rel:"]}]}, "policy": {"require_veto_coverage": True, "required_veto_authorities": ["id/notary-a"]}, "expected_qualified": False, "expected_reason": "veto_coverage_required"},
+            {"id": "joint-5-stale-authority", "observation": {**transparency, "per_authority_status": [{"authority": "id/notary-a", "role": "notary", "fresh": False, "coverage": ["act:", "target:"]}]}, "policy": {"require_veto_coverage": True, "required_veto_authorities": ["id/notary-a"]}, "expected_qualified": False, "expected_reason": "veto_coverage_required"}]
+    }
+    return wire, constraints
 
 
 def build_wire_vectors() -> dict[str, Any]:
@@ -895,6 +1001,7 @@ def build_wire_vectors() -> dict[str, Any]:
 
     return {
         "suite": "wire-jcs-and-hashes",
+        "joint_prerequisites": build_joint_prerequisite_vectors()[0],
         "version": VERSION,
         "description": "Restricted RFC 8785 JCS positive/negative vectors (incl. depth 16/17/1000 & leading-zero), 3 hashes, clause_commit, BIP-340 SignatureSet, strict cofactorless Ed25519 + low-S NIST P-256 device-key signature checks, and atomic Linux fsverity-sha256 / RFC 9162 / SMT256 golden vectors.",
         "jcs_positive": positive_jcs,
@@ -1846,6 +1953,7 @@ def build_constraints_vectors() -> dict[str, Any]:
 
     return {
         "suite": "constraints-and-schemas",
+        "joint_prerequisites": build_joint_prerequisite_vectors()[1],
         "version": VERSION,
         "description": "All 7 Constraint Algebra predicates (match + conservative narrowing), negative schema/semantic fixtures with uniform Step 8 WIRE_MEMBER and deterministic Step 9a/9b refusal codes, and SL-ORIG-016 guardianship consistency fixtures.",
         "predicate_matches": pred_match_cases,
@@ -4560,6 +4668,10 @@ def main() -> int:
             text = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
         out.write_text(text, encoding="utf-8")
         print(f"Wrote vectors/{fname} ({len(text.encode('utf-8'))} bytes)")
+    from speclint import joint_prerequisite_handoff
+    handoff = ROOT / "conformance" / "joint-interop-v2-prereq.json"
+    handoff.write_bytes(joint_prerequisite_handoff(dict(suites)))
+    print("Wrote conformance/joint-interop-v2-prereq.json (pinned suite projection)")
     return 0
 
 

@@ -125,6 +125,42 @@ def tagged_hash(tag: str, msg: bytes) -> bytes:
     return sha256(t + t + msg)
 
 
+def h_tag512(tag: str, msg: bytes) -> bytes:
+    """PR1 digest prerequisite only: SHA512(SHA512(ASCII(tag)) twice || msg)."""
+    t = hashlib.sha512(tag.encode("ascii")).digest()
+    return hashlib.sha512(t + t + msg).digest()
+
+
+def derive_actor_id_v2(genesis_preimage: dict[str, Any]) -> str:
+    """Closed six-field PR1 mainnet genesis helper; this does not verify PQ authority."""
+    fields = {"controller_policy_sha256", "created_at", "genesis", "genesis_nonce",
+              "network", "recovery_policy_sha256"}
+    if not isinstance(genesis_preimage, dict):
+        raise ValueError("WIRE_VALUE")
+    else:
+        if any(v is None for v in genesis_preimage.values()):
+            raise ValueError("WIRE_VALUE")
+        if set(genesis_preimage) != fields:
+            raise ValueError("WIRE_MEMBER")
+        for key in fields - {"created_at", "network"}:
+            if not isinstance(genesis_preimage[key], str) or not re.fullmatch(r"[0-9a-f]{64}", genesis_preimage[key]):
+                raise ValueError("WIRE_VALUE")
+        created_at = genesis_preimage["created_at"]
+        if type(created_at) is not int or not 1 <= created_at <= 9007199254740991:
+            raise ValueError("WIRE_VALUE")
+        if genesis_preimage["network"] != "namecoin:main":
+            raise ValueError("WIRE_VALUE")
+        return tagged_hash("seallink-actor-id/2", jcs_encode(genesis_preimage)).hex()
+
+
+def seallink_v2_fips_context(alg_id: str) -> bytes:
+    """Frozen pure-FIPS context; composites remain inactive pending component preimages."""
+    if alg_id not in {"ml-dsa-44", "ml-dsa-65", "ml-dsa-87",
+                      "slh-dsa-sha2-128s", "slh-dsa-sha2-192s"}:
+        raise ValueError("WIRE_VALUE")
+    return ("seallink-v2:" + alg_id).encode("ascii")
+
+
 def object_id(payload_obj: dict[str, Any]) -> str:
     return sha256(jcs_encode(payload_obj)).hex()
 
@@ -6129,6 +6165,35 @@ def _self_test_impl() -> None:
             return fn(*args, **kwargs)
         except Exception as exc:
             raise AssertionError(f"{getattr(fn, '__name__', fn)} unexpectedly raised {type(exc).__name__}: {exc}") from None
+
+    # PR1 golden bytes prove digest/context separation and closed genesis inputs, not PQ verification.
+    _g2 = {"controller_policy_sha256": "1" * 64, "created_at": 1765756800,
+           "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+           "genesis_nonce": "4" * 64, "network": "namecoin:main", "recovery_policy_sha256": "2" * 64}
+    _p2 = {**_g2, "controller_epoch": 1, "role_policies_sha256": "3" * 64,
+           "type": "seallink-controller-record/2"}
+    assert derive_actor_id_v2(_g2) == "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3"
+    _d2 = h_tag512(_p2["type"], jcs_encode(_p2))
+    assert _d2.hex() == "f72ddaa4c7ecbad931af0118823f29a9520c7e5c8a55e3e1838ee23821a552f7764d27ae5c1c6c5166d48fa1c89fa188e154f59c53f093e96d62d26eda0d143d"
+    assert h_tag512("seallink-controller-record/1", jcs_encode(_p2)) != _d2
+    assert seallink_v2_fips_context("ml-dsa-65").hex() == "7365616c6c696e6b2d76323a6d6c2d6473612d3635"
+    assert seallink_v2_fips_context("slh-dsa-sha2-192s").hex() == "7365616c6c696e6b2d76323a736c682d6473612d736861322d31393273"
+    for _bad_g2, _code_g2 in [({**_g2, "actor_id": "0" * 64}, "WIRE_MEMBER"),
+                              ({**_g2, "network": "main"}, "WIRE_VALUE"),
+                              ({**_g2, "created_at": None}, "WIRE_VALUE")]:
+        try:
+            derive_actor_id_v2(_bad_g2)
+        except ValueError as _err_g2:
+            assert str(_err_g2) == _code_g2
+        else:
+            assert False, "invalid genesis input accepted"
+    for _bad_alg2 in ("bip340", "p256+ml-dsa-65", "ssh-mldsa44-ed25519", "unknown"):
+        try:
+            seallink_v2_fips_context(_bad_alg2)
+        except ValueError as _err_alg2:
+            assert str(_err_alg2) == "WIRE_VALUE"
+        else:
+            assert False, "inactive algorithm accepted"
 
     # 0. D18-M15 strict-semantic API contract, boundary & logic unit tests
     _sk_t0 = bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000003")

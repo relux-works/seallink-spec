@@ -1,6 +1,7 @@
 # ADR-024: Separate `credential/1`, `notary/1`, and `release/1` Types, and Evidentiary `contract-ruling` vs. `verdict/1`
 
 - **Status:** `Accepted (v1.0)` *(Merging into `attestation/1` or merging `verdict/1` + `contract-ruling`: `Rejected — Hold the Line`)*
+- **Amendment:** Amended in draft.29 by [ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md).
 - **Chapter:** D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)
 - **History:** `draft.1` (`credential`/`notary`/`verdict`) -> `draft.11` (`release/1`) -> `draft.15` (`contract-ruling`) -> reaffirmed `draft.16`–`draft.17` -> `draft.20` (`D20-FIX-16` `0x05` `withdrawal_doc` verification in `verify_notary_act`; `D20-DEC-9` `16,384 B` ceiling for `seallink-end/1`) -> `draft.21` (`D21-FIX-32` / `L-12`/`L-18` `D20-DEC-9` citation & `seallink-credential-withdrawal/1` `0x05` withdrawal doc sync)
 - **Normative Anchors:** [`SPEC-05 §3–§5`](../spec/SPEC-05-contracts-and-credentials.md), [`registry/object-types.json`](../registry/object-types.json), `SL-CONT-007`..`SL-CONT-011`

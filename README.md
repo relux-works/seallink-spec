@@ -1,10 +1,10 @@
 # SealLink Protocol Specification
 
-**Version:** `1.0.0-draft.28`
+**Version:** `1.0.0-draft.29`
 
-**Status:** Unit 1 architectural closure draft
+**Status:** Draft.29 PR 1 architecture and interoperability prerequisite freeze
 
-**Evidence / Maturity:** `vectors` for SPEC-01 through SPEC-07 and the three decided profiles. SPEC-00 remains `prose`.
+**Evidence / Maturity:** Active `seallink_v1`: `vectors` for SPEC-01 through SPEC-07 and the three decided profiles. SPEC-00 remains `prose`.
 
 **Authors:** Ivan Oparin, Alexey Grigorev  
 **License:** Prose under CC BY 4.0; registries, schemas, vectors, and tooling under MIT ([LICENSE.md](LICENSE.md)).
@@ -12,6 +12,12 @@
 > **Web Edition & Release Bundles:** Browse the rendered HTML / Print-to-PDF edition and live `$id` JSON Schemas at **[seallink.org](https://seallink.org/)**, or download the compiled single-file Markdown and HTML bundles with SHA-256 checksums from [GitHub Releases](https://github.com/relux-works/seallink-spec/releases). *(Note: For byte-exact SHA-256 verification of the standalone `.html` bundle, verify the signed GitHub Release asset rather than the live CDN URL, because Cloudflare edge proxies may inject analytics/optimization tags into HTML responses; `.md`, `.json`, and `.schema.json` artifacts match byte-for-byte on both endpoints.)*
 
 ---
+
+## Draft.29 PR 1 scope
+
+PR 1 freezes the [Lean Core, controller continuity and Joint ADRs 1–5 contract](spec/SPEC-00-architecture.md), adds the [module dependency SSOT](registry/modules.json), and preserves the entire draft.28 `seallink_v1` runtime corpus. The exact normative inventory is 42 files: 11 registries and 17 schemas (28 JSON files), with 11 maturity documents and 11 vector suites unchanged. Target `seallink_v2` capabilities remain `proposed` / `unimplemented`.
+
+[ADR-039](decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md) records the architecture; the [Curator interop guide](guides/GUIDE-03-curator-v2-interop.md) preserves the ratified Joint ADR attachment, and the [generated prerequisite JSON](conformance/joint-interop-v2-prereq.json) projects pinned positive/negative suite cases with a byte-equality gate. These checks cover prerequisite bytes and shapes, legacy refusals and dependency isolation. They do not establish live PQ verification, live Curator draft.14B interoperability or rc1 readiness. PR 2 adds PQC signing, PR 3 controller verification, PR 4 affiliation/product modules/evidence, and PR 5 independent qualification, TLA+, regtest and seven cross-repository acceptance families.
 
 ## Design Rationale
 
@@ -24,11 +30,13 @@ Every SealLink primitive is designed symmetrically for cooperation among **peopl
 **Why Namecoin for v1 (and UTXO as the Base Layer):**
 SealLink needs only two ledger primitives: **unique human-readable names** and **single-use spends (seals)**. Instead of layering a general-purpose VM and smart contracts onto a stateful account tree, SealLink treats the UTXO ledger itself as one minimal, deterministic state machine. **Namecoin** is the only live chain where name ownership and updates are **validated directly by miner consensus** (not by an external off-chain parser) while being **secured by Bitcoin merge-mining hashpower**. Even without UTXO-set commitments in block headers, consensus-validated names plus `CAuxPow` already give light clients strong SPV guarantees (Tier 2). Because Core is strictly chain-isolated (`SPEC-02 §1.2`), the exact same protocol scales transparently if Namecoin adopts **block-header UTXO commitments (Utreexo)** and larger blocks — or onto a future minimal UTXO chain that fixes the well-understood 15-year Bitcoin/Namecoin edge cases (UTXO commitments, block capacity, PQC signatures) at a fraction of an EVM node's cost.
 
-> **Architecture Decision Records (38 ADRs — Informative):** For the complete architectural history — every key design dilemma, considered alternative, accepted trade-off, and `v2`/SLIP evolution path across `draft.1`–`draft.28` — start at **[`decisions/README.md`](decisions/README.md)** (organized into Chapters A–F, `ADR-001`–`ADR-038`) or browse the web edition at **[seallink.org/decisions/](https://seallink.org/decisions/)**. *(Strictly non-normative and excluded from the normative specification bundles.)*
+> **Architecture Decision Records (39 ADRs — Informative):** For the complete architectural history — every key design dilemma, considered alternative, accepted trade-off, and `v2`/SLIP evolution path across `draft.1`–`draft.29` — start at **[`decisions/README.md`](decisions/README.md)** (organized into Chapters A–F, `ADR-001`–`ADR-039`) or browse the web edition at **[seallink.org/decisions/](https://seallink.org/decisions/)**. *(Strictly non-normative and excluded from the normative specification bundles.)*
 
 ---
 
 ## Overview
+
+The following feature overview describes the preserved active `seallink_v1` runtime; target modular boundaries are described above and in `CONFORMANCE §§1.2–1.4`.
 
 SealLink is an open protocol enabling **intelligent actors — people, organizations, and autonomous software agents** — to register sovereign identities, relationships, contracts, obligations, verifiable credentials, and revocable powers of attorney (grants) so that any verifier can check them independently on its own ledger node without trusting the issuer's server, a central registry, or the message transport.
 
@@ -67,7 +75,8 @@ SealLink is an open protocol enabling **intelligent actors — people, organizat
   - [CHANGELOG.md](CHANGELOG.md) — Release history.
   - [`conformance/p2a-regtest/`](conformance/p2a-regtest/) — Reproducible two-node Namecoin Core `nc28.0` `P2A` 1p1c TRUC v3 package-relay positive control and SHA-256 checksums.
   - [Live traces](conformance/traces-regtest/) exercise nine scenarios on two Namecoin Core 28 nodes. The offline self-check verifies the recorded observations and artifact digests.
-- **Machine-Readable Registries ([`registry/`](registry/) — exact 10 normative SSOT files):**
+- **Machine-Readable Registries ([`registry/`](registry/) — exact 11 normative SSOT files):**
+  - [`modules.json`](registry/modules.json) — Target seven-product-module DAG, per-operation dependencies, owned object types, deferred SLIPs and explicit active-v1 preservation mapping; target runtime remains proposed/unimplemented.
   - [`object-types.json`](registry/object-types.json) — 39 canonical `seallink-*/1` types (unified `seallink-set-head/1` with `set_kind ∈ {"auth","devices","certs","members"}` and 4 domain-separated leaf types `seallink-{auth,device,cert,member}-entry/1`), byte limits (`seallink-tier2-name-history/1` `4194304` B, `seallink-log-fraud/1` & `seallink-ticket/1` `1048576` B, `seallink-end/1` / `seallink-log-revocation/1` / `seallink-log-reinstatement/1` / `auth-challenge/1` / `auth-upgrade/1` `16384` B, `seallink-member-entry/1` `8192` B), signing roles, and schema links.
   - [`refusal-codes.json`](registry/refusal-codes.json) — 90 deterministic refusal codes (including `LOG_COMPROMISED`, non-closing reversible `LOG_ENTRY_REVOKED`, `ACTION_UNSUPPORTED`, `GRANT_TARGET_UNAUTHORIZED`, `TICKET_PROOF_INVALID`, `ARTIFACT_POLICY_DENIED`) with closure and retryability flags.
   - [`actions.json`](registry/actions.json) — 7 standard profile actions with orthogonal flags (`external_mutation`, `discloses_data`, `quota_consuming`, `allows_executor_ref`, `requires_contract`, `require_seal`), target regexes, and target-authority rules.
@@ -90,7 +99,7 @@ SealLink is an open protocol enabling **intelligent actors — people, organizat
   - `refusal-coverage-matrix.json` — Executable conformance matrix driving all `90/90` registered refusal codes (`core`: `85`, `artifact-notarization`: `2`, `bearer-sessions`: `1`, `service-migration`: `1`, `federated-screening`: `1`) with Draft 2020-12 schema-validated semantic fixtures through `tools/seallink_verifier.py` and `tools/seallink_ref.py`.
   - The three security conformance shards cover wire and identity, logs and contracts, and grants and sessions. The 55 MiB limit applies separately to each shard. [RUNNERS.md](vectors/RUNNERS.md) defines the eleven-suite runner contract.
 - **Informative Guides & Traceability:**
-  - [decisions/README.md](decisions/README.md) — **Architecture Decision Records (`ADR-001`–`ADR-038`, Non-Normative)**: master index organized across 6 chapters (A: Architecture & L1 Ledger; B: Wire Format & Crypto; C: Identity & Guardianship; D: Contracts, `0x14` Logs & Tier-2 SPV; E: Grants, Quotas, Journal & Services; F: Profiles, Modularity & Conformance), recording context, rejected alternatives, trade-offs, and `v2`/SLIP paths; also browsable at [seallink.org/decisions/](https://seallink.org/decisions/).
+  - [decisions/README.md](decisions/README.md) — **Architecture Decision Records (`ADR-001`–`ADR-039`, Non-Normative)**: master index organized across 6 chapters (A: Architecture & L1 Ledger; B: Wire Format & Crypto; C: Identity & Guardianship; D: Contracts, `0x14` Logs & Tier-2 SPV; E: Grants, Quotas, Journal & Services; F: Profiles, Modularity & Conformance), recording context, rejected alternatives, trade-offs, and `v2`/SLIP paths; also browsable at [seallink.org/decisions/](https://seallink.org/decisions/).
   - [GUIDE-01-custody-and-signers.md](guides/GUIDE-01-custody-and-signers.md) — Hardware/cold custody, "Who needs which roles" operational matrix, `64-hex` vs `{"p": ...}` & no routine `owner_policy` rotation guidance, `ssh-ed25519` 103B `SSHSIG` / optional `webauthn-fido2` (`UP`/`UV`, DER->low-S) signers, `BranchKeySpec` native `P2WSH` `m-of-n` institutional custody, BIP-340 vs ECDSA HSM separation for `cred`/`notary`/`release`/`log_seal`, Namecoin `namepsbt` & `destAddress`, Tier 1 `-txindex=1 -namehistory=1` RPC observation (`tools/nc_rpc_adapter.py`, 9-method `rpcwhitelist`), two-phase crash-safe delegation & restart recovery, Agent Isolation Runtime integration, and TLS SPKI pinning / managed CDN guidance.
   - [archive/rule-inventory.md](archive/rule-inventory.md) — Complete per-rule conformance index covering all 123 declared `SL-*` rules plus migration traceability from the historical draft corpus.
 
@@ -98,7 +107,7 @@ SealLink is an open protocol enabling **intelligent actors — people, organizat
 
 ## Unit 1 change index
 
-The portable suite has 4,944 rows, including 360 additions since draft.27. Twenty of them cover the pre-merge closure, seven the external audit closure, 44 the second pre-merge round and the last three the external draft.28 audit residuals, all described in the [change log](CHANGELOG.md). The three security shards hold 1,644, 1,516 and 1,206 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes.
+The preserved draft.28 portable baseline has 4,944 rows, including 360 additions since draft.27. Twenty of them cover the pre-merge closure, seven the external audit closure, 44 the second pre-merge round and the last three the external draft.28 audit residuals, all described in the [change log](CHANGELOG.md). The three security shards hold 1,644, 1,516 and 1,206 cases respectively. The [runner contract](vectors/RUNNERS.md) defines the expected verdicts and refusal codes. Current PR 1 adds 111 prerequisite assertions documented in [RUNNERS §5.4](vectors/RUNNERS.md#54-joint-interoperability-architecture-prerequisites-111-rows).
 
 The [change log](CHANGELOG.md) records how removing repeated checks affected verifier site counts. All four site minima exceed their draft.27 values. Detection thresholds are unchanged.
 
@@ -136,9 +145,11 @@ The identifiers below map the draft.27 review inputs to the draft.28 changes. Th
 > Their cryptography is pure Python and runs in variable time.
 > Production systems must use independent clean-room, constant-time implementations in a compiled language such as Go or Rust.
 
-Run `python3 -m pip install --require-hashes -r tools/requirements-ci.txt` inside an isolated Python environment. Run `python3 -I tools/gen_vectors.py` to regenerate the eleven JSON suites in `vectors/`. The generator calls `tools/build_draft28_suite.py` through the security suite builder. The identity, origin and journal batches live in `tools/build_draft28_identity.py`, `tools/build_draft28_origins.py` and `tools/build_draft28_journal.py`. The pre-merge closure controls live in `tools/build_draft28_closure.py`, `tools/build_draft28_closure_identity.py` and `tools/build_draft28_closure_logs.py`. The external audit regressions are the last group in `tools/build_draft28_suite.py`. They reuse the same runner and generate no additional suites. Run `python3 -I tools/verify_rc1_gate.py --self-test` to check the release gate with temporary signing identities. The self-tests for `tools/seallink_ref.py` and `tools/nc_rpc_adapter.py` run with `python3 <path> --self-test` and report on stdout. Run `python3 -I tools/build_site.py --version v1.0.0-draft.28 --archive-tags none --out site` for a local preview in `site/`. See [the trace instructions](conformance/traces-regtest/README.md) for node setup and artifact paths.
+Run `python3 -m pip install --require-hashes -r tools/requirements-ci.txt` inside an isolated Python environment. Run `python3 -I tools/gen_vectors.py` to regenerate the eleven JSON suites in `vectors/`. `gen_vectors.py` also writes the generated handoff `conformance/joint-interop-v2-prereq.json` from the two pinned suites `vectors/wire-jcs-and-hashes.json` and `vectors/constraints-and-schemas.json`. The generator calls `tools/build_draft28_suite.py` through the security suite builder. The identity, origin and journal batches live in `tools/build_draft28_identity.py`, `tools/build_draft28_origins.py` and `tools/build_draft28_journal.py`. The pre-merge closure controls live in `tools/build_draft28_closure.py`, `tools/build_draft28_closure_identity.py` and `tools/build_draft28_closure_logs.py`. The external audit regressions are the last group in `tools/build_draft28_suite.py`. They reuse the same runner and generate no additional suites. Run `python3 -I tools/verify_rc1_gate.py --self-test` to check the release gate with temporary signing identities. The self-tests for `tools/seallink_ref.py` and `tools/nc_rpc_adapter.py` run with `python3 <path> --self-test` and report on stdout. Run `python3 -I tools/build_site.py --version v1.0.0-draft.29 --archive-tags none --out site` for a local preview in `site/`. See [the trace instructions](conformance/traces-regtest/README.md) for node setup and artifact paths.
 
-Run the specification linter (validating the exact 10 normative registries, `SL-ARCH-010` prose-vs-registry/schema parity, cross-registry signer coherence, rule uniqueness, Draft 2020-12 metaschemas, closed `ChainViewSnapshot` / `runner-contract` / emitted `JournalEntry` schema validity, `tools/nc_rpc_adapter.py` offline self-test, cryptographic verification, live execution of every trace, all `90/90` refusal codes, all `39/39` object types, and verifier-check mutation self-tests), triple-file multi-operator mutation audits, and the single-file bundle check locally:
+`tools/speclint.py --strict` also checks the target module DAG and transitive independence, executes the paired Joint ADR prerequisite controls, and byte-compares `conformance/joint-interop-v2-prereq.json` to the pinned suite projection. The guide and JSON are published by `tools/build_site.py` alongside GUIDE-01, with output in `site/`; `tools/build_bundle.py --check` checks deterministic bundle generation and the exact 11-registry set. The RC gate (`tools/verify_rc1_gate.py`) owns the exact 42-file normative inventory check.
+
+Run the specification linter (validating the exact 11 normative registries, `SL-ARCH-010` prose-vs-registry/schema parity, cross-registry signer coherence, rule uniqueness, Draft 2020-12 metaschemas, closed `ChainViewSnapshot` / `runner-contract` / emitted `JournalEntry` schema validity, `tools/nc_rpc_adapter.py` offline self-test, cryptographic verification, live execution of every trace, all `90/90` refusal codes, all `39/39` object types, and verifier-check mutation self-tests), triple-file multi-operator mutation audits, and the single-file bundle check locally:
 
 ```bash
 python3 -I tools/speclint.py --strict --require-jsonschema
@@ -148,7 +159,7 @@ python3 -I tools/mutation_audit.py --target all --mode boundary --strict-semanti
 python3 -I tools/mutation_audit.py --target all --mode logic --strict-semantic --min-kill-pct 100
 python3 -I tools/mutation_audit.py --target verifier --mode all --strict-semantic --vectors-only
 python3 -I tools/mutation_audit.py --target ref --mode all --strict-semantic --vectors-only
-python3 -I tools/build_bundle.py --version v1.0.0-draft.28 --check
+python3 -I tools/build_bundle.py --version v1.0.0-draft.29 --check
 ```
 
 Pushing a signed release tag (`v*`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which fetches `refs/heads/main` into an explicit tag-immune `refs/seallink/trusted-main` ref (rejecting any shadow `refs/tags/origin/*`), verifies the tag signature against `refs/seallink/trusted-main:ALLOWED_SIGNERS`, runs the full lint and triple-file 4-mode (`verifier`, `ref`) / 3-mode (`adapter`) strict-semantic mutation audit matrix (`refusal-return`, `wrong-code`, `boundary`, `logic` across `seallink_verifier.py` and `seallink_ref.py`; `refusal-return`, `boundary`, `logic` across `nc_rpc_adapter.py`), compiles the entire specification into deterministic Markdown and standalone HTML bundles (`seallink-spec-<tag>.{md,html}` + `.sha256`), publishes a GitHub Release, and only after all gates and publication pass triggers [`.github/workflows/deploy-site.yml`](.github/workflows/deploy-site.yml) to deploy `seallink.org` automatically.

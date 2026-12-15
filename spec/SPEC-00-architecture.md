@@ -1,6 +1,6 @@
 # SPEC-00: SealLink Architecture, Ontology, and Governance
 
-- **Version:** `1.0.0-draft.28`
+- **Version:** `1.0.0-draft.29`
 - **Status:** `decided` (normative rules tagged `decided` or `open`; open items tracked in `OPEN-QUESTIONS.md`)
 - **Evidence / Maturity:** `prose`
 - **Authors:** Ivan Oparin, Alexey Grigorev
@@ -8,6 +8,8 @@
 - **Conformance:** `CONFORMANCE.md`
 
 ---
+
+> **Draft.29 PR 1 applicability (`decided`):** Sections 1–7 describe the preserved `seallink_v1` runtime unless explicitly stated otherwise. Sections 8–10 freeze the target `seallink_v2` architecture and interface contract; its runtime capabilities remain `proposed` / `unimplemented` in PR 1. PR 2 activates PQC wire verification, PR 3 controller continuity and rolling custody, PR 4 affiliation and product modules, and PR 5 joint qualification. A prerequisite digest or shape vector is not live PQ signature verification. Existing v1 schemas, identifiers, verdicts and vectors retain their exact behavior; target declarations MUST NOT cause silent v1 acceptance or downgrade.
 
 ## Why SealLink
 
@@ -91,7 +93,7 @@ Every SealLink actor sits along two independent axes (`SL-ARCH-009`, `decided`):
 
 ## 4. Protocol Layer Architecture
 
-The SealLink v1.0 specification is organized as eight orthogonal normative documents plus pluggable domain profiles, 10 machine-readable normative registries, 17 closed Draft 2020-12 JSON Schemas (14 core wire schemas + `runner-contract.schema.json` in `schemas/`, plus `conformance/schemas/chainview.schema.json` and `conformance/schemas/independent-verification.schema.json`), and executable conformance vectors (`vectors/RUNNERS.md`):
+The SealLink v1.0 specification is organized as eight orthogonal normative documents plus pluggable domain profiles, 11 machine-readable normative registries, 17 closed Draft 2020-12 JSON Schemas (14 core wire schemas + `runner-contract.schema.json` in `schemas/`, plus `conformance/schemas/chainview.schema.json` and `conformance/schemas/independent-verification.schema.json`), and executable conformance vectors (`vectors/RUNNERS.md`):
 
 | Spec | Layer | Owns |
 | --- | --- | --- |
@@ -110,19 +112,19 @@ The SealLink v1.0 specification is organized as eight orthogonal normative docum
 
 ### 5.1 Single Source of Truth (`SL-ARCH-010`, `decided`)
 
-1. **Prose defines normative behavior; the 10 normative `registry/*.json` files, 17 closed Draft 2020-12 schemas (14 core wire schemas + `runner-contract.schema.json` in `schemas/`, plus `conformance/schemas/*.schema.json`), and `vectors/*.json` define exact identifiers, grammars, and required outcomes.** If prose, schemas, registries, and test vectors disagree, the specification release is defective. An implementation is NEVER the normative oracle.
-2. **Human books and whitepapers are downstream projections** of this specification. Where any guide, ADR, or projection disagrees with the 41-file normative corpus (`CONFORMANCE.md §4.1`: `spec/`, decided `profiles/PROFILE-*.md`, `registry/`, `schemas/`, `conformance/schemas/`, `CONFORMANCE.md`, `OPEN-QUESTIONS.md`, and `vectors/RUNNERS.md`), the normative specification prevails. Exploratory drafts under `profiles/drafts/` (including `profiles/drafts/registry/`) are non-normative and MUST NOT appear inside `registry/`.
-3. **Rule States:** Every normative rule carries one of two states: `decided` (normative requirement) or `open` (explicitly unresolved and tracked in `OPEN-QUESTIONS.md`; readers MUST fail closed on any unprofiled open construct).
+1. **Prose defines normative behavior; the 11 normative `registry/*.json` files, 17 closed Draft 2020-12 schemas (14 core wire schemas + `runner-contract.schema.json` in `schemas/`, plus `conformance/schemas/*.schema.json`), and `vectors/*.json` define exact identifiers, grammars, and required outcomes.** If prose, schemas, registries, and test vectors disagree, the specification release is defective. An implementation is NEVER the normative oracle.
+2. **Human books and whitepapers are downstream projections** of this specification. Where any guide, ADR, or projection disagrees with the 42-file normative corpus (`CONFORMANCE.md §4.1`: `spec/`, decided `profiles/PROFILE-*.md`, `registry/`, `schemas/`, `conformance/schemas/`, `CONFORMANCE.md`, `OPEN-QUESTIONS.md`, and `vectors/RUNNERS.md`), the normative specification prevails. Exploratory drafts under `profiles/drafts/` (including `profiles/drafts/registry/`) are non-normative and MUST NOT appear inside `registry/`.
+3. **Rule States and activation:** The target draft.29 architecture in §8–10 is `decided` as an interface contract; `proposed` / `unimplemented` labels describe runtime activation, never permission to accept unverifiable target records. The module registry distinguishes active v1 declarations from target v2 declarations. **Rule States:** Every normative rule carries one of two states: `decided` (normative requirement) or `open` (explicitly unresolved and tracked in `OPEN-QUESTIONS.md`; readers MUST fail closed on any unprofiled open construct).
 4. **Evidence / Maturity Levels:** Each specification document independently tracks its empirical maturity:
    - `prose` — normative text and schemas authored and lint-checked;
    - `vectors` — deterministic positive/negative and end-to-end RFC 8448-style byte traces published and verified against schemas and reference cryptography;
    - `dual-impl` — verified byte-for-byte identical canonical NDJSON (`vectors/RUNNERS.md §7`) across at least two independent clean-room implementations with disjoint cryptographic and JSON stacks (Go and Rust required by the `v1.0.0-rc1` release gate per `CONFORMANCE.md §4`);
    - `chain-tested` — advancing strictly after `dual-impl` (matching `CONFORMANCE.md §4`), requires all end-to-end traces (`trace-01`–`trace-09`) executed with raw transaction artifacts via a cold read-only observer against **BOTH** a live two-node Namecoin Core `nc28.0` regtest network (`conformance/p2a-regtest/` and `conformance/traces-regtest/`) **AND** production/mainnet propagation and fee-competition conditions across both independent clean-room implementations (Go and Rust).
-5. **Release Freeze (`v1.0.0-rc1` -> `v1.0.0`) and Post-Freeze Evolution (`Registry Update` vs. `Optional Module SLIP` vs. Core SLIP):** Per `CONFORMANCE.md §4`, after tagging `v1.0.0-rc1` (gated by `dual-impl` plus live two-node regtest traces), promoting an authenticated release candidate (`v1.0.0-rcN`) to final `v1.0.0` updates **strictly** the release-label metadata fields across the 41 normative files (leaving `normative_content_sha256`, `vectors_tree_sha256`, `canonical_ndjson_sha256`, `live_traces_sha256`, and `total_cases` identical, verified via `tools/verify_rc1_gate.py --promoted-from`, with fresh final-tagged Go and Rust SSH attestations). Any normative change beyond those exact release-label metadata fields invalidates `normative_content_sha256` / `vectors_tree_sha256` and **MUST** cut a new release candidate (`v1.0.0-rc2`, …) with fresh Go and Rust clean-room re-qualification and signed attestations before `v1.0.0`. The whole-tree allowlist in CONFORMANCE §4 also applies to editorial changes. Any file or mode change outside that allowlist requires a new candidate. Once `v1.0.0` freezes, changes follow a three-tier governance process:
+5. **Release Freeze (`v1.0.0-rc1` -> `v1.0.0`) and Post-Freeze Evolution (`Registry Update` vs. `Optional Module SLIP` vs. Core SLIP):** Per `CONFORMANCE.md §4`, after tagging `v1.0.0-rc1` (gated by `dual-impl` plus live two-node regtest traces), promoting an authenticated release candidate (`v1.0.0-rcN`) to final `v1.0.0` updates **strictly** the release-label metadata fields across the 42 normative files (leaving `normative_content_sha256`, `vectors_tree_sha256`, `canonical_ndjson_sha256`, `live_traces_sha256`, and `total_cases` identical, verified via `tools/verify_rc1_gate.py --promoted-from`, with fresh final-tagged Go and Rust SSH attestations). Any normative change beyond those exact release-label metadata fields invalidates `normative_content_sha256` / `vectors_tree_sha256` and **MUST** cut a new release candidate (`v1.0.0-rc2`, …) with fresh Go and Rust clean-room re-qualification and signed attestations before `v1.0.0`. The whole-tree allowlist in CONFORMANCE §4 also applies to editorial changes. Any file or mode change outside that allowlist requires a new candidate. Once `v1.0.0` freezes, changes follow a three-tier governance process:
    - **Lightweight `Registry Update`:** Additive, non-breaking entries in `registry/locator-schemes.json` (safe-by-design RFC 3986 URI schemes enforced at runtime Step 9b against the registry without changing closed schemas, passing SSRF and credential-leakage review) and metadata/reserved-slot registrations in `registry/crypto-algorithms.json` or `registry/service-types.json` MAY be published via a lightweight `Registry Update` PR + security review + conformance vectors without opening a Core SLIP.
    - **Optional Module SLIP:** Enabling a new active wire signature algorithm (`ml-dsa-65`, `bip340+ml-dsa-65`, `gost-r-34.10-2012-256`, `sm2`, `brainpoolp256r1`), new `service_type` enum member, or new `artifact-schemes.json` hash scheme on the wire requires an Optional Module SLIP shipped synchronously with a versioned schema extension and conformance vectors; v1.0 verifiers without that module enabled fail closed (`ACTION_UNSUPPORTED` / `WIRE_KEY` / `WIRE_MEMBER`).
    - **Core SLIP (`SLIP-TEMPLATE.md`):** Breaking wire-format changes, MTI cryptographic suite changes, consensus/ledger rules, new refusal codes, and new canonical object types require a numbered SealLink Improvement Proposal (`SLIP-TEMPLATE.md`) with full normative prose, Draft 2020-12 schemas, and executable conformance vectors.
-6. **Algorithmic Neutrality:** SealLink v1.0 mandates a minimal, byte-deterministic **Mandatory-To-Implement (`mti_v1`)** cryptographic core (`bip340`, `p256`, `ed25519`, `ssh-ed25519`, `ecdsa-secp256k1-bip66`, `sha256`, `hash160`, `x25519`, `sha256-spki`, `sha256-fingerprint` in `registry/crypto-algorithms.json`) with zero WebAuthn/CBOR/web-origin dependencies in Core, ships **`webauthn-fido2`** (`fido2-es256`, `fido2-eddsa`) as an official v1.0 **Optional Module** (`CONFORMANCE.md §1.1`), and reserves equal-footing **`reserved_optional_module`** slots for national and post-quantum suites (including `ml-dsa-65`, `bip340+ml-dsa-65`, `gost-r-34.10-2012-256`, `sm2`, and `brainpoolp256r1`) with fail-closed `ACTION_UNSUPPORTED` / `WIRE_KEY` / `WIRE_MEMBER` isolation when disabled.
+6. **Algorithmic Neutrality (active `seallink_v1`; target `seallink_v2` in §8–10):** The preserved v1 runtime mandates a minimal, byte-deterministic **Mandatory-To-Implement (`mti_v1`)** cryptographic core (`bip340`, `p256`, `ed25519`, `ssh-ed25519`, `ecdsa-secp256k1-bip66`, `sha256`, `hash160`, `x25519`, `sha256-spki`, `sha256-fingerprint` in `registry/crypto-algorithms.json`) with zero WebAuthn/CBOR/web-origin dependencies in Core, ships **`webauthn-fido2`** (`fido2-es256`, `fido2-eddsa`) as an official v1.0 **Optional Module** (`CONFORMANCE.md §1.1`), and reserves equal-footing **`reserved_optional_module`** slots for national and post-quantum suites (including `ml-dsa-65`, `bip340+ml-dsa-65`, `gost-r-34.10-2012-256`, `sm2`, and `brainpoolp256r1`) with fail-closed `ACTION_UNSUPPORTED` / `WIRE_KEY` / `WIRE_MEMBER` isolation when disabled.
 
 ---
 
@@ -157,3 +159,357 @@ The SealLink v1.0 specification is organized as eight orthogonal normative docum
 - **[BIP-431]** Sanders, G., "Topology Restrictions for Pinning (TRUC)", v3 transactions in Bitcoin Core v28 / Namecoin Core `nc28.0`.
 - **[BIP-433]** Sanders, G., "Pay to Anchor (P2A)", witness v1 anchor output `51024e73` in Bitcoin Core v28 / Namecoin Core `nc28.0`.
 - **[NC28]** Namecoin Core `nc28.0`, `src/script/names.cpp`, `src/script/solver.cpp`, `src/policy/policy.cpp`.
+
+
+## 8. Draft.29 Lean Core and Target Module Contract (`decided`; runtime `proposed` / `unimplemented`)
+
+**Core North Star:** Only what two previously unknown actors need to establish verifiable relationships and grant bounded, revocable authority belongs in mandatory Core.
+
+The binding target graph is [`registry/modules.json`](../registry/modules.json). `requires[]` is unconditional; `operation_requires{}` adds dependencies only for the named operation. An enabled operation MUST include the transitive closure of both sets. No target node is active merely because it appears in the registry. Cycles, unknown targets, core dependencies on optional/deferred nodes, and transitive forbidden dependencies MUST be rejected. `mail/list`, `mail/read` and `mail/send` require only Core; migration and contract-bound mail additionally require `contracts-v1`; federated screening and `approve-pii-disclosure` additionally require `devices-auth-v1` and remain unavailable until their successor contract is implemented. `artifact-release-v1` MUST NOT depend transitively on contracts, agent rental, or transparency; `transparency-v1` MUST NOT depend transitively on `slip-spv`. Disabled modules refuse `ACTION_UNSUPPORTED` with zero journal mutation.
+
+### 8.1 Layered target architecture (`CONFORMANCE.md` amendment)
+
+SealLink `v1.0` (`draft.29+`) adopts a three-tier architecture: **Mandatory Lean Core (3 compact blocks)**, **7 Independent v1.0 Product Modules (with an explicit dependency graph)**, and **3 Deferred Post-v1.0 SLIPs**.
+
+#### A. Mandatory Lean Core (3 Compact Blocks)
+
+Every conforming `Tier 1 Verifier` implements **ONLY** these three blocks by default (`enabled_modules = {"core"}`):
+
+| Core Block | Normative Responsibilities | Key Primitives |
+| --- | --- | --- |
+| **1. Core Identity** | Actor genesis (`actor_id`), PQ key/policy validation (`seallink_v2`), Namecoin L1 Tier-1 observation (`name_value v2`), `ControllerRecord` continuity, signed `Manifest` & `sets`, UTXO single-use/revocation seals, role-scoped `0x0b` breaks, and planned key/controller rotation | `ControllerRecord/2`, `Manifest/2`, `SetHead/2`, `CredentialBreak/2`, `name_value v2` (`link.v = 2`), Tier-1 `ChainView` |
+| **2. Core Relationships** | Verifiable bilateral and organizational relationships without institutional hardcoding | `Statement/2` (`member-of`, `managed-by`, mutual `identity-link`), `sets.members`, `TransportBinding/2` |
+| **3. Core Authority** | Direct bounded, revocable grants with **optional signed versioned membership condition (`affiliation_ref`)**, two-phase invocation/reservation, signed execution receipts, revocation, and fenced journal persistence (`FencedJournal` + CAS witness) | `Grant/2` (+ optional `affiliation_ref`), `Invocation/2`, `Receipt/2`, `JournalEntry/2` |
+
+> **Uniform `affiliation_ref` Membership Condition:** Placing an optional signed versioned `affiliation_ref` directly on Core `GrantPayload` eliminates ad-hoc per-domain membership plumbing across mail, agent rental, sessions, and projects. Live rights stay outside immutable Curator `generation` locks; removing a member stops new protected invocations upon observation, and rejoining under a new enrollment never revives a revoked grant.
+
+#### B. Seven Independent v1.0 Product Modules (Opt-In, Explicit Dependency Graph)
+
+None of the seven modules below is mandatory for all implementations. Disabled modules MUST fail closed deterministically with **`ACTION_UNSUPPORTED`** and zero journal mutation. Implementing a module requires implementing its explicit upstream dependencies:
+
+| Module ID | Scope & Capabilities | Explicit Module Dependencies |
+| --- | --- | --- |
+| **`devices-auth-v1`** | Interactive devices, SSO (`auth-challenge`/`auth-upgrade`), `sets.devices`, `owner-command`, `card`, hardware hybrids (`p256+ml-dsa-65`, `ssh-mldsa44-ed25519`), WebAuthn/FIDO2 | `core` |
+| **`contracts-v1`** | Bilateral/multi-party agreements (`contract/2`), `assent/2`, cooperative/script-derived `0x08` termination | `core` |
+| **`mail-v1`** | Standalone mail actions (`mail/list`, `mail/read`, `mail/send` — PQ-backed default for `mail/read` & `mail/list` via `discloses_data = true`), `mailbox_bindings`; optional federated screening PII disclosure (`SPEC-07 §3`), 4-proof cooperative service migration (`service-migration`), & contract-bound mail ops | `core` *(basic standalone mail requires NO `contracts-v1` and NO `devices-auth-v1`; `contracts-v1` assent is per-operation for migration & contract-bound mail ops, and `devices-auth-v1` is per-operation for owner-command/device-proof federated PII disclosure)* |
+| **`agent-rental-v1`** | Cognitive-capacity rental: `agent/brief`, `agent/tool`, `agent/session` (`start`/`checkpoint`/`halt`), bearer sessions (`session-open`/`session-use`/`session-terminate`) | `core`, `contracts-v1` |
+| **`artifact-release-v1`** | Direct `0x09` `ReleaseRecord/2` publication, `ArtifactIdentity` (`seallink-artifact-id/1`), direct `0x04`/`0x05` `NotaryAct/2` & withdrawals (`evidence_mode = "seallink_direct_release"`) | `core` |
+| **`transparency-v1`** | `0x14` transparency & denial logs, fixed-depth-256 SMT (`rel:`, `act:`, `cred:`, `target:`), `TrustedEpochAnchor`, 3-mode `LogFraudProof`, Gatekeeper absent-notary veto (`evidence_mode = "seallink_transparency"`) | `core`, `artifact-release-v1` *(strictly independent of Tier-2 SPV!)* |
+| **`delegation-pools-v1`** | Bounded depth-2 `delegate` grants, `row`/`stop` coins, `R8.5`/`R8.6` confluent DP budget pools | `core` |
+
+```mermaid
+flowchart LR
+    CORE["Lean Core (Identity + Relationships + Authority)"]
+    DEV["devices-auth-v1"]
+    CON["contracts-v1"]
+    MAIL["mail-v1"]
+    RENT["agent-rental-v1"]
+    ART["artifact-release-v1"]
+    LOG["transparency-v1 (0x14)"]
+    DEL["delegation-pools-v1"]
+
+    DEV --> CORE
+    CON --> CORE
+    MAIL --> CORE
+    MAIL -. "migration / contract-bound ops" .-> CON
+    MAIL -. "federated PII disclosure" .-> DEV
+    RENT --> CORE
+    RENT --> CON
+    ART --> CORE
+    LOG --> CORE
+    LOG --> ART
+    DEL --> CORE
+```
+
+#### C. Three Deferred Post-v1.0 SLIPs (Removed from v1.0 Mandatory Core)
+
+| Deferred SLIP | Moved Out of v1.0 Core | Mandatory Fail-Closed Boundary in v1.0 |
+| --- | --- | --- |
+| **`SLIP-SPV` (Tier-2 SPV)** | Multi-page `SegWitNameUpdateProof`, `NameHistoryCursor`, and optional Tier-2 SPV ticket verification *(distinct from the low-level `CAuxPow` header helper retained only if exercised by wire tests)* | Tier-1 read-only node + pruned sidecar (`SPEC-02 §1.1`) remains the v1.0 ledger observation standard; Tier-2 objects fail closed (`ACTION_UNSUPPORTED` / `WIRE_TYPE`). |
+| **`SLIP-CIVIL` (Civil Registry & Guardianship)** | `SPEC-04` civil ward/minor capacity, calendar majority `T`, Path-1/Path-2 emancipation, 8-slot guardian roster, `0x0c`/`0x0d`/`0x0e`/`0x0f`/`0x10`/`0x12`/`0x13` ward machinery | Historical `draft.28` `link.origin` names and unimplemented civil opcodes MUST fail closed explicitly (never silently treated as autonomous or bypassed via a naive opcode-range hack!). Non-civil controller delegation is modeled cleanly in Core via `managed-by` + `ControllerRecord`. |
+| **`SLIP-ARBITRATION` (Judicial Verdicts)** | `seallink-verdict/1` evidentiary rulings and moderator/arbiter neutrality cascades | Contracts retain cooperative and script-derived `0x08` termination in `contracts-v1`; third-party judicial rulings defer to `SLIP-ARBITRATION`. |
+
+> **Vector Preservation Discipline:** Existing `draft.28` (`v1`) vectors are NEVER silently deleted during `draft.29` refactoring. Every case moved to a module or superseded by `v2` is recorded in an explicit predecessor-to-successor migration map, and every `draft.29` PR adds paired positive and negative vectors covering its new invariants.
+
+---
+
+
+The diagram depicts the target graph; the JSON registry is the exact dependency SSOT, including per-operation edges. `delegation-pools-v1` refines Core-owned `seallink-grant/2` for `delegate` operations without taking ownership of direct grants. Shared object refinement never enables the optional module implicitly.
+
+### 8.2 PQC-first target wire contract
+
+**Registry activation boundary:** The seven-suite declaration below and in Joint ADR 3 is the frozen target for `registry/crypto-algorithms.json`, not a claim that the active registry already enables those suites. PR 1 changes that registry's release metadata only; the existing v1 registrations and unsupported-slot behavior remain active. PR 2 supplies the live PQ algorithms, `/2` schemas and signed vectors. Optional composite suites remain unimplemented until their exact component preimages and tests are published.
+
+
+1. **Mandatory Core PQ Minimum (2 Orthogonal NIST Category 3 Families):**
+   - **`ml-dsa-65`** (NIST FIPS 204, lattice-based): primary everyday L2 authority (grants, invocations, receipts, statements, releases, notary acts, operational roles).
+   - **`slh-dsa-sha2-192s`** (NIST FIPS 205 §11.2.2, stateless hash-based using SHA-256 and SHA-512; zero lattice assumption): cold long-lived `controller_policy` and `recovery_policy` roots.
+2. **Full 7-Algorithm PQ / Hybrid Registry (`registry/crypto-algorithms.json`):**
+   - Core MTI: `ml-dsa-65`, `slh-dsa-sha2-192s`.
+   - Module / Optional Registry IDs: `ml-dsa-44`, `ml-dsa-87`, `slh-dsa-sha2-128s`, `p256+ml-dsa-65` (`devices-auth-v1` hardware-backed Secure Enclave / TPM / YubiKey 5 hybrid), `ssh-mldsa44-ed25519` (`devices-auth-v1` OpenSSH 10.6+ composite).
+   - Classical `pq_category == 0` algorithms (`bip340`, bare `p256`, bare `ed25519`, `ssh-ed25519`, `fido2-es256/eddsa`) are **FORBIDDEN** for `seallink_v2` authority records; any classical device-only profile in `devices-auth-v1` is strictly bounded (`ceiling <= 1`, zero `risk_class == 1` or `external_mutation` or `discloses_data` authority).
+   - **Data-disclosure PQ default:** `mail/read` and `mail/list` carry `discloses_data = true` and require PQ-backed authority by default (dropping the earlier classical exception).
+   - **Curator Compatibility:** SealLink's 2-suite Core minimum does NOT weaken Curator Core's 7-suite MTI PQC requirement; Curator's `custody-signer/1` pins `seallink_v2` explicitly with zero fallback to classical `seallink_v1`.
+3. **Canonical `seallink_v2` Preimage, Context, & Envelope Layout:**
+   - **Canonical payload bytes:** `B = UTF8(JCS(payload))`
+   - **Tag digest:** `T = SHA512(ASCII(payload.type))`
+   - **Signing digest (`H_tag512`, `64 B`):** `signing_digest = SHA512(T || T || B)`
+   - **FIPS 204/205 message & context (pure `ml-dsa-*` / `slh-dsa-*`):** `M = signing_digest` (`64` raw bytes), `ctx = ASCII("seallink-v2:" || alg_id)` *(domain-separated from any `seallink-v1:` context!)*
+   - **Object hashes (unchanged `SHA-256` — 256-bit classical / 128-bit Grover 2nd-preimage security):**
+     - `object_id = SHA256(B)`
+     - `content_addr = SHA256(UTF8(JCS(complete_envelope)))`
+     - `target_sha256 = H_tag("seallink-artifact-id/1", UTF8(JCS({"digest", "scheme"})))` *(unchanged across `draft.28` -> `draft.29`!)*
+   - **Wire-type versioning:** All changed `draft.29` wire record types take suffix **`/2`** (e.g., `seallink-controller-record/2`, `seallink-manifest/2`, `seallink-grant/2`, `seallink-invocation/2`, `seallink-receipt/2`, `seallink-statement/2`, `seallink-credential-break/2`, `seallink-release/2`, `seallink-notary/2`, `seallink-log-revocation/2`, `seallink-log-reinstatement/2`). Never infer wire version from key length.
+   - **Single `policy` + `role_policy_sha256` + indexed `sigs[].i`:**
+     - Signatures use strictly ascending indexed entries `sigs: [{"i": <uint53>, "sig": "<canonical-base64url>"}]` (`0 <= i < len(policy.pks)`, envelope DoS ceiling `sum(len(sigs)) <= 24`).
+     - Role-issued envelopes carry ONE copy of the verified `policy` at envelope level and bind `role_policy_sha256` inside `payload` (eliminating policy duplication; in our measured `16-of-16 ML-DSA-65` reference fixture, the single-policy layout measures `113,332 B <= 131,072 B`, treated strictly as a fixture measurement rather than a universal upper bound over arbitrary payloads).
+4. **Honest L1 Security Terminology — *Reduced-Exposure Rolling Custody*:**
+   - SealLink **NEVER** claims "Zero-Exposure" on Namecoin `nc28.0`. Namecoin L1 spend scripts remain classical `secp256k1` (`P2WPKH` / `P2WSH`).
+   - **Narrow honest guarantee:** Rolling Custody eliminates long-lived reused exposed L1 public keys by rotating the Namecoin output script on routine updates while binding every material control, role, and manifest authorization to off-chain PQ proofs (`ControllerRecord/2`, `CredentialBreak/2`). Mempool frontrunning and Namecoin L1 consensus disruption remain explicitly documented L1 threat boundaries; neither can forge an off-chain PQ transition or steal an `actor_id`'s `controller_epoch` without compromising `controller_policy` or `recovery_policy`.
+
+---
+
+
+## 9. Three-Entity Controller Continuity (`decided`; runtime `unimplemented`, PR 3)
+
+
+#### A. Separation of Three Distinct Entities
+
+| Entity | Meaning | Derivation / Format | When It Changes |
+| --- | --- | --- | --- |
+| **`actor_id`** | Who the actor is over its lifetime | Non-self-referential genesis hash: `H_tag("seallink-actor-id/2", UTF8(JCS(genesis_preimage)))` (`Hex64`), where `genesis_preimage` commits to `{controller_policy_sha256, created_at, genesis, genesis_nonce, network, recovery_policy_sha256}` (`recovery_policy_sha256` is mandatory `Hex64`; canonical `v2` `network = "namecoin:main"` on Namecoin mainnet; aliases like `"main"` rejected at the `v2` signed boundary; strictly excludes `actor_id`, `signatures`, `prev_ctrl_id`, `role_policies_sha256`, and mutable names; `created_at` is a declared UTC epoch-second value with no independent evidentiary authority) | **Never** during the actor's lifetime *(preserved across rotations and future ledger migrations via explicit mapping to original `(network, genesis)`)* |
+| **`controller_epoch`** | Which period of controlling authority the actor is currently in | `PositiveUint53` (`1, 2, ...`), monotonically increasing | **ONLY** upon change of controlling party or recovery of compromised control (`recovery_policy` takeover) |
+| **`controller_policy`** | Which PQ threshold key policy currently authorizes control operations | PQ `ThresholdPolicy` (`pq_category >= 1`, `ml-dsa-65` / `slh-dsa-sha2-192s`) committed via `controller_policy_sha256` inside `ControllerRecord/2` | Upon planned key rotation by the same controller (epoch preserved) OR upon epoch transition |
+
+#### B. Nested Compact `name_value v2` (`181–196 B`) & Activation Paths
+
+```json
+{"link":{"c":"r","ctrl":"<64-lowercase-hex-ControllerRecord-object-id>","v":2},"m":{"h":"<64-lowercase-hex-manifest-content-addr>","s":1}}
+```
+
+- **Canonical JCS byte length:** **`181 B`** at `s = 1`, **`196 B`** at `s = 9007199254740991` (`< 38%` of Namecoin's `520 B` budget, leaving `324–339 B` for DNS/`nostr`/owner keys under `SL-IDEN-002`).
+- **Discriminator fields inside `link`:** `v = 2` (protocol name-value version), `c = "r"` (rolling-custody mode), `ctrl` (`SHA-256` **`object_id`** of the active `seallink-controller-record/2` payload — a deliberate departure from signed-envelope `content_addr` pinning; verifiers MUST still retrieve and verify the complete signed `ControllerRecord/2` envelope independently, using `content_addr` to address exact signed bytes).
+- **Two explicit activation paths (reconciling new genesis vs. `v1` upgrade):**
+  - **Path A — New `v2` Actor Genesis:** `OP_NAME_FIRSTUPDATE` writes `{"link":{"c":"r","ctrl":"<obj_id(CR_1)>","v":2},...}` directly, activating `v2` rolling custody from genesis with zero classical `v1` phase.
+  - **Path B — Upgrading an Existing `v1` Registration:** An existing classical `draft.28` (`v1`) registration activates `v2` rolling custody via a subsequent owner-authored `OP_NAME_UPDATE` committing `link.v = 2`, `link.c = "r"`, and `link.ctrl = obj_id(CR_1)` (preserving the earlier `v4` transition rule for pre-existing registrations while leaving historical `v1` bytes untouched).
+- **Verified fail-closed against `draft.28` readers:** Because `draft.28` `schemas/name-value.schema.json` enforces `"additionalProperties": false` inside `properties.link`, legacy readers reject `{"link":{"c":"r","ctrl":"...","v":2},...}` at schema validation (`WIRE_MEMBER`) and in `Tier1Verifier.resolve_name` (`NAME_VALUE_INVALID`). In addition, `v2` readers MUST explicitly select profile `seallink_v2` and MUST NEVER silently retry a failed `v2` value as `v1`.
+- **Manifest authorization invariant:** Reusing an unchanged `ctrl` hash proves ONLY that `ControllerRecord` did not change; it supplies **zero** authorization for a modified manifest head `m`. Every new `m` MUST be validly signed under the active scoped operating policy committed by `ControllerRecord.role_policies_sha256`.
+
+#### C. Authoritative 10-Row Lifecycle Transition Table
+
+| # | Lifecycle Event | L1 On-Chain Change | Required Off-Chain PQ Proof | `actor_id` | `controller_epoch` | Effect on Existing Grants, Affiliations & Historical Receipts |
+| -: | --- | --- | --- | :---: | :---: | --- |
+| 1 | **Actor Genesis (Path A) / `v1 -> v2` Upgrade (Path B)** | Path A: `OP_NAME_FIRSTUPDATE` with `link.v=2`, `c="r"`, `ctrl = obj_id(CR_1)`; Path B: subsequent owner-authored `OP_NAME_UPDATE` from an existing `v1` registration | `CR_1` (the **first** record: `controller_epoch=1` AND **`prev_ctrl_id` omitted** — never literal `null`, which fails `SL-WIRE-004` `WIRE_VALUE`; note `controller_epoch == 1` alone does NOT identify genesis — subsequent epoch-1 planned-rotation records `CR_2+` MUST carry `prev_ctrl_id = obj_id(CR_{k-1})`) signed by initial `controller_policy` | Created (`H_tag`) | `1` | Establishes actor identity and initial role policies |
+| 2 | **Routine Namecoin Lease Renewal** | `OP_NAME_UPDATE` (rolling `new_spk != prev_spk`), `ctrl` unchanged, `m` unchanged | **None** (no cold PQ signature required for L1 UTXO lease maintenance) | Unchanged | Unchanged | All active grants, memberships, and historical receipts **preserved** |
+| 3 | **Routine Manifest / Set Head Update** | `OP_NAME_UPDATE` with `m` advanced, `ctrl` unchanged | New `Manifest/2` signed by active scoped operating policy committed in `CR.role_policies_sha256` | Unchanged | Unchanged | Active compatible grants preserved; updated `sets` take effect |
+| 4 | **Planned `controller_policy` Key Rotation** | `OP_NAME_UPDATE` advancing `ctrl = obj_id(CR_k)` | `CR_k` (`prev_ctrl_id = CR_{k-1}`, `epoch` unchanged) signed by **prior** `controller_policy` (plus liveness proof of new policy) | Unchanged | **Unchanged** | Compatible live grants, affiliations, and historical receipts **preserved** |
+| 5 | **Scoped Role Policy Rotation** | `OP_NAME_UPDATE` advancing `ctrl = obj_id(CR_k)` with new `role_policies_sha256` | `CR_k` (`prev_ctrl_id = CR_{k-1}`, `epoch` unchanged) signed by current `controller_policy` | Unchanged | **Unchanged** | Existing grants pinned to prior role follow role cutoff; unrelated roles **preserved** |
+| 6 | **Scoped Role `0x0b` Compromise Break** | `OP_RETURN` `0x0b` (`<= 80 B`) committing `break_id` + affected role cutoff `h_c` | Off-chain `seallink-credential-break/2` signed by `controller_policy` (or `recovery_policy`) | Unchanged | **Unchanged** | Invalidates **ONLY** the affected role under cutoff rule; unrelated roles (e.g., mail/agents when CI `release` breaks) and memberships **unaffected** |
+| 7 | **Voluntary Control Transfer / Handover** | `OP_NAME_UPDATE` advancing `ctrl = obj_id(CR_k)` | `CR_k` (`prev_ctrl_id = CR_{k-1}`, `epoch = prev + 1`) signed by **prior** `controller_policy` authorizing successor controller | Unchanged | **`+1`** | Epoch-bound grants & `affiliation_ref` stop authorizing new effects (reauthorization required); historical receipts **preserved** |
+| 8 | **Compromised-Control Recovery** | `OP_NAME_UPDATE` (or recovery rebind) advancing `ctrl = obj_id(CR_k)` + `0x0b` control break | `CR_k` (`prev_ctrl_id = CR_{k-1}`, `epoch = prev + 1`) signed by `recovery_policy` | Unchanged | **`+1`** | All prior-epoch authority & compromised controller keys invalidated; historical receipts **preserved** |
+| 9 | **Missing Off-Chain PQ Proof for L1 `ctrl` / `0x0b` Transition** | Observed L1 `ctrl` change or `0x0b` commitment without retrievable PQ record | *Missing / unretrievable* | Unchanged | *Unverified* | Strict fail-closed **`Unavailable`** (suspend new reliance). **NEVER** trust successor by name alone; **NEVER** infer permanent compromise from absence alone; **NEVER** erase existing permanent closures |
+| 10 | **Voluntary Actor Retirement (`end`)** | Terminal `0x09` / terminal `ControllerRecord/2` (`terminated: true`) | Terminal `ControllerRecord/2` signed by `controller_policy` (or `recovery_policy`) | Unchanged | Frozen | Permanently halts all new authority and transitions; authorized close/reconcile of in-flight work & historical receipts remain verifiable |
+
+---
+
+
+### 9.1 Interpretation and prerequisite limits
+
+`prev_ctrl_id = CR_{k-1}` in the lifecycle table is shorthand for `object_id(CR_{k-1}.payload)`, never the predecessor envelope address or an embedded record. A non-genesis replacement MUST carry this predecessor payload ID even when `controller_epoch == 1`; absence fails `WIRE_MEMBER`. A genesis predecessor is omitted, never `null` (`WIRE_VALUE`). Derivation from a later rotation MUST NOT replace the actor ID derived from the first genesis record. The closed PR 1 helper accepts exactly the six genesis fields and the frozen `network = "namecoin:main"`; future canonical network profiles require explicit qualification. Hashing the historical `"main"` alias for a negative control does not authorize it at the v2 signed boundary. The synthetic digest payload in Joint ADR 3 intentionally omits `actor_id` and signatures: it is not a schema-valid live ControllerRecord or a verified transition.
+
+The lifecycle retirement row describes the target terminal contract only. It does not activate a new opcode grammar, reinterpret an existing v1 `0x09`, or authorize terminal transitions without the required PQ proof. `Unavailable` denotes suspended new reliance due to unavailable proof; it does not add a fourth Admit/Refuse/Close runtime verdict or a new refusal code in PR 1. Existing permanent closures and authenticated close/reconcile paths remain intact.
+
+## 10. Binding Joint ADRs 1–5 Interface Contract (`decided`; incremental activation)
+
+The following binding sections reproduce the ratified Joint ADR contract; full release labels are shortened here solely for release-label normalization. The complete supplied attachment, including its historical review-baseline metadata, is preserved verbatim in the informative [Curator interop guide](../guides/GUIDE-03-curator-v2-interop.md). The actual PR 1 source baseline is the tagged draft.28 commit `c725e644ffde94761093255290d3b9bd3dbb437e`; historical attachment commit IDs are not delivery evidence. The generated [prerequisite handoff](../conformance/joint-interop-v2-prereq.json) is a projection of pinned suite cases, not an additional normative file.
+
+## Joint ADR 1 — Shared `ArtifactIdentity` Golden Vector & Record Namespace Ownership
+
+### 1.1 Canonical Target Calculation (Byte-Exact Shared Anchor)
+- Both SealLink and Curator compute `target_sha256` strictly over the canonical JCS pair `{"digest", "scheme"}`, excluding `params`:
+  ```text
+  target_sha256 = H_tag("seallink-artifact-id/1", UTF8(JCS({"digest": <hex64>, "scheme": <scheme>})))
+  where H_tag(tag, data) = SHA256(SHA256(ASCII(tag)) || SHA256(ASCII(tag)) || data)
+  ```
+- **Stability across `draft.29` PQC migration:** `seallink-artifact-id/1` and `target_sha256` remain on `SHA-256` (256-bit classical / 128-bit Grover 2nd-preimage security). Only signing preimages move to `H_tag512`.
+
+### 1.2 Pinned Cross-Repository Golden Fixture (`tree-digest-sha256-ignores-ds-store`)
+- **Positive Control:**
+  - `scheme`: `"works.relux.curator/dir-tree-sha256"`
+  - `digest`: `"82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d"`
+  - Canonical JCS input: `{"digest":"82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d","scheme":"works.relux.curator/dir-tree-sha256"}`
+  - **Expected `target_sha256`:** `3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105` *(independently reproduced by both SealLink and Curator reference verifiers)*.
+- **Negative Control (Boundary Refusal):**
+  - `scheme`: `"works.relux.curator/dir-tree-sha512"` (`128`-lowercase-hex digest)
+  - Remains a valid local Curator artifact scheme, and MUST be refused strictly with **`WIRE_MEMBER`** at the SealLink interchange boundary. Implementations MUST NEVER truncate, re-hash, or relabel a SHA-512 directory digest to fit a `Hex64` slot.
+
+### 1.3 Strict Type Ownership & Anti-Collision Rule
+- The **`seallink-*`** type prefix is reserved strictly for unmodified, versioned SealLink records.
+- Curator renames its 5 colliding HTTPS-registry / reference types in `draft.14A`:
+  - `seallink-release/1` → **`curator-registry-release/2`** *(signed)*
+  - `seallink-notary/1` → **`curator-registry-notary/2`** *(signed)*
+  - `seallink-log-revocation/1` → **`curator-registry-log-revocation/2`** *(signed)*
+  - `seallink-log-reinstatement/1` → **`curator-registry-log-reinstatement/2`** *(signed)*
+  - `seallink-ticket/1` (local reference) → **`curator-trust-ticket-ref/2`** *(unsigned reference; dependent enclosing signatures, commitments, proofs, and checkpoints regenerated)*
+- **Zero signature carryover:** Changing a signed record's type requires fresh signing and regenerated dependent records; prior claims of zero re-signing across these separated domains are explicitly replaced.
+- **Revocation subject isolation:** Every local status observation records `{source, subject_kind, subject_mapping_version, verification_profile, original_content_addr}` (`release_id` vs `SHA256(payload)` never conflated). A reversible external status change MUST NEVER clear a permanent local Curator closure.
+
+### 1.4 Orthogonal Curator Integration Modules
+Curator splits legacy `seallink-trust-v1` into two independent modules (neither puts Namecoin into Curator Core):
+1. **`seallink-artifact-v1`** (`trust-verifier/1 verify-artifact`): answers *"Are these package bytes acceptable?"* Zero dependency on `service-broker/1` or `custody-signer/1`.
+2. **`seallink-authority-v1`** (`service-broker/1` + `custody-signer/1`, with signer dependency scoped specifically to `broker_kind == "seallink_invocation_broker"` inside `acquire-endpoint`): answers *"May this agent perform this action now?"* Live authority lives strictly outside immutable `generation` locks.
+
+---
+
+## Joint ADR 2 — Nested Compact `name_value v2` & Fail-Closed Version Discrimination
+
+### 2.1 Canonical Wire Shape (Compact JCS Order)
+```json
+{"link":{"c":"r","ctrl":"<64-lowercase-hex>","v":2},"m":{"h":"<64-lowercase-hex>","s":1}}
+```
+- `link.v`: integer `2` (explicit `name_value` schema version discriminator)
+- `link.c`: `"r"` (Reduced-Exposure Rolling Custody mode — activated directly on `OP_NAME_FIRSTUPDATE` for new `v2` genesis [Path A], or via a subsequent owner-authored `OP_NAME_UPDATE` when upgrading an existing `v1` registration [Path B])
+- `link.ctrl`: `Hex64` — `object_id` (`SHA-256(UTF8(JCS(payload)))`) of the active `seallink-controller-record/2` *(deliberate payload-ID pin; verifiers MUST still retrieve and verify the full signed envelope independently, using `content_addr` to address exact signed bytes)*
+- `m`: `{"h": <Hex64 manifest content_addr>, "s": <PositiveUint53 manifest seq>}`
+
+### 2.2 Empirically Verified Size & Legacy `draft.28` Refusal Matrix
+
+| Shape | Compact JCS Bytes (`s=1` / `s=2^53-1`) | `draft.28` `name-value.schema.json` | `draft.28` `Tier1Verifier.resolve_name` |
+| --- | ---: | :---: | :---: |
+| `draft.28` control fixture | `168 B` | Valid | `Resolved` |
+| Rejected flat top-level `v=2` | `172 B` / `187 B` | **Valid (LEAK!)** | **Resolved (LEAK!)** |
+| **Adopted nested `link` `v=2`** | **`181 B` / `196 B`** | **`WIRE_MEMBER`** | **`NAME_VALUE_INVALID`** |
+
+### 2.3 Mandatory Reader Invariants
+1. **Explicit profile selection, zero silent fallback:** A `v2` reader MUST select the `seallink_v2` profile explicitly and MUST NEVER silently retry a failed `v2` name value under `v1` semantics.
+2. **Namespace preservation (`SL-IDEN-002`):** Top-level Namecoin keys remain clean for DNS/`nostr`/owner metadata (`324–339 B` free out of the `520 B` Namecoin budget).
+3. **Manifest authorization independence:** Observing an unchanged `link.ctrl` proves ONLY that `ControllerRecord` did not change; it provides **zero** authorization for an updated `m`. Any manifest head change MUST be validly signed under the active scoped operating policy committed by `ControllerRecord.role_policies_sha256`.
+
+---
+
+## Joint ADR 3 — Frozen `seallink_v2` Signing Profile for `custody-signer/1`
+
+### 3.1 Exact Byte Formulas (Zero Ambiguity)
+```text
+profile        = "seallink_v2"
+B              = UTF8(JCS(payload))
+T              = SHA512(ASCII(payload.type))
+signing_digest = SHA512(T || T || B)               # 64 raw bytes
+FIPS message   = signing_digest                    # 64 raw bytes (pure ML-DSA / SLH-DSA)
+FIPS context   = ASCII("seallink-v2:" || alg_id)   # e.g. "seallink-v2:ml-dsa-65"
+object_id      = SHA256(B)                         # 32 bytes / 64 lowercase hex
+content_addr   = SHA256(UTF8(JCS(complete_envelope)))
+```
+
+### 3.2 Suite Minimums, Wire Types, & Envelope Rules
+- **SealLink Core MTI (2 suites, NIST Cat 3):** `ml-dsa-65` (working authority) and `slh-dsa-sha2-192s` (cold control & recovery roots).
+- **SealLink Full Registry (7 PQ/hybrid IDs):** `ml-dsa-44`, `ml-dsa-65`, `ml-dsa-87`, `slh-dsa-sha2-128s`, `slh-dsa-sha2-192s`, `p256+ml-dsa-65`, `ssh-mldsa44-ed25519`. Curator retains all 7 local MTI suites in `curator_v2`; `seallink_v2` pins PQ-only (`pq_category >= 1`) with **zero fallback** to classical `seallink_v1`. Optional composite hybrids (`p256+ml-dsa-65`, `ssh-mldsa44-ed25519`) MUST publish exact component preimage inputs before activation.
+- **Wire types:** Changed `draft.29` signed objects carry suffix **`/2`** (`seallink-controller-record/2`, `seallink-manifest/2`, `seallink-grant/2`, `seallink-invocation/2`, `seallink-receipt/2`, `seallink-statement/2`, `seallink-credential-break/2`, `seallink-release/2`, `seallink-notary/2`, `seallink-log-revocation/2`, `seallink-log-reinstatement/2`). The signing profile (`seallink_v2`), protocol release (`draft.29`), and payload type version (`/2`) are strictly separate identifiers; never infer format from key length.
+- **Indexed signatures & single policy:** `sigs: [{"i": <uint53>, "sig": "<canonical-base64url>"}]` (strictly ascending `0 <= i < len(policy.pks)`, DoS bound `sum(len(sigs)) <= 24`); single verified `policy` on the envelope + `role_policy_sha256` inside `payload` for role-issued records.
+- **Curator `draft.14A` reservation contract:** In `14A`, any recognized well-formed request targeting `seallink_v2` MUST return:
+  ```json
+  {"verdict": "refuse", "refusal_code": "MODULE_UNSUPPORTED", "reason": "module_unimplemented"}
+  ```
+  with zero classical retry and zero side effects.
+
+### 3.3 Pinned Prerequisite Preimage Golden Vector (Inert Synthetic Payload — Verifies Digest Only)
+- **Payload (`seallink-controller-record/2`):**
+  ```json
+  {"controller_epoch":1,"controller_policy_sha256":"1111111111111111111111111111111111111111111111111111111111111111","created_at":1765756800,"genesis":"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770","genesis_nonce":"4444444444444444444444444444444444444444444444444444444444444444","network":"namecoin:main","recovery_policy_sha256":"2222222222222222222222222222222222222222222222222222222222222222","role_policies_sha256":"3333333333333333333333333333333333333333333333333333333333333333","type":"seallink-controller-record/2"}
+  ```
+- **`object_id` (`SHA256(B)`):** `6fde67bfec0010d72d68e6d02ad06895fac9c058e676daadd8eb012844a63c65`
+- **`signing_digest` (`H_tag512`):** `f72ddaa4c7ecbad931af0118823f29a9520c7e5c8a55e3e1838ee23821a552f7764d27ae5c1c6c5166d48fa1c89fa188e154f59c53f093e96d62d26eda0d143d`
+- **`ctx` (`ml-dsa-65`):** ASCII `"seallink-v2:ml-dsa-65"` (hex `7365616c6c696e6b2d76323a6d6c2d6473612d3635`)
+- **`ctx` (`slh-dsa-sha2-192s`):** ASCII `"seallink-v2:slh-dsa-sha2-192s"` (hex `7365616c6c696e6b2d76323a736c682d6473612d736861322d31393273`)
+*(Full live PQ-signed golden vectors across every `seallink_v2` object family ship in `SealLink draft.29` PR 2 for Curator `14B`.)*
+
+---
+
+## Joint ADR 4 — `actor_id`, `controller_epoch`, `affiliation_ref`, & Proof Availability on `0x0b`
+
+### 4.1 Non-Self-Referential `actor_id` Genesis Derivation
+```text
+genesis_preimage = {
+  "controller_policy_sha256": <Hex64>,
+  "created_at": <PositiveUint53>,
+  "genesis": <Hex64>,
+  "genesis_nonce": <Hex64>,
+  "network": <CanonicalV2Network>,     # "namecoin:main" on Namecoin mainnet
+  "recovery_policy_sha256": <Hex64>
+}
+actor_id = H_tag("seallink-actor-id/2", UTF8(JCS(genesis_preimage)))
+```
+- **Canonical `v2` network identifier & mandatory recovery root:** New `v2` genesis records MUST use canonical `"namecoin:main"` on Namecoin mainnet (rejecting legacy `"main"` alias at the `v2` signed boundary; historical `v1` `"main"` bytes stay intact) and MUST provide a non-empty `recovery_policy_sha256` (`Hex64`, never omitted). Future ledger migrations MUST carry an explicit mapping to the original `(network, genesis)` and MUST NEVER re-derive `actor_id` from a later controller or ledger.
+- **Two distinct entry points & genesis vs. epoch-1 rotation:** (a) a verifier projecting these exact 6 fields from the **genesis** `seallink-controller-record/2` (`controller_epoch == 1` AND **`prev_ctrl_id` omitted** — never literal `null`, which fails `SL-WIRE-004` `WIRE_VALUE`; `controller_epoch == 1` alone does NOT identify genesis, because a subsequent planned rotation inside epoch 1 MUST carry `prev_ctrl_id == object_id(prev.payload)` while preserving the original `actor_id`!); and (b) a closed 6-field helper rejecting `actor_id`, `signatures`, `prev_ctrl_id`, `role_policies_sha256`, or any unknown member with `WIRE_MEMBER`.
+- **Creation metadata:** Generate the 6-field tuple once and persist it before retrying registration; treat `created_at` strictly as a declared UTC epoch-second value with no independent evidentiary authority.
+- **Golden derivation (`397 B` canonical JCS preimage for the synthetic record in §3.3):**
+  - `actor_id = e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3` *(control: substituting legacy `network = "main"` yields `61b1ae6ab3fa4dd3040c7b24501681018335540a531c2aec6a61e3553bb7b7fe`, demonstrating why alias rejection at the `v2` signed boundary is mandatory)*.
+
+### 4.2 `affiliation_ref` Membership Condition (Optional Field on Core `GrantPayload`)
+For same-chain bilateral grants (`network` and `genesis` live once on the outer signed grant):
+```json
+{
+  "affiliation_ref": {
+    "org_actor_id": "<Hex64>",
+    "org_controller_epoch": 1,
+    "member_entry_id": "<Hex64 payload ID of sets.members entry>",
+    "reciprocal_statement_id": "<Hex64 payload ID of bilateral acceptance Statement/2>",
+    "required_roles": ["reviewer"]
+  }
+}
+```
+- **Subject binding:** The member subject is strictly the grant recipient's `(actor_id, controller_epoch)`. Verifiers MUST verify the identical subject on BOTH `member_entry_id` and `reciprocal_statement_id`.
+- **Roles:** `required_roles` is a sorted, unique, non-empty array; every listed role MUST be currently attested in both bilateral proofs.
+- **No unconditional registration pin & no fake freshness floor:** Name and registration outpoint serve as current binding evidence unless a resource explicitly adds a registration-pin constraint; no `min_verified_height` field is included because a lower height bound cannot prove freshness. Revalidation MUST run at open, extension, and every protected use (while preserving a separately authenticated path to close/reconcile).
+- **Non-revival:** Once revoked and observed, new protected invocations stop; rejoining under a new enrollment (`new member_entry_id` / `reciprocal_statement_id`) NEVER revives the old grant.
+
+### 4.3 Scoped `0x0b` Breaks & Missing-Proof `Unavailable` Semantics
+- **Scoped `0x0b` does NOT increment `controller_epoch`:** A role-scoped `0x0b` break (e.g., compromised `release` or `notary` key) invalidates strictly the affected role under its cutoff rule without bumping `controller_epoch` or disturbing unrelated mail, agent, or membership rights. `controller_epoch` increments ONLY on control transfer or recovery of compromised control.
+- **Missing off-chain PQ proof → `Unavailable`:** When a visible L1 `ctrl` transition or applicable `0x0b` commitment lacks its off-chain PQ-signed proof (`ControllerRecord/2` or `CredentialBreak/2`):
+  1. New reliance returns fail-closed **`Unavailable`** (never accept a successor solely because it holds the Namecoin name).
+  2. Never infer permanent compromise solely from a missing document.
+  3. Preserve all independently established permanent Curator closures and historical execution receipts.
+  4. Mirrors or complete presenter-supplied proof bundles MAY satisfy verification while the issuer is offline (retrieval/retention obligations are explicitly specified in `draft.29` PR 3).
+
+---
+
+## Joint ADR 5 — Unified Artifact Verification Evidence Contract (`evidence_mode`)
+
+Both SealLink artifact evidence modes share Curator's common `Observation → Admission → Obligations` envelope and preserve existing signed Git and offline-bundle `anchor_type` paths. Only a present SealLink ledger observation selects `evidence_mode`.
+
+### 5.1 Unified Field Matrix
+
+| Field | Scope | Exact Semantics |
+| --- | --- | --- |
+| **`evidence_mode`** | Discriminator | `"seallink_direct_release"` \| `"seallink_transparency"` |
+| **`issuer`** | Common | `{actor_id, controller_epoch, name, role_policy_sha256}` |
+| **`release_id`** | Common | `object_id` (`SHA256(UTF8(JCS(release.payload)))`) |
+| **`content_addr`** | Common | `SHA256(UTF8(JCS(complete_signed_release_envelope)))` |
+| **`product`, `version`, `sequence`** | Common | Exact release metadata from verified `ReleaseRecord/2` |
+| **`artifact_identity`, `target_sha256`** | Common | Verified `ArtifactIdentity` + `seallink-artifact-id/1` digest (`Joint ADR 1`) |
+| **`subject_mapping_version`** | Common | Explicit versioned formula tag (e.g., `"seallink-object-id-sha256-v2"`) |
+| **`break_status`** | Common | Role compromise status for publisher/notary roles (`none` / `compromised_at_cutoff` / `unavailable`) |
+| **`observation_point`** | Common | Authenticated ledger anchor/tip height, block hash, and observation timestamp |
+| **`release_anchor`** | `seallink_direct_release` | `{txid, block_height, block_hash, seal_opcode: "0x09"}` (**ZERO** fabricated checkpoint/log fields!) |
+| **`presented_acts[]`** | Both | Explicitly presented verified `NotaryAct/2` items (`act_id`, `notary`, `act_kind`, `claims`, `anchor`, `withdrawal_status`) |
+| **`per_authority_status[]`** | `seallink_transparency` | Verified per-authority log inclusion, SMT `rel:`/`act:`/`target:` status, freshness, rollback lineage, and claim evidence |
+| **`veto_coverage`** | Both | `"none"` \| `"presented_only"` *(direct release max)* \| `"complete"` *(transparency ONLY when every locally required veto authority has fresh coverage)* |
+
+### 5.2 Non-Negotiable Decision Boundaries
+1. **Curator owns local quorum & verdict:** SealLink returns structured per-authority and per-claim evidence; Curator computes per-claim counts, enforces local trust floors/consent/containment, and emits the final local admission verdict. Never reduce remote policy to a single opaque boolean.
+2. **`SPEC-05 §6` role boundary preserved:** The publisher's `release` log establishes `rel:`; each `notary` establishes `act:` and `target:` strictly under its own authority. A publisher proof can NEVER discharge absent-notary vetoes.
+3. **No automatic global ban from one notary withdrawal; no silent un-closure:** A notary withdrawal is evaluated under local policy and does not automatically ban bytes globally; an externally reversible status NEVER clears a permanent local Curator closure.
+
+---
+
+## Cross-Repo Acceptance Criteria (`SealLink draft.29` PR 5 × `Curator draft.14B`)
+
+Claiming live interoperability requires passing paired positive and negative controls across **all 7 acceptance fixture families** (plus the 2 prerequisite fixtures from Joint ADRs 2 & 3):
+
+1. **Exact package:** Identical `works.relux.curator/dir-tree-sha256` → `3b94482f…3105` on both readers; strict `WIRE_MEMBER` refusal on `dir-tree-sha512` (zero truncation/relabeling).
+2. **Signed release:** Identical original bytes, `issuer`, `product`, `version`, `sequence`, `target_sha256`, and verdict; refuse wrong schema or signer domain (`seallink_v1` / `curator_v2`).
+3. **Direct vs. transparency coverage:** Publication-only policy admits qualified `seallink_direct_release` (`veto_coverage = "none"` / `"presented_only"`, zero fake checkpoints); stricter veto policy refuses missing veto coverage unless `seallink_transparency` proves `veto_coverage = "complete"`.
+4. **Withdrawal & closure preservation:** Identical subject mapping (`subject_mapping_version`) and outcome under agreed policy; notary withdrawal does not auto-ban bytes globally; permanent local Curator closures survive reversible external changes.
+5. **Named agent continuity:** Routine lease renewal and planned `controller_policy` rotation preserve compatible live bindings; `controller_epoch` increment or revoked/replaced `affiliation_ref` requires reauthorization; scoped role `0x0b` does not bump `controller_epoch`; missing PQ proof returns `Unavailable`.
+6. **Broker & custody signer:** Exact `Receipt/2` bound to locally authorized operation; refuse absent signer or broker; never infer external execution from local launch success.
+7. **Crash recovery & reconciliation:** Second independent implementation reads persisted state and reconciles a lost response — zero double submission, zero stale admission, zero lost closure, and authorized close remains possible.

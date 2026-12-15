@@ -1,6 +1,7 @@
 # ADR-012: Strict Key-Role Separation (`SL-ARCH-006`): BIP-340 Authority Layer vs. Multi-Algorithm Client Layer
 
 - **Status:** `Accepted (v1.0)`
+- **Amendment:** Amended in draft.29 by [ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md).
 - **Chapter:** B. Wire Format, Cryptography & Schemas
 - **History:** `draft.1` (`SL-ARCH-006`) -> `draft.14` (`SL-IDEN-003` disjointness) -> `draft.16` (removed ECDSA `arb_spec[2:]` slicing + dormant `{"p": H}` collision check)
 - **Normative Anchors:** [`SPEC-00 §2`](../spec/SPEC-00-architecture.md), [`SPEC-03 §1.2`](../spec/SPEC-03-identity-and-custody.md), [`registry/key-roles.json`](../registry/key-roles.json), `SL-ARCH-006`, `SL-IDEN-003`

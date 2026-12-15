@@ -1,14 +1,16 @@
 # SealLink Architecture Decision Records (ADR)
 
-- **Baseline Specification:** `1.0.0-draft.28`
+- **Baseline Specification:** `1.0.0-draft.29`
 - **Status:** **Informative (Non-Normative)** — excluded from the normative release bundle (`tools/build_bundle.py`) and from `spec/`, `schemas/`, `registry/`, and `profiles/`.
 - **Web Edition:** **[seallink.org/decisions/](https://seallink.org/decisions/)**
 
-> **Purpose of This Registry:** SealLink `v1.0` evolved through **28 draft iterations**, **78+ independent adversarial security audits**, **16+ blind clean-room Go and Rust ports**, and live two-node Namecoin Core `nc28.0` proofs. Every record below permanently preserves **what problem was faced, which alternatives were considered and rejected, why the frozen `v1.0` choice won, what trade-offs were knowingly accepted, and how a choice can (or cannot) be revisited in `v2` or via SLIP** — so future implementers and auditors never have to re-litigate closed design battles from scratch.
+> **Purpose of This Registry:** The preserved SealLink classical baseline evolved through **28 draft iterations**, **78+ independent adversarial security audits**, **16+ blind clean-room Go and Rust ports**, and live two-node Namecoin Core `nc28.0` proofs. Every record below permanently preserves **what problem was faced, which alternatives were considered and rejected, why the frozen `v1.0` choice won, what trade-offs were knowingly accepted, and how a choice can (or cannot) be revisited in `v2` or via SLIP** — so future implementers and auditors never have to re-litigate closed design battles from scratch.
 >
-> **Normative Precedence:** In any discrepancy between an ADR and the protocol specification, the 41-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided [`profiles/PROFILE-*.md`](../profiles/README.md), closed Draft 2020-12 schemas in [`schemas/`](../schemas/) and [`conformance/schemas/`](../conformance/schemas/), the 10 machine-readable SSOT registries in [`registry/`](../registry/), [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
+> **Normative Precedence:** In any discrepancy between an ADR and the protocol specification, the 42-file normative corpus (`CONFORMANCE.md §4.1`: [`spec/`](../spec/SPEC-00-architecture.md), decided [`profiles/PROFILE-*.md`](../profiles/README.md), closed Draft 2020-12 schemas in [`schemas/`](../schemas/) and [`conformance/schemas/`](../conformance/schemas/), the 11 machine-readable SSOT registries in [`registry/`](../registry/), [`CONFORMANCE.md`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md), and [`vectors/RUNNERS.md`](../vectors/RUNNERS.md)) prevails (`SL-ARCH-010`).
 
 ---
+
+> **Draft.29 amendment scope:** ADR-039 records the target architecture. The five-module `seallink_v1` runtime remains active in PR 1; seven product-module declarations are proposed and unimplemented until their scheduled PRs. Historical ADR counts and claims describe their original releases.
 
 ## Status Legend and Quick Navigation
 
@@ -20,13 +22,13 @@
 | `Hold the Line` / `Rejected — Hold the Line` | Alternative explicitly evaluated during audits and rejected to preserve Core minimalism, symmetry, or security invariants. |
 | `Open OQ-*` / `Decided OQ-*` | Links directly to an open or decided operational question in [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md). |
 
-**Chapters (38 Decisions):**
-- [Chapter A: Architecture, L1 Ledger, and Threat Model](#chapter-a-architecture-l1-ledger-and-threat-model) (`ADR-001`–`ADR-008`)
+**Chapters (39 Decisions):**
+- [Chapter A: Architecture, L1 Ledger, and Threat Model](#chapter-a-architecture-l1-ledger-and-threat-model) (`ADR-001`–`ADR-008`, `ADR-039`)
 - [Chapter B: Wire Format, Cryptography, and Schemas](#chapter-b-wire-format-cryptography-and-schemas) (`ADR-009`–`ADR-015`)
 - [Chapter C: Identity, Manifests, and Guardianship (`SPEC-03` and `SPEC-04`)](#chapter-c-identity-manifests-and-guardianship-spec-03-and-spec-04) (`ADR-016`–`ADR-023`)
 - [Chapter D: Contracts, Attestations, `0x14` Logs, and Tier-2 SPV (`SPEC-05` and Artifact)](#chapter-d-contracts-attestations-0x14-logs-and-tier-2-spv-spec-05-and-artifact) (`ADR-024`–`ADR-028`)
 - [Chapter E: Grants, Delegation, Quotas, Journal, and Services (`SPEC-06` and `SPEC-07`)](#chapter-e-grants-delegation-quotas-journal-and-services-spec-06-and-spec-07) (`ADR-029`–`ADR-033`)
-- [Chapter F: Profiles, Modularity, Operations, and Conformance](#chapter-f-profiles-modularity-operations-and-conformance) (`ADR-034`–`ADR-038`)
+- [Chapter F: Profiles, Modularity, Operations, and Conformance](#chapter-f-profiles-modularity-operations-and-conformance) (`ADR-034`–`ADR-039`)
 
 ---
 
@@ -42,6 +44,7 @@
 | **[ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md)** | Forward-Only Critical Reserved Opcodes (`0x15`–`0x1f`), `absent_txids`, & Observation Brackets | `Accepted (v1.0)` | `draft.6 -> draft.22` | `SPEC-02 §2.2, §4, §5.2`, `SL-LDGR-008/015` |
 | **[ADR-007](ADR-007-availability-only-transport-and-ssrf-safe-locators.md)** | Availability-Only Storage/Transport (`SL-ARCH-007`), SSRF-Safe `LocatorUri` SSOT, & Open `OQ-004` | `Accepted (v1.0)` · `Deferred Extension` | `draft.1 -> draft.22` | `SPEC-03 §4`, `registry/locator-schemes.json` |
 | **[ADR-008](ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.md)** | Salted SHA-256 Selective-Disclosure Commitments (`SL-WIRE-014`) vs. ZK-SNARK / BBS+ in Core v1.0 | `Accepted (v1.0)` · `Deferred Extension` | `draft.1 -> draft.16` | `SPEC-01 §5`, `SL-WIRE-014`, `OPEN-QUESTIONS §4` |
+| **[ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md)** | Lean Core, PQC-first `seallink_v2`, Three-Entity Controller Continuity & Joint ADRs 1–5 | `Proposed (draft.29)` · Architecture frozen; runtime `unimplemented` in PR 1 | `draft.28 -> draft.29` | `SPEC-00 §8–10`, `CONFORMANCE §1.2–1.4`, `registry/modules.json` |
 
 ---
 
@@ -107,6 +110,7 @@
 | **[ADR-036](ADR-036-canonical-device-key-specs-and-local-time-constants.md)** | Canonical `DeviceKeySpec` / `DeviceEntryKeySpec` (Zero Dual Encodings) & Decided Time Constants (`OQ-010`–`OQ-015`) | `Accepted (v1.0)` · `Decided OQ-010..015` | `draft.1 -> draft.21` | `common.schema.json`, `SPEC-02 §4`, `OPEN-QUESTIONS §2` |
 | **[ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md)** | Four-Stage Maturity, Upgraded Physical-Consistency Gate, Go+Rust NDJSON RC1 Gate, & 9-Trace `ColdNamecoinObserver` | `Accepted (v1.0)` | `draft.1 -> draft.24` | `CONFORMANCE §3–4`, `vectors/RUNNERS.md`, `runner-contract.schema.json` |
 | **[ADR-038](ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md)** | Triple-File 4-Mode (`verifier`, `ref`) / 3-Mode (`adapter`) Full & Portable `--vectors-only` Mutation Audits, Closed `conformance/floor.json`, & Immutable Signed Releases | `Accepted (v1.0)` | `draft.4 -> draft.24` | `CONFORMANCE §4` |
+| **[ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md)** | Lean Core, PQC-first `seallink_v2`, Three-Entity Controller Continuity & Joint ADRs 1–5 | `Proposed (draft.29)` · Architecture frozen; runtime `unimplemented` in PR 1 | `draft.28 -> draft.29` | `SPEC-00 §8–10`, `CONFORMANCE §1.2–1.4`, `registry/modules.json` |
 
 ---
 

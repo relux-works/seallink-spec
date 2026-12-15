@@ -26,6 +26,7 @@ NORMATIVE_REGISTRIES: tuple[str, ...] = (
     "crypto-algorithms.json",
     "key-roles.json",
     "locator-schemes.json",
+    "modules.json",
     "object-types.json",
     "opreturn-actions.json",
     "refusal-codes.json",
@@ -89,7 +90,7 @@ def _normative_registry_files(root: Path = ROOT, *, allow_historical: bool = Fal
     expected = sorted(NORMATIVE_REGISTRIES)
     if not allow_historical and actual != expected:
         raise RuntimeError(
-            f"registry/ mismatch against 10-registry normative allowlist: actual={actual}, expected={expected}"
+            f"registry/ mismatch against 11-registry normative allowlist: actual={actual}, expected={expected}"
         )
     files: list[Path] = []
     for name in (actual if allow_historical else expected):
@@ -288,7 +289,7 @@ def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build single-file SealLink specification Markdown bundle.")
     parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
-    parser.add_argument("--version", default="v1.0.0-draft.28", help="Release version label (e.g. v1.0.0-draft.28)")
+    parser.add_argument("--version", default="v1.0.0-draft.29", help="Release version label (e.g. v1.0.0-draft.29)")
     parser.add_argument("--out", help="Output path for bundled Markdown file")
     parser.add_argument("--sha256-out", help="Optional path to write SHA-256 checksum file")
     parser.add_argument("--check", action="store_true", help="Build twice independently in memory and verify non-empty byte-identical SHA-256 determinism (D19-FIX-19)")

@@ -111,6 +111,7 @@ NORMATIVE_REGISTRIES = (
     "crypto-algorithms.json",
     "key-roles.json",
     "locator-schemes.json",
+    "modules.json",
     "object-types.json",
     "opreturn-actions.json",
     "refusal-codes.json",
@@ -123,6 +124,597 @@ OPEN_SCHEMA_ALLOWLIST = frozenset({
     "name-value.schema.json#",
     "name-value.schema.json#/properties/nostr/oneOf[1]/properties/names",
 })
+
+
+# PR1 checks are prerequisite contracts, not implementations of the deferred v2 runtime.
+PR1_GENESIS_FIELDS = frozenset({"controller_policy_sha256", "created_at", "genesis", "genesis_nonce", "network", "recovery_policy_sha256"})
+PR1_MODULE_IDS = frozenset({"core", "devices-auth-v1", "contracts-v1", "mail-v1", "agent-rental-v1", "artifact-release-v1", "transparency-v1", "delegation-pools-v1", "slip-spv", "slip-civil", "slip-arbitration"})
+PROPOSED_V2_DOMAINS = frozenset({"seallink-actor-id/2"})
+PROPOSED_V2_TYPES = frozenset({"seallink-controller-record/2", "seallink-manifest/2", "seallink-set-head/2", "seallink-credential-break/2", "seallink-statement/2", "seallink-transport-binding/2", "seallink-grant/2", "seallink-invocation/2", "seallink-receipt/2", "seallink-journal-entry/2", "seallink-release/2", "seallink-notary/2", "seallink-log-revocation/2", "seallink-log-reinstatement/2", "seallink-contract/2", "seallink-assent/2"})
+
+
+def check_module_graph(document: dict[str, Any], errors: list[str]) -> None:
+    """Validate the target graph, including operation edges, without enabling any module."""
+    if not isinstance(document, dict) or not isinstance(document.get("modules"), list):
+        errors.append("modules: document must contain a modules array")
+        return
+    nodes: dict[str, dict[str, Any]] = {}
+    for node in document["modules"]:
+        if not isinstance(node, dict) or not isinstance(node.get("id"), str) or node["id"] in nodes:
+            errors.append("modules: invalid or duplicate module id")
+            continue
+        nodes[node["id"]] = node
+    if not PR1_MODULE_IDS <= nodes.keys():
+        errors.append("modules: missing required target module")
+    edges: dict[str, set[str]] = {}
+    unconditional: dict[str, set[str]] = {}
+    operations: dict[str, dict[str, list[str]]] = {}
+    for name, node in nodes.items():
+        req = node.get("requires")
+        ops = node.get("operation_requires")
+        if not isinstance(req, list) or not all(isinstance(d, str) for d in req) or len(set(req)) != len(req):
+            errors.append(f"modules: invalid requires in {name}")
+            req = []
+        if not isinstance(ops, dict) or not all(isinstance(op, str) and isinstance(ds, list) and all(isinstance(d, str) for d in ds) and len(set(ds)) == len(ds) for op, ds in ops.items()):
+            errors.append(f"modules: invalid operation_requires in {name}")
+            ops = {}
+        operations[name] = ops
+        unconditional[name] = set(req)
+        edges[name] = set(req) | {d for ds in ops.values() for d in ds}
+        for dep in sorted(edges[name] - nodes.keys()):
+            errors.append(f"modules: unknown dependency {name} -> {dep}")
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(name: str) -> None:
+        if name in visiting:
+            errors.append(f"modules: cycle through {name}")
+            return
+        if name in visited:
+            return
+        visiting.add(name)
+        for dep in sorted(edges.get(name, set()) & nodes.keys()):
+            visit(dep)
+        visiting.remove(name)
+        visited.add(name)
+
+    for name in sorted(nodes):
+        visit(name)
+
+    def closure(name: str, graph: dict[str, set[str]]) -> set[str]:
+        found: set[str] = set()
+        pending = list(graph.get(name, set()))
+        while pending:
+            dep = pending.pop()
+            if dep not in found:
+                found.add(dep)
+                pending.extend(graph.get(dep, set()))
+        return found
+
+    if nodes.get("core", {}).get("requires") != [] or closure("core", edges):
+        errors.append("modules: core must have zero dependencies")
+    for name, forbidden, graph in (
+        ("transparency-v1", {"slip-spv"}, edges),
+        ("artifact-release-v1", {"contracts-v1", "agent-rental-v1", "transparency-v1"}, edges),
+        ("mail-v1", {"contracts-v1", "devices-auth-v1"}, unconditional),
+    ):
+        bad = closure(name, graph) & forbidden
+        if bad:
+            errors.append(f"modules: forbidden transitive dependency {name} -> {','.join(sorted(bad))}")
+    expected_requires = {
+        "devices-auth-v1": {"core"}, "contracts-v1": {"core"}, "mail-v1": {"core"},
+        "agent-rental-v1": {"core", "contracts-v1"}, "artifact-release-v1": {"core"},
+        "transparency-v1": {"core", "artifact-release-v1"}, "delegation-pools-v1": {"core"},
+    }
+    for name, expected in expected_requires.items():
+        if expected != unconditional.get(name, set()):
+            errors.append(f"modules: missing required dependency in {name}")
+    mail_ops = operations.get("mail-v1", {})
+    for op, dep in (("service-migration", "contracts-v1"), ("contract-bound-mail", "contracts-v1"), ("federated-screening", "devices-auth-v1"), ("approve-pii-disclosure", "devices-auth-v1")):
+        if dep not in mail_ops.get(op, []):
+            errors.append(f"modules: missing mail operation dependency {op} -> {dep}")
+    for op in ("mail/list", "mail/read", "mail/send"):
+        if set(mail_ops.get(op, [])) - {"core"}:
+            errors.append(f"modules: standalone mail operation dependency {op}")
+    for name in ("slip-spv", "slip-civil", "slip-arbitration"):
+        if nodes.get(name, {}).get("status") != "deferred_post_v1":
+            errors.append(f"modules: {name} must remain deferred_post_v1")
+
+    expected_ownership = {
+        "core": ["seallink-controller-record/2", "seallink-manifest/2", "seallink-set-head/2", "seallink-auth-entry/2", "seallink-member-entry/2", "seallink-statement/2", "seallink-transport-binding/2", "seallink-credential-break/2", "seallink-grant/2", "seallink-invocation/2", "seallink-receipt/2", "seallink-journal-entry/2"],
+        "devices-auth-v1": ["seallink-device-entry/2", "seallink-owner-command/2", "seallink-auth-challenge/2", "seallink-auth-upgrade/2", "seallink-card/2"],
+        "contracts-v1": ["seallink-contract/2", "seallink-assent/2", "seallink-termination/2"],
+        "mail-v1": ["seallink-migration/2"], "agent-rental-v1": ["seallink-session-open/2"],
+        "artifact-release-v1": ["seallink-release/2", "seallink-notary/2", "seallink-credential-withdrawal/2"],
+        "transparency-v1": ["seallink-log-checkpoint/2", "seallink-log-revocation/2", "seallink-log-reinstatement/2", "seallink-log-fraud/2"],
+        "delegation-pools-v1": [], "slip-spv": ["seallink-tier2-name-history/1"],
+        "slip-civil": ["seallink-origin/1", "seallink-name-binding/1", "seallink-guardian/1", "seallink-guardian-roster/1", "seallink-capacity/1", "seallink-end/1"],
+        "slip-arbitration": ["seallink-verdict/1"],
+    }
+    expected_mail_ops = {"mail/list": [], "mail/read": [], "mail/send": [], "service-migration": ["contracts-v1"], "contract-bound-mail": ["contracts-v1"], "federated-screening": ["devices-auth-v1"], "approve-pii-disclosure": ["devices-auth-v1"]}
+    for name in PR1_MODULE_IDS & nodes.keys():
+        node = nodes[name]
+        expected_kind = "mandatory_core" if name == "core" else ("deferred_slip" if name.startswith("slip-") else "product_module")
+        if node.get("kind") != expected_kind:
+            errors.append(f"modules: kind mismatch in {name}")
+        owned = node.get("owned_object_types")
+        if not isinstance(owned, list) or not all(isinstance(t, str) for t in owned) or len(owned) != len(expected_ownership[name]) or set(owned) != set(expected_ownership[name]):
+            errors.append(f"modules: ownership mismatch in {name}")
+        if node.get("refines_object_types", []) != (["seallink-grant/2"] if name == "delegation-pools-v1" else []):
+            errors.append(f"modules: object refinement mismatch in {name}")
+        expected_ops = expected_mail_ops if name == "mail-v1" else ({"delegate": []} if name == "delegation-pools-v1" else {})
+        if operations[name] != expected_ops:
+            errors.append(f"modules: exact operation declaration mismatch in {name}")
+    if set(document) != {"version", "description", "active_v1", "target_v2", "modules", "transitional_mapping"}:
+        errors.append("modules: unknown or missing registry member")
+    for name, node in nodes.items():
+        if set(node) - {"id", "kind", "status", "runtime_status", "requires", "operation_requires", "owned_object_types", "refines_object_types", "disabled_refusal", "disabled_journal_mutation", "description"}:
+            errors.append(f"modules: unknown declaration member in {name}")
+        expected_status = "deferred_post_v1" if name.startswith("slip-") else "proposed"
+        if node.get("status") != expected_status or node.get("runtime_status") != "unimplemented":
+            errors.append(f"modules: target {name} must remain {expected_status}/unimplemented")
+        if node.get("disabled_refusal") != "ACTION_UNSUPPORTED" or node.get("disabled_journal_mutation") is not False:
+            errors.append(f"modules: disabled boundary invalid in {name}")
+    expected_legacy = {"bearer-sessions": {"agent-rental-v1"}, "service-migration": {"mail-v1", "contracts-v1"},
+                       "federated-screening": {"mail-v1", "devices-auth-v1"}, "artifact-notarization": {"artifact-release-v1", "transparency-v1"},
+                       "webauthn-fido2": {"devices-auth-v1"}}
+    active = document.get("active_v1", {})
+    target = document.get("target_v2", {})
+    if isinstance(active, dict) and set(active) != {"profile", "baseline", "status", "enabled_modules_default", "optional_modules", "object_type_registry", "vector_migration"}:
+        errors.append("modules: unknown or missing active v1 declaration member")
+    if isinstance(target, dict) and set(target) != {"profile", "status", "runtime_status", "activation_prs", "enabled_modules_default", "core_blocks", "operation_dependency_semantics", "ownership_semantics"}:
+        errors.append("modules: unknown or missing target v2 declaration member")
+    if not isinstance(active, dict) or active.get("profile") != "seallink_v1" or active.get("status") != "active" or active.get("enabled_modules_default") != ["core"] or active.get("optional_modules") != list(expected_legacy):
+        errors.append("modules: active v1 declaration changed")
+    if not isinstance(target, dict) or target.get("profile") != "seallink_v2" or target.get("status") != "proposed" or target.get("runtime_status") != "unimplemented" or target.get("enabled_modules_default") != ["core"]:
+        errors.append("modules: target v2 activation forbidden in PR1")
+    mapping = document.get("transitional_mapping")
+    if not isinstance(mapping, dict) or set(mapping) != set(expected_legacy):
+        errors.append("modules: invalid legacy preservation mapping")
+    else:
+        for name, expected in expected_legacy.items():
+            item = mapping[name]
+            if not isinstance(item, dict) or item.get("status") != "preserved_v1" or not isinstance(item.get("target_modules"), list) or not all(isinstance(d, str) for d in item["target_modules"]) or set(item["target_modules"]) != expected:
+                errors.append(f"modules: invalid legacy preservation mapping for {name}")
+
+
+
+def module_graph_self_test(document: dict[str, Any]) -> None:
+    """Paired controls detect cycles, unknown edges and forbidden indirect/operation edges."""
+    import copy
+    clean: list[str] = []
+    check_module_graph(document, clean)
+    assert not clean, f"invalid module baseline: {clean}"
+    cases = (
+        ("cycle", "contracts-v1", "devices-auth-v1", "cycle"),
+        ("unknown", "contracts-v1", "missing-module", "unknown dependency"),
+        ("core", "core", "devices-auth-v1", "core must have zero dependencies"),
+        ("spv", "transparency-v1", "slip-spv", "forbidden transitive dependency transparency-v1"),
+        ("artifact-contract", "artifact-release-v1", "contracts-v1", "forbidden transitive dependency artifact-release-v1"),
+        ("artifact-rental", "artifact-release-v1", "agent-rental-v1", "forbidden transitive dependency artifact-release-v1"),
+        ("artifact-log", "artifact-release-v1", "transparency-v1", "forbidden transitive dependency artifact-release-v1"),
+        ("mail-contract", "mail-v1", "contracts-v1", "forbidden transitive dependency mail-v1"),
+        ("mail-device", "mail-v1", "devices-auth-v1", "forbidden transitive dependency mail-v1"),
+    )
+    for label, source, dep, marker in cases:
+        mutant = copy.deepcopy(document)
+        by_id = {n["id"]: n for n in mutant["modules"]}
+        if label == "cycle":
+            by_id["devices-auth-v1"]["requires"].append("contracts-v1")
+        by_id[source]["requires"].append(dep)
+        actual: list[str] = []
+        check_module_graph(mutant, actual)
+        assert any(marker in e for e in actual), f"module negative control survived: {label}: {actual}"
+    # The helper node forces the traversal to prove indirect detection, not a direct-edge check.
+    for source, target in (("transparency-v1", "slip-spv"), ("artifact-release-v1", "contracts-v1"), ("mail-v1", "devices-auth-v1")):
+        for operation_edge in (False, True):
+            if source == "mail-v1" and operation_edge:
+                continue  # basic mail checks unconditional dependencies; qualified operations may depend on devices.
+            mutant = copy.deepcopy(document)
+            by_id = {n["id"]: n for n in mutant["modules"]}
+            mutant["modules"].append({"id": "helper", "requires": [target], "operation_requires": {}})
+            if operation_edge:
+                by_id[source]["operation_requires"]["test-operation"] = ["helper"]
+            else:
+                by_id[source]["requires"].append("helper")
+            actual = []
+            check_module_graph(mutant, actual)
+            assert any(f"forbidden transitive dependency {source}" in e for e in actual), f"indirect dependency control survived: {source}, operation={operation_edge}: {actual}"
+    # Removing a required operation and referencing an unknown operation target are independent errors.
+    for op, replacement, marker in (("service-migration", [], "missing mail operation dependency"),
+                                     ("federated-screening", ["missing-module"], "unknown dependency")):
+        mutant = copy.deepcopy(document)
+        next(n for n in mutant["modules"] if n["id"] == "mail-v1")["operation_requires"][op] = replacement
+        actual = []
+        check_module_graph(mutant, actual)
+        assert any(marker in e for e in actual), f"operation control survived: {op}"
+
+    for label, mutate, marker in (
+        ("target-active", lambda d: d["target_v2"].update(status="active"), "target v2 activation forbidden"),
+        ("node-active", lambda d: d["modules"][0].update(runtime_status="implemented"), "must remain"),
+        ("legacy-tag-loss", lambda d: d["transitional_mapping"].pop("bearer-sessions"), "invalid legacy preservation mapping"),
+        ("legacy-wrong-target", lambda d: d["transitional_mapping"]["bearer-sessions"].update(target_modules=["mail-v1"]), "invalid legacy preservation mapping"),
+        ("disabled-write", lambda d: d["modules"][0].update(disabled_journal_mutation=True), "disabled boundary invalid"),
+        ("malformed-graph", lambda d: d.update(modules={}), "modules array"),
+        ("malformed-edges", lambda d: d["modules"][0].update(requires={}), "invalid requires"),
+    ):
+        mutant = copy.deepcopy(document)
+        mutate(mutant)
+        actual = []
+        check_module_graph(mutant, actual)
+        assert any(marker in e for e in actual), f"module metadata control survived: {label}: {actual}"
+
+
+
+def prerequisite_controller_chain(records: list[dict[str, Any]]) -> tuple[str | None, str | None]:
+    """Check only an epoch-1 planned-rotation shape; no signature/ledger verification."""
+    if not records or any(not isinstance(r, dict) for r in records):
+        return None, "WIRE_MEMBER"
+    first = records[0]
+    if any(v is None for r in records for v in r.values()):
+        return None, "WIRE_VALUE"
+    if "prev_ctrl_id" in first or type(first.get("controller_epoch")) is not int or first["controller_epoch"] != 1:
+        return None, "WIRE_MEMBER"
+    try:
+        actor = sl.derive_actor_id_v2({k: first[k] for k in PR1_GENESIS_FIELDS})
+    except KeyError:
+        return None, "WIRE_MEMBER"
+    except ValueError as exc:
+        return None, str(exc)
+    if "actor_id" in first and first["actor_id"] != actor:
+        return None, "WIRE_VALUE"
+    for index, record in enumerate(records):
+        if record.get("type") != "seallink-controller-record/2":
+            return None, "WIRE_MEMBER"
+        if index:
+            if "prev_ctrl_id" not in record or "actor_id" not in record:
+                return None, "WIRE_MEMBER"
+            if record["prev_ctrl_id"] != sl.object_id(records[index - 1]) or record["actor_id"] != actor or type(record.get("controller_epoch")) is not int or record["controller_epoch"] != 1:
+                return None, "WIRE_VALUE"
+    return actor, None
+
+
+def prerequisite_evidence_policy_shape(observation: dict[str, Any], policy: dict[str, Any]) -> tuple[bool, str]:
+    """Policy-shape example only: authority verification and local admission remain PR4/5."""
+    common = {"evidence_mode", "veto_coverage", "issuer", "release_id", "content_addr", "product", "version", "sequence", "artifact_identity", "target_sha256", "subject_mapping_version", "break_status", "observation_point", "presented_acts"}
+    if not isinstance(observation, dict) or not isinstance(policy, dict):
+        return False, "invalid_evidence_shape"
+    mode = observation.get("evidence_mode")
+    allowed = common | ({"release_anchor"} if mode == "seallink_direct_release" else {"per_authority_status"})
+    if not isinstance(mode, str) or mode not in {"seallink_direct_release", "seallink_transparency"} or set(observation) != allowed:
+        return False, "invalid_evidence_shape"
+    if not isinstance(observation.get("issuer"), dict) or not isinstance(observation.get("presented_acts"), list) or not isinstance(observation["veto_coverage"], str):
+        return False, "invalid_evidence_shape"
+    if mode == "seallink_direct_release":
+        if not isinstance(observation["release_anchor"], dict):
+            return False, "invalid_evidence_shape"
+        if observation["veto_coverage"] not in {"none", "presented_only"} or set(observation["release_anchor"]) != {"txid", "block_height", "block_hash", "seal_opcode"} or observation["release_anchor"]["seal_opcode"] != "0x09":
+            return False, "invalid_evidence_shape"
+    elif not isinstance(observation["per_authority_status"], list) or not all(isinstance(r, dict) for r in observation["per_authority_status"]) or observation["veto_coverage"] not in {"none", "presented_only", "complete"}:
+        return False, "invalid_evidence_shape"
+    if policy.get("require_veto_coverage"):
+        required = policy.get("required_veto_authorities", [])
+        if not isinstance(required, list) or not all(isinstance(r, str) for r in required):
+            return False, "invalid_evidence_shape"
+        covered = {r["authority"] for r in observation.get("per_authority_status", [])
+                   if isinstance(r.get("authority"), str) and r.get("role") == "notary" and r.get("fresh") is True and isinstance(r.get("coverage"), list) and all(isinstance(item, str) for item in r["coverage"]) and {"act:", "target:"} <= set(r["coverage"])}
+        if mode != "seallink_transparency" or observation["veto_coverage"] != "complete" or not required or not set(required) <= covered:
+            return False, "veto_coverage_required"
+    return True, "qualified_shape"
+
+
+def joint_prerequisite_handoff(vectors: dict[str, dict[str, Any]]) -> bytes:
+    """Deterministic JSON projection, including inert null/overflow rejection inputs."""
+    return (json.dumps({"format": "seallink-joint-interop-v2-prereq/1", "status": "prerequisite_only_not_live_pqc_or_interop",
+                        "source_suites": {name: vectors[name]["joint_prerequisites"] for name in ("wire-jcs-and-hashes.json", "constraints-and-schemas.json")}},
+                       sort_keys=True, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def check_joint_prerequisite_inventory(wire: Any, constraints: Any, errors: list[str]) -> None:
+    """Required frozen family/member IDs are independent of the generated projection."""
+    def members(value: Any, required: dict[str, type], label: str) -> bool:
+        if not isinstance(value, dict) or set(value) != set(required) or any(not isinstance(value[k], kind) for k, kind in required.items()):
+            errors.append(f"PR1 prerequisite malformed required shape {label}")
+            return False
+        return True
+
+    for label, suite in (("wire", wire), ("constraints", constraints)):
+        if isinstance(suite, dict) and suite.get("status") != "prerequisite_only_not_live_pqc_or_interop":
+            errors.append(f"PR1 prerequisite invalid capability status in {label}")
+    if wire is not None:
+        if not isinstance(wire, dict) or set(wire) != {"status", "artifact_identity", "name_value", "signing", "actor"}:
+            errors.append("PR1 prerequisite required wire families missing or unknown")
+        else:
+            if not all(isinstance(wire[family], dict) for family in ("artifact_identity", "name_value", "signing", "actor")):
+                errors.append("PR1 prerequisite malformed required wire family")
+                return
+            family_shapes = {
+                "artifact_identity": {"id": str, "positive": dict, "negative": dict, "expected_target_sha256": str, "expected_negative_refusal": str},
+                "name_value": {"id": str, "nested": dict, "legacy_control": dict, "flat_rejected_design": dict, "expected_bytes": int, "maximum_sequence": int, "expected_maximum_bytes": int, "expected_legacy_schema_refusal": str, "expected_legacy_resolver_refusal": str},
+                "signing": {"id": str, "payload": dict, "expected_object_id": str, "expected_signing_digest": str, "contexts": dict, "legacy_context_hex": str, "negative_type": str, "invalid_algorithms": list},
+                "actor": {"id": str, "genesis_preimage": dict, "expected_preimage_bytes": int, "expected_actor_id": str, "legacy_alias_raw_hash": str, "mutations": dict},
+            }
+            valid_shapes = [members(wire[family], shape, family) for family, shape in family_shapes.items()]
+            if not all(valid_shapes):
+                return
+            for label in ("positive", "negative"):
+                members(wire["artifact_identity"][label], {"scheme": str, "digest": str}, "artifact_identity." + label)
+            signing = wire["signing"]
+            members(signing["payload"], {**{k: int if k == "created_at" else str for k in PR1_GENESIS_FIELDS}, "type": str, "controller_epoch": int, "role_policies_sha256": str}, "signing.payload")
+            members(wire["actor"]["genesis_preimage"], {k: int if k == "created_at" else str for k in PR1_GENESIS_FIELDS}, "actor.genesis_preimage")
+            members(wire["actor"]["mutations"], {k: int if k == "created_at" else str for k in PR1_GENESIS_FIELDS}, "actor.mutations")
+            nv = wire["name_value"]
+            if members(nv["nested"], {"link": dict, "m": dict}, "name_value.nested"):
+                members(nv["nested"]["link"], {"c": str, "ctrl": str, "v": int}, "name_value.nested.link")
+                members(nv["nested"]["m"], {"h": str, "s": int}, "name_value.nested.m")
+            for label in ("legacy_control", "flat_rejected_design"):
+                members(nv[label].get("m"), {"h": str, "s": int}, "name_value." + label + ".m")
+            frozen_genesis = {"controller_policy_sha256": "1" * 64, "created_at": 1765756800, "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770", "genesis_nonce": "4" * 64, "network": "namecoin:main", "recovery_policy_sha256": "2" * 64}
+            frozen_payload = {**frozen_genesis, "controller_epoch": 1, "role_policies_sha256": "3" * 64, "type": "seallink-controller-record/2"}
+            if wire["actor"]["genesis_preimage"] != frozen_genesis or signing["payload"] != frozen_payload:
+                errors.append("PR1 prerequisite frozen genesis/signing input changed")
+            expected_nested = {"link": {"c": "r", "ctrl": "a" * 64, "v": 2}, "m": {"h": "b" * 64, "s": 1}}
+            expected_flat = {"v": 2, "c": "r", "ctrl": "a" * 64, "m": {"h": "b" * 64, "s": 1}}
+            expected_v1 = {"link": {"grant": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"}, "m": {"h": "b" * 64, "s": 1}}
+            if nv["nested"] != expected_nested or nv["flat_rejected_design"] != expected_flat or nv["legacy_control"] != expected_v1 or (nv["expected_bytes"], nv["expected_maximum_bytes"], nv["maximum_sequence"]) != (181, 196, 9007199254740991):
+                errors.append("PR1 prerequisite frozen nested/flat/legacy name input changed")
+            expected_contexts = {"ml-dsa-65": "7365616c6c696e6b2d76323a6d6c2d6473612d3635", "slh-dsa-sha2-192s": "7365616c6c696e6b2d76323a736c682d6473612d736861322d31393273"}
+            if signing["contexts"] != expected_contexts or signing["legacy_context_hex"] != "7365616c6c696e6b2d76313a6d6c2d6473612d3635" or signing["negative_type"] != "seallink-controller-record/1":
+                errors.append("PR1 prerequisite frozen context/type separation input changed")
+            invalid_contexts = signing["invalid_algorithms"]
+            if not all(isinstance(c, dict) and set(c) == {"id", "alg"} and isinstance(c["id"], str) and isinstance(c["alg"], str) for c in invalid_contexts):
+                errors.append("PR1 prerequisite malformed invalid algorithm inputs")
+            elif len(invalid_contexts) != 7 or {c["id"] for c in invalid_contexts} != {"classical-bip340", "classical-p256", "classical-ed25519", "inactive-p256-hybrid", "inactive-ssh-hybrid", "unknown", "bad-suffix"}:
+                errors.append("PR1 prerequisite all inactive algorithm controls required")
+            for family, expected_id in (("artifact_identity", "joint-1-artifact"), ("name_value", "joint-2-nested-name"), ("signing", "joint-3-preimage"), ("actor", "joint-4-genesis")):
+                if not isinstance(wire[family], dict) or wire[family].get("id") != expected_id:
+                    errors.append(f"PR1 prerequisite missing family id {expected_id}")
+            if set(wire.get("actor", {}).get("mutations", {})) != PR1_GENESIS_FIELDS:
+                errors.append("PR1 prerequisite all six genesis field mutations required")
+            if set(wire.get("signing", {}).get("contexts", {})) != {"ml-dsa-65", "slh-dsa-sha2-192s"}:
+                errors.append("PR1 prerequisite both frozen contexts required")
+    if constraints is not None:
+        if not isinstance(constraints, dict) or set(constraints) != {"status", "actor_invalid", "actor_valid_boundaries", "controller_chains", "evidence_policy_shapes", "module_graph"}:
+            errors.append("PR1 prerequisite required constraint families missing or unknown")
+            return
+        invalid_ids = {"joint-4-extra-" + k for k in ("actor_id", "signatures", "prev_ctrl_id", "role_policies_sha256", "unknown")}
+        invalid_ids |= {"joint-4-null-" + k for k in PR1_GENESIS_FIELDS}
+        invalid_ids |= {"joint-4-missing-" + k for k in PR1_GENESIS_FIELDS}
+        invalid_ids |= {"joint-4-" + k for k in ("alias", "empty-recovery", "boolean-created", "zero-created", "overflow-created", "upper-hex", "nondict", "null-unknown", "malformed-hex")}
+        expected_ids = {
+            "actor_invalid": invalid_ids,
+            "actor_valid_boundaries": {"joint-4-created-min", "joint-4-created-max"},
+            "controller_chains": {"joint-4-epoch1-rotation", "joint-4-epoch1-missing-prev", "joint-4-epoch1-wrong-prev", "joint-4-epoch1-null-prev", "joint-4-epoch1-rederived-actor", "joint-4-genesis-null-prev", "joint-4-genesis-bool-epoch", "joint-4-genesis-wrong-actor"},
+            "evidence_policy_shapes": {"joint-5-direct-publication", "joint-5-direct-veto-required", "joint-5-transparency-complete", "joint-5-direct-fake-complete", "joint-5-direct-fake-checkpoint", "joint-5-transparency-missing-authority", "joint-5-publisher-cannot-veto", "joint-5-stale-authority"},
+        }
+        for family, ids in expected_ids.items():
+            cases = constraints[family]
+            if not isinstance(cases, list) or not all(isinstance(c, dict) for c in cases):
+                errors.append(f"PR1 prerequisite malformed required family {family}")
+                continue
+            actual = [c.get("id") for c in cases]
+            if not all(isinstance(case_id, str) for case_id in actual):
+                errors.append(f"PR1 prerequisite malformed case ID in {family}")
+                continue
+            if len(actual) != len(ids) or set(actual) != ids:
+                errors.append(f"PR1 prerequisite missing/duplicate/unknown case IDs in {family}")
+        case_shapes = {
+            "actor_invalid": {"id": str, "input": object, "expected_refusal": str},
+            "actor_valid_boundaries": {"id": str, "input": dict},
+            "controller_chains": {"id": str, "records": list, "expected_refusal": (str, type(None))},
+            "evidence_policy_shapes": {"id": str, "observation": dict, "policy": dict, "expected_qualified": bool, "expected_reason": str},
+        }
+        for family, shape in case_shapes.items():
+            if not isinstance(constraints[family], list):
+                continue
+            for case in constraints[family]:
+                if not isinstance(case, dict):
+                    continue
+                actual_shape = {**shape, **({"expected_actor_id": str} if family == "controller_chains" and case.get("expected_refusal") is None else {})}
+                valid = members(case, actual_shape, family)
+                if valid and family == "controller_chains" and not all(isinstance(r, dict) for r in case["records"]):
+                    errors.append("PR1 prerequisite malformed controller records")
+        chains = constraints["controller_chains"]
+        if isinstance(chains, list) and all(isinstance(c, dict) and isinstance(c.get("id"), str) for c in chains):
+            rotation = next((c for c in chains if c["id"] == "joint-4-epoch1-rotation"), {})
+            records = rotation.get("records", [])
+            if not isinstance(records, list) or len(records) != 2 or not all(isinstance(r, dict) for r in records) or records[0].get("controller_policy_sha256") != "1" * 64 or records[1].get("controller_policy_sha256") != "5" * 64 or records[1].get("controller_epoch") != 1 or records[1].get("prev_ctrl_id") != "6fde67bfec0010d72d68e6d02ad06895fac9c058e676daadd8eb012844a63c65" or records[1].get("actor_id") != "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3":
+                errors.append("PR1 prerequisite frozen epoch-1 planned rotation changed")
+        evidence = constraints["evidence_policy_shapes"]
+        if isinstance(evidence, list) and all(isinstance(c, dict) and isinstance(c.get("id"), str) for c in evidence):
+            by_id = {c["id"]: c for c in evidence}
+            publication = by_id.get("joint-5-direct-publication", {})
+            veto = by_id.get("joint-5-direct-veto-required", {})
+            observation = publication.get("observation", {})
+            if observation != veto.get("observation") or not isinstance(observation, dict) or observation.get("evidence_mode") != "seallink_direct_release" or observation.get("veto_coverage") != "presented_only" or "checkpoint" in observation or "per_authority_status" in observation or publication.get("policy") != {"require_veto_coverage": False} or veto.get("policy") != {"require_veto_coverage": True, "required_veto_authorities": ["id/notary-a"]}:
+                errors.append("PR1 prerequisite identical direct observation/opposite policy pair required")
+            positive_ids = {"joint-5-direct-publication", "joint-5-transparency-complete"}
+            if any(c.get("expected_qualified") is not (c["id"] in positive_ids) for c in evidence):
+                errors.append("PR1 prerequisite evidence qualification polarity changed")
+        graph_cases = constraints["module_graph"]
+
+        graph_ids = {"joint-module-dag-" + label for label in ("clean", "cycle", "unknown-operation", "indirect-spv", "core-optional", "missing-operation")}
+        if not isinstance(graph_cases, list) or len(graph_cases) != len(graph_ids) or not all(isinstance(c, dict) for c in graph_cases) or not all(isinstance(c.get("id"), str) for c in graph_cases) or {c.get("id") for c in graph_cases} != graph_ids:
+            errors.append("PR1 prerequisite module graph controls required")
+        else:
+            allowed_edits = {"append_requires": {"op": str, "module": str, "target": str},
+                             "set_operation": {"op": str, "module": str, "operation": str, "targets": list},
+                             "remove_operation": {"op": str, "module": str, "operation": str},
+                             "add_helper": {"op": str, "target": str}}
+            for case in graph_cases:
+                if not members(case, {"id": str, "edits": list, "expected_valid": bool, "expected_error": (str, type(None))}, "module_graph"):
+                    continue
+                for edit in case["edits"]:
+                    if not isinstance(edit, dict) or not isinstance(edit.get("op"), str) or edit["op"] not in allowed_edits:
+                        errors.append("PR1 prerequisite malformed graph edit")
+                    else:
+                        if members(edit, allowed_edits[edit["op"]], "module_graph.edit"):
+                            if "module" in edit and edit["module"] not in PR1_MODULE_IDS:
+                                errors.append("PR1 prerequisite graph edit references unknown source module")
+                            if edit["op"] == "remove_operation" and (edit["module"] != "mail-v1" or edit["operation"] != "approve-pii-disclosure"):
+                                errors.append("PR1 prerequisite graph removal must target approve-pii-disclosure")
+                            if edit["op"] == "set_operation" and not all(isinstance(target, str) for target in edit["targets"]):
+                                errors.append("PR1 prerequisite malformed graph operation targets")
+
+
+class _JointPrerequisiteFailure(Exception):
+    """Internal fail-fast control after a recorded semantic mismatch."""
+
+
+def verify_joint_prerequisite_vectors(vectors: dict[str, dict[str, Any]], errors: list[str], ndjson_rows: list[dict[str, Any]] | None = None, *, fail_fast: bool = False) -> int:
+    """Execute frozen independent positive/negative controls, also under --vectors-only."""
+    import copy
+    inventory_errors = len(errors)
+    check_joint_prerequisite_inventory(vectors.get("wire-jcs-and-hashes.json", {}).get("joint_prerequisites") if "wire-jcs-and-hashes.json" in vectors else None,
+                                       vectors.get("constraints-and-schemas.json", {}).get("joint_prerequisites") if "constraints-and-schemas.json" in vectors else None, errors)
+    if len(errors) != inventory_errors:
+        return 0
+    checks = 0
+    suite_name = "wire-jcs-and-hashes.json"
+
+    def expect(claim: str, actual: Any, expected: Any) -> None:
+        nonlocal checks
+        checks += 1
+        if actual != expected:
+            errors.append(f"PR1 prerequisite {claim}: expected {expected!r}, got {actual!r}")
+        code = actual if isinstance(actual, str) else (actual[1] if isinstance(actual, tuple) and len(actual) == 2 and actual[0] is None else None)
+        refusal = code if isinstance(code, str) and code.startswith(("WIRE_", "NAME_")) else None
+        row_id = re.sub(r"[^a-zA-Z0-9._-]+", "-", claim).strip("-")
+        _emit_ndjson_row(ndjson_rows, suite_name, "joint_prerequisites#" + row_id, actual == expected, "REFUSE" if refusal else ("PASS" if actual == expected else "FAIL"), refusal)
+        if fail_fast and actual != expected:
+            raise _JointPrerequisiteFailure(claim)
+
+    def actor_result(value: Any) -> tuple[str | None, str | None]:
+        try:
+            return sl.derive_actor_id_v2(value), None
+        except ValueError as exc:
+            return None, str(exc)
+
+    if "wire-jcs-and-hashes.json" in vectors:
+        v = vectors["wire-jcs-and-hashes.json"].get("joint_prerequisites")
+        if not isinstance(v, dict):
+            errors.append("PR1 prerequisite wire suite missing joint_prerequisites")
+            return checks
+        # Joint 1: the actual legacy ArtifactIdentity schema accepts SHA256 and refuses SHA512.
+        art = v["artifact_identity"]
+        expect("joint-1 artifact schema", sv.validate_against_schema("schemas/log.schema.json#/$defs/ArtifactIdentity", art["positive"]), None)
+        expect("joint-1 artifact target", sl.artifact_target_id(art["positive"]), art["expected_target_sha256"])
+        expect("joint-1 sha512 refusal", sv.validate_against_schema("schemas/log.schema.json#/$defs/ArtifactIdentity", art["negative"]), art["expected_negative_refusal"])
+        # Joint 2: valid v1 and flat-v2 leak controls share the real name-history/resolver path.
+        nv = v["name_value"]
+        expect("joint-2 bytes", len(sl.jcs_encode(nv["nested"])), nv["expected_bytes"])
+        maximum = copy.deepcopy(nv["nested"])
+        maximum["m"]["s"] = nv["maximum_sequence"]
+        expect("joint-2 max bytes", len(sl.jcs_encode(maximum)), nv["expected_maximum_bytes"])
+        expect("joint-2 name budget", len(sl.jcs_encode(maximum)) <= 520, True)
+        owner = {"kind": "key", "pk": sl.compressed_pubkey(sl.deterministic_privkey("pr1-name-owner"))}
+        control = nv["legacy_control"]
+        expect("joint-2 control bytes", len(sl.jcs_encode(control)), 168)
+        expect("joint-2 flat bytes", len(sl.jcs_encode(nv["flat_rejected_design"])), 172)
+        flat_max = copy.deepcopy(nv["flat_rejected_design"])
+        flat_max["m"]["s"] = nv["maximum_sequence"]
+        expect("joint-2 flat max bytes", len(sl.jcs_encode(flat_max)), 187)
+        for label, value, schema_expected, resolver_expected in (
+            ("v1-control", control, None, None),
+            ("flat-v2-leak", nv["flat_rejected_design"], None, None),
+            ("nested-v2", nv["nested"], nv["expected_legacy_schema_refusal"], nv["expected_legacy_resolver_refusal"]),
+        ):
+            expect("joint-2 " + label + " schema", sv.validate_against_schema("schemas/name-value.schema.json", value), schema_expected)
+            chain = {"network": "main", "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770", "tip_height": 750000, "tip_hash": "e" * 64, "now": 1765756800, "blocks": {}, "txs": {}, "names": {"id/pr1": sv.make_name_history("id/pr1", {"txid": "f" * 64, "vout": 0}, owner, value)}}
+            rm.sync_chain_tip(chain)
+            rm.normalize_chain_fixture(chain)
+            resolved, code = sv.Tier1Verifier(require_jsonschema=True).resolve_name("id/pr1", sv.ChainView(chain))
+            expect("joint-2 " + label + " resolver", code, resolver_expected)
+            expect("joint-2 " + label + " resolution", resolved is not None, resolver_expected is None)
+        # Joint 3: independent pinned digest/context bytes; vary tag and payload type separately.
+        signing = v["signing"]
+        payload = signing["payload"]
+        digest = sl.h_tag512(payload["type"], sl.jcs_encode(payload))
+        expect("joint-3 object ID", sl.object_id(payload), signing["expected_object_id"])
+        expect("joint-3 signing digest", digest.hex(), signing["expected_signing_digest"])
+        changed = {**payload, "type": signing["negative_type"]}
+        expect("joint-3 changed payload type", sl.h_tag512(changed["type"], sl.jcs_encode(changed)) != digest, True)
+        expect("joint-3 changed tag only", sl.h_tag512(signing["negative_type"], sl.jcs_encode(payload)) != digest, True)
+        contexts = []
+        for alg, expected in sorted(signing["contexts"].items()):
+            context = sl.seallink_v2_fips_context(alg)
+            contexts.append(context)
+            expect("joint-3 context " + alg, context.hex(), expected)
+            expect("joint-3 profile separation " + alg, context.hex() != signing["legacy_context_hex"], True)
+            expect("joint-3 context-independent digest " + alg, sl.h_tag512(payload["type"], sl.jcs_encode(payload)), digest)
+        expect("joint-3 algorithm separation", len(set(contexts)), 2)
+        for bad in signing["invalid_algorithms"]:
+            try:
+                sl.seallink_v2_fips_context(bad["alg"])
+                got = None
+            except ValueError as exc:
+                got = str(exc)
+            expect("joint-3-inactive-" + bad["id"], got, "WIRE_VALUE")
+        # Joint 4: projection excludes mutable metadata; six raw hash changes and alias refusal are independent.
+        actor = v["actor"]
+        preimage = actor["genesis_preimage"]
+        expect("joint-4 preimage bytes", len(sl.jcs_encode(preimage)), actor["expected_preimage_bytes"])
+        expect("joint-4 actor", actor_result(preimage), (actor["expected_actor_id"], None))
+        for metadata in ({"role_policies_sha256": "9" * 64}, {"controller_epoch": 2}):
+            projected = {k: {**payload, **metadata}[k] for k in PR1_GENESIS_FIELDS}
+            expect("joint-4 projection " + next(iter(metadata)), actor_result(projected), (actor["expected_actor_id"], None))
+        for field, value in sorted(actor["mutations"].items()):
+            mutated = {**preimage, field: value}
+            raw = sl.tagged_hash("seallink-actor-id/2", sl.jcs_encode(mutated)).hex()
+            expect("joint-4 changed " + field, raw != actor["expected_actor_id"], True)
+            if field == "network":
+                expect("joint-4 alias raw hash", raw, actor["legacy_alias_raw_hash"])
+                expect("joint-4 alias refusal", actor_result(mutated), (None, "WIRE_VALUE"))
+            else:
+                expect("joint-4 valid changed " + field, actor_result(mutated), (raw, None))
+    if "constraints-and-schemas.json" in vectors:
+        suite_name = "constraints-and-schemas.json"
+        v = vectors["constraints-and-schemas.json"].get("joint_prerequisites")
+        if not isinstance(v, dict):
+            errors.append("PR1 prerequisite constraint suite missing joint_prerequisites")
+            return checks
+        for case in v["actor_invalid"]:
+            expect(case["id"], actor_result(case["input"]), (None, case["expected_refusal"]))
+        # Independent boundary hashes use literal canonical JSON and hashlib, not the helper/tagged_hash.
+        for case in v["actor_valid_boundaries"]:
+            encoded = json.dumps(case["input"], sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            tag = hashlib.sha256(b"seallink-actor-id/2").digest()
+            expected = hashlib.sha256(tag + tag + encoded).hexdigest()
+            expect(case["id"], actor_result(case["input"]), (expected, None))
+        # A supplied sequence distinguishes genesis from another record in epoch 1.
+        for case in v["controller_chains"]:
+            expect(case["id"], prerequisite_controller_chain(case["records"]), (case.get("expected_actor_id"), case["expected_refusal"]))
+        for case in v["evidence_policy_shapes"]:
+            before = copy.deepcopy(case)
+            expect(case["id"], prerequisite_evidence_policy_shape(case["observation"], case["policy"]), (case["expected_qualified"], case["expected_reason"]))
+            expect(case["id"] + " no mutation", case, before)
+        graph_document = load_json(ROOT / "registry" / "modules.json", errors)
+        baseline_errors: list[str] = []
+        check_module_graph(graph_document, baseline_errors)
+        if baseline_errors:
+            errors.extend(baseline_errors)
+            return checks
+        for case in v["module_graph"]:
+            mutant = copy.deepcopy(graph_document)
+            nodes = {n["id"]: n for n in mutant["modules"]}
+            for edit in case["edits"]:
+                op = edit["op"]
+                if op == "append_requires":
+                    nodes[edit["module"]]["requires"].append(edit["target"])
+                elif op == "set_operation":
+                    nodes[edit["module"]]["operation_requires"][edit["operation"]] = edit["targets"]
+                elif op == "remove_operation":
+                    del nodes[edit["module"]]["operation_requires"][edit["operation"]]
+                elif op == "add_helper":
+                    mutant["modules"].append({"id": "pr1-helper", "kind": "product_module", "status": "proposed", "runtime_status": "unimplemented", "requires": [edit["target"]], "operation_requires": {}, "owned_object_types": [], "disabled_refusal": "ACTION_UNSUPPORTED", "disabled_journal_mutation": False})
+                else:
+                    errors.append(f"PR1 prerequisite unknown graph edit {op!r}")
+            graph_errors: list[str] = []
+            check_module_graph(mutant, graph_errors)
+            targeted = case["expected_error"] is None or any(case["expected_error"] in error for error in graph_errors)
+            expect(case["id"], (not graph_errors, targeted), (case["expected_valid"], True))
+    return checks
+
 
 
 def load_json(path: Path, errors: list[str]) -> dict[str, Any] | None:
@@ -830,7 +1422,10 @@ def verify_all_vectors(
     ndjson_rows: list[dict[str, Any]] | None = None,
     single_suite_mode: bool = False,
 ) -> tuple[int, int, int, int]:
-    checked = 0
+    try:
+        checked = verify_joint_prerequisite_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
+    except _JointPrerequisiteFailure:
+        return 0, 0, 0, 0
     # 1. wire-jcs-and-hashes.json
     if "wire-jcs-and-hashes.json" in vectors:
         v = vectors["wire-jcs-and-hashes.json"]
@@ -1927,13 +2522,13 @@ def main() -> int:
             print(f"ERROR: {errors[0]}")
             return 1
 
-    # 1. Load registries & enforce exact 10-registry normative allowlist (Q7d: zero exploratory-draft leakage!)
+    # 1. Load registries & enforce exact 11-registry normative allowlist (Q7d: zero exploratory-draft leakage!)
     registries: dict[str, Any] = {}
     actual_reg_files = sorted((ROOT / "registry").glob("*.json"))
     actual_reg_names = [p.name for p in actual_reg_files]
     if actual_reg_names != sorted(NORMATIVE_REGISTRIES):
         errors.append(
-            f"registry/ allowlist violation: found {actual_reg_names}, expected exact 10 normative registries {sorted(NORMATIVE_REGISTRIES)}"
+            f"registry/ allowlist violation: found {actual_reg_names}, expected exact 11 normative registries {sorted(NORMATIVE_REGISTRIES)}"
         )
     for p in actual_reg_files:
         data = load_json(p, errors)
@@ -1941,6 +2536,16 @@ def main() -> int:
             if isinstance(data, dict) and data.get("status") == "exploratory-draft":
                 errors.append(f"Exploratory draft registry forbidden inside normative registry/: {p.name}")
             registries[p.name] = data
+
+    module_document = registries.get("modules.json", {})
+    check_module_graph(module_document, errors)
+    if not isinstance(module_document, dict) or not isinstance(module_document.get("modules"), list) or any(not isinstance(n, dict) or not isinstance(n.get("id"), str) for n in module_document["modules"]) or {n["id"] for n in module_document["modules"]} != PR1_MODULE_IDS:
+        errors.append("modules: expected exact 11 target module IDs")
+    if not args.vectors_only:
+        try:
+            module_graph_self_test(module_document)
+        except AssertionError as exc:
+            errors.append(f"module_graph_self_test failed: {exc}")
 
     # Build NON_REFUSAL_IDENTIFIERS dynamically from opreturn-actions.json
     non_refusal_ids = set(BASE_NON_REFUSAL_IDENTIFIERS)
@@ -2100,7 +2705,7 @@ def main() -> int:
                 referenced_rules.append((rid, f"{rel}:{line_no}"))
 
         for t in TYPE_RE.findall(text):
-            if t in DOMAIN_ONLY_TAGS:
+            if t in DOMAIN_ONLY_TAGS or (path.name == "SPEC-00-architecture.md" and t in PROPOSED_V2_TYPES | PROPOSED_V2_DOMAINS):
                 continue
             used_types.add(t)
             if t not in registered_types:
@@ -3174,7 +3779,7 @@ def main() -> int:
         _direct_verdicts = {"PASS", "FAIL", "REFUSE"}
         _direct_prefixes = {
             "wire-jcs-and-hashes.json": {
-                "jcs_positive", "jcs_negative", "jcs_html_escaping_goldens", "clause_commitment",
+                "joint_prerequisites", "jcs_positive", "jcs_negative", "jcs_html_escaping_goldens", "clause_commitment",
                 "claim_obj_golden", "three_hashes_and_signatureset", "negative_signaturesets",
                 "device_signature_algorithms", "ed25519_speccheck", "fido2_wire_checks",
                 "journal_commit_vectors", "rfc9162_consistency_proofs",
@@ -3207,7 +3812,7 @@ def main() -> int:
             "constraints-and-schemas.json": {
                 "negative_chainview_schema_fixtures", "negative_guardian_consistency_fixtures",
                 "negative_schema_fixtures", "negative_semantic_fixtures",
-                "predicate_matches", "predicate_narrowing",
+                "joint_prerequisites", "predicate_matches", "predicate_narrowing",
             },
         }
         # Build vector expectation lookup for machine verification of zero contradictory ok=true rows!
@@ -3421,6 +4026,12 @@ def main() -> int:
         if args.emit_ndjson:
             nd_bytes = b"".join(sl.jcs_encode(r_nd) + b"\n" for r_nd in ordered_rows)
             nd_emit = (Path(args.emit_ndjson), nd_bytes, len(ordered_rows))
+
+    if all(name in vectors and isinstance(vectors[name].get("joint_prerequisites"), dict) for name in ("wire-jcs-and-hashes.json", "constraints-and-schemas.json")):
+        handoff_path = ROOT / "conformance" / "joint-interop-v2-prereq.json"
+        expected_handoff = joint_prerequisite_handoff(vectors)
+        if not handoff_path.is_file() or handoff_path.read_bytes() != expected_handoff:
+            errors.append("PR1 prerequisite handoff is not byte-equal to pinned suite projection; run tools/gen_vectors.py")
 
     # 8b. Enforce monotonic conformance floors (conformance/floor.json — shared strict duplicate-key & closed top+nested schema validator, D25-FIX-03 / L01)
     floor_path = ROOT / "conformance" / "floor.json"

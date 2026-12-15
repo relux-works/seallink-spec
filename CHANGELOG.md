@@ -2,7 +2,17 @@
 
 All notable changes to the SealLink Protocol Specification are documented in this file.
 
-## [1.0.0-draft.28] - Unreleased
+## [1.0.0-draft.29] - Unreleased
+
+PR 1 freezes architecture and interface prerequisites; the active draft.28 `seallink_v1` runtime remains preserved. Target `seallink_v2` support is proposed/unimplemented until PRs 2–5; this entry makes no live PQC, Curator draft.14B interop or rc1 readiness claim.
+
+- **D29-PR1-01:** Add ADR-039 verbatim, register decision 39 in Chapters A/F, preserve the historical prose of eleven amended ADRs with crosslinks, and register deferred SPV/civil/arbitration SLIPs plus the Curator synchronization anchor.
+- **D29-PR1-02:** Freeze three compact Lean Core blocks and the seven-product-module graph with per-operation mail dependencies, transitive independence, disabled-module refusal and explicit active-v1 preservation. Add only `registry/modules.json` to the normative corpus: 42 files, 11 registries, 28 normative JSON files and 32 trace provenance hashes; maturity documents and vector suites remain 11/11.
+- **D29-PR1-03:** Specify actor/epoch/controller-policy separation, the ten-row lifecycle table, genesis versus epoch-1 rotation, reduced-exposure custody, scoped breaks, unavailable-proof behavior and all five binding Joint ADR contracts. Add an informative guide preserving the complete Joint ADR attachment and a generated prerequisite handoff.
+- **D29-PR1-04:** Add paired prerequisite vector controls for artifact identity, nested-name legacy refusal, signing preimage/context separation, non-self-referential actor derivation and epoch-1 continuity, evidence policy shape and the module DAG. These are prerequisite checks, not live PQ signatures or runtime v2 acceptance.
+
+## [1.0.0-draft.28]
+
 
 This Unit 1 draft revises the reference verifier, ledger observer and conformance contract. The change index records the review items addressed by each workstream. Release qualification remains separate.
 

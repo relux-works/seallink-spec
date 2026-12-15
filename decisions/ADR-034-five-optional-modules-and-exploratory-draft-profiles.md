@@ -1,6 +1,7 @@
 # ADR-034: Logical Isolation of 5 Optional Conformance Modules (`enabled_modules = {"core"}`) and Separation of 3 Decided Profiles vs. 12 `profiles/drafts/`
 
 - **Status:** `Accepted (v1.0)` *(6 reserved `open` `service_type`s in `OPEN-QUESTIONS.md §3`: `Deferred to SLIP`)*
+- **Amendment:** Amended in draft.29 by [ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md).
 - **Chapter:** F. Profiles, Modularity, Operations & Conformance
 - **History:** `draft.7`–`draft.8` (4 optional modules) -> `draft.15` (`profiles/drafts/` + 4-section site) -> `draft.16` (5th module `webauthn-fido2`, fail-closed `core`-only default) -> `draft.22` (`D22-FIX-12` untagged direct vector default `"core"` alignment)
 - **Normative Anchors:** [`CONFORMANCE.md §1.1`](../CONFORMANCE.md), [`OPEN-QUESTIONS.md §3`](../OPEN-QUESTIONS.md)

@@ -1,0 +1,290 @@
+{
+  "version": "1.0.0-draft.29",
+  "description": "Target module dependency SSOT; PR 1 preserves active seallink_v1 behavior and does not activate target v2 objects.",
+  "active_v1": {
+    "profile": "seallink_v1",
+    "baseline": "draft.28",
+    "status": "active",
+    "enabled_modules_default": [
+      "core"
+    ],
+    "optional_modules": [
+      "bearer-sessions",
+      "service-migration",
+      "federated-screening",
+      "artifact-notarization",
+      "webauthn-fido2"
+    ],
+    "object_type_registry": "registry/object-types.json",
+    "vector_migration": "Preserve every existing v1 case and tag; successor fixture mapping is required before any later move or replacement."
+  },
+  "target_v2": {
+    "profile": "seallink_v2",
+    "status": "proposed",
+    "runtime_status": "unimplemented",
+    "activation_prs": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "enabled_modules_default": [
+      "core"
+    ],
+    "core_blocks": [
+      "identity",
+      "relationships",
+      "authority"
+    ],
+    "operation_dependency_semantics": "Each operation requires the transitive closure of module requires plus its operation_requires; empty operation_requires does not remove unconditional requires.",
+    "ownership_semantics": "Target owned_object_types allocate responsibilities, not wire registrations or schema validity; operation refinements of shared Core objects remain in their modules."
+  },
+  "modules": [
+    {
+      "id": "core",
+      "kind": "mandatory_core",
+      "status": "proposed",
+      "runtime_status": "unimplemented",
+      "requires": [],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-controller-record/2",
+        "seallink-manifest/2",
+        "seallink-set-head/2",
+        "seallink-auth-entry/2",
+        "seallink-member-entry/2",
+        "seallink-statement/2",
+        "seallink-transport-binding/2",
+        "seallink-credential-break/2",
+        "seallink-grant/2",
+        "seallink-invocation/2",
+        "seallink-receipt/2",
+        "seallink-journal-entry/2"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "devices-auth-v1",
+      "kind": "product_module",
+      "status": "proposed",
+      "runtime_status": "unimplemented",
+      "requires": [
+        "core"
+      ],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-device-entry/2",
+        "seallink-owner-command/2",
+        "seallink-auth-challenge/2",
+        "seallink-auth-upgrade/2",
+        "seallink-card/2"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "contracts-v1",
+      "kind": "product_module",
+      "status": "proposed",
+      "runtime_status": "unimplemented",
+      "requires": [
+        "core"
+      ],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-contract/2",
+        "seallink-assent/2",
+        "seallink-termination/2"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "mail-v1",
+      "kind": "product_module",
+      "status": "proposed",
+      "runtime_status": "unimplemented",
+      "requires": [
+        "core"
+      ],
+      "operation_requires": {
+        "mail/list": [],
+        "mail/read": [],
+        "mail/send": [],
+        "service-migration": [
+          "contracts-v1"
+        ],
+        "contract-bound-mail": [
+          "contracts-v1"
+        ],
+        "federated-screening": [
+          "devices-auth-v1"
+        ],
+        "approve-pii-disclosure": [
+          "devices-auth-v1"
+        ]
+      },
+      "owned_object_types": [
+        "seallink-migration/2"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "agent-rental-v1",
+      "kind": "product_module",
+      "status": "proposed",
+      "runtime_status": "unimplemented",
+      "requires": [
+        "core",
+        "contracts-v1"
+      ],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-session-open/2"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "artifact-release-v1",
+      "kind": "product_module",
+      "status": "proposed",
+      "runtime_status": "unimplemented",
+      "requires": [
+        "core"
+      ],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-release/2",
+        "seallink-notary/2",
+        "seallink-credential-withdrawal/2"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "transparency-v1",
+      "kind": "product_module",
+      "status": "proposed",
+      "runtime_status": "unimplemented",
+      "requires": [
+        "core",
+        "artifact-release-v1"
+      ],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-log-checkpoint/2",
+        "seallink-log-revocation/2",
+        "seallink-log-reinstatement/2",
+        "seallink-log-fraud/2"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "delegation-pools-v1",
+      "kind": "product_module",
+      "status": "proposed",
+      "runtime_status": "unimplemented",
+      "requires": [
+        "core"
+      ],
+      "operation_requires": {
+        "delegate": []
+      },
+      "owned_object_types": [],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false,
+      "refines_object_types": [
+        "seallink-grant/2"
+      ],
+      "description": "Optional delegate refinement of Core-owned Grant/2; direct grants remain Core."
+    },
+    {
+      "id": "slip-spv",
+      "kind": "deferred_slip",
+      "status": "deferred_post_v1",
+      "runtime_status": "unimplemented",
+      "requires": [],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-tier2-name-history/1"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "slip-civil",
+      "kind": "deferred_slip",
+      "status": "deferred_post_v1",
+      "runtime_status": "unimplemented",
+      "requires": [],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-origin/1",
+        "seallink-name-binding/1",
+        "seallink-guardian/1",
+        "seallink-guardian-roster/1",
+        "seallink-capacity/1",
+        "seallink-end/1"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
+      "id": "slip-arbitration",
+      "kind": "deferred_slip",
+      "status": "deferred_post_v1",
+      "runtime_status": "unimplemented",
+      "requires": [],
+      "operation_requires": {},
+      "owned_object_types": [
+        "seallink-verdict/1"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    }
+  ],
+  "transitional_mapping": {
+    "bearer-sessions": {
+      "target_modules": [
+        "agent-rental-v1"
+      ],
+      "status": "preserved_v1"
+    },
+    "service-migration": {
+      "target_modules": [
+        "mail-v1",
+        "contracts-v1"
+      ],
+      "operation": "service-migration",
+      "status": "preserved_v1"
+    },
+    "federated-screening": {
+      "target_modules": [
+        "mail-v1",
+        "devices-auth-v1"
+      ],
+      "operation": "federated-screening",
+      "status": "preserved_v1"
+    },
+    "artifact-notarization": {
+      "target_modules": [
+        "artifact-release-v1",
+        "transparency-v1"
+      ],
+      "deferred_components": [
+        "slip-spv"
+      ],
+      "status": "preserved_v1"
+    },
+    "webauthn-fido2": {
+      "target_modules": [
+        "devices-auth-v1"
+      ],
+      "status": "preserved_v1"
+    }
+  }
+}

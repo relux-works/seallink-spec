@@ -1,6 +1,7 @@
 # ADR-029: Strictly Bounded Depth-2 Delegation with Atomic `row` Coins, `R8.5`/`R8.6` Pool Algebra, and `K = 432` (`OQ-012`)
 
 - **Status:** `Accepted (v1.0)` *(`OQ-012` `K = 432`: `decided`)*
+- **Amendment:** Amended in draft.29 by [ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md).
 - **Chapter:** E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)
 - **History:** `draft.1` -> `draft.4` (`row` coins, `R8.5`/`R8.6`) -> `draft.7` (`K = 432`, `recipient_rule`) -> `draft.15`–`draft.17` (`not_after_unix`, `min_depth`, `required_quotas`) -> `draft.19` (`D19-DEC-5` strict `0x02` `ph_i < a_h` funding; per-row `stop` coin alignment) -> `draft.20` (`D20-FIX-27` ban `stop` range when `notary_mode == "none"` & align per-row `stop` coin semantics) -> `draft.21` (`D21-DEC-6` `single_use` + `delegate` forbidden; `D21-FIX-32` / `L-5` per-row `stop` coin wording sync)
 - **Normative Anchors:** [`SPEC-06 §1–§3`](../spec/SPEC-06-grants-and-delegation.md), `SL-ARCH-005`, `SL-GRNT-004`, `SL-GRNT-009`..`SL-GRNT-012`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)

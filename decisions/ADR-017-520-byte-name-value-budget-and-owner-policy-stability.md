@@ -1,6 +1,7 @@
 # ADR-017: 520-Byte `name_value` Budget Without Indirect `role_table`, and `owner_policy` / `{"p": H}` Stability
 
 - **Status:** `Accepted (v1.0)` *(Indirect `role_table`: `Deferred to v2 / SLIP`)*
+- **Amendment:** Amended in draft.29 by [ADR-039](ADR-039-lean-core-pqc-first-and-controller-continuity.md).
 - **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
 - **History:** `draft.1` -> `draft.15` (`64-hex` vs `{"p": H}`, `owner_policy` stability guidance) -> `draft.16` (semantic 1-of-1 equality) -> `draft.20` (`D20-DEC-5` unified `SPEC-02 §3.3` historical-value rule, non-retroactive `16384` prefix counting, NIP-05 `names._` scope) -> `draft.22` (`D22-FIX-12` exact 6 B/role JCS saving)
 - **Normative Anchors:** [`SPEC-02 §2.1`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-03 §1.1–§1.2`](../spec/SPEC-03-identity-and-custody.md), [`schemas/name-value.schema.json`](../schemas/name-value.schema.json)

@@ -2451,6 +2451,133 @@
       "rule": "SL-WIRE-001"
     }
   ],
+  "joint_prerequisites": {
+    "actor": {
+      "expected_actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+      "expected_preimage_bytes": 397,
+      "genesis_preimage": {
+        "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1765756800,
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+        "network": "namecoin:main",
+        "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "id": "joint-4-genesis",
+      "legacy_alias_raw_hash": "61b1ae6ab3fa4dd3040c7b24501681018335540a531c2aec6a61e3553bb7b7fe",
+      "mutations": {
+        "controller_policy_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+        "created_at": 1765756801,
+        "genesis": "6666666666666666666666666666666666666666666666666666666666666666",
+        "genesis_nonce": "7777777777777777777777777777777777777777777777777777777777777777",
+        "network": "main",
+        "recovery_policy_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+      }
+    },
+    "artifact_identity": {
+      "expected_negative_refusal": "WIRE_MEMBER",
+      "expected_target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+      "id": "joint-1-artifact",
+      "negative": {
+        "digest": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+        "scheme": "works.relux.curator/dir-tree-sha512"
+      },
+      "positive": {
+        "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+        "scheme": "works.relux.curator/dir-tree-sha256"
+      }
+    },
+    "name_value": {
+      "expected_bytes": 181,
+      "expected_legacy_resolver_refusal": "NAME_VALUE_INVALID",
+      "expected_legacy_schema_refusal": "WIRE_MEMBER",
+      "expected_maximum_bytes": 196,
+      "flat_rejected_design": {
+        "c": "r",
+        "ctrl": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "m": {
+          "h": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "s": 1
+        },
+        "v": 2
+      },
+      "id": "joint-2-nested-name",
+      "legacy_control": {
+        "link": {
+          "grant": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+        },
+        "m": {
+          "h": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "s": 1
+        }
+      },
+      "maximum_sequence": 9007199254740991,
+      "nested": {
+        "link": {
+          "c": "r",
+          "ctrl": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "v": 2
+        },
+        "m": {
+          "h": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "s": 1
+        }
+      }
+    },
+    "signing": {
+      "contexts": {
+        "ml-dsa-65": "7365616c6c696e6b2d76323a6d6c2d6473612d3635",
+        "slh-dsa-sha2-192s": "7365616c6c696e6b2d76323a736c682d6473612d736861322d31393273"
+      },
+      "expected_object_id": "6fde67bfec0010d72d68e6d02ad06895fac9c058e676daadd8eb012844a63c65",
+      "expected_signing_digest": "f72ddaa4c7ecbad931af0118823f29a9520c7e5c8a55e3e1838ee23821a552f7764d27ae5c1c6c5166d48fa1c89fa188e154f59c53f093e96d62d26eda0d143d",
+      "id": "joint-3-preimage",
+      "invalid_algorithms": [
+        {
+          "alg": "bip340",
+          "id": "classical-bip340"
+        },
+        {
+          "alg": "p256",
+          "id": "classical-p256"
+        },
+        {
+          "alg": "ed25519",
+          "id": "classical-ed25519"
+        },
+        {
+          "alg": "p256+ml-dsa-65",
+          "id": "inactive-p256-hybrid"
+        },
+        {
+          "alg": "ssh-mldsa44-ed25519",
+          "id": "inactive-ssh-hybrid"
+        },
+        {
+          "alg": "unknown",
+          "id": "unknown"
+        },
+        {
+          "alg": "ml-dsa-65\n",
+          "id": "bad-suffix"
+        }
+      ],
+      "legacy_context_hex": "7365616c6c696e6b2d76313a6d6c2d6473612d3635",
+      "negative_type": "seallink-controller-record/1",
+      "payload": {
+        "controller_epoch": 1,
+        "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1765756800,
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+        "network": "namecoin:main",
+        "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "type": "seallink-controller-record/2"
+      }
+    },
+    "status": "prerequisite_only_not_live_pqc_or_interop"
+  },
   "journal_commit_vectors": {
     "c0": "e0767c616fc331d685765a252f57021dc48f8fd9fbece957e3f39ba5d3a8a905",
     "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
@@ -4142,5 +4269,5 @@
     ],
     "rule": "SL-WIRE-011"
   },
-  "version": "1.0.0-draft.28"
+  "version": "1.0.0-draft.29"
 }

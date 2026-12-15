@@ -1,0 +1,1254 @@
+{
+  "format": "seallink-joint-interop-v2-prereq/1",
+  "source_suites": {
+    "constraints-and-schemas.json": {
+      "actor_invalid": [
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-extra-actor_id",
+          "input": {
+            "actor_id": "0000000000000000000000000000000000000000000000000000000000000000",
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-extra-signatures",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "signatures": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-extra-prev_ctrl_id",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "prev_ctrl_id": "0000000000000000000000000000000000000000000000000000000000000000",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-extra-role_policies_sha256",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "role_policies_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-extra-unknown",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "unknown": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-null-controller_policy_sha256",
+          "input": {
+            "controller_policy_sha256": null,
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-null-created_at",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": null,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-null-genesis",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": null,
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-null-genesis_nonce",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": null,
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-null-network",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": null,
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-null-recovery_policy_sha256",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": null
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-missing-controller_policy_sha256",
+          "input": {
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-missing-created_at",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-missing-genesis",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-missing-genesis_nonce",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-missing-network",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-missing-recovery_policy_sha256",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-alias",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-empty-recovery",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": ""
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-boolean-created",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": true,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-zero-created",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 0,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-overflow-created",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 9007199254740992,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-upper-hex",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-nondict",
+          "input": []
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-null-unknown",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "unknown": null
+          }
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-malformed-hex",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1765756800,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        }
+      ],
+      "actor_valid_boundaries": [
+        {
+          "id": "joint-4-created-min",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 1,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        {
+          "id": "joint-4-created-max",
+          "input": {
+            "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "created_at": 9007199254740991,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+            "network": "namecoin:main",
+            "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        }
+      ],
+      "controller_chains": [
+        {
+          "expected_actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+          "expected_refusal": null,
+          "id": "joint-4-epoch1-rotation",
+          "records": [
+            {
+              "controller_epoch": 1,
+              "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            },
+            {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "controller_policy_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "prev_ctrl_id": "6fde67bfec0010d72d68e6d02ad06895fac9c058e676daadd8eb012844a63c65",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            }
+          ]
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-epoch1-missing-prev",
+          "records": [
+            {
+              "controller_epoch": 1,
+              "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            },
+            {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "controller_policy_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            }
+          ]
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-epoch1-wrong-prev",
+          "records": [
+            {
+              "controller_epoch": 1,
+              "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            },
+            {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "controller_policy_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "prev_ctrl_id": "0000000000000000000000000000000000000000000000000000000000000000",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            }
+          ]
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-epoch1-null-prev",
+          "records": [
+            {
+              "controller_epoch": 1,
+              "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            },
+            {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "controller_policy_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "prev_ctrl_id": null,
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            }
+          ]
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-epoch1-rederived-actor",
+          "records": [
+            {
+              "controller_epoch": 1,
+              "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            },
+            {
+              "actor_id": "0000000000000000000000000000000000000000000000000000000000000000",
+              "controller_epoch": 1,
+              "controller_policy_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "prev_ctrl_id": "6fde67bfec0010d72d68e6d02ad06895fac9c058e676daadd8eb012844a63c65",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            }
+          ]
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-genesis-null-prev",
+          "records": [
+            {
+              "controller_epoch": 1,
+              "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "prev_ctrl_id": null,
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            }
+          ]
+        },
+        {
+          "expected_refusal": "WIRE_MEMBER",
+          "id": "joint-4-genesis-bool-epoch",
+          "records": [
+            {
+              "controller_epoch": true,
+              "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            }
+          ]
+        },
+        {
+          "expected_refusal": "WIRE_VALUE",
+          "id": "joint-4-genesis-wrong-actor",
+          "records": [
+            {
+              "actor_id": "0000000000000000000000000000000000000000000000000000000000000000",
+              "controller_epoch": 1,
+              "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "created_at": 1765756800,
+              "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+              "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+              "network": "namecoin:main",
+              "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "type": "seallink-controller-record/2"
+            }
+          ]
+        }
+      ],
+      "evidence_policy_shapes": [
+        {
+          "expected_qualified": true,
+          "expected_reason": "qualified_shape",
+          "id": "joint-5-direct-publication",
+          "observation": {
+            "artifact_identity": {
+              "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+              "scheme": "works.relux.curator/dir-tree-sha256"
+            },
+            "break_status": "none",
+            "content_addr": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_mode": "seallink_direct_release",
+            "issuer": {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "name": "id/publisher",
+              "role_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            },
+            "observation_point": {
+              "block_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+              "block_height": 750000,
+              "timestamp": 1765756800
+            },
+            "presented_acts": [
+              {
+                "act_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "act_kind": "artifact-notarization",
+                "anchor": {
+                  "txid": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                },
+                "claims": [
+                  {
+                    "claim_id": "build-repro",
+                    "verdict": "pass"
+                  }
+                ],
+                "notary": "id/notary-a",
+                "withdrawal_status": "none"
+              }
+            ],
+            "product": "curator",
+            "release_anchor": {
+              "block_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "block_height": 749999,
+              "seal_opcode": "0x09",
+              "txid": "9999999999999999999999999999999999999999999999999999999999999999"
+            },
+            "release_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "sequence": 1,
+            "subject_mapping_version": "seallink-object-id-sha256-v2",
+            "target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+            "version": "14B",
+            "veto_coverage": "presented_only"
+          },
+          "policy": {
+            "require_veto_coverage": false
+          }
+        },
+        {
+          "expected_qualified": false,
+          "expected_reason": "veto_coverage_required",
+          "id": "joint-5-direct-veto-required",
+          "observation": {
+            "artifact_identity": {
+              "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+              "scheme": "works.relux.curator/dir-tree-sha256"
+            },
+            "break_status": "none",
+            "content_addr": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_mode": "seallink_direct_release",
+            "issuer": {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "name": "id/publisher",
+              "role_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            },
+            "observation_point": {
+              "block_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+              "block_height": 750000,
+              "timestamp": 1765756800
+            },
+            "presented_acts": [
+              {
+                "act_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "act_kind": "artifact-notarization",
+                "anchor": {
+                  "txid": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                },
+                "claims": [
+                  {
+                    "claim_id": "build-repro",
+                    "verdict": "pass"
+                  }
+                ],
+                "notary": "id/notary-a",
+                "withdrawal_status": "none"
+              }
+            ],
+            "product": "curator",
+            "release_anchor": {
+              "block_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "block_height": 749999,
+              "seal_opcode": "0x09",
+              "txid": "9999999999999999999999999999999999999999999999999999999999999999"
+            },
+            "release_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "sequence": 1,
+            "subject_mapping_version": "seallink-object-id-sha256-v2",
+            "target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+            "version": "14B",
+            "veto_coverage": "presented_only"
+          },
+          "policy": {
+            "require_veto_coverage": true,
+            "required_veto_authorities": [
+              "id/notary-a"
+            ]
+          }
+        },
+        {
+          "expected_qualified": true,
+          "expected_reason": "qualified_shape",
+          "id": "joint-5-transparency-complete",
+          "observation": {
+            "artifact_identity": {
+              "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+              "scheme": "works.relux.curator/dir-tree-sha256"
+            },
+            "break_status": "none",
+            "content_addr": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_mode": "seallink_transparency",
+            "issuer": {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "name": "id/publisher",
+              "role_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            },
+            "observation_point": {
+              "block_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+              "block_height": 750000,
+              "timestamp": 1765756800
+            },
+            "per_authority_status": [
+              {
+                "authority": "id/notary-a",
+                "coverage": [
+                  "act:",
+                  "target:"
+                ],
+                "fresh": true,
+                "role": "notary"
+              }
+            ],
+            "presented_acts": [
+              {
+                "act_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "act_kind": "artifact-notarization",
+                "anchor": {
+                  "txid": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                },
+                "claims": [
+                  {
+                    "claim_id": "build-repro",
+                    "verdict": "pass"
+                  }
+                ],
+                "notary": "id/notary-a",
+                "withdrawal_status": "none"
+              }
+            ],
+            "product": "curator",
+            "release_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "sequence": 1,
+            "subject_mapping_version": "seallink-object-id-sha256-v2",
+            "target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+            "version": "14B",
+            "veto_coverage": "complete"
+          },
+          "policy": {
+            "require_veto_coverage": true,
+            "required_veto_authorities": [
+              "id/notary-a"
+            ]
+          }
+        },
+        {
+          "expected_qualified": false,
+          "expected_reason": "invalid_evidence_shape",
+          "id": "joint-5-direct-fake-complete",
+          "observation": {
+            "artifact_identity": {
+              "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+              "scheme": "works.relux.curator/dir-tree-sha256"
+            },
+            "break_status": "none",
+            "content_addr": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_mode": "seallink_direct_release",
+            "issuer": {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "name": "id/publisher",
+              "role_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            },
+            "observation_point": {
+              "block_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+              "block_height": 750000,
+              "timestamp": 1765756800
+            },
+            "presented_acts": [
+              {
+                "act_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "act_kind": "artifact-notarization",
+                "anchor": {
+                  "txid": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                },
+                "claims": [
+                  {
+                    "claim_id": "build-repro",
+                    "verdict": "pass"
+                  }
+                ],
+                "notary": "id/notary-a",
+                "withdrawal_status": "none"
+              }
+            ],
+            "product": "curator",
+            "release_anchor": {
+              "block_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "block_height": 749999,
+              "seal_opcode": "0x09",
+              "txid": "9999999999999999999999999999999999999999999999999999999999999999"
+            },
+            "release_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "sequence": 1,
+            "subject_mapping_version": "seallink-object-id-sha256-v2",
+            "target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+            "version": "14B",
+            "veto_coverage": "complete"
+          },
+          "policy": {
+            "require_veto_coverage": false
+          }
+        },
+        {
+          "expected_qualified": false,
+          "expected_reason": "invalid_evidence_shape",
+          "id": "joint-5-direct-fake-checkpoint",
+          "observation": {
+            "artifact_identity": {
+              "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+              "scheme": "works.relux.curator/dir-tree-sha256"
+            },
+            "break_status": "none",
+            "checkpoint": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "content_addr": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_mode": "seallink_direct_release",
+            "issuer": {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "name": "id/publisher",
+              "role_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            },
+            "observation_point": {
+              "block_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+              "block_height": 750000,
+              "timestamp": 1765756800
+            },
+            "presented_acts": [
+              {
+                "act_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "act_kind": "artifact-notarization",
+                "anchor": {
+                  "txid": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                },
+                "claims": [
+                  {
+                    "claim_id": "build-repro",
+                    "verdict": "pass"
+                  }
+                ],
+                "notary": "id/notary-a",
+                "withdrawal_status": "none"
+              }
+            ],
+            "product": "curator",
+            "release_anchor": {
+              "block_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "block_height": 749999,
+              "seal_opcode": "0x09",
+              "txid": "9999999999999999999999999999999999999999999999999999999999999999"
+            },
+            "release_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "sequence": 1,
+            "subject_mapping_version": "seallink-object-id-sha256-v2",
+            "target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+            "version": "14B",
+            "veto_coverage": "presented_only"
+          },
+          "policy": {
+            "require_veto_coverage": false
+          }
+        },
+        {
+          "expected_qualified": false,
+          "expected_reason": "veto_coverage_required",
+          "id": "joint-5-transparency-missing-authority",
+          "observation": {
+            "artifact_identity": {
+              "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+              "scheme": "works.relux.curator/dir-tree-sha256"
+            },
+            "break_status": "none",
+            "content_addr": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_mode": "seallink_transparency",
+            "issuer": {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "name": "id/publisher",
+              "role_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            },
+            "observation_point": {
+              "block_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+              "block_height": 750000,
+              "timestamp": 1765756800
+            },
+            "per_authority_status": [
+              {
+                "authority": "id/notary-a",
+                "coverage": [
+                  "act:",
+                  "target:"
+                ],
+                "fresh": true,
+                "role": "notary"
+              }
+            ],
+            "presented_acts": [
+              {
+                "act_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "act_kind": "artifact-notarization",
+                "anchor": {
+                  "txid": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                },
+                "claims": [
+                  {
+                    "claim_id": "build-repro",
+                    "verdict": "pass"
+                  }
+                ],
+                "notary": "id/notary-a",
+                "withdrawal_status": "none"
+              }
+            ],
+            "product": "curator",
+            "release_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "sequence": 1,
+            "subject_mapping_version": "seallink-object-id-sha256-v2",
+            "target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+            "version": "14B",
+            "veto_coverage": "complete"
+          },
+          "policy": {
+            "require_veto_coverage": true,
+            "required_veto_authorities": [
+              "id/notary-a",
+              "id/notary-b"
+            ]
+          }
+        },
+        {
+          "expected_qualified": false,
+          "expected_reason": "veto_coverage_required",
+          "id": "joint-5-publisher-cannot-veto",
+          "observation": {
+            "artifact_identity": {
+              "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+              "scheme": "works.relux.curator/dir-tree-sha256"
+            },
+            "break_status": "none",
+            "content_addr": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_mode": "seallink_transparency",
+            "issuer": {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "name": "id/publisher",
+              "role_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            },
+            "observation_point": {
+              "block_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+              "block_height": 750000,
+              "timestamp": 1765756800
+            },
+            "per_authority_status": [
+              {
+                "authority": "id/notary-a",
+                "coverage": [
+                  "rel:"
+                ],
+                "fresh": true,
+                "role": "release"
+              }
+            ],
+            "presented_acts": [
+              {
+                "act_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "act_kind": "artifact-notarization",
+                "anchor": {
+                  "txid": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                },
+                "claims": [
+                  {
+                    "claim_id": "build-repro",
+                    "verdict": "pass"
+                  }
+                ],
+                "notary": "id/notary-a",
+                "withdrawal_status": "none"
+              }
+            ],
+            "product": "curator",
+            "release_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "sequence": 1,
+            "subject_mapping_version": "seallink-object-id-sha256-v2",
+            "target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+            "version": "14B",
+            "veto_coverage": "complete"
+          },
+          "policy": {
+            "require_veto_coverage": true,
+            "required_veto_authorities": [
+              "id/notary-a"
+            ]
+          }
+        },
+        {
+          "expected_qualified": false,
+          "expected_reason": "veto_coverage_required",
+          "id": "joint-5-stale-authority",
+          "observation": {
+            "artifact_identity": {
+              "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+              "scheme": "works.relux.curator/dir-tree-sha256"
+            },
+            "break_status": "none",
+            "content_addr": "7777777777777777777777777777777777777777777777777777777777777777",
+            "evidence_mode": "seallink_transparency",
+            "issuer": {
+              "actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+              "controller_epoch": 1,
+              "name": "id/publisher",
+              "role_policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+            },
+            "observation_point": {
+              "block_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+              "block_height": 750000,
+              "timestamp": 1765756800
+            },
+            "per_authority_status": [
+              {
+                "authority": "id/notary-a",
+                "coverage": [
+                  "act:",
+                  "target:"
+                ],
+                "fresh": false,
+                "role": "notary"
+              }
+            ],
+            "presented_acts": [
+              {
+                "act_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "act_kind": "artifact-notarization",
+                "anchor": {
+                  "txid": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                },
+                "claims": [
+                  {
+                    "claim_id": "build-repro",
+                    "verdict": "pass"
+                  }
+                ],
+                "notary": "id/notary-a",
+                "withdrawal_status": "none"
+              }
+            ],
+            "product": "curator",
+            "release_id": "6666666666666666666666666666666666666666666666666666666666666666",
+            "sequence": 1,
+            "subject_mapping_version": "seallink-object-id-sha256-v2",
+            "target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+            "version": "14B",
+            "veto_coverage": "complete"
+          },
+          "policy": {
+            "require_veto_coverage": true,
+            "required_veto_authorities": [
+              "id/notary-a"
+            ]
+          }
+        }
+      ],
+      "module_graph": [
+        {
+          "edits": [],
+          "expected_error": null,
+          "expected_valid": true,
+          "id": "joint-module-dag-clean"
+        },
+        {
+          "edits": [
+            {
+              "module": "contracts-v1",
+              "op": "append_requires",
+              "target": "devices-auth-v1"
+            },
+            {
+              "module": "devices-auth-v1",
+              "op": "append_requires",
+              "target": "contracts-v1"
+            }
+          ],
+          "expected_error": "modules: cycle through",
+          "expected_valid": false,
+          "id": "joint-module-dag-cycle"
+        },
+        {
+          "edits": [
+            {
+              "module": "mail-v1",
+              "op": "set_operation",
+              "operation": "service-migration",
+              "targets": [
+                "missing-module"
+              ]
+            }
+          ],
+          "expected_error": "unknown dependency mail-v1 -> missing-module",
+          "expected_valid": false,
+          "id": "joint-module-dag-unknown-operation"
+        },
+        {
+          "edits": [
+            {
+              "op": "add_helper",
+              "target": "slip-spv"
+            },
+            {
+              "module": "transparency-v1",
+              "op": "append_requires",
+              "target": "pr1-helper"
+            }
+          ],
+          "expected_error": "forbidden transitive dependency transparency-v1 -> slip-spv",
+          "expected_valid": false,
+          "id": "joint-module-dag-indirect-spv"
+        },
+        {
+          "edits": [
+            {
+              "module": "core",
+              "op": "append_requires",
+              "target": "devices-auth-v1"
+            }
+          ],
+          "expected_error": "core must have zero dependencies",
+          "expected_valid": false,
+          "id": "joint-module-dag-core-optional"
+        },
+        {
+          "edits": [
+            {
+              "module": "mail-v1",
+              "op": "remove_operation",
+              "operation": "approve-pii-disclosure"
+            }
+          ],
+          "expected_error": "missing mail operation dependency approve-pii-disclosure",
+          "expected_valid": false,
+          "id": "joint-module-dag-missing-operation"
+        }
+      ],
+      "status": "prerequisite_only_not_live_pqc_or_interop"
+    },
+    "wire-jcs-and-hashes.json": {
+      "actor": {
+        "expected_actor_id": "e020d6cbb94e29d023b2874c0c5a934920a8caaf99f8436abdd02a606dd951d3",
+        "expected_preimage_bytes": 397,
+        "genesis_preimage": {
+          "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "created_at": 1765756800,
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+          "network": "namecoin:main",
+          "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "id": "joint-4-genesis",
+        "legacy_alias_raw_hash": "61b1ae6ab3fa4dd3040c7b24501681018335540a531c2aec6a61e3553bb7b7fe",
+        "mutations": {
+          "controller_policy_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "created_at": 1765756801,
+          "genesis": "6666666666666666666666666666666666666666666666666666666666666666",
+          "genesis_nonce": "7777777777777777777777777777777777777777777777777777777777777777",
+          "network": "main",
+          "recovery_policy_sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+        }
+      },
+      "artifact_identity": {
+        "expected_negative_refusal": "WIRE_MEMBER",
+        "expected_target_sha256": "3b94482f20c10578d806133b1824239dc4bc604da81bb1728db25132e22d3105",
+        "id": "joint-1-artifact",
+        "negative": {
+          "digest": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+          "scheme": "works.relux.curator/dir-tree-sha512"
+        },
+        "positive": {
+          "digest": "82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+          "scheme": "works.relux.curator/dir-tree-sha256"
+        }
+      },
+      "name_value": {
+        "expected_bytes": 181,
+        "expected_legacy_resolver_refusal": "NAME_VALUE_INVALID",
+        "expected_legacy_schema_refusal": "WIRE_MEMBER",
+        "expected_maximum_bytes": 196,
+        "flat_rejected_design": {
+          "c": "r",
+          "ctrl": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "m": {
+            "h": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "s": 1
+          },
+          "v": 2
+        },
+        "id": "joint-2-nested-name",
+        "legacy_control": {
+          "link": {
+            "grant": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+          },
+          "m": {
+            "h": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "s": 1
+          }
+        },
+        "maximum_sequence": 9007199254740991,
+        "nested": {
+          "link": {
+            "c": "r",
+            "ctrl": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "v": 2
+          },
+          "m": {
+            "h": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "s": 1
+          }
+        }
+      },
+      "signing": {
+        "contexts": {
+          "ml-dsa-65": "7365616c6c696e6b2d76323a6d6c2d6473612d3635",
+          "slh-dsa-sha2-192s": "7365616c6c696e6b2d76323a736c682d6473612d736861322d31393273"
+        },
+        "expected_object_id": "6fde67bfec0010d72d68e6d02ad06895fac9c058e676daadd8eb012844a63c65",
+        "expected_signing_digest": "f72ddaa4c7ecbad931af0118823f29a9520c7e5c8a55e3e1838ee23821a552f7764d27ae5c1c6c5166d48fa1c89fa188e154f59c53f093e96d62d26eda0d143d",
+        "id": "joint-3-preimage",
+        "invalid_algorithms": [
+          {
+            "alg": "bip340",
+            "id": "classical-bip340"
+          },
+          {
+            "alg": "p256",
+            "id": "classical-p256"
+          },
+          {
+            "alg": "ed25519",
+            "id": "classical-ed25519"
+          },
+          {
+            "alg": "p256+ml-dsa-65",
+            "id": "inactive-p256-hybrid"
+          },
+          {
+            "alg": "ssh-mldsa44-ed25519",
+            "id": "inactive-ssh-hybrid"
+          },
+          {
+            "alg": "unknown",
+            "id": "unknown"
+          },
+          {
+            "alg": "ml-dsa-65\n",
+            "id": "bad-suffix"
+          }
+        ],
+        "legacy_context_hex": "7365616c6c696e6b2d76313a6d6c2d6473612d3635",
+        "negative_type": "seallink-controller-record/1",
+        "payload": {
+          "controller_epoch": 1,
+          "controller_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "created_at": 1765756800,
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "genesis_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+          "network": "namecoin:main",
+          "recovery_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "role_policies_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "type": "seallink-controller-record/2"
+        }
+      },
+      "status": "prerequisite_only_not_live_pqc_or_interop"
+    }
+  },
+  "status": "prerequisite_only_not_live_pqc_or_interop"
+}

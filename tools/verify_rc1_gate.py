@@ -9,11 +9,11 @@ for every non-draft tag (`! ^v[0-9]+\\.[0-9]+\\.[0-9]+-draft\\.[0-9]+$`), elimin
 Enforces fail-closed verification of `conformance/independent-verification.json` against
 `conformance/schemas/independent-verification.schema.json`:
   1. Exact `tag` match against the verified semver release tag.
-  2. Dual cycle-free normative digests over the exact PINNED 41-file clean-room normative corpus
+  2. Dual cycle-free normative digests over the exact PINNED 42-file clean-room normative corpus
      (all regular non-symlink `100644` files, zero directory/file symlinks):
-       - `normative_tree_sha256`: raw byte-exact SHA-256 over all 41 normative files;
+       - `normative_tree_sha256`: raw byte-exact SHA-256 over all 42 normative files;
        - `normative_content_sha256`: release-label-normalized SHA-256 normalizing ONLY exact
-         release-label metadata fields across all 41 files (validating normalized JSON, zero
+         release-label metadata fields across all 42 files (validating normalized JSON, zero
          stray backslashes, enabling zero-diff `vX.Y.Z-rcN -> vX.Y.Z` promotion audits).
   3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 11
      `vectors/*.json` files.
@@ -128,7 +128,7 @@ _FORBIDDEN_TOOL_EXTS = frozenset({".so", ".pyd", ".dll", ".dylib", ".pth", ".pyc
 _GUIDE01_REL = "guides/GUIDE-01-custody-and-signers.md"
 _PROMO_NON_NORMATIVE_ALLOWLIST = frozenset({"README.md", "CHANGELOG.md"})
 
-# Exact pinned 41-file normative clean-room corpus (CONFORMANCE.md §4.1, D23-FIX-16 / R22-5 M-26).
+# Exact pinned 42-file normative clean-room corpus (CONFORMANCE.md §4.1, D23-FIX-16 / R22-5 M-26).
 PINNED_NORMATIVE_FILES: tuple[str, ...] = (
     "CONFORMANCE.md",
     "OPEN-QUESTIONS.md",
@@ -143,6 +143,7 @@ PINNED_NORMATIVE_FILES: tuple[str, ...] = (
     "registry/crypto-algorithms.json",
     "registry/key-roles.json",
     "registry/locator-schemes.json",
+    "registry/modules.json",
     "registry/object-types.json",
     "registry/opreturn-actions.json",
     "registry/refusal-codes.json",
@@ -378,7 +379,7 @@ def _collect_normative_files(root: Path) -> list[str]:
         missing = sorted(set(exp) - set(rels))
         extra = sorted(set(rels) - set(exp))
         raise RuntimeError(
-            f"Normative corpus mismatch vs exact pinned 41-file set: "
+            f"Normative corpus mismatch vs exact pinned 42-file set: "
             f"count={len(rels)} (expected {len(exp)}), missing={missing}, extra={extra}"
         )
     _verify_git_file_modes(root, PINNED_NORMATIVE_FILES, "normative corpus")
@@ -1470,7 +1471,7 @@ def verify_promoted_from(
 ) -> dict[str, Any]:
     """Verify via STRICT WHOLE-TREE ALLOWLIST that promoting rc_root (vX.Y.Z-rcN) -> root (vX.Y.Z)
     has ZERO added, deleted, renamed, mode-changed, or byte-modified files anywhere in the tree EXCEPT:
-      1. Exact release-label metadata-only diffs across the 41 pinned normative files (`normative_content_sha256` identical);
+      1. Exact release-label metadata-only diffs across the 42 pinned normative files (`normative_content_sha256` identical);
       2. Exact version-header-only diff on `guides/GUIDE-01-custody-and-signers.md` (enforced directly here, L04);
       3. Fresh validated `conformance/independent-verification.json`; and
       4. Non-normative `README.md` / `CHANGELOG.md` ONLY.
@@ -2144,7 +2145,7 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
         else:
             raise AssertionError(f"Promotion missed {reason}")
 
-    assert verify_promoted_from(**options)["normative_files_checked"] == 41
+    assert verify_promoted_from(**options)["normative_files_checked"] == 42
     reject_promotion("canonical_ndjson_sha256 mismatch", py_nd_sha="0" * 64)
     reject_promotion("total_cases mismatch", py_total=2)
     rc_manifest.write_text(json.dumps({**doc, "tag": "v1.0.0-rc2"}))
@@ -2556,7 +2557,7 @@ def run_self_test() -> int:
             _exercise_signed_rc(rc_dir, fin_dir, Path(td))
             # Clean synthetic promotion MUST PASS!
             p_ok = verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
-            assert p_ok["normative_files_checked"] == 41
+            assert p_ok["normative_files_checked"] == 42
             # Verify GUIDE-01 enforcement is non-vacuous inside verify_promoted_from (L04):
             g1_fin = fin_dir / _GUIDE01_REL
             if g1_fin.is_file():
@@ -2807,8 +2808,10 @@ def run_self_test() -> int:
             raise AssertionError("F-20 deleted tracked index file was NOT rejected by _scan_whole_tree")
 
     # 4. Pinned corpus count & live-repo existence check
-    assert len(PINNED_NORMATIVE_FILES) == 41 and len(set(PINNED_NORMATIVE_FILES)) == 41
+    assert len(PINNED_NORMATIVE_FILES) == 42 and len(set(PINNED_NORMATIVE_FILES)) == 42
     assert list(PINNED_NORMATIVE_FILES) == sorted(PINNED_NORMATIVE_FILES)
+    assert sum(rel.startswith("registry/") for rel in PINNED_NORMATIVE_FILES) == 11
+    assert sum(rel.endswith(".json") for rel in PINNED_NORMATIVE_FILES) == 28
     assert len(PINNED_MATURITY_DOCS) == 11 and len(set(PINNED_MATURITY_DOCS)) == 11
     assert list(PINNED_MATURITY_DOCS) == sorted(PINNED_MATURITY_DOCS)
     assert set(PINNED_MATURITY_DOCS) < set(PINNED_NORMATIVE_FILES)
@@ -2825,6 +2828,13 @@ def run_self_test() -> int:
     import seallink_ref as _sl_d27
     import seallink_verifier as _sv_d27
     import speclint as _spl_d27
+
+    # PR1 checks graph contracts only; no v2 runtime or PQ signature verification is implied.
+    _modules_doc = json.loads((ROOT / "registry/modules.json").read_text(encoding="utf-8"))
+    _module_errors: list[str] = []
+    _spl_d27.check_module_graph(_modules_doc, _module_errors)
+    assert not _module_errors, _module_errors
+    _spl_d27.module_graph_self_test(_modules_doc)
 
     _opr_a = _sl_d27.encode_opreturn(0x01, "11" * 32).hex()
     _opr_b = _sl_d27.encode_opreturn(0x01, "22" * 32).hex()
@@ -2924,7 +2934,7 @@ def run_self_test() -> int:
         "BUG-009/027 schema-label + H-S6-01 literal $ref/escaped $ref/duplicate-key controls, "
         "BUG-010 + H-S6-08 strict SHA256SUMS, BUG-028 + H-S6-09 NDJSON ok/unique/order/floor controls, "
         "H-S6-05 SSHSIG reserved/canonical armor + canonical signer base64, "
-        "seven lint invariants, signed synthetic RC and promotion controls, 41/11 pinned)"
+        "seven lint invariants, signed synthetic RC and promotion controls, 42/11 pinned)"
     )
     return 0
 
