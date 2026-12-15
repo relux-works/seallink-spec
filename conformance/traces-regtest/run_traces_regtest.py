@@ -147,11 +147,12 @@ def _read_current_spec_version() -> str:
 
 
 def _artifact_targets() -> list[Path]:
-    """The 4 executable Python scripts plus all 28 normative schemas and registries (15 `schemas/`, 2
-    `conformance/schemas/`, 11 `registry/`) of the pinned 42-file corpus (RT-B H-S6-08 / C-S6-02)."""
+    """The 5 executable Python scripts plus all 29 normative schemas and registries (16 `schemas/`, 2
+    `conformance/schemas/`, 11 `registry/`) of the pinned 43-file corpus (RT-B H-S6-08 / C-S6-02)."""
     return [
         REPO_ROOT / "conformance" / "traces-regtest" / "run_traces_regtest.py",
         REPO_ROOT / "tools" / "seallink_ref.py",
+        REPO_ROOT / "tools" / "seallink_pqc.py",
         REPO_ROOT / "tools" / "seallink_verifier.py",
         REPO_ROOT / "tools" / "nc_rpc_adapter.py",
     ] + [REPO_ROOT / rel for rel in rc1_gate.PINNED_NORMATIVE_FILES if rel.endswith(".json")]
@@ -169,7 +170,7 @@ def _collect_artifact_hashes() -> dict[str, str]:
 def _collect_artifact_content_hashes(tag: str) -> dict[str, str]:
     """Record release-label-normalized SHA-256 digests (D23-FIX-15 / FORK #1 Option A):
     normative schemas/registries use verify_rc1_gate.normalize_normative_file(rel, raw, tag);
-    the 4 executable Python scripts are hashed raw byte-for-byte."""
+    the 5 executable Python scripts are hashed raw byte-for-byte."""
     out: dict[str, str] = {}
     for p in _artifact_targets():
         if not p.is_file():
@@ -6724,11 +6725,11 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         exp_art = _collect_artifact_hashes()
         exp_cart = _collect_artifact_content_hashes(cur_tag)
         exp_json = sorted(rel for rel in rc1_gate.PINNED_NORMATIVE_FILES if rel.endswith(".json"))
-        assert len(exp_json) == 28 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
-            f"Artifact digests must cover all 28 normative schemas and registries, got {sorted(exp_cart)}"
+        assert len(exp_json) == 29 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
+            f"Artifact digests must cover all 29 normative schemas and registries, got {sorted(exp_cart)}"
         )
-        # Each provenance map must cover 4 scripts plus exactly 28 normative JSON files.
-        assert len(exp_art) == len(exp_cart) == 32, "Expected 32 hashes in each provenance map"
+        # Each provenance map must cover 5 scripts plus exactly 29 normative JSON files.
+        assert len(exp_art) == len(exp_cart) == 34, "Expected 34 hashes in each provenance map"
         got_art = obs_doc.get("artifact_sha256")
         got_cart = obs_doc.get("artifact_content_sha256")
         assert isinstance(got_art, dict) and set(got_art.keys()) == set(exp_art.keys()), (
@@ -6753,9 +6754,9 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             )
         elif is_final_from_rc:
             # D23-FIX-15 (FORK #1 Option A / CAA-1 Trap #1): Byte-identical RC -> Final promotion verifies
-            # exact raw bytes of all 4 Python scripts AND exact normalized content hashes of all 28 schemas/registries.
+            # exact raw bytes of all 5 Python scripts AND exact normalized content hashes of all 29 schemas/registries.
             py_keys = sorted(k for k in exp_art if k.endswith(".py"))
-            assert len(py_keys) == 4, f"Expected 4 executable Python script hashes, found {py_keys}"
+            assert len(py_keys) == 5, f"Expected 5 executable Python script hashes, found {py_keys}"
             bad_py = [k for k in py_keys if got_art.get(k) != exp_art[k]]
             assert not bad_py, f"RC->Final promotion forbids Python script changes in observed-traces.json: {bad_py}"
             bad_cart = sorted(k for k in exp_cart if exp_cart[k] != got_cart.get(k))

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.28.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.29.
 
-Produces eleven executable JSON vector suites under vectors/:
+Produces twelve executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
   2. ledger-scripts-and-opreturn.json
   3. constraints-and-schemas.json
@@ -14,6 +14,7 @@ Produces eleven executable JSON vector suites under vectors/:
   9. security-conformance-01-wire-identity-origin.json
  10. security-conformance-02-logs-contracts-spv.json
  11. security-conformance-03-grants-sessions-modules.json
+ 12. pqc-wire-v2.json
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_refusal_matrix as rm
 import build_security_suite as sec
+import build_pqc_wire_v2_suite as pqv
 import seallink_ref as sl
 import seallink_verifier as sv
 
@@ -4645,6 +4647,7 @@ def main() -> int:
         ("trace-04-agent-guardian-intake.json", build_trace_04_agent_guardian_intake()),
         ("refusal-coverage-matrix.json", rm.build_refusal_coverage_matrix()),
         *sec_shards,
+        ("pqc-wire-v2.json", pqv.build_suite()),
     ]
     for fname, data in suites:
         out = VECTORS_DIR / fname
@@ -4672,6 +4675,9 @@ def main() -> int:
     handoff = ROOT / "conformance" / "joint-interop-v2-prereq.json"
     handoff.write_bytes(joint_prerequisite_handoff(dict(suites)))
     print("Wrote conformance/joint-interop-v2-prereq.json (pinned suite projection)")
+    signer_handoff = ROOT / "conformance" / "joint-interop-v2-signer.json"
+    signer_handoff.write_bytes(pqv.signer_handoff(dict(suites)[pqv.SUITE_NAME]))
+    print("Wrote conformance/joint-interop-v2-signer.json (pinned signed-suite projection)")
     return 0
 
 

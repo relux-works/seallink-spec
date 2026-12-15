@@ -433,7 +433,9 @@
               {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["txid"],
+                "required": [
+                  "txid"
+                ],
                 "properties": {
                   "txid": {
                     "$ref": "common.schema.json#/$defs/Hex64"
@@ -1973,6 +1975,7 @@
             "opreturn_decode",
             "origin_status",
             "owner_command",
+            "pqc_wire_v2",
             "script_parse",
             "wire_raw"
           ]
@@ -2969,8 +2972,12 @@
                   "predecessor_seal_spend_hints": {
                     "type": "object",
                     "maxProperties": 256,
-                    "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])$" },
-                    "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" }
+                    "propertyNames": {
+                      "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])$"
+                    },
+                    "additionalProperties": {
+                      "$ref": "common.schema.json#/$defs/Hex64"
+                    }
                   },
                   "trusted_origin_issuer_pins": {
                     "type": "array",
@@ -3405,6 +3412,37 @@
                   "raw_hex": {
                     "type": "string",
                     "pattern": "^([0-9a-f]{2})*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "pqc_wire_v2"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "envelope"
+                ],
+                "properties": {
+                  "envelope": {
+                    "$ref": "wire-v2.schema.json"
+                  },
+                  "policy_cfg": {
+                    "$ref": "#/$defs/PqPolicyConfigurationV2"
                   }
                 }
               }
@@ -5616,8 +5654,12 @@
                   "predecessor_seal_spend_hints": {
                     "type": "object",
                     "maxProperties": 256,
-                    "propertyNames": { "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])$" },
-                    "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" }
+                    "propertyNames": {
+                      "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])$"
+                    },
+                    "additionalProperties": {
+                      "$ref": "common.schema.json#/$defs/Hex64"
+                    }
                   },
                   "trusted_origin_issuer_pins": {
                     "type": "array",
@@ -7131,8 +7173,16 @@
                   },
                   "minimum_chainwork": {
                     "oneOf": [
-                      {"$ref": "common.schema.json#/$defs/Uint53"},
-                      {"type": "string", "pattern": "^(0|[1-9a-f][0-9a-f]{0,67})$", "not": {"pattern": "\n"}}
+                      {
+                        "$ref": "common.schema.json#/$defs/Uint53"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^(0|[1-9a-f][0-9a-f]{0,67})$",
+                        "not": {
+                          "pattern": "\n"
+                        }
+                      }
                     ]
                   },
                   "page": {
@@ -7369,7 +7419,9 @@
         "version": {
           "type": "string",
           "pattern": "^1\\.0\\.0(-(draft\\.[0-9]+|rc\\.?[1-9][0-9]*))?$",
-          "not": { "pattern": "\n" }
+          "not": {
+            "pattern": "\n"
+          }
         },
         "description": {
           "type": "string",
@@ -7414,7 +7466,9 @@
         "version": {
           "type": "string",
           "pattern": "^1\\.0\\.0(-(draft\\.[0-9]+|rc\\.?[1-9][0-9]*))?$",
-          "not": { "pattern": "\n" }
+          "not": {
+            "pattern": "\n"
+          }
         },
         "description": {
           "type": "string",
@@ -7506,6 +7560,7 @@
             "CRED_ISSUER_CLOSED",
             "CRED_REVOKED_FOR_CAUSE",
             "CRED_WINDOW_CLOSED",
+            "CRYPTO_POLICY_DENIED",
             "DEVICE_UNAUTHORIZED",
             "FEDERATION_POLICY_DENIED",
             "GRANT_CHILD_WIDER",
@@ -7577,6 +7632,7 @@
           "enum": [
             "constraints-and-schemas.json",
             "ledger-scripts-and-opreturn.json",
+            "pqc-wire-v2.json",
             "refusal-coverage-matrix.json",
             "security-conformance-01-wire-identity-origin.json",
             "security-conformance-02-logs-contracts-spv.json",
@@ -7643,6 +7699,7 @@
                   "CRED_ISSUER_CLOSED",
                   "CRED_REVOKED_FOR_CAUSE",
                   "CRED_WINDOW_CLOSED",
+                  "CRYPTO_POLICY_DENIED",
                   "DEVICE_UNAUTHORIZED",
                   "FEDERATION_POLICY_DENIED",
                   "GRANT_CHILD_WIDER",
@@ -7726,7 +7783,8 @@
                 "enum": [
                   "constraints-and-schemas.json",
                   "ledger-scripts-and-opreturn.json",
-                  "wire-jcs-and-hashes.json"
+                  "wire-jcs-and-hashes.json",
+                  "pqc-wire-v2.json"
                 ]
               }
             },
@@ -7936,10 +7994,18 @@
     "LogSealOutpoint": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["txid", "vout"],
+      "required": [
+        "txid",
+        "vout"
+      ],
       "properties": {
-        "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
-        "vout": { "type": "integer", "const": 1 }
+        "txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "vout": {
+          "type": "integer",
+          "const": 1
+        }
       }
     },
     "LogHeadSeed": {
@@ -8195,7 +8261,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256,
-          "not": { "pattern": "\n" }
+          "not": {
+            "pattern": "\n"
+          }
         },
         "seq": {
           "$ref": "common.schema.json#/$defs/PositiveUint53"
@@ -8976,8 +9044,12 @@
               ],
               "description": "Attended recovery with a monotonic MTP(11) boundary and permanent consumption of pending reservations.",
               "properties": {
-                "block_hash": { "$ref": "common.schema.json#/$defs/Hex64" },
-                "prior_store_lost": { "type": "boolean" },
+                "block_hash": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "prior_store_lost": {
+                  "type": "boolean"
+                },
                 "fenced_at": {
                   "$ref": "common.schema.json#/$defs/PositiveUint53"
                 },
@@ -9517,6 +9589,84 @@
           "quota_consuming": {
             "const": false
           }
+        }
+      }
+    },
+    "PqPolicyConfigurationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_role_pq_category": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            5
+          ]
+        },
+        "min_device_pq_category": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            5
+          ]
+        },
+        "allowed_role_crypto_families": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "lattice",
+              "hash",
+              "hybrid",
+              "classical"
+            ]
+          }
+        },
+        "allowed_device_crypto_families": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "lattice",
+              "hash",
+              "hybrid",
+              "classical"
+            ]
+          }
+        },
+        "algorithm_cutoff_heights": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Uint53"
+          },
+          "propertyNames": {
+            "enum": [
+              "bip340",
+              "bip340+ml-dsa-65",
+              "brainpoolp256r1",
+              "ed25519",
+              "fido2-eddsa",
+              "fido2-es256",
+              "gost-r-34.10-2012-256",
+              "ml-dsa-44",
+              "ml-dsa-65",
+              "ml-dsa-87",
+              "p256",
+              "p256+ml-dsa-65",
+              "slh-dsa-sha2-128s",
+              "slh-dsa-sha2-192s",
+              "sm2",
+              "ssh-ed25519",
+              "ssh-mldsa44-ed25519"
+            ]
+          }
+        },
+        "observed_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
         }
       }
     }

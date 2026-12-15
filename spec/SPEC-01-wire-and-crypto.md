@@ -263,6 +263,88 @@ Every verifier parsing any SealLink object **MUST** execute checks in this exact
 
 ---
 
+### 7.1 Explicit `seallink_v2` signed wire profile
+
+The preceding signature layouts and Step 7–10 domain semantics describe `seallink_v1`. This subsection specifies the separate active PR 2 signed-wire profile selected explicitly as `seallink_v2`; it neither reinterprets `/1` objects nor activates controller continuity, ledger authorization, affiliations, evidence decisions, or KEM pins. It refines the frozen architecture in SPEC-00 §8.2 and ADR-039 §4.2; GUIDE-03 Joint ADR 3 supplies the unchanged inert PR 1 digest golden. A successful wire verdict establishes canonical signed bytes under the presented policy, **not** that a name, controller, caller, executor, or role is independently authorized. PR 3+ performs those domain checks. All pre-existing v1 algorithms, schemas, digests and fixtures remain unchanged.
+
+| Rule ID | State | Requirement | Refusal |
+| --- | --- | --- | --- |
+| `SL-WIRE-019` | `decided` | A v2 signer MUST compute `B = UTF8(JCS(payload))`, `T = SHA512(ASCII(payload.type))`, and the 64-byte raw `signing_digest = SHA512(T || T || B)`. `object_id = SHA256(B)` and `content_addr = SHA256(UTF8(JCS(complete_envelope)))` remain SHA-256. `seallink-artifact-id/1` and its tagged SHA-256 preimage remain unchanged. Pure FIPS 204/205 algorithms MUST sign the raw digest with `ctx = ASCII("seallink-v2:" || alg_id)`, not a hex digest or a v1 context. | `WIRE_SIGNATURE` |
+| `SL-WIRE-020` | `decided` | The exact envelope MUST be `{payload, policy, sigs}`; `policy.alg` is mandatory and `sigs` MUST be strictly ascending indexed entries `{i, sig}`. One verified policy copy MUST bind the appropriate signed payload commitment. No reader MAY infer version from key lengths, retry v2 as v1, or accept v2 through the legacy v1 ingress. The seven active `/2` contracts and limits below MUST be enforced. | `ACTION_UNSUPPORTED`, `WIRE_TYPE`, `WIRE_MEMBER`, `WIRE_INTEGER`, `WIRE_SIGNATURE` |
+| `SL-WIRE-021` | `decided` | Public keys and signatures MUST use exact-length canonical unpadded base64url. Readers MUST reject `=`, `+`, `/`, whitespace and nonzero trailing pad bits. Public keys MUST have valid component curves and no duplicate complete or component keys. P-256 components MUST be compressed on-curve SEC 1 points; Ed25519 components MUST satisfy `y < p`, `P != O`, and `[L]P == O`. Signatures MUST meet the exact suite lengths, strict low-S P-256 rules, prime-order cofactorless Ed25519 verification, and both composite components. | `WIRE_KEY` for key encoding, point or duplicate failure; `WIRE_SIGNATURE` for signature encoding or verification |
+| `SL-WIRE-022` | `decided` | Verifiers MUST follow the ordered v2 pipeline below and return its first refusal. Local cryptographic policy MUST run before decoding or verifying keys/signatures and MUST never permit classical application authority. Every wire refusal and success MUST leave all journals unchanged. | First failing code below |
+
+**Exact closed contracts.** `schemas/wire-v2.schema.json` is Draft 2020-12. Its three envelope families are `RoleIssuedEnvelopeV2` (`grant`, `release`, `notary`), `ControllerSignedEnvelopeV2` (`controller-record`, `credential-break`), and `DirectKeyEnvelopeV2` (`invocation`, `receipt`), each with the exact prefix `seallink-` and suffix `/2`. No other `/2` family is active. Every payload requires `type`, `network` exactly `"namecoin:main"`, `genesis: Hex64`, `actor_id: Hex64`, and `controller_epoch: PositiveUint53`. All objects, including nested objects and signature entries, are closed. `Hex64` means exactly 64 lowercase hexadecimal characters; `Uint53` is `0..9007199254740991`, and `PositiveUint53` excludes zero. Actor and policy IDs are byte-exact commitments, never mutable names. Optional fields are omitted, never `null`.
+
+| Payload family | Additional required members | Optional members |
+| --- | --- | --- |
+| `controller-record` | `controller_policy_sha256`, `recovery_policy_sha256`, `role_policies_sha256`, `genesis_nonce`: Hex64; `created_at`: PositiveUint53 | `prev_ctrl_id`: Hex64 predecessor **payload** ID; `terminated`: boolean |
+| `credential-break` | `authorizing_policy_sha256`, `broken_policy_sha256`: Hex64; `role`: `control`, `grant`, `cred`, `notary`, or `release`; `cutoff_height`: Uint53 | None |
+| `grant` | `role_policy_sha256`, `recent_block`: Hex64; `recipient: {actor_id: Hex64, controller_epoch: PositiveUint53, policy_sha256: Hex64}`; `capabilities`: 1–64 `{action, target}` entries; `not_before_height`, `not_after_height`: Uint53; `revocation: {txid: Hex64, vout: 0..4294967295}` | `terms_text`: 1–210000 characters |
+| `invocation` | `caller_policy_sha256`, `grant_id`, `arguments_sha256`, `nonce`: Hex64; `action`, `target`; `issued_at`: PositiveUint53 | `purpose`: 1–140000 characters |
+| `receipt` | `executor_policy_sha256`, `invocation_id`, `result_sha256`: Hex64; `verdict`: `ADMIT` or `REFUSE`; `issued_at`: PositiveUint53 | `diagnostic`: 1–140000 characters |
+| `release` | `role_policy_sha256`, `target_sha256`: Hex64; `artifact: {scheme, digest: Hex64}`; `product`, `version`: 1–128 characters; `sequence`: PositiveUint53 | `release_notes`: 1–140000 characters |
+| `notary` | `role_policy_sha256`, `target_sha256`: Hex64; `act_kind`: `artifact-review` or `artifact-withdrawal`; `claims`: 1–64 unique nonempty strings of at most 128 characters | `evidence_sha256`: Hex64; `statement`: 1–140000 characters |
+
+`action` is 1–128 ASCII characters matching `[a-z0-9][a-z0-9._-]*(/[a-z0-9._-]+)+`; `target` is a nonempty string of at most 1024 characters. Prose and all other strings obey the restricted JCS control-character prohibition, with **no v2 LF exception**. The grant's height window MUST NOT be inverted (`WIRE_INTEGER`). Artifact `scheme` is exactly `sha256`, `fsverity-sha256`, or `works.relux.curator/dir-tree-sha256`. These commitments do not claim that referenced grant authority, arguments, execution results, artifact trees or claims have been resolved at this wire layer.
+
+`PqThresholdPolicyV2` and `PqDevicePolicyV2` are exactly `{alg, m, pks}`; direct-key envelopes additionally accept `SigningKeySpecV2 = {alg, pk}` (equivalent to one indexed signer at index zero). The signed caller/executor commitment hashes this exact policy or key-spec object, without normalization to the other form. `pks` meets each suite's maximum below; `m` is structurally a PositiveUint53, with `m <= len(pks)` enforced only by the semantic `WIRE_INTEGER` pass (including an above-suite-limit threshold with a structurally valid key array). Every accepted threshold satisfies `1 <= m <= len(pks)`, and every `i` is a nonnegative Uint53 strictly less than the policy key count. The caller defines the ordered `pks` list; only signature indices must be strictly increasing. Empty `sigs` passes structural validation and then fails its threshold. A structural bound of 32 signature entries deliberately leaves a 25-entry witness for the semantic 24-signature DoS limit.
+
+Role-issued payloads bind `role_policy_sha256 = SHA256(JCS(policy))`. Credential breaks instead bind `authorizing_policy_sha256`, never the broken role's policy. Direct invocation and receipt payloads bind `caller_policy_sha256` and `executor_policy_sha256`, respectively. Controller and direct-key payloads cannot carry `role_policy_sha256`. A first controller record has epoch 1 and omits `prev_ctrl_id`; its `controller_policy_sha256` MUST hash the presented authorizing policy. A continuation carries `prev_ctrl_id`; a signature by prior Policy A can therefore commit replacement Policy B in `controller_policy_sha256` without requiring `A == B`. This wire check does **not** establish that A was the actual prior controller, that the predecessor exists, that epochs advanced correctly, or that the actor ID derives from the original genesis; those are PR 3 continuity requirements. `created_at` is declared data without independent evidentiary authority.
+
+| Algorithm | Public key bytes | Signature bytes | Maximum policy key count / threshold | PQ category / family |
+| --- | ---: | ---: | ---: | --- |
+| `ml-dsa-44` | 1312 | 2420 | 16 | 2 / lattice |
+| `ml-dsa-65` | 1952 | 3309 | 16 | 3 / lattice |
+| `ml-dsa-87` | 2592 | 4627 | 12 | 5 / lattice |
+| `slh-dsa-sha2-128s` | 32 | 7856 | 8 | 1 / hash |
+| `slh-dsa-sha2-192s` | 48 | 16224 | 4 | 3 / hash |
+| `p256+ml-dsa-65` | 1985 | 3373 | 16 | 3 / hybrid |
+| `ssh-mldsa44-ed25519` | 1344 | 2484 | 16 | 2 / hybrid |
+
+ML-DSA-65 and SLH-DSA-SHA2-192s are mandatory; the other five are optional. The SSH composite is restricted to the explicitly enabled `devices-auth-v1` module. This profile never grants authority to `bip340`, bare `p256`, bare `ed25519`, `ssh-ed25519`, `fido2-es256`, or `fido2-eddsa`. Their identifiers remain structurally registered so the policy gate emits `CRYPTO_POLICY_DENIED`, even when their keys or signatures are also malformed.
+
+**Composite component formulas.** For `p256+ml-dsa-65`, public bytes are `compressed_P256_pk[33] || ML65_pk[1952]` (2647 base64url characters), and signature bytes are `P256_raw_lowS[64] || ML65_sig[3309]` (4498 characters). The P-256 half verifies strict low-S ECDSA over `SHA256(ASCII("seallink-v2:p256+ml-dsa-65") || signing_digest)`; the hashed preimage is exactly 90 bytes. Deterministic reference signing uses RFC 6979. The ML65 half signs the raw 64-byte digest with context `b"seallink-v2:p256+ml-dsa-65"`. **Both** halves are mandatory.
+
+For `ssh-mldsa44-ed25519`, public bytes are `ML44_pk[1312] || Ed25519_pk[32]`, and signatures are `ML44_sig[2420] || Ed25519_sig[64]`. Define SSH `string(x) = uint32_be(len(x)) || x`:
+
+```text
+M_sshsig = b"SSHSIG" || string(b"seallink-v2") || string(b"")
+           || string(b"sha512") || string(SHA512(signing_digest))  # 103 bytes
+M_prime  = b"CompositeAlgorithmSignatures2025"
+           || b"COMPSIG-MLDSA44-Ed25519-SHA512" || b"\x00"
+           || SHA512(M_sshsig)                                   # 127 bytes
+```
+
+ML44 verifies `M_prime` with context `b"COMPSIG-MLDSA44-Ed25519-SHA512"`; strict prime-order, cofactorless Ed25519 also verifies `M_prime`. Neither signs the other component's signature. The PR 1 `seallink_v2_fips_context` helper remains pure-suite-only and MUST reject composite identifiers.
+
+**Key separation context.** Within an envelope, a single algorithm determines every policy key's component types; duplicate component identities are rejected even if the remaining component differs. An envelope cannot embed additional standalone policies. When an application validates a mixed local inventory, `validate_v2_key_set` accepts a closed 1–24-element array of `{alg, pk}` specifications (the seven v2 suites plus bare `p256` and `ed25519` component keys) and applies the same decoding, curve and component-deduplication checks across standalone and composite entries. Component identities include their primitive algorithm, so a bare ML65/P-256/Ed25519 key repeated inside a hybrid is forbidden. Classical inventory entries serve separation checks only, never v2 authority. This inventory helper does not establish key ownership, role authorization or custody.
+
+**Ordered v2 pipeline (first failure wins).**
+
+| Execution step | Required check | First refusal |
+| --- | --- | --- |
+| **Step 0 — Profile** | Require explicit `seallink_v2` enablement before parsing. The default remains `enabled_profiles = frozenset({"seallink_v1"})`; legacy ingress does not accept `/2` records. | `ACTION_UNSUPPORTED` |
+| **Step 1 — Size** | Enforce Grant envelope/payload limits of **262144 / 196608 bytes** and every other active v2 envelope/payload limit of **131072 / 131072 bytes**. Exactly-on-limit inputs are permitted. | `WIRE_SIZE` |
+| **Steps 2–5 — Restricted JCS** | Apply UTF-8/JSON, depth, duplicate, null, number, string and byte-canonicality checks in the existing whole-tree order. | `WIRE_SIZE` → `WIRE_JSON` → `WIRE_DUPLICATE` → `WIRE_VALUE` → `WIRE_NUMBER` → `WIRE_STRING` → `WIRE_NOT_CANONICAL` |
+| **Step 6 — Type** | Require a registered `/2` type and, when supplied, exact `expected_type` equality. A `/1` object sent here fails this check. | `WIRE_TYPE` |
+| **Step 8 — Structure and module** | Apply the closed Draft 2020-12 schema independently of cryptographic policy, then require `devices-auth-v1` for the SSH composite. | `WIRE_MEMBER`, then `ACTION_UNSUPPORTED` |
+| **Step 9a — Policy** | Enforce local category, family and algorithm-cutoff policy before decoding or verifying keys/signatures. Classical application authority is always denied. | `CRYPTO_POLICY_DENIED` |
+| **Step 9a — DoS** | Require total `len(sigs) <= 24` before any PQ verification. | `WIRE_SIGNATURE` |
+| **Step 9b.1 — Integer** | Require `m <= len(pks)`, strictly increasing indices with `0 <= i < len(pks)`, a non-inverted Grant height window, and epoch 1 for a predecessor-omitting controller record. | `WIRE_INTEGER` |
+| **Step 9b.2 — Key** | Decode every policy key, validate component curves, and reject complete/component duplicates, including unused policy keys. | `WIRE_KEY` |
+| **Step 9b.3 — Signature** | Check the family policy commitment, threshold signature count, each signature's canonical encoding/exact length, and every signature's complete cryptographic validity. Never retry a failed v2 verification using a v1 digest, context, encoding or algorithm. | `WIRE_SIGNATURE` |
+
+Only `verify_v2_wire_bytes(raw_bytes, expected_type=..., policy_cfg=...)` selects the new raw ingress. A bounded non-authoritative size probe may precede strict parsing but MUST NOT supply trusted values to later checks. Malformed input and depth checks remain bounded. No large prose field bypasses the byte limits. Numbers never enter protocol arithmetic through floating point.
+
+At Step 8, array bounds, required keys, explicit algorithm enum, integer types, signature-entry keys and index type/range are structural. Public-key and signature fields have only `type: string`, `minLength: 1`, `maxLength: 24000` here; base64url syntax is intentionally **not** a schema regex. This preserves encoding refusals for the following semantic passes. The SSH module gate runs after structure and before crypto.
+
+At Step 9a, enforce `min_role_pq_category`, `min_device_pq_category`, `allowed_role_crypto_families`, `allowed_device_crypto_families`, and `algorithm_cutoff_heights`. Invocation/receipt use device policy; other families use role policy. The minimum defaults to 1; default families are `lattice`, `hash`, `hybrid`. Minimum categories must be one of `0,1,2,3,5`; family lists contain only `lattice`, `hash`, `hybrid`, `classical`. Classical authority remains denied even with an explicit minimum zero. Cutoffs map known signature algorithms to Uint53 heights: a relevant cutoff requires a valid `observed_height`, and `observed_height >= cutoff` denies. Unknown config keys, malformed values or missing required height fail closed `CRYPTO_POLICY_DENIED`. No policy denial creates a permanent closure.
+
+The reference `sign_v2_envelope(payload, policy, {index: secret_input})` helper accepts public test inputs only; never use for production signing or custody. It returns this exact envelope. It rejects structurally invalid policies, invalid signer indices, and classical algorithms. Hybrid secret inputs are ordered tuples `(p256_secret, ml65_secret)` and `(ml44_secret, ed25519_seed)`, respectively. The reference verifier's object convenience wrapper and `verify_v2_envelope` retain the raw ingress's first-refusal ordering and return `(True, envelope)` or `(False, code)` with no chain or journal mutation.
+
+---
+
 ## 8. Security Considerations
 
 - **No blind digest signing:** Signing services MUST parse the canonical object, validate `type`, display human-readable fields (for presence-gated keys), and compute the tagged digest internally — never sign an opaque caller-supplied 32-byte digest.

@@ -24,6 +24,7 @@ from __future__ import annotations
 import bisect
 import contextlib
 import copy
+import decimal
 import functools
 import hmac
 import inspect
@@ -2931,6 +2932,8 @@ ALL_OPTIONAL_MODULES: frozenset[str] = frozenset({
     "federated-screening",
     "artifact-notarization",
     "webauthn-fido2",
+    "devices-auth-v1", "contracts-v1", "mail-v1", "agent-rental-v1",
+    "artifact-release-v1", "transparency-v1", "delegation-pools-v1",
 })
 
 
@@ -2966,7 +2969,11 @@ class Tier1Verifier:
         extra_binding_profiles: dict[str, LedgerBindingProfile] | None = None,
         allow_localhost_fido2: bool = False,
         allow_http_localhost: bool | None = None,
+        enabled_profiles: frozenset[str] = frozenset({"seallink_v1"}),
     ) -> None:
+        if not isinstance(enabled_profiles, frozenset) or not enabled_profiles <= {"seallink_v1", "seallink_v2"}:
+            raise ValueError("invalid enabled_profiles")
+        self.enabled_profiles = enabled_profiles
         self.pinned_network = pinned_network
         self.pinned_genesis = pinned_genesis
         self.binding_profiles: dict[str, LedgerBindingProfile] = dict(DEFAULT_BINDING_PROFILES)
@@ -3098,6 +3105,82 @@ class Tier1Verifier:
     # SPEC-01 §7 Wire Pipeline (steps 1..9b, closed Draft 2020-12 schemas)
     # ------------------------------------------------------------------
 
+    def verify_v2_wire_bytes(
+        self,
+        raw_bytes: bytes,
+        *,
+        expected_type: str | None = None,
+        policy_cfg: Any = None,
+    ) -> tuple[bool, Any]:
+        """SL-WIRE-022: explicit PQ wire ingress, with no chain or journal effects."""
+        if "seallink_v2" not in self.enabled_profiles:
+            return False, "ACTION_UNSUPPORTED"
+        if not isinstance(raw_bytes, bytes):
+            return False, "WIRE_JSON"
+        # A bounded, non-authoritative size probe precedes strict JCS. It never
+        # supplies parsed values to crypto, and cannot relax the strict parser.
+        probe_type = expected_type
+        probe_payload_size = 0
+        if len(raw_bytes) <= 262144:
+            try:
+                probe = json.loads(raw_bytes)
+                if isinstance(probe, dict) and isinstance(probe.get("payload"), dict):
+                    probe_type = probe["payload"].get("type")
+                    probe_payload_size = len(json.dumps(probe["payload"], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+            except (ValueError, UnicodeError, RecursionError):
+                pass
+        entry = registered_types().get(probe_type, {}) if isinstance(probe_type, str) else {}
+        max_envelope_bytes = min(262144, entry.get("max_bytes", 131072))
+        if len(raw_bytes) > max_envelope_bytes or probe_payload_size > entry.get("max_payload_bytes", 131072):
+            return False, "WIRE_SIZE"
+        # The ingress owns byte ceilings once; the strict parser still owns its
+        # independent depth guard and all UTF-8/JSON/canonicality checks.
+        ok, obj = sl.jcs_validate(raw_bytes, max_bytes=len(raw_bytes), allow_typed_lf=False)
+        if not ok:
+            return False, obj
+        payload = obj.get("payload")
+        obj_type = payload.get("type") if isinstance(payload, dict) else None
+        meta = registered_types().get(obj_type, {}) if isinstance(obj_type, str) else {}
+        if meta.get("profile") != "seallink_v2" or (expected_type is not None and obj_type != expected_type):
+            return False, "WIRE_TYPE"
+        error = validate_against_schema("schemas/wire-v2.schema.json", obj)
+        if error is not None:
+            return False, error
+        if obj["policy"]["alg"] == "ssh-mldsa44-ed25519" and "devices-auth-v1" not in self.enabled_modules:
+            return False, "ACTION_UNSUPPORTED"
+        return sl._verify_v2_crypto(obj, policy_cfg)
+
+    def verify_wire_v2(self, envelope: Any, *, expected_type: str | None = None, policy_cfg: Any = None) -> tuple[bool, Any]:
+        """Object convenience wrapper; raw ingress remains the authoritative boundary."""
+        if "seallink_v2" not in self.enabled_profiles:
+            return False, "ACTION_UNSUPPORTED"
+        if isinstance(envelope, bytes):
+            return self.verify_v2_wire_bytes(envelope, expected_type=expected_type, policy_cfg=policy_cfg)
+        def json_text(value: Any) -> str:
+            # Preserve malformed JSON scalar values for the raw pipeline's
+            # whole-tree checks; reject Python-only types instead of coercing.
+            if isinstance(value, dict):
+                if any(not isinstance(key, str) for key in value):
+                    raise TypeError("non-string JSON member name")
+                return "{" + ",".join(json.dumps(key, ensure_ascii=False) + ":" + json_text(value[key]) for key in sorted(value, key=lambda key: key.encode("utf-16-be", "surrogatepass"))) + "}"
+            if isinstance(value, list):
+                return "[" + ",".join(json_text(item) for item in value) + "]"
+            if type(value) is int:
+                # Decimal preserves arbitrary integer digits without changing
+                # Python's process-wide integer-string conversion limit.
+                return str(decimal.Decimal(value))
+            if value is None or type(value) in {str, float, bool}:
+                return json.dumps(value, ensure_ascii=False)
+            raise TypeError("not a JSON value")
+
+        try:
+            raw = json_text(envelope).encode("utf-8", "backslashreplace")
+        except TypeError:
+            return False, "WIRE_JSON"
+        except RecursionError:
+            return False, "WIRE_SIZE"
+        return self.verify_v2_wire_bytes(raw, expected_type=expected_type, policy_cfg=policy_cfg)
+
     def verify_wire_bytes(
         self,
         raw: bytes,
@@ -3171,6 +3254,8 @@ class Tier1Verifier:
         else:
             if not isinstance(obj_type, str) or obj_type not in reg:
                 return False, "WIRE_TYPE"
+            if reg[obj_type].get("profile") == "seallink_v2":
+                return False, "ACTION_UNSUPPORTED"
             # Step 6 also binds the caller's expected type before size, module and schema checks.
             if expected_type is not None and obj_type != expected_type:
                 return False, "WIRE_TYPE"

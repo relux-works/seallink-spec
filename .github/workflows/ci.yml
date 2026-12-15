@@ -44,12 +44,12 @@ jobs:
             exit 1
           fi
           PYTHONHASHSEED=1 python3 -P -s tools/gen_vectors.py
-          sha256sum vectors/*.json > "${RUNNER_TEMP}/sl-ci-seed1.sha"
-          git diff --exit-code -- vectors/
+          sha256sum vectors/*.json conformance/joint-interop-v2-prereq.json conformance/joint-interop-v2-signer.json > "${RUNNER_TEMP}/sl-ci-seed1.sha"
+          git diff --exit-code -- vectors/ conformance/joint-interop-v2-prereq.json conformance/joint-interop-v2-signer.json
           PYTHONHASHSEED=42 python3 -P -s tools/gen_vectors.py
-          sha256sum vectors/*.json > "${RUNNER_TEMP}/sl-ci-seed42.sha"
+          sha256sum vectors/*.json conformance/joint-interop-v2-prereq.json conformance/joint-interop-v2-signer.json > "${RUNNER_TEMP}/sl-ci-seed42.sha"
           diff -u "${RUNNER_TEMP}/sl-ci-seed1.sha" "${RUNNER_TEMP}/sl-ci-seed42.sha"
-          git diff --exit-code -- vectors/
+          git diff --exit-code -- vectors/ conformance/joint-interop-v2-prereq.json conformance/joint-interop-v2-signer.json
           rm -f "${RUNNER_TEMP}/sl-ci-seed1.sha" "${RUNNER_TEMP}/sl-ci-seed42.sha"
 
       - name: Run offline Namecoin cold-observer RPC adapter self-test
@@ -70,8 +70,8 @@ jobs:
       - name: Smoke-test static documentation site build
         run: |
           python3 -I tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out "${RUNNER_TEMP}/seallink-site-smoke"
-          if grep -qE '(^|[^0-9])0/90' "${RUNNER_TEMP}/seallink-site-smoke/index.html"; then
-            echo "ERROR: broken 0/90 metric rendered in smoke site" >&2
+          if grep -qE '(^|[^0-9])0/91' "${RUNNER_TEMP}/seallink-site-smoke/index.html"; then
+            echo "ERROR: broken 0/91 metric rendered in smoke site" >&2
             exit 1
           fi
           rm -rf "${RUNNER_TEMP}/seallink-site-smoke"
@@ -92,6 +92,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -101,8 +102,24 @@ jobs:
       - name: Install hash-pinned JSON Schema validator
         run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
+      - name: Materialize validated PR base sources for v2 delta mutation gate
+        if: github.event_name == 'pull_request'
+        env:
+          SEALLINK_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          [[ "${SEALLINK_PR_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "${SEALLINK_PR_BASE_SHA}^{commit}"
+          SEALLINK_BASE_ROOT="$(mktemp -d "${RUNNER_TEMP}/seallink-mutation-base.XXXXXX")"
+          SEALLINK_BASE_ROOT="$(cd "${SEALLINK_BASE_ROOT}" && pwd -P)"
+          git archive "${SEALLINK_PR_BASE_SHA}" -- 'tools/*.py' registry/refusal-codes.json | tar -x -C "${SEALLINK_BASE_ROOT}"
+          echo "SEALLINK_MUTATION_BASE_ROOT=${SEALLINK_BASE_ROOT}" >> "${GITHUB_ENV}"
+
       - name: Run ${{ matrix.target }} ${{ matrix.mode }} strict-semantic mutation audit (100% kill bar)
-        run: python3 -I tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100
+        run: |
+          baseline_args=()
+          if [[ -n "${SEALLINK_MUTATION_BASE_ROOT:-}" ]]; then baseline_args=(--baseline-root "${SEALLINK_MUTATION_BASE_ROOT}"); fi
+          python3 -I tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100 "${baseline_args[@]}"
 
   vectors_only_mutation_audit:
     name: Honest Vectors-Only Mutation Audit (${{ matrix.target }} / ${{ matrix.mode }})
@@ -126,6 +143,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -135,8 +153,24 @@ jobs:
       - name: Install hash-pinned JSON Schema validator
         run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
+      - name: Materialize validated PR base sources for v2 delta mutation gate
+        if: github.event_name == 'pull_request'
+        env:
+          SEALLINK_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          [[ "${SEALLINK_PR_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "${SEALLINK_PR_BASE_SHA}^{commit}"
+          SEALLINK_BASE_ROOT="$(mktemp -d "${RUNNER_TEMP}/seallink-mutation-base.XXXXXX")"
+          SEALLINK_BASE_ROOT="$(cd "${SEALLINK_BASE_ROOT}" && pwd -P)"
+          git archive "${SEALLINK_PR_BASE_SHA}" -- 'tools/*.py' registry/refusal-codes.json | tar -x -C "${SEALLINK_BASE_ROOT}"
+          echo "SEALLINK_MUTATION_BASE_ROOT=${SEALLINK_BASE_ROOT}" >> "${GITHUB_ENV}"
+
       - name: Run ${{ matrix.target }} ${{ matrix.mode }} --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D21-FIX-28)
-        run: python3 -I tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-${{ matrix.target }}-${{ matrix.mode }}.json"
+        run: |
+          baseline_args=()
+          if [[ -n "${SEALLINK_MUTATION_BASE_ROOT:-}" ]]; then baseline_args=(--baseline-root "${SEALLINK_MUTATION_BASE_ROOT}"); fi
+          python3 -I tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-${{ matrix.target }}-${{ matrix.mode }}.json" "${baseline_args[@]}"
 
       - name: Upload verifier vectors-only mode report for aggregate floor gate
         if: matrix.target == 'verifier'
@@ -173,7 +207,7 @@ jobs:
           python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
           import json, pathlib, sys
           # RT-B H-S6-07: parse floor.json only through the shared strict loader (closed schema, no NaN/Infinity/bool
-          # floors, no duplicate keys, the pinned 11 required_vector_suites) instead of inline parsing.
+          # floors, no duplicate keys, the pinned 12 required_vector_suites) instead of inline parsing.
           sys.path.insert(0, str(pathlib.Path("tools").resolve()))
           import mutation_audit
           rdir = pathlib.Path(sys.argv[1])
@@ -204,3 +238,81 @@ jobs:
               raise SystemExit(f"ERROR: combined portable verifier kill rate {pct:.2f}% ({killed}/{tot}) < floor {min_all:.2f}%")
           print(f"OK: combined portable verifier --vectors-only kill rate = {pct:.2f}% ({killed}/{tot} >= {min_all:.2f}%, exc=0, timeout=0)")
           PY
+
+  pqc_python_kat:
+    name: Python 3.12 FIPS 204/205 KAT and Signed Wire Suite
+    runs-on: ubuntu-latest
+    env:
+      SEALLINK_PQC_BACKEND: python
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install existing hash-pinned JSON Schema validator
+        run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+
+      - name: Run explicit Python FIPS KAT and signed-suite controls with wall timings
+        run: |
+          set -euo pipefail
+          SEALLINK_KAT_ROOT="$(mktemp -d "${RUNNER_TEMP}/seallink-python-kat.XXXXXX")"
+          SEALLINK_KAT_ROOT="$(cd "${SEALLINK_KAT_ROOT}" && pwd -P)"
+          mkdir -p "${SEALLINK_KAT_ROOT}"/{home,cache,config,tmp,work}
+          git archive HEAD | tar -x -C "${SEALLINK_KAT_ROOT}/work"
+          export HOME="${SEALLINK_KAT_ROOT}/home" USERPROFILE="${SEALLINK_KAT_ROOT}/home"
+          export XDG_CACHE_HOME="${SEALLINK_KAT_ROOT}/cache" XDG_CONFIG_HOME="${SEALLINK_KAT_ROOT}/config"
+          export TMPDIR="${SEALLINK_KAT_ROOT}/tmp" TMP="${SEALLINK_KAT_ROOT}/tmp" TEMP="${SEALLINK_KAT_ROOT}/tmp"
+          cd "${SEALLINK_KAT_ROOT}/work"
+          echo "PQC backend: ${SEALLINK_PQC_BACKEND} (explicit deterministic Python implementation)"
+          echo "PQC backend: ${SEALLINK_PQC_BACKEND}; Python 3.12; official FIPS KATs and signed wire suite." >> "${GITHUB_STEP_SUMMARY}"
+          time python3 -P -s tools/seallink_pqc.py --self-test
+          time python3 -P -s tools/build_pqc_wire_v2_suite.py
+
+  pqc_openssl_crosscheck:
+    name: Independent OpenSSL 3.5.5 Pure Golden Parity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install existing hash-pinned JSON Schema validator
+        run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+
+      - name: Build exact upstream OpenSSL shared library and compare both verifier backends
+        run: |
+          set -euo pipefail
+          SEALLINK_SSL_ROOT="$(mktemp -d "${RUNNER_TEMP}/seallink-openssl.XXXXXX")"
+          SEALLINK_SSL_ROOT="$(cd "${SEALLINK_SSL_ROOT}" && pwd -P)"
+          mkdir -p "${SEALLINK_SSL_ROOT}"/{home,cache,config,tmp,work}
+          git archive HEAD | tar -x -C "${SEALLINK_SSL_ROOT}/work"
+          export HOME="${SEALLINK_SSL_ROOT}/home" USERPROFILE="${SEALLINK_SSL_ROOT}/home"
+          export XDG_CACHE_HOME="${SEALLINK_SSL_ROOT}/cache" XDG_CONFIG_HOME="${SEALLINK_SSL_ROOT}/config"
+          export TMPDIR="${SEALLINK_SSL_ROOT}/tmp" TMP="${SEALLINK_SSL_ROOT}/tmp" TEMP="${SEALLINK_SSL_ROOT}/tmp"
+          cd "${SEALLINK_SSL_ROOT}"
+          curl --fail --location --proto '=https' --tlsv1.2 --output openssl-3.5.5.tar.gz https://github.com/openssl/openssl/releases/download/openssl-3.5.5/openssl-3.5.5.tar.gz
+          echo 'b28c91532a8b65a1f983b4c28b7488174e4a01008e29ce8e69bd789f28bc2a89  openssl-3.5.5.tar.gz' | sha256sum --check --strict
+          tar -xzf openssl-3.5.5.tar.gz
+          cd openssl-3.5.5
+          ./Configure shared --prefix="${SEALLINK_SSL_ROOT}/installed" --libdir=lib
+          time make -j2 build_libs
+          export SEALLINK_OPENSSL_LIBCRYPTO="${SEALLINK_SSL_ROOT}/openssl-3.5.5/libcrypto.so.3"
+          test -f "${SEALLINK_OPENSSL_LIBCRYPTO}"
+          cd "${SEALLINK_SSL_ROOT}/work"
+          time SEALLINK_PQC_BACKEND=openssl python3 -P -s tools/seallink_pqc.py --cross-check-openssl
+          time SEALLINK_PQC_BACKEND=python python3 -I tools/speclint.py --strict --require-jsonschema --vectors-only --emit-ndjson "${SEALLINK_SSL_ROOT}/python.ndjson"
+          time SEALLINK_PQC_BACKEND=openssl python3 -I tools/speclint.py --strict --require-jsonschema --vectors-only --emit-ndjson "${SEALLINK_SSL_ROOT}/openssl.ndjson"
+          cmp "${SEALLINK_SSL_ROOT}/python.ndjson" "${SEALLINK_SSL_ROOT}/openssl.ndjson"
+          sha256sum "${SEALLINK_SSL_ROOT}/python.ndjson" "${SEALLINK_SSL_ROOT}/openssl.ndjson"

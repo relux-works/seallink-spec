@@ -2,7 +2,20 @@
 
 All notable changes to the SealLink Protocol Specification are documented in this file.
 
-## [1.0.0-draft.29] - Unreleased
+## [1.0.0-draft.29]
+
+### PR 2 — opt-in post-quantum signed wire
+
+PR 2 starts from landed PR 1 `f0162374d1730587be4ef165decd1ca3a303038a`. It preserves all 5,055 previous portable rows, historical prerequisite bytes and the digest-only synthetic golden. The default remains v1-only; new wire verification requires explicit `seallink_v2` selection and cannot silently fall back.
+
+- Activate seven signed `/2` families (controller record, credential break, invocation, receipt, grant, release, notary) with closed `wire-v2.schema.json`, policy commitments, canonical encodings, indexed thresholds and ordered refusal checks. Register seven PQ/hybrid IDs, with ML-DSA-65 and SLH-DSA-SHA2-192s mandatory, and `CRYPTO_POLICY_DENIED`. Actor/epoch continuity, actual controller and role authorization, nested-name L1 and scoped ledger breaks remain PR 3.
+- Add standard-library-only FIPS 204/205 reference primitives, exact public NIST ACVP KATs pinned at revision `c719d09ba78c58c8a2083f0967c23fafb2e088bc`, deterministic test signing, pure/hybrid component checks and `vectors/pqc-wire-v2.json`. The Python harness is NOT constant-time and MUST NEVER be used for production custody or signing; production signers MUST use constant-time hedged/randomized signing and verify-after-sign. Default backend is Python; OpenSSL 3.5+ requires explicit opt-in, with no new dependency.
+- Add the byte-pinned `joint-interop-v2-signer.json` projection for proposed Curator 14B, preserving the original Joint ADR attachment and 14A refusal contract. CI compares generation under hash seeds 1 and 42, runs Python KATs, checks pinned OpenSSL 3.5.5 parity and enforces semantic detection at every new mutation site. These are signed-wire fixtures, not live full cross-repository interoperability or rc1 qualification.
+- Update exact inventories to 43 normative files, 18 schemas (16 + 2), 11 registries, 29 normative JSON files, 11 maturity documents, 12 suites, 91 refusal codes, 46 active registered object types (39 legacy + seven `/2`) and 34 provenance hashes per map (five scripts + 18 schemas + 11 registries). The other 22 `/2` module declarations remain targets. Nine real ledger traces retain v1 behavior and 19/19 opcode coverage.
+- Keep PR 4 responsible for live affiliation, modules, evidence and subject mapping alignment and ML-KEM transport pins, and PR 5 for Go/Rust, TLA+, ledger qualification and seven cross-repository acceptance families.
+
+### PR 1 — architecture and interoperability prerequisites
+ - Unreleased
 
 PR 1 freezes architecture and interface prerequisites; the active draft.28 `seallink_v1` runtime remains preserved. Target `seallink_v2` support is proposed/unimplemented until PRs 2–5; this entry makes no live PQC, Curator draft.14B interop or rc1 readiness claim.
 

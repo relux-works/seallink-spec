@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Complete Per-Rule Conformance Index (123 Declared `SL-*` Rules)
+## 1. Complete Per-Rule Conformance Index (127 Declared `SL-*` Rules)
 
 Every rule ID and refusal code below is mechanically validated by `tools/speclint.py` against `spec/SPEC-*.md`, `profiles/PROFILE-*.md`, and `registry/refusal-codes.json`.
 
@@ -47,6 +47,12 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-WIRE-016` | `decided` | Seven Constraint Algebra predicates (`eq`, `in`, `not_in`, `prefix`, `suffix`, `range`, strict preimage `hash_eq`) and conservative pairwise attenuation | `constraints-and-schemas.json`, `refusal-coverage-matrix.json` (`GRANT_CHILD_WIDER`, `INVOKE_CONSTRAINT_FAILED`) |
 | `SL-WIRE-017` | `decided` | Universal capability attenuation rule (every child capability covered by a parent capability) | `constraints-and-schemas.json`, `trace-03`, `refusal-coverage-matrix.json` (`GRANT_CHILD_WIDER`) |
 | `SL-WIRE-018` | `decided` | Library-independent wire validation pipeline (Step 8 `WIRE_MEMBER` -> Step 9a `webauthn-fido2` -> Step 9b fixed semantic order) | `wire-jcs-and-hashes.json`, `refusal-coverage-matrix.json`, `tools/seallink_verifier.py` |
+
+
+| `SL-WIRE-019` | `decided` | Explicit `seallink_v2` tagged SHA-512 signing digest and raw FIPS 204/205 message with exact `seallink-v2:` context; SHA-256 object/content/artifact identifiers preserved | `pqc-wire-v2.json` (official primitive KATs, signed goldens, context and digest negatives); prerequisite digest-only fixture remains distinct |
+| `SL-WIRE-020` | `decided` | Seven active `/2` wire families enforce exact single-policy envelopes, indexed ascending signatures, signed policy commitments, type/version selection and per-type byte limits; no v1 fallback | `schemas/wire-v2.schema.json`, `pqc-wire-v2.json` (positive envelopes and schema, threshold, size, version negatives), `refusal-coverage-matrix.json` |
+| `SL-WIRE-021` | `decided` | Exact canonical base64url and suite lengths, valid distinct keys/component keys, strict P-256 and prime-order Ed25519 hybrid verification requiring both components | `pqc-wire-v2.json` (five pure suites, two hybrids and key/signature encoding, curve, duplicate and component negatives), `tools/seallink_pqc.py` |
+| `SL-WIRE-022` | `decided` | Ordered v2 refusal pipeline checks local crypto policy before key/signature decoding, rejects classical application authority and preserves journals on every outcome | `pqc-wire-v2.json`, `refusal-coverage-matrix.json` (`CRYPTO_POLICY_DENIED`), `Tier1Verifier.verify_wire_v2`; signed wire activation does not claim controller continuity or live Curator execution |
 
 ### 1.3 Ledger Binding, Scripts, Freshness, and Seals (`SPEC-02`)
 

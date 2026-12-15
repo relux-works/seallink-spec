@@ -33,7 +33,9 @@ from __future__ import annotations
 import argparse
 import ast
 import concurrent.futures
+from collections import Counter
 import io
+import functools
 import json
 import multiprocessing
 import os
@@ -83,6 +85,7 @@ EC_IDENTITY_FUNCS = frozenset({
 HARNESS_FILES = frozenset({
     "build_security_suite.py",
     "build_refusal_matrix.py",
+    "build_pqc_wire_v2_suite.py",
     "speclint.py",
 })
 
@@ -170,10 +173,11 @@ def load_floor_json_strict(path: Path) -> tuple[dict[str, Any] | None, list[str]
     """Shared strict duplicate-key-rejecting loader + closed top-level & nested validator for
     conformance/floor.json, invoked identically by tools/speclint.py, tools/mutation_audit.py,
     tools/verify_rc1_gate.py and the CI aggregate floor gates (D25-FIX-03 / L01, RT-B H-S6-07).
-    `required_vector_suites` must be exactly the pinned 11 suites in canonical order."""
+    `required_vector_suites` must be exactly the pinned 12 suites in canonical order."""
     pinned_vector_suites = [
         "constraints-and-schemas.json",
         "ledger-scripts-and-opreturn.json",
+        "pqc-wire-v2.json",
         "refusal-coverage-matrix.json",
         "security-conformance-01-wire-identity-origin.json",
         "security-conformance-02-logs-contracts-spv.json",
@@ -193,7 +197,7 @@ def load_floor_json_strict(path: Path) -> tuple[dict[str, Any] | None, list[str]
     errs = _validate_floor_schema(raw_doc)
     if not errs and raw_doc.get("required_vector_suites") != pinned_vector_suites:
         errs = [
-            "conformance/floor.json: 'required_vector_suites' must be exactly the pinned 11 suites in canonical order "
+            "conformance/floor.json: 'required_vector_suites' must be exactly the pinned 12 suites in canonical order "
             f"(missing={sorted(set(pinned_vector_suites) - set(raw_doc['required_vector_suites']))}, "
             f"extra={sorted(set(raw_doc['required_vector_suites']) - set(pinned_vector_suites))})"
         ]
@@ -1337,6 +1341,55 @@ def _preload_schema_store(repo_copy: Path) -> dict[str, Any] | None:
 _SHARED_FORK_STATE: dict[str, Any] = {}
 
 
+_PQC_SECTIONS = ("primitive_kats", "golden_envelopes", "threshold_envelopes",
+                 "hybrid_envelopes", "boundary_cases", "helper_cases")
+
+
+def _pqc_cases(suite: dict[str, Any]) -> list[dict[str, Any]]:
+    """Read immutable unit data without pre-importing targets or suite code."""
+    return [case for section in _PQC_SECTIONS for case in suite.get(section, [])]
+
+
+def _install_pqc_verification_cache(pqc: Any) -> Any:
+    """Mutation-only cache of exact immutable primitive inputs, backend pinned."""
+    backend = pqc.backend_name()
+    library = os.environ.get("SEALLINK_OPENSSL_LIBCRYPTO", "libcrypto.so.3") if backend == "openssl" else None
+    if getattr(pqc.verify, "_seallink_mutation_cache", None) == (backend, library):
+        return pqc.verify
+    original = pqc.verify
+    cached = functools.lru_cache(maxsize=16384)(original)
+    def verify(alg: str, pk: bytes, msg: bytes, ctx: bytes, sig: bytes) -> bool:
+        current = pqc.backend_name()
+        current_library = os.environ.get("SEALLINK_OPENSSL_LIBCRYPTO", "libcrypto.so.3") if current == "openssl" else None
+        if (current, current_library) != (backend, library):
+            raise RuntimeError("mutation primitive cache backend changed after prewarm")
+        if type(alg) is not str or any(type(v) is not bytes for v in (pk, msg, ctx, sig)):
+            return original(alg, pk, msg, ctx, sig)
+        return cached(alg, pk, msg, ctx, sig)
+    verify.cache_info = cached.cache_info
+    verify.cache_clear = cached.cache_clear
+    verify._seallink_mutation_cache = backend, library
+    pqc.verify = verify
+    return verify
+
+
+def _prewarm_pqc_verification(calls: list[list[Any]]) -> None:
+    """Warm only primitive byte tuples recorded by the unmodified child oracle.
+
+    No policy, threshold, parser, metadata or envelope result is cached. Target
+    modules are imported afresh from every mutated worker checkout. Normal
+    verification outside this mutation harness has no persistent result cache.
+    """
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    import seallink_pqc as pqc
+    verify = _install_pqc_verification_cache(pqc)
+    for alg, pk, msg, ctx, sig, expected in calls:
+        actual = verify(alg, bytes.fromhex(pk), bytes.fromhex(msg), bytes.fromhex(ctx), bytes.fromhex(sig))
+        if actual != expected:
+            raise RuntimeError("PQC primitive prewarm disagreed with the unmodified oracle")
+
+
 def _make_worker_repo_copy(tmp_dir: Path) -> Path:
     """Create lightweight worker repo workspace: copy tools/, symlink read-only data directories (~100x less I/O, D20-DEC-10)."""
     repo_copy = tmp_dir / "repo"
@@ -1381,6 +1434,15 @@ def _collect_targets_coverage_and_hints(
             sys.dont_write_bytecode = True
             if str(ROOT / "tools") not in sys.path:
                 sys.path.insert(0, str(ROOT / "tools"))
+            import seallink_pqc as pqc  # type: ignore[import-not-found]
+            primitive_calls: dict[tuple[Any, ...], bool] = {}
+            real_verify = pqc.verify
+            def record_verify(alg: str, pk: bytes, msg: bytes, ctx: bytes, sig: bytes) -> bool:
+                result = real_verify(alg, pk, msg, ctx, sig)
+                if type(alg) is str and all(type(x) is bytes for x in (pk, msg, ctx, sig)):
+                    primitive_calls[(alg, pk, msg, ctx, sig)] = result
+                return result
+            pqc.verify = record_verify
             import seallink_ref as sl  # type: ignore[import-not-found]
             import seallink_verifier as sv  # type: ignore[import-not-found]
             if hasattr(sv, "_SCHEMA_REGISTRY_STATE"):
@@ -1391,6 +1453,7 @@ def _collect_targets_coverage_and_hints(
             import build_refusal_matrix as rm  # type: ignore[import-not-found]
             import build_security_suite as bss  # type: ignore[import-not-found]
             import speclint as sp  # type: ignore[import-not-found]
+            import build_pqc_wire_v2_suite as pq_suite  # type: ignore[import-not-found]
             file_to_tk: dict[str, str] = {}
             if "verifier" in active_tks and sv.__file__:
                 file_to_tk[os.path.realpath(sv.__file__)] = "verifier"
@@ -1449,6 +1512,18 @@ def _collect_targets_coverage_and_hints(
                     cl.clear()
                 bss.execute_security_case(run_case, require_jsonschema=True)
                 _flush_unit("sec", idx)
+
+            pq_vectors = preloaded_vectors.get("pqc-wire-v2.json", {})
+            if list(pq_suite.iter_cases(pq_vectors)) != _pqc_cases(pq_vectors):
+                raise RuntimeError("PQC unit-data ordering drifted from iter_cases")
+            for idx, case in enumerate(pq_suite.iter_cases(pq_vectors)):
+                for cl in cur_lines.values():
+                    cl.clear()
+                got = pq_suite.execute_case(case, pq_vectors)
+                expected = case["expected_verdict"], case.get("expected_refusal", "")
+                if got != expected or not pq_suite.check_case_metadata(case, pq_vectors):
+                    raise RuntimeError(f"Unmutated baseline pqc unit '{case['id']}' failed: {got!r}")
+                _flush_unit("pqc", idx)
 
             # Cover constraints negative_semantic_fixtures individually
             if "constraints-and-schemas.json" in preloaded_vectors:
@@ -1509,9 +1584,13 @@ def _collect_targets_coverage_and_hints(
                     "covered": sorted(all_covered[tk_o]) if collect_full_coverage else [],
                     "extra": sorted(extra_covered[tk_o]),
                 }
+            out_obj["__pqc_calls__"] = [
+                [alg, pk.hex(), msg.hex(), ctx.hex(), sig.hex(), result]
+                for (alg, pk, msg, ctx, sig), result in primitive_calls.items()
+            ]
             payload = json.dumps(out_obj).encode("utf-8")
         except BaseException:
-            payload = b"{}"
+            payload = json.dumps({"__error__": traceback.format_exc()}).encode("utf-8")
         try:
             view = memoryview(payload)
             off = 0
@@ -1533,6 +1612,9 @@ def _collect_targets_coverage_and_hints(
         raw = json.loads(b"".join(buf).decode("utf-8"))
         if not raw:
             raise RuntimeError("Coverage & baseline unit guard child failed or returned empty payload")
+        if "__error__" in raw:
+            raise RuntimeError("Coverage child failed: " + raw["__error__"])
+        _SHARED_FORK_STATE["pqc_calls"] = raw.get("__pqc_calls__", [])
         hints_by_t: dict[str, dict[int, list[tuple[str, Any]]]] = {}
         cov_by_t: dict[str, set[int]] = {}
         extra_by_t: dict[str, dict[int, bool]] = {}
@@ -1579,6 +1661,9 @@ def _verify_worker_units_baseline(
         for _sh_nb in SECURITY_SHARD_NAMES:
             for sec_u in preloaded_vectors.get(_sh_nb, {}).get("cases", []):
                 base_units.append(("sec", sec_u))
+        pq_vectors = preloaded_vectors.get("pqc-wire-v2.json", {})
+        for case in _pqc_cases(pq_vectors):
+            base_units.append(("pqc", case))
         for tk_b in [t for t in ("ref", "verifier") if t in target_keys]:
             outcome, tail = _run_forked_oracle(
                 repo_copy,
@@ -1631,6 +1716,7 @@ def _run_forked_oracle(
                 os.environ["TMPDIR"] = str(child_tmp)
                 tempfile.tempdir = str(child_tmp)
             os.chdir(str(repo_copy))
+            os.environ["SEALLINK_ROOT"] = str(repo_copy)
             sys.dont_write_bytecode = True
             # Guard against accidental pre-fork parent import of target modules (which would shadow repo_copy!).
             for _m_clr in (
@@ -1639,6 +1725,7 @@ def _run_forked_oracle(
                 "nc_rpc_adapter",
                 "build_security_suite",
                 "build_refusal_matrix",
+                "build_pqc_wire_v2_suite",
                 "speclint",
             ):
                 sys.modules.pop(_m_clr, None)
@@ -1658,6 +1745,7 @@ def _run_forked_oracle(
                 import build_refusal_matrix as rm  # type: ignore[import-not-found]
                 import build_security_suite as bss  # type: ignore[import-not-found]
                 import speclint as sp  # type: ignore[import-not-found]
+                import build_pqc_wire_v2_suite as pq_suite  # type: ignore[import-not-found]
                 assert preloaded_vectors is not None
                 errs: list[str] = []
 
@@ -1699,6 +1787,13 @@ def _run_forked_oracle(
                                 return True
                         elif ok_w or code_w != neg["expected_refusal"]:
                             errs.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
+                            return True
+                    elif ukind == "pqc":
+                        pq_vectors = preloaded_vectors["pqc-wire-v2.json"]
+                        got = pq_suite.execute_case(uval, pq_vectors)
+                        expected = uval["expected_verdict"], uval.get("expected_refusal", "")
+                        if got != expected or not pq_suite.check_case_metadata(uval, pq_vectors):
+                            errs.append(f"pqc-wire-v2 '{uval['id']}': expected {expected!r}, got {got!r}, verdict/metadata mismatch")
                             return True
                     elif ukind == "trace":
                         tname = str(uval)
@@ -1754,6 +1849,10 @@ def _run_forked_oracle(
 
                 # Full fallback ONLY when exact coverage wasn't available (e.g. module-level sites)
                 # OR in full mode if self_test() + covering units didn't kill (run_verifier_mutation_tests() in non-vectors-only mode)
+                if not errs and not exact_units_only:
+                    for pq_case in pq_suite.iter_cases(preloaded_vectors.get("pqc-wire-v2.json", {})):
+                        if _run_unit("pqc", pq_case):
+                            break
                 if not errs and not exact_units_only:
                     if target_key == "verifier":
                         sp.execute_traces_and_matrix(
@@ -1854,7 +1953,7 @@ def _run_forked_oracle(
             pass
     if status != 0:
         return "exception", f"child exited with status {status}"
-    return "survived", ""
+    return "exception", "oracle child returned no verdict"
 
 
 def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) -> list[dict[str, Any]]:
@@ -1878,6 +1977,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
         sec_cases: list[dict[str, Any]] = []
         mat_cases: list[dict[str, Any]] = []
         csem_cases: list[dict[str, Any]] = []
+        pqc_cases: list[dict[str, Any]] = []
         sec_by_id: dict[str, dict[str, Any]] = {}
         if use_fork and any(s["target"] != "adapter" for s in chunk):
             if preloaded_vectors is None:
@@ -1895,6 +1995,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
             ]
             mat_cases = preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", [])
             csem_cases = preloaded_vectors.get("constraints-and-schemas.json", {}).get("negative_semantic_fixtures", [])
+            pqc_cases = _pqc_cases(preloaded_vectors.get("pqc-wire-v2.json", {}))
             for sc in sec_cases:
                 if isinstance(sc, dict) and isinstance(sc.get("id"), str):
                     sec_by_id[sc["id"]] = sc
@@ -1957,6 +2058,8 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
                                     h_list.append(("sec", sc_obj))
                             elif hkind == "csem" and isinstance(hidx, int) and 0 <= hidx < len(csem_cases):
                                 h_list.append(("csem", csem_cases[hidx]))
+                            elif hkind == "pqc" and isinstance(hidx, int) and 0 <= hidx < len(pqc_cases):
+                                h_list.append(("pqc", pqc_cases[hidx]))
                             elif hkind == "trace" and isinstance(hidx, str):
                                 h_list.append(("trace", hidx))
                     if h_list:
@@ -1991,7 +2094,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
                     proc = subprocess.run(
                         _oracle_cmd(py_exe, s["target"], vectors_only=vectors_only),
                         cwd=str(repo_copy),
-                        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "SEALLINK_ROOT": str(repo_copy)},
                         capture_output=True,
                         text=True,
                         timeout=timeout_s,
@@ -2006,6 +2109,121 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
         return results
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def _site_position(site: dict[str, Any]) -> tuple[Any, ...]:
+    return site["target"], site["op"], site["line"], site.get("c0"), site.get("c1")
+
+
+def _site_delta_key(site: dict[str, Any], source_root: Path,
+                    source_lines: dict[str, list[str]] | None = None,
+                    statement_tokens: dict[tuple[str, int, int], tuple[Any, ...]] | None = None) -> tuple[Any, ...]:
+    """Stable source identity: ignore line shifts and whitespace, preserve tokens.
+
+    Compare current and base source with the same AST enumeration rules. No
+    historical Python module is imported or executed. The same-line token
+    ordinal distinguishes repeated boolean/comparison sites in one statement.
+    """
+    if source_lines is None:
+        source_lines = {}
+    if site["file"] not in source_lines:
+        source_lines[site["file"]] = (source_root / site["file"]).read_text(encoding="utf-8").splitlines()
+    lines = source_lines[site["file"]]
+    lo = int(site.get("stmt_lo", site["line"]))
+    hi = int(site.get("stmt_hi", site.get("end_line") or site["line"]))
+    if statement_tokens is None:
+        statement_tokens = {}
+    statement_key = site["file"], lo, hi
+    if statement_key not in statement_tokens:
+        text = "\n".join(line.lstrip() for line in lines[lo - 1:hi])
+        tokens = []
+        try:
+            for token in tokenize.generate_tokens(io.StringIO(text).readline):
+                if token.type not in (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE,
+                                      tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER):
+                    tokens.append((token.type, token.string))
+        except (tokenize.TokenError, IndentationError):
+            # Incomplete compound spans still have bounded source token identity.
+            pass
+        statement_tokens[statement_key] = tuple(tokens)
+    tokens = statement_tokens[statement_key]
+    line = lines[site["line"] - 1]
+    column = site.get("c0")
+    ordinal = 0
+    if column is not None:
+        try:
+            ordinal = sum(1 for token in tokenize.generate_tokens(io.StringIO(line.lstrip()).readline)
+                          if token.type not in (tokenize.INDENT, tokenize.DEDENT, tokenize.NL,
+                                                tokenize.NEWLINE, tokenize.ENDMARKER)
+                          and token.start[1] < int(column) - (len(line) - len(line.lstrip())))
+        except (tokenize.TokenError, IndentationError):
+            ordinal = int(column) - (len(line) - len(line.lstrip()))
+    return (site["target"], site["function"], site["op"], tuple(tokens),
+            site.get("mut_kind"), site.get("code"), ordinal)
+
+
+def _new_sites_against_base(sites: list[dict[str, Any]], baseline_root: Path,
+                            target_keys: list[str], mode: str,
+                            fn_filter: set[str] | None = None) -> tuple[list[dict[str, Any]], int]:
+    """Multiset subtraction counts even an additional identical guard as new."""
+    global ROOT
+    current_root = ROOT
+    if not baseline_root.is_dir():
+        raise ValueError("--baseline-root is not a source directory")
+    if not (baseline_root / "registry/refusal-codes.json").is_file():
+        raise ValueError("baseline missing registry/refusal-codes.json")
+    old_sites = []
+    try:
+        ROOT = baseline_root
+        for target in target_keys:
+            source = baseline_root / TARGET_FILES[target]
+            if not source.is_file():
+                raise ValueError("baseline missing target source: " + str(source))
+            old_sites.extend(enumerate_sites(source, mode=mode, target_key=target))
+    finally:
+        ROOT = current_root
+    if fn_filter is not None:
+        old_sites = [site for site in old_sites if site["function"] in fn_filter]
+    # Caches are comparison-local: read/split each source once, never retain stale
+    # source text after edits or across separate baseline comparisons.
+    old_lines: dict[str, list[str]] = {}
+    old_tokens: dict[tuple[str, int, int], tuple[Any, ...]] = {}
+    current_lines: dict[str, list[str]] = {}
+    current_tokens: dict[tuple[str, int, int], tuple[Any, ...]] = {}
+    old_counts = Counter(_site_delta_key(site, baseline_root, old_lines, old_tokens) for site in old_sites)
+    added = []
+    for site in sites:
+        key = _site_delta_key(site, current_root, current_lines, current_tokens)
+        if old_counts[key]:
+            old_counts[key] -= 1
+        else:
+            added.append(site)
+    return added, sum(old_counts.values())
+
+
+def _delta_report(results: list[dict[str, Any]], positions: set[tuple[Any, ...]],
+                  removed: int) -> dict[str, Any]:
+    new_results = [row for row in results if _site_position(row) in positions]
+    failing = [row for row in new_results if row["outcome"] != "semantic_fail"]
+    by_function: dict[str, dict[str, int]] = {}
+    for row in new_results:
+        key = row["target"] + ":" + row["function"]
+        counts = by_function.setdefault(key, {"new_sites": 0, "semantic_fail": 0,
+                                              "exception": 0, "timeout": 0, "survived": 0})
+        counts["new_sites"] += 1
+        counts[row["outcome"]] += 1
+    return {"new_sites": len(new_results), "removed_sites": removed,
+            "new_killed_semantically": sum(row["outcome"] == "semantic_fail" for row in new_results),
+            "new_exception": sum(row["outcome"] == "exception" for row in new_results),
+            "new_timeout": sum(row["outcome"] == "timeout" for row in new_results),
+            "new_survived": sum(row["outcome"] == "survived" for row in new_results),
+            "by_function": by_function,
+            "new_site_locations": [{key: row.get(key) for key in
+                                    ("target", "function", "op", "line", "c0", "code", "outcome")}
+                                   for row in new_results],
+            "failing_locations": [{key: row.get(key) for key in
+                                   ("target", "function", "op", "line", "c0", "code", "outcome", "tail")}
+                                  for row in failing]}
 
 
 def main() -> int:
@@ -2032,6 +2250,7 @@ def main() -> int:
     parser.add_argument("--list-sites", action="store_true", help="Print enumerated site counts/summary without running mutants")
     parser.add_argument("--functions", help="Optional comma-separated function names filter (development spot-check only)")
     parser.add_argument("--baseline-timeout", type=float, default=600.0, help="Timeout in seconds for unmodified baseline and worker-unit baseline guard (default: 600s, D22-FIX-16)")
+    parser.add_argument("--baseline-root", type=Path, help="Unexecuted base source tree for exact new-site delta; every new site must fail semantically")
     parser.add_argument("--json-out", help="Optional path to write full JSON mutation report")
     args = parser.parse_args()
 
@@ -2050,6 +2269,17 @@ def main() -> int:
         for s in tk_sites:
             k_tm = (s["target"], s["op"])
             counts_by_tm[k_tm] = counts_by_tm.get(k_tm, 0) + 1
+
+    new_sites: list[dict[str, Any]] = []
+    removed_sites = 0
+    if args.baseline_root is not None:
+        try:
+            new_sites, removed_sites = _new_sites_against_base(
+                sites, args.baseline_root.resolve(), target_keys, args.mode, fn_filter)
+        except (OSError, ValueError, SyntaxError) as exc:
+            print(f"ERROR: baseline source delta failed: {exc}", file=sys.stderr)
+            return 1
+    new_positions = {_site_position(site) for site in new_sites}
 
     # Enforce non-empty sites & floor.json minimums (blocks vacuous 0/0 = 100.0%)
     if not sites:
@@ -2089,6 +2319,10 @@ def main() -> int:
         print(f"Enumerated {len(sites)} mutation sites [target={args.target}, mode={args.mode}]:")
         for (tk, op_n), cnt in sorted(counts_by_tm.items()):
             print(f"  * {TARGET_FILES[tk]:28s} | {op_n:15s}: {cnt}")
+        if args.baseline_root is not None:
+            print(f"Source delta: {len(new_sites)} new sites, {removed_sites} removed sites")
+            for site in new_sites:
+                print(f"  + [{site['target']}|{site['op']}] L{site['line']} [{site['function']}] {site['code']}")
         return 0
 
     # Mandatory green baseline check before running mutants (D17-H27 + D20-DEC-10 relative timeout + D22-FIX-16!)
@@ -2114,7 +2348,7 @@ def main() -> int:
             for p in sorted((ROOT / "vectors").glob("*.json"))
         }
         pre_store_p = _preload_schema_store(ROOT)
-        cov_tks = target_keys if args.vectors_only else [tk for tk in target_keys if tk == "verifier"]
+        cov_tks = target_keys
         line_hints_by_t_p, covered_by_t_p, extra_cov_by_t_p = _collect_targets_coverage_and_hints(
             cov_tks,
             pre_vecs_p,
@@ -2122,6 +2356,7 @@ def main() -> int:
             reg_codes_p,
             collect_full_coverage=args.vectors_only,
         )
+        _prewarm_pqc_verification(_SHARED_FORK_STATE.get("pqc_calls", []))
         _SHARED_FORK_STATE["reg_codes"] = reg_codes_p
         _SHARED_FORK_STATE["preloaded_vectors"] = pre_vecs_p
         _SHARED_FORK_STATE["preloaded_schema_store"] = pre_store_p
@@ -2150,11 +2385,6 @@ def main() -> int:
         tk_sites = [s for s in sites if s["target"] == tk_run]
         if not tk_sites:
             continue
-        if tk_run == "verifier" and use_fork_pool:
-            sys.dont_write_bytecode = True
-            if str(ROOT / "tools") not in sys.path:
-                sys.path.insert(0, str(ROOT / "tools"))
-            import seallink_ref as _pre_sl  # noqa: F401  # type: ignore[import-not-found]
         chunks = [tk_sites[i :: args.workers] for i in range(args.workers)]
         with concurrent.futures.ProcessPoolExecutor(**pool_kw) as pool:
             futs = [pool.submit(_worker_run, (wid, ch, sys.executable, args.strict_semantic, args.vectors_only, timeout_s)) for wid, ch in enumerate(chunks) if ch]
@@ -2217,6 +2447,12 @@ def main() -> int:
         print("\nSurviving / unkilled sites:")
         for r in survived:
             print(f"  [{r['target']:8s}|{r['op']:14s}|{r['outcome']:13s}] L{r['line']:5d} [{r['function']}] {r['code']:28s} | {r['text']}")
+    delta = _delta_report(all_results, new_positions, removed_sites) if args.baseline_root is not None else None
+    if delta is not None:
+        print(f"Source delta: {delta['new_killed_semantically']}/{delta['new_sites']} new sites killed semantically; "
+              f"exception={delta['new_exception']}, timeout={delta['new_timeout']}, survived={delta['new_survived']}")
+        for failure in delta["failing_locations"]:
+            print(f"  + FAILED {failure}")
     if args.json_out:
         Path(args.json_out).write_text(
             json.dumps(
@@ -2235,6 +2471,7 @@ def main() -> int:
                     "by_target": by_target,
                     "by_operator": by_op,
                     "results": all_results,
+                    **({"delta": delta} if delta is not None else {}),
                 },
                 indent=2,
             ),
@@ -2246,6 +2483,10 @@ def main() -> int:
             f"ERROR: {tmo_n} mutation timeout(s) persisted after serial retry — infrastructure failure (hard gate requires timeout == 0).",
             file=sys.stderr,
         )
+        return 1
+
+    if delta is not None and delta["failing_locations"]:
+        print("ERROR: new source sites require semantic kills; exceptions, timeouts and survivors block delivery.", file=sys.stderr)
         return 1
 
     kill_floors = _load_min_kill_pct_floor() if fn_filter is None else {}

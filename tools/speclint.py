@@ -13,7 +13,7 @@ Validates:
   7. Every SPEC-*.md carries Status, Evidence / Maturity, References, and Security Considerations.
   8. Full cryptographic & structural re-verification of all vectors/*.json via seallink_ref.py.
   9. LIVE EXECUTION of trace-01, trace-02, trace-03, trace-04, negative semantic & SL-ORIG-016
-     fixtures, ALL 90/90 refusal codes in refusal-coverage-matrix.json, and ALL 39/39 registered
+     fixtures, ALL 91/91 refusal codes in refusal-coverage-matrix.json, and ALL 46/46 registered
      object types through tools/seallink_verifier.py — asserting computed verdicts, refusal codes,
      and journal hash-chain commitments match expected values.
  10. Full Draft 2020-12 metaschema + instance validation of all vectors, emitted JournalEntry
@@ -40,6 +40,7 @@ if _THIS_DIR not in sys.path:
 
 import build_refusal_matrix as rm
 import build_security_suite as sec
+import build_pqc_wire_v2_suite as pqv
 import mutation_audit as ma
 import nc_rpc_adapter as nca
 import seallink_ref as sl
@@ -61,6 +62,7 @@ REFUSAL_PREFIXES = (
     "RECOVERY_",
     "CONTRACT_",
     "CRED_",
+    "CRYPTO_",
     "NOTARY_",
     "LOG_",
     "GRANT_",
@@ -886,7 +888,7 @@ def execute_traces_and_matrix(
     ndjson_rows: list[dict[str, Any]] | None = None,
     single_suite_mode: bool = False,
 ) -> tuple[int, int, int]:
-    """Execute ALL traces (trace-01..04), ALL 90/90 refusal-coverage-matrix cases,
+    """Execute ALL traces (trace-01..04), ALL 91/91 refusal-coverage-matrix cases,
     ALL security-conformance cases, and (unless vectors-only) 10 live verifier-mutation tests via Tier1Verifier.
     """
     exec_checks = 0
@@ -1285,7 +1287,7 @@ def execute_traces_and_matrix(
             _emit_ndjson_row(ndjson_rows, "trace-04-agent-guardian-intake.json", f"trace-04#step-{st_idx_4}", len(errors) == err_b4, res.verdict, res.refusal_code)
             exec_checks += 1
 
-    # --- Execute refusal-coverage-matrix.json (MUST cover 100% = 90/90 refusal codes, all tagged with module!) ---
+    # --- Execute refusal-coverage-matrix.json (MUST cover 100% = 91/91 refusal codes, all tagged with module!) ---
     valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"}
     if fail_fast and errors:
         return exec_checks, len(covered_refusals), 0
@@ -1411,6 +1413,53 @@ def audit_predicate_rules(suite: dict[str, Any], errors: list[str]) -> None:
         errors.append(f"D28-FIX-01 invalid predicate rule or input: {exc}")
 
 
+def verify_pqc_wire_v2_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False):
+    """Run the same public PQ cases in full, vectors-only and mutation modes."""
+    suite = vectors.get(pqv.SUITE_NAME)
+    if suite is None:
+        return 0
+    if not isinstance(suite, dict) or set(suite) != {"suite", "version", "description", *pqv.SECTIONS} or any(not isinstance(suite.get(section), list) for section in pqv.SECTIONS):
+        errors.append("pqc-wire-v2.json: closed six-section suite structure is required")
+        return 0
+    if suite.get("suite") != "pqc-wire-v2" or suite.get("version") != pqv.VERSION or not isinstance(suite.get("description"), str) or not suite["description"]:
+        errors.append("pqc-wire-v2.json: suite identity, release version and description are required")
+    cases = list(pqv.iter_cases(suite))
+    ids = [case.get("id") for case in cases]
+    if any(not isinstance(cid, str) or not re.fullmatch(r"[A-H]-[A-Za-z0-9+_-]+", cid) for cid in ids) or len(set(ids)) != len(ids):
+        errors.append("pqc-wire-v2.json: malformed or duplicate stable case IDs")
+        return 0
+    expected_algs = {"ml-dsa-44", "ml-dsa-65", "ml-dsa-87", "slh-dsa-sha2-128s", "slh-dsa-sha2-192s"}
+    if {case.get("alg") for case in suite["primitive_kats"]} != expected_algs:
+        errors.append("pqc-wire-v2.json: exact five official primitive KAT algorithms required")
+    families = {"controller-genesis", "controller-rotation", "invocation", "receipt", "release", "notary", "grant", "credential-break"}
+    if {(case.get("alg"), case.get("family")) for case in suite["golden_envelopes"]} != {(alg, family) for alg in pqv.MANDATORY for family in families}:
+        errors.append("pqc-wire-v2.json: both mandatory algorithms and all signed families required")
+    checked = 0
+    for case in cases:
+        expected = case.get("expected_verdict"), case.get("expected_refusal")
+        if expected[0] not in {"PASS", "REFUSE"} or not isinstance(expected[1], str) or (expected[0] == "PASS") != (expected[1] == ""):
+            errors.append(f"pqc-wire-v2.json {case['id']}: invalid expected result")
+            if fail_fast:
+                return checked
+            continue
+        try:
+            actual = pqv.execute_case(case, suite)
+            metadata_ok = pqv.check_case_metadata(case, suite)
+        except (ValueError, KeyError, TypeError, IndexError, AssertionError) as exc:
+            errors.append(f"pqc-wire-v2.json {case['id']}: public runner raised {type(exc).__name__}: {exc}")
+            if fail_fast:
+                return checked
+            continue
+        ok = actual == expected and metadata_ok
+        _emit_ndjson_row(ndjson_rows, pqv.SUITE_NAME, "pqc_wire_v2#" + case["id"], ok, actual[0], actual[1])
+        checked += 1
+        if not ok:
+            errors.append(f"pqc-wire-v2.json {case['id']}: expected {expected}, observed {actual}, metadata_ok={metadata_ok}")
+            if fail_fast:
+                return checked
+    return checked
+
+
 def verify_all_vectors(
     vectors: dict[str, dict[str, Any]],
     registered_codes: set[str],
@@ -1426,6 +1475,9 @@ def verify_all_vectors(
         checked = verify_joint_prerequisite_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     except _JointPrerequisiteFailure:
         return 0, 0, 0, 0
+    checked += verify_pqc_wire_v2_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
+    if fail_fast and errors:
+        return checked, 0, 0, 0
     # 1. wire-jcs-and-hashes.json
     if "wire-jcs-and-hashes.json" in vectors:
         v = vectors["wire-jcs-and-hashes.json"]
@@ -2124,6 +2176,21 @@ def verify_jsonschema(
                 covered_types.add(ot)
 
     for vname, vdoc in vectors.items():
+        if vname == pqv.SUITE_NAME:
+            # Positive signed-wire fixtures cover registered /2 object schemas;
+            # negative edits retain their expected structural/semantic refusal.
+            for case in pqv.iter_cases(vdoc):
+                if "envelope" not in case:
+                    continue
+                inst = case["envelope"]
+                kind = inst["payload"]["type"]
+                schema_ref = reg_types[kind]["schema"]
+                failures = list(get_validator(schema_ref).iter_errors(inst))
+                if failures:
+                    errors.append(f"pqc-wire-v2.json {case['id']} failed {schema_ref}: {failures[0].message}")
+                else:
+                    _record_type(inst)
+                validated += 1
         pos_instances: list[tuple[str, dict[str, Any], str]] = []
         collect_schema_instances(vdoc, pos_instances)
         for sref, inst, hint in pos_instances:
@@ -2487,7 +2554,7 @@ def main() -> int:
     parser.add_argument("--require-jsonschema", action="store_true", help="Fail if 'jsonschema' package is unavailable.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
     parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
-    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 11 suites to PATH (vectors/RUNNERS.md §7).")
+    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 12 suites to PATH (vectors/RUNNERS.md §7).")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -2634,7 +2701,13 @@ def main() -> int:
             else:
                 target_node = resolve_node(schemas[sname], ptr)
                 consts = find_type_consts(target_node, schemas[sname])
-                if consts != {t}:
+                v2_groups = {
+                    "#/$defs/RoleIssuedEnvelopeV2": {"seallink-grant/2", "seallink-release/2", "seallink-notary/2"},
+                    "#/$defs/ControllerSignedEnvelopeV2": {"seallink-controller-record/2", "seallink-credential-break/2"},
+                    "#/$defs/DirectKeyEnvelopeV2": {"seallink-invocation/2", "seallink-receipt/2"},
+                }
+                expected_consts = v2_groups.get(ptr) if sname == "wire-v2.schema.json" and entry.get("profile") == "seallink_v2" else {t}
+                if consts != expected_consts or t not in consts:
                     errors.append(f"object-types.json type '{t}' schema '{sref}' has mismatched type consts: {sorted(consts)}")
 
     check_cross_registry_coherence(registries, errors)
@@ -2653,6 +2726,22 @@ def main() -> int:
         statuses = {a.get("status") for a in ca_algs if isinstance(a, dict)}
         if "mti_v1" not in statuses or "reserved_optional_module" not in statuses:
             errors.append("registry/crypto-algorithms.json missing required mti_v1 and reserved_optional_module algorithm entries")
+        expected_pq = {
+            "ml-dsa-44": (1312, 2420, 16, 2, "lattice", "optional_v2"),
+            "ml-dsa-65": (1952, 3309, 16, 3, "lattice", "mti_v2"),
+            "ml-dsa-87": (2592, 4627, 12, 5, "lattice", "optional_v2"),
+            "slh-dsa-sha2-128s": (32, 7856, 8, 1, "hash", "optional_v2"),
+            "slh-dsa-sha2-192s": (48, 16224, 4, 3, "hash", "mti_v2"),
+            "p256+ml-dsa-65": (1985, 3373, 16, 3, "hybrid", "optional_v2"),
+            "ssh-mldsa44-ed25519": (1344, 2484, 16, 2, "hybrid", "optional_v2"),
+        }
+        pq_entries = [a for a in ca_algs if a.get("profile") == "seallink_v2"]
+        if len(pq_entries) != 7 or {a.get("id") for a in pq_entries} != set(expected_pq):
+            errors.append("crypto-algorithms.json: exact seven active PQ/hybrid v2 algorithm entries required")
+        for entry in pq_entries:
+            actual = tuple(entry.get(field) for field in ("pubkey_bytes", "sig_bytes", "max_n", "pq_category", "crypto_family", "status"))
+            if actual != expected_pq.get(entry.get("id")) or entry.get("encoding") != "base64url":
+                errors.append(f"crypto-algorithms.json: frozen v2 sizes/category/family/status/encoding mismatch for {entry.get('id')}")
 
     # 4. Load registered refusal codes
     registered_codes: set[str] = set()
@@ -2705,7 +2794,7 @@ def main() -> int:
                 referenced_rules.append((rid, f"{rel}:{line_no}"))
 
         for t in TYPE_RE.findall(text):
-            if t in DOMAIN_ONLY_TAGS or (path.name == "SPEC-00-architecture.md" and t in PROPOSED_V2_TYPES | PROPOSED_V2_DOMAINS):
+            if t in DOMAIN_ONLY_TAGS or (path.name == "SPEC-00-architecture.md" and t in PROPOSED_V2_TYPES | PROPOSED_V2_DOMAINS and t not in registered_types):
                 continue
             used_types.add(t)
             if t not in registered_types:
@@ -2888,7 +2977,7 @@ def main() -> int:
     if isinstance(rc_sch, dict):
         rc_defs = rc_sch.get("$defs", {})
         checked_runners = 0
-        for case_def_k, expected_cnt in (("MatrixCase", 15), ("SecurityCase", 43)):
+        for case_def_k, expected_cnt in (("MatrixCase", 16), ("SecurityCase", 43)):
             case_def = rc_defs.get(case_def_k, {})
             branches = case_def.get("allOf", []) if isinstance(case_def, dict) else []
             if len(branches) != expected_cnt:
@@ -2921,8 +3010,8 @@ def main() -> int:
                     errors.append(
                         f"D18-B12: runner-contract.schema.json {case_def_k}[{r_name}].inputs MUST be a closed typed object with explicit properties"
                     )
-        if checked_runners < 58:
-            errors.append(f"D18-B12: checked only {checked_runners} runner input schemas in runner-contract.schema.json (expected >= 58)")
+        if checked_runners < 59:
+            errors.append(f"D18-B12: checked only {checked_runners} runner input schemas in runner-contract.schema.json (expected >= 59)")
     if "object-types.json" in registries:
         reg_internal = set(registries["object-types.json"].get("reserved_internal_domains", []))
         if reg_internal != set(DOMAIN_ONLY_TAGS):
@@ -3062,6 +3151,8 @@ def main() -> int:
     # 7. Load, cryptographically verify, and LIVE-EXECUTE all vectors/
     vectors: dict[str, dict[str, Any]] = {}
     for p in sorted((ROOT / "vectors").glob("*.json")):
+        if p.name == pqv.SUITE_NAME and p.stat().st_size > 20 * 1024 * 1024:
+            errors.append("pqc-wire-v2.json: suite exceeds 20 MiB")
         data = load_json(p, errors)
         if data is not None:
             vectors[p.name] = data
@@ -3072,6 +3163,8 @@ def main() -> int:
         if isinstance(node, dict):
             for rk in ("expected_refusal", "want_refusal", "first_observation_refusal", "subsequent_request_refusal"):
                 rv = node.get(rk)
+                if rk == "expected_refusal" and rv == "" and ctx.startswith(pqv.SUITE_NAME) and node.get("expected_verdict") == "PASS":
+                    continue
                 if isinstance(rv, str) and rv not in registered_codes:
                     errors.append(f"{ctx}.{rk}: unregistered refusal code '{rv}'")
             if ctx.startswith("refusal-coverage-matrix.json") and isinstance(node.get("code"), str):
@@ -3771,6 +3864,7 @@ def main() -> int:
     nd_emit: tuple[Path, bytes, int] | None = None
     if ndjson_rows is not None and not (args.fail_fast and errors):
         _direct_suites = {
+            "pqc-wire-v2.json",
             "constraints-and-schemas.json",
             "ledger-scripts-and-opreturn.json",
             "wire-jcs-and-hashes.json",
@@ -3778,6 +3872,7 @@ def main() -> int:
         _runner_verdicts = {"ADMIT", "ADMIT_WARD", "ADMIT_AUTONOMOUS", "UNCERTAIN", "REFUSE"}
         _direct_verdicts = {"PASS", "FAIL", "REFUSE"}
         _direct_prefixes = {
+            "pqc-wire-v2.json": {"pqc_wire_v2"},
             "wire-jcs-and-hashes.json": {
                 "joint_prerequisites", "jcs_positive", "jcs_negative", "jcs_html_escaping_goldens", "clause_commitment",
                 "claim_obj_golden", "three_hashes_and_signatureset", "negative_signaturesets",
@@ -3818,6 +3913,11 @@ def main() -> int:
         # Build vector expectation lookup for machine verification of zero contradictory ok=true rows!
         _vec_exp_refusal: dict[tuple[str, str], str] = {}
         _vec_exp_verdict: dict[tuple[str, str], str] = {}
+        if pqv.SUITE_NAME in vectors:
+            for case in pqv.iter_cases(vectors[pqv.SUITE_NAME]):
+                key = pqv.SUITE_NAME, "pqc_wire_v2#" + case["id"]
+                _vec_exp_verdict[key] = case["expected_verdict"]
+                _vec_exp_refusal[key] = case["expected_refusal"]
         if "refusal-coverage-matrix.json" in vectors:
             for mc_nd in vectors["refusal-coverage-matrix.json"].get("cases", []):
                 _vec_exp_refusal[("refusal-coverage-matrix.json", mc_nd["code"])] = mc_nd["expected_refusal"]
@@ -4032,6 +4132,10 @@ def main() -> int:
         expected_handoff = joint_prerequisite_handoff(vectors)
         if not handoff_path.is_file() or handoff_path.read_bytes() != expected_handoff:
             errors.append("PR1 prerequisite handoff is not byte-equal to pinned suite projection; run tools/gen_vectors.py")
+    if pqv.SUITE_NAME in vectors:
+        handoff_path = ROOT / "conformance" / "joint-interop-v2-signer.json"
+        if not handoff_path.is_file() or handoff_path.read_bytes() != pqv.signer_handoff(vectors[pqv.SUITE_NAME]):
+            errors.append("PR2 signer handoff is not byte-equal to the pinned signed-suite projection; run tools/build_pqc_wire_v2_suite.py --write")
 
     # 8b. Enforce monotonic conformance floors (conformance/floor.json — shared strict duplicate-key & closed top+nested schema validator, D25-FIX-03 / L01)
     floor_path = ROOT / "conformance" / "floor.json"

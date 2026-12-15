@@ -278,6 +278,127 @@
       "published_in": "Not published",
       "allowed_operations": ["Ordinary tx fees, seal pool funding, sponsored client-owned registration funding"],
       "forbidden_operations": ["name_owner_control", "seallink-grant/1", "emergency_fee_reserve"]
+    },
+    {
+      "role": "controller_v2",
+      "profile": "seallink_v2",
+      "curve": "post-quantum / registered composite",
+      "scheme": "Explicit registered seallink_v2 PQ threshold or direct device policy",
+      "pubkey_encoding": "canonical_unpadded_base64url",
+      "custody_tier": "cold",
+      "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
+      "allowed_operations": [
+        "seallink-controller-record/2",
+        "seallink-credential-break/2"
+      ],
+      "forbidden_operations": [
+        "classical_seallink_v2_authority",
+        "implicit_profile_fallback",
+        "chain_transactions"
+      ]
+    },
+    {
+      "role": "recovery_v2",
+      "profile": "seallink_v2",
+      "curve": "post-quantum / registered composite",
+      "scheme": "Explicit registered seallink_v2 PQ threshold or direct device policy",
+      "pubkey_encoding": "canonical_unpadded_base64url",
+      "custody_tier": "cold",
+      "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
+      "allowed_operations": [
+        "seallink-controller-record/2",
+        "seallink-credential-break/2"
+      ],
+      "forbidden_operations": [
+        "classical_seallink_v2_authority",
+        "implicit_profile_fallback",
+        "chain_transactions"
+      ]
+    },
+    {
+      "role": "grant_v2",
+      "profile": "seallink_v2",
+      "curve": "post-quantum / registered composite",
+      "scheme": "Explicit registered seallink_v2 PQ threshold or direct device policy",
+      "pubkey_encoding": "canonical_unpadded_base64url",
+      "custody_tier": "isolated_signer",
+      "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
+      "allowed_operations": [
+        "seallink-grant/2"
+      ],
+      "forbidden_operations": [
+        "classical_seallink_v2_authority",
+        "implicit_profile_fallback",
+        "chain_transactions"
+      ]
+    },
+    {
+      "role": "caller_v2",
+      "profile": "seallink_v2",
+      "curve": "post-quantum / registered composite",
+      "scheme": "Explicit registered seallink_v2 PQ threshold or direct device policy",
+      "pubkey_encoding": "canonical_unpadded_base64url",
+      "custody_tier": "isolated_signer",
+      "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
+      "allowed_operations": [
+        "seallink-invocation/2"
+      ],
+      "forbidden_operations": [
+        "classical_seallink_v2_authority",
+        "implicit_profile_fallback",
+        "chain_transactions"
+      ]
+    },
+    {
+      "role": "executor_v2",
+      "profile": "seallink_v2",
+      "curve": "post-quantum / registered composite",
+      "scheme": "Explicit registered seallink_v2 PQ threshold or direct device policy",
+      "pubkey_encoding": "canonical_unpadded_base64url",
+      "custody_tier": "isolated_signer",
+      "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
+      "allowed_operations": [
+        "seallink-receipt/2"
+      ],
+      "forbidden_operations": [
+        "classical_seallink_v2_authority",
+        "implicit_profile_fallback",
+        "chain_transactions"
+      ]
+    },
+    {
+      "role": "release_v2",
+      "profile": "seallink_v2",
+      "curve": "post-quantum / registered composite",
+      "scheme": "Explicit registered seallink_v2 PQ threshold or direct device policy",
+      "pubkey_encoding": "canonical_unpadded_base64url",
+      "custody_tier": "isolated_signer",
+      "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
+      "allowed_operations": [
+        "seallink-release/2"
+      ],
+      "forbidden_operations": [
+        "classical_seallink_v2_authority",
+        "implicit_profile_fallback",
+        "chain_transactions"
+      ]
+    },
+    {
+      "role": "notary_v2",
+      "profile": "seallink_v2",
+      "curve": "post-quantum / registered composite",
+      "scheme": "Explicit registered seallink_v2 PQ threshold or direct device policy",
+      "pubkey_encoding": "canonical_unpadded_base64url",
+      "custody_tier": "isolated_signer",
+      "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
+      "allowed_operations": [
+        "seallink-notary/2"
+      ],
+      "forbidden_operations": [
+        "classical_seallink_v2_authority",
+        "implicit_profile_fallback",
+        "chain_transactions"
+      ]
     }
   ]
 }

@@ -21024,6 +21024,56 @@
       "runner": "credential"
     },
     {
+      "code": "CRYPTO_POLICY_DENIED",
+      "expected_refusal": "CRYPTO_POLICY_DENIED",
+      "inputs": {
+        "envelope": {
+          "payload": {
+            "actor_id": "2d59deb9e6c09655f71e8ed04371a0a923d48c43e9d32ea4e12da76b255c334c",
+            "capabilities": [
+              {
+                "action": "mail/read",
+                "target": "mailbox/inbox/*"
+              }
+            ],
+            "controller_epoch": 1,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "network": "namecoin:main",
+            "not_after_height": 750432,
+            "not_before_height": 749900,
+            "recent_block": "304b22bb982285c70505ce43c26c86bf18e43d01df336752bc4cc1989d473d32",
+            "recipient": {
+              "actor_id": "a6f8f8f328a6200c92eec7292802d785b745ff15d40d65b978f38d5234b1d75d",
+              "controller_epoch": 1,
+              "policy_sha256": "467b23e0c838f9f3b1001e8d7e5b22aaddcd8ffce5493c7c887db443a0099ce9"
+            },
+            "revocation": {
+              "txid": "b90f2e42c923fbf1398595ab7195db7f848707c0048797b67d0e3c80fd45a863",
+              "vout": 0
+            },
+            "role_policy_sha256": "467b23e0c838f9f3b1001e8d7e5b22aaddcd8ffce5493c7c887db443a0099ce9",
+            "type": "seallink-grant/2"
+          },
+          "policy": {
+            "alg": "ed25519",
+            "m": 1,
+            "pks": [
+              "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            ]
+          },
+          "sigs": [
+            {
+              "i": 0,
+              "sig": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          ]
+        }
+      },
+      "module": "core",
+      "rule": "SL-WIRE-021",
+      "runner": "pqc_wire_v2"
+    },
+    {
       "code": "DEVICE_UNAUTHORIZED",
       "expected_refusal": "DEVICE_UNAUTHORIZED",
       "inputs": {
@@ -77529,9 +77579,9 @@
       "runner": "wire_raw"
     }
   ],
-  "description": "Executable 90/90 refusal-code conformance matrix with Draft 2020-12 schema-validated semantic fixtures, explicit module selection tags, and derived ChainView evidence.",
+  "description": "Executable 91/91 refusal-code conformance matrix with Draft 2020-12 schema-validated semantic fixtures, explicit module selection tags, and derived ChainView evidence.",
   "suite": "refusal-coverage-matrix",
-  "total_covered_codes": 90,
-  "total_registered_codes": 90,
+  "total_covered_codes": 91,
+  "total_registered_codes": 91,
   "version": "1.0.0-draft.29"
 }

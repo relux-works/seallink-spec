@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Executable 85/85 Refusal Code Coverage Matrix Builder for SealLink v1.0.
+Executable 91/91 Refusal Code Coverage Matrix Builder for SealLink v1.0.
 
-Builds `vectors/refusal-coverage-matrix.json`, where every single one of the 85
+Builds `vectors/refusal-coverage-matrix.json`, where every single one of the 91
 registered refusal codes in `registry/refusal-codes.json` has a concrete,
 self-contained, Draft 2020-12 schema-valid (for all non-WIRE_* cases) executable
 test case driven through `tools/seallink_verifier.py` and `tools/seallink_ref.py`
@@ -2562,6 +2562,7 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
     else:
         eff_mods = None
     v = sv.Tier1Verifier(
+        enabled_profiles=frozenset({"seallink_v2"}) if runner == "pqc_wire_v2" else frozenset({"seallink_v1"}),
         pinned_network=inp.get("pinned_network", "main"),
         pinned_genesis=inp.get("pinned_genesis", GENESIS_MAIN),
         operator_min_depth=inp.get("operator_min_depth", 1),
@@ -2579,6 +2580,9 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
     if runner == "wire_raw":
         ok, res = v.verify_wire_bytes(bytes.fromhex(inp["raw_hex"]), max_bytes_override=inp.get("max_bytes"))
         return None if ok else res
+    if runner == "pqc_wire_v2":
+        ok, result = v.verify_wire_v2(inp["envelope"], policy_cfg=inp.get("policy_cfg"))
+        return None if ok else result
     if runner == "script_parse":
         try:
             sl.parse_name_output(bytes.fromhex(inp["script_hex"]))
@@ -4013,6 +4017,11 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
         "ticket": mat_ticket_ok,
     })
 
+    # The v2 policy gate forbids classical application authority before crypto;
+    # existing v1 matrix cases and their signatures remain unchanged.
+    from build_pqc_wire_v2_suite import crypto_policy_refusal_fixture
+    add("CRYPTO_POLICY_DENIED", "SL-WIRE-021", "pqc_wire_v2", {"envelope": crypto_policy_refusal_fixture()})
+
     # Verify 100% coverage against registry/refusal-codes.json
     reg_codes = {e["code"] for e in json.loads((ROOT / "registry" / "refusal-codes.json").read_text(encoding="utf-8"))["codes"]}
     built_codes = {c["code"] for c in cases}
@@ -4023,7 +4032,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     return {
         "suite": "refusal-coverage-matrix",
         "version": VERSION,
-        "description": "Executable 90/90 refusal-code conformance matrix with Draft 2020-12 schema-validated semantic fixtures, explicit module selection tags, and derived ChainView evidence.",
+        "description": "Executable 91/91 refusal-code conformance matrix with Draft 2020-12 schema-validated semantic fixtures, explicit module selection tags, and derived ChainView evidence.",
         "total_registered_codes": len(reg_codes),
         "total_covered_codes": len(built_codes),
         "cases": sorted(cases, key=lambda c: c["code"]),

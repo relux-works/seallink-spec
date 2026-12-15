@@ -1,8 +1,8 @@
 {
-  "$comment": "SealLink v1.0 Cryptographic Algorithm Registry (SPEC-00 §5, SPEC-01 §4). Minimal pure deterministic MTI core (4 signature schemes: bip340, p256, ed25519, ssh-ed25519) plus equal-footing optional modules (webauthn-fido2, national, and post-quantum suites).",
+  "$comment": "SealLink v1.0 Cryptographic Algorithm Registry (SPEC-00 \u00a75, SPEC-01 \u00a74). Minimal pure deterministic MTI core (4 signature schemes: bip340, p256, ed25519, ssh-ed25519) plus equal-footing optional modules (webauthn-fido2, national, and post-quantum suites).",
   "protocol": "SealLink",
   "version": "1.0.0-draft.29",
-  "governance": "Registry Update for reserved-slot/metadata registration; Optional Module SLIP + versioned schema extension for active wire algorithms; Core SLIP for MTI changes (SPEC-00 §5)",
+  "governance": "Registry Update for reserved-slot/metadata registration; Optional Module SLIP + versioned schema extension for active wire algorithms; Core SLIP for MTI changes (SPEC-00 \u00a75)",
   "algorithms": [
     {
       "id": "bip340",
@@ -13,7 +13,26 @@
       "pubkey_bytes": 32,
       "sig_bytes": 64,
       "wire_encoding": "Lowercase hex; omitted as default in ThresholdPolicy / DeviceThresholdPolicy / DeviceKeySpec for canonical single encoding (SL-WIRE-013).",
-      "usage": ["name_role_keys", "grants", "grant_recipient", "invocation", "session_open", "contracts", "credentials", "notary", "release", "logs", "auth", "devices", "owner_command", "statement", "transport_binding"]
+      "usage": [
+        "name_role_keys",
+        "grants",
+        "grant_recipient",
+        "invocation",
+        "session_open",
+        "contracts",
+        "credentials",
+        "notary",
+        "release",
+        "logs",
+        "auth",
+        "devices",
+        "owner_command",
+        "statement",
+        "transport_binding"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "p256",
@@ -24,7 +43,19 @@
       "pubkey_bytes": 33,
       "sig_bytes": 64,
       "wire_encoding": "Compressed 33-byte SEC 1 public key; 64-byte raw low-S signature.",
-      "usage": ["auth", "devices", "owner_command", "statement", "grant_recipient", "invocation", "session_open", "transport_binding"]
+      "usage": [
+        "auth",
+        "devices",
+        "owner_command",
+        "statement",
+        "grant_recipient",
+        "invocation",
+        "session_open",
+        "transport_binding"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "ed25519",
@@ -35,7 +66,19 @@
       "pubkey_bytes": 32,
       "sig_bytes": 64,
       "wire_encoding": "32-byte canonical prime-order Edwards public key (y < p, P != O, [L]P == O); 64-byte signature.",
-      "usage": ["auth", "devices", "owner_command", "statement", "grant_recipient", "invocation", "session_open", "transport_binding"]
+      "usage": [
+        "auth",
+        "devices",
+        "owner_command",
+        "statement",
+        "grant_recipient",
+        "invocation",
+        "session_open",
+        "transport_binding"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "ssh-ed25519",
@@ -46,7 +89,18 @@
       "pubkey_bytes": 32,
       "sig_bytes": 64,
       "wire_encoding": "32-byte canonical prime-order Ed25519 public key (y < p, P != O, [L]P == O); 64-byte raw Ed25519 signature over 103-byte SSHSIG preimage of SHA-512(signing_digest).",
-      "usage": ["auth", "devices", "owner_command", "statement", "grant_recipient", "invocation", "session_open"]
+      "usage": [
+        "auth",
+        "devices",
+        "owner_command",
+        "statement",
+        "grant_recipient",
+        "invocation",
+        "session_open"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "fido2-es256",
@@ -57,7 +111,18 @@
       "pubkey_bytes": 33,
       "sig_bytes": 64,
       "wire_encoding": "Compressed 33-byte SEC 1 P-256 public key + RFC-1035 rp_id + presence ('up'|'uv'); 64-byte low-S r||s signature paired with authenticator_data_hex and client_data_hex.",
-      "usage": ["auth", "devices", "owner_command", "statement", "grant_recipient", "invocation", "session_open"]
+      "usage": [
+        "auth",
+        "devices",
+        "owner_command",
+        "statement",
+        "grant_recipient",
+        "invocation",
+        "session_open"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "fido2-eddsa",
@@ -68,7 +133,18 @@
       "pubkey_bytes": 32,
       "sig_bytes": 64,
       "wire_encoding": "32-byte canonical prime-order Ed25519 public key (y < p, P != O, [L]P == O) + RFC-1035 rp_id + presence ('up'|'uv'); 64-byte Ed25519 signature paired with authenticator_data_hex and client_data_hex.",
-      "usage": ["auth", "devices", "owner_command", "statement", "grant_recipient", "invocation", "session_open"]
+      "usage": [
+        "auth",
+        "devices",
+        "owner_command",
+        "statement",
+        "grant_recipient",
+        "invocation",
+        "session_open"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "ecdsa-secp256k1-bip66",
@@ -78,7 +154,14 @@
       "standard": "BIP-66 strict DER ECDSA over secp256k1 (accepting high-S per Namecoin Core nc28.0 consensus)",
       "pubkey_bytes": 33,
       "wire_encoding": "Namecoin native SegWit v0 witness stack (P2WPKH / P2WSH).",
-      "usage": ["l1_name_updates", "l1_seals", "tier2_spv"]
+      "usage": [
+        "l1_name_updates",
+        "l1_seals",
+        "tier2_spv"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "sha256",
@@ -88,7 +171,17 @@
       "standard": "FIPS 180-4 SHA-256",
       "digest_bytes": 32,
       "wire_encoding": "64 lowercase hex characters.",
-      "usage": ["content_addr", "signing_digest", "merkle_trees", "smt256", "rfc9162", "fsverity_sha256"]
+      "usage": [
+        "content_addr",
+        "signing_digest",
+        "merkle_trees",
+        "smt256",
+        "rfc9162",
+        "fsverity_sha256"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "hash160",
@@ -98,7 +191,14 @@
       "standard": "RIPEMD-160(SHA-256(x)) per Bitcoin/Namecoin L1 consensus",
       "digest_bytes": 20,
       "wire_encoding": "40 lowercase hex characters (P2WPKH witness program / OP_NAME_NEW commitment).",
-      "usage": ["l1_p2wpkh", "l1_name_new", "tier2_spv"]
+      "usage": [
+        "l1_p2wpkh",
+        "l1_name_new",
+        "tier2_spv"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "x25519",
@@ -108,7 +208,12 @@
       "standard": "RFC 7748 X25519 Curve25519 Diffie-Hellman (strict canonical bit 255 == 0, u < 2^255 - 19, rejecting all 12 RFC 7748 low-order u-coordinates)",
       "pubkey_bytes": 32,
       "wire_encoding": "64 lowercase hex characters in transport-binding statements.",
-      "usage": ["transport_binding"]
+      "usage": [
+        "transport_binding"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "sha256-spki",
@@ -118,7 +223,13 @@
       "standard": "RFC 7469 SHA-256 of DER SubjectPublicKeyInfo",
       "digest_bytes": 32,
       "wire_encoding": "64 lowercase hex characters in manifest.service, mirror_endpoints, and transport-binding.",
-      "usage": ["tls_pinning", "transport_binding"]
+      "usage": [
+        "tls_pinning",
+        "transport_binding"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "sha256-fingerprint",
@@ -128,42 +239,207 @@
       "standard": "RFC 9580 OpenPGP v6 32-byte SHA-256 primary key fingerprint",
       "digest_bytes": 32,
       "wire_encoding": "64 lowercase hex characters in transport-binding statements.",
-      "usage": ["transport_binding"]
+      "usage": [
+        "transport_binding"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "ml-dsa-65",
       "family": "signature",
-      "status": "reserved_optional_module",
+      "status": "mti_v2",
       "standard": "FIPS 204 ML-DSA-65 (post-quantum lattice signature)",
-      "usage": ["future_pqc_module"]
+      "usage": [
+        "seallink_v2_authority"
+      ],
+      "pq_category": 3,
+      "crypto_family": "lattice",
+      "encoding": "base64url",
+      "legacy_note": "The v1 reserved slot remains inactive under seallink_v1.",
+      "module": "core",
+      "profile": "seallink_v2",
+      "pubkey_bytes": 1952,
+      "sig_bytes": 3309,
+      "max_n": 16,
+      "wire_encoding": "Canonical unpadded base64url; explicit alg; SPEC-01 SL-WIRE-019..022."
     },
     {
       "id": "bip340+ml-dsa-65",
       "family": "signature",
       "status": "reserved_optional_module",
       "standard": "Hybrid BIP-340 + FIPS 204 ML-DSA-65 composite signature",
-      "usage": ["future_pqc_module"]
+      "usage": [
+        "future_pqc_module"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "gost-r-34.10-2012-256",
       "family": "signature",
       "status": "reserved_optional_module",
       "standard": "GOST R 34.10-2012 (256-bit) / RFC 7091",
-      "usage": ["future_national_module"]
+      "usage": [
+        "future_national_module"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "sm2",
       "family": "signature",
       "status": "reserved_optional_module",
       "standard": "GB/T 32918 / ISO/IEC 14888-3 SM2",
-      "usage": ["future_national_module"]
+      "usage": [
+        "future_national_module"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
     },
     {
       "id": "brainpoolp256r1",
       "family": "signature",
       "status": "reserved_optional_module",
       "standard": "RFC 5639 / BSI TR-03111 brainpoolP256r1",
-      "usage": ["future_national_module"]
+      "usage": [
+        "future_national_module"
+      ],
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex"
+    },
+    {
+      "id": "ml-dsa-44",
+      "family": "signature",
+      "status": "optional_v2",
+      "module": "core",
+      "profile": "seallink_v2",
+      "pq_category": 2,
+      "crypto_family": "lattice",
+      "encoding": "base64url",
+      "pubkey_bytes": 1312,
+      "sig_bytes": 2420,
+      "max_n": 16,
+      "wire_encoding": "Canonical unpadded base64url; explicit alg; SPEC-01 SL-WIRE-019..022.",
+      "usage": [
+        "seallink_v2_authority"
+      ]
+    },
+    {
+      "id": "ml-dsa-87",
+      "family": "signature",
+      "status": "optional_v2",
+      "module": "core",
+      "profile": "seallink_v2",
+      "pq_category": 5,
+      "crypto_family": "lattice",
+      "encoding": "base64url",
+      "pubkey_bytes": 2592,
+      "sig_bytes": 4627,
+      "max_n": 12,
+      "wire_encoding": "Canonical unpadded base64url; explicit alg; SPEC-01 SL-WIRE-019..022.",
+      "usage": [
+        "seallink_v2_authority"
+      ]
+    },
+    {
+      "id": "slh-dsa-sha2-128s",
+      "family": "signature",
+      "status": "optional_v2",
+      "module": "core",
+      "profile": "seallink_v2",
+      "pq_category": 1,
+      "crypto_family": "hash",
+      "encoding": "base64url",
+      "pubkey_bytes": 32,
+      "sig_bytes": 7856,
+      "max_n": 8,
+      "wire_encoding": "Canonical unpadded base64url; explicit alg; SPEC-01 SL-WIRE-019..022.",
+      "usage": [
+        "seallink_v2_authority"
+      ]
+    },
+    {
+      "id": "slh-dsa-sha2-192s",
+      "family": "signature",
+      "status": "mti_v2",
+      "module": "core",
+      "profile": "seallink_v2",
+      "pq_category": 3,
+      "crypto_family": "hash",
+      "encoding": "base64url",
+      "pubkey_bytes": 48,
+      "sig_bytes": 16224,
+      "max_n": 4,
+      "wire_encoding": "Canonical unpadded base64url; explicit alg; SPEC-01 SL-WIRE-019..022.",
+      "usage": [
+        "seallink_v2_authority"
+      ]
+    },
+    {
+      "id": "p256+ml-dsa-65",
+      "family": "signature",
+      "status": "optional_v2",
+      "module": "core",
+      "profile": "seallink_v2",
+      "pq_category": 3,
+      "crypto_family": "hybrid",
+      "encoding": "base64url",
+      "pubkey_bytes": 1985,
+      "sig_bytes": 3373,
+      "max_n": 16,
+      "wire_encoding": "Canonical unpadded base64url; explicit alg; SPEC-01 SL-WIRE-019..022.",
+      "usage": [
+        "seallink_v2_authority"
+      ]
+    },
+    {
+      "id": "ssh-mldsa44-ed25519",
+      "family": "signature",
+      "status": "optional_v2",
+      "module": "devices-auth-v1",
+      "profile": "seallink_v2",
+      "pq_category": 2,
+      "crypto_family": "hybrid",
+      "encoding": "base64url",
+      "pubkey_bytes": 1344,
+      "sig_bytes": 2484,
+      "max_n": 16,
+      "wire_encoding": "Canonical unpadded base64url; explicit alg; SPEC-01 SL-WIRE-019..022.",
+      "usage": [
+        "seallink_v2_authority"
+      ]
+    },
+    {
+      "id": "sha512",
+      "family": "hash",
+      "status": "mti_v2",
+      "module": "core",
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex",
+      "digest_bytes": 64,
+      "usage": [
+        "seallink_v2_digest"
+      ]
+    },
+    {
+      "id": "hkdf-sha256",
+      "family": "hash",
+      "status": "mti_v2",
+      "module": "core",
+      "pq_category": 0,
+      "crypto_family": "classical",
+      "encoding": "hex",
+      "digest_bytes": 32,
+      "usage": [
+        "key_derivation"
+      ]
     }
   ]
 }

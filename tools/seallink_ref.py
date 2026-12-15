@@ -2133,6 +2133,200 @@ def verify_envelope_signatures(
 
 
 # ============================================================================
+# 4c. Explicit seallink_v2 PQ signed-wire primitives (SPEC-01 SL-WIRE-019..022)
+# ============================================================================
+
+@functools.lru_cache(maxsize=1)
+def v2_algorithm_registry() -> dict[str, dict[str, Any]]:
+    """Use the algorithm registry as the authority for sizes, categories and families."""
+    registry = json.loads((Path(__file__).resolve().parent.parent / "registry/crypto-algorithms.json").read_text())
+    return {entry["id"]: entry for entry in registry["algorithms"] if entry["family"] == "signature"}
+
+
+def signing_digest_v2(payload: dict[str, Any]) -> bytes:
+    """SL-WIRE-019: 64 raw bytes; the v1 signing_digest function is unchanged."""
+    return h_tag512(payload["type"], jcs_encode(payload))
+
+
+def v2_sshsig_preimage(digest: bytes) -> bytes:
+    """The SSH composite signs a 103-byte SSHSIG message in the v2 namespace."""
+    return b"SSHSIG" + _ssh_string(b"seallink-v2") + _ssh_string(b"") + _ssh_string(b"sha512") + _ssh_string(hashlib.sha512(digest).digest())
+
+
+def v2_composite_preimage(digest: bytes) -> bytes:
+    """The exact 127-byte CompositeAlgorithmSignatures2025 message."""
+    return b"CompositeAlgorithmSignatures2025" + b"COMPSIG-MLDSA44-Ed25519-SHA512" + b"\x00" + hashlib.sha512(v2_sshsig_preimage(digest)).digest()
+
+
+def _v2_decode_blob(value: str, size: int) -> bytes | None:
+    """Round-trip equality rejects padding, alternate alphabets and nonzero pad bits."""
+    try:
+        raw = base64.b64decode(value + "=" * (-len(value) % 4), altchars=b"-_", validate=True)
+    except ValueError:
+        raw = b""
+    return raw if len(raw) == size and base64url_nopad(raw) == value else None
+
+
+def _v2_key_components(alg: str, raw: bytes) -> list[tuple[str, bytes]] | None:
+    """Validate hybrid curves and expose constituent identities for duplicate detection."""
+    if alg in {"p256", "p256+ml-dsa-65"}:
+        if not is_valid_p256_compressed_pubkey(raw[:33].hex()):
+            return None
+        return [("p256", raw)] if alg == "p256" else [("p256", raw[:33]), ("ml-dsa-65", raw[33:])]
+    if alg in {"ed25519", "ssh-mldsa44-ed25519"}:
+        point = _ed_decode_point(raw[-32:])
+        if point is None or not _ed_is_prime_order(point):
+            return None
+        return [("ml-dsa-44", raw[:1312]), ("ed25519", raw[1312:])] if alg == "ssh-mldsa44-ed25519" else [("ed25519", raw)]
+    return [(alg, raw)]
+
+
+def _v2_crypto_policy_denied(alg: str, device: bool, cfg: Any) -> bool:
+    """Local policy is checked before any key decoding or signature verification."""
+    meta = v2_algorithm_registry()[alg]
+    if meta["pq_category"] == 0:
+        return True
+    if cfg is None:
+        return False
+    allowed = {"min_role_pq_category", "min_device_pq_category", "allowed_role_crypto_families", "allowed_device_crypto_families", "algorithm_cutoff_heights", "observed_height"}
+    if not isinstance(cfg, dict) or not set(cfg) <= allowed:
+        return True
+    for field in ("min_role_pq_category", "min_device_pq_category"):
+        if field in cfg and (type(cfg[field]) is not int or cfg[field] not in {0, 1, 2, 3, 5}):
+            return True
+    for field in ("allowed_role_crypto_families", "allowed_device_crypto_families"):
+        if field in cfg and (not isinstance(cfg[field], (list, tuple, set, frozenset)) or not all(isinstance(x, str) and x in {"lattice", "hash", "hybrid", "classical"} for x in cfg[field])):
+            return True
+    cutoffs = cfg.get("algorithm_cutoff_heights", {})
+    if not isinstance(cutoffs, dict) or any(k not in v2_algorithm_registry() or type(v) is not int or not 0 <= v <= MAX_UINT53 for k, v in cutoffs.items()):
+        return True
+    height = cfg.get("observed_height")
+    if "observed_height" in cfg and (type(height) is not int or not 0 <= height <= MAX_UINT53):
+        return True
+    if alg in cutoffs and (height is None or height >= cutoffs[alg]):
+        return True
+    scope = "device" if device else "role"
+    return meta["pq_category"] < cfg.get("min_" + scope + "_pq_category", 1) or meta["crypto_family"] not in cfg.get("allowed_" + scope + "_crypto_families", {"lattice", "hash", "hybrid"})
+
+
+def _v2_verify_signature(alg: str, pk: bytes, digest: bytes, sig: bytes) -> bool:
+    """Both halves of each composite are mandatory and have frozen preimages."""
+    import seallink_pqc as pqc
+    if alg == "p256+ml-dsa-65":
+        ctx = b"seallink-v2:p256+ml-dsa-65"
+        return p256_verify_low_s(sha256(ctx + digest), pk[:33].hex(), sig[:64].hex()) and pqc.verify("ml-dsa-65", pk[33:], digest, ctx, sig[64:])
+    if alg == "ssh-mldsa44-ed25519":
+        msg = v2_composite_preimage(digest)
+        return pqc.verify("ml-dsa-44", pk[:1312], msg, b"COMPSIG-MLDSA44-Ed25519-SHA512", sig[:2420]) and ed25519_verify(msg, pk[1312:].hex(), sig[2420:].hex())
+    return pqc.verify(alg, pk, digest, seallink_v2_fips_context(alg), sig)
+
+
+def _verify_v2_crypto(envelope: dict[str, Any], policy_cfg: Any = None) -> tuple[bool, Any]:
+    """Semantic stages of SL-WIRE-022, called only after the closed v2 schema."""
+    payload, policy, sigs = envelope["payload"], envelope["policy"], envelope["sigs"]
+    alg = policy["alg"]
+    device = payload["type"] in {"seallink-invocation/2", "seallink-receipt/2"}
+    if _v2_crypto_policy_denied(alg, device, policy_cfg):
+        return False, "CRYPTO_POLICY_DENIED"
+    if len(sigs) > 24:
+        return False, "WIRE_SIGNATURE"
+    pks = policy["pks"] if "pks" in policy else [policy["pk"]]
+    threshold = policy.get("m", 1)
+    indices = [entry["i"] for entry in sigs]
+    if threshold > len(pks) or any(i >= len(pks) for i in indices) or any(a >= b for a, b in zip(indices, indices[1:])):
+        return False, "WIRE_INTEGER"
+    if payload["type"] == "seallink-grant/2":
+        if payload["not_before_height"] > payload["not_after_height"]:
+            return False, "WIRE_INTEGER"
+    if payload["type"] == "seallink-controller-record/2" and "prev_ctrl_id" not in payload and payload["controller_epoch"] != 1:
+        return False, "WIRE_INTEGER"
+    meta = v2_algorithm_registry()[alg]
+    decoded = [_v2_decode_blob(pk, meta["pubkey_bytes"]) for pk in pks]
+    seen: set[tuple[str, bytes]] = set()
+    for key in decoded:
+        if key is None:
+            return False, "WIRE_KEY"
+        components = _v2_key_components(alg, key)
+        if components is None:
+            return False, "WIRE_KEY"
+        for component in components:
+            if component in seen:
+                return False, "WIRE_KEY"
+            seen.add(component)
+    binding_field = {"seallink-grant/2": "role_policy_sha256", "seallink-release/2": "role_policy_sha256", "seallink-notary/2": "role_policy_sha256", "seallink-credential-break/2": "authorizing_policy_sha256", "seallink-invocation/2": "caller_policy_sha256", "seallink-receipt/2": "executor_policy_sha256"}.get(payload["type"])
+    if payload["type"] == "seallink-controller-record/2" and "prev_ctrl_id" not in payload:
+        binding_field = "controller_policy_sha256"
+    if binding_field is not None and payload.get(binding_field) != object_id(policy):
+        return False, "WIRE_SIGNATURE"
+    if len(sigs) < threshold:
+        return False, "WIRE_SIGNATURE"
+    digest = signing_digest_v2(payload)
+    # Index validation owns WIRE_INTEGER above. The lookup stays total even if
+    # that invariant is accidentally weakened: an absent public key cannot verify.
+    decoded_by_index = dict(enumerate(decoded))
+    for entry in sigs:
+        signature = _v2_decode_blob(entry["sig"], meta["sig_bytes"])
+        if signature is None or not _v2_verify_signature(alg, decoded_by_index.get(entry["i"], b""), digest, signature):
+            return False, "WIRE_SIGNATURE"
+    return True, envelope
+
+
+def validate_v2_key_set(keys: list[dict[str, str]]) -> tuple[bool, Any]:
+    """Reject repeated constituent keys in a local mixed-algorithm signing inventory."""
+    from seallink_verifier import validate_against_schema
+    error = validate_against_schema("schemas/wire-v2.schema.json#/$defs/KeyInventoryV2", keys)
+    if error is not None:
+        return False, error
+    seen: set[tuple[str, bytes]] = set()
+    for key in keys:
+        alg = key["alg"]
+        raw = _v2_decode_blob(key["pk"], v2_algorithm_registry()[alg]["pubkey_bytes"])
+        if raw is None:
+            return False, "WIRE_KEY"
+        components = _v2_key_components(alg, raw)
+        if components is None:
+            return False, "WIRE_KEY"
+        for component in components:
+            if component in seen:
+                return False, "WIRE_KEY"
+            seen.add(component)
+    return True, keys
+
+
+def sign_v2_envelope(payload: dict[str, Any], policy: dict[str, Any], signers: dict[int, Any]) -> dict[str, Any]:
+    """Sign explicit indexed public test/custody inputs; hybrids take component SK tuples."""
+    import seallink_pqc as pqc
+    from seallink_verifier import validate_against_schema
+    if validate_against_schema("schemas/wire-v2.schema.json#/$defs/SigningPolicyV2", policy) is not None:
+        raise ValueError("WIRE_MEMBER")
+    count = len(policy["pks"]) if "pks" in policy else 1
+    if not isinstance(signers, dict) or any(type(i) is not int or not 0 <= i < count for i in signers):
+        raise ValueError("WIRE_INTEGER")
+    digest = signing_digest_v2(payload)
+    alg = policy["alg"]
+    if _v2_crypto_policy_denied(alg, False, None):
+        raise ValueError("CRYPTO_POLICY_DENIED")
+    sigs = []
+    for index, sk in sorted(signers.items()):
+        if alg == "p256+ml-dsa-65":
+            ctx = b"seallink-v2:p256+ml-dsa-65"
+            signature = bytes.fromhex(p256_sign_low_s(sha256(ctx + digest), sk[0])) + pqc.sign("ml-dsa-65", sk[1], digest, ctx)
+        elif alg == "ssh-mldsa44-ed25519":
+            msg = v2_composite_preimage(digest)
+            signature = pqc.sign("ml-dsa-44", sk[0], msg, b"COMPSIG-MLDSA44-Ed25519-SHA512") + bytes.fromhex(ed25519_sign(msg, sk[1]))
+        else:
+            signature = pqc.sign(alg, sk, digest, seallink_v2_fips_context(alg))
+        sigs.append({"i": index, "sig": base64url_nopad(signature)})
+    return {"payload": payload, "policy": policy, "sigs": sigs}
+
+
+def verify_v2_envelope(envelope: dict[str, Any], *, expected_type: str | None = None, policy_cfg: Any = None, enabled_modules: frozenset[str] = frozenset({"core"})) -> tuple[bool, Any]:
+    """Full explicit-profile verification; success establishes signed wire validity only."""
+    from seallink_verifier import Tier1Verifier
+    return Tier1Verifier(enabled_profiles=frozenset({"seallink_v2"}), enabled_modules=enabled_modules).verify_wire_v2(envelope, expected_type=expected_type, policy_cfg=policy_cfg)
+
+
+# ============================================================================
 # 5. ScriptPolicy Compiler & Namecoin Prefix Parser (SPEC-02 §3)
 # ============================================================================
 
