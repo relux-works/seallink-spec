@@ -4,6 +4,17 @@ All notable changes to the SealLink Protocol Specification are documented in thi
 
 ## [1.0.0-draft.29]
 
+### PR 3 — ledger-backed controller continuity and strict rolling custody
+
+Starting at landed PR 2 `d67f1b67373d9ae4a34d95230a8bd967c38eb7bf`, the explicit `seallink_v2` profile now checks Namecoin controller history. The v1 reader, PR 2 PQ suite and both joint handoffs retain their exact bytes. All 5,282 previous portable rows retain their order, content and multiplicity.
+
+- Add the [nested name schema](schemas/name-value-v2.schema.json), a signed Core manifest, a committed map of role policies, detached acceptance and cold consent. Wire values use `namecoin:main` or `namecoin:regtest`.
+- Separate planned rotation, continuing-custodian handover, full ownership transfer and cold-only retirement. Every epoch increase requires a different controller and acceptance. Cold recovery requires a verified control break confirmed by the transition height. Agent rental keeps the epoch.
+- Require a fresh script on every post-activation renewal. Same-script reuse suspends admission until a corrective spend. Preserve the last accepted pins and scan for breaks throughout suspension.
+- Add version 2 to the existing 50-byte `0x0b` action. Retain confirmation and cutoff separately for each break. `CONTROLLER_PROOF_UNAVAILABLE` and `CONTROLLER_CONTINUITY_INVALID` distinguish missing evidence from invalid continuity.
+- Add two refusal cases and 595 portable controller cases, bringing the transcript to 5,879 rows. Exercise both mandatory PQ suites in [suite 13](vectors/controller-continuity-v2.json) and the live two-node regtest in [Trace 10](conformance/traces-regtest/). The 44-file corpus now includes 19 schemas and 11 registries. It covers 47 object types, 93 refusals, 133 rule IDs and 35 hashes per provenance map. The portable delta gate covers new reference and verifier sites. Full audit also covers the adapter.
+- Keep affiliations, the seven product modules, linked artifact evidence, subject mapping and KEM pins in PR 4. Curator Wave 14B awaits joint activation after PRs 3 and 4. Go/Rust, TLA+ and seven-family acceptance remain in PR 5. No live Curator interop or rc1 claim.
+
 ### PR 2 — opt-in post-quantum signed wire
 
 PR 2 starts from landed PR 1 `f0162374d1730587be4ef165decd1ca3a303038a`. It preserves all 5,055 previous portable rows, historical prerequisite bytes and the digest-only synthetic golden. The default remains v1-only; new wire verification requires explicit `seallink_v2` selection and cannot silently fall back.
@@ -15,7 +26,6 @@ PR 2 starts from landed PR 1 `f0162374d1730587be4ef165decd1ca3a303038a`. It pres
 - Keep PR 4 responsible for live affiliation, modules, evidence and subject mapping alignment and ML-KEM transport pins, and PR 5 for Go/Rust, TLA+, ledger qualification and seven cross-repository acceptance families.
 
 ### PR 1 — architecture and interoperability prerequisites
- - Unreleased
 
 PR 1 freezes architecture and interface prerequisites; the active draft.28 `seallink_v1` runtime remains preserved. Target `seallink_v2` support is proposed/unimplemented until PRs 2–5; this entry makes no live PQC, Curator draft.14B interop or rc1 readiness claim.
 

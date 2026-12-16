@@ -1966,6 +1966,7 @@
             "assent",
             "auth_challenge",
             "bearer_session",
+            "controller_v2",
             "credential",
             "federation",
             "invocation",
@@ -3443,6 +3444,53 @@
                   },
                   "policy_cfg": {
                     "$ref": "#/$defs/PqPolicyConfigurationV2"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "controller_v2"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "chain",
+                  "proof_bundle",
+                  "pinned_network",
+                  "pinned_genesis"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "common.schema.json#/$defs/NameStr"
+                  },
+                  "chain": {
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                  },
+                  "proof_bundle": {
+                    "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+                  },
+                  "pinned_network": {
+                    "enum": [
+                      "namecoin:main",
+                      "namecoin:regtest"
+                    ]
+                  },
+                  "pinned_genesis": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
                   }
                 }
               }
@@ -7556,6 +7604,8 @@
             "CONTRACT_NOT_PRESENTED",
             "CONTRACT_SEAL_MISSING",
             "CONTRACT_TERMS_MISMATCH",
+            "CONTROLLER_CONTINUITY_INVALID",
+            "CONTROLLER_PROOF_UNAVAILABLE",
             "CRED_ANCHOR_MISSING",
             "CRED_ISSUER_CLOSED",
             "CRED_REVOKED_FOR_CAUSE",
@@ -7631,6 +7681,7 @@
           "type": "string",
           "enum": [
             "constraints-and-schemas.json",
+            "controller-continuity-v2.json",
             "ledger-scripts-and-opreturn.json",
             "pqc-wire-v2.json",
             "refusal-coverage-matrix.json",
@@ -7695,6 +7746,8 @@
                   "CONTRACT_NOT_PRESENTED",
                   "CONTRACT_SEAL_MISSING",
                   "CONTRACT_TERMS_MISMATCH",
+                  "CONTROLLER_CONTINUITY_INVALID",
+                  "CONTROLLER_PROOF_UNAVAILABLE",
                   "CRED_ANCHOR_MISSING",
                   "CRED_ISSUER_CLOSED",
                   "CRED_REVOKED_FOR_CAUSE",
@@ -7782,6 +7835,7 @@
               "suite": {
                 "enum": [
                   "constraints-and-schemas.json",
+                  "controller-continuity-v2.json",
                   "ledger-scripts-and-opreturn.json",
                   "wire-jcs-and-hashes.json",
                   "pqc-wire-v2.json"

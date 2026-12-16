@@ -842,7 +842,10 @@ class ColdNamecoinObserver:
             raise ValueError("comparison peer ids must be unique (H-S6-15)")
         if any(_same_rpc_endpoint(crpc, read_rpc) for _, crpc in self.compare_rpcs):
             raise ValueError("a comparison peer must not alias read_rpc (H-S6-15)")
+        # A qualified network explicitly requests a v2 snapshot. Node RPCs
+        # speak the native chain name on both the reader and comparison peer.
         self.network = network
+        self.rpc_network = sl.NAMECOIN_V2_NETWORKS.get(network, network)
         self.clock_mode = clock_mode
         self.clock_now_fn = clock_now_fn or (lambda: int(time.time()))
         self.regtest_clock_offset_s = int(regtest_clock_offset_s)
@@ -1072,7 +1075,7 @@ class ColdNamecoinObserver:
 
         return {
             "b_info": b_info,
-            "chain_match": (str(b_info.get("chain", "")) == self.network),
+            "chain_match": (str(b_info.get("chain", "")) == self.rpc_network),
             "height": tip_h,
             "hash": tip_hash,
             "header_time": hdr_time,
@@ -1110,7 +1113,7 @@ class ColdNamecoinObserver:
             try:
                 c_info = crpc("getblockchaininfo")
                 p_h = int(c_info["blocks"])
-                if c_info.get("chain") != self.network or crpc("getblockhash", 0) != self.genesis_hash:
+                if c_info.get("chain") != self.rpc_network or crpc("getblockhash", 0) != self.genesis_hash:
                     comp_peers.append({"healthy": False, "id": peer_id})
                     continue
                 # A peer below `tip_height` has no block there, so it cannot attest the tip hash.
@@ -2872,7 +2875,7 @@ class ColdNamecoinObserver:
                         non_b1_vins.append(vin_c)
                 if not non_b1_vins:
                     return None
-                if self.network == "main":
+                if self.rpc_network == "main":
                     d_blk = int(dec_13.get("delay_blocks", -1))
                     if d_blk < 144 or d_blk > 35000:
                         return None
@@ -3911,6 +3914,17 @@ def self_test() -> None:
         if method == "getblockhash":
             return active_hashes[args[0]]
         raise RuntimeError(f"Unexpected mock compare RPC: {method}")
+
+    # A qualified regtest snapshot still checks both nodes' native chain IDs.
+    qualified = ColdNamecoinObserver(mock_rpc, [("peer", mock_compare_rpc)], network="namecoin:regtest",
+                                     allow_local_clock_for_testing=True, clock_mode="regtest_deterministic")
+    snapshot = qualified.build_chain_view()
+    assert snapshot["network"] == "namecoin:regtest" and snapshot["node_reachable"]
+    assert snapshot["comparison_peers"][0]["healthy"]
+    assert sv.ChainView(snapshot).name_expiry_blocks == 30
+    _assert_raises(ValueError, ColdNamecoinObserver, mock_rpc, [("peer", mock_compare_rpc)],
+                   network="namecoin:main", clock_mode="regtest_deterministic")
+    state["gbi_calls"] = 0
 
     # Test 0 (A-9): regtest_deterministic clock MUST be rejected on mainnet!
     try:

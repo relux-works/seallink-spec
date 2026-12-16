@@ -568,7 +568,7 @@
       "owning_spec": "SPEC-01",
       "schema": "schemas/wire-v2.schema.json#/$defs/ControllerSignedEnvelopeV2",
       "schema_ref": "schemas/wire-v2.schema.json#/$defs/ControllerSignedEnvelopeV2",
-      "description": "Closed PR2 PQ signed-wire contract; live domain authorization remains deferred.",
+      "description": "PQ-signed Core authority checked against confirmed name history under SPEC-03 §§9–12.",
       "signer_roles": [
         "controller_v2",
         "recovery_v2"
@@ -586,7 +586,7 @@
       "owning_spec": "SPEC-01",
       "schema": "schemas/wire-v2.schema.json#/$defs/ControllerSignedEnvelopeV2",
       "schema_ref": "schemas/wire-v2.schema.json#/$defs/ControllerSignedEnvelopeV2",
-      "description": "Closed PR2 PQ signed-wire contract; live domain authorization remains deferred.",
+      "description": "PQ-signed Core authority checked against confirmed name history under SPEC-03 §§9–12.",
       "signer_roles": [
         "controller_v2",
         "recovery_v2"
@@ -675,6 +675,23 @@
       "description": "Closed PR2 PQ signed-wire contract; live domain authorization remains deferred.",
       "signer_roles": [
         "notary_v2"
+      ]
+    },
+    {
+      "type": "seallink-manifest/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "core",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Signed Core manifest with optional mirrors and opaque set pins. The ledger commits the complete envelope and sequence.",
+      "signer_roles": [
+        "manifest_v2"
       ]
     }
   ]

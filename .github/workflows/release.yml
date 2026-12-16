@@ -29,7 +29,7 @@ jobs:
           fi
           git fetch --no-tags origin +refs/heads/main:refs/seallink/trusted-main
           mkdir -p "${RUNNER_TEMP}/trusted/tools"
-          for f in speclint.py verify_rc1_gate.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py build_pqc_wire_v2_suite.py seallink_pqc.py nc_rpc_adapter.py mutation_audit.py; do
+          for f in speclint.py verify_rc1_gate.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py build_pqc_wire_v2_suite.py build_controller_continuity_v2_suite.py seallink_pqc.py nc_rpc_adapter.py mutation_audit.py; do
             git show "refs/seallink/trusted-main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}"
           done
           git show refs/seallink/trusted-main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
@@ -327,7 +327,7 @@ jobs:
           python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
           import json, pathlib, sys
           # RT-B H-S6-07: parse floor.json only through the shared strict loader (closed schema, no NaN/Infinity/bool
-          # floors, no duplicate keys, the pinned 12 required_vector_suites) instead of inline parsing.
+          # floors, no duplicate keys, the pinned 13 required_vector_suites) instead of inline parsing.
           sys.path.insert(0, str(pathlib.Path("tools").resolve()))
           import mutation_audit
           rdir = pathlib.Path(sys.argv[1])
@@ -427,11 +427,11 @@ jobs:
           Compiled single-file Markdown and standalone Print-to-PDF HTML editions (also published live with canonical \`\$id\` JSON Schemas at [seallink.org](https://seallink.org/); for byte-exact SHA-256 verification of the standalone HTML bundle, verify the GitHub Release asset below, as CDN edge proxies may inject telemetry/optimization tags on HTML responses):
           - Normative Core Specifications (\`SPEC-00\` through \`SPEC-07\`, including \`## Why SealLink\`)
           - Standard Decided Profiles (\`PROFILE-mail-v1\`, \`PROFILE-agent-v1\`, \`PROFILE-artifact-v1\`) + 12 Non-Normative Exploratory Draft Profiles (\`profiles/drafts/\`)
-          - Conformance Requirements (seven target v1.0 product modules; PR 2 activates signed wire only), Open Questions (\`OQ-005\` closed), and SLIP Template
+          - Conformance Requirements (seven target v1.0 product modules; PR 3 activates signed wire and controller continuity), Open Questions (\`OQ-005\` closed), and SLIP Template
           - Machine-Readable Registries (\`registry/*.json\`: exact 11 normative SSOT registries + exploratory \`profiles/drafts/registry/payment-schemes.json\`)
-          - Formal Draft 2020-12 Wire JSON Schemas (\`schemas/*.schema.json\`: 15 closed wire schemas + companion conformance harness \`runner-contract.schema.json\`, plus \`conformance/schemas/{chainview,independent-verification}.schema.json\` — 18 schemas across 43 normative files) — live at \`https://seallink.org/releases/${TAG}/schemas/\`
-          - Guides, runner contract and twelve deterministic conformance suites with three security shards of at most 55 MiB each
-          - Two-node Namecoin Core 28 regtest evidence for Traces 01–09 and the preserved P2A control
+          - Formal Draft 2020-12 Wire JSON Schemas (\`schemas/*.schema.json\`: 16 wire schemas + companion conformance harness \`runner-contract.schema.json\`, plus \`conformance/schemas/{chainview,independent-verification}.schema.json\` — 19 schemas across 44 normative files) — live at \`https://seallink.org/releases/${TAG}/schemas/\`
+          - Guides, runner contract and thirteen deterministic conformance suites with three security shards of at most 55 MiB each
+          - Two-node Namecoin Core 28 regtest evidence for Traces 01–10 and the preserved P2A control
 
           **SHA-256 (\`seallink-spec-${TAG}.md\`):** \`${SHA_MD}\`  
           **SHA-256 (\`seallink-spec-${TAG}.html\`):** \`${SHA_HTML}\`

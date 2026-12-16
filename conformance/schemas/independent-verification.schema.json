@@ -44,6 +44,7 @@
       "additionalProperties": false,
       "required": [
         "constraints-and-schemas.json",
+        "controller-continuity-v2.json",
         "ledger-scripts-and-opreturn.json",
         "pqc-wire-v2.json",
         "refusal-coverage-matrix.json",
@@ -58,6 +59,7 @@
       ],
       "properties": {
         "constraints-and-schemas.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.29/schemas/common.schema.json#/$defs/Hex64" },
+        "controller-continuity-v2.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.29/schemas/common.schema.json#/$defs/Hex64" },
         "ledger-scripts-and-opreturn.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.29/schemas/common.schema.json#/$defs/Hex64" },
         "pqc-wire-v2.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.29/schemas/common.schema.json#/$defs/Hex64" },
         "refusal-coverage-matrix.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.29/schemas/common.schema.json#/$defs/Hex64" },

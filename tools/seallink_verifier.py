@@ -37,7 +37,7 @@ import secrets
 import struct
 import unicodedata
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -173,7 +173,7 @@ def _init_schema_store() -> dict[str, Any]:
     resources = []
     id_by_name: dict[str, str] = {}
     docs_by_uri: dict[str, dict[str, Any]] = {}
-    for sp in sorted((ROOT / "schemas").glob("*.schema.json")):
+    for sp in [*sorted((ROOT / "schemas").glob("*.schema.json")), ROOT / "conformance/schemas/chainview.schema.json"]:
         sdoc = json.loads(sp.read_text(encoding="utf-8"))
         uri = sdoc.get("$id", f"https://seallink.org/schemas/{sp.name}")
         id_by_name[sp.name] = uri
@@ -1279,6 +1279,31 @@ class FencedJournal:
         self._explicit_witness_commitment: bool = False
         self._staged_entry: dict[str, Any] | None = None
         self._read_only_closures: bool = False
+        if external_witness is not None:
+            self.closures.update(self._controller_facts_v2())
+
+    def _controller_facts_v2(self) -> dict[str, Any]:
+        """Read the chain-scoped local closure partition from the trusted witness.
+
+        The reference CAS store retains the small facts themselves. They are
+        never smuggled into a JournalEntry/1 or imported from a proof bundle.
+        """
+        source = self.closures if self.external_witness is None else self.external_witness.get("controller_closures_v2", {})
+        return {k: copy.deepcopy(v) for k, v in source.items()
+                if k.startswith(("controller_ended:", "v2_role_break:"))}
+
+    def _commit_controller_facts_v2(self, observed: dict[str, Any]) -> str | None:
+        """Join independently verified facts under the existing write fence."""
+        error = self.check_continuity()
+        if error:
+            return error
+        current = self._controller_facts_v2()
+        for key, fact in observed.items():
+            current = _v2_merge_fact(current, key, fact)
+        if self.external_witness is not None:
+            self.external_witness["controller_closures_v2"] = copy.deepcopy(current)
+        self.closures.update(current)
+        return None
 
     @staticmethod
     def _validate_log_head_peaks(lh: dict[str, Any]) -> bool:
@@ -2777,7 +2802,6 @@ class _DefaultBindingProfiles:
 
     _SPECS: dict[str, dict[str, Any]] = {
         "main": {
-            "network": "main",
             "is_regtest": False,
             "name_expiry_blocks": 36000,
             "voluntary_rebind_max_delay_blocks": 35000,
@@ -2787,7 +2811,6 @@ class _DefaultBindingProfiles:
             "max_name_history_entries": 16384,
         },
         "regtest": {
-            "network": "regtest",
             "is_regtest": True,
             "name_expiry_blocks": 30,
             "voluntary_rebind_max_delay_blocks": 35000,
@@ -2799,13 +2822,16 @@ class _DefaultBindingProfiles:
     }
 
     def __init__(self) -> None:
+        # Both spellings refer to one parameter set. Only the wire identifier differs.
+        for qualified, rpc_network in sl.NAMECOIN_V2_NETWORKS.items():
+            self._SPECS[qualified] = self._SPECS[rpc_network]
         self._cache: dict[str, LedgerBindingProfile] = {}
 
     def get(self, key: str, default: Any = None) -> Any:
         if key not in self._SPECS:
             return default
         if key not in self._cache:
-            self._cache[key] = LedgerBindingProfile(**self._SPECS[key])
+            self._cache[key] = LedgerBindingProfile(network=key, **self._SPECS[key])
         return self._cache[key]
 
     def __getitem__(self, key: str) -> LedgerBindingProfile:
@@ -2933,6 +2959,87 @@ ALL_OPTIONAL_MODULES: frozenset[str] = frozenset({
     "artifact-notarization",
     "webauthn-fido2",
 })
+
+
+class _ControllerRefusal(Exception):
+    """One deterministic refusal in the pure ledger walk. No journal side effects."""
+
+
+def _v2_proof(table: dict[str, Any], key: str, missing: str = "CONTROLLER_PROOF_UNAVAILABLE") -> Any:
+    """Missing material never establishes a closure."""
+    if key in table:
+        return table[key]
+    raise _ControllerRefusal(missing)
+
+
+def _v2_break_key(actor: str, role: str, policy: str, break_id: str) -> str:
+    return f"v2_role_break:{actor}:{role}:{policy}:{break_id}"
+
+
+@dataclass(frozen=True)
+class _ControllerStateV2:
+    """SL-IDEN-014. Each accepted update returns a new value, including on suspension."""
+
+    activation: int
+    ctrl: str
+    record: dict[str, Any]
+    roles: dict[str, str]
+    seen: frozenset[str]
+    epoch_policies: frozenset[tuple[str, str]]
+    height: int
+    rolling_suspended: bool = False
+    last_pin: dict[str, Any] | None = None
+    active_manifest_head: dict[str, Any] | None = None
+    max_manifest_seq: int = 0
+
+    def public(self) -> dict[str, Any]:
+        return {
+            "actor_id": self.record["actor_id"],
+            "controller_epoch": self.record["controller_epoch"],
+            "controller_policy_sha256": self.record["controller_policy_sha256"],
+            "recovery_policy_sha256": self.record["recovery_policy_sha256"],
+            "active_ctrl_id": self.ctrl,
+            "role_policies": dict(self.roles),
+            "active_manifest_head": copy.deepcopy(self.active_manifest_head),
+            "max_manifest_seq": self.max_manifest_seq,
+            "rolling_suspended": self.rolling_suspended,
+            "v2_activation_height": self.activation,
+        }
+
+
+def _v2_closed(facts: dict[str, Any], actor: str, role: str, policy: str,
+               horizon: int, evaluation: int) -> bool:
+    """The same durable journal answers both as-of-H and retrospective E queries."""
+    scope = _v2_break_key(actor, role, policy, "")
+    return any(fact["confirmation_height"] <= horizon and evaluation >= fact["cutoff_height"]
+               for key, fact in facts.items() if key.startswith(scope))
+
+
+def _v2_merge_fact(facts: dict[str, Any], key: str, fact: dict[str, Any]) -> dict[str, Any]:
+    """Keep each break independently, preferring the first confirmed publication of its ID."""
+    height_field = "confirmation_height" if "role" in fact else "effective_height"
+    first = min((facts.get(key, fact), fact), key=lambda v: v[height_field])
+    return {**facts, key: first}
+
+
+@dataclass(frozen=True)
+class _ControllerUpdateV2:
+    update: dict[str, Any]
+    value: dict[str, Any]
+    rolled: bool
+    frame: dict[str, Any] | None
+
+
+@dataclass(frozen=True)
+class _ControllerWalkV2:
+    """A snapshot of the pure machine. The trusted journal is never an argument."""
+
+    active: _ControllerStateV2
+    evaluated: _ControllerStateV2 | None
+    evaluation: int
+    facts: dict[str, Any]
+    seen_breaks: dict[str, int] = field(default_factory=dict)
+    error: str | None = None
 
 
 class Tier1Verifier:
@@ -4421,6 +4528,526 @@ class Tier1Verifier:
     # SPEC-03 Name History Walk, Author Verification, Roles, Manifests, Auth, Devices
     # ------------------------------------------------------------------
 
+    # ------------------------------------------------------------------
+    # Explicit seallink_v2 Core, SPEC-02 §§9–10 and SPEC-03 §§9–12.
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _name_value_bytes(raw_val: bytes) -> tuple[dict[str, Any] | None, str | None]:
+        """SL-IDEN-002 applies to both versions before choosing a nested schema."""
+        if raw_val == b"":
+            return {}, None
+        ok_j, val_obj = sl.jcs_validate(raw_val, max_bytes=520, allow_typed_lf=False)
+        if not ok_j:
+            return None, "WIRE_DUPLICATE" if val_obj == "WIRE_DUPLICATE" else "NAME_VALUE_INVALID"
+        if any(k not in ("link", "m", "nostr") and k.casefold() in ("link", "m", "nostr") for k in val_obj):
+            return None, "WIRE_DUPLICATE"
+        return val_obj, None
+
+    def _check_controller_spend_v2(self, u: dict[str, Any], chain: ChainView) -> None:
+        """A materialized transaction must corroborate the observer's summary.
+        Only the name input is required here. Standalone W checks all inputs.
+        """
+        tx = chain.get_tx(u["txid"])
+        if tx is None:
+            return
+        if self._tx_confirmed_height(tx, chain) != u["confirmed_height"]:
+            raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+        if "outputs" in tx:
+            out = tx["outputs"].get(str(u["vout"]), {})
+            if out.get("script_pubkey_hex") != u["output_script_hex"]:
+                raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+        if "inputs" in tx and "prev_input" in u:
+            prev = u["prev_input"]
+            inputs = [inp for inp in tx["inputs"]
+                      if (inp["prev_txid"], inp["prev_vout"]) == (prev["txid"], prev["vout"])]
+            if len(inputs) != 1:
+                raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+            if not self._tx_satisfies_witness_w({**tx, "inputs": inputs}, chain):
+                raise _ControllerRefusal("NAME_WRITER_UNVERIFIED")
+
+
+    def _controller_updates_v2(
+        self, name: str, chain: ChainView, horizon: int,
+    ) -> Iterable[list[_ControllerUpdateV2]]:
+        """Authenticate the confirmed name-input chain. Preserve the physical
+        predecessor even when its same-script output suspends logical authority.
+        """
+        rec = _v2_proof(chain.raw["names"], name, "NAME_NOT_FOUND")
+        if rec.get("history_truncated") and rec.get("first_error_height", 0) <= horizon:
+            raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+        updates = [u for u in rec["updates"] if u["confirmed_height"] <= horizon]
+        if not updates or len(updates) > self.max_history_steps:
+            raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+        result = []
+        prev = None
+        prev_spk = None
+        active = False
+        for u in updates:
+            height = u["confirmed_height"]
+            if result and result[-1].update["confirmed_height"] != height:
+                yield result
+                result = []
+            if self._tx_confirmed_height(u, chain) is None:
+                raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+            parsed = sl.parse_name_output_raw(bytes.fromhex(u["output_script_hex"])) or {}
+            spk = _compile_spk_safe(u["owner_policy"])
+            actual = (parsed.get("op"), parsed.get("name_bytes"), parsed.get("trailing_script_pubkey"),
+                      parsed.get("minimal_pushes"), u.get("version", 0x7100))
+            if actual != (u["op"], name.encode(), spk.hex() if spk else None, True, 0x7100):
+                raise _ControllerRefusal("CHAIN_SCRIPT_UNSUPPORTED")
+            if prev is not None:
+                old = prev["confirmed_height"]
+                if height < old or height >= old + chain.name_expiry_blocks:
+                    raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+                status = self._owner_authorship_status(u, prev)
+                if status == "unavailable":
+                    raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+                if status != "yes":
+                    raise _ControllerRefusal("NAME_WRITER_UNVERIFIED")
+            value, error = self._name_value_bytes(parsed["value_bytes"])
+            if error:
+                raise _ControllerRefusal(error)
+            link = value.get("link", {}) if isinstance(value, dict) else {}
+            if isinstance(link, dict) and "origin" in link:
+                raise _ControllerRefusal("ACTION_UNSUPPORTED")
+            was_active = active
+            if isinstance(link, dict) and "v" in link:
+                active = True
+            schema = "schemas/name-value-v2.schema.json" if active else "schemas/name-value.schema.json"
+            if validate_against_schema(schema, value) or not self._check_name_value_disjointness(value, u["owner_policy"]):
+                raise _ControllerRefusal("NAME_VALUE_INVALID")
+            if prev is None:
+                if (u["op"], {k: u[k] for k in ("txid", "vout")}) != ("NAME_FIRSTUPDATE", rec.get("registration")):
+                    raise _ControllerRefusal("NAME_HISTORY_UNAVAILABLE")
+                if u.get("firstupdate_self_funded") is not True:
+                    raise _ControllerRefusal("NAME_WRITER_UNVERIFIED")
+                if "prev_input" in u and self._witness_authorship(u["prev_input"], u["owner_policy"]) != "yes":
+                    raise _ControllerRefusal("NAME_WRITER_UNVERIFIED")
+            self._check_controller_spend_v2(u, chain)
+            frame = None
+            script, malformed = self._extract_slnk_bytes_strict(u, chain)
+            if malformed:
+                raise _ControllerRefusal("CHAIN_FRAME_INVALID")
+            if script is not None:
+                try:
+                    frame = sl.decode_opreturn_with_criticality(script, allow_v2=active)
+                except ValueError as exc:
+                    raise _ControllerRefusal(str(exc)) from exc
+                if frame["action"] in {"0x0c", "0x0d", "0x0e", "0x0f", "0x10", "0x12", "0x13"}:
+                    raise _ControllerRefusal("ACTION_UNSUPPORTED")
+                if frame.get("critical_scope") == "forward_only" and not active:
+                    raise _ControllerRefusal("CONTROLLER_PROOF_UNAVAILABLE")
+            if active:
+                result.append(_ControllerUpdateV2(u, value, not was_active or prev_spk != spk, frame))
+            prev, prev_spk = u, spk
+        if result:
+            yield result
+
+    def _standalone_breaks_v2(
+        self, chain: ChainView, bundle: dict[str, Any], name_txids: set[str], horizon: int,
+    ) -> dict[int, list[tuple[str, dict[str, Any]]]]:
+        """Explicit inclusions are mandatory. Also inspect retained, independently
+        materialized transactions. Unattributed traffic cannot close an actor.
+        """
+        by_height: dict[int, list[tuple[str, dict[str, Any]]]] = {}
+        explicit = set(bundle.get("break_txids", ()))
+        if explicit & name_txids:
+            raise _ControllerRefusal("CHAIN_FRAME_INVALID")
+        for txid in sorted((explicit | chain.raw["txs"].keys()) - name_txids):
+            tx = chain.get_tx(txid)
+            height = self._tx_confirmed_height(tx, chain)
+            if height is None:
+                if txid in explicit:
+                    raise _ControllerRefusal("CONTROLLER_PROOF_UNAVAILABLE")
+                continue
+            if height > horizon:
+                continue
+            script, malformed = self._extract_slnk_bytes_strict(tx)
+            if malformed or script is None or not script.startswith(b"\x6a\x05SLNK\x0b"):
+                if txid in explicit:
+                    raise _ControllerRefusal("CHAIN_FRAME_INVALID")
+                continue
+            try:
+                frame = sl.decode_opreturn(script, allow_v2=True)
+            except ValueError as exc:
+                if txid in explicit:
+                    raise _ControllerRefusal(str(exc)) from exc
+                continue
+            if txid not in explicit and frame["commitment"] not in bundle["credential_breaks"]:
+                continue
+            if not self._tx_satisfies_witness_w(tx, chain):
+                raise _ControllerRefusal("CHAIN_TX_CONSTRUCTION")
+            by_height.setdefault(height, []).append((txid, frame))
+        return by_height
+
+    def _verified_payload_v2(
+        self, envelope: dict[str, Any], kind: str, policy_cfg: Any,
+    ) -> dict[str, Any]:
+        ok, result = self.verify_wire_v2(envelope, expected_type=f"seallink-{kind}/2", policy_cfg=policy_cfg)
+        if not ok:
+            raise _ControllerRefusal(result)
+        payload = result["payload"]
+        if (payload["network"], payload["genesis"]) != (self.pinned_network, self.pinned_genesis):
+            raise _ControllerRefusal("CHAIN_MISMATCH")
+        return payload
+
+    def _detached_v2(
+        self, payload: dict[str, Any], proofs: dict[str, Any], capacity: str,
+        policy_hash: str, policy_cfg: Any,
+    ) -> None:
+        proof = _v2_proof(proofs, capacity)
+        if sl.object_id(proof["policy"]) != policy_hash:
+            raise _ControllerRefusal("WIRE_SIGNATURE")
+        # No extra fields on the signed wire. Both capacities sign the exact
+        # proposed continuation, including its actor, epoch and new cold policy.
+        self._verified_payload_v2({"payload": payload, **proof}, "controller-record", policy_cfg)
+
+    def _next_controller_v2(
+        self, prev: _ControllerStateV2 | None, ctrl: str, height: int,
+        bundle: dict[str, Any], facts: dict[str, Any], policy_cfg: Any,
+    ) -> _ControllerStateV2:
+        env = _v2_proof(bundle["controller_records"], ctrl)
+        payload = env["payload"]
+        epoch = payload["controller_epoch"]
+        actor = payload["actor_id"]
+        a_new = payload["controller_policy_sha256"]
+        r_new = payload["recovery_policy_sha256"]
+        signer = sl.object_id(env["policy"])
+        terminated = payload.get("terminated", False)
+        if prev is None:
+            preimage = {k: payload[k] for k in ("controller_policy_sha256", "created_at", "genesis",
+                                               "genesis_nonce", "network", "recovery_policy_sha256")}
+            if epoch != 1 or "prev_ctrl_id" in payload or terminated or actor != sl.derive_actor_id_v2(preimage):
+                raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+        self._verified_payload_v2(env, "controller-record", policy_cfg)
+        map_id = payload["role_policies_sha256"]
+        roles = _v2_proof(bundle["role_policy_maps"], map_id)
+        if sl.object_id(roles) != map_id or a_new == r_new:
+            raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+        policies = frozenset(roles.items()) | {("control", a_new)}
+        if prev is None:
+            return _ControllerStateV2(height, ctrl, payload, roles, frozenset({ctrl}), policies, height)
+        old = prev.record
+        if ctrl in prev.seen or payload.get("prev_ctrl_id") != prev.ctrl or actor != old["actor_id"]:
+            raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+        a, r = old["controller_policy_sha256"], old["recovery_policy_sha256"]
+        delta = epoch - old["controller_epoch"]
+        proofs = bundle["detached_proofs"].get(ctrl, {})
+        if terminated:
+            if signer != r:
+                raise _ControllerRefusal("WIRE_SIGNATURE")
+            if delta != 0:
+                raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+        else:
+            if signer not in (a, r):
+                raise _ControllerRefusal("WIRE_SIGNATURE")
+            if delta not in (0, 1):
+                raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+            if delta == 1 and a_new == a:
+                raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+            # A retroactive cutoff learned later cannot authorize an earlier recovery.
+            closed = _v2_closed(facts, actor, "control", a, height, height)
+            if signer == r:
+                if delta != 1 or not closed:
+                    raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+            else:
+                if closed:
+                    raise _ControllerRefusal("CRED_ISSUER_CLOSED")
+                if r_new != r:
+                    if delta == 0:
+                        raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+                    self._detached_v2(payload, proofs, "recovery_consent", r, policy_cfg)
+            if a_new != a:
+                self._detached_v2(payload, proofs, "successor_acceptance", a_new, policy_cfg)
+        return replace(prev, ctrl=ctrl, record=payload, roles=roles, seen=prev.seen | {ctrl},
+                       epoch_policies=policies if delta else prev.epoch_policies | policies)
+
+    def _apply_controller_update_v2(
+        self, state: _ControllerStateV2, event: _ControllerUpdateV2,
+        bundle: dict[str, Any], facts: dict[str, Any], policy_cfg: Any,
+    ) -> _ControllerStateV2:
+        """Pure name-update reducer. The caller has already folded every break at this height."""
+        height = event.update["confirmed_height"]
+        ctrl = event.value["link"]["ctrl"]
+        if not event.rolled:
+            return replace(state, height=height, rolling_suspended=True)
+        prior = state
+        if state.ctrl != ctrl:
+            state = self._next_controller_v2(state, ctrl, height, bundle, facts, policy_cfg)
+        state = replace(state, height=height, rolling_suspended=False)
+        if state.record.get("terminated"):
+            return state
+        pin = event.value.get("m")
+        if pin is None:
+            return replace(state, last_pin=None, active_manifest_head=None)
+        policy = state.roles.get("manifest")
+        if pin == state.last_pin:
+            if (prior.record["controller_epoch"] != state.record["controller_epoch"]
+                    or prior.roles.get("manifest") != policy):
+                return replace(state, active_manifest_head=None)
+            return state
+        if pin["s"] <= state.max_manifest_seq:
+            raise _ControllerRefusal("MANIFEST_ROLLBACK")
+        env = _v2_proof(bundle["manifests"], pin["h"], "MANIFEST_UNAVAILABLE")
+        p = env["payload"]
+        if (sl.content_addr(env) != pin["h"] or p["seq"] != pin["s"]
+                or p["actor_id"] != state.record["actor_id"] or p["controller_epoch"] != state.record["controller_epoch"]):
+            raise _ControllerRefusal("MANIFEST_MISMATCH")
+        self._verified_payload_v2(env, "manifest", policy_cfg)
+        if p["role_policy_sha256"] != policy:
+            raise _ControllerRefusal("WIRE_SIGNATURE")
+        return replace(state, last_pin=pin, max_manifest_seq=pin["s"], active_manifest_head=pin)
+
+    def _controller_break_v2(
+        self, state: _ControllerStateV2, frame: dict[str, Any], txid: str, height: int,
+        bundle: dict[str, Any], policy_cfg: Any,
+    ) -> tuple[str, dict[str, Any]]:
+        """Bind the break to the authority in force immediately before block B."""
+        bid, cutoff = frame["commitment"], frame["h_c"]
+        if not state.activation <= cutoff <= height:
+            raise _ControllerRefusal("CHAIN_FRAME_INVALID")
+        env = _v2_proof(bundle["credential_breaks"], bid)
+        p = self._verified_payload_v2(env, "credential-break", policy_cfg)
+        if sl.object_id(p) != bid or p["cutoff_height"] != cutoff:
+            raise _ControllerRefusal("CHAIN_FRAME_INVALID")
+        current = state.record
+        if p["actor_id"] != current["actor_id"] or p["controller_epoch"] != current["controller_epoch"]:
+            raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+        if p["authorizing_policy_sha256"] not in (current["controller_policy_sha256"], current["recovery_policy_sha256"]):
+            raise _ControllerRefusal("WIRE_SIGNATURE")
+        role, broken = p["role"], p["broken_policy_sha256"]
+        if (role, broken) not in state.epoch_policies:
+            raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
+        return _v2_break_key(p["actor_id"], role, broken, bid), {
+            "actor_id": p["actor_id"], "role": role, "broken_policy_sha256": broken,
+            "cutoff_height": cutoff, "confirmation_height": height, "break_id": bid, "txid": txid,
+        }
+
+
+    @staticmethod
+    def _controller_blocks_v2(
+        batches: Iterable[list[_ControllerUpdateV2]],
+        breaks: dict[int, list[tuple[str, dict[str, Any]]]],
+    ) -> Iterable[tuple[int, list[_ControllerUpdateV2], list[tuple[str, dict[str, Any]]]]]:
+        """Merge sorted inclusions lazily. Never read a later value after verified retirement."""
+        pending = sorted(breaks, reverse=True)
+        for batch in batches:
+            height = batch[0].update["confirmed_height"]
+            while pending:
+                b = pending[-1]
+                if b >= height:
+                    break
+                pending.pop()
+                yield b, [], breaks[b]
+            if pending and pending[-1] == height:
+                pending.pop()
+            yield height, batch, breaks.get(height, [])
+        for b in reversed(pending):
+            yield b, [], breaks[b]
+
+    def _apply_controller_step_v2(
+        self, prior: _ControllerWalkV2, height: int, steps: list[_ControllerUpdateV2],
+        standalone: list[tuple[str, dict[str, Any]]], bundle: dict[str, Any], policy_cfg: Any,
+    ) -> _ControllerWalkV2:
+        """Pure block reducer for h <= H. Derive every break from pre-block
+        authority, then apply linked name spends and retain the snapshot at E.
+        """
+        state, view, facts = prior.active, prior.evaluated, prior.facts
+        seen = dict(prior.seen_breaks)
+        try:
+            # For equal B, prefer name provenance, then deterministic standalone txid order.
+            pending = [(s.update["txid"], s.frame) for s in steps if s.frame and s.frame["action"] == "0x0b"]
+            for txid, frame in pending + standalone:
+                bid = frame["commitment"]
+                if bid in seen:
+                    if seen[bid] != frame["h_c"]:
+                        raise _ControllerRefusal("CHAIN_FRAME_INVALID")
+                    continue
+                key, fact = self._controller_break_v2(state, frame, txid, height, bundle, policy_cfg)
+                signer = bundle["credential_breaks"][bid]["payload"]["authorizing_policy_sha256"]
+                # Break issuers are assessed entering B. A retained copy of
+                # the current frame cannot invalidate its original publication.
+                if _v2_closed(prior.facts, state.record["actor_id"], "control", signer, height - 1, height - 1):
+                    raise _ControllerRefusal("CRED_ISSUER_CLOSED")
+                facts = _v2_merge_fact(facts, key, fact)
+                seen[bid] = frame["h_c"]
+            for event in steps:
+                if event.frame and event.frame.get("critical_scope") == "forward_only" and prior.evaluation >= height:
+                    raise _ControllerRefusal("CONTROLLER_PROOF_UNAVAILABLE")
+                state = self._apply_controller_update_v2(state, event, bundle, facts, policy_cfg)
+                if height <= prior.evaluation:
+                    view = state
+                if state.record.get("terminated"):
+                    actor = state.record["actor_id"]
+                    facts = _v2_merge_fact(facts, f"controller_ended:{actor}", {
+                        "actor_id": actor, "effective_height": height, "ctrl_id": state.ctrl,
+                        "txid": event.update["txid"],
+                    })
+                    break
+        except _ControllerRefusal as exc:
+            # A valid break can block the accompanying proposal. Publish only
+            # those independently verified facts, subject to the outer write gate.
+            return replace(prior, active=state, evaluated=view, facts=facts, seen_breaks=seen, error=str(exc))
+        return replace(prior, active=state, evaluated=view, facts=facts, seen_breaks=seen)
+
+
+    @staticmethod
+    def _controller_reliance_v2(
+        view: _ControllerStateV2, facts: dict[str, Any], horizon: int, evaluation: int,
+        expected_actor: str | None, expected_epoch: int | None,
+        role: str | None, manifest: bool,
+    ) -> str | None:
+        """Project the snapshot at E through closures authenticated by H."""
+        p = view.record
+        actor = p["actor_id"]
+        ended = facts.get(f"controller_ended:{actor}")
+        if ended and evaluation >= ended["effective_height"]:
+            return "SUBJECT_ENDED"
+        if view.rolling_suspended:
+            return "NAME_WRITER_UNVERIFIED"
+        if expected_actor is not None and expected_actor != actor:
+            return "CONTROLLER_CONTINUITY_INVALID"
+        if expected_epoch is not None and (type(expected_epoch) is not int or expected_epoch != p["controller_epoch"]):
+            return "CONTROLLER_CONTINUITY_INVALID"
+        if _v2_closed(facts, actor, "control", p["controller_policy_sha256"], horizon, evaluation):
+            return "CRED_ISSUER_CLOSED"
+        for required in (role, "manifest" if manifest else None):
+            if required is None:
+                continue
+            if required not in view.roles:
+                return "WIRE_SIGNATURE"
+            if _v2_closed(facts, actor, required, view.roles[required], horizon, evaluation):
+                return "CRED_ISSUER_CLOSED"
+        if manifest and view.active_manifest_head is None:
+            return "MANIFEST_MISMATCH" if view.last_pin else "MANIFEST_UNAVAILABLE"
+        return None
+
+    def resolve_controller_v2(
+        self, name: str, chain: ChainView, proof_bundle: dict[str, Any], *,
+        at_height: int | None = None, eval_height: int | None = None,
+        expected_actor_id: str | None = None, expected_controller_epoch: int | None = None,
+        require_role: str | None = None, require_manifest: bool = False,
+        policy_cfg: Any = None, journal: FencedJournal | None = None,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Reconstruct the trusted history through H, returning (authority at E, refusal)."""
+        if "seallink_v2" not in self.enabled_profiles:
+            return None, "ACTION_UNSUPPORTED"
+        if validate_against_schema("conformance/schemas/chainview.schema.json", chain.raw):
+            return None, "NAME_HISTORY_UNAVAILABLE"
+        if chain.network not in sl.NAMECOIN_V2_NETWORKS:
+            return None, "CHAIN_MISMATCH"
+        error = self.check_chain_observation(chain)
+        if error:
+            return None, error
+        horizon = chain.tip_height if at_height is None else at_height
+        evaluation = horizon if eval_height is None else eval_height
+        if (any(type(h) is not int for h in (horizon, evaluation))
+                or not evaluation <= horizon <= chain.tip_height):
+            return None, "NAME_HISTORY_UNAVAILABLE"
+        if validate_against_schema("schemas/wire-v2.schema.json#/$defs/ControllerProofBundleV2", proof_bundle):
+            return None, "WIRE_MEMBER"
+        # Draft 2020-12 admits 1.0 as an integer. Enforce the restricted
+        # value domain before computing any content or policy addresses.
+        try:
+            sl.jcs_encode(proof_bundle, allow_typed_lf=False)
+        except ValueError as exc:
+            return None, str(exc)
+        # Check every supplied key, even on a record not followed by this query.
+        if any(sl.object_id(env["payload"]) != key for key, env in proof_bundle["controller_records"].items()):
+            return None, "CONTROLLER_CONTINUITY_INVALID"
+        error = self._check_journal(journal)
+        if error:
+            return None, error
+        retained = journal._controller_facts_v2() if journal is not None else {}
+        facts = retained
+        view = None
+        try:
+            batches = iter(self._controller_updates_v2(name, chain, horizon))
+            first = next(batches, None)
+            if first is None:
+                return None, "NAME_VALUE_INVALID"
+            # Genesis supplies the first authority for a break at activation.
+            genesis = self._next_controller_v2(None, first[0].value["link"]["ctrl"],
+                                               first[0].update["confirmed_height"], proof_bundle, facts, policy_cfg)
+            walk = _ControllerWalkV2(genesis, None, evaluation, facts)
+            name_ids = {u["txid"] for u in chain.get_name(name)["updates"]}
+            breaks = self._standalone_breaks_v2(chain, proof_bundle, name_ids, horizon)
+            for block in self._controller_blocks_v2(itertools.chain([first], batches), breaks):
+                walk = self._apply_controller_step_v2(walk, *block, proof_bundle, policy_cfg)
+                view, facts = walk.evaluated, walk.facts
+                if walk.error:
+                    raise _ControllerRefusal(walk.error)
+                if walk.active.record.get("terminated"):
+                    break
+            if view is None:
+                return None, "NAME_HISTORY_UNAVAILABLE"
+            error = self._controller_reliance_v2(view, facts, horizon, evaluation, expected_actor_id,
+                                                 expected_controller_epoch, require_role, require_manifest)
+            if not error and evaluation >= view.height + chain.name_expiry_blocks:
+                raise _ControllerRefusal("NAME_EXPIRED")
+        except _ControllerRefusal as exc:
+            error = str(exc)
+            if error == "CONTROLLER_PROOF_UNAVAILABLE":
+                # Unavailability has no write effect. Previously authenticated
+                # closures still bind the requested actor, policy and time.
+                if view is not None:
+                    known = self._controller_reliance_v2(view, retained, horizon, evaluation, None, None,
+                                                         require_role, require_manifest)
+                    if known in ("SUBJECT_ENDED", "CRED_ISSUER_CLOSED"):
+                        return None, known
+                ended = retained.get(f"controller_ended:{expected_actor_id}")
+                if ended and evaluation >= ended["effective_height"]:
+                    return None, "SUBJECT_ENDED"
+                return None, error
+        if journal is not None and facts != retained:
+            write_error = journal._commit_controller_facts_v2(facts)
+            if write_error:
+                return None, write_error
+        if error:
+            return None, error
+        result = view.public()
+        if _v2_closed(facts, view.record["actor_id"], "manifest", view.roles.get("manifest", ""), horizon, evaluation):
+            result["active_manifest_head"] = None
+        return result, None
+
+    def verify_v2_role_authority(
+        self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: dict[str, Any], *,
+        role: str, at_height: int | None = None, eval_height: int | None = None,
+        policy_cfg: Any = None, journal: FencedJournal | None = None,
+    ) -> VerifierResult:
+        """Bind a role-issued wire envelope to the ledger. No product action is executed."""
+        if "seallink_v2" not in self.enabled_profiles:
+            return VerifierResult("REFUSE", "ACTION_UNSUPPORTED")
+        if role not in ("grant", "release", "notary", "manifest"):
+            return VerifierResult("REFUSE", "WIRE_TYPE")
+        try:
+            p = self._verified_payload_v2(raw_or_env, role, policy_cfg)
+        except _ControllerRefusal as exc:
+            return VerifierResult("REFUSE", str(exc))
+        state, error = self.resolve_controller_v2(
+            name, chain, proof_bundle, at_height=at_height, eval_height=eval_height,
+            expected_actor_id=p["actor_id"], expected_controller_epoch=p["controller_epoch"],
+            require_role=role, require_manifest=(role == "manifest"), policy_cfg=policy_cfg, journal=journal,
+        )
+        if error:
+            # A verified signed envelope identifies the exact closed tuple
+            # even if a presenter later withholds the whole controller map.
+            if error == "CONTROLLER_PROOF_UNAVAILABLE" and journal is not None:
+                h = chain.tip_height if at_height is None else at_height
+                e = h if eval_height is None else eval_height
+                if _v2_closed(journal._controller_facts_v2(), p["actor_id"], role, p["role_policy_sha256"], h, e):
+                    return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
+            return VerifierResult("REFUSE", error)
+        if state["role_policies"][role] != p["role_policy_sha256"]:
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+        if role == "manifest":
+            addr = sl.sha256(raw_or_env).hex() if isinstance(raw_or_env, bytes) else sl.content_addr(raw_or_env)
+            if state["active_manifest_head"] != {"h": addr, "s": p["seq"]}:
+                return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+        return VerifierResult("ADMIT", outcome="executed", details=state)
+
+
     def _owner_authorship_status(self, upd: dict[str, Any], prev_upd: dict[str, Any]) -> str:
         """Return 'yes' | 'no' | 'unavailable' for SL-LDGR-007 SIGHASH_ALL owner authorship (D17-B15, D25-FIX-11 B08)."""
         if upd.get("op") != "NAME_UPDATE":
@@ -4750,15 +5377,7 @@ class Tier1Verifier:
             or len(parsed.get("value_bytes", b"")) > 1023
         ):
             return None, "CHAIN_SCRIPT_UNSUPPORTED"
-        raw_val = parsed["value_bytes"]
-        if raw_val == b"":
-            return {}, None
-        ok_j, val_obj = sl.jcs_validate(raw_val, max_bytes=520, allow_typed_lf=False)
-        if not ok_j:
-            return None, "WIRE_DUPLICATE" if val_obj == "WIRE_DUPLICATE" else "NAME_VALUE_INVALID"
-        if any(k not in ("link", "m", "nostr") and k.casefold() in ("link", "m", "nostr") for k in val_obj):
-            return None, "WIRE_DUPLICATE"
-        return val_obj, None
+        return self._name_value_bytes(parsed["value_bytes"])
 
     def _parse_update_value(self, upd: dict[str, Any], expected_name: str) -> tuple[dict[str, Any] | None, str | None]:
         """Parse exact Namecoin output script and validate 520B JCS name value (OP_0 '' -> {}, allow_typed_lf=False), case-fold aliases, nostr.relays, & SL-IDEN-003 disjointness."""

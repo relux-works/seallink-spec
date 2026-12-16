@@ -486,7 +486,10 @@
           "const": "seallink-controller-record/2"
         },
         "network": {
-          "const": "namecoin:main"
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
         },
         "genesis": {
           "type": "string",
@@ -564,7 +567,10 @@
           "const": "seallink-credential-break/2"
         },
         "network": {
-          "const": "namecoin:main"
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
         },
         "genesis": {
           "type": "string",
@@ -592,6 +598,7 @@
         "role": {
           "enum": [
             "control",
+            "manifest",
             "grant",
             "cred",
             "notary",
@@ -633,7 +640,10 @@
           "const": "seallink-grant/2"
         },
         "network": {
-          "const": "namecoin:main"
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
         },
         "genesis": {
           "type": "string",
@@ -717,7 +727,10 @@
           "const": "seallink-invocation/2"
         },
         "network": {
-          "const": "namecoin:main"
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
         },
         "genesis": {
           "type": "string",
@@ -802,7 +815,10 @@
           "const": "seallink-receipt/2"
         },
         "network": {
-          "const": "namecoin:main"
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
         },
         "genesis": {
           "type": "string",
@@ -878,7 +894,10 @@
           "const": "seallink-release/2"
         },
         "network": {
-          "const": "namecoin:main"
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
         },
         "genesis": {
           "type": "string",
@@ -973,7 +992,10 @@
           "const": "seallink-notary/2"
         },
         "network": {
-          "const": "namecoin:main"
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
         },
         "genesis": {
           "type": "string",
@@ -1053,6 +1075,9 @@
             },
             {
               "$ref": "#/$defs/NotaryPayloadV2"
+            },
+            {
+              "$ref": "#/$defs/ManifestPayloadV2"
             }
           ]
         },
@@ -1162,6 +1187,216 @@
             }
           }
         ]
+      }
+    },
+    "RolePolicyMapV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "grant": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "cred": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "notary": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "release": {
+          "$ref": "#/$defs/Hex64"
+        }
+      },
+      "minProperties": 0
+    },
+    "SetPinV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_sha256",
+        "seq"
+      ],
+      "properties": {
+        "root_sha256": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "seq": {
+          "$ref": "#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "ManifestPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "seq"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-manifest/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "seq": {
+          "$ref": "#/$defs/PositiveUint53"
+        },
+        "mirror_endpoints": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "manifest.schema.json#/$defs/MirrorEndpoint"
+          }
+        },
+        "sets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "auth": {
+              "$ref": "#/$defs/SetPinV2"
+            },
+            "members": {
+              "$ref": "#/$defs/SetPinV2"
+            },
+            "card": {
+              "$ref": "#/$defs/SetPinV2"
+            },
+            "devices": {
+              "$ref": "#/$defs/SetPinV2"
+            }
+          }
+        }
+      }
+    },
+    "DetachedPolicyProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "sigs"
+      ],
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/PqThresholdPolicyV2"
+        },
+        "sigs": {
+          "$ref": "#/$defs/IndexedSignatureSetV2"
+        }
+      }
+    },
+    "DetachedCapacitiesV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "successor_acceptance": {
+          "$ref": "#/$defs/DetachedPolicyProofV2"
+        },
+        "recovery_consent": {
+          "$ref": "#/$defs/DetachedPolicyProofV2"
+        }
+      }
+    },
+    "ControllerProofBundleV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controller_records",
+        "detached_proofs",
+        "role_policy_maps",
+        "manifests",
+        "credential_breaks"
+      ],
+      "properties": {
+        "controller_records": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ControllerSignedEnvelopeV2",
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/ControllerRecordPayloadV2"
+              }
+            }
+          }
+        },
+        "detached_proofs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/DetachedCapacitiesV2"
+          }
+        },
+        "role_policy_maps": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/RolePolicyMapV2"
+          }
+        },
+        "manifests": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/RoleIssuedEnvelopeV2",
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/ManifestPayloadV2"
+              }
+            }
+          }
+        },
+        "credential_breaks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ControllerSignedEnvelopeV2",
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/CredentialBreakPayloadV2"
+              }
+            }
+          }
+        },
+        "break_txids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Hex64"
+          }
+        }
       }
     }
   }

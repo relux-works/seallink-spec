@@ -10,7 +10,7 @@ ready directory (`site/` by default) containing:
   - Single-page print-ready HTML edition (`/releases/<tag>/seallink-spec-<tag>.html`)
     for direct browser viewing and clean Print-to-PDF export
   - Exact single-file Markdown bundle + SHA-256 (`/releases/<tag>/seallink-spec-<tag>.md{,.sha256}`)
-  - Exact live `$id` endpoints for all 18 Draft 2020-12 JSON Schemas (`16` in `schemas/` + `2` in `conformance/schemas/`):
+  - Exact live `$id` endpoints for all 19 Draft 2020-12 JSON Schemas (`17` in `schemas/` + `2` in `conformance/schemas/`):
       /releases/<tag>/schemas/<name>.schema.json (plus /schemas/<name>.schema.json)
   - All registries and executable vector suites under /releases/<tag>/{registry,vectors}/
     (vector suites exceeding Cloudflare Pages' 25 MiB per-file limit are linked and
@@ -801,6 +801,7 @@ def _archive_gate_passes(tag: str, all_tags: list[str], root: Path, verify_signe
             trusted.mkdir()
             for script in ("speclint", "seallink_ref", "seallink_verifier", "nc_rpc_adapter",
                            "build_security_suite", "build_refusal_matrix", "build_pqc_wire_v2_suite",
+                           "build_controller_continuity_v2_suite",
                            "seallink_pqc", "mutation_audit"):
                 shutil.copyfile(tools / f"{script}.py", trusted / f"{script}.py")
             shutil.copytree(candidate / "registry", tmp / "registry")
@@ -1032,7 +1033,7 @@ def _extract_archived_release(
 
 
 def _verify_tag_version_and_schema_ids(version: str, root: Path) -> None:
-    """D19-FIX-19 (R188 H09): Enforce Tag <-> Protocol-Version <-> all 18 schema $id URLs equality for semver tags."""
+    """D19-FIX-19 (R188 H09): Enforce Tag <-> Protocol-Version <-> all 19 schema $id URLs equality for semver tags."""
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?", version):
         return
     bare_ver = version[1:]
@@ -1115,9 +1116,10 @@ def build_site(
     signer_rel = "conformance/joint-interop-v2-signer.json"
     signer_file = root / signer_rel
     handoff_rels = (prereq_rel, signer_rel)
+    traces_rel = "conformance/traces-regtest/observed-traces.json"
     for required in (
         "decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md",
-        "guides/GUIDE-03-curator-v2-interop.md", *handoff_rels,
+        "guides/GUIDE-03-curator-v2-interop.md", *handoff_rels, traces_rel,
     ):
         if not (root / required).is_file():
             raise RuntimeError(f"Missing current-release architecture/prerequisite artifact: {required}")
@@ -1146,10 +1148,11 @@ def build_site(
         (out_dir / "decisions").mkdir(parents=True, exist_ok=True)
     (out_dir / "docs").mkdir(parents=True, exist_ok=True)
 
-    # Publish exact generated handoff bytes at immutable release and latest alias endpoints.
-    for handoff_rel in handoff_rels:
-        shutil.copy2(root / handoff_rel, rel_base / handoff_rel)
-        shutil.copy2(root / handoff_rel, out_dir / handoff_rel)
+    # Preserve the evidence bytes used by the interoperability guide at both endpoints.
+    for evidence_rel in (*handoff_rels, traces_rel):
+        for destination in (rel_base, out_dir):
+            (destination / evidence_rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(root / evidence_rel, destination / evidence_rel)
 
     # 3. Copy schemas, registries, and vectors verbatim to both /releases/<version>/... and latest aliases.
     # Vector files exceeding Cloudflare Pages' per-file size limit are externalized to immutable tagged
@@ -1227,6 +1230,7 @@ def build_site(
         "vectors/RUNNERS.md": "/docs/RUNNERS.html",
         "conformance/floor.json": "https://github.com/relux-works/seallink-spec/blob/main/conformance/floor.json",
         "conformance/p2a-regtest/": "https://github.com/relux-works/seallink-spec/tree/main/conformance/p2a-regtest",
+        traces_rel: f"/releases/{version}/{traces_rel}",
         "conformance/traces-regtest/": "https://github.com/relux-works/seallink-spec/tree/main/conformance/traces-regtest",
         "conformance/traces-regtest/run_traces_regtest.py": "https://github.com/relux-works/seallink-spec/blob/main/conformance/traces-regtest/run_traces_regtest.py",
         "conformance/schemas/": "/#schemas",
@@ -1406,9 +1410,9 @@ def build_site(
         if target is None or f'href="{target}"' not in adr_html or not (out_dir / target.lstrip("/")).is_file():
             raise RuntimeError(f"Broken ADR-039 published evidence link: {rel}")
 
-    # Generated signer handoff endpoints must preserve bytes and be reachable from the interoperability guide.
+    # Both handoffs and the live record must be byte-exact and reachable from GUIDE-03.
     guide03 = out_dir / "docs" / "GUIDE-03-curator-v2-interop.html"
-    for handoff_rel in handoff_rels:
+    for handoff_rel in (*handoff_rels, traces_rel):
         for published in (rel_base / handoff_rel, out_dir / handoff_rel):
             if published.read_bytes() != (root / handoff_rel).read_bytes():
                 raise RuntimeError(f"Published interop handoff differs from generated bytes: {published}")
@@ -1449,13 +1453,15 @@ def build_site(
         for guide in guide_files
     )
     prereq_nav = (
-        f'<li><a href="/releases/{html.escape(version)}/{prereq_rel}">Joint Interop v2 Prerequisites (Generated, Runtime Unimplemented)</a></li>'
+        f'<li><a href="/releases/{html.escape(version)}/{prereq_rel}">Joint Interop v2 Prerequisites (Digest and Shape Fixtures)</a></li>'
         if prereq_file.is_file() else ""
     )
 
     signer_nav = (
         f'<li><a href="/releases/{html.escape(version)}/{signer_rel}">Joint Interop v2 Signer Handoff (Generated Signed Goldens)</a></li>'
     )
+
+    trace_nav = f'<li><a href="/releases/{html.escape(version)}/{traces_rel}">Namecoin Core 28 evidence for Traces 01–10</a></li>'
 
     # 6. Build landing page `/index.html`
     reg_obj = json.loads((root / "registry" / "object-types.json").read_text(encoding="utf-8"))
@@ -1725,6 +1731,7 @@ def build_site(
       {guide_nav}
       {prereq_nav}
       {signer_nav}
+      {trace_nav}
       <li><a href="/docs/CHANGELOG.html">Changelog</a></li>
     </ul>
   </div>

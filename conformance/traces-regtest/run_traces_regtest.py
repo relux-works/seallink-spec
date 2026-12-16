@@ -78,8 +78,11 @@ Exercises on real nc28.0 regtest:
                   Tier-2 SPV mainnet `height = 0` without `trusted_checkpoint`,
                   `parentBlock.IsAuxpow()`, unregistered `nmc:main` -> `CHAIN_MISMATCH`).
 
+  - Trace 10: nested v2 activation, rolling suspension and repair, signed manifest, handover of keys,
+              both scoped break publications, atomic cold recovery and terminal actor retirement.
+
 Zero external cryptographic dependencies beyond Python stdlib + `jsonschema` +
-repository `tools/seallink_ref.py`, `tools/seallink_verifier.py`, and `tools/nc_rpc_adapter.py`.
+repository `tools/seallink_pqc.py`, `tools/seallink_ref.py`, `tools/seallink_verifier.py`, and `tools/nc_rpc_adapter.py`.
 """
 
 from __future__ import annotations
@@ -107,6 +110,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import nc_rpc_adapter as nca  # noqa: E402
 import seallink_ref as sl  # noqa: E402
+import seallink_pqc as pqc  # noqa: E402
 import seallink_verifier as sv  # noqa: E402
 import verify_rc1_gate as rc1_gate  # noqa: E402
 
@@ -147,8 +151,8 @@ def _read_current_spec_version() -> str:
 
 
 def _artifact_targets() -> list[Path]:
-    """The 5 executable Python scripts plus all 29 normative schemas and registries (16 `schemas/`, 2
-    `conformance/schemas/`, 11 `registry/`) of the pinned 43-file corpus (RT-B H-S6-08 / C-S6-02)."""
+    """The 5 executable Python scripts plus all 30 normative schemas and registries (17 `schemas/`, 2
+    `conformance/schemas/`, 11 `registry/`) of the pinned 44-file corpus (RT-B H-S6-08 / C-S6-02)."""
     return [
         REPO_ROOT / "conformance" / "traces-regtest" / "run_traces_regtest.py",
         REPO_ROOT / "tools" / "seallink_ref.py",
@@ -489,7 +493,7 @@ class RegtestCluster:
         pw_hmac = hmac.new(salt_hex.encode("utf-8"), password.encode("utf-8"), hashlib.sha256).hexdigest()
         return f"{username}:{salt_hex}${pw_hmac}"
 
-    def new_cold_observer(self, *, rpc_counter: dict[str, int] | None = None) -> nca.ColdNamecoinObserver:
+    def new_cold_observer(self, *, network: str = "regtest", rpc_counter: dict[str, int] | None = None) -> nca.ColdNamecoinObserver:
         """Instantiate a fresh stateless ColdNamecoinObserver with ZERO writer-side state using Node B's read-only rpcwhitelist user."""
         raw_read = nca.make_cli_rpc(
             self.bin_dir,
@@ -509,7 +513,7 @@ class RegtestCluster:
         return nca.ColdNamecoinObserver(
             read_fn,
             [("node-a-local", nca.make_cli_rpc(self.bin_dir, self.dirs[0], self.ports[0], regtest=True))],
-            network="regtest",
+            network=network,
             clock_mode="regtest_deterministic",
             allow_local_clock_for_testing=True,
         )
@@ -6445,6 +6449,307 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     }
 
 
+TRACE10 = "trace_10_draft29_v2_controller_continuity_rolling_0x0b"
+
+
+def run_trace_10(cl: RegtestCluster) -> dict[str, Any]:
+    """Mine one rolling lineage. Each judgment uses a fresh restricted reader on Node B."""
+    name = "id/t10-continuity"
+    network = "namecoin:regtest"
+    genesis = cl.genesis_hash
+    verifier = sv.Tier1Verifier(pinned_network=network, pinned_genesis=genesis,
+                                enabled_profiles=frozenset({"seallink_v2"}))
+    journal = sv.FencedJournal(sl.sha256(b"trace10-journal").hex(), chain_scope=(network, genesis))
+    bundle: dict[str, Any] = {k: {} for k in ("controller_records", "detached_proofs", "role_policy_maps",
+                                             "manifests", "credential_breaks")}
+    verdicts: dict[str, str] = {}
+    policies, signers = {}, {}
+    for label in ("A", "B", "C", "R", "grant", "release", "manifest"):
+        alg = "slh-dsa-sha2-192s" if label == "R" else "ml-dsa-65"
+        seed = hashlib.shake_256(b"seallink/nc28/trace10/" + label.encode()).digest(72 if label == "R" else 32)
+        parts = (seed[:24], seed[24:48], seed[48:]) if label == "R" else (seed,)
+        public, secret = pqc.keygen(alg, *parts)
+        policies[label] = {"alg": alg, "m": 1, "pks": [sl.base64url_nopad(public)]}
+        signers[label] = secret
+    pins = {k: sl.object_id(v) for k, v in policies.items()}
+    roles = {role: pins[role] for role in ("grant", "release", "manifest")}
+    bundle["role_policy_maps"][sl.object_id(roles)] = roles
+    preimage = {"controller_policy_sha256": pins["A"], "created_at": 1765756800, "genesis": genesis,
+                "genesis_nonce": sl.sha256(b"trace10-genesis").hex(), "network": network,
+                "recovery_policy_sha256": pins["R"]}
+    actor = sl.derive_actor_id_v2(preimage)
+    common = {"actor_id": actor, "controller_epoch": 1, "network": network, "genesis": genesis}
+
+    def sign(label: str, payload: dict[str, Any]) -> dict[str, Any]:
+        return sl.sign_v2_envelope(payload, policies[label], {0: signers[label]})
+
+    def record(signer: str, controller: str, *, epoch: int = 1, prev: str | None = None, end: bool = False) -> str:
+        payload = {**preimage, **common, "type": "seallink-controller-record/2",
+                   "controller_policy_sha256": pins[controller], "controller_epoch": epoch,
+                   "role_policies_sha256": sl.object_id(roles)}
+        if prev:
+            payload["prev_ctrl_id"] = prev
+        if end:
+            payload["terminated"] = True
+        ctrl = sl.object_id(payload)
+        bundle["controller_records"][ctrl] = sign(signer, payload)
+        if prev and not end:
+            acceptance = sign(controller, payload)
+            bundle["detached_proofs"][ctrl] = {"successor_acceptance": {k: acceptance[k] for k in ("policy", "sigs")}}
+        return ctrl
+
+    def compromise(role: str, label: str, signer: str, cutoff: int) -> bytes:
+        payload = {**common, "type": "seallink-credential-break/2", "role": role,
+                   "authorizing_policy_sha256": pins[signer], "broken_policy_sha256": pins[label],
+                   "cutoff_height": cutoff}
+        bid = sl.object_id(payload)
+        bundle["credential_breaks"][bid] = sign(signer, payload)
+        return sl.encode_opreturn(0x0B, bid, h_c=cutoff, version=2)
+
+    def snapshot(*, standalone: bool = True) -> sv.ChainView:
+        observer = cl.new_cold_observer(network=network)
+        raw = observer.build_chain_view(extra_names=[name], extra_txids=bundle.get("break_txids") if standalone else [])
+        assert _validate_chainview_snapshot(raw) is None
+        chain = sv.ChainView(raw)
+        assert chain.network == network and chain.genesis == genesis and chain.name_expiry_blocks == 30
+        assert not raw["names"][name].get("history_truncated")
+        return chain
+
+    def resolve(label: str, chain: sv.ChainView, ctrl: str, epoch: int = 1, *,
+                code: str | None = None, proofs: dict[str, Any] | None = None, **kwargs: Any) -> None:
+        state, error = verifier.resolve_controller_v2(name, chain, proofs if proofs is not None else bundle,
+                                                      journal=journal, **kwargs)
+        assert error == code, (label, error, code)
+        if code is None:
+            assert (state["actor_id"], state["controller_epoch"], state["active_ctrl_id"]) == (actor, epoch, ctrl)
+        verdicts[label] = error or "PASS"
+
+    def check_role(label: str, role: str, chain: sv.ChainView, code: str | None = None, **kwargs: Any) -> None:
+        proofs = copy.deepcopy(bundle)
+        if not kwargs.pop("standalone", True):
+            proofs.pop("break_txids")
+        result = verifier.verify_v2_role_authority(envelopes[role], name, chain, proofs, role=role, **kwargs)
+        assert result.refusal_code == code, (label, result.refusal_code, code)
+        if code is None:
+            assert result.verdict == "ADMIT" and result.details["controller_epoch"] == 1
+        verdicts[label] = result.refusal_code or "PASS"
+
+    def evidence(chain: sv.ChainView, txid: str, vout: int) -> dict[str, Any]:
+        # No writer-provided transaction hex is accepted as Node B evidence.
+        rpc = cl.new_cold_observer(network=network).read_rpc
+        tx = rpc("getrawtransaction", txid, True)
+        height = int(rpc("getblockheader", tx["blockhash"])["height"])
+        assert chain.raw["blocks"][tx["blockhash"]] == height
+        assert sl.parse_raw_tx(bytes.fromhex(tx["hex"]))["txid"] == txid
+        return {"observation": "confirmed", "txid": txid, "vout": vout, "raw_tx_hex": tx["hex"],
+                "block_height": height, "block_hash": tx["blockhash"]}
+
+    # Path A binds the initial controller to a real self-funded FIRSTUPDATE.
+    cr1 = record("A", "A")
+    value = {"link": {"c": "r", "v": 2, "ctrl": cr1}}
+    owner = kp("t10-0")
+    rec = cl.register_names_batch([{"name": name, "owner_policy": {"kind": "key", "pk": owner["comp"]},
+                                    "value_obj": value, "rand_label": name, "owner_kp": owner,
+                                    "self_fund": True, "skip_auto_update": True}])[name]
+    chain = snapshot()
+    resolve("genesis", chain, cr1)
+    assert chain.get_name(name)["updates"][0]["firstupdate_self_funded"]
+    first_height = rec["height"]
+
+    def renew(index: int, *, keep: bool = False, script: bytes | None = None) -> str:
+        nonlocal owner
+        nxt = owner if keep else kp(f"t10-{index}")
+        txid, _ = cl.update_name_p2wpkh(rec, name, owner, value, new_owner_policy={"kind": "key", "pk": nxt["comp"]},
+                                        extra_outputs=[(0, script)] if script else None)
+        owner = nxt
+        return txid
+
+    renew(1)
+    resolve("renew", snapshot(), cr1)
+    renew(2, keep=True)
+    resolve("same_script", snapshot(), cr1, code="NAME_WRITER_UNVERIFIED")
+    assert not journal.closures
+    renew(3)
+    resolve("resume", snapshot(), cr1)
+
+    manifest = sign("manifest", {**common, "type": "seallink-manifest/2", "role_policy_sha256": pins["manifest"],
+                                 "seq": 1, "mirror_endpoints": [{"url": "https://mirror.example/trace10"}]})
+    address = sl.content_addr(manifest)
+    bundle["manifests"][address] = manifest
+    value["m"] = {"h": address, "s": 1}
+    renew(4)
+    chain = snapshot()
+    resolve("manifest", chain, cr1, require_manifest=True)
+    tampered = copy.deepcopy(bundle)
+    tampered["manifests"][address]["payload"]["seq"] = 2
+    resolve("tampered", chain, cr1, proofs=tampered, code="MANIFEST_MISMATCH", require_manifest=True)
+
+    cr2 = record("A", "B", prev=cr1)
+    value["link"]["ctrl"] = cr2
+    renew(5)
+    chain = snapshot()
+    rotation_height = chain.tip_height
+    resolve("planned_rotation", chain, cr2, require_manifest=True)
+    envelopes = {
+        "grant": sign("grant", {**common, "type": "seallink-grant/2", "role_policy_sha256": pins["grant"],
+                                "recipient": {"actor_id": sl.sha256(b"recipient").hex(), "controller_epoch": 1,
+                                              "policy_sha256": pins["grant"]},
+                                "capabilities": [{"action": "mail/read", "target": "mailbox/42"}],
+                                "not_before_height": first_height, "not_after_height": first_height + 100,
+                                "recent_block": chain.tip_hash, "revocation": rec["registration"]}),
+        "release": sign("release", {**common, "type": "seallink-release/2", "role_policy_sha256": pins["release"],
+                                    "artifact": {"scheme": "sha256", "digest": sl.sha256(b"test").hex()},
+                                    "target_sha256": sl.sha256(b"target").hex(), "product": "trace10",
+                                    "version": "1", "sequence": 1}),
+    }
+    check_role("release_before", "release", chain)
+
+    # Prove standalone W inclusion first. Mine the same ID in name history
+    # and verify it again without a txid hint or any journal state.
+    coin = cl.split_funding(1, each_sat=3_000_000)[0]
+    cutoff = cl.rpc(1, "getblockcount") + 1
+    scoped = compromise("release", "release", "B", cutoff)
+    tid, raw = build_signed_tx([coin], [(0, scoped), (coin["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])])
+    assert cl.broadcast_and_wait_peer(raw) == tid
+    cl.mine()
+    bundle["break_txids"] = [tid]
+    chain = snapshot()
+    check_role("standalone", "release", chain, "CRED_ISSUER_CLOSED", eval_height=cutoff)
+    check_role("before_cutoff", "release", chain, eval_height=cutoff - 1)
+    evidence_w = evidence(chain, tid, 0)
+    name_tid = renew(6, script=scoped)
+    name_chain = snapshot(standalone=False)
+    assert name_chain.get_tx(tid) is None
+    check_role("name_history", "release", name_chain, "CRED_ISSUER_CLOSED", standalone=False)
+    chain = snapshot()
+    check_role("deduplicated_release", "release", chain, "CRED_ISSUER_CLOSED", journal=journal)
+    check_role("unaffected_grant", "grant", chain, journal=journal)
+    assert len(journal.closures) == 1
+    evidence_name = evidence(chain, name_tid, 1)
+
+    # The cold policy closes B and authorizes C in the same mined name update.
+    cr3 = record("R", "C", epoch=2, prev=cr2)
+    value["link"]["ctrl"] = cr3
+    value.pop("m")
+    control = compromise("control", "B", "R", chain.tip_height + 2)
+    control_tid = renew(7, script=control)
+    chain = snapshot()
+    resolve("atomic_recovery", chain, cr3, epoch=2)
+    check_role("old_grant", "grant", chain, "CONTROLLER_CONTINUITY_INVALID", journal=journal)
+    evidence_control = evidence(chain, control_tid, 1)
+    prior = copy.deepcopy(journal.closures)
+    assert len(prior) == 2
+    withheld = copy.deepcopy(bundle)
+    del withheld["controller_records"][cr1]
+    resolve("withheld", chain, cr3, proofs=withheld, code="CONTROLLER_PROOF_UNAVAILABLE")
+    assert journal.closures == prior
+
+    cr4 = record("R", "C", epoch=2, prev=cr3, end=True)
+    value["link"]["ctrl"] = cr4
+    term_txid = renew(8)
+    chain = snapshot()
+    resolve("retired", chain, cr4, code="SUBJECT_ENDED")
+    resolve("historical", chain, cr2, eval_height=rotation_height, require_manifest=True)
+    assert journal.closures[f"controller_ended:{actor}"] == {
+        "actor_id": actor, "ctrl_id": cr4, "txid": term_txid, "effective_height": chain.tip_height}
+    heights = [u["confirmed_height"] for u in chain.get_name(name)["updates"]]
+    assert len(heights) == 9 and all(0 < b - a < 30 for a, b in zip(heights, heights[1:]))
+    return {"network": network, "name": name, "actor_id": actor, "name_expiry_blocks": chain.name_expiry_blocks,
+            "renewal_heights": heights, "rotation_height": rotation_height, "verdicts": verdicts,
+            "controller_ids": [cr1, cr2, cr3, cr4], "proof_bundle": bundle, "role_envelopes": envelopes,
+            "observed_chain": chain.raw, "closures": journal.closures,
+            "break_provenance": {"release_standalone": evidence_w, "release_name": evidence_name,
+                                 "control_name": evidence_control}}
+
+
+
+def _check_trace_10(t: dict[str, Any], legacy: dict[str, Any]) -> None:
+    """Independently re-decode both layouts and replay the recorded Node B view."""
+    chain = sv.ChainView(t["observed_chain"])
+    assert _validate_chainview_snapshot(chain.raw) is None
+    assert t["network"] == chain.network == "namecoin:regtest"
+    assert t["name_expiry_blocks"] == chain.name_expiry_blocks == 30
+    name, proofs, actor = t["name"], t["proof_bundle"], t["actor_id"]
+    rows = chain.get_name(name)["updates"]
+    heights = [u["confirmed_height"] for u in rows]
+    assert len(heights) == 9 and heights == t["renewal_heights"]
+    assert all(0 < b - a < 30 for a, b in zip(heights, heights[1:]))
+    assert t["rotation_height"] == heights[5]
+    scripts = [sl.parse_name_output_raw(bytes.fromhex(u["output_script_hex"])) for u in rows]
+    assert [i for i in range(1, 9) if scripts[i]["trailing_script_pubkey"] == scripts[i-1]["trailing_script_pubkey"]] == [2]
+    ctrl = t["controller_ids"]
+    assert len(set(ctrl)) == 4
+    assert [json.loads(rec["value_bytes"])["link"]["ctrl"] for rec in scripts] == [ctrl[0]] * 5 + [ctrl[1]] * 2 + ctrl[2:]
+    assert [proofs["controller_records"][k]["policy"]["alg"] for k in ctrl] == [
+        "ml-dsa-65", "ml-dsa-65", "slh-dsa-sha2-192s", "slh-dsa-sha2-192s"]
+    raw = t["break_provenance"]
+    assert set(raw) == {"release_standalone", "release_name", "control_name"}
+    assert len({r["txid"] for r in [legacy, *raw.values()]}) == 4
+    assert raw["release_name"]["txid"] == rows[6]["txid"]
+    assert raw["control_name"]["txid"] == rows[7]["txid"]
+    assert [raw["release_standalone"]["txid"]] == proofs["break_txids"]
+    ids = {}
+    for label, evidence in {"legacy": legacy, **raw}.items():
+        tx = sl.parse_raw_tx(bytes.fromhex(evidence["raw_tx_hex"]))
+        assert evidence["observation"] == "confirmed" and evidence["txid"] == tx["txid"]
+        output = tx["vout"][evidence["vout"]]
+        script = output["script_pubkey"]
+        assert output["value_sat"] == 0 and len(script) == 50 and script[:8] == b"\x6a\x05SLNK\x0b\x2a"
+        decoded = sl.decode_opreturn(script, allow_v2=label != "legacy")
+        assert decoded["version"] == (1 if label == "legacy" else 2)
+        if label == "legacy":
+            continue
+        observed = chain.get_tx(tx["txid"])
+        assert observed["outputs"][str(evidence["vout"])]["script_pubkey_hex"] == script.hex()
+        assert observed["block_hash"] == evidence["block_hash"]
+        assert observed["confirmed_height"] == evidence["block_height"]
+        assert chain.raw["blocks"][evidence["block_hash"]] == evidence["block_height"]
+        ids[label] = decoded["commitment"]
+        p = proofs["credential_breaks"][ids[label]]["payload"]
+        assert p["role"] == label.split("_")[0] and sl.object_id(p) == ids[label]
+        assert p["cutoff_height"] == decoded["h_c"]
+    assert ids["release_name"] == ids["release_standalone"] != ids["control_name"]
+    v = sv.Tier1Verifier(pinned_network=chain.network, pinned_genesis=chain.genesis,
+                         enabled_profiles=frozenset({"seallink_v2"}))
+    journal = sv.FencedJournal(sl.sha256(b"trace10-journal").hex(), chain_scope=(chain.network, chain.genesis))
+    # A replay, including the same-script suspension, must derive the recorded outcome.
+    for i, label in enumerate(("genesis", "renew", "same_script", "resume", "manifest", "planned_rotation",
+                               "deduplicated_release", "atomic_recovery", "retired")):
+        state, error = v.resolve_controller_v2(
+            name, chain, proofs, at_height=heights[i], require_manifest=i in (4, 5),
+            require_role="release" if i == 6 else None, journal=journal)
+        expected = {2: "NAME_WRITER_UNVERIFIED", 6: "CRED_ISSUER_CLOSED", 8: "SUBJECT_ENDED"}.get(i)
+        assert error == expected and t["verdicts"][label] == (error or "PASS")
+        if state is not None:
+            assert state["actor_id"] == actor and state["controller_epoch"] == (2 if i == 7 else 1)
+    assert journal.closures == t["closures"] and len(journal.closures) == 3
+    assert journal.closures[f"controller_ended:{actor}"]["effective_height"] == heights[-1]
+    release_h = raw["release_standalone"]["block_height"]
+    for label, role, height, want in (
+        ("release_before", "release", heights[5], None),
+        ("before_cutoff", "release", release_h - 1, None),
+        ("standalone", "release", release_h, "CRED_ISSUER_CLOSED"),
+        ("name_history", "release", heights[6], "CRED_ISSUER_CLOSED"),
+        ("unaffected_grant", "grant", heights[6], None),
+        ("old_grant", "grant", heights[7], "CONTROLLER_CONTINUITY_INVALID"),
+    ):
+        check = v.verify_v2_role_authority(t["role_envelopes"][role], name, chain, proofs, role=role,
+                                           at_height=heights[7], eval_height=height, journal=journal)
+        assert check.refusal_code == want and t["verdicts"][label] == (want or "PASS")
+    historical, err = v.resolve_controller_v2(name, chain, proofs, eval_height=heights[5], require_manifest=True,
+                                               journal=journal)
+    assert not err and historical["active_ctrl_id"] == ctrl[1] and t["verdicts"]["historical"] == "PASS"
+    for label, code in (("withheld", "CONTROLLER_PROOF_UNAVAILABLE"), ("tampered", "MANIFEST_MISMATCH")):
+        trial = copy.deepcopy(proofs)
+        if label == "withheld":
+            del trial["controller_records"][ctrl[0]]
+        else:
+            next(iter(trial["manifests"].values()))["payload"]["seq"] += 1
+        _, err = v.resolve_controller_v2(name, chain, trial, at_height=heights[7], journal=journal)
+        assert err == t["verdicts"][label] == code and journal.closures == t["closures"]
+
+
+
 def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     """Offline AST + schema + verifier dry-run of Trace 01 Q5, 78B 0x0c, 82B 0x13, D17-B15 branch policy, Trace 08 constructors, and provenance checks without requiring namecoind."""
     import ast
@@ -6470,7 +6775,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         "WIRE_", "CHAIN_", "SEAL_", "NAME_", "MANIFEST_", "ORIGIN_", "GUARDIAN_", "WARD_",
         "SUBJECT_", "RECOVERY_", "CONTRACT_", "CRED_", "NOTARY_", "GRANT_", "INVOKE_",
         "QUOTA_", "JOURNAL_", "AUTH_", "DEVICE_", "SESSION_", "MIGRATION_", "FEDERATION_",
-        "ACTION_", "TICKET_", "ARTIFACT_", "LOG_", "SERVICE_",
+        "ACTION_", "TICKET_", "ARTIFACT_", "LOG_", "SERVICE_", "CONTROLLER_",
     )
     for ln_no, line in enumerate(src.splitlines(), 1):
         for m in re.finditer(r'"([A-Z][A-Z0-9_]{5,40})"', line):
@@ -6725,11 +7030,11 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         exp_art = _collect_artifact_hashes()
         exp_cart = _collect_artifact_content_hashes(cur_tag)
         exp_json = sorted(rel for rel in rc1_gate.PINNED_NORMATIVE_FILES if rel.endswith(".json"))
-        assert len(exp_json) == 29 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
-            f"Artifact digests must cover all 29 normative schemas and registries, got {sorted(exp_cart)}"
+        assert len(exp_json) == 30 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
+            f"Artifact digests must cover all 30 normative schemas and registries, got {sorted(exp_cart)}"
         )
-        # Each provenance map must cover 5 scripts plus exactly 29 normative JSON files.
-        assert len(exp_art) == len(exp_cart) == 34, "Expected 34 hashes in each provenance map"
+        # Each provenance map must cover 5 scripts plus exactly 30 normative JSON files.
+        assert len(exp_art) == len(exp_cart) == 35, "Expected 35 hashes in each provenance map"
         got_art = obs_doc.get("artifact_sha256")
         got_cart = obs_doc.get("artifact_content_sha256")
         assert isinstance(got_art, dict) and set(got_art.keys()) == set(exp_art.keys()), (
@@ -6754,7 +7059,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             )
         elif is_final_from_rc:
             # D23-FIX-15 (FORK #1 Option A / CAA-1 Trap #1): Byte-identical RC -> Final promotion verifies
-            # exact raw bytes of all 5 Python scripts AND exact normalized content hashes of all 29 schemas/registries.
+            # exact raw bytes of all 5 Python scripts AND exact normalized content hashes of all 30 schemas/registries.
             py_keys = sorted(k for k in exp_art if k.endswith(".py"))
             assert len(py_keys) == 5, f"Expected 5 executable Python script hashes, found {py_keys}"
             bad_py = [k for k in py_keys if got_art.get(k) != exp_art[k]]
@@ -6784,6 +7089,11 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             assert dec_f["action"] == code_sc, f"Provenance action mismatch: expected {code_sc}, got {dec_f['action']}"
             assert rec_sc.get("observation") in ("confirmed", "mempool"), f"Invalid observation tag for {code_sc}"
         assert obs_doc.get("live_opreturn_actions_covered") == exp_v1_sc and obs_doc.get("live_opreturn_actions_count") == 19
+        traces = sorted(k[:8] for k in obs_doc if k.startswith("trace_"))
+        assert traces == [f"trace_{n:02d}" for n in range(1, 11)] and obs_doc["stopped_all_owned_processes"]
+        assert obs_doc["node_meta"]["version"] == 280000 and obs_doc["node_b_rpcwhitelist_enforced"]
+        assert obs_doc["live_0x0b_versions"] == ["0x01", "0x02"]
+        _check_trace_10(obs_doc[TRACE10], prov_sc["0x0b"])
         # D24-FIX-20 (R23-6 L-21): Verify persisted op_nop_raw_tx_hex CNameScript + txid provenance in Trace 09 §9.6!
         t9_v_sc = (obs_doc.get("trace_09_draft18_19of19_opcodes_stopcoin_handover_migration_aborted0x13") or {}).get("verdicts") or {}
         nop_rec_sc = t9_v_sc.get("d23_fix04_live_cnamescript_op_nop_only_standard")
@@ -6803,7 +7113,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             "Trace 09 op_nop_raw_tx_hex must carry OP_NOP (0x61) separator before native P2WPKH trailing script"
         )
 
-    art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified"
+    art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + 35/35 hashes per map + 10/10 traces + 19/19 actions + 2/2 0x0b layouts verified"
     print(f"run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + {art_note})")
     return 0
 
@@ -6834,8 +7144,8 @@ def _scan_node_b_opreturn_provenance(cl: RegtestCluster) -> tuple[list[str], dic
             if not sl.is_slnk_opreturn(spk):
                 continue
             try:
-                dec = sl.decode_opreturn(spk)
-            except Exception:
+                dec = sl.decode_opreturn(spk, allow_v2=spk[6:9] == b"\x0b\x2a\x02")
+            except ValueError:
                 continue
             code = dec.get("action")
             if not isinstance(code, str):
@@ -6897,7 +7207,7 @@ def _scan_node_b_opreturn_provenance(cl: RegtestCluster) -> tuple[list[str], dic
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Execute all 9 SealLink traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
+    ap = argparse.ArgumentParser(description="Execute all 10 SealLink traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
     ap.add_argument("--self-check", action="store_true", help="Run offline AST, refusal-code, schema, Trace 01/08 verifier, and provenance self-check without requiring namecoind")
     ap.add_argument("--skip-artifact-check", action="store_true", help="With --self-check, skip SHA256SUMS and observed-traces.json artifact_sha256 verification (for pre-regeneration dry-runs)")
     ap.add_argument("--bin-dir", type=Path, help="Directory containing nc28.0 namecoind and namecoin-cli")
@@ -6924,6 +7234,7 @@ def main() -> int:
         t7 = run_trace_07(cl, spv_fixture_out=spv_out)
         t8 = run_trace_08(cl)
         t9 = run_trace_09(cl)
+        t10 = run_trace_10(cl)
         elapsed = round(time.monotonic() - t0, 2)
         opret_reg = json.loads((REPO_ROOT / "registry" / "opreturn-actions.json").read_text(encoding="utf-8"))
         expected_v1_actions = sorted(a["code"] for a in opret_reg["actions"] if a.get("status") != "reserved")
@@ -6931,6 +7242,8 @@ def main() -> int:
         assert live_actions_covered == expected_v1_actions and len(live_actions_covered) == 19, (
             f"Expected 19/19 dynamically decoded non-reserved OP_RETURN actions from Node B, got {live_actions_covered} vs {expected_v1_actions}"
         )
+        assert meta["version"] == 280000
+        _check_trace_10(t10, live_action_provenance["0x0b"])
         cur_ver = _read_current_spec_version()
         cur_tag = f"v{cur_ver}"
         report = {
@@ -6959,6 +7272,8 @@ def main() -> int:
             "trace_07_transparency_log_0x14_gatekeeper_and_real_mined_spv": t7,
             "trace_08_draft17_csv65535_cred0x14_0x0b_sets_fido2_spv": t8,
             "trace_09_draft18_19of19_opcodes_stopcoin_handover_migration_aborted0x13": t9,
+            TRACE10: t10,
+            "live_0x0b_versions": ["0x01", "0x02"],
         }
     finally:
         stopped = cl.stop()
@@ -6968,7 +7283,7 @@ def main() -> int:
     assert stopped, "Failed to stop all regtest namecoind processes cleanly"
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"PASS: All 9 SealLink traces (19/19 OP_RETURN actions + 240-sat P2A) verified live via ColdNamecoinObserver on Namecoin Core {meta['subversion']} regtest in {elapsed}s -> {args.output_json}")
+    print(f"PASS: All 10 SealLink traces (19/19 OP_RETURN actions + 2/2 0x0b layouts + 240-sat P2A) verified live via ColdNamecoinObserver on Namecoin Core {meta['subversion']} regtest in {elapsed}s -> {args.output_json}")
     return 0
 
 

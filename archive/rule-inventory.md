@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Complete Per-Rule Conformance Index (127 Declared `SL-*` Rules)
+## 1. Complete Per-Rule Conformance Index (133 Declared `SL-*` Rules)
 
 Every rule ID and refusal code below is mechanically validated by `tools/speclint.py` against `spec/SPEC-*.md`, `profiles/PROFILE-*.md`, and `registry/refusal-codes.json`.
 
@@ -50,7 +50,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 
 
 | `SL-WIRE-019` | `decided` | Explicit `seallink_v2` tagged SHA-512 signing digest and raw FIPS 204/205 message with exact `seallink-v2:` context; SHA-256 object/content/artifact identifiers preserved | `pqc-wire-v2.json` (official primitive KATs, signed goldens, context and digest negatives); prerequisite digest-only fixture remains distinct |
-| `SL-WIRE-020` | `decided` | Seven active `/2` wire families enforce exact single-policy envelopes, indexed ascending signatures, signed policy commitments, type/version selection and per-type byte limits; no v1 fallback | `schemas/wire-v2.schema.json`, `pqc-wire-v2.json` (positive envelopes and schema, threshold, size, version negatives), `refusal-coverage-matrix.json` |
+| `SL-WIRE-020` | `decided` | Eight active `/2` wire families enforce exact single-policy envelopes, indexed ascending signatures, signed policy commitments, type/version selection and per-type byte limits; no v1 fallback | `schemas/wire-v2.schema.json`, `controller-continuity-v2.json` (manifest and detached evidence), `pqc-wire-v2.json` (positive envelopes and schema, threshold, size, version negatives), `refusal-coverage-matrix.json` |
 | `SL-WIRE-021` | `decided` | Exact canonical base64url and suite lengths, valid distinct keys/component keys, strict P-256 and prime-order Ed25519 hybrid verification requiring both components | `pqc-wire-v2.json` (five pure suites, two hybrids and key/signature encoding, curve, duplicate and component negatives), `tools/seallink_pqc.py` |
 | `SL-WIRE-022` | `decided` | Ordered v2 refusal pipeline checks local crypto policy before key/signature decoding, rejects classical application authority and preserves journals on every outcome | `pqc-wire-v2.json`, `refusal-coverage-matrix.json` (`CRYPTO_POLICY_DENIED`), `Tier1Verifier.verify_wire_v2`; signed wire activation does not claim controller continuity or live Curator execution |
 
@@ -73,6 +73,8 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-LDGR-013` | `open` | Pre-signed disposable seals, `240`-sat `P2A` dust floor, mandatory TRUC `nVersion = 3` for zero-fee `tx_revoke` (format `decided`; prod relay `open`: `OQ-006`) | `ledger-scripts-and-opreturn.json`, `conformance/p2a-regtest/`, `conformance/traces-regtest/` |
 | `SL-LDGR-014` | `decided` | Merkle batch anchor (`0x02`) domain-separated leaf/node hashing and sorted sibling inclusion proof | `ledger-scripts-and-opreturn.json`, `seallink_ref.py` |
 | `SL-LDGR-015` | `decided` | Normative `ChainView` snapshot fields, units, fail-closed defaults, per-registration `history_truncated`, and no-resurrection `pre_effect_recheck` bracket | `SPEC-02 §2.2`, `tools/nc_rpc_adapter.py`, `security-conformance.json` |
+| `SL-LDGR-016` | `decided` | Network parameters, strict rolling custody, activation exception and reversible writer suspension | `SPEC-02 §9`, `controller-continuity-v2.json` |
+| `SL-LDGR-017` | `decided` | Segment-specific 50-byte compromise framing, attribution and standalone discovery limits | `SPEC-02 §10`, `opreturn-actions.json`, `controller-continuity-v2.json` |
 
 ### 1.4 Sovereign Identity, Manifests, and Custody (`SPEC-03`)
 
@@ -90,6 +92,10 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-IDEN-010` | `decided` | Provisional key-only onboarding, `auth-challenge/1`, and atomic `auth-upgrade/1` | `schemas/invocation.schema.json`, `refusal-coverage-matrix.json` (`AUTH_CHALLENGE_EXPIRED`, `AUTH_CHALLENGE_INVALID`, `AUTH_KEY_UNPINNED`) |
 | `SL-IDEN-011` | `decided` | Owner control plane (`owner-command/1`, L0–L2 levels, device-key enrollment & revocation) | `schemas/invocation.schema.json`, `wire-jcs-and-hashes.json` (Ed25519/P-256), `refusal-coverage-matrix.json` (`DEVICE_UNAUTHORIZED`), `security-conformance.json` |
 | `SL-IDEN-012` | `decided` | Host trust-root pin and delayed admin override (`GUIDE-01` runtime boundary) | `SPEC-03 §6`, `schemas/invocation.schema.json`, `GUIDE-01 §4` |
+| `SL-IDEN-013` | `decided` | Explicit nested name activation, aliases and civil boundary | `SPEC-03 §9`, `name-value-v2.schema.json`, `controller-continuity-v2.json` |
+| `SL-IDEN-014` | `decided` | Ordered controller transitions, exact successor and cold consent, recovery and retirement | `SPEC-03 §10`, `SPEC-00 §9`, `controller-continuity-v2.json` |
+| `SL-IDEN-015` | `decided` | Role policy map, manifest authority and registration watermark | `SPEC-03 §11`, `wire-v2.schema.json`, `controller-continuity-v2.json` |
+| `SL-IDEN-016` | `decided` | Scoped compromise, per-break provenance and proof retention | `SPEC-03 §12`, `controller-continuity-v2.json` |
 
 ### 1.5 Origin Certificates and Multi-Guardian Governance (`SPEC-04`)
 

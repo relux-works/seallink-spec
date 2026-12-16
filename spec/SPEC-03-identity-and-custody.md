@@ -10,7 +10,7 @@
 
 ## 1. Name Value Format (520-Byte Protocol Budget)
 
-An actor's ledger name (conventionally `id/<label>`, which MAY be a human-readable handle or an opaque pseudonymous identifier such as `id/u-8f3a91c4e2`) carries a compact Restricted JCS JSON object (`SPEC-01`, `schemas/name-value.schema.json`) of **at most `520` bytes** (`SL-IDEN-001`, `decided`).
+A v1 actor's ledger name (conventionally `id/<label>`, which MAY be a human-readable handle or an opaque pseudonymous identifier such as `id/u-8f3a91c4e2`) carries a compact Restricted JCS JSON object (`SPEC-01`, `schemas/name-value.schema.json`) of **at most `520` bytes** (`SL-IDEN-001`, `decided`).
 
 ### 1.1 Top-Level Members (`SL-IDEN-002`, `decided`)
 
@@ -228,3 +228,80 @@ For commanding an autonomous actor's **own** hosts, executors, and managed agent
 
 - **Normative:** [RFC8785], [BIP-340], [RFC8032], [SEC1], [JSON-SCHEMA-2020-12].
 - **Informative:** [NC28].
+
+---
+
+## 9. Nested v2 registration (`SL-IDEN-013`, `decided`)
+
+The caller MUST explicitly enable `seallink_v2` before parsing, chain reads or journal changes. A disabled entry point returns `ACTION_UNSUPPORTED`. Sections 1–8 continue to govern v1. SPEC-02 §§9–10 define the confirmed name spend and commitment inputs for v2.
+
+The on-chain value MUST be Restricted JCS, at most 520 bytes, conforming to [the v2 schema](../schemas/name-value-v2.schema.json). Require exactly `v = 2`, `c = "r"` and a lowercase 64-hex `ctrl` inside `link`. The optional closed head `m` contains exactly `h` and `s`. Apply §1.1's 87 alias bans, duplicate checks and Nostr discovery restrictions. Unknown owner-defined top-level members have no authority. Duplicate keys and reserved-name aliases refuse `WIRE_DUPLICATE`. Other structural, canonicality, size or version failures refuse `NAME_VALUE_INVALID`. A failed nested read MUST NOT trigger a v1 retry.
+
+| Compact form | Exact size |
+| --- | ---: |
+| Required `link` only | 98 B |
+| Plus `m` at sequence 1 | 181 B |
+| Plus `m` at sequence 9007199254740991 | 196 B |
+| Sequence 1 and a top-level `x` string of 332 / 333 ASCII `x` characters | 520 B accepted / 521 B refused |
+
+Path A creates the actor at a self-funded first update. Path B starts at the first authorized upgrade in an intact classical registration. The physical owner can keep or change the script at that one activation spend. Strict rolling applies thereafter. Any `link.origin` or civil opcode `0x0c`, `0x0d`, `0x0e`, `0x0f`, `0x10`, `0x12` or `0x13` in the walk refuses `ACTION_UNSUPPORTED`, including in the classical prefix. A critical forward-only frame `0x15`–`0x1f` at h suspends reliance from h with `CONTROLLER_PROOF_UNAVAILABLE`. Earlier evaluations survive. Advisory and reserved framing follow SPEC-02 §5.2.
+
+## 10. Controller authority through time (`SL-IDEN-014`, `decided`)
+
+| Symbol | Meaning |
+| --- | --- |
+| H | Observation horizon, `at_height` or the trusted tip, bounded by the bracketed chain |
+| E | Height of the authority being evaluated, `eval_height` or H, with `0 <= E <= H` |
+| B | Active-chain confirmation height of a break visible by H |
+| C | Signed effective cutoff, `activation_height <= C <= B` |
+
+Replay in ascending height through H. Snapshot authority at E. Check it against applicable breaks **known by H**, including those confirmed after E. A fresh as-of-E reconstruction sets H to E. Never apply the current epoch in place of the historical snapshot.
+
+Use the closed `ControllerProofBundleV2` of SPEC-01 §7.1. Validate every controller map key against its payload ID. Verify each required envelope using the selected wire profile and local crypto policy. Cross-check network and genesis with the pinned view (`CHAIN_MISMATCH`). Unavailable required records, maps, detached proofs or break evidence suspend reliance with `CONTROLLER_PROOF_UNAVAILABLE`. Presence of the L1 name alone cannot establish authority. A missing proof creates no permanent conclusion.
+
+At each height, first collect the confirmed breaks from SPEC-02 §10. Authenticate them against the verified policies **entering** that height, using the initial record for activation. Require the exact actor and epoch and a known `(role, broken_policy_sha256)` from verified policy history in that epoch. Verify the signed `authorizing_policy_sha256` against the current control or recovery commitment. A role signer, former controller or superseded recovery custodian cannot sign a new break. A control policy closed before B cannot authorize later breaks. Its attempted authorization refuses `CRED_ISSUER_CLOSED` without adding a scoped closure. Invalid signatures or signers refuse `WIRE_SIGNATURE`. A wrong actor, epoch or unknown broken policy refuses `CONTROLLER_CONTINUITY_INVALID`. Deduplicate identical commitments. Fold all applicable closures **before** checking any successor at that height, even when break and successor share one transaction. Apply name spends in their linked outpoint order. Proof presentation order has no bearing on this order.
+
+For each accepted logical update, use A and R for the previous operational and cold policies, and B for the proposed successor policy in the following table. In this table alone, B denotes a policy rather than a block height.
+
+| Row | Controller transition | Required authority over the exact proposed payload |
+| --- | --- | --- |
+| 1 | Genesis has epoch 1 and omits `prev_ctrl_id`. Derive the actor from the six genesis fields in SPEC-00 Joint ADR 4. | Initial controller signs. Commit separate operational and recovery policies. |
+| 2, 3 | Reuse the active `ctrl`. No epoch change. | No new control signature. §11 governs the manifest independently. |
+| 4 | Change A to B within the epoch. Preserve R. | Active A signs and B supplies `successor_acceptance`. |
+| 5 | Change scoped policies within the epoch. Preserve R. | Active A signs. Row 4 also applies if the control policy changes. |
+| 6 | Close one role and policy at its signed cutoff. Preserve the epoch. | Authenticate the break under A or R at its confirmation position. |
+| 7a | Internal handover, epoch +1, unchanged R. Disclose the continuing custodian to both parties. | Active A signs and distinct B accepts. |
+| 7b | Full ownership transfer, epoch +1 in one update, R changes to R′. Prior R loses authority. | Active A signs, prior R supplies `recovery_consent`, and distinct B accepts that same record including R′. |
+| 8 | Recover control, epoch +1. Retain or replace R. | R signs, **a verified control break closing A MUST be confirmed and effective by this update**, and distinct B accepts. |
+| 9 | Missing evidence leaves the transition unverified. | Suspend new reliance. Preserve durable evidence under §12. |
+| 10 | Anchor `terminated: true` via `link.ctrl`. Freeze the epoch. | The primary signature MUST be R's. A alone refuses `WIRE_SIGNATURE`. The v1 `0x09` action is unchanged. |
+
+A new record MUST preserve `actor_id` and reference the current payload ID in `prev_ctrl_id`. Replaying a superseded ID, changing the actor, skipping or decrementing the epoch, increasing it without changing control, or using R for a non-terminal same-epoch transition refuses `CONTROLLER_CONTINUITY_INVALID`. Row 8 without the required confirmed control break also refuses this code. A later confirmation cannot authorize an earlier recovery. Broken A cannot sign a transition at or after the effective cutoff once the break is known at that ledger position (`CRED_ISSUER_CLOSED`). This never prevents a valid Row 8.
+
+**R-1 and R-2.** A cannot change R within an epoch (`CONTROLLER_CONTINUITY_INVALID`), even with a detached consent. On A's epoch increment, changing R requires prior R's consent. Missing consent then refuses `CONTROLLER_PROOF_UNAVAILABLE`. Require successor acceptance whenever a non-terminal transition changes control, including every epoch increment. Missing acceptance has the same unavailable result. Wrong detached policies or signatures refuse `WIRE_SIGNATURE`. Stored acceptance proves acceptance of the proposed record without asserting present signer availability.
+
+Loss of cold R permanently forecloses both voluntary retirement and full ownership transfer. Rental of an agent uses grants and sessions only and never changes `controller_epoch`. Retirement ends new reliance and later transitions from its confirmation height. Historical receipts and properly authenticated close and reconcile paths survive. An expected actor or epoch mismatch refuses `CONTROLLER_CONTINUITY_INVALID`.
+
+## 11. Scoped policies and the manifest watermark (`SL-IDEN-015`, `decided`)
+
+Commit the entire `RolePolicyMapV2` as `SHA256(UTF8(JCS(map)))`. A substituted map refuses `CONTROLLER_CONTINUITY_INVALID`. Role authorization verifies the exact family, signed actor, epoch, and the hash of the active policy at E. Wrong or absent role authority refuses `WIRE_SIGNATURE`. A release or grant authority result makes no product-level decision.
+
+Track the last presented pin, the active head, and the greatest accepted sequence separately for the registration. An unchanged `link.ctrl` gives **zero** authorization to change `m`.
+
+* A new head requires `s > max_manifest_seq`. A decrease, a changed hash at equal sequence or a return after omission at or below the watermark refuses `MANIFEST_ROLLBACK`. Omission clears the active head and last pin but retains the watermark.
+* An identical carried pin remains usable only under the same epoch and same unbroken manifest role. A carry across an epoch or policy change loses authority. Require a fresh higher sequence under the new authority before relying on it. A stale carry refuses `MANIFEST_MISMATCH` for manifest reliance. No active pin refuses `MANIFEST_UNAVAILABLE`.
+* Resolve `m.h` as the content address of the entire signed `seallink-manifest/2`. Missing bytes refuse `MANIFEST_UNAVAILABLE`. Wrong bytes, sequence, actor or epoch refuse `MANIFEST_MISMATCH`. A matching pin with a bad signature or wrong policy commitment refuses `WIRE_SIGNATURE`. Check the complete envelope before advancing the watermark.
+* A closed manifest policy refuses manifest reliance with `CRED_ISSUER_CLOSED`. Other roles remain usable under their own policies. A newly authorized manifest policy may publish a fresh head immediately.
+
+## 12. Durable evidence and retention (`SL-IDEN-016`, `decided`)
+
+A break closes only its exact actor, role and policy. A scoped break leaves other roles, the controller epoch and evidence at `E < C` intact. A replacement policy can be used immediately. The pure reducer computes transitions without journal writes. Only the outer verifier may commit verified facts under the write fence of the chain-bound `FencedJournal`. The reference implementation uses a separate trusted closure partition, leaving `JournalEntry/1` unchanged. Retain these records across restart and never load them from untrusted presenter assertions.
+
+| Durable key | Required provenance | When reliance stops |
+| --- | --- | --- |
+| `controller_ended:<actor_id>` | `actor_id, effective_height, ctrl_id, txid` | `H >= effective_height` and `E >= effective_height` give `SUBJECT_ENDED` |
+| `v2_role_break:<actor_id>:<role>:<broken_policy_sha256>:<break_id>` | `actor_id, role, broken_policy_sha256, cutoff_height, confirmation_height, break_id, txid` | `confirmation_height <= H` and `E >= cutoff_height` give `CRED_ISSUER_CLOSED` |
+
+Each break retains its own B and C. For example, for `C = 102`, `B = 120` and `E = 105`, the **same populated journal** admits role reliance at `H = 115` and refuses it at `H = 125`. A minimum cutoff across all breaks would give the wrong first verdict. A verified fact remains enforceable for its subject and time even if a later presenter withholds proof. A verified role envelope identifies the closed tuple even when the controller map is withheld. Unknown subjects cannot inherit another actor’s closure. Unavailable evidence writes no closure and cannot erase one. A rejected role signature cannot create a closure.
+
+Under Joint ADR 4 §4.3, controllers MUST retain each signed record, acceptance, consent, map, manifest, break and its ledger locator for as long as current or historical reliance may require it. Hand over that history before changing custody. Mirrors MUST retain immutable bytes by content address and support retrieval by the corresponding payload IDs where used. A `MirrorEndpoint` supplies discovery only. Presenters MUST supply the necessary chain of proofs or make it retrievable, including any asserted standalone evidence. Verifiers MUST independently validate it, durably cache verified closures and preserve the associated proof bytes and chain provenance for revalidation. Issuer unavailability does not prevent verification from a complete cached or mirrored bundle.

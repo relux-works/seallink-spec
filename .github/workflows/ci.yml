@@ -70,8 +70,8 @@ jobs:
       - name: Smoke-test static documentation site build
         run: |
           python3 -I tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out "${RUNNER_TEMP}/seallink-site-smoke"
-          if grep -qE '(^|[^0-9])0/91' "${RUNNER_TEMP}/seallink-site-smoke/index.html"; then
-            echo "ERROR: broken 0/91 metric rendered in smoke site" >&2
+          if grep -qE '(^|[^0-9])0/93' "${RUNNER_TEMP}/seallink-site-smoke/index.html"; then
+            echo "ERROR: broken 0/93 metric rendered in smoke site" >&2
             exit 1
           fi
           rm -rf "${RUNNER_TEMP}/seallink-site-smoke"
@@ -109,6 +109,9 @@ jobs:
         run: |
           set -euo pipefail
           [[ "${SEALLINK_PR_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]]
+          if ! git cat-file -e "${SEALLINK_PR_BASE_SHA}^{commit}"; then
+            git fetch --no-tags --depth=1 origin "${SEALLINK_PR_BASE_SHA}"
+          fi
           git cat-file -e "${SEALLINK_PR_BASE_SHA}^{commit}"
           SEALLINK_BASE_ROOT="$(mktemp -d "${RUNNER_TEMP}/seallink-mutation-base.XXXXXX")"
           SEALLINK_BASE_ROOT="$(cd "${SEALLINK_BASE_ROOT}" && pwd -P)"
@@ -160,6 +163,9 @@ jobs:
         run: |
           set -euo pipefail
           [[ "${SEALLINK_PR_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]]
+          if ! git cat-file -e "${SEALLINK_PR_BASE_SHA}^{commit}"; then
+            git fetch --no-tags --depth=1 origin "${SEALLINK_PR_BASE_SHA}"
+          fi
           git cat-file -e "${SEALLINK_PR_BASE_SHA}^{commit}"
           SEALLINK_BASE_ROOT="$(mktemp -d "${RUNNER_TEMP}/seallink-mutation-base.XXXXXX")"
           SEALLINK_BASE_ROOT="$(cd "${SEALLINK_BASE_ROOT}" && pwd -P)"
@@ -207,7 +213,7 @@ jobs:
           python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
           import json, pathlib, sys
           # RT-B H-S6-07: parse floor.json only through the shared strict loader (closed schema, no NaN/Infinity/bool
-          # floors, no duplicate keys, the pinned 12 required_vector_suites) instead of inline parsing.
+          # floors, no duplicate keys, the pinned 13 required_vector_suites) instead of inline parsing.
           sys.path.insert(0, str(pathlib.Path("tools").resolve()))
           import mutation_audit
           rdir = pathlib.Path(sys.argv[1])
@@ -273,6 +279,7 @@ jobs:
           echo "PQC backend: ${SEALLINK_PQC_BACKEND}; Python 3.12; official FIPS KATs and signed wire suite." >> "${GITHUB_STEP_SUMMARY}"
           time python3 -P -s tools/seallink_pqc.py --self-test
           time python3 -P -s tools/build_pqc_wire_v2_suite.py
+          time python3 -P -s tools/build_controller_continuity_v2_suite.py
 
   pqc_openssl_crosscheck:
     name: Independent OpenSSL 3.5.5 Pure Golden Parity

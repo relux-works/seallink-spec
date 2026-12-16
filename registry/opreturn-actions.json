@@ -166,13 +166,23 @@
       "code": "0x0b",
       "name": "KEY_COMPROMISE_BREAK",
       "status": "decided",
-      "version": "0x01",
-      "custom_payload_format": "version(1B=0x01) || typed_digest(32B) || h_c_le64(8B) || loc_type(1B=0x00)",
       "script_bytes": 50,
-      "commitment": "typed_digest(seallink-credential-break/1)",
+      "push": "0x2a",
+      "versioned_layouts": {
+        "0x01": {
+          "custom_payload_format": "0x01 || typed_digest(32B) || h_c_le64(8B) || 0x00",
+          "commitment": "typed_digest(seallink-credential-break/1)",
+          "owning_spec": "SPEC-05"
+        },
+        "0x02": {
+          "custom_payload_format": "0x02 || break_id(32B) || h_c_le64(8B) || 0x00",
+          "commitment": "object_id(seallink-credential-break/2.payload)",
+          "owning_spec": "SPEC-03"
+        }
+      },
       "allowed_locators": ["0x00"],
       "owning_spec": "SPEC-05",
-      "description": "OwnerPolicy-authenticated compromise height h_c for a cred, notary, grant, release, or log_seal role policy (with optional log_id scope for log_seal freeze); anchors < h_c survive, >= h_c refuse."
+      "description": "Version 2 binds a PQ-authorized control or scoped role break at cutoff h_c. Version 1 uses the OwnerPolicy-authenticated compromise height h_c for a cred, notary, grant, release, or log_seal role policy (with optional log_id scope for log_seal freeze); anchors < h_c survive, >= h_c refuse."
     },
     {
       "code": "0x0c",

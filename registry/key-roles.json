@@ -399,6 +399,23 @@
         "implicit_profile_fallback",
         "chain_transactions"
       ]
+    },
+    {
+      "role": "manifest_v2",
+      "profile": "seallink_v2",
+      "curve": "post-quantum / registered composite",
+      "scheme": "Explicit registered seallink_v2 PQ threshold policy",
+      "pubkey_encoding": "canonical_unpadded_base64url",
+      "custody_tier": "isolated_signer",
+      "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
+      "allowed_operations": [
+        "seallink-manifest/2"
+      ],
+      "forbidden_operations": [
+        "classical_seallink_v2_authority",
+        "implicit_profile_fallback",
+        "chain_transactions"
+      ]
     }
   ]
 }

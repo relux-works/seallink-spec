@@ -131,8 +131,12 @@ def h_tag512(tag: str, msg: bytes) -> bytes:
     return hashlib.sha512(t + t + msg).digest()
 
 
+# Qualified names select the v2 profile. RPC always reports the short chain name.
+NAMECOIN_V2_NETWORKS = {"namecoin:main": "main", "namecoin:regtest": "regtest"}
+
+
 def derive_actor_id_v2(genesis_preimage: dict[str, Any]) -> str:
-    """Closed six-field PR1 mainnet genesis helper; this does not verify PQ authority."""
+    """Closed six-field genesis helper for canonical Namecoin v2 networks; this does not verify PQ authority."""
     fields = {"controller_policy_sha256", "created_at", "genesis", "genesis_nonce",
               "network", "recovery_policy_sha256"}
     if not isinstance(genesis_preimage, dict):
@@ -148,7 +152,7 @@ def derive_actor_id_v2(genesis_preimage: dict[str, Any]) -> str:
         created_at = genesis_preimage["created_at"]
         if type(created_at) is not int or not 1 <= created_at <= 9007199254740991:
             raise ValueError("WIRE_VALUE")
-        if genesis_preimage["network"] != "namecoin:main":
+        if genesis_preimage["network"] not in tuple(NAMECOIN_V2_NETWORKS):
             raise ValueError("WIRE_VALUE")
         return tagged_hash("seallink-actor-id/2", jcs_encode(genesis_preimage)).hex()
 
@@ -2253,7 +2257,7 @@ def _verify_v2_crypto(envelope: dict[str, Any], policy_cfg: Any = None) -> tuple
             if component in seen:
                 return False, "WIRE_KEY"
             seen.add(component)
-    binding_field = {"seallink-grant/2": "role_policy_sha256", "seallink-release/2": "role_policy_sha256", "seallink-notary/2": "role_policy_sha256", "seallink-credential-break/2": "authorizing_policy_sha256", "seallink-invocation/2": "caller_policy_sha256", "seallink-receipt/2": "executor_policy_sha256"}.get(payload["type"])
+    binding_field = {"seallink-manifest/2": "role_policy_sha256", "seallink-grant/2": "role_policy_sha256", "seallink-release/2": "role_policy_sha256", "seallink-notary/2": "role_policy_sha256", "seallink-credential-break/2": "authorizing_policy_sha256", "seallink-invocation/2": "caller_policy_sha256", "seallink-receipt/2": "executor_policy_sha256"}.get(payload["type"])
     if payload["type"] == "seallink-controller-record/2" and "prev_ctrl_id" not in payload:
         binding_field = "controller_policy_sha256"
     if binding_field is not None and payload.get(binding_field) != object_id(policy):
@@ -3172,7 +3176,10 @@ def encode_opreturn(
     b2_reg_txid_hex: str | None = None,
     b2_reg_vout: int | None = None,
     delay_blocks: int | None = None,
+    version: int = 1,
 ) -> bytes:
+    if type(version) is not int or version not in ((1, 2) if action == 0x0B else (1,)):
+        raise ValueError("CHAIN_FRAME_INVALID")
     allowed = ACTION_ALLOWED_LOCATORS.get(action)
     if allowed is None or loc_type not in allowed:
         raise ValueError("CHAIN_FRAME_INVALID")
@@ -3194,7 +3201,7 @@ def encode_opreturn(
             or delay_blocks is not None
         ):
             raise ValueError("CHAIN_FRAME_INVALID")
-        payload = bytes([0x01]) + comm + struct.pack("<Q", h_c) + bytes([0x00])
+        payload = bytes([version]) + comm + struct.pack("<Q", h_c) + bytes([0x00])
     elif action == 0x0C:
         if (
             loc_type != 0x00
@@ -3253,7 +3260,8 @@ def encode_opreturn(
     return bytes([0x6A, 0x05]) + SLNK_MAGIC + bytes([action]) + _push_data(payload)
 
 
-def decode_opreturn(script: bytes) -> dict[str, Any]:
+def decode_opreturn(script: bytes, *, allow_v2: bool = False) -> dict[str, Any]:
+    """Select the 0x0b layout by ledger segment. Other opcodes retain version 1."""
     if len(script) < 42 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
         raise ValueError("CHAIN_FRAME_INVALID")
     action = script[6]
@@ -3264,14 +3272,15 @@ def decode_opreturn(script: bytes) -> dict[str, Any]:
         payload, end = _read_push(script, 7)
     except ValueError as exc:
         raise ValueError("CHAIN_FRAME_INVALID") from exc
-    if end != len(script) or len(payload) < 34 or payload[0] != 0x01:
+    expected_version = 2 if action == 0x0B and allow_v2 else 1
+    if end != len(script) or len(payload) < 34 or payload[0] != expected_version:
         raise ValueError("CHAIN_FRAME_INVALID")
     comm = payload[1:33].hex()
     if action == 0x0B:
         if len(payload) != 42 or payload[41] != 0x00:
             raise ValueError("CHAIN_FRAME_INVALID")
         h_c = struct.unpack("<Q", payload[33:41])[0]
-        return {"action": f"0x{action:02x}", "version": 1, "commitment": comm, "h_c": h_c, "loc_type": "0x00"}
+        return {"action": f"0x{action:02x}", "version": expected_version, "commitment": comm, "h_c": h_c, "loc_type": "0x00"}
     if action == 0x0C:
         if len(payload) != 70 or payload[69] != 0x00:
             raise ValueError("CHAIN_FRAME_INVALID")
@@ -3332,7 +3341,7 @@ def is_slnk_opreturn(script: bytes) -> bool:
     return False
 
 
-def decode_opreturn_with_criticality(script: bytes) -> dict[str, Any]:
+def decode_opreturn_with_criticality(script: bytes, *, allow_v2: bool = False) -> dict[str, Any]:
     """Decode an SLNK OP_RETURN frame in name history with outer-before-semantic criticality rules (SPEC-02 §5.2).
 
     1. Outer envelope checked FIRST on every SLNK output: 8 <= len <= 83, `6a 05 SLNK <action>`,
@@ -3354,7 +3363,7 @@ def decode_opreturn_with_criticality(script: bytes) -> dict[str, Any]:
     if end != len(script) or not payload:
         raise ValueError("CHAIN_FRAME_INVALID")
     if action in ACTION_ALLOWED_LOCATORS:
-        return decode_opreturn(script)
+        return decode_opreturn(script, allow_v2=allow_v2)
     if 0x15 <= action <= 0x1F:
         return {"action": f"0x{action:02x}", "critical_scope": "forward_only"}
     if 0x20 <= action <= 0x2F:
