@@ -1,0 +1,1 @@
+Instrument controls: coherent transaction passes; output deficit, competing spend and missing SLNK amount each produce their named diagnosis.

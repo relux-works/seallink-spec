@@ -1,0 +1,99 @@
+{
+  "jsonschema": "4.23.0",
+  "counts": {
+    "negative_chainview_schema_fixtures: schema verdict": 17,
+    "negative_schema_fixtures: schema verdict": 11,
+    "negative_semantic_fixtures: schema verdict": 37,
+    "predicate_matches": 26,
+    "predicate_narrowing": 21,
+    "JCS steps 1\u20135": 43,
+    "JCS HTML/hash": 1,
+    "claim golden": 1,
+    "clause commitment": 1,
+    "journal commitment": 3,
+    "fsverity": 4,
+    "artifact_target_id": 2,
+    "AuxPoW expected index": 6,
+    "log id": 2,
+    "log entry digest": 3,
+    "RFC 9162 consistency": 16,
+    "script CastToBool": 9,
+    "host-input closed witness": 2,
+    "raw_wire NOT adjudicated beyond checked prefix": 115,
+    "raw_wire independently established first refusal WIRE_MEMBER": 41,
+    "raw_wire independently established first refusal WIRE_TYPE": 4,
+    "raw_wire independently established first refusal WIRE_SIZE": 3,
+    "raw_wire independently established first refusal WIRE_JSON": 5,
+    "raw_wire independently established first refusal ACTION_UNSUPPORTED": 2,
+    "raw_wire independently established first refusal WIRE_VALUE": 1,
+    "raw_wire independently established first refusal WIRE_DUPLICATE": 1,
+    "raw_wire independently established first refusal WIRE_STRING": 1,
+    "raw_wire independently established first refusal WIRE_NUMBER": 2,
+    "schema closure controls": 18,
+    "BIP340+3 hashes": 2,
+    "negative sigset evaluated": 10,
+    "trace envelope hashes trace-01": 18,
+    "trace typed signing digests": 42,
+    "trace envelope hashes trace-02": 17,
+    "trace envelope hashes trace-03": 16,
+    "trace envelope hashes trace-04": 16,
+    "batch leaf sorting": 1,
+    "batch merkle": 7,
+    "OP_RETURN opreturn_frames": 25,
+    "OP_RETURN opreturn_criticality": 2,
+    "OP_RETURN opreturn_ignored": 1,
+    "OP_RETURN opreturn_negative": 15
+  },
+  "contract_conflicts": {
+    "future-0x15-forward_only": {
+      "specified": {
+        "action": "0x15",
+        "critical_scope": "critical_forward_only"
+      },
+      "fixture": {
+        "action": "0x15",
+        "critical_scope": "forward_only"
+      }
+    },
+    "future-0x1a-forward_only": {
+      "specified": {
+        "action": "0x1a",
+        "critical_scope": "critical_forward_only"
+      },
+      "fixture": {
+        "action": "0x1a",
+        "critical_scope": "forward_only"
+      }
+    },
+    "future-0x1b-forward_only": {
+      "specified": {
+        "action": "0x1b",
+        "critical_scope": "critical_forward_only"
+      },
+      "fixture": {
+        "action": "0x1b",
+        "critical_scope": "forward_only"
+      }
+    },
+    "future-0x1c-forward_only": {
+      "specified": {
+        "action": "0x1c",
+        "critical_scope": "critical_forward_only"
+      },
+      "fixture": {
+        "action": "0x1c",
+        "critical_scope": "forward_only"
+      }
+    },
+    "future-0x1f-forward_only": {
+      "specified": {
+        "action": "0x1f",
+        "critical_scope": "critical_forward_only"
+      },
+      "fixture": {
+        "action": "0x1f",
+        "critical_scope": "forward_only"
+      }
+    }
+  }
+}

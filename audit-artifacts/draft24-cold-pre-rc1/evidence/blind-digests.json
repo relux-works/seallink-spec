@@ -1,0 +1,22 @@
+{
+  "normative_tree_sha256": "0b9d827c47466ead1d98220c9e24626ce3186156684b9a7f836e18c11d5793ce",
+  "normative_content_sha256": "0f0a264802b61644853257fdb64af826cea7eaee9d8c1fd43c82f879d6f167df",
+  "vectors_tree_sha256": "a1a0c9351fc693a3db30e7772eab186e2753bbf607def4e2bf750838ec8346d7",
+  "live_traces_sha256": "3d6570d21d0e82653a978674de54ac13d66b5156c505f6d0e6dd01ba41b88a05",
+  "row_sha256": "7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff",
+  "rows": 3414,
+  "bytes": 510217,
+  "by_suite": {
+    "constraints-and-schemas.json": 120,
+    "ledger-scripts-and-opreturn.json": 101,
+    "refusal-coverage-matrix.json": 90,
+    "security-conformance.json": 2891,
+    "trace-01-mail-offline-revoke.json": 4,
+    "trace-02-guardian-succession-assent.json": 8,
+    "trace-03-delegation-pool-single-use.json": 9,
+    "trace-04-agent-guardian-intake.json": 4,
+    "wire-jcs-and-hashes.json": 187
+  },
+  "mini_golden": "34687cd653dd705ace1fb25fbc75837cc84a53a844a8ac77dd819d2adfda064a",
+  "runner_heading": "d9c2c21401c54067b494fbe5ad3c3626c35b190b6d318b64af3331d345e06af2"
+}

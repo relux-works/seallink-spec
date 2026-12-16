@@ -1,0 +1,7 @@
+{
+  "observed_utc": "2026-12-07T20:00Z",
+  "release_by_tag_http": 404,
+  "release_by_tag_message": "Not Found",
+  "release_list_includes_draft24": false,
+  "first_versioned_bundle_link_on_homepage": "/releases/v1.0.0-draft.23/seallink-spec-v1.0.0-draft.23.html"
+}

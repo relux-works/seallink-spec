@@ -1,0 +1,91 @@
+manifest v1.0.0-rc1 {'normative_tree_sha256': 'dbfafdde4b7d73add7d10a34d25f77ce4e2d44fea5cc1cfa7f1ea91cc0a0ab74', 'normative_content_sha256': '0f0a264802b61644853257fdb64af826cea7eaee9d8c1fd43c82f879d6f167df', 'vectors_tree_sha256': '0a7e1912b15f98ab5883d9f128031f960bafd238a1be8cf4e6487c9c9fbee1a7', 'live_traces_sha256': 'fe95bc55ef36c591a45061f94f4cf16a933e23cc1a98d3bdba3276e9f5424289'}
+manifest v1.0.0 {'normative_tree_sha256': '38c76a68db21f8bf848873f5986076b77959eb98d69187fae522fa6f62061565', 'normative_content_sha256': '0f0a264802b61644853257fdb64af826cea7eaee9d8c1fd43c82f879d6f167df', 'vectors_tree_sha256': '0a7e1912b15f98ab5883d9f128031f960bafd238a1be8cf4e6487c9c9fbee1a7', 'live_traces_sha256': 'fe95bc55ef36c591a45061f94f4cf16a933e23cc1a98d3bdba3276e9f5424289'}
+RC exit=0 OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0f0a264802b61644..., go=fixture-go@test.invalid, rust=fixture-rust@test.invalid)
+final exit=0 OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0f0a264802b61644..., go=fixture-go@test.invalid, rust=fixture-rust@test.invalid)
+RC-final parity exit=0 OK: Promotion verified (v1.0.0-rc1 -> v1.0.0, 41 normative files zero-diff outside release labels, normative_content_sha256=0f0a264802b61644...)
+final rechecks RC exit=1 ERROR: 'go' attestation_principal 'missing@test.invalid' is not declared in conformance/implementer-signers
+normative CONFORMANCE.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['CONFORMANCE.md']
+normative OPEN-QUESTIONS.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['OPEN-QUESTIONS.md']
+normative conformance/schemas/chainview.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['conformance/schemas/chainview.schema.json']
+normative conformance/schemas/independent-verification.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['conformance/schemas/independent-verification.schema.json']
+normative profiles/PROFILE-agent-v1.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-agent-v1.md']
+normative profiles/PROFILE-artifact-v1.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-artifact-v1.md']
+normative profiles/PROFILE-mail-v1.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['profiles/PROFILE-mail-v1.md']
+normative registry/actions.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/actions.json']
+normative registry/artifact-schemes.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/artifact-schemes.json']
+normative registry/constraints.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/constraints.json']
+normative registry/crypto-algorithms.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/crypto-algorithms.json']
+normative registry/key-roles.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/key-roles.json']
+normative registry/locator-schemes.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/locator-schemes.json']
+normative registry/object-types.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/object-types.json']
+normative registry/opreturn-actions.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/opreturn-actions.json']
+normative registry/refusal-codes.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/refusal-codes.json']
+normative registry/service-types.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['registry/service-types.json']
+normative schemas/card.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/card.schema.json']
+normative schemas/common.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/common.schema.json']
+normative schemas/contract.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/contract.schema.json']
+normative schemas/credential.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/credential.schema.json']
+normative schemas/grant.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/grant.schema.json']
+normative schemas/guardian.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/guardian.schema.json']
+normative schemas/invocation.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/invocation.schema.json']
+normative schemas/log.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/log.schema.json']
+normative schemas/manifest.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/manifest.schema.json']
+normative schemas/name-value.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/name-value.schema.json']
+normative schemas/origin.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/origin.schema.json']
+normative schemas/profile-agent.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-agent.schema.json']
+normative schemas/profile-artifact.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-artifact.schema.json']
+normative schemas/profile-mail.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/profile-mail.schema.json']
+normative schemas/runner-contract.schema.json exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['schemas/runner-contract.schema.json']
+normative spec/SPEC-00-architecture.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-00-architecture.md']
+normative spec/SPEC-01-wire-and-crypto.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-01-wire-and-crypto.md']
+normative spec/SPEC-02-ledger-and-names.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-02-ledger-and-names.md']
+normative spec/SPEC-03-identity-and-custody.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-03-identity-and-custody.md']
+normative spec/SPEC-04-origin-and-guardianship.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-04-origin-and-guardianship.md']
+normative spec/SPEC-05-contracts-and-credentials.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-05-contracts-and-credentials.md']
+normative spec/SPEC-06-grants-and-delegation.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-06-grants-and-delegation.md']
+normative spec/SPEC-07-services-and-portability.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-07-services-and-portability.md']
+normative vectors/RUNNERS.md exit=1 ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['vectors/RUNNERS.md']
+tool tools/build_boundary_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_boundary_suite.py'] (M-27)
+tool tools/build_branch_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_branch_suite.py'] (M-27)
+tool tools/build_bundle.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_bundle.py'] (M-27)
+tool tools/build_d19_mut_c1.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_d19_mut_c1.py'] (M-27)
+tool tools/build_d19_mut_c2.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_d19_mut_c2.py'] (M-27)
+tool tools/build_d19_mut_c3.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_d19_mut_c3.py'] (M-27)
+tool tools/build_d19_mut_c4.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_d19_mut_c4.py'] (M-27)
+tool tools/build_d19_mut_c5.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_d19_mut_c5.py'] (M-27)
+tool tools/build_d19_mut_c6.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_d19_mut_c6.py'] (M-27)
+tool tools/build_draft10_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft10_suite.py'] (M-27)
+tool tools/build_draft11_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft11_suite.py'] (M-27)
+tool tools/build_draft13_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft13_suite.py'] (M-27)
+tool tools/build_draft14_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft14_suite.py'] (M-27)
+tool tools/build_draft15_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft15_suite.py'] (M-27)
+tool tools/build_draft16_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft16_suite.py'] (M-27)
+tool tools/build_draft17_mut_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft17_mut_suite.py'] (M-27)
+tool tools/build_draft17_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft17_suite.py'] (M-27)
+tool tools/build_draft18_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft18_suite.py'] (M-27)
+tool tools/build_draft19_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft19_suite.py'] (M-27)
+tool tools/build_draft20_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft20_suite.py'] (M-27)
+tool tools/build_draft21_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft21_suite.py'] (M-27)
+tool tools/build_draft22_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft22_suite.py'] (M-27)
+tool tools/build_draft23_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft23_suite.py'] (M-27)
+tool tools/build_draft24_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft24_suite.py'] (M-27)
+tool tools/build_draft7_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft7_suite.py'] (M-27)
+tool tools/build_draft8_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft8_suite.py'] (M-27)
+tool tools/build_draft9_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_draft9_suite.py'] (M-27)
+tool tools/build_refusal_matrix.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_refusal_matrix.py'] (M-27)
+tool tools/build_security_suite.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_security_suite.py'] (M-27)
+tool tools/build_site.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/build_site.py'] (M-27)
+tool tools/gen_vectors.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/gen_vectors.py'] (M-27)
+tool tools/mutation_audit.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/mutation_audit.py'] (M-27)
+tool tools/nc_rpc_adapter.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/nc_rpc_adapter.py'] (M-27)
+tool tools/seallink_ref.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/seallink_ref.py'] (M-27)
+tool tools/seallink_verifier.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/seallink_verifier.py'] (M-27)
+tool tools/speclint.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/speclint.py'] (M-27)
+tool tools/verify_rc1_gate.py exit=1 ERROR: Promotion forbids Python script modifications across RC -> Final (v1.0.0-rc1 -> v1.0.0): ['tools/verify_rc1_gate.py'] (M-27)
+trace SHA256SUMS exit=1 ERROR: Promotion conformance/traces-regtest/SHA256SUMS differs between v1.0.0-rc1 and v1.0.0 (M-26)
+trace trace-07-tier2-spv-fixture.json exit=1 ERROR: Promotion file conformance/traces-regtest/trace-07-tier2-spv-fixture.json differs between v1.0.0-rc1 and v1.0.0 (M-26)
+trace observed-traces.json exit=1 ERROR: Promotion live_traces_sha256 mismatch (v1.0.0-rc1 -> v1.0.0): 569c81a4fcf386b4433a2f81e00600594791647c47ec122cf40e374f3882166e != fe95bc55ef36c591a45061f94f4cf16a933e23cc1a98d3bdba3276e9f5424289
+RC numeric order exit=0 v1.0.0-rc.10
+RC duplicate numeric identity exit=1 ERROR: Ambiguous duplicate RC numbers for v1.0.0: {9: ['v1.0.0-rc.9', 'v1.0.0-rc9']} (D24-FIX-19 / M-25)
+final after restoring all fixtures exit=0 OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3414, ndjson=7e6c63f73721ac58..., normative_content=0f0a264802b61644..., go=fixture-go@test.invalid, rust=fixture-rust@test.invalid)
+Disposable three-key signer directory removed.

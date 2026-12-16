@@ -1,0 +1,5 @@
+full.ndjson 510217 3414 7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff
+vo.ndjson 510217 3414 7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff
+expected.ndjson 510217 3414 7e6c63f73721ac58bcb8e689e32ee40017a61d56cc72420c21dd4f7e91fa66ff
+verdict counts: {'REFUSE': 2380, 'PASS': 166, 'FAIL': 15, 'ADMIT_WARD': 78, 'ADMIT_AUTONOMOUS': 135, 'ADMIT': 638, 'UNCERTAIN': 2}
+All suite+id pairs unique; sequence compared bytewise. All rows identical to independent declared expected output, including ok, verdict, refusal_code and all extra members. No contradictory success rows under this comparison.

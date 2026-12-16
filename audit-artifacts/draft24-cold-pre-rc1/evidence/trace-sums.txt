@@ -1,0 +1,2 @@
+observed-traces.json: OK
+trace-07-tier2-spv-fixture.json: OK

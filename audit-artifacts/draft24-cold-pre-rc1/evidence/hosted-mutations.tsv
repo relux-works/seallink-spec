@@ -1,0 +1,17 @@
+vectors_only	target	mode	semantic_kills	sites	exceptions	timeouts	job
+False	adapter	boundary	64	64	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020012
+False	adapter	logic	77	77	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020307
+False	adapter	refusal-return	39	39	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020309
+False	ref	boundary	333	333	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020145
+False	ref	logic	248	248	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020220
+False	ref	refusal-return	511	511	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020581
+False	ref	wrong-code	186	186	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020322
+False	verifier	boundary	464	464	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020378
+False	verifier	logic	1127	1127	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020338
+False	verifier	refusal-return	1493	1493	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603019986
+False	verifier	wrong-code	950	950	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020156
+True	ref	all	344	1278	37	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603019566
+True	verifier	boundary	391	464	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603019699
+True	verifier	logic	917	1127	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603019627
+True	verifier	refusal-return	1105	1493	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603019793
+True	verifier	wrong-code	801	950	0	0	https://github.com/relux-works/seallink-spec/actions/runs/47811570039/job/146603020020

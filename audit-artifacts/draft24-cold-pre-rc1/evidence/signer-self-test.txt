@@ -1,0 +1,17 @@
+verify_rc1_gate --self-test PASS (stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 15/15 BLK-7/H-1 controls, BLK-4 sk- aliases, M-25 numeric RC select, M-26/M-27 promotion tamper controls, 41/9 pinned)
+bad-0 other signer syntax
+bad-1 other signer syntax
+bad-2 other signer syntax
+bad-3 principal grammar
+bad-4 other signer syntax
+bad-5 principal grammar
+bad-6 raw-byte/ASCII grammar
+bad-7 raw-byte/ASCII grammar
+bad-8 other signer syntax
+bad-9 raw-byte/ASCII grammar
+bad-10 raw-byte/ASCII grammar
+bad-11 raw-byte/ASCII grammar
+bad-12 raw-byte/ASCII grammar
+bad-13 raw-byte/ASCII grammar
+bad-14 raw-byte/ASCII grammar
+15 registered input-specific signer-line rejections; 0 generic empty-list failures
