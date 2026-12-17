@@ -24,7 +24,7 @@
   "min_matrix_cases": 95,
   "min_security_cases": 4366,
   "min_security_refuse_cases": 3101,
-  "min_vector_checks": 2326,
+  "min_vector_checks": 2363,
   "min_exec_checks": 4488,
   "min_schema_checks": 29182,
   "mutation_min_sites": {

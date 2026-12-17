@@ -983,7 +983,13 @@ def matrix_inputs():
 
 
 
-def step(operation: str, params: J | None = None, code: str = "", write: str = "", **opts: Any) -> J:
+def step(operation: str, params: J | None = None, code: str = "", write: str = "", *,
+         invalid_request: bool = False, **opts: Any) -> J:
+    # A structurally invalid call must still reach its verifier and produce
+    # the exact refusal. All other calls require a valid ABI projection.
+    if invalid_request:
+        assert code
+        opts["invalid_request"] = True
     return {"operation": operation, "inputs": params or {}, "code": code, "write": write, **opts}
 
 
@@ -1086,8 +1092,8 @@ def unsigned_cases(c: Corpus, f: Fixture) -> None:
     c.add("A-noncanonical", step("unsigned", {"obj": journal}, "WIRE_NOT_CANONICAL", spaces=True))
     c.add("A-invalid-json", step("unsigned", {"obj": journal}, "WIRE_JSON", raw_hex="7b"))
     c.add("A-expected-none", step("unsigned", {"obj": journal}))
-    c.add("A-no-member-coercion", step("unsigned-object", {"obj": []}, "WIRE_JSON"))
-    c.add("A-raw-wrapper-type", step("unsigned", {"obj": journal, "raw_override": []}, "WIRE_JSON"))
+    c.add("A-no-member-coercion", step("unsigned-object", {"obj": []}, "WIRE_JSON", invalid_request=True))
+    c.add("A-raw-wrapper-type", step("unsigned", {"obj": journal, "raw_override": []}, "WIRE_JSON", invalid_request=True))
     c.add("A-unsorted-roles", step("unsigned", {"obj": {**f.members["entry"], "roles": ["z", "a"]}}, "WIRE_CONSTRAINT"))
     for alg, pk, code in (("bip340", "a" * 64, "CRYPTO_POLICY_DENIED"), (ML, "AB", "WIRE_KEY"),
                           ("ssh-mldsa44-ed25519", "AA", "ACTION_UNSUPPORTED"), ("ml-kem-768", "AA", "WIRE_MEMBER")):
@@ -1116,9 +1122,9 @@ def set_cases(c: Corpus, f: Fixture) -> None:
                                      "AUTH_KEY_UNPINNED" if name == "auth" else AFF_INVALID))
         short = copy.deepcopy(good)
         short["proof"]["proof"]["steps"].pop()
-        c.add(label + "wrong-depth", step("set", short, "WIRE_MEMBER"))
+        c.add(label + "wrong-depth", step("set", short, "WIRE_MEMBER", invalid_request=True))
         c.add(label + "wrong-kind", step("set", {**good, "proof": {**leaf, "head": {
-            **leaf["head"], "set_kind": "card"}}}, "WIRE_MEMBER"))
+            **leaf["head"], "set_kind": "card"}}}, "WIRE_MEMBER", invalid_request=True))
         wrong = {**leaf, "head": {**leaf["head"], "seq": 2}}
         c.add(label + "wrong-seq", step("set", {**good, "proof": wrong}, MISMATCH))
         alt = copy.deepcopy(f)
@@ -1153,12 +1159,32 @@ def set_cases(c: Corpus, f: Fixture) -> None:
 
 
 
+# Literal canonical endpoints are the independent directory oracle. In
+# particular a root slash before a query survives and query case matters.
+_ENDPOINT_LITERALS = (
+    ("https://chat.example?mode=Case", "https://chat.example?mode=Case"),
+    ("https://CHAT.Example:443?mode=Case", "https://chat.example?mode=Case"),
+    ("https://chat.example:443?mode=case", "https://chat.example?mode=case"),
+    ("https://CHAT.Example:443/?mode=Case", "https://chat.example/?mode=Case"),
+    ("HTTPS://CHAT.Example:8443?mode=Case", "https://chat.example:8443?mode=Case"),
+    ("https://[2001:0DB8:0:0:0:0:0:1]:443?mode=Case", "https://[2001:db8::1]?mode=Case"),
+    ("https://[2001:0DB8::1]:8443#A?b", "https://[2001:db8::1]:8443#A?b"),
+    ("https://CHAT.Example:443/PaTh?mode=%43ase%2f#%61", "https://chat.example/PaTh?mode=Case%2F#a"),
+    ("https://CHAT.Example:443/", "https://chat.example"),
+    ("https://CHAT.Example:443?", "https://chat.example?"),
+    ("https://CHAT.Example:443?u=/Aa#F", "https://chat.example?u=/Aa#F"),
+    ("https://CHAT.Example:443/#F", "https://chat.example#F"),
+    ("https://CHAT.Example:443#Frag/Path", "https://chat.example#Frag/Path"),
+    ("https://CHAT.Example:443/other?mode=Case", "https://chat.example/other?mode=Case"),
+)
+
+
 def fixture_head(p: J) -> J:
     """Compute expected scope digests from the test vocabulary independently of the verifier."""
     if "transport" in p:
-        canonical = {"HTTPS://CHAT.Example:443/%70rimary": "https://chat.example/primary"}.get(p["endpoint"], p["endpoint"])
-        value = {"family": "transport-binding", "endpoint": canonical, "purpose": p["purpose"],
-                 "transport": p["transport"].lower()}
+        literals = {"HTTPS://CHAT.Example:443/%70rimary": "https://chat.example/primary", **dict(_ENDPOINT_LITERALS)}
+        value = {"family": "transport-binding", "endpoint": literals.get(p["endpoint"], p["endpoint"]),
+                 "purpose": p["purpose"], "transport": p["transport"].lower()}
     else:
         s = p["subject"]
         scope = without(s, "roles", "peer_controller_epoch", "member_entry_id", "managed_statement_id", "visibility")
@@ -1244,18 +1270,20 @@ def directory_cases(c: Corpus, f: Fixture) -> None:
     c.add("A-absence-prior", live, step("restart"), selection(no, MISMATCH, status="removed"))
     c.add("A-absence-signed-only", historical, selection(no, MISMATCH, status="not_selected"))
     c.add("A-absence-with-entry", live, selection({**no, "cert_proof": {**absent, "entry": cert["entry"]}},
-                                                 MISMATCH, status="not_selected"))
+                                                 MISMATCH, status="not_selected", invalid_request=True))
     for label, patch in (("wrong-root", {"root": h("another")}), ("bitmap", {"bitmap_hex": "0" * 64}),
                          ("key", {"key_str": "log:" + h("log")}), ("no-siblings", {"siblings": []}),
                          ("spoof", {"siblings": [h("fake")]}), ("bad-value", {"value": h("different")})):
         modified = {**cert, "proof": {**cert["proof"], **patch}}
-        c.add("A-cert-" + label, selection({**present, "cert_proof": modified}, MISMATCH, status="not_selected"))
+        c.add("A-cert-" + label, selection({**present, "cert_proof": modified}, MISMATCH, status="not_selected",
+                                         invalid_request=label == "key"))
     for label, bad in (("missing-entry", without(cert, "entry")),
                        ("missing-value", {**cert, "proof": without(cert["proof"], "value")}),
                        ("salt", {**cert, "entry": {**cert["entry"], "salt": h("other")}}),
                        ("stale-head", {**cert, "head": {**cert["head"], "seq": 1}}),
                        ("wrong-kind", {**cert, "head": {**cert["head"], "set_kind": "members"}})):
-        c.add("A-cert-" + label, selection({**present, "cert_proof": bad}, MISMATCH, status="not_selected"))
+        c.add("A-cert-" + label, selection({**present, "cert_proof": bad}, MISMATCH, status="not_selected",
+                                         invalid_request=label in ("missing-entry", "missing-value", "wrong-kind")))
     for key, val in (("actor_id", h("other")), ("record_object_id", h("unrelated")), ("record_content_addr", digest(current["payload"])),
                      ("seq", 5), ("scope_key", h("scope")), ("record_family", "transport-binding")):
         invalid = selected(f, current, seq=6, entry_patch={key: val})
@@ -1295,9 +1323,9 @@ def role_cases(c: Corpus, f: Fixture) -> None:
     def statement(data: J, code: str = "", **opts: Any) -> J:
         return step("statement", bound(view, env=f.statement(**data)), code, **opts)
 
-    c.add("B-member-only", statement({"subject": {**f.subject, "relation": "same-controller"}}, "WIRE_MEMBER"))
-    c.add("B-direction-only", statement({"subject": {**f.subject, "direction_role": "manager"}}, "WIRE_MEMBER"))
-    c.add("B-private-locator", statement({**forms["private"], "locators": forms["public"]["locators"]}, "WIRE_MEMBER"))
+    c.add("B-member-only", statement({"subject": {**f.subject, "relation": "same-controller"}}, "WIRE_MEMBER", invalid_request=True))
+    c.add("B-direction-only", statement({"subject": {**f.subject, "direction_role": "manager"}}, "WIRE_MEMBER", invalid_request=True))
+    c.add("B-private-locator", statement({**forms["private"], "locators": forms["public"]["locators"]}, "WIRE_MEMBER", invalid_request=True))
     c.add("B-forbidden-locator", statement({**forms["public"], "locators": ["file://example.org/forbidden"]}, "WIRE_STRING"))
     c.add("B-unsorted", statement({"subject": {**f.subject, "roles": ["z", "a"]}}, "WIRE_CONSTRAINT"))
     for i, (start, end, result) in enumerate(((100, 100, "WIRE_INTEGER"), (111, 109, "WIRE_INTEGER"),
@@ -1361,8 +1389,8 @@ def relationship_cases(c: Corpus, f: Fixture) -> None:
     c.add("B-managed-reverse", step("statement", {**good, "manager": second["manager"]}, AFF_INVALID))
     c.add("B-managed-confused", step("statement", {**good, "manager": {**good["manager"], "statement": statements[0]}},
                                      cv.INVALID))
-    c.add("B-managed-incomplete", step("statement", {**good, "manager": {}}, "WIRE_MEMBER"))
-    c.add("B-managed-unknown", step("statement", {**good, "manager": {**good["manager"], "extra": 1}}, "WIRE_MEMBER"))
+    c.add("B-managed-incomplete", step("statement", {**good, "manager": {}}, "WIRE_MEMBER", invalid_request=True))
+    c.add("B-managed-unknown", step("statement", {**good, "manager": {**good["manager"], "extra": 1}}, "WIRE_MEMBER", invalid_request=True))
     bad = copy.deepcopy(subject)
     payload = accepts[0][0]["payload"]
     wrong = bad.org.sign("manifest", {**payload, "subject": {**payload["subject"], "managed_statement_id": h("unrelated")}})
@@ -1401,15 +1429,16 @@ def disclosure_cases(c: Corpus, f: Fixture) -> None:
     c.add("B-private-current", step("disclosure", current, write="statement-head", raw=True, details={"selection_status": "current"}))
     for key, value, error in (("body_hex", encoded({"other": "body"}).hex(), "WIRE_VALUE"),
                               ("body_salt_hex", h("different"), "WIRE_VALUE"), ("body_salt_hex", "abcd", "WIRE_MEMBER")):
-        c.add("B-private-" + key.replace("_", "-") + "-" + error, step("disclosure", {**current, key: value}, error))
+        c.add("B-private-" + key.replace("_", "-") + "-" + error, step("disclosure", {**current, key: value}, error,
+                                                                      invalid_request=error == "WIRE_MEMBER"))
     for label, meta in (("implicit", without(private, "visibility")), ("public", {**private, "visibility": "public"})):
         public = f.statement(**{**fields, "subject": meta})
         c.add("B-no-opening-" + label, step("disclosure", {**signed, "env": public}, "WIRE_VALUE"))
     reused = selected(f, env, entry_patch={"salt": salt})
     c.add("B-private-reused-salt", step("disclosure", {**reused, **base}, "WIRE_VALUE"))
     c.add("B-private-disabled", step("disclosure", current, cv.UNSUPPORTED, disabled=True))
-    c.add("B-private-text", step("disclosure", signed, "WIRE_VALUE", text_body=True))
-    c.add("B-private-nonhex", step("disclosure", {**signed, "body_salt_hex": 1}, "WIRE_MEMBER"))
+    c.add("B-private-text", step("disclosure", signed, "WIRE_VALUE", text_body=True, invalid_request=True))
+    c.add("B-private-nonhex", step("disclosure", {**signed, "body_salt_hex": 1}, "WIRE_MEMBER", invalid_request=True))
 
 
 
@@ -1447,7 +1476,7 @@ def transport_cases(c: Corpus, f: Fixture) -> None:
         for j, (alg, key) in enumerate(pins.items()):
             data = bound(view, env=f.transport(transport, alg, key))
             code, write = ("", "") if alg in allowed else ("WIRE_MEMBER", "")
-            c.add(f"B-pair-{index:02}-{j:02}", step("transport", data, code, write))
+            c.add(f"B-pair-{index:02}-{j:02}", step("transport", data, code, write, invalid_request=bool(code)))
 
     def call(data: str, code: str = "", write: str = "", alg: str = kem, **edits: Any) -> J:
         return step("transport", bound(view, env=f.transport("age", alg, data, **edits)), code, write)
@@ -1784,7 +1813,7 @@ def phase_cases(c: Corpus, f: Fixture) -> None:
     c.add("E-wrong-receipt-grant", first, settle(f.receipt(ip, grant_id=h("other")), REPLAY))
     c.add("E-other-executor", first, settle(f.receipt(ip, signer="other"), "GRANT_EXECUTOR_MISMATCH"))
     c.add("E-receipt-bad-sig", first, settle(cv.corrupt(receipt), "WIRE_SIGNATURE"))
-    c.add("E-receipt-clock", first, settle(receipt, "CHAIN_CLOCK_ERROR", now_unix=-1))
+    c.add("E-receipt-clock", first, settle(receipt, "CHAIN_CLOCK_ERROR", now_unix=-1, invalid_request=True))
     c.add("E-receipt-clock-regression", first, settle(receipt, "QUOTA_CLOCK_REGRESSION", now_unix=NOW - 1))
     refused = f.receipt(ip, verdict="REFUSE")
     c.add("E-archival-refuse-wire", step("wire", {"env": refused}))
@@ -1826,12 +1855,12 @@ def phase_cases(c: Corpus, f: Fixture) -> None:
         request(f, open_quota, view=f.view(now=NOW - 1), nonce=h("another")), "QUOTA_CLOCK_REGRESSION"))
     c.add("E-clock-untrusted", reserve(data, "CHAIN_CLOCK_ERROR", now_unix=NOW - 2))
     c.add("E-clock-matched", reserve(data, now_unix=NOW))
-    c.add("E-lost-handle", reserve(data, LOST, omit_journal=True))
+    c.add("E-lost-handle", reserve(data, LOST, omit_journal=True, invalid_request=True))
     c.add("E-cas-fenced", reserve(data, FENCED, witness_patch={"active_write_token": 2}))
     c.add("E-cas-race", first, settle(receipt, FENCED, witness_patch={"pos": 2}))
     c.add("E-disabled-reserve", reserve(data, cv.UNSUPPORTED, disabled=True))
     c.add("E-disabled-settle", first, settle(receipt, cv.UNSUPPORTED, disabled=True))
-    c.add("E-auth-break-disabled", reserve(data, cv.UNSUPPORTED, disabled=True, omit_journal=True))
+    c.add("E-auth-break-disabled", reserve(data, cv.UNSUPPORTED, disabled=True, omit_journal=True, invalid_request=True))
 
 
 def single_cases(c: Corpus, f: Fixture) -> None:
@@ -1953,7 +1982,7 @@ def capability_cases(c: Corpus, f: Fixture) -> None:
                                ("absent", {"artifact_channel": {"eq": "x"}}, "INVOKE_CONSTRAINT_FAILED"),
                                ("array", [{"eq": "demo"}], "WIRE_MEMBER")):
         row = {**grant["payload"]["capabilities"][0], "where": where}
-        c.add("E-where-" + label, reserve(request(f, f.grant(capabilities=[row])), code))
+        c.add("E-where-" + label, reserve(request(f, f.grant(capabilities=[row])), code, invalid_request=label == "array"))
     for label, value, code in (("equal", ARGUMENTS, ""), ("different", {**ARGUMENTS, "task_id": "other"}, "WIRE_VALUE")):
         with_both = copy.deepcopy(data)
         with_both["presentation"]["invocation_arguments"] = value
@@ -2291,7 +2320,7 @@ def meter_cases(c: Corpus, f: Fixture) -> None:
                          ("duplicate", [INPUT, INPUT], "WIRE_CONSTRAINT"),
                          ("ceiling", [{**INPUT, "amount": "4"}], "QUOTA_EXCEEDED"),
                          ("bucket", [DEBIT], "WIRE_MEMBER")):
-        c.add("E-requested-" + k, reserve(request(f, grant, requested_debits=bad), code))
+        c.add("E-requested-" + k, reserve(request(f, grant, requested_debits=bad), code, invalid_request=k == "bucket"))
     lines = [{**LINE, "reserved": "3", "settled": "1", "released": "2"},
              {**LINE, "scope": "capability", "reserved": "2", "settled": "2"}]
     ip = req["invocation"]
@@ -2463,9 +2492,9 @@ def control_cases(c: Corpus, f: Fixture) -> None:
         c.add(f"D-break-edge-{at}", reserve(req, BROKEN, "grant-closure"), reserve(req, CLOSED))
     data = request(f, f.grant())
     c.add("E-other-chain-store", reserve(data, "CHAIN_MISMATCH", foreign_scope=True))
-    c.add("E-closed-config", reserve({**data, "executor_cfg": {**data["executor_cfg"], "other": 1}}, "WIRE_MEMBER"))
+    c.add("E-closed-config", reserve({**data, "executor_cfg": {**data["executor_cfg"], "other": 1}}, "WIRE_MEMBER", invalid_request=True))
     c.add("E-malformed-snapshot", reserve({**data, "chain": {**data["chain"], "unexpected": 123}},
-                                          "NAME_HISTORY_UNAVAILABLE"))
+                                          "NAME_HISTORY_UNAVAILABLE", invalid_request=True))
     c.add("E-unregistered", reserve(request(f, f.grant(), action="unknown/entry"), "ACTION_UNSUPPORTED"))
     c.add("E-witness-token-type", step("replay", {"entries": [], "witness": witness([])}, FENCED, token=True))
     c.add("E-witness-uint53-max", step("continuity", code=FENCED, witness_patch={"pos": 9007199254740991}))
@@ -2523,7 +2552,7 @@ def precedence_cases(c: Corpus, f: Fixture) -> None:
     g = f.grant()
     broken_chain = request(f, g, view=f.view())
     broken_chain["chain"].update(unexpected=True, node_reachable=False)
-    c.add("E-schema-first", reserve(broken_chain, "NAME_HISTORY_UNAVAILABLE"))
+    c.add("E-schema-first", reserve(broken_chain, "NAME_HISTORY_UNAVAILABLE", invalid_request=True))
     expired = request(f, g, expires_at=NOW, omit=("arguments",))
     c.add("E-expiry-first", reserve(expired, "INVOKE_TIME_INVALID"))
     lost = {"fenced_at": NOW - 7211, "block_hash": cv.h("block108"), "prev_write_token": 0,
@@ -2559,6 +2588,55 @@ def precedence_cases(c: Corpus, f: Fixture) -> None:
 
 
 
+def interoperability_cases(c: Corpus, f: Fixture) -> None:
+    # Two fresh clients receive independently pinned certificates. Reusing
+    # the first spelling's scope at the same sequence cannot reset a head.
+    examples = []
+    for i, (endpoint, _) in enumerate(_ENDPOINT_LITERALS):
+        data = selected(f, f.transport("https-tls-spki", "sha256-spki", h("spki"), endpoint=endpoint))
+        examples.append(data)
+        c.add(f"B-uri-select-{i:02}", selection(data, write=True))
+    canonical, alias, other_case, root, other_port = examples[:5]
+    c.add("B-uri-alias-conflict", selection(canonical, write=True), step("transport", alias, ROLLBACK))
+    for label, other in (("query-case", other_case), ("root-slash", root), ("port", other_port), ("path", examples[-1])):
+        c.add("B-uri-distinct-" + label, selection(canonical, write=True), selection(other, write=True))
+        c.add("B-uri-splice-" + label, selection({**canonical, "env": other["env"]}, MISMATCH, status="not_selected"))
+
+    # Vary currentness independently of canonical body bytes. Refusals
+    # never commit a selected head, even for a valid current certificate.
+    body, salt = encoded({"display_name": "reader"}), h("opening")
+    env = f.statement(statement_kind="profile-section", subject={"section_kind": "example.org/details", "visibility": "private"},
+                      body_sha256=tag_hash("seallink-clause/1", bytes.fromhex(salt) + body))
+    valid = {**selected(f, env), "body_salt_hex": salt, "body_hex": body.hex()}
+    stale = copy.deepcopy(valid)
+    stale["cert_proof"]["head"]["seq"] += 1
+    changed = encoded({"display_name": "changed"}).hex()
+    for name, data, proof_error in (("current", valid, ""), ("missing", without(valid, "cert_proof"), "MANIFEST_UNAVAILABLE"),
+                                    ("stale", stale, MISMATCH)):
+        for variant, value in (("exact", body.hex()), ("different", changed)):
+            error = proof_error or ("WIRE_VALUE" if value != body.hex() else "")
+            c.add(f"B-opening-{name}-{variant}", step("disclosure", {**data, "body_hex": value}, error,
+                                                        "" if error else "statement-head", require_current_cert=True))
+    for style, extra in (("signed", {}), ("past", {"eval_height": 105}), ("horizon", {"at_height": 106})):
+        snapshot = without(valid, "cert_proof") if style == "signed" else stale
+        c.add(f"B-opening-{style}-snapshot", step("disclosure", snapshot, details={"selection_status": "signed_only"}, **extra),
+              step("disclosure", {**snapshot, "body_hex": changed}, "WIRE_VALUE", **extra))
+    c.add("B-opening-retry", step("disclosure", {**valid, "body_hex": changed}, "WIRE_VALUE"),
+          step("disclosure", valid, write="statement-head"))
+
+    # Admission preserves both selection details when a current directory
+    # cannot authenticate the stale head. Compare byte and object modes.
+    grant = f.grant(affiliated=True)
+    failed = request(f, grant)
+    failed["presentation"]["cert_proof"]["head"]["seq"] += 1
+    expected = {"scope_key": fixture_head(f.reciprocal["payload"])["scope_key"], "selection_status": "not_selected"}
+    for mode in (False, True):
+        suffix = "bytes" if mode else "object"
+        c.add("D-stale-projection-" + suffix, reserve(failed, MISMATCH, raw=mode, details=expected))
+        req = request(f, grant)
+        c.add("E-signed-projection-" + suffix, reserve(req, raw=mode), settle(f.receipt(req["invocation"]), raw=mode))
+
+
 def build_suite() -> J:
     c = Corpus()
     first, second = Fixture(ML), Fixture(SLH)
@@ -2583,6 +2661,7 @@ def build_suite() -> J:
     budget_cases(c, first)
     control_cases(c, first)
     precedence_cases(c, first)
+    interoperability_cases(c, first)
     return c.data
 
 
@@ -2620,16 +2699,8 @@ def _wire(call: J, data: J, suite: J, verifier: sv.Tier1Verifier) -> str:
         return ""
     elif op == "kem":
         return "" if sl.validate_v2_kem_pubkey(data["key"]["alg"], data["key"]["pk"]) else "WIRE_KEY"
-    elif op == "unsigned-object":
-        ok, result = verifier.verify_v2_unsigned_object(data["obj"], **args)
     else:
-        raw = encoded(data["obj"])
-        if call.get("spaces"):
-            raw = b"{ " + raw[1:]
-        if "raw_hex" in call:
-            raw = bytes.fromhex(call["raw_hex"])
-        assert len(raw) == call.get("size", len(raw))
-        ok, result = verifier.verify_v2_unsigned_bytes(data.get("raw_override", raw), **args)
+        raise ValueError(f"Unknown wire helper {op}")
     return "" if ok else result
 
 
@@ -2639,7 +2710,11 @@ OPERATIONS = {"unsigned": "verify_v2_unsigned_bytes", "unsigned-object": "verify
               "reserve": "admit_and_reserve_v2", "settle": "settle_invocation_v2", "role": "verify_v2_role_authority"}
 
 
+_SIGNED_FIELDS = ("raw_or_env", "stmt_env", "invocation", "grant", "receipt")
+
+
 def request_fields(call: J, data: J) -> J:
+    """Build the public JSON projection, including deliberately malformed probes."""
     args = dict(data)
     for k in ("at_height", "eval_height", "policy_cfg", "now_unix", "role", "expected_type",
               "local_host_id", "is_foreign_service", "require_current_cert"):
@@ -2649,23 +2724,39 @@ def request_fields(call: J, data: J) -> J:
     if "env" in args:
         args["stmt_env" if op == "disclosure" else "raw_or_env"] = args.pop("env")
     if op == "unsigned":
-        args["raw_hex"] = encoded(args.pop("obj")).hex()
+        raw = encoded(args.pop("obj"))
+        if call.get("spaces"):
+            raw = b"{ " + raw[1:]
+        if "raw_hex" in call:
+            raw = bytes.fromhex(call["raw_hex"])
+        assert len(raw) == call.get("size", len(raw))
+        args["raw_hex"] = args.pop("raw_override", raw.hex())
+    if call.get("raw"):
+        for key in _SIGNED_FIELDS:
+            if key in args:
+                args[key] = {"raw_hex": encoded(args[key]).hex()}
+    if call.get("text_body"):
+        args["body_hex"] = bytes.fromhex(args["body_hex"]).decode("utf-8")
     return args
 
 
-def _live(call: J, data: J, verifier: sv.Tier1Verifier, journal: Any) -> sv.VerifierResult:
+def _live(call: J, data: J, verifier: sv.Tier1Verifier, journal: Any, *, projection: J | None = None) -> Any:
+    """Decode the same request fields that the contract sweep validates."""
     op = call["operation"]
-    args = request_fields(call, data)
+    args = request_fields(call, data) if projection is None else dict(projection)
+    if op == "unsigned":
+        raw = args.pop("raw_hex")
+        return verifier.verify_v2_unsigned_bytes(bytes.fromhex(raw) if isinstance(raw, str) else raw, **args)
+    if op == "unsigned-object":
+        return verifier.verify_v2_unsigned_object(**args)
     if "chain" in args:
         args["chain"] = sv.ChainView(args["chain"])
-    if call.get("raw"):
-        for key in ("raw_or_env", "stmt_env", "invocation", "grant", "receipt"):
-            if key in args:
-                args[key] = encoded(args[key])
+    for key in _SIGNED_FIELDS:
+        if key in args and isinstance(args[key], dict) and set(args[key]) == {"raw_hex"}:
+            args[key] = bytes.fromhex(args[key]["raw_hex"])
     if op == "disclosure":
-        args["body_bytes"] = bytes.fromhex(args.pop("body_hex"))
-        if call.get("text_body"):
-            args["body_bytes"] = args["body_bytes"].decode("utf-8")
+        body = args.pop("body_hex")
+        args["body_bytes"] = body if call.get("text_body") else bytes.fromhex(body)
         return verifier.verify_private_section_disclosure_v2(**args, journal_v2=journal)
     return getattr(verifier, OPERATIONS[op])(**args, journal=journal)
 
@@ -2814,22 +2905,50 @@ def _check_write(j: sv.FencedJournalV2, prior: J, call: J, data: J) -> None:
             assert j.entries[-1]["body"] == fixture_head(data["manager"]["statement"]["payload"])
 
 
-def _check_contract(op: str, call: J, data: J, prior: J, entries: list[J],
-                    result: sv.VerifierResult | None) -> None:
-    """Exercise the declared public ABI, including closed-input and closed-result negative controls."""
-    operation = OPERATIONS[op]
-    args = request_fields(call, data)
-    request = {"operation": operation, "inputs": args}
-    if result is not None:
-        request["journal_v2"] = {"entries": entries, "witness": prior, "write_token": prior["active_write_token"],
-                                 "store_commitment": prior["commitment"]}
-        output = {"operation": operation, "verdict": result.verdict, "journal_writes": result.journal_writes, **result.details}
+def _check_contract(op: str, call: J, inputs: J, prior: J, entries: list[J], token: int,
+                    result: Any, checked: set[str]) -> None:
+    """Check every projected call after dispatch, including all refusal outputs."""
+    name = OPERATIONS[op]
+    req = {"operation": name, "inputs": inputs}
+    if op in ("unsigned", "unsigned-object"):
+        ok, obj = result
+        output = {"operation": name, "verdict": "PASS" if ok else "REFUSE", "journal_writes": [],
+                  ("value" if ok else "refusal_code"): obj}
     else:
-        output = {"operation": operation, "verdict": "PASS", "journal_writes": [], "value": data["obj"]}
-    for name, value in (("CoreV2Request", request), ("CoreV2Result", output)):
-        typ = "runner-contract.schema.json#/$defs/" + name
-        assert sv.validate_against_schema(typ, value) is None, (operation, name)
-        assert sv.validate_against_schema(typ, {**value, "unexpected": 1}) == "WIRE_MEMBER"
+        if not call.get("omit_journal"):
+            req["journal_v2"] = {"entries": entries, "witness": prior, "write_token": token,
+                                 "store_commitment": prior["commitment"]}
+        output = {"operation": name, "verdict": result.verdict, "journal_writes": result.journal_writes, **result.details}
+        if result.refusal_code:
+            output["refusal_code"] = result.refusal_code
+
+    request_schema = "runner-contract.schema.json#/$defs/CoreV2Request"
+    result_schema = "runner-contract.schema.json#/$defs/CoreV2Result"
+    error = sv.validate_against_schema(request_schema, req)
+    malformed = call.get("invalid_request", False)
+    if type(malformed) is not bool or (malformed and output["verdict"] != "REFUSE"):
+        raise AssertionError((name, "invalid_request requires a refusal"))
+    if error != ("WIRE_MEMBER" if malformed else None):
+        raise AssertionError((name, "request", error, malformed))
+    if sv.validate_against_schema(result_schema, output):
+        raise AssertionError((name, "result", output["verdict"]))
+    # One paired closure control per method supplements the complete sweep.
+    if not call["code"] and op not in checked:
+        assert sv.validate_against_schema(request_schema, {**req, "unexpected": 1}) == "WIRE_MEMBER"
+        assert sv.validate_against_schema(result_schema, {**output, "unexpected": 1}) == "WIRE_MEMBER"
+        checked.add(op)
+    if call.get("raw") and not call["code"]:
+        for k in _SIGNED_FIELDS:
+            if k not in inputs:
+                continue
+            wrapper = inputs[k]
+            assert set(wrapper) == {"raw_hex"}
+            for bad in (wrapper["raw_hex"], {**wrapper, "unexpected": 1}, {"raw_hex": "f"}):
+                assert sv.validate_against_schema(request_schema, {**req, "inputs": {**inputs, k: bad}}) == "WIRE_MEMBER"
+    if op == "reserve" and "selection_status" in output:
+        for field in ("selection_status", "scope_key"):
+            assert sv.validate_against_schema(result_schema, without(output, field)) == "WIRE_MEMBER"
+        assert sv.validate_against_schema(result_schema, {**output, "refusal_code": "SEAL_UNAVAILABLE"}) == "WIRE_MEMBER"
 
 
 def execute_case(case: J, suite: J, *, contracts: set[str] | None = None) -> tuple[str, str]:
@@ -2854,24 +2973,31 @@ def execute_case(case: J, suite: J, *, contracts: set[str] | None = None) -> tup
             assert call["sizes"] == {"reservation": len(encoded(candidate)), **_max_followups(expected)}
             assert sv._followup_sizes_v2(candidate) == _max_followups(expected)
         try:
-            if op in ("unsigned", "unsigned-object", "wire", "signer", "older-reader", "kem"):
+            if op in ("wire", "signer", "older-reader", "kem"):
                 code = _wire(call, data, suite, v)
             elif op in OPERATIONS:
-                result = _live(call, data, v, None if call.get("omit_journal") else journal)
-                code = result.refusal_code or ""
-                assert result.verdict == ("REFUSE" if code else call.get("result", "ADMIT")), result.verdict
-                if code == call["code"]:
-                    for k, expected in call.get("details", {}).items():
-                        assert result.details.get(k) == expected, (k, result.details.get(k), expected)
+                projection = request_fields(call, data)
+                response = _live(call, data, v, None if call.get("omit_journal") else journal, projection=projection)
+                if contracts is not None and op != "role":
+                    _check_contract(op, call, projection, prior, before[2], journal.write_token, response, contracts)
+                if op in ("unsigned", "unsigned-object"):
+                    ok, value = response
+                    code = "" if ok else value
+                else:
+                    result = response
+                    code = result.refusal_code or ""
+                    assert result.verdict == ("REFUSE" if code else call.get("result", "ADMIT")), result.verdict
+                    if code == call["code"]:
+                        for k, expected in call.get("details", {}).items():
+                            assert result.details.get(k) == expected, (k, result.details.get(k), expected)
             else:
                 code, journal = _journal_call(call, data, v, journal)
         except ValueError as exc:
+            if op in OPERATIONS:
+                raise
             code = str(exc)
         if code != call["code"]:
             return ("REFUSE" if code else "PASS", code) if call is case["steps"][-1] else ("PRIOR", code)
-        if contracts is not None and op in OPERATIONS and op != "role" and not code and op not in contracts:
-            _check_contract(op, call, data, prior, before[2], result)
-            contracts.add(op)
         if call["write"]:
             _check_write(journal, prior, call, data)
         elif op != "replay" or code:
@@ -2896,14 +3022,17 @@ def main() -> int:
         path.write_text(json.dumps(build_suite(), indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     suite = json.loads(path.read_text(encoding="utf-8"))
     failures = []
+    contracts: set[str] = set()
     for case in suite["cases"]:
         expected = case["expected_verdict"], case["expected_refusal"]
         try:
-            result = execute_case(case, suite)
+            result = execute_case(case, suite, contracts=contracts)
             if result != expected:
                 failures.append((case["id"], result, expected))
         except AssertionError as exc:
             failures.append((case["id"], str(exc)[:300]))
+    if contracts != set(OPERATIONS) - {"role"}:
+        failures.append(("public ABI", "positive control missing"))
     for failure in failures:
         print(failure)
     print(f"core-authority-v2: {len(suite['cases'])} cases, {len(failures)} failures, {path.stat().st_size} bytes")

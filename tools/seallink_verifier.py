@@ -530,15 +530,19 @@ def _canonicalize_transport_endpoint(endpoint: str) -> str:
     if "://" in endpoint:
         scheme, after = endpoint.split("://", 1)
         sc_l = scheme.lower()
-        auth, slash, rest = after.partition("/")
+        # RFC 3986 §3.2. A query or fragment may follow the host directly.
+        auth = re.split(r"[/?#]", after, maxsplit=1)[0]
+        suffix = after[len(auth):]
         host, port = sl.split_authority_host_port(auth)
         if host is None:
             return endpoint
         c_host = _canonicalize_endpoint_host(host)
         def_port = _TRANSPORT_DEFAULT_PORTS.get(sc_l)
         c_auth = c_host if (port is None or (def_port is not None and port == def_port)) else f"{c_host}:{port}"
-        c_rest = "" if (not slash or rest == "") else ("/" + rest)
-        return f"{sc_l}://{c_auth}{c_rest}"
+        # SPEC-03 §3.1 removes a root path only when there is no query.
+        if suffix == "/" or suffix.startswith("/#"):
+            suffix = suffix[1:]
+        return f"{sc_l}://{c_auth}{suffix}"
     if ":" in endpoint:
         auth_cand, _slash, rest = endpoint.partition("/")
         host, port = sl.split_authority_host_port(auth_cand)
@@ -5910,14 +5914,10 @@ class Tier1Verifier:
             if is_foreign_service or local_host_id != p["subject"]["host_id"]:
                 return _CoreDecisionV2(refusal="DEVICE_UNAUTHORIZED")
         if disclosure is not None:
-            body, salt = disclosure
+            _, salt = disclosure
             if not isinstance(salt, str) or not sl.HEX64_RE.fullmatch(salt):
                 return _CoreDecisionV2(refusal="WIRE_MEMBER")
             if p.get("statement_kind") != "profile-section" or p["subject"].get("visibility", "public") != "private":
-                return _CoreDecisionV2(refusal="WIRE_VALUE")
-            if not isinstance(body, bytes):
-                return _CoreDecisionV2(refusal="WIRE_VALUE")
-            elif sl.tagged_hash("seallink-clause/1", bytes.fromhex(salt) + body).hex() != p["body_sha256"]:
                 return _CoreDecisionV2(refusal="WIRE_VALUE")
         if "seal" in p:
             obs = self._seal_v2(p["seal"], chain, depth, evaluation=evaluation)
@@ -5928,19 +5928,29 @@ class Tier1Verifier:
         # E <= H <= tip. An older E or H never compares against, or changes,
         # a live selection watermark. The controller projection still applies.
         if evaluation < chain.tip_height or (not require_current_cert and cert_proof is None):
-            return _CoreDecisionV2(details=details)
-        manifest, manifest_head = self._manifest_v2(result.details, bundle)
-        status = self._cert_selection_v2(read, cert_proof, manifest, head, sl.content_addr(env))
-        if status == "unavailable":
-            return _CoreDecisionV2(refusal="MANIFEST_UNAVAILABLE")
-        details["selection_status"] = status
-        if status != "current":
-            return _CoreDecisionV2(refusal="MANIFEST_MISMATCH", details=details)
-        if disclosure is not None and disclosure[1] == cert_proof["entry"]["salt"]:
-            return _CoreDecisionV2(refusal="WIRE_VALUE")
-        read.stage_head("manifest-head", manifest_head)
-        read.stage_head("statement-head", head)
-        return _CoreDecisionV2("statement-head", head, details=details)
+            decision = _CoreDecisionV2(details=details)
+        else:
+            manifest, manifest_head = self._manifest_v2(result.details, bundle)
+            status = self._cert_selection_v2(read, cert_proof, manifest, head, sl.content_addr(env))
+            if status == "unavailable":
+                return _CoreDecisionV2(refusal="MANIFEST_UNAVAILABLE")
+            details["selection_status"] = status
+            if status != "current":
+                return _CoreDecisionV2(refusal="MANIFEST_MISMATCH", details=details)
+            if disclosure is not None and disclosure[1] == cert_proof["entry"]["salt"]:
+                return _CoreDecisionV2(refusal="WIRE_VALUE")
+            read.stage_head("manifest-head", manifest_head)
+            read.stage_head("statement-head", head)
+            decision = _CoreDecisionV2("statement-head", head, details=details)
+        # A requested selection must authenticate before comparing the opening.
+        # The outer write fence publishes staged heads only after both checks.
+        if disclosure is not None:
+            body, salt = disclosure
+            if not isinstance(body, bytes):
+                return _CoreDecisionV2(refusal="WIRE_VALUE")
+            elif sl.tagged_hash("seallink-clause/1", bytes.fromhex(salt) + body).hex() != p["body_sha256"]:
+                return _CoreDecisionV2(refusal="WIRE_VALUE")
+        return decision
 
     def _relationship_v2(self, read: _ControllerReadV2, raw_or_env: Any, name: str, chain: ChainView, bundle: dict[str, Any],
                          at_height: int | None, eval_height: int | None, policy_cfg: Any, cert_proof: Any,

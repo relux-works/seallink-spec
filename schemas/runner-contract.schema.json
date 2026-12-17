@@ -10034,20 +10034,7 @@
                       }
                     },
                     {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "raw_hex"
-                      ],
-                      "properties": {
-                        "raw_hex": {
-                          "type": "string",
-                          "pattern": "^(?:[0-9a-f]{2})*$",
-                          "not": {
-                            "pattern": "\n"
-                          }
-                        }
-                      }
+                      "$ref": "#/$defs/RawSignedEnvelopeV2"
                     }
                   ]
                 },
@@ -10128,20 +10115,7 @@
                       }
                     },
                     {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "raw_hex"
-                      ],
-                      "properties": {
-                        "raw_hex": {
-                          "type": "string",
-                          "pattern": "^(?:[0-9a-f]{2})*$",
-                          "not": {
-                            "pattern": "\n"
-                          }
-                        }
-                      }
+                      "$ref": "#/$defs/RawSignedEnvelopeV2"
                     }
                   ]
                 },
@@ -10210,20 +10184,7 @@
                       }
                     },
                     {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "raw_hex"
-                      ],
-                      "properties": {
-                        "raw_hex": {
-                          "type": "string",
-                          "pattern": "^(?:[0-9a-f]{2})*$",
-                          "not": {
-                            "pattern": "\n"
-                          }
-                        }
-                      }
+                      "$ref": "#/$defs/RawSignedEnvelopeV2"
                     }
                   ]
                 },
@@ -10283,20 +10244,34 @@
               ],
               "properties": {
                 "invocation": {
-                  "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
-                  "properties": {
-                    "payload": {
-                      "$ref": "wire-v2.schema.json#/$defs/InvocationPayloadV2"
+                  "oneOf": [
+                    {
+                      "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+                      "properties": {
+                        "payload": {
+                          "$ref": "wire-v2.schema.json#/$defs/InvocationPayloadV2"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/$defs/RawSignedEnvelopeV2"
                     }
-                  }
+                  ]
                 },
                 "grant": {
-                  "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
-                  "properties": {
-                    "payload": {
-                      "$ref": "wire-v2.schema.json#/$defs/GrantPayloadV2"
+                  "oneOf": [
+                    {
+                      "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+                      "properties": {
+                        "payload": {
+                          "$ref": "wire-v2.schema.json#/$defs/GrantPayloadV2"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/$defs/RawSignedEnvelopeV2"
                     }
-                  }
+                  ]
                 },
                 "presentation": {
                   "$ref": "core-v2.schema.json#/$defs/CorePresentationV2"
@@ -10340,12 +10315,19 @@
               ],
               "properties": {
                 "receipt": {
-                  "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
-                  "properties": {
-                    "payload": {
-                      "$ref": "wire-v2.schema.json#/$defs/ReceiptPayloadV2"
+                  "oneOf": [
+                    {
+                      "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+                      "properties": {
+                        "payload": {
+                          "$ref": "wire-v2.schema.json#/$defs/ReceiptPayloadV2"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/$defs/RawSignedEnvelopeV2"
                     }
-                  }
+                  ]
                 },
                 "policy_cfg": {
                   "$ref": "#/$defs/PqPolicyConfigurationV2"
@@ -10832,6 +10814,12 @@
               },
               "minItems": 0,
               "maxItems": 64
+            },
+            "selection_status": {
+              "const": "not_selected"
+            },
+            "scope_key": {
+              "$ref": "common.schema.json#/$defs/Hex64"
             }
           },
           "if": {
@@ -10847,7 +10835,21 @@
           "then": {
             "required": [
               "refusal_code"
-            ]
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "invocation_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "debits"
+                  ]
+                }
+              ]
+            }
           },
           "else": {
             "not": {
@@ -10873,8 +10875,36 @@
                   "debits"
                 ]
               }
+            },
+            {
+              "if": {
+                "required": [
+                  "selection_status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "verdict": {
+                    "const": "REFUSE"
+                  },
+                  "refusal_code": {
+                    "const": "MANIFEST_MISMATCH"
+                  },
+                  "journal_writes": {
+                    "maxItems": 0
+                  }
+                }
+              }
             }
-          ]
+          ],
+          "dependentRequired": {
+            "scope_key": [
+              "selection_status"
+            ],
+            "selection_status": [
+              "scope_key"
+            ]
+          }
         },
         {
           "type": "object",
@@ -10936,6 +10966,22 @@
           }
         }
       ]
+    },
+    "RawSignedEnvelopeV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_hex"
+      ],
+      "properties": {
+        "raw_hex": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{2})*$",
+          "not": {
+            "pattern": "\n"
+          }
+        }
+      }
     }
   }
 }

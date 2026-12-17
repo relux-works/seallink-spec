@@ -1534,6 +1534,9 @@ def verify_core_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False):
     required = {f"D-{alg}-{mode}" for alg in pqv.MANDATORY for mode in ("direct", "auth-set")}
     required.update(f"A-{alg}-{kind}-valid" for alg in pqv.MANDATORY for kind in ("auth", "members"))
     required.update(f"B-pair-{i:02}-{j:02}" for i in range(12) for j in range(12))
+    required.update(f"B-opening-{proof}-{body}" for proof in ("current", "missing", "stale")
+                    for body in ("exact", "different"))
+    required.update({"E-signed-bytes", "D-cert-stale", "B-uri-alias-conflict", "B-uri-distinct-query-case"})
     if required - set(ids):
         errors.append(f"core-authority-v2.json: missing mandatory cases {sorted(required - set(ids))}")
     for address, obj in suite["objects"].items():
@@ -1541,6 +1544,7 @@ def verify_core_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False):
             errors.append(f"core-authority-v2.json: incorrect object address {address}")
             return 0
     used = set()
+    # execute_case projects every public call and response after dispatch.
     contracts = set()
     checked = 0
     for case in suite["cases"]:
