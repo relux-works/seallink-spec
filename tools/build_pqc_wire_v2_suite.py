@@ -580,12 +580,14 @@ def _build_helper_controls(suite, key):
 def module_helper_cases() -> list[dict[str, Any]]:
     """Paired public constructor contracts keep v2 wire selectors out of v1 state."""
     legacy = sorted(["core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"])
+    # The original selector row is a compatibility fixture with exactly two tags.
     active = ["devices-auth-v1", "artifact-release-v1"]
-    future = ["contracts-v1", "mail-v1", "agent-rental-v1", "transparency-v1", "delegation-pools-v1"]
+    products = active + ["contracts-v1", "mail-v1", "agent-rental-v1", "transparency-v1",
+                         "delegation-pools-v1", "notarization-v1"]
 
     def accepted(api, modules, profiles=None, wire=()):
         control = {"api": api, "enabled_modules": modules,
-                   "expected_legacy_modules": [m for m in (modules or ["core"]) if m not in active]}
+                   "expected_legacy_modules": [m for m in (modules or ["core"]) if m not in products]}
         if api == "verifier":
             control["expected_v2_wire_modules"] = list(wire)
         if profiles is not None:
@@ -607,7 +609,7 @@ def module_helper_cases() -> list[dict[str, Any]]:
     rows = [row("legacy-verifier-full", [accepted("verifier", legacy), accepted("verifier", legacy, ["seallink_v1"])]),
             row("legacy-journal-full", [accepted("journal", legacy)])]
     checks = []
-    for tag in active + future:
+    for tag in products:
         checks.append(rejected("journal", ["core", tag]))
         for profiles in (None, ["seallink_v1"], []):
             checks.append(rejected("verifier", ["core", tag], profiles))
@@ -622,7 +624,11 @@ def module_helper_cases() -> list[dict[str, Any]]:
     rows.append(row("v2-explicit-wire-selectors", checks))
     checks = []
     for profiles in (["seallink_v2"], ["seallink_v1", "seallink_v2"]):
-        checks.extend(rejected("verifier", ["core", tag], profiles) for tag in future)
+        # Four accepted selections cover all eight tags. Rental alone lacks contracts.
+        for selected in (["notarization-v1"], ["transparency-v1"], ["contracts-v1", "agent-rental-v1"],
+                         [*active, "mail-v1", "delegation-pools-v1"]):
+            checks.append(accepted("verifier", ["core", *selected], profiles, selected))
+        checks.append(rejected("verifier", ["core", "agent-rental-v1"], profiles))
     # New profile opt-in retains the original collection/type/core checks.
     for modules, error in (("core", "enabled_modules must be a collection of registered module names"),
                            ({"core": True}, "enabled_modules must be a collection of registered module names"),
@@ -630,6 +636,9 @@ def module_helper_cases() -> list[dict[str, Any]]:
                            (["core", []], "invalid enabled_modules"),
                            ([active[0]], "invalid enabled_modules: []")):
         checks.append(rejected("verifier", modules, ["seallink_v2"], error))
+    for profiles in (["seallink_v2"], ["seallink_v1", "seallink_v2"]):
+        for tag in ("slip-spv", "slip-civil", "slip-arbitration", "unknown-v1"):
+            checks.append(rejected("verifier", ["core", tag], profiles))
     rows.append(row("v2-defers-future-and-invalid-modules", checks))
     return rows
 

@@ -1,0 +1,1383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.29/schemas/modules-v2.schema.json",
+  "title": "SealLink v2 contracts, delegation, devices and services",
+  "$defs": {
+    "PartyV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "party_id",
+        "actor_id",
+        "controller_epoch",
+        "policy_sha256"
+      ],
+      "properties": {
+        "party_id": {
+          "$ref": "common.schema.json#/$defs/PartyId"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "ContractV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "contract_salt",
+        "parties",
+        "window",
+        "clause_commitments",
+        "machine_clause_indices"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-contract/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "contract_salt": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "parties": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/PartyV2"
+          }
+        },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not_before_height"
+          ],
+          "properties": {
+            "not_before_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "not_after_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "not_after_unix": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            }
+          }
+        },
+        "clause_commitments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "uniqueItems": true
+        },
+        "machine_clause_indices": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "framework_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "config_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "seal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "txid",
+            "vout",
+            "script_policy"
+          ],
+          "properties": {
+            "txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "vout": {
+              "$ref": "common.schema.json#/$defs/SealVout"
+            },
+            "script_policy": {
+              "$ref": "common.schema.json#/$defs/ContractSealScriptPolicy"
+            }
+          }
+        },
+        "arbiter_signing_policy": {
+          "$ref": "wire-v2.schema.json#/$defs/PqThresholdPolicyV2"
+        }
+      },
+      "dependentRequired": {
+        "framework_id": [
+          "seal"
+        ],
+        "arbiter_signing_policy": [
+          "seal"
+        ]
+      }
+    },
+    "AssentPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "target_type",
+        "target_id",
+        "party_id",
+        "issued_at",
+        "expires_at",
+        "nonce"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-assent/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "target_type": {
+          "enum": [
+            "seallink-contract/2",
+            "seallink-migration/2"
+          ]
+        },
+        "target_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "party_id": {
+          "$ref": "common.schema.json#/$defs/PartyId"
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "TerminationPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "contract_id",
+        "termination_branch",
+        "reason",
+        "issued_at"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-termination/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "contract_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "termination_branch": {
+          "enum": [
+            "issuer_only",
+            "either_party",
+            "both_together",
+            "arbiter"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "DeviceEntryV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "salt",
+        "label",
+        "key",
+        "ceiling",
+        "seal"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-device-entry/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "salt": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "key": {
+          "$ref": "wire-v2.schema.json#/$defs/SigningKeySpecV2"
+        },
+        "ceiling": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2
+          ]
+        },
+        "seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        }
+      }
+    },
+    "CardV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "salt",
+        "seq",
+        "display"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-card/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "salt": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "avatar": {
+          "$ref": "card.schema.json#/$defs/AvatarRef"
+        },
+        "links": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "common.schema.json#/$defs/HttpsUri"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "DeviceEntryProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "entry",
+        "proof"
+      ],
+      "properties": {
+        "head": {
+          "$ref": "core-v2.schema.json#/$defs/SetHeadV2",
+          "properties": {
+            "set_kind": {
+              "const": "devices"
+            }
+          }
+        },
+        "entry": {
+          "$ref": "#/$defs/DeviceEntryV2"
+        },
+        "proof": {
+          "$ref": "common.schema.json#/$defs/SetEntryMerkleProof",
+          "properties": {
+            "steps": {
+              "minItems": 16,
+              "maxItems": 16
+            }
+          }
+        }
+      }
+    },
+    "CardEntryProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "entry",
+        "proof"
+      ],
+      "properties": {
+        "head": {
+          "$ref": "core-v2.schema.json#/$defs/SetHeadV2",
+          "properties": {
+            "set_kind": {
+              "const": "card"
+            }
+          }
+        },
+        "entry": {
+          "$ref": "#/$defs/CardV2"
+        },
+        "proof": {
+          "$ref": "common.schema.json#/$defs/SetEntryMerkleProof",
+          "properties": {
+            "steps": {
+              "minItems": 16,
+              "maxItems": 16
+            }
+          }
+        }
+      }
+    },
+    "AuthChallengePayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "caller_policy_sha256",
+        "service_actor_id",
+        "audience",
+        "purpose",
+        "channel",
+        "registration",
+        "nonce",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-auth-challenge/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "caller_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "service_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "channel": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "AuthUpgradePayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "caller_policy_sha256",
+        "service_actor_id",
+        "audience",
+        "purpose",
+        "channel",
+        "registration",
+        "nonce",
+        "issued_at",
+        "expires_at",
+        "new_policy_sha256"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-auth-upgrade/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "caller_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "service_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "channel": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "new_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "OwnerCommandPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "caller_policy_sha256",
+        "host_id",
+        "command",
+        "arguments_sha256",
+        "cmd_risk",
+        "nonce",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-owner-command/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "caller_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "arguments_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "cmd_risk": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2
+          ]
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "PoolRowV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row_ordinal",
+        "row_coin",
+        "stop_coin",
+        "quotas",
+        "capabilities"
+      ],
+      "properties": {
+        "row_ordinal": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "row_coin": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        },
+        "stop_coin": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        },
+        "quotas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Quota"
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "wire-v2.schema.json#/$defs/CapabilityV2"
+          }
+        }
+      }
+    },
+    "DelegateV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows",
+        "pools"
+      ],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/PoolRowV2"
+          }
+        },
+        "pools": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Quota"
+          }
+        },
+        "required_act": {
+          "type": "boolean"
+        },
+        "notary_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      },
+      "if": {
+        "properties": {
+          "required_act": {
+            "const": true
+          }
+        },
+        "required": [
+          "required_act"
+        ]
+      },
+      "then": {
+        "required": [
+          "notary_actor_id"
+        ]
+      }
+    },
+    "ParentV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_id",
+        "row_ordinal"
+      ],
+      "properties": {
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "row_ordinal": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "SessionOpenPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "session_id",
+        "grant_id",
+        "action",
+        "seq",
+        "nonce",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-session-open/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "caller_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "action": {
+          "enum": [
+            "open",
+            "extend",
+            "close"
+          ]
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "quotas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Quota"
+          }
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "caller_policy_sha256"
+          ]
+        },
+        {
+          "required": [
+            "role_policy_sha256"
+          ]
+        }
+      ]
+    },
+    "ServiceProviderSubjectV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "label",
+        "provider_actor_id",
+        "provider_controller_epoch",
+        "revision"
+      ],
+      "properties": {
+        "service": {
+          "$ref": "common.schema.json#/$defs/ServiceTypeStr"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "provider_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "provider_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "revision": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "MigrationPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "executor_policy_sha256",
+        "holder_actor_id",
+        "holder_controller_epoch",
+        "source_actor_id",
+        "source_controller_epoch",
+        "dest_actor_id",
+        "dest_controller_epoch",
+        "source_journal_pos",
+        "source_journal_commitment",
+        "inventory_sha256",
+        "outstanding_ids",
+        "provider_revision",
+        "service",
+        "label",
+        "contract_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-migration/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "executor_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "holder_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "holder_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "source_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "dest_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "dest_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_journal_pos": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_journal_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "inventory_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "outstanding_ids": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 512,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "uniqueItems": true
+        },
+        "provider_revision": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "service": {
+          "$ref": "common.schema.json#/$defs/ServiceTypeStr"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "contract_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "MigrationFenceSubjectV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "migration_id",
+        "holder_actor_id",
+        "holder_controller_epoch",
+        "source_actor_id",
+        "source_controller_epoch",
+        "dest_actor_id",
+        "dest_controller_epoch",
+        "source_journal_pos",
+        "source_journal_commitment",
+        "inventory_sha256",
+        "outstanding_ids",
+        "provider_revision"
+      ],
+      "properties": {
+        "migration_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "holder_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "holder_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "source_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "dest_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "dest_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_journal_pos": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_journal_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "inventory_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "outstanding_ids": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 512,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "uniqueItems": true
+        },
+        "provider_revision": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "MigrationAcceptSubjectV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "migration_id",
+        "holder_actor_id",
+        "holder_controller_epoch",
+        "source_actor_id",
+        "source_controller_epoch",
+        "dest_actor_id",
+        "dest_controller_epoch",
+        "source_journal_pos",
+        "source_journal_commitment",
+        "inventory_sha256",
+        "outstanding_ids",
+        "provider_revision",
+        "fence_object_id"
+      ],
+      "properties": {
+        "migration_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "holder_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "holder_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "source_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "dest_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "dest_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_journal_pos": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "source_journal_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "inventory_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "outstanding_ids": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 512,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "uniqueItems": true
+        },
+        "provider_revision": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "fence_object_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "ActProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_or_env",
+        "name",
+        "proof_bundle"
+      ],
+      "properties": {
+        "raw_or_env": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "wire-v2.schema.json#/$defs/NotaryPayloadV2"
+            }
+          }
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "withdrawal_doc": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "notarization-v2.schema.json#/$defs/CredentialWithdrawalPayloadV2"
+            }
+          }
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        }
+      }
+    },
+    "AssentProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_or_env",
+        "name",
+        "proof_bundle"
+      ],
+      "properties": {
+        "raw_or_env": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/AssentPayloadV2"
+            }
+          }
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "batch_proof": {
+          "$ref": "log.schema.json#/$defs/BatchMerkleProof"
+        }
+      }
+    },
+    "ClauseDisclosureV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "salt",
+        "clause"
+      ],
+      "properties": {
+        "index": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "salt": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "clause": {
+          "$ref": "contract.schema.json#/$defs/ClauseObject"
+        }
+      }
+    },
+    "ContractProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "assents"
+      ],
+      "properties": {
+        "contract": {
+          "$ref": "#/$defs/ContractV2"
+        },
+        "assents": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/AssentProofV2"
+          }
+        },
+        "contract_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "disclosures": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/ClauseDisclosureV2"
+          }
+        },
+        "notary": {
+          "$ref": "#/$defs/ActProofV2"
+        }
+      }
+    },
+    "ProviderProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_or_env",
+        "cert_proof",
+        "name",
+        "proof_bundle"
+      ],
+      "properties": {
+        "raw_or_env": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "wire-v2.schema.json#/$defs/StatementPayloadV2"
+            }
+          }
+        },
+        "cert_proof": {
+          "$ref": "core-v2.schema.json#/$defs/CertEntryProofV2"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        }
+      }
+    },
+    "DelegationProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent_grant",
+        "presentation",
+        "row_txid"
+      ],
+      "properties": {
+        "parent_grant": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "wire-v2.schema.json#/$defs/GrantPayloadV2"
+            }
+          }
+        },
+        "presentation": {
+          "$ref": "core-v2.schema.json#/$defs/ParentPresentationV2"
+        },
+        "row_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "notary": {
+          "$ref": "#/$defs/ActProofV2"
+        }
+      }
+    },
+    "SessionLimitsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nonce",
+        "quotas"
+      ],
+      "properties": {
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "quotas": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Quota"
+          }
+        }
+      }
+    },
+    "MigrationInventoryV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "holder_actor_id",
+        "holder_controller_epoch",
+        "service",
+        "label",
+        "items"
+      ],
+      "properties": {
+        "holder_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "holder_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "service": {
+          "$ref": "common.schema.json#/$defs/ServiceTypeStr"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "items": {
+          "$ref": "invocation.schema.json#/$defs/MigrationInventory/properties/items"
+        }
+      }
+    }
+  }
+}

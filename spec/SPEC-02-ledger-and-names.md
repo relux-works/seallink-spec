@@ -399,3 +399,23 @@ One action `0x0b` has two disjoint layouts. Both use a direct push `0x2a` (42 by
 **Discovery and attribution.** Complete confirmed name history is mandatory, including commitments during rolling suspension. Additionally honor verified standalone publications in the selected `ChainView.txs`, whether identified by `break_txids` or available through retained evidence. Require active-chain confirmation through H and Witness Profile W (§5.1) on standalone transactions. A presented invalid witness refuses `CHAIN_TX_CONSTRUCTION`. A presenter proves inclusion of individual transactions. This list offers **no global completeness or censorship-resistance guarantee**. Universal standalone coverage would require a separate observer contract.
 
 A name-history commitment without retrievable proof, or an explicitly presented txid without a resolvable confirmed break, refuses `CONTROLLER_PROOF_UNAVAILABLE` and writes no closure. Unattributed standalone traffic cannot assign a break to an actor. Authenticate the signed actor, policy and role under SPEC-03 §10. Deduplicate by break ID across both paths, retaining the earliest verified confirmation. For the same height prefer name-history provenance, then ascending standalone txid. Two different breaks of the same key remain independent.
+
+## 11. Product anchors under seallink_v2 (`SL-LDGR-018`, `decided`)
+
+Choose the commitment from the profile, opcode and expected type before inspecting the presented digest. Each product opcode uses the existing version `0x01` layout. `A(x)` denotes `content_addr` of a complete signed envelope. `I(x)` denotes `object_id` of its payload or of a whole unsigned document. Two quorum subsets may sign the same payload. Their distinct addresses prove which subset signed the bytes anchored by the confirmation height. All status and withdrawal lookups use the stable logical ID.
+
+| Action | Expected object | Commitment |
+| --- | --- | --- |
+| `0x01` | Party assent or grant | `A(x)`, mandatory single-item anchor for a child row spend |
+| `0x02` | Batch of assents or root grants | SPEC-02 §5.3 Merkle root with `A(x)` digests |
+| `0x04` | Direct notary act | `A(x)` |
+| `0x05` | Notary withdrawal | `A(x)` |
+| `0x07` | Unsigned contract | `I(x)` |
+| `0x08` | Signed termination | `A(x)` |
+| `0x09` | Direct release or credential | `A(x)` |
+| `0x0a` | Credential withdrawal | `A(x)` |
+| `0x14` | Log checkpoint | `A(x)` |
+
+The verifier MUST reject substitution of a payload ID, checkpoint state ID or alternate signed form. A missing matching `0x04` or `0x09` yields `CRED_ANCHOR_MISSING`. A mismatched individual assent yields `CONTRACT_ASSENT_INVALID`. A batch on a child row yields `GRANT_ROW_INVALID`. Other incorrect commitments yield `CHAIN_FRAME_INVALID`. Matching issuance with insufficient depth yields `CHAIN_DEPTH_INSUFFICIENT`. Check Witness Profile W and confirmed inclusion via the active block index. The verifier does not manufacture a tip or a block hash from the presentation.
+
+Construct each funding outpoint before signing an object naming its seal. Confirm funding no later than the anchor, with transaction order respected within a block. An object cannot name its future anchor transaction. The earlier `link.ctrl` and version-2 `0x0b` commitments still use payload IDs. Log freezes use that same break frame, with the authority and time rules in SPEC-05 §13.

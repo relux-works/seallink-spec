@@ -5041,6 +5041,42 @@
           ],
           "expected_error": "invalid enabled_modules: ['core', 'delegation-pools-v1']",
           "profiles": []
+        },
+        {
+          "api": "journal",
+          "enabled_modules": [
+            "core",
+            "notarization-v1"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'notarization-v1']"
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "notarization-v1"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'notarization-v1']"
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "notarization-v1"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'notarization-v1']",
+          "profiles": [
+            "seallink_v1"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "notarization-v1"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'notarization-v1']",
+          "profiles": []
         }
       ],
       "expected_refusal": "",
@@ -5247,9 +5283,14 @@
           "api": "verifier",
           "enabled_modules": [
             "core",
-            "contracts-v1"
+            "notarization-v1"
           ],
-          "expected_error": "invalid enabled_modules: ['contracts-v1', 'core']",
+          "expected_legacy_modules": [
+            "core"
+          ],
+          "expected_v2_wire_modules": [
+            "notarization-v1"
+          ],
           "profiles": [
             "seallink_v2"
           ]
@@ -5258,9 +5299,54 @@
           "api": "verifier",
           "enabled_modules": [
             "core",
-            "mail-v1"
+            "transparency-v1"
           ],
-          "expected_error": "invalid enabled_modules: ['core', 'mail-v1']",
+          "expected_legacy_modules": [
+            "core"
+          ],
+          "expected_v2_wire_modules": [
+            "transparency-v1"
+          ],
+          "profiles": [
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "contracts-v1",
+            "agent-rental-v1"
+          ],
+          "expected_legacy_modules": [
+            "core"
+          ],
+          "expected_v2_wire_modules": [
+            "contracts-v1",
+            "agent-rental-v1"
+          ],
+          "profiles": [
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "devices-auth-v1",
+            "artifact-release-v1",
+            "mail-v1",
+            "delegation-pools-v1"
+          ],
+          "expected_legacy_modules": [
+            "core"
+          ],
+          "expected_v2_wire_modules": [
+            "devices-auth-v1",
+            "artifact-release-v1",
+            "mail-v1",
+            "delegation-pools-v1"
+          ],
           "profiles": [
             "seallink_v2"
           ]
@@ -5280,31 +5366,14 @@
           "api": "verifier",
           "enabled_modules": [
             "core",
-            "transparency-v1"
+            "notarization-v1"
           ],
-          "expected_error": "invalid enabled_modules: ['core', 'transparency-v1']",
-          "profiles": [
-            "seallink_v2"
-          ]
-        },
-        {
-          "api": "verifier",
-          "enabled_modules": [
-            "core",
-            "delegation-pools-v1"
+          "expected_legacy_modules": [
+            "core"
           ],
-          "expected_error": "invalid enabled_modules: ['core', 'delegation-pools-v1']",
-          "profiles": [
-            "seallink_v2"
-          ]
-        },
-        {
-          "api": "verifier",
-          "enabled_modules": [
-            "core",
-            "contracts-v1"
+          "expected_v2_wire_modules": [
+            "notarization-v1"
           ],
-          "expected_error": "invalid enabled_modules: ['contracts-v1', 'core']",
           "profiles": [
             "seallink_v1",
             "seallink_v2"
@@ -5314,9 +5383,56 @@
           "api": "verifier",
           "enabled_modules": [
             "core",
-            "mail-v1"
+            "transparency-v1"
           ],
-          "expected_error": "invalid enabled_modules: ['core', 'mail-v1']",
+          "expected_legacy_modules": [
+            "core"
+          ],
+          "expected_v2_wire_modules": [
+            "transparency-v1"
+          ],
+          "profiles": [
+            "seallink_v1",
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "contracts-v1",
+            "agent-rental-v1"
+          ],
+          "expected_legacy_modules": [
+            "core"
+          ],
+          "expected_v2_wire_modules": [
+            "contracts-v1",
+            "agent-rental-v1"
+          ],
+          "profiles": [
+            "seallink_v1",
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "devices-auth-v1",
+            "artifact-release-v1",
+            "mail-v1",
+            "delegation-pools-v1"
+          ],
+          "expected_legacy_modules": [
+            "core"
+          ],
+          "expected_v2_wire_modules": [
+            "devices-auth-v1",
+            "artifact-release-v1",
+            "mail-v1",
+            "delegation-pools-v1"
+          ],
           "profiles": [
             "seallink_v1",
             "seallink_v2"
@@ -5329,30 +5445,6 @@
             "agent-rental-v1"
           ],
           "expected_error": "invalid enabled_modules: ['agent-rental-v1', 'core']",
-          "profiles": [
-            "seallink_v1",
-            "seallink_v2"
-          ]
-        },
-        {
-          "api": "verifier",
-          "enabled_modules": [
-            "core",
-            "transparency-v1"
-          ],
-          "expected_error": "invalid enabled_modules: ['core', 'transparency-v1']",
-          "profiles": [
-            "seallink_v1",
-            "seallink_v2"
-          ]
-        },
-        {
-          "api": "verifier",
-          "enabled_modules": [
-            "core",
-            "delegation-pools-v1"
-          ],
-          "expected_error": "invalid enabled_modules: ['core', 'delegation-pools-v1']",
           "profiles": [
             "seallink_v1",
             "seallink_v2"
@@ -5405,6 +5497,98 @@
           ],
           "expected_error": "invalid enabled_modules: []",
           "profiles": [
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "slip-spv"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'slip-spv']",
+          "profiles": [
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "slip-civil"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'slip-civil']",
+          "profiles": [
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "slip-arbitration"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'slip-arbitration']",
+          "profiles": [
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "unknown-v1"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'unknown-v1']",
+          "profiles": [
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "slip-spv"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'slip-spv']",
+          "profiles": [
+            "seallink_v1",
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "slip-civil"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'slip-civil']",
+          "profiles": [
+            "seallink_v1",
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "slip-arbitration"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'slip-arbitration']",
+          "profiles": [
+            "seallink_v1",
+            "seallink_v2"
+          ]
+        },
+        {
+          "api": "verifier",
+          "enabled_modules": [
+            "core",
+            "unknown-v1"
+          ],
+          "expected_error": "invalid enabled_modules: ['core', 'unknown-v1']",
+          "profiles": [
+            "seallink_v1",
             "seallink_v2"
           ]
         }

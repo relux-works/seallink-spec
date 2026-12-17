@@ -13,7 +13,7 @@ Validates:
   7. Every SPEC-*.md carries Status, Evidence / Maturity, References, and Security Considerations.
   8. Full cryptographic & structural re-verification of all vectors/*.json via seallink_ref.py.
   9. LIVE EXECUTION of trace-01, trace-02, trace-03, trace-04, negative semantic & SL-ORIG-016
-     fixtures, ALL 95/95 refusal codes in refusal-coverage-matrix.json, and ALL 53/53 registered
+     fixtures, ALL 95/95 refusal codes in refusal-coverage-matrix.json, and ALL 69/69 registered
      object types through tools/seallink_verifier.py — asserting computed verdicts, refusal codes,
      and journal hash-chain commitments match expected values.
  10. Full Draft 2020-12 metaschema + instance validation of all vectors, emitted JournalEntry
@@ -43,6 +43,7 @@ import build_security_suite as sec
 import build_pqc_wire_v2_suite as pqv
 import build_controller_continuity_v2_suite as cv2
 import build_core_authority_v2_suite as core
+import build_product_modules_v2_suite as products
 import mutation_audit as ma
 import nc_rpc_adapter as nca
 import seallink_ref as sl
@@ -99,6 +100,7 @@ DOMAIN_ONLY_TAGS = frozenset({
     "seallink-artifact-id/1",
     "seallink-log-id/1",
     "seallink-log-entry/1",
+    "seallink-log-entry/2",
     "seallink-batch-empty/1",
     "seallink-log-ckpt-leaf/1",
     "seallink-log-ckpt-node/1",
@@ -137,9 +139,9 @@ OPEN_SCHEMA_ALLOWLIST = frozenset({
 })
 
 
-# PR1 checks are prerequisite contracts, not implementations of the deferred v2 runtime.
+# The handoff keeps its original genesis and graph edits as the runtime expands.
 PR1_GENESIS_FIELDS = frozenset({"controller_policy_sha256", "created_at", "genesis", "genesis_nonce", "network", "recovery_policy_sha256"})
-PR1_MODULE_IDS = frozenset({"core", "devices-auth-v1", "contracts-v1", "mail-v1", "agent-rental-v1", "artifact-release-v1", "transparency-v1", "delegation-pools-v1", "slip-spv", "slip-civil", "slip-arbitration"})
+PR1_MODULE_IDS = frozenset({"core", "notarization-v1", "devices-auth-v1", "contracts-v1", "mail-v1", "agent-rental-v1", "artifact-release-v1", "transparency-v1", "delegation-pools-v1", "slip-spv", "slip-civil", "slip-arbitration"})
 PROPOSED_V2_DOMAINS = frozenset({"seallink-actor-id/2"})
 PROPOSED_V2_TYPES = frozenset({"seallink-controller-record/2", "seallink-manifest/2", "seallink-set-head/2", "seallink-credential-break/2", "seallink-statement/2", "seallink-transport-binding/2", "seallink-grant/2", "seallink-invocation/2", "seallink-receipt/2", "seallink-journal-entry/2", "seallink-release/2", "seallink-notary/2", "seallink-log-revocation/2", "seallink-log-reinstatement/2", "seallink-contract/2", "seallink-assent/2"})
 
@@ -155,8 +157,8 @@ def check_module_graph(document: dict[str, Any], errors: list[str]) -> None:
             errors.append("modules: invalid or duplicate module id")
             continue
         nodes[node["id"]] = node
-    if not PR1_MODULE_IDS <= nodes.keys():
-        errors.append("modules: missing required target module")
+    if PR1_MODULE_IDS != nodes.keys():
+        errors.append("modules: missing required target module or unknown node")
     edges: dict[str, set[str]] = {}
     unconditional: dict[str, set[str]] = {}
     operations: dict[str, dict[str, list[str]]] = {}
@@ -205,8 +207,9 @@ def check_module_graph(document: dict[str, Any], errors: list[str]) -> None:
     if nodes.get("core", {}).get("requires") != [] or closure("core", edges):
         errors.append("modules: core must have zero dependencies")
     for name, forbidden, graph in (
-        ("transparency-v1", {"slip-spv"}, edges),
-        ("artifact-release-v1", {"contracts-v1", "agent-rental-v1", "transparency-v1"}, edges),
+        ("transparency-v1", {"slip-spv", "notarization-v1", "artifact-release-v1"}, edges),
+        ("artifact-release-v1", {"contracts-v1", "agent-rental-v1"}, edges),
+        ("artifact-release-v1", {"transparency-v1"}, unconditional),
         ("mail-v1", {"contracts-v1", "devices-auth-v1"}, unconditional),
     ):
         bad = closure(name, graph) & forbidden
@@ -215,8 +218,11 @@ def check_module_graph(document: dict[str, Any], errors: list[str]) -> None:
     expected_requires = {
         "devices-auth-v1": {"core"}, "contracts-v1": {"core"}, "mail-v1": {"core"},
         "agent-rental-v1": {"core", "contracts-v1"}, "artifact-release-v1": {"core"},
-        "transparency-v1": {"core", "artifact-release-v1"}, "delegation-pools-v1": {"core"},
+        "notarization-v1": {"core"}, "transparency-v1": {"core"}, "delegation-pools-v1": {"core"},
     }
+    if sum(map(len, edges.values())) != 16:
+        errors.append("modules: expected exactly 16 directed edges")
+    expected_requires.update({name: set() for name in PR1_MODULE_IDS if name.startswith("slip-")})
     for name, expected in expected_requires.items():
         if expected != unconditional.get(name, set()):
             errors.append(f"modules: missing required dependency in {name}")
@@ -236,13 +242,24 @@ def check_module_graph(document: dict[str, Any], errors: list[str]) -> None:
         "devices-auth-v1": ["seallink-device-entry/2", "seallink-owner-command/2", "seallink-auth-challenge/2", "seallink-auth-upgrade/2", "seallink-card/2"],
         "contracts-v1": ["seallink-contract/2", "seallink-assent/2", "seallink-termination/2"],
         "mail-v1": ["seallink-migration/2"], "agent-rental-v1": ["seallink-session-open/2"],
-        "artifact-release-v1": ["seallink-release/2", "seallink-notary/2", "seallink-credential-withdrawal/2"],
+        "artifact-release-v1": ["seallink-release/2"],
+        "notarization-v1": ["seallink-notary/2", "seallink-credential/2", "seallink-credential-withdrawal/2"],
         "transparency-v1": ["seallink-log-checkpoint/2", "seallink-log-revocation/2", "seallink-log-reinstatement/2", "seallink-log-fraud/2"],
         "delegation-pools-v1": [], "slip-spv": ["seallink-tier2-name-history/1"],
         "slip-civil": ["seallink-origin/1", "seallink-name-binding/1", "seallink-guardian/1", "seallink-guardian-roster/1", "seallink-capacity/1", "seallink-end/1"],
         "slip-arbitration": ["seallink-verdict/1"],
     }
     expected_mail_ops = {"mail/list": [], "mail/read": [], "mail/send": [], "service-migration": ["contracts-v1"], "contract-bound-mail": ["contracts-v1"], "federated-screening": ["devices-auth-v1"], "approve-pii-disclosure": ["devices-auth-v1"]}
+    expected_ops = {
+        "mail-v1": expected_mail_ops,
+        "contracts-v1": {"notarized-contract": ["notarization-v1"]},
+        "delegation-pools-v1": {"delegate": [], "required-act-delegation": ["notarization-v1"]},
+        "artifact-release-v1": {"notarized-release": ["notarization-v1"],
+                                "log-tracked-release": ["transparency-v1"],
+                                "hardened-gatekeeper": ["notarization-v1", "transparency-v1"]},
+        "notarization-v1": {"log-tracked-notary": ["transparency-v1"],
+                            "log-tracked-credential": ["transparency-v1"]},
+    }
     for name in PR1_MODULE_IDS & nodes.keys():
         node = nodes[name]
         expected_kind = "mandatory_core" if name == "core" else ("deferred_slip" if name.startswith("slip-") else "product_module")
@@ -253,21 +270,21 @@ def check_module_graph(document: dict[str, Any], errors: list[str]) -> None:
             errors.append(f"modules: ownership mismatch in {name}")
         if node.get("refines_object_types", []) != (["seallink-grant/2"] if name == "delegation-pools-v1" else []):
             errors.append(f"modules: object refinement mismatch in {name}")
-        expected_ops = expected_mail_ops if name == "mail-v1" else ({"delegate": []} if name == "delegation-pools-v1" else {})
-        if operations[name] != expected_ops:
+        if operations[name] != expected_ops.get(name, {}):
             errors.append(f"modules: exact operation declaration mismatch in {name}")
     if set(document) != {"version", "description", "active_v1", "target_v2", "modules", "transitional_mapping"}:
         errors.append("modules: unknown or missing registry member")
     for name, node in nodes.items():
         if set(node) - {"id", "kind", "status", "runtime_status", "requires", "operation_requires", "owned_object_types", "refines_object_types", "disabled_refusal", "disabled_journal_mutation", "description"}:
             errors.append(f"modules: unknown declaration member in {name}")
-        expected_status = "deferred_post_v1" if name.startswith("slip-") else "proposed"
-        if node.get("status") != expected_status or node.get("runtime_status") != "unimplemented":
-            errors.append(f"modules: target {name} must remain {expected_status}/unimplemented")
+        expected_status = "deferred_post_v1" if name.startswith("slip-") else "active"
+        runtime = "unimplemented" if name.startswith("slip-") else "active"
+        if node.get("status") != expected_status or node.get("runtime_status") != runtime:
+            errors.append(f"modules: target {name} must remain {expected_status}/{runtime}")
         if node.get("disabled_refusal") != "ACTION_UNSUPPORTED" or node.get("disabled_journal_mutation") is not False:
             errors.append(f"modules: disabled boundary invalid in {name}")
     expected_legacy = {"bearer-sessions": {"agent-rental-v1"}, "service-migration": {"mail-v1", "contracts-v1"},
-                       "federated-screening": {"mail-v1", "devices-auth-v1"}, "artifact-notarization": {"artifact-release-v1", "transparency-v1"},
+                       "federated-screening": {"mail-v1", "devices-auth-v1"}, "artifact-notarization": {"artifact-release-v1", "notarization-v1", "transparency-v1"},
                        "webauthn-fido2": {"devices-auth-v1"}}
     active = document.get("active_v1", {})
     target = document.get("target_v2", {})
@@ -277,8 +294,8 @@ def check_module_graph(document: dict[str, Any], errors: list[str]) -> None:
         errors.append("modules: unknown or missing target v2 declaration member")
     if not isinstance(active, dict) or active.get("profile") != "seallink_v1" or active.get("status") != "active" or active.get("enabled_modules_default") != ["core"] or active.get("optional_modules") != list(expected_legacy):
         errors.append("modules: active v1 declaration changed")
-    if not isinstance(target, dict) or target.get("profile") != "seallink_v2" or target.get("status") != "proposed" or target.get("runtime_status") != "unimplemented" or target.get("enabled_modules_default") != ["core"]:
-        errors.append("modules: target v2 activation forbidden in PR1")
+    if not isinstance(target, dict) or target.get("profile") != "seallink_v2" or target.get("status") != "active" or target.get("runtime_status") != "active" or target.get("enabled_modules_default") != ["core"]:
+        errors.append("modules: target v2 must be active with Core alone by default")
     mapping = document.get("transitional_mapping")
     if not isinstance(mapping, dict) or set(mapping) != set(expected_legacy):
         errors.append("modules: invalid legacy preservation mapping")
@@ -303,6 +320,8 @@ def module_graph_self_test(document: dict[str, Any]) -> None:
         ("spv", "transparency-v1", "slip-spv", "forbidden transitive dependency transparency-v1"),
         ("artifact-contract", "artifact-release-v1", "contracts-v1", "forbidden transitive dependency artifact-release-v1"),
         ("artifact-rental", "artifact-release-v1", "agent-rental-v1", "forbidden transitive dependency artifact-release-v1"),
+        ("log-notary", "transparency-v1", "notarization-v1", "forbidden transitive dependency transparency-v1"),
+        ("log-release", "transparency-v1", "artifact-release-v1", "forbidden transitive dependency transparency-v1"),
         ("artifact-log", "artifact-release-v1", "transparency-v1", "forbidden transitive dependency artifact-release-v1"),
         ("mail-contract", "mail-v1", "contracts-v1", "forbidden transitive dependency mail-v1"),
         ("mail-device", "mail-v1", "devices-auth-v1", "forbidden transitive dependency mail-v1"),
@@ -317,10 +336,12 @@ def module_graph_self_test(document: dict[str, Any]) -> None:
         check_module_graph(mutant, actual)
         assert any(marker in e for e in actual), f"module negative control survived: {label}: {actual}"
     # The helper node forces the traversal to prove indirect detection, not a direct-edge check.
-    for source, target in (("transparency-v1", "slip-spv"), ("artifact-release-v1", "contracts-v1"), ("mail-v1", "devices-auth-v1")):
+    for source, target in (("transparency-v1", "slip-spv"), ("transparency-v1", "notarization-v1"),
+                           ("transparency-v1", "artifact-release-v1"), ("artifact-release-v1", "contracts-v1"),
+                           ("artifact-release-v1", "transparency-v1"), ("mail-v1", "devices-auth-v1")):
         for operation_edge in (False, True):
-            if source == "mail-v1" and operation_edge:
-                continue  # basic mail checks unconditional dependencies; qualified operations may depend on devices.
+            if operation_edge and (source == "mail-v1" or target == "transparency-v1"):
+                continue  # Mail and release opt into these dependencies per operation.
             mutant = copy.deepcopy(document)
             by_id = {n["id"]: n for n in mutant["modules"]}
             mutant["modules"].append({"id": "helper", "requires": [target], "operation_requires": {}})
@@ -341,7 +362,7 @@ def module_graph_self_test(document: dict[str, Any]) -> None:
         assert any(marker in e for e in actual), f"operation control survived: {op}"
 
     for label, mutate, marker in (
-        ("target-active", lambda d: d["target_v2"].update(status="active"), "target v2 activation forbidden"),
+        ("target-disabled", lambda d: d["target_v2"].update(status="proposed"), "target v2 must be active"),
         ("node-active", lambda d: d["modules"][0].update(runtime_status="implemented"), "must remain"),
         ("legacy-tag-loss", lambda d: d["transitional_mapping"].pop("bearer-sessions"), "invalid legacy preservation mapping"),
         ("legacy-wrong-target", lambda d: d["transitional_mapping"]["bearer-sessions"].update(target_modules=["mail-v1"]), "invalid legacy preservation mapping"),
@@ -752,25 +773,28 @@ def resolve_node(doc: dict[str, Any], pointer: str) -> Any:
     return cur
 
 
-def find_type_consts(node: Any, doc: dict[str, Any], seen: set[str] | None = None) -> set[str]:
+def find_type_consts(node: Any, doc: dict[str, Any], seen: set[str] | None = None,
+                     documents: dict[str, Any] | None = None) -> set[str]:
     found: set[str] = set()
     if seen is None:
         seen = set()
     if isinstance(node, dict):
         ref = node.get("$ref")
-        if isinstance(ref, str) and ref.startswith("#/") and ref not in seen:
-            seen.add(ref)
-            target = resolve_node(doc, ref)
-            if target is not None:
-                found |= find_type_consts(target, doc, seen)
+        if isinstance(ref, str) and "#/" in ref:
+            path, ptr = ref.split("#", 1)
+            source = (documents or {}).get(path) if path else doc
+            key = str((source or {}).get("$id")) + "#" + ptr
+            if source is not None and key not in seen:
+                seen.add(key)
+                found |= find_type_consts(resolve_node(source, "#" + ptr), source, seen, documents)
         props = node.get("properties", {})
         if "type" in props and isinstance(props["type"], dict) and "const" in props["type"]:
             found.add(props["type"]["const"])
         if "payload" in props:
-            found |= find_type_consts(props["payload"], doc, seen)
+            found |= find_type_consts(props["payload"], doc, seen, documents)
         for k in ("oneOf", "anyOf", "allOf"):
             for sub in node.get(k, []):
-                found |= find_type_consts(sub, doc, seen)
+                found |= find_type_consts(sub, doc, seen, documents)
     return found
 
 
@@ -1579,6 +1603,67 @@ def verify_core_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False):
 
 
 
+def verify_product_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False):
+    """Score each ordered public operation and independently recompute every evidence address."""
+    suite = vectors.get(products.SUITE_NAME)
+    if suite is None:
+        return 0
+    try:
+        if (set(suite) != {"suite", "version", "objects", "cases"} or suite["version"] != products.VERSION
+                or suite["suite"] != "product-modules-v2" or not isinstance(suite["objects"], dict)):
+            raise ValueError("invalid product corpus")
+        ids = [c["id"] for c in suite["cases"]]
+        if (len(ids) != len(set(ids)) or any(not re.fullmatch(r"[A-E]-[a-zA-Z0-9_-]+", cid) for cid in ids)
+                or set("ABCDE") != {cid[0] for cid in ids}):
+            raise ValueError("invalid or duplicate product case ID or missing section")
+        required = {"A-all-constructor-subsets", "B-05-append-only-cause", "C-finance-six-observations",
+                    "C-subject-transfer-115", "D-descendant-frozen", "D-TEA-unseen", "E-two-row-reconcile",
+                    "E-migration-source-crash", "E-product-budget-fit", "E-product-budget-overflow"}
+        if not required.issubset(ids):
+            raise ValueError(f"missing mandatory controls {sorted(required - set(ids))}")
+        used = set()
+        for c in suite["cases"]:
+            for call in c["steps"]:
+                products.unpack(call["request"], suite["objects"], used)
+        if used != set(suite["objects"]):
+            raise ValueError("unused object or missing reference")
+        for addr, obj in suite["objects"].items():
+            if products.digest(products.unpack(obj, suite["objects"])) != addr:
+                raise ValueError(f"wrong product object address {addr}")
+    except (ValueError, KeyError, TypeError, RecursionError) as exc:
+        errors.append(f"product-modules-v2.json: {str(exc)[:220]}")
+        return 0
+    contracts = set()
+    checked = 0
+    for case in suite["cases"]:
+        cid = case["id"]
+        expected = case.get("expected_verdict"), case.get("expected_refusal")
+        try:
+            final = case["steps"][-1]["code"]
+            if expected != ("REFUSE" if final else "PASS", final):
+                raise ValueError("terminal expectation mismatch")
+            if any(s["code"] and s["code"] not in sv.REGISTERED_REFUSAL_CODES for s in case["steps"]):
+                raise ValueError("unknown refusal")
+            actual = products.execute_case(case, suite, contracts=contracts)
+        except (AssertionError, AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+            errors.append(f"product-modules-v2.json {cid}: {type(exc).__name__}: {str(exc)[:220]}")
+            if fail_fast:
+                break
+            continue
+        _emit_ndjson_row(ndjson_rows, products.SUITE_NAME, "modules_v2#" + cid, actual == expected, *actual)
+        checked += 1
+        if actual != expected:
+            errors.append(f"product-modules-v2.json {cid}: expected {expected}, observed {actual}")
+            if fail_fast:
+                break
+    contract = json.loads((ROOT / "schemas/runner-contract.schema.json").read_text())["$defs"]["ProductV2Request"]
+    methods = {branch["properties"]["operation"]["const"] for branch in contract["oneOf"]}
+    if methods != products.PRODUCT_METHODS or methods - contracts:
+        errors.append(f"product-modules-v2.json: unexpected or untested methods "
+                      f"{sorted((methods ^ products.PRODUCT_METHODS) | (methods - contracts))}")
+    return checked
+
+
 def verify_all_vectors(
     vectors: dict[str, dict[str, Any]],
     registered_codes: set[str],
@@ -1597,6 +1682,7 @@ def verify_all_vectors(
     checked += verify_pqc_wire_v2_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     checked += verify_controller_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     checked += verify_core_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
+    checked += verify_product_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     if fail_fast and errors:
         return checked, 0, 0, 0
     # 1. wire-jcs-and-hashes.json
@@ -2297,6 +2383,41 @@ def verify_jsonschema(
                 covered_types.add(ot)
 
     for vname, vdoc in vectors.items():
+        if vname == products.SUITE_NAME:
+            # Count complete wire instances in successful calls. The journal and
+            # auxiliary proofs are checked separately at execution time.
+            seen_products = set()
+
+            def inspect_product(value: Any) -> None:
+                nonlocal validated
+                if isinstance(value, list):
+                    for child in value:
+                        inspect_product(child)
+                elif isinstance(value, dict):
+                    signed = set(value) == {"payload", "policy", "sigs"}
+                    body = value["payload"] if signed else value
+                    typ = body.get("type") if isinstance(body, dict) else None
+                    meta = reg_types.get(typ, {}) if isinstance(typ, str) else {}
+                    if meta.get("profile") == "seallink_v2" and meta.get("signed") == signed:
+                        addr = products.digest(value)
+                        if addr in seen_products:
+                            return
+                        seen_products.add(addr)
+                        ref = "schemas/wire-v2.schema.json" if signed else meta["schema_ref"]
+                        error = next(get_validator(ref).iter_errors(value), None)
+                        if error:
+                            errors.append(f"{vname} {case['id']} {typ}: {error.message[:160]}")
+                        else:
+                            _record_type(value)
+                        validated += 1
+                    for child in value.values():
+                        inspect_product(child)
+
+            for case in vdoc["cases"]:
+                for call in case["steps"]:
+                    if not call["code"]:
+                        inspect_product(products.unpack(call["request"], vdoc["objects"]))
+            continue
         if vname == core.SUITE_NAME:
             # Count successful wire instances and active-chain presentations
             # once per distinct object, including positive prefixes of refusals.
@@ -2730,7 +2851,7 @@ def main() -> int:
     parser.add_argument("--require-jsonschema", action="store_true", help="Fail if 'jsonschema' package is unavailable.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
     parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
-    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 14 suites to PATH (vectors/RUNNERS.md §7).")
+    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 15 suites to PATH (vectors/RUNNERS.md §7).")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -2876,12 +2997,19 @@ def main() -> int:
                 errors.append(f"object-types.json type '{t}' points to missing schema '{sref}'")
             else:
                 target_node = resolve_node(schemas[sname], ptr)
-                consts = find_type_consts(target_node, schemas[sname])
+                consts = find_type_consts(target_node, schemas[sname], documents=schemas)
                 v2_groups = {
+                    "#/$defs/StatementEnvelopeV2": {"seallink-statement/2"},
+                    "#/$defs/SessionOpenEnvelopeV2": {"seallink-session-open/2"},
                     "#/$defs/RoleIssuedEnvelopeV2": {"seallink-manifest/2", "seallink-statement/2",
-                                                    "seallink-transport-binding/2", "seallink-grant/2", "seallink-release/2", "seallink-notary/2"},
+                                                    "seallink-transport-binding/2", "seallink-grant/2", "seallink-release/2", "seallink-notary/2",
+                                                    "seallink-credential/2", "seallink-credential-withdrawal/2",
+                                                    "seallink-log-checkpoint/2", "seallink-log-revocation/2", "seallink-log-reinstatement/2",
+                                                    "seallink-assent/2", "seallink-termination/2", "seallink-session-open/2"},
                     "#/$defs/ControllerSignedEnvelopeV2": {"seallink-controller-record/2", "seallink-credential-break/2"},
-                    "#/$defs/DirectKeyEnvelopeV2": {"seallink-invocation/2", "seallink-receipt/2"},
+                    "#/$defs/DirectKeyEnvelopeV2": {"seallink-invocation/2", "seallink-receipt/2", "seallink-owner-command/2",
+                                                   "seallink-auth-challenge/2", "seallink-auth-upgrade/2", "seallink-statement/2",
+                                                   "seallink-session-open/2", "seallink-migration/2"},
                 }
                 expected_consts = v2_groups.get(ptr) if sname == "wire-v2.schema.json" and entry.get("profile") == "seallink_v2" else {t}
                 if consts != expected_consts or t not in consts:
@@ -3346,7 +3474,7 @@ def main() -> int:
     # 7. Load, cryptographically verify, and LIVE-EXECUTE all vectors/
     vectors: dict[str, dict[str, Any]] = {}
     for p in sorted((ROOT / "vectors").glob("*.json")):
-        if p.name in (cv2.SUITE_NAME, core.SUITE_NAME) and p.stat().st_size > 15 * 1024 * 1024:
+        if p.name in (cv2.SUITE_NAME, core.SUITE_NAME, products.SUITE_NAME) and p.stat().st_size > 15 * 1024 * 1024:
             errors.append(f"{p.name}: suite exceeds 15 MiB")
         if p.name == pqv.SUITE_NAME and p.stat().st_size > 20 * 1024 * 1024:
             errors.append("pqc-wire-v2.json: suite exceeds 20 MiB")
@@ -3360,7 +3488,7 @@ def main() -> int:
         if isinstance(node, dict):
             for rk in ("expected_refusal", "want_refusal", "first_observation_refusal", "subsequent_request_refusal"):
                 rv = node.get(rk)
-                if rk == "expected_refusal" and rv == "" and ctx.startswith((pqv.SUITE_NAME, cv2.SUITE_NAME, core.SUITE_NAME)) and node.get("expected_verdict") == "PASS":
+                if rk == "expected_refusal" and rv == "" and ctx.startswith((pqv.SUITE_NAME, cv2.SUITE_NAME, core.SUITE_NAME, products.SUITE_NAME)) and node.get("expected_verdict") == "PASS":
                     continue
                 if isinstance(rv, str) and rv not in registered_codes:
                     errors.append(f"{ctx}.{rk}: unregistered refusal code '{rv}'")
@@ -3921,6 +4049,12 @@ def main() -> int:
             audit_d27_fix01_journal(jr_d, ch_d, ctx, allow_malformed=allow_malformed, case_inp=case_inp)
         )
 
+    corpus = vectors.get(products.SUITE_NAME, {})
+    for case in corpus.get("cases", []):
+        for call in case["steps"]:
+            ch = products.unpack(call["request"], corpus["objects"]).get("chain")
+            if ch:
+                _audit_chainview_integrity(ch, f"modules_v2[{case['id']}]", is_positive=not call["code"])
     corpus = vectors.get(core.SUITE_NAME, {})
     for case in corpus.get("cases", []):
         for call in case["steps"]:
@@ -4075,6 +4209,7 @@ def main() -> int:
         _direct_suites = {
             cv2.SUITE_NAME,
             core.SUITE_NAME,
+            products.SUITE_NAME,
             "pqc-wire-v2.json",
             "constraints-and-schemas.json",
             "ledger-scripts-and-opreturn.json",
@@ -4085,6 +4220,7 @@ def main() -> int:
         _direct_prefixes = {
             cv2.SUITE_NAME: {"controller_v2"},
             core.SUITE_NAME: {"core_v2"},
+            products.SUITE_NAME: {"modules_v2"},
             "pqc-wire-v2.json": {"pqc_wire_v2"},
             "wire-jcs-and-hashes.json": {
                 "joint_prerequisites", "jcs_positive", "jcs_negative", "jcs_html_escaping_goldens", "clause_commitment",
@@ -4126,6 +4262,10 @@ def main() -> int:
         # Build vector expectation lookup for machine verification of zero contradictory ok=true rows!
         _vec_exp_refusal: dict[tuple[str, str], str] = {}
         _vec_exp_verdict: dict[tuple[str, str], str] = {}
+        for case in vectors.get(products.SUITE_NAME, {}).get("cases", []):
+            key = products.SUITE_NAME, "modules_v2#" + case["id"]
+            _vec_exp_verdict[key] = case["expected_verdict"]
+            _vec_exp_refusal[key] = case["expected_refusal"]
         for case in vectors.get(core.SUITE_NAME, {}).get("cases", []):
             key = core.SUITE_NAME, "core_v2#" + case["id"]
             _vec_exp_verdict[key] = case["expected_verdict"]

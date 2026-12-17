@@ -122,3 +122,20 @@ Every new `quota.kind` in `registry/constraints.json` MUST define: identifier, r
 
 - **Normative:** [RFC8785], [BIP-340], [JSON-SCHEMA-2020-12].
 - **Informative:** [RFC8448].
+
+## 7. Selected providers and disclosure (`SL-SERV-006`, `decided`)
+
+Under `seallink_v2`, sealed `mail/list`, `mail/read` and `mail/send` require `mail-v1`. The action's seal requirement precedes module dispatch, so an unsealed `window_only` read yields `GRANT_SEAL_REQUIRED`. An operation bound to a contract additionally requires `contracts-v1`. Federated screening and approval of PII disclosure additionally require `devices-auth-v1`. Bind any approval command to the local holder, its device ceiling, the selected provider, the affected label and exact disclosure. Require a level-two device for PII approval.
+
+A holder selects a service with a manifest-role `service-provider` statement under the current `sets.certs` directory. Use the §14 statement scope from SPEC-03 with `scope = {"label":label,"service":service}`. The signed subject fixes the provider actor, epoch and revision. Require an exact match against the local executor pin when provider selection is required. A missing, stale or different selection gives `SERVICE_PROVIDER_UNBOUND`. Public card or transport evidence cannot authorize provider operations.
+
+## 8. Source fencing and destination activation (`SL-SERV-007`, `decided`)
+
+A migration uses mail and contracts. The signed `seallink-migration/2` manifest identifies the holder, source and destination epochs, inventory hash, source journal position and commitment, sorted outstanding IDs and provider revision. Its payload ID is the migration ID. The inventory binds the holder actor and epoch, service, label and §2.1 allowlisted items. It excludes the resulting migration ID to avoid a circular digest. A destination configured for this migration must check its local `migration-applied` record before serving the holder. Verify the source executor, contract, inventory bytes and the holder's grant-role assent targeting this exact ID. Keep service receipt policies distinct from the holder's manifest authority. Use externally pinned, distinct source and destination executors.
+
+1. Staging verifies the source selection and inventory. It grants no destination authority and performs no write.
+2. Capture the last accepted source journal prefix. Sign a `migration-fence` statement over the migration ID and those exact cutover fields. Retain the signed bytes privately by digest. Append one `migration-fenced` record with a CAS against the captured prefix. Only after the CAS may those bytes be published. A lost race cannot publish a valid fence.
+3. Reconstruct the source fence before accepting any new work after a crash. A source restart can republish identical retained bytes without signing or appending again. Refuse new source effects with `SERVICE_MIGRATION_INVALID`. Continue authenticating receipts under the executor pins of the pre-fence reservations. Each final receipt releases its original hold at most once.
+4. Require a verified source prefix and fence, a current holder selection for the destination at the next revision and an independent `migration-accept` signature committing the exact fence payload ID. Append `migration-applied` once to the independent destination journal. Repeating the same activation produces no write. A conflicting fence gives `SERVICE_MIGRATION_INVALID`.
+
+Neither cutover statement is an own-host configuration section. A provider executor signing these two statement kinds has no permission to sign a manifest or unrelated statement.

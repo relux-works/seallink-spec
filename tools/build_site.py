@@ -10,7 +10,7 @@ ready directory (`site/` by default) containing:
   - Single-page print-ready HTML edition (`/releases/<tag>/seallink-spec-<tag>.html`)
     for direct browser viewing and clean Print-to-PDF export
   - Exact single-file Markdown bundle + SHA-256 (`/releases/<tag>/seallink-spec-<tag>.md{,.sha256}`)
-  - Exact live `$id` endpoints for all 20 Draft 2020-12 JSON Schemas (`18` in `schemas/` + `2` in `conformance/schemas/`):
+  - Exact live `$id` endpoints for all 22 Draft 2020-12 JSON Schemas (`20` in `schemas/` + `2` in `conformance/schemas/`):
       /releases/<tag>/schemas/<name>.schema.json (plus /schemas/<name>.schema.json)
   - All registries and executable vector suites under /releases/<tag>/{registry,vectors}/
     (vector suites exceeding Cloudflare Pages' 25 MiB per-file limit are linked and
@@ -802,6 +802,7 @@ def _archive_gate_passes(tag: str, all_tags: list[str], root: Path, verify_signe
             for script in ("speclint", "seallink_ref", "seallink_verifier", "nc_rpc_adapter",
                            "build_security_suite", "build_refusal_matrix", "build_pqc_wire_v2_suite",
                            "build_controller_continuity_v2_suite", "build_core_authority_v2_suite",
+                           "build_product_modules_v2_suite",
                            "seallink_pqc", "mutation_audit"):
                 shutil.copyfile(tools / f"{script}.py", trusted / f"{script}.py")
             shutil.copytree(candidate / "registry", tmp / "registry")
@@ -1033,7 +1034,7 @@ def _extract_archived_release(
 
 
 def _verify_tag_version_and_schema_ids(version: str, root: Path) -> None:
-    """D19-FIX-19 (R188 H09): Enforce Tag <-> Protocol-Version <-> all 20 schema $id URLs equality for semver tags."""
+    """D19-FIX-19 (R188 H09): Enforce Tag <-> Protocol-Version <-> all 22 schema $id URLs equality for semver tags."""
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?", version):
         return
     bare_ver = version[1:]
