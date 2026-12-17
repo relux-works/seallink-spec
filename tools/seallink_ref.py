@@ -2225,6 +2225,116 @@ def _v2_verify_signature(alg: str, pk: bytes, digest: bytes, sig: bytes) -> bool
     return pqc.verify(alg, pk, digest, seallink_v2_fips_context(alg), sig)
 
 
+def journal_commit_init_v2(journal_id: str, network: str, genesis: str) -> str:
+    """SL-GRNT-017 c(0). Neither v1 labels nor another chain's root can seed this journal."""
+    if network not in tuple(NAMECOIN_V2_NETWORKS):
+        raise ValueError("WIRE_VALUE")
+    if not all(isinstance(v, str) and HEX64_RE.fullmatch(v) for v in (journal_id, genesis)):
+        raise ValueError("WIRE_VALUE")
+    seed = {"genesis": genesis, "journal_id": journal_id, "network": network}
+    return tagged_hash("seallink-journal-init/2", jcs_encode(seed)).hex()
+
+
+def journal_commit_step_v2(prev_hex: str, entry: dict[str, Any]) -> str:
+    """SL-GRNT-017 c(n) absorbs the previous 32 raw bytes and the entire canonical entry."""
+    if not isinstance(prev_hex, str) or not HEX64_RE.fullmatch(prev_hex):
+        raise ValueError("WIRE_VALUE")
+    if entry.get("type") != "seallink-journal-entry/2":
+        raise ValueError("WIRE_TYPE")
+    return tagged_hash("seallink-journal-step/2", bytes.fromhex(prev_hex) + jcs_encode(entry, allow_typed_lf=False)).hex()
+
+
+def decode_grant_signer_payload_v2(encoded: str) -> bytes:
+    """Custody signer's standard padded Base64 field, before signed wire construction."""
+    if not isinstance(encoded, str):
+        raise ValueError("WIRE_VALUE")
+    elif len(encoded) > 262144:
+        raise ValueError("WIRE_SIZE")
+    else:
+        try:
+            payload = base64.b64decode(encoded, validate=True)
+        except ValueError:
+            payload = None
+        if payload is None or base64.b64encode(payload).decode("ascii") != encoded:
+            raise ValueError("WIRE_VALUE")
+        return payload
+
+
+
+def validate_v2_kem_pubkey(alg: str, key_b64url: str) -> bool:
+    """SL-WIRE-023. Public encapsulation-key admission only, without a KDF or encapsulation."""
+    sizes = {"ml-kem-768": 1184, "x25519+ml-kem-768": 1216}
+    if alg not in sizes or not isinstance(key_b64url, str):
+        return False
+    raw = _v2_decode_blob(key_b64url, sizes[alg])
+    if raw is None:
+        return False
+    if alg == "x25519+ml-kem-768":
+        if not is_valid_x25519_pubkey(raw[:32].hex()):
+            return False
+        raw = raw[32:]
+    # FIPS 203 §7.2. Every three bytes contain two little-endian 12-bit
+    # coefficients. Check both before modular reduction. rho is opaque.
+    for i in range(0, 1152, 3):
+        pair = int.from_bytes(raw[i:i + 3], "little")
+        if (pair & 0xfff) >= 3329 or (pair >> 12) >= 3329:
+            return False
+    return True
+
+
+def _v2_transport_key(alg: str, value: str) -> bool:
+    """Transport pins carry no signing authority, including the six classical encodings."""
+    if alg in ("ml-kem-768", "x25519+ml-kem-768"):
+        return validate_v2_kem_pubkey(alg, value)
+    if alg in ("sha256-spki", "sha256-fingerprint"):
+        return bool(HEX64_RE.fullmatch(value))
+    classic = {"bip340": is_valid_xonly_pubkey, "p256": is_valid_p256_compressed_pubkey,
+               "x25519": is_valid_x25519_pubkey, "ed25519": is_valid_ed25519_pubkey}
+    if alg in classic:
+        return classic[alg](value)
+    raw = _v2_decode_blob(value, v2_algorithm_registry()[alg]["pubkey_bytes"])
+    return raw is not None and _v2_key_components(alg, raw) is not None
+
+
+def quota_key_v2(line: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Keep all four components separate even when a resource contains a delimiter."""
+    return line["kind"], line["resource"], line["unit"], line["window"]
+
+
+def _v2_core_payload_error(p: dict[str, Any]) -> str | None:
+    """Ordered Step 9b checks for additive Core fields, after structural validation."""
+    kind = p["type"]
+    if kind in ("seallink-statement/2", "seallink-transport-binding/2"):
+        if p["not_before"] >= p["not_after"]:
+            return "WIRE_INTEGER"
+        if kind == "seallink-statement/2":
+            if not all(validate_locator_uri(url) for url in p.get("locators", [])):
+                return "WIRE_STRING"
+            roles = p["subject"].get("roles", [])
+            if roles != sorted(roles):
+                return "WIRE_CONSTRAINT"
+        elif not _v2_transport_key(p["key_alg"], p["key_data"]):
+            return "WIRE_KEY"
+    if kind == "seallink-invocation/2" and "expires_at" in p:
+        if p["issued_at"] >= p["expires_at"]:
+            return "WIRE_INTEGER"
+    if kind == "seallink-grant/2":
+        duration = p["not_after_height"] - p["not_before_height"]
+        if p["revocation"].get("mode") == "window_only" and not 0 < duration <= 12:
+            return "WIRE_INTEGER"
+        roles = p.get("affiliation_ref", {}).get("required_roles", [])
+        if roles != sorted(roles):
+            return "WIRE_CONSTRAINT"
+        for level in [p, *p["capabilities"]]:
+            quotas = level.get("quotas", [])
+            if len({quota_key_v2(q) for q in quotas}) != len(quotas):
+                return "WIRE_CONSTRAINT"
+            if not all(validate_predicate(pred) for pred in level.get("where", {}).values()):
+                return "WIRE_CONSTRAINT"
+    return None
+
+
+
 def _verify_v2_crypto(envelope: dict[str, Any], policy_cfg: Any = None) -> tuple[bool, Any]:
     """Semantic stages of SL-WIRE-022, called only after the closed v2 schema."""
     payload, policy, sigs = envelope["payload"], envelope["policy"], envelope["sigs"]
@@ -2244,6 +2354,9 @@ def _verify_v2_crypto(envelope: dict[str, Any], policy_cfg: Any = None) -> tuple
             return False, "WIRE_INTEGER"
     if payload["type"] == "seallink-controller-record/2" and "prev_ctrl_id" not in payload and payload["controller_epoch"] != 1:
         return False, "WIRE_INTEGER"
+    core_error = _v2_core_payload_error(payload)
+    if core_error:
+        return False, core_error
     meta = v2_algorithm_registry()[alg]
     decoded = [_v2_decode_blob(pk, meta["pubkey_bytes"]) for pk in pks]
     seen: set[tuple[str, bytes]] = set()
@@ -2257,7 +2370,17 @@ def _verify_v2_crypto(envelope: dict[str, Any], policy_cfg: Any = None) -> tuple
             if component in seen:
                 return False, "WIRE_KEY"
             seen.add(component)
-    binding_field = {"seallink-manifest/2": "role_policy_sha256", "seallink-grant/2": "role_policy_sha256", "seallink-release/2": "role_policy_sha256", "seallink-notary/2": "role_policy_sha256", "seallink-credential-break/2": "authorizing_policy_sha256", "seallink-invocation/2": "caller_policy_sha256", "seallink-receipt/2": "executor_policy_sha256"}.get(payload["type"])
+    binding_field = {
+        "seallink-manifest/2": "role_policy_sha256",
+        "seallink-statement/2": "role_policy_sha256",
+        "seallink-transport-binding/2": "role_policy_sha256",
+        "seallink-grant/2": "role_policy_sha256",
+        "seallink-release/2": "role_policy_sha256",
+        "seallink-notary/2": "role_policy_sha256",
+        "seallink-credential-break/2": "authorizing_policy_sha256",
+        "seallink-invocation/2": "caller_policy_sha256",
+        "seallink-receipt/2": "executor_policy_sha256",
+    }.get(payload["type"])
     if payload["type"] == "seallink-controller-record/2" and "prev_ctrl_id" not in payload:
         binding_field = "controller_policy_sha256"
     if binding_field is not None and payload.get(binding_field) != object_id(policy):

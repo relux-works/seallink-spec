@@ -13,7 +13,7 @@ Validates:
   7. Every SPEC-*.md carries Status, Evidence / Maturity, References, and Security Considerations.
   8. Full cryptographic & structural re-verification of all vectors/*.json via seallink_ref.py.
   9. LIVE EXECUTION of trace-01, trace-02, trace-03, trace-04, negative semantic & SL-ORIG-016
-     fixtures, ALL 93/93 refusal codes in refusal-coverage-matrix.json, and ALL 47/47 registered
+     fixtures, ALL 95/95 refusal codes in refusal-coverage-matrix.json, and ALL 53/53 registered
      object types through tools/seallink_verifier.py — asserting computed verdicts, refusal codes,
      and journal hash-chain commitments match expected values.
  10. Full Draft 2020-12 metaschema + instance validation of all vectors, emitted JournalEntry
@@ -42,6 +42,7 @@ import build_refusal_matrix as rm
 import build_security_suite as sec
 import build_pqc_wire_v2_suite as pqv
 import build_controller_continuity_v2_suite as cv2
+import build_core_authority_v2_suite as core
 import mutation_audit as ma
 import nc_rpc_adapter as nca
 import seallink_ref as sl
@@ -65,6 +66,7 @@ REFUSAL_PREFIXES = (
     "CRED_",
     "CRYPTO_",
     "CONTROLLER_",
+    "AFFILIATION_",
     "NOTARY_",
     "LOG_",
     "GRANT_",
@@ -87,6 +89,9 @@ DOMAIN_ONLY_TAGS = frozenset({
     "seallink-guardian-approval/1",
     "seallink-journal-init/1",
     "seallink-journal-step/1",
+    "seallink-journal-init/2",
+    "seallink-journal-step/2",
+    "seallink-cert-entry/2",
     "seallink-merkle-leaf/1",
     "seallink-merkle-node/1",
     "seallink-set-mask/1",
@@ -892,7 +897,7 @@ def execute_traces_and_matrix(
     ndjson_rows: list[dict[str, Any]] | None = None,
     single_suite_mode: bool = False,
 ) -> tuple[int, int, int]:
-    """Execute ALL traces (trace-01..04), ALL 93/93 refusal-coverage-matrix cases,
+    """Execute ALL traces (trace-01..04), ALL 95/95 refusal-coverage-matrix cases,
     ALL security-conformance cases, and (unless vectors-only) 10 live verifier-mutation tests via Tier1Verifier.
     """
     exec_checks = 0
@@ -1291,7 +1296,7 @@ def execute_traces_and_matrix(
             _emit_ndjson_row(ndjson_rows, "trace-04-agent-guardian-intake.json", f"trace-04#step-{st_idx_4}", len(errors) == err_b4, res.verdict, res.refusal_code)
             exec_checks += 1
 
-    # --- Execute refusal-coverage-matrix.json (MUST cover 100% = 93/93 refusal codes, all tagged with module!) ---
+    # --- Execute refusal-coverage-matrix.json (MUST cover 100% = 95/95 refusal codes, all tagged with module!) ---
     valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"}
     if fail_fast and errors:
         return exec_checks, len(covered_refusals), 0
@@ -1510,6 +1515,66 @@ def verify_controller_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=Fa
 
 
 
+def verify_core_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False):
+    """Authenticate object addresses and execute every Core operation, including prior writes."""
+    suite = vectors.get(core.SUITE_NAME)
+    if suite is None:
+        return 0
+    if (set(suite) != {"suite", "version", "older_grant_schema", "older_manifest_schema", "objects", "cases"}
+            or suite.get("suite") != "core-authority-v2" or suite.get("version") != cv2.VERSION
+            or not isinstance(suite["objects"], dict) or not isinstance(suite["cases"], list)
+            or suite["older_grant_schema"] != core.FROZEN_GRANT or suite["older_manifest_schema"] != core.FROZEN_MANIFEST):
+        errors.append("core-authority-v2.json: invalid identity, corpus or PR 2 reader")
+        return 0
+    ids = [case.get("id") for case in suite["cases"]]
+    if (any(not isinstance(cid, str) or not re.fullmatch(r"[A-E]-[A-Za-z0-9_-]+", cid) for cid in ids)
+            or len(set(ids)) != len(ids) or {cid[0] for cid in ids} != set("ABCDE")):
+        errors.append("core-authority-v2.json: invalid or duplicate ID or missing section")
+        return 0
+    required = {f"D-{alg}-{mode}" for alg in pqv.MANDATORY for mode in ("direct", "auth-set")}
+    required.update(f"A-{alg}-{kind}-valid" for alg in pqv.MANDATORY for kind in ("auth", "members"))
+    required.update(f"B-pair-{i:02}-{j:02}" for i in range(12) for j in range(12))
+    if required - set(ids):
+        errors.append(f"core-authority-v2.json: missing mandatory cases {sorted(required - set(ids))}")
+    for address, obj in suite["objects"].items():
+        if core.digest(obj) != address:
+            errors.append(f"core-authority-v2.json: incorrect object address {address}")
+            return 0
+    used = set()
+    contracts = set()
+    checked = 0
+    for case in suite["cases"]:
+        cid = case["id"]
+        expected = case.get("expected_verdict"), case.get("expected_refusal")
+        try:
+            steps = case["steps"]
+            if not steps or any(s["code"] and s["code"] not in sv.REGISTERED_REFUSAL_CODES for s in steps):
+                raise ValueError("missing steps or unknown refusal code")
+            final = steps[-1]["code"]
+            if expected != ("REFUSE" if final else "PASS", final):
+                raise ValueError("expected result does not match final operation")
+            for s in steps:
+                core.unpack(s, suite, used)
+            actual = core.execute_case(case, suite, contracts=contracts)
+        except (AssertionError, KeyError, TypeError, ValueError, IndexError) as exc:
+            errors.append(f"core-authority-v2.json {cid}: {type(exc).__name__}: {str(exc)[:300]}")
+            if fail_fast:
+                break
+            continue
+        _emit_ndjson_row(ndjson_rows, core.SUITE_NAME, "core_v2#" + cid, actual == expected, *actual)
+        checked += 1
+        if actual != expected:
+            errors.append(f"core-authority-v2.json {cid}: expected {expected}, observed {actual}")
+            if fail_fast:
+                break
+    if contracts != set(core.OPERATIONS) - {"role"}:
+        errors.append("core-authority-v2.json: all eight public Core method contracts require a positive control")
+    if used != set(suite["objects"]):
+        errors.append("core-authority-v2.json: missing or unused input objects")
+    return checked
+
+
+
 def verify_all_vectors(
     vectors: dict[str, dict[str, Any]],
     registered_codes: set[str],
@@ -1527,6 +1592,7 @@ def verify_all_vectors(
         return 0, 0, 0, 0
     checked += verify_pqc_wire_v2_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     checked += verify_controller_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
+    checked += verify_core_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     if fail_fast and errors:
         return checked, 0, 0, 0
     # 1. wire-jcs-and-hashes.json
@@ -2227,6 +2293,31 @@ def verify_jsonschema(
                 covered_types.add(ot)
 
     for vname, vdoc in vectors.items():
+        if vname == core.SUITE_NAME:
+            # Count successful wire instances and active-chain presentations
+            # once per distinct object, including positive prefixes of refusals.
+            checked_objects = set()
+            for case in vdoc["cases"]:
+                for call in case["steps"]:
+                    if call["code"]:
+                        continue
+                    for field, addr in call["inputs"].items():
+                        ref = {"obj": "schemas/core-v2.schema.json", "env": "schemas/wire-v2.schema.json",
+                               "grant": "schemas/wire-v2.schema.json", "invocation": "schemas/wire-v2.schema.json",
+                               "receipt": "schemas/wire-v2.schema.json", "chain": "conformance/schemas/chainview.schema.json",
+                               "presentation": "schemas/core-v2.schema.json#/$defs/CorePresentationV2",
+                               "executor_cfg": "schemas/core-v2.schema.json#/$defs/ExecutorConfigurationV2"}.get(field)
+                        if not ref or (ref, addr) in checked_objects:
+                            continue
+                        checked_objects.add((ref, addr))
+                        value = core.unpack(call, vdoc)[field]
+                        reason = next(get_validator(ref).iter_errors(value), None)
+                        if reason is not None:
+                            errors.append(f"{vname} {case['id']} failed {ref}: {reason.message[:200]}")
+                        else:
+                            _record_type(value)
+                        validated += 1
+            continue
         if vname == cv2.SUITE_NAME:
             # Count actual positive instances for both schemas and the new signed family.
             for case in vdoc["cases"]:
@@ -2635,7 +2726,7 @@ def main() -> int:
     parser.add_argument("--require-jsonschema", action="store_true", help="Fail if 'jsonschema' package is unavailable.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
     parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
-    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 13 suites to PATH (vectors/RUNNERS.md §7).")
+    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 14 suites to PATH (vectors/RUNNERS.md §7).")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -2783,7 +2874,8 @@ def main() -> int:
                 target_node = resolve_node(schemas[sname], ptr)
                 consts = find_type_consts(target_node, schemas[sname])
                 v2_groups = {
-                    "#/$defs/RoleIssuedEnvelopeV2": {"seallink-manifest/2", "seallink-grant/2", "seallink-release/2", "seallink-notary/2"},
+                    "#/$defs/RoleIssuedEnvelopeV2": {"seallink-manifest/2", "seallink-statement/2",
+                                                    "seallink-transport-binding/2", "seallink-grant/2", "seallink-release/2", "seallink-notary/2"},
                     "#/$defs/ControllerSignedEnvelopeV2": {"seallink-controller-record/2", "seallink-credential-break/2"},
                     "#/$defs/DirectKeyEnvelopeV2": {"seallink-invocation/2", "seallink-receipt/2"},
                 }
@@ -2816,7 +2908,22 @@ def main() -> int:
             "p256+ml-dsa-65": (1985, 3373, 16, 3, "hybrid", "optional_v2"),
             "ssh-mldsa44-ed25519": (1344, 2484, 16, 2, "hybrid", "optional_v2"),
         }
-        pq_entries = [a for a in ca_algs if a.get("profile") == "seallink_v2"]
+        v2_entries = [a for a in ca_algs if a.get("profile") == "seallink_v2"]
+        pq_entries = [a for a in v2_entries if a.get("family") == "signature"]
+        kems = [a for a in v2_entries if a.get("family") == "kem"]
+        expected_kem = {
+            "ml-kem-768": ("lattice", 1184, 1088, 32),
+            "x25519+ml-kem-768": ("hybrid", 1216, 1120, None),
+        }
+        if len(v2_entries) != 9 or len(kems) != 2 or {a.get("id") for a in kems} != set(expected_kem):
+            errors.append("crypto-algorithms.json: exact seven signatures and two transport KEMs required")
+        for kem in kems:
+            actual = tuple(kem.get(k) for k in ("crypto_family", "pubkey_bytes", "ciphertext_bytes", "shared_secret_bytes"))
+            if (actual != expected_kem.get(kem["id"]) or kem.get("pq_category") != 3
+                    or kem.get("encoding") != "base64url" or kem.get("usage") != ["transport_binding"]
+                    or kem.get("status") != "optional_v2" or kem.get("module") != "core"
+                    or (kem["id"] == "x25519+ml-kem-768" and "shared_secret_bytes" in kem)):
+                errors.append(f"crypto-algorithms.json: wrong public transport pin parameters for {kem['id']}")
         if len(pq_entries) != 7 or {a.get("id") for a in pq_entries} != set(expected_pq):
             errors.append("crypto-algorithms.json: exact seven active PQ/hybrid v2 algorithm entries required")
         for entry in pq_entries:
@@ -3058,7 +3165,7 @@ def main() -> int:
     if isinstance(rc_sch, dict):
         rc_defs = rc_sch.get("$defs", {})
         checked_runners = 0
-        for case_def_k, expected_cnt in (("MatrixCase", 17), ("SecurityCase", 43)):
+        for case_def_k, expected_cnt in (("MatrixCase", 18), ("SecurityCase", 43)):
             case_def = rc_defs.get(case_def_k, {})
             branches = case_def.get("allOf", []) if isinstance(case_def, dict) else []
             if len(branches) != expected_cnt:
@@ -3091,10 +3198,13 @@ def main() -> int:
                     errors.append(
                         f"D18-B12: runner-contract.schema.json {case_def_k}[{r_name}].inputs MUST be a closed typed object with explicit properties"
                     )
-        if checked_runners < 59:
-            errors.append(f"D18-B12: checked only {checked_runners} runner input schemas in runner-contract.schema.json (expected >= 59)")
+        if checked_runners < 61:
+            errors.append(f"D18-B12: checked only {checked_runners} runner input schemas in runner-contract.schema.json (expected >= 61)")
     if "object-types.json" in registries:
         reg_internal = set(registries["object-types.json"].get("reserved_internal_domains", []))
+        overlap = DOMAIN_ONLY_TAGS & registered_types
+        if overlap:
+            errors.append(f"SL-ARCH-010: domain-only tags collide with registered object types: {sorted(overlap)}")
         if reg_internal != set(DOMAIN_ONLY_TAGS):
             errors.append(f"SL-ARCH-010: registry/object-types.json reserved_internal_domains mismatch with DOMAIN_ONLY_TAGS: diff={sorted(reg_internal ^ set(DOMAIN_ONLY_TAGS))}")
         ot_by_name: dict[str, dict[str, Any]] = {}
@@ -3232,8 +3342,8 @@ def main() -> int:
     # 7. Load, cryptographically verify, and LIVE-EXECUTE all vectors/
     vectors: dict[str, dict[str, Any]] = {}
     for p in sorted((ROOT / "vectors").glob("*.json")):
-        if p.name == cv2.SUITE_NAME and p.stat().st_size > 15 * 1024 * 1024:
-            errors.append("controller-continuity-v2.json: suite exceeds 15 MiB")
+        if p.name in (cv2.SUITE_NAME, core.SUITE_NAME) and p.stat().st_size > 15 * 1024 * 1024:
+            errors.append(f"{p.name}: suite exceeds 15 MiB")
         if p.name == pqv.SUITE_NAME and p.stat().st_size > 20 * 1024 * 1024:
             errors.append("pqc-wire-v2.json: suite exceeds 20 MiB")
         data = load_json(p, errors)
@@ -3246,7 +3356,7 @@ def main() -> int:
         if isinstance(node, dict):
             for rk in ("expected_refusal", "want_refusal", "first_observation_refusal", "subsequent_request_refusal"):
                 rv = node.get(rk)
-                if rk == "expected_refusal" and rv == "" and ctx.startswith((pqv.SUITE_NAME, cv2.SUITE_NAME)) and node.get("expected_verdict") == "PASS":
+                if rk == "expected_refusal" and rv == "" and ctx.startswith((pqv.SUITE_NAME, cv2.SUITE_NAME, core.SUITE_NAME)) and node.get("expected_verdict") == "PASS":
                     continue
                 if isinstance(rv, str) and rv not in registered_codes:
                     errors.append(f"{ctx}.{rk}: unregistered refusal code '{rv}'")
@@ -3807,6 +3917,13 @@ def main() -> int:
             audit_d27_fix01_journal(jr_d, ch_d, ctx, allow_malformed=allow_malformed, case_inp=case_inp)
         )
 
+    corpus = vectors.get(core.SUITE_NAME, {})
+    for case in corpus.get("cases", []):
+        for call in case["steps"]:
+            if "chain" in call["inputs"]:
+                ch = core.unpack(call, corpus)["chain"]
+                _audit_chainview_integrity(ch, f"core_v2[{case['id']}]", is_positive=not call["code"])
+
     for case in vectors.get(cv2.SUITE_NAME, {}).get("cases", []):
         chain = case["inputs"].get("chain")
         if chain is not None:
@@ -3953,6 +4070,7 @@ def main() -> int:
     if ndjson_rows is not None and not (args.fail_fast and errors):
         _direct_suites = {
             cv2.SUITE_NAME,
+            core.SUITE_NAME,
             "pqc-wire-v2.json",
             "constraints-and-schemas.json",
             "ledger-scripts-and-opreturn.json",
@@ -3962,6 +4080,7 @@ def main() -> int:
         _direct_verdicts = {"PASS", "FAIL", "REFUSE"}
         _direct_prefixes = {
             cv2.SUITE_NAME: {"controller_v2"},
+            core.SUITE_NAME: {"core_v2"},
             "pqc-wire-v2.json": {"pqc_wire_v2"},
             "wire-jcs-and-hashes.json": {
                 "joint_prerequisites", "jcs_positive", "jcs_negative", "jcs_html_escaping_goldens", "clause_commitment",
@@ -4003,6 +4122,10 @@ def main() -> int:
         # Build vector expectation lookup for machine verification of zero contradictory ok=true rows!
         _vec_exp_refusal: dict[tuple[str, str], str] = {}
         _vec_exp_verdict: dict[tuple[str, str], str] = {}
+        for case in vectors.get(core.SUITE_NAME, {}).get("cases", []):
+            key = core.SUITE_NAME, "core_v2#" + case["id"]
+            _vec_exp_verdict[key] = case["expected_verdict"]
+            _vec_exp_refusal[key] = case["expected_refusal"]
         for case in vectors.get(cv2.SUITE_NAME, {}).get("cases", []):
             key = cv2.SUITE_NAME, "controller_v2#" + case["id"]
             _vec_exp_verdict[key] = case["expected_verdict"]

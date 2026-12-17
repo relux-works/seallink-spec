@@ -35,6 +35,7 @@ import os
 import re
 import secrets
 import struct
+import threading
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
@@ -3042,6 +3043,615 @@ class _ControllerWalkV2:
     error: str | None = None
 
 
+# SL-GRNT-017. Core v2 has its own wire vocabulary, transition function and
+# chain of commitments. No part of this journal uses a JournalEntry/1.
+_JOURNAL_TYPE_V2 = "seallink-journal-entry/2"
+
+
+def _line_key_v2(line: dict[str, Any]) -> tuple[str, ...]:
+    """A receipt selects a scope and meter. Only its reservation supplies the original bucket."""
+    return (line["scope"], *sl.quota_key_v2(line))
+
+
+def _closure_order_v2(item: dict[str, Any]) -> tuple[str, ...]:
+    return tuple(item.get(k, "") for k in ("closure_kind", "actor_id", "role", "broken_policy_sha256", "break_id"))
+
+
+def _clock_lines_v2(body: dict[str, Any]) -> list[dict[str, Any]]:
+    lines = []
+    for q in body["debits"]:
+        if q["window"].startswith("seconds:"):
+            size = int(q["window"].split(":")[1])
+            bucket = body["recorded_at"] // size * size
+            lines.append({"grant_id": body["grant_id"], "last_sec_bucket": bucket,
+                          **{k: q[k] for k in ("scope", "kind", "resource", "unit", "window")}})
+    return lines
+
+
+def _journal_wire_error_v2(kind: str, body: dict[str, Any]) -> str | None:
+    """Step 9b checks independent of prior state. Replay uses the same checks."""
+    items = body.get("closures", body.get("controller_closures", []))
+    keys = [_closure_order_v2(i) for i in items]
+    if keys != sorted(set(keys)):
+        return "WIRE_CONSTRAINT"
+    for item in items:
+        if "break_id" in item and item["cutoff_height"] > item["confirmation_height"]:
+            return "WIRE_INTEGER"
+    if kind == "recovery":
+        if body["new_write_token"] <= body["prev_write_token"]:
+            return "WIRE_INTEGER"
+    if kind == "reservation":
+        if not body["issued_at"] <= body["recorded_at"] < body["expires_at"]:
+            return "INVOKE_TIME_INVALID"
+        if body["expires_at"] - body["issued_at"] > 3600:
+            return "INVOKE_TIME_INVALID"
+        order = [_line_key_v2(q) for q in body["debits"]]
+        if len(set(order)) != len(order) or [k[0] for k in order] != sorted((k[0] for k in order), reverse=True):
+            return "WIRE_CONSTRAINT"
+        if body.get("clock_watermarks", []) != _clock_lines_v2(body):
+            return "WIRE_CONSTRAINT"
+        for q in body["debits"]:
+            window = q["window"]
+            bucket = q["bucket_id"]
+            if window == "term" and bucket != "term":
+                return "WIRE_CONSTRAINT"
+            if window.startswith("blocks:") and not bucket.startswith("blk:"):
+                return "WIRE_CONSTRAINT"
+            if window.startswith("seconds:"):
+                size = int(window.split(":")[1])
+                if bucket != f"sec:{body['recorded_at'] // size * size}":
+                    return "WIRE_CONSTRAINT"
+    if kind == "settlement":
+        if len({_line_key_v2(q) for q in body["settlements"]}) != len(body["settlements"]):
+            return "WIRE_MEMBER"
+    return None
+
+
+def _settlement_error_v2(pending: dict[str, Any], body: dict[str, Any]) -> str | None:
+    """Global passes. One missing key wins over an overrun anywhere in the receipt."""
+    held = {_line_key_v2(q): int(q["amount"]) for q in pending["debits"]}
+    lines = body["settlements"]
+    if sorted(_line_key_v2(q) for q in lines) != sorted(held):
+        return "WIRE_MEMBER"
+    if any(int(q["settled"]) > held.get(_line_key_v2(q), -1) for q in lines):
+        return "QUOTA_EXCEEDED"
+    for q in lines:
+        amount = held[_line_key_v2(q)]
+        if int(q["reserved"]) != amount or int(q["settled"]) + int(q["released"]) != amount:
+            return "WIRE_INTEGER"
+        if body["verdict"] == "UNCERTAIN" and q["released"] != "0":
+            return "WIRE_INTEGER"
+    return None
+
+
+def _settlement_digit_budget_v2(reserved: int) -> int:
+    """Protocol bound for the combined decimal widths of settled and released.
+
+    Apply the conservative allowance even to UNCERTAIN. In particular,
+    500 + 500 needs more decimal bytes than 1000 + 0.
+    """
+    if reserved in (0, 1):
+        return 2
+    return max(len(str(reserved)) + 1, 2 * len(str(reserved - 1)))
+
+
+def _followup_sizes_v2(reservation: dict[str, Any]) -> dict[str, int]:
+    """Measure the complete canonical settlement skeleton and add the specified width allowance."""
+    data = reservation["body"]
+    lines = []
+    extra = 0
+    for debit in data["debits"]:
+        # The two one-digit placeholders account for two bytes of the bound.
+        line = {k: v for k, v in debit.items() if k not in ("amount", "bucket_id")}
+        lines.append({**line, "reserved": debit["amount"], "settled": "0", "released": "0"})
+        extra += _settlement_digit_budget_v2(int(debit["amount"])) - 2
+    sizes = {}
+    for verdict in ("ADMIT", "REFUSE", "UNCERTAIN"):
+        terminal = verdict != "UNCERTAIN"
+        body = {"invocation_id": data["invocation_id"], "grant_id": data["grant_id"], "verdict": verdict,
+                "terminal": terminal, "receipt_object_id": "0" * 64, "receipt_content_addr": "0" * 64,
+                "settlements": lines, "single_use_consumed": terminal and "single_use_seal" in data,
+                "recorded_at": sl.MAX_UINT53}
+        if verdict == "REFUSE":
+            body["refusal_code"] = "R" * 64
+        candidate = {**reservation, "kind": "settlement", "pos": sl.MAX_UINT53, "body": body}
+        sizes[verdict] = len(sl.jcs_encode(candidate, allow_typed_lf=False)) + extra
+    return sizes
+
+
+def _unsigned_wire_v2(raw: bytes, expected_type: str | None, policy_cfg: Any,
+                      modules: frozenset[str]) -> tuple[bool, Any]:
+    """The public wire reader and the local WAL share the same strict bytes boundary."""
+    if not isinstance(raw, bytes):
+        return False, "WIRE_JSON"
+    # A bounded, non-authoritative probe chooses the type-specific ceiling.
+    limit = 65536
+    try:
+        probe = json.loads(raw[:limit])
+        typ = probe.get("type") if isinstance(probe, dict) else None
+        if isinstance(typ, str):
+            limit = min(limit, registered_types().get(typ, {}).get("max_bytes", limit))
+    except (ValueError, RecursionError):
+        pass
+    ok, obj = sl.jcs_validate(raw, max_bytes=limit, allow_typed_lf=False)
+    if not ok:
+        return False, obj
+    typ = obj.get("type")
+    meta = registered_types().get(typ, {}) if isinstance(typ, str) else {}
+    if (meta.get("profile"), meta.get("module"), meta.get("signed")) != ("seallink_v2", "core", False):
+        return False, "WIRE_TYPE"
+    if expected_type is not None and typ != expected_type:
+        return False, "WIRE_TYPE"
+    error = validate_against_schema("core-v2.schema.json", obj)
+    if error:
+        return False, error
+    if typ == "seallink-auth-entry/2":
+        key = obj["key"]
+        alg = key["alg"]
+        if alg == "ssh-mldsa44-ed25519" and "devices-auth-v1" not in modules:
+            return False, "ACTION_UNSUPPORTED"
+        if sl._v2_crypto_policy_denied(alg, True, policy_cfg):
+            return False, "CRYPTO_POLICY_DENIED"
+        if not sl.validate_v2_key_set([key])[0]:
+            return False, "WIRE_KEY"
+    if typ == "seallink-member-entry/2":
+        roles = obj.get("roles", [])
+        if roles != sorted(roles):
+            return False, "WIRE_CONSTRAINT"
+    if typ == _JOURNAL_TYPE_V2:
+        error = _journal_wire_error_v2(obj["kind"], obj["body"])
+        if error:
+            return False, error
+    return True, obj
+
+
+@dataclass(frozen=True)
+class _JournalStateV2:
+    """Copy-on-write indexes derived exclusively from the confirmed prefix."""
+    facts: dict[str, Any] = field(default_factory=dict)
+    grants: dict[str, Any] = field(default_factory=dict)
+    heads: dict[tuple[Any, ...], Any] = field(default_factory=dict)
+    pending: dict[str, Any] = field(default_factory=dict)
+    uncertain: dict[str, Any] = field(default_factory=dict)
+    clocks: dict[tuple[str, ...], int] = field(default_factory=dict)
+    settled: dict[str, Any] = field(default_factory=dict)
+    seen: frozenset[str] = frozenset()
+    nonces: frozenset[tuple[str, str]] = frozenset()
+    single_use: dict[str, str] = field(default_factory=dict)
+    charges: dict[tuple[str, ...], int] = field(default_factory=dict)
+    recorded_at: int = 0
+    fenced_at: int = 0
+    boundary_height: int = 0
+    boundary_time: int = 0
+    lost_cutoff: int = -1
+    recovery_token: int = 0
+    waiting: bool = False
+
+
+def _controller_fact_key_v2(fact: dict[str, Any]) -> str:
+    if "role" in fact:
+        return _v2_break_key(fact["actor_id"], fact["role"], fact["broken_policy_sha256"], fact["break_id"])
+    return f"controller_ended:{fact['actor_id']}"
+
+
+def _head_key_v2(body: dict[str, Any]) -> tuple[Any, ...]:
+    return body["actor_id"], body["controller_epoch"], body.get("kind"), body.get("scope_key")
+
+
+def _apply_journal_step_v2(state: _JournalStateV2, kind: str, body: dict[str, Any]) -> _JournalStateV2:
+    """Pure transition on one wire-validated entry. Identity denotes an idempotent read."""
+    if state.waiting and kind not in ("boundary", "recovery"):
+        raise ValueError("JOURNAL_FENCED")
+    if kind in ("manifest-head", "statement-head"):
+        key = _head_key_v2(body)
+        old = state.heads.get(key)
+        if old == body:
+            return state
+        if old and body["seq"] <= old["seq"]:
+            raise ValueError("MANIFEST_ROLLBACK")
+        return replace(state, heads={**state.heads, key: body})
+    if kind in ("controller-closure", "grant-closure"):
+        facts = state.facts
+        for item in body.get("closures", body.get("controller_closures", [])):
+            fact = {k: v for k, v in item.items() if k != "closure_kind"}
+            facts = _v2_merge_fact(facts, _controller_fact_key_v2(fact), fact)
+        if kind == "controller-closure":
+            return state if facts == state.facts else replace(state, facts=facts)
+        grant = body["grant_id"]
+        if grant in state.grants:
+            return state
+        return replace(state, facts=facts, grants={**state.grants, grant: body})
+    if kind == "recovery":
+        token = body["new_write_token"]
+        if body["fenced_at"] < max(state.fenced_at, state.recorded_at) or body["prev_write_token"] < state.recovery_token:
+            raise ValueError("WIRE_INTEGER")
+        lost = body.get("prior_store_lost", False)
+        # Burn pending requests without releasing charges, nonces or single-use seals.
+        return replace(state, pending={}, uncertain={}, recovery_token=token, fenced_at=body["fenced_at"],
+                       boundary_height=max(body["boundary_height"], state.boundary_height),
+                       boundary_time=max(body["boundary_header_time"], state.boundary_time),
+                       waiting=body["boundary_header_time"] <= body["fenced_at"] + 7200,
+                       lost_cutoff=max(state.lost_cutoff, body["boundary_height"]) if lost else state.lost_cutoff)
+    if kind == "boundary":
+        if not state.fenced_at:
+            raise ValueError("WIRE_MEMBER")
+        return replace(state, boundary_height=max(body["block_height"], state.boundary_height),
+                       boundary_time=max(body["header_time"], state.boundary_time),
+                       waiting=state.waiting and body["header_time"] <= state.fenced_at + 7200)
+    iid, gid = body["invocation_id"], body["grant_id"]
+    now = body["recorded_at"]
+    if now < state.recorded_at:
+        raise ValueError("QUOTA_CLOCK_REGRESSION")
+    charges = state.charges.copy()
+    if kind == "reservation":
+        if gid in state.grants:
+            raise ValueError("GRANT_CLOSED")
+        nonce = (gid, body["nonce"])
+        if iid in state.seen or nonce in state.nonces or body["issued_at"] <= state.boundary_time:
+            raise ValueError("INVOKE_REPLAY")
+        used = state.single_use
+        if "single_use_seal" in body:
+            seal = _outpoint_key(body["single_use_seal"])
+            if seal in used:
+                raise ValueError("INVOKE_REPLAY")
+            used = {**used, seal: iid}
+        clocks = state.clocks.copy()
+        for watermark in body.get("clock_watermarks", []):
+            key = (gid, *_line_key_v2(watermark))
+            # Step 9b derived each bucket from the monotonic recorded_at.
+            clocks[key] = watermark["last_sec_bucket"]
+        for line in body["debits"]:
+            key = (gid, *_line_key_v2(line), line["bucket_id"])
+            charges[key] = charges.get(key, 0) + int(line["amount"])
+            if charges[key] > sl.MAX_UINT64:
+                raise ValueError("WIRE_INTEGER")
+        for key, head_kind in (("manifest_heads", "manifest-head"), ("statement_heads", "statement-head")):
+            for head in body.get(key, []):
+                state = _apply_journal_step_v2(state, head_kind, head)
+        return replace(state, pending={**state.pending, iid: body}, seen=state.seen | {iid}, clocks=clocks,
+                       nonces=state.nonces | {nonce}, single_use=used, charges=charges, recorded_at=now)
+    # An uncertain receipt keeps the original reservation and all its debits.
+    # Final reconciliation is independent of subsequent admission closures.
+    pending = state.pending.get(iid, {"debits": []})
+    if pending.get("grant_id") != gid:
+        raise ValueError("INVOKE_REPLAY")
+    terminal = body["terminal"]
+    if body["single_use_consumed"] != (terminal and "single_use_seal" in pending):
+        raise ValueError("WIRE_MEMBER")
+    error = _settlement_error_v2(pending, body)
+    if error:
+        raise ValueError(error)
+    if not terminal:
+        if iid in state.uncertain:
+            raise ValueError("INVOKE_REPLAY")
+        return replace(state, uncertain={**state.uncertain, iid: body}, recorded_at=now)
+    buckets = {_line_key_v2(q): q["bucket_id"] for q in pending["debits"]}
+    for line in body["settlements"]:
+        key = _line_key_v2(line)
+        charges[gid, *key, buckets[key]] -= int(line["released"])
+    outstanding, uncertain = state.pending.copy(), state.uncertain.copy()
+    outstanding.pop(iid, None)
+    uncertain.pop(iid, None)
+    return replace(state, charges=charges, recorded_at=now, pending=outstanding,
+                   uncertain=uncertain, settled={**state.settled, iid: body})
+
+
+# An in-process model of an external, linearizable register. Writers sharing
+# a witness synchronize the CAS itself. Expensive authority checks operate
+# on a snapshot and carry its position into the final conditional append.
+_WITNESS_LOCK_V2 = threading.RLock()
+
+
+class FencedJournalV2:
+    """SL-GRNT-017. Only explicit creation starts a fresh witness. Restart always verifies it."""
+
+    def __init__(self, journal_id: str, *, chain_scope: tuple[str, str], write_token: int = 1,
+                 external_witness: dict[str, Any] | None = None) -> None:
+        self.journal_id = journal_id
+        self.chain_scope = chain_scope
+        self.write_token = write_token
+        self.commitment = sl.journal_commit_init_v2(journal_id, *chain_scope)
+        self.pos = 0
+        self.entries: list[dict[str, Any]] = []
+        self.staged_entry: dict[str, Any] | None = None
+        self.state = _JournalStateV2()
+        self.external_witness = external_witness if external_witness is not None else {
+            "journal_id": journal_id, "network": chain_scope[0], "genesis": chain_scope[1],
+            "active_write_token": write_token, "pos": 0, "commitment": self.commitment,
+        }
+
+    @property
+    def recovery_boundary_height(self) -> int:
+        return self.state.boundary_height
+
+    def bind_chain(self, network: str, genesis: str) -> str | None:
+        return None if self.chain_scope == (network, genesis) else "CHAIN_MISMATCH"
+
+    def _witness_error(self) -> str | None:
+        w = self.external_witness
+        identity = (self.journal_id, *self.chain_scope)
+        if (w.get("journal_id"), w.get("network"), w.get("genesis")) != identity:
+            return "JOURNAL_LOST"
+        limits = (("pos", 0), ("active_write_token", 1))
+        for key, minimum in limits:
+            n = w.get(key)
+            if type(n) is not int:
+                return "JOURNAL_LOST"
+            if not minimum <= n <= sl.MAX_UINT53:
+                return "JOURNAL_LOST"
+        if type(self.write_token) is not int or w["active_write_token"] != self.write_token:
+            return "JOURNAL_FENCED"
+        if w["pos"] > self.pos:
+            return "JOURNAL_FENCED"
+        if (w["pos"], w.get("commitment")) != (self.pos, self.commitment):
+            return "JOURNAL_LOST"
+        return None
+
+    def check_continuity(self) -> str | None:
+        with _WITNESS_LOCK_V2:
+            error = self._witness_error()
+            if error:
+                return error
+            return "JOURNAL_FENCED" if self.state.waiting else None
+
+    def _controller_facts_v2(self) -> dict[str, Any]:
+        return copy.deepcopy(self.state.facts)
+
+    def _commit_controller_facts_v2(self, observed: dict[str, Any]) -> str | None:
+        items = _fact_items_v2(v for k, v in observed.items() if v != self.state.facts.get(k))
+        try:
+            for i in range(0, len(items), 64):
+                self.append("controller-closure", {"closures": items[i:i + 64]})
+        except ValueError as exc:
+            return str(exc)
+        return self.check_continuity()
+
+    def import_controller_closures(self, prior: FencedJournal) -> str | None:
+        """One-way bridge from a trusted PR 3 witness. Never write the legacy store."""
+        if prior.chain_scope != self.chain_scope:
+            return "CHAIN_MISMATCH"
+        return prior.check_continuity() or self._commit_controller_facts_v2(prior._controller_facts_v2())
+
+    def _prepare(self, item: Any) -> tuple[dict[str, Any], _JournalStateV2, str] | None:
+        """Plan one append or return no plan for a previously accepted identical head."""
+        raw = item if isinstance(item, bytes) else sl.jcs_encode(item, allow_typed_lf=False)
+        ok, result = _unsigned_wire_v2(raw, _JOURNAL_TYPE_V2, None, frozenset())
+        if ok:
+            if result["kind"] == "reservation":
+                if max(_followup_sizes_v2(result).values()) > 65536:
+                    raise ValueError("WIRE_SIZE")
+            nxt = _apply_journal_step_v2(self.state, result["kind"], result["body"])
+            if nxt is self.state:
+                return None
+            return result, nxt, sl.journal_commit_step_v2(self.commitment, result)
+        raise ValueError(result)
+
+    def _advance(self, entry: dict[str, Any], digest: str) -> None:
+        self.staged_entry = entry
+        try:
+            error = self._witness_error()
+            if error:
+                raise ValueError(error)
+            self.external_witness.update(pos=entry["pos"], commitment=digest)
+        finally:
+            self.staged_entry = None
+
+    def append(self, kind: str, body: dict[str, Any], *, chain: ChainView | None = None,
+               expected_pos: int | None = None) -> dict[str, Any] | None:
+        """Stage, compare and swap, then publish the pure transition. Never publish a failed write."""
+        with _WITNESS_LOCK_V2:
+            error = self._witness_error()
+            if error:
+                raise ValueError(error)
+            if expected_pos is not None and expected_pos != self.pos:
+                raise ValueError("JOURNAL_FENCED")
+            if kind == "recovery" and isinstance(body, dict) and body.get("prev_write_token") and not self.state.seen:
+                body = {**body, "prior_store_lost": True}
+            plan = self._prepare({
+                "type": _JOURNAL_TYPE_V2, "journal_id": self.journal_id, "pos": self.pos + 1,
+                "prev_commitment": self.commitment, "kind": kind, "body": body,
+            })
+            if plan is None:
+                return None
+            entry, nxt, digest = plan
+            data = entry["body"]
+            if kind == "recovery":
+                if data["new_write_token"] != self.write_token:
+                    raise ValueError("WIRE_INTEGER")
+                FencedJournal._check_recovery_block(self, chain, data["boundary_height"], data.get("block_hash"),
+                                                     data["boundary_header_time"])
+            if kind == "boundary":
+                FencedJournal._check_recovery_block(self, chain, data["block_height"], data["block_hash"], data["header_time"])
+            self._advance(entry, digest)
+            self.entries.append(copy.deepcopy(entry))
+            self.pos, self.commitment, self.state = entry["pos"], digest, nxt
+            return copy.deepcopy(entry)
+
+    def _restore_prefix(self, entries: list[Any]) -> bool:
+        """Reconstruct a private journal. A replayed no-op is never a legitimate persisted entry."""
+        for item in entries:
+            plan = self._prepare(item)
+            if plan is None:
+                return False
+            entry, nxt, digest = plan
+            header = entry["journal_id"], entry["pos"], entry["prev_commitment"]
+            if header != (self.journal_id, self.pos + 1, self.commitment):
+                return False
+            if nxt.recovery_token > self.write_token:
+                return False
+            if entry["kind"] == "recovery":
+                recovery = entry["body"]
+                if not self.state.seen and recovery["prev_write_token"] and not recovery.get("prior_store_lost"):
+                    return False
+            self.entries.append(copy.deepcopy(entry))
+            self.pos, self.state, self.commitment = entry["pos"], nxt, digest
+        return True
+
+    @classmethod
+    def replay_persisted_entries(cls, journal_id: str, entries: list[Any], *,
+                                 chain_scope: tuple[str, str] | None = None,
+                                 external_witness: dict[str, Any] | None = None,
+                                 write_token: int = 1, store_commitment: str | None = None) -> FencedJournalV2:
+        """Reconstruct without witness writes, then complete at most one verified pending WAL tail."""
+        witness = external_witness if isinstance(external_witness, dict) else {}
+        try:
+            journal = cls(journal_id, chain_scope=chain_scope, write_token=write_token, external_witness=witness)
+            restored = journal._restore_prefix(entries)
+        except (TypeError, ValueError):
+            restored = False
+        if restored:
+            with _WITNESS_LOCK_V2:
+                if store_commitment is not None and journal.commitment != store_commitment:
+                    raise ValueError("JOURNAL_LOST")
+                if journal.pos and witness.get("pos") == journal.pos - 1:
+                    if store_commitment is None:
+                        raise ValueError("JOURNAL_LOST")
+                    tail = journal.entries[-1]
+                    journal.pos, journal.commitment = tail["pos"] - 1, tail["prev_commitment"]
+                    journal._advance(tail, store_commitment)
+                    journal.pos, journal.commitment = tail["pos"], store_commitment
+                error = journal._witness_error()
+                if error:
+                    raise ValueError(error)
+                # The returned handle may still need a boundary after recovery.
+                return journal
+        raise ValueError("JOURNAL_LOST")
+
+
+class _ControllerReadV2:
+    """A decision's private projection. Neither controller reads nor staged heads can advance the CAS."""
+
+    def __init__(self, journal: FencedJournalV2) -> None:
+        self.journal = journal
+        self.pos = journal.pos
+        self.state = journal.state
+        self.facts = self.state.facts
+        self.staged: dict[tuple[Any, ...], dict[str, Any]] = {}
+        self.epoch_heights: dict[str, dict[int, int]] = {}
+
+    def observe_epoch(self, record: dict[str, Any], height: int) -> None:
+        self.epoch_heights.setdefault(record["actor_id"], {}).setdefault(record["controller_epoch"], height)
+
+    def superseded_at(self, actor: dict[str, Any]) -> int:
+        # All callers first proved that a higher epoch is active. The first
+        # such block dates the closure even if the observer arrived later.
+        heights = self.epoch_heights[actor["actor_id"]]
+        return min(height for epoch, height in heights.items() if epoch > actor["controller_epoch"])
+
+    def bind_chain(self, network: str, genesis: str) -> str | None:
+        return self.journal.bind_chain(network, genesis)
+
+    def check_continuity(self) -> str | None:
+        return self.journal.check_continuity()
+
+    def _controller_facts_v2(self) -> dict[str, Any]:
+        return self.facts
+
+    def _commit_controller_facts_v2(self, observed: dict[str, Any]) -> None:
+        self.facts = observed
+
+    def stage_head(self, kind: str, body: dict[str, Any]) -> None:
+        projected = replace(self.state, heads={**self.state.heads, **self.staged})
+        if _apply_journal_step_v2(projected, kind, body) is not projected:
+            self.staged[_head_key_v2(body)] = body
+
+    def updates(self) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for head in self.staged.values():
+            key = "statement_heads" if "scope_key" in head else "manifest_heads"
+            result.setdefault(key, []).append(head)
+        return result
+
+
+@dataclass(frozen=True)
+class _CoreDecisionV2:
+    """One outcome. Admission and settlement each authorize at most one entry."""
+    kind: str | None = None
+    body: dict[str, Any] | None = None
+    refusal: str | None = None
+    details: dict[str, Any] = field(default_factory=dict)
+    uncertain: bool = False
+    second_head: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class _SealObservationV2:
+    error: str | None = None
+    spent_at: int | None = None
+    txid: str | None = None
+
+
+def scope_key_v2(payload: dict[str, Any]) -> str:
+    """SL-IDEN-018. Hash a canonical typed scope, independent of sequence and selected value."""
+    if payload["type"] == "seallink-transport-binding/2":
+        scope = {"family": "transport-binding", "purpose": payload["purpose"],
+                 "transport": payload["transport"].lower(), "endpoint": _canonicalize_transport_endpoint(payload["endpoint"])}
+    else:
+        subject = payload["subject"]
+        branch = payload["statement_kind"]
+        fields = {"identity-link": ("peer_actor_id", "relation", "direction_role"),
+                  "config-section": ("host_id", "section"), "profile-section": ("section_kind",)}
+        scope = {"family": "statement", "statement_kind": branch,
+                 "scope": {key: subject[key] for key in fields[branch] if key in subject}}
+    return sl.object_id(scope)
+
+
+def _head_v2(payload: dict[str, Any]) -> dict[str, Any]:
+    kind = "transport-binding" if "transport" in payload else "statement"
+    return {"actor_id": payload["actor_id"], "controller_epoch": payload["controller_epoch"],
+            "kind": kind, "scope_key": scope_key_v2(payload), "seq": payload["seq"], "object_id": sl.object_id(payload)}
+
+
+def _fact_items_v2(facts: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(({"closure_kind": "role_break" if "role" in f else "controller_ended", **f}
+                   for f in facts), key=_closure_order_v2)
+
+
+def _grant_closure_v2(grant_id: str, reason: str, height: int, *,
+                      evidence: str | None = None, facts: Iterable[dict[str, Any]] = ()) -> _CoreDecisionV2:
+    """One CAS binds the grant closure and its individual controller facts."""
+    body: dict[str, Any] = {"grant_id": grant_id, "reason": reason, "effective_height": height}
+    code = "GRANT_CLOSED"
+    if evidence:
+        code = "SEAL_SPENT"
+        body["evidence_txid"] = evidence
+    items = _fact_items_v2(facts)
+    if items:
+        body["controller_closures"] = items
+        code = "CRED_ISSUER_CLOSED" if reason == "issuer_break" else "SUBJECT_ENDED"
+    return _CoreDecisionV2("grant-closure", body, code)
+
+
+def _combine_closures_v2(read: _ControllerReadV2, decision: _CoreDecisionV2) -> _CoreDecisionV2:
+    """Commit every newly verified controller fact and this refusal in one CAS."""
+    items = {_controller_fact_key_v2(f): f for f in decision.body.get("controller_closures", [])}
+    for key, fact in read.facts.items():
+        if read.state.facts.get(key) != fact:
+            kind = "role_break" if "role" in fact else "controller_ended"
+            items[key] = {"closure_kind": kind, **fact}
+    if len(items) > 32:
+        return _CoreDecisionV2(refusal="WIRE_SIZE")
+    if items:
+        return replace(decision, body={**decision.body, "controller_closures": sorted(items.values(), key=_closure_order_v2)})
+    return decision
+
+
+def _ended_grant_v2(read: _ControllerReadV2, gid: str, actor: str, reason: str) -> _CoreDecisionV2:
+    end = _v2_proof(read.facts, f"controller_ended:{actor}", "CONTROLLER_CONTINUITY_INVALID")
+    return _grant_closure_v2(gid, reason, end["effective_height"], facts=[end])
+
+
+def _issuer_break_v2(read: _ControllerReadV2, grant: dict[str, Any], gid: str, tip: int) -> _CoreDecisionV2 | None:
+    prefix = _v2_break_key(grant["actor_id"], "grant", grant["role_policy_sha256"], "")
+    # This decision is at E = H = tip. Every verified item satisfies C <= B.
+    scoped = [f for key, f in read.facts.items() if key.startswith(prefix)]
+    facts = [f for f in scoped if f["confirmation_height"] <= tip]
+    if facts:
+        first = min(facts, key=lambda f: (f["cutoff_height"], f["confirmation_height"], f["break_id"]))
+        return _grant_closure_v2(gid, "issuer_break", first["cutoff_height"], facts=[first])
+    return None
+
+
 class Tier1Verifier:
     """Reference Verifier Core implementing SPEC-01 through SPEC-07."""
 
@@ -3254,14 +3864,16 @@ class Tier1Verifier:
         payload = obj.get("payload")
         obj_type = payload.get("type") if isinstance(payload, dict) else None
         meta = registered_types().get(obj_type, {}) if isinstance(obj_type, str) else {}
-        if meta.get("profile") != "seallink_v2" or (expected_type is not None and obj_type != expected_type):
+        if (meta.get("profile"), meta.get("signed")) != ("seallink_v2", True) or (expected_type is not None and obj_type != expected_type):
             return False, "WIRE_TYPE"
         error = validate_against_schema("schemas/wire-v2.schema.json", obj)
         if error is not None:
             return False, error
         if obj["policy"]["alg"] == "ssh-mldsa44-ed25519" and "devices-auth-v1" not in self.enabled_v2_wire_modules:
             return False, "ACTION_UNSUPPORTED"
-        return sl._verify_v2_crypto(obj, policy_cfg)
+        verified, reason = sl._verify_v2_crypto(obj, policy_cfg)
+        # The successful result is always the strictly parsed canonical envelope.
+        return verified, obj if verified else reason
 
     def verify_wire_v2(self, envelope: Any, *, expected_type: str | None = None, policy_cfg: Any = None) -> tuple[bool, Any]:
         """Object convenience wrapper; raw ingress remains the authoritative boundary."""
@@ -4978,6 +5590,8 @@ class Tier1Verifier:
                 view, facts = walk.evaluated, walk.facts
                 if walk.error:
                     raise _ControllerRefusal(walk.error)
+                if isinstance(journal, _ControllerReadV2):
+                    journal.observe_epoch(walk.active.record, block[0])
                 if walk.active.record.get("terminated"):
                     break
             if view is None:
@@ -5013,22 +5627,31 @@ class Tier1Verifier:
 
     def verify_v2_role_authority(
         self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: dict[str, Any], *,
-        role: str, at_height: int | None = None, eval_height: int | None = None,
-        policy_cfg: Any = None, journal: FencedJournal | None = None,
+        role: str, expected_type: str | None = None, at_height: int | None = None, eval_height: int | None = None,
+        policy_cfg: Any = None, journal: FencedJournal | FencedJournalV2 | None = None,
     ) -> VerifierResult:
         """Bind a role-issued wire envelope to the ledger. No product action is executed."""
         if "seallink_v2" not in self.enabled_profiles:
             return VerifierResult("REFUSE", "ACTION_UNSUPPORTED")
         if role not in ("grant", "release", "notary", "manifest"):
             return VerifierResult("REFUSE", "WIRE_TYPE")
+        family = f"seallink-{role}/2"
+        if expected_type is None:
+            expected_type = family
+        allowed = {family}
+        if role == "manifest":
+            allowed.update(("seallink-statement/2", "seallink-transport-binding/2"))
+        if expected_type not in allowed:
+            return VerifierResult("REFUSE", "WIRE_TYPE")
+        is_manifest = expected_type == "seallink-manifest/2"
         try:
-            p = self._verified_payload_v2(raw_or_env, role, policy_cfg)
+            p = self._verified_payload_v2(raw_or_env, expected_type.removeprefix("seallink-").removesuffix("/2"), policy_cfg)
         except _ControllerRefusal as exc:
             return VerifierResult("REFUSE", str(exc))
         state, error = self.resolve_controller_v2(
             name, chain, proof_bundle, at_height=at_height, eval_height=eval_height,
             expected_actor_id=p["actor_id"], expected_controller_epoch=p["controller_epoch"],
-            require_role=role, require_manifest=(role == "manifest"), policy_cfg=policy_cfg, journal=journal,
+            require_role=role, require_manifest=is_manifest, policy_cfg=policy_cfg, journal=journal,
         )
         if error:
             # A verified signed envelope identifies the exact closed tuple
@@ -5041,12 +5664,730 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", error)
         if state["role_policies"][role] != p["role_policy_sha256"]:
             return VerifierResult("REFUSE", "WIRE_SIGNATURE")
-        if role == "manifest":
+        if is_manifest:
             addr = sl.sha256(raw_or_env).hex() if isinstance(raw_or_env, bytes) else sl.content_addr(raw_or_env)
             if state["active_manifest_head"] != {"h": addr, "s": p["seq"]}:
                 return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
         return VerifierResult("ADMIT", outcome="executed", details=state)
 
+
+    def verify_v2_unsigned_bytes(self, raw: bytes, *, expected_type: str | None = None,
+                                 policy_cfg: Any = None) -> tuple[bool, Any]:
+        """Restricted JCS, closed Core type, type-specific budget, then Step 9b."""
+        if "seallink_v2" not in self.enabled_profiles:
+            return False, "ACTION_UNSUPPORTED"
+        return _unsigned_wire_v2(raw, expected_type, policy_cfg, self.enabled_v2_wire_modules)
+
+    def verify_v2_unsigned_object(self, obj: Any, *, expected_type: str | None = None,
+                                  policy_cfg: Any = None) -> tuple[bool, Any]:
+        if "seallink_v2" not in self.enabled_profiles:
+            return False, "ACTION_UNSUPPORTED"
+        try:
+            raw = sl.jcs_encode(obj, allow_typed_lf=False)
+        except ValueError as exc:
+            return False, str(exc)
+        return self.verify_v2_unsigned_bytes(raw, expected_type=expected_type, policy_cfg=policy_cfg)
+
+    def _core_decide_v2(self, journal: FencedJournalV2 | None, decide: Any, *args: Any,
+                        snapshot: bool = False, **kwargs: Any) -> VerifierResult:
+        """The only publisher of a live Core decision. Never commit partial nested reads."""
+        if "seallink_v2" not in self.enabled_profiles:
+            return VerifierResult("REFUSE", "ACTION_UNSUPPORTED")
+        if snapshot and journal is None:
+            if self.pinned_network not in sl.NAMECOIN_V2_NETWORKS:
+                return VerifierResult("REFUSE", "CHAIN_MISMATCH")
+            journal = FencedJournalV2("0" * 64, chain_scope=(self.pinned_network, self.pinned_genesis))
+        if not isinstance(journal, FencedJournalV2):
+            return self._journal_lost()
+        error = self._check_journal(journal)
+        if error:
+            return VerifierResult("REFUSE", error)
+        read = _ControllerReadV2(journal)
+        writes = []
+        try:
+            decision = decide(read, *args, **kwargs)
+            if decision.kind == "grant-closure":
+                decision = _combine_closures_v2(read, decision)
+            if decision.kind:
+                with _WITNESS_LOCK_V2:
+                    entry = journal.append(decision.kind, decision.body, expected_pos=read.pos)
+                    if entry:
+                        writes.append(entry)
+                    # A management pair has two independently selected heads.
+                    # Both are verified and checked against this same prefix before publication.
+                    if decision.second_head:
+                        other = journal.append("statement-head", decision.second_head, expected_pos=read.pos + len(writes))
+                        if other:
+                            writes.append(other)
+        except (_ControllerRefusal, ValueError) as exc:
+            return VerifierResult("REFUSE", str(exc))
+        if decision.refusal:
+            return VerifierResult("REFUSE", decision.refusal, journal_writes=writes,
+                                  details={k: v for k, v in decision.details.items() if k != "seal"})
+        if decision.uncertain:
+            return VerifierResult("UNCERTAIN", outcome="uncertain", details=decision.details)
+        outcome = "reserved" if decision.kind == "reservation" else "executed"
+        return VerifierResult("ADMIT", outcome=outcome, journal_writes=writes, details=decision.details)
+
+    def _seal_v2(self, seal: dict[str, Any], chain: ChainView, depth: int, *,
+                 invocation_addr: str | None = None, hint: str | None = None, boundary: int = 0,
+                 evaluation: int | None = None) -> _SealObservationV2:
+        """SPEC-02 §6.2. Attribute the branch before interpreting a grantee frame or its depth."""
+        unavailable = _SealObservationV2("SEAL_UNAVAILABLE")
+        txid, vout = seal["txid"], seal["vout"]
+        creator = chain.get_tx(txid)
+        created = self._tx_confirmed_height(creator, chain)
+        tip = chain.tip_height if evaluation is None else evaluation
+        latest = tip - max(depth, self.operator_min_depth) + 1
+        out = chain.get_output(txid, vout)
+        if created is None or created > latest or not out:
+            return unavailable
+        spk = _compile_spk_safe(seal["script_policy"])
+        if spk is None:
+            return _SealObservationV2("CHAIN_SCRIPT_UNSUPPORTED")
+        elif out.get("script_pubkey_hex") != spk.hex() or not self._tx_satisfies_witness_w(creator, chain):
+            return unavailable
+        spent_by = out.get("spent_by_txid")
+        if out.get("absent_from_utxo"):
+            spent_by = spent_by or hint
+        if not spent_by:
+            if invocation_addr is not None or out.get("absent_from_utxo"):
+                return unavailable
+            return _SealObservationV2()
+        spender = chain.get_tx(spent_by)
+        if not self._tx_spends_outpoint(spender, seal):
+            return unavailable
+        height = self._tx_confirmed_height(spender, chain)
+        if height is None:
+            if not self._is_genuine_mempool_tx(spender):
+                return unavailable
+        elif height < created:
+            return unavailable
+        elif height > tip:
+            return _SealObservationV2()
+        if invocation_addr is None:
+            if height is None or height > latest or not self._tx_satisfies_witness_w(spender, chain):
+                return unavailable
+            return _SealObservationV2("SEAL_SPENT", height, spent_by)
+        branch = self._extract_single_use_branch(seal, spender)
+        if branch is None:
+            return unavailable
+        if branch == 1:
+            effective = tip if height is None else height
+            return _SealObservationV2("SEAL_SPENT", effective, spent_by)
+        if hint is not None and hint != spent_by:
+            return unavailable
+        frame = self._decode_opreturn_tx(spender, chain=chain, require_confirmed=False, expected_action="0x11") or {}
+        if not frame:
+            return _SealObservationV2("CHAIN_FRAME_INVALID")
+        if frame.get("commitment") != invocation_addr:
+            return _SealObservationV2("SEAL_SPENT")
+        if height is None or height > latest:
+            return _SealObservationV2("CHAIN_DEPTH_INSUFFICIENT")
+        if height <= boundary:
+            return _SealObservationV2("SEAL_SPENT")
+        if not self._tx_satisfies_witness_w(spender, chain):
+            return unavailable
+        return _SealObservationV2(txid=spent_by)
+
+    def _set_proof_v2(self, proof: Any, manifest: dict[str, Any], kind: str, policy_cfg: Any) -> dict[str, Any]:
+        """Check both chain-to-head and head-to-leaf bindings before inspecting the seal."""
+        is_auth = kind == "auth"
+        proof_type = "AuthEntryProofV2" if is_auth else "MemberEntryProofV2"
+        if validate_against_schema("core-v2.schema.json#/$defs/" + proof_type, proof):
+            raise ValueError("WIRE_MEMBER")
+        sl.jcs_encode(proof, allow_typed_lf=False)
+        entry_type = "seallink-auth-entry/2" if is_auth else "seallink-member-entry/2"
+        for name, typ in (("head", "seallink-set-head/2"), ("entry", entry_type)):
+            ok, result = self.verify_v2_unsigned_object(proof[name], expected_type=typ, policy_cfg=policy_cfg)
+            if not ok:
+                raise ValueError(result)
+        head, entry, path = proof["head"], proof["entry"], proof["proof"]
+        pin = manifest.get("sets", {}).get(kind)
+        if pin != {"root_sha256": sl.object_id(head), "seq": head["seq"]}:
+            raise ValueError("MANIFEST_MISMATCH")
+        if any(head[k] != manifest[k] for k in ("network", "genesis", "actor_id", "controller_epoch")):
+            raise ValueError("MANIFEST_MISMATCH")
+        prefix = "" if is_auth else "org_"
+        if (entry["network"], entry["genesis"], entry[prefix + "actor_id"], entry[prefix + "controller_epoch"]) != (
+                head["network"], head["genesis"], head["actor_id"], head["controller_epoch"]):
+            raise ValueError("MANIFEST_MISMATCH")
+        if (path["leaf_digest"] != sl.signing_digest(entry).hex() or path["root"] != head["merkle_root"]
+                or not sl.verify_merkle_proof(path, max_steps=sl.SALTED_SET_DEPTHS[kind])):
+            raise ValueError("AUTH_KEY_UNPINNED" if is_auth else "AFFILIATION_INVALID")
+        return entry
+
+    @staticmethod
+    def _manifest_v2(state: dict[str, Any], bundle: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        """The controller walk already verified the exact content address, signature and epoch."""
+        pin = state["active_manifest_head"] or {}
+        manifest = _v2_proof(bundle["manifests"], pin.get("h"), "MANIFEST_UNAVAILABLE")["payload"]
+        body = {"actor_id": state["actor_id"], "controller_epoch": state["controller_epoch"],
+                "seq": pin["s"], "manifest_content_addr": pin["h"]}
+        return manifest, body
+
+    def _set_decision_v2(self, read: _ControllerReadV2, proof: Any, name: str, chain: ChainView,
+                         bundle: dict[str, Any], at_height: int | None, eval_height: int | None,
+                         policy_cfg: Any) -> _CoreDecisionV2:
+        state, error = self.resolve_controller_v2(name, chain, bundle, at_height=at_height,
+                                                  eval_height=eval_height, require_manifest=True,
+                                                  policy_cfg=policy_cfg, journal=read)
+        if error:
+            return _CoreDecisionV2(refusal=error)
+        manifest, body = self._manifest_v2(state, bundle)
+        leaf = proof.get("entry") if isinstance(proof, dict) else None
+        auth = isinstance(leaf, dict) and leaf.get("type") == "seallink-auth-entry/2"
+        entry = self._set_proof_v2(proof, manifest, "auth" if auth else "members", policy_cfg)
+        horizon = chain.tip_height if at_height is None else at_height
+        evaluation = horizon if eval_height is None else eval_height
+        seal = self._seal_v2(entry["seal"], chain, 1, evaluation=evaluation)
+        if seal.error:
+            return _CoreDecisionV2(refusal=seal.error)
+        details = {"entry": entry, "entry_id": sl.object_id(entry)}
+        if evaluation < chain.tip_height:
+            return _CoreDecisionV2(details=details)
+        return _CoreDecisionV2("manifest-head", body, details=details)
+
+    def verify_set_entry_v2(self, proof: Any, name: str, chain: ChainView, proof_bundle: dict[str, Any], *,
+                            at_height: int | None = None, eval_height: int | None = None,
+                            policy_cfg: Any = None, journal: FencedJournalV2 | None = None) -> VerifierResult:
+        return self._core_decide_v2(journal, self._set_decision_v2, proof, name, chain, proof_bundle,
+                                    at_height, eval_height, policy_cfg)
+
+    @staticmethod
+    def _cert_selection_v2(read: _ControllerReadV2, cert: Any, manifest: dict[str, Any],
+                           record: dict[str, Any], addr: str) -> str:
+        """The absent leaf is meaningful only after authenticating this exact key and root."""
+        pin = manifest.get("sets", {}).get("certs")
+        if pin is None or cert is None:
+            return "unavailable"
+        if validate_against_schema("core-v2.schema.json#/$defs/CertEntryProofV2", cert):
+            return "not_selected"
+        try:
+            sl.jcs_encode(cert, allow_typed_lf=False)
+        except ValueError:
+            return "not_selected"
+        head, proof = cert["head"], cert["proof"]
+        scope = record["scope_key"]
+        if pin != {"seq": head["seq"], "root_sha256": sl.object_id(head)}:
+            return "not_selected"
+        owner = {k: manifest[k] for k in ("actor_id", "controller_epoch", "network", "genesis")}
+        if any(head[key] != value for key, value in owner.items()):
+            return "not_selected"
+        if proof["key_str"] != "cert:" + scope or proof["root"] != head["merkle_root"]:
+            return "not_selected"
+        if not sl.smt_verify_proof(proof):
+            return "not_selected"
+        if proof["state"] == "absent":
+            return "removed" if _head_key_v2(record) in read.state.heads else "not_selected"
+        entry = cert["entry"]
+        expected = {**owner, "scope_key": scope, "record_family": record["kind"], "seq": record["seq"],
+                    "record_object_id": record["object_id"], "record_content_addr": addr, "salt": entry["salt"]}
+        if entry != expected:
+            return "not_selected"
+        leaf = sl.tagged_hash("seallink-cert-entry/2", sl.jcs_encode(entry)).hex()
+        return "current" if leaf == proof["value"] else "not_selected"
+
+    def _statement_decision_v2(
+        self, read: _ControllerReadV2, raw_or_env: Any, name: str, chain: ChainView,
+        bundle: dict[str, Any], kind: str, at_height: int | None, eval_height: int | None,
+        policy_cfg: Any, cert_proof: Any, require_current_cert: bool, *,
+        local_host_id: str | None = None, is_foreign_service: bool = False,
+        disclosure: tuple[bytes, str] | None = None, depth: int = 1,
+    ) -> _CoreDecisionV2:
+        result = self.verify_v2_role_authority(raw_or_env, name, chain, bundle, role="manifest",
+                                               expected_type=f"seallink-{kind}/2", at_height=at_height,
+                                               eval_height=eval_height, policy_cfg=policy_cfg, journal=read)
+        if result.refusal_code:
+            return _CoreDecisionV2(refusal=result.refusal_code)
+        env = json.loads(raw_or_env) if isinstance(raw_or_env, bytes) else raw_or_env
+        p = env["payload"]
+        horizon = chain.tip_height if at_height is None else at_height
+        evaluation = horizon if eval_height is None else eval_height
+        if not p["not_before"] <= evaluation < p["not_after"]:
+            return _CoreDecisionV2(refusal="CRED_WINDOW_CLOSED")
+        if p.get("statement_kind") == "config-section":
+            if is_foreign_service or local_host_id != p["subject"]["host_id"]:
+                return _CoreDecisionV2(refusal="DEVICE_UNAUTHORIZED")
+        if disclosure is not None:
+            body, salt = disclosure
+            if not isinstance(salt, str) or not sl.HEX64_RE.fullmatch(salt):
+                return _CoreDecisionV2(refusal="WIRE_MEMBER")
+            if p.get("statement_kind") != "profile-section" or p["subject"].get("visibility", "public") != "private":
+                return _CoreDecisionV2(refusal="WIRE_VALUE")
+            if not isinstance(body, bytes):
+                return _CoreDecisionV2(refusal="WIRE_VALUE")
+            elif sl.tagged_hash("seallink-clause/1", bytes.fromhex(salt) + body).hex() != p["body_sha256"]:
+                return _CoreDecisionV2(refusal="WIRE_VALUE")
+        if "seal" in p:
+            obs = self._seal_v2(p["seal"], chain, depth, evaluation=evaluation)
+            if obs.error:
+                return _CoreDecisionV2(refusal=obs.error, details={"seal": obs})
+        head = _head_v2(p)
+        details = {"selection_status": "signed_only", "scope_key": head["scope_key"]}
+        # E <= H <= tip. An older E or H never compares against, or changes,
+        # a live selection watermark. The controller projection still applies.
+        if evaluation < chain.tip_height or (not require_current_cert and cert_proof is None):
+            return _CoreDecisionV2(details=details)
+        manifest, manifest_head = self._manifest_v2(result.details, bundle)
+        status = self._cert_selection_v2(read, cert_proof, manifest, head, sl.content_addr(env))
+        if status == "unavailable":
+            return _CoreDecisionV2(refusal="MANIFEST_UNAVAILABLE")
+        details["selection_status"] = status
+        if status != "current":
+            return _CoreDecisionV2(refusal="MANIFEST_MISMATCH", details=details)
+        if disclosure is not None and disclosure[1] == cert_proof["entry"]["salt"]:
+            return _CoreDecisionV2(refusal="WIRE_VALUE")
+        read.stage_head("manifest-head", manifest_head)
+        read.stage_head("statement-head", head)
+        return _CoreDecisionV2("statement-head", head, details=details)
+
+    def _relationship_v2(self, read: _ControllerReadV2, raw_or_env: Any, name: str, chain: ChainView, bundle: dict[str, Any],
+                         at_height: int | None, eval_height: int | None, policy_cfg: Any, cert_proof: Any,
+                         require_current_cert: bool, manager: Any, local_host_id: str | None,
+                         is_foreign_service: bool) -> _CoreDecisionV2:
+        subject = self._statement_decision_v2(read, raw_or_env, name, chain, bundle, "statement", at_height,
+                                              eval_height, policy_cfg, cert_proof, require_current_cert or manager is not None,
+                                              local_host_id=local_host_id, is_foreign_service=is_foreign_service)
+        if subject.refusal or manager is None:
+            return subject
+        validation = validate_against_schema("core-v2.schema.json#/$defs/ManagerPresentationV2", manager)
+        if validation:
+            return _CoreDecisionV2(refusal=validation)
+        peer = self._statement_decision_v2(read, _v2_proof(manager, "statement"), manager["name"], chain, manager["proof_bundle"],
+                                          "statement", at_height, eval_height, policy_cfg, manager.get("cert_proof"), True)
+        if peer.refusal:
+            return peer
+        if subject.details.get("selection_status") != "current":
+            return _CoreDecisionV2(refusal="MANIFEST_UNAVAILABLE")
+        a = (json.loads(raw_or_env) if isinstance(raw_or_env, bytes) else raw_or_env)["payload"]
+        b = manager["statement"]["payload"]
+        for sender, other, direction in ((a, b, "subject"), (b, a, "manager")):
+            link = sender["subject"]
+            if (link.get("relation"), link.get("direction_role"), link.get("peer_actor_id"), link.get("peer_controller_epoch")) != (
+                    "managed-by", direction, other["actor_id"], other["controller_epoch"]):
+                return _CoreDecisionV2(refusal="AFFILIATION_INVALID")
+        if b["subject"]["managed_statement_id"] != sl.object_id(a):
+            return _CoreDecisionV2(refusal="AFFILIATION_INVALID")
+        roles = sorted(set(a["subject"].get("roles", [])) & set(b["subject"].get("roles", [])))
+        return replace(subject, second_head=peer.body, details={**subject.details, "bilateral_roles": roles})
+
+    def verify_statement_v2(
+        self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: dict[str, Any], *,
+        cert_proof: Any = None, require_current_cert: bool = False, manager: Any = None,
+        local_host_id: str | None = None, is_foreign_service: bool = False, at_height: int | None = None,
+        eval_height: int | None = None, policy_cfg: Any = None, journal: FencedJournalV2 | None = None,
+    ) -> VerifierResult:
+        """A bilateral management result attests only a relationship. It never grants execution."""
+        return self._core_decide_v2(journal, self._relationship_v2, raw_or_env, name, chain, proof_bundle,
+                                    at_height, eval_height, policy_cfg, cert_proof, require_current_cert, manager,
+                                    local_host_id, is_foreign_service, snapshot=True)
+
+    def verify_transport_binding_v2(
+        self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: dict[str, Any], *,
+        cert_proof: Any = None, require_current_cert: bool = False, at_height: int | None = None,
+        eval_height: int | None = None, policy_cfg: Any = None, journal: FencedJournalV2 | None = None,
+    ) -> VerifierResult:
+        return self._core_decide_v2(journal, self._statement_decision_v2, raw_or_env, name, chain, proof_bundle,
+                                    "transport-binding", at_height, eval_height, policy_cfg, cert_proof,
+                                    require_current_cert, snapshot=True)
+
+    def verify_private_section_disclosure_v2(
+        self, stmt_env: Any, body_bytes: bytes, body_salt_hex: str, name: str, chain: ChainView,
+        proof_bundle: dict[str, Any], *, cert_proof: Any = None, require_current_cert: bool = False,
+        at_height: int | None = None, eval_height: int | None = None, policy_cfg: Any = None,
+        journal_v2: FencedJournalV2 | None = None,
+    ) -> VerifierResult:
+        """Authenticate the opening directly. No grant or execution request participates."""
+        return self._core_decide_v2(journal_v2, self._statement_decision_v2, stmt_env, name, chain, proof_bundle,
+                                    "statement", at_height, eval_height, policy_cfg, cert_proof, require_current_cert,
+                                    disclosure=(body_bytes, body_salt_hex), snapshot=True)
+
+    @staticmethod
+    def _where_v2(profile: dict[str, Any], where: dict[str, Any], args: dict[str, Any]) -> bool:
+        """Each predicate names its argument. All named predicates must hold."""
+        for key, predicate in where.items():
+            allowed = profile.get("allowed_where_predicates", {}).get(key, [])
+            if key not in args or next(iter(predicate)) not in allowed:
+                return False
+            if not sl.match_predicate(predicate, args[key], arg_type=profile["arg_types"][key]):
+                return False
+        return True
+
+    @staticmethod
+    def _debits_v2(state: _JournalStateV2, grant: dict[str, Any], invocation: dict[str, Any],
+                   cap: dict[str, Any], profile: dict[str, Any], args: dict[str, Any],
+                   tip: int, now: int) -> list[dict[str, Any]]:
+        """Hold both levels in signed order. Derive the account and bucket only at the executor."""
+        quotas = [({"scope": level, **q}) for level, source in (("grant", grant), ("capability", cap))
+                  for q in source.get("quotas", [])]
+        gid, start = invocation["grant_id"], grant["not_before_height"]
+        keys = {_line_key_v2(q) for q in quotas}
+        requested = invocation.get("requested_debits", [])
+        amounts = {_line_key_v2(q): int(q["amount"]) for q in requested}
+        if len(amounts) != len(requested) or not amounts.keys() <= keys:
+            raise ValueError("WIRE_CONSTRAINT")
+        # Pass 1 covers every clock before any limit test. A later meter's
+        # regression therefore wins even if an earlier quota is exhausted.
+        for q in quotas:
+            window = q["window"]
+            bucket = "term"
+            if window.startswith("seconds:"):
+                size = int(window.split(":")[1])
+                sec = now - now % size
+                if sec < state.clocks.get((gid, *_line_key_v2(q)), 0):
+                    raise ValueError("QUOTA_CLOCK_REGRESSION")
+                bucket = f"sec:{sec}"
+            elif window.startswith("blocks:"):
+                size = int(window.split(":")[1])
+                bucket = f"blk:{tip - (tip - start) % size}"
+            q["bucket_id"] = bucket
+        # Pass 2 cannot reduce a hold below the measured minimum.
+        if quotas and start <= state.lost_cutoff:
+            raise ValueError("QUOTA_EXCEEDED")
+        triples = {(q["kind"], q["unit"], q["resource"]) for q in quotas}
+        for required in profile.get("required_quotas", []):
+            resource = required["resource"]
+            if resource == "{target}":
+                resource = invocation["target"]
+            if (required["kind"], required["unit"], resource) not in triples:
+                raise ValueError("QUOTA_EXCEEDED")
+        debits = []
+        for q in quotas:
+            minimum = compute_quota_debit(invocation["action"], args, q)
+            if minimum is None:
+                raise ValueError("QUOTA_EXCEEDED")
+            else:
+                key = _line_key_v2(q)
+                amount = amounts.get(key, minimum[0])
+                used = state.charges.get((gid, *key, q["bucket_id"]), 0)
+                if amount < minimum[0] or used + amount > int(q["max"]):
+                    raise ValueError("QUOTA_EXCEEDED")
+                debits.append({"account": "own", **{k: v for k, v in q.items() if k != "max"}, "amount": str(amount)})
+        return debits
+
+    def _capability_v2(self, read: _ControllerReadV2, grant: dict[str, Any], request: dict[str, Any],
+                       presentation: dict[str, Any], config: dict[str, Any], tip: int, now: int) -> list[dict[str, Any]] | None:
+        action, target = request["action"], request["target"]
+        profile = _v2_proof(ACTION_PROFILES, action, "ACTION_UNSUPPORTED")
+        mode = grant["revocation"].get("mode")
+        if mode != "seal" and (mode != "window_only" or profile["require_seal"] or not config.get("allow_window_only")):
+            raise ValueError("GRANT_SEAL_REQUIRED")
+        if profile.get("requires_contract"):
+            raise ValueError("GRANT_CONTRACT_REQUIRED")
+        if profile.get("mechanical") and "terms_text" in grant:
+            raise ValueError("GRANT_TEXT_FORBIDDEN")
+        if not re.fullmatch(profile["target_pattern"], target):
+            raise ValueError("GRANT_TARGET_UNAUTHORIZED")
+        caps = [c for c in grant["capabilities"] if c["action"] == action and c["target"] == target]
+        if not caps:
+            raise ValueError("INVOKE_ACTION_DENIED")
+        args = (request["arguments"] if "arguments" in request
+                else _v2_proof(presentation, "invocation_arguments", "INVOKE_CONSTRAINT_FAILED"))
+        if "invocation_arguments" in presentation and sl.jcs_encode(args) != sl.jcs_encode(presentation["invocation_arguments"]):
+            raise ValueError("WIRE_VALUE")
+        if sl.object_id(args) != request["arguments_sha256"]:
+            raise ValueError("WIRE_VALUE")
+        if validate_against_schema(profile["args_schema"], args) or not _arguments_match_profile(profile, args):
+            raise ValueError("INVOKE_CONSTRAINT_FAILED")
+        for cap in caps:
+            if self._where_v2(profile, cap.get("where", {}), args):
+                return self._debits_v2(read.state, grant, request, cap, profile, args, tip, now)
+        return None
+
+    def _principal_v2(self, read: _ControllerReadV2, chain: ChainView, binding: dict[str, Any] | None,
+                      principal: dict[str, Any], policy_cfg: Any, *, height: int | None = None,
+                      manifest: bool = False) -> tuple[dict[str, Any] | None, str | None]:
+        if binding is None:
+            return None, "CONTROLLER_PROOF_UNAVAILABLE"
+        return self.resolve_controller_v2(binding["name"], chain, binding["proof_bundle"],
+                                          eval_height=height, expected_actor_id=principal["actor_id"],
+                                          require_manifest=manifest, policy_cfg=policy_cfg, journal=read)
+
+    def _authenticate_recipient_v2(self, read: _ControllerReadV2, recipient: dict[str, Any], invocation: dict[str, Any],
+                                   presentation: dict[str, Any], chain: ChainView, depth: int, recent: int,
+                                   policy_cfg: Any) -> str | None:
+        if (recipient["actor_id"], recipient["controller_epoch"]) != (invocation["actor_id"], invocation["controller_epoch"]):
+            raise ValueError("DEVICE_UNAUTHORIZED")
+        if "policy_sha256" in recipient:
+            if recipient["policy_sha256"] != invocation["caller_policy_sha256"]:
+                raise ValueError("DEVICE_UNAUTHORIZED")
+            return None
+        binding = presentation.get("recipient")
+        state, error = self._principal_v2(read, chain, binding, recipient, policy_cfg)
+        # Authenticate the former device only for a closure decision. The
+        # live recipient epoch is independently required before reservation.
+        if error == "SUBJECT_ENDED" or (state and state["controller_epoch"] > recipient["controller_epoch"]):
+            state, error = self._principal_v2(read, chain, binding, recipient, policy_cfg, height=recent, manifest=True)
+        elif not error:
+            state, error = self._principal_v2(read, chain, binding, recipient, policy_cfg, manifest=True)
+        if error:
+            return error
+        if state["controller_epoch"] != recipient["controller_epoch"]:
+            raise ValueError("DEVICE_UNAUTHORIZED")
+        manifest, head = self._manifest_v2(state, binding["proof_bundle"])
+        proof = _v2_proof(presentation, "auth_entry_proof", "AUTH_KEY_UNPINNED")
+        entry = self._set_proof_v2(proof, manifest, "auth", policy_cfg)
+        if sl.object_id(entry["key"]) != invocation["caller_policy_sha256"] or recipient.get("label", entry["label"]) != entry["label"]:
+            raise ValueError("DEVICE_UNAUTHORIZED")
+        observation = self._seal_v2(entry["seal"], chain, depth)
+        if observation.error:
+            raise ValueError(observation.error)
+        read.stage_head("manifest-head", head)
+        return None
+
+    def _affiliation_v2(self, read: _ControllerReadV2, grant_id: str, grant: dict[str, Any],
+                        presentation: dict[str, Any], chain: ChainView, depth: int, policy_cfg: Any,
+                        member_state: dict[str, Any] | None) -> _CoreDecisionV2 | None:
+        """Verify each independently pinned half before returning any unrelated availability failure."""
+        ref, member = grant["affiliation_ref"], grant["recipient"]
+        org = {"actor_id": ref["org_actor_id"], "controller_epoch": ref["org_controller_epoch"]}
+        org_binding = presentation.get("organization")
+        state, error = self._principal_v2(read, chain, org_binding, org, policy_cfg)
+        if error == "SUBJECT_ENDED":
+            return _ended_grant_v2(read, grant_id, org["actor_id"], "affiliation_revoked")
+        if error == "CONTROLLER_CONTINUITY_INVALID":
+            return _CoreDecisionV2(refusal="AFFILIATION_INVALID")
+        if state:
+            if state["controller_epoch"] > org["controller_epoch"]:
+                return _grant_closure_v2(grant_id, "affiliation_revoked", read.superseded_at(org))
+            if state["controller_epoch"] != org["controller_epoch"]:
+                return _CoreDecisionV2(refusal="AFFILIATION_INVALID")
+            if state["active_manifest_head"] is None:
+                state, error = self._principal_v2(read, chain, org_binding, org, policy_cfg, manifest=True)
+        missing = {"CONTROLLER_PROOF_UNAVAILABLE", "MANIFEST_UNAVAILABLE"}
+        if error and error not in missing:
+            return _CoreDecisionV2(refusal=error)
+        unavailable = bool(error)
+        roles = set(ref["required_roles"])
+        proof = presentation.get("member_entry_proof")
+        if proof is None:
+            unavailable = True
+        elif state:
+            manifest, head = self._manifest_v2(state, org_binding["proof_bundle"])
+            entry = self._set_proof_v2(proof, manifest, "members", policy_cfg)
+            subject = entry["member_actor_id"], entry["member_controller_epoch"]
+            if (sl.object_id(entry) != ref["member_entry_id"]
+                    or subject != (member["actor_id"], member["controller_epoch"])
+                    or not roles.issubset(entry.get("roles", []))):
+                return _CoreDecisionV2(refusal="AFFILIATION_INVALID")
+            spend = self._seal_v2(entry["seal"], chain, depth)
+            if spend.spent_at is not None:
+                return _grant_closure_v2(grant_id, "affiliation_revoked", spend.spent_at, evidence=spend.txid)
+            if spend.error:
+                error = spend.error
+            read.stage_head("manifest-head", head)
+        env, binding = presentation.get("reciprocal_statement"), presentation.get("recipient")
+        if env is None or binding is None:
+            unavailable = True
+        else:
+            p = env["payload"]
+            link = p["subject"]
+            signed_by = p["actor_id"], p["controller_epoch"]
+            about = (p["statement_kind"], link.get("relation"), link.get("peer_actor_id"),
+                     link.get("peer_controller_epoch"), link.get("member_entry_id"))
+            if (sl.object_id(p) != ref["reciprocal_statement_id"]
+                    or signed_by != (member["actor_id"], member["controller_epoch"])
+                    or about != ("identity-link", "member-of", org["actor_id"], org["controller_epoch"], ref["member_entry_id"])
+                    or not roles.issubset(link.get("roles", []))):
+                return _CoreDecisionV2(refusal="AFFILIATION_INVALID")
+            # Affiliated grants always require a current selected reciprocal statement.
+            decision = self._statement_decision_v2(read, env, binding["name"], chain, binding["proof_bundle"],
+                                                    "statement", None, None, policy_cfg,
+                                                    presentation.get("cert_proof"), True, depth=depth)
+            if decision.refusal == "SEAL_SPENT":
+                spend = decision.details["seal"]
+                return _grant_closure_v2(grant_id, "affiliation_revoked", spend.spent_at, evidence=spend.txid)
+            if decision.refusal == "MANIFEST_MISMATCH" and member_state:
+                # A stale directory head is distinguishable from absence or
+                # an unselected entry under the authenticated current head.
+                manifest, _ = self._manifest_v2(member_state, binding["proof_bundle"])
+                directory = presentation["cert_proof"]["head"]
+                pin = {"root_sha256": sl.object_id(directory), "seq": directory["seq"]}
+                if pin == manifest.get("sets", {}).get("certs"):
+                    return _CoreDecisionV2(refusal="AFFILIATION_INVALID")
+            if decision.refusal in missing:
+                unavailable = True
+            elif decision.refusal:
+                return decision
+        if unavailable:
+            return _CoreDecisionV2(refusal="AFFILIATION_UNAVAILABLE")
+        if error:
+            return _CoreDecisionV2(refusal=error)
+        return None
+
+    def _admission_v2(self, read: _ControllerReadV2, invocation: Any, grant: Any,
+                      presentation: dict[str, Any], chain: ChainView, executor_cfg: dict[str, Any],
+                      now_unix: int | None, policy_cfg: Any) -> _CoreDecisionV2:
+        gp = self._verified_payload_v2(grant, "grant", policy_cfg)
+        ip = self._verified_payload_v2(invocation, "invocation", policy_cfg)
+        gid, iid = sl.object_id(gp), sl.object_id(ip)
+        if ip["grant_id"] != gid:
+            return _CoreDecisionV2(refusal="INVOKE_ACTION_DENIED")
+        for obj, name in ((presentation, "CorePresentationV2"), (executor_cfg, "ExecutorConfigurationV2")):
+            if validate_against_schema(f"core-v2.schema.json#/$defs/{name}", obj):
+                return _CoreDecisionV2(refusal="WIRE_MEMBER")
+            sl.jcs_encode(obj, allow_typed_lf=False)
+        executor = executor_cfg["executor"]
+        if gp.get("executor") != executor or ip.get("executor_actor_id", executor["actor_id"]) != executor["actor_id"]:
+            return _CoreDecisionV2(refusal="GRANT_EXECUTOR_MISMATCH")
+        if validate_against_schema("conformance/schemas/chainview.schema.json", chain.raw):
+            return _CoreDecisionV2(refusal="NAME_HISTORY_UNAVAILABLE")
+        error = self.check_chain_observation(chain)
+        if error:
+            return _CoreDecisionV2(refusal=error)
+        depth = gp.get("min_depth", 1)
+        recipient = gp["recipient"]
+        tip, now = chain.tip_height, self._decision_now(chain)
+        if now_unix is not None and (type(now_unix) is not int or now_unix != now):
+            return _CoreDecisionV2(refusal="CHAIN_CLOCK_ERROR")
+        recent = _v2_proof(chain.raw["blocks"], gp["recent_block"], "CHAIN_RECENCY_INVALID")
+        caller_error = self._authenticate_recipient_v2(read, recipient, ip, presentation, chain, depth, recent, policy_cfg)
+        if caller_error:
+            if "affiliation_ref" in gp and caller_error in ("MANIFEST_UNAVAILABLE", "CONTROLLER_PROOF_UNAVAILABLE"):
+                return _CoreDecisionV2(refusal="AFFILIATION_UNAVAILABLE")
+            return _CoreDecisionV2(refusal=caller_error)
+        if gid in read.state.grants:
+            return _CoreDecisionV2(refusal="GRANT_CLOSED")
+        issuer = _v2_proof(presentation, "issuer")
+        # Establish the policy at issuance. A self-signed grant cannot
+        # poison the grant index even when the stated seal really was spent.
+        issued = self.verify_v2_role_authority(grant, issuer["name"], chain, issuer["proof_bundle"], role="grant",
+                                               eval_height=recent, policy_cfg=policy_cfg, journal=read)
+        if issued.refusal_code:
+            if issued.refusal_code == "CRED_ISSUER_CLOSED":
+                closure = _issuer_break_v2(read, gp, gid, tip)
+                if closure:
+                    return closure
+            return _CoreDecisionV2(refusal=issued.refusal_code)
+        current, error = self._principal_v2(read, chain, issuer, gp, policy_cfg)
+        if error == "SUBJECT_ENDED":
+            return _ended_grant_v2(read, gid, gp["actor_id"], "subject_ended")
+        if error:
+            return _CoreDecisionV2(refusal=error)
+        if current["controller_epoch"] > gp["controller_epoch"]:
+            return _grant_closure_v2(gid, "issuer_epoch_changed", read.superseded_at(gp))
+        broken = _issuer_break_v2(read, gp, gid, tip)
+        if broken:
+            return broken
+        if current["role_policies"].get("grant") != gp["role_policy_sha256"]:
+            return _CoreDecisionV2(refusal="WIRE_SIGNATURE")
+        addr = sl.sha256(invocation).hex() if isinstance(invocation, bytes) else sl.content_addr(invocation)
+        rev = gp["revocation"]
+        single = rev.get("kind") == "single_use"
+        seal = _SealObservationV2()
+        if rev.get("mode") == "seal":
+            seal = self._seal_v2(rev["seal"], chain, depth, invocation_addr=addr if single else None,
+                                 hint=presentation.get("single_use_spend_txid"), boundary=read.state.boundary_height)
+            if seal.spent_at is not None:
+                closure = _grant_closure_v2(gid, "grant_seal_spent", seal.spent_at, evidence=seal.txid)
+                return replace(closure, refusal=seal.error)
+        member, error = self._principal_v2(read, chain, presentation.get("recipient"), recipient, policy_cfg)
+        if error == "SUBJECT_ENDED":
+            return _ended_grant_v2(read, gid, recipient["actor_id"], "subject_ended")
+        if member and member["controller_epoch"] > recipient["controller_epoch"]:
+            return _grant_closure_v2(gid, "recipient_epoch_changed", read.superseded_at(recipient))
+        if "affiliation_ref" in gp:
+            affiliation = self._affiliation_v2(read, gid, gp, presentation, chain, depth, policy_cfg, member)
+            if affiliation:
+                return affiliation
+        if error:
+            return _CoreDecisionV2(refusal=error)
+        if member["controller_epoch"] != recipient["controller_epoch"]:
+            return _CoreDecisionV2(refusal="CONTROLLER_CONTINUITY_INVALID")
+        if seal.error not in (None, "SEAL_SPENT"):
+            return _CoreDecisionV2(refusal=seal.error)
+        if single:
+            # Match the exact invocation first. A different owner of this
+            # outpoint takes precedence over a mismatched grantee commitment,
+            # even if the new request would also exceed a quota.
+            owner = read.state.single_use.get(_outpoint_key(rev["seal"]))
+            if owner is not None and owner != iid:
+                return _CoreDecisionV2(refusal="INVOKE_REPLAY")
+        if seal.error:
+            return _CoreDecisionV2(refusal=seal.error)
+        if not recent <= gp["not_before_height"] <= tip < gp["not_after_height"]:
+            return _CoreDecisionV2(refusal="GRANT_WINDOW_CLOSED")
+        if "not_after_unix" in gp and now >= gp["not_after_unix"]:
+            return _CoreDecisionV2(refusal="GRANT_WINDOW_CLOSED")
+        if rev.get("mode") == "window_only" and gp["not_before_height"] - recent > self.recency_k:
+            return _CoreDecisionV2(refusal="CHAIN_RECENCY_INVALID")
+        # A retry is a status lookup only. The exact invocation takes
+        # precedence over its nonce, single-use lock and fresh request TTL.
+        if iid in read.state.uncertain:
+            return _CoreDecisionV2(uncertain=True, details={"invocation_id": iid})
+        if iid in read.state.seen or (gid, ip["nonce"]) in read.state.nonces or ip["issued_at"] <= read.state.boundary_time:
+            return _CoreDecisionV2(refusal="INVOKE_REPLAY")
+        expires = ip.get("expires_at", 0)
+        if not ip["issued_at"] <= now < expires or expires - ip["issued_at"] > 3600:
+            return _CoreDecisionV2(refusal="INVOKE_TIME_INVALID")
+        debits = self._capability_v2(read, gp, ip, presentation, executor_cfg, tip, now)
+        if debits is None:
+            return _CoreDecisionV2(refusal="INVOKE_CONSTRAINT_FAILED")
+        body = {"invocation_id": iid, "invocation_content_addr": addr, "grant_id": gid,
+                "caller_actor_id": ip["actor_id"], "caller_controller_epoch": ip["controller_epoch"],
+                "executor_actor_id": executor["actor_id"], "executor_controller_epoch": executor["controller_epoch"],
+                "executor_policy_sha256": executor["policy_sha256"], "nonce": ip["nonce"],
+                "issued_at": ip["issued_at"], "expires_at": expires, "recorded_at": now, "debits": debits, **read.updates()}
+        clocks = _clock_lines_v2(body) if debits else []
+        if clocks:
+            body["clock_watermarks"] = clocks
+        if single:
+            body["single_use_seal"] = {k: rev["seal"][k] for k in ("txid", "vout")}
+            body["single_use_txid"] = seal.txid
+        return _CoreDecisionV2("reservation", body, details={"invocation_id": iid, "debits": debits})
+
+    def admit_and_reserve_v2(self, invocation: Any, grant: Any, presentation: dict[str, Any], chain: ChainView,
+                             executor_cfg: dict[str, Any], journal: FencedJournalV2 | None, *,
+                             now_unix: int | None = None, policy_cfg: Any = None) -> VerifierResult:
+        """Phase 1 admits a direct Core request only after a single witness-confirmed reservation."""
+        return self._core_decide_v2(journal, self._admission_v2, invocation, grant, presentation, chain,
+                                    executor_cfg, now_unix, policy_cfg)
+
+    def _settlement_v2(self, read: _ControllerReadV2, receipt: Any, now_unix: int | None,
+                       policy_cfg: Any, chain: ChainView | None) -> _CoreDecisionV2:
+        """Phase 2 authenticates the pinned executor, independently of subsequent grant revocation."""
+        p = self._verified_payload_v2(receipt, "receipt", policy_cfg)
+        addr = sl.sha256(receipt).hex() if isinstance(receipt, bytes) else sl.content_addr(receipt)
+        iid = p["invocation_id"]
+        prior = read.state.settled.get(iid) or read.state.uncertain.get(iid)
+        if prior and prior["receipt_content_addr"] == addr:
+            return _CoreDecisionV2(details={"receipt_content_addr": addr})
+        pending = _v2_proof(read.state.pending, iid, "INVOKE_REPLAY")
+        gid = _v2_proof(p, "grant_id", "WIRE_MEMBER")
+        if gid != pending["grant_id"]:
+            return _CoreDecisionV2(refusal="INVOKE_REPLAY")
+        if (p["actor_id"], p["controller_epoch"], p["executor_policy_sha256"]) != (
+                pending["executor_actor_id"], pending["executor_controller_epoch"], pending["executor_policy_sha256"]):
+            return _CoreDecisionV2(refusal="GRANT_EXECUTOR_MISMATCH")
+        if prior and p["verdict"] == "UNCERTAIN":
+            return _CoreDecisionV2(refusal="INVOKE_REPLAY")
+        if "tip_hash" in p:
+            blocks = {}
+            if chain is not None:
+                error = self._check_chain_binding(chain)
+                if error:
+                    return _CoreDecisionV2(refusal=error)
+                blocks = chain.raw.get("blocks", {})
+            if blocks.get(p["tip_hash"]) != p["tip_height"]:
+                return _CoreDecisionV2(refusal="CHAIN_MISMATCH")
+        # Issuer-supplied receipt time never moves the executor's trusted
+        # watermark. A delayed final receipt can still close an original hold.
+        now = read.state.recorded_at if now_unix is None else now_unix
+        if type(now) is not int or not 0 <= now <= sl.MAX_UINT53:
+            return _CoreDecisionV2(refusal="CHAIN_CLOCK_ERROR")
+        terminal = p["verdict"] != "UNCERTAIN"
+        body = {"invocation_id": iid, "grant_id": pending["grant_id"], "verdict": p["verdict"], "terminal": terminal,
+                "receipt_object_id": sl.object_id(p), "receipt_content_addr": addr,
+                "settlements": p.get("settlements", []), "single_use_consumed": terminal and "single_use_seal" in pending,
+                "recorded_at": now}
+        if "refusal_code" in p:
+            body["refusal_code"] = p["refusal_code"]
+        return _CoreDecisionV2("settlement", body, details={"receipt_content_addr": addr})
+
+    def settle_invocation_v2(self, receipt: Any, journal: FencedJournalV2 | None, *,
+                             chain: ChainView | None = None, now_unix: int | None = None, policy_cfg: Any = None) -> VerifierResult:
+        return self._core_decide_v2(journal, self._settlement_v2, receipt, now_unix, policy_cfg, chain)
 
     def _owner_authorship_status(self, upd: dict[str, Any], prev_upd: dict[str, Any]) -> str:
         """Return 'yes' | 'no' | 'unavailable' for SL-LDGR-007 SIGHASH_ALL owner authorship (D17-B15, D25-FIX-11 B08)."""

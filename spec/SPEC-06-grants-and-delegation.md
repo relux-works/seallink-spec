@@ -243,3 +243,82 @@ All entrypoints MUST buffer nested head changes, quota debits, session state and
 
 - **Normative:** [RFC8785], [BIP-340], [BIP-141], [JSON-SCHEMA-2020-12].
 - **Informative:** [RFC8448].
+
+## 9. Direct grants and bilateral affiliation (`SL-GRNT-015`, `decided`)
+
+Sections 9–11 apply only to explicitly enabled `seallink_v2` Core. The default is `seallink_v1` with `core` alone. Refuse a disabled entry point with `ACTION_UNSUPPORTED` before parsing or touching the journal. Never route v2 authority through a v1 fallback or append its decisions to `seallink-journal-entry/1`.
+
+### 9.1 Presentation and authority
+
+Use the closed `CorePresentationV2` and `ExecutorConfigurationV2` from `core-v2.schema.json`. Each actor binding provides a name and its `ControllerProofBundleV2`. Check the chain and genesis against local pins and evaluate the authenticated ledger through the selected horizon. Authenticate both envelopes, require `invocation.grant_id == object_id(grant.payload)` and bind the caller actor and epoch to the recipient. For a direct `ActorRefV2` require the exact signing policy digest. For `mode="auth_set"` verify current `sets.auth` inclusion, device cryptographic policy, live seal, key commitment and any required label under SPEC-03 §13. A retired or superseded recipient's historical device can authenticate a closure observation only. It cannot authorize a new reservation. A different caller gives `DEVICE_UNAUTHORIZED`.
+
+Verify the issuer's grant policy against the active-chain `recent_block` and confirm continuing authority at the tip. Require the referenced block no later than `not_before_height`. An unknown block gives `CHAIN_RECENCY_INVALID`. Require the current actor and epoch for issuer and recipient. Require the signed `executor` at live admission and match all of its actor, epoch and policy digest to the operator's pinned `executor_cfg.executor`. The optional `invocation.executor_actor_id` must agree when supplied. Missing or mismatched executor binding gives `GRANT_EXECUTOR_MISMATCH`.
+
+Use half-open `not_before_height <= tip < not_after_height` and, if present, `now_unix < not_after_unix`. Failure gives `GRANT_WINDOW_CLOSED`. A PR 2 `OutpointV2` remains valid wire, even with equal bounds. An empty interval fails live. An otherwise active bare outpoint gives `GRANT_SEAL_REQUIRED` because it identifies no authenticated script or disposition. `mode="seal"` distinguishes `revocable` and `single_use` as specified in SPEC-02 §6. `window_only` requires a strictly positive interval of at most 12 blocks at wire time (`WIRE_INTEGER`), the §4 recency bound and explicit `allow_window_only`. Enforce the action's `require_seal` before module dispatch. The existing `registry/actions.json` metadata examples `agent/brief` with its mandatory `seallink/count` starts quota and `mail/read` with `require_seal=true` exercise this distinction. These checks activate no product module.
+
+The three independent grant ceilings in SPEC-01 §7.2 are 196,608 unsigned canonical payload bytes, 262,144 standard padded Base64 signer-field characters, and 262,144 complete signed envelope bytes. Count any membership condition inside each applicable budget. Excess gives `WIRE_SIZE`.
+
+### 9.2 Membership condition
+
+An optional `affiliation_ref` commits exactly `org_actor_id`, `org_controller_epoch`, `member_entry_id`, `reciprocal_statement_id` and one to sixteen sorted unique `required_roles`. No unconditional registration outpoint or minimum observation height is permitted. Authenticate the organization's selected membership set, the disclosed member entry and the recipient's reciprocal `member-of` statement. Both actor/epoch pairs must match. Check the untagged IDs of the entry and statement payload, the reciprocal peer pair, and its mandatory exact `subject.member_entry_id`. Each required role MUST occur on both sides. Never infer a role from unilateral testimony.
+
+Every live grant carrying `affiliation_ref` MUST verify current `sets.certs` inclusion for the recipient's reciprocal statement. There is no opt-out. Authenticate each seal and apply SPEC-03 §§12–14. A missing pin, proof or other required evidence gives `AFFILIATION_UNAVAILABLE`. Verified absence, an unselected or mismatched entry under the current directory head, mismatched identities, IDs, spliced statements, missing bilateral roles or false membership inclusion give `AFFILIATION_INVALID`. A stale set head gives `MANIFEST_MISMATCH`. Unilateral `member-of` remains valid as a standalone statement. These results suspend the request without closing it. Replacing only the Merkle path for the same member ID and unspent seal in the same epoch preserves authority. A new enrollment cannot reopen a closed grant. A clean verifier encountering different enrollment IDs gives `AFFILIATION_INVALID`.
+
+### 9.3 Durable decisions
+
+Authenticate the caller and envelopes before any mutation. For an epoch advance, record the first confirmed block at which the verified epoch exceeds the bound epoch, even when observed later. A verified independent closure takes precedence over unrelated missing proof. Commit exactly one `grant-closure`, embedding any applicable `controller_closures` so the grant decision and individual controller evidence advance under the same CAS. On every retry a recorded grant closure returns `GRANT_CLOSED` with zero writes.
+
+| Confirmed observation | Reason | First result | Additional retained evidence |
+| --- | --- | --- | --- |
+| Revocation or issuer single-use branch | `grant_seal_spent` | `SEAL_SPENT` | Spend height and txid |
+| Member or reciprocal seal spend | `affiliation_revoked` | `SEAL_SPENT` | Spend height and txid |
+| Organization epoch advance | `affiliation_revoked` | `GRANT_CLOSED` | Effective height |
+| Organization retirement | `affiliation_revoked` | `SUBJECT_ENDED` | Controller end |
+| Issuer epoch advance | `issuer_epoch_changed` | `GRANT_CLOSED` | Effective height |
+| Recipient epoch advance | `recipient_epoch_changed` | `GRANT_CLOSED` | Effective height |
+| Issuer or recipient retirement | `subject_ended` | `SUBJECT_ENDED` | Controller end |
+| Issuer's grant policy broken at the evaluated height | `issuer_break` | `CRED_ISSUER_CLOSED` | Individual break IDs, confirmations and cutoffs |
+
+Invalid signatures, denied policy, missing proof alone, malformed or mismatched evidence, and clock, window, constraint, quota, size or replay refusal MUST leave the witness, all staged heads and clocks, holds and closures unchanged. A durable closure survives withheld evidence. It blocks new work while allowing §10 reconciliation of a previously authenticated request.
+
+## 10. Reservation and reconciliation (`SL-GRNT-016`, `decided`)
+
+Bind trustworthy `now_unix` to the decision clock (SPEC-02 §4). An inconsistent clock gives `CHAIN_CLOCK_ERROR`. If present, `expires_at` must exceed `issued_at` at wire time (`WIRE_INTEGER`). Fresh admission requires expiry, a lifetime at most 3,600 seconds and `issued_at <= now_unix < expires_at` (`INVOKE_TIME_INVALID`). Authenticate inline or detached arguments. If both exist require equal canonical bytes. Require SHA-256 of the effective Restricted JCS object to equal `arguments_sha256` (`WIRE_VALUE` on disagreement). An absent required argument or failing action schema gives `INVOKE_CONSTRAINT_FAILED`.
+
+Select the first capability in array order with the exact action and target and all constraints satisfied. `where` is the existing named argument map with at most 32 members. Apply every allowed predicate to its named argument with logical AND. Missing action/target authority gives `INVOKE_ACTION_DENIED`, unmatched predicates give `INVOKE_CONSTRAINT_FAILED`. Do not retry a later matching row to bypass the selected row's quota. Mechanical actions forbid `terms_text` (`GRANT_TEXT_FORBIDDEN`).
+
+### 10.1 Phase 1
+
+Evaluate the grant's quotas first, then the selected capability's quotas, each in signed order. Each list has at most 32 unique `(kind,resource,unit,window)` keys. The same tuple at both levels creates two independent holds. Key balances by `(grant_id,scope,kind,resource,unit,window,bucket_id)`. Every capability row for the same grant with that exact key shares its one counter. The row ordinal contributes nothing to this identity. Assign `account="own"` and `scope="grant"` or `"capability"`. Use §2.2's meter calculation and exact `term`, `blk:<n>` and `sec:<n>` bucket IDs. Check all seconds watermarks before quota limits (`QUOTA_CLOCK_REGRESSION`). Store each `last_sec_bucket` as the start of the UTC bucket. Reject missing mandatory quotas or exhausted limits as `QUOTA_EXCEEDED`.
+
+Optional `requested_debits` supply only a scope, the four key fields and a decimal Uint64 amount. Reject unknown or repeated keys with `WIRE_CONSTRAINT`. The request may cover any subset. Hold the exact requested amount for each supplied key and the measured minimum for every omitted key. Refuse less than the minimum or `used + amount > max` with `QUOTA_EXCEEDED`. Empty quotas allow an empty hold if no required meter applies. Apply §11 before writing. One `reservation` entry MUST bind the invocation payload ID and complete content address, grant ID, caller pair, pinned executor triple, nonce, times, ordered debits and any single-use outpoint and spend txid. Embed changed manifest and statement heads and seconds watermarks in that same record. No separate nonce or nested proof write is permitted.
+
+### 10.2 Phase 2 and retries
+
+For a signed receipt bind network and genesis, invocation ID, signed executor actor/epoch and executor policy hash to the original reservation. Failure of signer binding gives `WIRE_SIGNATURE` or `GRANT_EXECUTOR_MISMATCH`. Require `grant_id` at settlement (`WIRE_MEMBER` if absent, `INVOKE_REPLAY` on mismatch). Require tip height and hash together when present and verify them against `chain.blocks` (`CHAIN_MISMATCH`). Only `verdict="REFUSE"` permits `refusal_code`. A live refusal requires the code, matching `^[A-Z][A-Z0-9_]{3,63}$`. Archival signed-wire validation accepts its omission.
+
+Run global passes. First require a bijection of distinct `(account,scope,kind,resource,unit,window)` settlement keys and reserved keys (`WIRE_MEMBER`). Next reject any settled amount exceeding its hold (`QUOTA_EXCEEDED`). Then require every line's `reserved` equal its original hold and `settled + released == reserved` in exact unsigned arithmetic. `UNCERTAIN` requires `released == "0"`. These arithmetic failures give `WIRE_INTEGER`. Use only Phase 1's stored bucket for release, even across block or UTC window changes.
+
+| Authenticated operation | Result | New writes |
+| --- | --- | ---: |
+| Exact invocation while pending | `INVOKE_REPLAY` | 0 |
+| Exact invocation while uncertain and grant still live | `UNCERTAIN` | 0 |
+| Other invocation on held or consumed single-use seal | `INVOKE_REPLAY` | 0 |
+| First uncertain receipt while pending | `ADMIT`, keep the full hold and `terminal=false` | 1 |
+| Identical uncertain receipt before finalization | `ADMIT` | 0 |
+| Conflicting uncertain receipt | `INVOKE_REPLAY` | 0 |
+| First matching final `ADMIT` or `REFUSE` after pending or uncertainty, including after restart or closure | `ADMIT`, `terminal=true` and consume any single-use seal | 1 |
+| Identical final receipt by complete content address | `ADMIT` | 0 |
+| Any distinct receipt after finalization, or an unknown invocation | `INVOKE_REPLAY` | 0 |
+
+Check the exact invocation status before the generic single-use lock. A different invocation meeting a pending or uncertain reservation on that same grant gets `INVOKE_REPLAY` before reporting a mismatched spend commitment. A final settlement releases exactly once. Use the executor’s trusted recording time or retain the journal watermark when no new local time is supplied. The receipt’s signed issuance time cannot advance or regress that watermark. Phase 2 authenticates the pinned executor independently of subsequent retirement, affiliation status or grant closure.
+
+## 11. Fenced v2 journal (`SL-GRNT-017`, `decided`)
+
+Use the closed `seallink-journal-entry/2` union in `core-v2.schema.json`. The eight kinds are `controller-closure`, `grant-closure`, `reservation`, `settlement`, `manifest-head`, `statement-head`, `recovery` and `boundary`. Persist one to 64 controller facts per standalone closure or one to 32 in a grant closure, sorted without duplicates by `(closure_kind,actor_id,role,broken_policy_sha256,break_id)` with optional fields ordered as empty strings. Preserve the individual §12 facts from SPEC-03 during migration and replay. Never replace confirmation and cutoff heights by a scalar minimum.
+
+For a canonical v2 network initialize `c(0) = H_tag("seallink-journal-init/2", UTF8(JCS({genesis,journal_id,network})))`. Refuse non-v2 network labels with `WIRE_VALUE`. Set `c(n) = H_tag("seallink-journal-step/2", bytes.fromhex(c(n−1)) || UTF8(JCS(entry_n)))`. Require positions 1 through N, the same journal ID and exact previous commitment. Apply the external compare-and-swap and witness fencing of §6. Stage bytes first, then conditionally advance the witness once and publish the derived state. A lost store or witness gives `JOURNAL_LOST`, and a stale writer gives `JOURNAL_FENCED`.
+
+**Pre-flight.** Before advancing the witness or permitting an effect, measure the entire canonical UTF-8 reservation including all pending heads and clock changes. Also measure the largest possible complete `ADMIT`, `REFUSE` and `UNCERTAIN` settlement entries for these exact holds. Use maximum Uint53 position and timestamp, 64 hex digits per hash, the corresponding terminal and single-use flags, and a 64-character refusal code for `REFUSE`. For every line and **every** form, including uncertainty, budget the combined decimal digits of `settled` and `released` as `2` when `R <= 1`, otherwise `max(digits(R) + 1, 2 × digits(R − 1))`, where `R` is the original reserved amount. This is a conservative protocol bound. For `R = 1000`, the split 500 plus 500 requires six digits. Sizing only 1000 plus 0 would underestimate a 64-line settlement by 64 bytes. Actual amounts still obey conservation and an uncertain receipt always holds all units. Any measurement above 65,536 bytes yields `WIRE_SIZE` with zero writes. Exactly 65,536 is permitted.
+
+On restart recompute every entry's wire validation, hash, position and pure state transition. Restore all scoped heads, clocks, original buckets, locks, holds, uncertain and terminal receipt addresses and controller facts. Require the chain-bound witness and active write token. Complete the exact one-entry pending WAL tail per §6(4)(4) only after authenticating the witnessed prefix, entire tail and local commitment. Corruption never advances the witness. For attended recovery authenticate the recent block and header time, increase the token and retain the monotone boundary. Continue to fence until the header time is strictly greater than `fenced_at + 7200`. Permanently burn unreconciled pre-fence holds. Reject `issued_at <= boundary_header_time` as `INVOKE_REPLAY` and pre-boundary single-use spends as `SEAL_SPENT`. Loss of the prior store exhausts pre-boundary grants carrying quotas. Apply §6's separate lost-store cutoff even after later in-place recovery.

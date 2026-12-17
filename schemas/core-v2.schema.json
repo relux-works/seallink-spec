@@ -1,0 +1,1311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.29/schemas/core-v2.schema.json",
+  "title": "SealLink v2 unsigned Core objects and presentation proofs",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/SetHeadV2"
+    },
+    {
+      "$ref": "#/$defs/AuthEntryV2"
+    },
+    {
+      "$ref": "#/$defs/MemberEntryV2"
+    },
+    {
+      "$ref": "#/$defs/JournalEntryV2"
+    }
+  ],
+  "$defs": {
+    "SetHeadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "set_kind",
+        "seq",
+        "merkle_root"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-set-head/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "set_kind": {
+          "enum": [
+            "auth",
+            "members",
+            "certs",
+            "card",
+            "devices"
+          ]
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "merkle_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "MemberEntryV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "org_actor_id",
+        "org_controller_epoch",
+        "salt",
+        "member_actor_id",
+        "member_controller_epoch",
+        "seal"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-member-entry/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "org_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "org_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "salt": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "member_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "member_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "manifest.schema.json#/$defs/RoleTag"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      }
+    },
+    "AuthEntryV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "salt",
+        "label",
+        "key",
+        "seal"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-auth-entry/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "salt": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "key": {
+          "$ref": "wire-v2.schema.json#/$defs/SigningKeySpecV2"
+        },
+        "seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        }
+      }
+    },
+    "AuthEntryProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "entry",
+        "proof"
+      ],
+      "properties": {
+        "head": {
+          "$ref": "#/$defs/SetHeadV2",
+          "properties": {
+            "set_kind": {
+              "const": "auth"
+            }
+          }
+        },
+        "entry": {
+          "$ref": "#/$defs/AuthEntryV2"
+        },
+        "proof": {
+          "$ref": "common.schema.json#/$defs/SetEntryMerkleProof",
+          "properties": {
+            "steps": {
+              "minItems": 16,
+              "maxItems": 16
+            }
+          }
+        }
+      }
+    },
+    "MemberEntryProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "entry",
+        "proof"
+      ],
+      "properties": {
+        "head": {
+          "$ref": "#/$defs/SetHeadV2",
+          "properties": {
+            "set_kind": {
+              "const": "members"
+            }
+          }
+        },
+        "entry": {
+          "$ref": "#/$defs/MemberEntryV2"
+        },
+        "proof": {
+          "$ref": "common.schema.json#/$defs/SetEntryMerkleProof",
+          "properties": {
+            "steps": {
+              "minItems": 34,
+              "maxItems": 34
+            }
+          }
+        }
+      }
+    },
+    "QuotaDebitV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account",
+        "scope",
+        "kind",
+        "resource",
+        "unit",
+        "window",
+        "bucket_id",
+        "amount"
+      ],
+      "properties": {
+        "account": {
+          "const": "own"
+        },
+        "scope": {
+          "enum": [
+            "grant",
+            "capability"
+          ]
+        },
+        "kind": {
+          "$ref": "common.schema.json#/$defs/QuotaKindStr"
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "window": {
+          "$ref": "#/$defs/WindowStr"
+        },
+        "bucket_id": {
+          "$ref": "invocation.schema.json#/$defs/BucketIdStr",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "amount": {
+          "$ref": "common.schema.json#/$defs/Uint64Str"
+        }
+      }
+    },
+    "SettlementLineV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account",
+        "scope",
+        "kind",
+        "resource",
+        "unit",
+        "window",
+        "reserved",
+        "settled",
+        "released"
+      ],
+      "properties": {
+        "account": {
+          "const": "own"
+        },
+        "scope": {
+          "enum": [
+            "grant",
+            "capability"
+          ]
+        },
+        "kind": {
+          "$ref": "common.schema.json#/$defs/QuotaKindStr"
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "window": {
+          "$ref": "#/$defs/WindowStr"
+        },
+        "reserved": {
+          "$ref": "common.schema.json#/$defs/Uint64Str"
+        },
+        "settled": {
+          "$ref": "common.schema.json#/$defs/Uint64Str"
+        },
+        "released": {
+          "$ref": "common.schema.json#/$defs/Uint64Str"
+        }
+      }
+    },
+    "RefusalCodeStr": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{3,63}$",
+      "not": {
+        "pattern": "\n"
+      }
+    },
+    "GrantClosureV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_id",
+        "reason",
+        "effective_height"
+      ],
+      "properties": {
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "reason": {
+          "enum": [
+            "grant_seal_spent",
+            "affiliation_revoked",
+            "issuer_epoch_changed",
+            "recipient_epoch_changed",
+            "subject_ended",
+            "issuer_break"
+          ]
+        },
+        "effective_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "evidence_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_closures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ControllerClosureItemV2"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      }
+    },
+    "ReservationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invocation_id",
+        "invocation_content_addr",
+        "grant_id",
+        "caller_actor_id",
+        "caller_controller_epoch",
+        "executor_actor_id",
+        "executor_controller_epoch",
+        "executor_policy_sha256",
+        "nonce",
+        "issued_at",
+        "expires_at",
+        "recorded_at",
+        "debits"
+      ],
+      "properties": {
+        "invocation_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "invocation_content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "caller_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "caller_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "executor_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "executor_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "executor_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "recorded_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "debits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QuotaDebitV2"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "single_use_seal": {
+          "$ref": "wire-v2.schema.json#/$defs/OutpointV2"
+        },
+        "single_use_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "manifest_heads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ManifestHeadUpdateV2"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "statement_heads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatementHeadUpdateV2"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "clock_watermarks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClockWatermarkV2"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        }
+      },
+      "dependentRequired": {
+        "single_use_txid": [
+          "single_use_seal"
+        ],
+        "single_use_seal": [
+          "single_use_txid"
+        ]
+      }
+    },
+    "SettlementV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invocation_id",
+        "grant_id",
+        "verdict",
+        "receipt_object_id",
+        "receipt_content_addr",
+        "settlements",
+        "single_use_consumed",
+        "recorded_at",
+        "terminal"
+      ],
+      "properties": {
+        "invocation_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "verdict": {
+          "enum": [
+            "ADMIT",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
+        },
+        "receipt_object_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "receipt_content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "settlements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SettlementLineV2"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "single_use_consumed": {
+          "type": "boolean"
+        },
+        "recorded_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "refusal_code": {
+          "$ref": "#/$defs/RefusalCodeStr"
+        },
+        "terminal": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "REFUSE"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "required": [
+          "refusal_code"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "refusal_code"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "UNCERTAIN"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminal": {
+                "const": false
+              }
+            },
+            "required": [
+              "terminal"
+            ]
+          },
+          "else": {
+            "properties": {
+              "terminal": {
+                "const": true
+              }
+            },
+            "required": [
+              "terminal"
+            ]
+          }
+        }
+      ]
+    },
+    "RecoveryV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fenced_at",
+        "prev_write_token",
+        "new_write_token",
+        "boundary_height",
+        "boundary_header_time"
+      ],
+      "properties": {
+        "fenced_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "prev_write_token": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "new_write_token": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "boundary_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "boundary_header_time": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "prior_store_lost": {
+          "type": "boolean"
+        }
+      }
+    },
+    "BoundaryV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_height",
+        "block_hash",
+        "header_time"
+      ],
+      "properties": {
+        "block_height": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "header_time": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        }
+      }
+    },
+    "JournalEntryV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "journal_id",
+        "pos",
+        "prev_commitment",
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-journal-entry/2"
+        },
+        "journal_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "pos": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "prev_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "kind": {
+          "enum": [
+            "controller-closure",
+            "grant-closure",
+            "reservation",
+            "settlement",
+            "manifest-head",
+            "statement-head",
+            "recovery",
+            "boundary"
+          ]
+        },
+        "body": {
+          "type": "object"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "controller-closure"
+            },
+            "body": {
+              "$ref": "#/$defs/ControllerClosureV2"
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "grant-closure"
+            },
+            "body": {
+              "$ref": "#/$defs/GrantClosureV2"
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "reservation"
+            },
+            "body": {
+              "$ref": "#/$defs/ReservationV2"
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "settlement"
+            },
+            "body": {
+              "$ref": "#/$defs/SettlementV2"
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "manifest-head"
+            },
+            "body": {
+              "$ref": "#/$defs/ManifestHeadUpdateV2"
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "statement-head"
+            },
+            "body": {
+              "$ref": "#/$defs/StatementHeadUpdateV2"
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "recovery"
+            },
+            "body": {
+              "$ref": "#/$defs/RecoveryV2"
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "boundary"
+            },
+            "body": {
+              "$ref": "#/$defs/BoundaryV2"
+            }
+          }
+        }
+      ]
+    },
+    "ControllerPresentationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "proof_bundle"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        }
+      }
+    },
+    "CorePresentationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issuer": {
+          "$ref": "#/$defs/ControllerPresentationV2"
+        },
+        "recipient": {
+          "$ref": "#/$defs/ControllerPresentationV2"
+        },
+        "organization": {
+          "$ref": "#/$defs/ControllerPresentationV2"
+        },
+        "auth_entry_proof": {
+          "$ref": "#/$defs/AuthEntryProofV2"
+        },
+        "member_entry_proof": {
+          "$ref": "#/$defs/MemberEntryProofV2"
+        },
+        "reciprocal_statement": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "wire-v2.schema.json#/$defs/StatementPayloadV2"
+            }
+          }
+        },
+        "invocation_arguments": {
+          "type": "object",
+          "maxProperties": 64
+        },
+        "single_use_spend_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "cert_proof": {
+          "$ref": "#/$defs/CertEntryProofV2"
+        }
+      }
+    },
+    "ExecutorConfigurationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executor"
+      ],
+      "properties": {
+        "executor": {
+          "$ref": "wire-v2.schema.json#/$defs/ActorRefV2"
+        },
+        "allow_window_only": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SmtProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bitmap_hex",
+        "key_str",
+        "root",
+        "siblings",
+        "state"
+      ],
+      "properties": {
+        "bitmap_hex": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "key_str": {
+          "type": "string",
+          "pattern": "^cert:[0-9a-f]{64}$",
+          "minLength": 69,
+          "maxLength": 69
+        },
+        "root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "siblings": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "state": {
+          "enum": [
+            "included",
+            "absent"
+          ]
+        },
+        "value": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "included"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "value"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "value"
+          ]
+        }
+      }
+    },
+    "CertEntryV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "salt",
+        "record_family",
+        "scope_key",
+        "seq",
+        "record_object_id",
+        "record_content_addr"
+      ],
+      "properties": {
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "salt": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "record_family": {
+          "enum": [
+            "statement",
+            "transport-binding"
+          ]
+        },
+        "scope_key": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "record_object_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "record_content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "CertEntryProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "proof"
+      ],
+      "properties": {
+        "head": {
+          "$ref": "#/$defs/SetHeadV2",
+          "properties": {
+            "set_kind": {
+              "const": "certs"
+            }
+          }
+        },
+        "proof": {
+          "$ref": "#/$defs/SmtProofV2"
+        },
+        "entry": {
+          "$ref": "#/$defs/CertEntryV2"
+        }
+      },
+      "if": {
+        "properties": {
+          "proof": {
+            "properties": {
+              "state": {
+                "const": "included"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "entry"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "entry"
+          ]
+        }
+      }
+    },
+    "WindowStr": {
+      "type": "string",
+      "pattern": "^(term|blocks:[1-9][0-9]{0,8}|seconds:[1-9][0-9]{0,9})$",
+      "not": {
+        "pattern": "\n"
+      }
+    },
+    "QuotaDebitInputV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "kind",
+        "resource",
+        "unit",
+        "window",
+        "amount"
+      ],
+      "properties": {
+        "scope": {
+          "enum": [
+            "grant",
+            "capability"
+          ]
+        },
+        "kind": {
+          "$ref": "common.schema.json#/$defs/QuotaKindStr"
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "window": {
+          "$ref": "#/$defs/WindowStr"
+        },
+        "amount": {
+          "$ref": "common.schema.json#/$defs/Uint64Str"
+        }
+      }
+    },
+    "ControllerClosureItemV2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "closure_kind",
+            "actor_id",
+            "effective_height",
+            "ctrl_id",
+            "txid"
+          ],
+          "properties": {
+            "closure_kind": {
+              "const": "controller_ended"
+            },
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "effective_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "ctrl_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "closure_kind",
+            "actor_id",
+            "role",
+            "broken_policy_sha256",
+            "break_id",
+            "confirmation_height",
+            "cutoff_height",
+            "txid"
+          ],
+          "properties": {
+            "closure_kind": {
+              "const": "role_break"
+            },
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "role": {
+              "enum": [
+                "control",
+                "manifest",
+                "grant",
+                "cred",
+                "notary",
+                "release"
+              ]
+            },
+            "broken_policy_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "break_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "confirmation_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "cutoff_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        }
+      ]
+    },
+    "ControllerClosureV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "closures"
+      ],
+      "properties": {
+        "closures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ControllerClosureItemV2"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      }
+    },
+    "ManifestHeadUpdateV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_id",
+        "controller_epoch",
+        "seq",
+        "manifest_content_addr"
+      ],
+      "properties": {
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "manifest_content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "StatementHeadUpdateV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_id",
+        "controller_epoch",
+        "kind",
+        "scope_key",
+        "seq",
+        "object_id"
+      ],
+      "properties": {
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "kind": {
+          "enum": [
+            "statement",
+            "transport-binding"
+          ]
+        },
+        "scope_key": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "object_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "ClockWatermarkV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_id",
+        "scope",
+        "kind",
+        "resource",
+        "unit",
+        "window",
+        "last_sec_bucket"
+      ],
+      "properties": {
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "scope": {
+          "enum": [
+            "grant",
+            "capability"
+          ]
+        },
+        "kind": {
+          "$ref": "common.schema.json#/$defs/QuotaKindStr"
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "window": {
+          "$ref": "#/$defs/WindowStr"
+        },
+        "last_sec_bucket": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        }
+      }
+    },
+    "ManagerPresentationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "proof_bundle",
+        "statement"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "statement": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "wire-v2.schema.json#/$defs/StatementPayloadV2"
+            }
+          }
+        },
+        "cert_proof": {
+          "$ref": "#/$defs/CertEntryProofV2"
+        }
+      }
+    }
+  }
+}

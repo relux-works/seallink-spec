@@ -158,17 +158,18 @@ def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries
     guide_files = sorted((root / "guides").glob("GUIDE-*.md"))
     inventory_file = root / "archive" / "rule-inventory.md"
     vector_files = sorted((root / "vectors").glob("*.json"))
-    # Current-release bundles must retain both v2 schemas and suites; archived releases keep
+    # Current-release bundles must retain all v2 schemas and suites; archived releases keep
     # their original corpus through the existing explicit historical build path.
     if not allow_historical_registries:
         for required in ("schemas/wire-v2.schema.json", "schemas/name-value-v2.schema.json",
-                         "vectors/pqc-wire-v2.json", "vectors/controller-continuity-v2.json"):
+                         "vectors/pqc-wire-v2.json", "vectors/controller-continuity-v2.json",
+                         "schemas/core-v2.schema.json", "vectors/core-authority-v2.json"):
             if not (root / required).is_file():
                 raise RuntimeError(f"Missing current-release bundle artifact: {required}")
-        if len(schema_files) != 19:
-            raise RuntimeError(f"Current-release bundle requires exactly 19 schemas, found {len(schema_files)}")
-        if len(vector_files) != 13:
-            raise RuntimeError(f"Current-release bundle requires exactly 13 vector suites, found {len(vector_files)}")
+        if len(schema_files) != 20:
+            raise RuntimeError(f"Current-release bundle requires exactly 20 schemas, found {len(schema_files)}")
+        if len(vector_files) != 14:
+            raise RuntimeError(f"Current-release bundle requires exactly 14 vector suites, found {len(vector_files)}")
 
     parts: list[str] = []
 

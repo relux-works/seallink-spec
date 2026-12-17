@@ -442,6 +442,21 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 1024
+        },
+        "where": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/ConstraintPredicate"
+          }
+        },
+        "quotas": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Quota"
+          },
+          "minItems": 1,
+          "maxItems": 32
         }
       }
     },
@@ -669,7 +684,14 @@
           "maxLength": 64
         },
         "recipient": {
-          "$ref": "#/$defs/ActorRefV2"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ActorRefV2"
+            },
+            {
+              "$ref": "#/$defs/AuthSetRecipientV2"
+            }
+          ]
         },
         "capabilities": {
           "type": "array",
@@ -696,12 +718,44 @@
           "maxLength": 64
         },
         "revocation": {
-          "$ref": "#/$defs/OutpointV2"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OutpointV2"
+            },
+            {
+              "$ref": "#/$defs/SealRevocationV2"
+            },
+            {
+              "$ref": "#/$defs/WindowOnlyRevocationV2"
+            }
+          ]
         },
         "terms_text": {
           "type": "string",
           "minLength": 1,
           "maxLength": 210000
+        },
+        "affiliation_ref": {
+          "$ref": "#/$defs/AffiliationRefV2"
+        },
+        "executor": {
+          "$ref": "#/$defs/ActorRefV2"
+        },
+        "quotas": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Quota"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "min_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "not_after_unix": {
+          "$ref": "common.schema.json#/$defs/Uint53"
         }
       }
     },
@@ -792,6 +846,24 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 140000
+        },
+        "executor_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "arguments": {
+          "type": "object",
+          "maxProperties": 64
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "requested_debits": {
+          "type": "array",
+          "items": {
+            "$ref": "core-v2.schema.json#/$defs/QuotaDebitInputV2"
+          },
+          "minItems": 0,
+          "maxItems": 64
         }
       }
     },
@@ -858,7 +930,8 @@
         "verdict": {
           "enum": [
             "ADMIT",
-            "REFUSE"
+            "REFUSE",
+            "UNCERTAIN"
           ]
         },
         "issued_at": {
@@ -870,7 +943,50 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 140000
+        },
+        "refusal_code": {
+          "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+        },
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "settlements": {
+          "type": "array",
+          "items": {
+            "$ref": "core-v2.schema.json#/$defs/SettlementLineV2"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "tip_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "tip_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
         }
+      },
+      "if": {
+        "required": [
+          "refusal_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "const": "REFUSE"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "dependentRequired": {
+        "tip_height": [
+          "tip_hash"
+        ],
+        "tip_hash": [
+          "tip_height"
+        ]
       }
     },
     "ReleasePayloadV2": {
@@ -1078,6 +1194,12 @@
             },
             {
               "$ref": "#/$defs/ManifestPayloadV2"
+            },
+            {
+              "$ref": "#/$defs/StatementPayloadV2"
+            },
+            {
+              "$ref": "#/$defs/TransportBindingPayloadV2"
             }
           ]
         },
@@ -1286,6 +1408,9 @@
             },
             "devices": {
               "$ref": "#/$defs/SetPinV2"
+            },
+            "certs": {
+              "$ref": "#/$defs/SetPinV2"
             }
           }
         }
@@ -1396,6 +1521,807 @@
           "items": {
             "$ref": "#/$defs/Hex64"
           }
+        }
+      }
+    },
+    "IdentityLinkSubjectV2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peer_actor_id",
+            "peer_controller_epoch",
+            "relation"
+          ],
+          "properties": {
+            "peer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "peer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "relation": {
+              "enum": [
+                "contact",
+                "same-controller"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peer_actor_id",
+            "peer_controller_epoch",
+            "relation"
+          ],
+          "properties": {
+            "peer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "peer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "relation": {
+              "const": "member-of"
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "$ref": "manifest.schema.json#/$defs/RoleTag"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "member_entry_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peer_actor_id",
+            "peer_controller_epoch",
+            "relation",
+            "direction_role"
+          ],
+          "properties": {
+            "peer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "peer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "relation": {
+              "const": "managed-by"
+            },
+            "direction_role": {
+              "const": "subject"
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "$ref": "manifest.schema.json#/$defs/RoleTag"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peer_actor_id",
+            "peer_controller_epoch",
+            "relation",
+            "direction_role",
+            "managed_statement_id"
+          ],
+          "properties": {
+            "peer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "peer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "relation": {
+              "const": "managed-by"
+            },
+            "direction_role": {
+              "const": "manager"
+            },
+            "managed_statement_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "$ref": "manifest.schema.json#/$defs/RoleTag"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "ConfigSectionSubjectV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_id",
+        "section"
+      ],
+      "properties": {
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        }
+      }
+    },
+    "ProfileSectionSubjectV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section_kind"
+      ],
+      "properties": {
+        "section_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private"
+          ]
+        }
+      }
+    },
+    "StatementPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "statement_kind",
+        "subject",
+        "seq",
+        "not_before",
+        "not_after"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-statement/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "statement_kind": {
+          "enum": [
+            "identity-link",
+            "config-section",
+            "profile-section"
+          ]
+        },
+        "subject": {
+          "type": "object"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "not_before": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "not_after": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        },
+        "body_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "locators": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/LocatorUri"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "statement_kind": {
+              "const": "identity-link"
+            },
+            "subject": {
+              "$ref": "#/$defs/IdentityLinkSubjectV2"
+            },
+            "body_sha256": false,
+            "locators": false
+          }
+        },
+        {
+          "properties": {
+            "statement_kind": {
+              "const": "config-section"
+            },
+            "subject": {
+              "$ref": "#/$defs/ConfigSectionSubjectV2"
+            },
+            "locators": false
+          },
+          "required": [
+            "body_sha256"
+          ]
+        },
+        {
+          "properties": {
+            "statement_kind": {
+              "const": "profile-section"
+            },
+            "subject": {
+              "$ref": "#/$defs/ProfileSectionSubjectV2"
+            }
+          },
+          "required": [
+            "body_sha256"
+          ],
+          "if": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "visibility": {
+                    "const": "private"
+                  }
+                },
+                "required": [
+                  "visibility"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "locators"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TransportBindingPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "transport",
+        "endpoint",
+        "key_alg",
+        "key_data",
+        "seq",
+        "not_before",
+        "not_after",
+        "purpose"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-transport-binding/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "transport": {
+          "$ref": "manifest.schema.json#/$defs/TransportKind"
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "key_alg": {
+          "enum": [
+            "ml-kem-768",
+            "x25519+ml-kem-768",
+            "ml-dsa-65",
+            "slh-dsa-sha2-192s",
+            "p256+ml-dsa-65",
+            "ssh-mldsa44-ed25519",
+            "sha256-spki",
+            "sha256-fingerprint",
+            "x25519",
+            "ed25519",
+            "p256",
+            "bip340"
+          ]
+        },
+        "key_data": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24000,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "not_before": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "not_after": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        },
+        "purpose": {
+          "enum": [
+            "signing",
+            "kem",
+            "tls_pin",
+            "identity"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "transport": {
+              "const": "https-tls-spki"
+            },
+            "key_alg": {
+              "enum": [
+                "sha256-spki"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "nostr"
+            },
+            "key_alg": {
+              "enum": [
+                "bip340"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "ssh"
+            },
+            "key_alg": {
+              "enum": [
+                "ssh-mldsa44-ed25519",
+                "ed25519",
+                "p256"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "age"
+            },
+            "key_alg": {
+              "enum": [
+                "ml-kem-768",
+                "x25519+ml-kem-768",
+                "x25519"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "mls"
+            },
+            "key_alg": {
+              "enum": [
+                "ml-kem-768",
+                "x25519+ml-kem-768",
+                "ml-dsa-65",
+                "slh-dsa-sha2-192s",
+                "p256+ml-dsa-65",
+                "ed25519",
+                "p256"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "matrix"
+            },
+            "key_alg": {
+              "enum": [
+                "ml-kem-768",
+                "x25519+ml-kem-768",
+                "ml-dsa-65",
+                "slh-dsa-sha2-192s",
+                "p256+ml-dsa-65",
+                "ed25519"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "signal"
+            },
+            "key_alg": {
+              "enum": [
+                "ml-kem-768",
+                "x25519+ml-kem-768",
+                "ml-dsa-65",
+                "slh-dsa-sha2-192s",
+                "p256+ml-dsa-65",
+                "x25519",
+                "ed25519"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "xmpp"
+            },
+            "key_alg": {
+              "enum": [
+                "ml-kem-768",
+                "x25519+ml-kem-768",
+                "ml-dsa-65",
+                "slh-dsa-sha2-192s",
+                "p256+ml-dsa-65",
+                "sha256-spki",
+                "ed25519",
+                "x25519",
+                "sha256-fingerprint"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "email"
+            },
+            "key_alg": {
+              "enum": [
+                "ml-kem-768",
+                "x25519+ml-kem-768",
+                "ml-dsa-65",
+                "slh-dsa-sha2-192s",
+                "p256+ml-dsa-65",
+                "ed25519",
+                "p256",
+                "sha256-fingerprint"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "openpgp"
+            },
+            "key_alg": {
+              "enum": [
+                "ml-kem-768",
+                "x25519+ml-kem-768",
+                "ml-dsa-65",
+                "slh-dsa-sha2-192s",
+                "p256+ml-dsa-65",
+                "ed25519",
+                "p256",
+                "sha256-fingerprint"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "const": "telegram"
+            },
+            "key_alg": {
+              "enum": [
+                "ml-dsa-65",
+                "slh-dsa-sha2-192s",
+                "p256+ml-dsa-65",
+                "ed25519",
+                "sha256-fingerprint"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "transport": {
+              "pattern": "/"
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "purpose": {
+                  "const": "signing"
+                },
+                "key_alg": {
+                  "enum": [
+                    "ml-dsa-65",
+                    "slh-dsa-sha2-192s",
+                    "p256+ml-dsa-65",
+                    "ssh-mldsa44-ed25519",
+                    "ed25519",
+                    "p256",
+                    "bip340"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "kem"
+                },
+                "key_alg": {
+                  "enum": [
+                    "ml-kem-768",
+                    "x25519+ml-kem-768",
+                    "x25519"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "tls_pin"
+                },
+                "key_alg": {
+                  "enum": [
+                    "sha256-spki"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "identity"
+                },
+                "key_alg": {
+                  "enum": [
+                    "sha256-fingerprint"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "AffiliationRefV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "org_actor_id",
+        "org_controller_epoch",
+        "member_entry_id",
+        "reciprocal_statement_id",
+        "required_roles"
+      ],
+      "properties": {
+        "org_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "org_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "member_entry_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "reciprocal_statement_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "required_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "manifest.schema.json#/$defs/RoleTag"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      }
+    },
+    "AuthSetRecipientV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "actor_id",
+        "controller_epoch"
+      ],
+      "properties": {
+        "mode": {
+          "const": "auth_set"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        }
+      }
+    },
+    "SingleUseSealV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "txid",
+        "vout",
+        "script_policy"
+      ],
+      "properties": {
+        "txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "vout": {
+          "$ref": "common.schema.json#/$defs/SealVout"
+        },
+        "script_policy": {
+          "$ref": "common.schema.json#/$defs/SingleUseScriptPolicy"
+        }
+      }
+    },
+    "SealRevocationV2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "kind",
+            "seal"
+          ],
+          "properties": {
+            "mode": {
+              "const": "seal"
+            },
+            "kind": {
+              "const": "revocable"
+            },
+            "seal": {
+              "$ref": "common.schema.json#/$defs/RevocableSeal"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "kind",
+            "seal"
+          ],
+          "properties": {
+            "mode": {
+              "const": "seal"
+            },
+            "kind": {
+              "const": "single_use"
+            },
+            "seal": {
+              "$ref": "#/$defs/SingleUseSealV2"
+            }
+          }
+        }
+      ]
+    },
+    "WindowOnlyRevocationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "const": "window_only"
         }
       }
     }

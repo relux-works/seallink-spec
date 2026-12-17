@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Executable 93/93 Refusal Code Coverage Matrix Builder for SealLink v1.0.
+Executable 95/95 Refusal Code Coverage Matrix Builder for SealLink v1.0.
 
-Builds `vectors/refusal-coverage-matrix.json`, where every single one of the 93
+Builds `vectors/refusal-coverage-matrix.json`, where every single one of the 95
 registered refusal codes in `registry/refusal-codes.json` has a concrete,
 self-contained, Draft 2020-12 schema-valid (for all non-WIRE_* cases) executable
 test case driven through `tools/seallink_verifier.py` and `tools/seallink_ref.py`
@@ -2562,7 +2562,7 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
     else:
         eff_mods = None
     v = sv.Tier1Verifier(
-        enabled_profiles=frozenset({"seallink_v2"}) if runner in {"pqc_wire_v2", "controller_v2"} else frozenset({"seallink_v1"}),
+        enabled_profiles=frozenset({"seallink_v2"}) if runner in {"pqc_wire_v2", "controller_v2", "core_v2"} else frozenset({"seallink_v1"}),
         pinned_network=inp.get("pinned_network", "main"),
         pinned_genesis=inp.get("pinned_genesis", GENESIS_MAIN),
         operator_min_depth=inp.get("operator_min_depth", 1),
@@ -2580,6 +2580,12 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
     if runner == "wire_raw":
         ok, res = v.verify_wire_bytes(bytes.fromhex(inp["raw_hex"]), max_bytes_override=inp.get("max_bytes"))
         return None if ok else res
+    if runner == "core_v2":
+        journal = sv.FencedJournalV2(_h32("core-v2"), chain_scope=_def_scope_m)
+        result = v.admit_and_reserve_v2(inp["invocation"], inp["grant"], inp["presentation"],
+                                        sv.ChainView(inp["chain"]), inp["executor_cfg"], journal)
+        assert not journal.entries and journal.external_witness["pos"] == 0
+        return result.refusal_code
     if runner == "controller_v2":
         return v.resolve_controller_v2(inp["name"], sv.ChainView(inp["chain"]), inp["proof_bundle"])[1]
     if runner == "pqc_wire_v2":
@@ -4029,6 +4035,12 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     for code, inputs in matrix_inputs():
         add(code, "SL-IDEN-014", "controller_v2", inputs, normalize_chain=False)
 
+    # Adjacent controls distinguish withheld bilateral evidence from a false proof.
+    from build_core_authority_v2_suite import matrix_inputs as core_inputs
+    for code, inputs in core_inputs():
+        inputs.update(pinned_network=inputs["chain"]["network"], pinned_genesis=inputs["chain"]["genesis"])
+        add(code, "SL-GRNT-015", "core_v2", inputs, normalize_chain=False)
+
     # Verify 100% coverage against registry/refusal-codes.json
     reg_codes = {e["code"] for e in json.loads((ROOT / "registry" / "refusal-codes.json").read_text(encoding="utf-8"))["codes"]}
     built_codes = {c["code"] for c in cases}
@@ -4039,7 +4051,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     return {
         "suite": "refusal-coverage-matrix",
         "version": VERSION,
-        "description": "Executable 93/93 refusal-code conformance matrix with Draft 2020-12 schema-validated semantic fixtures, explicit module selection tags, and derived ChainView evidence.",
+        "description": "Executable 95/95 refusal-code conformance matrix with Draft 2020-12 schema-validated semantic fixtures, explicit module selection tags, and derived ChainView evidence.",
         "total_registered_codes": len(reg_codes),
         "total_covered_codes": len(built_codes),
         "cases": sorted(cases, key=lambda c: c["code"]),

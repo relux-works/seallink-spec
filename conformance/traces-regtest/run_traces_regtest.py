@@ -151,8 +151,8 @@ def _read_current_spec_version() -> str:
 
 
 def _artifact_targets() -> list[Path]:
-    """The 5 executable Python scripts plus all 30 normative schemas and registries (17 `schemas/`, 2
-    `conformance/schemas/`, 11 `registry/`) of the pinned 44-file corpus (RT-B H-S6-08 / C-S6-02)."""
+    """The 5 executable Python scripts plus all 31 normative schemas and registries (18 `schemas/`, 2
+    `conformance/schemas/`, 11 `registry/`) of the pinned 45-file corpus (RT-B H-S6-08 / C-S6-02)."""
     return [
         REPO_ROOT / "conformance" / "traces-regtest" / "run_traces_regtest.py",
         REPO_ROOT / "tools" / "seallink_ref.py",
@@ -7030,11 +7030,11 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         exp_art = _collect_artifact_hashes()
         exp_cart = _collect_artifact_content_hashes(cur_tag)
         exp_json = sorted(rel for rel in rc1_gate.PINNED_NORMATIVE_FILES if rel.endswith(".json"))
-        assert len(exp_json) == 30 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
-            f"Artifact digests must cover all 30 normative schemas and registries, got {sorted(exp_cart)}"
+        assert len(exp_json) == 31 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
+            f"Artifact digests must cover all 31 normative schemas and registries, got {sorted(exp_cart)}"
         )
-        # Each provenance map must cover 5 scripts plus exactly 30 normative JSON files.
-        assert len(exp_art) == len(exp_cart) == 35, "Expected 35 hashes in each provenance map"
+        # Each provenance map must cover 5 scripts plus exactly 31 normative JSON files.
+        assert len(exp_art) == len(exp_cart) == 36, "Expected 36 hashes in each provenance map"
         got_art = obs_doc.get("artifact_sha256")
         got_cart = obs_doc.get("artifact_content_sha256")
         assert isinstance(got_art, dict) and set(got_art.keys()) == set(exp_art.keys()), (
@@ -7059,7 +7059,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             )
         elif is_final_from_rc:
             # D23-FIX-15 (FORK #1 Option A / CAA-1 Trap #1): Byte-identical RC -> Final promotion verifies
-            # exact raw bytes of all 5 Python scripts AND exact normalized content hashes of all 30 schemas/registries.
+            # exact raw bytes of all 5 Python scripts AND exact normalized content hashes of all 31 schemas/registries.
             py_keys = sorted(k for k in exp_art if k.endswith(".py"))
             assert len(py_keys) == 5, f"Expected 5 executable Python script hashes, found {py_keys}"
             bad_py = [k for k in py_keys if got_art.get(k) != exp_art[k]]
@@ -7113,7 +7113,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             "Trace 09 op_nop_raw_tx_hex must carry OP_NOP (0x61) separator before native P2WPKH trailing script"
         )
 
-    art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + 35/35 hashes per map + 10/10 traces + 19/19 actions + 2/2 0x0b layouts verified"
+    art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + 36/36 hashes per map + 10/10 traces + 19/19 actions + 2/2 0x0b layouts verified"
     print(f"run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + {art_note})")
     return 0
 

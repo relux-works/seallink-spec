@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://seallink.org/releases/v1.0.0-draft.29/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
-  "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and the three domain-sharded vectors/security-conformance-*.json suites (see vectors/RUNNERS.md).",
+  "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and the three domain-sharded vectors/security-conformance-*.json suites (see vectors/RUNNERS.md). CoreV2Request and CoreV2Result define the eight v2 Core public operation contracts for suite 14.",
   "oneOf": [
     {
       "$ref": "#/$defs/RefusalMatrixDocument"
@@ -1978,7 +1978,8 @@
             "owner_command",
             "pqc_wire_v2",
             "script_parse",
-            "wire_raw"
+            "wire_raw",
+            "core_v2"
           ]
         }
       },
@@ -3491,6 +3492,71 @@
                   },
                   "pinned_genesis": {
                     "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "core_v2"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "chain",
+                  "pinned_network",
+                  "pinned_genesis",
+                  "grant",
+                  "invocation",
+                  "presentation",
+                  "executor_cfg"
+                ],
+                "properties": {
+                  "chain": {
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                  },
+                  "pinned_network": {
+                    "enum": [
+                      "namecoin:main",
+                      "namecoin:regtest"
+                    ]
+                  },
+                  "pinned_genesis": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "grant": {
+                    "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+                    "properties": {
+                      "payload": {
+                        "$ref": "wire-v2.schema.json#/$defs/GrantPayloadV2"
+                      }
+                    }
+                  },
+                  "invocation": {
+                    "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+                    "properties": {
+                      "payload": {
+                        "$ref": "wire-v2.schema.json#/$defs/InvocationPayloadV2"
+                      }
+                    }
+                  },
+                  "presentation": {
+                    "$ref": "core-v2.schema.json#/$defs/CorePresentationV2"
+                  },
+                  "executor_cfg": {
+                    "$ref": "core-v2.schema.json#/$defs/ExecutorConfigurationV2"
                   }
                 }
               }
@@ -7604,6 +7670,8 @@
             "CONTRACT_NOT_PRESENTED",
             "CONTRACT_SEAL_MISSING",
             "CONTRACT_TERMS_MISMATCH",
+            "AFFILIATION_INVALID",
+            "AFFILIATION_UNAVAILABLE",
             "CONTROLLER_CONTINUITY_INVALID",
             "CONTROLLER_PROOF_UNAVAILABLE",
             "CRED_ANCHOR_MISSING",
@@ -7682,6 +7750,7 @@
           "enum": [
             "constraints-and-schemas.json",
             "controller-continuity-v2.json",
+            "core-authority-v2.json",
             "ledger-scripts-and-opreturn.json",
             "pqc-wire-v2.json",
             "refusal-coverage-matrix.json",
@@ -7746,6 +7815,8 @@
                   "CONTRACT_NOT_PRESENTED",
                   "CONTRACT_SEAL_MISSING",
                   "CONTRACT_TERMS_MISMATCH",
+                  "AFFILIATION_INVALID",
+                  "AFFILIATION_UNAVAILABLE",
                   "CONTROLLER_CONTINUITY_INVALID",
                   "CONTROLLER_PROOF_UNAVAILABLE",
                   "CRED_ANCHOR_MISSING",
@@ -7836,6 +7907,7 @@
                 "enum": [
                   "constraints-and-schemas.json",
                   "controller-continuity-v2.json",
+                  "core-authority-v2.json",
                   "ledger-scripts-and-opreturn.json",
                   "wire-jcs-and-hashes.json",
                   "pqc-wire-v2.json"
@@ -9723,6 +9795,1147 @@
           "$ref": "common.schema.json#/$defs/Uint53"
         }
       }
+    },
+    "CoreV2Witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "journal_id",
+        "network",
+        "genesis",
+        "active_write_token",
+        "pos",
+        "commitment"
+      ],
+      "properties": {
+        "journal_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "active_write_token": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "pos": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "CoreV2Store": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "witness",
+        "write_token",
+        "entries",
+        "store_commitment"
+      ],
+      "properties": {
+        "witness": {
+          "$ref": "#/$defs/CoreV2Witness"
+        },
+        "write_token": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+          }
+        },
+        "store_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "CoreV2Request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_v2_unsigned_bytes"
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "raw_hex"
+              ],
+              "properties": {
+                "raw_hex": {
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-f]{2})*$",
+                  "not": {
+                    "pattern": "\n"
+                  }
+                },
+                "policy_cfg": {
+                  "$ref": "#/$defs/PqPolicyConfigurationV2"
+                },
+                "expected_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_v2_unsigned_object"
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "obj"
+              ],
+              "properties": {
+                "obj": {
+                  "$ref": "core-v2.schema.json"
+                },
+                "policy_cfg": {
+                  "$ref": "#/$defs/PqPolicyConfigurationV2"
+                },
+                "expected_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_set_entry_v2"
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "chain",
+                "proof_bundle",
+                "proof"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "chain": {
+                  "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                },
+                "proof_bundle": {
+                  "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+                },
+                "proof": {
+                  "oneOf": [
+                    {
+                      "$ref": "core-v2.schema.json#/$defs/AuthEntryProofV2"
+                    },
+                    {
+                      "$ref": "core-v2.schema.json#/$defs/MemberEntryProofV2"
+                    }
+                  ]
+                },
+                "policy_cfg": {
+                  "$ref": "#/$defs/PqPolicyConfigurationV2"
+                },
+                "at_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "eval_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              }
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/CoreV2Store"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_statement_v2"
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "chain",
+                "proof_bundle",
+                "raw_or_env"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "chain": {
+                  "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                },
+                "proof_bundle": {
+                  "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+                },
+                "raw_or_env": {
+                  "oneOf": [
+                    {
+                      "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+                      "properties": {
+                        "payload": {
+                          "$ref": "wire-v2.schema.json#/$defs/StatementPayloadV2"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "raw_hex"
+                      ],
+                      "properties": {
+                        "raw_hex": {
+                          "type": "string",
+                          "pattern": "^(?:[0-9a-f]{2})*$",
+                          "not": {
+                            "pattern": "\n"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "policy_cfg": {
+                  "$ref": "#/$defs/PqPolicyConfigurationV2"
+                },
+                "at_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "eval_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "cert_proof": {
+                  "$ref": "core-v2.schema.json#/$defs/CertEntryProofV2"
+                },
+                "require_current_cert": {
+                  "type": "boolean"
+                },
+                "manager": {
+                  "$ref": "core-v2.schema.json#/$defs/ManagerPresentationV2"
+                },
+                "is_foreign_service": {
+                  "type": "boolean"
+                },
+                "local_host_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                }
+              }
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/CoreV2Store"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_transport_binding_v2"
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "chain",
+                "proof_bundle",
+                "raw_or_env"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "chain": {
+                  "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                },
+                "proof_bundle": {
+                  "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+                },
+                "raw_or_env": {
+                  "oneOf": [
+                    {
+                      "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+                      "properties": {
+                        "payload": {
+                          "$ref": "wire-v2.schema.json#/$defs/TransportBindingPayloadV2"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "raw_hex"
+                      ],
+                      "properties": {
+                        "raw_hex": {
+                          "type": "string",
+                          "pattern": "^(?:[0-9a-f]{2})*$",
+                          "not": {
+                            "pattern": "\n"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "policy_cfg": {
+                  "$ref": "#/$defs/PqPolicyConfigurationV2"
+                },
+                "at_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "eval_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "cert_proof": {
+                  "$ref": "core-v2.schema.json#/$defs/CertEntryProofV2"
+                },
+                "require_current_cert": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/CoreV2Store"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_private_section_disclosure_v2"
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "chain",
+                "proof_bundle",
+                "stmt_env",
+                "body_hex",
+                "body_salt_hex"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "chain": {
+                  "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                },
+                "proof_bundle": {
+                  "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+                },
+                "stmt_env": {
+                  "oneOf": [
+                    {
+                      "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+                      "properties": {
+                        "payload": {
+                          "$ref": "wire-v2.schema.json#/$defs/StatementPayloadV2"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "raw_hex"
+                      ],
+                      "properties": {
+                        "raw_hex": {
+                          "type": "string",
+                          "pattern": "^(?:[0-9a-f]{2})*$",
+                          "not": {
+                            "pattern": "\n"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "body_hex": {
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-f]{2})*$",
+                  "not": {
+                    "pattern": "\n"
+                  }
+                },
+                "body_salt_hex": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "policy_cfg": {
+                  "$ref": "#/$defs/PqPolicyConfigurationV2"
+                },
+                "at_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "eval_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "cert_proof": {
+                  "$ref": "core-v2.schema.json#/$defs/CertEntryProofV2"
+                },
+                "require_current_cert": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/CoreV2Store"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "admit_and_reserve_v2"
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invocation",
+                "grant",
+                "presentation",
+                "chain",
+                "executor_cfg"
+              ],
+              "properties": {
+                "invocation": {
+                  "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+                  "properties": {
+                    "payload": {
+                      "$ref": "wire-v2.schema.json#/$defs/InvocationPayloadV2"
+                    }
+                  }
+                },
+                "grant": {
+                  "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+                  "properties": {
+                    "payload": {
+                      "$ref": "wire-v2.schema.json#/$defs/GrantPayloadV2"
+                    }
+                  }
+                },
+                "presentation": {
+                  "$ref": "core-v2.schema.json#/$defs/CorePresentationV2"
+                },
+                "chain": {
+                  "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                },
+                "executor_cfg": {
+                  "$ref": "core-v2.schema.json#/$defs/ExecutorConfigurationV2"
+                },
+                "policy_cfg": {
+                  "$ref": "#/$defs/PqPolicyConfigurationV2"
+                },
+                "now_unix": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              }
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/CoreV2Store"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "settle_invocation_v2"
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "receipt"
+              ],
+              "properties": {
+                "receipt": {
+                  "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+                  "properties": {
+                    "payload": {
+                      "$ref": "wire-v2.schema.json#/$defs/ReceiptPayloadV2"
+                    }
+                  }
+                },
+                "policy_cfg": {
+                  "$ref": "#/$defs/PqPolicyConfigurationV2"
+                },
+                "chain": {
+                  "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                },
+                "now_unix": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              }
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/CoreV2Store"
+            }
+          }
+        }
+      ]
+    },
+    "CoreV2Result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "verdict",
+            "journal_writes"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_v2_unsigned_bytes"
+            },
+            "verdict": {
+              "enum": [
+                "PASS",
+                "REFUSE"
+              ]
+            },
+            "journal_writes": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              },
+              "minItems": 0,
+              "maxItems": 0
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "value": {
+              "$ref": "core-v2.schema.json"
+            }
+          },
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal_code"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refusal_code"
+              ]
+            },
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "verdict",
+            "journal_writes"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_v2_unsigned_object"
+            },
+            "verdict": {
+              "enum": [
+                "PASS",
+                "REFUSE"
+              ]
+            },
+            "journal_writes": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              },
+              "minItems": 0,
+              "maxItems": 0
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "value": {
+              "$ref": "core-v2.schema.json"
+            }
+          },
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal_code"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refusal_code"
+              ]
+            },
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "verdict",
+            "journal_writes"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_set_entry_v2"
+            },
+            "verdict": {
+              "enum": [
+                "ADMIT",
+                "REFUSE"
+              ]
+            },
+            "journal_writes": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              },
+              "minItems": 0,
+              "maxItems": 1
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "entry_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "entry": {
+              "oneOf": [
+                {
+                  "$ref": "core-v2.schema.json#/$defs/MemberEntryV2"
+                },
+                {
+                  "$ref": "core-v2.schema.json#/$defs/AuthEntryV2"
+                }
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal_code"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refusal_code"
+              ]
+            },
+            "required": [
+              "entry_id",
+              "entry"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "verdict",
+            "journal_writes"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_statement_v2"
+            },
+            "verdict": {
+              "enum": [
+                "ADMIT",
+                "REFUSE"
+              ]
+            },
+            "journal_writes": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              },
+              "minItems": 0,
+              "maxItems": 2
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "selection_status": {
+              "enum": [
+                "signed_only",
+                "not_selected",
+                "removed",
+                "current"
+              ]
+            },
+            "scope_key": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "bilateral_roles": {
+              "type": "array",
+              "items": {
+                "$ref": "manifest.schema.json#/$defs/RoleTag"
+              },
+              "minItems": 0,
+              "maxItems": 16,
+              "uniqueItems": true
+            }
+          },
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal_code"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refusal_code"
+              ]
+            },
+            "required": [
+              "selection_status",
+              "scope_key"
+            ],
+            "properties": {
+              "selection_status": {
+                "enum": [
+                  "signed_only",
+                  "current"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "verdict",
+            "journal_writes"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_transport_binding_v2"
+            },
+            "verdict": {
+              "enum": [
+                "ADMIT",
+                "REFUSE"
+              ]
+            },
+            "journal_writes": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              },
+              "minItems": 0,
+              "maxItems": 1
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "selection_status": {
+              "enum": [
+                "signed_only",
+                "not_selected",
+                "removed",
+                "current"
+              ]
+            },
+            "scope_key": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          },
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal_code"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refusal_code"
+              ]
+            },
+            "required": [
+              "selection_status",
+              "scope_key"
+            ],
+            "properties": {
+              "selection_status": {
+                "enum": [
+                  "signed_only",
+                  "current"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "verdict",
+            "journal_writes"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_private_section_disclosure_v2"
+            },
+            "verdict": {
+              "enum": [
+                "ADMIT",
+                "REFUSE"
+              ]
+            },
+            "journal_writes": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              },
+              "minItems": 0,
+              "maxItems": 1
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "selection_status": {
+              "enum": [
+                "signed_only",
+                "not_selected",
+                "removed",
+                "current"
+              ]
+            },
+            "scope_key": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          },
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal_code"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refusal_code"
+              ]
+            },
+            "required": [
+              "selection_status",
+              "scope_key"
+            ],
+            "properties": {
+              "selection_status": {
+                "enum": [
+                  "signed_only",
+                  "current"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "verdict",
+            "journal_writes"
+          ],
+          "properties": {
+            "operation": {
+              "const": "admit_and_reserve_v2"
+            },
+            "verdict": {
+              "enum": [
+                "ADMIT",
+                "REFUSE",
+                "UNCERTAIN"
+              ]
+            },
+            "journal_writes": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              },
+              "minItems": 0,
+              "maxItems": 1
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "invocation_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "debits": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/QuotaDebitV2"
+              },
+              "minItems": 0,
+              "maxItems": 64
+            }
+          },
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal_code"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refusal_code"
+              ]
+            },
+            "required": [
+              "invocation_id"
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "verdict": {
+                    "const": "ADMIT"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "debits"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "verdict",
+            "journal_writes"
+          ],
+          "properties": {
+            "operation": {
+              "const": "settle_invocation_v2"
+            },
+            "verdict": {
+              "enum": [
+                "ADMIT",
+                "REFUSE"
+              ]
+            },
+            "journal_writes": {
+              "type": "array",
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              },
+              "minItems": 0,
+              "maxItems": 1
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "receipt_content_addr": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          },
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal_code"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refusal_code"
+              ]
+            },
+            "required": [
+              "receipt_content_addr"
+            ]
+          }
+        }
+      ]
     }
   }
 }

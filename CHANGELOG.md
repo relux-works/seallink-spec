@@ -4,6 +4,14 @@ All notable changes to the SealLink Protocol Specification are documented in thi
 
 ## [1.0.0-draft.29]
 
+### PR 4A — Core authority, relationships and public transport pins
+
+- Complete the twelve mandatory Core types under explicit `seallink_v2`. Bind salted sets to head IDs, select current statements and transport keys by SMT256, and distinguish absence from verified removal. Add bilateral management and direct private disclosure.
+- Validate both public ML-KEM transport pins, preserve closed historical readers, and require current reciprocal membership for every affiliated grant.
+- Fence reservations and settlements separately from v1. Check both byte budgets before admission, journal verified closures atomically, and reconcile uncertain receipts against their original quota holds.
+- Preserve 5,879 PR 3 rows. Add two refusal-matrix cases and [suite 14](vectors/core-authority-v2.json). The ten live traces retain 19 active actions and two compromise layouts, with 36 hashes in each provenance map.
+- Record the 2026-12-16 owner amendment. PR 4B covers eight modules including `notarization-v1`. PR 4C covers the four Curator 14B fields, linked evidence and GUIDE-02. Draft.29 PR 5 requires Python, TLA+, live regtest and seven joint acceptance families. Independent Go and Rust 100.00% qualification moves to the mandatory rc1 gate.
+
 ### PR 3 — ledger-backed controller continuity and strict rolling custody
 
 Starting at landed PR 2 `d67f1b67373d9ae4a34d95230a8bd967c38eb7bf`, the explicit `seallink_v2` profile now checks Namecoin controller history. The v1 reader, PR 2 PQ suite and both joint handoffs retain their exact bytes. All 5,282 previous portable rows retain their order, content and multiplicity.

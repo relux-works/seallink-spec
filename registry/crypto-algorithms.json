@@ -440,6 +440,37 @@
       "usage": [
         "key_derivation"
       ]
+    },
+    {
+      "id": "ml-kem-768",
+      "profile": "seallink_v2",
+      "family": "kem",
+      "status": "optional_v2",
+      "module": "core",
+      "encoding": "base64url",
+      "usage": [
+        "transport_binding"
+      ],
+      "pq_category": 3,
+      "crypto_family": "lattice",
+      "pubkey_bytes": 1184,
+      "ciphertext_bytes": 1088,
+      "shared_secret_bytes": 32
+    },
+    {
+      "id": "x25519+ml-kem-768",
+      "profile": "seallink_v2",
+      "family": "kem",
+      "status": "optional_v2",
+      "module": "core",
+      "encoding": "base64url",
+      "usage": [
+        "transport_binding"
+      ],
+      "pq_category": 3,
+      "crypto_family": "hybrid",
+      "pubkey_bytes": 1216,
+      "ciphertext_bytes": 1120
     }
   ]
 }

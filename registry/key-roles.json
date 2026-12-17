@@ -409,7 +409,9 @@
       "custody_tier": "isolated_signer",
       "published_in": "Verified seallink_v2 policy preimage; wire validity alone does not establish ledger authority",
       "allowed_operations": [
-        "seallink-manifest/2"
+        "seallink-manifest/2",
+        "seallink-statement/2",
+        "seallink-transport-binding/2"
       ],
       "forbidden_operations": [
         "classical_seallink_v2_authority",

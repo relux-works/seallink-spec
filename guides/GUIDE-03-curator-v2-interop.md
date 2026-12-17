@@ -4,7 +4,7 @@
 - **Status:** Informative Implementation Guide (non-normative)
 - **Purpose:** Preserve the ratified Joint ADR attachment and explain the incremental handoff; binding rules live in [SPEC-00 §§8–10](../spec/SPEC-00-architecture.md) and [CONFORMANCE §§1.2–1.4](../CONFORMANCE.md).
 
-PR 3 builds on landed PR 2 `d67f1b67373d9ae4a34d95230a8bd967c38eb7bf`. PR 1 started from draft.28 `c725e644ffde94761093255290d3b9bd3dbb437e`. The attachment below retains its earlier review baselines and wording. [SPEC-01 §7.1](../spec/SPEC-01-wire-and-crypto.md) defines the signed wire, and [SPEC-03 §§9–12](../spec/SPEC-03-identity-and-custody.md) defines the active ledger authority checks.
+PR 4A builds on landed PR 3 `9abfe735c417efbc908a0e4c7a40f26bf2eabf57`. PR 1 started from draft.28 `c725e644ffde94761093255290d3b9bd3dbb437e`. The attachment below retains its earlier review baselines and wording. [SPEC-01 §7.1](../spec/SPEC-01-wire-and-crypto.md) defines the signed wire, and [SPEC-03 §§9–12](../spec/SPEC-03-identity-and-custody.md) defines the active ledger authority checks.
 
 The default remains `seallink_v1`. The explicit `seallink_v2` profile now includes the Core manifest alongside the seven signed PR 2 families. [Trace 10](../conformance/traces-regtest/observed-traces.json) runs real `namecoin:regtest` name spends, same-script suspension and repair, policy rotation, version 2 scoped breaks, atomic recovery and retirement. The [portable controller suite](../vectors/controller-continuity-v2.json) covers both `ml-dsa-65` and `slh-dsa-sha2-192s`. Curator must verify ledger authority separately from signed wire validity.
 
@@ -14,7 +14,9 @@ Curator draft.14 at `ffe3c33fd72ce7fa591996d9c59b90cd23eb26fb` defines the reser
 
 Continuing-custodian handover (7a) and full transfer (7b) both change control and require successor acceptance. The latter also needs prior cold consent to the new custodian. Recovery needs a confirmed control break. Retirement is cold-only. Retain each break ID, confirmation height and cutoff separately. A missing proof suspends new reliance without erasing verified closures.
 
-Curator Wave 14B remains queued for unified activation after PRs 3 and 4. PR 4 still owns `affiliation_ref`, all seven product modules, matching `release/2` and `notary/2` evidence, `evidence_mode`, `subject_mapping_version` and the `ml-kem-768` and `x25519+ml-kem-768` pins. PR 5 retains Go/Rust, TLA+ and the seven joint acceptance families. PR 3 preserves all 5,282 PR 2 rows and makes no claim of live Curator interoperability or rc1 readiness. The pure-Python PQ harness MUST NEVER serve production custody or signing.
+[Suite 14](../vectors/core-authority-v2.json) adds the six remaining mandatory Core types, current selection by salted certificate scope, membership and management, host-scoped and private statements, public KEM pins and two-phase authority. A verified signature alone is a snapshot. Require current selection for both management directions and for the member's reciprocal statement on every affiliated grant. A direct private opening contains no grant. A pending uncertain receipt keeps its original hold until an authenticated final receipt. PR 4A preserves both prior handoffs and all 5,879 PR 3 rows.
+
+The [owner amendment of 2026-12-16](../decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md) stages PR 4B for all eight product modules including `notarization-v1`, then PR 4C for four-field Curator 14B convergence, linked `release/2` and `notary/2` evidence, `evidence_mode`, `subject_mapping_version` and GUIDE-02. Draft.29 PR 5 retains Python, `formal/tla/`, live two-node `nc28.0` and all seven cross-repository acceptance families. Full independent Go and Rust 100.00% qualification is mandatory for rc1. There is no live 14B or release qualification claim. Never use the pure-Python fixtures for production signing or custody.
 
 ## Supplied ratified attachment (verbatim; informative copy)
 

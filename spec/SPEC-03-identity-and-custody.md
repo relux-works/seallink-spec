@@ -295,7 +295,7 @@ Track the last presented pin, the active head, and the greatest accepted sequenc
 
 ## 12. Durable evidence and retention (`SL-IDEN-016`, `decided`)
 
-A break closes only its exact actor, role and policy. A scoped break leaves other roles, the controller epoch and evidence at `E < C` intact. A replacement policy can be used immediately. The pure reducer computes transitions without journal writes. Only the outer verifier may commit verified facts under the write fence of the chain-bound `FencedJournal`. The reference implementation uses a separate trusted closure partition, leaving `JournalEntry/1` unchanged. Retain these records across restart and never load them from untrusted presenter assertions.
+A break closes only its exact actor, role and policy. A scoped break leaves other roles, the controller epoch and evidence at `E < C` intact. A replacement policy can be used immediately. The pure reducer computes transitions without journal writes. Only the outer verifier may commit verified facts under the write fence of the chain-bound `FencedJournal`. The PR 3 trusted witness partition can be imported into the separate `FencedJournalV2` in SPEC-06 §11. This leaves `JournalEntry/1` unchanged. Retain these records across restart and never load them from untrusted presenter assertions.
 
 | Durable key | Required provenance | When reliance stops |
 | --- | --- | --- |
@@ -305,3 +305,46 @@ A break closes only its exact actor, role and policy. A scoped break leaves othe
 Each break retains its own B and C. For example, for `C = 102`, `B = 120` and `E = 105`, the **same populated journal** admits role reliance at `H = 115` and refuses it at `H = 125`. A minimum cutoff across all breaks would give the wrong first verdict. A verified fact remains enforceable for its subject and time even if a later presenter withholds proof. A verified role envelope identifies the closed tuple even when the controller map is withheld. Unknown subjects cannot inherit another actor’s closure. Unavailable evidence writes no closure and cannot erase one. A rejected role signature cannot create a closure.
 
 Under Joint ADR 4 §4.3, controllers MUST retain each signed record, acceptance, consent, map, manifest, break and its ledger locator for as long as current or historical reliance may require it. Hand over that history before changing custody. Mirrors MUST retain immutable bytes by content address and support retrieval by the corresponding payload IDs where used. A `MirrorEndpoint` supplies discovery only. Presenters MUST supply the necessary chain of proofs or make it retrievable, including any asserted standalone evidence. Verifiers MUST independently validate it, durably cache verified closures and preserve the associated proof bytes and chain provenance for revalidation. Issuer unavailability does not prevent verification from a complete cached or mirrored bundle.
+
+## 13. Manifest-pinned sets and current selection (`SL-IDEN-017`, `decided`)
+
+For every presented `seallink-set-head/2` require `ManifestPayloadV2.sets[k].root_sha256 == SHA256(UTF8(JCS(head)))`, `sets[k].seq == head.seq` and `head.set_kind == k`. The head commits its own `merkle_root`. Pinning that raw root directly fails `MANIFEST_MISMATCH`. Require byte-identical network, genesis, actor and controller epoch between manifest and head. The five possible kinds are `auth`, `members`, `certs`, `card` and `devices`. Card and device contents remain opaque in Core.
+
+* The closed `AuthEntryProofV2` and `MemberEntryProofV2` each present `{head,entry,proof}`. Apply the sparse masked tree in §3.1 and SPEC-01 at exact depth 16 for `auth` and 34 for `members`. Require the path to reconstruct the head root from `H_tag(entry.type, UTF8(JCS(entry)))`. Require matching chain, owner and epoch on the leaf. The entry's revocable seal must be live at the required depth. An unavailable seal gives `SEAL_UNAVAILABLE` and a verified spend gives `SEAL_SPENT`.
+* A `seallink-auth-entry/2` binds a label and device signing key. Enforce local v2 device policy before decoding the key. Classical authority and denied suites give `CRYPTO_POLICY_DENIED`, malformed key bytes give `WIRE_KEY` and a failed inclusion gives `AUTH_KEY_UNPINNED`.
+* A `seallink-member-entry/2` binds the organization and member actor/epoch pairs. It imposes no unconditional registration outpoint. Optional roles are unique and sorted in ascending ASCII order. Step 9b rejects unordered arrays with `WIRE_CONSTRAINT`. A bad membership path gives `AFFILIATION_INVALID`. Use the untagged `object_id(entry)` for affiliation. A refreshed path under a changed directory preserves a grant when the signed member ID, epoch and live seal still match.
+
+**Current certificate directory.** The optional `sets.certs` pin uses the same head rule. This directory uses the existing fixed-depth 256-bit sparse Merkle algorithm in SPEC-05 with a dedicated `SmtProofV2` in `core-v2.schema.json`. A scope has at most one selected value. Key the tree by `"cert:" || scope_key`, with exactly 64 lowercase hex digits after the colon. Each value is `H_tag("seallink-cert-entry/2", UTF8(JCS(entry)))`. This domain identifies a nested `CertEntryV2` only. Leave the legacy log key grammar unchanged.
+
+The compressed path uses a 32-byte MSB-first bitmap and bottom-up non-default siblings. Require exactly one sibling per set bit. Verify the proof root against `head.merkle_root` at the derived key. Only `included` carries both `proof.value` and `entry`. Only `absent` omits both. Require the selected entry's chain, actor, epoch, family, scope, sequence, payload ID and complete-envelope content address to match the verified record. Use an independent 32-byte leaf privacy salt. Never use the private body opening as this salt.
+
+| Observation | Result and journal rule |
+| --- | --- |
+| No proof requested or supplied, or historical `E < H` or `H < tip` | Verify the signed snapshot and applicable breaks and ends using §12. Report `signed_only`. Never consult a newer live head as a rollback rule for the old snapshot. Never publish changes. |
+| Current selection requested but no pin or proof | `MANIFEST_UNAVAILABLE`, or `AFFILIATION_UNAVAILABLE` inside the mandatory affiliation check. |
+| Invalid proof, wrong or stale head, mismatched entry or signed unselected record | `MANIFEST_MISMATCH` and `not_selected`. Even a higher unselected sequence cannot displace the active one. |
+| Authenticated absence | `MANIFEST_MISMATCH`. Report `not_selected` on a fresh reader. Report `removed` only with positive earlier inclusion for that actor, epoch, family and scope, such as the journaled selected head. Infer no permanent closure. |
+| Matching inclusion, live authority, window and seal, and accepted watermark | `ADMIT` and `current`. Publish the accepted statement head only for live reliance. |
+
+For a reciprocal membership statement under SPEC-06 §9, map verified absence and a mismatched entry under the current directory to `AFFILIATION_INVALID`.
+
+## 14. Scoped statements and transport bindings (`SL-IDEN-018`, `decided`)
+
+The manifest policy signs `seallink-statement/2` and `seallink-transport-binding/2`. Select the expected type explicitly when using the manifest role for either. All three manifest-role families share scoped breaks. Only an actual `seallink-manifest/2` must match the name's `m`. Require `not_before < not_after` at wire validation (`WIRE_INTEGER`) and `not_before <= E < not_after` in active-chain block heights at use (`CRED_WINDOW_CLOSED`). A supplied revocable seal must remain live.
+
+Compute `scope_key = SHA256(UTF8(JCS(scope_envelope)))` as lowercase Hex64. For statements use `{"family":"statement","scope":scope_obj,"statement_kind":statement_kind}`. Use exactly these subject members in `scope_obj`.
+
+| Subject | Members |
+| --- | --- |
+| Identity link, except management | `peer_actor_id`, `relation` |
+| Management | `direction_role`, `peer_actor_id`, `relation` |
+| Config section | `host_id`, `section` |
+| Profile section | `section_kind` |
+
+For transport use `{"endpoint":canonicalize_endpoint(endpoint),"family":"transport-binding","purpose":purpose,"transport":lowercase(transport)}` with the endpoint canonicalization in §3.1. Pin validity follows SPEC-01 §7.2. A single MLS endpoint may rotate its signing and KEM keys independently. Selecting a present transport key or payment profile always requires current inclusion. A `signed_only` result never selects one.
+
+Partition accepted live heads by `(actor_id,controller_epoch,kind,scope_key)`. Greater sequence advances the head. Identical sequence and payload ID is an idempotent success. Lower sequence or an equal sequence with a different payload ID gives `MANIFEST_ROLLBACK`. Both idempotence and rejection have zero write effect. Stage nested updates until the enclosing decision succeeds.
+
+**Relationships.** Every identity link binds a peer actor and epoch. `same-controller` and `contact` carry no roles, membership or management fields. A unilateral `member-of` may omit a membership ID. Bilateral reliance requires the exact entry and roles in SPEC-06 §9. Only `managed-by` carries `direction_role`. The subject signs a link to one manager and omits `managed_statement_id`. The manager signs the reverse link and commits the exact subject payload ID in `managed_statement_id`. Enforce both current proofs, both active epochs, opposite directions, reciprocal actors and epochs, and each seal before accepting either live management head. Take only the sorted intersection of roles. Reject a spliced or reversed pair as `AFFILIATION_INVALID`. A new epoch, retirement, spent seal or verified absence ends that live relationship. Several managers may coexist under distinct peer scopes. The relationship confers zero execution authority. Execution still needs a separate grant or applicable role authorization.
+
+**Disclosure.** A config section has a host and section plus a body digest. Enforce own-host use under `SL-ARCH-006`. A foreign service, missing local host ID or mismatched host gives `DEVICE_UNAUTHORIZED`. Profile sections have a reverse-DNS/slug kind. Omitted visibility means public. Private sections forbid locators (`WIRE_MEMBER`). For direct disclosure under `SL-ARCH-012` first authenticate the signed statement and any requested current selection. Require exactly 32 secret salt bytes in lowercase hex (`WIRE_MEMBER`). Check `body_sha256 == H_tag("seallink-clause/1", bytes.fromhex(body_salt_hex) || canonical_body_bytes)`. A public or non-profile statement, wrong opening or reuse of the supplied certificate salt gives `WIRE_VALUE`. Authenticate the exact supplied canonical body bytes without reserialization. Disclosure uses no grant, invocation or reservation.

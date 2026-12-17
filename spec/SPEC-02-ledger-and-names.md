@@ -324,6 +324,22 @@ For `single_use_1_of_2` grant seals, a spend has **two distinct branches** and M
 
 Block and mempool scanners projecting seal candidates MUST index tracked outpoints first and parse only transactions spending tracked seals.
 
+#### 6.2.1 Single-use commitments under explicit `seallink_v2`
+
+For `single_use_1_of_2` in a live v2 grant, retain the 42-byte version 1 action `0x11` frame. Its exact hex layout is `6a 05 534c4e4b 11 22 01 <32-byte content_addr> 00`. Commit SHA-256 of the complete signed `seallink-invocation/2` canonical envelope. A payload ID alone is insufficient. Resolve the spending transaction in `chain.txs` and authenticate its input, script, SegWit witness selector and branch. A supplied `single_use_spend_txid` is a lookup hint only. Use this order in place of the preceding classic disposition for v2. The classic matrix and all v1 results remain unchanged.
+
+| Case | Observation | Required outcome |
+| --- | --- | --- |
+| 1 | Unspent seal | `SEAL_UNAVAILABLE` |
+| 2 | Missing spender or no attributable branch witness | `SEAL_UNAVAILABLE` |
+| 3 | Issuer branch 1 revokes | `SEAL_SPENT` with a durable `grant_seal_spent` closure. Retry gives `GRANT_CLOSED`. |
+| 4 | Grantee branch 0 with missing or malformed frame | `CHAIN_FRAME_INVALID`. This v2 clarification avoids inferring an issuer revocation. |
+| 5 | A valid frame binds a different complete invocation | `SEAL_SPENT` on an unreserved output. The replay rule in SPEC-06 §10 rejects a different request against an already held or consumed output. |
+| 6 | Matching grantee frame | Require confirmation at depth `max(grant.min_depth, operator_min_depth)` with default grant depth 1. Pending or shallow evidence gives `CHAIN_DEPTH_INSUFFICIENT`. Then require `spend_h > recovery_boundary_height` or give `SEAL_SPENT`. Finally check the exact invocation status before the generic single-use lock. |
+
+Only case 3 writes a refusal closure. A successful fresh use locks this exact outpoint in the one admission record. Keep the lock through uncertainty and consume it on terminal reconciliation or recovery burn.
+
+
 ### 6.3 Pre-Signed Disposable Seals and TRUC/P2A CPFP Anchor Output (`SL-LDGR-013`, `decided` format / `open` production propagation qualification)
 
 Fast-revocation seals for devices, auth keys, and member entries use a **CSPRNG-only private key** (never BIP-39 derived) whose private key is **destroyed immediately** after pre-signing and replicating `tx_revoke`:

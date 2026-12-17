@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Complete Per-Rule Conformance Index (133 Declared `SL-*` Rules)
+## 1. Complete Per-Rule Conformance Index (139 Declared `SL-*` Rules)
 
 Every rule ID and refusal code below is mechanically validated by `tools/speclint.py` against `spec/SPEC-*.md`, `profiles/PROFILE-*.md`, and `registry/refusal-codes.json`.
 
@@ -53,6 +53,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-WIRE-020` | `decided` | Eight active `/2` wire families enforce exact single-policy envelopes, indexed ascending signatures, signed policy commitments, type/version selection and per-type byte limits; no v1 fallback | `schemas/wire-v2.schema.json`, `controller-continuity-v2.json` (manifest and detached evidence), `pqc-wire-v2.json` (positive envelopes and schema, threshold, size, version negatives), `refusal-coverage-matrix.json` |
 | `SL-WIRE-021` | `decided` | Exact canonical base64url and suite lengths, valid distinct keys/component keys, strict P-256 and prime-order Ed25519 hybrid verification requiring both components | `pqc-wire-v2.json` (five pure suites, two hybrids and key/signature encoding, curve, duplicate and component negatives), `tools/seallink_pqc.py` |
 | `SL-WIRE-022` | `decided` | Ordered v2 refusal pipeline checks local crypto policy before key/signature decoding, rejects classical application authority and preserves journals on every outcome | `pqc-wire-v2.json`, `refusal-coverage-matrix.json` (`CRYPTO_POLICY_DENIED`), `Tier1Verifier.verify_wire_v2`; signed wire activation does not claim controller continuity or live Curator execution |
+| `SL-WIRE-023` | `decided` | Unsigned wire and purpose-specific public KEM and transport pin validation | `SPEC-01 §7.2`, `core-authority-v2.json` A–C |
 
 ### 1.3 Ledger Binding, Scripts, Freshness, and Seals (`SPEC-02`)
 
@@ -96,6 +97,8 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-IDEN-014` | `decided` | Ordered controller transitions, exact successor and cold consent, recovery and retirement | `SPEC-03 §10`, `SPEC-00 §9`, `controller-continuity-v2.json` |
 | `SL-IDEN-015` | `decided` | Role policy map, manifest authority and registration watermark | `SPEC-03 §11`, `wire-v2.schema.json`, `controller-continuity-v2.json` |
 | `SL-IDEN-016` | `decided` | Scoped compromise, per-break provenance and proof retention | `SPEC-03 §12`, `controller-continuity-v2.json` |
+| `SL-IDEN-017` | `decided` | Manifest head binding, salted leaves and current SMT256 certificate selection | `SPEC-03 §13`, `core-authority-v2.json` A |
+| `SL-IDEN-018` | `decided` | Hashed scopes, monotone live heads, bilateral management, private disclosure, host audience and transport purpose | `SPEC-03 §14`, `core-authority-v2.json` B |
 
 ### 1.5 Origin Certificates and Multi-Guardian Governance (`SPEC-04`)
 
@@ -155,6 +158,9 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-GRNT-012` | `decided` | Exact 12-step deterministic invocation admission pipeline (early auth, Step 10d `executor_ref` capability check, Step 11b `INVOKE_ACTION_DENIED`, crash `uncertain`) | `trace-01`, `trace-03`, `trace-04`, `refusal-coverage-matrix.json`, `security-conformance.json` |
 | `SL-GRNT-013` | `decided` | Short-lived (`<= 3600s`) bearer sessions (`seallink-session-open/1`, `session-use` `debits.maxItems = 96`) with per-use chain & seal recheck (disabled module -> `ACTION_UNSUPPORTED`) | `schemas/invocation.schema.json`, `refusal-coverage-matrix.json` (`SESSION_INVALID`, `ACTION_UNSUPPORTED`) |
 | `SL-GRNT-014` | `open` | Hash-chained anti-rollback `FencedJournal`, external CAS witness fencing, and `+7200s` recovery boundary (semantics `decided`; CAS witness wire `open`: `OQ-003`) | `trace-01`, `trace-03` (persisted replay + `uncertain`), `refusal-coverage-matrix.json` (`JOURNAL_LOST`, `JOURNAL_FENCED`), `OPEN-QUESTIONS.md` (`OQ-003`) |
+| `SL-GRNT-015` | `decided` | Direct grants, bilateral affiliation and non-revival | `SPEC-06 §9`, `core-authority-v2.json` C–D, `AFFILIATION_INVALID` and `AFFILIATION_UNAVAILABLE` matrix cases |
+| `SL-GRNT-016` | `decided` | Authenticated two-phase execution, scoped quota holds and uncertain receipt reconciliation | `SPEC-06 §10`, `core-authority-v2.json` D–E |
+| `SL-GRNT-017` | `decided` | Journal budget for both phases, CAS, independent closure provenance and recovery | `SPEC-06 §11`, `core-authority-v2.json` E |
 
 ### 1.8 Replaceable Services, Portability, Federation, and Extensions (`SPEC-07`)
 

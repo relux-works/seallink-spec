@@ -209,15 +209,20 @@ The executable rules are SPEC-02 §§9–10 and SPEC-03 §§9–12. A same-epoch
 - **Off-chain PQ proof availability dependency:** Because Namecoin's `520 B` budget cannot hold PQ signatures on-chain, verifying controller transitions and `0x0b` breaks depends on retrieving off-chain PQ documents (via issuer, mirrors, or presenter bundles), failing closed to `Unavailable` when absent.
 - **Breaking wire transition from `draft.28` (`v1`) to `draft.29` (`v2`):** Mitigated by archiving `v1.0.0-draft.28` cleanly as the final classical baseline, using `/2` wire types and nested `link.v = 2`, and maintaining explicit fixture migration maps.
 
-### 5-PR Implementation Roadmap (`v1.0.0-draft.29`)
+### Implementation roadmap (`v1.0.0-draft.29`)
+
+**Owner-ratified roadmap amendment (2026-12-16).** Stage 4 now has three ordered pull requests. The qualification boundary follows [CONFORMANCE §4](../CONFORMANCE.md). Mandatory independent Go and Rust clean-room qualification at **100.00%** moves from draft.29 PR 5 to the `v1.0.0-rc1` release gate. Preserve the pinned reader inputs, canonical transcripts, implementer attestation checks and live evidence required there. This staging decision conveys no live interoperability or release qualification.
 
 Every PR below MUST ship with **both positive and negative conformance vectors** and green CI before the next PR merges:
 
 1. **PR 1 (Architecture & Joint Interop Freeze):** `ADR-039`, `decisions/README.md`, `CONFORMANCE.md` layered taxonomy & `registry/modules.json` DAG (`42` normative files), `SPEC-00` Actor/Controller model & 10-row transition table, `OPEN-QUESTIONS.md` deferred SLIPs, `guides/GUIDE-03-curator-v2-interop.md`, and frozen **Joint ADRs 1–5** prerequisite golden fixtures (`ArtifactIdentity`, nested `name_value v2`, `seallink_v2` `H_tag512` preimage, `actor_id` genesis derivation + epoch-1 rotation chain, and paired Joint ADR 5 `evidence_mode` policy-shape controls).
 2. **PR 2 (PQC Wire & `seallink_v2` Crypto):** `SPEC-01`, `registry/crypto-algorithms.json`, `registry/object-types.json` (`/2`), `H_tag512`, `ctx = "seallink-v2:" || alg`, indexed `sigs[].i`, single `policy` + `role_policy_sha256`, `ml-dsa-65` + `slh-dsa-sha2-192s` Core + 7-suite registry, and real signed golden vectors for Curator `14B`.
 3. **PR 3 (Controller Continuity, Rolling Custody, & PQ `0x0b`):** `SPEC-02`, `SPEC-03`, `ControllerRecord/2`, nested `name_value v2` verifier, PQ-authenticated `0x0b` `CredentialBreak/2`, `Unavailable` proof-availability handling, and explicit fail-closed historical `link.origin` refusal.
-4. **PR 4 (Core `affiliation_ref`, 7 Product Modules, & `GUIDE-02`):** `SPEC-06` `affiliation_ref` membership condition, modularized schemas/profiles for all 7 v1.0 product modules (`devices-auth-v1`, `contracts-v1`, `mail-v1`, `agent-rental-v1`, `artifact-release-v1`, `transparency-v1`, `delegation-pools-v1`), `evidence_mode` (`seallink_direct_release` vs `seallink_transparency`), and `guides/GUIDE-02-protocol-scenarios.md`.
-5. **PR 5 (Qualification, TLA+, Regtest, & Cross-Repo Acceptance):** Independent Go & Rust clean-room `100.00%` qualification, `formal/tla/` models with trace replay, live two-node Namecoin `nc28.0` regtest refresh, and all **7 cross-repo Curator `14B` acceptance fixture families**.
+4. **Staged delivery of authority and products**
+   - **PR 4A** completes all twelve mandatory Core types. It delivers salted sets, current certificate selection, bilateral management, direct private disclosure, grant affiliation, public KEM pins, and a separately fenced journal with reconcilable uncertain receipts. Management needs current evidence on both sides and conveys no execution rights. The pre-migration module registry stays intact.
+   - **PR 4B** implements the eight product modules, including the newly separated `notarization-v1`, with the 12-node graph and 15-check migration.
+   - **PR 4C** completes all four Curator 14B convergence fields, linked `release/2` and `notary/2` evidence and `guides/GUIDE-02-protocol-scenarios.md`.
+5. **PR 5** closes `v1.0.0-draft.29` on the Python reference, `formal/tla/` models with trace replay, live two-node Namecoin `nc28.0` regtest and all seven cross-repository Curator 14B acceptance families.
 
 ---
 

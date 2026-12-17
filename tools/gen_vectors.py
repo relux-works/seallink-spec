@@ -2,7 +2,7 @@
 """
 Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.29.
 
-Produces thirteen executable JSON vector suites under vectors/:
+Produces fourteen executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
   2. ledger-scripts-and-opreturn.json
   3. constraints-and-schemas.json
@@ -16,6 +16,7 @@ Produces thirteen executable JSON vector suites under vectors/:
  11. security-conformance-03-grants-sessions-modules.json
  12. pqc-wire-v2.json
  13. controller-continuity-v2.json
+ 14. core-authority-v2.json
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ import build_refusal_matrix as rm
 import build_security_suite as sec
 import build_pqc_wire_v2_suite as pqv
 import build_controller_continuity_v2_suite as cv2
+import build_core_authority_v2_suite as core
 import seallink_ref as sl
 import seallink_verifier as sv
 
@@ -4651,6 +4653,7 @@ def main() -> int:
         *sec_shards,
         ("pqc-wire-v2.json", pqv.build_suite()),
         (cv2.SUITE_NAME, cv2.build_suite()),
+        (core.SUITE_NAME, core.build_suite()),
     ]
     for fname, data in suites:
         out = VECTORS_DIR / fname

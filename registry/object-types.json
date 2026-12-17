@@ -21,7 +21,10 @@
     "seallink-smt-empty/1",
     "seallink-smt-leaf/1",
     "seallink-smt-node/1",
-    "seallink-pii-disclosure/1"
+    "seallink-pii-disclosure/1",
+    "seallink-journal-init/2",
+    "seallink-journal-step/2",
+    "seallink-cert-entry/2"
   ],
   "types": [
     {
@@ -604,7 +607,7 @@
       "owning_spec": "SPEC-01",
       "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
       "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
-      "description": "Closed PR2 PQ signed-wire contract; live domain authorization remains deferred.",
+      "description": "Core signed wire with distinct live admission and settlement rules in SPEC-06.",
       "signer_roles": [
         "grant_v2"
       ]
@@ -621,7 +624,7 @@
       "owning_spec": "SPEC-01",
       "schema": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
       "schema_ref": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
-      "description": "Closed PR2 PQ signed-wire contract; live domain authorization remains deferred.",
+      "description": "Core signed wire with distinct live admission and settlement rules in SPEC-06.",
       "signer_roles": [
         "caller_v2"
       ]
@@ -638,7 +641,7 @@
       "owning_spec": "SPEC-01",
       "schema": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
       "schema_ref": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
-      "description": "Closed PR2 PQ signed-wire contract; live domain authorization remains deferred.",
+      "description": "Core signed wire with distinct live admission and settlement rules in SPEC-06.",
       "signer_roles": [
         "executor_v2"
       ]
@@ -689,10 +692,96 @@
       "owning_spec": "SPEC-03",
       "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
       "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
-      "description": "Signed Core manifest with optional mirrors and opaque set pins. The ledger commits the complete envelope and sequence.",
+      "description": "Signed Core manifest with optional mirrors and set head commitments, including the current certificate directory. The ledger commits the complete envelope and sequence.",
       "signer_roles": [
         "manifest_v2"
       ]
+    },
+    {
+      "type": "seallink-set-head/2",
+      "signed": false,
+      "profile": "seallink_v2",
+      "module": "core",
+      "wire_role": "pinned_state",
+      "auth_mechanism": "manifest_sha256_pin",
+      "max_bytes": 4096,
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/core-v2.schema.json#/$defs/SetHeadV2",
+      "schema_ref": "schemas/core-v2.schema.json#/$defs/SetHeadV2",
+      "description": "Manifest-pinned scoped set root and sequence."
+    },
+    {
+      "type": "seallink-auth-entry/2",
+      "signed": false,
+      "profile": "seallink_v2",
+      "module": "core",
+      "wire_role": "set_leaf",
+      "auth_mechanism": "merkle_inclusion_in_manifest_set",
+      "max_bytes": 16384,
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/core-v2.schema.json#/$defs/AuthEntryV2",
+      "schema_ref": "schemas/core-v2.schema.json#/$defs/AuthEntryV2",
+      "description": "Salted device key in the auth set."
+    },
+    {
+      "type": "seallink-member-entry/2",
+      "signed": false,
+      "profile": "seallink_v2",
+      "module": "core",
+      "wire_role": "set_leaf",
+      "auth_mechanism": "merkle_inclusion_in_manifest_set",
+      "max_bytes": 8192,
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/core-v2.schema.json#/$defs/MemberEntryV2",
+      "schema_ref": "schemas/core-v2.schema.json#/$defs/MemberEntryV2",
+      "description": "Salted member and organization epoch binding."
+    },
+    {
+      "type": "seallink-statement/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "core",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "manifest_v2"
+      ],
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Signed scoped link or content statement."
+    },
+    {
+      "type": "seallink-transport-binding/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "core",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "manifest_v2"
+      ],
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Signed public transport pin."
+    },
+    {
+      "type": "seallink-journal-entry/2",
+      "signed": false,
+      "profile": "seallink_v2",
+      "module": "core",
+      "wire_role": "journal_record",
+      "auth_mechanism": "hash_chain_and_external_cas_witness",
+      "max_bytes": 65536,
+      "owning_spec": "SPEC-06",
+      "schema": "schemas/core-v2.schema.json#/$defs/JournalEntryV2",
+      "schema_ref": "schemas/core-v2.schema.json#/$defs/JournalEntryV2",
+      "description": "Chain-scoped Core record with an external CAS witness."
     }
   ]
 }
