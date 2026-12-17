@@ -1,0 +1,932 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.29/schemas/notarization-v2.schema.json",
+  "title": "SealLink v2 notarization, credentials and transparency",
+  "$defs": {
+    "CredentialPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "subject_actor_id",
+        "subject_controller_epoch",
+        "credential_kind",
+        "claims",
+        "not_before",
+        "not_after",
+        "lifecycle"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-credential/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "subject_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "subject_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "credential_kind": {
+          "type": "string",
+          "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$",
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "claims": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "not": {
+              "pattern": "\n"
+            }
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "not": {
+                  "pattern": "\n"
+                }
+              },
+              {
+                "$ref": "common.schema.json#/$defs/Uint53"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "not_before": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "not_after": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "credential_seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        },
+        "lifecycle": {
+          "enum": [
+            "eternal",
+            "revocable",
+            "log_tracked"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "log_tracked"
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "required": [
+              "log_id"
+            ]
+          },
+          "else": {
+            "properties": {
+              "log_id": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "revocable"
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "required": [
+              "credential_seal"
+            ]
+          },
+          "else": {
+            "properties": {
+              "credential_seal": false
+            }
+          }
+        }
+      ]
+    },
+    "CredentialWithdrawalPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "target_kind",
+        "withdrawn_id",
+        "reason_code",
+        "issued_at"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-credential-withdrawal/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "target_kind": {
+          "enum": [
+            "notary",
+            "credential"
+          ]
+        },
+        "withdrawn_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "VetoAuthoritySpecV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority_actor_id",
+        "log_id",
+        "role"
+      ],
+      "properties": {
+        "authority_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "role": {
+          "enum": [
+            "notary",
+            "release",
+            "cred"
+          ]
+        },
+        "max_staleness_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "ApprovalGroupV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group_id",
+        "purpose",
+        "approval_scope",
+        "min_organizations",
+        "eligible_actors"
+      ],
+      "properties": {
+        "group_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "approval_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "min_organizations": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "eligible_actors": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "not": {
+              "pattern": "\n"
+            }
+          }
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "candidate_universe": {
+          "enum": [
+            "open",
+            "closed"
+          ]
+        }
+      }
+    },
+    "ApprovalPolicyV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_sha256",
+        "groups"
+      ],
+      "properties": {
+        "document_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/ApprovalGroupV2"
+          }
+        },
+        "required_veto_authorities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/VetoAuthoritySpecV2"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "LogCheckpointPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "role",
+        "log_id",
+        "genesis_seal_outpoint",
+        "seq",
+        "prev_log_outpoint",
+        "terminal",
+        "batch_count",
+        "cumulative_entries_count",
+        "batch_root",
+        "denials_root",
+        "checkpoints_root"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-log-checkpoint/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "role": {
+          "enum": [
+            "notary",
+            "release",
+            "cred"
+          ]
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "genesis_seal_outpoint": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "prev_log_outpoint": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "terminal": {
+          "type": "boolean"
+        },
+        "batch_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "cumulative_entries_count": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "batch_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "denials_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoints_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "prev_checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "predecessor_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "predecessor_terminal_denials_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "predecessor_terminal_checkpoint": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "next_log_vout": {
+          "const": 1
+        },
+        "next_log_policy": {
+          "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+        },
+        "handover_next_vout": {
+          "const": 1
+        },
+        "handover_next_policy": {
+          "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+        }
+      },
+      "dependentRequired": {
+        "predecessor_log_id": [
+          "predecessor_terminal_denials_root",
+          "predecessor_terminal_checkpoint"
+        ],
+        "predecessor_terminal_denials_root": [
+          "predecessor_log_id",
+          "predecessor_terminal_checkpoint"
+        ],
+        "predecessor_terminal_checkpoint": [
+          "predecessor_log_id",
+          "predecessor_terminal_denials_root"
+        ],
+        "handover_next_policy": [
+          "handover_next_vout"
+        ],
+        "handover_next_vout": [
+          "handover_next_policy"
+        ]
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "terminal": {
+              "const": true
+            },
+            "next_log_vout": false,
+            "next_log_policy": false
+          }
+        },
+        {
+          "properties": {
+            "terminal": {
+              "const": false
+            },
+            "handover_next_vout": false,
+            "handover_next_policy": false
+          },
+          "required": [
+            "next_log_vout",
+            "next_log_policy"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "seq": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "prev_checkpoint_id": false
+            }
+          },
+          "else": {
+            "required": [
+              "prev_checkpoint_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "seq": {
+                "const": 4096
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terminal": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "LogRevocationPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "role",
+        "log_id",
+        "denial_key",
+        "state_seq",
+        "reason_code",
+        "issued_at"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-log-revocation/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "role": {
+          "enum": [
+            "notary",
+            "release",
+            "cred"
+          ]
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "denial_key": {
+          "$ref": "log.schema.json#/$defs/DenialKeyStr"
+        },
+        "state_seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "prev_record_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      },
+      "if": {
+        "properties": {
+          "state_seq": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "prev_record_id": false
+        }
+      },
+      "else": {
+        "required": [
+          "prev_record_id"
+        ]
+      }
+    },
+    "LogReinstatementPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "role_policy_sha256",
+        "role",
+        "log_id",
+        "denial_key",
+        "state_seq",
+        "reason_code",
+        "issued_at"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-log-reinstatement/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "role": {
+          "enum": [
+            "notary",
+            "release",
+            "cred"
+          ]
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "denial_key": {
+          "$ref": "log.schema.json#/$defs/DenialKeyStr"
+        },
+        "state_seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53",
+          "minimum": 2
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "prev_record_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      },
+      "if": {
+        "properties": {
+          "state_seq": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "prev_record_id": false
+        }
+      },
+      "else": {
+        "required": [
+          "prev_record_id"
+        ]
+      }
+    },
+    "CheckpointProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpoint",
+        "checkpoint_txid"
+      ],
+      "properties": {
+        "checkpoint": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/LogCheckpointPayloadV2"
+            }
+          }
+        },
+        "checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "LogStatusV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof"
+      ],
+      "properties": {
+        "proof": {
+          "$ref": "log.schema.json#/$defs/SmtProof"
+        },
+        "record": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/LogRevocationPayloadV2"
+                },
+                {
+                  "$ref": "#/$defs/LogReinstatementPayloadV2"
+                }
+              ]
+            }
+          }
+        },
+        "batch_proof": {
+          "$ref": "log.schema.json#/$defs/BatchMerkleProof"
+        },
+        "checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "TrustedEpochAnchorV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_log_id",
+        "log_id",
+        "seq",
+        "checkpoint_state_id",
+        "checkpoint_txid",
+        "checkpoints_peaks",
+        "ancestor_log_ids"
+      ],
+      "properties": {
+        "root_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "checkpoint_state_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoints_peaks": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "ancestor_log_ids": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4096,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "LogCtxV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head"
+      ],
+      "properties": {
+        "head": {
+          "$ref": "#/$defs/CheckpointProofV2"
+        },
+        "predecessor_chain": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/CheckpointProofV2"
+          }
+        },
+        "issuance_checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "batch_proof": {
+          "$ref": "log.schema.json#/$defs/BatchMerkleProof"
+        },
+        "status": {
+          "$ref": "#/$defs/LogStatusV2"
+        },
+        "target_status": {
+          "$ref": "#/$defs/LogStatusV2"
+        }
+      }
+    },
+    "LogFraudProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "log_id",
+        "mode",
+        "head",
+        "predecessor_chain"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-log-fraud/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "mode": {
+          "enum": [
+            "revocation_omission",
+            "illegal_reversion",
+            "invalid_checkpoint_chain"
+          ]
+        },
+        "head": {
+          "$ref": "#/$defs/CheckpointProofV2"
+        },
+        "predecessor_chain": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/CheckpointProofV2"
+          }
+        },
+        "earlier": {
+          "$ref": "#/$defs/LogStatusV2"
+        },
+        "later": {
+          "$ref": "#/$defs/LogStatusV2"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "mode": {
+              "const": "revocation_omission"
+            }
+          },
+          "required": [
+            "earlier",
+            "later"
+          ]
+        },
+        {
+          "properties": {
+            "mode": {
+              "const": "illegal_reversion"
+            }
+          },
+          "required": [
+            "earlier",
+            "later"
+          ]
+        },
+        {
+          "properties": {
+            "mode": {
+              "const": "invalid_checkpoint_chain"
+            },
+            "earlier": false,
+            "later": false
+          }
+        }
+      ]
+    }
+  }
+}

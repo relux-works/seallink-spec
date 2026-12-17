@@ -1,6 +1,6 @@
 {
   "version": "1.0.0-draft.29",
-  "description": "Target module dependency SSOT; PR 1 preserves active seallink_v1 behavior and does not activate target v2 objects.",
+  "description": "SealLink module ownership and operation dependencies. Each product requires explicit opt-in under seallink_v2.",
   "active_v1": {
     "profile": "seallink_v1",
     "baseline": "draft.28",
@@ -20,13 +20,13 @@
   },
   "target_v2": {
     "profile": "seallink_v2",
-    "status": "proposed",
-    "runtime_status": "unimplemented",
+    "status": "active",
+    "runtime_status": "active",
     "activation_prs": [
       2,
       3,
-      4,
-      5
+      "4A",
+      "4B"
     ],
     "enabled_modules_default": [
       "core"
@@ -37,14 +37,14 @@
       "authority"
     ],
     "operation_dependency_semantics": "Each operation requires the transitive closure of module requires plus its operation_requires; empty operation_requires does not remove unconditional requires.",
-    "ownership_semantics": "Target owned_object_types allocate responsibilities, not wire registrations or schema validity; operation refinements of shared Core objects remain in their modules."
+    "ownership_semantics": "Each active /2 type has a single owner. An operational refinement retains the original Core type."
   },
   "modules": [
     {
       "id": "core",
       "kind": "mandatory_core",
-      "status": "proposed",
-      "runtime_status": "unimplemented",
+      "status": "active",
+      "runtime_status": "active",
       "requires": [],
       "operation_requires": {},
       "owned_object_types": [
@@ -65,10 +65,34 @@
       "disabled_journal_mutation": false
     },
     {
+      "id": "notarization-v1",
+      "kind": "product_module",
+      "status": "active",
+      "runtime_status": "active",
+      "requires": [
+        "core"
+      ],
+      "operation_requires": {
+        "log-tracked-notary": [
+          "transparency-v1"
+        ],
+        "log-tracked-credential": [
+          "transparency-v1"
+        ]
+      },
+      "owned_object_types": [
+        "seallink-notary/2",
+        "seallink-credential/2",
+        "seallink-credential-withdrawal/2"
+      ],
+      "disabled_refusal": "ACTION_UNSUPPORTED",
+      "disabled_journal_mutation": false
+    },
+    {
       "id": "devices-auth-v1",
       "kind": "product_module",
-      "status": "proposed",
-      "runtime_status": "unimplemented",
+      "status": "active",
+      "runtime_status": "active",
       "requires": [
         "core"
       ],
@@ -86,12 +110,16 @@
     {
       "id": "contracts-v1",
       "kind": "product_module",
-      "status": "proposed",
-      "runtime_status": "unimplemented",
+      "status": "active",
+      "runtime_status": "active",
       "requires": [
         "core"
       ],
-      "operation_requires": {},
+      "operation_requires": {
+        "notarized-contract": [
+          "notarization-v1"
+        ]
+      },
       "owned_object_types": [
         "seallink-contract/2",
         "seallink-assent/2",
@@ -103,8 +131,8 @@
     {
       "id": "mail-v1",
       "kind": "product_module",
-      "status": "proposed",
-      "runtime_status": "unimplemented",
+      "status": "active",
+      "runtime_status": "active",
       "requires": [
         "core"
       ],
@@ -134,8 +162,8 @@
     {
       "id": "agent-rental-v1",
       "kind": "product_module",
-      "status": "proposed",
-      "runtime_status": "unimplemented",
+      "status": "active",
+      "runtime_status": "active",
       "requires": [
         "core",
         "contracts-v1"
@@ -150,16 +178,25 @@
     {
       "id": "artifact-release-v1",
       "kind": "product_module",
-      "status": "proposed",
-      "runtime_status": "unimplemented",
+      "status": "active",
+      "runtime_status": "active",
       "requires": [
         "core"
       ],
-      "operation_requires": {},
+      "operation_requires": {
+        "notarized-release": [
+          "notarization-v1"
+        ],
+        "log-tracked-release": [
+          "transparency-v1"
+        ],
+        "hardened-gatekeeper": [
+          "notarization-v1",
+          "transparency-v1"
+        ]
+      },
       "owned_object_types": [
-        "seallink-release/2",
-        "seallink-notary/2",
-        "seallink-credential-withdrawal/2"
+        "seallink-release/2"
       ],
       "disabled_refusal": "ACTION_UNSUPPORTED",
       "disabled_journal_mutation": false
@@ -167,11 +204,10 @@
     {
       "id": "transparency-v1",
       "kind": "product_module",
-      "status": "proposed",
-      "runtime_status": "unimplemented",
+      "status": "active",
+      "runtime_status": "active",
       "requires": [
-        "core",
-        "artifact-release-v1"
+        "core"
       ],
       "operation_requires": {},
       "owned_object_types": [
@@ -186,13 +222,16 @@
     {
       "id": "delegation-pools-v1",
       "kind": "product_module",
-      "status": "proposed",
-      "runtime_status": "unimplemented",
+      "status": "active",
+      "runtime_status": "active",
       "requires": [
         "core"
       ],
       "operation_requires": {
-        "delegate": []
+        "delegate": [],
+        "required-act-delegation": [
+          "notarization-v1"
+        ]
       },
       "owned_object_types": [],
       "disabled_refusal": "ACTION_UNSUPPORTED",
@@ -273,6 +312,7 @@
     "artifact-notarization": {
       "target_modules": [
         "artifact-release-v1",
+        "notarization-v1",
         "transparency-v1"
       ],
       "deferred_components": [

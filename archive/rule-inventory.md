@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Complete Per-Rule Conformance Index (139 Declared `SL-*` Rules)
+## 1. Complete Per-Rule Conformance Index (154 Declared `SL-*` Rules)
 
 Every rule ID and refusal code below is mechanically validated by `tools/speclint.py` against `spec/SPEC-*.md`, `profiles/PROFILE-*.md`, and `registry/refusal-codes.json`.
 
@@ -24,6 +24,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-ARCH-010` | `decided` | Single Source of Truth: prose defines normative behavior; `registry/*.json`, `schemas/*.schema.json`, and `vectors/*.json` define exact identifiers, grammars, and required outcomes; disagreement is a spec defect | `tools/speclint.py` (registries, `$ref`s, Draft 2020-12 metaschemas) |
 | `SL-ARCH-011` | `decided` | Honest security guarantees and fail-closed threat boundaries | `SPEC-00 §6.1`, `CONFORMANCE.md §3`, `security-conformance.json` |
 | `SL-ARCH-012` | `decided` | Privacy by default on public ledger (commitments, seals, and salted hashes only) | `schemas/name-value.schema.json`, `schemas/origin.schema.json`, `trace-02` |
+| `SL-ARCH-013` | `decided` | Twelve-node opt-in graph and nested operation closure | `SPEC-00 §8`, `product-modules-v2.json` A |
 
 ### 1.2 Wire Format, Cryptography, and Constraint Algebra (`SPEC-01`)
 
@@ -54,6 +55,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-WIRE-021` | `decided` | Exact canonical base64url and suite lengths, valid distinct keys/component keys, strict P-256 and prime-order Ed25519 hybrid verification requiring both components | `pqc-wire-v2.json` (five pure suites, two hybrids and key/signature encoding, curve, duplicate and component negatives), `tools/seallink_pqc.py` |
 | `SL-WIRE-022` | `decided` | Ordered v2 refusal pipeline checks local crypto policy before key/signature decoding, rejects classical application authority and preserves journals on every outcome | `pqc-wire-v2.json`, `refusal-coverage-matrix.json` (`CRYPTO_POLICY_DENIED`), `Tier1Verifier.verify_wire_v2`; signed wire activation does not claim controller continuity or live Curator execution |
 | `SL-WIRE-023` | `decided` | Unsigned wire and purpose-specific public KEM and transport pin validation | `SPEC-01 §7.2`, `core-authority-v2.json` A–C |
+| `SL-WIRE-024` | `decided` | Product wire dispatch, signer binding and expanded byte caps | `SPEC-01 §10`, `product-modules-v2.json` A–E |
 
 ### 1.3 Ledger Binding, Scripts, Freshness, and Seals (`SPEC-02`)
 
@@ -76,6 +78,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-LDGR-015` | `decided` | Normative `ChainView` snapshot fields, units, fail-closed defaults, per-registration `history_truncated`, and no-resurrection `pre_effect_recheck` bracket | `SPEC-02 §2.2`, `tools/nc_rpc_adapter.py`, `security-conformance.json` |
 | `SL-LDGR-016` | `decided` | Network parameters, strict rolling custody, activation exception and reversible writer suspension | `SPEC-02 §9`, `controller-continuity-v2.json` |
 | `SL-LDGR-017` | `decided` | Segment-specific 50-byte compromise framing, attribution and standalone discovery limits | `SPEC-02 §10`, `opreturn-actions.json`, `controller-continuity-v2.json` |
+| `SL-LDGR-018` | `decided` | Deterministic signed-form anchors and logical withdrawal targets | `SPEC-02 §11`, `product-modules-v2.json` B |
 
 ### 1.4 Sovereign Identity, Manifests, and Custody (`SPEC-03`)
 
@@ -99,6 +102,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-IDEN-016` | `decided` | Scoped compromise, per-break provenance and proof retention | `SPEC-03 §12`, `controller-continuity-v2.json` |
 | `SL-IDEN-017` | `decided` | Manifest head binding, salted leaves and current SMT256 certificate selection | `SPEC-03 §13`, `core-authority-v2.json` A |
 | `SL-IDEN-018` | `decided` | Hashed scopes, monotone live heads, bilateral management, private disclosure, host audience and transport purpose | `SPEC-03 §14`, `core-authority-v2.json` B |
+| `SL-IDEN-019` | `decided` | Separate foreign login, host control, discovery and transport | `SPEC-03 §15`, `product-modules-v2.json` E |
 
 ### 1.5 Origin Certificates and Multi-Guardian Governance (`SPEC-04`)
 
@@ -139,6 +143,12 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-CONT-011` | `decided` | General off-authority-path notary acts (`seallink-notary/1`, `0x04`/`0x05`/`0x14`, `artifact-notarization`, `contract-ruling`, `log_tracked`) | `schemas/credential.schema.json`, `registry/opreturn-actions.json` (`0x04`, `0x05`, `0x14`), `security-conformance.json` |
 | `SL-CONT-012` | `decided` | Transparency & denial logs (`0x14 LOG_CHECKPOINT` for `notary`/`release`/`cred`), immutable `log_id`, payload-based `prev_checkpoint_id` / RFC 9162 `checkpoints_root`, `checkpoint_state_id` honest RBF, handover (`<= 64` hops), canonical Fixed-Depth-256 SMT (`LOG_ENTRY_REVOKED`), 3-mode confirmed `seallink-log-fraud/1` & unified 100% `CLOSE` (`LOG_COMPROMISED`) | `schemas/log.schema.json`, `refusal-coverage-matrix.json` (`LOG_COMPROMISED`, `LOG_ENTRY_REVOKED`), `security-conformance.json`, `conformance/traces-regtest/` (Trace 07) |
 | `SL-CONT-013` | `decided` | Canonical artifact `target_id` (excluding `params`, `fsverity-sha256` `salt_hex=""`) and actor-agnostic content/software release records (`seallink-release/1`, `link.release`, `0x0b` `release` role) | `registry/artifact-schemes.json`, `schemas/log.schema.json`, `security-conformance.json`, `conformance/traces-regtest/` (Trace 07) |
+| `SL-CRED-001` | `decided` | Seven act kinds, organization bounds and required veto coverage | `SPEC-05 §10`, `product-modules-v2.json` C |
+| `SL-CRED-002` | `decided` | Historical qualification at authenticated subject and issuer epochs | `SPEC-05 §11`, `product-modules-v2.json` C |
+| `SL-CRED-003` | `decided` | Individual withdrawal and authenticated cause upgrade | `SPEC-05 §12`, `product-modules-v2.json` B–C |
+| `SL-CONT-014` | `decided` | Anchored log succession, inclusion, denial, freeze and fraud | `SPEC-05 §13`, `product-modules-v2.json` D |
+| `SL-CONT-015` | `decided` | Contract formation, assent and independent script/PQ termination | `SPEC-05 §14`, `product-modules-v2.json` B, E |
+| `SL-CONT-016` | `decided` | Tagged release targets and veto evidence modes | `SPEC-05 §15`, `product-modules-v2.json` D |
 
 ### 1.7 Universal Grants, Delegation, Sessions, and Fenced Journals (`SPEC-06`)
 
@@ -161,6 +171,9 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-GRNT-015` | `decided` | Direct grants, bilateral affiliation and non-revival | `SPEC-06 §9`, `core-authority-v2.json` C–D, `AFFILIATION_INVALID` and `AFFILIATION_UNAVAILABLE` matrix cases |
 | `SL-GRNT-016` | `decided` | Authenticated two-phase execution, scoped quota holds and uncertain receipt reconciliation | `SPEC-06 §10`, `core-authority-v2.json` D–E |
 | `SL-GRNT-017` | `decided` | Journal budget for both phases, CAS, independent closure provenance and recovery | `SPEC-06 §11`, `core-authority-v2.json` E |
+| `SL-GRNT-018` | `decided` | Signed agreement references, pool conservation and row spends | `SPEC-06 §12`, `product-modules-v2.json` E |
+| `SL-GRNT-019` | `decided` | Bounded rental, multi-account holds and original-bucket release | `SPEC-06 §13`, `product-modules-v2.json` E |
+| `SL-GRNT-020` | `decided` | Seventeen-kind product replay and historical preservation | `SPEC-06 §14`, `product-modules-v2.json` A, E |
 
 ### 1.8 Replaceable Services, Portability, Federation, and Extensions (`SPEC-07`)
 
@@ -171,6 +184,8 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-SERV-003` | `decided` | Four-step exclusive provider cut-over preventing split-brain dual execution | `SPEC-07 §2.2`, `refusal-coverage-matrix.json` (`SERVICE_MIGRATION_INVALID`), `security-conformance.json` |
 | `SL-SERV-004` | `decided` | Two-phase federated screening (zero PII) and L2-gated Contour A targeted disclosure | `refusal-coverage-matrix.json` (`FEDERATION_POLICY_DENIED`), `security-conformance.json`, `tools/seallink_verifier.py` |
 | `SL-SERV-005` | `decided` | SLIP extension registration checklists for new service profiles, actions, quotas, contracts, and credentials | `SLIP-TEMPLATE.md`, `registry/service-types.json`, `SPEC-07 §4` |
+| `SL-SERV-006` | `decided` | Selected provider and screened disclosure dependencies | `SPEC-07 §7`, `product-modules-v2.json` E |
+| `SL-SERV-007` | `decided` | Durable source prefix fence and idempotent destination cutover | `SPEC-07 §8`, `product-modules-v2.json` E |
 
 ### 1.9 Standard Domain Profiles (`PROFILE-mail-v1`, `PROFILE-agent-v1`, `PROFILE-artifact-v1`)
 

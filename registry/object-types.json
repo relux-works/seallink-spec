@@ -24,7 +24,8 @@
     "seallink-pii-disclosure/1",
     "seallink-journal-init/2",
     "seallink-journal-step/2",
-    "seallink-cert-entry/2"
+    "seallink-cert-entry/2",
+    "seallink-log-entry/2"
   ],
   "types": [
     {
@@ -655,10 +656,10 @@
       "auth_mechanism": "seallink_v2_pqc_signature",
       "max_bytes": 131072,
       "max_payload_bytes": 131072,
-      "owning_spec": "SPEC-01",
+      "owning_spec": "SPEC-05",
       "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
       "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
-      "description": "Closed PR2 PQ signed-wire contract; live domain authorization remains deferred.",
+      "description": "Signed PQ envelope. Live authority requires the corresponding verifier and enabled module.",
       "signer_roles": [
         "release_v2"
       ]
@@ -667,15 +668,15 @@
       "type": "seallink-notary/2",
       "signed": true,
       "profile": "seallink_v2",
-      "module": "artifact-release-v1",
+      "module": "notarization-v1",
       "wire_role": "authority",
       "auth_mechanism": "seallink_v2_pqc_signature",
       "max_bytes": 131072,
       "max_payload_bytes": 131072,
-      "owning_spec": "SPEC-01",
+      "owning_spec": "SPEC-05",
       "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
       "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
-      "description": "Closed PR2 PQ signed-wire contract; live domain authorization remains deferred.",
+      "description": "Signed PQ envelope. Live authority requires the corresponding verifier and enabled module.",
       "signer_roles": [
         "notary_v2"
       ]
@@ -746,11 +747,12 @@
       "max_bytes": 131072,
       "max_payload_bytes": 131072,
       "signer_roles": [
-        "manifest_v2"
+        "manifest_v2",
+        "executor_v2"
       ],
       "owning_spec": "SPEC-03",
-      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
-      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema": "schemas/wire-v2.schema.json#/$defs/StatementEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/StatementEnvelopeV2",
       "description": "Signed scoped link or content statement."
     },
     {
@@ -782,6 +784,271 @@
       "schema": "schemas/core-v2.schema.json#/$defs/JournalEntryV2",
       "schema_ref": "schemas/core-v2.schema.json#/$defs/JournalEntryV2",
       "description": "Chain-scoped Core record with an external CAS witness."
+    },
+    {
+      "type": "seallink-credential/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "notarization-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "cred_v2"
+      ],
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Qualification recorded by an issuer for a subject epoch."
+    },
+    {
+      "type": "seallink-credential-withdrawal/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "notarization-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "notary_v2",
+        "cred_v2"
+      ],
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Signed cause for one logical act or credential."
+    },
+    {
+      "type": "seallink-log-checkpoint/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "transparency-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "notary_v2",
+        "release_v2",
+        "cred_v2"
+      ],
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Single-spend log head with batch, status and checkpoint roots."
+    },
+    {
+      "type": "seallink-log-revocation/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "transparency-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "notary_v2",
+        "release_v2",
+        "cred_v2"
+      ],
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Transient denial bound to a log and logical key."
+    },
+    {
+      "type": "seallink-log-reinstatement/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "transparency-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "notary_v2",
+        "release_v2",
+        "cred_v2"
+      ],
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Policy-controlled reversal of a transient denial."
+    },
+    {
+      "type": "seallink-log-fraud/2",
+      "signed": false,
+      "profile": "seallink_v2",
+      "module": "transparency-v1",
+      "wire_role": "fraud_proof",
+      "auth_mechanism": "confirmed_checkpoint_evidence",
+      "max_bytes": 4194304,
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/notarization-v2.schema.json#/$defs/LogFraudProofV2",
+      "schema_ref": "schemas/notarization-v2.schema.json#/$defs/LogFraudProofV2",
+      "description": "Confirmed checkpoint evidence for a permanent log compromise."
+    },
+    {
+      "type": "seallink-contract/2",
+      "signed": false,
+      "profile": "seallink_v2",
+      "module": "contracts-v1",
+      "wire_role": "pinned_state",
+      "auth_mechanism": "party_assents",
+      "max_bytes": 131072,
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/modules-v2.schema.json#/$defs/ContractV2",
+      "schema_ref": "schemas/modules-v2.schema.json#/$defs/ContractV2",
+      "description": "Canonical agreement ratified by independent PQ assents."
+    },
+    {
+      "type": "seallink-assent/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "contracts-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "grant_v2"
+      ],
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Approval of an exact contract or service migration by a party."
+    },
+    {
+      "type": "seallink-termination/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "contracts-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "grant_v2",
+        "arbiter_v2"
+      ],
+      "owning_spec": "SPEC-05",
+      "schema": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+      "description": "Authenticated explanation of a contract seal spend."
+    },
+    {
+      "type": "seallink-device-entry/2",
+      "signed": false,
+      "profile": "seallink_v2",
+      "module": "devices-auth-v1",
+      "wire_role": "set_leaf",
+      "auth_mechanism": "merkle_inclusion_in_manifest_set",
+      "max_bytes": 16384,
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/modules-v2.schema.json#/$defs/DeviceEntryV2",
+      "schema_ref": "schemas/modules-v2.schema.json#/$defs/DeviceEntryV2",
+      "description": "Current own-host device key and command ceiling."
+    },
+    {
+      "type": "seallink-owner-command/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "devices-auth-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "caller_v2"
+      ],
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+      "description": "Own-host control under a selected device."
+    },
+    {
+      "type": "seallink-auth-challenge/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "devices-auth-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "caller_v2"
+      ],
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+      "description": "Time-limited service login proof."
+    },
+    {
+      "type": "seallink-auth-upgrade/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "devices-auth-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "caller_v2"
+      ],
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+      "description": "Proof of possession by old and new authentication keys."
+    },
+    {
+      "type": "seallink-card/2",
+      "signed": false,
+      "profile": "seallink_v2",
+      "module": "devices-auth-v1",
+      "wire_role": "set_leaf",
+      "auth_mechanism": "merkle_inclusion_in_manifest_set",
+      "max_bytes": 32768,
+      "owning_spec": "SPEC-03",
+      "schema": "schemas/modules-v2.schema.json#/$defs/CardV2",
+      "schema_ref": "schemas/modules-v2.schema.json#/$defs/CardV2",
+      "description": "Public discovery metadata with no operational authority."
+    },
+    {
+      "type": "seallink-migration/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "mail-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "executor_v2"
+      ],
+      "owning_spec": "SPEC-07",
+      "schema": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+      "description": "Provider migration inventory and replay boundary."
+    },
+    {
+      "type": "seallink-session-open/2",
+      "signed": true,
+      "profile": "seallink_v2",
+      "module": "agent-rental-v1",
+      "wire_role": "authority",
+      "auth_mechanism": "seallink_v2_pqc_signature",
+      "max_bytes": 131072,
+      "max_payload_bytes": 131072,
+      "signer_roles": [
+        "caller_v2",
+        "grant_v2"
+      ],
+      "owning_spec": "SPEC-06",
+      "schema": "schemas/wire-v2.schema.json#/$defs/SessionOpenEnvelopeV2",
+      "schema_ref": "schemas/wire-v2.schema.json#/$defs/SessionOpenEnvelopeV2",
+      "description": "Bounded session opening, extension or close."
     }
   ]
 }

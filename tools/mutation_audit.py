@@ -88,6 +88,7 @@ HARNESS_FILES = frozenset({
     "build_pqc_wire_v2_suite.py",
     "build_controller_continuity_v2_suite.py",
     "build_core_authority_v2_suite.py",
+    "build_product_modules_v2_suite.py",
     "speclint.py",
 })
 
@@ -175,13 +176,14 @@ def load_floor_json_strict(path: Path) -> tuple[dict[str, Any] | None, list[str]
     """Shared strict duplicate-key-rejecting loader + closed top-level & nested validator for
     conformance/floor.json, invoked identically by tools/speclint.py, tools/mutation_audit.py,
     tools/verify_rc1_gate.py and the CI aggregate floor gates (D25-FIX-03 / L01, RT-B H-S6-07).
-    `required_vector_suites` must be exactly the pinned 14 suites in canonical order."""
+    `required_vector_suites` must be exactly the pinned 15 suites in canonical order."""
     pinned_vector_suites = [
         "constraints-and-schemas.json",
         "controller-continuity-v2.json",
         "core-authority-v2.json",
         "ledger-scripts-and-opreturn.json",
         "pqc-wire-v2.json",
+        "product-modules-v2.json",
         "refusal-coverage-matrix.json",
         "security-conformance-01-wire-identity-origin.json",
         "security-conformance-02-logs-contracts-spv.json",
@@ -201,7 +203,7 @@ def load_floor_json_strict(path: Path) -> tuple[dict[str, Any] | None, list[str]
     errs = _validate_floor_schema(raw_doc)
     if not errs and raw_doc.get("required_vector_suites") != pinned_vector_suites:
         errs = [
-            "conformance/floor.json: 'required_vector_suites' must be exactly the pinned 14 suites in canonical order "
+            "conformance/floor.json: 'required_vector_suites' must be exactly the pinned 15 suites in canonical order "
             f"(missing={sorted(set(pinned_vector_suites) - set(raw_doc['required_vector_suites']))}, "
             f"extra={sorted(set(raw_doc['required_vector_suites']) - set(pinned_vector_suites))})"
         ]
@@ -1552,6 +1554,18 @@ def _collect_targets_coverage_and_hints(
                     raise RuntimeError(f"Unmutated Core unit '{case['id']}' failed: {got!r}")
                 _flush_unit("core_v2", idx)
 
+            # Each module unit replays its own sequence, including prefix fences,
+            # evidence upgrades, cross-journal migration and disabled-module restarts.
+            import build_product_modules_v2_suite as products
+            product_suite = preloaded_vectors[products.SUITE_NAME]
+            for idx, case in enumerate(product_suite["cases"]):
+                for cl in cur_lines.values():
+                    cl.clear()
+                got = products.execute_case(case, product_suite)
+                if got != (case["expected_verdict"], case["expected_refusal"]):
+                    raise RuntimeError(f"Unmutated product unit '{case['id']}' failed: {got!r}")
+                _flush_unit("modules_v2", idx)
+
             # Cover constraints negative_semantic_fixtures individually
             if "constraints-and-schemas.json" in preloaded_vectors:
                 t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
@@ -1695,6 +1709,8 @@ def _verify_worker_units_baseline(
             base_units.append(("controller", case))
         for case in preloaded_vectors["core-authority-v2.json"]["cases"]:
             base_units.append(("core_v2", case))
+        for case in preloaded_vectors["product-modules-v2.json"]["cases"]:
+            base_units.append(("modules_v2", case))
         for tk_b in [t for t in ("ref", "verifier") if t in target_keys]:
             outcome, tail = _run_forked_oracle(
                 repo_copy,
@@ -1759,6 +1775,7 @@ def _run_forked_oracle(
                 "build_pqc_wire_v2_suite",
                 "build_controller_continuity_v2_suite",
                 "build_core_authority_v2_suite",
+                "build_product_modules_v2_suite",
                 "speclint",
             ):
                 sys.modules.pop(_m_clr, None)
@@ -1781,6 +1798,7 @@ def _run_forked_oracle(
                 import build_pqc_wire_v2_suite as pq_suite  # type: ignore[import-not-found]
                 import build_controller_continuity_v2_suite as controllers
                 import build_core_authority_v2_suite as core
+                import build_product_modules_v2_suite as products
                 assert preloaded_vectors is not None
                 errs: list[str] = []
 
@@ -1822,6 +1840,12 @@ def _run_forked_oracle(
                                 return True
                         elif ok_w or code_w != neg["expected_refusal"]:
                             errs.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
+                            return True
+                    elif ukind == "modules_v2":
+                        got = products.execute_case(uval, preloaded_vectors[products.SUITE_NAME])
+                        expected = uval["expected_verdict"], uval["expected_refusal"]
+                        if got != expected:
+                            errs.append(f"product-modules-v2 '{uval['id']}': expected {expected!r}, got {got!r}")
                             return True
                     elif ukind == "core_v2":
                         got = core.execute_case(uval, preloaded_vectors[core.SUITE_NAME])
@@ -1896,6 +1920,10 @@ def _run_forked_oracle(
 
                 # Full fallback ONLY when exact coverage wasn't available (e.g. module-level sites)
                 # OR in full mode if self_test() + covering units didn't kill (run_verifier_mutation_tests() in non-vectors-only mode)
+                if not errs and not exact_units_only:
+                    for case in preloaded_vectors[products.SUITE_NAME]["cases"]:
+                        if _run_unit("modules_v2", case):
+                            break
                 if not errs and not exact_units_only:
                     for case in preloaded_vectors[core.SUITE_NAME]["cases"]:
                         if _run_unit("core_v2", case):
@@ -2035,6 +2063,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
         pqc_cases: list[dict[str, Any]] = []
         controller_cases: list[dict[str, Any]] = []
         core_cases: list[dict[str, Any]] = []
+        product_cases: list[dict[str, Any]] = []
         sec_by_id: dict[str, dict[str, Any]] = {}
         if use_fork and any(s["target"] != "adapter" for s in chunk):
             if preloaded_vectors is None:
@@ -2055,6 +2084,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
             pqc_cases = _pqc_cases(preloaded_vectors.get("pqc-wire-v2.json", {}))
             controller_cases = preloaded_vectors["controller-continuity-v2.json"]["cases"]
             core_cases = preloaded_vectors["core-authority-v2.json"]["cases"]
+            product_cases = preloaded_vectors["product-modules-v2.json"]["cases"]
             for sc in sec_cases:
                 if isinstance(sc, dict) and isinstance(sc.get("id"), str):
                     sec_by_id[sc["id"]] = sc
@@ -2121,6 +2151,8 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
                                 h_list.append(("controller", controller_cases[hidx]))
                             elif hkind == "core_v2" and isinstance(hidx, int) and 0 <= hidx < len(core_cases):
                                 h_list.append(("core_v2", core_cases[hidx]))
+                            elif hkind == "modules_v2" and isinstance(hidx, int) and 0 <= hidx < len(product_cases):
+                                h_list.append(("modules_v2", product_cases[hidx]))
                             elif hkind == "pqc" and isinstance(hidx, int) and 0 <= hidx < len(pqc_cases):
                                 h_list.append(("pqc", pqc_cases[hidx]))
                             elif hkind == "trace" and isinstance(hidx, str):

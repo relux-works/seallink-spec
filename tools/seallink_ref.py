@@ -2304,6 +2304,9 @@ def quota_key_v2(line: dict[str, Any]) -> tuple[str, str, str, str]:
 def _v2_core_payload_error(p: dict[str, Any]) -> str | None:
     """Ordered Step 9b checks for additive Core fields, after structural validation."""
     kind = p["type"]
+    if kind == "seallink-credential/2":
+        if p["not_before"] >= p["not_after"]:
+            return "WIRE_INTEGER"
     if kind in ("seallink-statement/2", "seallink-transport-binding/2"):
         if p["not_before"] >= p["not_after"]:
             return "WIRE_INTEGER"
@@ -2339,7 +2342,10 @@ def _verify_v2_crypto(envelope: dict[str, Any], policy_cfg: Any = None) -> tuple
     """Semantic stages of SL-WIRE-022, called only after the closed v2 schema."""
     payload, policy, sigs = envelope["payload"], envelope["policy"], envelope["sigs"]
     alg = policy["alg"]
-    device = payload["type"] in {"seallink-invocation/2", "seallink-receipt/2"}
+    # A session can use either a grant authority or a direct caller key.
+    # Migration statements carry provider evidence, never manifest authority.
+    device = ("caller_policy_sha256" in payload or "executor_policy_sha256" in payload
+              or payload.get("statement_kind") in ("migration-fence", "migration-accept"))
     if _v2_crypto_policy_denied(alg, device, policy_cfg):
         return False, "CRYPTO_POLICY_DENIED"
     if len(sigs) > 24:
@@ -2377,6 +2383,18 @@ def _verify_v2_crypto(envelope: dict[str, Any], policy_cfg: Any = None) -> tuple
         "seallink-grant/2": "role_policy_sha256",
         "seallink-release/2": "role_policy_sha256",
         "seallink-notary/2": "role_policy_sha256",
+        "seallink-credential/2": "role_policy_sha256",
+        "seallink-credential-withdrawal/2": "role_policy_sha256",
+        "seallink-log-checkpoint/2": "role_policy_sha256",
+        "seallink-log-revocation/2": "role_policy_sha256",
+        "seallink-log-reinstatement/2": "role_policy_sha256",
+        "seallink-assent/2": "role_policy_sha256",
+        "seallink-termination/2": "role_policy_sha256",
+        "seallink-owner-command/2": "caller_policy_sha256",
+        "seallink-auth-challenge/2": "caller_policy_sha256",
+        "seallink-auth-upgrade/2": "caller_policy_sha256",
+        "seallink-migration/2": "executor_policy_sha256",
+        "seallink-session-open/2": "caller_policy_sha256" if device else "role_policy_sha256",
         "seallink-credential-break/2": "authorizing_policy_sha256",
         "seallink-invocation/2": "caller_policy_sha256",
         "seallink-receipt/2": "executor_policy_sha256",

@@ -564,74 +564,14 @@
       }
     },
     "CredentialBreakPayloadV2": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "type",
-        "network",
-        "genesis",
-        "actor_id",
-        "controller_epoch",
-        "authorizing_policy_sha256",
-        "role",
-        "broken_policy_sha256",
-        "cutoff_height"
-      ],
-      "properties": {
-        "type": {
-          "const": "seallink-credential-break/2"
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RoleBreakPayloadV2"
         },
-        "network": {
-          "enum": [
-            "namecoin:main",
-            "namecoin:regtest"
-          ]
-        },
-        "genesis": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$",
-          "minLength": 64,
-          "maxLength": 64
-        },
-        "actor_id": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$",
-          "minLength": 64,
-          "maxLength": 64
-        },
-        "controller_epoch": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "authorizing_policy_sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$",
-          "minLength": 64,
-          "maxLength": 64
-        },
-        "role": {
-          "enum": [
-            "control",
-            "manifest",
-            "grant",
-            "cred",
-            "notary",
-            "release"
-          ]
-        },
-        "broken_policy_sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$",
-          "minLength": 64,
-          "maxLength": 64
-        },
-        "cutoff_height": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
+        {
+          "$ref": "#/$defs/LogSealFreezePayloadV2"
         }
-      }
+      ]
     },
     "GrantPayloadV2": {
       "type": "object",
@@ -756,7 +696,33 @@
         },
         "not_after_unix": {
           "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "contract_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "framework_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "delegate": {
+          "$ref": "modules-v2.schema.json#/$defs/DelegateV2"
+        },
+        "parent": {
+          "$ref": "modules-v2.schema.json#/$defs/ParentV2"
+        },
+        "config_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
         }
+      },
+      "dependentRequired": {
+        "framework_id": [
+          "contract_id"
+        ]
+      },
+      "not": {
+        "required": [
+          "delegate",
+          "parent"
+        ]
       }
     },
     "InvocationPayloadV2": {
@@ -864,6 +830,9 @@
           },
           "minItems": 0,
           "maxItems": 64
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
         }
       }
     },
@@ -1086,8 +1055,41 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 140000
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "lifecycle": {
+          "enum": [
+            "eternal",
+            "log_tracked"
+          ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "log_tracked"
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "required": [
+              "log_id"
+            ]
+          },
+          "else": {
+            "properties": {
+              "log_id": false
+            }
+          }
+        }
+      ]
     },
     "NotaryPayloadV2": {
       "type": "object",
@@ -1100,8 +1102,7 @@
         "controller_epoch",
         "role_policy_sha256",
         "target_sha256",
-        "act_kind",
-        "claims"
+        "act_kind"
       ],
       "properties": {
         "type": {
@@ -1145,7 +1146,12 @@
         "act_kind": {
           "enum": [
             "artifact-review",
-            "artifact-withdrawal"
+            "artifact-withdrawal",
+            "document-approval",
+            "contract-notarization",
+            "certified-copy",
+            "fact-attestation",
+            "child-within-parent"
           ]
         },
         "claims": {
@@ -1169,8 +1175,210 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 140000
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "notary_seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        },
+        "lifecycle": {
+          "enum": [
+            "eternal",
+            "revocable",
+            "log_tracked"
+          ]
+        },
+        "withdrawn_act_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "approval_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "source_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "parent_grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "row_ordinal": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "log_tracked"
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "required": [
+              "log_id"
+            ]
+          },
+          "else": {
+            "properties": {
+              "log_id": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "revocable"
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "required": [
+              "notary_seal"
+            ]
+          },
+          "else": {
+            "properties": {
+              "notary_seal": false
+            }
+          }
+        }
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "act_kind": {
+              "const": "artifact-review"
+            },
+            "withdrawn_act_id": false,
+            "purpose": false,
+            "approval_scope": false,
+            "policy_ref": false,
+            "source_sha256": false,
+            "parent_grant_id": false,
+            "row_ordinal": false
+          },
+          "required": [
+            "claims"
+          ]
+        },
+        {
+          "properties": {
+            "act_kind": {
+              "const": "artifact-withdrawal"
+            },
+            "purpose": false,
+            "approval_scope": false,
+            "policy_ref": false,
+            "source_sha256": false,
+            "parent_grant_id": false,
+            "row_ordinal": false
+          },
+          "required": [
+            "claims"
+          ]
+        },
+        {
+          "properties": {
+            "act_kind": {
+              "const": "document-approval"
+            },
+            "withdrawn_act_id": false,
+            "source_sha256": false,
+            "parent_grant_id": false,
+            "row_ordinal": false
+          },
+          "required": [
+            "purpose",
+            "approval_scope"
+          ]
+        },
+        {
+          "properties": {
+            "act_kind": {
+              "const": "contract-notarization"
+            },
+            "withdrawn_act_id": false,
+            "purpose": false,
+            "approval_scope": false,
+            "policy_ref": false,
+            "source_sha256": false,
+            "parent_grant_id": false,
+            "row_ordinal": false
+          }
+        },
+        {
+          "properties": {
+            "act_kind": {
+              "const": "certified-copy"
+            },
+            "withdrawn_act_id": false,
+            "purpose": false,
+            "approval_scope": false,
+            "policy_ref": false,
+            "parent_grant_id": false,
+            "row_ordinal": false
+          }
+        },
+        {
+          "properties": {
+            "act_kind": {
+              "const": "fact-attestation"
+            },
+            "withdrawn_act_id": false,
+            "purpose": false,
+            "approval_scope": false,
+            "policy_ref": false,
+            "source_sha256": false,
+            "parent_grant_id": false,
+            "row_ordinal": false
+          }
+        },
+        {
+          "properties": {
+            "act_kind": {
+              "const": "child-within-parent"
+            },
+            "withdrawn_act_id": false,
+            "purpose": false,
+            "approval_scope": false,
+            "policy_ref": false,
+            "source_sha256": false
+          },
+          "required": [
+            "parent_grant_id",
+            "row_ordinal"
+          ]
+        }
+      ]
     },
     "RoleIssuedEnvelopeV2": {
       "type": "object",
@@ -1196,10 +1404,47 @@
               "$ref": "#/$defs/ManifestPayloadV2"
             },
             {
-              "$ref": "#/$defs/StatementPayloadV2"
+              "$ref": "#/$defs/StatementPayloadV2",
+              "properties": {
+                "statement_kind": {
+                  "not": {
+                    "enum": [
+                      "migration-fence",
+                      "migration-accept"
+                    ]
+                  }
+                }
+              }
             },
             {
               "$ref": "#/$defs/TransportBindingPayloadV2"
+            },
+            {
+              "$ref": "notarization-v2.schema.json#/$defs/CredentialPayloadV2"
+            },
+            {
+              "$ref": "notarization-v2.schema.json#/$defs/CredentialWithdrawalPayloadV2"
+            },
+            {
+              "$ref": "notarization-v2.schema.json#/$defs/LogCheckpointPayloadV2"
+            },
+            {
+              "$ref": "notarization-v2.schema.json#/$defs/LogRevocationPayloadV2"
+            },
+            {
+              "$ref": "notarization-v2.schema.json#/$defs/LogReinstatementPayloadV2"
+            },
+            {
+              "$ref": "modules-v2.schema.json#/$defs/AssentPayloadV2"
+            },
+            {
+              "$ref": "modules-v2.schema.json#/$defs/TerminationPayloadV2"
+            },
+            {
+              "$ref": "modules-v2.schema.json#/$defs/SessionOpenPayloadV2",
+              "required": [
+                "role_policy_sha256"
+              ]
             }
           ]
         },
@@ -1254,6 +1499,35 @@
             },
             {
               "$ref": "#/$defs/ReceiptPayloadV2"
+            },
+            {
+              "$ref": "modules-v2.schema.json#/$defs/OwnerCommandPayloadV2"
+            },
+            {
+              "$ref": "modules-v2.schema.json#/$defs/AuthChallengePayloadV2"
+            },
+            {
+              "$ref": "modules-v2.schema.json#/$defs/AuthUpgradePayloadV2"
+            },
+            {
+              "$ref": "modules-v2.schema.json#/$defs/MigrationPayloadV2"
+            },
+            {
+              "$ref": "modules-v2.schema.json#/$defs/SessionOpenPayloadV2",
+              "required": [
+                "caller_policy_sha256"
+              ]
+            },
+            {
+              "$ref": "#/$defs/StatementPayloadV2",
+              "properties": {
+                "statement_kind": {
+                  "enum": [
+                    "migration-fence",
+                    "migration-accept"
+                  ]
+                }
+              }
             }
           ]
         },
@@ -1745,7 +2019,10 @@
           "enum": [
             "identity-link",
             "config-section",
-            "profile-section"
+            "profile-section",
+            "service-provider",
+            "migration-fence",
+            "migration-accept"
           ]
         },
         "subject": {
@@ -1835,6 +2112,45 @@
                 "locators"
               ]
             }
+          }
+        },
+        {
+          "properties": {
+            "statement_kind": {
+              "const": "service-provider"
+            },
+            "subject": {
+              "$ref": "modules-v2.schema.json#/$defs/ServiceProviderSubjectV2"
+            },
+            "body_sha256": false,
+            "locators": false,
+            "seal": false
+          }
+        },
+        {
+          "properties": {
+            "statement_kind": {
+              "const": "migration-fence"
+            },
+            "subject": {
+              "$ref": "modules-v2.schema.json#/$defs/MigrationFenceSubjectV2"
+            },
+            "body_sha256": false,
+            "locators": false,
+            "seal": false
+          }
+        },
+        {
+          "properties": {
+            "statement_kind": {
+              "const": "migration-accept"
+            },
+            "subject": {
+              "$ref": "modules-v2.schema.json#/$defs/MigrationAcceptSubjectV2"
+            },
+            "body_sha256": false,
+            "locators": false,
+            "seal": false
           }
         }
       ]
@@ -2323,6 +2639,206 @@
         "mode": {
           "const": "window_only"
         }
+      }
+    },
+    "RoleBreakPayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "authorizing_policy_sha256",
+        "role",
+        "broken_policy_sha256",
+        "cutoff_height"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-credential-break/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "actor_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "controller_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "authorizing_policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "role": {
+          "enum": [
+            "control",
+            "manifest",
+            "grant",
+            "cred",
+            "notary",
+            "release"
+          ]
+        },
+        "broken_policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "cutoff_height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "LogSealFreezePayloadV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "network",
+        "genesis",
+        "actor_id",
+        "controller_epoch",
+        "authorizing_policy_sha256",
+        "role",
+        "log_id",
+        "affected_role",
+        "cutoff_height"
+      ],
+      "properties": {
+        "type": {
+          "const": "seallink-credential-break/2"
+        },
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "authorizing_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "role": {
+          "const": "log_seal"
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "affected_role": {
+          "enum": [
+            "notary",
+            "release",
+            "cred"
+          ]
+        },
+        "cutoff_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        }
+      }
+    },
+    "StatementEnvelopeV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload",
+        "policy",
+        "sigs"
+      ],
+      "properties": {
+        "payload": {
+          "$ref": "#/$defs/StatementPayloadV2"
+        },
+        "policy": {
+          "$ref": "#/$defs/SigningPolicyV2"
+        },
+        "sigs": {
+          "$ref": "#/$defs/IndexedSignatureSetV2"
+        }
+      },
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": {
+              "statement_kind": {
+                "enum": [
+                  "migration-fence",
+                  "migration-accept"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/DirectKeyEnvelopeV2"
+      },
+      "else": {
+        "$ref": "#/$defs/RoleIssuedEnvelopeV2"
+      }
+    },
+    "SessionOpenEnvelopeV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload",
+        "policy",
+        "sigs"
+      ],
+      "properties": {
+        "payload": {
+          "$ref": "modules-v2.schema.json#/$defs/SessionOpenPayloadV2"
+        },
+        "policy": {
+          "$ref": "#/$defs/SigningPolicyV2"
+        },
+        "sigs": {
+          "$ref": "#/$defs/IndexedSignatureSetV2"
+        }
+      },
+      "if": {
+        "properties": {
+          "payload": {
+            "required": [
+              "caller_policy_sha256"
+            ]
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/DirectKeyEnvelopeV2"
+      },
+      "else": {
+        "$ref": "#/$defs/RoleIssuedEnvelopeV2"
       }
     }
   }

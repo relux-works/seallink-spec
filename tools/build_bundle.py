@@ -163,13 +163,15 @@ def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries
     if not allow_historical_registries:
         for required in ("schemas/wire-v2.schema.json", "schemas/name-value-v2.schema.json",
                          "vectors/pqc-wire-v2.json", "vectors/controller-continuity-v2.json",
-                         "schemas/core-v2.schema.json", "vectors/core-authority-v2.json"):
+                         "schemas/core-v2.schema.json", "vectors/core-authority-v2.json",
+                         "schemas/notarization-v2.schema.json", "schemas/modules-v2.schema.json",
+                         "vectors/product-modules-v2.json"):
             if not (root / required).is_file():
                 raise RuntimeError(f"Missing current-release bundle artifact: {required}")
-        if len(schema_files) != 20:
-            raise RuntimeError(f"Current-release bundle requires exactly 20 schemas, found {len(schema_files)}")
-        if len(vector_files) != 14:
-            raise RuntimeError(f"Current-release bundle requires exactly 14 vector suites, found {len(vector_files)}")
+        if len(schema_files) != 22:
+            raise RuntimeError(f"Current-release bundle requires exactly 22 schemas, found {len(schema_files)}")
+        if len(vector_files) != 15:
+            raise RuntimeError(f"Current-release bundle requires exactly 15 vector suites, found {len(vector_files)}")
 
     parts: list[str] = []
 
