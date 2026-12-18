@@ -1618,13 +1618,22 @@ def verify_product_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False
             raise ValueError("invalid or duplicate product case ID or missing section")
         required = {"A-all-constructor-subsets", "B-05-append-only-cause", "C-finance-six-observations",
                     "C-subject-transfer-115", "D-descendant-frozen", "D-TEA-unseen", "E-two-row-reconcile",
-                    "E-migration-source-crash", "E-product-budget-fit", "E-product-budget-overflow"}
+                    "E-migration-source-crash", "E-product-budget-fit", "E-product-budget-overflow",
+                    "C-retry-cause", "C-retry-plain", "C-retry-attribution", "C-retry-withheld-cause",
+                    "E-journal-extension-at-expiry", "E-journal-extension-last-second",
+                    "E-journal-extension-unchanged", "E-journal-extension-preserves-nonces"}
+        required.update("E-disabled-append-" + kind for kind in
+                        ("log-head", "item-withdrawal", "auth-nonce", "session-state"))
         if not required.issubset(ids):
             raise ValueError(f"missing mandatory controls {sorted(required - set(ids))}")
         used = set()
+        missing_slots = {(op, path) for op, paths in products.signed_slots().items() for path in paths}
         for c in suite["cases"]:
             for call in c["steps"]:
                 products.unpack(call["request"], suite["objects"], used)
+            missing_slots.difference_update(products.paired_byte_slots(c, suite))
+        if missing_slots:
+            raise ValueError(f"missing byte/object pairs for {sorted(missing_slots)}")
         if used != set(suite["objects"]):
             raise ValueError("unused object or missing reference")
         for addr, obj in suite["objects"].items():

@@ -6,7 +6,9 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -132,6 +134,112 @@ def _reopen(journal: sv.FencedJournalV2, modules: list[str]) -> sv.FencedJournal
     return restored
 
 
+@lru_cache(maxsize=1)
+def signed_slots() -> dict[str, tuple[tuple[str, ...], ...]]:
+    """Read the public alternatives once. A literal raw_hex in application data is just data."""
+    defs = json.loads((ROOT / "schemas/runner-contract.schema.json").read_text(encoding="utf-8"))["$defs"]
+
+    def paths(node: J, prefix: tuple[str, ...] = ()):
+        ref = node.get("$ref", "")
+        if ref == "#/$defs/RawSignedEnvelopeV2":
+            yield prefix
+        elif ref.startswith("#/$defs/"):
+            yield from paths(defs[ref.split("/")[-1]], prefix)
+        for opt in node.get("oneOf", []):
+            yield from paths(opt, prefix)
+        for key, sub in node.get("properties", {}).items():
+            yield from paths(sub, (*prefix, key))
+
+    slots = {}
+    for name in ("ProductV2Request", "CoreV2Request"):
+        for branch in defs[name]["oneOf"]:
+            fields = branch["properties"]
+            op = fields["operation"]["const"]
+            if op in PRODUCT_METHODS or op in CORE_METHODS:
+                slots[op] = tuple(paths(fields["inputs"]))
+    return slots
+
+
+def _signed_fields(op: str, request: J):
+    for path in signed_slots().get(op, ()):
+        parent = request
+        for name in path[:-1]:
+            parent = parent.get(name) if isinstance(parent, dict) else None
+        if isinstance(parent, dict) and path[-1] in parent:
+            yield path, parent, path[-1]
+
+
+def paired_byte_slots(case: J, suite: J) -> set[tuple[str, tuple[str, ...]]]:
+    """Only a byte sequence with an executable object control earns slot coverage."""
+    covered = set()
+    if "expanded_control" in case:
+        for call in case["steps"]:
+            op = call["operation"]
+            for path, parent, key in _signed_fields(op, unpack(call["request"], suite["objects"])):
+                if isinstance(parent[key], dict) and set(parent[key]) == {"raw_hex"}:
+                    covered.add((op, path))
+    return covered
+
+
+def _dispatch_copy(op: str, request: J) -> J:
+    """Keep the JSON projection untouched, including nested commands and secondary proofs."""
+    # Source journals are live handles. Their projected retained envelopes
+    # are already bytes in the native store and never replace the handle.
+    data = {k: v if k == "source_journal" else copy.deepcopy(v) for k, v in request.items()}
+    for _, parent, key in _signed_fields(op, data):
+        value = parent[key]
+        if isinstance(value, dict) and set(value) == {"raw_hex"}:
+            raw = value["raw_hex"]
+            if isinstance(raw, str) and re.fullmatch(r"(?:[0-9a-f]{2})*", raw):
+                parent[key] = bytes.fromhex(raw)
+    return data
+
+
+def _wrapped_control(op: str, request: J) -> J:
+    """Build the byte twin only for slots with an actual envelope in the object control."""
+    data = copy.deepcopy(request)
+    for _, parent, key in _signed_fields(op, data):
+        if isinstance(parent[key], dict) and set(parent[key]) == {"payload", "policy", "sigs"}:
+            parent[key] = {"raw_hex": encoded(parent[key]).hex()}
+    return data
+
+
+def _replay_tail(journal: sv.FencedJournalV2, data: J) -> sv.VerifierResult:
+    """Check a structurally valid next record against both exact and one-entry-behind witnesses."""
+    tail = {
+        "type": "seallink-journal-entry/2",
+        "journal_id": journal.journal_id,
+        "pos": journal.pos + 1,
+        "prev_commitment": journal.commitment,
+        "kind": data["kind"],
+        "body": data["body"],
+    }
+    assert not sv.validate_against_schema("core-v2.schema.json#/$defs/JournalEntryV2", tail)
+    commitment = core.step_commitment(journal.commitment, tail)
+    confirmed = {**journal.external_witness, "pos": tail["pos"], "commitment": commitment}
+    outcomes = []
+    for initial in (confirmed, journal.external_witness):
+        witness = copy.deepcopy(initial)
+        try:
+            recovered = sv.FencedJournalV2.replay_persisted_entries(
+                journal.journal_id,
+                [encoded(e) for e in [*journal.entries, tail]],
+                chain_scope=journal.chain_scope,
+                external_witness=witness,
+                write_token=journal.write_token,
+                store_commitment=commitment,
+                enabled_modules={"core"},
+            )
+        except ValueError as exc:
+            assert witness == initial
+            outcomes.append(str(exc))
+        else:
+            assert recovered.entries == [*journal.entries, tail] and witness == confirmed
+            outcomes.append("")
+    assert outcomes[0] == outcomes[1]
+    return sv.VerifierResult("REFUSE", outcomes[0]) if outcomes[0] else sv.VerifierResult("ADMIT")
+
+
 def _invoke(verifier: sv.Tier1Verifier, journal: sv.FencedJournalV2, op: str, data: J) -> sv.VerifierResult:
     if op == "recover_fence" and "expected_envelope" not in data:
         raise AssertionError("missing retained bytes control")
@@ -168,6 +276,8 @@ def _invoke(verifier: sv.Tier1Verifier, journal: sv.FencedJournalV2, op: str, da
             return sv.VerifierResult("REFUSE", str(exc))
         assert env == encoded(data["expected_envelope"])
         return sv.VerifierResult("ADMIT")
+    if op == "replay-tail":
+        return _replay_tail(journal, data)
     if op == "append":
         try:
             entry = journal.append(data["kind"], data["body"])
@@ -182,6 +292,7 @@ def _invoke(verifier: sv.Tier1Verifier, journal: sv.FencedJournalV2, op: str, da
             data["raw"] = encoded(obj)
         ok, result = getattr(verifier, op)(**data)
         return sv.VerifierResult("ADMIT") if ok else sv.VerifierResult("REFUSE", result)
+    data = _dispatch_copy(op, data)
     if "chain" in data:
         data["chain"] = sv.ChainView(data["chain"])
     if op == "verify_private_section_disclosure_v2":
@@ -229,6 +340,7 @@ HELPERS = {
     "older-reader",
     "restart",
     "append",
+    "replay-tail",
     "recover_fence",
     "verify_wire_v2",
     "verify_v2_unsigned_object",
@@ -272,6 +384,10 @@ def check_contract(call: J, request: J, result: sv.VerifierResult, coverage: set
 def execute_case(case: J, suite: J, *, contracts: set[str] | None = None) -> tuple[str, str]:
     """Check every step, even when the last call is an idempotent replay."""
     journals = {}
+    control = None
+    if "expanded_control" in case:
+        control = next(c for c in suite["cases"] if c["id"] == case["expanded_control"])
+        assert "expanded_control" not in control and len(control["steps"]) == len(case["steps"])
     for index, call in enumerate(case["steps"]):
         if call["operation"] not in HELPERS | PRODUCT_METHODS | set(CORE_METHODS):
             raise ValueError("unknown product operation")
@@ -286,7 +402,7 @@ def execute_case(case: J, suite: J, *, contracts: set[str] | None = None) -> tup
         j = journals[key]
         if "witness_patch" in call:
             j.external_witness.update(call["witness_patch"])
-        before = copy.deepcopy((j.external_witness, j.commitment, j.entries, j.state))
+        before = copy.deepcopy((j.external_witness, j.commitment, j.entries, j.state, j.retained_envelopes))
         assert j.pos == call["before"]
         v = sv.Tier1Verifier(
             *core.SCOPE,
@@ -295,8 +411,19 @@ def execute_case(case: J, suite: J, *, contracts: set[str] | None = None) -> tup
             operator_min_depth=call.get("depth", 1),
         )
         args = unpack(call["request"], suite["objects"])
+        peer = None
+        if control is not None:
+            # Hold the prefix, policy and transaction inputs fixed across both ingress paths.
+            source = control["steps"][index]
+            assert core.without(call, "request") == core.without(source, "request")
+            expanded = unpack(source["request"], suite["objects"])
+            assert args == _wrapped_control(call["operation"], expanded)
+            if args != expanded:
+                peer = copy.deepcopy(j)
         if "source" in call:
             args["source_journal"] = journals[call["source"]]
+            if peer is not None:
+                expanded["source_journal"] = journals[call["source"]]
         if call["operation"] == "restart":
             j = journals[key] = _reopen(j, modules)
             result = sv.VerifierResult("ADMIT")
@@ -317,12 +444,18 @@ def execute_case(case: J, suite: J, *, contracts: set[str] | None = None) -> tup
                         store.pop("retained_envelopes", None)
                     projection["journal_v2"] = store
             result = _invoke(v, None if call.get("omit_journal") else j, call["operation"], args)
+            if peer is not None:
+                other = _invoke(v, None if call.get("omit_journal") else peer, call["operation"], expanded)
+                assert result == other, (case["id"], index, "byte/object result mismatch")
+                assert store_projection(j) == store_projection(peer) and j.state == peer.state
             if projection is not None:
                 check_contract(call, projection, result, contracts)
         code = result.refusal_code or ""
         if call["code"] != code:
             return ("REFUSE" if code else "PASS", code) if index == len(case["steps"]) - 1 else ("PRIOR", code)
         assert result.verdict == ("REFUSE" if code else call.get("verdict", "ADMIT")), (index, result.verdict)
+        if call.get("exact_details"):
+            assert result.details == call["details"], (case["id"], index, "unexpected or missing evidence")
         for k, value in call["details"].items():
             assert k in result.details and result.details[k] == value, (index, k, result.details.get(k), value)
         delta = j.entries[call["before"] :]
@@ -333,7 +466,7 @@ def execute_case(case: J, suite: J, *, contracts: set[str] | None = None) -> tup
         )
         assert j.pos == call["after"] == j.external_witness["pos"]
         if not delta:
-            assert (j.external_witness, j.commitment, j.entries, j.state) == before
+            assert (j.external_witness, j.commitment, j.entries, j.state, j.retained_envelopes) == before
         prev = before[1]
         for i, entry in enumerate(delta):
             assert (entry["journal_id"], entry["pos"], entry["type"], entry["prev_commitment"]) == (
@@ -3260,6 +3393,256 @@ def boundary_cases(c: Corpus) -> None:
     )
 
 
+def credential_retry_cases(c: Corpus) -> None:
+    """Pin the entire withdrawal projection, including caller-local policy on each query."""
+    issuer, subject = core.Actor(ML, "school"), core.Actor(ML, "qualified")
+    item = cred(issuer, subject, lifecycle="revocable", credential_seal=core.seal("credential"))
+    data = direct(issuer, item, subject)
+    core.create_seal(data["chain"], "credential")
+    p = item["payload"]
+    coordinates = {
+        "eval_height": 110,
+        "eval_block_hash": cv.h("block110"),
+        "horizon_height": 110,
+        "horizon_block_hash": cv.h("block110"),
+    }
+    facts = {
+        **coordinates,
+        "credential_id": digest(p),
+        "issuer_actor_id": issuer.actor,
+        "issuer_controller_epoch": 1,
+        "issuer_valid": True,
+        "issuer_eligible": "unevaluated",
+        "subject_actor_id": subject.actor,
+        "subject_controller_epoch": 1,
+        "subject_epoch_at_E": 1,
+        "subject_epoch_matched": True,
+        "issuance_height": 103,
+        "credential_kind": p["credential_kind"],
+        "claims": p["claims"],
+        "not_before": 103,
+        "not_after": 115,
+        "lifecycle": "revocable",
+    }
+    for mode in ("cause", "plain", "pending"):
+        evidence = withdraw(data, issuer, "credential", plain=mode == "plain")
+        seal = p["credential_seal"]
+        coin = evidence["chain"]["txs"][seal["txid"]]["outputs"][str(seal["vout"])]
+        verified = mode == "cause"
+        code = CAUSE if verified else SPENT
+        closure = {
+            "subject_kind": "credential",
+            "subject_id": digest(p),
+            "cause": code,
+            "cause_verified": verified,
+            "chain_effective_height": 109,
+            "observed_height": 110,
+            "observed_at": NOW,
+            "spend_txid": coin["spent_by_txid"],
+        }
+        if mode != "plain":
+            closure["cause_commitment"] = digest(evidence["withdrawal_doc"])
+        if verified:
+            closure["withdrawal_content_addr"] = closure["cause_commitment"]
+        request = core.without(evidence, "withdrawal_doc") if mode == "pending" else evidence
+        status = {"current_status": "withdrawn", "cause_verified": verified, "status_evidence": closure}
+        full = {**facts, **status}
+
+        def retry(inputs: J, details: J, *, write: bool = False) -> J:
+            return step(CRED, inputs, code, ITEM if write else "", details=details, exact_details=True)
+
+        first = retry(request, full, write=True)
+        # First decision, duplicates and restart must agree across all facts. Neither local
+        # trust nor an optional epoch comparison belongs in the durable spend.
+        c.add(
+            "C-retry-" + mode,
+            first,
+            retry(request, full),
+            restart(),
+            retry(request, full),
+            retry({**request, "eligible_issuers": [issuer.actor]}, {**full, "issuer_eligible": "eligible"}),
+            retry({**request, "eligible_issuers": []}, {**full, "issuer_eligible": "ineligible"}),
+            retry({**request, "expected_subject_epoch": 2}, {**full, "subject_epoch_matched": False}),
+            restart(),
+            retry(core.without(request, "withdrawal_doc"), full),
+        )
+        # Withheld evidence never fabricates a verified issuer or a successful subject match.
+        absent = {**coordinates, **status, "subject_epoch_matched": None}
+        c.add(
+            "C-retry-withheld-" + mode,
+            first,
+            retry(core.without(request, "anchor_txid"), absent),
+            retry({**request, "proof_bundle": {**request["proof_bundle"], "controller_records": {}}}, absent),
+            restart(),
+            retry(core.without(request, "subject_proof_bundle"), {
+                **full, "subject_epoch_at_E": None, "subject_epoch_matched": None,
+            }),
+            retry(request, full),
+        )
+        # Compare adjacent heights on the same post-spend chain. No historical call writes.
+        c.add(
+            "C-retry-history-" + mode,
+            first,
+            restart(),
+            step(CRED, {**request, "eval_height": 108}, details={
+                **facts, "eval_height": 108, "eval_block_hash": cv.h("block108"),
+                "current_status": "valid", "cause_verified": False,
+                "status_evidence": {"content_addr": digest(item)},
+            }, exact_details=True),
+            retry({**request, "eval_height": 109}, {
+                **full, "eval_height": 109, "eval_block_hash": cv.h("block109"),
+            }),
+            retry(request, full),
+        )
+        if mode == "pending":
+            # A cause can be upgraded once. Missing issuance or seal evidence cannot mask the spend.
+            incomplete = copy.deepcopy(evidence)
+            del incomplete["chain"]["txs"][closure["spend_txid"]]
+            c.add(
+                "C-retry-attribution",
+                first,
+                retry(core.without(evidence, "anchor_txid"), absent),
+                retry(incomplete, full),
+                step(CRED, evidence, CAUSE, ITEM, details={"cause_verified": True}),
+                restart(),
+                step(CRED, request, CAUSE, details={"cause_verified": True, "issuer_valid": True}),
+            )
+
+
+def journal_boundary_cases(c: Corpus) -> None:
+    """Append and reconstruct extensions against identical pre-transition facts."""
+    def append(kind: str, body: J, code: str = "", writes: bool = True, **opts: Any) -> J:
+        return step("append", {"kind": kind, "body": body}, code, kind if writes and not code else "", **opts)
+
+    def previous_body(cid: str) -> J:
+        base = next(case for case in c.data["cases"] if case["id"] == cid)
+        return unpack(base["steps"][0]["request"], c.data["objects"])["body"]
+
+    kind = "session-state"
+    start = {**previous_body("E-journal-use-expired"), "expires_at": NOW + 60}
+    first = append(kind, start)
+    use = {"grant_id": start["grant_id"], "session_id": start["session_id"],
+           "use_nonce": h("extension-use"), "recorded_at": NOW + 1}
+    used = append("session-use", use)
+    # Test both strict comparisons independently. Every invalid extension has
+    # positive remaining TTL, so a TTL-only implementation fails these cases.
+    for label, recorded, expires, valid in (
+        ("last-second", 59, 61, True),
+        ("at-expiry", 60, 61, False),
+        ("after-expiry", 61, 62, False),
+        ("unchanged", 59, 60, False),
+        ("shorter", 40, 59, False),
+    ):
+        body = {**start, "seq": 2, "recorded_at": NOW + recorded, "expires_at": NOW + expires}
+        c.add(
+            "E-journal-extension-" + label,
+            first,
+            used,
+            restart(),
+            step("replay-tail", {"kind": kind, "body": body}, "" if valid else "JOURNAL_LOST"),
+            append(kind, body, "" if valid else "SESSION_INVALID"),
+        )
+    extension = {**start, "seq": 2, "recorded_at": NOW + 59, "expires_at": NOW + 120}
+    c.add(
+        "E-journal-extension-preserves-nonces",
+        first,
+        used,
+        append(kind, extension),
+        restart(),
+        append("session-use", {**use, "recorded_at": NOW + 60}, "SESSION_INVALID"),
+        append("session-use", {**use, "recorded_at": NOW + 60, "use_nonce": h("different")}),
+        append(kind, {**extension, "seq": 3, "status": "closed", "recorded_at": NOW + 120}),
+        restart(),
+    )
+    # A disabled owner cannot probe idempotence, nonce consumption, sequencing or rollback.
+    # Structural errors remain visible and previously committed facts still replay.
+    nonce = {**previous_body("E-journal-expiry"), "expires_at": NOW + 120}
+    for tag, record, enabled_code in (
+        (LOG, previous_body("E-journal-same-seq"), ""),
+        (ITEM, previous_body("E-journal-upgrade"), ""),
+        ("auth-nonce", nonce, AUTH_BAD),
+        (kind, start, "SESSION_INVALID"),
+    ):
+        c.add(
+            "E-disabled-append-" + tag,
+            append(tag, record),
+            restart(modules=()),
+            append(tag, {**record, "extra": True}, INVALID, modules=()),
+            append(tag, record, OFF, modules=()),
+            restart(),
+            append(tag, record, enabled_code, writes=False),
+        )
+    c.add(
+        "E-disabled-append-new-session",
+        first,
+        restart(modules=()),
+        append(kind, extension, OFF, modules=()),
+        restart(),
+        append(kind, extension),
+    )
+
+
+def byte_form_cases(c: Corpus) -> None:
+    """Pair each signed input slot, including nested and secondary ones, with its object control."""
+    def inputs(cid: str) -> J:
+        source = next(case for case in c.data["cases"] if case["id"] == cid)
+        return unpack(source["steps"][0]["request"], c.data["objects"])
+
+    # Keep an application argument named raw_hex as ordinary data. Decoding
+    # by object shape alone changes the authenticated command digest.
+    literal = inputs("E-owner")
+    literal["arguments"] = {"raw_hex": "7b7d"}
+    payload = {**literal["raw_or_env"]["payload"], "arguments_sha256": digest(literal["arguments"])}
+    literal["raw_or_env"] = core.sign_device(ML, "laptop", encoded(payload))
+    c.add("E-literal-hex", step(OWNER, literal, writes="auth-nonce"))
+
+    # The original private-section control presents a credential of the wrong
+    # type. This pair exercises a valid private statement and a bad opening.
+    holder = core.Actor(ML, "direct")
+    salt = h("private-opening")
+    stmt = document(
+        holder, "manifest", "statement", statement_kind="profile-section",
+        subject={"section_kind": "org.example/private", "visibility": "private"},
+        seq=1, not_before=100, not_after=120,
+        body_sha256=core.tag_hash("seallink-clause/1", bytes.fromhex(salt) + b"{}"),
+    )
+    disclosure = {**lineage(holder), "chain": snapshot(holder), "stmt_env": stmt,
+                  "body_hex": "7b7d", "body_salt_hex": salt}
+    disclose = "verify_private_section_disclosure_v2"
+    c.add("C-opening", step(disclose, disclosure), step(disclose, {**disclosure, "body_hex": "7b207d"}, "WIRE_VALUE"))
+
+    # Each byte case refers to a complete sequence with the same initial journal.
+    # Compare every decision and state change, including refusals and restarts.
+    controls = {case["id"]: case for case in c.data["cases"]}
+    for cid in (
+        "C-withdraw-prior", "C-withdraw-unrelated", "B-05-matching", "B-0a-upgrade",
+        "A-standalone-log", "A-release-standalone", "D-pair", "D-hardened",
+        "B-01-assent", "B-08-arbiter-verified", "E-literal-hex",
+        "E-consume-verify_auth_challenge_v2", "E-consume-verify_auth_upgrade_v2",
+        "E-session-lifecycle", "E-migration-source-crash", "E-migration-wrong-accept",
+        "E-federated-screening", "E-approve-pii-disclosure-spliced", "C-opening",
+    ):
+        case = copy.deepcopy(controls[cid])
+        case.update(id=cid[:2] + "bytes-" + cid[2:], expanded_control=cid)
+        for call in case["steps"]:
+            original = unpack(call["request"], c.data["objects"])
+            wrapped = _wrapped_control(call["operation"], original)
+            call["request"] = packed(wrapped, c.data["objects"])
+        c.data["cases"].append(case)
+
+    # The JSON wrapper is valid even when its bytes are not. Never parse
+    # and re-encode them to repair a malformed envelope before verification.
+    cred_request = inputs("C-credential")
+    for label, raw, reason in (
+        ("truncated", b"{", "WIRE_JSON"),
+        ("noncanonical", b"{ " + encoded(cred_request["raw_or_env"])[1:], "WIRE_NOT_CANONICAL"),
+    ):
+        c.add("C-bytes-" + label, step(CRED, {**cred_request, "raw_or_env": {"raw_hex": raw.hex()}}, reason))
+    command = inputs("E-federated-screening")
+    command["command"]["raw_or_env"] = {"raw_hex": "7b"}
+    c.add("E-bytes-truncated-command", step(SCREEN, command, "WIRE_JSON", modules=(M, D)))
+
+
 def build_suite() -> J:
     c = Corpus()
     for alg in (ML, SLH):
@@ -3281,6 +3664,9 @@ def build_suite() -> J:
         product_budget_cases,
         journal_cases,
         boundary_cases,
+        credential_retry_cases,
+        journal_boundary_cases,
+        byte_form_cases,
     ):
         group(c)
     return c.data

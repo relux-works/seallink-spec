@@ -40,7 +40,7 @@ import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 import seallink_ref as sl
 
@@ -3398,6 +3398,9 @@ def _product_step_v2(state: _JournalStateV2, kind: str, body: dict[str, Any]) ->
                 raise ValueError("SESSION_INVALID")
         elif not 0 < body["expires_at"] - body["recorded_at"] <= 3600:
             raise ValueError("SESSION_INVALID")
+        elif previous and not body["recorded_at"] < previous["expires_at"] < body["expires_at"]:
+            # A second open record is always an extension, including during WAL replay.
+            raise ValueError("SESSION_INVALID")
         current = {**body, "used_nonces": used}
     return replace(state, sessions={**state.sessions, sid: current})
 
@@ -3601,11 +3604,13 @@ class FencedJournalV2:
                 raise ValueError("SERVICE_MIGRATION_INVALID")
             return data
 
-    def _prepare(self, item: Any) -> tuple[dict[str, Any], _JournalStateV2, str] | None:
-        """Plan one append or return no plan for a previously accepted identical head."""
+    def _prepare(self, item: Any, *, replay: bool = False) -> tuple[dict[str, Any], _JournalStateV2, str] | None:
+        """Validate wire shape first. Only replay may ignore today's module selection."""
         raw = item if isinstance(item, bytes) else sl.jcs_encode(item, allow_typed_lf=False)
         ok, result = _unsigned_wire_v2(raw, _JOURNAL_TYPE_V2, None, frozenset())
         if ok:
+            if not replay and not self.enabled_modules.issuperset(_entry_modules_v2(result["kind"], result["body"])):
+                raise ValueError("ACTION_UNSUPPORTED")
             if result["kind"] == "migration-fenced":
                 prefix = result["body"]
                 if (prefix["source_journal_pos"], prefix["source_journal_commitment"]) != (self.pos, self.commitment):
@@ -3648,9 +3653,6 @@ class FencedJournalV2:
                 return None
             entry, nxt, digest = plan
             data = entry["body"]
-            # Persisted records always replay. Only fresh appends require opt-in.
-            if not self.enabled_modules.issuperset(_entry_modules_v2(kind, data)):
-                raise ValueError("ACTION_UNSUPPORTED")
             if kind == "recovery":
                 if data["new_write_token"] != self.write_token:
                     raise ValueError("WIRE_INTEGER")
@@ -3666,7 +3668,7 @@ class FencedJournalV2:
     def _restore_prefix(self, entries: list[Any]) -> bool:
         """Reconstruct a private journal. A replayed no-op is never a legitimate persisted entry."""
         for item in entries:
-            plan = self._prepare(item)
+            plan = self._prepare(item, replay=True)
             if plan is None:
                 return False
             entry, nxt, digest = plan
@@ -6086,14 +6088,16 @@ class Tier1Verifier:
         prior = read.state.item_closures.get(key)
         seal = p[kind + "_seal"]
         created = self._tx_confirmed_height(read.chain.get_tx(seal["txid"]), read.chain)
-        _require_v2(created is not None, "SEAL_UNAVAILABLE")
-        _require_v2(created <= issued, "CHAIN_FRAME_INVALID")
+        if created is not None:
+            _require_v2(created <= issued, "CHAIN_FRAME_INVALID")
         observation = self._seal_v2(seal, read.chain, read.depth, evaluation=read.e)
         if observation.error != "SEAL_SPENT":
+            # The presenter may withhold the spend while supplying an alleged
+            # cause. Preserve the authenticated status until an upgrade verifies.
+            if prior and read.e >= prior["chain_effective_height"]:
+                self._stored_withdrawal_v2(read, prior)
             if observation.error:
                 raise _ControllerRefusal("SEAL_UNAVAILABLE")
-            if prior and read.e >= prior["chain_effective_height"]:
-                raise _ControllerRefusal(prior["cause"])
             return
         txid = observation.txid
         spent = observation.spent_at
@@ -6120,36 +6124,11 @@ class Tier1Verifier:
         read.details.update(current_status="withdrawn", cause_verified=body["cause_verified"], status_evidence=body)
         raise _ControllerRefusal(refusal)
 
-    def _item_v2(self, read: _ProductReadV2, envelope: Any, issuer: dict[str, Any], kind: str, *,
-                 anchor_txid: str | None = None, withdrawal_doc: Any = None, log_ctx: Any = None,
-                 expected_log_id: str | None = None, trusted_epoch_anchor: Any = None,
-                 heartbeat_max_blocks: int = 144, allow_reinstatement: bool = False,
-                 subject: dict[str, Any] | None = None, expected_subject_epoch: int | None = None,
-                 eligible_issuers: Any = None) -> dict[str, Any]:
-        """Verify one signed item before granting it any weight in a composite decision."""
-        mod = "artifact-release-v1" if kind == "release" else "notarization-v1"
-        self._module_v2(mod, journal=read.journal)
-        p = self._verified_payload_v2(envelope, kind, read.policy)
-        role = "cred" if kind == "credential" else kind
-        lifecycle = _v2_proof(p, "lifecycle", "WIRE_MEMBER")
-        oid = sl.object_id(p)
-        addr = _address_v2(envelope)
-        # A known withdrawal covers all signature subsets. An unverified
-        # cause is the sole case in which new evidence can improve the fact.
-        prior = read.state.item_closures.get((kind, oid))
-        if prior and prior["chain_effective_height"] <= read.e:
-            if prior["cause_verified"] or withdrawal_doc is None:
-                read.details.update(current_status="withdrawn", cause_verified=prior["cause_verified"],
-                                    status_evidence=prior)
-                raise _ControllerRefusal(prior["cause"])
-        if lifecycle == "log_tracked":
-            self._module_v2(mod, "log-tracked-" + kind, read.journal)
-            audit = self._walk_log_v2(read, issuer, log_ctx, expected_log_id, trusted_epoch_anchor, role, p["actor_id"])
-            height = self._log_inclusion_v2(audit, log_ctx, p, addr)
-        else:
-            op = "0x04" if kind == "notary" else "0x09"
-            height = self._anchor_v2(read, anchor_txid, op, addr, "CRED_ANCHOR_MISSING")
-        self._issued_v2(read, p, role, issuer, height)
+    def _item_facts_v2(self, read: _ProductReadV2, p: dict[str, Any], kind: str, addr: str, height: int,
+                       subject: dict[str, Any] | None, expected_subject_epoch: int | None,
+                       eligible_issuers: Any, *, withdrawn: bool) -> dict[str, Any]:
+        """Project only this query's authenticated facts, independently of stored status."""
+        oid, lifecycle = sl.object_id(p), p["lifecycle"]
         result = {"issuance_height": height, "issuer_actor_id": p["actor_id"],
                   "issuer_controller_epoch": p["controller_epoch"], "lifecycle": lifecycle,
                   "current_status": "valid", "cause_verified": False, "issuer_valid": True,
@@ -6161,7 +6140,9 @@ class Tier1Verifier:
                           not_after=p["not_after"], issuer_eligible=("unevaluated" if eligible_issuers is None
                           else "eligible" if p["actor_id"] in eligible_issuers else "ineligible"), subject_epoch_matched=None)
             read.details.update(result)
-            _require_v2(p["not_before"] <= read.e < p["not_after"], "CRED_WINDOW_CLOSED")
+            # A verified withdrawal still needs an epoch comparison after expiry.
+            if not withdrawn:
+                _require_v2(p["not_before"] <= read.e < p["not_after"], "CRED_WINDOW_CLOSED")
             _require_v2(subject and isinstance(subject.get("name"), str) and isinstance(subject.get("proof_bundle"), dict)
                         and {"controller_records", "role_policy_maps", "manifests", "credential_breaks",
                              "detached_proofs"}.issubset(subject["proof_bundle"]), "CONTROLLER_PROOF_UNAVAILABLE")
@@ -6178,6 +6159,61 @@ class Tier1Verifier:
         else:
             result["act_id" if kind == "notary" else "release_id"] = oid
             result["target_sha256"] = p["target_sha256"]
+        return result
+
+    @staticmethod
+    def _stored_withdrawal_v2(read: _ProductReadV2, prior: dict[str, Any]) -> NoReturn:
+        read.details.update(current_status="withdrawn", cause_verified=prior["cause_verified"],
+                            status_evidence=copy.deepcopy(prior))
+        raise _ControllerRefusal(prior["cause"])
+
+    def _item_v2(self, read: _ProductReadV2, envelope: Any, issuer: dict[str, Any], kind: str, *,
+                 anchor_txid: str | None = None, withdrawal_doc: Any = None, log_ctx: Any = None,
+                 expected_log_id: str | None = None, trusted_epoch_anchor: Any = None,
+                 heartbeat_max_blocks: int = 144, allow_reinstatement: bool = False,
+                 subject: dict[str, Any] | None = None, expected_subject_epoch: int | None = None,
+                 eligible_issuers: Any = None) -> dict[str, Any]:
+        """Verify one signed item before granting it any weight in a composite decision."""
+        mod = "artifact-release-v1" if kind == "release" else "notarization-v1"
+        self._module_v2(mod, journal=read.journal)
+        p = self._verified_payload_v2(envelope, kind, read.policy)
+        role = "cred" if kind == "credential" else kind
+        lifecycle = _v2_proof(p, "lifecycle", "WIRE_MEMBER")
+        oid = sl.object_id(p)
+        addr = _address_v2(envelope)
+        # A known spend covers every signing subset. Only new evidence of
+        # cause may advance the item. Rebuild credential facts on a projection
+        # whose incidental observations cannot advance the caller's journal.
+        prior = read.state.item_closures.get((kind, oid))
+        cached = None
+        probe = read
+        if prior and prior["chain_effective_height"] <= read.e:
+            if kind == "credential":
+                cached = prior
+                probe = _ProductReadV2(read.journal, read.chain, read.policy, read.e, read.h, read.depth)
+                read.details.pop("issuer_valid", None)
+            elif prior["cause_verified"] or withdrawal_doc is None:
+                self._stored_withdrawal_v2(read, prior)
+        try:
+            if lifecycle == "log_tracked":
+                self._module_v2(mod, "log-tracked-" + kind, read.journal)
+                audit = self._walk_log_v2(probe, issuer, log_ctx, expected_log_id, trusted_epoch_anchor, role, p["actor_id"])
+                height = self._log_inclusion_v2(audit, log_ctx, p, addr)
+            else:
+                op = "0x04" if kind == "notary" else "0x09"
+                height = self._anchor_v2(probe, anchor_txid, op, addr, "CRED_ANCHOR_MISSING")
+            self._issued_v2(probe, p, role, issuer, height)
+            result = self._item_facts_v2(probe, p, kind, addr, height, subject, expected_subject_epoch,
+                                         eligible_issuers, withdrawn=cached is not None)
+        except _ControllerRefusal:
+            if cached is None:
+                raise
+            read.details.update(probe.details)
+            self._stored_withdrawal_v2(read, cached)
+        if cached is not None:
+            read.details.update(probe.details)
+            if cached["cause_verified"] or withdrawal_doc is None:
+                self._stored_withdrawal_v2(read, cached)
         if lifecycle == "revocable":
             self._withdrawal_v2(read, p, kind, withdrawal_doc, height)
         if lifecycle == "log_tracked":
@@ -7268,8 +7304,6 @@ class Tier1Verifier:
             return _CoreDecisionV2("session-use", {"session_id": sid, "grant_id": gid, "use_nonce": p["nonce"],
                                                     "recorded_at": now})
         _require_v2((p["action"] == "open") == (old is None), "SESSION_INVALID")
-        if p["action"] == "extend":
-            _require_v2(now < old["expires_at"] < p["expires_at"], "SESSION_INVALID")
         return _CoreDecisionV2("session-state", {"session_id": sid, "grant_id": gid, "seq": p["seq"],
                                                  "status": "closed" if closing else "open",
                                                  "expires_at": p["expires_at"], "recorded_at": now})

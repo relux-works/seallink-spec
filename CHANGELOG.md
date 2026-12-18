@@ -6,6 +6,8 @@ All notable changes to the SealLink Protocol Specification are documented in thi
 
 ### PR 4B — Opt-in products and independent notarization
 
+- Recompute withdrawn credential facts on retry and restart. Enforce session extension bounds during both append and recovery. Check module ownership before evaluating new journal transitions. Exercise exact signed bytes and object parity across the product runner’s declared envelope slots.
+
 - Split notarization from release. Activate the 12-node, 16-edge graph with eight products. Require explicit opt-in for each operation, including nested proofs.
 - Add sixteen v2 types. Anchor complete signed forms while preserving logical subject IDs. Verify qualification history, approval bounds, scoped withdrawal and log freezes.
 - Add contract-bound grants, device authentication, provider migration, rental and delegation. Replay 17 journal kinds with separate row and session balances.
