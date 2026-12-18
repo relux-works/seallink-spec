@@ -25,7 +25,7 @@
   "min_matrix_cases": 95,
   "min_security_cases": 4366,
   "min_security_refuse_cases": 3101,
-  "min_vector_checks": 2774,
+  "min_vector_checks": 2819,
   "min_exec_checks": 4488,
   "min_schema_checks": 29467,
   "mutation_min_sites": {
@@ -37,9 +37,9 @@
     },
     "verifier": {
       "boundary": 759,
-      "logic": 1560,
-      "refusal-return": 2107,
-      "wrong-code": 1393
+      "logic": 1561,
+      "refusal-return": 2108,
+      "wrong-code": 1394
     },
     "adapter": {
       "boundary": 84,
