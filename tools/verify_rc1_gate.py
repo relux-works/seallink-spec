@@ -9,19 +9,19 @@ for every non-draft tag (`! ^v[0-9]+\\.[0-9]+\\.[0-9]+-draft\\.[0-9]+$`), elimin
 Enforces fail-closed verification of `conformance/independent-verification.json` against
 `conformance/schemas/independent-verification.schema.json`:
   1. Exact `tag` match against the verified semver release tag.
-  2. Dual cycle-free normative digests over the exact PINNED 45-file clean-room normative corpus
+  2. Dual cycle-free normative digests over the exact PINNED 47-file clean-room normative corpus
      (all regular non-symlink `100644` files, zero directory/file symlinks):
-       - `normative_tree_sha256`: raw byte-exact SHA-256 over all 45 normative files;
+       - `normative_tree_sha256`: raw byte-exact SHA-256 over all 47 normative files;
        - `normative_content_sha256`: release-label-normalized SHA-256 normalizing ONLY exact
-         release-label metadata fields across all 45 files (validating normalized JSON, zero
+         release-label metadata fields across all 47 files (validating normalized JSON, zero
          stray backslashes, enabling zero-diff `vX.Y.Z-rcN -> vX.Y.Z` promotion audits).
-  3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 14
+  3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 15
      `vectors/*.json` files.
   4. Exact `live_traces_sha256` over `conformance/traces-regtest/observed-traces.json`, with a strict
      `sha256sum`-format `conformance/traces-regtest/SHA256SUMS` whose every entry is verified and every
      `trace-*.json` listed.
   5. Live Python canonical NDJSON whose every line is a passing (`ok: true`) canonical `CanonicalNdjsonRow`
-     of a pinned suite (all 14 present, unique `(suite, id)`, canonical order, matrix and security counts at
+     of a pinned suite (all 15 present, unique `(suite, id)`, canonical order, matrix and security counts at
      or above `conformance/floor.json`), and byte-exact `canonical_ndjson_sha256`
      + `total_cases` parity across BOTH independent clean-room implementations (`go` AND `rust`).
   6. Exact 40-lowercase-hex `repo_commit` (`^[0-9a-f]{40}$`) and non-empty `toolchain` for both `go` and `rust`.
@@ -128,7 +128,7 @@ _FORBIDDEN_TOOL_EXTS = frozenset({".so", ".pyd", ".dll", ".dylib", ".pth", ".pyc
 _GUIDE01_REL = "guides/GUIDE-01-custody-and-signers.md"
 _PROMO_NON_NORMATIVE_ALLOWLIST = frozenset({"README.md", "CHANGELOG.md"})
 
-# Exact pinned 45-file normative clean-room corpus (CONFORMANCE.md §4.1, D23-FIX-16 / R22-5 M-26).
+# Exact pinned 47-file normative clean-room corpus (CONFORMANCE.md §4.1, D23-FIX-16 / R22-5 M-26).
 PINNED_NORMATIVE_FILES: tuple[str, ...] = (
     "CONFORMANCE.md",
     "OPEN-QUESTIONS.md",
@@ -158,8 +158,10 @@ PINNED_NORMATIVE_FILES: tuple[str, ...] = (
     "schemas/invocation.schema.json",
     "schemas/log.schema.json",
     "schemas/manifest.schema.json",
+    "schemas/modules-v2.schema.json",
     "schemas/name-value-v2.schema.json",
     "schemas/name-value.schema.json",
+    "schemas/notarization-v2.schema.json",
     "schemas/origin.schema.json",
     "schemas/profile-agent.schema.json",
     "schemas/profile-artifact.schema.json",
@@ -193,13 +195,14 @@ PINNED_MATURITY_DOCS: tuple[str, ...] = (
     "spec/SPEC-07-services-and-portability.md",
 )
 
-# Exact pinned 14-file conformance vector corpus (CONFORMANCE.md §4.1, D25-FIX-15 S=3 sharding).
+# Exact pinned 15-file conformance vector corpus (CONFORMANCE.md §4.1, D25-FIX-15 S=3 sharding).
 PINNED_VECTOR_SUITES: tuple[str, ...] = (
     "constraints-and-schemas.json",
     "controller-continuity-v2.json",
     "core-authority-v2.json",
     "ledger-scripts-and-opreturn.json",
     "pqc-wire-v2.json",
+    "product-modules-v2.json",
     "refusal-coverage-matrix.json",
     "security-conformance-01-wire-identity-origin.json",
     "security-conformance-02-logs-contracts-spv.json",
@@ -217,6 +220,7 @@ NDJSON_DIRECT_SUITES = frozenset({
     "core-authority-v2.json",
     "ledger-scripts-and-opreturn.json",
     "pqc-wire-v2.json",
+    "product-modules-v2.json",
     "wire-jcs-and-hashes.json",
 })
 NDJSON_MATRIX_SUITE = "refusal-coverage-matrix.json"
@@ -388,7 +392,7 @@ def _collect_normative_files(root: Path) -> list[str]:
         missing = sorted(set(exp) - set(rels))
         extra = sorted(set(rels) - set(exp))
         raise RuntimeError(
-            f"Normative corpus mismatch vs exact pinned 45-file set: "
+            f"Normative corpus mismatch vs exact pinned 47-file set: "
             f"count={len(rels)} (expected {len(exp)}), missing={missing}, extra={extra}"
         )
     _verify_git_file_modes(root, PINNED_NORMATIVE_FILES, "normative corpus")
@@ -647,7 +651,7 @@ def compute_vectors_digests(root: Path) -> tuple[str, dict[str, str]]:
     exp_names = list(PINNED_VECTOR_SUITES)
     if found_names != exp_names:
         raise RuntimeError(
-            f"vectors/*.json set mismatch vs exact pinned 14 suites: "
+            f"vectors/*.json set mismatch vs exact pinned 15 suites: "
             f"missing={sorted(set(exp_names) - set(found_names))}, "
             f"extra={sorted(set(found_names) - set(exp_names))}"
         )
@@ -1102,7 +1106,7 @@ def _validate_manifest_schema(root: Path, doc: dict[str, Any]) -> None:
 
 def _load_conformance_floor(root: Path) -> dict[str, Any]:
     """Load the tagged conformance/floor.json through the shared strict loader of tools/mutation_audit.py and
-    require its suites to be the pinned 14 in canonical order (D25-FIX-03, RT-B H-S6-07 / H-S6-09)."""
+    require its suites to be the pinned 15 in canonical order (D25-FIX-03, RT-B H-S6-07 / H-S6-09)."""
     floor_p = _assert_path_chain_no_symlink(root, "conformance/floor.json")
     tools_dir = str(Path(__file__).resolve().parent)
     if tools_dir not in sys.path:
@@ -1113,7 +1117,7 @@ def _load_conformance_floor(root: Path) -> dict[str, Any]:
     if errs or not isinstance(doc, dict):
         raise RuntimeError("conformance/floor.json fails strict validation: " + "; ".join(errs or ["not an object"]))
     if doc["required_vector_suites"] != list(PINNED_VECTOR_SUITES):
-        raise RuntimeError("conformance/floor.json required_vector_suites must be the pinned 14 suites in canonical order")
+        raise RuntimeError("conformance/floor.json required_vector_suites must be the pinned 15 suites in canonical order")
     return doc
 
 
@@ -1480,7 +1484,7 @@ def verify_promoted_from(
 ) -> dict[str, Any]:
     """Verify via STRICT WHOLE-TREE ALLOWLIST that promoting rc_root (vX.Y.Z-rcN) -> root (vX.Y.Z)
     has ZERO added, deleted, renamed, mode-changed, or byte-modified files anywhere in the tree EXCEPT:
-      1. Exact release-label metadata-only diffs across the 45 pinned normative files (`normative_content_sha256` identical);
+      1. Exact release-label metadata-only diffs across the 47 pinned normative files (`normative_content_sha256` identical);
       2. Exact version-header-only diff on `guides/GUIDE-01-custody-and-signers.md` (enforced directly here, L04);
       3. Fresh validated `conformance/independent-verification.json`; and
       4. Non-normative `README.md` / `CHANGELOG.md` ONLY.
@@ -1974,8 +1978,8 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
     changed = copy.deepcopy(doc)
     changed["vector_suite_sha256"][PINNED_VECTOR_SUITES[0]] = "f" * 64
     reject(changed, "vector_suite_sha256")
-    # All three opt-in suites are required independently of the legacy corpus.
-    for suite in ("pqc-wire-v2.json", "controller-continuity-v2.json", "core-authority-v2.json"):
+    # All four opt-in suites are required independently of the legacy corpus.
+    for suite in ("pqc-wire-v2.json", "controller-continuity-v2.json", "core-authority-v2.json", "product-modules-v2.json"):
         changed = copy.deepcopy(doc)
         del changed["vector_suite_sha256"][suite]
         reject(changed, "schema")
@@ -2160,7 +2164,7 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
         else:
             raise AssertionError(f"Promotion missed {reason}")
 
-    assert verify_promoted_from(**options)["normative_files_checked"] == 45
+    assert verify_promoted_from(**options)["normative_files_checked"] == 47
     reject_promotion("canonical_ndjson_sha256 mismatch", py_nd_sha="0" * 64)
     reject_promotion("total_cases mismatch", py_total=2)
     rc_manifest.write_text(json.dumps({**doc, "tag": "v1.0.0-rc2"}))
@@ -2449,7 +2453,7 @@ def run_self_test() -> int:
                     g1_dst.parent.mkdir(parents=True, exist_ok=True)
                     g1_txt = MD_VERSION_LINE_RE.sub(rf"\g<1>{dst_bare}\g<3>", g1_src.read_text(encoding="utf-8"), count=1)
                     g1_dst.write_text(g1_txt, encoding="utf-8")
-                # Copy 14 vectors (minimal valid stubs for fast unit check — exact same bytes in rc1 and v1.0.0!)
+                # Copy 15 vectors (minimal valid stubs for fast unit check — exact same bytes in rc1 and v1.0.0!)
                 (dst_d / "vectors").mkdir(parents=True, exist_ok=True)
                 for vn in PINNED_VECTOR_SUITES:
                     (dst_d / "vectors" / vn).write_bytes(f'{{"suite":"{vn}","version":"1.0.0-rc1"}}\n'.encode("utf-8"))
@@ -2572,7 +2576,7 @@ def run_self_test() -> int:
             _exercise_signed_rc(rc_dir, fin_dir, Path(td))
             # Clean synthetic promotion MUST PASS!
             p_ok = verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
-            assert p_ok["normative_files_checked"] == 45
+            assert p_ok["normative_files_checked"] == 47
             # Verify GUIDE-01 enforcement is non-vacuous inside verify_promoted_from (L04):
             g1_fin = fin_dir / _GUIDE01_REL
             if g1_fin.is_file():
@@ -2823,14 +2827,14 @@ def run_self_test() -> int:
             raise AssertionError("F-20 deleted tracked index file was NOT rejected by _scan_whole_tree")
 
     # 4. Pinned corpus count & live-repo existence check
-    assert len(PINNED_NORMATIVE_FILES) == 45 and len(set(PINNED_NORMATIVE_FILES)) == 45
+    assert len(PINNED_NORMATIVE_FILES) == 47 and len(set(PINNED_NORMATIVE_FILES)) == 47
     assert list(PINNED_NORMATIVE_FILES) == sorted(PINNED_NORMATIVE_FILES)
     assert sum(rel.startswith("registry/") for rel in PINNED_NORMATIVE_FILES) == 11
-    assert sum(rel.endswith(".json") for rel in PINNED_NORMATIVE_FILES) == 31
+    assert sum(rel.endswith(".json") for rel in PINNED_NORMATIVE_FILES) == 33
     assert len(PINNED_MATURITY_DOCS) == 11 and len(set(PINNED_MATURITY_DOCS)) == 11
     assert list(PINNED_MATURITY_DOCS) == sorted(PINNED_MATURITY_DOCS)
     assert set(PINNED_MATURITY_DOCS) < set(PINNED_NORMATIVE_FILES)
-    assert len(PINNED_VECTOR_SUITES) == 14 and list(PINNED_VECTOR_SUITES) == sorted(PINNED_VECTOR_SUITES)
+    assert len(PINNED_VECTOR_SUITES) == 15 and list(PINNED_VECTOR_SUITES) == sorted(PINNED_VECTOR_SUITES)
     if (ROOT / "CONFORMANCE.md").is_file():
         assert _collect_normative_files(ROOT) == list(PINNED_NORMATIVE_FILES)
         _, vmap = compute_vectors_digests(ROOT)
@@ -2844,7 +2848,7 @@ def run_self_test() -> int:
     import seallink_verifier as _sv_d27
     import speclint as _spl_d27
 
-    # PR1 checks graph contracts only; no v2 runtime or PQ signature verification is implied.
+    # Validate the entire active module DAG and its prohibited transitive edges.
     _modules_doc = json.loads((ROOT / "registry/modules.json").read_text(encoding="utf-8"))
     _module_errors: list[str] = []
     _spl_d27.check_module_graph(_modules_doc, _module_errors)
@@ -2949,7 +2953,7 @@ def run_self_test() -> int:
         "BUG-009/027 schema-label + H-S6-01 literal $ref/escaped $ref/duplicate-key controls, "
         "BUG-010 + H-S6-08 strict SHA256SUMS, BUG-028 + H-S6-09 NDJSON ok/unique/order/floor controls, "
         "H-S6-05 SSHSIG reserved/canonical armor + canonical signer base64, "
-        "seven lint invariants, signed synthetic RC and promotion controls, 45/14 pinned)"
+        "seven lint invariants, signed synthetic RC and promotion controls, 47/15 pinned)"
     )
     return 0
 

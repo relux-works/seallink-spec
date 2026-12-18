@@ -9,7 +9,7 @@
 
 ---
 
-> **Draft.29 PR 4A applicability (`decided`).** The default remains `seallink_v1` with `core` alone. Explicit `seallink_v2` enables the twelve Core types, the controller history in §9, public pin validation in SPEC-01 §§7.1–7.2, the single-use rules in SPEC-02 §6.2, identity and relationships in SPEC-03 §§9–14 and direct authority in SPEC-06 §§9–11. A signed snapshot alone cannot select a current key or authorize execution. All 5,879 PR 3 rows remain binding.
+> **Draft.29 PR 4B applicability (`decided`).** The default remains `seallink_v1` with `core` alone. Explicit `seallink_v2` enables twelve Core types. The eight products in §8 are individually opt-in. A signature establishes neither current selection nor execution authority. The controller and Core suites retain their exact earlier inputs and results.
 
 ## Why SealLink
 
@@ -113,14 +113,14 @@ The SealLink v1.0 specification is organized as eight orthogonal normative docum
 ### 5.1 Single Source of Truth (`SL-ARCH-010`, `decided`)
 
 1. **Prose defines normative behavior; the 11 normative `registry/*.json` files, 19 Draft 2020-12 schemas (14 legacy core wire schemas + `runner-contract.schema.json` + `wire-v2.schema.json` + `name-value-v2.schema.json` in `schemas/`, plus `conformance/schemas/*.schema.json`), and `vectors/*.json` define exact identifiers, grammars, and required outcomes.** If prose, schemas, registries, and test vectors disagree, the specification release is defective. An implementation is NEVER the normative oracle.
-2. **Human books and whitepapers are downstream projections** of this specification. Where any guide, ADR, or projection disagrees with the 45-file normative corpus (`CONFORMANCE.md §4.1`: `spec/`, decided `profiles/PROFILE-*.md`, `registry/`, `schemas/`, `conformance/schemas/`, `CONFORMANCE.md`, `OPEN-QUESTIONS.md`, and `vectors/RUNNERS.md`), the normative specification prevails. Exploratory drafts under `profiles/drafts/` (including `profiles/drafts/registry/`) are non-normative and MUST NOT appear inside `registry/`.
-3. **Rule States and activation:** The target draft.29 architecture in §8–10 is `decided` as an interface contract; `proposed` / `unimplemented` labels describe runtime activation, never permission to accept unverifiable target records. The module registry distinguishes active v1 declarations from target v2 declarations. **Rule States:** Every normative rule carries one of two states: `decided` (normative requirement) or `open` (explicitly unresolved and tracked in `OPEN-QUESTIONS.md`; readers MUST fail closed on any unprofiled open construct).
+2. **Human books and whitepapers are downstream projections** of this specification. Where any guide, ADR, or projection disagrees with the 47-file normative corpus (`CONFORMANCE.md §4.1`: `spec/`, decided `profiles/PROFILE-*.md`, `registry/`, `schemas/`, `conformance/schemas/`, `CONFORMANCE.md`, `OPEN-QUESTIONS.md`, and `vectors/RUNNERS.md`), the normative specification prevails. Exploratory drafts under `profiles/drafts/` (including `profiles/drafts/registry/`) are non-normative and MUST NOT appear inside `registry/`.
+3. **Rule states and activation.** Each rule is `decided` or explicitly `open` in `OPEN-QUESTIONS.md`. Readers MUST refuse unprofiled open constructs. The module registry separates v1 declarations from opt-in v2 activation. Deferred SLIPs remain unimplemented.
 4. **Evidence / Maturity Levels:** Each specification document independently tracks its empirical maturity:
    - `prose` — normative text and schemas authored and lint-checked;
    - `vectors` — deterministic positive/negative and end-to-end RFC 8448-style byte traces published and verified against schemas and reference cryptography;
    - `dual-impl` — verified byte-for-byte identical canonical NDJSON (`vectors/RUNNERS.md §7`) across at least two independent clean-room implementations with disjoint cryptographic and JSON stacks (Go and Rust required by the `v1.0.0-rc1` release gate per `CONFORMANCE.md §4`);
    - `chain-tested` — advancing strictly after `dual-impl` (matching `CONFORMANCE.md §4`), requires all end-to-end traces (`trace-01`–`trace-09`) executed with raw transaction artifacts via a cold read-only observer against **BOTH** a live two-node Namecoin Core `nc28.0` regtest network (`conformance/p2a-regtest/` and `conformance/traces-regtest/`) **AND** production/mainnet propagation and fee-competition conditions across both independent clean-room implementations (Go and Rust).
-5. **Release Freeze (`v1.0.0-rc1` -> `v1.0.0`) and Post-Freeze Evolution (`Registry Update` vs. `Optional Module SLIP` vs. Core SLIP):** Per `CONFORMANCE.md §4`, after tagging `v1.0.0-rc1` (gated by `dual-impl` plus live two-node regtest traces), promoting an authenticated release candidate (`v1.0.0-rcN`) to final `v1.0.0` updates **strictly** the release-label metadata fields across the 45 normative files (leaving `normative_content_sha256`, `vectors_tree_sha256`, `canonical_ndjson_sha256`, `live_traces_sha256`, and `total_cases` identical, verified via `tools/verify_rc1_gate.py --promoted-from`, with fresh final-tagged Go and Rust SSH attestations). Any normative change beyond those exact release-label metadata fields invalidates `normative_content_sha256` / `vectors_tree_sha256` and **MUST** cut a new release candidate (`v1.0.0-rc2`, …) with fresh Go and Rust clean-room re-qualification and signed attestations before `v1.0.0`. The whole-tree allowlist in CONFORMANCE §4 also applies to editorial changes. Any file or mode change outside that allowlist requires a new candidate. Once `v1.0.0` freezes, changes follow a three-tier governance process:
+5. **Release Freeze (`v1.0.0-rc1` -> `v1.0.0`) and Post-Freeze Evolution (`Registry Update` vs. `Optional Module SLIP` vs. Core SLIP):** Per `CONFORMANCE.md §4`, after tagging `v1.0.0-rc1` (gated by `dual-impl` plus live two-node regtest traces), promoting an authenticated release candidate (`v1.0.0-rcN`) to final `v1.0.0` updates **strictly** the release-label metadata fields across the 47 normative files (leaving `normative_content_sha256`, `vectors_tree_sha256`, `canonical_ndjson_sha256`, `live_traces_sha256`, and `total_cases` identical, verified via `tools/verify_rc1_gate.py --promoted-from`, with fresh final-tagged Go and Rust SSH attestations). Any normative change beyond those exact release-label metadata fields invalidates `normative_content_sha256` / `vectors_tree_sha256` and **MUST** cut a new release candidate (`v1.0.0-rc2`, …) with fresh Go and Rust clean-room re-qualification and signed attestations before `v1.0.0`. The whole-tree allowlist in CONFORMANCE §4 also applies to editorial changes. Any file or mode change outside that allowlist requires a new candidate. Once `v1.0.0` freezes, changes follow a three-tier governance process:
    - **Lightweight `Registry Update`:** Additive, non-breaking entries in `registry/locator-schemes.json` (safe-by-design RFC 3986 URI schemes enforced at runtime Step 9b against the registry without changing closed schemas, passing SSRF and credential-leakage review) and metadata/reserved-slot registrations in `registry/crypto-algorithms.json` or `registry/service-types.json` MAY be published via a lightweight `Registry Update` PR + security review + conformance vectors without opening a Core SLIP.
    - **Optional Module SLIP:** Enabling a new active wire signature algorithm (`ml-dsa-65`, `bip340+ml-dsa-65`, `gost-r-34.10-2012-256`, `sm2`, `brainpoolp256r1`), new `service_type` enum member, or new `artifact-schemes.json` hash scheme on the wire requires an Optional Module SLIP shipped synchronously with a versioned schema extension and conformance vectors; v1.0 verifiers without that module enabled fail closed (`ACTION_UNSUPPORTED` / `WIRE_KEY` / `WIRE_MEMBER`).
    - **Core SLIP (`SLIP-TEMPLATE.md`):** Breaking wire-format changes, MTI cryptographic suite changes, consensus/ledger rules, new refusal codes, and new canonical object types require a numbered SealLink Improvement Proposal (`SLIP-TEMPLATE.md`) with full normative prose, Draft 2020-12 schemas, and executable conformance vectors.
@@ -161,15 +161,15 @@ The SealLink v1.0 specification is organized as eight orthogonal normative docum
 - **[NC28]** Namecoin Core `nc28.0`, `src/script/names.cpp`, `src/script/solver.cpp`, `src/policy/policy.cpp`.
 
 
-## 8. Draft.29 Lean Core and Target Module Contract (`decided`; full module runtime `proposed` / `unimplemented`)
+## 8. Draft.29 Lean Core and product modules (`SL-ARCH-013`, `decided`)
 
 **Core North Star:** Only what two previously unknown actors need to establish verifiable relationships and grant bounded, revocable authority belongs in mandatory Core.
 
-The binding target graph is [`registry/modules.json`](../registry/modules.json). `requires[]` is unconditional; `operation_requires{}` adds dependencies only for the named operation. An enabled operation MUST include the transitive closure of both sets. No target node is active merely because it appears in the registry. Cycles, unknown targets, core dependencies on optional/deferred nodes, and transitive forbidden dependencies MUST be rejected. `mail/list`, `mail/read` and `mail/send` require only Core; migration and contract-bound mail additionally require `contracts-v1`; federated screening and `approve-pii-disclosure` additionally require `devices-auth-v1` and remain unavailable until their successor contract is implemented. `artifact-release-v1` MUST NOT depend transitively on contracts, agent rental, or transparency; `transparency-v1` MUST NOT depend transitively on `slip-spv`. Disabled modules refuse `ACTION_UNSUPPORTED` with zero journal mutation.
+A verifier MUST check the acyclic union of `requires` and `operation_requires`. Reject unknown nodes, malformed declarations and transitive violations. Release cannot depend on contracts or rental. It has no unconditional transparency dependency. Transparency cannot depend on release, notarization or SPV. Mail has no unconditional contract or device dependency. Configuration is local. Proofs cannot expand it.
 
 ### 8.1 Layered target architecture (`CONFORMANCE.md` amendment)
 
-SealLink `v1.0` (`draft.29+`) adopts a three-tier architecture: **Mandatory Lean Core (3 compact blocks)**, **7 Independent v1.0 Product Modules (with an explicit dependency graph)**, and **3 Deferred Post-v1.0 SLIPs**.
+SealLink `v1.0` (`draft.29+`) adopts a three-tier architecture: **Mandatory Lean Core (3 compact blocks)**, **8 Independent v1.0 Product Modules (with an explicit dependency graph)**, and **3 Deferred Post-v1.0 SLIPs**.
 
 #### A. Mandatory Lean Core (3 Compact Blocks)
 
@@ -185,44 +185,55 @@ Every conforming `Tier 1 Verifier` implements **ONLY** these three blocks by def
 
 **Core selection and authority.** The optional `sets.certs` directory authenticates current values for fresh readers. Bilateral `managed-by` requires independent, current, opposite statements and an exact subject payload commitment. It confers no operational permission. A private profile opening under `SL-ARCH-012` uses an independent salted digest and needs no execution grant. Admission checks the reservation and every follow-up settlement budget before publishing one atomic reservation. Uncertain receipts preserve the original holds for authenticated final reconciliation.
 
-**Owner amendment of 2026-12-16.** ADR-039 §5 divides stage 4 into PR 4A for mandatory Core, PR 4B for eight product modules with `notarization-v1` split out and the 12-node, 15-check migration, then PR 4C for all four Curator 14B convergence fields, linked evidence and GUIDE-02. The seven-module table and graph below describe the unchanged pre-4B registry. Draft.29 PR 5 requires Python, TLA+, two-node `nc28.0` and seven joint acceptance families. Independent Go and Rust qualification at 100.00% is mandatory at rc1 under CONFORMANCE §4.
+**Owner amendment of 2026-12-16.** ADR-039 §5 divides stage 4 into PR 4A for mandatory Core, PR 4B for eight product modules with `notarization-v1` split out and the 12-node graph and two helper migrations, then PR 4C for all four Curator 14B convergence fields, linked evidence and GUIDE-02. The registry incorporates the 2026-12-17 notarization split and the two constructor fixture migrations in RUNNERS §5.5. Draft.29 PR 5 requires Python, TLA+, two-node `nc28.0` and seven joint acceptance families. Independent Go and Rust qualification at 100.00% is mandatory at rc1 under CONFORMANCE §4.
 
-#### B. Seven Independent v1.0 Product Modules (Opt-In, Explicit Dependency Graph)
+#### B. Eight opt-in product modules
 
-None of the seven modules below is mandatory for all implementations. Disabled modules MUST fail closed deterministically with **`ACTION_UNSUPPORTED`** and zero journal mutation. Implementing a module requires implementing its explicit upstream dependencies:
+The dependency relation in [the registry](../registry/modules.json) has twelve nodes and sixteen distinct directed edges. It includes three isolated deferred SLIPs. Core has no dependency. Every product requires Core. Rental also requires contracts at construction. An operation adds the dependencies below, including the requirements of every proof it actually evaluates.
 
-| Module ID | Scope & Capabilities | Explicit Module Dependencies |
+| Module | Operations | Additional dependencies |
 | --- | --- | --- |
-| **`devices-auth-v1`** | Interactive devices, SSO (`auth-challenge`/`auth-upgrade`), `sets.devices`, `owner-command`, `card`, hardware hybrids (`p256+ml-dsa-65`, `ssh-mldsa44-ed25519`), WebAuthn/FIDO2 | `core` |
-| **`contracts-v1`** | Bilateral/multi-party agreements (`contract/2`), `assent/2`, cooperative/script-derived `0x08` termination | `core` |
-| **`mail-v1`** | Standalone mail actions (`mail/list`, `mail/read`, `mail/send` — PQ-backed default for `mail/read` & `mail/list` via `discloses_data = true`), `mailbox_bindings`; optional federated screening PII disclosure (`SPEC-07 §3`), 4-proof cooperative service migration (`service-migration`), & contract-bound mail ops | `core` *(basic standalone mail requires NO `contracts-v1` and NO `devices-auth-v1`; `contracts-v1` assent is per-operation for migration & contract-bound mail ops, and `devices-auth-v1` is per-operation for owner-command/device-proof federated PII disclosure)* |
-| **`agent-rental-v1`** | Cognitive-capacity rental: `agent/brief`, `agent/tool`, `agent/session` (`start`/`checkpoint`/`halt`), bearer sessions (`session-open`/`session-use`/`session-terminate`) | `core`, `contracts-v1` |
-| **`artifact-release-v1`** | Direct `0x09` `ReleaseRecord/2` publication, `ArtifactIdentity` (`seallink-artifact-id/1`), direct `0x04`/`0x05` `NotaryAct/2` & withdrawals (`evidence_mode = "seallink_direct_release"`) | `core` |
-| **`transparency-v1`** | `0x14` transparency & denial logs, fixed-depth-256 SMT (`rel:`, `act:`, `cred:`, `target:`), `TrustedEpochAnchor`, 3-mode `LogFraudProof`, Gatekeeper absent-notary veto (`evidence_mode = "seallink_transparency"`) | `core`, `artifact-release-v1` *(strictly independent of Tier-2 SPV!)* |
-| **`delegation-pools-v1`** | Bounded depth-2 `delegate` grants, `row`/`stop` coins, `R8.5`/`R8.6` confluent DP budget pools | `core` |
+| `notarization-v1` | Seven notary acts, credentials and their individual withdrawals | Transparency for either log-tracked family |
+| `artifact-release-v1` | Direct release, notarized release, log-tracked release, hardened gatekeeper | Notarization for reviews, transparency for logs, both for the hardened path |
+| `transparency-v1` | Checkpoints, state records, SMT proofs, fraud and freezes | None |
+| `contracts-v1` | Agreements, assents and script-derived termination | Notarization for a notarized contract |
+| `delegation-pools-v1` | Depth-two grants, aggregate budgets, row and stop coins | Notarization when a child requires a notary act |
+| `devices-auth-v1` | Foreign authentication, own-host commands, public cards | None |
+| `mail-v1` | Standalone list, read and send | Contracts for bound mail and migration. Devices for screening and PII approval |
+| `agent-rental-v1` | Open, extend, use and close a bounded session | Contracts unconditionally |
+
+A log-tracked review nested in a contract, release or delegation requires transparency even when the outer object has no log. A disabled edge refuses `ACTION_UNSUPPORTED` before any journal or witness mutation. An authenticated historical prefix MUST remain replayable when the operator disables a product.
+
+**Active module dependencies.** Arrows point toward the required module. Solid lines apply at construction. Dotted lines apply to selected operations. The three deferred SLIPs have no edges.
 
 ```mermaid
 flowchart LR
-    CORE["Lean Core (Identity + Relationships + Authority)"]
+    CORE["core"]
     DEV["devices-auth-v1"]
     CON["contracts-v1"]
     MAIL["mail-v1"]
     RENT["agent-rental-v1"]
     ART["artifact-release-v1"]
-    LOG["transparency-v1 (0x14)"]
+    NOTARY["notarization-v1"]
+    LOG["transparency-v1"]
     DEL["delegation-pools-v1"]
 
     DEV --> CORE
     CON --> CORE
     MAIL --> CORE
-    MAIL -. "migration / contract-bound ops" .-> CON
-    MAIL -. "federated PII disclosure" .-> DEV
     RENT --> CORE
     RENT --> CON
     ART --> CORE
+    NOTARY --> CORE
     LOG --> CORE
-    LOG --> ART
     DEL --> CORE
+    MAIL -. "migration or contract-bound mail" .-> CON
+    MAIL -. "screening or disclosure" .-> DEV
+    ART -. "review or hardened gate" .-> NOTARY
+    ART -. "tracked release or hardened gate" .-> LOG
+    NOTARY -. "tracked act or credential" .-> LOG
+    CON -. "notarized contract" .-> NOTARY
+    DEL -. "required act" .-> NOTARY
 ```
 
 #### C. Three Deferred Post-v1.0 SLIPs (Removed from v1.0 Mandatory Core)
@@ -242,7 +253,7 @@ The diagram depicts the target graph; the JSON registry is the exact dependency 
 
 ### 8.2 PQC-first target wire contract
 
-**Registry activation boundary.** SPEC-01 §7 registers ten signed and four unsigned `/2` families. Twelve belong to mandatory Core. Release and notary retain their signed-wire and scoped-role checks only. The two KEM pins are public transport metadata, separate from the seven PQ/hybrid signature algorithms. The remaining 15 ownership entries in `registry/modules.json` are staged.
+**Registry activation boundary.** SPEC-01 §§7 and 10 cover 22 signed and eight unsigned v2 families. Twelve belong to mandatory Core. Eighteen belong to products. The two KEM pins are public transport metadata, independent of the seven PQ/hybrid signature algorithms. The three deferred SLIPs remain unavailable under this profile.
 
 
 1. **Mandatory Core PQ Minimum (2 Orthogonal NIST Category 3 Families):**

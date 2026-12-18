@@ -271,3 +271,68 @@ To support high-volume notarization, content/software release publishing, and ve
 
 - **Normative:** [RFC8785], [RFC9162], [BIP-340], [BIP-141], [JSON-SCHEMA-2020-12].
 - **Informative:** [RFC8448].
+
+## 10. Universal acts and organizational approval (`SL-CRED-001`, `decided`)
+
+The opt-in `notarization-v1` module owns `seallink-notary/2`, `seallink-credential/2` and `seallink-credential-withdrawal/2`. Use the [closed schemas](../schemas/notarization-v2.schema.json) and the [signed envelope](../schemas/wire-v2.schema.json). The ledger role is `notary` for acts and `cred` for qualifications. A live item MUST declare `eternal`, `revocable` or `log_tracked`. An archival act omitting that field remains valid at the wire boundary only. The first two modes need the corresponding direct anchor from SPEC-02 §11. Exactly the revocable branch requires the item's prefunded seal. Exactly the tracked branch names a log and requires the transparency module.
+
+| Act kind | Meaning of `target_sha256` | Additional signed fields |
+| --- | --- | --- |
+| `artifact-review` | Tagged artifact ID from §7 | Required `claims` |
+| `artifact-withdrawal` | Same tagged ID | Required `claims`, optional `withdrawn_act_id` of a matching earlier review by the same actor |
+| `document-approval` | SHA-256 of the submitted bytes | Required purpose and approval scope, optional opaque policy reference |
+| `contract-notarization` | Canonical contract ID | Attestation of formation and party assents |
+| `certified-copy` | SHA-256 of the copy | Optional `source_sha256` |
+| `fact-attestation` | SHA-256 of the canonical fact bytes | No implied vote |
+| `child-within-parent` | Child grant ID | Parent grant ID and one-based row ordinal |
+
+All kinds allow optional `evidence_sha256` and `statement`. When present, act claims are 1–64 unique strings of 1–128 characters. The single `policy_ref` grammar accepts a 64-hex spelling as an ordinary string. Compare it exactly. A copy, credential, assent or review never supplies a document approval.
+
+A policy binds a document digest, 1–16 groups with unique IDs, and optionally 1–16 veto authorities. Reject a group whose threshold exceeds its distinct eligible organizations with `WIRE_CONSTRAINT`. For each group filter on kind, digest, purpose, scope, any pinned policy reference and eligible actor. Verify **all** matching acts. Count each organization at most once per group. Organizations may overlap across groups.
+
+* The lower bound counts organizations with a verified active act.
+* The upper bound additionally counts those with unresolved evidence that can change the result. This includes missing or shallow issuance, missing name history, controller or manifest material and unavailable status. A confirmed withdrawal, transient denial or bad signature contributes no vote.
+* A threshold at or below the lower bound passes. A threshold above the upper bound yields `NOTARY_REQUIRED`. Between the bounds return `SEAL_UNAVAILABLE`.
+
+The default `closed` universe permits a global insufficiency claim only with an independently trusted complete inventory of the matching IDs. A list of eligible actors alone cannot prove completeness. An incomplete listed inventory keeps missing possibilities in the upper bound. An `open` universe reports on the presented set only. Report scope and both bounds for each decision. Retain independently verified withdrawals even if another item is unresolved. Removing one vote leaves another qualifying act from the same organization usable.
+
+The groups form a conjunction. A proven group failure or a confirmed active veto takes precedence over unavailable evidence. Otherwise any uncertain group or missing, stale or unreachable required veto proof suspends the decision with `SEAL_UNAVAILABLE`, even at quorum. For a document, check each contributing `act:` key at each required authority. The `target:` veto is reserved for artifact decisions. A presenter cannot supply the local eligibility, completeness or veto policy.
+
+## 11. Qualification at a reproducible horizon (`SL-CRED-002`, `decided`)
+
+A credential signs an issuer and a subject, their epochs, the issuer role digest, a credential kind, 1–32 scalar claims, a half-open block window and a lifecycle. Require `not_before < not_after` on wire (`WIRE_INTEGER`) and `not_before <= E < not_after` for use (`CRED_WINDOW_CLOSED`). Require `I <= E <= H <= tip`. Both block hashes MUST map to their claimed heights in the observer's active hash-to-height index. Reject swapped or ambiguous hashes with `CHAIN_MISMATCH`.
+
+Verify issuance at `I` via `0x09` or §13 batch inclusion. Evaluate the issuer policy at `I` with all breaks confirmed by `H`. A cutoff `C <= I` closes this policy's issuance. A later rotation leaves earlier authenticated evidence verifiable. Assess withdrawal and log status as of `E`. A later spend does not retroactively close a receipt. A missing issuance proof yields `CRED_ANCHOR_MISSING`. Once issuance is proved, missing or shallow seal evidence, stale log heads or missing status yield `SEAL_UNAVAILABLE`. Historical queries use a read-only projection.
+
+Derive the subject epoch by walking the subject's independently verified registration through `H` at `E`. A missing proof yields `CONTROLLER_PROOF_UNAVAILABLE` and an unknown match. An expected epoch is a comparison only. Device or same-epoch rotations leave the match intact. A control transfer or recovery changes it at the transition block. Report the verified claim map, subject and issuer evidence, window, issuance height, both evaluation coordinates, status, verified cause flag and eligibility (`eligible`, `ineligible` or `unevaluated`). A local issuer filter never closes a credential globally. Applications decide which claims qualify. Employment, private disclosure and execution each require their own authority.
+
+After a credential spend has been recorded, a reader evaluating at or after its effective height MUST retain the withdrawal refusal and its cause evidence. With complete proofs, recompute the same credential, issuer, subject, issuance, claim and window facts on every read, including after restart. Recompute `issuer_eligible` from this caller's policy and compare the optional expected subject epoch anew. Neither comparison belongs in a durable entry. Rechecking these facts creates no writes. The one exception for new attribution evidence is the upgrade in §12.
+
+With missing evidence, omit unverified issuer facts and report an unknown subject match where the subject history is unavailable. Do not infer issuer invalidity from missing evidence. Missing evidence cannot reopen a withdrawn item or replace the stored refusal with an availability error. Earlier evaluation heights ignore a later spend. Historical evaluation never advances the witness.
+
+## 12. Withdrawal and attribution (`SL-CRED-003`, `decided`)
+
+For revocable acts and credentials verify the funding output and spend under Witness Profile W at the required depth. A confirmed spend closes `(subject_kind, object_id(payload))` across all signature subsets. It leaves unrelated items and the signing role usable. A plain spend yields `SEAL_SPENT`. A `0x05` or `0x0a` commitment without a document has the same effect and stores the commitment with `cause_verified=false`. Never display an allegation from a commitment alone.
+
+For an attributed cause verify the exact signed address, profile chain, target kind, logical withdrawn ID and original issuer actor, epoch and role policy. The actor signs a bounded reason code and issuance time. A verified document yields `CRED_REVOKED_FOR_CAUSE`. A mismatched document yields `CHAIN_FRAME_INVALID` while retaining the underlying spend. An earlier spend-only record admits one append-only upgrade to a matching cause, including after restart. Further observations write nothing. A reinstatement in a denial log cannot reverse this closure.
+
+## 13. Checkpoint continuity and log status (`SL-CONT-014`, `decided`)
+
+`transparency-v1` verifies `seallink-log-checkpoint/2`, `seallink-log-revocation/2`, `seallink-log-reinstatement/2` and unsigned `seallink-log-fraud/2`. Each anchored checkpoint commits the full signed address at `0x14`. Its logical ID hashes the payload. Its RFC 9162 state ID hashes the payload **excluding** `prev_log_outpoint`. Preserve the three digests separately. Each signed log object fits 131,072 bytes. Reject an expanded context or fraud proof above 4 MiB or more than 16 predecessor checkpoints with `WIRE_SIZE`.
+
+1. Start at a locally pinned log ID, or an actually encountered policy-pinned `TrustedEpochAnchorV2`. The latter commits the root, ancestors, starting checkpoint, transaction, state ID, sequence and peaks. Presenter hints cannot choose either pin. Verify the oldest-first contiguous proof through the head. A successor must spend output 1 from its predecessor. An epoch change requires a terminal handover, the authenticated previous log and terminal checkpoint IDs and its terminal denials root. A second signature by the same issuer alone cannot continue a log.
+2. Check the signer at each confirmation height, Witness Profile W, sequence, previous state ID, batch and cumulative counts, next script and checkpoints root under §6. An empty batch preserves the status root. Require a current unspent successor or authenticated end of life, and a head within `heartbeat_max_blocks`. Missing freshness yields `SEAL_UNAVAILABLE`.
+3. For inclusion use the §6 Merkle rules with `H_tag("seallink-log-entry/2", kind_byte || bytes.fromhex(content_addr(envelope)))`. Kinds 1, 2 and 3 mean issuance, revocation and reinstatement. A missing issuance proof fails even with a valid SMT absence. Bind each state transition to its own confirmed batch and the exact denial key. A request for the state record itself authenticates the presented denial or reinstatement as data. A separate request for the affected item applies that state to its authorization.
+4. Check the head's SMT proof for `act:<id>|*`, `cred:<id>|*` or `rel:<id>|*`. Absence passes. Included revocation gives `LOG_ENTRY_REVOKED` with no permanent closure. An included reinstatement passes only under explicit local permission. Artifact evidence additionally checks `target:<target_sha256>|*`. An active target veto gives `ARTIFACT_POLICY_DENIED`.
+5. A controller or recovery signature on a version-2 `0x0b` with `role="log_seal"` binds a log and affected role and forbids a broken policy digest. A Core reader reports the authenticated freeze in `log_freezes` independently of role closures. With `B <= H`, every checkpoint of this lineage or an authenticated descendant at `h_cp >= C` yields `CRED_ISSUER_CLOSED`. Preserve earlier checkpoints and independent new lineages. An ordinary role break instead compares the issuance height to the cutoff for one policy.
+6. A signed, confirmed contradiction in consecutive checkpoints, proven revocation omission, illegal reversion or head equivocation persists `LOG_COMPROMISED`. A malformed presentation alone is insufficient. Restore this irreversible index and the separate per-break freeze records before any new operation.
+
+## 14. Formation and termination (`SL-CONT-015`, `decided`)
+
+Hash the complete unsigned `seallink-contract/2`. Require 2–32 distinct party IDs, distinct actor IDs, disjoint signing-key components, exactly one `seallink-assent/2` per party and the grant role at the relevant height. Bind each assent to the exact target type, contract ID, party, epoch and policy. Disclose the salted machine clauses in the strictly increasing, zero-based published index order. Check commitments, capability narrowing, nested windows and configuration digest. An anchored formation requires `0x07` and a direct or batched assent per party no later than formation. Unanchored formation checks live assents with zero formation transactions. The §2 assent lifetime is at most 259,200 seconds.
+
+Require a prefunded contract seal for framework agreements, grant issuance and script-derived termination. Its script alone selects the allowed branch under §2.3. A confirmed spend closes the contract even without a valid `seallink-termination/2` explanation. For `arbiter_or_both` the arbiter branch uses selector 0 and an independent, neutral PQ policy pinned in the contract. The L1 arbiter key cannot sign the PQ explanation. Only an exact `0x08` signed address authenticates the explanation. Judicial verdicts remain deferred.
+
+## 15. Release evidence (`SL-CONT-016`, `decided`)
+
+For `seallink-release/2` bind the §7 tagged artifact ID, release policy at issuance and either `eternal` with `0x09` or `log_tracked` under §13. Notarized release requires a valid matching `artifact-review`. Verify the target of every presented act. Direct mode reports `seallink_direct_release` and `none` or `presented_only` veto coverage even when the required set is empty. Only `seallink_transparency` with a nonempty, fully covered local veto policy may report `complete`. The hardened gate requires notarization and transparency. Return evidence for downstream per-claim policy. Curator's four-field acceptance and fixtures remain a separate stage.

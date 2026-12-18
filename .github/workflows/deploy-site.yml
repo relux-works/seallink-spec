@@ -56,7 +56,7 @@ jobs:
           fi
           git fetch --no-tags origin +refs/heads/main:refs/seallink/trusted-main
           mkdir -p "${RUNNER_TEMP}/trusted/tools"
-          for f in speclint.py verify_rc1_gate.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py build_pqc_wire_v2_suite.py build_controller_continuity_v2_suite.py build_core_authority_v2_suite.py seallink_pqc.py nc_rpc_adapter.py mutation_audit.py; do
+          for f in speclint.py verify_rc1_gate.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py build_pqc_wire_v2_suite.py build_controller_continuity_v2_suite.py build_core_authority_v2_suite.py build_product_modules_v2_suite.py seallink_pqc.py nc_rpc_adapter.py mutation_audit.py; do
             git show "refs/seallink/trusted-main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}"
           done
           git show refs/seallink/trusted-main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"

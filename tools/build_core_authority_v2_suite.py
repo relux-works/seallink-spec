@@ -844,8 +844,12 @@ class Actor(cv.Scenario):
         if transition:
             if transition == "end":
                 ctrl = self.record(self.first, "R", terminated=True)
-            elif transition == "rotate-grant":
-                ctrl = self.record(self.first, roles={**self.roles, "grant": self.pid("new-grant")})
+            elif transition.startswith("rotate-"):
+                role = transition.removeprefix("rotate-")
+                ctrl = self.record(self.first, roles={**self.roles, role: self.pid("new-" + role)})
+            elif transition == "new-control":
+                ctrl = self.record(self.first, control="B")
+                self.detached(ctrl, "B")
             else:
                 ctrl = self.record(self.first, control="B", controller_epoch=2)
                 self.detached(ctrl, "B")
@@ -887,9 +891,9 @@ def sign_device(alg: str, label: str, raw: bytes) -> J:
 class Fixture:
     """Each actor, direct signer and seal controls a different capability."""
 
-    def __init__(self, alg: str = ML) -> None:
+    def __init__(self, alg: str = ML, namespace: str = "") -> None:
         self.alg = alg
-        self.issuer, self.member, self.org = (Actor(alg, a) for a in ("issuer", "member", "org"))
+        self.issuer, self.member, self.org = (Actor(alg, namespace + a) for a in ("issuer", "member", "org"))
         self.executor = {"actor_id": h("executor"), "controller_epoch": 1, "policy_sha256": digest(device(alg, "executor"))}
         self.recipient = {"actor_id": self.member.actor, "controller_epoch": 1}
         self.auth = proof(self.member.common, "auth", {
@@ -898,12 +902,12 @@ class Fixture:
         self.members = proof(self.org.common, "members", {
             "type": "seallink-member-entry/2", **COMMON, "salt": h("member"), "org_actor_id": self.org.actor,
             "org_controller_epoch": 1, "member_actor_id": self.member.actor, "member_controller_epoch": 1,
-            "roles": ["editor", "reader"], "seal": seal("members")})
+            "roles": ["editor", "reader"], "seal": seal(namespace + "members")})
         self.member.anchor(self.auth)
         self.org.anchor(self.members)
         self.subject = {"relation": "member-of", "peer_actor_id": self.org.actor, "peer_controller_epoch": 1,
                         "member_entry_id": digest(self.members["entry"]), "roles": ["editor", "reader"]}
-        self.reciprocal = self.statement(seal=seal("statement"))
+        self.reciprocal = self.statement(seal=seal(namespace + "statement"))
         self.aff = {"org_actor_id": self.org.actor, "org_controller_epoch": 1,
                     "member_entry_id": digest(self.members["entry"]), "reciprocal_statement_id": digest(self.reciprocal["payload"]),
                     "required_roles": ["editor", "reader"]}
@@ -1187,7 +1191,10 @@ def fixture_head(p: J) -> J:
                  "purpose": p["purpose"], "transport": p["transport"].lower()}
     else:
         s = p["subject"]
-        scope = without(s, "roles", "peer_controller_epoch", "member_entry_id", "managed_statement_id", "visibility")
+        if p["statement_kind"] == "service-provider":
+            scope = {"service": s["service"], "label": s["label"]}
+        else:
+            scope = without(s, "roles", "peer_controller_epoch", "member_entry_id", "managed_statement_id", "visibility")
         value = {"family": "statement", "statement_kind": p["statement_kind"], "scope": scope}
     return {"kind": value["family"], "actor_id": p["actor_id"], "controller_epoch": p["controller_epoch"],
             "scope_key": digest(value), "seq": p["seq"], "object_id": digest(p)}
@@ -2953,13 +2960,23 @@ def _check_contract(op: str, call: J, inputs: J, prior: J, entries: list[J], tok
 
 def execute_case(case: J, suite: J, *, contracts: set[str] | None = None) -> tuple[str, str]:
     """Replay all calls against one fresh chain-scoped journal. Each call has an exact effect."""
-    journal = sv.FencedJournalV2(JOURNAL_ID, chain_scope=SCOPE)
+    # Four already-published, sealed mail examples now execute under mail-v1.
+    # The unsealed control deliberately runs on Core alone to test precedence.
+    modules = {"core"}
+    for call in case["steps"]:
+        if call["operation"] == "reserve":
+            packet = unpack(call, suite)
+            if (packet["invocation"]["payload"]["action"].startswith("mail/")
+                    and packet["grant"]["payload"]["revocation"].get("mode") == "seal"):
+                modules.add("mail-v1")
+    journal = sv.FencedJournalV2(JOURNAL_ID, chain_scope=SCOPE, enabled_modules=modules)
     assert journal.commitment == initial_commitment()
     for call in case["steps"]:
         op, data = call["operation"], unpack(call, suite)
         profiles = frozenset({"seallink_v1"} if call.get("disabled") else {"seallink_v2"})
         scope = ("regtest", cv.GENESIS) if call.get("legacy_pin") else SCOPE
-        v = sv.Tier1Verifier(*scope, enabled_profiles=profiles, operator_min_depth=call.get("operator_min_depth", 1),
+        v = sv.Tier1Verifier(*scope, enabled_profiles=profiles, enabled_modules=modules,
+                             operator_min_depth=call.get("operator_min_depth", 1),
                              recency_k=call.get("recency_k"))
         if call.get("foreign_scope"):
             journal = sv.FencedJournalV2(JOURNAL_ID, chain_scope=("namecoin:main", wire.GENESIS))

@@ -2,7 +2,7 @@
 """
 Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0.
 
-Executes eight end-to-end SealLink protocol traces on two fresh loopback-only
+Executes ten end-to-end SealLink protocol traces on two fresh loopback-only
 Namecoin Core 28 regtest nodes under strict standard policy (`-acceptnonstdtxn=0`,
 `-txindex=1`, `-namehistory=1`), extracting live ChainViews via a stateless cold
 `ColdNamecoinObserver` (`tools/nc_rpc_adapter.py`) talking strictly to the independent
@@ -80,6 +80,8 @@ Exercises on real nc28.0 regtest:
 
   - Trace 10: nested v2 activation, rolling suspension and repair, signed manifest, handover of keys,
               both scoped break publications, atomic cold recovery and terminal actor retirement.
+              Three further registrations prove signed product issuance, withdrawal, checkpoint
+              and freeze, direct and batched assent, arbiter termination and a child row spend.
 
 Zero external cryptographic dependencies beyond Python stdlib + `jsonschema` +
 repository `tools/seallink_pqc.py`, `tools/seallink_ref.py`, `tools/seallink_verifier.py`, and `tools/nc_rpc_adapter.py`.
@@ -151,8 +153,8 @@ def _read_current_spec_version() -> str:
 
 
 def _artifact_targets() -> list[Path]:
-    """The 5 executable Python scripts plus all 31 normative schemas and registries (18 `schemas/`, 2
-    `conformance/schemas/`, 11 `registry/`) of the pinned 45-file corpus (RT-B H-S6-08 / C-S6-02)."""
+    """The 5 executable Python scripts plus all 33 normative schemas and registries (20 `schemas/`, 2
+    `conformance/schemas/`, 11 `registry/`) of the pinned 47-file corpus (RT-B H-S6-08 / C-S6-02)."""
     return [
         REPO_ROOT / "conformance" / "traces-regtest" / "run_traces_regtest.py",
         REPO_ROOT / "tools" / "seallink_ref.py",
@@ -6452,6 +6454,319 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
 TRACE10 = "trace_10_draft29_v2_controller_continuity_rolling_0x0b"
 
 
+def _check_product_anchors(t: dict[str, Any]) -> dict[str, str]:
+    """Recheck the mined address, authority, seal and quota evidence from the cold snapshots."""
+    chain = sv.ChainView(t["observed_chain"])
+    assert _validate_chainview_snapshot(chain.raw) is None
+    assert chain.network == "namecoin:regtest" and chain.name_expiry_blocks == 30
+    modules = {"core", "notarization-v1", "transparency-v1", "delegation-pools-v1", "artifact-release-v1", "contracts-v1"}
+    verifier = sv.Tier1Verifier(chain.network, chain.genesis, enabled_profiles=frozenset({"seallink_v2"}),
+                                enabled_modules=modules)
+    journal = sv.FencedJournalV2(sl.sha256(b"trace10-products").hex(), chain_scope=(chain.network, chain.genesis),
+                                 enabled_modules=modules)
+    env, ids, parties = t["envelopes"], t["txids"], t["parties"]
+    assert t["log_pin"] == sl.sha256(b"trace10-product-log").hex()
+    assert t["log_ctx"]["head"] == {"checkpoint": env["checkpoint"], "checkpoint_txid": ids["checkpoint"]}
+    assert parties["issuer"]["proof_bundle"]["credential_breaks"] == {sl.object_id(env["freeze"]["payload"]): env["freeze"]}
+    # Check the signed form and actual confirmed bytes of every transaction, including repeated opcodes.
+    opcodes = {"act": 4, "credential": 9, "release": 9, "checkpoint": 20, "parent": 2,
+               "child": 1, "assent_a": 1, "assent_b": 2, "contract": 7, "termination": 8,
+               "withdraw_act": 5, "withdraw_credential": 10, "freeze": 11}
+    assert ids.keys() == opcodes.keys() == t["raw_transactions"].keys()
+    assert len(set(ids.values())) == len(opcodes) == 13
+    for label, code in opcodes.items():
+        tx = sl.parse_raw_tx(bytes.fromhex(t["raw_transactions"][label]))
+        assert tx["txid"] == ids[label]
+        observed = chain.get_tx(tx["txid"])
+        assert chain.raw["blocks"][observed["block_hash"]] == observed["confirmed_height"]
+        assert len(observed["inputs"]) == len(tx["vin"]) == 1 and tx["vout"][0]["value_sat"] == 0
+        vin = tx["vin"][0]
+        assert all(observed["inputs"][0][k] == vin[k] for k in ("prev_txid", "prev_vout", "sequence"))
+        assert observed["inputs"][0]["script_sig_hex"] == vin["script_sig"].hex()
+        assert observed["inputs"][0]["witness"] == [item.hex() for item in vin["witness"]]
+        script = tx["vout"][0]["script_pubkey"]
+        assert observed["outputs"]["0"]["script_pubkey_hex"] == script.hex()
+        frame = sl.decode_opreturn(script, allow_v2=label == "freeze")
+        assert frame["action"] == f"0x{code:02x}" and frame["version"] == (2 if label == "freeze" else 1)
+        expected = sl.content_addr(env[label])
+        if code == 2:
+            expected = sl.build_merkle_tree([expected])[0]
+        elif label == "contract":
+            expected = sl.object_id(env[label])
+        elif label == "freeze":
+            assert frame["h_c"] == env[label]["payload"]["cutoff_height"]
+            expected = sl.object_id(env[label]["payload"])
+        assert frame["commitment"] == expected
+
+    verdicts: dict[str, str] = {}
+
+    def expect(label: str, result: sv.VerifierResult, code: str | None = None, kind: str | None = None) -> None:
+        assert result.refusal_code == code and result.verdict == ("REFUSE" if code else "ADMIT"), (label, result.refusal_code)
+        assert [e["kind"] for e in result.journal_writes] == ([kind] if kind else []), label
+        verdicts[label] = code or "PASS"
+
+    issuance = chain.get_tx(ids["act"])["confirmed_height"]
+    assert issuance < chain.get_tx(ids["withdraw_act"])["confirmed_height"] == chain.tip_height
+    assert chain.get_tx(ids["parent"])["confirmed_height"] < chain.get_tx(ids["child"])["confirmed_height"]
+    assert chain.get_tx(ids["freeze"])["confirmed_height"] == chain.tip_height
+    # Formation is checked against a separate pre-spend snapshot. The termination needs
+    # both a confirmed P2WSH arbiter branch and a signature under the independent PQ pin.
+    before = sv.ChainView(t["formation_chain"])
+    assert _validate_chainview_snapshot(before.raw) is None
+    assert before.tip_height == issuance and before.tip_hash == chain.get_tx(ids["contract"])["block_hash"]
+    agreement = {"contract": env["contract"], "contract_anchor_txid": ids["contract"],
+                 "disclosures": [t["opening"]], "assents": [
+                     {**parties["issuer"], "raw_or_env": env["assent_a"], "anchor_txid": ids["assent_a"]},
+                     {**parties["delegator"], "raw_or_env": env["assent_b"], "anchor_txid": ids["assent_b"],
+                      "batch_proof": t["assent_proof"]}]}
+    # At formation the later freeze transaction did not yet exist.
+    initial = copy.deepcopy(agreement)
+    initial["assents"][0]["proof_bundle"].pop("break_txids")
+    initial["assents"][0]["proof_bundle"]["credential_breaks"] = {}
+    expect("formed", verifier.verify_contract_assents_v2(**initial, chain=before, journal_v2=journal))
+
+    issuer = {**parties["issuer"], "chain": chain, "journal_v2": journal}
+    earlier = {**issuer, "eval_height": issuance, "horizon_height": issuance}
+    # Equal logical IDs, different indexed signatures. Only the mined subset proves issuance.
+    act, alternate = env["act"], env["alternate"]
+    assert act["payload"] == alternate["payload"] and sl.content_addr(act) != sl.content_addr(alternate)
+    assert [[s["i"] for s in a["sigs"]] for a in (act, alternate)] == [[0, 1], [0, 2]]
+    expect("act", verifier.verify_notary_act_v2(act, anchor_txid=ids["act"], **earlier))
+    expect("other_subset", verifier.verify_notary_act_v2(alternate, anchor_txid=ids["act"], **earlier),
+           "CRED_ANCHOR_MISSING")
+    cred = {"anchor_txid": ids["credential"], "subject_proof_bundle": parties["caller"]}
+    result = verifier.verify_credential_v2(env["credential"], **cred, **earlier)
+    expect("credential", result)
+    assert result.details["subject_epoch_matched"] is True
+    expect("release", verifier.verify_release_v2(env["release"], anchor_txid=ids["release"], **issuer))
+    log = {"log_ctx": t["log_ctx"], "expected_log_id": t["log_pin"]}
+    expect("logged", verifier.verify_notary_act_v2(env["logged"], **log, **earlier))
+    expect("frozen", verifier.verify_notary_act_v2(env["logged"], **log, **issuer),
+           "CRED_ISSUER_CLOSED", "log-freeze")
+    # The same issuer still proves the individual causes. A freeze is not a global role break.
+    expect("unattributed", verifier.verify_notary_act_v2(act, anchor_txid=ids["act"], **issuer),
+           "SEAL_SPENT", "item-withdrawal")
+    expect("withdraw_act", verifier.verify_notary_act_v2(act, anchor_txid=ids["act"],
+           withdrawal_doc=env["withdraw_act"], **issuer), "CRED_REVOKED_FOR_CAUSE", "item-withdrawal")
+    expect("other_subset_closed", verifier.verify_notary_act_v2(alternate, anchor_txid=ids["act"], **issuer),
+           "CRED_REVOKED_FOR_CAUSE")
+    expect("withdraw_credential", verifier.verify_credential_v2(env["credential"], **cred, **issuer,
+           withdrawal_doc=env["withdraw_credential"]), "CRED_REVOKED_FOR_CAUSE", "item-withdrawal")
+    # Require the confirmed row spend and both independent quota accounts on an actual reservation.
+    parent = {"issuer": parties["issuer"], "recipient": parties["delegator"],
+              "anchor_txid": ids["parent"], "batch_proof": t["parent_proof"]}
+    presentation = {"issuer": parties["delegator"], "recipient": parties["caller"],
+                    "delegation_proof": {"parent_grant": env["parent"], "row_txid": ids["child"],
+                                         "presentation": parent}}
+    args = (env["invocation"], env["child"], presentation, chain, {"executor": t["executor"]}, journal)
+    admitted = verifier.admit_and_reserve_v2(*args)
+    expect("child", admitted, kind="reservation")
+    debits = admitted.details["debits"]
+    assert [(d["account"], d["amount"]) for d in debits] == [("own", "1"), ("row", "1")]
+    assert debits[1]["parent_grant_id"] == sl.object_id(env["parent"]["payload"]) and debits[1]["row_ordinal"] == 1
+    expect("retry", verifier.admit_and_reserve_v2(*args), "INVOKE_REPLAY")
+    expect("terminated", verifier.verify_termination_v2(env["termination"], agreement, chain,
+                                                        journal_v2=journal), kind="item-withdrawal")
+    expect("contract_spent", verifier.verify_contract_assents_v2(**agreement, chain=chain,
+                                                                 journal_v2=journal), "SEAL_SPENT")
+    assert journal.pos == journal.external_witness["pos"] == 6
+    return verdicts
+
+
+def _mine_product_anchors(cl: RegtestCluster) -> dict[str, Any]:
+    """Trace 10 product lane. Sign only after the real funding outpoints are known."""
+    network = "namecoin:regtest"
+    alg = "ml-dsa-65"
+    env: dict[str, Any] = {}
+    parties: dict[str, Any] = {}
+    common: dict[str, Any] = {}
+    policies: dict[str, Any] = {}
+    keys: dict[str, Any] = {}
+    names = []
+
+    def setup(label: str, *, device: bool = False) -> str:
+        n = 3 if label == "issuer/notary" else 1
+        pairs = [pqc.keygen(alg, sl.sha256(f"trace10/products/{label}/{i}".encode())) for i in range(n)]
+        pks = [sl.base64url_nopad(pk) for pk, _ in pairs]
+        policies[label] = {"alg": alg, "pk": pks[0]} if device else {"alg": alg, "m": min(2, n), "pks": pks}
+        keys[label] = [sk for _, sk in pairs]
+        return sl.object_id(policies[label])
+
+    def sign(label: str, payload: dict[str, Any], *, alternate: bool = False) -> dict[str, Any]:
+        indices = (0, 2) if alternate else range(policies[label].get("m", 1))
+        return sl.sign_v2_envelope(payload, policies[label], {i: keys[label][i] for i in indices})
+
+    def issue(actor: str, authority: str, kind: str, **fields: Any) -> dict[str, Any]:
+        label = actor + "/" + authority
+        return sign(label, {**common[actor], "type": f"seallink-{kind}/2",
+                            "role_policy_sha256": sl.object_id(policies[label]), **fields})
+
+    # Distinct registered actors and independently derived grant, holder and service keys.
+    for who in ("issuer", "delegator", "caller"):
+        name = "id/t10-" + who
+        control = who + "/control"
+        preimage = {"network": network, "genesis": cl.genesis_hash, "created_at": 1765756800,
+                    "controller_policy_sha256": setup(control), "recovery_policy_sha256": setup(who + "/recovery"),
+                    "genesis_nonce": sl.sha256(name.encode()).hex()}
+        common[who] = {"network": network, "genesis": cl.genesis_hash, "controller_epoch": 1,
+                       "actor_id": sl.derive_actor_id_v2(preimage)}
+        active = ("grant", "cred", "notary", "release") if who == "issuer" else ("grant",)
+        roles = {r: setup(who + "/" + r) for r in active}
+        record = sign(control, {**preimage, **common[who], "type": "seallink-controller-record/2",
+                                "role_policies_sha256": sl.object_id(roles)})
+        ctrl = sl.object_id(record["payload"])
+        parties[who] = {"name": name, "proof_bundle": {"controller_records": {ctrl: record},
+                        "role_policy_maps": {sl.object_id(roles): roles}, "manifests": {},
+                        "credential_breaks": {}, "detached_proofs": {}}}
+        owner = kp(name)
+        names.append({"name": name, "owner_policy": {"kind": "key", "pk": owner["comp"]}, "owner_kp": owner,
+                      "value_obj": {"link": {"c": "r", "v": 2, "ctrl": ctrl}}, "rand_label": name,
+                      "self_fund": True, "skip_auto_update": True})
+    cl.register_names_batch(names)
+    receivers = ("act", "credential", "release", "checkpoint", "parent", "child", "withdraw_act",
+                 "withdraw_credential", "freeze", "parent_seal", "child_seal", "stop",
+                 "assent_a", "assent_b", "contract", "termination")
+    signers = {r: kp("t10-coin-" + r) for r in receivers}
+    amount = 3_000_000
+    fund = cl.split_funding(1, each_sat=amount * len(receivers) + FEE_SAT)[0]
+    pair = sl.canonical_branch_pair(kp("t10-a")["comp"], kp("t10-b")["comp"])
+    branch = {"kind": "branch", "template": "arbiter_or_both",
+              "keys": {**pair, "arbiter": signers["termination"]["comp"]}}
+    spk, witness = sl.compile_script_policy(branch)
+    outputs = [(amount, spk if label == "termination" else key["p2wpkh_spk"]) for label, key in signers.items()]
+    funding, raw = build_signed_tx([fund], outputs)
+    published = cl.broadcast_and_wait_peer(raw)
+    assert published == funding
+    recent = cl.mine()[0]
+    start = int(cl.rpc(1, "getblockcount"))
+    coins = {r: {"txid": funding, "vout": i} for i, r in enumerate(receivers)}
+    seals = {r: {**coin, "script_policy": {"kind": "key", "pk": signers[r]["comp"]}} for r, coin in coins.items()}
+    ids = {}
+
+    def anchor(label: str, opcode: int, *, commitment: str | None = None, **opts: Any) -> None:
+        coin = {**coins[label], "kind": "p2wpkh", "signer": signers[label], "value_sat": amount}
+        if label == "termination":
+            coin = {**coins[label], "value_sat": amount, "kind": "p2wsh_arbiter_or_both", "branch": "arbiter",
+                    "witness_script": witness, "signers": [signers[label]], "arbiter_spec": branch["keys"]["arbiter"]}
+        script = sl.encode_opreturn(opcode, commitment or sl.content_addr(env[label]), **opts)
+        txid, raw_tx = build_signed_tx([coin], [(0, script), (amount - FEE_SAT, cl.fund_key["p2wpkh_spk"])])
+        observed_id = cl.broadcast_and_wait_peer(raw_tx)
+        assert observed_id == txid
+        ids[label] = txid
+
+    approval = {"act_kind": "document-approval", "target_sha256": sl.sha256(b"Trace 10 report").hex(),
+                "purpose": "review", "approval_scope": "regtest"}
+    env["act"] = issue("issuer", "notary", "notary", **approval, lifecycle="revocable", notary_seal=seals["withdraw_act"])
+    env["alternate"] = sign("issuer/notary", env["act"]["payload"], alternate=True)
+    env["credential"] = issue("issuer", "cred", "credential", lifecycle="revocable",
+                              subject_actor_id=common["caller"]["actor_id"], subject_controller_epoch=1,
+                              credential_kind="regtest/badge", claims={"qualified": True}, not_before=start,
+                              not_after=start + 20, credential_seal=seals["withdraw_credential"])
+    artifact = {"scheme": "sha256", "digest": sl.sha256(b"Trace 10 artifact").hex()}
+    env["release"] = issue("issuer", "release", "release", artifact=artifact, target_sha256=sl.artifact_target_id(artifact),
+                           product="trace10", version="1", sequence=1, lifecycle="eternal")
+    log_pin = sl.sha256(b"trace10-product-log").hex()
+    env["logged"] = issue("issuer", "notary", "notary", **approval, lifecycle="log_tracked", log_id=log_pin)
+    leaf = sl.tagged_hash("seallink-log-entry/2", b"\x01" + bytes.fromhex(sl.content_addr(env["logged"]))).hex()
+    root, paths = sl.build_log_batch_root([leaf])
+    env["checkpoint"] = issue("issuer", "notary", "log-checkpoint", role="notary", log_id=log_pin, seq=1,
+                              genesis_seal_outpoint=coins["checkpoint"], prev_log_outpoint=coins["checkpoint"],
+                              next_log_vout=1, next_log_policy={"kind": "key", "pk": cl.fund_key["comp"]},
+                              terminal=False, batch_count=1, cumulative_entries_count=1, batch_root=root,
+                              denials_root=sl.SMT_EMPTY_ROOT, checkpoints_root=sl.EMPTY_CHECKPOINTS_ROOT)
+
+    executor = {"actor_id": common["issuer"]["actor_id"], "controller_epoch": 1,
+                "policy_sha256": setup("executor", device=True)}
+    recipient = {"actor_id": common["caller"]["actor_id"], "controller_epoch": 1,
+                 "policy_sha256": setup("caller", device=True)}
+    action = {"action": "agent/brief", "target": "station:id/t10-issuer:jobs"}
+    quotas = [{"kind": "seallink/count", "resource": action["target"], "unit": "starts", "max": "1", "window": "term"}]
+    row = {"row_ordinal": 1, "row_coin": seals["child"], "stop_coin": seals["stop"],
+           "quotas": quotas, "capabilities": [action]}
+    grant = {"executor": executor, "recent_block": recent, "not_before_height": start,
+             "not_after_height": start + 12, "quotas": quotas}
+    env["parent"] = issue("issuer", "grant", "grant", **grant, capabilities=[{**action, "quotas": quotas}],
+                          revocation={"mode": "seal", "kind": "revocable", "seal": seals["parent_seal"]},
+                          recipient={"actor_id": common["delegator"]["actor_id"], "controller_epoch": 1,
+                                     "policy_sha256": sl.object_id(policies["delegator/grant"])},
+                          delegate={"rows": [row], "pools": quotas})
+    clause = {"machine_terms": {"capabilities": [action]}}
+    salt = sl.sha256(b"t10-salt").hex()
+    setup("caller/arbiter")
+    participants = [{"actor_id": common[r]["actor_id"], "controller_epoch": 1, "party_id": r,
+                     "policy_sha256": sl.object_id(policies[r + "/grant"])} for r in ("issuer", "delegator")]
+    env["contract"] = {"type": "seallink-contract/2", "network": network, "genesis": cl.genesis_hash,
+                       "window": {"not_before_height": start, "not_after_height": start + 20}, "parties": participants,
+                       "contract_salt": sl.sha256(b"t10-contract").hex(), "machine_clause_indices": [0],
+                       "clause_commitments": [sl.clause_commit(salt, clause)], "seal": {**coins["termination"],
+                       "script_policy": branch}, "arbiter_signing_policy": policies["caller/arbiter"]}
+    cid = sl.object_id(env["contract"])
+    issued = int(cl.rpc(1, "getblockheader", recent)["mediantime"])
+    for label, who in (("assent_a", "issuer"), ("assent_b", "delegator")):
+        env[label] = issue(who, "grant", "assent", target_type="seallink-contract/2", target_id=cid,
+                           party_id=who, issued_at=issued, expires_at=issued + 3600, nonce=sl.sha256(label.encode()).hex())
+    anchor("assent_a", 1)
+    assent_addr = sl.content_addr(env["assent_b"])
+    assent_root, assent_paths = sl.build_merkle_tree([assent_addr])
+    anchor("assent_b", 2, commitment=assent_root)
+    addr = sl.content_addr(env["parent"])
+    batch, proofs = sl.build_merkle_tree([addr])
+    anchor("parent", 2, commitment=batch)
+    cl.mine()
+    env["child"] = issue("delegator", "grant", "grant", **grant, capabilities=[action], recipient=recipient,
+                         parent={"grant_id": sl.object_id(env["parent"]["payload"]), "row_ordinal": 1},
+                         revocation={"mode": "seal", "kind": "revocable", "seal": seals["child_seal"]})
+    for label, code in (("child", 1), ("act", 4), ("credential", 9), ("release", 9), ("checkpoint", 20)):
+        anchor(label, code)
+    anchor("contract", 7, commitment=cid)
+    block = cl.mine()[0]
+    header = cl.rpc(1, "getblockheader", block)
+    formation = cl.new_cold_observer(network=network).build_chain_view(
+        extra_names=[parties[k]["name"] for k in ("issuer", "delegator")],
+        extra_txids=[ids[k] for k in ("assent_a", "assent_b", "contract")],
+        extra_outpoints=[(funding, coins["termination"]["vout"])], extra_policies=[branch])
+    # The next block spends the agreement, withdraws both items and freezes the log at its first checkpoint.
+    env["termination"] = issue("caller", "arbiter", "termination", contract_id=cid, termination_branch="arbiter",
+                               reason="ended", issued_at=header["time"])
+    anchor("termination", 8)
+    for target, role, kind, opcode in (("act", "notary", "notary", 5), ("credential", "cred", "credential", 10)):
+        label = "withdraw_" + target
+        env[label] = issue("issuer", role, "credential-withdrawal", target_kind=kind, reason_code="superseded",
+                           withdrawn_id=sl.object_id(env[target]["payload"]), issued_at=header["time"])
+        anchor(label, opcode)
+    env["freeze"] = sign("issuer/control", {**common["issuer"], "type": "seallink-credential-break/2",
+                         "authorizing_policy_sha256": sl.object_id(policies["issuer/control"]), "log_id": log_pin,
+                         "role": "log_seal", "affected_role": "notary", "cutoff_height": header["height"]})
+    break_id = sl.object_id(env["freeze"]["payload"])
+    anchor("freeze", 11, commitment=break_id, h_c=header["height"], version=2)
+    cl.mine()
+    issuer = parties["issuer"]["proof_bundle"]
+    issuer["credential_breaks"][break_id] = env["freeze"]
+    issuer["break_txids"] = [ids["freeze"]]
+
+    # Supply lookup hints only. All raw transaction bytes, heights and spentness come from peer B.
+    observer = cl.new_cold_observer(network=network)
+    chain = observer.build_chain_view(extra_names=[p["name"] for p in parties.values()],
+                                      extra_txids=list(ids.values()), extra_block_hashes=[recent], extra_policies=[branch],
+                                      extra_outpoints=[(funding, i) for i in range(len(coins))] + [(ids["checkpoint"], 1)])
+    raw_txs = {label: observer.read_rpc("getrawtransaction", tid, False) for label, tid in ids.items()}
+    now = chain["rebracket_tip"]["now"]
+    args = {"task_id": "regtest", "brief_sha256": sl.sha256(b"trace10-job").hex(), "max_duration_sec": "90"}
+    env["invocation"] = sign("caller", {**common["caller"], "type": "seallink-invocation/2", **action,
+                             "caller_policy_sha256": recipient["policy_sha256"], "executor_actor_id": executor["actor_id"],
+                             "grant_id": sl.object_id(env["child"]["payload"]), "arguments": args,
+                             "arguments_sha256": sl.object_id(args), "nonce": sl.sha256(b"trace10-call").hex(),
+                             "issued_at": now, "expires_at": now + 120})
+    key = "act:" + sl.object_id(env["logged"]["payload"]) + "|*"
+    log = {"head": {"checkpoint": env["checkpoint"], "checkpoint_txid": ids["checkpoint"]},
+           "issuance_checkpoint_id": sl.object_id(env["checkpoint"]["payload"]), "batch_proof": paths[leaf],
+           "status": {"proof": sl.smt_prove({}, key)}}
+    return {"envelopes": env, "parties": parties, "executor": executor, "parent_proof": proofs[addr],
+            "formation_chain": formation, "assent_proof": assent_paths[assent_addr],
+            "opening": {"index": 0, "clause": clause, "salt": salt},
+            "txids": ids, "raw_transactions": raw_txs, "observed_chain": chain, "log_ctx": log, "log_pin": log_pin}
+
+
 def run_trace_10(cl: RegtestCluster) -> dict[str, Any]:
     """Mine one rolling lineage. Each judgment uses a fresh restricted reader on Node B."""
     name = "id/t10-continuity"
@@ -6654,7 +6969,10 @@ def run_trace_10(cl: RegtestCluster) -> dict[str, Any]:
         "actor_id": actor, "ctrl_id": cr4, "txid": term_txid, "effective_height": chain.tip_height}
     heights = [u["confirmed_height"] for u in chain.get_name(name)["updates"]]
     assert len(heights) == 9 and all(0 < b - a < 30 for a, b in zip(heights, heights[1:]))
+    products = _mine_product_anchors(cl)
+    products["verdicts"] = _check_product_anchors(products)
     return {"network": network, "name": name, "actor_id": actor, "name_expiry_blocks": chain.name_expiry_blocks,
+            "product_anchors": products,
             "renewal_heights": heights, "rotation_height": rotation_height, "verdicts": verdicts,
             "controller_ids": [cr1, cr2, cr3, cr4], "proof_bundle": bundle, "role_envelopes": envelopes,
             "observed_chain": chain.raw, "closures": journal.closures,
@@ -6669,6 +6987,9 @@ def _check_trace_10(t: dict[str, Any], legacy: dict[str, Any]) -> None:
     assert _validate_chainview_snapshot(chain.raw) is None
     assert t["network"] == chain.network == "namecoin:regtest"
     assert t["name_expiry_blocks"] == chain.name_expiry_blocks == 30
+    products = t["product_anchors"]
+    assert products["observed_chain"]["genesis"] == chain.genesis
+    assert _check_product_anchors(products) == products["verdicts"]
     name, proofs, actor = t["name"], t["proof_bundle"], t["actor_id"]
     rows = chain.get_name(name)["updates"]
     heights = [u["confirmed_height"] for u in rows]
@@ -7030,11 +7351,11 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         exp_art = _collect_artifact_hashes()
         exp_cart = _collect_artifact_content_hashes(cur_tag)
         exp_json = sorted(rel for rel in rc1_gate.PINNED_NORMATIVE_FILES if rel.endswith(".json"))
-        assert len(exp_json) == 31 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
-            f"Artifact digests must cover all 31 normative schemas and registries, got {sorted(exp_cart)}"
+        assert len(exp_json) == 33 and sorted(k for k in exp_cart if not k.endswith(".py")) == exp_json, (
+            f"Artifact digests must cover all 33 normative schemas and registries, got {sorted(exp_cart)}"
         )
-        # Each provenance map must cover 5 scripts plus exactly 31 normative JSON files.
-        assert len(exp_art) == len(exp_cart) == 36, "Expected 36 hashes in each provenance map"
+        # Each provenance map must cover 5 scripts plus exactly 33 normative JSON files.
+        assert len(exp_art) == len(exp_cart) == 38, "Expected 38 hashes in each provenance map"
         got_art = obs_doc.get("artifact_sha256")
         got_cart = obs_doc.get("artifact_content_sha256")
         assert isinstance(got_art, dict) and set(got_art.keys()) == set(exp_art.keys()), (
@@ -7094,6 +7415,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         assert obs_doc["node_meta"]["version"] == 280000 and obs_doc["node_b_rpcwhitelist_enforced"]
         assert obs_doc["live_0x0b_versions"] == ["0x01", "0x02"]
         _check_trace_10(obs_doc[TRACE10], prov_sc["0x0b"])
+        assert obs_doc[TRACE10]["product_anchors"]["observed_chain"]["tip_height"] == obs_doc["final_tip_height"]
         # D24-FIX-20 (R23-6 L-21): Verify persisted op_nop_raw_tx_hex CNameScript + txid provenance in Trace 09 §9.6!
         t9_v_sc = (obs_doc.get("trace_09_draft18_19of19_opcodes_stopcoin_handover_migration_aborted0x13") or {}).get("verdicts") or {}
         nop_rec_sc = t9_v_sc.get("d23_fix04_live_cnamescript_op_nop_only_standard")
@@ -7113,7 +7435,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             "Trace 09 op_nop_raw_tx_hex must carry OP_NOP (0x61) separator before native P2WPKH trailing script"
         )
 
-    art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + 36/36 hashes per map + 10/10 traces + 19/19 actions + 2/2 0x0b layouts verified"
+    art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + 38/38 hashes per map + 10/10 traces + 13/13 v2 product transactions + 19/19 actions + 2/2 0x0b layouts verified"
     print(f"run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + {art_note})")
     return 0
 

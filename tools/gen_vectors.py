@@ -2,7 +2,7 @@
 """
 Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.29.
 
-Produces fourteen executable JSON vector suites under vectors/:
+Produces fifteen executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
   2. ledger-scripts-and-opreturn.json
   3. constraints-and-schemas.json
@@ -17,6 +17,7 @@ Produces fourteen executable JSON vector suites under vectors/:
  12. pqc-wire-v2.json
  13. controller-continuity-v2.json
  14. core-authority-v2.json
+ 15. product-modules-v2.json
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ import build_security_suite as sec
 import build_pqc_wire_v2_suite as pqv
 import build_controller_continuity_v2_suite as cv2
 import build_core_authority_v2_suite as core
+import build_product_modules_v2_suite as products
 import seallink_ref as sl
 import seallink_verifier as sv
 
@@ -4654,10 +4656,13 @@ def main() -> int:
         ("pqc-wire-v2.json", pqv.build_suite()),
         (cv2.SUITE_NAME, cv2.build_suite()),
         (core.SUITE_NAME, core.build_suite()),
+        (products.SUITE_NAME, products.build_suite()),
     ]
     for fname, data in suites:
         out = VECTORS_DIR / fname
-        if fname in sec.SECURITY_SHARD_NAMES and isinstance(data, dict) and isinstance(data.get("cases"), list):
+        if fname == products.SUITE_NAME:
+            text = products.serialize(data)
+        elif fname in sec.SECURITY_SHARD_NAMES and isinstance(data, dict) and isinstance(data.get("cases"), list):
             # Compact 1-line-per-case deterministic JSON keeps every sharded security-conformance suite
             # <= 55 MiB (well below GitHub's 100 MiB ceiling) while staying 100% standard JSON & per-case diffable.
             top_keys = sorted(k for k in data.keys() if k != "cases")

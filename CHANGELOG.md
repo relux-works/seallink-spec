@@ -4,6 +4,16 @@ All notable changes to the SealLink Protocol Specification are documented in thi
 
 ## [1.0.0-draft.29]
 
+### PR 4B — Opt-in products and independent notarization
+
+- Recompute withdrawn credential facts on retry and restart. Enforce session extension bounds during both append and recovery. Check module ownership before evaluating new journal transitions. Exercise exact signed bytes and object parity across the product runner’s declared envelope slots.
+
+- Split notarization from release. Activate the 12-node, 16-edge graph with eight products. Require explicit opt-in for each operation, including nested proofs.
+- Add sixteen v2 types. Anchor complete signed forms while preserving logical subject IDs. Verify qualification history, approval bounds, scoped withdrawal and log freezes.
+- Add contract-bound grants, device authentication, provider migration, rental and delegation. Replay 17 journal kinds with separate row and session balances.
+- Publish the [product suite](vectors/product-modules-v2.json). Only `H-modules-v1-rejects-v2-tags` (28 to 32 checks) and `H-modules-v2-defers-future-and-invalid-modules` (15 to 23) change in the PQ suite. The other 224 cases, including all ten `H-modules-v2-explicit-wire-selectors` checks, retain their bytes. See [RUNNERS §5.5](vectors/RUNNERS.md).
+- Keep the controller and Core suites and both Curator handoffs unchanged. Extend Trace 10 with thirteen mined v2 transactions and a cold replay of fifteen product decisions. The portable suite remains deterministic. Joint Curator evidence remains scheduled for PR 4C.
+
 ### PR 4A — Core authority, relationships and public transport pins
 
 - Complete the twelve mandatory Core types under explicit `seallink_v2`. Bind salted sets to head IDs, select current statements and transport keys by SMT256, and distinguish absence from verified removal. Add bilateral management and direct private disclosure.

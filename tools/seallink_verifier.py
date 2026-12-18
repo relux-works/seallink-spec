@@ -40,7 +40,7 @@ import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 import seallink_ref as sl
 
@@ -1174,7 +1174,14 @@ def _statement_advance(journal: Any, base: tuple[str, str, str], incoming: dict[
     return _apply_statement_head_step(bucket, incoming) is not bucket
 
 
-def _enabled_modules(modules: Any) -> frozenset[str]:
+_PRODUCTS_V2 = {
+    node["id"]: node for node in json.loads((ROOT / "registry/modules.json").read_text())["modules"]
+    if (node["kind"], node["runtime_status"]) == ("product_module", "active")
+}
+_ACTIVE_V2 = frozenset({"core", *_PRODUCTS_V2})
+
+
+def _enabled_modules(modules: Any, *, v2: bool = False) -> frozenset[str]:
     """The verifier and journal must agree on default and explicit feature sets."""
     if modules is None:
         return frozenset({"core"})
@@ -1183,7 +1190,10 @@ def _enabled_modules(modules: Any) -> frozenset[str]:
     if any(not isinstance(m, str) for m in modules):
         raise ValueError("invalid enabled_modules")
     result = frozenset(modules)
-    if "core" not in result or not result <= ALL_OPTIONAL_MODULES:
+    if "core" not in result or not result <= (_ACTIVE_V2 if v2 else ALL_OPTIONAL_MODULES):
+        raise ValueError(f"invalid enabled_modules: {sorted(result)}")
+    # Validating every selected node's direct requirements proves closure for the set.
+    if any(not result.issuperset(_PRODUCTS_V2[m]["requires"]) for m in result.intersection(_PRODUCTS_V2)):
         raise ValueError(f"invalid enabled_modules: {sorted(result)}")
     return result
 
@@ -3043,6 +3053,7 @@ class _ControllerWalkV2:
     evaluated: _ControllerStateV2 | None
     evaluation: int
     facts: dict[str, Any]
+    log_freezes: dict[str, Any] = field(default_factory=dict)
     seen_breaks: dict[str, int] = field(default_factory=dict)
     error: str | None = None
 
@@ -3054,7 +3065,17 @@ _JOURNAL_TYPE_V2 = "seallink-journal-entry/2"
 
 def _line_key_v2(line: dict[str, Any]) -> tuple[str, ...]:
     """A receipt selects a scope and meter. Only its reservation supplies the original bucket."""
-    return (line["scope"], *sl.quota_key_v2(line))
+    key = (line["scope"], *sl.quota_key_v2(line))
+    if line.get("account") == "row":
+        return (*key, "row", line["parent_grant_id"], str(line["row_ordinal"]))
+    if line.get("account") == "session":
+        return (*key, "session", line["session_id"])
+    return key
+
+
+def _counter_key_v2(gid: str, line: dict[str, Any]) -> tuple[str, ...]:
+    """An issued child cannot partition its parent's row by changing its own grant ID."""
+    return (line.get("parent_grant_id", gid), *_line_key_v2(line))
 
 
 def _closure_order_v2(item: dict[str, Any]) -> tuple[str, ...]:
@@ -3067,7 +3088,10 @@ def _clock_lines_v2(body: dict[str, Any]) -> list[dict[str, Any]]:
         if q["window"].startswith("seconds:"):
             size = int(q["window"].split(":")[1])
             bucket = body["recorded_at"] // size * size
-            lines.append({"grant_id": body["grant_id"], "last_sec_bucket": bucket,
+            ids = {} if q["account"] == "own" else {
+                k: q[k] for k in ("account", "parent_grant_id", "row_ordinal", "session_id") if k in q
+            }
+            lines.append({"grant_id": body["grant_id"], "last_sec_bucket": bucket, **ids,
                           **{k: q[k] for k in ("scope", "kind", "resource", "unit", "window")}})
     return lines
 
@@ -3090,6 +3114,8 @@ def _journal_wire_error_v2(kind: str, body: dict[str, Any]) -> str | None:
         if body["expires_at"] - body["issued_at"] > 3600:
             return "INVOKE_TIME_INVALID"
         order = [_line_key_v2(q) for q in body["debits"]]
+        # Own meters retain their grant-before-capability order. Supplemental
+        # row and session meters follow in account order within each scope.
         if len(set(order)) != len(order) or [k[0] for k in order] != sorted((k[0] for k in order), reverse=True):
             return "WIRE_CONSTRAINT"
         if body.get("clock_watermarks", []) != _clock_lines_v2(body):
@@ -3163,6 +3189,11 @@ def _followup_sizes_v2(reservation: dict[str, Any]) -> dict[str, int]:
     return sizes
 
 
+def _long_log_proof_v2(obj: dict[str, Any]) -> bool:
+    ancestors = obj.get("predecessor_chain")
+    return isinstance(ancestors, list) and len(ancestors) > 16
+
+
 def _unsigned_wire_v2(raw: bytes, expected_type: str | None, policy_cfg: Any,
                       modules: frozenset[str]) -> tuple[bool, Any]:
     """The public wire reader and the local WAL share the same strict bytes boundary."""
@@ -3171,10 +3202,11 @@ def _unsigned_wire_v2(raw: bytes, expected_type: str | None, policy_cfg: Any,
     # A bounded, non-authoritative probe chooses the type-specific ceiling.
     limit = 65536
     try:
-        probe = json.loads(raw[:limit])
+        probe = json.loads(raw[:4194304])
         typ = probe.get("type") if isinstance(probe, dict) else None
-        if isinstance(typ, str):
-            limit = min(limit, registered_types().get(typ, {}).get("max_bytes", limit))
+        meta = registered_types().get(typ, {}) if isinstance(typ, str) else {}
+        if (meta.get("profile"), meta.get("signed")) == ("seallink_v2", False):
+            limit = meta["max_bytes"]
     except (ValueError, RecursionError):
         pass
     ok, obj = sl.jcs_validate(raw, max_bytes=limit, allow_typed_lf=False)
@@ -3182,14 +3214,19 @@ def _unsigned_wire_v2(raw: bytes, expected_type: str | None, policy_cfg: Any,
         return False, obj
     typ = obj.get("type")
     meta = registered_types().get(typ, {}) if isinstance(typ, str) else {}
-    if (meta.get("profile"), meta.get("module"), meta.get("signed")) != ("seallink_v2", "core", False):
+    if (meta.get("profile"), meta.get("signed")) == ("seallink_v2", False):
+        schema = meta["schema_ref"]
+    else:
         return False, "WIRE_TYPE"
     if expected_type is not None and typ != expected_type:
         return False, "WIRE_TYPE"
-    error = validate_against_schema("core-v2.schema.json", obj)
+    if typ == "seallink-log-fraud/2":
+        if _long_log_proof_v2(obj):
+            return False, "WIRE_SIZE"
+    error = validate_against_schema(schema, obj)
     if error:
         return False, error
-    if typ == "seallink-auth-entry/2":
+    if typ in ("seallink-auth-entry/2", "seallink-device-entry/2"):
         key = obj["key"]
         alg = key["alg"]
         if alg == "ssh-mldsa44-ed25519" and "devices-auth-v1" not in modules:
@@ -3202,6 +3239,17 @@ def _unsigned_wire_v2(raw: bytes, expected_type: str | None, policy_cfg: Any,
         roles = obj.get("roles", [])
         if roles != sorted(roles):
             return False, "WIRE_CONSTRAINT"
+    if typ == "seallink-contract/2":
+        indices = obj["machine_clause_indices"]
+        if indices != sorted(set(indices)) or any(i >= len(obj["clause_commitments"]) for i in indices):
+            return False, "WIRE_INTEGER"
+        for key in ("party_id", "actor_id", "policy_sha256"):
+            if len({party[key] for party in obj["parties"]}) != len(obj["parties"]):
+                return False, "CONTRACT_ASSENT_INVALID"
+    if typ == "seallink-card/2":
+        links = [*obj.get("links", []), *obj.get("avatar", {}).get("locators", [])]
+        if not all(sl.validate_locator_uri(u) for u in links):
+            return False, "WIRE_STRING"
     if typ == _JOURNAL_TYPE_V2:
         error = _journal_wire_error_v2(obj["kind"], obj["body"])
         if error:
@@ -3212,6 +3260,14 @@ def _unsigned_wire_v2(raw: bytes, expected_type: str | None, policy_cfg: Any,
 @dataclass(frozen=True)
 class _JournalStateV2:
     """Copy-on-write indexes derived exclusively from the confirmed prefix."""
+    item_closures: dict[tuple[str, str], Any] = field(default_factory=dict)
+    log_heads: dict[str, Any] = field(default_factory=dict)
+    compromised_logs: dict[str, Any] = field(default_factory=dict)
+    log_freezes: dict[tuple[str, str], Any] = field(default_factory=dict)
+    consumed_auth_nonces: frozenset[tuple[str, int, str, str]] = frozenset()
+    fenced_sources: dict[tuple[str, str], Any] = field(default_factory=dict)
+    applied_migrations: dict[tuple[str, str], Any] = field(default_factory=dict)
+    sessions: dict[str, Any] = field(default_factory=dict)
     facts: dict[str, Any] = field(default_factory=dict)
     grants: dict[str, Any] = field(default_factory=dict)
     heads: dict[tuple[Any, ...], Any] = field(default_factory=dict)
@@ -3242,10 +3298,119 @@ def _head_key_v2(body: dict[str, Any]) -> tuple[Any, ...]:
     return body["actor_id"], body["controller_epoch"], body.get("kind"), body.get("scope_key")
 
 
+# Validation of a new write is distinct from deterministic replay. Historical
+# records must remain readable even after the operator turns a module off.
+_MODULE_ENTRIES_V2 = {
+    "item-withdrawal": "notarization-v1",
+    "log-head": "transparency-v1", "log-compromised": "transparency-v1", "log-freeze": "transparency-v1",
+    "auth-nonce": "devices-auth-v1", "migration-fenced": "mail-v1", "migration-applied": "mail-v1",
+    "session-state": "agent-rental-v1", "session-use": "agent-rental-v1",
+}
+
+
+def _entry_modules_v2(kind: str, body: dict[str, Any]) -> set[str]:
+    if kind in ("migration-fenced", "migration-applied"):
+        return {"mail-v1", "contracts-v1"}
+    if kind == "item-withdrawal" and body.get("subject_kind") in ("contract", "framework"):
+        return {"contracts-v1"}
+    if kind in _MODULE_ENTRIES_V2:
+        return {_MODULE_ENTRIES_V2[kind]}
+    owners = {"own": "core", "row": "delegation-pools-v1", "session": "agent-rental-v1"}
+    selected = {owners[row["account"]] for row in body.get("debits", body.get("settlements", []))}
+    if "session_use" in body:
+        selected.add("agent-rental-v1")
+    return selected
+
+
+def _product_step_v2(state: _JournalStateV2, kind: str, body: dict[str, Any]) -> _JournalStateV2:
+    """Derive the product indexes from one closed JournalEntry/2, without touching a witness."""
+    if kind == "item-withdrawal":
+        key = body["subject_kind"], body["subject_id"]
+        prior = state.item_closures.get(key)
+        if body["chain_effective_height"] > body["observed_height"]:
+            raise ValueError("WIRE_INTEGER")
+        if prior:
+            if prior["cause_verified"] or not body["cause_verified"]:
+                return state
+            if any(prior.get(f) != body.get(f) for f in ("spend_txid", "chain_effective_height")):
+                raise ValueError("CHAIN_FRAME_INVALID")
+            if prior.get("cause_commitment") != body.get("withdrawal_content_addr"):
+                raise ValueError("CHAIN_FRAME_INVALID")
+        return replace(state, item_closures={**state.item_closures, key: body})
+    if kind == "log-freeze":
+        if body["cutoff_height"] > body["confirmation_height"]:
+            raise ValueError("CHAIN_FRAME_INVALID")
+        key = body["log_id"], body["break_id"]
+        if key in state.log_freezes:
+            return state
+        return replace(state, log_freezes={**state.log_freezes, key: body})
+    if kind == "log-compromised":
+        lid = body["log_id"]
+        if lid in state.compromised_logs:
+            return state
+        return replace(state, compromised_logs={**state.compromised_logs, lid: body})
+    if kind == "log-head":
+        lid = body["log_id"]
+        previous = state.log_heads.get(lid)
+        if lid in state.compromised_logs:
+            raise ValueError("LOG_COMPROMISED")
+        if previous:
+            if body == previous:
+                return state
+            if body["max_seq"] <= previous["max_seq"] or previous["terminal"]:
+                raise ValueError("MANIFEST_ROLLBACK")
+        return replace(state, log_heads={**state.log_heads, lid: body})
+    if kind == "auth-nonce":
+        key = body["actor_id"], body["controller_epoch"], body["service_actor_id"], body["nonce"]
+        if key in state.consumed_auth_nonces:
+            raise ValueError("AUTH_CHALLENGE_INVALID")
+        if body["expires_at"] <= body["recorded_at"]:
+            raise ValueError("AUTH_CHALLENGE_EXPIRED")
+        return replace(state, consumed_auth_nonces=state.consumed_auth_nonces | {key})
+    if kind in ("migration-fenced", "migration-applied"):
+        key = body["holder_actor_id"], body["migration_id"]
+        source = kind == "migration-fenced"
+        records = state.fenced_sources if source else state.applied_migrations
+        if key in records:
+            if records[key]["fence_object_id"] != body["fence_object_id"]:
+                raise ValueError("SERVICE_MIGRATION_INVALID")
+            return state
+        if source:
+            return replace(state, fenced_sources={**records, key: body})
+        return replace(state, applied_migrations={**records, key: body})
+    sid = body["session_id"]
+    previous = state.sessions.get(sid)
+    if previous:
+        if previous["status"] == "closed" or body["grant_id"] != previous["grant_id"]:
+            raise ValueError("SESSION_INVALID")
+        used = previous["used_nonces"]
+    else:
+        used = frozenset()
+    if kind == "session-use":
+        if not previous or body["recorded_at"] >= previous["expires_at"] or body["use_nonce"] in used:
+            raise ValueError("SESSION_INVALID")
+        current = {**previous, "used_nonces": used | {body["use_nonce"]}}
+    else:
+        if body["seq"] != (previous or {}).get("seq", 0) + 1:
+            raise ValueError("SESSION_INVALID")
+        if body["status"] == "closed":
+            if not previous:
+                raise ValueError("SESSION_INVALID")
+        elif not 0 < body["expires_at"] - body["recorded_at"] <= 3600:
+            raise ValueError("SESSION_INVALID")
+        elif previous and not body["recorded_at"] < previous["expires_at"] < body["expires_at"]:
+            # A second open record is always an extension, including during WAL replay.
+            raise ValueError("SESSION_INVALID")
+        current = {**body, "used_nonces": used}
+    return replace(state, sessions={**state.sessions, sid: current})
+
+
 def _apply_journal_step_v2(state: _JournalStateV2, kind: str, body: dict[str, Any]) -> _JournalStateV2:
     """Pure transition on one wire-validated entry. Identity denotes an idempotent read."""
     if state.waiting and kind not in ("boundary", "recovery"):
         raise ValueError("JOURNAL_FENCED")
+    if kind in _MODULE_ENTRIES_V2:
+        return _product_step_v2(state, kind, body)
     if kind in ("manifest-head", "statement-head"):
         key = _head_key_v2(body)
         old = state.heads.get(key)
@@ -3301,17 +3466,23 @@ def _apply_journal_step_v2(state: _JournalStateV2, kind: str, body: dict[str, An
             used = {**used, seal: iid}
         clocks = state.clocks.copy()
         for watermark in body.get("clock_watermarks", []):
-            key = (gid, *_line_key_v2(watermark))
+            key = _counter_key_v2(gid, watermark)
             # Step 9b derived each bucket from the monotonic recorded_at.
             clocks[key] = watermark["last_sec_bucket"]
         for line in body["debits"]:
-            key = (gid, *_line_key_v2(line), line["bucket_id"])
+            key = (*_counter_key_v2(gid, line), line["bucket_id"])
             charges[key] = charges.get(key, 0) + int(line["amount"])
             if charges[key] > sl.MAX_UINT64:
                 raise ValueError("WIRE_INTEGER")
         for key, head_kind in (("manifest_heads", "manifest-head"), ("statement_heads", "statement-head")):
             for head in body.get(key, []):
                 state = _apply_journal_step_v2(state, head_kind, head)
+        if "session_use" in body:
+            consumption = body["session_use"]
+            use_binding = (consumption["grant_id"], consumption["use_nonce"], consumption["recorded_at"])
+            if use_binding != (gid, body["nonce"], now):
+                raise ValueError("SESSION_INVALID")
+            state = _product_step_v2(state, "session-use", consumption)
         return replace(state, pending={**state.pending, iid: body}, seen=state.seen | {iid}, clocks=clocks,
                        nonces=state.nonces | {nonce}, single_use=used, charges=charges, recorded_at=now)
     # An uncertain receipt keeps the original reservation and all its debits.
@@ -3332,7 +3503,7 @@ def _apply_journal_step_v2(state: _JournalStateV2, kind: str, body: dict[str, An
     buckets = {_line_key_v2(q): q["bucket_id"] for q in pending["debits"]}
     for line in body["settlements"]:
         key = _line_key_v2(line)
-        charges[gid, *key, buckets[key]] -= int(line["released"])
+        charges[(*_counter_key_v2(gid, line), buckets[key])] -= int(line["released"])
     outstanding, uncertain = state.pending.copy(), state.uncertain.copy()
     outstanding.pop(iid, None)
     uncertain.pop(iid, None)
@@ -3350,7 +3521,12 @@ class FencedJournalV2:
     """SL-GRNT-017. Only explicit creation starts a fresh witness. Restart always verifies it."""
 
     def __init__(self, journal_id: str, *, chain_scope: tuple[str, str], write_token: int = 1,
-                 external_witness: dict[str, Any] | None = None) -> None:
+                 external_witness: dict[str, Any] | None = None, enabled_modules: Any = None,
+                 retained_envelopes: dict[str, bytes] | None = None) -> None:
+        self.enabled_modules = _enabled_modules(enabled_modules, v2=True)
+        # The private blob store can outlive this process. A blob becomes
+        # publishable only through the committed migration-fenced index.
+        self.retained_envelopes = {} if retained_envelopes is None else retained_envelopes
         self.journal_id = journal_id
         self.chain_scope = chain_scope
         self.write_token = write_token
@@ -3416,11 +3592,29 @@ class FencedJournalV2:
             return "CHAIN_MISMATCH"
         return prior.check_continuity() or self._commit_controller_facts_v2(prior._controller_facts_v2())
 
-    def _prepare(self, item: Any) -> tuple[dict[str, Any], _JournalStateV2, str] | None:
-        """Plan one append or return no plan for a previously accepted identical head."""
+    def recover_fence(self, holder: str, migration_id: str) -> bytes:
+        """Republish the exact committed envelope after an interrupted source cutover."""
+        with _WITNESS_LOCK_V2:
+            if error := self.check_continuity():
+                raise ValueError(error)
+            record = self.state.fenced_sources.get((holder, migration_id), {})
+            addr = record.get("fence_content_addr")
+            data = self.retained_envelopes.get(addr)
+            if data is None or sl.sha256(data).hex() != addr:
+                raise ValueError("SERVICE_MIGRATION_INVALID")
+            return data
+
+    def _prepare(self, item: Any, *, replay: bool = False) -> tuple[dict[str, Any], _JournalStateV2, str] | None:
+        """Validate wire shape first. Only replay may ignore today's module selection."""
         raw = item if isinstance(item, bytes) else sl.jcs_encode(item, allow_typed_lf=False)
         ok, result = _unsigned_wire_v2(raw, _JOURNAL_TYPE_V2, None, frozenset())
         if ok:
+            if not replay and not self.enabled_modules.issuperset(_entry_modules_v2(result["kind"], result["body"])):
+                raise ValueError("ACTION_UNSUPPORTED")
+            if result["kind"] == "migration-fenced":
+                prefix = result["body"]
+                if (prefix["source_journal_pos"], prefix["source_journal_commitment"]) != (self.pos, self.commitment):
+                    raise ValueError("SERVICE_MIGRATION_INVALID")
             if result["kind"] == "reservation":
                 if max(_followup_sizes_v2(result).values()) > 65536:
                     raise ValueError("WIRE_SIZE")
@@ -3474,7 +3668,7 @@ class FencedJournalV2:
     def _restore_prefix(self, entries: list[Any]) -> bool:
         """Reconstruct a private journal. A replayed no-op is never a legitimate persisted entry."""
         for item in entries:
-            plan = self._prepare(item)
+            plan = self._prepare(item, replay=True)
             if plan is None:
                 return False
             entry, nxt, digest = plan
@@ -3495,11 +3689,13 @@ class FencedJournalV2:
     def replay_persisted_entries(cls, journal_id: str, entries: list[Any], *,
                                  chain_scope: tuple[str, str] | None = None,
                                  external_witness: dict[str, Any] | None = None,
-                                 write_token: int = 1, store_commitment: str | None = None) -> FencedJournalV2:
+                                 write_token: int = 1, store_commitment: str | None = None,
+                                 enabled_modules: Any = None, retained_envelopes: dict[str, bytes] | None = None) -> FencedJournalV2:
         """Reconstruct without witness writes, then complete at most one verified pending WAL tail."""
         witness = external_witness if isinstance(external_witness, dict) else {}
         try:
-            journal = cls(journal_id, chain_scope=chain_scope, write_token=write_token, external_witness=witness)
+            journal = cls(journal_id, chain_scope=chain_scope, write_token=write_token,
+                          external_witness=witness, enabled_modules=enabled_modules, retained_envelopes=retained_envelopes)
             restored = journal._restore_prefix(entries)
         except (TypeError, ValueError):
             restored = False
@@ -3532,6 +3728,7 @@ class _ControllerReadV2:
         self.facts = self.state.facts
         self.staged: dict[tuple[Any, ...], dict[str, Any]] = {}
         self.epoch_heights: dict[str, dict[int, int]] = {}
+        self.supplemental: list[dict[str, Any]] = []
 
     def observe_epoch(self, record: dict[str, Any], height: int) -> None:
         self.epoch_heights.setdefault(record["actor_id"], {}).setdefault(record["controller_epoch"], height)
@@ -3594,7 +3791,8 @@ def scope_key_v2(payload: dict[str, Any]) -> str:
         subject = payload["subject"]
         branch = payload["statement_kind"]
         fields = {"identity-link": ("peer_actor_id", "relation", "direction_role"),
-                  "config-section": ("host_id", "section"), "profile-section": ("section_kind",)}
+                  "config-section": ("host_id", "section"), "profile-section": ("section_kind",),
+                  "service-provider": ("label", "service")}
         scope = {"family": "statement", "statement_kind": branch,
                  "scope": {key: subject[key] for key in fields[branch] if key in subject}}
     return sl.object_id(scope)
@@ -3654,6 +3852,86 @@ def _issuer_break_v2(read: _ControllerReadV2, grant: dict[str, Any], gid: str, t
         first = min(facts, key=lambda f: (f["cutoff_height"], f["confirmation_height"], f["break_id"]))
         return _grant_closure_v2(gid, "issuer_break", first["cutoff_height"], facts=[first])
     return None
+
+
+def _require_v2(valid: Any, code: str) -> None:
+    """Stop a nested proof without discarding independently authenticated closure evidence."""
+    if not valid:
+        raise _ControllerRefusal(code)
+
+
+def _shape_v2(schema: str, value: Any, code: str = "WIRE_MEMBER") -> None:
+    _require_v2(not validate_against_schema(schema, value), code)
+    sl.jcs_encode({"value": value}, allow_typed_lf=False)
+
+
+def _address_v2(value: Any) -> str:
+    """Called only on authenticated bytes or their canonical parsed form."""
+    return sl.sha256(value).hex() if isinstance(value, bytes) else sl.content_addr(value)
+
+
+def _entry_digest_v2(kind: int, addr: str) -> str:
+    return sl.tagged_hash("seallink-log-entry/2", bytes([kind]) + bytes.fromhex(addr)).hex()
+
+
+def _log_peaks_v2(peaks: list[str], previous: dict[str, Any]) -> list[str]:
+    """Carry a single RFC 9162 leaf across the previous prefix's occupied peaks."""
+    size = previous["seq"] - 1
+    stack = list(peaks)
+    node = sl.ckpt_leaf(previous["seq"], sl.checkpoint_state_id(previous))
+    while size & 1:
+        node = sl.ckpt_node(bytes.fromhex(stack.pop()), node)
+        size >>= 1
+    return [*stack, node.hex()]
+
+
+class _ProductReadV2(_ControllerReadV2):
+    """Private projection of one operation, including all nested proof dependencies."""
+
+    def __init__(self, journal: FencedJournalV2, chain: ChainView, policy: Any,
+                 evaluation: int | None, horizon: int | None, depth: int) -> None:
+        super().__init__(journal)
+        self.chain, self.policy, self.depth = chain, policy, depth
+        self.h = chain.tip_height if horizon is None else horizon
+        self.e = self.h if evaluation is None else evaluation
+        self.history = self.e != chain.tip_height
+        self.details: dict[str, Any] = {}
+        self.events: list[tuple[str, dict[str, Any]]] = []
+        self.durable: list[tuple[str, dict[str, Any]]] = []
+        self.private_fence: bytes | None = None
+
+    def stage(self, kind: str, body: dict[str, Any], *, durable: bool = False) -> None:
+        projected = _apply_journal_step_v2(self.state, kind, body)
+        if projected is not self.state:
+            self.state = projected
+            (self.durable if durable else self.events).append((kind, body))
+
+    def publish(self, refusal: str | None) -> list[dict[str, Any]]:
+        if self.history or refusal == "ACTION_UNSUPPORTED":
+            return []
+        writes = self.durable if refusal else [*self.durable, *self.events]
+        if not writes:
+            return []
+        # Preflight the entire group (including the byte budget) under the same
+        # observed prefix. Only then advance the external witness in that order.
+        with _WITNESS_LOCK_V2:
+            j = self.journal
+            preview = copy.copy(j)
+            preview.external_witness = dict(j.external_witness)
+            preview.entries = []
+            for i, (kind, body) in enumerate(writes):
+                preview.append(kind, body, expected_pos=self.pos + i)
+            if self.private_fence is not None:
+                # Durability order: privately retain bytes, CAS the fence, then
+                # expose those bytes by lookup against the accepted prefix.
+                j.retained_envelopes[sl.sha256(self.private_fence).hex()] = self.private_fence
+            result = []
+            for i, (kind, body) in enumerate(writes):
+                entry = j.append(kind, body, expected_pos=self.pos + i)
+                if entry:
+                    result.append(entry)
+            return result
+
 
 
 class Tier1Verifier:
@@ -3773,10 +4051,22 @@ class Tier1Verifier:
         self.enabled_v2_wire_modules: frozenset[str] = frozenset()
         if "seallink_v2" in self.enabled_profiles:
             if isinstance(enabled_modules, (set, frozenset, list, tuple)):
-                wire_selectors = ("devices-auth-v1", "artifact-release-v1")
-                self.enabled_v2_wire_modules = frozenset(m for m in enabled_modules if m in wire_selectors)
-                legacy_modules = [m for m in enabled_modules if m not in wire_selectors]
+                products = tuple(_PRODUCTS_V2)
+                self.enabled_v2_wire_modules = frozenset(m for m in enabled_modules if m in products)
+                legacy_modules = [m for m in enabled_modules if m not in products]
         self.enabled_modules = _enabled_modules(legacy_modules)
+        self.enabled_v2_modules = _enabled_modules({"core", *self.enabled_v2_wire_modules}, v2=True)
+
+    def _module_v2(self, name: str, operation: str | None = None, journal: FencedJournalV2 | None = None) -> None:
+        """Operations select edges. Nested verifiers repeat this check for the actual proof."""
+        required = {name}
+        if operation is not None:
+            required.update(_PRODUCTS_V2[name]["operation_requires"][operation])
+        enabled = self.enabled_v2_modules
+        if journal is not None:
+            enabled = enabled.intersection(journal.enabled_modules)
+        if not enabled.issuperset(required):
+            raise _ControllerRefusal("ACTION_UNSUPPORTED")
 
     def _name_expiry_blocks(self, chain: ChainView) -> int:
         if self.binding_profile is None:
@@ -5432,6 +5722,10 @@ class Tier1Verifier:
             raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
         if p["authorizing_policy_sha256"] not in (current["controller_policy_sha256"], current["recovery_policy_sha256"]):
             raise _ControllerRefusal("WIRE_SIGNATURE")
+        if p["role"] == "log_seal":
+            return bid, {k: p[k] for k in ("actor_id", "log_id", "affected_role", "cutoff_height")} | {
+                "break_id": bid, "confirmation_height": height, "txid": txid,
+            }
         role, broken = p["role"], p["broken_policy_sha256"]
         if (role, broken) not in state.epoch_policies:
             raise _ControllerRefusal("CONTROLLER_CONTINUITY_INVALID")
@@ -5470,6 +5764,7 @@ class Tier1Verifier:
         authority, then apply linked name spends and retain the snapshot at E.
         """
         state, view, facts = prior.active, prior.evaluated, prior.facts
+        freezes = dict(prior.log_freezes)
         seen = dict(prior.seen_breaks)
         try:
             # For equal B, prefer name provenance, then deterministic standalone txid order.
@@ -5486,7 +5781,10 @@ class Tier1Verifier:
                 # the current frame cannot invalidate its original publication.
                 if _v2_closed(prior.facts, state.record["actor_id"], "control", signer, height - 1, height - 1):
                     raise _ControllerRefusal("CRED_ISSUER_CLOSED")
-                facts = _v2_merge_fact(facts, key, fact)
+                if "log_id" in fact:
+                    freezes[key] = fact
+                else:
+                    facts = _v2_merge_fact(facts, key, fact)
                 seen[bid] = frame["h_c"]
             for event in steps:
                 if event.frame and event.frame.get("critical_scope") == "forward_only" and prior.evaluation >= height:
@@ -5504,8 +5802,8 @@ class Tier1Verifier:
         except _ControllerRefusal as exc:
             # A valid break can block the accompanying proposal. Publish only
             # those independently verified facts, subject to the outer write gate.
-            return replace(prior, active=state, evaluated=view, facts=facts, seen_breaks=seen, error=str(exc))
-        return replace(prior, active=state, evaluated=view, facts=facts, seen_breaks=seen)
+            return replace(prior, active=state, evaluated=view, facts=facts, log_freezes=freezes, seen_breaks=seen, error=str(exc))
+        return replace(prior, active=state, evaluated=view, facts=facts, log_freezes=freezes, seen_breaks=seen)
 
 
     @staticmethod
@@ -5625,6 +5923,8 @@ class Tier1Verifier:
         if error:
             return None, error
         result = view.public()
+        if walk.log_freezes:
+            result["log_freezes"] = [walk.log_freezes[k] for k in sorted(walk.log_freezes)]
         if _v2_closed(facts, view.record["actor_id"], "manifest", view.roles.get("manifest", ""), horizon, evaluation):
             result["active_manifest_head"] = None
         return result, None
@@ -5637,14 +5937,20 @@ class Tier1Verifier:
         """Bind a role-issued wire envelope to the ledger. No product action is executed."""
         if "seallink_v2" not in self.enabled_profiles:
             return VerifierResult("REFUSE", "ACTION_UNSUPPORTED")
-        if role not in ("grant", "release", "notary", "manifest"):
+        if role not in ("grant", "release", "notary", "manifest", "cred"):
             return VerifierResult("REFUSE", "WIRE_TYPE")
-        family = f"seallink-{role}/2"
+        family = "seallink-credential/2" if role == "cred" else f"seallink-{role}/2"
         if expected_type is None:
             expected_type = family
         allowed = {family}
         if role == "manifest":
             allowed.update(("seallink-statement/2", "seallink-transport-binding/2"))
+        if role in ("notary", "release", "cred"):
+            allowed.update(("seallink-log-checkpoint/2", "seallink-log-revocation/2", "seallink-log-reinstatement/2"))
+        if role in ("notary", "cred"):
+            allowed.add("seallink-credential-withdrawal/2")
+        if role == "grant":
+            allowed.update(("seallink-assent/2", "seallink-termination/2", "seallink-session-open/2"))
         if expected_type not in allowed:
             return VerifierResult("REFUSE", "WIRE_TYPE")
         is_manifest = expected_type == "seallink-manifest/2"
@@ -5652,6 +5958,10 @@ class Tier1Verifier:
             p = self._verified_payload_v2(raw_or_env, expected_type.removeprefix("seallink-").removesuffix("/2"), policy_cfg)
         except _ControllerRefusal as exc:
             return VerifierResult("REFUSE", str(exc))
+        if p.get("role", role) != role or p.get("statement_kind") in ("migration-fence", "migration-accept"):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+        if "target_kind" in p and p["target_kind"] != ("credential" if role == "cred" else role):
+            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         state, error = self.resolve_controller_v2(
             name, chain, proof_bundle, at_height=at_height, eval_height=eval_height,
             expected_actor_id=p["actor_id"], expected_controller_epoch=p["controller_epoch"],
@@ -5666,7 +5976,7 @@ class Tier1Verifier:
                 if _v2_closed(journal._controller_facts_v2(), p["actor_id"], role, p["role_policy_sha256"], h, e):
                     return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
             return VerifierResult("REFUSE", error)
-        if state["role_policies"][role] != p["role_policy_sha256"]:
+        if state["role_policies"][role] != p.get("role_policy_sha256"):
             return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         if is_manifest:
             addr = sl.sha256(raw_or_env).hex() if isinstance(raw_or_env, bytes) else sl.content_addr(raw_or_env)
@@ -5691,6 +6001,1436 @@ class Tier1Verifier:
         except ValueError as exc:
             return False, str(exc)
         return self.verify_v2_unsigned_bytes(raw, expected_type=expected_type, policy_cfg=policy_cfg)
+
+    def _product_v2(self, module: str, chain: ChainView, journal: FencedJournalV2 | None,
+                    verify: Any, *, operation: str | None = None, policy_cfg: Any = None,
+                    evaluation: int | None = None, horizon: int | None = None, min_depth: int = 1,
+                    persistent: bool = False) -> VerifierResult:
+        """One authority boundary for product operations. A snapshot never advances a live index."""
+        try:
+            _require_v2("seallink_v2" in self.enabled_profiles, "ACTION_UNSUPPORTED")
+            self._module_v2(module, operation)
+            stateless = journal is None
+            if stateless and not persistent:
+                journal = FencedJournalV2("0" * 64, chain_scope=(self.pinned_network, self.pinned_genesis),
+                                          enabled_modules=self.enabled_v2_modules)
+            _require_v2(isinstance(journal, FencedJournalV2), "JOURNAL_LOST")
+            self._module_v2(module, operation, journal)
+            if error := self._check_journal(journal):
+                raise _ControllerRefusal(error)
+            _require_v2(isinstance(chain, ChainView), "CHAIN_MISMATCH")
+            _require_v2(not validate_against_schema("conformance/schemas/chainview.schema.json", chain.raw),
+                        "NAME_HISTORY_UNAVAILABLE")
+            if error := self.check_chain_observation(chain):
+                raise _ControllerRefusal(error)
+            _require_v2(type(min_depth) is int and min_depth > 0, "WIRE_INTEGER")
+            read = _ProductReadV2(journal, chain, policy_cfg, evaluation, horizon, max(min_depth, self.operator_min_depth))
+            _require_v2(all(type(h) is int for h in (read.e, read.h)) and
+                        0 <= read.e <= read.h <= chain.tip_height, "WIRE_INTEGER")
+            refusal = None
+            try:
+                read.details.update(verify(read))
+            except _ControllerRefusal as exc:
+                refusal = str(exc)
+            writes = [] if stateless else read.publish(refusal)
+            if refusal:
+                return VerifierResult("REFUSE", refusal, details=read.details, journal_writes=writes)
+            return VerifierResult("ADMIT", outcome="executed", details=read.details, journal_writes=writes)
+        except (_ControllerRefusal, ValueError) as exc:
+            code = str(exc)
+            return VerifierResult("REFUSE", code)
+
+    @staticmethod
+    def _block_at_v2(read: _ProductReadV2, height: int, claimed: str | None) -> str:
+        """ChainView indexes active blocks by hash. Require a unique confirmed inverse."""
+        matches = [k for k, h in read.chain.raw["blocks"].items() if h == height]
+        _require_v2(len(matches) == 1 and claimed in (None, matches[0]), "CHAIN_MISMATCH")
+        return matches[0]
+
+    def _anchor_v2(self, read: _ProductReadV2, txid: str | None, opcode: str, digest: str,
+                   missing: str = "CHAIN_FRAME_INVALID", *, batch: Any = None) -> int:
+        """Verify a single deterministic commitment. Callers select payload or envelope by opcode."""
+        tx = read.chain.get_tx(txid) if isinstance(txid, str) else None
+        height = self._tx_confirmed_height(tx, read.chain)
+        _require_v2(height is not None and height <= read.e, missing)
+        commitment = digest
+        if opcode == "0x02":
+            _require_v2(isinstance(batch, dict) and batch.get("leaf_digest") == digest and
+                        sl.verify_merkle_proof(batch), "CHAIN_FRAME_INVALID")
+            commitment = batch["root"]
+        frame = self._decode_opreturn_tx(tx, chain=read.chain, expected_action=opcode, expected_commitment=commitment)
+        _require_v2(frame and self._tx_satisfies_witness_w(tx, read.chain), missing)
+        _require_v2(read.h - height + 1 >= read.depth, "CHAIN_DEPTH_INSUFFICIENT")
+        return height
+
+    def _issued_v2(self, read: _ProductReadV2, p: dict[str, Any], role: str, issuer: dict[str, Any],
+                   height: int) -> dict[str, Any]:
+        """Use the role policy at issuance and the breaks observed by H. No latest-policy substitution."""
+        _require_v2(isinstance(issuer, dict) and isinstance(issuer.get("name"), str)
+                    and isinstance(issuer.get("proof_bundle"), dict), "CONTROLLER_PROOF_UNAVAILABLE")
+        state, error = self.resolve_controller_v2(
+            issuer["name"], read.chain, issuer["proof_bundle"], at_height=read.h, eval_height=height,
+            expected_actor_id=p["actor_id"], expected_controller_epoch=p["controller_epoch"], require_role=role,
+            journal=read, policy_cfg=read.policy)
+        if error:
+            if error == "CRED_ISSUER_CLOSED":
+                facts = _fact_items_v2(v for k, v in read.facts.items() if k not in read.state.facts)
+                if facts:
+                    read.stage("controller-closure", {"closures": facts}, durable=True)
+            raise _ControllerRefusal(error)
+        _require_v2(state["role_policies"].get(role) == p["role_policy_sha256"], "WIRE_SIGNATURE")
+        return state
+
+    def _withdrawal_v2(self, read: _ProductReadV2, p: dict[str, Any], kind: str, document: Any,
+                       issued: int) -> None:
+        """Authenticate the spend independently of the allegation. Bind cause to a signed withdrawal."""
+        key = kind, sl.object_id(p)
+        prior = read.state.item_closures.get(key)
+        seal = p[kind + "_seal"]
+        created = self._tx_confirmed_height(read.chain.get_tx(seal["txid"]), read.chain)
+        if created is not None:
+            _require_v2(created <= issued, "CHAIN_FRAME_INVALID")
+        observation = self._seal_v2(seal, read.chain, read.depth, evaluation=read.e)
+        if observation.error != "SEAL_SPENT":
+            # The presenter may withhold the spend while supplying an alleged
+            # cause. Preserve the authenticated status until an upgrade verifies.
+            if prior and read.e >= prior["chain_effective_height"]:
+                self._stored_withdrawal_v2(read, prior)
+            if observation.error:
+                raise _ControllerRefusal("SEAL_UNAVAILABLE")
+            return
+        txid = observation.txid
+        spent = observation.spent_at
+        code = "0x05" if kind == "notary" else "0x0a"
+        tx = read.chain.get_tx(txid)
+        frame = self._decode_opreturn_tx(tx, chain=read.chain, expected_action=code)
+        body = {"subject_kind": kind, "subject_id": key[1], "cause": "SEAL_SPENT", "cause_verified": False,
+                "chain_effective_height": spent, "observed_height": read.h,
+                "observed_at": self._decision_now(read.chain), "spend_txid": txid}
+        if frame:
+            body["cause_commitment"] = frame["commitment"]
+        refusal = "SEAL_SPENT"
+        if document is not None:
+            ok, env = self.verify_wire_v2(document, expected_type="seallink-credential-withdrawal/2", policy_cfg=read.policy)
+            fields = ("network", "genesis", "actor_id", "controller_epoch", "role_policy_sha256")
+            if (ok and frame and sl.content_addr(env) == frame["commitment"]
+                    and all(env["payload"][k] == p[k] for k in fields)
+                    and (env["payload"]["target_kind"], env["payload"]["withdrawn_id"]) == key):
+                refusal = "CRED_REVOKED_FOR_CAUSE"
+                body.update(cause=refusal, cause_verified=True, withdrawal_content_addr=frame["commitment"])
+            else:
+                refusal = "CHAIN_FRAME_INVALID"
+        read.stage("item-withdrawal", body, durable=True)
+        read.details.update(current_status="withdrawn", cause_verified=body["cause_verified"], status_evidence=body)
+        raise _ControllerRefusal(refusal)
+
+    def _item_facts_v2(self, read: _ProductReadV2, p: dict[str, Any], kind: str, addr: str, height: int,
+                       subject: dict[str, Any] | None, expected_subject_epoch: int | None,
+                       eligible_issuers: Any, *, withdrawn: bool) -> dict[str, Any]:
+        """Project only this query's authenticated facts, independently of stored status."""
+        oid, lifecycle = sl.object_id(p), p["lifecycle"]
+        result = {"issuance_height": height, "issuer_actor_id": p["actor_id"],
+                  "issuer_controller_epoch": p["controller_epoch"], "lifecycle": lifecycle,
+                  "current_status": "valid", "cause_verified": False, "issuer_valid": True,
+                  "status_evidence": {"content_addr": addr}}
+        if kind == "credential":
+            result.update(credential_id=oid, subject_actor_id=p["subject_actor_id"],
+                          subject_controller_epoch=p["subject_controller_epoch"], subject_epoch_at_E=None,
+                          credential_kind=p["credential_kind"], claims=p["claims"], not_before=p["not_before"],
+                          not_after=p["not_after"], issuer_eligible=("unevaluated" if eligible_issuers is None
+                          else "eligible" if p["actor_id"] in eligible_issuers else "ineligible"), subject_epoch_matched=None)
+            read.details.update(result)
+            # A verified withdrawal still needs an epoch comparison after expiry.
+            if not withdrawn:
+                _require_v2(p["not_before"] <= read.e < p["not_after"], "CRED_WINDOW_CLOSED")
+            _require_v2(subject and isinstance(subject.get("name"), str) and isinstance(subject.get("proof_bundle"), dict)
+                        and {"controller_records", "role_policy_maps", "manifests", "credential_breaks",
+                             "detached_proofs"}.issubset(subject["proof_bundle"]), "CONTROLLER_PROOF_UNAVAILABLE")
+            state, error = self.resolve_controller_v2(
+                subject["name"], read.chain, subject["proof_bundle"], expected_actor_id=p["subject_actor_id"],
+                at_height=read.h, eval_height=read.e, policy_cfg=read.policy, journal=read)
+            if error:
+                raise _ControllerRefusal(error)
+            epoch = state["controller_epoch"]
+            _require_v2(expected_subject_epoch is None or type(expected_subject_epoch) is int, "WIRE_INTEGER")
+            result.update(subject_epoch_at_E=epoch, subject_epoch_matched=(
+                epoch == p["subject_controller_epoch"] and expected_subject_epoch in (None, epoch)))
+            read.details.update(result)
+        else:
+            result["act_id" if kind == "notary" else "release_id"] = oid
+            result["target_sha256"] = p["target_sha256"]
+        return result
+
+    @staticmethod
+    def _stored_withdrawal_v2(read: _ProductReadV2, prior: dict[str, Any]) -> NoReturn:
+        read.details.update(current_status="withdrawn", cause_verified=prior["cause_verified"],
+                            status_evidence=copy.deepcopy(prior))
+        raise _ControllerRefusal(prior["cause"])
+
+    def _item_v2(self, read: _ProductReadV2, envelope: Any, issuer: dict[str, Any], kind: str, *,
+                 anchor_txid: str | None = None, withdrawal_doc: Any = None, log_ctx: Any = None,
+                 expected_log_id: str | None = None, trusted_epoch_anchor: Any = None,
+                 heartbeat_max_blocks: int = 144, allow_reinstatement: bool = False,
+                 subject: dict[str, Any] | None = None, expected_subject_epoch: int | None = None,
+                 eligible_issuers: Any = None) -> dict[str, Any]:
+        """Verify one signed item before granting it any weight in a composite decision."""
+        mod = "artifact-release-v1" if kind == "release" else "notarization-v1"
+        self._module_v2(mod, journal=read.journal)
+        p = self._verified_payload_v2(envelope, kind, read.policy)
+        role = "cred" if kind == "credential" else kind
+        lifecycle = _v2_proof(p, "lifecycle", "WIRE_MEMBER")
+        oid = sl.object_id(p)
+        addr = _address_v2(envelope)
+        # A known spend covers every signing subset. Only new evidence of
+        # cause may advance the item. Rebuild credential facts on a projection
+        # whose incidental observations cannot advance the caller's journal.
+        prior = read.state.item_closures.get((kind, oid))
+        cached = None
+        probe = read
+        if prior and prior["chain_effective_height"] <= read.e:
+            if kind == "credential":
+                cached = prior
+                probe = _ProductReadV2(read.journal, read.chain, read.policy, read.e, read.h, read.depth)
+                read.details.pop("issuer_valid", None)
+            elif prior["cause_verified"] or withdrawal_doc is None:
+                self._stored_withdrawal_v2(read, prior)
+        try:
+            if lifecycle == "log_tracked":
+                self._module_v2(mod, "log-tracked-" + kind, read.journal)
+                audit = self._walk_log_v2(probe, issuer, log_ctx, expected_log_id, trusted_epoch_anchor, role, p["actor_id"])
+                height = self._log_inclusion_v2(audit, log_ctx, p, addr)
+            else:
+                op = "0x04" if kind == "notary" else "0x09"
+                height = self._anchor_v2(probe, anchor_txid, op, addr, "CRED_ANCHOR_MISSING")
+            self._issued_v2(probe, p, role, issuer, height)
+            result = self._item_facts_v2(probe, p, kind, addr, height, subject, expected_subject_epoch,
+                                         eligible_issuers, withdrawn=cached is not None)
+        except _ControllerRefusal:
+            if cached is None:
+                raise
+            read.details.update(probe.details)
+            self._stored_withdrawal_v2(read, cached)
+        if cached is not None:
+            read.details.update(probe.details)
+            if cached["cause_verified"] or withdrawal_doc is None:
+                self._stored_withdrawal_v2(read, cached)
+        if lifecycle == "revocable":
+            self._withdrawal_v2(read, p, kind, withdrawal_doc, height)
+        if lifecycle == "log_tracked":
+            self._fresh_log_v2(read, audit, heartbeat_max_blocks)
+            self._item_status_v2(read, audit, log_ctx, p, issuer, allow_reinstatement)
+            result["status_evidence"].update(checkpoint_id=audit["head"]["id"], log_id=audit["head"]["p"]["log_id"])
+        return result
+
+    def verify_notary_act_v2(
+        self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *, anchor_txid: str | None = None,
+        withdrawal_doc: Any = None, log_ctx: Any = None, expected_log_id: str | None = None,
+        trusted_epoch_anchor: Any = None, heartbeat_max_blocks: int = 144, allow_reinstatement: bool = False,
+        eval_height: int | None = None, horizon_height: int | None = None, min_depth: int = 1,
+        journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None, prior_act: Any = None,
+    ) -> VerifierResult:
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            issuer = {"name": name, "proof_bundle": proof_bundle}
+            status = self._item_v2(read, raw_or_env, issuer, "notary", anchor_txid=anchor_txid,
+                                   withdrawal_doc=withdrawal_doc, log_ctx=log_ctx, expected_log_id=expected_log_id,
+                                   trusted_epoch_anchor=trusted_epoch_anchor, heartbeat_max_blocks=heartbeat_max_blocks,
+                                   allow_reinstatement=allow_reinstatement)
+            p = self._verified_payload_v2(raw_or_env, "notary", read.policy)
+            if "withdrawn_act_id" in p:
+                prev = self._verified_payload_v2(prior_act, "notary", read.policy)
+                _require_v2((prev["act_kind"], sl.object_id(prev), prev["actor_id"], prev["target_sha256"]) ==
+                            ("artifact-review", p["withdrawn_act_id"], p["actor_id"], p["target_sha256"]),
+                            "NOTARY_REQUIRED")
+            return {**status, "act_kind": p["act_kind"]}
+        return self._product_v2("notarization-v1", chain, journal_v2, check, policy_cfg=policy_cfg,
+                                evaluation=eval_height, horizon=horizon_height, min_depth=min_depth)
+
+    def verify_credential_v2(
+        self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *, subject_proof_bundle: Any = None,
+        subject_name: str | None = None, expected_subject_epoch: int | None = None, eligible_issuers: Any = None,
+        anchor_txid: str | None = None, eval_height: int | None = None, horizon_height: int | None = None,
+        eval_block_hash: str | None = None, horizon_block_hash: str | None = None, min_depth: int = 1,
+        withdrawal_doc: Any = None, log_ctx: Any = None, expected_log_id: str | None = None,
+        trusted_epoch_anchor: Any = None, heartbeat_max_blocks: int = 144, allow_reinstatement: bool = False,
+        journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None,
+    ) -> VerifierResult:
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            read.details.update(eval_height=read.e, horizon_height=read.h, subject_epoch_matched=None,
+                                issuer_valid=False, current_status="unavailable",
+                                eval_block_hash=self._block_at_v2(read, read.e, eval_block_hash),
+                                horizon_block_hash=self._block_at_v2(read, read.h, horizon_block_hash))
+            subject = {"name": subject_name, "proof_bundle": subject_proof_bundle}
+            if isinstance(subject_proof_bundle, dict) and "name" in subject_proof_bundle:
+                subject = subject_proof_bundle
+            try:
+                return self._item_v2(read, raw_or_env, {"name": name, "proof_bundle": proof_bundle},
+                                     "credential", anchor_txid=anchor_txid, withdrawal_doc=withdrawal_doc,
+                                     subject=subject, expected_subject_epoch=expected_subject_epoch,
+                                     eligible_issuers=eligible_issuers, log_ctx=log_ctx, expected_log_id=expected_log_id,
+                                     trusted_epoch_anchor=trusted_epoch_anchor, heartbeat_max_blocks=heartbeat_max_blocks,
+                                     allow_reinstatement=allow_reinstatement)
+            except _ControllerRefusal as exc:
+                issue = {"SEAL_UNAVAILABLE": "unavailable", "CONTROLLER_PROOF_UNAVAILABLE": "unavailable",
+                         "CRED_WINDOW_CLOSED": "expired",
+                         "LOG_ENTRY_REVOKED": "revoked", "LOG_COMPROMISED": "compromised",
+                         "CRED_ISSUER_CLOSED": "issuer_closed"}
+                read.details["current_status"] = issue.get(str(exc), read.details["current_status"])
+                raise
+        return self._product_v2("notarization-v1", chain, journal_v2, check, policy_cfg=policy_cfg,
+                                evaluation=eval_height, horizon=horizon_height, min_depth=min_depth)
+
+    @staticmethod
+    def _batch_v2(checkpoint: dict[str, Any], path: Any, tag: int, addr: str) -> None:
+        """A status proof is never an issuance proof. Bind kind, signed form, count and root."""
+        _require_v2(isinstance(path, dict) and path.get("root") == checkpoint["batch_root"]
+                    and path.get("leaf_digest") == _entry_digest_v2(tag, addr)
+                    and sl.verify_merkle_proof(path, batch_count=checkpoint["batch_count"]), "CRED_ANCHOR_MISSING")
+
+    @staticmethod
+    def _compromised_v2(read: _ProductReadV2, lid: str, reason: str, evidence: Any) -> None:
+        read.stage("log-compromised", {"log_id": lid, "reason": reason, "observed_height": read.h,
+                                       "evidence_sha256": sl.object_id({"evidence": evidence})}, durable=True)
+        raise _ControllerRefusal("LOG_COMPROMISED")
+
+    def _checkpoint_v2(self, read: _ProductReadV2, record: dict[str, Any], issuer: dict[str, Any],
+                       role: str, actor: str) -> dict[str, Any]:
+        env, txid = record["checkpoint"], record["checkpoint_txid"]
+        p = self._verified_payload_v2(env, "log-checkpoint", read.policy)
+        _require_v2((p["role"], p["actor_id"]) == (role, actor), "WIRE_SIGNATURE")
+        addr = sl.content_addr(env)
+        prev = p["prev_log_outpoint"]
+        ok, failure, tx_info = self._verify_0x14_tx_layout_and_spend(txid, addr, prev, read.chain, min_depth=1)
+        reason = failure.refusal_code if failure else None
+        _require_v2(ok, "CHAIN_FRAME_INVALID" if reason == "CRED_ANCHOR_MISSING" else reason)
+        height = tx_info["h_cp"]
+        _require_v2(height <= read.e, "CRED_ANCHOR_MISSING")
+        _require_v2(read.h - height + 1 >= read.depth, "CHAIN_DEPTH_INSUFFICIENT")
+        funding = read.chain.get_tx(prev["txid"])
+        created = self._tx_confirmed_height(funding, read.chain)
+        _require_v2(created is not None and created <= height and self._tx_satisfies_witness_w(funding, read.chain),
+                    "CHAIN_FRAME_INVALID")
+        tx = tx_info["cp_tx"]
+        successor = p.get("next_log_policy", p.get("handover_next_policy"))
+        out = read.chain.get_output(txid, 1)
+        if successor:
+            spk = _compile_spk_safe(successor)
+            _require_v2(spk and out and out["script_pubkey_hex"] == spk.hex(), "CHAIN_FRAME_INVALID")
+        elif out:
+            _require_v2(out["script_pubkey_hex"] == "51024e73", "CHAIN_FRAME_INVALID")
+        state = self._issued_v2(read, p, role, issuer, height)
+        return {"p": p, "txid": txid, "height": height, "block_hash": tx["block_hash"],
+                "id": sl.object_id(p), "state_id": sl.checkpoint_state_id(p), "addr": addr,
+                "freezes": state.get("log_freezes", [])}
+
+    def _walk_log_v2(self, read: _ProductReadV2, issuer: dict[str, Any], ctx: Any,
+                     root: str | None, tea: Any, role: str | None = None, actor: str | None = None) -> dict[str, Any]:
+        """Authenticate a contiguous oldest-first prefix from a local pin through the chosen head."""
+        self._module_v2("transparency-v1", journal=read.journal)
+        _require_v2(isinstance(ctx, dict) and "head" in ctx, "SEAL_UNAVAILABLE")
+        _require_v2(not _long_log_proof_v2(ctx) and len(sl.jcs_encode(ctx)) <= 4194304, "WIRE_SIZE")
+        _shape_v2("notarization-v2.schema.json#/$defs/LogCtxV2", ctx)
+        chosen = ctx["head"]["checkpoint"]["payload"]
+        if role is None:
+            role, actor = chosen["role"], chosen["actor_id"]
+        lineage: set[str] = set()
+        peaks: list[str] = []
+        if tea is not None:
+            _shape_v2("notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2", tea)
+            _require_v2(root in (None, tea["root_log_id"]), "CHAIN_FRAME_INVALID")
+            root = tea["root_log_id"]
+            lineage.update(tea["ancestor_log_ids"])
+            peaks = tea["checkpoints_peaks"]
+        _require_v2(root, "CRED_ANCHOR_MISSING")
+        records = [*ctx.get("predecessor_chain", []), ctx["head"]]
+        confirmed: dict[str, Any] = {}
+        prior = None
+        for record in records:
+            cp = self._checkpoint_v2(read, record, issuer, role, actor)
+            p = cp["p"]
+            lid = p["log_id"]
+            if prior is None:
+                if tea is not None:
+                    observed = (lid, p["seq"], cp["state_id"], cp["txid"])
+                    _require_v2(observed == tuple(tea[k] for k in ("log_id", "seq", "checkpoint_state_id", "checkpoint_txid"))
+                                and root in lineage | {lid}, "CHAIN_FRAME_INVALID")
+                else:
+                    _require_v2(lid == root and p["seq"] == 1 and "predecessor_log_id" not in p
+                                and p["prev_log_outpoint"] == p["genesis_seal_outpoint"], "CHAIN_FRAME_INVALID")
+                lineage.add(lid)
+            else:
+                last = prior["p"]
+                _require_v2(prior["height"] <= cp["height"] and
+                            p["prev_log_outpoint"] == {"txid": prior["txid"], "vout": 1}, "CHAIN_FRAME_INVALID")
+                if last["log_id"] == lid:
+                    _require_v2(not last["terminal"] and p["genesis_seal_outpoint"] == last["genesis_seal_outpoint"],
+                                "CHAIN_FRAME_INVALID")
+                    peaks = _log_peaks_v2(peaks, last)
+                    if (p["seq"] != last["seq"] + 1 or p.get("prev_checkpoint_id") != prior["state_id"]
+                            or p["cumulative_entries_count"] != last["cumulative_entries_count"] + p["batch_count"]):
+                        self._compromised_v2(read, lid, "invalid_checkpoint_chain", records)
+                else:
+                    _require_v2("handover_next_policy" in last and lid not in lineage and p["seq"] == 1
+                                and p.get("predecessor_log_id") == last["log_id"]
+                                and p.get("predecessor_terminal_checkpoint") == prior["id"]
+                                and p.get("predecessor_terminal_denials_root") == last["denials_root"]
+                                and p["prev_log_outpoint"] == p["genesis_seal_outpoint"], "CHAIN_FRAME_INVALID")
+                    lineage.add(lid)
+                    peaks = []
+            if p["seq"] == 1:
+                _require_v2(p["cumulative_entries_count"] == p["batch_count"], "CHAIN_FRAME_INVALID")
+            expected_root = sl.rfc9162_root_from_peaks(peaks, p["seq"] - 1)
+            if p["checkpoints_root"] != expected_root:
+                if prior is None and tea is not None:
+                    raise _ControllerRefusal("CHAIN_FRAME_INVALID")
+                self._compromised_v2(read, lid, "invalid_checkpoint_chain", records)
+            if not p["batch_count"]:
+                # A trusted prefix ending mid-log already authenticates its status root.
+                previous_root = prior["p"]["denials_root"] if prior else p.get("predecessor_terminal_denials_root", sl.SMT_EMPTY_ROOT)
+                if p["seq"] != 1 and prior is None:
+                    previous_root = p["denials_root"]
+                if (p["batch_root"], p["denials_root"]) != (sl.EMPTY_BATCH_ROOT, previous_root):
+                    self._compromised_v2(read, lid, "invalid_checkpoint_chain", records)
+            _require_v2(lineage.isdisjoint(read.state.compromised_logs), "LOG_COMPROMISED")
+            # A seal freeze follows only authenticated handovers. Its cutoff
+            # applies to checkpoint time, independently of item issuance.
+            for fact in [*cp["freezes"], *read.state.log_freezes.values()]:
+                if (fact["log_id"] in lineage and fact["actor_id"] == actor and fact["affected_role"] == role
+                        and fact["confirmation_height"] <= read.h and cp["height"] >= fact["cutoff_height"]):
+                    read.stage("log-freeze", fact, durable=True)
+                    raise _ControllerRefusal("CRED_ISSUER_CLOSED")
+            prev = read.state.log_heads.get(lid)
+            if prev and p["seq"] == prev["max_seq"] and cp["state_id"] != prev["checkpoint_state_id"]:
+                self._compromised_v2(read, lid, "head_equivocation", [prev, record])
+            confirmed[cp["id"]] = cp
+            prior = cp
+        return {"head": cp, "checkpoints": confirmed, "peaks": peaks, "lineage": sorted(lineage)}
+
+    @staticmethod
+    def _fresh_log_v2(read: _ProductReadV2, audit: dict[str, Any], heartbeat: int) -> None:
+        cp = audit["head"]
+        p = cp["p"]
+        _require_v2(type(heartbeat) is int and 0 < heartbeat and read.e - cp["height"] <= heartbeat, "SEAL_UNAVAILABLE")
+        if "next_log_policy" in p or "handover_next_policy" in p:
+            successor = read.chain.get_output(cp["txid"], 1)
+            if successor.get("spent_by_txid"):
+                at = Tier1Verifier._tx_confirmed_height(read.chain.get_tx(successor["spent_by_txid"]), read.chain)
+                _require_v2(at is not None and at > read.e, "SEAL_UNAVAILABLE")
+            else:
+                _require_v2(not successor.get("absent_from_utxo"), "SEAL_UNAVAILABLE")
+        if read.history:
+            return
+        body = {"actor_id": p["actor_id"], "log_id": p["log_id"], "role": p["role"], "max_seq": p["seq"],
+                "checkpoint_state_id": cp["state_id"], "checkpoint_content_addr": cp["addr"],
+                "checkpoint_txid": cp["txid"], "block_height": cp["height"], "block_hash": cp["block_hash"],
+                "denials_root": p["denials_root"], "checkpoints_root": p["checkpoints_root"],
+                "checkpoints_peaks": audit["peaks"], "terminal": p["terminal"]}
+        read.stage("log-head", body)
+
+    def _status_record_v2(self, read: _ProductReadV2, audit: dict[str, Any], status: Any, key: str,
+                          issuer: dict[str, Any], head: dict[str, Any]) -> dict[str, Any] | None:
+        _require_v2(isinstance(status, dict), "SEAL_UNAVAILABLE")
+        proof = status["proof"]
+        _require_v2((proof["root"], proof["key_str"]) == (head["p"]["denials_root"], key)
+                    and sl.smt_verify_proof(proof), "SEAL_UNAVAILABLE")
+        if proof["state"] == "absent":
+            _require_v2(set(status) == {"proof"}, "WIRE_MEMBER")
+            return None
+        record = _v2_proof(status, "record", "SEAL_UNAVAILABLE")
+        rp = record["payload"]
+        tag = 2 if rp["type"] == "seallink-log-revocation/2" else 3
+        cp = _v2_proof(audit["checkpoints"], status.get("checkpoint_id"), "SEAL_UNAVAILABLE")
+        _require_v2(cp["height"] <= head["height"] and proof["value"] == sl.content_addr(record)
+                    and rp["denial_key"] == key and all(rp[k] == cp["p"][k] for k in ("role", "actor_id", "log_id")),
+                    "SEAL_UNAVAILABLE")
+        self._verified_payload_v2(record, "log-revocation" if tag == 2 else "log-reinstatement", read.policy)
+        self._issued_v2(read, rp, rp["role"], issuer, cp["height"])
+        self._batch_v2(cp["p"], status.get("batch_proof"), tag, proof["value"])
+        return rp
+
+    def _status_v2(self, read: _ProductReadV2, audit: dict[str, Any], status: Any, key: str,
+                   issuer: dict[str, Any], allow_reinstatement: bool, *, veto: str = "LOG_ENTRY_REVOKED") -> None:
+        record = self._status_record_v2(read, audit, status, key, issuer, audit["head"])
+        if record:
+            _require_v2(record["type"] == "seallink-log-reinstatement/2" and allow_reinstatement is True, veto)
+
+    def _log_inclusion_v2(self, audit: dict[str, Any], ctx: dict[str, Any], p: dict[str, Any], addr: str) -> int:
+        issuance = _v2_proof(audit["checkpoints"], ctx.get("issuance_checkpoint_id"), "CRED_ANCHOR_MISSING")
+        _require_v2(issuance["p"]["log_id"] == p["log_id"], "CRED_ANCHOR_MISSING")
+        self._batch_v2(issuance["p"], ctx.get("batch_proof"), 1, addr)
+        return issuance["height"]
+
+    def _item_status_v2(self, read: _ProductReadV2, audit: dict[str, Any], ctx: dict[str, Any], p: dict[str, Any],
+                        issuer: dict[str, Any], allow_reinstatement: bool) -> None:
+        prefix = {"seallink-credential/2": "cred", "seallink-release/2": "rel", "seallink-notary/2": "act"}[p["type"]]
+        self._status_v2(read, audit, ctx.get("status"), f"{prefix}:{sl.object_id(p)}|*", issuer, allow_reinstatement)
+        if prefix == "rel" or p.get("act_kind") == "artifact-review":
+            self._status_v2(read, audit, ctx.get("target_status"), f"target:{p['target_sha256']}|*",
+                            issuer, allow_reinstatement, veto="ARTIFACT_POLICY_DENIED")
+
+    def verify_log_checkpoint_v2(
+        self, log_ctx: Any, name: str, chain: ChainView, proof_bundle: Any, *, expected_log_id: str | None = None,
+        trusted_epoch_anchor: Any = None, heartbeat_max_blocks: int = 144, min_depth: int = 1,
+        eval_height: int | None = None, horizon_height: int | None = None,
+        journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None,
+    ) -> VerifierResult:
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            issuer = {"name": name, "proof_bundle": proof_bundle}
+            audit = self._walk_log_v2(read, issuer, log_ctx, expected_log_id, trusted_epoch_anchor)
+            self._fresh_log_v2(read, audit, heartbeat_max_blocks)
+            cp = audit["head"]
+            return {"checkpoint_id": cp["id"], "checkpoint_state_id": cp["state_id"],
+                    "checkpoint_content_addr": cp["addr"], "height": cp["height"], "log_ids": audit["lineage"]}
+        return self._product_v2("transparency-v1", chain, journal_v2, check, policy_cfg=policy_cfg,
+                                evaluation=eval_height, horizon=horizon_height, min_depth=min_depth)
+
+    def verify_log_entry_v2(
+        self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *, log_ctx: Any,
+        expected_log_id: str | None = None, trusted_epoch_anchor: Any = None,
+        heartbeat_max_blocks: int = 144, allow_reinstatement: bool = False, min_depth: int = 1,
+        eval_height: int | None = None, horizon_height: int | None = None,
+        journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None,
+    ) -> VerifierResult:
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            issuer = {"name": name, "proof_bundle": proof_bundle}
+            ok, env = self.verify_wire_v2(raw_or_env, policy_cfg=policy_cfg)
+            if not ok:
+                raise _ControllerRefusal(env)
+            p = env["payload"]
+            _require_v2((p["network"], p["genesis"]) == read.journal.chain_scope, "CHAIN_MISMATCH")
+            state_record = p["type"] in ("seallink-log-revocation/2", "seallink-log-reinstatement/2")
+            if state_record:
+                rk = p["role"]
+            else:
+                role = {"seallink-notary/2": "notary", "seallink-credential/2": "cred", "seallink-release/2": "release"}
+                rk = _v2_proof(role, p["type"], "WIRE_TYPE")
+                _require_v2(p.get("lifecycle") == "log_tracked", "WIRE_MEMBER")
+            audit = self._walk_log_v2(read, issuer, log_ctx, expected_log_id, trusted_epoch_anchor, rk, p["actor_id"])
+            self._fresh_log_v2(read, audit, heartbeat_max_blocks)
+            if state_record:
+                status = _v2_proof(log_ctx, "status", "SEAL_UNAVAILABLE")
+                _require_v2(status.get("record") == env, "CHAIN_FRAME_INVALID")
+                self._status_record_v2(read, audit, status, p["denial_key"], issuer, audit["head"])
+                height = audit["checkpoints"][status["checkpoint_id"]]["height"]
+            else:
+                height = self._log_inclusion_v2(audit, log_ctx, p, sl.content_addr(env))
+                self._issued_v2(read, p, rk, issuer, height)
+                self._item_status_v2(read, audit, log_ctx, p, issuer, allow_reinstatement)
+            return {"item_id": sl.object_id(p), "issuance_height": height, "head": audit["head"]["id"]}
+        return self._product_v2("transparency-v1", chain, journal_v2, check, policy_cfg=policy_cfg,
+                                evaluation=eval_height, horizon=horizon_height, min_depth=min_depth)
+
+    def verify_log_fraud_proof_v2(
+        self, proof: Any, name: str, chain: ChainView, proof_bundle: Any, *, expected_log_id: str | None = None,
+        trusted_epoch_anchor: Any = None, journal_v2: FencedJournalV2 | None = None,
+        policy_cfg: Any = None, min_depth: int = 1,
+    ) -> VerifierResult:
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            ok, doc = self.verify_v2_unsigned_object(proof, expected_type="seallink-log-fraud/2")
+            if not ok:
+                raise _ControllerRefusal(doc)
+            _require_v2((doc["network"], doc["genesis"]) == read.journal.chain_scope, "CHAIN_MISMATCH")
+            issuer = {"name": name, "proof_bundle": proof_bundle}
+            ctx = {k: doc[k] for k in ("head", "predecessor_chain")}
+            audit = self._walk_log_v2(read, issuer, ctx, expected_log_id, trusted_epoch_anchor)
+            head = audit["head"]
+            _require_v2(doc["log_id"] == head["p"]["log_id"], "CHAIN_FRAME_INVALID")
+            # An invalid chain has to contradict a signed and anchored predecessor.
+            # Merely alleging it on a consistent walk supplies no fraud evidence.
+            _require_v2(doc["mode"] != "invalid_checkpoint_chain", "CHAIN_FRAME_INVALID")
+            first = next(iter(audit["checkpoints"].values()))
+            key = doc["earlier"]["proof"]["key_str"]
+            old = self._status_record_v2(read, audit, doc["earlier"], key, issuer, first)
+            new = self._status_record_v2(read, audit, doc["later"], key, issuer, head)
+            _require_v2(old and old["type"] == "seallink-log-revocation/2", "CHAIN_FRAME_INVALID")
+            if doc["mode"] == "revocation_omission":
+                _require_v2(new is None, "CHAIN_FRAME_INVALID")
+            else:
+                _require_v2(new and new != old and new["state_seq"] <= old["state_seq"], "CHAIN_FRAME_INVALID")
+            self._compromised_v2(read, doc["log_id"], doc["mode"], doc)
+        return self._product_v2("transparency-v1", chain, journal_v2, check, policy_cfg=policy_cfg, min_depth=min_depth)
+
+    def _candidate_v2(self, read: _ProductReadV2, candidate: dict[str, Any], pins: dict[str, str],
+                      allow_reinstatement: bool, heartbeat: int) -> dict[str, Any]:
+        """An evidence packet cannot select its own trusted root, freshness or reinstatement policy."""
+        _require_v2(isinstance(candidate, dict), "WIRE_MEMBER")
+        env = _v2_proof(candidate, "raw_or_env", "WIRE_MEMBER")
+        p = self._verified_payload_v2(env, "notary", read.policy)
+        return self._item_v2(read, env, candidate, "notary", anchor_txid=candidate.get("anchor_txid"),
+                             withdrawal_doc=candidate.get("withdrawal_doc"), log_ctx=candidate.get("log_ctx"),
+                             expected_log_id=pins.get(p["actor_id"]), heartbeat_max_blocks=heartbeat,
+                             allow_reinstatement=allow_reinstatement)
+
+    def _vetoes_v2(self, read: _ProductReadV2, authorities: list[dict[str, Any]], evidence: dict[str, Any],
+                    keys: set[str], veto_code: str, heartbeat: int, allow_reinstatement: bool) -> str:
+        """Every required independent authority must cover every applicable logical subject."""
+        if not authorities:
+            return "none"
+        self._module_v2("transparency-v1", journal=read.journal)
+        coverage = "complete"
+        for spec in authorities:
+            _shape_v2("notarization-v2.schema.json#/$defs/VetoAuthoritySpecV2", spec)
+            lid = spec["log_id"]
+            provided = evidence.get(lid)
+            if not isinstance(provided, dict):
+                coverage = "incomplete"
+                continue
+            try:
+                log = self._walk_log_v2(read, provided, provided.get("log_ctx"), lid, None, spec["role"],
+                                        spec["authority_actor_id"])
+                self._fresh_log_v2(read, log, spec.get("max_staleness_blocks", heartbeat))
+                for key in sorted(keys):
+                    try:
+                        proof = _v2_proof(provided.get("statuses", {}), key, "SEAL_UNAVAILABLE")
+                        _shape_v2("notarization-v2.schema.json#/$defs/LogStatusV2", proof)
+                        self._status_v2(read, log, proof, key, provided, allow_reinstatement, veto=veto_code)
+                    except _ControllerRefusal as exc:
+                        if str(exc) == veto_code:
+                            raise
+                        # Missing coverage for one act cannot hide an authenticated veto on another.
+                        coverage = "incomplete"
+            except _ControllerRefusal as exc:
+                if str(exc) in (veto_code, "ACTION_UNSUPPORTED"):
+                    raise
+                coverage = "incomplete"
+        return coverage
+
+    def verify_document_approval_policy_v2(
+        self, policy: dict[str, Any], candidates: list[dict[str, Any]], chain: ChainView, *,
+        log_pins: dict[str, str] | None = None, allow_reinstatement: bool = False,
+        complete_inventory: dict[str, list[str]] | None = None, veto_evidence: dict[str, Any] | None = None,
+        heartbeat_max_blocks: int = 144, min_depth: int = 1, policy_cfg: Any = None,
+        journal_v2: FencedJournalV2 | None = None,
+    ) -> VerifierResult:
+        """Filter by exact document and group, then count organizations, never signatures or acts."""
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            _shape_v2("notarization-v2.schema.json#/$defs/ApprovalPolicyV2", policy)
+            groups = policy["groups"]
+            _require_v2(len({g["group_id"] for g in groups}) == len(groups) and
+                        all(g["min_organizations"] <= len(set(g["eligible_actors"].values())) for g in groups),
+                        "WIRE_CONSTRAINT")
+            _require_v2(isinstance(candidates, list), "WIRE_MEMBER")
+            summaries = []
+            veto_keys: set[str] = set()
+            scope = "complete"
+            unavailable = {"SEAL_UNAVAILABLE", "CHAIN_DEPTH_INSUFFICIENT", "CRED_ANCHOR_MISSING",
+                           "MANIFEST_UNAVAILABLE", "CONTROLLER_PROOF_UNAVAILABLE", "NAME_HISTORY_UNAVAILABLE"}
+            for group in groups:
+                eligible = group["eligible_actors"]
+                valid, pending, ids = set(), set(), set()
+                for candidate in candidates:
+                    _require_v2(isinstance(candidate, dict), "WIRE_MEMBER")
+                    env = candidate.get("raw_or_env")
+                    if not isinstance(env, dict) or not isinstance(env.get("payload"), dict):
+                        continue
+                    p = env["payload"]
+                    actor = p.get("actor_id")
+                    if ((p.get("type"), p.get("act_kind")) != ("seallink-notary/2", "document-approval")
+                            or p.get("target_sha256") != policy["document_sha256"]
+                            or not isinstance(actor, str) or actor not in eligible
+                            or any(group[k] != p.get(k) for k in ("purpose", "approval_scope", "policy_ref") if k in group)):
+                        continue
+                    item_id = sl.object_id(p)
+                    ids.add(item_id)
+                    # Candidate-local attribution cannot become evidence for a
+                    # different organization or leak into a successful group.
+                    details = read.details
+                    read.details = {}
+                    try:
+                        self._candidate_v2(read, candidate, log_pins or {}, allow_reinstatement, heartbeat_max_blocks)
+                        valid.add(eligible[actor])
+                        veto_keys.add(f"act:{item_id}|*")
+                    except _ControllerRefusal as exc:
+                        if str(exc) == "ACTION_UNSUPPORTED":
+                            raise
+                        if str(exc) in unavailable:
+                            pending.add(eligible[actor])
+                    finally:
+                        read.details = details
+                universe = group.get("candidate_universe", "closed")
+                # Only an independently supplied exhaustive inventory can justify
+                # global insufficiency. Missing listed items can still change it.
+                inventory = (complete_inventory or {}).get(group["group_id"])
+                if universe == "open" or inventory is None:
+                    scope = "presented_only"
+                elif ids != set(inventory):
+                    scope = "presented_only"
+                    pending.update(eligible.values())
+                lower, upper = len(valid), len(valid | pending)
+                minimum = group["min_organizations"]
+                outcome = "PASS" if lower >= minimum else "SEAL_UNAVAILABLE" if upper >= minimum else "NOTARY_REQUIRED"
+                summaries.append({"group_id": group["group_id"], "candidate_universe": universe, "lower_bound": lower,
+                                  "upper_bound": upper, "min_organizations": minimum, "outcome": outcome})
+            read.details.update(groups=summaries, evaluated_scope=scope, veto_coverage="presented_only")
+            coverage = self._vetoes_v2(read, policy.get("required_veto_authorities", []), veto_evidence or {},
+                                       veto_keys, "NOTARY_REQUIRED", heartbeat_max_blocks, allow_reinstatement)
+            read.details["veto_coverage"] = coverage
+            outcomes = {group["outcome"] for group in summaries}
+            _require_v2("NOTARY_REQUIRED" not in outcomes, "NOTARY_REQUIRED")
+            _require_v2("SEAL_UNAVAILABLE" not in outcomes and coverage != "incomplete", "SEAL_UNAVAILABLE")
+            return {}
+        return self._product_v2("notarization-v1", chain, journal_v2, check, policy_cfg=policy_cfg, min_depth=min_depth)
+
+    def _release_v2(
+        self, read: _ProductReadV2, env: Any, issuer: dict[str, Any], *, operation: str | None = None,
+        anchor_txid: str | None = None, log_ctx: Any = None, expected_log_id: str | None = None,
+        trusted_epoch_anchor: Any = None, heartbeat_max_blocks: int = 144, allow_reinstatement: bool = False,
+        acts: list[dict[str, Any]] | None = None, log_pins: dict[str, str] | None = None,
+        required_veto_authorities: list[dict[str, Any]] | None = None, veto_evidence: dict[str, Any] | None = None,
+        expected_target_sha256: str | None = None,
+    ) -> dict[str, Any]:
+        p = self._verified_payload_v2(env, "release", read.policy)
+        target = sl.artifact_target_id(p["artifact"])
+        _require_v2(target == p["target_sha256"] and expected_target_sha256 in (None, target), "ARTIFACT_POLICY_DENIED")
+        if operation or acts:
+            self._module_v2("artifact-release-v1", operation or "notarized-release", read.journal)
+            _require_v2(isinstance(acts, list) and acts, "NOTARY_REQUIRED")
+        tracked = p.get("lifecycle") == "log_tracked"
+        if operation == "hardened-gatekeeper":
+            _require_v2(tracked and required_veto_authorities, "ARTIFACT_POLICY_DENIED")
+        release = self._item_v2(read, env, issuer, "release", anchor_txid=anchor_txid, log_ctx=log_ctx,
+                                expected_log_id=expected_log_id, trusted_epoch_anchor=trusted_epoch_anchor,
+                                heartbeat_max_blocks=heartbeat_max_blocks, allow_reinstatement=allow_reinstatement)
+        verified = []
+        for candidate in acts or []:
+            act = self._candidate_v2(read, candidate, log_pins or {}, allow_reinstatement, heartbeat_max_blocks)
+            payload = self._verified_payload_v2(candidate["raw_or_env"], "notary", read.policy)
+            _require_v2(payload["act_kind"] == "artifact-review" and act["target_sha256"] == target,
+                        "ARTIFACT_POLICY_DENIED")
+            verified.append(act)
+        coverage = self._vetoes_v2(read, required_veto_authorities or [], veto_evidence or {},
+                                   {f"target:{target}|*"}, "ARTIFACT_POLICY_DENIED", heartbeat_max_blocks,
+                                   allow_reinstatement)
+        if coverage == "incomplete":
+            read.details["veto_coverage"] = coverage
+            raise _ControllerRefusal("SEAL_UNAVAILABLE")
+        if not tracked or not required_veto_authorities:
+            coverage = "presented_only" if verified else "none"
+        return {**release, "presented_acts": verified, "veto_coverage": coverage,
+                "evidence_mode": "seallink_transparency" if tracked else "seallink_direct_release"}
+
+    def _release_call_v2(self, operation: str | None, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *,
+                         journal_v2: FencedJournalV2 | None = None, min_depth: int = 1, policy_cfg: Any = None,
+                         eval_height: int | None = None, horizon_height: int | None = None, **evidence: Any) -> VerifierResult:
+        return self._product_v2("artifact-release-v1", chain, journal_v2,
+            lambda read: self._release_v2(read, raw_or_env, {"name": name, "proof_bundle": proof_bundle},
+                                          operation=operation, **evidence),
+            operation=operation, policy_cfg=policy_cfg, min_depth=min_depth, evaluation=eval_height, horizon=horizon_height)
+
+    def verify_release_v2(self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, **options: Any) -> VerifierResult:
+        return self._release_call_v2(None, raw_or_env, name, chain, proof_bundle, **options)
+
+    def verify_notarized_release_v2(self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any,
+                                    **options: Any) -> VerifierResult:
+        return self._release_call_v2("notarized-release", raw_or_env, name, chain, proof_bundle, **options)
+
+    def verify_hardened_gatekeeper_v2(self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any,
+                                     **options: Any) -> VerifierResult:
+        return self._release_call_v2("hardened-gatekeeper", raw_or_env, name, chain, proof_bundle, **options)
+
+    def _assent_v2(self, read: _ProductReadV2, packet: dict[str, Any], target_type: str, target_id: str,
+                   formation: int | None, now: int, party: dict[str, Any] | None = None) -> dict[str, Any]:
+        env = _v2_proof(packet, "raw_or_env", "CONTRACT_ASSENT_INVALID")
+        p = self._verified_payload_v2(env, "assent", read.policy)
+        error = "CONTRACT_ASSENT_INVALID"
+        _require_v2((p["target_type"], p["target_id"]) == (target_type, target_id), error)
+        if party is not None:
+            _require_v2((p["party_id"], p["actor_id"], p["controller_epoch"], p["role_policy_sha256"]) ==
+                        (party["party_id"], party["actor_id"], party["controller_epoch"], party["policy_sha256"]), error)
+        _require_v2(p["issued_at"] <= now < p["expires_at"] and p["expires_at"] - p["issued_at"] <= 259200, error)
+        height = read.e
+        if formation is not None:
+            batch = packet.get("batch_proof")
+            height = self._anchor_v2(read, packet.get("anchor_txid"), "0x02" if batch is not None else "0x01",
+                                     _address_v2(env), "CHAIN_FRAME_INVALID" if batch is not None else error, batch=batch)
+            _require_v2(height <= formation, error)
+        self._issued_v2(read, p, "grant", packet, height)
+        return p
+
+    def verify_assent_v2(self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *,
+                          target_id: str, target_type: str = "seallink-contract/2", anchor_txid: str | None = None,
+                          batch_proof: Any = None, contract_anchor_txid: str | None = None,
+                          min_depth: int = 1, policy_cfg: Any = None, journal_v2: FencedJournalV2 | None = None) -> VerifierResult:
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            formation, now = self._formation_v2(read, contract_anchor_txid, target_id)
+            packet = {"name": name, "proof_bundle": proof_bundle, "raw_or_env": raw_or_env,
+                      "anchor_txid": anchor_txid, "batch_proof": batch_proof}
+            p = self._assent_v2(read, packet, target_type, target_id, formation, now)
+            return {"assent_id": sl.object_id(p), "party_id": p["party_id"]}
+        return self._product_v2("contracts-v1", chain, journal_v2, check, min_depth=min_depth, policy_cfg=policy_cfg)
+
+    def _formation_v2(self, read: _ProductReadV2, txid: str | None, target: str) -> tuple[int | None, int]:
+        if txid is None:
+            return None, self._decision_now(read.chain)
+        height = self._anchor_v2(read, txid, "0x07", target)
+        now = self._height_block_time(read.chain, height, read.chain.get_tx(txid))
+        _require_v2(now is not None, "CHAIN_FRAME_INVALID")
+        return height, now
+
+    @staticmethod
+    def _distinct_keys_v2(policies: list[dict[str, Any]]) -> None:
+        """Enforce disjoint PQ components, including the components of a composite key."""
+        components = set()
+        for policy in policies:
+            alg = policy["alg"]
+            _require_v2(policy["m"] <= len(policy["pks"]) and not sl._v2_crypto_policy_denied(alg, False, None),
+                        "WIRE_KEY")
+            for encoded in policy["pks"]:
+                pk = sl._v2_decode_blob(encoded, sl.v2_algorithm_registry()[alg]["pubkey_bytes"])
+                keys = sl._v2_key_components(alg, pk) if pk else None
+                _require_v2(keys and components.isdisjoint(keys), "CONTRACT_ASSENT_INVALID")
+                components.update(keys)
+
+    @staticmethod
+    def _contract_terms_v2(doc: dict[str, Any], evidence: dict[str, Any], grant: Any, config: str | None) -> None:
+        disclosed = evidence.get("disclosures", [])
+        _require_v2([d["index"] for d in disclosed] == doc["machine_clause_indices"], "CONTRACT_TERMS_MISMATCH")
+        if config is not None:
+            _require_v2(doc.get("config_sha256") == config, "CONTRACT_CONFIG_MISMATCH")
+        terms = [doc["window"]]
+        for opening in disclosed:
+            index = opening["index"]
+            clause = opening["clause"]
+            _require_v2(sl.clause_commit(opening["salt"], clause) == doc["clause_commitments"][index]
+                        and "machine_terms" in clause, "CONTRACT_TERMS_MISMATCH")
+            machine = clause["machine_terms"]
+            if "config_sha256" in machine:
+                _require_v2(doc.get("config_sha256") == machine["config_sha256"], "CONTRACT_CONFIG_MISMATCH")
+            terms.append(machine)
+        if grant is not None:
+            _require_v2(grant["actor_id"] in {party["actor_id"] for party in doc["parties"]}, "CONTRACT_ASSENT_INVALID")
+            _require_v2(grant.get("config_sha256") == doc.get("config_sha256"), "CONTRACT_CONFIG_MISMATCH")
+            for window in terms:
+                _require_v2(grant["not_before_height"] >= window.get("not_before_height", 0)
+                            and grant["not_after_height"] <= window.get("not_after_height", sl.MAX_UINT53)
+                            and grant.get("not_after_unix", sl.MAX_UINT53) <= window.get("not_after_unix", sl.MAX_UINT53),
+                            "CONTRACT_TERMS_MISMATCH")
+                if "capabilities" in window:
+                    _require_v2(all(any(sl.capability_narrows(cap, parent) for parent in window["capabilities"])
+                                    for cap in grant["capabilities"]), "CONTRACT_TERMS_MISMATCH")
+
+    def _contract_v2(self, read: _ProductReadV2, evidence: Any, *, expected_id: str | None = None,
+                     grant: Any = None, config: str | None = None, framework: bool = False, termination: bool = False,
+                     log_pins: dict[str, str] | None = None) -> dict[str, Any]:
+        self._module_v2("contracts-v1", journal=read.journal)
+        _require_v2(isinstance(evidence, dict), "CONTRACT_NOT_PRESENTED")
+        doc = evidence.get("contract")
+        ok, doc = self.verify_v2_unsigned_object(doc, expected_type="seallink-contract/2")
+        if not ok:
+            raise _ControllerRefusal(doc)
+        _require_v2((doc["network"], doc["genesis"]) == read.journal.chain_scope, "CHAIN_MISMATCH")
+        cid = sl.object_id(doc)
+        _require_v2(expected_id in (None, cid), "CONTRACT_ID_MISMATCH")
+        _shape_v2("modules-v2.schema.json#/$defs/ContractProofV2", evidence, "CONTRACT_ASSENT_INVALID")
+        formation, now = self._formation_v2(read, evidence.get("contract_anchor_txid"), cid)
+        parties = {party["party_id"]: party for party in doc["parties"]}
+        assents = evidence["assents"]
+        _require_v2(len(parties) == len(assents), "CONTRACT_ASSENT_INVALID")
+        policies = []
+        for packet in assents:
+            env = packet["raw_or_env"]
+            party = parties.pop(env["payload"]["party_id"], None)
+            _require_v2(party, "CONTRACT_ASSENT_INVALID")
+            self._assent_v2(read, packet, doc["type"], cid, formation, now, party)
+            policies.append(env["policy"])
+        if "arbiter_signing_policy" in doc:
+            policies.append(doc["arbiter_signing_policy"])
+        self._distinct_keys_v2(policies)
+        self._contract_terms_v2(doc, evidence, grant, config)
+        window = doc["window"]
+        if not termination:
+            _require_v2(window["not_before_height"] <= read.e < window.get("not_after_height", sl.MAX_UINT53 + 1)
+                        and self._decision_now(read.chain) < window.get("not_after_unix", sl.MAX_UINT53 + 1),
+                        "CONTRACT_TERMS_MISMATCH")
+        if "notary" in evidence:
+            self._module_v2("contracts-v1", "notarized-contract", read.journal)
+            act = evidence["notary"]
+            self._candidate_v2(read, act, log_pins or {}, False, 144)
+            p = act["raw_or_env"]["payload"]
+            _require_v2((p["act_kind"], p["target_sha256"]) == ("contract-notarization", cid), "NOTARY_REQUIRED")
+        kind = "framework" if framework else "contract"
+        result = {"contract_id": cid, "anchor_height": formation, "parties": len(doc["parties"])}
+        if "seal" not in doc:
+            _require_v2(not (framework or grant or termination), "CONTRACT_SEAL_MISSING")
+            return result
+        seal = doc["seal"]
+        if formation is not None:
+            created = self._tx_confirmed_height(read.chain.get_tx(seal["txid"]), read.chain)
+            _require_v2(created is not None and created <= formation, "CHAIN_FRAME_INVALID")
+        observed = self._seal_v2(seal, read.chain, read.depth)
+        if observed.spent_at is not None:
+            read.stage("item-withdrawal", {"subject_kind": kind, "subject_id": cid, "cause": "SEAL_SPENT",
+                       "cause_verified": False, "chain_effective_height": observed.spent_at,
+                       "observed_height": read.h, "observed_at": self._decision_now(read.chain),
+                       "spend_txid": observed.txid}, durable=True)
+            result["spend_txid"] = observed.txid
+            result["spend_height"] = observed.spent_at
+        elif observed.error:
+            raise _ControllerRefusal(observed.error)
+        if not termination:
+            _require_v2((kind, cid) not in read.state.item_closures, "SEAL_SPENT")
+        return result
+
+    def verify_contract_assents_v2(self, contract: dict[str, Any], assents: list[dict[str, Any]], chain: ChainView, *,
+                                   contract_anchor_txid: str | None = None, disclosures: list[Any] | None = None,
+                                   notary: Any = None, log_pins: dict[str, str] | None = None, framework: bool = False,
+                                   expected_config_sha256: str | None = None, min_depth: int = 1,
+                                   journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None) -> VerifierResult:
+        evidence = {"contract": contract, "assents": assents, "disclosures": disclosures or []}
+        if contract_anchor_txid is not None:
+            evidence["contract_anchor_txid"] = contract_anchor_txid
+        if notary is not None:
+            evidence["notary"] = notary
+        return self._product_v2("contracts-v1", chain, journal_v2,
+            lambda read: self._contract_v2(read, evidence, config=expected_config_sha256, framework=framework,
+                                           log_pins=log_pins), min_depth=min_depth, policy_cfg=policy_cfg)
+
+    def verify_termination_v2(self, raw_or_env: Any, contract_proof: Any, chain: ChainView, *,
+                              journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None,
+                              min_depth: int = 1) -> VerifierResult:
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            result = self._contract_v2(read, contract_proof, termination=True)
+            txid = _v2_proof(result, "spend_txid", "SEAL_UNAVAILABLE")
+            _require_v2(raw_or_env is not None, "SEAL_SPENT")
+            p = self._verified_payload_v2(raw_or_env, "termination", read.policy)
+            _require_v2(p["contract_id"] == result["contract_id"], "CONTRACT_ID_MISMATCH")
+            self._anchor_v2(read, txid, "0x08", _address_v2(raw_or_env))
+            contract = contract_proof["contract"]
+            seal, branch = contract["seal"], p["termination_branch"]
+            policy = seal["script_policy"]
+            tx = chain.get_tx(txid)
+            _, ws = sl.compile_script_policy(policy)
+            _require_v2(self._seal_allows_termination_branch(policy, branch) and
+                        self._verify_0x08_witness_branch(seal, tx, branch, ws), "CHAIN_FRAME_INVALID")
+            if branch == "arbiter":
+                _require_v2("arbiter_signing_policy" in contract and
+                            p["role_policy_sha256"] == sl.object_id(contract["arbiter_signing_policy"]), "WIRE_SIGNATURE")
+            else:
+                party = next((packet for packet in contract_proof["assents"]
+                              if packet["raw_or_env"]["payload"]["actor_id"] == p["actor_id"]), None)
+                _require_v2(party, "WIRE_SIGNATURE")
+                self._issued_v2(read, p, "grant", party, result["spend_height"])
+            return {**result, "termination_id": sl.object_id(p), "termination_branch": branch}
+        return self._product_v2("contracts-v1", chain, journal_v2, check, policy_cfg=policy_cfg, min_depth=min_depth)
+
+    def _selected_device_v2(self, read: _ProductReadV2, kind: str, proof: Any,
+                            name: str, bundle: Any) -> dict[str, Any]:
+        self._module_v2("devices-auth-v1", journal=read.journal)
+        denial = {"auth": "AUTH_KEY_UNPINNED", "devices": "DEVICE_UNAUTHORIZED", "card": "MANIFEST_MISMATCH"}[kind]
+        _require_v2(isinstance(proof, dict) and isinstance(proof.get("head"), dict) and
+                    proof["head"].get("set_kind") == kind, denial)
+        state, code = self.resolve_controller_v2(name, read.chain, bundle, require_manifest=True,
+                                                 policy_cfg=read.policy, journal=read)
+        if code:
+            raise _ControllerRefusal(code)
+        manifest, head = self._manifest_v2(state, bundle)
+        read.stage_head("manifest-head", head)
+        entry = self._set_proof_v2(proof, manifest, kind, read.policy)
+        if "seal" in entry:
+            seal = self._seal_v2(entry["seal"], read.chain, read.depth)
+            if seal.error:
+                raise _ControllerRefusal(seal.error)
+        return entry
+
+    def verify_device_entry_v2(self, proof: Any, name: str, chain: ChainView, proof_bundle: Any, *,
+                               journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None,
+                               min_depth: int = 1) -> VerifierResult:
+        return self._product_v2("devices-auth-v1", chain, journal_v2,
+            lambda read: {"entry": self._selected_device_v2(read, "devices", proof, name, proof_bundle)},
+            policy_cfg=policy_cfg, min_depth=min_depth)
+
+    def verify_card_v2(self, proof: Any, name: str, chain: ChainView, proof_bundle: Any, *,
+                       journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None) -> VerifierResult:
+        return self._product_v2("devices-auth-v1", chain, journal_v2,
+            lambda read: {"card": self._selected_device_v2(read, "card", proof, name, proof_bundle),
+                          "operational_authority": False}, policy_cfg=policy_cfg)
+
+    def _nonce_v2(self, read: _ProductReadV2, p: dict[str, Any], service: str) -> None:
+        now = self._decision_now(read.chain)
+        # Replay and live consumption share the exact expires_at check in
+        # _product_step_v2. The challenge alone carries its issuance time.
+        _require_v2(p["issued_at"] <= now and p["expires_at"] - p["issued_at"] <= 120, "AUTH_CHALLENGE_EXPIRED")
+        read.stage("auth-nonce", {"actor_id": p["actor_id"], "controller_epoch": p["controller_epoch"],
+                                  "service_actor_id": service, "nonce": p["nonce"],
+                                  "expires_at": p["expires_at"], "recorded_at": now})
+
+    def _owner_command_v2(self, read: _ProductReadV2, raw_or_env: Any, name: str, proof_bundle: Any,
+                          device_proof: Any, arguments: Any, local_host_id: str, owner_actor_id: str,
+                          command_risks: dict[str, int], is_foreign_service: bool) -> dict[str, Any]:
+        p = self._verified_payload_v2(raw_or_env, "owner-command", read.policy)
+        _require_v2(is_foreign_service is False and (local_host_id, owner_actor_id) == (p["host_id"], p["actor_id"]),
+                    "DEVICE_UNAUTHORIZED")
+        key = self._selected_device_v2(read, "devices", device_proof, name, proof_bundle)
+        risk = command_risks.get(p["command"])
+        _require_v2(type(risk) is int and risk == p["cmd_risk"] and key["ceiling"] >= risk, "DEVICE_UNAUTHORIZED")
+        _require_v2((p["actor_id"], p["controller_epoch"], p["caller_policy_sha256"]) ==
+                    (key["actor_id"], key["controller_epoch"], sl.object_id(key["key"])), "DEVICE_UNAUTHORIZED")
+        _require_v2(sl.object_id(arguments) == p["arguments_sha256"], "WIRE_VALUE")
+        self._nonce_v2(read, p, owner_actor_id)
+        return {"command_id": sl.object_id(p), "ceiling": key["ceiling"]}
+
+    def verify_owner_command_v2(self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *,
+                                device_proof: Any, arguments: Any, local_host_id: str, owner_actor_id: str,
+                                command_risks: dict[str, int], is_foreign_service: bool = False,
+                                journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None) -> VerifierResult:
+        return self._product_v2("devices-auth-v1", chain, journal_v2,
+            lambda read: self._owner_command_v2(read, raw_or_env, name, proof_bundle, device_proof, arguments,
+                                                 local_host_id, owner_actor_id, command_risks, is_foreign_service),
+            persistent=True, policy_cfg=policy_cfg)
+
+    def _login_v2(self, read: _ProductReadV2, kind: str, raw_or_env: Any, name: str, bundle: Any,
+                  auth_proof: Any, challenge: dict[str, Any], new_auth_proof: Any = None,
+                  new_signatures: Any = None) -> dict[str, Any]:
+        p = self._verified_payload_v2(raw_or_env, kind, read.policy)
+        fields = ("service_actor_id", "audience", "purpose", "channel", "nonce", "registration",
+                  "actor_id", "controller_epoch", "caller_policy_sha256", "issued_at", "expires_at")
+        _require_v2(isinstance(challenge, dict) and all(p[k] == challenge.get(k) for k in fields)
+                    and p["purpose"] == kind, "AUTH_CHALLENGE_INVALID")
+        self._nonce_v2(read, p, p["service_actor_id"])
+        entry = self._selected_device_v2(read, "auth", auth_proof, name, bundle)
+        reg = read.chain.get_name(name)["updates"][0]
+        _require_v2(p["registration"] == {k: reg[k] for k in ("txid", "vout")}, "AUTH_CHALLENGE_INVALID")
+        _require_v2((p["actor_id"], p["controller_epoch"], p["caller_policy_sha256"]) ==
+                    (entry["actor_id"], entry["controller_epoch"], sl.object_id(entry["key"])), "AUTH_KEY_UNPINNED")
+        if kind == "auth-upgrade":
+            other = self._selected_device_v2(read, "auth", new_auth_proof, name, bundle)
+            key = other["key"]
+            _require_v2(p["new_policy_sha256"] == sl.object_id(key) and key != entry["key"], "AUTH_KEY_UNPINNED")
+            # Both signatures cover the original upgrade payload, including both policy digests.
+            _shape_v2("wire-v2.schema.json#/$defs/IndexedSignatureSetV2", new_signatures, "WIRE_SIGNATURE")
+            _require_v2(len(new_signatures) == 1 and new_signatures[0]["i"] == 0, "WIRE_SIGNATURE")
+            alg = key["alg"]
+            meta = sl.v2_algorithm_registry()[alg]
+            pk = sl._v2_decode_blob(key["pk"], meta["pubkey_bytes"])
+            sig = sl._v2_decode_blob(new_signatures[0]["sig"], meta["sig_bytes"])
+            _require_v2(sig and sl._v2_verify_signature(alg, pk, sl.signing_digest_v2(p), sig), "WIRE_SIGNATURE")
+        return {"actor_id": p["actor_id"], "controller_epoch": p["controller_epoch"], "challenge_id": sl.object_id(p)}
+
+    def verify_auth_challenge_v2(self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *,
+                                 auth_proof: Any, challenge: Any, journal_v2: FencedJournalV2 | None = None,
+                                 policy_cfg: Any = None) -> VerifierResult:
+        return self._product_v2("devices-auth-v1", chain, journal_v2,
+            lambda read: self._login_v2(read, "auth-challenge", raw_or_env, name, proof_bundle, auth_proof, challenge),
+            persistent=True, policy_cfg=policy_cfg)
+
+    def verify_auth_upgrade_v2(self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *,
+                               auth_proof: Any, challenge: Any, new_auth_proof: Any, new_signatures: Any,
+                               journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None) -> VerifierResult:
+        return self._product_v2("devices-auth-v1", chain, journal_v2,
+            lambda read: self._login_v2(read, "auth-upgrade", raw_or_env, name, proof_bundle,
+                                         auth_proof, challenge, new_auth_proof, new_signatures),
+            persistent=True, policy_cfg=policy_cfg)
+
+    def _grant_modules_v2(self, read: _ControllerReadV2, grant: dict[str, Any], ip: dict[str, Any],
+                          presentation: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
+        """Enforce action metadata once, before module dispatch and any durable effect."""
+        action = ip["action"]
+        profile = _v2_proof(ACTION_PROFILES, action, "ACTION_UNSUPPORTED")
+        mode = grant["revocation"].get("mode")
+        if mode == "window_only" and (profile["require_seal"] or not cfg.get("allow_window_only")):
+            raise ValueError("GRANT_SEAL_REQUIRED")
+        contract_required = profile["requires_contract"] or cfg.get("requires_contract") or "session_id" in ip
+        if contract_required and "contract_id" not in grant:
+            raise ValueError("GRANT_CONTRACT_REQUIRED")
+        if action in ("mail/read", "mail/list", "mail/send"):
+            op = "contract-bound-mail" if "contract_id" in grant else action
+            self._module_v2("mail-v1", op, read.journal)
+        if "contract_id" in grant:
+            self._module_v2("contracts-v1", journal=read.journal)
+        if "delegation_proof" in presentation:
+            parent = presentation["delegation_proof"]["parent_grant"]["payload"]
+            if parent.get("delegate", {}).get("required_act"):
+                self._module_v2("delegation-pools-v1", "required-act-delegation", read.journal)
+        if {"delegate", "parent"}.intersection(grant):
+            self._module_v2("delegation-pools-v1", "delegate", read.journal)
+        if action == "agent/session" or "session_id" in ip:
+            self._module_v2("agent-rental-v1", journal=read.journal)
+        # The actual nested evidence selects optional edges. This preflight
+        # cannot confer authority, which still requires the complete proof.
+        for field in ("contract_proof", "framework_proof", "delegation_proof"):
+            proof = presentation.get(field, {})
+            if "notary" in proof:
+                if field == "delegation_proof":
+                    self._module_v2("delegation-pools-v1", "required-act-delegation", read.journal)
+                else:
+                    self._module_v2("contracts-v1", "notarized-contract", read.journal)
+                if proof["notary"]["raw_or_env"]["payload"].get("lifecycle") == "log_tracked":
+                    self._module_v2("notarization-v1", "log-tracked-notary", read.journal)
+        return profile
+
+    def _provider_v2(self, read: _ControllerReadV2, chain: ChainView, proof: Any, owner: dict[str, Any],
+                     executor: dict[str, Any], service: str, label: str, policy: Any) -> dict[str, Any]:
+        self._module_v2("mail-v1", journal=read.journal)
+        code = "SERVICE_PROVIDER_UNBOUND"
+        _require_v2(isinstance(proof, dict), code)
+        _shape_v2("modules-v2.schema.json#/$defs/ProviderProofV2", proof, code)
+        env = proof["raw_or_env"]
+        p = env["payload"]
+        s = p["subject"]
+        _require_v2((p["statement_kind"], p["actor_id"], p["controller_epoch"]) ==
+                    ("service-provider", owner["actor_id"], owner["controller_epoch"]), code)
+        _require_v2((s["service"], s["label"], s["provider_actor_id"], s["provider_controller_epoch"]) ==
+                    (service, label, executor["actor_id"], executor["controller_epoch"]), code)
+        decision = self._statement_decision_v2(read, env, proof["name"], chain, proof["proof_bundle"],
+                                               "statement", None, None, policy, proof["cert_proof"], True)
+        _require_v2(not decision.refusal, code)
+        return s
+
+    @staticmethod
+    def _pool_v2(parent: dict[str, Any]) -> list[dict[str, Any]]:
+        """Use the SPEC-06 canonical DP and disjoint outpoint proof for a table of unit ranges."""
+        delegate = _v2_proof(parent, "delegate", "GRANT_NOT_DELEGABLE")
+        groups = []
+        for index, row in enumerate(delegate["rows"], start=1):
+            _require_v2(row["row_ordinal"] == index, "GRANT_ROW_INVALID")
+            coin, stop = row["row_coin"], row["stop_coin"]
+            unit = {"txid": coin["txid"], "first": coin["vout"], "count": 1,
+                    "stop_txid": stop["txid"], "stop_first": stop["vout"]}
+            _require_v2(all(cap.get("quotas", row["quotas"]) == row["quotas"] for cap in row["capabilities"]),
+                        "GRANT_CHILD_WIDER")
+            caps = [{**cap, "quotas": row["quotas"]} for cap in row["capabilities"]]
+            groups.append({"ranges": [unit], "template": {"capabilities": caps}})
+        ranges = {"groups": groups, "pools": delegate["pools"]}
+        _require_v2(sl.check_disjoint_ranges_r86({**parent, "delegate": ranges}), "GRANT_ROW_INVALID")
+        types = {k: v["arg_types"] for k, v in ACTION_PROFILES.items()}
+        valid, _ = sl.check_whole_parent_budget_r85(ranges, parent["capabilities"], arg_types_by_action=types)
+        limits = {sl.quota_key_v2(q): int(q["max"]) for q in parent.get("quotas", [])}
+        pools = {sl.quota_key_v2(q): int(q["max"]) for q in delegate["pools"]}
+        _require_v2(valid and all(pools.get(k, sl.MAX_UINT64 + 1) <= limit for k, limit in limits.items()),
+                    "GRANT_CHILD_WIDER")
+        return delegate["rows"]
+
+    def _backing_v2(self, read: _ControllerReadV2, grant: dict[str, Any], issuer: dict[str, Any],
+                    presentation: dict[str, Any], chain: ChainView, policy: Any) -> _CoreDecisionV2 | None:
+        """Revalidate the signed grant against its own recipient on every delegated or rented use."""
+        gid = sl.object_id(grant)
+        if gid in read.state.grants:
+            return _CoreDecisionV2(refusal="GRANT_CLOSED")
+        tip = chain.tip_height
+        _require_v2(grant["not_before_height"] <= tip < grant["not_after_height"] and
+                    self._decision_now(chain) < grant.get("not_after_unix", sl.MAX_UINT53 + 1), "GRANT_WINDOW_CLOSED")
+        recipient = grant["recipient"]
+        member = None
+        for actor, packet, reason in ((grant, issuer, "issuer_epoch_changed"),
+                                       (recipient, presentation.get("recipient"), "recipient_epoch_changed")):
+            member, err = self._principal_v2(read, chain, packet, actor, policy)
+            if err == "SUBJECT_ENDED":
+                return _ended_grant_v2(read, gid, actor["actor_id"], "subject_ended")
+            if err:
+                raise _ControllerRefusal(err)
+            if member["controller_epoch"] > actor["controller_epoch"]:
+                return _grant_closure_v2(gid, reason, read.superseded_at(actor))
+            _require_v2(member["controller_epoch"] == actor["controller_epoch"], "CONTROLLER_CONTINUITY_INVALID")
+            if actor is grant:
+                if closed := _issuer_break_v2(read, grant, gid, tip):
+                    return closed
+                _require_v2(member["role_policies"].get("grant") == grant["role_policy_sha256"], "WIRE_SIGNATURE")
+        rev = grant["revocation"]
+        _require_v2(rev.get("kind") == "revocable", "GRANT_SEAL_REQUIRED")
+        depth = grant.get("min_depth", 1)
+        seal = self._seal_v2(rev["seal"], chain, depth)
+        if seal.spent_at is not None:
+            return _grant_closure_v2(gid, "grant_seal_spent", seal.spent_at, evidence=seal.txid)
+        if seal.error:
+            raise _ControllerRefusal(seal.error)
+        if "affiliation_ref" in grant:
+            return self._affiliation_v2(read, gid, grant, presentation, chain, depth, policy, member)
+        return None
+
+    def _root_anchor_v2(self, view: _ProductReadV2, env: Any, presentation: dict[str, Any]) -> None:
+        if "anchor_txid" in presentation or "batch_proof" in presentation:
+            batch = presentation.get("batch_proof")
+            self._anchor_v2(view, presentation.get("anchor_txid"), "0x02" if batch is not None else "0x01",
+                            _address_v2(env), batch=batch)
+
+    def _delegate_v2(self, read: _ControllerReadV2, view: _ProductReadV2, grant_env: Any, gp: dict[str, Any],
+                     presentation: dict[str, Any], cfg: dict[str, Any]) -> _CoreDecisionV2 | None:
+        proof = _v2_proof(presentation, "delegation_proof", "GRANT_ROW_INVALID")
+        env, parent_data = proof["parent_grant"], proof["presentation"]
+        parent = self._verified_payload_v2(env, "grant", view.policy)
+        pid = sl.object_id(parent)
+        ordinal = gp["parent"]["row_ordinal"]
+        _require_v2(pid == gp["parent"]["grant_id"] and "parent" not in parent, "GRANT_ROW_INVALID")
+        _require_v2(parent.get("executor") == cfg["executor"], "GRANT_EXECUTOR_MISMATCH")
+        _require_v2(parent["recipient"] == {"actor_id": gp["actor_id"], "controller_epoch": gp["controller_epoch"],
+                                           "policy_sha256": gp["role_policy_sha256"]}, "GRANT_NOT_DELEGABLE")
+        _require_v2(all(parent.get(k) == gp.get(k) for k in ("contract_id", "framework_id", "config_sha256"))
+                    and parent["not_before_height"] <= gp["not_before_height"]
+                    and gp["not_after_height"] <= parent["not_after_height"]
+                    and gp.get("min_depth", 1) >= parent.get("min_depth", 1)
+                    and gp.get("not_after_unix", sl.MAX_UINT53) <= parent.get("not_after_unix", sl.MAX_UINT53),
+                    "GRANT_CHILD_WIDER")
+        rows = self._pool_v2(parent)
+        _require_v2(ordinal <= len(rows), "GRANT_ROW_INVALID")
+        row = rows[ordinal - 1]
+        _require_v2(all(any(sl.capability_narrows(c, t, arg_types=ACTION_PROFILES.get(c["action"], {}).get("arg_types"))
+                            for t in row["capabilities"]) for c in gp["capabilities"]), "GRANT_CHILD_WIDER")
+        view.depth = max(view.depth, parent.get("min_depth", 1))
+        self._root_anchor_v2(view, env, parent_data)
+        issuer = _v2_proof(parent_data, "issuer")
+        recent = _v2_proof(view.chain.raw["blocks"], parent["recent_block"], "CHAIN_RECENCY_INVALID")
+        _require_v2(recent <= parent["not_before_height"], "GRANT_WINDOW_CLOSED")
+        self._issued_v2(view, parent, "grant", issuer, recent)
+        coin = row["row_coin"]
+        spent = self._seal_v2(coin, view.chain, view.depth)
+        _require_v2(spent.txid == proof["row_txid"], "GRANT_ROW_INVALID")
+        tx = view.chain.get_tx(spent.txid)
+        _require_v2(self._decode_opreturn_tx(tx, chain=view.chain, expected_action="0x01"), "GRANT_ROW_INVALID")
+        height = self._anchor_v2(view, spent.txid, "0x01", _address_v2(grant_env))
+        _require_v2(recent <= height and height >= view.chain.raw["blocks"][gp["recent_block"]], "GRANT_ROW_INVALID")
+        stop = self._seal_v2(row["stop_coin"], view.chain, view.depth)
+        if stop.error:
+            raise _ControllerRefusal("GRANT_ROW_STOPPED" if stop.spent_at is not None else stop.error)
+        if parent["delegate"].get("required_act"):
+            self._module_v2("delegation-pools-v1", "required-act-delegation", read.journal)
+            candidate = _v2_proof(proof, "notary", "NOTARY_REQUIRED")
+            self._candidate_v2(view, candidate, cfg.get("log_pins", {}), False, 144)
+            p = candidate["raw_or_env"]["payload"]
+            _require_v2((p["act_kind"], p["target_sha256"], p.get("parent_grant_id"), p.get("row_ordinal"), p["actor_id"]) ==
+                        ("child-within-parent", sl.object_id(gp), pid, ordinal, parent["delegate"]["notary_actor_id"]),
+                        "NOTARY_REQUIRED")
+        read.supplemental.extend({"account": "row", "scope": "grant", "parent_grant_id": pid,
+                                  "row_ordinal": ordinal, **q} for q in row["quotas"])
+        return self._backing_v2(read, parent, issuer, parent_data, view.chain, view.policy)
+
+    def _supplement_v2(self, read: _ControllerReadV2, env: Any, gp: dict[str, Any], ip: dict[str, Any],
+                       presentation: dict[str, Any], chain: ChainView, cfg: dict[str, Any],
+                       policy: Any) -> _CoreDecisionV2 | None:
+        """All reads share a prefix. Only the outer Core operation commits a reservation or closure."""
+        view = _ProductReadV2(read.journal, chain, policy, None, None, max(gp.get("min_depth", 1), self.operator_min_depth))
+        view.facts = read.facts
+        if "delegate" in gp:
+            self._pool_v2(gp)
+        if "parent" in gp:
+            _require_v2(gp["revocation"].get("mode") == "seal", "GRANT_SEAL_REQUIRED")
+            if decision := self._delegate_v2(read, view, env, gp, presentation, cfg):
+                return decision
+        else:
+            self._root_anchor_v2(view, env, presentation)
+        if "contract_id" in gp:
+            for field, name in (("contract_id", "contract_proof"), ("framework_id", "framework_proof")):
+                if field not in gp:
+                    continue
+                packet = presentation.get(name)
+                try:
+                    self._contract_v2(view, packet, expected_id=gp[field], grant=gp, config=cfg.get("config_sha256"),
+                                      framework=field == "framework_id", log_pins=cfg.get("log_pins"))
+                except _ControllerRefusal as exc:
+                    if view.durable:
+                        kind, body = view.durable[0]
+                        return _CoreDecisionV2(kind, body, str(exc))
+                    raise
+                if field == "contract_id":
+                    _require_v2(packet["contract"].get("framework_id") == gp.get("framework_id"), "CONTRACT_ID_MISMATCH")
+                else:
+                    _require_v2("framework_id" not in packet["contract"], "CONTRACT_ID_MISMATCH")
+        if ip["action"].startswith("mail/"):
+            if any(holder in {gp["actor_id"], ip["actor_id"]} for holder, mid in read.state.fenced_sources):
+                raise _ControllerRefusal("SERVICE_MIGRATION_INVALID")
+            if "migration_id" in cfg:
+                applied = _v2_proof(read.state.applied_migrations, (gp["actor_id"], cfg["migration_id"]),
+                                    "SERVICE_MIGRATION_INVALID")
+                _require_v2((applied["dest_actor_id"], applied["holder_controller_epoch"]) ==
+                            (cfg["executor"]["actor_id"], gp["controller_epoch"]), "SERVICE_PROVIDER_UNBOUND")
+            if cfg.get("require_provider") or "migration_id" in cfg or "service_provider" in presentation:
+                self._provider_v2(read, chain, presentation.get("service_provider"), gp, cfg["executor"], "mail",
+                                  ip["target"].rsplit(":", 1)[-1], policy)
+        if ip["action"] == "agent/session":
+            args = ip.get("arguments", presentation.get("invocation_arguments", {}))
+            _require_v2(gp.get("config_sha256") and args.get("config_sha256") == gp["config_sha256"]
+                        and cfg.get("config_sha256") == gp["config_sha256"], "CONTRACT_CONFIG_MISMATCH")
+        if "session_id" in ip:
+            session = _v2_proof(read.state.sessions, ip["session_id"], "SESSION_INVALID")
+            limits = _v2_proof(presentation, "session_limits", "SESSION_INVALID")
+            _require_v2(ACTION_PROFILES.get(ip["action"], {}).get("allows_bearer_session") and
+                        ip["session_id"] == sl.object_id({"grant_id": ip["grant_id"], **limits})
+                        and session["grant_id"] == ip["grant_id"], "SESSION_INVALID")
+            read.supplemental.extend({"account": "session", "session_id": ip["session_id"],
+                                      "scope": "grant", **q} for q in limits["quotas"])
+        return None
+
+    def _session_control_v2(self, read: _ControllerReadV2, raw: Any, env: Any, presentation: dict[str, Any],
+                            chain: ChainView, cfg: dict[str, Any], policy: Any, use: bool) -> _CoreDecisionV2:
+        self._module_v2("agent-rental-v1", journal=read.journal)
+        gp = self._verified_payload_v2(env, "grant", policy)
+        p = self._verified_payload_v2(raw, "invocation" if use else "session-open", policy)
+        gid = sl.object_id(gp)
+        _require_v2(p["grant_id"] == gid, "SESSION_INVALID")
+        _shape_v2("core-v2.schema.json#/$defs/CorePresentationV2", presentation)
+        _shape_v2("core-v2.schema.json#/$defs/ExecutorConfigurationV2", cfg)
+        _require_v2("contract_id" in gp, "GRANT_CONTRACT_REQUIRED")
+        _require_v2(gp.get("executor") == cfg["executor"], "GRANT_EXECUTOR_MISMATCH")
+        _require_v2(any(c["action"] == "agent/session" for c in gp["capabilities"]), "INVOKE_ACTION_DENIED")
+        if error := self.check_chain_observation(chain):
+            raise _ControllerRefusal(error)
+        sid = _v2_proof(p, "session_id", "SESSION_INVALID")
+        if use:
+            _require_v2(p["action"] == "agent/session" and "expires_at" in p, "SESSION_INVALID")
+            limits = _v2_proof(presentation, "session_limits", "SESSION_INVALID")
+        else:
+            limits = {"nonce": p["nonce"], "quotas": p.get("quotas", [])}
+        _require_v2(sid == sl.object_id({"grant_id": gid, **limits}), "SESSION_INVALID")
+        now = self._decision_now(chain)
+        _require_v2(p["issued_at"] <= now < p["expires_at"] and p["expires_at"] - p["issued_at"] <= 3600,
+                    "SESSION_INVALID")
+        old = read.state.sessions.get(sid)
+        closing = p["action"] == "close"
+        if "role_policy_sha256" in p:
+            _require_v2(all(p[k] == gp[k] for k in ("actor_id", "controller_epoch", "role_policy_sha256")),
+                        "WIRE_SIGNATURE")
+        else:
+            recent = _v2_proof(chain.raw["blocks"], gp["recent_block"], "CHAIN_RECENCY_INVALID")
+            error = self._authenticate_recipient_v2(read, gp["recipient"], p, presentation, chain,
+                                                     gp.get("min_depth", 1), recent, policy)
+            if error:
+                raise _ControllerRefusal(error)
+        if not closing:
+            self._grant_modules_v2(read, gp, {"action": "agent/session"}, presentation, cfg)
+            issuer = _v2_proof(presentation, "issuer")
+            recent = _v2_proof(chain.raw["blocks"], gp["recent_block"], "CHAIN_RECENCY_INVALID")
+            authority = self.verify_v2_role_authority(env, issuer["name"], chain, issuer["proof_bundle"], role="grant",
+                                                       eval_height=recent, journal=read, policy_cfg=policy)
+            if authority.refusal_code:
+                raise _ControllerRefusal(authority.refusal_code)
+            if decision := self._backing_v2(read, gp, issuer, presentation, chain, policy):
+                return decision
+            op = p if use else {"action": "agent/session", "arguments": {"config_sha256": gp.get("config_sha256")}}
+            if decision := self._supplement_v2(read, env, gp, op, presentation, chain, cfg, policy):
+                return decision
+        if use:
+            # A protected session access consumes a nonce only. Effectful
+            # execution still requires the full reservation and receipt.
+            _require_v2(any(c["action"] == p["action"] and c["target"] == p["target"] for c in gp["capabilities"]),
+                        "INVOKE_ACTION_DENIED")
+            return _CoreDecisionV2("session-use", {"session_id": sid, "grant_id": gid, "use_nonce": p["nonce"],
+                                                    "recorded_at": now})
+        _require_v2((p["action"] == "open") == (old is None), "SESSION_INVALID")
+        return _CoreDecisionV2("session-state", {"session_id": sid, "grant_id": gid, "seq": p["seq"],
+                                                 "status": "closed" if closing else "open",
+                                                 "expires_at": p["expires_at"], "recorded_at": now})
+
+    def verify_session_open_v2(self, raw_or_env: Any, grant: Any, presentation: dict[str, Any], chain: ChainView,
+                               executor_cfg: dict[str, Any], *, journal_v2: FencedJournalV2 | None = None,
+                               policy_cfg: Any = None) -> VerifierResult:
+        return self._core_decide_v2(journal_v2, self._session_control_v2, raw_or_env, grant, presentation, chain,
+                                    executor_cfg, policy_cfg, False)
+
+    def verify_session_use_v2(self, raw_or_env: Any, grant: Any, presentation: dict[str, Any], chain: ChainView,
+                              executor_cfg: dict[str, Any], *, journal_v2: FencedJournalV2 | None = None,
+                              policy_cfg: Any = None) -> VerifierResult:
+        return self._core_decide_v2(journal_v2, self._session_control_v2, raw_or_env, grant, presentation, chain,
+                                    executor_cfg, policy_cfg, True)
+
+    def verify_service_provider_v2(self, proof: Any, chain: ChainView, *, holder: dict[str, Any],
+                                   executor: dict[str, Any], service: str, label: str,
+                                   journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None) -> VerifierResult:
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            subject = self._provider_v2(read, chain, proof, holder, executor, service, label, policy_cfg)
+            for head in read.updates().get("statement_heads", []):
+                read.stage("statement-head", head)
+            return {"provider": subject}
+        return self._product_v2("mail-v1", chain, journal_v2, check, policy_cfg=policy_cfg)
+
+    def _migration_statement_v2(self, read: _ProductReadV2, env: Any, pin: dict[str, Any],
+                                subject: dict[str, Any], kind: str) -> dict[str, Any]:
+        p = self._verified_payload_v2(env, "statement", read.policy)
+        _require_v2((p["actor_id"], p["controller_epoch"], p["role_policy_sha256"]) ==
+                    (pin["actor_id"], pin["controller_epoch"], pin["policy_sha256"]), "SERVICE_PROVIDER_UNBOUND")
+        _require_v2(p["statement_kind"] == kind and p["subject"] == subject and
+                    p["not_before"] <= read.e < p["not_after"], "SERVICE_MIGRATION_INVALID")
+        return p
+
+    def verify_migration_v2(
+        self, raw_or_env: Any, chain: ChainView, *, mode: str, inventory: dict[str, Any],
+        holder_assent: dict[str, Any], provider_proof: Any, contract_proof: dict[str, Any],
+        source_executor: dict[str, Any], dest_executor: dict[str, Any], local_executor: dict[str, Any],
+        fence: Any = None, accept: Any = None, source_journal: FencedJournalV2 | None = None,
+        journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None,
+    ) -> VerifierResult:
+        """The signed source prefix excludes the fence. Activation needs a distinct durable source receipt."""
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            error, unbound = "SERVICE_MIGRATION_INVALID", "SERVICE_PROVIDER_UNBOUND"
+            _require_v2(mode in ("stage", "fence", "activate"), error)
+            p = self._verified_payload_v2(raw_or_env, "migration", policy_cfg)
+            for ref in (source_executor, dest_executor, local_executor):
+                _shape_v2("wire-v2.schema.json#/$defs/ActorRefV2", ref, unbound)
+            _require_v2(source_executor["actor_id"] != dest_executor["actor_id"] and
+                        source_executor["policy_sha256"] != dest_executor["policy_sha256"], unbound)
+            _require_v2((p["actor_id"], p["controller_epoch"], p["executor_policy_sha256"]) ==
+                        (source_executor["actor_id"], source_executor["controller_epoch"], source_executor["policy_sha256"]), unbound)
+            for side, pin in (("source", source_executor), ("dest", dest_executor)):
+                _require_v2((p[side + "_actor_id"], p[side + "_controller_epoch"]) ==
+                            (pin["actor_id"], pin["controller_epoch"]), unbound)
+            mid = sl.object_id(p)
+            holder = {"actor_id": p["holder_actor_id"], "controller_epoch": p["holder_controller_epoch"]}
+            _require_v2(local_executor == (source_executor if mode == "fence" else dest_executor), unbound)
+            _shape_v2("modules-v2.schema.json#/$defs/MigrationInventoryV2", inventory, error)
+            _require_v2(p["service"] == "mail" and sl.object_id(inventory) == p["inventory_sha256"], error)
+            _require_v2(all(inventory[k] == p[k] for k in ("holder_actor_id", "holder_controller_epoch", "service", "label"))
+                        and not any(_is_forbidden_export_item(item) for item in inventory["items"]), error)
+            assent = self._assent_v2(read, holder_assent, p["type"], mid, None, self._decision_now(chain))
+            _require_v2(all(assent[k] == v for k, v in holder.items()), error)
+            self._contract_v2(read, contract_proof, expected_id=p["contract_id"])
+            _require_v2("seal" in contract_proof["contract"] and holder["actor_id"] in {
+                party["actor_id"] for party in contract_proof["contract"]["parties"]}, error)
+            selected = dest_executor if mode == "activate" else source_executor
+            service = self._provider_v2(read, chain, provider_proof, holder, selected, p["service"], p["label"], policy_cfg)
+            _require_v2(service["revision"] == p["provider_revision"] + int(mode == "activate"), unbound)
+            if mode == "stage":
+                return {"migration_id": mid, "active": False}
+            fields = ("holder_actor_id", "holder_controller_epoch", "source_actor_id", "source_controller_epoch",
+                      "dest_actor_id", "dest_controller_epoch", "source_journal_pos", "source_journal_commitment",
+                      "inventory_sha256", "outstanding_ids", "provider_revision")
+            subject = {"migration_id": mid, **{k: p[k] for k in fields}}
+            _require_v2(fence is not None, error)
+            fp = self._migration_statement_v2(read, fence, source_executor, subject, "migration-fence")
+            key = holder["actor_id"], mid
+            fid = sl.object_id(fp)
+            body = {"holder_actor_id": holder["actor_id"], "holder_controller_epoch": holder["controller_epoch"],
+                    "migration_id": mid, "fence_object_id": fid, "recorded_at": self._decision_now(chain)}
+            if mode == "fence":
+                old = read.state.fenced_sources.get(key)
+                if old:
+                    _require_v2(old["fence_content_addr"] == _address_v2(fence), error)
+                else:
+                    _require_v2((p["source_journal_pos"], p["source_journal_commitment"]) ==
+                                (read.pos, read.journal.commitment), error)
+                    _require_v2(sorted(read.state.pending) == p["outstanding_ids"], error)
+                    _require_v2(all(actor != holder["actor_id"] for actor, _ in read.state.fenced_sources), error)
+                    read.private_fence = fence if isinstance(fence, bytes) else sl.jcs_encode(fence)
+                    read.stage("migration-fenced", {**body, "fence_content_addr": _address_v2(fence),
+                               **{k: p[k] for k in ("source_journal_pos", "source_journal_commitment", "outstanding_ids")}})
+            else:
+                _require_v2(source_journal is not None and source_journal.journal_id != read.journal.journal_id
+                            and source_journal.chain_scope == read.journal.chain_scope, error)
+                signed_bytes = source_journal.recover_fence(*key)
+                _require_v2(sl.sha256(signed_bytes).hex() == _address_v2(fence) and accept is not None, error)
+                self._migration_statement_v2(read, accept, dest_executor, {**subject, "fence_object_id": fid}, "migration-accept")
+                read.stage("migration-applied", {**body, "source_actor_id": p["source_actor_id"],
+                           "dest_actor_id": p["dest_actor_id"], "effective_height": read.e})
+            return {"migration_id": mid, "fence_object_id": fid, "active": mode == "activate"}
+        return self._product_v2("mail-v1", chain, journal_v2, check, operation="service-migration",
+                                persistent=True, policy_cfg=policy_cfg)
+
+    def verify_mail_screening_v2(
+        self, chain: ChainView, *, operation: str, provider_proof: dict[str, Any], holder: dict[str, Any],
+        executor: dict[str, Any], label: str, command: dict[str, Any], disclosure: dict[str, Any],
+        local_host_id: str, journal_v2: FencedJournalV2 | None = None, policy_cfg: Any = None,
+    ) -> VerifierResult:
+        """Bind screening or explicit disclosure to the holder's own device and the selected provider."""
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            _require_v2(operation in ("federated-screening", "approve-pii-disclosure"), "ACTION_UNSUPPORTED")
+            self._module_v2("mail-v1", operation, read.journal)
+            self._provider_v2(read, chain, provider_proof, holder, executor, "mail", label, policy_cfg)
+            _require_v2(isinstance(command, dict) and all(k in command for k in
+                        ("raw_or_env", "name", "proof_bundle", "device_proof")), "FEDERATION_POLICY_DENIED")
+            payload = self._verified_payload_v2(command["raw_or_env"], "owner-command", policy_cfg)
+            _require_v2(payload["command"] == operation and payload["controller_epoch"] == holder["controller_epoch"],
+                        "FEDERATION_POLICY_DENIED")
+            return self._owner_command_v2(read, command["raw_or_env"], command["name"], command["proof_bundle"],
+                                           command["device_proof"], {"label": label, "provider": executor, "disclosure": disclosure},
+                                           local_host_id, holder["actor_id"], {operation: 2 if operation == "approve-pii-disclosure" else 1},
+                                           False)
+        return self._product_v2("mail-v1", chain, journal_v2, check, persistent=True, policy_cfg=policy_cfg)
 
     def _core_decide_v2(self, journal: FencedJournalV2 | None, decide: Any, *args: Any,
                         snapshot: bool = False, **kwargs: Any) -> VerifierResult:
@@ -5796,12 +7536,15 @@ class Tier1Verifier:
 
     def _set_proof_v2(self, proof: Any, manifest: dict[str, Any], kind: str, policy_cfg: Any) -> dict[str, Any]:
         """Check both chain-to-head and head-to-leaf bindings before inspecting the seal."""
-        is_auth = kind == "auth"
-        proof_type = "AuthEntryProofV2" if is_auth else "MemberEntryProofV2"
-        if validate_against_schema("core-v2.schema.json#/$defs/" + proof_type, proof):
+        schema, proof_type, entry_type, failure = {
+            "auth": ("core", "AuthEntryProofV2", "seallink-auth-entry/2", "AUTH_KEY_UNPINNED"),
+            "members": ("core", "MemberEntryProofV2", "seallink-member-entry/2", "AFFILIATION_INVALID"),
+            "devices": ("modules", "DeviceEntryProofV2", "seallink-device-entry/2", "DEVICE_UNAUTHORIZED"),
+            "card": ("modules", "CardEntryProofV2", "seallink-card/2", "MANIFEST_MISMATCH"),
+        }[kind]
+        if validate_against_schema(f"{schema}-v2.schema.json#/$defs/" + proof_type, proof):
             raise ValueError("WIRE_MEMBER")
         sl.jcs_encode(proof, allow_typed_lf=False)
-        entry_type = "seallink-auth-entry/2" if is_auth else "seallink-member-entry/2"
         for name, typ in (("head", "seallink-set-head/2"), ("entry", entry_type)):
             ok, result = self.verify_v2_unsigned_object(proof[name], expected_type=typ, policy_cfg=policy_cfg)
             if not ok:
@@ -5812,13 +7555,13 @@ class Tier1Verifier:
             raise ValueError("MANIFEST_MISMATCH")
         if any(head[k] != manifest[k] for k in ("network", "genesis", "actor_id", "controller_epoch")):
             raise ValueError("MANIFEST_MISMATCH")
-        prefix = "" if is_auth else "org_"
+        prefix = "org_" if kind == "members" else ""
         if (entry["network"], entry["genesis"], entry[prefix + "actor_id"], entry[prefix + "controller_epoch"]) != (
                 head["network"], head["genesis"], head["actor_id"], head["controller_epoch"]):
             raise ValueError("MANIFEST_MISMATCH")
         if (path["leaf_digest"] != sl.signing_digest(entry).hex() or path["root"] != head["merkle_root"]
-                or not sl.verify_merkle_proof(path, max_steps=sl.SALTED_SET_DEPTHS[kind])):
-            raise ValueError("AUTH_KEY_UNPINNED" if is_auth else "AFFILIATION_INVALID")
+                or not sl.verify_merkle_proof(path, max_steps=sl.SALTED_SET_DEPTHS.get(kind, 16))):
+            raise ValueError(failure)
         return entry
 
     @staticmethod
@@ -5910,6 +7653,9 @@ class Tier1Verifier:
         evaluation = horizon if eval_height is None else eval_height
         if not p["not_before"] <= evaluation < p["not_after"]:
             return _CoreDecisionV2(refusal="CRED_WINDOW_CLOSED")
+        if p.get("statement_kind") == "service-provider":
+            self._module_v2("mail-v1", journal=read.journal)
+            require_current_cert = True
         if p.get("statement_kind") == "config-section":
             if is_foreign_service or local_host_id != p["subject"]["host_id"]:
                 return _CoreDecisionV2(refusal="DEVICE_UNAUTHORIZED")
@@ -6027,10 +7773,19 @@ class Tier1Verifier:
     @staticmethod
     def _debits_v2(state: _JournalStateV2, grant: dict[str, Any], invocation: dict[str, Any],
                    cap: dict[str, Any], profile: dict[str, Any], args: dict[str, Any],
-                   tip: int, now: int) -> list[dict[str, Any]]:
+                   tip: int, now: int, supplemental: Iterable[dict[str, Any]] = ()) -> list[dict[str, Any]]:
         """Hold both levels in signed order. Derive the account and bucket only at the executor."""
         quotas = [({"scope": level, **q}) for level, source in (("grant", grant), ("capability", cap))
                   for q in source.get("quotas", [])]
+        # Delegated pools are preallocated rights. A direct invocation of
+        # the root can draw only the residual own balance at either level.
+        if "delegate" in grant:
+            pools = {sl.quota_key_v2(q): int(q["max"]) for q in grant["delegate"]["pools"]}
+            for q in quotas:
+                q["max"] = str(max(0, int(q["max"]) - pools.get(sl.quota_key_v2(q), 0)))
+        quotas.extend(dict(q) for q in supplemental)
+        quotas.sort(key=lambda q: q["scope"], reverse=True)
+        _require_v2(len(quotas) <= 64, "WIRE_SIZE")
         gid, start = invocation["grant_id"], grant["not_before_height"]
         keys = {_line_key_v2(q) for q in quotas}
         requested = invocation.get("requested_debits", [])
@@ -6045,7 +7800,7 @@ class Tier1Verifier:
             if window.startswith("seconds:"):
                 size = int(window.split(":")[1])
                 sec = now - now % size
-                if sec < state.clocks.get((gid, *_line_key_v2(q)), 0):
+                if sec < state.clocks.get(_counter_key_v2(gid, q), 0):
                     raise ValueError("QUOTA_CLOCK_REGRESSION")
                 bucket = f"sec:{sec}"
             elif window.startswith("blocks:"):
@@ -6070,21 +7825,15 @@ class Tier1Verifier:
             else:
                 key = _line_key_v2(q)
                 amount = amounts.get(key, minimum[0])
-                used = state.charges.get((gid, *key, q["bucket_id"]), 0)
+                used = state.charges.get((*_counter_key_v2(gid, q), q["bucket_id"]), 0)
                 if amount < minimum[0] or used + amount > int(q["max"]):
                     raise ValueError("QUOTA_EXCEEDED")
                 debits.append({"account": "own", **{k: v for k, v in q.items() if k != "max"}, "amount": str(amount)})
         return debits
 
     def _capability_v2(self, read: _ControllerReadV2, grant: dict[str, Any], request: dict[str, Any],
-                       presentation: dict[str, Any], config: dict[str, Any], tip: int, now: int) -> list[dict[str, Any]] | None:
+                       presentation: dict[str, Any], profile: dict[str, Any], tip: int, now: int) -> list[dict[str, Any]] | None:
         action, target = request["action"], request["target"]
-        profile = _v2_proof(ACTION_PROFILES, action, "ACTION_UNSUPPORTED")
-        mode = grant["revocation"].get("mode")
-        if mode != "seal" and (mode != "window_only" or profile["require_seal"] or not config.get("allow_window_only")):
-            raise ValueError("GRANT_SEAL_REQUIRED")
-        if profile.get("requires_contract"):
-            raise ValueError("GRANT_CONTRACT_REQUIRED")
         if profile.get("mechanical") and "terms_text" in grant:
             raise ValueError("GRANT_TEXT_FORBIDDEN")
         if not re.fullmatch(profile["target_pattern"], target):
@@ -6102,7 +7851,7 @@ class Tier1Verifier:
             raise ValueError("INVOKE_CONSTRAINT_FAILED")
         for cap in caps:
             if self._where_v2(profile, cap.get("where", {}), args):
-                return self._debits_v2(read.state, grant, request, cap, profile, args, tip, now)
+                return self._debits_v2(read.state, grant, request, cap, profile, args, tip, now, read.supplemental)
         return None
 
     def _principal_v2(self, read: _ControllerReadV2, chain: ChainView, binding: dict[str, Any] | None,
@@ -6246,6 +7995,7 @@ class Tier1Verifier:
         error = self.check_chain_observation(chain)
         if error:
             return _CoreDecisionV2(refusal=error)
+        profile = self._grant_modules_v2(read, gp, ip, presentation, executor_cfg)
         depth = gp.get("min_depth", 1)
         recipient = gp["recipient"]
         tip, now = chain.tip_height, self._decision_now(chain)
@@ -6322,6 +8072,13 @@ class Tier1Verifier:
             return _CoreDecisionV2(refusal="GRANT_WINDOW_CLOSED")
         if rev.get("mode") == "window_only" and gp["not_before_height"] - recent > self.recency_k:
             return _CoreDecisionV2(refusal="CHAIN_RECENCY_INVALID")
+        # An archival OutpointV2 has no authenticated script. Preserve the
+        # Core half-open window verdict before rejecting that legacy shape.
+        if "mode" not in rev:
+            return _CoreDecisionV2(refusal="GRANT_SEAL_REQUIRED")
+        product = self._supplement_v2(read, grant, gp, ip, presentation, chain, executor_cfg, policy_cfg)
+        if product:
+            return product
         # A retry is a status lookup only. The exact invocation takes
         # precedence over its nonce, single-use lock and fresh request TTL.
         if iid in read.state.uncertain:
@@ -6331,7 +8088,7 @@ class Tier1Verifier:
         expires = ip.get("expires_at", 0)
         if not ip["issued_at"] <= now < expires or expires - ip["issued_at"] > 3600:
             return _CoreDecisionV2(refusal="INVOKE_TIME_INVALID")
-        debits = self._capability_v2(read, gp, ip, presentation, executor_cfg, tip, now)
+        debits = self._capability_v2(read, gp, ip, presentation, profile, tip, now)
         if debits is None:
             return _CoreDecisionV2(refusal="INVOKE_CONSTRAINT_FAILED")
         body = {"invocation_id": iid, "invocation_content_addr": addr, "grant_id": gid,
@@ -6339,6 +8096,9 @@ class Tier1Verifier:
                 "executor_actor_id": executor["actor_id"], "executor_controller_epoch": executor["controller_epoch"],
                 "executor_policy_sha256": executor["policy_sha256"], "nonce": ip["nonce"],
                 "issued_at": ip["issued_at"], "expires_at": expires, "recorded_at": now, "debits": debits, **read.updates()}
+        if "session_id" in ip:
+            body["session_use"] = {"session_id": ip["session_id"], "grant_id": gid,
+                                   "use_nonce": ip["nonce"], "recorded_at": now}
         clocks = _clock_lines_v2(body) if debits else []
         if clocks:
             body["clock_watermarks"] = clocks
@@ -6360,6 +8120,9 @@ class Tier1Verifier:
         p = self._verified_payload_v2(receipt, "receipt", policy_cfg)
         addr = sl.sha256(receipt).hex() if isinstance(receipt, bytes) else sl.content_addr(receipt)
         iid = p["invocation_id"]
+        # Reopening under fewer modules cannot authorize a new product settlement.
+        for owner in _entry_modules_v2("settlement", p) - {"core"}:
+            self._module_v2(owner, journal=read.journal)
         prior = read.state.settled.get(iid) or read.state.uncertain.get(iid)
         if prior and prior["receipt_content_addr"] == addr:
             return _CoreDecisionV2(details={"receipt_content_addr": addr})

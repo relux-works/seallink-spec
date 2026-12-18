@@ -59,7 +59,7 @@ By `v1.0.0-draft.28`, SealLink achieved high empirical rigor (`4,941+` determini
 
 ### 4.1 Layered Conformance Architecture (`CONFORMANCE.md` Amendment)
 
-SealLink `v1.0` (`draft.29+`) adopts a three-tier architecture: **Mandatory Lean Core (3 compact blocks)**, **7 Independent v1.0 Product Modules (with an explicit dependency graph)**, and **3 Deferred Post-v1.0 SLIPs**.
+SealLink `v1.0` (`draft.29+`) adopts a three-tier architecture: **Mandatory Lean Core (3 compact blocks)**, **8 Independent v1.0 Product Modules (with an explicit dependency graph)**, and **3 Deferred Post-v1.0 SLIPs**.
 
 #### A. Mandatory Lean Core (3 Compact Blocks)
 
@@ -73,39 +73,53 @@ Every conforming `Tier 1 Verifier` implements **ONLY** these three blocks by def
 
 > **Uniform `affiliation_ref` Membership Condition:** Placing an optional signed versioned `affiliation_ref` directly on Core `GrantPayload` eliminates ad-hoc per-domain membership plumbing across mail, agent rental, sessions, and projects. Live rights stay outside immutable Curator `generation` locks; removing a member stops new protected invocations upon observation, and rejoining under a new enrollment never revives a revoked grant.
 
-#### B. Seven Independent v1.0 Product Modules (Opt-In, Explicit Dependency Graph)
+#### B. Eight opt-in product modules
 
-None of the seven modules below is mandatory for all implementations. Disabled modules MUST fail closed deterministically with **`ACTION_UNSUPPORTED`** and zero journal mutation. Implementing a module requires implementing its explicit upstream dependencies:
+The dependency relation in [the registry](../registry/modules.json) has twelve nodes and sixteen distinct directed edges. It includes three isolated deferred SLIPs. Core has no dependency. Every product requires Core. Rental also requires contracts at construction. An operation adds the dependencies below, including the requirements of every proof it actually evaluates.
 
-| Module ID | Scope & Capabilities | Explicit Module Dependencies |
+| Module | Operations | Additional dependencies |
 | --- | --- | --- |
-| **`devices-auth-v1`** | Interactive devices, SSO (`auth-challenge`/`auth-upgrade`), `sets.devices`, `owner-command`, `card`, hardware hybrids (`p256+ml-dsa-65`, `ssh-mldsa44-ed25519`), WebAuthn/FIDO2 | `core` |
-| **`contracts-v1`** | Bilateral/multi-party agreements (`contract/2`), `assent/2`, cooperative/script-derived `0x08` termination | `core` |
-| **`mail-v1`** | Standalone mail actions (`mail/list`, `mail/read`, `mail/send` — PQ-backed default for `mail/read` & `mail/list` via `discloses_data = true`), `mailbox_bindings`; optional federated screening PII disclosure (`SPEC-07 §3`), 4-proof cooperative service migration (`service-migration`), & contract-bound mail ops | `core` *(basic standalone mail requires NO `contracts-v1` and NO `devices-auth-v1`; `contracts-v1` assent is per-operation for migration & contract-bound mail ops, and `devices-auth-v1` is per-operation for owner-command/device-proof federated PII disclosure)* |
-| **`agent-rental-v1`** | Cognitive-capacity rental: `agent/brief`, `agent/tool`, `agent/session` (`start`/`checkpoint`/`halt`), bearer sessions (`session-open`/`session-use`/`session-terminate`) | `core`, `contracts-v1` |
-| **`artifact-release-v1`** | Direct `0x09` `ReleaseRecord/2` publication, `ArtifactIdentity` (`seallink-artifact-id/1`), direct `0x04`/`0x05` `NotaryAct/2` & withdrawals (`evidence_mode = "seallink_direct_release"`) | `core` |
-| **`transparency-v1`** | `0x14` transparency & denial logs, fixed-depth-256 SMT (`rel:`, `act:`, `cred:`, `target:`), `TrustedEpochAnchor`, 3-mode `LogFraudProof`, Gatekeeper absent-notary veto (`evidence_mode = "seallink_transparency"`) | `core`, `artifact-release-v1` *(strictly independent of Tier-2 SPV!)* |
-| **`delegation-pools-v1`** | Bounded depth-2 `delegate` grants, `row`/`stop` coins, `R8.5`/`R8.6` confluent DP budget pools | `core` |
+| `notarization-v1` | Seven notary acts, credentials and their individual withdrawals | Transparency for either log-tracked family |
+| `artifact-release-v1` | Direct release, notarized release, log-tracked release, hardened gatekeeper | Notarization for reviews, transparency for logs, both for the hardened path |
+| `transparency-v1` | Checkpoints, state records, SMT proofs, fraud and freezes | None |
+| `contracts-v1` | Agreements, assents and script-derived termination | Notarization for a notarized contract |
+| `delegation-pools-v1` | Depth-two grants, aggregate budgets, row and stop coins | Notarization when a child requires a notary act |
+| `devices-auth-v1` | Foreign authentication, own-host commands, public cards | None |
+| `mail-v1` | Standalone list, read and send | Contracts for bound mail and migration. Devices for screening and PII approval |
+| `agent-rental-v1` | Open, extend, use and close a bounded session | Contracts unconditionally |
+
+A log-tracked review nested in a contract, release or delegation requires transparency even when the outer object has no log. A disabled edge refuses `ACTION_UNSUPPORTED` before any journal or witness mutation. An authenticated historical prefix MUST remain replayable when the operator disables a product.
+
+**Active module dependencies.** Arrows point toward the required module. Solid lines apply at construction. Dotted lines apply to selected operations. The three deferred SLIPs have no edges.
 
 ```mermaid
 flowchart LR
-    CORE["Lean Core (Identity + Relationships + Authority)"]
+    CORE["core"]
     DEV["devices-auth-v1"]
     CON["contracts-v1"]
     MAIL["mail-v1"]
     RENT["agent-rental-v1"]
     ART["artifact-release-v1"]
-    LOG["transparency-v1 (0x14)"]
+    NOTARY["notarization-v1"]
+    LOG["transparency-v1"]
     DEL["delegation-pools-v1"]
 
     DEV --> CORE
     CON --> CORE
     MAIL --> CORE
-    MAIL -. "migration / contract-bound ops" .-> CON
+    RENT --> CORE
     RENT --> CON
     ART --> CORE
-    LOG --> ART
+    NOTARY --> CORE
+    LOG --> CORE
     DEL --> CORE
+    MAIL -. "migration or contract-bound mail" .-> CON
+    MAIL -. "screening or disclosure" .-> DEV
+    ART -. "review or hardened gate" .-> NOTARY
+    ART -. "tracked release or hardened gate" .-> LOG
+    NOTARY -. "tracked act or credential" .-> LOG
+    CON -. "notarized contract" .-> NOTARY
+    DEL -. "required act" .-> NOTARY
 ```
 
 #### C. Three Deferred Post-v1.0 SLIPs (Removed from v1.0 Mandatory Core)
@@ -198,6 +212,12 @@ The executable rules are SPEC-02 §§9–10 and SPEC-03 §§9–12. A same-epoch
 
 ## 5. Consequences, Trade-offs, & Verification Plan
 
+### Owner amendment of 2026-12-17
+
+Commit the **complete signed envelope** at every signed product anchor. Retain the payload ID for logical identity and withdrawal across signer subsets. Controller links and version-2 breaks remain payload commitments. See SPEC-02 §11.
+
+A controller or active recovery policy may sign a log-seal freeze under the existing version-2 break opcode. Check its scope against authenticated handover ancestry and checkpoint time. Preserve distinct journal records for issuer policy breaks, log-seal freezes and proven fraud. See SPEC-05 §13.
+
 ### Benefits
 - **Dramatically smaller mandatory Core:** New clean-room Go, Rust, and TypeScript implementations target 3 crisp blocks instead of civil guardianship, optional multi-page SPV, judicial verdicts, and delegation pools.
 - **Quantum-resilient Day-1 authority:** Eliminates classical ECC exposure on every v1.0 protocol signature before 2027 migration deadlines while keeping the measured `16-of-16 ML-DSA-65` reference fixture at `113,332 B <= 131,072 B`.
@@ -220,7 +240,7 @@ Every PR below MUST ship with **both positive and negative conformance vectors**
 3. **PR 3 (Controller Continuity, Rolling Custody, & PQ `0x0b`):** `SPEC-02`, `SPEC-03`, `ControllerRecord/2`, nested `name_value v2` verifier, PQ-authenticated `0x0b` `CredentialBreak/2`, `Unavailable` proof-availability handling, and explicit fail-closed historical `link.origin` refusal.
 4. **Staged delivery of authority and products**
    - **PR 4A** completes all twelve mandatory Core types. It delivers salted sets, current certificate selection, bilateral management, direct private disclosure, grant affiliation, public KEM pins, and a separately fenced journal with reconcilable uncertain receipts. Management needs current evidence on both sides and conveys no execution rights. The pre-migration module registry stays intact.
-   - **PR 4B** implements the eight product modules, including the newly separated `notarization-v1`, with the 12-node graph and 15-check migration.
+   - **PR 4B** implements the eight product modules, including the newly separated `notarization-v1`, with a 12-node graph. The two constructor controls migrate from 28 to 32 and from 15 to 23 checks. The original ten explicit selector checks stay byte-exact.
    - **PR 4C** completes all four Curator 14B convergence fields, linked `release/2` and `notary/2` evidence and `guides/GUIDE-02-protocol-scenarios.md`.
 5. **PR 5** closes `v1.0.0-draft.29` on the Python reference, `formal/tla/` models with trace replay, live two-node Namecoin `nc28.0` regtest and all seven cross-repository Curator 14B acceptance families.
 

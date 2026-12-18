@@ -7753,6 +7753,7 @@
             "core-authority-v2.json",
             "ledger-scripts-and-opreturn.json",
             "pqc-wire-v2.json",
+            "product-modules-v2.json",
             "refusal-coverage-matrix.json",
             "security-conformance-01-wire-identity-origin.json",
             "security-conformance-02-logs-contracts-spv.json",
@@ -7910,7 +7911,8 @@
                   "core-authority-v2.json",
                   "ledger-scripts-and-opreturn.json",
                   "wire-jcs-and-hashes.json",
-                  "pqc-wire-v2.json"
+                  "pqc-wire-v2.json",
+                  "product-modules-v2.json"
                 ]
               }
             },
@@ -9919,7 +9921,23 @@
               ],
               "properties": {
                 "obj": {
-                  "$ref": "core-v2.schema.json"
+                  "oneOf": [
+                    {
+                      "$ref": "core-v2.schema.json"
+                    },
+                    {
+                      "$ref": "modules-v2.schema.json#/$defs/DeviceEntryV2"
+                    },
+                    {
+                      "$ref": "modules-v2.schema.json#/$defs/CardV2"
+                    },
+                    {
+                      "$ref": "modules-v2.schema.json#/$defs/ContractV2"
+                    },
+                    {
+                      "$ref": "notarization-v2.schema.json#/$defs/LogFraudProofV2"
+                    }
+                  ]
                 },
                 "policy_cfg": {
                   "$ref": "#/$defs/PqPolicyConfigurationV2"
@@ -10379,7 +10397,23 @@
               "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
             },
             "value": {
-              "$ref": "core-v2.schema.json"
+              "oneOf": [
+                {
+                  "$ref": "core-v2.schema.json"
+                },
+                {
+                  "$ref": "modules-v2.schema.json#/$defs/DeviceEntryV2"
+                },
+                {
+                  "$ref": "modules-v2.schema.json#/$defs/CardV2"
+                },
+                {
+                  "$ref": "modules-v2.schema.json#/$defs/ContractV2"
+                },
+                {
+                  "$ref": "notarization-v2.schema.json#/$defs/LogFraudProofV2"
+                }
+              ]
             }
           },
           "if": {
@@ -10438,7 +10472,23 @@
               "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
             },
             "value": {
-              "$ref": "core-v2.schema.json"
+              "oneOf": [
+                {
+                  "$ref": "core-v2.schema.json"
+                },
+                {
+                  "$ref": "modules-v2.schema.json#/$defs/DeviceEntryV2"
+                },
+                {
+                  "$ref": "modules-v2.schema.json#/$defs/CardV2"
+                },
+                {
+                  "$ref": "modules-v2.schema.json#/$defs/ContractV2"
+                },
+                {
+                  "$ref": "notarization-v2.schema.json#/$defs/LogFraudProofV2"
+                }
+              ]
             }
           },
           "if": {
@@ -10982,6 +11032,4505 @@
           }
         }
       }
+    },
+    "ModuleSetV2": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "items": {
+        "enum": [
+          "core",
+          "notarization-v1",
+          "devices-auth-v1",
+          "contracts-v1",
+          "mail-v1",
+          "agent-rental-v1",
+          "artifact-release-v1",
+          "transparency-v1",
+          "delegation-pools-v1"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "ProductStoreV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "witness",
+        "write_token",
+        "entries",
+        "store_commitment"
+      ],
+      "properties": {
+        "witness": {
+          "$ref": "#/$defs/CoreV2Witness"
+        },
+        "write_token": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+          }
+        },
+        "store_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "retained_envelopes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/RawSignedEnvelopeV2"
+          }
+        }
+      }
+    },
+    "VetoPacketV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "proof_bundle",
+        "log_ctx",
+        "statuses"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        },
+        "statuses": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "log.schema.json#/$defs/DenialKeyStr"
+          },
+          "additionalProperties": {
+            "$ref": "notarization-v2.schema.json#/$defs/LogStatusV2"
+          }
+        }
+      }
+    },
+    "ProductStatusEvidenceV2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "content_addr"
+          ],
+          "properties": {
+            "content_addr": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "log_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "$ref": "core-v2.schema.json#/$defs/ItemWithdrawalV2"
+        }
+      ]
+    },
+    "VerifiedActV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuance_height",
+        "issuer_actor_id",
+        "issuer_controller_epoch",
+        "lifecycle",
+        "current_status",
+        "cause_verified",
+        "issuer_valid",
+        "status_evidence",
+        "act_id",
+        "target_sha256"
+      ],
+      "properties": {
+        "issuance_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "issuer_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "issuer_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "lifecycle": {
+          "enum": [
+            "eternal",
+            "revocable",
+            "log_tracked"
+          ]
+        },
+        "current_status": {
+          "enum": [
+            "valid",
+            "withdrawn",
+            "unavailable",
+            "expired",
+            "revoked",
+            "compromised",
+            "issuer_closed"
+          ]
+        },
+        "cause_verified": {
+          "type": "boolean"
+        },
+        "issuer_valid": {
+          "type": "boolean"
+        },
+        "status_evidence": {
+          "$ref": "#/$defs/ProductStatusEvidenceV2"
+        },
+        "act_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "target_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "NotaryActInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/NotaryPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "horizon_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "allow_reinstatement": {
+          "type": "boolean"
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "withdrawal_doc": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "notarization-v2.schema.json#/$defs/CredentialWithdrawalPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "prior_act": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/NotaryPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "CredentialInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "notarization-v2.schema.json#/$defs/CredentialPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "horizon_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "allow_reinstatement": {
+          "type": "boolean"
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "withdrawal_doc": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "notarization-v2.schema.json#/$defs/CredentialWithdrawalPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "subject_name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "subject_proof_bundle": {
+          "oneOf": [
+            {
+              "$ref": "core-v2.schema.json#/$defs/ControllerPresentationV2"
+            },
+            {
+              "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+            }
+          ]
+        },
+        "expected_subject_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "eligible_issuers": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 65536,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "uniqueItems": true
+        },
+        "eval_block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "horizon_block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "ApprovalCandidateV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_or_env",
+        "name",
+        "proof_bundle"
+      ],
+      "properties": {
+        "raw_or_env": {
+          "$ref": "wire-v2.schema.json"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "withdrawal_doc": {
+          "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+          "properties": {
+            "payload": {
+              "$ref": "notarization-v2.schema.json#/$defs/CredentialWithdrawalPayloadV2"
+            }
+          }
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        }
+      }
+    },
+    "DocumentApprovalPolicyInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "policy",
+        "candidates"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "policy": {
+          "$ref": "notarization-v2.schema.json#/$defs/ApprovalPolicyV2"
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 65536,
+          "items": {
+            "$ref": "#/$defs/ApprovalCandidateV2"
+          }
+        },
+        "veto_evidence": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/VetoPacketV2"
+          }
+        },
+        "log_pins": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "allow_reinstatement": {
+          "type": "boolean"
+        },
+        "complete_inventory": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "not": {
+              "pattern": "\n"
+            }
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 65536,
+            "items": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "uniqueItems": true
+          }
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "LogCheckpointInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "log_ctx"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "horizon_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "LogEntryInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "log_ctx",
+        "raw_or_env"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "oneOf": [
+                    {
+                      "$ref": "wire-v2.schema.json#/$defs/NotaryPayloadV2"
+                    },
+                    {
+                      "$ref": "wire-v2.schema.json#/$defs/ReleasePayloadV2"
+                    },
+                    {
+                      "$ref": "notarization-v2.schema.json#/$defs/CredentialPayloadV2"
+                    },
+                    {
+                      "$ref": "notarization-v2.schema.json#/$defs/LogRevocationPayloadV2"
+                    },
+                    {
+                      "$ref": "notarization-v2.schema.json#/$defs/LogReinstatementPayloadV2"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "horizon_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "allow_reinstatement": {
+          "type": "boolean"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "LogFraudProofInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "proof"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "proof": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogFraudProofV2"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "ReleaseInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/ReleasePayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "horizon_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "allow_reinstatement": {
+          "type": "boolean"
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "veto_evidence": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/VetoPacketV2"
+          }
+        },
+        "log_pins": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "acts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4096,
+          "items": {
+            "$ref": "modules-v2.schema.json#/$defs/ActProofV2"
+          }
+        },
+        "required_veto_authorities": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "notarization-v2.schema.json#/$defs/VetoAuthoritySpecV2"
+          }
+        },
+        "expected_target_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "NotarizedReleaseInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/ReleasePayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "horizon_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "allow_reinstatement": {
+          "type": "boolean"
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "veto_evidence": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/VetoPacketV2"
+          }
+        },
+        "log_pins": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "acts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4096,
+          "items": {
+            "$ref": "modules-v2.schema.json#/$defs/ActProofV2"
+          }
+        },
+        "required_veto_authorities": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "notarization-v2.schema.json#/$defs/VetoAuthoritySpecV2"
+          }
+        },
+        "expected_target_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "HardenedGatekeeperInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/ReleasePayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "horizon_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "allow_reinstatement": {
+          "type": "boolean"
+        },
+        "log_ctx": {
+          "$ref": "notarization-v2.schema.json#/$defs/LogCtxV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "veto_evidence": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/VetoPacketV2"
+          }
+        },
+        "log_pins": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "acts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4096,
+          "items": {
+            "$ref": "modules-v2.schema.json#/$defs/ActProofV2"
+          }
+        },
+        "required_veto_authorities": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "notarization-v2.schema.json#/$defs/VetoAuthoritySpecV2"
+          }
+        },
+        "expected_target_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "AssentInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env",
+        "target_id"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "modules-v2.schema.json#/$defs/AssentPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "target_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "target_type": {
+          "enum": [
+            "seallink-contract/2",
+            "seallink-migration/2"
+          ]
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "batch_proof": {
+          "$ref": "log.schema.json#/$defs/BatchMerkleProof"
+        },
+        "contract_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "ContractAssentsInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "contract",
+        "assents"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "contract": {
+          "$ref": "modules-v2.schema.json#/$defs/ContractV2"
+        },
+        "assents": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "items": {
+            "$ref": "modules-v2.schema.json#/$defs/AssentProofV2"
+          }
+        },
+        "contract_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "disclosures": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "modules-v2.schema.json#/$defs/ClauseDisclosureV2"
+          }
+        },
+        "notary": {
+          "$ref": "modules-v2.schema.json#/$defs/ActProofV2"
+        },
+        "log_pins": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "framework": {
+          "type": "boolean"
+        },
+        "expected_config_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "TerminationInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "raw_or_env",
+        "contract_proof"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+                  "properties": {
+                    "payload": {
+                      "$ref": "modules-v2.schema.json#/$defs/TerminationPayloadV2"
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/RawSignedEnvelopeV2"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contract_proof": {
+          "$ref": "modules-v2.schema.json#/$defs/ContractProofV2"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "DeviceEntryInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "proof"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "proof": {
+          "$ref": "modules-v2.schema.json#/$defs/DeviceEntryProofV2"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "CardInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "proof"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "proof": {
+          "$ref": "modules-v2.schema.json#/$defs/CardEntryProofV2"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "OwnerCommandInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env",
+        "device_proof",
+        "arguments",
+        "local_host_id",
+        "owner_actor_id",
+        "command_risks"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "modules-v2.schema.json#/$defs/OwnerCommandPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "device_proof": {
+          "$ref": "modules-v2.schema.json#/$defs/DeviceEntryProofV2"
+        },
+        "arguments": {
+          "type": "object",
+          "maxProperties": 64
+        },
+        "local_host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "owner_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "command_risks": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "not": {
+              "pattern": "\n"
+            }
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "is_foreign_service": {
+          "type": "boolean"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "LoginBindingV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_id",
+        "controller_epoch",
+        "caller_policy_sha256",
+        "service_actor_id",
+        "audience",
+        "purpose",
+        "channel",
+        "registration",
+        "nonce",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "caller_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "service_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "channel": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "nonce": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "AuthChallengeInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env",
+        "auth_proof",
+        "challenge"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "modules-v2.schema.json#/$defs/AuthChallengePayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "auth_proof": {
+          "$ref": "core-v2.schema.json#/$defs/AuthEntryProofV2"
+        },
+        "challenge": {
+          "$ref": "#/$defs/LoginBindingV2"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "AuthUpgradeInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env",
+        "auth_proof",
+        "challenge",
+        "new_auth_proof",
+        "new_signatures"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "modules-v2.schema.json#/$defs/AuthUpgradePayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "auth_proof": {
+          "$ref": "core-v2.schema.json#/$defs/AuthEntryProofV2"
+        },
+        "challenge": {
+          "$ref": "#/$defs/LoginBindingV2"
+        },
+        "new_auth_proof": {
+          "$ref": "core-v2.schema.json#/$defs/AuthEntryProofV2"
+        },
+        "new_signatures": {
+          "$ref": "wire-v2.schema.json#/$defs/IndexedSignatureSetV2"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "SessionOpenInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "raw_or_env",
+        "grant",
+        "presentation",
+        "executor_cfg"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+                  "properties": {
+                    "payload": {
+                      "$ref": "modules-v2.schema.json#/$defs/SessionOpenPayloadV2"
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/RawSignedEnvelopeV2"
+                }
+              ]
+            },
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "modules-v2.schema.json#/$defs/SessionOpenPayloadV2"
+                }
+              }
+            }
+          ]
+        },
+        "grant": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/GrantPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "presentation": {
+          "$ref": "core-v2.schema.json#/$defs/CorePresentationV2"
+        },
+        "executor_cfg": {
+          "$ref": "core-v2.schema.json#/$defs/ExecutorConfigurationV2"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "SessionUseInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "raw_or_env",
+        "grant",
+        "presentation",
+        "executor_cfg"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/InvocationPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "grant": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/GrantPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "presentation": {
+          "$ref": "core-v2.schema.json#/$defs/CorePresentationV2"
+        },
+        "executor_cfg": {
+          "$ref": "core-v2.schema.json#/$defs/ExecutorConfigurationV2"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "ServiceProviderInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "proof",
+        "holder",
+        "executor",
+        "service",
+        "label"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "proof": {
+          "$ref": "modules-v2.schema.json#/$defs/ProviderProofV2"
+        },
+        "holder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "actor_id",
+            "controller_epoch"
+          ],
+          "properties": {
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            }
+          }
+        },
+        "executor": {
+          "$ref": "wire-v2.schema.json#/$defs/ActorRefV2"
+        },
+        "service": {
+          "$ref": "common.schema.json#/$defs/ServiceTypeStr"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "MigrationInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "raw_or_env",
+        "mode",
+        "inventory",
+        "holder_assent",
+        "provider_proof",
+        "contract_proof",
+        "source_executor",
+        "dest_executor",
+        "local_executor"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "modules-v2.schema.json#/$defs/MigrationPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "stage",
+            "fence",
+            "activate"
+          ]
+        },
+        "inventory": {
+          "$ref": "modules-v2.schema.json#/$defs/MigrationInventoryV2"
+        },
+        "holder_assent": {
+          "$ref": "modules-v2.schema.json#/$defs/AssentProofV2"
+        },
+        "provider_proof": {
+          "$ref": "modules-v2.schema.json#/$defs/ProviderProofV2"
+        },
+        "contract_proof": {
+          "$ref": "modules-v2.schema.json#/$defs/ContractProofV2"
+        },
+        "source_executor": {
+          "$ref": "wire-v2.schema.json#/$defs/ActorRefV2"
+        },
+        "dest_executor": {
+          "$ref": "wire-v2.schema.json#/$defs/ActorRefV2"
+        },
+        "local_executor": {
+          "$ref": "wire-v2.schema.json#/$defs/ActorRefV2"
+        },
+        "fence": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/StatementPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "accept": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/StatementPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "source_journal": {
+          "$ref": "#/$defs/ProductStoreV2"
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "MailScreeningInputsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "operation",
+        "provider_proof",
+        "holder",
+        "executor",
+        "label",
+        "command",
+        "disclosure",
+        "local_host_id"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "operation": {
+          "enum": [
+            "federated-screening",
+            "approve-pii-disclosure"
+          ]
+        },
+        "provider_proof": {
+          "$ref": "modules-v2.schema.json#/$defs/ProviderProofV2"
+        },
+        "holder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "actor_id",
+            "controller_epoch"
+          ],
+          "properties": {
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            }
+          }
+        },
+        "executor": {
+          "$ref": "wire-v2.schema.json#/$defs/ActorRefV2"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "command": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "proof_bundle",
+            "raw_or_env",
+            "device_proof"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "common.schema.json#/$defs/NameStr"
+            },
+            "proof_bundle": {
+              "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+            },
+            "raw_or_env": {
+              "oneOf": [
+                {
+                  "$ref": "wire-v2.schema.json#/$defs/DirectKeyEnvelopeV2",
+                  "properties": {
+                    "payload": {
+                      "$ref": "modules-v2.schema.json#/$defs/OwnerCommandPayloadV2"
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/RawSignedEnvelopeV2"
+                }
+              ]
+            },
+            "device_proof": {
+              "$ref": "modules-v2.schema.json#/$defs/DeviceEntryProofV2"
+            }
+          }
+        },
+        "disclosure": {
+          "type": "object",
+          "maxProperties": 64
+        },
+        "local_host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        }
+      }
+    },
+    "ProductV2Request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_notary_act_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/NotaryActInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_credential_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/CredentialInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_document_approval_policy_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/DocumentApprovalPolicyInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_checkpoint_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/LogCheckpointInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_entry_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/LogEntryInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_fraud_proof_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/LogFraudProofInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_release_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/ReleaseInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_notarized_release_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/NotarizedReleaseInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_hardened_gatekeeper_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/HardenedGatekeeperInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_assent_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/AssentInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_contract_assents_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/ContractAssentsInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_termination_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/TerminationInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_device_entry_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/DeviceEntryInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_card_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/CardInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_owner_command_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/OwnerCommandInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_auth_challenge_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/AuthChallengeInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_auth_upgrade_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/AuthUpgradeInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_session_open_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/SessionOpenInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_session_use_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/SessionUseInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_service_provider_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/ServiceProviderInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_migration_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/MigrationInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "inputs",
+            "enabled_modules",
+            "journal_v2"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_mail_screening_v2"
+            },
+            "inputs": {
+              "$ref": "#/$defs/MailScreeningInputsV2"
+            },
+            "enabled_modules": {
+              "$ref": "#/$defs/ModuleSetV2"
+            },
+            "journal_v2": {
+              "$ref": "#/$defs/ProductStoreV2"
+            }
+          }
+        }
+      ]
+    },
+    "ProductV2Result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "issuance_height",
+            "issuer_actor_id",
+            "issuer_controller_epoch",
+            "lifecycle",
+            "current_status",
+            "cause_verified",
+            "issuer_valid",
+            "status_evidence",
+            "act_id",
+            "target_sha256",
+            "act_kind"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_notary_act_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "issuer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "lifecycle": {
+              "enum": [
+                "eternal",
+                "revocable",
+                "log_tracked"
+              ]
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "issuer_valid": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "act_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "target_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "act_kind": {
+              "enum": [
+                "artifact-review",
+                "artifact-withdrawal",
+                "document-approval",
+                "contract-notarization",
+                "certified-copy",
+                "fact-attestation",
+                "child-within-parent"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_notary_act_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "issuance_height",
+            "issuer_actor_id",
+            "issuer_controller_epoch",
+            "lifecycle",
+            "current_status",
+            "cause_verified",
+            "issuer_valid",
+            "status_evidence",
+            "credential_id",
+            "subject_actor_id",
+            "subject_controller_epoch",
+            "subject_epoch_at_E",
+            "credential_kind",
+            "claims",
+            "not_before",
+            "not_after",
+            "issuer_eligible",
+            "subject_epoch_matched",
+            "eval_height",
+            "horizon_height",
+            "eval_block_hash",
+            "horizon_block_hash"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_credential_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "issuer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "lifecycle": {
+              "enum": [
+                "eternal",
+                "revocable",
+                "log_tracked"
+              ]
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "issuer_valid": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "credential_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "subject_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "subject_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "subject_epoch_at_E": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "credential_kind": {
+              "type": "string",
+              "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$",
+              "not": {
+                "pattern": "\n"
+              }
+            },
+            "claims": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 32,
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "not": {
+                  "pattern": "\n"
+                }
+              },
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              }
+            },
+            "not_before": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "not_after": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "issuer_eligible": {
+              "enum": [
+                "eligible",
+                "ineligible",
+                "unevaluated"
+              ]
+            },
+            "subject_epoch_matched": {
+              "type": "boolean"
+            },
+            "eval_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "horizon_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "eval_block_hash": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "horizon_block_hash": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_credential_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "issuer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "lifecycle": {
+              "enum": [
+                "eternal",
+                "revocable",
+                "log_tracked"
+              ]
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "issuer_valid": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "credential_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "subject_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "subject_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "subject_epoch_at_E": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/PositiveUint53"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "credential_kind": {
+              "type": "string",
+              "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$",
+              "not": {
+                "pattern": "\n"
+              }
+            },
+            "claims": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 32,
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "not": {
+                  "pattern": "\n"
+                }
+              },
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              }
+            },
+            "not_before": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "not_after": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "issuer_eligible": {
+              "enum": [
+                "eligible",
+                "ineligible",
+                "unevaluated"
+              ]
+            },
+            "subject_epoch_matched": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "eval_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "horizon_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "eval_block_hash": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "horizon_block_hash": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "evaluated_scope",
+            "veto_coverage",
+            "groups"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_document_approval_policy_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "evaluated_scope": {
+              "enum": [
+                "complete",
+                "presented_only"
+              ]
+            },
+            "veto_coverage": {
+              "enum": [
+                "none",
+                "presented_only",
+                "incomplete",
+                "complete"
+              ]
+            },
+            "groups": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "group_id",
+                  "candidate_universe",
+                  "lower_bound",
+                  "upper_bound",
+                  "min_organizations",
+                  "outcome"
+                ],
+                "properties": {
+                  "group_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "candidate_universe": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  },
+                  "lower_bound": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "upper_bound": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "min_organizations": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "outcome": {
+                    "enum": [
+                      "PASS",
+                      "NOTARY_REQUIRED",
+                      "SEAL_UNAVAILABLE"
+                    ]
+                  }
+                }
+              }
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_document_approval_policy_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "evaluated_scope": {
+              "enum": [
+                "complete",
+                "presented_only"
+              ]
+            },
+            "veto_coverage": {
+              "enum": [
+                "none",
+                "presented_only",
+                "incomplete",
+                "complete"
+              ]
+            },
+            "groups": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "group_id",
+                  "candidate_universe",
+                  "lower_bound",
+                  "upper_bound",
+                  "min_organizations",
+                  "outcome"
+                ],
+                "properties": {
+                  "group_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "candidate_universe": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  },
+                  "lower_bound": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "upper_bound": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "min_organizations": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "outcome": {
+                    "enum": [
+                      "PASS",
+                      "NOTARY_REQUIRED",
+                      "SEAL_UNAVAILABLE"
+                    ]
+                  }
+                }
+              }
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "checkpoint_id",
+            "checkpoint_state_id",
+            "checkpoint_content_addr",
+            "height",
+            "log_ids"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_checkpoint_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "checkpoint_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_state_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_content_addr": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "log_ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4096,
+              "items": {
+                "$ref": "common.schema.json#/$defs/Hex64"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_checkpoint_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "item_id",
+            "issuance_height",
+            "head"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_entry_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "item_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "head": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_entry_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_fraud_proof_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_log_fraud_proof_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "issuance_height",
+            "issuer_actor_id",
+            "issuer_controller_epoch",
+            "lifecycle",
+            "current_status",
+            "cause_verified",
+            "issuer_valid",
+            "status_evidence",
+            "release_id",
+            "target_sha256",
+            "presented_acts",
+            "veto_coverage",
+            "evidence_mode"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_release_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "issuer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "lifecycle": {
+              "enum": [
+                "eternal",
+                "revocable",
+                "log_tracked"
+              ]
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "issuer_valid": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "release_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "target_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "presented_acts": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 4096,
+              "items": {
+                "$ref": "#/$defs/VerifiedActV2"
+              }
+            },
+            "veto_coverage": {
+              "enum": [
+                "none",
+                "presented_only",
+                "complete"
+              ]
+            },
+            "evidence_mode": {
+              "enum": [
+                "seallink_direct_release",
+                "seallink_transparency"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_release_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "veto_coverage": {
+              "enum": [
+                "incomplete"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "issuance_height",
+            "issuer_actor_id",
+            "issuer_controller_epoch",
+            "lifecycle",
+            "current_status",
+            "cause_verified",
+            "issuer_valid",
+            "status_evidence",
+            "release_id",
+            "target_sha256",
+            "presented_acts",
+            "veto_coverage",
+            "evidence_mode"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_notarized_release_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "issuer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "lifecycle": {
+              "enum": [
+                "eternal",
+                "revocable",
+                "log_tracked"
+              ]
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "issuer_valid": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "release_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "target_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "presented_acts": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 4096,
+              "items": {
+                "$ref": "#/$defs/VerifiedActV2"
+              }
+            },
+            "veto_coverage": {
+              "enum": [
+                "none",
+                "presented_only",
+                "complete"
+              ]
+            },
+            "evidence_mode": {
+              "enum": [
+                "seallink_direct_release",
+                "seallink_transparency"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_notarized_release_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "veto_coverage": {
+              "enum": [
+                "incomplete"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "issuance_height",
+            "issuer_actor_id",
+            "issuer_controller_epoch",
+            "lifecycle",
+            "current_status",
+            "cause_verified",
+            "issuer_valid",
+            "status_evidence",
+            "release_id",
+            "target_sha256",
+            "presented_acts",
+            "veto_coverage",
+            "evidence_mode"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_hardened_gatekeeper_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "issuer_actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuer_controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "lifecycle": {
+              "enum": [
+                "eternal",
+                "revocable",
+                "log_tracked"
+              ]
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "issuer_valid": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "release_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "target_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "presented_acts": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 4096,
+              "items": {
+                "$ref": "#/$defs/VerifiedActV2"
+              }
+            },
+            "veto_coverage": {
+              "enum": [
+                "none",
+                "presented_only",
+                "complete"
+              ]
+            },
+            "evidence_mode": {
+              "enum": [
+                "seallink_direct_release",
+                "seallink_transparency"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_hardened_gatekeeper_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "current_status": {
+              "enum": [
+                "valid",
+                "withdrawn",
+                "unavailable",
+                "expired",
+                "revoked",
+                "compromised",
+                "issuer_closed"
+              ]
+            },
+            "cause_verified": {
+              "type": "boolean"
+            },
+            "status_evidence": {
+              "$ref": "#/$defs/ProductStatusEvidenceV2"
+            },
+            "veto_coverage": {
+              "enum": [
+                "incomplete"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "assent_id",
+            "party_id"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_assent_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "assent_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "party_id": {
+              "$ref": "common.schema.json#/$defs/PartyId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_assent_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "contract_id",
+            "anchor_height",
+            "parties"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_contract_assents_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "contract_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "anchor_height": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "parties": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_contract_assents_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "contract_id",
+            "anchor_height",
+            "parties",
+            "spend_txid",
+            "spend_height",
+            "termination_id",
+            "termination_branch"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_termination_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "contract_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "anchor_height": {
+              "oneOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "parties": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "spend_txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "spend_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "termination_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "termination_branch": {
+              "enum": [
+                "issuer_only",
+                "either_party",
+                "both_together",
+                "arbiter"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_termination_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "entry"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_device_entry_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "entry": {
+              "$ref": "modules-v2.schema.json#/$defs/DeviceEntryV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_device_entry_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "card",
+            "operational_authority"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_card_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "card": {
+              "$ref": "modules-v2.schema.json#/$defs/CardV2"
+            },
+            "operational_authority": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_card_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "command_id",
+            "ceiling"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_owner_command_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "command_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "ceiling": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_owner_command_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "actor_id",
+            "controller_epoch",
+            "challenge_id"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_auth_challenge_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "challenge_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_auth_challenge_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "actor_id",
+            "controller_epoch",
+            "challenge_id"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_auth_upgrade_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "controller_epoch": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "challenge_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_auth_upgrade_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_session_open_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_session_open_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_session_use_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_session_use_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "provider"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_service_provider_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "provider": {
+              "$ref": "modules-v2.schema.json#/$defs/ServiceProviderSubjectV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_service_provider_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "migration_id",
+            "active"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_migration_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "migration_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "fence_object_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_migration_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "command_id",
+            "ceiling"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_mail_screening_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "command_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "ceiling": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "verify_mail_screening_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        }
+      ]
     }
   }
 }

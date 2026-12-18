@@ -1,16 +1,17 @@
 {
   "description": "Minimum monotonic conformance floors enforced by tools/speclint.py and tools/mutation_audit.py (prevents silent suite gutting or schema loosening).",
   "min_normative_docs": 11,
-  "min_unique_rule_ids": 139,
-  "min_object_types": 53,
+  "min_unique_rule_ids": 154,
+  "min_object_types": 69,
   "min_refusal_codes": 95,
-  "min_schemas": 18,
+  "min_schemas": 20,
   "required_vector_suites": [
     "constraints-and-schemas.json",
     "controller-continuity-v2.json",
     "core-authority-v2.json",
     "ledger-scripts-and-opreturn.json",
     "pqc-wire-v2.json",
+    "product-modules-v2.json",
     "refusal-coverage-matrix.json",
     "security-conformance-01-wire-identity-origin.json",
     "security-conformance-02-logs-contracts-spv.json",
@@ -24,26 +25,26 @@
   "min_matrix_cases": 95,
   "min_security_cases": 4366,
   "min_security_refuse_cases": 3101,
-  "min_vector_checks": 2363,
+  "min_vector_checks": 2819,
   "min_exec_checks": 4488,
-  "min_schema_checks": 29182,
+  "min_schema_checks": 29467,
   "mutation_min_sites": {
     "ref": {
-      "refusal-return": 632,
-      "wrong-code": 236,
-      "boundary": 382,
-      "logic": 303
+      "boundary": 383,
+      "logic": 305,
+      "refusal-return": 633,
+      "wrong-code": 237
     },
     "verifier": {
-      "refusal-return": 2068,
-      "wrong-code": 1361,
-      "boundary": 688,
-      "logic": 1528
+      "boundary": 759,
+      "logic": 1561,
+      "refusal-return": 2108,
+      "wrong-code": 1394
     },
     "adapter": {
-      "refusal-return": 52,
       "boundary": 84,
-      "logic": 98
+      "logic": 98,
+      "refusal-return": 52
     }
   },
   "mutation_min_kill_pct": {
