@@ -335,4 +335,73 @@ Require a prefunded contract seal for framework agreements, grant issuance and s
 
 ## 15. Release evidence (`SL-CONT-016`, `decided`)
 
-For `seallink-release/2` bind the §7 tagged artifact ID, release policy at issuance and either `eternal` with `0x09` or `log_tracked` under §13. Notarized release requires a valid matching `artifact-review`. Verify the target of every presented act. Direct mode reports `seallink_direct_release` and `none` or `presented_only` veto coverage even when the required set is empty. Only `seallink_transparency` with a nonempty, fully covered local veto policy may report `complete`. The hardened gate requires notarization and transparency. Return evidence for downstream per-claim policy. Curator's four-field acceptance and fixtures remain a separate stage.
+For `seallink-release/2` bind the §7 tagged artifact ID, release policy at issuance and either `eternal` with `0x09` or `log_tracked` under §13. Notarized release requires a valid matching `artifact-review`. Verify the target of every presented act. Direct mode reports `seallink_direct_release` and `none` or `presented_only` veto coverage even when the required set is empty. Only `seallink_transparency` with a nonempty, fully covered local veto policy may report `complete`. The hardened gate requires notarization and transparency. Return evidence for downstream per-claim policy. The following projection exposes the verified facts to Curator. The consumer retains the admission decision.
+
+### 15.1 Request, subject and verification
+
+`build_curator_artifact_evidence_v2` MUST take a locally recomputed `artifact_identity` and an explicit `verification` selector. Apply [RUNNERS §5.9](../vectors/RUNNERS.md) and the closed `CuratorEvidenceV2` and `CuratorDiagnosticsV2` definitions in [notarization-v2](../schemas/notarization-v2.schema.json). One operation uses one validated ChainView, one local policy and one staged journal prefix. It MUST require `seallink_v2`, `core` and `artifact-release-v1`. Any presented act needs `notarization-v1`. Each tracked component, including a prior review, and each required veto check needs `transparency-v1`. Missing capability gives `ACTION_UNSUPPORTED` with zero writes even on a store containing a prior closure.
+
+| Selector | Required verification |
+|---|---|
+| `release` | Check publication independently of every presented act. A verified adverse status on an issued act may accompany a valid publication. An unrelated or unauthenticated act cannot enter the observation as a claim. |
+| `notarized-release` | Require at least one applicable live review. Submit every presented review to the strict §15 check. Preserve an adverse review's refusal even when another review is clear. |
+| `hardened-gatekeeper` | Require the strict review check, tracked publication and a nonempty local set of independent veto authorities. |
+
+The selector cannot assert a verdict, evidence mode, trust tier or verifier identity. Use the existing wire context and local authority rules. A well-shaped signature under another domain gives `WIRE_SIGNATURE`. Validate the registered scheme, digest width and parameters first (`WIRE_MEMBER` on an unsupported interchange identity, including directory SHA-512). Project exactly `{digest,scheme}`. Apply Joint ADR 1's tagged `seallink-artifact-id/1` calculation to this JCS pair. The result MUST match the signed release target, the target recomputed from the signed artifact and every related act. A mismatch gives `ARTIFACT_POLICY_DENIED`.
+
+Use `subject_mapping_version = "seallink-payload-sha256"` exclusively. Compute each logical `release_id`, `act_id` and linked `withdrawn_act_id` as SHA-256 of the exact canonical payload. Compute `content_addr` as SHA-256 of the complete signed bytes. Check each signed subset against its own `0x09`, `0x04` or `0x14` issuance and use the exact withdrawal envelope for `0x05`. Tracked issuance requires the §13 batch proof over the `seallink-log-entry/2` leaf with type octet `0x01` and the raw 32-byte address. State leaves use `0x02` and `0x03`. Keep the checkpoint payload ID, state ID without `prev_log_outpoint`, and signed address distinct. Version 2 `0x0b` still binds the break payload ID. A reader MUST NOT try a second formula, signing domain or weaker verification operation after refusal.
+
+### 15.2 Presence and observations
+
+Return exactly one `evidence` on `ADMIT`. Bind the authenticated publisher name, actor, epoch and issuance role policy, the two release digests, exact signed product, version and sequence, package pair and tagged target. `observation_point` binds network and genesis, evaluation height E and its active block hash, horizon H as `block_height` and its active `block_hash`, and `chain.now` as Unix `timestamp`. Resolve each height to one active hash. Require issuance I ≤ E ≤ H ≤ tip and the operator depth floor.
+
+| Verified publication | Required fields and limits |
+|---|---|
+| `eternal` | `seallink_direct_release` carries `release_anchor` with `seal_opcode="0x09"`, transaction, height and hash. Omit publisher log fields and `per_authority_status`. A tracked act carries its own proof. Even fully verified auxiliary vetoes cannot upgrade this mode. |
+| `log_tracked` | `seallink_transparency` carries `release_checkpoint`, `publisher_head` and `per_authority_status`. Omit `release_anchor`. Bind issuance and current state separately even when one checkpoint provides both. |
+
+Derive the mode solely from verified publication. With no required vetoes or in direct mode, report `none` for zero presented acts and `presented_only` otherwise. `complete` requires a tracked release and a nonempty configured set with a fresh clear proof for each exact notary target. A verified active target veto refuses `ARTIFACT_POLICY_DENIED` even alongside another missing proof. Missing required status refuses `SEAL_UNAVAILABLE` with incomplete coverage. The publisher's own target check grants zero independent veto coverage.
+
+On `REFUSE` return the exact registered `refusal_code`. When supported by authenticated observations or a proof gap, return `diagnostics` with the release reference when verified, affected subjects, unresolved proofs and bounded reasons. Never emit `evidence`, `evidence_mode`, a fabricated issuer or an inferred fresh checkpoint on this branch. An absent controller or necessary break proof gives `CONTROLLER_PROOF_UNAVAILABLE`. Missing status alone leaves the role assessment unchanged.
+
+### 15.3 Reviews and notices
+
+Sort `presented_acts` by lowercase payload ID, collapse identical packets and refuse conflicting presentations of the same ID with `WIRE_CONSTRAINT`. Preserve signed array order, including every claim. Bind the issuer actor, epoch, policy, authenticated name when supplied, lifecycle, exact target, signed address and issuance location. The address also binds any signed statement and evidence digest. Each `0x04` anchor carries the transaction, height and hash. A tracked `0x14` anchor additionally binds the issuing log, checkpoint ID and address, and batch proof. Keep the selected status head separate.
+
+Only `artifact-review` can satisfy a required review. Missing review gives `NOTARY_REQUIRED`. Substituting an `artifact-withdrawal` notice gives `ARTIFACT_POLICY_DENIED`. A standalone notice names no withdrawn review. A linked notice MUST authenticate the referenced prior review by the same issuer for the exact target, retaining `withdrawn_act_id` and `prior_content_addr`. A previously recorded withdrawal of that logical ID cannot substitute for the issuance and authority proofs of the referenced signed envelope. A different prior gives `NOTARY_REQUIRED`. A notice alone neither proves a seal spend nor bans the package.
+
+| `withdrawal_status` | Meaning and persistence |
+|---|---|
+| `none` | Clear applicable status. Retain a verified reinstatement record when local policy permits it. |
+| `seal_spent` | Confirmed plain spend or missing cause document. Persist `SEAL_SPENT` once per logical subject across signing subsets. Preserve a matching frame's commitment. |
+| `revoked_for_cause` | Verified `0x05` document. Record `CRED_REVOKED_FOR_CAUSE`, the withdrawal address, transaction and effective height. Append once on first observation or upgrade. Only this status sets `cause_verified=true`. |
+| `log_revoked` | Reversible `LOG_ENTRY_REVOKED` on this act. Never append a permanent withdrawal for this status. |
+| `unavailable` | Issuance verified but required current state unresolved. Carry the reason without creating a closure or conferring a favorable claim. |
+
+Check a supplied cause against the authenticated spend. A mismatch gives `CHAIN_FRAME_INVALID` while preserving the spend and any established cause. A reinstatement changes only the corresponding external log state. It cannot undo a permanent closure. A failed issuance cannot supply a presented act.
+
+### 15.4 Keyed proof and break scope
+
+Group authority evidence by `(authority_actor_id,role,log_id)` in lexical tuple order. Use one publisher and the distinct notary logs needed by the presentation or required policy. Sort each row's subjects by exact key. Bind the head, verified lineage or encountered local trusted anchor, freshness and status proof reference. `coverage` is the sorted unique set of verified prefixes. Only a matching proof of the full key satisfies a requirement.
+
+| Role | Permitted subject | Check |
+|---|---|---|
+| `release` | `rel:<release_id>\|*` | Verify publication inclusion and the publisher's item state. Enforce the publisher's separate target check internally. |
+| `notary` | `act:<act_id>\|*` | Verify one act independently of every other act at this head. |
+| `notary` | `target:<target_sha256>\|*` | Verify the configured actor, role, log pin and target even when the authority supplied no review. |
+
+The final two ASCII characters of each key are a vertical bar and an asterisk. Verify the issuance path, handovers, selected current head, status SMT proof and the signed batch member for each included state record. Bind every checkpoint to its log, sequence, batch count, cumulative entry count, three digests, transaction, height, block hash, three roots and authenticated peaks. Keep proof bytes in the addressable input. Authentic absence establishes clear state. Omit `denial_state_seq` on absence and unavailable proofs. It exists only for an authenticated denial record and never takes a null value. A stale or incomplete observation MUST NOT assert freshness. Check the exact act and target separately. Neither an authority count nor a prefix count measures approval.
+
+Apply roles at their own issuance heights including checkpoint confirmations. Evaluate spends and status at E. For a confirmed role break with confirmation B ≤ H and matching actor, role and role policy, issuance at or above cutoff C is compromised. Use the lowest C, earliest B and then lexical `break_id` to select a decisive break. A `log_seal` freeze follows only the authenticated affected lineage and blocks checkpoints at or above C. A separate new lineage and older checkpoints survive. Keep `LOG_COMPROMISED` fraud and freeze evidence in `log_failures`, independent of role assessment.
+
+Report `compromised_at_cutoff` if any checked subject has an applicable role break, otherwise `unavailable` if a necessary role assessment is incomplete, otherwise `none`. Omit `break_details` for `none`. Otherwise require one decisive detail per affected subject, sorted by kind, logical ID, actor, role and policy hash, with unknown parts first. Keep known scope, issuance, policy, break ID, B and C for a proven cutoff. A gap carries only its missing proof kind and known references. Never infer an issuer from an unverified packet.
+
+Bound the expanded observation independently to 96 presented acts and 96 authority rows including the publisher. Limit break details to 385 (one publication, 96 acts, 96 priors and two checkpoint observations per authority). Refuse overflow with `WIRE_SIZE` before publication. Do not truncate. For concurrent failures retain applicable authenticated closures and active vetoes ahead of unrelated missing proofs. Preflight the full write group against the observed prefix under SPEC-06. Historical queries, disabled operations and failures from missing evidence alone make no journal or witness changes. Persist authenticated durable closures once even when other proof material is missing. Discard provisional heads on refusal. On success advance each accepted head once. A retry or restart MUST retain verified facts.
+
+### 15.5 Consumer boundary
+
+A provider using these facts must bind its actual request digest, `anchor_type="seallink-ledger"`, `verification_tier="tier1_chainview"` and `anchor_height=I`. Keep source, subject kind, mapping version, verification profile, logical ID and original signed address separately addressable. Registry IDs, offline or Git origins and ticket digests cannot substitute. This observation grants no installation, launch, execution or disclosure permission.
+
+The [Curator draft.14A provider](https://github.com/relux-works/curator-spec/blob/0dbc9194500911aea73e3424aee746e08a2b5371/schemas/curator-provider-ops.schema.json) cannot convey full acts, scoped statuses and breaks in its reserved form. Preserve `MODULE_UNSUPPORTED` with `module_unimplemented` and no fallback for recognized reserved selectors. Curator 14B owns the versioned `trust-verifier/1` adapter, local vetoes, claim quorum, permanent closures, consent and conversion from observation to admission and obligations. If the adapter requires a direct list it can emit an empty list for the omitted field. It MUST NOT flatten acts to IDs, replace keyed evidence with a single status or collapse break states.
+
+For transparency the publisher's selected head supplies `log_id`, `seq` as `checkpoint_seq`, `checkpoints_root`, `batch_root` and `denials_root`. The consumer must specify provenance, digest domains and units for `tree_size`, `revocation_state_seq`, `checkpoint_digest`, `checkpoint_age_seconds` and `witness_verified` before activation. Batch sizes 2 then 0 leave the cumulative entry count at 2. The signed `seq` values are 1 and 2 and the prior-checkpoint history sizes are 0 and 1. Draft.14A excludes zero for `tree_size`. A per-key sequence cannot stand for a global counter, a block difference cannot establish seconds and ledger confirmation alone supplies no witness proof. Keep unsupported mappings unavailable. Check the complete serialized provider response against the consumer's 4,194,304-byte bound and use verified external proof references where needed.

@@ -93,7 +93,7 @@ Every SealLink actor sits along two independent axes (`SL-ARCH-009`, `decided`):
 
 ## 4. Protocol Layer Architecture
 
-The SealLink v1.0 specification is organized as eight orthogonal normative documents plus pluggable domain profiles, 11 machine-readable normative registries, 19 Draft 2020-12 JSON Schemas (14 legacy core wire schemas + `runner-contract.schema.json` + `wire-v2.schema.json` + `name-value-v2.schema.json` in `schemas/`, plus `conformance/schemas/chainview.schema.json` and `conformance/schemas/independent-verification.schema.json`), and executable conformance vectors (`vectors/RUNNERS.md`):
+The SealLink v1.0 specification is organized as eight orthogonal normative documents plus pluggable domain profiles, 11 machine-readable normative registries, 22 Draft 2020-12 JSON Schemas (20 in `schemas/`, including the runner contract, and two in `conformance/schemas/`), and executable conformance vectors (`vectors/RUNNERS.md`):
 
 | Spec | Layer | Owns |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ The SealLink v1.0 specification is organized as eight orthogonal normative docum
 
 ### 5.1 Single Source of Truth (`SL-ARCH-010`, `decided`)
 
-1. **Prose defines normative behavior; the 11 normative `registry/*.json` files, 19 Draft 2020-12 schemas (14 legacy core wire schemas + `runner-contract.schema.json` + `wire-v2.schema.json` + `name-value-v2.schema.json` in `schemas/`, plus `conformance/schemas/*.schema.json`), and `vectors/*.json` define exact identifiers, grammars, and required outcomes.** If prose, schemas, registries, and test vectors disagree, the specification release is defective. An implementation is NEVER the normative oracle.
+1. **Prose defines normative behavior; the 11 normative `registry/*.json` files, 22 Draft 2020-12 schemas (20 in `schemas/`, including the runner contract, and two in `conformance/schemas/`), and `vectors/*.json` define exact identifiers, grammars, and required outcomes.** If prose, schemas, registries, and test vectors disagree, the specification release is defective. An implementation is NEVER the normative oracle.
 2. **Human books and whitepapers are downstream projections** of this specification. Where any guide, ADR, or projection disagrees with the 47-file normative corpus (`CONFORMANCE.md §4.1`: `spec/`, decided `profiles/PROFILE-*.md`, `registry/`, `schemas/`, `conformance/schemas/`, `CONFORMANCE.md`, `OPEN-QUESTIONS.md`, and `vectors/RUNNERS.md`), the normative specification prevails. Exploratory drafts under `profiles/drafts/` (including `profiles/drafts/registry/`) are non-normative and MUST NOT appear inside `registry/`.
 3. **Rule states and activation.** Each rule is `decided` or explicitly `open` in `OPEN-QUESTIONS.md`. Readers MUST refuse unprofiled open constructs. The module registry separates v1 declarations from opt-in v2 activation. Deferred SLIPs remain unimplemented.
 4. **Evidence / Maturity Levels:** Each specification document independently tracks its empirical maturity:
@@ -341,7 +341,11 @@ Retirement uses only the R-signed terminal record referenced by `link.ctrl`. `Un
 
 ## 10. Binding Joint ADRs 1–5 Interface Contract (`decided`; incremental activation)
 
-The following binding sections reproduce the ratified Joint ADR contract; full release labels are shortened here solely for release-label normalization. The complete supplied attachment, including its historical review-baseline metadata, is preserved verbatim in the informative [Curator interop guide](../guides/GUIDE-03-curator-v2-interop.md). The actual PR 1 source baseline is the tagged draft.28 commit `c725e644ffde94761093255290d3b9bd3dbb437e`; historical attachment commit IDs are not delivery evidence. The generated [prerequisite handoff](../conformance/joint-interop-v2-prereq.json) remains a projection of historical pinned cases. PR 2 adds the [signer handoff](../conformance/joint-interop-v2-signer.json) from actual signed wire fixtures; both are non-normative and byte-pinned by the linter. The signer handoff targets proposed Curator 14B, without claiming live full cross-repository interoperability or rc1 readiness.
+The five binding records below retain the ratified terms. The [full attachment](../guides/GUIDE-03-curator-v2-interop.md) preserves its historical review metadata. PR 1 started from draft.28 `c725e644ffde94761093255290d3b9bd3dbb437e`. The [prerequisites](../conformance/joint-interop-v2-prereq.json) and [signer examples](../conformance/joint-interop-v2-signer.json) remain historical, byte-pinned inputs. A wire example alone establishes neither ledger authority nor package provenance.
+
+**Joint ADR 5 implementation, 2026-12-19.** SPEC-05 §15 and [suite 16](../vectors/curator-interop-v2.json) bind a package, release, acts, keyed authority status and scoped breaks to one observation. For new producer evidence the sole `subject_mapping_version` is `seallink-payload-sha256`. The illustrative literal in the record below remains limited to historical examples. [The third export](../conformance/joint-interop-v2-evidence.json) gives implementers deterministic inputs and outputs. All three exports are informative.
+
+The producer implements the artifact boundary of `seallink-artifact-v1` for a prospective `trust-verifier/1 verify-artifact` adapter. Curator owns the adapter, its schema and its local decisions. This division follows the Swarma book's [package audit](https://github.com/relux-works/swarma-docs/blob/bc1132c9d9be60864ef7195efa83215357ad3011/book/ru/08-curator.md), [executor enforcement](https://github.com/relux-works/swarma-docs/blob/bc1132c9d9be60864ef7195efa83215357ad3011/book/ru/13-doverennosti.md) and [verification levels](https://github.com/relux-works/swarma-docs/blob/bc1132c9d9be60864ef7195efa83215357ad3011/book/ru/21-proverka.md). The producer's decision does not establish a live 14B adapter or cross-repository qualification.
 
 ## Joint ADR 1 — Shared `ArtifactIdentity` Golden Vector & Record Namespace Ownership
 

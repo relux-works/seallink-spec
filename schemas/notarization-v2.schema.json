@@ -927,6 +927,1868 @@
           }
         }
       ]
+    },
+    "CuratorPackageV2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scheme",
+            "digest"
+          ],
+          "properties": {
+            "scheme": {
+              "const": "sha256"
+            },
+            "digest": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "media_type": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                },
+                "filename": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scheme",
+            "digest"
+          ],
+          "properties": {
+            "scheme": {
+              "const": "works.relux.curator/dir-tree-sha256"
+            },
+            "digest": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "skill_name": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                },
+                "dir": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "log.schema.json#/$defs/ArtifactIdentity"
+            },
+            {
+              "properties": {
+                "scheme": {
+                  "const": "fsverity-sha256"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "CuratorIssuerV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_id",
+        "controller_epoch",
+        "name",
+        "role_policy_sha256"
+      ],
+      "properties": {
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "CuratorObservationPointV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network",
+        "genesis",
+        "eval_height",
+        "eval_block_hash",
+        "block_height",
+        "block_hash",
+        "timestamp"
+      ],
+      "properties": {
+        "network": {
+          "enum": [
+            "namecoin:main",
+            "namecoin:regtest"
+          ]
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "eval_block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "block_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "timestamp": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        }
+      }
+    },
+    "CuratorLineageV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_log_id",
+        "checkpoint_ids"
+      ],
+      "properties": {
+        "root_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoint_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 17,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "uniqueItems": true
+        },
+        "trusted_epoch_anchor_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "CuratorCheckpointV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "log_id",
+        "seq",
+        "batch_count",
+        "cumulative_entries_count",
+        "checkpoint_state_id",
+        "checkpoint_id",
+        "content_addr",
+        "txid",
+        "block_height",
+        "block_hash",
+        "batch_root",
+        "denials_root",
+        "checkpoints_root",
+        "checkpoints_peaks",
+        "lineage"
+      ],
+      "properties": {
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "batch_count": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "cumulative_entries_count": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "checkpoint_state_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "block_height": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "batch_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "denials_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoints_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoints_peaks": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "lineage": {
+          "$ref": "#/$defs/CuratorLineageV2"
+        }
+      }
+    },
+    "CuratorSubjectV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "status"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^(act|rel|target):[0-9a-f]{64}\\|\\*$",
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "status": {
+          "enum": [
+            "clear",
+            "revoked",
+            "vetoed",
+            "unavailable",
+            "compromised",
+            "frozen"
+          ]
+        },
+        "issuance": {
+          "$ref": "#/$defs/CuratorCheckpointV2"
+        },
+        "batch_proof_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "proof_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "status_checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "denial_state_seq": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "record_content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "record_checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "record_batch_proof_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "record_kind": {
+          "enum": [
+            "revocation",
+            "reinstatement"
+          ]
+        }
+      },
+      "dependentRequired": {
+        "denial_state_seq": [
+          "record_content_addr",
+          "record_checkpoint_id",
+          "record_batch_proof_sha256",
+          "record_kind"
+        ],
+        "record_content_addr": [
+          "denial_state_seq",
+          "record_checkpoint_id",
+          "record_batch_proof_sha256",
+          "record_kind"
+        ],
+        "record_checkpoint_id": [
+          "denial_state_seq",
+          "record_content_addr",
+          "record_batch_proof_sha256",
+          "record_kind"
+        ],
+        "record_batch_proof_sha256": [
+          "denial_state_seq",
+          "record_content_addr",
+          "record_checkpoint_id",
+          "record_kind"
+        ],
+        "record_kind": [
+          "denial_state_seq",
+          "record_content_addr",
+          "record_checkpoint_id",
+          "record_batch_proof_sha256"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^(target):[0-9a-f]{64}\\|\\*$",
+                "not": {
+                  "pattern": "\n"
+                }
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "properties": {
+              "issuance": false,
+              "batch_proof_sha256": false
+            },
+            "not": {
+              "properties": {
+                "status": {
+                  "const": "revoked"
+                }
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "issuance",
+              "batch_proof_sha256"
+            ],
+            "not": {
+              "properties": {
+                "status": {
+                  "const": "vetoed"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "unavailable",
+                  "compromised",
+                  "frozen"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "proof_sha256": false,
+              "status_checkpoint_id": false,
+              "denial_state_seq": false,
+              "record_content_addr": false,
+              "record_checkpoint_id": false,
+              "record_batch_proof_sha256": false,
+              "record_kind": false
+            }
+          },
+          "else": {
+            "required": [
+              "proof_sha256",
+              "status_checkpoint_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "revoked",
+                  "vetoed"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "denial_state_seq",
+              "record_content_addr",
+              "record_checkpoint_id",
+              "record_batch_proof_sha256",
+              "record_kind"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "clear"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "record_kind": {
+                "const": "reinstatement"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PerAuthorityStatusV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority_actor_id",
+        "role",
+        "log_id",
+        "lineage",
+        "head",
+        "fresh",
+        "coverage",
+        "subjects"
+      ],
+      "properties": {
+        "authority_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "role": {
+          "enum": [
+            "release",
+            "notary"
+          ]
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "lineage": {
+          "$ref": "#/$defs/CuratorLineageV2"
+        },
+        "head": {
+          "$ref": "#/$defs/CuratorCheckpointV2"
+        },
+        "fresh": {
+          "type": "boolean"
+        },
+        "coverage": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "rel",
+              "act",
+              "target"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "subjects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 97,
+          "items": {
+            "$ref": "#/$defs/CuratorSubjectV2"
+          },
+          "uniqueItems": true
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "release"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subjects": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "pattern": "^(rel):[0-9a-f]{64}\\|\\*$",
+                      "not": {
+                        "pattern": "\n"
+                      }
+                    }
+                  }
+                }
+              },
+              "coverage": {
+                "items": {
+                  "const": "rel"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "subjects": {
+                "items": {
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "pattern": "^(act|target):[0-9a-f]{64}\\|\\*$",
+                      "not": {
+                        "pattern": "\n"
+                      }
+                    }
+                  }
+                }
+              },
+              "coverage": {
+                "items": {
+                  "enum": [
+                    "act",
+                    "target"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fresh": {
+                "const": true
+              }
+            },
+            "required": [
+              "fresh"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subjects": {
+                "items": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "clear",
+                        "revoked",
+                        "vetoed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CuratorActLogProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "head",
+        "subject"
+      ],
+      "properties": {
+        "kind": {
+          "const": "log"
+        },
+        "head": {
+          "$ref": "#/$defs/CuratorCheckpointV2"
+        },
+        "subject": {
+          "$ref": "#/$defs/CuratorSubjectV2",
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^(act):[0-9a-f]{64}\\|\\*$",
+              "not": {
+                "pattern": "\n"
+              }
+            }
+          }
+        }
+      }
+    },
+    "CuratorSealProofV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "seal"
+      ],
+      "properties": {
+        "kind": {
+          "const": "seal"
+        },
+        "seal": {
+          "$ref": "wire-v2.schema.json#/$defs/OutpointV2"
+        },
+        "spend_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "effective_height": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "cause_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "withdrawal_content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      },
+      "dependentRequired": {
+        "spend_txid": [
+          "effective_height"
+        ],
+        "effective_height": [
+          "spend_txid"
+        ],
+        "cause_commitment": [
+          "spend_txid"
+        ],
+        "withdrawal_content_addr": [
+          "cause_commitment"
+        ]
+      }
+    },
+    "CuratorActAnchorV2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "opcode",
+            "txid",
+            "block_height",
+            "block_hash"
+          ],
+          "properties": {
+            "opcode": {
+              "const": "0x04"
+            },
+            "txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "block_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "block_hash": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "opcode",
+            "txid",
+            "block_height",
+            "block_hash",
+            "log_id",
+            "checkpoint_id",
+            "checkpoint_content_addr",
+            "batch_proof_sha256"
+          ],
+          "properties": {
+            "opcode": {
+              "const": "0x14"
+            },
+            "txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "block_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "block_hash": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "log_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_content_addr": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "batch_proof_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        }
+      ]
+    },
+    "PresentedActV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "act_id",
+        "content_addr",
+        "target_sha256",
+        "notary_actor_id",
+        "notary_controller_epoch",
+        "role_policy_sha256",
+        "act_kind",
+        "claims",
+        "lifecycle",
+        "anchor",
+        "withdrawal_status",
+        "cause_verified",
+        "status_proof"
+      ],
+      "properties": {
+        "act_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "target_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "notary_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "notary_controller_epoch": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "role_policy_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "act_kind": {
+          "enum": [
+            "artifact-review",
+            "artifact-withdrawal"
+          ]
+        },
+        "claims": {
+          "$ref": "wire-v2.schema.json#/$defs/NotaryPayloadV2/properties/claims"
+        },
+        "lifecycle": {
+          "enum": [
+            "eternal",
+            "revocable",
+            "log_tracked"
+          ]
+        },
+        "anchor": {
+          "$ref": "#/$defs/CuratorActAnchorV2"
+        },
+        "withdrawal_status": {
+          "enum": [
+            "none",
+            "seal_spent",
+            "revoked_for_cause",
+            "log_revoked",
+            "unavailable"
+          ]
+        },
+        "cause_verified": {
+          "type": "boolean"
+        },
+        "status_proof": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "eternal"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/CuratorSealProofV2"
+            },
+            {
+              "$ref": "#/$defs/CuratorActLogProofV2"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "reason"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "unavailable"
+                },
+                "reason": {
+                  "const": "SEAL_UNAVAILABLE"
+                }
+              }
+            }
+          ]
+        },
+        "notary_name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "withdrawn_act_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "prior_content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      },
+      "dependentRequired": {
+        "withdrawn_act_id": [
+          "prior_content_addr"
+        ],
+        "prior_content_addr": [
+          "withdrawn_act_id"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "act_kind": {
+                "const": "artifact-review"
+              }
+            },
+            "required": [
+              "act_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "withdrawn_act_id": false,
+              "prior_content_addr": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "eternal"
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "properties": {
+              "withdrawal_status": {
+                "const": "none"
+              },
+              "status_proof": {
+                "properties": {
+                  "kind": {
+                    "const": "eternal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "log_tracked"
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "properties": {
+              "anchor": {
+                "properties": {
+                  "opcode": {
+                    "const": "0x14"
+                  }
+                }
+              },
+              "withdrawal_status": {
+                "enum": [
+                  "none",
+                  "log_revoked",
+                  "unavailable"
+                ]
+              },
+              "status_proof": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "log",
+                      "unavailable"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "anchor": {
+                "properties": {
+                  "opcode": {
+                    "const": "0x04"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "revocable"
+              }
+            },
+            "required": [
+              "lifecycle"
+            ]
+          },
+          "then": {
+            "properties": {
+              "withdrawal_status": {
+                "enum": [
+                  "none",
+                  "seal_spent",
+                  "revoked_for_cause",
+                  "unavailable"
+                ]
+              },
+              "status_proof": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "seal",
+                      "unavailable"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "withdrawal_status": {
+                "const": "revoked_for_cause"
+              }
+            },
+            "required": [
+              "withdrawal_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "cause_verified": {
+                "const": true
+              },
+              "status_proof": {
+                "required": [
+                  "withdrawal_content_addr"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "cause_verified": {
+                "const": false
+              },
+              "status_proof": {
+                "properties": {
+                  "withdrawal_content_addr": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "withdrawal_status": {
+                "enum": [
+                  "seal_spent",
+                  "revoked_for_cause"
+                ]
+              }
+            },
+            "required": [
+              "withdrawal_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status_proof": {
+                "required": [
+                  "spend_txid",
+                  "effective_height"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "status_proof": {
+                "properties": {
+                  "spend_txid": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "withdrawal_status": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "withdrawal_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status_proof": {
+                "properties": {
+                  "kind": {
+                    "const": "unavailable"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "status_proof": {
+                "not": {
+                  "properties": {
+                    "kind": {
+                      "const": "unavailable"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "withdrawal_status": {
+                "const": "log_revoked"
+              }
+            },
+            "required": [
+              "withdrawal_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status_proof": {
+                "properties": {
+                  "subject": {
+                    "properties": {
+                      "status": {
+                        "const": "revoked"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "withdrawal_status": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "withdrawal_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status_proof": {
+                "properties": {
+                  "subject": {
+                    "properties": {
+                      "status": {
+                        "const": "clear"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CuratorBreakDetailV2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subject_kind",
+            "logical_id",
+            "actor_id",
+            "role",
+            "role_policy_sha256",
+            "assessment",
+            "issuance_height",
+            "break_id",
+            "confirmation_height",
+            "cutoff_height"
+          ],
+          "properties": {
+            "subject_kind": {
+              "enum": [
+                "release",
+                "act",
+                "prior",
+                "checkpoint",
+                "status"
+              ]
+            },
+            "logical_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "role": {
+              "enum": [
+                "release",
+                "notary",
+                "control"
+              ]
+            },
+            "role_policy_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "assessment": {
+              "const": "compromised_at_cutoff"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "break_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "confirmation_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "cutoff_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subject_kind",
+            "assessment",
+            "missing_proof"
+          ],
+          "properties": {
+            "subject_kind": {
+              "enum": [
+                "release",
+                "act",
+                "prior",
+                "checkpoint",
+                "status"
+              ]
+            },
+            "assessment": {
+              "const": "unavailable"
+            },
+            "missing_proof": {
+              "enum": [
+                "controller",
+                "controller_or_break"
+              ]
+            },
+            "logical_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "role": {
+              "enum": [
+                "release",
+                "notary",
+                "control"
+              ]
+            },
+            "role_policy_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        }
+      ]
+    },
+    "CuratorEvidenceV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_mode",
+        "issuer",
+        "release_id",
+        "content_addr",
+        "target_sha256",
+        "observation_point",
+        "presented_acts",
+        "break_status",
+        "product",
+        "version",
+        "sequence",
+        "artifact_identity",
+        "subject_mapping_version",
+        "veto_coverage"
+      ],
+      "properties": {
+        "evidence_mode": {
+          "enum": [
+            "seallink_direct_release",
+            "seallink_transparency"
+          ]
+        },
+        "issuer": {
+          "$ref": "#/$defs/CuratorIssuerV2"
+        },
+        "release_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "content_addr": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "target_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "observation_point": {
+          "$ref": "#/$defs/CuratorObservationPointV2"
+        },
+        "presented_acts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 96,
+          "items": {
+            "$ref": "#/$defs/PresentedActV2"
+          },
+          "uniqueItems": true
+        },
+        "break_status": {
+          "enum": [
+            "none",
+            "compromised_at_cutoff",
+            "unavailable"
+          ]
+        },
+        "product": {
+          "$ref": "wire-v2.schema.json#/$defs/ReleasePayloadV2/properties/product"
+        },
+        "version": {
+          "$ref": "wire-v2.schema.json#/$defs/ReleasePayloadV2/properties/version"
+        },
+        "sequence": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "artifact_identity": {
+          "$ref": "wire-v2.schema.json#/$defs/ReleasePayloadV2/properties/artifact"
+        },
+        "subject_mapping_version": {
+          "const": "seallink-payload-sha256"
+        },
+        "veto_coverage": {
+          "enum": [
+            "none",
+            "presented_only",
+            "complete"
+          ]
+        },
+        "release_anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "txid",
+            "block_height",
+            "block_hash",
+            "seal_opcode"
+          ],
+          "properties": {
+            "txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "block_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "block_hash": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "seal_opcode": {
+              "const": "0x09"
+            }
+          }
+        },
+        "per_authority_status": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 96,
+          "items": {
+            "$ref": "#/$defs/PerAuthorityStatusV2"
+          },
+          "uniqueItems": true
+        },
+        "release_checkpoint": {
+          "$ref": "#/$defs/CuratorCheckpointV2"
+        },
+        "publisher_head": {
+          "$ref": "#/$defs/CuratorCheckpointV2"
+        },
+        "break_details": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 385,
+          "items": {
+            "$ref": "#/$defs/CuratorBreakDetailV2"
+          },
+          "uniqueItems": true
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "release_anchor"
+          ],
+          "properties": {
+            "evidence_mode": {
+              "const": "seallink_direct_release"
+            },
+            "veto_coverage": {
+              "enum": [
+                "none",
+                "presented_only"
+              ]
+            },
+            "per_authority_status": false,
+            "release_checkpoint": false,
+            "publisher_head": false
+          }
+        },
+        {
+          "required": [
+            "per_authority_status",
+            "release_checkpoint",
+            "publisher_head"
+          ],
+          "properties": {
+            "evidence_mode": {
+              "const": "seallink_transparency"
+            },
+            "release_anchor": false,
+            "per_authority_status": {
+              "contains": {
+                "properties": {
+                  "role": {
+                    "const": "release"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "break_status": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "break_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "break_details": false
+            }
+          },
+          "else": {
+            "required": [
+              "break_details"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "break_status": {
+                "const": "compromised_at_cutoff"
+              }
+            },
+            "required": [
+              "break_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "break_details": {
+                "contains": {
+                  "properties": {
+                    "assessment": {
+                      "const": "compromised_at_cutoff"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "break_status": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "break_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "break_details": {
+                "items": {
+                  "properties": {
+                    "assessment": {
+                      "const": "unavailable"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "presented_acts": {
+                "maxItems": 0
+              }
+            },
+            "required": [
+              "presented_acts"
+            ]
+          },
+          "then": {
+            "properties": {
+              "veto_coverage": {
+                "enum": [
+                  "none",
+                  "complete"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "veto_coverage": {
+                "enum": [
+                  "presented_only",
+                  "complete"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CuratorLogFailureV2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "log_id",
+            "actor_id",
+            "affected_role",
+            "break_id",
+            "confirmation_height",
+            "cutoff_height",
+            "txid",
+            "checkpoint_id",
+            "checkpoint_log_id",
+            "checkpoint_height"
+          ],
+          "properties": {
+            "status": {
+              "const": "frozen"
+            },
+            "log_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "actor_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "affected_role": {
+              "enum": [
+                "notary",
+                "release"
+              ]
+            },
+            "break_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "confirmation_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "cutoff_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_log_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "log_id",
+            "reason",
+            "observed_height",
+            "evidence_sha256"
+          ],
+          "properties": {
+            "status": {
+              "const": "compromised"
+            },
+            "log_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "reason": {
+              "enum": [
+                "illegal_reversion",
+                "invalid_checkpoint_chain",
+                "head_equivocation",
+                "revocation_omission"
+              ]
+            },
+            "observed_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "evidence_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          }
+        }
+      ]
+    },
+    "CuratorIssueV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_kind",
+        "reason"
+      ],
+      "properties": {
+        "subject_kind": {
+          "enum": [
+            "release",
+            "act",
+            "prior",
+            "veto",
+            "composite"
+          ]
+        },
+        "reason": {
+          "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+        },
+        "logical_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "authority_actor_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^(act|rel|target):[0-9a-f]{64}\\|\\*$",
+          "not": {
+            "pattern": "\n"
+          }
+        }
+      }
+    },
+    "CuratorDiagnosticsV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_point",
+        "presented_acts",
+        "break_status",
+        "reason",
+        "issues"
+      ],
+      "properties": {
+        "observation_point": {
+          "$ref": "#/$defs/CuratorObservationPointV2"
+        },
+        "presented_acts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 96,
+          "items": {
+            "$ref": "#/$defs/PresentedActV2"
+          },
+          "uniqueItems": true
+        },
+        "break_status": {
+          "enum": [
+            "none",
+            "compromised_at_cutoff",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+        },
+        "issues": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 385,
+          "items": {
+            "$ref": "#/$defs/CuratorIssueV2"
+          },
+          "uniqueItems": true
+        },
+        "release": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "issuer",
+            "release_id",
+            "content_addr",
+            "target_sha256",
+            "issuance_height"
+          ],
+          "properties": {
+            "issuer": {
+              "$ref": "#/$defs/CuratorIssuerV2"
+            },
+            "release_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "content_addr": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "target_sha256": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuance_height": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            }
+          }
+        },
+        "per_authority_status": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 96,
+          "items": {
+            "$ref": "#/$defs/PerAuthorityStatusV2"
+          },
+          "uniqueItems": true
+        },
+        "log_failures": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 385,
+          "items": {
+            "$ref": "#/$defs/CuratorLogFailureV2"
+          },
+          "uniqueItems": true
+        },
+        "veto_coverage": {
+          "const": "incomplete"
+        },
+        "break_details": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 385,
+          "items": {
+            "$ref": "#/$defs/CuratorBreakDetailV2"
+          },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "break_status": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "break_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "break_details": false
+            }
+          },
+          "else": {
+            "required": [
+              "break_details"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "break_status": {
+                "const": "compromised_at_cutoff"
+              }
+            },
+            "required": [
+              "break_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "break_details": {
+                "contains": {
+                  "properties": {
+                    "assessment": {
+                      "const": "compromised_at_cutoff"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "break_status": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "break_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "break_details": {
+                "items": {
+                  "properties": {
+                    "assessment": {
+                      "const": "unavailable"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -4,6 +4,13 @@ All notable changes to the SealLink Protocol Specification are documented in thi
 
 ## [1.0.0-draft.29]
 
+### PR 4C — Curator artifact evidence and protocol scenarios
+
+- Add `build_curator_artifact_evidence_v2` under SPEC-05 §15. Bind local package identity, exact signed forms, individual reviews, withdrawals, keyed log status and role breaks to one ChainView observation. Separate successful evidence from refusal diagnostics.
+- Add the closed producer and runner definitions to the two existing schemas. Keep 47 normative files, 22 schemas, 11 registries, 69 object types, 95 refusal codes and 154 rule IDs. Retain existing profiles, module defaults and journal kinds.
+- Add [suite 16](vectors/curator-interop-v2.json) with independent expectations and [the third Curator handoff](conformance/joint-interop-v2-evidence.json). Keep all 15 previous suite files, their 7,210 rows and both earlier exports byte-exact.
+- Publish [six scenarios](guides/GUIDE-02-protocol-scenarios.md). Preserve the Joint ADR attachment in [GUIDE-03](guides/GUIDE-03-curator-v2-interop.md) and check the complete guide set on promotion. The deterministic results leave the Curator adapter and live joint acceptance to their separate gates.
+
 ### PR 4B — Opt-in products and independent notarization
 
 - Recompute withdrawn credential facts on retry and restart. Enforce session extension bounds during both append and recovery. Check module ownership before evaluating new journal transitions. Exercise exact signed bytes and object parity across the product runner’s declared envelope slots.

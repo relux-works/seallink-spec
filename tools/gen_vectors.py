@@ -2,7 +2,7 @@
 """
 Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.29.
 
-Produces fifteen executable JSON vector suites under vectors/:
+Produces sixteen executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
   2. ledger-scripts-and-opreturn.json
   3. constraints-and-schemas.json
@@ -18,6 +18,7 @@ Produces fifteen executable JSON vector suites under vectors/:
  13. controller-continuity-v2.json
  14. core-authority-v2.json
  15. product-modules-v2.json
+ 16. curator-interop-v2.json
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ import build_pqc_wire_v2_suite as pqv
 import build_controller_continuity_v2_suite as cv2
 import build_core_authority_v2_suite as core
 import build_product_modules_v2_suite as products
+import build_curator_interop_v2_suite as curator
 import seallink_ref as sl
 import seallink_verifier as sv
 
@@ -4640,6 +4642,8 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
 
 
 def main() -> int:
+    from speclint import check_vector_size, joint_prerequisite_handoff
+
     sl.self_test()
     VECTORS_DIR.mkdir(parents=True, exist_ok=True)
     sec_shards = sec.shard_security_conformance_suite(sec.build_security_conformance_suite())
@@ -4657,10 +4661,11 @@ def main() -> int:
         (cv2.SUITE_NAME, cv2.build_suite()),
         (core.SUITE_NAME, core.build_suite()),
         (products.SUITE_NAME, products.build_suite()),
+        (curator.SUITE_NAME, curator.build_suite()),
     ]
     for fname, data in suites:
         out = VECTORS_DIR / fname
-        if fname == products.SUITE_NAME:
+        if fname in (products.SUITE_NAME, curator.SUITE_NAME):
             text = products.serialize(data)
         elif fname in sec.SECURITY_SHARD_NAMES and isinstance(data, dict) and isinstance(data.get("cases"), list):
             # Compact 1-line-per-case deterministic JSON keeps every sharded security-conformance suite
@@ -4680,15 +4685,19 @@ def main() -> int:
             text = "\n".join(lines) + "\n"
         else:
             text = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
-        out.write_text(text, encoding="utf-8")
-        print(f"Wrote vectors/{fname} ({len(text.encode('utf-8'))} bytes)")
-    from speclint import joint_prerequisite_handoff
+        raw = text.encode("utf-8")
+        check_vector_size(fname, len(raw))
+        out.write_bytes(raw)
+        print(f"Wrote vectors/{fname} ({len(raw)} bytes)")
     handoff = ROOT / "conformance" / "joint-interop-v2-prereq.json"
     handoff.write_bytes(joint_prerequisite_handoff(dict(suites)))
     print("Wrote conformance/joint-interop-v2-prereq.json (pinned suite projection)")
     signer_handoff = ROOT / "conformance" / "joint-interop-v2-signer.json"
     signer_handoff.write_bytes(pqv.signer_handoff(dict(suites)[pqv.SUITE_NAME]))
     print("Wrote conformance/joint-interop-v2-signer.json (pinned signed-suite projection)")
+    checked = curator.replay((VECTORS_DIR / curator.SUITE_NAME).read_bytes())
+    (ROOT / curator.HANDOFF).write_bytes(checked)
+    print(f"Wrote {curator.HANDOFF} (checked artifact observations)")
     return 0
 
 

@@ -133,6 +133,10 @@ def _assert_no_repo_symlinks(root: Path) -> None:
             raise RuntimeError(f"Path traversal outside repository root at {fname}: {fp}")
 
 
+def guide_sources(root: Path) -> list[Path]:
+    return sorted(p for p in (root / "guides").glob("GUIDE-*.md") if not p.is_symlink() and p.is_file())
+
+
 def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries: bool = False) -> str:
     root = root.resolve()
     _assert_no_repo_symlinks(root)
@@ -155,7 +159,7 @@ def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries
     ]
     schema_files = wire_schema_files + conformance_schema_files
     runners_file = root / "vectors" / "RUNNERS.md"
-    guide_files = sorted((root / "guides").glob("GUIDE-*.md"))
+    guide_files = guide_sources(root)
     inventory_file = root / "archive" / "rule-inventory.md"
     vector_files = sorted((root / "vectors").glob("*.json"))
     # Current-release bundles must retain all v2 schemas and suites; archived releases keep
@@ -165,13 +169,15 @@ def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries
                          "vectors/pqc-wire-v2.json", "vectors/controller-continuity-v2.json",
                          "schemas/core-v2.schema.json", "vectors/core-authority-v2.json",
                          "schemas/notarization-v2.schema.json", "schemas/modules-v2.schema.json",
-                         "vectors/product-modules-v2.json"):
+                         "vectors/product-modules-v2.json", "vectors/curator-interop-v2.json",
+                         "guides/GUIDE-01-custody-and-signers.md", "guides/GUIDE-02-protocol-scenarios.md",
+                         "guides/GUIDE-03-curator-v2-interop.md"):
             if not (root / required).is_file():
                 raise RuntimeError(f"Missing current-release bundle artifact: {required}")
         if len(schema_files) != 22:
             raise RuntimeError(f"Current-release bundle requires exactly 22 schemas, found {len(schema_files)}")
-        if len(vector_files) != 15:
-            raise RuntimeError(f"Current-release bundle requires exactly 15 vector suites, found {len(vector_files)}")
+        if len(vector_files) != 16:
+            raise RuntimeError(f"Current-release bundle requires exactly 16 vector suites, found {len(vector_files)}")
 
     parts: list[str] = []
 

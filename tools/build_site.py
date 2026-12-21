@@ -6,7 +6,7 @@ Zero external dependencies (Python 3.9+ stdlib). Generates a Cloudflare Pages
 ready directory (`site/` by default) containing:
   - Clean technical landing page (`/index.html`)
   - Rendered HTML pages for SPEC-00..07, PROFILE-*, CONFORMANCE, OPEN-QUESTIONS,
-    SLIP-TEMPLATE, CHANGELOG, GUIDE-01, and GUIDE-03
+    SLIP-TEMPLATE, CHANGELOG and all implementation guides
   - Single-page print-ready HTML edition (`/releases/<tag>/seallink-spec-<tag>.html`)
     for direct browser viewing and clean Print-to-PDF export
   - Exact single-file Markdown bundle + SHA-256 (`/releases/<tag>/seallink-spec-<tag>.md{,.sha256}`)
@@ -742,6 +742,22 @@ def _archive_snapshot(root: Path, revision: str, dest: Path) -> None:
         target.chmod(int(mode, 8) & 0o777)
 
 
+def _stage_archive_reader(candidate: Path, tmp: Path) -> Path:
+    """Stage trusted code only. Registry loaders and the signed-slot reader use paths relative to tools/."""
+    tools = Path(__file__).resolve().parent
+    trusted = tmp / "tools"
+    trusted.mkdir()
+    for script in ("speclint", "seallink_ref", "seallink_verifier", "nc_rpc_adapter",
+                   "build_security_suite", "build_refusal_matrix", "build_pqc_wire_v2_suite",
+                   "build_controller_continuity_v2_suite", "build_core_authority_v2_suite",
+                   "build_product_modules_v2_suite", "build_curator_interop_v2_suite",
+                   "seallink_pqc", "mutation_audit"):
+        shutil.copyfile(tools / f"{script}.py", trusted / f"{script}.py")
+    for directory in ("registry", "schemas"):
+        shutil.copytree(candidate / directory, tmp / directory)
+    return trusted
+
+
 def _archive_gate_passes(tag: str, all_tags: list[str], root: Path, verify_signers: str | None) -> bool:
     """Require the trusted release gate, including promotion evidence for a final archive."""
     tools = Path(__file__).resolve().parent
@@ -797,15 +813,7 @@ def _archive_gate_passes(tag: str, all_tags: list[str], root: Path, verify_signe
 
             # The trusted verifier reads selected registries relative to its own
             # tools directory. Give it candidate data without importing candidate tools.
-            trusted = tmp / "tools"
-            trusted.mkdir()
-            for script in ("speclint", "seallink_ref", "seallink_verifier", "nc_rpc_adapter",
-                           "build_security_suite", "build_refusal_matrix", "build_pqc_wire_v2_suite",
-                           "build_controller_continuity_v2_suite", "build_core_authority_v2_suite",
-                           "build_product_modules_v2_suite",
-                           "seallink_pqc", "mutation_audit"):
-                shutil.copyfile(tools / f"{script}.py", trusted / f"{script}.py")
-            shutil.copytree(candidate / "registry", tmp / "registry")
+            trusted = _stage_archive_reader(candidate, tmp)
             transcript = tmp / "canonical.ndjson"
             subprocess.run(
                 [sys.executable, "-I", str(trusted / "speclint.py"), "--strict", "--require-jsonschema",
@@ -997,7 +1005,21 @@ def _extract_archived_release(
             (rel_dir / md_nm).write_bytes(arch_md_b)
             (rel_dir / f"{md_nm}.sha256").write_text(f"{arch_md_sha}  {md_nm}\n", encoding="utf-8")
 
-            arch_body, arch_toc = markdown_to_html(arch_md, {})
+            # Bundles flatten chapter paths. Resolve source-relative links against this tag alone.
+            archive_links = {
+                f"{directory}/{source.name}": f"/releases/{tag}/{directory}/{source.name}"
+                for directory in ("schemas", "conformance/schemas")
+                for source in (rel_dir / directory).glob("*.schema.json")
+            }
+            for decision in (tmp_arch / "decisions").glob("ADR-*.md"):
+                rel = f"decisions/{decision.name}"
+                archive_links[rel] = f"https://github.com/relux-works/seallink-spec/blob/{tag}/{rel}"
+            # GUIDE-01 in draft.21 cites the owner-policy trade-off on ADR-017 line 35 under a stale filename.
+            if tag == "v1.0.0-draft.21":
+                cited = "decisions/ADR-017-quantum-readiness-and-cryptographic-agility.md"
+                actual = "decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md"
+                archive_links[cited] = archive_links[actual]
+            arch_body, arch_toc = markdown_to_html(arch_md, archive_links)
             arch_banner = (
                 '<div class="btn-row no-print" style="margin-bottom:12px;">'
                 '<button class="btn btn-primary" onclick="window.print()" style="cursor:pointer;">Print / Save as PDF</button>'
@@ -1107,20 +1129,17 @@ def build_site(
     wire_schema_files = [sf for sf in schema_files if sf.name != "runner-contract.schema.json"]
     harness_schema_files = [sf for sf in schema_files if sf.name == "runner-contract.schema.json"]
     vector_files = sorted((root / "vectors").glob("*.json"))
-    guide_files = [
-        root / "guides" / name for name in (
-            "GUIDE-01-custody-and-signers.md", "GUIDE-03-curator-v2-interop.md"
-        ) if (root / "guides" / name).is_file()
-    ]
+    guide_files = bb.guide_sources(root)
     prereq_rel = "conformance/joint-interop-v2-prereq.json"
-    prereq_file = root / prereq_rel
-    signer_rel = "conformance/joint-interop-v2-signer.json"
-    signer_file = root / signer_rel
-    handoff_rels = (prereq_rel, signer_rel)
+    handoffs = {
+        prereq_rel: "Joint Interop v2 Prerequisites (Digest and Shape Fixtures)",
+        "conformance/joint-interop-v2-signer.json": "Joint Interop v2 Signer Handoff (Generated Signed Goldens)",
+        "conformance/joint-interop-v2-evidence.json": "Joint Interop v2 Artifact Evidence (Verified Observations)",
+    }
     traces_rel = "conformance/traces-regtest/observed-traces.json"
     for required in (
         "decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md",
-        "guides/GUIDE-03-curator-v2-interop.md", *handoff_rels, traces_rel,
+        "guides/GUIDE-03-curator-v2-interop.md", *handoffs, traces_rel,
     ):
         if not (root / required).is_file():
             raise RuntimeError(f"Missing current-release architecture/prerequisite artifact: {required}")
@@ -1150,7 +1169,7 @@ def build_site(
     (out_dir / "docs").mkdir(parents=True, exist_ok=True)
 
     # Preserve the evidence bytes used by the interoperability guide at both endpoints.
-    for evidence_rel in (*handoff_rels, traces_rel):
+    for evidence_rel in (*handoffs, traces_rel):
         for destination in (rel_base, out_dir):
             (destination / evidence_rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(root / evidence_rel, destination / evidence_rel)
@@ -1225,8 +1244,7 @@ def build_site(
         "CHANGELOG.md": "/docs/CHANGELOG.html",
         "LICENSE.md": "https://github.com/relux-works/seallink-spec/blob/main/LICENSE.md",
         "ALLOWED_SIGNERS": "https://github.com/relux-works/seallink-spec/blob/main/ALLOWED_SIGNERS",
-        "conformance/joint-interop-v2-prereq.json": f"/releases/{version}/conformance/joint-interop-v2-prereq.json",
-        "conformance/joint-interop-v2-signer.json": f"/releases/{version}/conformance/joint-interop-v2-signer.json",
+        **{rel: f"/releases/{version}/{rel}" for rel in handoffs},
         "archive/rule-inventory.md": "/docs/rule-inventory.html",
         "vectors/RUNNERS.md": "/docs/RUNNERS.html",
         "conformance/floor.json": "https://github.com/relux-works/seallink-spec/blob/main/conformance/floor.json",
@@ -1411,9 +1429,9 @@ def build_site(
         if target is None or f'href="{target}"' not in adr_html or not (out_dir / target.lstrip("/")).is_file():
             raise RuntimeError(f"Broken ADR-039 published evidence link: {rel}")
 
-    # Both handoffs and the live record must be byte-exact and reachable from GUIDE-03.
+    # All handoffs and the live record must be byte-exact and reachable from GUIDE-03.
     guide03 = out_dir / "docs" / "GUIDE-03-curator-v2-interop.html"
-    for handoff_rel in (*handoff_rels, traces_rel):
+    for handoff_rel in (*handoffs, traces_rel):
         for published in (rel_base / handoff_rel, out_dir / handoff_rel):
             if published.read_bytes() != (root / handoff_rel).read_bytes():
                 raise RuntimeError(f"Published interop handoff differs from generated bytes: {published}")
@@ -1453,15 +1471,10 @@ def build_site(
         f'<li><a href="/docs/{html.escape(guide.stem, quote=True)}.html">{html.escape(bb.first_heading(guide))}</a></li>'
         for guide in guide_files
     )
-    prereq_nav = (
-        f'<li><a href="/releases/{html.escape(version)}/{prereq_rel}">Joint Interop v2 Prerequisites (Digest and Shape Fixtures)</a></li>'
-        if prereq_file.is_file() else ""
+    handoff_nav = "\n".join(
+        f'<li><a href="/releases/{html.escape(version)}/{rel}">{html.escape(title)}</a></li>'
+        for rel, title in handoffs.items()
     )
-
-    signer_nav = (
-        f'<li><a href="/releases/{html.escape(version)}/{signer_rel}">Joint Interop v2 Signer Handoff (Generated Signed Goldens)</a></li>'
-    )
-
     trace_nav = f'<li><a href="/releases/{html.escape(version)}/{traces_rel}">Namecoin Core 28 evidence for Traces 01–10</a></li>'
 
     # 6. Build landing page `/index.html`
@@ -1730,8 +1743,7 @@ def build_site(
       <li><a href="/docs/SLIP-TEMPLATE.html">SLIP Extension Template</a></li>
       {f'<li><a href="/decisions/">Architecture Decision Records ({len(decision_files)} ADRs, Non-Normative)</a></li>' if decision_files else ""}
       {guide_nav}
-      {prereq_nav}
-      {signer_nav}
+      {handoff_nav}
       {trace_nav}
       <li><a href="/docs/CHANGELOG.html">Changelog</a></li>
     </ul>
@@ -1919,7 +1931,7 @@ def build_site(
         "/registry/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300",
         "/.well-known/seallink/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable",
     ]
-    for handoff_rel in handoff_rels:
+    for handoff_rel in handoffs:
         header_blocks.append(
             f"/releases/{version}/{handoff_rel}\n  Content-Type: application/json; charset=utf-8"
         )

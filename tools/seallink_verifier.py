@@ -3022,12 +3022,20 @@ class _ControllerStateV2:
         }
 
 
+def _applicable_breaks_v2(facts: dict[str, Any], actor: str, role: str, policy: str,
+                          horizon: int, evaluation: int) -> Iterable[dict[str, Any]]:
+    """Filter to this authority, policy, issuance and observation horizon before selecting a cutoff."""
+    scope = _v2_break_key(actor, role, policy, "")
+    for key, fact in facts.items():
+        if key.startswith(scope):
+            if fact["confirmation_height"] <= horizon and evaluation >= fact["cutoff_height"]:
+                yield fact
+
+
 def _v2_closed(facts: dict[str, Any], actor: str, role: str, policy: str,
                horizon: int, evaluation: int) -> bool:
     """The same durable journal answers both as-of-H and retrospective E queries."""
-    scope = _v2_break_key(actor, role, policy, "")
-    return any(fact["confirmation_height"] <= horizon and evaluation >= fact["cutoff_height"]
-               for key, fact in facts.items() if key.startswith(scope))
+    return any(_applicable_breaks_v2(facts, actor, role, policy, horizon, evaluation))
 
 
 def _v2_merge_fact(facts: dict[str, Any], key: str, fact: dict[str, Any]) -> dict[str, Any]:
@@ -3885,6 +3893,18 @@ def _log_peaks_v2(peaks: list[str], previous: dict[str, Any]) -> list[str]:
     return [*stack, node.hex()]
 
 
+@dataclass
+class _ArtifactTraceV2:
+    """Authenticated intermediate facts for one item, or one independent veto source."""
+
+    issued: int | None = None
+    audit: dict[str, Any] | None = None
+    checked: dict[str, dict[str, Any]] = field(default_factory=dict)
+    failed_role: tuple[dict[str, Any], str, int, str] | None = None
+    frozen: dict[str, Any] | None = None
+    compromised: dict[str, Any] | None = None
+
+
 class _ProductReadV2(_ControllerReadV2):
     """Private projection of one operation, including all nested proof dependencies."""
 
@@ -3896,6 +3916,7 @@ class _ProductReadV2(_ControllerReadV2):
         self.e = self.h if evaluation is None else evaluation
         self.history = self.e != chain.tip_height
         self.details: dict[str, Any] = {}
+        self.trace: _ArtifactTraceV2 | None = None
         self.events: list[tuple[str, dict[str, Any]]] = []
         self.durable: list[tuple[str, dict[str, Any]]] = []
         self.private_fence: bytes | None = None
@@ -3931,6 +3952,423 @@ class _ProductReadV2(_ControllerReadV2):
                 if entry:
                     result.append(entry)
             return result
+
+
+
+
+def _artifact_packet_v2(packet: Any) -> dict[str, Any]:
+    """Preserve canonical signed bytes, including secondary log and prior-review inputs."""
+    _require_v2(isinstance(packet, dict), "WIRE_MEMBER")
+
+    def envelope(value: Any) -> Any:
+        if isinstance(value, bytes):
+            ok, decoded = sl.jcs_validate(value, 131072)
+            if not ok:
+                raise _ControllerRefusal(decoded)
+            return decoded
+        return value
+
+    def at(node: Any, key: str, transform: Any) -> Any:
+        if isinstance(node, dict) and key in node:
+            return {**node, key: transform(node[key])}
+        return node
+
+    def status(value: Any) -> Any:
+        return at(value, "record", envelope)
+
+    def checkpoint(value: Any) -> Any:
+        return at(value, "checkpoint", envelope)
+
+    def context(ctx: Any) -> Any:
+        ctx = at(ctx, "head", checkpoint)
+        ctx = at(ctx, "predecessor_chain", lambda rows: [checkpoint(cp) for cp in rows] if isinstance(rows, list) else rows)
+        return at(at(ctx, "status", status), "target_status", status)
+
+    for field_name in ("raw_or_env", "withdrawal_doc", "prior_act"):
+        packet = at(packet, field_name, envelope)
+    packet = at(packet, "log_ctx", context)
+    packet = at(packet, "statuses", lambda rows: {k: status(v) for k, v in rows.items()} if isinstance(rows, dict) else rows)
+    if "prior_proof" in packet:
+        proof = packet["prior_proof"]
+        packet = {**packet, "prior_proof": at(at(proof, "log_ctx", context), "withdrawal_doc", envelope)}
+    return packet
+
+
+def _artifact_fields_v2(source: dict[str, Any], *keys: str) -> dict[str, Any]:
+    return {k: source[k] for k in keys}
+
+
+class _CuratorProjectionV2:
+    """SL-CONT-016. One staged operation, with separately scoped item and authority observations."""
+
+    def __init__(self, verifier: Tier1Verifier, read: _ProductReadV2, verification: str,
+                 heartbeat: int, allow: bool, pins: dict[str, str]) -> None:
+        self.v = verifier
+        self.read = read
+        self.operation = None if verification == "release" else verification
+        self.heartbeat = heartbeat
+        self.allow = allow
+        self.pins = pins
+        self.rows: dict[tuple[str, str, str], dict[str, Any]] = {}
+        self.acts: list[dict[str, Any]] = []
+        self.issues: list[dict[str, Any]] = []
+        self.breaks: dict[tuple[str, ...], dict[str, Any]] = {}
+        self.failures: dict[str, dict[str, Any]] = {}
+        self.errors: list[str] = []
+        self.diagnostics: dict[str, Any] = {}
+        self.release: dict[str, Any] = {}
+
+    def _point(self) -> dict[str, Any]:
+        read = self.read
+        return dict(network=read.chain.network, genesis=read.chain.genesis, timestamp=read.chain.now,
+                    eval_height=read.e, eval_block_hash=self.v._block_at_v2(read, read.e, None),
+                    block_height=read.h, block_hash=self.v._block_at_v2(read, read.h, None))
+
+    def _break(self, trace: _ArtifactTraceV2, kind: str) -> None:
+        """A status gap and a seal freeze say nothing about the role's signing policy."""
+        if trace.frozen:
+            self.failures[trace.frozen["break_id"]] = dict(status="frozen", **trace.frozen)
+        if trace.compromised:
+            self.failures[trace.compromised["log_id"]] = dict(status="compromised", **trace.compromised)
+        if trace.failed_role is None:
+            return
+        p, role, height, code = trace.failed_role
+        kind = {"seallink-log-checkpoint/2": "checkpoint", "seallink-log-revocation/2": "status",
+                "seallink-log-reinstatement/2": "status"}.get(p["type"], kind)
+        detail = dict(subject_kind=kind, logical_id=sl.object_id(p))
+        if code == "CONTROLLER_PROOF_UNAVAILABLE":
+            detail.update(assessment="unavailable", missing_proof="controller_or_break")
+        elif code == "CRED_ISSUER_CLOSED":
+            facts = _applicable_breaks_v2(self.read.facts, p["actor_id"], role, p["role_policy_sha256"],
+                                           self.read.h, height)
+            decisive = min(facts, key=lambda f: (f["cutoff_height"], f["confirmation_height"], f["break_id"]),
+                           default=None)
+            if decisive is None:
+                return
+            detail.update(assessment="compromised_at_cutoff", issuance_height=height, role=role,
+                          **_artifact_fields_v2(p, "actor_id", "role_policy_sha256"),
+                          **_artifact_fields_v2(decisive, "break_id", "confirmation_height", "cutoff_height"))
+        else:
+            return
+        key = tuple(detail.get(k, "") for k in ("subject_kind", "logical_id", "actor_id", "role", "role_policy_sha256"))
+        self.breaks[key] = detail
+
+    @staticmethod
+    def _checkpoint(audit: dict[str, Any], cid: str, root: str, tea: Any) -> dict[str, Any]:
+        cp = audit["checkpoints"][cid]
+        ids = list(audit["checkpoints"])
+        lineage = dict(root_log_id=root, checkpoint_ids=ids[:ids.index(cid) + 1])
+        if tea:
+            lineage["trusted_epoch_anchor_sha256"] = sl.object_id(tea)
+        return dict(checkpoint_id=cid, checkpoint_state_id=cp["state_id"], content_addr=cp["addr"],
+                    block_height=cp["height"], block_hash=cp["block_hash"], txid=cp["txid"],
+                    lineage=lineage, checkpoints_peaks=cp["peaks"],
+                    **_artifact_fields_v2(cp["p"], "log_id", "seq", "batch_count", "cumulative_entries_count",
+                                         "batch_root", "denials_root", "checkpoints_root"))
+
+    def _log(self, packet: dict[str, Any], trace: _ArtifactTraceV2, root: str, key: str,
+             *, tea: Any = None, error: str = "") -> dict[str, Any]:
+        """Derive coverage only from a verified exact key at one selected signed head."""
+        audit = trace.audit
+        head = self._checkpoint(audit, audit["head"]["id"], root, tea)
+        p = audit["head"]["p"]
+        scope = p["actor_id"], p["role"], p["log_id"]
+        row = self.rows.setdefault(scope, dict(authority_actor_id=p["actor_id"], name=packet["name"],
+                                               role=p["role"], log_id=p["log_id"], head=head, fresh=True,
+                                               lineage=head["lineage"], coverage=[], subjects=[]))
+        _require_v2(row["head"] == head, "WIRE_CONSTRAINT")
+        subject = dict(key=key, status="unavailable")
+        prefix = key.partition(":")[0]
+        if prefix != "target":
+            ctx = packet["log_ctx"]
+            subject.update(issuance=self._checkpoint(audit, ctx["issuance_checkpoint_id"], root, tea),
+                           batch_proof_sha256=sl.object_id(ctx["batch_proof"]))
+        # A verified item proof does not discharge a separate issuer-local target check.
+        if error == "SEAL_UNAVAILABLE":
+            row["fresh"] = False
+        status = trace.checked.get(key)
+        if status is None:
+            row["fresh"] = False
+        else:
+            row["coverage"] = sorted(set(row["coverage"]) | {prefix})
+            subject.update(status="clear", proof_sha256=sl.object_id(status["proof"]),
+                           status_checkpoint_id=head["checkpoint_id"])
+            if "record" in status:
+                record = status["record"]
+                state = record["payload"]
+                reinstated = state["type"] == "seallink-log-reinstatement/2"
+                if not (reinstated and self.allow):
+                    subject["status"] = "vetoed" if prefix == "target" else "revoked"
+                subject.update(denial_state_seq=state["state_seq"], record_content_addr=sl.content_addr(record),
+                               record_kind="reinstatement" if reinstated else "revocation",
+                               record_checkpoint_id=status["checkpoint_id"],
+                               record_batch_proof_sha256=sl.object_id(status["batch_proof"]))
+        _require_v2(all(s["key"] != key for s in row["subjects"]), "WIRE_CONSTRAINT")
+        row["subjects"].append(subject)
+        row["subjects"].sort(key=lambda item: item["key"])
+        return dict(kind="log", head=head, subject=subject)
+
+    def _anchor(self, packet: dict[str, Any], height: int) -> dict[str, Any]:
+        return dict(txid=packet["anchor_txid"], block_height=height, block_hash=self.v._block_at_v2(self.read, height, None))
+
+    def _publication(self, pub: dict[str, Any], p: dict[str, Any], trace: _ArtifactTraceV2,
+                     error: str, root: str | None, tea: Any) -> None:
+        self._break(trace, "release")
+        oid = sl.object_id(p)
+        if error:
+            item = dict(subject_kind="release", logical_id=oid, reason=error)
+            if error == "ARTIFACT_POLICY_DENIED":
+                item["key"] = self.target_key
+            self.issues.append(item)
+            self.errors.append(error)
+        if trace.issued is None:
+            return
+        issuer = dict(name=pub["name"], **_artifact_fields_v2(p, "actor_id", "controller_epoch", "role_policy_sha256"))
+        ref = dict(release_id=oid, content_addr=_address_v2(pub["raw_or_env"]), issuer=issuer, target_sha256=self.target)
+        self.diagnostics["release"] = dict(ref, issuance_height=trace.issued)
+        self.release = dict(**ref, artifact_identity=p["artifact"], subject_mapping_version="seallink-payload-sha256",
+                            **_artifact_fields_v2(p, "product", "version", "sequence"))
+        if trace.audit:
+            log = self._log(pub, trace, root or tea["root_log_id"], f"rel:{oid}|*", tea=tea, error=error)
+            self.release.update(release_checkpoint=log["subject"]["issuance"], publisher_head=log["head"])
+        else:
+            self.release.update(release_anchor=dict(seal_opcode="0x09", **self._anchor(pub, trace.issued)))
+
+
+    def _prior(self, packet: dict[str, Any], p: dict[str, Any], packets: dict[str, Any]) -> str:
+        """Bind a linked notice to the exact review, without treating it as a revocation record."""
+        previous = _v2_proof(packet, "prior_act", "NOTARY_REQUIRED")
+        prev = self.v._verified_payload_v2(previous, "notary", self.read.policy)
+        oid = p["withdrawn_act_id"]
+        _require_v2((prev["act_kind"], sl.object_id(prev), prev["actor_id"], prev["target_sha256"]) ==
+                    ("artifact-review", oid, p["actor_id"], self.target), "NOTARY_REQUIRED")
+        if oid in packets:
+            _require_v2(packets[oid]["raw_or_env"] == previous, "WIRE_CONSTRAINT")
+        source = packet.get("prior_proof", packets.get(oid))
+        _require_v2(isinstance(source, dict), "NOTARY_REQUIRED")
+        self.read.trace = trace = _ArtifactTraceV2()
+        try:
+            self.v._candidate_v2(self.read, dict(source, raw_or_env=previous), self.pins, self.allow, self.heartbeat)
+        except _ControllerRefusal as exc:
+            self._break(trace, "prior")
+            if str(exc) not in ("SEAL_SPENT", "CRED_REVOKED_FOR_CAUSE", "LOG_ENTRY_REVOKED"):
+                raise
+        return _address_v2(previous)
+
+    def _observation(self, oid: str, packet: dict[str, Any], p: dict[str, Any],
+                     trace: _ArtifactTraceV2, error: str, prior: str | None) -> None:
+        status = {"LOG_ENTRY_REVOKED": "log_revoked", "SEAL_UNAVAILABLE": "unavailable"}.get(error, "none")
+        item = dict(act_id=oid, content_addr=_address_v2(packet["raw_or_env"]), notary_name=packet["name"],
+                    notary_actor_id=p["actor_id"], notary_controller_epoch=p["controller_epoch"],
+                    cause_verified=False, **_artifact_fields_v2(p, "target_sha256", "role_policy_sha256",
+                                                               "act_kind", "lifecycle", "claims"))
+        if prior:
+            item.update(withdrawn_act_id=p["withdrawn_act_id"], prior_content_addr=prior)
+        if trace.audit:
+            proof = self._log(packet, trace, self.pins[p["actor_id"]], f"act:{oid}|*", error=error)
+            cp = proof["subject"]["issuance"]
+            item["anchor"] = dict(opcode="0x14", checkpoint_content_addr=cp["content_addr"],
+                                  batch_proof_sha256=proof["subject"]["batch_proof_sha256"],
+                                  **_artifact_fields_v2(cp, "txid", "block_height", "block_hash", "log_id", "checkpoint_id"))
+        else:
+            item["anchor"] = dict(opcode="0x04", **self._anchor(packet, trace.issued))
+            proof = {"kind": "eternal"}
+            if p["lifecycle"] == "revocable":
+                proof = dict(kind="seal", seal=_artifact_fields_v2(p["notary_seal"], "txid", "vout"))
+                if error in ("SEAL_SPENT", "CRED_REVOKED_FOR_CAUSE", "CHAIN_FRAME_INVALID"):
+                    fact = self.read.state.item_closures[("notary", oid)]
+                    item["cause_verified"] = fact["cause_verified"]
+                    status = "revoked_for_cause" if fact["cause_verified"] else "seal_spent"
+                    proof.update(spend_txid=fact["spend_txid"], effective_height=fact["chain_effective_height"])
+                    for field_name in ("cause_commitment", "withdrawal_content_addr"):
+                        if field_name in fact:
+                            proof[field_name] = fact[field_name]
+        if status == "unavailable":
+            proof = dict(kind="unavailable", reason=error)
+        self.acts.append(dict(item, withdrawal_status=status, status_proof=proof))
+
+    def _review(self, oid: str, packet: dict[str, Any], packets: dict[str, Any]) -> None:
+        self.read.trace = trace = _ArtifactTraceV2()
+        prior, error = None, ""
+        applicable = False
+        try:
+            p = self.v._verified_payload_v2(packet["raw_or_env"], "notary", self.read.policy)
+            _require_v2(p["act_kind"] in ("artifact-review", "artifact-withdrawal"), "ARTIFACT_POLICY_DENIED")
+            _require_v2(p["target_sha256"] == self.target, "ARTIFACT_POLICY_DENIED")
+            if "withdrawn_act_id" in p:
+                prior = self._prior(packet, p, packets)
+                self.read.trace = trace
+            applicable = True
+            self.v._candidate_v2(self.read, packet, self.pins, self.allow, self.heartbeat)
+        except _ControllerRefusal as exc:
+            error = str(exc)
+            self.issues.append(dict(subject_kind="act", logical_id=oid, reason=error))
+            self._break(trace, "act")
+        known = applicable and trace.issued is not None
+        if known and error == "CHAIN_FRAME_INVALID":
+            known = ("notary", oid) in self.read.state.item_closures
+        if known and error in ("", "SEAL_SPENT", "CRED_REVOKED_FOR_CAUSE", "LOG_ENTRY_REVOKED",
+                               "SEAL_UNAVAILABLE", "CHAIN_FRAME_INVALID", "ARTIFACT_POLICY_DENIED"):
+            self._observation(oid, packet, p, trace, error, prior)
+            if self.operation is None and error in ("SEAL_SPENT", "CRED_REVOKED_FOR_CAUSE",
+                                                   "LOG_ENTRY_REVOKED", "SEAL_UNAVAILABLE"):
+                return
+        if error:
+            self.errors.append(error)
+
+    def _veto(self, spec: dict[str, Any], evidence: dict[str, Any]) -> None:
+        self.read.trace = trace = _ArtifactTraceV2()
+        lid = spec["log_id"]
+        error = ""
+        try:
+            status = self.v._vetoes_v2(self.read, [spec], evidence, {self.target_key},
+                                       "ARTIFACT_POLICY_DENIED", self.heartbeat, self.allow)
+            if status == "incomplete":
+                error = "SEAL_UNAVAILABLE"
+                if trace.compromised:
+                    error = "LOG_COMPROMISED"
+                elif trace.frozen:
+                    error = "CRED_ISSUER_CLOSED"
+                elif trace.failed_role:
+                    failure = trace.failed_role[-1]
+                    if failure in ("CRED_ISSUER_CLOSED", "CONTROLLER_PROOF_UNAVAILABLE"):
+                        error = failure
+                self.diagnostics["veto_coverage"] = "incomplete"
+        except _ControllerRefusal as exc:
+            error = str(exc)
+        if trace.audit:
+            self._log(evidence[lid], trace, lid, self.target_key)
+        if error:
+            self._break(trace, "veto")
+            self.issues.append(dict(subject_kind="veto", authority_actor_id=spec["authority_actor_id"],
+                                    log_id=lid, key=self.target_key, reason=error))
+            self.errors.append(error)
+
+    def _finish(self, point: dict[str, Any], selected: dict[str, Any], strict_error: str) -> dict[str, Any]:
+        self.read.details.clear()
+        result = dict(observation_point=point, presented_acts=self.acts, break_status="none")
+        if self.breaks:
+            details = [self.breaks[k] for k in sorted(self.breaks)]
+            cutoff = any(b["assessment"] == "compromised_at_cutoff" for b in details)
+            result.update(break_status="compromised_at_cutoff" if cutoff else "unavailable", break_details=details)
+        rows = [self.rows[k] for k in sorted(self.rows)]
+        if strict_error and strict_error not in self.errors:
+            self.issues.append(dict(subject_kind="composite", reason=strict_error))
+            self.errors.append(strict_error)
+        if self.errors:
+            # Preserve the selected operation's refusal. Independently proven closures
+            # and active vetoes take priority over a coincident missing proof.
+            error = strict_error or self.errors[0]
+            if error in ("SEAL_UNAVAILABLE", "CRED_ANCHOR_MISSING", "NOTARY_REQUIRED",
+                         "CONTROLLER_PROOF_UNAVAILABLE", "CHAIN_DEPTH_INSUFFICIENT", "NAME_HISTORY_UNAVAILABLE"):
+                for adverse in ("CRED_ISSUER_CLOSED", "LOG_COMPROMISED", "CRED_REVOKED_FOR_CAUSE",
+                                "SEAL_SPENT", "CHAIN_FRAME_INVALID", "ARTIFACT_POLICY_DENIED",
+                                "CONTROLLER_PROOF_UNAVAILABLE"):
+                    if adverse in self.errors:
+                        error = adverse
+                        break
+            if rows:
+                self.diagnostics["per_authority_status"] = rows
+            if self.failures:
+                self.diagnostics["log_failures"] = [self.failures[k] for k in sorted(self.failures)]
+            result.update(self.diagnostics, issues=self.issues, reason=error)
+            self.read.details["diagnostics"] = result
+            raise _ControllerRefusal(error)
+        mode = selected["evidence_mode"]
+        coverage = "presented_only" if self.acts else "none"
+        if mode == "seallink_transparency":
+            result["per_authority_status"] = rows
+            if selected["veto_coverage"] == "complete":
+                coverage = "complete"
+        return {"evidence": dict(result, **self.release, evidence_mode=mode, veto_coverage=coverage)}
+
+
+    def run(self, raw: Any, name: str, bundle: Any, local: Any, acts: Any, required: Any, veto: Any,
+            anchor: str | None, ctx: Any, root: str | None, tea: Any) -> dict[str, Any]:
+        read = self.read
+        if acts:
+            self.v._module_v2("notarization-v1", journal=read.journal)
+        if required:
+            self.v._module_v2("transparency-v1", journal=read.journal)
+        _require_v2(isinstance(acts, (tuple, list)), "WIRE_MEMBER")
+        _require_v2(isinstance(required, (tuple, list)), "WIRE_MEMBER")
+        _require_v2(isinstance(veto, dict), "WIRE_MEMBER")
+        _require_v2(isinstance(self.pins, dict), "WIRE_MEMBER")
+        _require_v2(type(self.allow) is bool, "WIRE_MEMBER")
+        issuer = dict(name=name, proof_bundle=bundle)
+        pub = _artifact_packet_v2(dict(**issuer, raw_or_env=raw, anchor_txid=anchor, log_ctx=ctx))
+        packets: dict[str, dict[str, Any]] = {}
+        items = [_artifact_packet_v2(a) for a in acts]
+        # Lifecycle dispatch is capability gating only. Nothing becomes a verified fact here.
+        for item in [pub, *items]:
+            envelopes = [_v2_proof(item, "raw_or_env", "WIRE_MEMBER")]
+            if "prior_act" in item:
+                envelopes.append(item["prior_act"])
+            for envelope in envelopes:
+                _require_v2(isinstance(envelope, dict), "WIRE_MEMBER")
+                payload = envelope.get("payload")
+                _require_v2(isinstance(payload, dict), "WIRE_MEMBER")
+                if payload.get("lifecycle") == "log_tracked":
+                    self.v._module_v2("transparency-v1", journal=read.journal)
+        _shape_v2("notarization-v2.schema.json#/$defs/CuratorPackageV2", local)
+        self.target = sl.artifact_target_id(local)
+        self.target_key = f"target:{self.target}|*"
+        p = self.v._verified_payload_v2(pub["raw_or_env"], "release", read.policy)
+        _require_v2(self.target == p["target_sha256"] == sl.artifact_target_id(p["artifact"]), "ARTIFACT_POLICY_DENIED")
+        point = self._point()
+        for item in items:
+            oid = sl.object_id(item["raw_or_env"]["payload"])
+            previous = packets.setdefault(oid, item)
+            _require_v2(sl.jcs_encode(previous) == sl.jcs_encode(item), "WIRE_CONSTRAINT")
+        _require_v2(len(packets) <= 96, "WIRE_SIZE")
+        sources: dict[tuple[str, str], dict[str, Any]] = {}
+        proofs: dict[str, Any] = {}
+        for spec in required:
+            _shape_v2("notarization-v2.schema.json#/$defs/VetoAuthoritySpecV2", spec)
+            _require_v2(spec["role"] == "notary", "WIRE_MEMBER")
+            key = spec["authority_actor_id"], spec["log_id"]
+            _require_v2(key not in sources, "WIRE_CONSTRAINT")
+            sources[key] = spec
+            if key[1] in veto:
+                proofs[key[1]] = _artifact_packet_v2(veto[key[1]])
+        _require_v2(len(sources) <= 96, "WIRE_SIZE")
+        options = dict(anchor_txid=anchor, log_ctx=pub["log_ctx"], expected_log_id=root, trusted_epoch_anchor=tea,
+                       heartbeat_max_blocks=self.heartbeat, allow_reinstatement=self.allow)
+        read.trace = trace = _ArtifactTraceV2()
+        error = ""
+        try:
+            self.v._item_v2(read, pub["raw_or_env"], issuer, "release", **options)
+        except _ControllerRefusal as exc:
+            error = str(exc)
+        self._publication(pub, p, trace, error, root, tea)
+        reviews = []
+        for oid in sorted(packets):
+            item = packets[oid]
+            self._review(oid, item, packets)
+            if item["raw_or_env"]["payload"].get("act_kind") == "artifact-review":
+                reviews.append(item)
+        ordered = [sources[key] for key in sorted(sources)]
+        for spec in ordered:
+            self._veto(spec, proofs)
+        read.trace = None
+        if len(self.rows) > 96:
+            # Enforce the count on authenticated, expanded rows, before any group publication.
+            read.durable.clear()
+            read.details.clear()
+            raise _ControllerRefusal("WIRE_SIZE")
+        selected, error = {}, ""
+        try:
+            # Use the original 4B check. The publication path takes no review arguments.
+            # A strict check sees every presented review, including adverse ones.
+            if self.operation and packets and not reviews:
+                raise _ControllerRefusal("ARTIFACT_POLICY_DENIED")
+            selected = self.v._release_v2(
+                read, pub["raw_or_env"], issuer, operation=self.operation, **options,
+                acts=reviews if self.operation else [], log_pins=self.pins, required_veto_authorities=ordered,
+                veto_evidence=proofs, expected_target_sha256=self.target)
+        except _ControllerRefusal as exc:
+            error = str(exc)
+        return self._finish(point, selected, error)
 
 
 
@@ -5854,6 +6292,18 @@ class Tier1Verifier:
         error = self.check_chain_observation(chain)
         if error:
             return None, error
+        return self._controller_snapshot_v2(
+            name, chain, proof_bundle, at_height=at_height, eval_height=eval_height,
+            expected_actor_id=expected_actor_id, expected_controller_epoch=expected_controller_epoch,
+            require_role=require_role, require_manifest=require_manifest, policy_cfg=policy_cfg, journal=journal)
+
+    def _controller_snapshot_v2(
+        self, name: str, chain: ChainView, proof_bundle: dict[str, Any], *,
+        at_height: int | None, eval_height: int | None,
+        expected_actor_id: str | None, expected_controller_epoch: int | None,
+        require_role: str | None, policy_cfg: Any, journal: Any, require_manifest: bool = False,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Walk one name within an already validated, pinned v2 ChainView."""
         horizon = chain.tip_height if at_height is None else at_height
         evaluation = horizon if eval_height is None else eval_height
         if (any(type(h) is not int for h in (horizon, evaluation))
@@ -6066,13 +6516,21 @@ class Tier1Verifier:
     def _issued_v2(self, read: _ProductReadV2, p: dict[str, Any], role: str, issuer: dict[str, Any],
                    height: int) -> dict[str, Any]:
         """Use the role policy at issuance and the breaks observed by H. No latest-policy substitution."""
-        _require_v2(isinstance(issuer, dict) and isinstance(issuer.get("name"), str)
-                    and isinstance(issuer.get("proof_bundle"), dict), "CONTROLLER_PROOF_UNAVAILABLE")
-        state, error = self.resolve_controller_v2(
+        complete = (isinstance(issuer, dict) and isinstance(issuer.get("name"), str)
+                    and isinstance(issuer.get("proof_bundle"), dict))
+        if not complete and read.trace is not None:
+            read.trace.failed_role = p, role, height, "CONTROLLER_PROOF_UNAVAILABLE"
+        _require_v2(complete, "CONTROLLER_PROOF_UNAVAILABLE")
+        # The enclosing product or reservation boundary validates the same
+        # ChainView once. Recheck each proof bundle and every scope at its own I.
+        _require_v2(read.chain.network in sl.NAMECOIN_V2_NETWORKS, "CHAIN_MISMATCH")
+        state, error = self._controller_snapshot_v2(
             issuer["name"], read.chain, issuer["proof_bundle"], at_height=read.h, eval_height=height,
             expected_actor_id=p["actor_id"], expected_controller_epoch=p["controller_epoch"], require_role=role,
             journal=read, policy_cfg=read.policy)
         if error:
+            if read.trace is not None:
+                read.trace.failed_role = p, role, height, error
             if error == "CRED_ISSUER_CLOSED":
                 facts = _fact_items_v2(v for k, v in read.facts.items() if k not in read.state.facts)
                 if facts:
@@ -6193,7 +6651,10 @@ class Tier1Verifier:
                 probe = _ProductReadV2(read.journal, read.chain, read.policy, read.e, read.h, read.depth)
                 read.details.pop("issuer_valid", None)
             elif prior["cause_verified"] or withdrawal_doc is None:
-                self._stored_withdrawal_v2(read, prior)
+                if read.trace is None:
+                    self._stored_withdrawal_v2(read, prior)
+                # Recheck the exact signed subset before describing a stored logical closure.
+                cached = prior
         try:
             if lifecycle == "log_tracked":
                 self._module_v2(mod, "log-tracked-" + kind, read.journal)
@@ -6203,15 +6664,23 @@ class Tier1Verifier:
                 op = "0x04" if kind == "notary" else "0x09"
                 height = self._anchor_v2(probe, anchor_txid, op, addr, "CRED_ANCHOR_MISSING")
             self._issued_v2(probe, p, role, issuer, height)
+            if read.trace is not None:
+                read.trace.issued = height
             result = self._item_facts_v2(probe, p, kind, addr, height, subject, expected_subject_epoch,
                                          eligible_issuers, withdrawn=cached is not None)
         except _ControllerRefusal:
-            if cached is None:
+            # A saved logical closure cannot supply a missing issuance or signer
+            # proof when the projection must bind this exact signed envelope.
+            if cached is None or read.trace is not None:
                 raise
             read.details.update(probe.details)
             self._stored_withdrawal_v2(read, cached)
         if cached is not None:
             read.details.update(probe.details)
+            if read.trace is not None and withdrawal_doc is not None:
+                # A prior authenticated cause fixes the only acceptable signed bytes.
+                # Refuse a substituted document without downgrading the saved withdrawal.
+                _require_v2(_address_v2(withdrawal_doc) == cached["withdrawal_content_addr"], "CHAIN_FRAME_INVALID")
             if cached["cause_verified"] or withdrawal_doc is None:
                 self._stored_withdrawal_v2(read, cached)
         if lifecycle == "revocable":
@@ -6288,8 +6757,11 @@ class Tier1Verifier:
 
     @staticmethod
     def _compromised_v2(read: _ProductReadV2, lid: str, reason: str, evidence: Any) -> None:
-        read.stage("log-compromised", {"log_id": lid, "reason": reason, "observed_height": read.h,
-                                       "evidence_sha256": sl.object_id({"evidence": evidence})}, durable=True)
+        body = {"log_id": lid, "reason": reason, "observed_height": read.h,
+                "evidence_sha256": sl.object_id({"evidence": evidence})}
+        read.stage("log-compromised", body, durable=True)
+        if read.trace is not None:
+            read.trace.compromised = body
         raise _ControllerRefusal("LOG_COMPROMISED")
 
     def _checkpoint_v2(self, read: _ProductReadV2, record: dict[str, Any], issuer: dict[str, Any],
@@ -6390,20 +6862,30 @@ class Tier1Verifier:
                     previous_root = p["denials_root"]
                 if (p["batch_root"], p["denials_root"]) != (sl.EMPTY_BATCH_ROOT, previous_root):
                     self._compromised_v2(read, lid, "invalid_checkpoint_chain", records)
-            _require_v2(lineage.isdisjoint(read.state.compromised_logs), "LOG_COMPROMISED")
+            compromised = lineage.intersection(read.state.compromised_logs)
+            if compromised and read.trace is not None:
+                read.trace.compromised = read.state.compromised_logs[min(compromised)]
+            _require_v2(not compromised, "LOG_COMPROMISED")
             # A seal freeze follows only authenticated handovers. Its cutoff
             # applies to checkpoint time, independently of item issuance.
             for fact in [*cp["freezes"], *read.state.log_freezes.values()]:
                 if (fact["log_id"] in lineage and fact["actor_id"] == actor and fact["affected_role"] == role
                         and fact["confirmation_height"] <= read.h and cp["height"] >= fact["cutoff_height"]):
                     read.stage("log-freeze", fact, durable=True)
+                    if read.trace is not None:
+                        read.trace.frozen = dict(fact, checkpoint_id=cp["id"], checkpoint_log_id=lid,
+                                                 checkpoint_height=cp["height"])
                     raise _ControllerRefusal("CRED_ISSUER_CLOSED")
             prev = read.state.log_heads.get(lid)
             if prev and p["seq"] == prev["max_seq"] and cp["state_id"] != prev["checkpoint_state_id"]:
                 self._compromised_v2(read, lid, "head_equivocation", [prev, record])
+            cp["peaks"] = peaks
             confirmed[cp["id"]] = cp
             prior = cp
-        return {"head": cp, "checkpoints": confirmed, "peaks": peaks, "lineage": sorted(lineage)}
+        audit = {"head": cp, "checkpoints": confirmed, "peaks": peaks, "lineage": sorted(lineage)}
+        if read.trace is not None:
+            read.trace.audit = audit
+        return audit
 
     @staticmethod
     def _fresh_log_v2(read: _ProductReadV2, audit: dict[str, Any], heartbeat: int) -> None:
@@ -6450,6 +6932,8 @@ class Tier1Verifier:
     def _status_v2(self, read: _ProductReadV2, audit: dict[str, Any], status: Any, key: str,
                    issuer: dict[str, Any], allow_reinstatement: bool, *, veto: str = "LOG_ENTRY_REVOKED") -> None:
         record = self._status_record_v2(read, audit, status, key, issuer, audit["head"])
+        if read.trace is not None:
+            read.trace.checked[key] = status
         if record:
             _require_v2(record["type"] == "seallink-log-reinstatement/2" and allow_reinstatement is True, veto)
 
@@ -6726,6 +7210,30 @@ class Tier1Verifier:
     def verify_hardened_gatekeeper_v2(self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any,
                                      **options: Any) -> VerifierResult:
         return self._release_call_v2("hardened-gatekeeper", raw_or_env, name, chain, proof_bundle, **options)
+
+    def build_curator_artifact_evidence_v2(
+        self, raw_or_env: Any, name: str, chain: ChainView, proof_bundle: Any, *,
+        artifact_identity: dict[str, Any], verification: str, acts: Any = (), required_veto_authorities: Any = (),
+        veto_evidence: dict[str, Any] | None = None, log_pins: dict[str, str] | None = None,
+        anchor_txid: str | None = None, log_ctx: Any = None, expected_log_id: str | None = None,
+        trusted_epoch_anchor: Any = None, heartbeat_max_blocks: int = 144, allow_reinstatement: bool = False,
+        min_depth: int = 1, eval_height: int | None = None, horizon_height: int | None = None,
+        policy_cfg: Any = None, journal_v2: FencedJournalV2 | None = None,
+    ) -> VerifierResult:
+        """Observe a specific publication and the supplied claims. Curator decides local admission."""
+        strict = ("notarized-release", "hardened-gatekeeper")
+        def check(read: _ProductReadV2) -> dict[str, Any]:
+            _require_v2(verification in ("release", *strict), "WIRE_MEMBER")
+            projection = _CuratorProjectionV2(self, read, verification, heartbeat_max_blocks, allow_reinstatement,
+                                               {} if log_pins is None else log_pins)
+            return projection.run(raw_or_env, name, proof_bundle, artifact_identity, acts, required_veto_authorities,
+                                  {} if veto_evidence is None else veto_evidence, anchor_txid, log_ctx,
+                                  expected_log_id, trusted_epoch_anchor)
+        return self._product_v2("artifact-release-v1", chain, journal_v2, check,
+                                operation=verification if verification in strict else None,
+                                policy_cfg=policy_cfg, min_depth=min_depth,
+                                evaluation=eval_height, horizon=horizon_height)
+
 
     def _assent_v2(self, read: _ProductReadV2, packet: dict[str, Any], target_type: str, target_id: str,
                    formation: int | None, now: int, party: dict[str, Any] | None = None) -> dict[str, Any]:

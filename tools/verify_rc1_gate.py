@@ -15,13 +15,13 @@ Enforces fail-closed verification of `conformance/independent-verification.json`
        - `normative_content_sha256`: release-label-normalized SHA-256 normalizing ONLY exact
          release-label metadata fields across all 47 files (validating normalized JSON, zero
          stray backslashes, enabling zero-diff `vX.Y.Z-rcN -> vX.Y.Z` promotion audits).
-  3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 15
+  3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over the exact PINNED 16
      `vectors/*.json` files.
   4. Exact `live_traces_sha256` over `conformance/traces-regtest/observed-traces.json`, with a strict
      `sha256sum`-format `conformance/traces-regtest/SHA256SUMS` whose every entry is verified and every
      `trace-*.json` listed.
   5. Live Python canonical NDJSON whose every line is a passing (`ok: true`) canonical `CanonicalNdjsonRow`
-     of a pinned suite (all 15 present, unique `(suite, id)`, canonical order, matrix and security counts at
+     of a pinned suite (all 16 present, unique `(suite, id)`, canonical order, matrix and security counts at
      or above `conformance/floor.json`), and byte-exact `canonical_ndjson_sha256`
      + `total_cases` parity across BOTH independent clean-room implementations (`go` AND `rust`).
   6. Exact 40-lowercase-hex `repo_commit` (`^[0-9a-f]{40}$`) and non-empty `toolchain` for both `go` and `rust`.
@@ -125,7 +125,11 @@ _NIST_ECDSA_CURVES: dict[str, tuple[int, int, int]] = {
 }
 
 _FORBIDDEN_TOOL_EXTS = frozenset({".so", ".pyd", ".dll", ".dylib", ".pth", ".pyc", ".pyo"})
-_GUIDE01_REL = "guides/GUIDE-01-custody-and-signers.md"
+_RELEASE_GUIDES = frozenset({
+    "guides/GUIDE-01-custody-and-signers.md",
+    "guides/GUIDE-02-protocol-scenarios.md",
+    "guides/GUIDE-03-curator-v2-interop.md",
+})
 _PROMO_NON_NORMATIVE_ALLOWLIST = frozenset({"README.md", "CHANGELOG.md"})
 
 # Exact pinned 47-file normative clean-room corpus (CONFORMANCE.md §4.1, D23-FIX-16 / R22-5 M-26).
@@ -195,11 +199,12 @@ PINNED_MATURITY_DOCS: tuple[str, ...] = (
     "spec/SPEC-07-services-and-portability.md",
 )
 
-# Exact pinned 15-file conformance vector corpus (CONFORMANCE.md §4.1, D25-FIX-15 S=3 sharding).
+# Exact pinned 16-file conformance vector corpus (CONFORMANCE.md §4.1, D25-FIX-15 S=3 sharding).
 PINNED_VECTOR_SUITES: tuple[str, ...] = (
     "constraints-and-schemas.json",
     "controller-continuity-v2.json",
     "core-authority-v2.json",
+    "curator-interop-v2.json",
     "ledger-scripts-and-opreturn.json",
     "pqc-wire-v2.json",
     "product-modules-v2.json",
@@ -218,6 +223,7 @@ NDJSON_DIRECT_SUITES = frozenset({
     "constraints-and-schemas.json",
     "controller-continuity-v2.json",
     "core-authority-v2.json",
+    "curator-interop-v2.json",
     "ledger-scripts-and-opreturn.json",
     "pqc-wire-v2.json",
     "product-modules-v2.json",
@@ -651,7 +657,7 @@ def compute_vectors_digests(root: Path) -> tuple[str, dict[str, str]]:
     exp_names = list(PINNED_VECTOR_SUITES)
     if found_names != exp_names:
         raise RuntimeError(
-            f"vectors/*.json set mismatch vs exact pinned 15 suites: "
+            f"vectors/*.json set mismatch vs exact pinned 16 suites: "
             f"missing={sorted(set(exp_names) - set(found_names))}, "
             f"extra={sorted(set(found_names) - set(exp_names))}"
         )
@@ -1106,7 +1112,7 @@ def _validate_manifest_schema(root: Path, doc: dict[str, Any]) -> None:
 
 def _load_conformance_floor(root: Path) -> dict[str, Any]:
     """Load the tagged conformance/floor.json through the shared strict loader of tools/mutation_audit.py and
-    require its suites to be the pinned 15 in canonical order (D25-FIX-03, RT-B H-S6-07 / H-S6-09)."""
+    require its suites to be the pinned 16 in canonical order (D25-FIX-03, RT-B H-S6-07 / H-S6-09)."""
     floor_p = _assert_path_chain_no_symlink(root, "conformance/floor.json")
     tools_dir = str(Path(__file__).resolve().parent)
     if tools_dir not in sys.path:
@@ -1117,7 +1123,7 @@ def _load_conformance_floor(root: Path) -> dict[str, Any]:
     if errs or not isinstance(doc, dict):
         raise RuntimeError("conformance/floor.json fails strict validation: " + "; ".join(errs or ["not an object"]))
     if doc["required_vector_suites"] != list(PINNED_VECTOR_SUITES):
-        raise RuntimeError("conformance/floor.json required_vector_suites must be the pinned 15 suites in canonical order")
+        raise RuntimeError("conformance/floor.json required_vector_suites must be the pinned 16 suites in canonical order")
     return doc
 
 
@@ -1401,23 +1407,38 @@ def _verify_maturity_headers(root: Path, tag: str) -> dict[str, str]:
     return verified
 
 
-def _normalize_guide01_version(raw: bytes, expected_bare: str, label: str) -> bytes:
-    """Enforce exact single '- **Version:** `<bare>`' header on guides/GUIDE-01-custody-and-signers.md
-    and normalize ONLY that line so RC -> Final promotion forbids any prose diff (D25-FIX-02 / L04)."""
+def _normalize_guide_version(raw: bytes, tag: str, rel: str) -> bytes:
+    """Normalize only the bare version bytes, preserving line endings and the entire body."""
     try:
-        text = raw.decode("utf-8")
+        raw.decode("utf-8")
     except UnicodeDecodeError as exc:
-        raise RuntimeError(f"Non-UTF-8 {_GUIDE01_REL} in {label}: {exc}") from exc
-    matches = list(MD_VERSION_LINE_RE.finditer(text))
-    if len(matches) != 1:
-        raise RuntimeError(
-            f"Expected exactly 1 '- **Version:** `...`' line in {_GUIDE01_REL} ({label}), found {len(matches)}"
-        )
-    if matches[0].group(2) != expected_bare:
-        raise RuntimeError(
-            f"{_GUIDE01_REL} version mismatch in {label}: found {matches[0].group(2)!r}, expected {expected_bare!r} (L04)"
-        )
-    return MD_VERSION_LINE_RE.sub(r"\1<RELEASE_VERSION>\3", text, count=1).encode("utf-8")
+        raise RuntimeError(f"Non-UTF-8 {rel} in {tag}") from exc
+    headers = list(re.finditer(rb"(?m)^- \*\*Version:\*\*[^\n]*", raw))
+    if len(headers) != 1:
+        raise RuntimeError(f"Expected exactly one Version header in {rel} ({tag}), found {len(headers)}")
+    expected = f"- **Version:** `{tag[1:]}`".encode("ascii")
+    header = headers[0]
+    if header.group() != expected:
+        raise RuntimeError(f"{rel} version mismatch in {tag} (L04)")
+    return raw[:header.start()] + b"- **Version:** `<RELEASE_VERSION>`" + raw[header.end():]
+
+
+def _check_promotion_guides(current, previous, tag: str, rc_tag: str) -> set[str]:
+    def paths(tree):
+        return {path for path in tree if re.fullmatch(r"guides/GUIDE-[^/]*\.md", path)}
+
+    guides, old = paths(current), paths(previous)
+    if guides != old or not _RELEASE_GUIDES <= guides:
+        raise RuntimeError(f"Promotion guide set mismatch: added={sorted(guides - old)}, "
+                           f"removed={sorted(old - guides)}, missing={sorted(_RELEASE_GUIDES - guides)}")
+    for rel in sorted(guides):
+        mode, raw = current[rel]
+        old_mode, old_raw = previous[rel]
+        if mode != "100644" or old_mode != "100644":
+            raise RuntimeError(f"{rel} must have mode 100644 in both trees")
+        if _normalize_guide_version(raw, tag, rel) != _normalize_guide_version(old_raw, rc_tag, rel):
+            raise RuntimeError(f"Promotion diff outside exact Version header in {rel} ({rc_tag} -> {tag}) (L04)")
+    return guides
 
 
 def _parse_trace_sums(raw: bytes) -> dict[str, str]:
@@ -1485,7 +1506,7 @@ def verify_promoted_from(
     """Verify via STRICT WHOLE-TREE ALLOWLIST that promoting rc_root (vX.Y.Z-rcN) -> root (vX.Y.Z)
     has ZERO added, deleted, renamed, mode-changed, or byte-modified files anywhere in the tree EXCEPT:
       1. Exact release-label metadata-only diffs across the 47 pinned normative files (`normative_content_sha256` identical);
-      2. Exact version-header-only diff on `guides/GUIDE-01-custody-and-signers.md` (enforced directly here, L04);
+      2. Exact version-header-only diff on every regular file matching guides/GUIDE-*.md (L04);
       3. Fresh validated `conformance/independent-verification.json`; and
       4. Non-normative `README.md` / `CHANGELOG.md` ONLY.
     Zero changes are permitted under `decisions/**`, `ALLOWED_SIGNERS`, `tools/**`, `conformance/floor.json`,
@@ -1584,6 +1605,7 @@ def verify_promoted_from(
     norm_set = set(PINNED_NORMATIVE_FILES)
     manifest_rel = "conformance/independent-verification.json"
 
+    guides = _check_promotion_guides(cur_tree, rc_tree, tag, eff_rc_tag)
     added_all = sorted(set(cur_tree) - set(rc_tree))
     removed_all = sorted(set(rc_tree) - set(cur_tree))
     # Only conformance/independent-verification.json may be absent in rc_root when require_rc_manifest=False.
@@ -1596,21 +1618,6 @@ def verify_promoted_from(
             f"added={disallowed_added}, removed={removed_all} (D25-FIX-02 / H09)"
         )
 
-    # Enforce GUIDE-01 exact version-header-only bump directly when present in either tree (L04).
-    if _GUIDE01_REL in cur_tree or _GUIDE01_REL in rc_tree:
-        if _GUIDE01_REL not in cur_tree or _GUIDE01_REL not in rc_tree:
-            raise RuntimeError(f"Promotion requires {_GUIDE01_REL} in both {eff_rc_tag} and {tag} (L04)")
-        g_cur_mode, g_cur_bytes = cur_tree[_GUIDE01_REL]
-        g_rc_mode, g_rc_bytes = rc_tree[_GUIDE01_REL]
-        if g_cur_mode != "100644" or g_rc_mode != "100644":
-            raise RuntimeError(f"{_GUIDE01_REL} must have mode 100644 in both trees")
-        g_cur_norm = _normalize_guide01_version(g_cur_bytes, tag[1:], tag)
-        g_rc_norm = _normalize_guide01_version(g_rc_bytes, eff_rc_tag[1:], eff_rc_tag)
-        if g_cur_norm != g_rc_norm:
-            raise RuntimeError(
-                f"Promotion diff detected outside exact Version header in {_GUIDE01_REL} ({eff_rc_tag} -> {tag}) (L04)"
-            )
-
     mode_diffs: list[str] = []
     byte_diffs: list[str] = []
     for rel in sorted(set(cur_tree) & set(rc_tree)):
@@ -1619,7 +1626,7 @@ def verify_promoted_from(
         if c_mode != r_mode:
             mode_diffs.append(f"{rel} ({r_mode} -> {c_mode})")
             continue
-        if rel in norm_set or rel == _GUIDE01_REL:
+        if rel in norm_set or rel in guides:
             # Already strictly verified for exact metadata-only diff above!
             continue
         if rel == manifest_rel or rel in _PROMO_NON_NORMATIVE_ALLOWLIST:
@@ -1674,6 +1681,7 @@ def verify_promoted_from(
         "tag": tag,
         "normative_files_checked": len(cur_map),
         "whole_tree_files_checked": len(cur_tree),
+        "guides_checked": sorted(guides),
         "normative_content_sha256": cur_content_sha,
         "vectors_tree_sha256": cur_vec_sha,
         "live_traces_sha256": cur_live_sha,
@@ -1979,7 +1987,7 @@ def _exercise_signed_rc(root: Path, final: Path, scratch: Path) -> None:
     changed["vector_suite_sha256"][PINNED_VECTOR_SUITES[0]] = "f" * 64
     reject(changed, "vector_suite_sha256")
     # All four opt-in suites are required independently of the legacy corpus.
-    for suite in ("pqc-wire-v2.json", "controller-continuity-v2.json", "core-authority-v2.json", "product-modules-v2.json"):
+    for suite in ("pqc-wire-v2.json", "controller-continuity-v2.json", "core-authority-v2.json", "curator-interop-v2.json", "product-modules-v2.json"):
         changed = copy.deepcopy(doc)
         del changed["vector_suite_sha256"][suite]
         reject(changed, "schema")
@@ -2446,14 +2454,17 @@ def run_self_test() -> int:
                                 f'"https://seallink.org/releases/{dst_tag}/schemas/',
                             )
                     dp.write_bytes(raw_t.encode("utf-8"))
-                # Copy GUIDE-01 with matching version bump (CAA-1 Trap #9)
-                g1_src = ROOT / "guides" / "GUIDE-01-custody-and-signers.md"
-                if g1_src.is_file():
-                    g1_dst = dst_d / "guides" / "GUIDE-01-custody-and-signers.md"
-                    g1_dst.parent.mkdir(parents=True, exist_ok=True)
-                    g1_txt = MD_VERSION_LINE_RE.sub(rf"\g<1>{dst_bare}\g<3>", g1_src.read_text(encoding="utf-8"), count=1)
-                    g1_dst.write_text(g1_txt, encoding="utf-8")
-                # Copy 15 vectors (minimal valid stubs for fast unit check — exact same bytes in rc1 and v1.0.0!)
+                # Derive both fixtures independently from every release guide, preserving all other bytes.
+                for src in sorted((ROOT / "guides").glob("GUIDE-*.md")):
+                    rel = src.relative_to(ROOT).as_posix()
+                    if src.is_symlink() or not src.is_file():
+                        raise AssertionError(f"Invalid source guide: {rel}")
+                    _normalize_guide_version(src.read_bytes(), src_tag, rel)
+                    dst = dst_d / rel
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    dst.write_bytes(src.read_bytes().replace(f"- **Version:** `{src_bare}`".encode(),
+                                                            f"- **Version:** `{dst_bare}`".encode(), 1))
+                # Copy 16 vectors (minimal valid stubs for fast unit check — exact same bytes in rc1 and v1.0.0!)
                 (dst_d / "vectors").mkdir(parents=True, exist_ok=True)
                 for vn in PINNED_VECTOR_SUITES:
                     (dst_d / "vectors" / vn).write_bytes(f'{{"suite":"{vn}","version":"1.0.0-rc1"}}\n'.encode("utf-8"))
@@ -2577,27 +2588,45 @@ def run_self_test() -> int:
             # Clean synthetic promotion MUST PASS!
             p_ok = verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
             assert p_ok["normative_files_checked"] == 47
-            # Verify GUIDE-01 enforcement is non-vacuous inside verify_promoted_from (L04):
-            g1_fin = fin_dir / _GUIDE01_REL
-            if g1_fin.is_file():
-                orig_g1 = g1_fin.read_bytes()
-                # (a) Stale RC version in GUIDE-01 -> MUST FAIL!
-                g1_fin.write_bytes((rc_dir / _GUIDE01_REL).read_bytes())
+            # Each negative must reach the intended guide diagnostic with both complete tree fixtures.
+            source_guides = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "guides").glob("GUIDE-*.md"))
+            assert p_ok["guides_checked"] == source_guides and _RELEASE_GUIDES <= set(source_guides)
+
+            def refused_guide(reason: str, path: str) -> None:
                 try:
-                    verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
-                except RuntimeError:
-                    pass
-                else:
-                    raise AssertionError("L04 stale GUIDE-01 version during promotion was NOT rejected")
-                # (b) Extra prose edit in GUIDE-01 -> MUST FAIL!
-                g1_fin.write_bytes(orig_g1 + b"\nextra prose\n")
-                try:
-                    verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1", require_rc_manifest=False)
-                except RuntimeError:
-                    pass
-                else:
-                    raise AssertionError("L04 extra prose edit in GUIDE-01 during promotion was NOT rejected")
-                g1_fin.write_bytes(orig_g1)
+                    verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir,
+                                         rc_tag="v1.0.0-rc1", require_rc_manifest=False)
+                except RuntimeError as exc:
+                    if reason in str(exc) and path in str(exc):
+                        return
+                    raise
+                raise AssertionError(f"Promotion accepted {path} despite expected {reason}")
+
+            for rel in source_guides:
+                dst = fin_dir / rel
+                original = dst.read_bytes()
+                dst.write_bytes((rc_dir / rel).read_bytes())
+                refused_guide("version mismatch", rel)
+                dst.write_bytes(original + b"\n- **Version:** `1.0.0`\n")
+                refused_guide("exactly one Version header", rel)
+                dst.write_bytes(original + b"\nextra prose\n")
+                refused_guide("diff outside exact Version header", rel)
+                dst.unlink()
+                refused_guide("guide set mismatch", rel)
+                dst.symlink_to(rc_dir / rel)
+                refused_guide("Symlink forbidden", rel)
+                dst.unlink()
+                dst.write_bytes(original)
+                dst.chmod(0o755)
+                refused_guide("must have mode 100644", rel)
+                dst.chmod(0o644)
+                extra = dst.with_name(dst.stem + "-extra.md")
+                extra.write_bytes(original)
+                refused_guide("guide set mismatch", extra.relative_to(fin_dir).as_posix())
+                extra.unlink()
+            # Restoring all plants must restore the identical passing promotion.
+            assert verify_promoted_from(root=fin_dir, tag="v1.0.0", rc_root=rc_dir, rc_tag="v1.0.0-rc1",
+                                        require_rc_manifest=False) == p_ok
             # Tamper #1 (M-26): edit trace-07 + rehash SHA256SUMS -> MUST FAIL! (Python 3.11-safe, no backslashes in f-string expr)
             orig_t7 = (fin_dir / "conformance" / "traces-regtest" / "trace-07-tier2-spv-fixture.json").read_bytes()
             orig_sums = (fin_dir / "conformance" / "traces-regtest" / "SHA256SUMS").read_bytes()
@@ -2834,7 +2863,7 @@ def run_self_test() -> int:
     assert len(PINNED_MATURITY_DOCS) == 11 and len(set(PINNED_MATURITY_DOCS)) == 11
     assert list(PINNED_MATURITY_DOCS) == sorted(PINNED_MATURITY_DOCS)
     assert set(PINNED_MATURITY_DOCS) < set(PINNED_NORMATIVE_FILES)
-    assert len(PINNED_VECTOR_SUITES) == 15 and list(PINNED_VECTOR_SUITES) == sorted(PINNED_VECTOR_SUITES)
+    assert len(PINNED_VECTOR_SUITES) == 16 and list(PINNED_VECTOR_SUITES) == sorted(PINNED_VECTOR_SUITES)
     if (ROOT / "CONFORMANCE.md").is_file():
         assert _collect_normative_files(ROOT) == list(PINNED_NORMATIVE_FILES)
         _, vmap = compute_vectors_digests(ROOT)
@@ -2947,13 +2976,13 @@ def run_self_test() -> int:
         "verify_rc1_gate --self-test PASS "
         "(stray-backslash, mini-golden + RUNNERS example, SSHSIG extract, 16/16 BLK-7/H-1 controls, "
         "BLK-4 sk- aliases, FORK #5 Ed25519 torsion/identity/non-canon & ssh-rsa drop, M-25/L15 numeric tag select, "
-        "whole-tree promotion allowlist + GUIDE-01/L04/H09/L22/L23 controls, "
+        "whole-tree promotion allowlist + all guides/L04/H09/L22/L23 controls, "
         "D26-FORK-7 0/11 & 10/11 & 11/11 maturity controls, FORK-12 exact dual-impl header (chain-tested/TAB/suffix refused), "
         "F-20 160000 gitlink/missing-tracked & H-S5-10 $ref>=1 controls, "
         "BUG-009/027 schema-label + H-S6-01 literal $ref/escaped $ref/duplicate-key controls, "
         "BUG-010 + H-S6-08 strict SHA256SUMS, BUG-028 + H-S6-09 NDJSON ok/unique/order/floor controls, "
         "H-S6-05 SSHSIG reserved/canonical armor + canonical signer base64, "
-        "seven lint invariants, signed synthetic RC and promotion controls, 47/15 pinned)"
+        "seven lint invariants, signed synthetic RC and promotion controls, 47/16 pinned)"
     )
     return 0
 

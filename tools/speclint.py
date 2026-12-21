@@ -44,10 +44,28 @@ import build_pqc_wire_v2_suite as pqv
 import build_controller_continuity_v2_suite as cv2
 import build_core_authority_v2_suite as core
 import build_product_modules_v2_suite as products
+import build_curator_interop_v2_suite as curator
 import mutation_audit as ma
 import nc_rpc_adapter as nca
 import seallink_ref as sl
 import seallink_verifier as sv
+
+# Size limits apply independently to each stored file, before object-table expansion.
+_VECTOR_LIMITS_MIB = {
+    **dict.fromkeys(sec.SECURITY_SHARD_NAMES, 55),
+    pqv.SUITE_NAME: 20,
+    cv2.SUITE_NAME: 15,
+    core.SUITE_NAME: 15,
+    products.SUITE_NAME: 15,
+    curator.SUITE_NAME: curator.LIMIT // (1024 * 1024),
+}
+
+
+def check_vector_size(name: str, size: int) -> None:
+    limit = _VECTOR_LIMITS_MIB.get(name)
+    if limit is not None and size > limit * 1024 * 1024:
+        raise ValueError(f"{name}: suite exceeds {limit} MiB")
+
 
 REFUSAL_PREFIXES = (
     "ACTION_",
@@ -1673,6 +1691,60 @@ def verify_product_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False
     return checked
 
 
+def verify_curator_vectors(vectors, errors, ndjson_rows=None, *, fail_fast=False, check_export=True):
+    suite = vectors.get(curator.SUITE_NAME)
+    if suite is None:
+        return 0
+    recorded = {}
+    contracts = set()
+    count = 0
+    try:
+        curator.validate_table(suite)
+        required = {
+            "A1-ml-dsa-65-package", "A1-slh-dsa-sha2-192s-package", "A1-sha512-local",
+            "A1-domain-seallink-v1", "A1-domain-curator-v2", "A2-no-acts", "A2-legacy-act",
+            "A3-closure-subsets", "A3-conflicting-subsets", "A3-linked-after-closure",
+            "A4-duplicates", "A4-required-limit",
+            "B1-batch-2-to-0", "B1-zero-sequence", "B1-hardened", "B1-omitted", "B1-stale",
+            "B2-distinct-status", "B2-absent-veto", "B2-veto-before-gap", "B2-required-nonreviewer",
+            "B3-tea", "B3-handover", "B3-no-batch", "B3-proven-fraud", "B3-act-status-gap",
+            "C1-notice", "C1-not-a-review", "C1-tracked-prior", "C2-wrong-cause", "C2-upgrade",
+            "C3-reinstatement", "C3-permanent-independent", "C3-secondary-records",
+            "D1-many-affected", "D1-scoped-horizon", "D1-checkpoint", "D2-log-freeze", "D2-descendant",
+            "D3-gap-first", "D3-cutoff-first", "D3-missing-break", "D3-notary-gap",
+        }
+        required.update(f"A4-{n}-{kind}" for kind in ("acts", "authorities") for n in (96, 97))
+        missing = required.difference(c["id"] for c in suite["cases"])
+        if missing:
+            raise ValueError(f"missing mandatory controls {sorted(missing)}")
+        for case in suite["cases"]:
+            cid = case["id"]
+            try:
+                result = curator.execute_case(case, suite, contracts=contracts, recorded=recorded)
+                for call in case["steps"]:
+                    code = recorded[cid, call["id"]].get("refusal_code")
+                    if code is not None and code not in sv.REGISTERED_REFUSAL_CODES:
+                        raise ValueError(f"unregistered refusal {code!r}")
+                if result != (case["expected_verdict"], case["expected_refusal"]):
+                    raise ValueError(f"terminal verdict {result!r} disagrees with case")
+            except (AssertionError, AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+                errors.append(f"{curator.SUITE_NAME} {cid}: {type(exc).__name__}: {str(exc)[:220]}")
+                if fail_fast:
+                    return count
+                continue
+            _emit_ndjson_row(ndjson_rows, curator.SUITE_NAME, "curator_v2#" + cid, True, *result)
+            count += 1
+        if count == len(suite["cases"]) and check_export:
+            raw = (ROOT / "vectors" / curator.SUITE_NAME).read_bytes()
+            if products.serialize(suite).encode("utf-8") != raw:
+                raise ValueError("suite serialization")
+            projection = curator.checked_export(suite, raw, contracts, recorded)
+            curator.require_bytes((ROOT / curator.HANDOFF).read_bytes(), projection)
+    except (AssertionError, AttributeError, IndexError, KeyError, TypeError, ValueError, RecursionError, OSError) as exc:
+        errors.append(f"{curator.SUITE_NAME} checker: {type(exc).__name__}: {str(exc)[:220]}")
+    return count
+
+
 def verify_all_vectors(
     vectors: dict[str, dict[str, Any]],
     registered_codes: set[str],
@@ -1691,6 +1763,8 @@ def verify_all_vectors(
     checked += verify_pqc_wire_v2_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     checked += verify_controller_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     checked += verify_core_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
+    checked += verify_curator_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast,
+                                      check_export=include_mutation_tests and not single_suite_mode)
     checked += verify_product_vectors(vectors, errors, ndjson_rows, fail_fast=fail_fast)
     if fail_fast and errors:
         return checked, 0, 0, 0
@@ -2392,7 +2466,7 @@ def verify_jsonschema(
                 covered_types.add(ot)
 
     for vname, vdoc in vectors.items():
-        if vname == products.SUITE_NAME:
+        if vname in (products.SUITE_NAME, curator.SUITE_NAME):
             # Count complete wire instances in successful calls. The journal and
             # auxiliary proofs are checked separately at execution time.
             seen_products = set()
@@ -2424,7 +2498,12 @@ def verify_jsonschema(
 
             for case in vdoc["cases"]:
                 for call in case["steps"]:
-                    if not call["code"]:
+                    if vname == curator.SUITE_NAME:
+                        expected = products.unpack(call["expect"], vdoc["objects"])
+                        if expected["result"]["verdict"] == "ADMIT":
+                            request = products.unpack(call["request"], vdoc["objects"])
+                            inspect_product(curator.dispatch(request["inputs"], unwrap=True))
+                    elif not call["code"]:
                         inspect_product(products.unpack(call["request"], vdoc["objects"]))
             continue
         if vname == core.SUITE_NAME:
@@ -2860,7 +2939,7 @@ def main() -> int:
     parser.add_argument("--require-jsonschema", action="store_true", help="Fail if 'jsonschema' package is unavailable.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
     parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
-    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 15 suites to PATH (vectors/RUNNERS.md §7).")
+    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 16 suites to PATH (vectors/RUNNERS.md §7).")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -3483,10 +3562,20 @@ def main() -> int:
     # 7. Load, cryptographically verify, and LIVE-EXECUTE all vectors/
     vectors: dict[str, dict[str, Any]] = {}
     for p in sorted((ROOT / "vectors").glob("*.json")):
-        if p.name in (cv2.SUITE_NAME, core.SUITE_NAME, products.SUITE_NAME) and p.stat().st_size > 15 * 1024 * 1024:
-            errors.append(f"{p.name}: suite exceeds 15 MiB")
-        if p.name == pqv.SUITE_NAME and p.stat().st_size > 20 * 1024 * 1024:
-            errors.append("pqc-wire-v2.json: suite exceeds 20 MiB")
+        try:
+            check_vector_size(p.name, p.stat().st_size)
+        except (OSError, ValueError) as exc:
+            errors.append(str(exc))
+            continue
+        if p.name == curator.SUITE_NAME:
+            # Reject cyclic, conflicting or excessive expansion before any consumer follows a reference.
+            try:
+                data = curator.strict_load(p.read_bytes())
+                curator.validate_table(data)
+                vectors[p.name] = data
+            except (OSError, ValueError, TypeError, AttributeError, KeyError, RecursionError) as exc:
+                errors.append(f"{p.name}: {str(exc)[:220]}")
+            continue
         data = load_json(p, errors)
         if data is not None:
             vectors[p.name] = data
@@ -3497,7 +3586,7 @@ def main() -> int:
         if isinstance(node, dict):
             for rk in ("expected_refusal", "want_refusal", "first_observation_refusal", "subsequent_request_refusal"):
                 rv = node.get(rk)
-                if rk == "expected_refusal" and rv == "" and ctx.startswith((pqv.SUITE_NAME, cv2.SUITE_NAME, core.SUITE_NAME, products.SUITE_NAME)) and node.get("expected_verdict") == "PASS":
+                if rk == "expected_refusal" and rv == "" and ctx.startswith((pqv.SUITE_NAME, cv2.SUITE_NAME, core.SUITE_NAME, products.SUITE_NAME, curator.SUITE_NAME)) and node.get("expected_verdict") == "PASS":
                     continue
                 if isinstance(rv, str) and rv not in registered_codes:
                     errors.append(f"{ctx}.{rk}: unregistered refusal code '{rv}'")
@@ -4058,6 +4147,12 @@ def main() -> int:
             audit_d27_fix01_journal(jr_d, ch_d, ctx, allow_malformed=allow_malformed, case_inp=case_inp)
         )
 
+    corpus = vectors.get(curator.SUITE_NAME, {})
+    for case in corpus.get("cases", []):
+        for call in case["steps"]:
+            ch = products.unpack(call["request"], corpus["objects"])["inputs"]["chain"]
+            outcome = products.unpack(call["expect"], corpus["objects"])["result"]
+            _audit_chainview_integrity(ch, f"curator_v2[{case['id']}/{call['id']}]", is_positive=outcome["verdict"] == "ADMIT")
     corpus = vectors.get(products.SUITE_NAME, {})
     for case in corpus.get("cases", []):
         for call in case["steps"]:
@@ -4218,6 +4313,7 @@ def main() -> int:
         _direct_suites = {
             cv2.SUITE_NAME,
             core.SUITE_NAME,
+            curator.SUITE_NAME,
             products.SUITE_NAME,
             "pqc-wire-v2.json",
             "constraints-and-schemas.json",
@@ -4229,6 +4325,7 @@ def main() -> int:
         _direct_prefixes = {
             cv2.SUITE_NAME: {"controller_v2"},
             core.SUITE_NAME: {"core_v2"},
+            curator.SUITE_NAME: {"curator_v2"},
             products.SUITE_NAME: {"modules_v2"},
             "pqc-wire-v2.json": {"pqc_wire_v2"},
             "wire-jcs-and-hashes.json": {
@@ -4271,6 +4368,10 @@ def main() -> int:
         # Build vector expectation lookup for machine verification of zero contradictory ok=true rows!
         _vec_exp_refusal: dict[tuple[str, str], str] = {}
         _vec_exp_verdict: dict[tuple[str, str], str] = {}
+        for case in vectors.get(curator.SUITE_NAME, {}).get("cases", []):
+            key = curator.SUITE_NAME, "curator_v2#" + case["id"]
+            _vec_exp_verdict[key] = case["expected_verdict"]
+            _vec_exp_refusal[key] = case["expected_refusal"]
         for case in vectors.get(products.SUITE_NAME, {}).get("cases", []):
             key = products.SUITE_NAME, "modules_v2#" + case["id"]
             _vec_exp_verdict[key] = case["expected_verdict"]

@@ -7751,6 +7751,7 @@
             "constraints-and-schemas.json",
             "controller-continuity-v2.json",
             "core-authority-v2.json",
+            "curator-interop-v2.json",
             "ledger-scripts-and-opreturn.json",
             "pqc-wire-v2.json",
             "product-modules-v2.json",
@@ -7909,6 +7910,7 @@
                   "constraints-and-schemas.json",
                   "controller-continuity-v2.json",
                   "core-authority-v2.json",
+                  "curator-interop-v2.json",
                   "ledger-scripts-and-opreturn.json",
                   "wire-jcs-and-hashes.json",
                   "pqc-wire-v2.json",
@@ -15527,6 +15529,451 @@
             },
             "refusal_code": {
               "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            }
+          }
+        }
+      ]
+    },
+    "CuratorCheckpointPacketV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpoint",
+        "checkpoint_txid"
+      ],
+      "properties": {
+        "checkpoint": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "notarization-v2.schema.json#/$defs/LogCheckpointPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "CuratorStatusPacketV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proof"
+      ],
+      "properties": {
+        "proof": {
+          "$ref": "log.schema.json#/$defs/SmtProof"
+        },
+        "record": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "oneOf": [
+                    {
+                      "$ref": "notarization-v2.schema.json#/$defs/LogRevocationPayloadV2"
+                    },
+                    {
+                      "$ref": "notarization-v2.schema.json#/$defs/LogReinstatementPayloadV2"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "batch_proof": {
+          "$ref": "log.schema.json#/$defs/BatchMerkleProof"
+        },
+        "checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "CuratorLogCtxV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head"
+      ],
+      "properties": {
+        "head": {
+          "$ref": "#/$defs/CuratorCheckpointPacketV2"
+        },
+        "predecessor_chain": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/CuratorCheckpointPacketV2"
+          }
+        },
+        "issuance_checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "batch_proof": {
+          "$ref": "log.schema.json#/$defs/BatchMerkleProof"
+        },
+        "status": {
+          "$ref": "#/$defs/CuratorStatusPacketV2"
+        },
+        "target_status": {
+          "$ref": "#/$defs/CuratorStatusPacketV2"
+        }
+      }
+    },
+    "CuratorVetoPacketV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "proof_bundle",
+        "log_ctx",
+        "statuses"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "log_ctx": {
+          "$ref": "#/$defs/CuratorLogCtxV2"
+        },
+        "statuses": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "log.schema.json#/$defs/DenialKeyStr"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CuratorStatusPacketV2"
+          }
+        }
+      }
+    },
+    "CuratorActPacketV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_or_env",
+        "name",
+        "proof_bundle"
+      ],
+      "properties": {
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/NotaryPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "withdrawal_doc": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "notarization-v2.schema.json#/$defs/CredentialWithdrawalPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "log_ctx": {
+          "$ref": "#/$defs/CuratorLogCtxV2"
+        },
+        "prior_act": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/NotaryPayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "prior_proof": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "proof_bundle"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "common.schema.json#/$defs/NameStr"
+            },
+            "proof_bundle": {
+              "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+            },
+            "anchor_txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "log_ctx": {
+              "$ref": "#/$defs/CuratorLogCtxV2"
+            },
+            "withdrawal_doc": {
+              "oneOf": [
+                {
+                  "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+                  "properties": {
+                    "payload": {
+                      "$ref": "notarization-v2.schema.json#/$defs/CredentialWithdrawalPayloadV2"
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/RawSignedEnvelopeV2"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "dependentRequired": {
+        "prior_proof": [
+          "prior_act"
+        ]
+      }
+    },
+    "CuratorEvidenceV2Inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain",
+        "name",
+        "proof_bundle",
+        "raw_or_env",
+        "verification",
+        "artifact_identity"
+      ],
+      "properties": {
+        "chain": {
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+        },
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "proof_bundle": {
+          "$ref": "wire-v2.schema.json#/$defs/ControllerProofBundleV2"
+        },
+        "raw_or_env": {
+          "oneOf": [
+            {
+              "$ref": "wire-v2.schema.json#/$defs/RoleIssuedEnvelopeV2",
+              "properties": {
+                "payload": {
+                  "$ref": "wire-v2.schema.json#/$defs/ReleasePayloadV2"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/RawSignedEnvelopeV2"
+            }
+          ]
+        },
+        "eval_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "horizon_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "heartbeat_max_blocks": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "notarization-v2.schema.json#/$defs/TrustedEpochAnchorV2"
+        },
+        "allow_reinstatement": {
+          "type": "boolean"
+        },
+        "log_ctx": {
+          "$ref": "#/$defs/CuratorLogCtxV2"
+        },
+        "anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "veto_evidence": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CuratorVetoPacketV2"
+          }
+        },
+        "log_pins": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "acts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/CuratorActPacketV2"
+          }
+        },
+        "required_veto_authorities": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 96,
+          "items": {
+            "$ref": "notarization-v2.schema.json#/$defs/VetoAuthoritySpecV2",
+            "properties": {
+              "role": {
+                "const": "notary"
+              }
+            }
+          }
+        },
+        "policy_cfg": {
+          "$ref": "#/$defs/PqPolicyConfigurationV2"
+        },
+        "verification": {
+          "enum": [
+            "release",
+            "notarized-release",
+            "hardened-gatekeeper"
+          ]
+        },
+        "artifact_identity": {
+          "$ref": "notarization-v2.schema.json#/$defs/CuratorPackageV2"
+        }
+      }
+    },
+    "CuratorEvidenceV2Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "enabled_modules",
+        "inputs"
+      ],
+      "properties": {
+        "operation": {
+          "const": "build_curator_artifact_evidence_v2"
+        },
+        "enabled_modules": {
+          "$ref": "#/$defs/ModuleSetV2"
+        },
+        "inputs": {
+          "$ref": "#/$defs/CuratorEvidenceV2Inputs"
+        },
+        "journal_v2": {
+          "$ref": "#/$defs/ProductStoreV2"
+        }
+      }
+    },
+    "CuratorEvidenceV2Result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "evidence"
+          ],
+          "properties": {
+            "operation": {
+              "const": "build_curator_artifact_evidence_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "ADMIT"
+            },
+            "evidence": {
+              "$ref": "notarization-v2.schema.json#/$defs/CuratorEvidenceV2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "journal_writes",
+            "verdict",
+            "refusal_code"
+          ],
+          "properties": {
+            "operation": {
+              "const": "build_curator_artifact_evidence_v2"
+            },
+            "journal_writes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1024,
+              "items": {
+                "$ref": "core-v2.schema.json#/$defs/JournalEntryV2"
+              }
+            },
+            "verdict": {
+              "const": "REFUSE"
+            },
+            "refusal_code": {
+              "$ref": "core-v2.schema.json#/$defs/RefusalCodeStr"
+            },
+            "diagnostics": {
+              "$ref": "notarization-v2.schema.json#/$defs/CuratorDiagnosticsV2"
             }
           }
         }

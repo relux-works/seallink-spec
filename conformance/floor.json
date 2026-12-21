@@ -9,6 +9,7 @@
     "constraints-and-schemas.json",
     "controller-continuity-v2.json",
     "core-authority-v2.json",
+    "curator-interop-v2.json",
     "ledger-scripts-and-opreturn.json",
     "pqc-wire-v2.json",
     "product-modules-v2.json",

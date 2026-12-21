@@ -5,7 +5,7 @@
 - **Companion Schema:** [`schemas/runner-contract.schema.json`](../schemas/runner-contract.schema.json)
 - **ChainView ABI Schema:** [`conformance/schemas/chainview.schema.json`](../conformance/schemas/chainview.schema.json)
 
-This document specifies the **complete, language-independent execution contract** for all 15 conformance vector suites under `vectors/` so an independent clean-room verifier (Rust, Go, TypeScript, C, Python, etc.) can execute **100%** of `vectors/*.json` strictly from the clean-room reader allowlist defined in `CONFORMANCE.md §4.1` item 1 (the 47-file normative corpus, all 15 `vectors/*.json` suites, `conformance/traces-regtest/SHA256SUMS`, and `conformance/floor.json`) without reading any reference implementation.
+This document specifies the **complete, language-independent execution contract** for all 16 conformance vector suites under `vectors/` so an independent clean-room verifier (Rust, Go, TypeScript, C, Python, etc.) can execute **100%** of `vectors/*.json` strictly from the clean-room reader allowlist defined in `CONFORMANCE.md §4.1` item 1 (the 47-file normative corpus, all 16 `vectors/*.json` suites, `conformance/traces-regtest/SHA256SUMS`, and `conformance/floor.json`) without reading any reference implementation.
 
 ---
 
@@ -19,6 +19,7 @@ This document specifies the **complete, language-independent execution contract*
 | `controller-continuity-v2.json` | Direct v2 controller authority (§5.6) | Confirmed ledger histories with named proof capacities, exact refusal and journal postconditions |
 | `core-authority-v2.json` | Direct v2 Core authority (§5.7) | Salted sets, selection, relationships, public KEM pins, bilateral grants and journal reconciliation |
 | `product-modules-v2.json` | Direct opt-in products (§5.8) | Signed-form anchors, qualification, logs, approvals, contracts, devices, cutover, delegation and sessions |
+| `curator-interop-v2.json` | Direct artifact evidence (§5.9) | Signed publication, claims, keyed status, withdrawal, break scope and journal effects |
 | `pqc-wire-v2.json` | Public PQ signed-wire primitives (`§5.5`) | Pinned FIPS 204/205 KATs, both mandatory algorithms across seven object families, threshold and hybrid signatures, canonical encoding/policy/refusal precedence, explicit producer API controls, and a generated Curator signer handoff. |
 | `trace-01-mail-offline-revoke.json` | Sequential trace (`§6.1`) | `PROFILE-mail-v1` `mail/read` (`executor_ref`, `recipient.mode = "name"` via `sets.auth` `AuthEntryProof`, `ledger_state.mime_bytes_hex`, mempool seal spend -> `SEAL_SPENT` -> `GRANT_CLOSED`). |
 | `trace-02-guardian-succession-assent.json` | Sequential trace (`§6.2`) | Origin `0x09` + binding `0x0c`, `0x12` initial activation, `0x0d`->`0x0e` succession, `0x0f` roster, ward contract `guardian_approvals[]` (`seallink-guardian-approval/1`), co-tenant `party_id`, and both `name_recovery` continuation branches (`0x10` cancel vs promotion). |
@@ -649,6 +650,34 @@ Assert the journal position before and after each operation (`before`, `after`),
 
 A nonempty `code` requires `REFUSE` and that exact code. An empty code requires `ADMIT` unless the step specifies another verdict. Any mismatch fails the case. Emit one row in array order with `suite="product-modules-v2.json"` and `id="modules_v2#"+case.id`. Project the final success to `PASS` and the final refusal to `REFUSE`. No earlier adverse outcome may be ignored. Suite 15's transactions are deterministic ChainView inputs and do not expand the live regtest claims.
 
+### 5.9 `vectors/curator-interop-v2.json` — Direct artifact evidence
+
+A reader needs only the release inputs allowed by CONFORMANCE §4.1. No signing, seeds, network requests, source checkout or Curator runtime participate in replay. Apply SPEC-05 §15, the product checks in §5.8 and the Draft 2020-12 definitions `CuratorEvidenceV2Request` and `CuratorEvidenceV2Result` in the runner contract. The reference implementation calls `Tier1Verifier.build_curator_artifact_evidence_v2` once per step.
+
+**Container and admission.** The UTF-8 file limit is 10,485,760 bytes. Reject duplicate JSON members, non-integer numbers, missing or extra members and invalid Restricted JCS values. The four members are `suite="curator-interop-v2"`, `version` (bare release version), `objects` and an ordered nonempty `cases` array. `objects` maps lowercase SHA-256 hex to arrays or objects. Expand an exact singleton `{"$object":digest}` to its referenced value recursively. Each table key MUST equal SHA-256 of UTF-8 JCS of the full expansion. Reject cycles, missing keys, sibling fields, aliases in place of table values, wrong digests and unreferenced entries. Count each use in the size budget, even if memoized. Check depth ≤96 from each case root at depth zero, counting both child and reference traversal. Limit expanded canonical case bytes to 64 MiB per case and 512 MiB in aggregate. Bound expansion before materializing repeated content. Apply wire and proof limits to resolved bytes.
+
+Each case has a unique `id` matching `^[A-D][1-4]-[a-z0-9-]+$`, `expected_verdict`, `expected_refusal` and nonempty ordered `steps`. Each step has a unique nonempty `id` within the case and exact references `request` and `expect`. Optional flags `disabled`, `restart`, `invalid` and `byte_form` are true when present.
+
+**Boundary.** The request fixes `operation="build_curator_artifact_evidence_v2"`, `enabled_modules`, `inputs` and an optional initial `journal_v2` projection. Construct an isolated verifier with the requested modules, the witness network and genesis and explicit `seallink_v2`. A `disabled` step uses only `seallink_v1`. Initialize a fresh fenced journal per case with the first prefix's journal ID, write token 1 and §5.7 initial commitment. Carry actual state between steps. On `restart`, reconstruct from the retained ordered entries and external witness before dispatch, using the new module set. Verify every input prefix against this actual store. A fixture cannot overwrite a prior decision.
+
+| Input | Interpretation and default |
+|---|---|
+| `raw_or_env`, `name`, `chain`, `proof_bundle` | Signed release, publisher name, one ChainView and issuer controller proofs. Bind names to authenticated registrations. |
+| `artifact_identity`, `verification` | Independent local package identity and exactly one of `release`, `notarized-release`, `hardened-gatekeeper`. Never take mode or expected evidence from a request. |
+| `acts`, `required_veto_authorities` | Empty arrays by default. An act may carry its cause or linked prior envelope and `prior_proof`. A prior may instead be an exact independently presented review. Preserve claim order inside every signed payload. |
+| `veto_evidence`, `log_pins` | Empty maps by default. Index proof packets by configured log ID and local notary pins by actor. Bind an exact target even when the notary has no presented review. |
+| `anchor_txid`, `log_ctx`, `expected_log_id`, `trusted_epoch_anchor` | Omitted by default. Require the exact publication anchor or tracked path, including the encountered pin. A presented log alone cannot choose a trusted root. |
+| `heartbeat_max_blocks`, `allow_reinstatement`, `min_depth` | 144, false and 1 respectively. Enforce the operator floor and any configured authority-specific freshness limit. |
+| `eval_height`, `horizon_height`, `policy_cfg` | Default H to tip, E to H, and use the existing local verification policy when omitted. Keep active hashes and the ChainView observation clock. |
+
+Validate the original expanded JSON request. Require the intended structural failure on an `invalid` step and still run the verifier with that input. A failed schema check alone cannot satisfy a protocol refusal. In a separate dispatch copy decode only `RawSignedEnvelopeV2` alternatives at their declared paths, including arrays, map values, causes, prior reviews and nested log checkpoints and status records. The exact wrapper is `{"raw_hex":"…"}`. Give the verifier those original bytes, preserving malformed wire inputs. Never globally decode arbitrary objects named `raw_hex`. For `byte_form` also run the object control from an independent copy of the same prefix. Compare the complete result and final state across both forms.
+
+**Oracle.** Expand `expect` to `{before,result,after}`. `before` and `after` each contain the full witness and `entries_sha256`, SHA-256 of the UTF-8 JCS array of ordered entries. Independently derive the package tag, signed addresses, logical IDs, issuer lineage, issuance and status paths, block hashes, effective break scope, claims and all journal changes. Verify every response against the result schema, including refusals. Compare exact field sets, scalar types, array order, values and omissions. `operation`, `verdict` and ordered `journal_writes` are always required. Success requires `evidence`. Refusal requires `refusal_code` and, when applicable, `diagnostics`. Compare the writes with the appended suffix, replay its commitments and require parity with the final witness and retained indices. A zero-write decision must leave all indices and the external witness unchanged. Reopen the store to check recovery after writes.
+
+Families A through D respectively check identity and signed bytes, checkpoint and veto scope, withdrawal and reinstatement, and role breaks and log freezes. In `B1-batch-2-to-0` distinguish both prior history sizes from the unchanged cumulative count. In `C3-reinstatement` check the same externally restored item against an empty local deny set and an independent permanent closure keyed by its source, kind, mapping, profile, logical ID and original address. Only the former may include it. This is a consumer expectation, with no Curator execution.
+
+Emit exactly one row after **every** step matches. Set `suite="curator-interop-v2.json"` and `id="curator_v2#"+case.id` in case order. Compare the final `ADMIT` to `expected_verdict="PASS"` with empty `expected_refusal`, or `REFUSE` to `expected_verdict="REFUSE"` with that exact registered code. The handoff is a derived informative export and contributes no additional rows.
+
 ## 6. Sequential End-to-End Traces Contract (`Phase B`)
 
 All four sequential traces execute against a stateful `ChainView` and `FencedJournal` initialized from `initial_chain_state` / `initial_journal_state` (or `chain_state`).
@@ -701,32 +730,33 @@ To enable byte-identical cross-language conformance verification (`cmp` / SHA-25
   - `id` (`string`, `1..256`): exact deterministic case or trace-step identifier (`§7.2`).
   - `ok` (`true`): the implementation's observed outcome matched the vector's expected outcome (including all asserted digests, commitments, and post-conditions). `CanonicalNdjsonRow` admits only `ok: true`, so a run with any mismatch produces no canonical transcript (`speclint.py --emit-ndjson` writes the file only after a run with zero errors). Zero rows may emit `ok: true` while contradicting the vector's `expected_refusal` / `expected_verdict`.
   - `verdict` (`string`, closed enum):
-    - Direct primitive suites (`constraints-and-schemas.json`, `controller-continuity-v2.json`, `core-authority-v2.json`, `ledger-scripts-and-opreturn.json`, `pqc-wire-v2.json`, `product-modules-v2.json`, `wire-jcs-and-hashes.json`): **`"PASS"`** (positive check / predicate matched), **`"FAIL"`** (non-refusal boolean predicate non-match, specifically `predicate_matches` rows with `expected == false`), or **`"REFUSE"`** (protocol refusal with a registered refusal code).
+    - Direct primitive suites (`constraints-and-schemas.json`, `controller-continuity-v2.json`, `core-authority-v2.json`, `curator-interop-v2.json`, `ledger-scripts-and-opreturn.json`, `pqc-wire-v2.json`, `product-modules-v2.json`, `wire-jcs-and-hashes.json`): **`"PASS"`** (positive check / predicate matched), **`"FAIL"`** (non-refusal boolean predicate non-match, specifically `predicate_matches` rows with `expected == false`), or **`"REFUSE"`** (protocol refusal with a registered refusal code).
     - Runner-dispatched suites (`refusal-coverage-matrix.json`, `security-conformance-01-wire-identity-origin.json`, `security-conformance-02-logs-contracts-spv.json`, `security-conformance-03-grants-sessions-modules.json`) and sequential traces (`trace-01`..`trace-04`): **`"ADMIT"`**, **`"ADMIT_WARD"`**, **`"ADMIT_AUTONOMOUS"`**, **`"UNCERTAIN"`**, or **`"REFUSE"`**.
   - `refusal_code` (`string`): **strictly a non-empty registered refusal code from `registry/refusal-codes.json` iff `verdict == "REFUSE"`, and strictly `""` for EVERY non-`REFUSE` verdict (`"PASS"`, `"FAIL"`, `"ADMIT"`, `"ADMIT_WARD"`, `"ADMIT_AUTONOMOUS"`, `"UNCERTAIN"`).** NEVER `null`, NEVER `""` alongside `"REFUSE"`, and NEVER non-empty alongside `"PASS"`/`"FAIL"`/`"ADMIT"`/`"UNCERTAIN"`.
   - `suite` (`string`): exact suite filename from `conformance/floor.json["required_vector_suites"]` (e.g. `"security-conformance-01-wire-identity-origin.json"`).
 
 ### 7.2 Exact Deterministic Suite & Row Ordering
-1. **Suite order:** Sorted lexicographically matching `conformance/floor.json["required_vector_suites"]` (`15` suites):
+1. **Suite order:** Sorted lexicographically matching `conformance/floor.json["required_vector_suites"]` (`16` suites):
    1. `constraints-and-schemas.json`
    2. `controller-continuity-v2.json`
    3. `core-authority-v2.json`
-   4. `ledger-scripts-and-opreturn.json`
-   5. `pqc-wire-v2.json`
-   6. `product-modules-v2.json`
-   7. `refusal-coverage-matrix.json`
-   8. `security-conformance-01-wire-identity-origin.json`
-   9. `security-conformance-02-logs-contracts-spv.json`
-   10. `security-conformance-03-grants-sessions-modules.json`
-   11. `trace-01-mail-offline-revoke.json`
-   12. `trace-02-guardian-succession-assent.json`
-   13. `trace-03-delegation-pool-single-use.json`
-   14. `trace-04-agent-guardian-intake.json`
-   15. `wire-jcs-and-hashes.json`
+   4. `curator-interop-v2.json`
+   5. `ledger-scripts-and-opreturn.json`
+   6. `pqc-wire-v2.json`
+   7. `product-modules-v2.json`
+   8. `refusal-coverage-matrix.json`
+   9. `security-conformance-01-wire-identity-origin.json`
+   10. `security-conformance-02-logs-contracts-spv.json`
+   11. `security-conformance-03-grants-sessions-modules.json`
+   12. `trace-01-mail-offline-revoke.json`
+   13. `trace-02-guardian-succession-assent.json`
+   14. `trace-03-delegation-pool-single-use.json`
+   15. `trace-04-agent-guardian-intake.json`
+   16. `wire-jcs-and-hashes.json`
 
 2. **Global sort key & per-suite row granularity:**
    - Rows are ordered stably by `(suite, id.split("#", 1)[0] if suite in DIRECT_SUITES else "", emission_index)`.
-   - **Direct primitive suites (`constraints-and-schemas.json`, `controller-continuity-v2.json`, `core-authority-v2.json`, `ledger-scripts-and-opreturn.json`, `pqc-wire-v2.json`, `product-modules-v2.json`, `wire-jcs-and-hashes.json`):** Sorted lexicographically by the section prefix before `#` (exact section names listed in `§5.1–§5.7`), preserving fixture array order (or sorted member key order for dict sections like `device_signature_algorithms` and `log_entry_digests`) within each section prefix. The new PQ suite uses the single `pqc_wire_v2#` prefix and the six-array order in `§5.5`.
+   - **Direct primitive suites (`constraints-and-schemas.json`, `controller-continuity-v2.json`, `core-authority-v2.json`, `curator-interop-v2.json`, `ledger-scripts-and-opreturn.json`, `pqc-wire-v2.json`, `product-modules-v2.json`, `wire-jcs-and-hashes.json`):** Sorted lexicographically by the section prefix before `#` (exact section names listed in `§5.1–§5.9`), preserving fixture array order (or sorted member key order for dict sections like `device_signature_algorithms` and `log_entry_digests`) within each section prefix. The new PQ suite uses the single `pqc_wire_v2#` prefix and the six-array order in `§5.5`. Suites 13–16 use a single section each. Preserve their declared case order, including every `curator_v2#` row in §5.9.
    - **`refusal-coverage-matrix.json`:** Emit one row per entry in `cases[]` in exact array order using **`id = case["code"]`** (e.g. `"WIRE_MEMBER"`, `"SEAL_SPENT"`).
    - **`security-conformance-0{1,2,3}-*.json`:** Emit one row per entry in `cases[]` in exact array order using **`id = case["id"]`**.
    - **Sequential E2E traces (`trace-01`..`trace-04`):** Emit one row per executed step in the exact manifest order of `§6.1–§6.4`, keyed as **`<trace_id>#step-<n>`** (`1`-based sequential integer: `trace-01#step-1..4`, `trace-02#step-1..8`, `trace-03#step-1..9`, `trace-04#step-1..4`).

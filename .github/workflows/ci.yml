@@ -43,13 +43,18 @@ jobs:
             echo "ERROR: PYTHONHASHSEED had no effect (H1=${H1} == H42=${H42})" >&2
             exit 1
           fi
+          handoffs=(
+            conformance/joint-interop-v2-prereq.json
+            conformance/joint-interop-v2-signer.json
+            conformance/joint-interop-v2-evidence.json
+          )
           PYTHONHASHSEED=1 python3 -P -s tools/gen_vectors.py
-          sha256sum vectors/*.json conformance/joint-interop-v2-prereq.json conformance/joint-interop-v2-signer.json > "${RUNNER_TEMP}/sl-ci-seed1.sha"
-          git diff --exit-code -- vectors/ conformance/joint-interop-v2-prereq.json conformance/joint-interop-v2-signer.json
+          sha256sum vectors/*.json "${handoffs[@]}" > "${RUNNER_TEMP}/sl-ci-seed1.sha"
+          git diff --exit-code -- vectors/ "${handoffs[@]}"
           PYTHONHASHSEED=42 python3 -P -s tools/gen_vectors.py
-          sha256sum vectors/*.json conformance/joint-interop-v2-prereq.json conformance/joint-interop-v2-signer.json > "${RUNNER_TEMP}/sl-ci-seed42.sha"
+          sha256sum vectors/*.json "${handoffs[@]}" > "${RUNNER_TEMP}/sl-ci-seed42.sha"
           diff -u "${RUNNER_TEMP}/sl-ci-seed1.sha" "${RUNNER_TEMP}/sl-ci-seed42.sha"
-          git diff --exit-code -- vectors/ conformance/joint-interop-v2-prereq.json conformance/joint-interop-v2-signer.json
+          git diff --exit-code -- vectors/ "${handoffs[@]}"
           rm -f "${RUNNER_TEMP}/sl-ci-seed1.sha" "${RUNNER_TEMP}/sl-ci-seed42.sha"
 
       - name: Run offline Namecoin cold-observer RPC adapter self-test
@@ -66,6 +71,22 @@ jobs:
 
       - name: Verify single-file Markdown bundle build
         run: python3 -I tools/build_bundle.py --version "${GITHUB_SHA::7}" --check
+
+      - name: Check the isolated archive reader against the public runner contract
+        run: |
+          python3 -I - <<'PY'
+          import os, pathlib, subprocess, sys, tempfile
+          root = pathlib.Path.cwd()
+          sys.path.insert(0, str(root / "tools"))
+          import build_site
+          # The archive reader must resolve both signed-input contracts without importing the checkout's tools.
+          with tempfile.TemporaryDirectory() as scratch:
+              trusted = build_site._stage_archive_reader(root, pathlib.Path(scratch))
+              subprocess.run([sys.executable, "-I", "-c",
+                              "import sys; sys.path.insert(0, sys.argv[1]); import speclint as s; "
+                              "assert s.products.signed_slots() and s.curator.OP == 'build_curator_artifact_evidence_v2'",
+                              str(trusted)], cwd=scratch, env=dict(os.environ, SEALLINK_ROOT=str(root)), check=True)
+          PY
 
       - name: Smoke-test static documentation site build
         run: |
@@ -122,7 +143,7 @@ jobs:
         run: |
           baseline_args=()
           if [[ -n "${SEALLINK_MUTATION_BASE_ROOT:-}" ]]; then baseline_args=(--baseline-root "${SEALLINK_MUTATION_BASE_ROOT}"); fi
-          # Allow the complete unmodified 15-suite baseline and worker checks to finish on shared runners.
+          # Allow the complete unmodified 16-suite baseline and worker checks to finish on shared runners.
           python3 -I tools/mutation_audit.py --baseline-timeout 1800 --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100 "${baseline_args[@]}"
 
   vectors_only_mutation_audit:
@@ -177,7 +198,7 @@ jobs:
         run: |
           baseline_args=()
           if [[ -n "${SEALLINK_MUTATION_BASE_ROOT:-}" ]]; then baseline_args=(--baseline-root "${SEALLINK_MUTATION_BASE_ROOT}"); fi
-          # Allow the complete unmodified 15-suite baseline and worker checks to finish on shared runners.
+          # Allow the complete unmodified 16-suite baseline and worker checks to finish on shared runners.
           python3 -I tools/mutation_audit.py --baseline-timeout 1800 --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-${{ matrix.target }}-${{ matrix.mode }}.json" "${baseline_args[@]}"
 
       - name: Upload verifier vectors-only mode report for aggregate floor gate
@@ -215,7 +236,7 @@ jobs:
           python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
           import json, pathlib, sys
           # RT-B H-S6-07: parse floor.json only through the shared strict loader (closed schema, no NaN/Infinity/bool
-          # floors, no duplicate keys, the pinned 15 required_vector_suites) instead of inline parsing.
+          # floors, no duplicate keys, the pinned 16 required_vector_suites) instead of inline parsing.
           sys.path.insert(0, str(pathlib.Path("tools").resolve()))
           import mutation_audit
           rdir = pathlib.Path(sys.argv[1])
@@ -284,6 +305,7 @@ jobs:
           time python3 -P -s tools/build_controller_continuity_v2_suite.py
           time python3 -P -s tools/build_core_authority_v2_suite.py
           time python3 -P -s tools/build_product_modules_v2_suite.py
+          time python3 -P -s tools/build_curator_interop_v2_suite.py
 
   pqc_openssl_crosscheck:
     name: Independent OpenSSL 3.5.5 Pure Golden Parity
