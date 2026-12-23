@@ -676,6 +676,8 @@ Validate the original expanded JSON request. Require the intended structural fai
 
 Families A through D respectively check identity and signed bytes, checkpoint and veto scope, withdrawal and reinstatement, and role breaks and log freezes. In `B1-batch-2-to-0` distinguish both prior history sizes from the unchanged cumulative count. In `C3-reinstatement` check the same externally restored item against an empty local deny set and an independent permanent closure keyed by its source, kind, mapping, profile, logical ID and original address. Only the former may include it. This is a consumer expectation, with no Curator execution.
 
+In `B2-local-*`, check the notary's exact `act:` and `target:` subjects independently, including vetoes with missing or revoked act status. A repeated proof at one head contributes one subject. Check that refusal leaves provisional heads unpublished. In `D1-distributed-*`, apply every authenticated cutoff in scope to each issuance on the first call, including the case where the packet carrying the break predates the cutoff. In `C2-linked-*`, compare the review's cause and proof references with the closure established by the direct and linked packets together. Compare the first response with retries and reopened state while checking the write suffix separately on each call.
+
 Emit exactly one row after **every** step matches. Set `suite="curator-interop-v2.json"` and `id="curator_v2#"+case.id` in case order. Compare the final `ADMIT` to `expected_verdict="PASS"` with empty `expected_refusal`, or `REFUSE` to `expected_verdict="REFUSE"` with that exact registered code. The handoff is a derived informative export and contributes no additional rows.
 
 ## 6. Sequential End-to-End Traces Contract (`Phase B`)

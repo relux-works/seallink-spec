@@ -252,8 +252,18 @@ class Expectation:
             subject = checked_subject(q, ctx, head, status, issued)
             prefix = subject["key"].split(":")[0]
             row["coverage"] = sorted(set(row["coverage"] + [prefix]))
-        row["subjects"].append(subject)
-        row["subjects"].sort(key=lambda s: s["key"])
+        # Item and target have distinct proofs. The same signed head can also
+        # supply the target through a second review or a configured veto packet.
+        subjects = {s["key"]: s for s in row["subjects"]}
+        if not veto and role == "notary" and packet["raw_or_env"]["payload"]["act_kind"] == ACT_KIND:
+            if "target_status" in ctx:
+                subjects[TARGET_KEY] = checked_subject(q, ctx, head, ctx["target_status"])
+                row["coverage"] = sorted(set(row["coverage"] + ["target"]))
+            else:
+                subjects.setdefault(TARGET_KEY, dict(key=TARGET_KEY, status="unavailable"))
+        if subject["status"] != "unavailable" or subject["key"] not in subjects:
+            subjects[subject["key"]] = subject
+        row["subjects"] = [subjects[key] for key in sorted(subjects)]
         return dict(kind="log", head=head, subject=subject)
 
     def publication(self) -> None:
@@ -323,6 +333,9 @@ class Expectation:
         acts = {digest(a["raw_or_env"]["payload"]): a for a in q.get("acts", [])}
         for oid, a in sorted(acts.items()):
             self.act(oid, a)
+        for prior in f.get("vetoed_priors", []):
+            actor = prior["raw_or_env"]["payload"]["actor_id"]
+            self.checked_log(prior, "notary", q["log_pins"][actor], unavailable="status" not in prior["log_ctx"])
         for spec in sorted(q.get("required_veto_authorities", []), key=lambda s: (s["authority_actor_id"], s["log_id"])):
             lid = spec["log_id"]
             issue = f.get("veto_issues", {}).get(lid)
@@ -803,6 +816,73 @@ def log_cases(c: Corpus) -> None:
                                     release_issue=DENY, publisher_veto=True, release_bound=True, byte_form=True))
 
 
+def local_veto_cases(c: Corpus) -> None:
+    # Vary only the act status at each head. A local veto must be decisive
+    # without an extra configured packet, which cannot count the same key twice.
+    for blocked in (False, True):
+        a, b = [core.Actor(ML, k) for k in ("curator-publisher", "notary-a")]
+        ch = modules.snapshot(a, b)
+        pub, log = modules.Log(a, "release", chain=ch), modules.Log(b, chain=ch)
+        env = tracked_release(pub)
+        pub.cp(103, issued=(env,))
+        clear, revoked = [tracked_act(log, claims=[x]) for x in ("tests", "provenance")]
+        log.cp(104, issued=(clear, revoked))
+        rec = log.denial("act:" + digest(revoked["payload"]) + "|*")
+        ban = log.denial(TARGET_KEY) if blocked else None
+        log.cp(107, records=(rec, ban) if blocked else (rec,))
+        good = packet(log.item(clear, target=ban))
+        gap = dict(good, log_ctx=core.without(good["log_ctx"], "status"))
+        bad = packet(log.item(revoked, rec, target=ban))
+        label = "veto" if blocked else "clear"
+        for name, item, issue, state in (("active", good, "", "none"), ("gap", gap, DOWN, "unavailable"),
+                                         ("revoked", bad, REVOKED, "log_revoked")):
+            q = requested(pub.item(env), item, log_pins={b.actor: log.root})
+            code = DENY if blocked else ""
+            data = dict(states={logical(item): state}, act_issues={logical(item): code or issue})
+            explicit = dict(q, required_veto_authorities=[modules.veto_spec(log)],
+                            veto_evidence={log.root: modules.veto_packet(log, [TARGET_KEY], ban)})
+            c.add(f"B2-local-{label}-{name}",
+                  step("local", q, code, byte_form=True, **data),
+                  step("additional-packet", explicit, code, restart=True, veto_issues={log.root: code}, **data),
+                  # The underlying strict product check still reports its item failure.
+                  step("strict", dict(q, verification=STRICT), code or issue, composite=issue if blocked else "", **data))
+        if blocked:
+            # A review supplied only as a linked prior still exposes a veto. It
+            # is not a presented positive act and the notice has its own ID.
+            notice = review(b, NOTICE, withdrawn_act_id=logical(gap))
+            link = dict(packet(modules.direct(b, notice, chain=ch)), prior_act=gap["raw_or_env"],
+                        prior_proof=core.without(gap, "raw_or_env"))
+            c.add("B2-local-veto-prior", step("linked-gap", requested(pub.item(env), link,
+                  log_pins={b.actor: log.root}), DENY, byte_form=True,
+                  act_issues={logical(link): DENY}, vetoed_priors=[gap]))
+        else:
+            # A valid local target cannot replace a missing required packet.
+            required = requested(pub.item(env), good, log_pins={b.actor: log.root},
+                                 required_veto_authorities=[modules.veto_spec(log)])
+            empty = dict(modules.veto_packet(log, [TARGET_KEY]), statuses={})
+            c.add("B2-local-missing-required",
+                  step("missing", required, DOWN, veto_issues={log.root: DOWN}),
+                  step("no-target", dict(required, veto_evidence={log.root: empty}), DOWN, byte_form=True,
+                       veto_issues={log.root: DOWN}, veto_bound=[log.root]),
+                  step("complete", dict(required, veto_evidence={log.root: modules.veto_packet(log, [TARGET_KEY])})))
+            # A tracked notice has an item state but no review-target check.
+            # Its revocation stays local to the signed notice.
+            notice = review(b, NOTICE, lifecycle="log_tracked", log_id=log.lid)
+            oid = digest(notice["payload"])
+            log.cp(108, issued=(notice,))
+            denial = log.denial(f"act:{oid}|*")
+            log.cp(109, records=(denial,))
+            revoked_notice = packet(log.item(notice, denial, issued=2))
+            q = requested(pub.item(env), revoked_notice, log_pins={b.actor: log.root})
+            item_state = dict(act_issues={oid: REVOKED}, states={oid: "log_revoked"})
+            # Missing configured coverage must expose the notice's own adverse
+            # status in diagnostics without inferring any target from that notice.
+            c.add("B2-notice-status-only",
+                  step("item", q, **item_state),
+                  step("missing-required", dict(q, required_veto_authorities=[modules.veto_spec(log)]),
+                       DOWN, restart=True, byte_form=True, veto_issues={log.root: DOWN}, **item_state))
+
+
 def reinstatement_cases(c: Corpus) -> None:
     a, b = [core.Actor(ML, k) for k in ("curator-publisher", "notary-a")]
     ch = modules.snapshot(a, b)
@@ -1080,12 +1160,112 @@ def stress_cases(c: Corpus) -> None:
                "WIRE_SIZE", invalid=True, bare=True))
 
 
+def distributed_cutoff_cases(c: Corpus) -> None:
+    # The two signed reviews share the role and issuance height. Only the
+    # distribution of authenticated break disclosures between packets varies.
+    a, b = core.Actor(ML, "curator-publisher"), core.Actor(ML, "notary-a")
+    weak = cutoff(b, "notary", 102)
+    first = cutoff(b, "notary", 101, 107)
+    last = cutoff(b, "notary", 101, 109, signer="R")
+    ch = modules.snapshot(a, b)
+    pub = modules.direct(a, signed_release(a), chain=ch)
+    left, right = [packet(modules.direct(b, review(b, claims=[f"check-{i}"]), chain=ch)) for i in (7, 13)]
+    assert logical(left) < logical(right)
+
+    def disclose(item: J, *facts: J) -> J:
+        bundle = item["proof_bundle"]
+        records = bundle["credential_breaks"]
+        return dict(item, proof_bundle=dict(bundle, break_txids=[f["txid"] for f in facts],
+                                            credential_breaks={f["break_id"]: records[f["break_id"]] for f in facts}))
+
+    all_breaks = facts_event(weak, first, last)
+    weaker = disclose(left, weak)
+    for label, x, y, decisive, writes in (
+        ("both", left, right, first, [all_breaks]),
+        ("early", left, disclose(right), first, [all_breaks]),
+        ("late", disclose(left), right, first, [all_breaks]),
+        ("stronger", weaker, right, first, [facts_event(weak), facts_event(first, last)]),
+        ("weak-only", weaker, disclose(right, weak), weak, [facts_event(weak)]),
+    ):
+        facts = dict(act_issues={logical(t): BROKEN for t in (x, y)},
+                     breaks=[broken(decisive, logical(t), 103, "act") for t in (x, y)])
+        q = requested(pub, x, y)
+        c.add("D1-distributed-" + label,
+              step("first", q, BROKEN, byte_form=True, writes=writes, **facts),
+              step("duplicate", q, BROKEN, **facts),
+              step("reverse", requested(pub, y, x), BROKEN, restart=True, **facts),
+              step("before-B", dict(q, horizon_height=106), historical=True, restart=True))
+    # A review issued before C survives, even when its packet supplies the only
+    # break proof against a different review issued after C.
+    old = packet(modules.direct(b, right["raw_or_env"], height=100, chain=ch))
+    mixed = requested(pub, disclose(left), old)
+    facts = dict(act_issues={logical(left): BROKEN}, breaks=[broken(first, logical(left), 103, "act")])
+    c.add("D1-distributed-before-cutoff",
+          step("late-proof", mixed, BROKEN, writes=[all_breaks], **facts),
+          step("reverse", dict(mixed, acts=mixed["acts"][::-1]), BROKEN, byte_form=True, restart=True, **facts),
+          step("historical", dict(mixed, horizon_height=106), historical=True))
+
+
+def linked_cause_cases(c: Corpus) -> None:
+    # Each notice authenticates the exact same signed review. Changing its claim
+    # selects the two logical-ID orders without changing the 0x05 spend.
+    a, b = core.Actor(ML, "curator-publisher"), core.Actor(ML, "notary-a")
+    ch = modules.snapshot(a, b)
+    core.create_seal(ch, "notary")
+    pub = modules.direct(a, signed_release(a), chain=ch)
+    review_env = review(b, lifecycle="revocable", notary_seal=core.seal("notary"))
+    spend = modules.withdraw(modules.direct(b, review_env, chain=ch), b, "notary")
+    oid = logical(spend)
+    known = packet(spend)
+    unproven = core.without(known, "withdrawal_doc")
+    pending, verified = [(modules.ITEM, spent_event(spend, known, flag)) for flag in (False, True)]
+    for label, claim in (("early", "reference-0"), ("late", "reference-9")):
+        closed = dict(pub, chain=copy.deepcopy(spend["chain"]))
+        env = review(b, NOTICE, withdrawn_act_id=oid, claims=[claim])
+        link = dict(packet(modules.direct(b, env, chain=closed["chain"])), prior_act=review_env)
+        assert (logical(link) > oid) == (label == "late")
+        with_cause = dict(link, prior_proof=core.without(known, "raw_or_env"))
+        for source in ("absent", "direct", "prior", "both"):
+            act = known if source in ("direct", "both") else unproven
+            notice = with_cause if source in ("prior", "both") else link
+            writes = [verified]
+            if source == "absent":
+                writes = [pending]
+            elif source == "prior" and label == "late":
+                writes = [pending, verified]
+            code = SPENT if source == "absent" else CAUSE
+            facts = dict(states={oid: "seal_spent" if code == SPENT else "revoked_for_cause"},
+                         act_issues={oid: code})
+            q = requested(closed, act, notice)
+            c.add(f"C2-linked-{label}-{source}",
+                  step("first", q, byte_form=True, writes=writes, **facts),
+                  step("duplicate", q, **facts),
+                  step("reverse", requested(closed, notice, act), restart=True, **facts),
+                  step("strict", dict(q, verification=STRICT), code, **facts),
+                  step("before-spend", dict(q, eval_height=108), historical=True, restart=True))
+        if label == "late":
+            # A valid linked cause cannot excuse a substituted direct document.
+            # A bad linked document cannot erase a previously verified cause.
+            wrong = modules.withdraw(dict(unproven, chain=ch), b, "notary", withdrawn_id=logical(link))
+            clash = dict(unproven, withdrawal_doc=wrong["withdrawal_doc"])
+            bad_link = dict(link, prior_proof=core.without(clash, "raw_or_env"))
+            confirmed = {oid: "revoked_for_cause"}
+            c.add("C2-linked-conflicting-cause",
+                  step("wrong-direct", requested(closed, clash, with_cause), BAD, byte_form=True,
+                       writes=[pending, verified], states=confirmed, act_issues={oid: BAD}),
+                  step("wrong-prior", requested(closed, unproven, bad_link), BAD, restart=True,
+                       states=confirmed, act_issues={oid: CAUSE, logical(link): BAD}),
+                  step("intact", requested(closed, unproven, link), restart=True,
+                       states=confirmed, act_issues={oid: CAUSE}))
+
+
 def build_suite() -> J:
     assert core.tag_hash("seallink-artifact-id/1", encoded(PAIR)) == TARGET
     suite = Corpus()
     for alg in (ML, SLH):
         direct_cases(suite, alg)
-    for generate in (subset_cases, stress_cases, log_cases, spend_cases, reinstatement_cases, break_cases, freeze_cases):
+    for generate in (subset_cases, stress_cases, log_cases, spend_cases, reinstatement_cases, break_cases,
+                     freeze_cases, local_veto_cases, distributed_cutoff_cases, linked_cause_cases):
         generate(suite)
     return dict(suite=SUITE_NAME[:-5], version=VERSION, cases=suite.cases, objects=suite.objects)
 
@@ -1404,6 +1584,18 @@ def product_controls(suite: J) -> None:
         assert expected["result"]["refusal_code"] == DENY
 
     public = {RELEASE: v.verify_release_v2, STRICT: v.verify_notarized_release_v2, HARD: v.verify_hardened_gatekeeper_v2}
+    # The strict product API stops at the first item error. Only the Curator
+    # observation additionally reports the independent, authenticated target.
+    for label, expected_code in (("active", DENY), ("gap", DOWN), ("revoked", REVOKED)):
+        request, expect, _ = sample(suite, "B2-local-veto-" + label, 2)
+        args = dispatch(request["inputs"])
+        assert args.pop("verification") == STRICT and args.pop("artifact_identity") == PAIR
+        journal = sv.FencedJournalV2(JID, chain_scope=core.SCOPE, enabled_modules=ALL)
+        before = actual_snapshot(journal)
+        out = v.verify_notarized_release_v2(**args, journal_v2=journal, expected_target_sha256=TARGET)
+        assert out.verdict == "REFUSE" and out.refusal_code == expected_code
+        assert not out.journal_writes and before == actual_snapshot(journal)
+        assert expect["result"]["refusal_code"] == DENY
     for cid in ("A2-no-acts", "A1-ml-dsa-65-package", "B1-hardened", "B2-absent-veto",
                 "C2-plain", "C3-reinstatement"):
         case = next(c for c in suite["cases"] if c["id"] == cid)

@@ -3900,6 +3900,7 @@ class _ArtifactTraceV2:
     issued: int | None = None
     audit: dict[str, Any] | None = None
     checked: dict[str, dict[str, Any]] = field(default_factory=dict)
+    item_error: str = ""
     failed_role: tuple[dict[str, Any], str, int, str] | None = None
     frozen: dict[str, Any] | None = None
     compromised: dict[str, Any] | None = None
@@ -4009,6 +4010,10 @@ class _CuratorProjectionV2:
         self.heartbeat = heartbeat
         self.allow = allow
         self.pins = pins
+
+    def _observe(self, pub: dict[str, Any], p: dict[str, Any], issuer: dict[str, Any], options: dict[str, Any],
+                 packets: dict[str, Any], sources: list[dict[str, Any]], proofs: dict[str, Any]) -> None:
+        """Project the supplied packets against the operation's private journal view."""
         self.rows: dict[tuple[str, str, str], dict[str, Any]] = {}
         self.acts: list[dict[str, Any]] = []
         self.issues: list[dict[str, Any]] = []
@@ -4017,6 +4022,19 @@ class _CuratorProjectionV2:
         self.errors: list[str] = []
         self.diagnostics: dict[str, Any] = {}
         self.release: dict[str, Any] = {}
+        self.target_veto = False
+        self.read.trace = trace = _ArtifactTraceV2()
+        error = ""
+        try:
+            self.v._item_v2(self.read, pub["raw_or_env"], issuer, "release", **options)
+        except _ControllerRefusal as exc:
+            error = str(exc)
+        self._publication(pub, p, trace, error, options["expected_log_id"], options["trusted_epoch_anchor"])
+        for oid in sorted(packets):
+            self._review(oid, packets[oid], packets)
+        for spec in sources:
+            self._veto(spec, proofs)
+        self.read.trace = None
 
     def _point(self) -> dict[str, Any]:
         read = self.read
@@ -4075,7 +4093,7 @@ class _CuratorProjectionV2:
         scope = p["actor_id"], p["role"], p["log_id"]
         row = self.rows.setdefault(scope, dict(authority_actor_id=p["actor_id"], name=packet["name"],
                                                role=p["role"], log_id=p["log_id"], head=head, fresh=True,
-                                               lineage=head["lineage"], coverage=[], subjects=[]))
+                                               lineage=head["lineage"], coverage=[], subjects={}))
         _require_v2(row["head"] == head, "WIRE_CONSTRAINT")
         subject = dict(key=key, status="unavailable")
         prefix = key.partition(":")[0]
@@ -4099,14 +4117,28 @@ class _CuratorProjectionV2:
                 reinstated = state["type"] == "seallink-log-reinstatement/2"
                 if not (reinstated and self.allow):
                     subject["status"] = "vetoed" if prefix == "target" else "revoked"
+                    if prefix == "target":
+                        self.target_veto = True
                 subject.update(denial_state_seq=state["state_seq"], record_content_addr=sl.content_addr(record),
                                record_kind="reinstatement" if reinstated else "revocation",
                                record_checkpoint_id=status["checkpoint_id"],
                                record_batch_proof_sha256=sl.object_id(status["batch_proof"]))
-        _require_v2(all(s["key"] != key for s in row["subjects"]), "WIRE_CONSTRAINT")
-        row["subjects"].append(subject)
-        row["subjects"].sort(key=lambda item: item["key"])
+        # Several reviews and an explicit veto packet can attest the same target
+        # at this head. Keep the authenticated proof even if another copy is missing.
+        subjects = row["subjects"]
+        if status is None:
+            subjects.setdefault(key, subject)
+        else:
+            subjects[key] = subject
         return dict(kind="log", head=head, subject=subject)
+
+    def _notary_log(self, packet: dict[str, Any], trace: _ArtifactTraceV2, p: dict[str, Any],
+                    oid: str, error: str) -> dict[str, Any]:
+        root = self.pins[p["actor_id"]]
+        proof = self._log(packet, trace, root, f"act:{oid}|*", error=error)
+        if p["act_kind"] == "artifact-review":
+            self._log(packet, trace, root, self.target_key)
+        return proof
 
     def _anchor(self, packet: dict[str, Any], height: int) -> dict[str, Any]:
         return dict(txid=packet["anchor_txid"], block_height=height, block_hash=self.v._block_at_v2(self.read, height, None))
@@ -4119,6 +4151,7 @@ class _CuratorProjectionV2:
             item = dict(subject_kind="release", logical_id=oid, reason=error)
             if error == "ARTIFACT_POLICY_DENIED":
                 item["key"] = self.target_key
+                self.target_veto = True
             self.issues.append(item)
             self.errors.append(error)
         if trace.issued is None:
@@ -4151,13 +4184,16 @@ class _CuratorProjectionV2:
             self.v._candidate_v2(self.read, dict(source, raw_or_env=previous), self.pins, self.allow, self.heartbeat)
         except _ControllerRefusal as exc:
             self._break(trace, "prior")
+            if str(exc) == "ARTIFACT_POLICY_DENIED":
+                self._notary_log(source, trace, prev, oid, str(exc))
             if str(exc) not in ("SEAL_SPENT", "CRED_REVOKED_FOR_CAUSE", "LOG_ENTRY_REVOKED"):
                 raise
         return _address_v2(previous)
 
     def _observation(self, oid: str, packet: dict[str, Any], p: dict[str, Any],
                      trace: _ArtifactTraceV2, error: str, prior: str | None) -> None:
-        status = {"LOG_ENTRY_REVOKED": "log_revoked", "SEAL_UNAVAILABLE": "unavailable"}.get(error, "none")
+        item_error = trace.item_error or error
+        status = {"LOG_ENTRY_REVOKED": "log_revoked", "SEAL_UNAVAILABLE": "unavailable"}.get(item_error, "none")
         item = dict(act_id=oid, content_addr=_address_v2(packet["raw_or_env"]), notary_name=packet["name"],
                     notary_actor_id=p["actor_id"], notary_controller_epoch=p["controller_epoch"],
                     cause_verified=False, **_artifact_fields_v2(p, "target_sha256", "role_policy_sha256",
@@ -4165,7 +4201,7 @@ class _CuratorProjectionV2:
         if prior:
             item.update(withdrawn_act_id=p["withdrawn_act_id"], prior_content_addr=prior)
         if trace.audit:
-            proof = self._log(packet, trace, self.pins[p["actor_id"]], f"act:{oid}|*", error=error)
+            proof = self._notary_log(packet, trace, p, oid, error)
             cp = proof["subject"]["issuance"]
             item["anchor"] = dict(opcode="0x14", checkpoint_content_addr=cp["content_addr"],
                                   batch_proof_sha256=proof["subject"]["batch_proof_sha256"],
@@ -4184,7 +4220,7 @@ class _CuratorProjectionV2:
                         if field_name in fact:
                             proof[field_name] = fact[field_name]
         if status == "unavailable":
-            proof = dict(kind="unavailable", reason=error)
+            proof = dict(kind="unavailable", reason=item_error)
         self.acts.append(dict(item, withdrawal_status=status, status_proof=proof))
 
     def _review(self, oid: str, packet: dict[str, Any], packets: dict[str, Any]) -> None:
@@ -4252,6 +4288,8 @@ class _CuratorProjectionV2:
             cutoff = any(b["assessment"] == "compromised_at_cutoff" for b in details)
             result.update(break_status="compromised_at_cutoff" if cutoff else "unavailable", break_details=details)
         rows = [self.rows[k] for k in sorted(self.rows)]
+        for row in rows:
+            row["subjects"] = [row["subjects"][key] for key in sorted(row["subjects"])]
         if strict_error and strict_error not in self.errors:
             self.issues.append(dict(subject_kind="composite", reason=strict_error))
             self.errors.append(strict_error)
@@ -4259,6 +4297,8 @@ class _CuratorProjectionV2:
             # Preserve the selected operation's refusal. Independently proven closures
             # and active vetoes take priority over a coincident missing proof.
             error = strict_error or self.errors[0]
+            if error == "LOG_ENTRY_REVOKED" and self.target_veto:
+                error = "ARTIFACT_POLICY_DENIED"
             if error in ("SEAL_UNAVAILABLE", "CRED_ANCHOR_MISSING", "NOTARY_REQUIRED",
                          "CONTROLLER_PROOF_UNAVAILABLE", "CHAIN_DEPTH_INSUFFICIENT", "NAME_HISTORY_UNAVAILABLE"):
                 for adverse in ("CRED_ISSUER_CLOSED", "LOG_COMPROMISED", "CRED_REVOKED_FOR_CAUSE",
@@ -4334,29 +4374,22 @@ class _CuratorProjectionV2:
         _require_v2(len(sources) <= 96, "WIRE_SIZE")
         options = dict(anchor_txid=anchor, log_ctx=pub["log_ctx"], expected_log_id=root, trusted_epoch_anchor=tea,
                        heartbeat_max_blocks=self.heartbeat, allow_reinstatement=self.allow)
-        read.trace = trace = _ArtifactTraceV2()
-        error = ""
-        try:
-            self.v._item_v2(read, pub["raw_or_env"], issuer, "release", **options)
-        except _ControllerRefusal as exc:
-            error = str(exc)
-        self._publication(pub, p, trace, error, root, tea)
-        reviews = []
-        for oid in sorted(packets):
-            item = packets[oid]
-            self._review(oid, item, packets)
-            if item["raw_or_env"]["payload"].get("act_kind") == "artifact-review":
-                reviews.append(item)
         ordered = [sources[key] for key in sorted(sources)]
-        for spec in ordered:
-            self._veto(spec, proofs)
-        read.trace = None
+        # Later packets can authenticate an earlier subject's cutoff or supply
+        # its missing cause via a linked prior. Finalize against the union, using
+        # the same issuance, scope and horizon checks before any CAS publication.
+        facts, closures = read.facts, read.state.item_closures
+        self._observe(pub, p, issuer, options, packets, ordered, proofs)
+        if facts != read.facts or closures != read.state.item_closures:
+            self._observe(pub, p, issuer, options, packets, ordered, proofs)
         if len(self.rows) > 96:
             # Enforce the count on authenticated, expanded rows, before any group publication.
             read.durable.clear()
             read.details.clear()
             raise _ControllerRefusal("WIRE_SIZE")
         selected, error = {}, ""
+        reviews = [packets[k] for k in sorted(packets)
+                   if packets[k]["raw_or_env"]["payload"].get("act_kind") == "artifact-review"]
         try:
             # Use the original 4B check. The publication path takes no review arguments.
             # A strict check sees every presented review, including adverse ones.
@@ -6946,10 +6979,20 @@ class Tier1Verifier:
     def _item_status_v2(self, read: _ProductReadV2, audit: dict[str, Any], ctx: dict[str, Any], p: dict[str, Any],
                         issuer: dict[str, Any], allow_reinstatement: bool) -> None:
         prefix = {"seallink-credential/2": "cred", "seallink-release/2": "rel", "seallink-notary/2": "act"}[p["type"]]
-        self._status_v2(read, audit, ctx.get("status"), f"{prefix}:{sl.object_id(p)}|*", issuer, allow_reinstatement)
-        if prefix == "rel" or p.get("act_kind") == "artifact-review":
+        target = prefix == "rel" or p.get("act_kind") == "artifact-review"
+        try:
+            self._status_v2(read, audit, ctx.get("status"), f"{prefix}:{sl.object_id(p)}|*", issuer, allow_reinstatement)
+        except _ControllerRefusal as exc:
+            # Curator needs both authenticated keys. Standalone product calls
+            # retain their strict first failure, as do non-artifact subjects.
+            if read.trace is None or not target or str(exc) not in ("SEAL_UNAVAILABLE", "LOG_ENTRY_REVOKED"):
+                raise
+            read.trace.item_error = str(exc)
+        if target:
             self._status_v2(read, audit, ctx.get("target_status"), f"target:{p['target_sha256']}|*",
                             issuer, allow_reinstatement, veto="ARTIFACT_POLICY_DENIED")
+            if read.trace is not None and read.trace.item_error:
+                raise _ControllerRefusal(read.trace.item_error)
 
     def verify_log_checkpoint_v2(
         self, log_ctx: Any, name: str, chain: ChainView, proof_bundle: Any, *, expected_log_id: str | None = None,
