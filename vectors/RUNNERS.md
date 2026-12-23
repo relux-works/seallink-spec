@@ -678,6 +678,10 @@ Families A through D respectively check identity and signed bytes, checkpoint an
 
 In `B2-local-*`, check the notary's exact `act:` and `target:` subjects independently, including vetoes with missing or revoked act status. A repeated proof at one head contributes one subject. Check that refusal leaves provisional heads unpublished. In `D1-distributed-*`, apply every authenticated cutoff in scope to each issuance on the first call, including the case where the packet carrying the break predates the cutoff. In `C2-linked-*`, compare the review's cause and proof references with the closure established by the direct and linked packets together. Compare the first response with retries and reopened state while checking the write suffix separately on each call.
 
+In `D2-distributed-*`, vary which packet authenticates a freeze while holding the signed items and chain fixed. Check `log_failures`, the surviving direct act, the exclusion of frozen checkpoints and the exact one-time write. In `D2-distributed-notice` the last review first resolves the linked prior. The notice then supplies the freeze that affects an earlier review. In `D2-independent-*` preserve valid coverage outside the actor, role, lineage or cutoff.
+
+In `C1-status-*`, compare two copies, each single copy and neither copy of the status proof at one selected head. Check the full `act:` subject, its independent `target:` proof and the reinstatement decision. A notice presented alone still contributes its prior's log evidence. Check the exact presented IDs separately. Keep the strict operation's original packets and the local veto list unchanged. A conflicting head gives `WIRE_CONSTRAINT` and zero writes.
+
 Emit exactly one row after **every** step matches. Set `suite="curator-interop-v2.json"` and `id="curator_v2#"+case.id` in case order. Compare the final `ADMIT` to `expected_verdict="PASS"` with empty `expected_refusal`, or `REFUSE` to `expected_verdict="REFUSE"` with that exact registered code. The handoff is a derived informative export and contributes no additional rows.
 
 ## 6. Sequential End-to-End Traces Contract (`Phase B`)

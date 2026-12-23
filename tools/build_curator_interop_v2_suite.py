@@ -331,9 +331,12 @@ class Expectation:
             return {}
         self.publication()
         acts = {digest(a["raw_or_env"]["payload"]): a for a in q.get("acts", [])}
+        # These fixtures name the complete, independently constructed proof
+        # for the expected observation. A linked prior alone adds only a log.
+        priors = {logical(a): a for a in f.get("priors", [])}
         for oid, a in sorted(acts.items()):
-            self.act(oid, a)
-        for prior in f.get("vetoed_priors", []):
+            self.act(oid, priors.get(oid, a))
+        for prior in priors.values():
             actor = prior["raw_or_env"]["payload"]["actor_id"]
             self.checked_log(prior, "notary", q["log_pins"][actor], unavailable="status" not in prior["log_ctx"])
         for spec in sorted(q.get("required_veto_authorities", []), key=lambda s: (s["authority_actor_id"], s["log_id"])):
@@ -854,7 +857,7 @@ def local_veto_cases(c: Corpus) -> None:
                         prior_proof=core.without(gap, "raw_or_env"))
             c.add("B2-local-veto-prior", step("linked-gap", requested(pub.item(env), link,
                   log_pins={b.actor: log.root}), DENY, byte_form=True,
-                  act_issues={logical(link): DENY}, vetoed_priors=[gap]))
+                  act_issues={logical(link): DENY}, priors=[gap]))
         else:
             # A valid local target cannot replace a missing required packet.
             required = requested(pub.item(env), good, log_pins={b.actor: log.root},
@@ -1259,13 +1262,233 @@ def linked_cause_cases(c: Corpus) -> None:
                        states=confirmed, act_issues={oid: CAUSE}))
 
 
+def distributed_freeze_cases(c: Corpus) -> None:
+    # The publisher, the two review anchors and the notary head stay fixed.
+    # Only the packet disclosing the confirmed 0x0b changes within each group.
+    a, b = core.Actor(ML, "curator-publisher"), core.Actor(ML, "notary-a")
+    ch = modules.snapshot(a, b)
+    pub, log = modules.Log(a, "release", chain=ch), modules.Log(b, chain=ch)
+    env = tracked_release(pub)
+    pub.cp(103, issued=(env,))
+    reviews = [tracked_act(log, claims=[name]) for name in ("tests", "provenance")]
+    log.cp(104, issued=tuple(reviews))
+    log.cp(107)
+    left, right = sorted((packet(log.item(r)) for r in reviews), key=logical)
+    direct = packet(modules.direct(b, review(b), chain=ch))
+    veto = modules.veto_packet(log, [TARGET_KEY])
+    policy = dict(required_veto_authorities=[modules.veto_spec(log)], veto_evidence={log.root: veto})
+    pins = {b.actor: log.root}
+    assert logical(left) < logical(direct)
+
+    def disclosure(who: core.Actor, lid: str, *, cutoff_height: int = 105, role: str = "notary") -> tuple[J, J, J]:
+        actor = copy.deepcopy(who)
+        fact = modules.freeze(actor, lid, cutoff=cutoff_height, height=108, role=role)
+        chain = copy.deepcopy(ch)
+        chain["txs"][fact["txid"]] = modules.snapshot(actor)["txs"][fact["txid"]]
+        return dict(pub.item(env), chain=chain), actor.proofs, fact
+
+    publication, proof, fact = disclosure(b, log.root)
+    detail = dict(status="frozen", **fact, checkpoint_id=log.point(), checkpoint_log_id=log.root,
+                  checkpoint_height=107)
+    frozen = [("log-freeze", fact)]
+    for mode, other in ((RELEASE, direct), (STRICT, direct), (HARD, direct), ("reviews", right), ("veto", veto)):
+        # The same refusal must have the same scoped provenance on the first
+        # call, with an open journal and after reconstructing it from entries.
+        for carrier in ("both", "first", "second"):
+            x = left if carrier == "second" else dict(left, proof_bundle=proof)
+            y = other if carrier == "first" else dict(other, proof_bundle=proof)
+            issues = {logical(left): BROKEN}
+            facts = dict(act_issues=issues, log_failures=[detail])
+            opts = dict(log_pins=pins, verification=RELEASE if mode in ("reviews", "veto") else mode)
+            if mode == "reviews":
+                issues[logical(right)] = BROKEN
+            if mode in (HARD, "veto"):
+                facts.update(veto_issues={log.root: BROKEN})
+                opts.update(policy, veto_evidence={log.root: y if mode == "veto" else veto})
+            if mode == "veto":
+                facts["composite"] = DOWN
+            q = requested(publication, *([x] if mode == "veto" else [x, y]), **opts)
+            c.add(f"D2-distributed-{mode}-{carrier}",
+                  step("first", q, BROKEN, byte_form=True, writes=frozen, **facts),
+                  step("retry", q, BROKEN, **facts),
+                  step("restart", dict(q, acts=q["acts"][::-1]), BROKEN, restart=True, **facts))
+
+    # The same direct bundle supplies a freeze even as a linked prior. It
+    # authenticates the notice without adding another presented review.
+    notice = review(b, NOTICE, withdrawn_act_id=logical(direct))
+    linked = dict(packet(modules.direct(b, notice, height=109, chain=publication["chain"])),
+                  prior_act=direct["raw_or_env"], prior_proof=dict(core.without(direct, "raw_or_env"),
+                                                                    proof_bundle=proof))
+    q = requested(publication, left, linked, log_pins=pins)
+    scoped = dict(act_issues={logical(left): BROKEN}, log_failures=[detail])
+    c.add("D2-distributed-prior",
+          step("prior-only", q, BROKEN, writes=frozen, **scoped),
+          step("reopened", q, BROKEN, restart=True, byte_form=True, **scoped))
+
+    # In ID order the middle notice can authenticate its own issuer only
+    # after the last review supplies missing status. Its freeze invalidates
+    # the earlier checkpoint, including the prior that the notice needs.
+    later = review(b, NOTICE, withdrawn_act_id=logical(right), claims=["audit"])
+    gap = dict(core.without(right, "raw_or_env"), log_ctx=core.without(right["log_ctx"], "status"))
+    pending = dict(packet(modules.direct(b, later, height=109, chain=publication["chain"])),
+                   prior_act=right["raw_or_env"], prior_proof=gap)
+    assert logical(left) < logical(pending) < logical(right)
+    last = dict(pending, proof_bundle=proof)
+    q = requested(publication, left, last, right, log_pins=pins)
+    effects = dict(act_issues={logical(item): BROKEN for item in (left, last, right)}, log_failures=[detail])
+    c.add("D2-distributed-notice",
+          step("late", q, BROKEN, writes=frozen, **effects),
+          step("retry", q, BROKEN, byte_form=True, **effects),
+          step("reopened", q, BROKEN, restart=True, **effects))
+    c.add("D2-distributed-notice-clear",
+          step("filled", requested(publication, left, pending, right, log_pins=pins), priors=[right]))
+
+    # A direct act by itself cannot trigger a log closure. The same journal
+    # answers queries on both sides of B even after the freeze is durable.
+    known = dict(direct, proof_bundle=proof)
+    q = requested(publication, left, known, log_pins=pins)
+    c.add("D2-distributed-horizon",
+          step("direct-only", requested(publication, known)),
+          step("before-B", dict(q, eval_height=107, horizon_height=107), historical=True),
+          step("at-B", dict(q, eval_height=107, horizon_height=108), BROKEN, historical=True, **scoped),
+          step("current", q, BROKEN, writes=frozen, **scoped),
+          step("before-B-again", dict(q, horizon_height=107), historical=True, restart=True),
+          step("retained", requested(publication, left, direct, log_pins=pins), BROKEN, **scoped))
+
+    # A matching identifier on its own proves neither actor nor role. An
+    # unrelated line or C greater than the head also leaves coverage intact.
+    for label, actor, lid, height, role in (
+        ("lineage", b, core.h("independent-other-log"), 105, "notary"),
+        ("after-head", b, log.root, 108, "notary"),
+        ("role", b, log.root, 105, "release"),
+        ("actor", a, log.root, 105, "notary"),
+    ):
+        source, bundle, _ = disclosure(actor, lid, cutoff_height=height, role=role)
+        if actor is a:
+            source["proof_bundle"] = bundle
+        item = direct if actor is a else dict(direct, proof_bundle=bundle)
+        q = requested(source, left, item, verification=HARD, log_pins=pins, **policy)
+        c.add("D2-independent-" + label, step("clear", q), step("reopened", q, restart=True, byte_form=True))
+
+    # A late proof of a freeze on the original log applies to a successor
+    # only through the signed, anchored predecessor path. Equality with C counts.
+    log.cp(107, handover=core.h("notary-successor"))
+    log.cp(108)
+    item = packet(log.item(reviews[0]))
+    source, bundle, boundary = disclosure(b, log.root, cutoff_height=108)
+    q = requested(source, item, dict(direct, proof_bundle=bundle), log_pins=pins)
+    failure = dict(status="frozen", **boundary, checkpoint_id=log.point(), checkpoint_log_id=log.lid,
+                   checkpoint_height=108)
+    scoped = dict(act_issues={logical(item): BROKEN}, log_failures=[failure])
+    c.add("D2-distributed-handover",
+          step("descendant-at-C", q, BROKEN, writes=[("log-freeze", boundary)], **scoped),
+          step("reopened", q, BROKEN, restart=True, **scoped))
+
+
+def linked_status_cases(c: Corpus) -> None:
+    # Each pair selects one signed head. Removing a redundant proof must
+    # preserve the status, proof address, issuance and exact journal suffix.
+    a, b = core.Actor(ML, "curator-publisher"), core.Actor(ML, "notary-a")
+    ch = modules.snapshot(a, b)
+    pub, log = modules.Log(a, "release", chain=ch), modules.Log(b, chain=ch)
+    env = tracked_release(pub)
+    pub.cp(103, issued=(env,))
+    left, right = [tracked_act(log, claims=[claim]) for claim in ("provenance", "tests")]
+    log.cp(104, issued=(left, right))
+    oid = digest(left["payload"])
+    key = f"act:{oid}|*"
+    notice = review(b, NOTICE, withdrawn_act_id=oid)
+    link = dict(packet(modules.direct(b, notice, height=108, chain=ch)), prior_act=left)
+    pins = dict(log_pins={b.actor: log.root})
+    deny = log.denial(key)
+    log.cp(107, records=(deny,))
+    clear = packet(log.item(right))
+    revoked = packet(log.item(left, deny))
+    early = copy.deepcopy(revoked)
+    clear_link = dict(packet(modules.direct(b, review(b, NOTICE, withdrawn_act_id=logical(clear)),
+                                             height=108, chain=ch)), prior_act=right)
+    reinstated = log.denial(key, deny)
+    for label, full, ref, expected, allow in (
+        ("revoked", revoked, link, REVOKED, False), ("clear", clear, clear_link, "", False),
+        ("restored", None, link, "", True), ("held", None, link, REVOKED, False),
+    ):
+        if label == "restored":
+            log.cp(109, records=(reinstated,))
+        if full is None:
+            full = packet(log.item(left, reinstated))
+        act_id = logical(full)
+        partial = dict(full, log_ctx=core.without(full["log_ctx"], "status"))
+        known = dict(ref, prior_proof=core.without(full, "raw_or_env"))
+        gap = dict(ref, prior_proof=core.without(partial, "raw_or_env"))
+        combined = requested(pub.item(env), full, known, allow_reinstatement=allow, **pins)
+        by_prior = dict(combined, acts=[partial, known])
+        facts = dict(priors=[full], states={act_id: "log_revoked" if expected else "none"},
+                     act_issues={act_id: expected})
+        c.add("C1-status-" + label,
+              step("both", combined, **facts),
+              step("direct-only", dict(combined, acts=[full, gap]), byte_form=True, **facts),
+              step("prior-only", by_prior, restart=True, **facts))
+        c.add("C1-status-" + label + "-via-prior",
+              step("first", by_prior, byte_form=True, **facts),
+              step("retry", by_prior, **facts),
+              step("restart", dict(by_prior, acts=[known, partial]), restart=True, **facts),
+              # The 4B composite still checks the unmodified presented review.
+              step("strict", dict(by_prior, verification=STRICT), DOWN, composite=DOWN, **facts))
+        c.add("C1-status-" + label + "-notice",
+              step("notice", dict(combined, acts=[known]), priors=[full]),
+              step("notice-again", dict(combined, acts=[known]), restart=True, byte_form=True, priors=[full]),
+              step("missing-review", dict(combined, acts=[known], verification=STRICT), DENY,
+                   composite=DENY, priors=[full]))
+        c.add("C1-status-" + label + "-gap",
+              step("neither", dict(combined, acts=[partial, gap]), DOWN, byte_form=True,
+                   act_issues={act_id: DOWN, logical(gap): DOWN}, states={act_id: "unavailable"}),
+              step("no-required-source", dict(by_prior, required_veto_authorities=[modules.veto_spec(log)]),
+                   DOWN, veto_issues={log.root: DOWN}, **facts),
+              step("filled", by_prior, restart=True, **facts))
+
+    # A previous head carrying a denial cannot supply status for the later
+    # head. The contradictory selection is rejected before publishing heads.
+    current = packet(log.item(left, reinstated))
+    missing = dict(current, log_ctx=core.without(current["log_ctx"], "status"))
+    older = dict(link, prior_proof=core.without(early, "raw_or_env"))
+    conflict = dict(act_issues={oid: DOWN, logical(older): "WIRE_CONSTRAINT"}, states={oid: "unavailable"})
+    c.add("C1-status-different-head",
+          step("inconsistent", requested(pub.item(env), missing, older, **pins), "WIRE_CONSTRAINT", **conflict),
+          step("reopened", requested(pub.item(env), older, missing, **pins), "WIRE_CONSTRAINT",
+               byte_form=True, restart=True, **conflict))
+
+    # The item and target proofs may be split across the two copies. An
+    # absent required veto presentation still cannot be filled from either.
+    half = dict(current, log_ctx=core.without(current["log_ctx"], "target_status"))
+    split = dict(link, prior_proof=core.without(half, "raw_or_env"))
+    q = requested(pub.item(env), missing, split, allow_reinstatement=True, **pins)
+    c.add("C1-status-split-proofs",
+          step("split", q, priors=[current]),
+          step("no-veto", dict(q, required_veto_authorities=[modules.veto_spec(log)]), DOWN,
+               priors=[current], veto_issues={log.root: DOWN}, byte_form=True, restart=True))
+
+    # An independent target veto is decisive with the linked copy alone.
+    ban = log.denial(TARGET_KEY)
+    log.cp(110, records=(ban,))
+    active = packet(log.item(left, target=ban))
+    active["log_ctx"]["status"] = log.proof(key, reinstated, index=2)
+    vetoed = dict(link, prior_proof=core.without(active, "raw_or_env"))
+    partial = dict(active, log_ctx=core.without(active["log_ctx"], "status"))
+    q = requested(pub.item(env), partial, vetoed, allow_reinstatement=True, **pins)
+    facts = dict(act_issues={oid: DENY, logical(vetoed): DENY}, states={oid: "none"}, priors=[active])
+    c.add("C1-status-prior-target-veto", step("linked", q, DENY, byte_form=True, **facts),
+          step("both", dict(q, acts=[active, vetoed]), DENY, **facts),
+          step("notice", dict(q, acts=[vetoed]), DENY, act_issues={logical(vetoed): DENY}, priors=[active]))
+
+
 def build_suite() -> J:
     assert core.tag_hash("seallink-artifact-id/1", encoded(PAIR)) == TARGET
     suite = Corpus()
     for alg in (ML, SLH):
         direct_cases(suite, alg)
     for generate in (subset_cases, stress_cases, log_cases, spend_cases, reinstatement_cases, break_cases,
-                     freeze_cases, local_veto_cases, distributed_cutoff_cases, linked_cause_cases):
+                     freeze_cases, local_veto_cases, distributed_cutoff_cases, linked_cause_cases,
+                     distributed_freeze_cases, linked_status_cases):
         generate(suite)
     return dict(suite=SUITE_NAME[:-5], version=VERSION, cases=suite.cases, objects=suite.objects)
 

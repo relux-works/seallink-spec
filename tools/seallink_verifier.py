@@ -3918,6 +3918,10 @@ class _ProductReadV2(_ControllerReadV2):
         self.history = self.e != chain.tip_height
         self.details: dict[str, Any] = {}
         self.trace: _ArtifactTraceV2 | None = None
+        # Request-local observations. A controller can disclose a freeze
+        # without presenting any checkpoint to which it applies.
+        self.observed_freezes: dict[str, dict[str, Any]] = {}
+        self.review_proofs: dict[tuple[str, str, str], dict[str, Any]] = {}
         self.events: list[tuple[str, dict[str, Any]]] = []
         self.durable: list[tuple[str, dict[str, Any]]] = []
         self.private_fence: bytes | None = None
@@ -4010,6 +4014,14 @@ class _CuratorProjectionV2:
         self.heartbeat = heartbeat
         self.allow = allow
         self.pins = pins
+
+    def _shared_facts(self) -> tuple[Any, ...]:
+        """Snapshot only facts that can change another packet's assessment."""
+        read = self.read
+        # The journal reducers replace their maps. The request-local indexes
+        # only gain authenticated entries, never provisional heads or errors.
+        return (read.facts, read.state.item_closures, read.state.compromised_logs,
+                len(read.observed_freezes), sum(map(len, read.review_proofs.values())))
 
     def _observe(self, pub: dict[str, Any], p: dict[str, Any], issuer: dict[str, Any], options: dict[str, Any],
                  packets: dict[str, Any], sources: list[dict[str, Any]], proofs: dict[str, Any]) -> None:
@@ -4138,6 +4150,16 @@ class _CuratorProjectionV2:
         proof = self._log(packet, trace, root, f"act:{oid}|*", error=error)
         if p["act_kind"] == "artifact-review":
             self._log(packet, trace, root, self.target_key)
+            if not self.linked:
+                return proof
+            # Remember only checked keys. The two signed addresses bind the
+            # exact review, actor, role, log, status root and selected head.
+            head = trace.audit["head"]
+            scope = _address_v2(packet["raw_or_env"]), head["addr"], head["txid"]
+            slots = self.read.review_proofs.setdefault(scope, {})
+            for field, key in (("status", f"act:{oid}|*"), ("target_status", self.target_key)):
+                if key in trace.checked:
+                    slots.setdefault(field, trace.checked[key])
         return proof
 
     def _anchor(self, packet: dict[str, Any], height: int) -> dict[str, Any]:
@@ -4180,14 +4202,21 @@ class _CuratorProjectionV2:
         source = packet.get("prior_proof", packets.get(oid))
         _require_v2(isinstance(source, dict), "NOTARY_REQUIRED")
         self.read.trace = trace = _ArtifactTraceV2()
+        candidate = dict(source, raw_or_env=previous)
+        error = ""
         try:
-            self.v._candidate_v2(self.read, dict(source, raw_or_env=previous), self.pins, self.allow, self.heartbeat)
+            self.v._candidate_v2(self.read, candidate, self.pins, self.allow, self.heartbeat)
         except _ControllerRefusal as exc:
+            error = str(exc)
             self._break(trace, "prior")
-            if str(exc) == "ARTIFACT_POLICY_DENIED":
-                self._notary_log(source, trace, prev, oid, str(exc))
-            if str(exc) not in ("SEAL_SPENT", "CRED_REVOKED_FOR_CAUSE", "LOG_ENTRY_REVOKED"):
+            if trace.issued is None:
                 raise
+        # A prior contributes its own authenticated log subjects even when
+        # the notice is the only presented act. It never becomes a vote.
+        if trace.audit:
+            self._notary_log(candidate, trace, prev, oid, error)
+        if error not in ("", "SEAL_SPENT", "CRED_REVOKED_FOR_CAUSE", "LOG_ENTRY_REVOKED"):
+            raise _ControllerRefusal(error)
         return _address_v2(previous)
 
     def _observation(self, oid: str, packet: dict[str, Any], p: dict[str, Any],
@@ -4375,13 +4404,15 @@ class _CuratorProjectionV2:
         options = dict(anchor_txid=anchor, log_ctx=pub["log_ctx"], expected_log_id=root, trusted_epoch_anchor=tea,
                        heartbeat_max_blocks=self.heartbeat, allow_reinstatement=self.allow)
         ordered = [sources[key] for key in sorted(sources)]
-        # Later packets can authenticate an earlier subject's cutoff or supply
-        # its missing cause via a linked prior. Finalize against the union, using
-        # the same issuance, scope and horizon checks before any CAS publication.
-        facts, closures = read.facts, read.state.item_closures
-        self._observe(pub, p, issuer, options, packets, ordered, proofs)
-        if facts != read.facts or closures != read.state.item_closures:
+        self.linked = any("prior_proof" in item for item in items)
+        # A late proof can complete a prior, letting its notice disclose a
+        # freeze on an earlier checkpoint. Reassess until the finite set of
+        # authenticated facts stops growing, before the strict check or CAS.
+        while True:
+            before = self._shared_facts()
             self._observe(pub, p, issuer, options, packets, ordered, proofs)
+            if before == self._shared_facts():
+                break
         if len(self.rows) > 96:
             # Enforce the count on authenticated, expanded rows, before any group publication.
             read.durable.clear()
@@ -6570,6 +6601,9 @@ class Tier1Verifier:
                     read.stage("controller-closure", {"closures": facts}, durable=True)
             raise _ControllerRefusal(error)
         _require_v2(state["role_policies"].get(role) == p["role_policy_sha256"], "WIRE_SIGNATURE")
+        if read.trace is not None:
+            for fact in state.get("log_freezes", ()):
+                read.observed_freezes.setdefault(fact["break_id"], fact)
         return state
 
     def _withdrawal_v2(self, read: _ProductReadV2, p: dict[str, Any], kind: str, document: Any,
@@ -6720,6 +6754,12 @@ class Tier1Verifier:
             self._withdrawal_v2(read, p, kind, withdrawal_doc, height)
         if lifecycle == "log_tracked":
             self._fresh_log_v2(read, audit, heartbeat_max_blocks)
+            if read.trace is not None and read.review_proofs:
+                # Revalidate any missing copy against this issuance and fresh
+                # head. Supplied proofs and the strict 4B inputs stay intact.
+                head = audit["head"]
+                known = read.review_proofs.get((addr, head["addr"], head["txid"]), {})
+                log_ctx = {**known, **log_ctx}
             self._item_status_v2(read, audit, log_ctx, p, issuer, allow_reinstatement)
             result["status_evidence"].update(checkpoint_id=audit["head"]["id"], log_id=audit["head"]["p"]["log_id"])
         return result
@@ -6901,7 +6941,7 @@ class Tier1Verifier:
             _require_v2(not compromised, "LOG_COMPROMISED")
             # A seal freeze follows only authenticated handovers. Its cutoff
             # applies to checkpoint time, independently of item issuance.
-            for fact in [*cp["freezes"], *read.state.log_freezes.values()]:
+            for fact in [*cp["freezes"], *read.state.log_freezes.values(), *read.observed_freezes.values()]:
                 if (fact["log_id"] in lineage and fact["actor_id"] == actor and fact["affected_role"] == role
                         and fact["confirmation_height"] <= read.h and cp["height"] >= fact["cutoff_height"]):
                     read.stage("log-freeze", fact, durable=True)
