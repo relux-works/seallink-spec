@@ -1481,6 +1481,182 @@ def linked_status_cases(c: Corpus) -> None:
           step("notice", dict(q, acts=[vetoed]), DENY, act_issues={logical(vetoed): DENY}, priors=[active]))
 
 
+def retained_freeze_cases(c: Corpus) -> None:
+    """Exercise both sides of B and C without resupplying the journal's signed disclosures."""
+    a, b = core.Actor(ML, "curator-publisher"), core.Actor(ML, "notary-a")
+    ch = modules.snapshot(a, b)
+    pub, log = modules.Log(a, "release", chain=ch), modules.Log(b, chain=ch)
+    env = tracked_release(pub)
+    pub.cp(103, issued=(env,))
+    reviews = [tracked_act(log, claims=[s]) for s in ("tests", "provenance")]
+    log.cp(104, issued=tuple(reviews))
+    log.cp(107)
+    item = min(reviews, key=lambda r: digest(r["payload"]))
+    oid = digest(item["payload"])
+    direct = packet(modules.direct(b, review(b), chain=ch))
+    pins = {b.actor: log.root}
+    assert oid < logical(direct)
+    signer = copy.deepcopy(b)
+
+    def publish(cutoff: int, height: int, lid: str = log.root) -> J:
+        return modules.freeze(signer, lid, cutoff=cutoff, height=height)
+
+    def disclose(packet: J, facts: tuple[J, ...]) -> J:
+        proof = copy.deepcopy(b.proofs)
+        for fact in facts:
+            bid = fact["break_id"]
+            proof["credential_breaks"][bid] = signer.proofs["credential_breaks"][bid]
+            proof.setdefault("break_txids", []).append(fact["txid"])
+        return dict(packet, proof_bundle=proof)
+
+    def request(*proofs: J, later: tuple[J, ...] = (), retained: tuple[J, ...] = (),
+                at: tuple[int, int] | None = None) -> J:
+        act = disclose(packet(log.item(item)), proofs)
+        veto = modules.veto_packet(log, [TARGET_KEY])
+        q = requested(pub.item(env), act, disclose(direct, later), verification=HARD, log_pins=pins,
+                      required_veto_authorities=[modules.veto_spec(log)], veto_evidence={log.root: veto})
+        for fact in (*proofs, *later, *retained):
+            txid = fact["txid"]
+            q["chain"]["txs"][txid] = signer.txs[txid]
+        if at:
+            q.update(eval_height=at[0], horizon_height=at[1])
+            if at[0] == 104:
+                for scope in (act, veto):
+                    ctx = scope["log_ctx"]
+                    ctx["head"] = ctx["predecessor_chain"].pop()
+        return q
+
+    def failure(fact: J, index: int, path: modules.Log = log) -> J:
+        cp = path.prefix[index]
+        return dict(status="frozen", **fact, checkpoint_id=path.point(index),
+                    checkpoint_log_id=cp["checkpoint"]["payload"]["log_id"],
+                    checkpoint_height=path.chain["txs"][cp["checkpoint_txid"]]["confirmed_height"])
+
+    def closed(label: str, q: J, *applicable: J, new: tuple[J, ...] = (), **flags: Any) -> J:
+        # The independent oracle names every decisive ID and its first affected
+        # checkpoint, including cases where a later checkpoint is also frozen.
+        failures = [failure(f, 0 if f["cutoff_height"] == 104 else 1) for f in applicable]
+        return step(label, q, BROKEN, act_issues={oid: BROKEN}, veto_issues={log.root: BROKEN},
+                    log_failures=sorted(failures, key=lambda f: f["break_id"]),
+                    writes=[("log-freeze", f) for f in sorted(new, key=lambda f: (f["log_id"], f["break_id"]))],
+                    **flags)
+
+    # Neither lexical order nor the packet supplying the second break
+    # determines which confirmed records survive a retry or a cold replay.
+    early, late = publish(106, 108), publish(105, 109)
+    assert late["break_id"] < early["break_id"]
+    both = (early, late)
+    for label, q in (("together", request(*both)), ("split", request(early, later=(late,))),
+                     ("redundant", request(*both, later=both[::-1]))):
+        c.add("D2-retain-" + label,
+              closed("live", q, *both, new=both, byte_form=True),
+              closed("retry", q, *both),
+              closed("memory", request(retained=both, at=(107, 108)), early),
+              closed("reopened", request(retained=both, at=(107, 108)), early, restart=True, byte_form=True),
+              closed("disclosed", request(*both, at=(107, 108)), early),
+              step("before", request(retained=both, at=(107, 107)), historical=True))
+    c.add("D2-retain-additional",
+          closed("later-only", request(late), late, new=(late,)),
+          closed("learn-earlier", request(*both), *both, new=(early,), restart=True),
+          closed("retained", request(retained=both), *both, restart=True))
+    outside = publish(108, 109)
+    c.add("D2-retain-outside-cutoff",
+          closed("only-one", request(early, outside), early, new=(early,)),
+          closed("after-reopen", request(retained=(early, outside)), early, restart=True))
+
+    # At H=108 only the first ID is known. At checkpoint 104 only the
+    # second cutoff applies. A single representative fails at least one cell.
+    first, second = publish(105, 108), publish(104, 109)
+    pair = (first, second)
+    cases = [closed("live", request(*pair), *pair, new=pair)]
+    for e, h, applicable in ((104, 108, ()), (104, 109, (second,)), (107, 108, (first,)), (107, 109, pair)):
+        for mode, supplied in (("stored", ()), ("repeated", pair)):
+            q = request(*supplied, retained=pair, at=(e, h))
+            label = f"{mode}-{e}-{h}"
+            cases.append(closed(label, q, *applicable, restart=True) if applicable else
+                         step(label, q, historical=True, restart=True, byte_form=True))
+    c.add("D2-retain-cross-height", *cases)
+
+    # Two transactions, one signed break. Learning the earlier one appends
+    # exactly one correction and cannot rewrite the old hash-chain prefix.
+    assert first["break_id"] == late["break_id"] and first["txid"] != late["txid"]
+    repeat = (late, first)
+    old = request(retained=repeat, at=(107, 108))
+    c.add("D2-provenance-improvement",
+          closed("sparse", request(late), late, new=(late,)),
+          step("unknown", request(retained=(late,), at=(107, 108)), historical=True),
+          closed("historical-proof", request(*repeat, at=(107, 108)), first),
+          step("still-unknown", old, historical=True),
+          closed("correction", request(*repeat), first, new=(first,), restart=True, byte_form=True),
+          closed("memory", old, first),
+          closed("restart", old, first, restart=True),
+          closed("same", request(first), first),
+          closed("later", request(late), first, byte_form=True),
+          step("before", request(retained=repeat, at=(107, 107)), historical=True),
+          closed("at-later", request(retained=repeat, at=(107, 109)), first))
+    for label, q in (("early", request(first)), ("both", request(*repeat))):
+        c.add("D2-provenance-" + label,
+              closed("initial", q, first, new=(first,)),
+              closed("no-regression", request(late), first, restart=True),
+              closed("retained", old, first, restart=True))
+
+    # Different transactions in one block use lexical standalone order.
+    # A name update at that height has priority even over a lower txid.
+    txid = core.h("second-inclusion")
+    signer.txs[txid] = dict(signer.txs[first["txid"]], inputs=[sv.make_segwit_input(core.h("other-funding"), 0)])
+    lo, hi = sorted((first, dict(first, txid=txid)), key=lambda f: f["txid"])
+    c.add("D2-provenance-tie",
+          closed("sparse", request(hi), hi, new=(hi,)),
+          closed("tie", request(hi, lo), lo, new=(lo,), restart=True),
+          closed("retry", request(hi), lo, restart=True),
+          closed("retained", request(retained=(hi, lo)), lo))
+    q = request(lo)
+    named = copy.deepcopy(b)
+    named.bind(q["chain"], "rotate-cred")
+    update = q["chain"]["names"][b.name]["updates"][-1]
+    name_txid = update["txid"]
+    assert update["confirmed_height"] == 108 and name_txid > lo["txid"]
+    out = signer.txs[lo["txid"]]["outputs"]["0"]
+    q["chain"]["txs"][name_txid]["outputs"]["1"] = out
+    update["opreturns"] = [dict(out, vout=1)]
+    named.proofs["credential_breaks"] = q["acts"][0]["proof_bundle"]["credential_breaks"]
+    for carrier in (*q["acts"], q["veto_evidence"][log.root]):
+        carrier["proof_bundle"].update(named.proofs)
+    by_name = dict(first, txid=name_txid)
+    c.add("D2-provenance-name",
+          closed("name-first", q, by_name, new=(by_name,)),
+          closed("reopened", q, by_name, restart=True, byte_form=True))
+
+    # The frozen predecessor still requires a real, signed handover.
+    # A signed successor naming the wrong predecessor authenticates no
+    # additional freeze. Its own log ID alone cannot establish a lineage.
+    successor = core.h("notary-successor")
+    terminal = copy.deepcopy(log)
+    terminal.cp(108, handover=successor)
+    inherited = publish(108, 108)
+    child = publish(109, 109, successor)
+    for valid in (True, False):
+        path = copy.deepcopy(terminal)
+        path.cp(109, **({} if valid else {"predecessor_terminal_checkpoint": core.h("unlinked")}))
+        source = pub.item(env)
+        source["chain"] = path.chain
+        for fact in (inherited, child):
+            path.chain["txs"][fact["txid"]] = signer.txs[fact["txid"]]
+        tracked = packet(path.item(item))
+        q = requested(source, disclose(tracked, (inherited, child)), direct, log_pins=pins)
+        details = [failure(inherited, -2, path)]
+        writes = [inherited]
+        code = BROKEN if valid else "CHAIN_FRAME_INVALID"
+        if valid:
+            details.append(failure(child, -1, path))
+            writes.append(child)
+        params = dict(act_issues={oid: code}, log_failures=sorted(details, key=lambda f: f["break_id"]))
+        c.add("D2-retain-handover-" + ("linked" if valid else "unlinked"),
+              step("live", q, code, writes=[("log-freeze", f) for f in sorted(writes, key=lambda f: f["log_id"])],
+                   **params),
+              step("retained", dict(q, acts=[tracked, direct]), code, restart=True, byte_form=True, **params))
+
+
 def build_suite() -> J:
     assert core.tag_hash("seallink-artifact-id/1", encoded(PAIR)) == TARGET
     suite = Corpus()
@@ -1488,7 +1664,7 @@ def build_suite() -> J:
         direct_cases(suite, alg)
     for generate in (subset_cases, stress_cases, log_cases, spend_cases, reinstatement_cases, break_cases,
                      freeze_cases, local_veto_cases, distributed_cutoff_cases, linked_cause_cases,
-                     distributed_freeze_cases, linked_status_cases):
+                     distributed_freeze_cases, linked_status_cases, retained_freeze_cases):
         generate(suite)
     return dict(suite=SUITE_NAME[:-5], version=VERSION, cases=suite.cases, objects=suite.objects)
 
@@ -1612,6 +1788,26 @@ def actual_snapshot(store: sv.FencedJournalV2) -> J:
     return dict(witness=dict(w), entries_sha256=digest(store.entries))
 
 
+def check_freeze_index(store: sv.FencedJournalV2, body: J) -> None:
+    """Reopened state must select the retained signed scope and its best publication."""
+    key = body["log_id"], body["break_id"]
+    assert store.state.log_freezes[key] == body
+    before = actual_snapshot(store)
+    assert store.append("log-freeze", body) is None
+    # Reusing an ID with a different signed scope must fail even if its
+    # proposed publication would otherwise be idempotent. Use a private copy.
+    for field, other in (("actor_id", core.h("another-actor")), ("log_id", core.h("another-log")),
+                         ("affected_role", "cred"), ("cutoff_height", body["cutoff_height"] - 1)):
+        conflict = dict(body, **{field: other})
+        try:
+            store.append("log-freeze", conflict)
+        except ValueError as exc:
+            assert str(exc) == "CHAIN_FRAME_INVALID", (field, str(exc))
+        else:
+            raise AssertionError("accepted a conflicting log freeze " + field)
+    assert before == actual_snapshot(store) and store.state.log_freezes[key] == body
+
+
 def check_step(v: sv.Tier1Verifier, j: sv.FencedJournalV2, request: J, expect: J, call: J,
                contracts: set[str] | None = None) -> J:
     before = actual_snapshot(j)
@@ -1643,7 +1839,10 @@ def check_step(v: sv.Tier1Verifier, j: sv.FencedJournalV2, request: J, expect: J
         assert old == (j.state, j.retained_envelopes), "zero writes changed the state"
     else:
         # The same bytes must reconstruct all indices and the external CAS after a crash.
-        modules._reopen(j, request["enabled_modules"])
+        reopened = modules._reopen(j, request["enabled_modules"])
+        for entry in changes:
+            if entry["kind"] == "log-freeze":
+                check_freeze_index(copy.deepcopy(reopened), entry["body"])
     if peer is not None:
         control = v.build_curator_artifact_evidence_v2(**dispatch(inputs, unwrap=True), journal_v2=peer)
         assert control == out and j.state == peer.state, "native bytes and object control disagree"
@@ -1795,9 +1994,39 @@ def table_controls() -> None:
 
 
 
+def product_freeze_controls(suite: J, v: sv.Tier1Verifier) -> None:
+    # The checkpoint, log entry and notary readers must make the same
+    # historical decision as the producer, without needing a second packet.
+    for operation in ("verify_log_checkpoint_v2", "verify_log_entry_v2", "verify_notary_act_v2"):
+        for cid in ("D2-retain-together", "D2-provenance-improvement", "D2-retain-cross-height",
+                    "D2-retain-handover-linked", "D2-retain-handover-unlinked"):
+            case = next(c for c in suite["cases"] if c["id"] == cid)
+            store = sv.FencedJournalV2(JID, chain_scope=core.SCOPE, enabled_modules=ALL)
+            for index, call in enumerate(case["steps"]):
+                req, expected, _ = sample(suite, cid, index)
+                if call.get("restart"):
+                    store = modules._reopen(store, ALL)
+                q = dispatch(req["inputs"], unwrap=True)
+                actor = q["acts"][0]["raw_or_env"]["payload"]["actor_id"]
+                args = dict(q["acts"][0], expected_log_id=q["log_pins"][actor], chain=q["chain"])
+                if operation == "verify_log_checkpoint_v2":
+                    del args["raw_or_env"]
+                    args["log_ctx"] = take(args["log_ctx"], "head", "predecessor_chain")
+                for field in ("eval_height", "horizon_height"):
+                    if field in q:
+                        args[field] = q[field]
+                observed = getattr(v, operation)(**args, journal_v2=store)
+                result = expected["result"]
+                compare(result["verdict"], observed.verdict, cid)
+                compare(result.get("refusal_code", ""), observed.refusal_code or "", cid)
+                compare(result["journal_writes"], observed.journal_writes, cid)
+                compare(expected["after"], actual_snapshot(store), cid)
+
+
 def product_controls(suite: J) -> None:
     """Confirm valid but unrelated signatures, plus unchanged PR 4B verdicts and CAS effects."""
     v = sv.Tier1Verifier(*core.SCOPE, enabled_profiles=frozenset({"seallink_v2"}), enabled_modules=ALL)
+    product_freeze_controls(suite, v)
     for alg in (ML, SLH):
         request, expected, _ = sample(suite, f"A1-{alg}-unrelated")
         q = dispatch(request["inputs"], unwrap=True)

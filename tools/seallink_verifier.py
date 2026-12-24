@@ -3330,6 +3330,13 @@ def _entry_modules_v2(kind: str, body: dict[str, Any]) -> set[str]:
     return selected
 
 
+def _freeze_publication_v2(fact: dict[str, Any]) -> tuple[int, str]:
+    # Complete name history is mandatory. The controller has already
+    # preferred any same-block name publication in every view of that
+    # history. Only standalone ties can vary with sparse transaction sets.
+    return fact["confirmation_height"], fact["txid"]
+
+
 def _product_step_v2(state: _JournalStateV2, kind: str, body: dict[str, Any]) -> _JournalStateV2:
     """Derive the product indexes from one closed JournalEntry/2, without touching a witness."""
     if kind == "item-withdrawal":
@@ -3349,8 +3356,15 @@ def _product_step_v2(state: _JournalStateV2, kind: str, body: dict[str, Any]) ->
         if body["cutoff_height"] > body["confirmation_height"]:
             raise ValueError("CHAIN_FRAME_INVALID")
         key = body["log_id"], body["break_id"]
-        if key in state.log_freezes:
-            return state
+        prior = state.log_freezes.get(key)
+        if prior is None:
+            if any(bid == body["break_id"] for _, bid in state.log_freezes):
+                raise ValueError("CHAIN_FRAME_INVALID")
+        else:
+            if any(prior[k] != body[k] for k in ("actor_id", "affected_role", "cutoff_height")):
+                raise ValueError("CHAIN_FRAME_INVALID")
+            if _freeze_publication_v2(prior) <= _freeze_publication_v2(body):
+                return state
         return replace(state, log_freezes={**state.log_freezes, key: body})
     if kind == "log-compromised":
         lid = body["log_id"]
@@ -3902,7 +3916,7 @@ class _ArtifactTraceV2:
     checked: dict[str, dict[str, Any]] = field(default_factory=dict)
     item_error: str = ""
     failed_role: tuple[dict[str, Any], str, int, str] | None = None
-    frozen: dict[str, Any] | None = None
+    frozen: dict[str, dict[str, Any]] = field(default_factory=dict)
     compromised: dict[str, Any] | None = None
 
 
@@ -3935,7 +3949,19 @@ class _ProductReadV2(_ControllerReadV2):
     def publish(self, refusal: str | None) -> list[dict[str, Any]]:
         if self.history or refusal == "ACTION_UNSUPPORTED":
             return []
-        writes = self.durable if refusal else [*self.durable, *self.events]
+        # Packet placement cannot select the WAL order. The reducer admits
+        # only strict improvements for a repeated ID, so the final staged
+        # publication is sufficient within this still-uncommitted group.
+        writes = []
+        freezes = {}
+        for kind, body in self.durable:
+            if kind == "log-freeze":
+                freezes[body["log_id"], body["break_id"]] = body
+            else:
+                writes.append((kind, body))
+        writes.extend(("log-freeze", freezes[k]) for k in sorted(freezes))
+        if not refusal:
+            writes.extend(self.events)
         if not writes:
             return []
         # Preflight the entire group (including the byte budget) under the same
@@ -4018,10 +4044,10 @@ class _CuratorProjectionV2:
     def _shared_facts(self) -> tuple[Any, ...]:
         """Snapshot only facts that can change another packet's assessment."""
         read = self.read
-        # The journal reducers replace their maps. The request-local indexes
-        # only gain authenticated entries, never provisional heads or errors.
+        # Journal reducers replace their maps. A repeated break can improve
+        # its provenance without changing the number of known IDs.
         return (read.facts, read.state.item_closures, read.state.compromised_logs,
-                len(read.observed_freezes), sum(map(len, read.review_proofs.values())))
+                read.state.log_freezes, read.observed_freezes.copy(), sum(map(len, read.review_proofs.values())))
 
     def _observe(self, pub: dict[str, Any], p: dict[str, Any], issuer: dict[str, Any], options: dict[str, Any],
                  packets: dict[str, Any], sources: list[dict[str, Any]], proofs: dict[str, Any]) -> None:
@@ -4056,8 +4082,8 @@ class _CuratorProjectionV2:
 
     def _break(self, trace: _ArtifactTraceV2, kind: str) -> None:
         """A status gap and a seal freeze say nothing about the role's signing policy."""
-        if trace.frozen:
-            self.failures[trace.frozen["break_id"]] = dict(status="frozen", **trace.frozen)
+        for bid, fact in trace.frozen.items():
+            self.failures[bid] = dict(status="frozen", **fact)
         if trace.compromised:
             self.failures[trace.compromised["log_id"]] = dict(status="compromised", **trace.compromised)
         if trace.failed_role is None:
@@ -4413,8 +4439,8 @@ class _CuratorProjectionV2:
             self._observe(pub, p, issuer, options, packets, ordered, proofs)
             if before == self._shared_facts():
                 break
-        if len(self.rows) > 96:
-            # Enforce the count on authenticated, expanded rows, before any group publication.
+        if any(len(items) > limit for items, limit in ((self.rows, 96), (self.failures, 385), (self.breaks, 385))):
+            # Bound the expanded authority and diagnostic arrays before any group publication.
             read.durable.clear()
             read.details.clear()
             raise _ControllerRefusal("WIRE_SIZE")
@@ -6603,7 +6629,9 @@ class Tier1Verifier:
         _require_v2(state["role_policies"].get(role) == p["role_policy_sha256"], "WIRE_SIGNATURE")
         if read.trace is not None:
             for fact in state.get("log_freezes", ()):
-                read.observed_freezes.setdefault(fact["break_id"], fact)
+                bid = fact["break_id"]
+                known = read.observed_freezes.get(bid, fact)
+                read.observed_freezes[bid] = min(known, fact, key=_freeze_publication_v2)
         return state
 
     def _withdrawal_v2(self, read: _ProductReadV2, p: dict[str, Any], kind: str, document: Any,
@@ -6888,6 +6916,7 @@ class Tier1Verifier:
         _require_v2(root, "CRED_ANCHOR_MISSING")
         records = [*ctx.get("predecessor_chain", []), ctx["head"]]
         confirmed: dict[str, Any] = {}
+        frozen = False
         prior = None
         for record in records:
             cp = self._checkpoint_v2(read, record, issuer, role, actor)
@@ -6939,22 +6968,26 @@ class Tier1Verifier:
             if compromised and read.trace is not None:
                 read.trace.compromised = read.state.compromised_logs[min(compromised)]
             _require_v2(not compromised, "LOG_COMPROMISED")
-            # A seal freeze follows only authenticated handovers. Its cutoff
-            # applies to checkpoint time, independently of item issuance.
+            # Retain every independent match on this authenticated prefix.
+            # Later checkpoints must still establish their own height and
+            # handover before they can contribute another applicable freeze.
             for fact in [*cp["freezes"], *read.state.log_freezes.values(), *read.observed_freezes.values()]:
                 if (fact["log_id"] in lineage and fact["actor_id"] == actor and fact["affected_role"] == role
                         and fact["confirmation_height"] <= read.h and cp["height"] >= fact["cutoff_height"]):
+                    frozen = True
                     read.stage("log-freeze", fact, durable=True)
                     if read.trace is not None:
-                        read.trace.frozen = dict(fact, checkpoint_id=cp["id"], checkpoint_log_id=lid,
-                                                 checkpoint_height=cp["height"])
-                    raise _ControllerRefusal("CRED_ISSUER_CLOSED")
+                        bid = fact["break_id"]
+                        best = read.state.log_freezes[fact["log_id"], bid]
+                        read.trace.frozen.setdefault(bid, dict(best, checkpoint_id=cp["id"], checkpoint_log_id=lid,
+                                                               checkpoint_height=cp["height"]))
             prev = read.state.log_heads.get(lid)
             if prev and p["seq"] == prev["max_seq"] and cp["state_id"] != prev["checkpoint_state_id"]:
                 self._compromised_v2(read, lid, "head_equivocation", [prev, record])
             cp["peaks"] = peaks
             confirmed[cp["id"]] = cp
             prior = cp
+        _require_v2(not frozen, "CRED_ISSUER_CLOSED")
         audit = {"head": cp, "checkpoints": confirmed, "peaks": peaks, "lineage": sorted(lineage)}
         if read.trace is not None:
             read.trace.audit = audit

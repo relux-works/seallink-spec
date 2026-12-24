@@ -348,11 +348,15 @@ The [closed v2 journal](../schemas/core-v2.schema.json) retains its first eight 
 | `item-withdrawal` | Index by kind and payload ID. Preserve the effective spend, first evidence and any matching attributed cause. Allow only the one-way upgrade in SPEC-05 §12. |
 | `log-head` | Rebuild the largest accepted sequence, signed address, state ID, block, roots, peaks and terminal bit per log. Re-observing the same head is idempotent. |
 | `log-compromised` | Keep irreversible evidence by log. A transient SMT denial creates no entry. |
-| `log-freeze` | Retain individual log and break IDs with affected role, confirmation and cutoff. Apply them at the requested horizon and checkpoint. |
+| `log-freeze` | Retain every applicable `(log_id, break_id)` with its actor, affected role, confirmation B, cutoff C and transaction ID. Check B against the requested horizon and C against the authenticated checkpoint height independently for each ID. |
 | `auth-nonce` | Key by actor, epoch, service and nonce. A repeated consumption is invalid. |
 | `migration-fenced` | Bind holder and migration to the exact prefix before the fence and retain the outstanding invocation IDs. |
 | `migration-applied` | Bind the destination to the same fence ID. Identical activation is idempotent. A conflicting fence fails. |
 | `session-state` | Restore grant, sequence, expiry and open or closed status without clearing used nonces. |
 | `session-use` | Consume the nonce only in the active, unexpired grant/session pair. |
+
+For one `break_id`, the actor, affected role, log and cutoff are immutable. Reject a conflicting scope with `CHAIN_FRAME_INVALID`. Select the earliest authenticated publication under SPEC-02 §10. Complete name history gives a name publication priority in its block. Resolve remaining standalone ties by ascending transaction ID. For a strictly better publication learned later, append a new `log-freeze` with its B and transaction ID. Preserve the original record. Replay the same comparison to restore the best publication. Equal or inferior evidence adds nothing.
+
+Within one observation, coalesce each freeze ID to its best publication and sort new freeze records by `(log_id, break_id)`. Include them after other durable facts and before any accepted heads in the preflight of the entire group. Publish only durable facts on a freeze refusal.
 
 A live append with no state change produces no record. A purported stored no-op is invalid. Historical observation cannot move a live head, refresh an executor clock or append a closure.
