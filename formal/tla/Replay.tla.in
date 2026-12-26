@@ -1,0 +1,55 @@
+------------------------ MODULE @NAME@_Trace ------------------------
+EXTENDS Naturals, Sequences, TLC
+M == INSTANCE @NAME@ WITH MaxDepth <- 0, Fault <- "none",
+                        depth <- 0, s <- 0, prior <- 0, guard <- "", code <- ""
+
+\* The schedule is produced from requests alone. N belongs to the schedule,
+\* never to the possibly truncated or corrupted observation sequence.
+Schedule == @PLAN@
+Observed == @MEASURED@
+N == Len(Schedule)
+VARIABLES idx, prefix, reason
+traceVars == <<idx, prefix, reason>>
+Empty == [src |-> <<>>, dst |-> <<>>]
+Before(prev, x) == IF x.restore THEN [Empty EXCEPT !.src = x.disk]
+                    ELSE IF x.first THEN Empty ELSE prev
+After(p,x,r) ==
+    IF x.destination THEN [p EXCEPT !.dst = @ \o r.writes]
+    ELSE [p EXCEPT !.src = @ \o r.writes]
+
+\* Python verifies each concrete hash and CAS commitment before erasing it.
+\* A sequence is an injective commitment in the finite abstraction.
+Witness(p, x, pending) ==
+    LET k == IF x.legacy THEN 0 ELSE Len(p.src) - pending
+    IN <<k, SubSeq(p.src,1,k), x.token, Len(p.dst), p.dst, 1>>
+Discrepancy(x,y,pre,r,post) ==
+    LET pending == IF x.restore /\ r.error # "" THEN x.pending ELSE 0
+        verdict == CASE r.error = "" -> "ADMIT" [] r.error = "UNCERTAIN" -> "UNCERTAIN" [] OTHER -> "REFUSE"
+        refusal == IF verdict = "REFUSE" THEN r.error ELSE ""
+    IN IF y.idx # idx \/ y.call # x.call \/ y.trace # x.trace THEN "index"
+       ELSE IF y.input # x.input \/ y.operation # x.operation \/ y.time_or_horizon # x.clock THEN "input"
+       ELSE IF y.pre_state # pre THEN "pre_state"
+       ELSE IF y.verdict # verdict THEN "verdict"
+       ELSE IF y.exact_refusal_code # refusal THEN "exact_refusal_code"
+       ELSE IF y.ordered_writes # r.writes THEN "ordered_writes"
+       ELSE IF y.wal_state # <<x.pending, pending>> THEN "wal_state"
+       ELSE IF y.witness_state # <<Witness(pre,x,x.pending),Witness(post,x,pending)>> THEN "witness_state"
+       ELSE IF y.effect_count # (IF x.effect /\ verdict = "ADMIT" THEN 1 ELSE 0) THEN "effect_count"
+       ELSE IF y.post_state.store # post THEN "post_state"
+       ELSE IF y.post_state.value # r.value THEN "value"
+       ELSE "ok"
+
+TraceInit == /\ idx = 0 /\ prefix = Empty /\ reason = "ok"
+Consume ==
+    /\ idx < N /\ idx < Len(Observed)
+    /\ LET x == Schedule[idx+1]
+           pre == Before(prefix,x)
+           r == M!Predict(pre,x)
+           post == After(pre,x,r)
+       IN /\ prefix' = post
+          /\ reason' = Discrepancy(x,Observed[idx+1],pre,r,post)
+    /\ idx' = idx + 1
+TraceNext == Consume \/ (idx = N /\ UNCHANGED traceVars)
+TraceMatches == reason = "ok"
+CompletePrefix == Len(Observed) <= N /\ (idx = N \/ idx < Len(Observed))
+=======================================================================
