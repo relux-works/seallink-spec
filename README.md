@@ -2,7 +2,7 @@
 
 **Version:** `1.0.0-draft.29`
 
-**Status:** Draft.29 PR 4C with verified artifact evidence and six protocol scenarios
+**Status** — Draft.29 PR 5A, bounded verification and mined producer evidence
 
 **Evidence / Maturity:** `vectors` for SPEC-01 through SPEC-07 and the three decided profiles, including the opt-in Core wire, identity and execution paths in SPEC-01, SPEC-02, SPEC-03 and SPEC-06. SPEC-00 remains `prose`; broader v2 module and ledger qualification is deferred.
 
@@ -12,6 +12,12 @@
 > **Web Edition & Release Bundles:** Browse the rendered HTML / Print-to-PDF edition and live `$id` JSON Schemas at **[seallink.org](https://seallink.org/)**, or download the compiled single-file Markdown and HTML bundles with SHA-256 checksums from [GitHub Releases](https://github.com/relux-works/seallink-spec/releases). *(Note: For byte-exact SHA-256 verification of the standalone `.html` bundle, verify the signed GitHub Release asset rather than the live CDN URL, because Cloudflare edge proxies may inject analytics/optimization tags into HTML responses; `.md`, `.json`, and `.schema.json` artifacts match byte-for-byte on both endpoints.)*
 
 ---
+
+## Draft.29 PR 5A verification
+
+The [four TLA+ models](formal/tla/) explore finite controller, journal, log and grant transitions. A separate indexed replay calls the Python reference on the existing suites. Each scheduled call must advance the index, including a refusal that leaves storage unchanged. The checks cover the exercised projections and finite bounds only.
+
+[Trace 11](conformance/traces-regtest/README.md#trace-11) records the SealLink producer on two local Namecoin nodes. A signed withdrawal upgrades the cause on an existing spend. A three-log gate encounters a veto, its reinstatement and a separate freeze. Replay the [captured inputs and decisions](conformance/traces-regtest/observed-traces.json) offline. Cross-repository acceptance with Curator Wave 14B and the independent F7 reader belongs to PR 5B.
 
 ## Draft.29 PR 4C scope
 
@@ -35,11 +41,11 @@ The [identity rules](spec/SPEC-03-identity-and-custody.md) separate operational 
 
 > **PQC SAFETY:** `tools/seallink_pqc.py` is pure Python and **NOT constant-time**. It **MUST NEVER** be used for production key custody or signing. It is a reference verification and deterministic public fixture harness only. Production signers **MUST** use constant-time hedged/randomized [FIPS 204](https://doi.org/10.6028/NIST.FIPS.204) / [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205) implementations and verify every signature after signing.
 
-The portable transcript preserves all 7,210 rows from PR 4B. The 226-case wire suite includes the two constructor helpers already migrated by PR 4B. The [runner contract](vectors/RUNNERS.md) records the 32 and 23 subchecks, unchanged ten-selector row and per-operation journal expectations.
+The portable transcript preserves all 7,401 rows from PR 4C, including 7,210 from PR 4B. The 226-case wire suite includes the two constructor helpers already migrated by PR 4B. The [runner contract](vectors/RUNNERS.md) records the 32 and 23 subchecks, unchanged ten-selector row and per-operation journal expectations.
 
-The [conformance corpus](CONFORMANCE.md) requires 47 normative files, 11 registries, 22 schemas (20 + 2), 33 normative JSON files, 11 maturity documents and 16 vector suites. It covers 69 registered types, 95 refusal codes and 154 rule IDs. Each [regtest](conformance/traces-regtest/) provenance map must cover five scripts and all 33 normative JSON files. Ten traces cover 19 actions and two break layouts, including explicit v2 controller continuity with the 30-block regtest expiry interval.
+The [conformance corpus](CONFORMANCE.md) requires 47 normative files, 11 registries, 22 schemas (20 + 2), 33 normative JSON files, 11 maturity documents and 16 vector suites. It covers 69 registered types, 95 refusal codes and 154 rule IDs. Each [regtest](conformance/traces-regtest/) provenance map must cover five scripts and all 33 normative JSON files. Eleven traces cover 19 actions and two break layouts, including explicit v2 controller continuity with the 30-block regtest expiry interval.
 
-[ADR-039 §5](decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md) places the four [Curator 14B producer fields](guides/GUIDE-03-curator-v2-interop.md) and linked evidence in PR 4C. The [prerequisite](conformance/joint-interop-v2-prereq.json) and [signer](conformance/joint-interop-v2-signer.json) handoffs remain byte-exact. PR 5 retains the Python, TLA+, live two-node and joint acceptance work. Independent Go and Rust qualification remains mandatory for rc1.
+[ADR-039 §5](decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md) places the four [Curator 14B producer fields](guides/GUIDE-03-curator-v2-interop.md) and linked evidence in PR 4C. The [prerequisite](conformance/joint-interop-v2-prereq.json) and [signer](conformance/joint-interop-v2-signer.json) handoffs remain byte-exact. PR 5A covers the models and producer replay. PR 5B retains joint acceptance and release signing. Independent Go and Rust qualification remains mandatory for rc1.
 
 ## Design Rationale
 
@@ -186,6 +192,9 @@ The PQ implementation uses only the Python standard library: no new dependency i
 | Product suite | `python3 -P -s tools/build_product_modules_v2_suite.py` | Replay the expanded public proofs. Add `--write` to rebuild `vectors/product-modules-v2.json`. |
 | Core authority suite | `python3 -P -s tools/build_core_authority_v2_suite.py` | Replay verdicts and size on stdout. Add `--write` to regenerate `vectors/core-authority-v2.json`. |
 | Controller suite | `python3 -P -s tools/build_controller_continuity_v2_suite.py` | Replay verdicts on stdout. Add `--write` to regenerate `vectors/controller-continuity-v2.json` from public fixture seeds. |
+| Bounded model checks | `python3 -I tools/verify_tla.py` with JDK 21 | Bounds, reachable guards, state counts and named counterexamples on stdout |
+| Python trace replay | `python3 -I tools/verify_tla_replay.py` with JDK 21 | Per-model observations, negative controls and a deterministic digest on stdout. Both commands accept `--tla2tools-jar PATH` for offline use. |
+| Standalone Trace 11 | `python3 -I conformance/traces-regtest/run_traces_regtest.py --trace-11-only --bin-dir "$NC28_BIN" --output-json .temp/trace-11.json` | Fresh producer evidence. Use `--replay-trace-11 .temp/trace-11.json` for offline verification. |
 | Two-node evidence | `python3 -I conformance/traces-regtest/run_traces_regtest.py --bin-dir "$NC28_BIN" --output-json .temp/observed-traces.json` | Observations and the Trace 07 SPV fixture under `.temp/`. Verify committed evidence with `--self-check`. |
 | Signed-wire suite | `python3 -P -s tools/build_pqc_wire_v2_suite.py` | Verification verdicts on stdout; no fixture signing during ordinary scoring |
 | Signed fixture generator | `python3 -P -s tools/build_pqc_wire_v2_suite.py --write` | `vectors/pqc-wire-v2.json` and `conformance/joint-interop-v2-signer.json` |

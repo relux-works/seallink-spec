@@ -4,6 +4,13 @@ All notable changes to the SealLink Protocol Specification are documented in thi
 
 ## [1.0.0-draft.29]
 
+### PR 5A — Bounded checks and two-node producer evidence
+
+- Add [four TLA+ models](formal/tla/) and a pinned TLC job. Named counterexamples test the guards for recovery, fencing, log scope and affiliation.
+- Check ordered Python observations against independently computed model transitions. Refusal codes, journal writes and the terminal index are observable even when the store stays unchanged.
+- Add [Trace 11](conformance/traces-regtest/observed-traces.json) with signed release and review anchors, attributed withdrawal, separate checkpoint counters and three-log veto and freeze controls. The offline capture covers the SealLink producer. Joint qualification and release signing remain with PR 5B.
+- Preserve the 47 normative files, 16 vector suites, 7,401 portable rows and three joint handoffs.
+
 ### PR 4C — Curator artifact evidence and protocol scenarios
 
 - Add `build_curator_artifact_evidence_v2` under SPEC-05 §15. Bind local package identity, exact signed forms, individual reviews, withdrawals, keyed log status and role breaks to one ChainView observation. Separate successful evidence from refusal diagnostics.

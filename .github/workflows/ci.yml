@@ -97,6 +97,44 @@ jobs:
           fi
           rm -rf "${RUNNER_TEMP}/seallink-site-smoke"
 
+  formal_tla:
+    name: Formal TLA+ Model Check & Python Trace Replay
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install existing hash-pinned validator and fetch the pinned TLC release
+        run: |
+          set -euo pipefail
+          python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+          curl --fail --location --proto '=https' --retry 3 --max-time 90 \
+            https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar \
+            --output "$RUNNER_TEMP/tla2tools.jar"
+          echo "9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1  $RUNNER_TEMP/tla2tools.jar" | sha256sum --check --strict
+      - name: Check bounds, guard mutants and indexed Python observations
+        env:
+          SEALLINK_PQC_BACKEND: python
+        run: |
+          set -euo pipefail
+          SECONDS=0
+          python3 -I tools/verify_tla.py --tla2tools-jar "$RUNNER_TEMP/tla2tools.jar"
+          models=$SECONDS
+          python3 -I tools/verify_tla_replay.py --tla2tools-jar "$RUNNER_TEMP/tla2tools.jar"
+          echo "Bounded TLC and guard mutants took ${models}s. Indexed replay and refusal audit took $((SECONDS-models))s." | tee -a "$GITHUB_STEP_SUMMARY"
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all)"
+
   mutation_audit:
     name: Mutation Audit (${{ matrix.target }} / ${{ matrix.mode }})
     runs-on: ubuntu-latest
