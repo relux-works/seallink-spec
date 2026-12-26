@@ -1254,6 +1254,7 @@ def build_site(
         "conformance/traces-regtest/run_traces_regtest.py": "https://github.com/relux-works/seallink-spec/blob/main/conformance/traces-regtest/run_traces_regtest.py",
         "conformance/schemas/": "/#schemas",
         "conformance/schemas/chainview.schema.json": f"/releases/{version}/conformance/schemas/chainview.schema.json",
+        "formal/tla/": "https://github.com/relux-works/seallink-spec/tree/main/formal/tla",
         "tools/mutation_audit.py": "https://github.com/relux-works/seallink-spec/blob/main/tools/mutation_audit.py",
         "decisions/": "/decisions/",
         "decisions/README.md": "/decisions/",
@@ -1475,7 +1476,7 @@ def build_site(
         f'<li><a href="/releases/{html.escape(version)}/{rel}">{html.escape(title)}</a></li>'
         for rel, title in handoffs.items()
     )
-    trace_nav = f'<li><a href="/releases/{html.escape(version)}/{traces_rel}">Namecoin Core 28 evidence for Traces 01–10</a></li>'
+    trace_nav = f'<li><a href="/releases/{html.escape(version)}/{traces_rel}">Namecoin Core 28 evidence for Traces 01–11</a></li>'
 
     # 6. Build landing page `/index.html`
     reg_obj = json.loads((root / "registry" / "object-types.json").read_text(encoding="utf-8"))
