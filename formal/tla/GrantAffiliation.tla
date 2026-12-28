@@ -18,6 +18,7 @@ Single(c, deep, newer, held, sameRequest, revoked) ==
     ELSE IF ~deep THEN "CHAIN_DEPTH_INSUFFICIENT"
     ELSE IF ~newer THEN "SEAL_SPENT"
     ELSE IF held = "uncertain" /\ sameRequest THEN "UNCERTAIN"
+    ELSE IF held = "terminal" /\ Fault = "TerminalSpent" THEN "SEAL_SPENT"
     ELSE IF held # "empty" THEN "INVOKE_REPLAY" ELSE ""
 
 \* Each grant refers to the recipient's exact entry and statement. A
@@ -156,6 +157,12 @@ ManagedByIntersectionOnly ==
     guard \in Management =>
       /\ s.granted = (IF guard \in {"pair","secondManager"} THEN {"vet"} ELSE {})
       /\ s.effects = prior.effects /\ s.session = prior.session
+
+\* SPEC-02 §6.2.1 and SPEC-06 §10. A terminal retry is a replay.
+\* Check the code as well as the absence of a new journal entry or effect.
+TerminalSingleUseReplay ==
+    guard = "matching" /\ prior.held = "terminal" /\ ~prior.revoked =>
+        (code = "INVOKE_REPLAY" /\ s = prior /\ s.writes = <<>>)
 
 \* Projected Python calls
 

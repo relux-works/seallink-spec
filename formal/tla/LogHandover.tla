@@ -114,7 +114,9 @@ FreezeStep(p,g) ==
 Advance(p,g) ==
     CASE p.lane = "history" -> HistoryStep(p,g)
       [] p.lane = "freeze" -> FreezeStep(p,g)
-      [] p.lane = "status" -> StatusStep(p,g)
+      [] p.lane = "status" ->
+           IF Fault = "IgnoreActRevocation" /\ g = "actRevoked" THEN [p EXCEPT !.act = "clear"]
+           ELSE StatusStep(p,g)
       [] OTHER -> [p EXCEPT !.closure = Stable(p.order)]
 Result(x,g) ==
     CASE x.lane = "history" ->
@@ -159,6 +161,14 @@ CrossPacketOrderInvariance ==
     guard = "union" => (s.closure = Pass(s.closure, s.order) /\ code = Closed /\
                         s.closure = Stable(<<"controller","prior","checkpoint">>) /\
                         s.closure.item_closures = {"act1"} /\ s.closure.compromised_logs = {"other"})
+
+\* SPEC-05 §13. Require both the state change and the resulting
+\* item verdict. A permanent spend or target veto has its own precedence.
+ActRevocationEnforced ==
+    /\ guard = "actRevoked" => (s.act = "revoked" /\ s.writes = <<>>)
+    /\ s.act = "revoked" /\ s.rel = "clear" /\ ~s.spent /\ ~s.target => code = "LOG_ENTRY_REVOKED"
+    /\ guard = "reinstate" /\ s.rel = "clear" /\ ~s.spent /\ ~s.target =>
+          (s.act = "reinstated" /\ code = "" /\ s.writes = <<>>)
 
 \* Projected Python calls
 

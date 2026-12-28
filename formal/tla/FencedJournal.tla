@@ -66,7 +66,8 @@ Actions(p) ==
       [] OTHER -> Violations
 
 Allowed(p, g) ==
-    CASE g = "earlyEffect" -> "INVOKE_REPLAY"
+    IF Fault = "AcceptConflict" /\ g = "conflictingActivate" /\ p.active THEN ""
+    ELSE CASE g = "earlyEffect" -> "INVOKE_REPLAY"
       [] g \in {"otherRetry","sameRetry","pendingRetry"} -> Retry(p.phase,g # "otherRetry")
       [] g = "conflict" -> "INVOKE_REPLAY"
       [] g = "releaseEarly" -> IF SettleOK(3,2,1,TRUE) THEN "" ELSE "WIRE_INTEGER"
@@ -135,7 +136,10 @@ Advance(p,g,err) ==
       [] g \in {"durable","mixed"} /\ p.src.pos = 0 -> [p EXCEPT !.src = CommitGroup(@)]
       [] OTHER -> IF err # "" THEN p ELSE
             CASE p.lane \in Accounts -> MeterStep(p,g)
-              [] p.lane = "mail" -> MailStep(p,g)
+              [] p.lane = "mail" ->
+                   LET next == MailStep(p,g)
+                   IN IF Fault = "LoseFence" /\ g = "sourceCrash"
+                      THEN [next EXCEPT !.privateBytes = <<>>] ELSE next
               [] g = "stageTail" -> [p EXCEPT !.src = Stage(@,"reservation"), !.phase = "wal"]
               [] g = "fenceWriter" -> [p EXCEPT !.src.writeToken = 2]
               [] g = "finishWAL" -> [p EXCEPT !.src = Win(@), !.phase = "held"]
@@ -200,6 +204,20 @@ ModuleGateAppendOnly ==
     /\ (~prior.enabled /\ guard # "reopenDisabled" /\ guard # "replayAtExpiry") =>
             (s.src = prior.src /\ code = "ACTION_UNSUPPORTED")
     /\ guard = "disabled" => (s.src = prior.src /\ code = "ACTION_UNSUPPORTED")
+
+\* SPEC-07 §8. A source crash loses publication state only. Reopening
+\* must still permit publication of exactly the bytes committed by CAS.
+SignedFenceRecoverable ==
+    guard = "sourceCrash" =>
+       /\ s.fence = prior.fence /\ s.fence # <<>>
+       /\ s.privateBytes = prior.privateBytes /\ s.privateBytes = s.fence
+       /\ s.src = prior.src /\ s.dst = prior.dst
+       /\ s.outstanding = prior.outstanding /\ s.published = <<>>
+
+\* SPEC-07 §8. Both activation retries are write-free. Only an identical retry succeeds.
+ActivationRetrySemantics ==
+    /\ guard = "duplicateActivate" => (prior.active /\ code = "" /\ s = prior)
+    /\ guard = "conflictingActivate" /\ prior.active => (code = "SERVICE_MIGRATION_INVALID" /\ s = prior)
 
 \* Projected Python calls
 

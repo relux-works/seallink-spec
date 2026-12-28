@@ -7440,6 +7440,81 @@ def run_trace_11(cl: RegtestCluster) -> dict[str, Any]:
                 final_tip_height=views["freeze"]["tip_height"])
 
 
+def _t11_check_tx(view: dict[str, Any], final: dict[str, Any], key: str, raw: dict[str, Any]) -> None:
+    """Bind each visible transaction to its bytes and stable confirmation, including both name operations."""
+    txid = raw["txid"]
+    expected = final["txs"][txid]
+    registration = key.endswith(("/new", "/first"))
+    if not registration and expected["confirmed_height"] > view["tip_height"]:
+        assert txid not in view["txs"]
+        return
+    assert txid in view["txs"], f"missing transaction: {key}"
+    tx = view["txs"][txid]
+    if registration:
+        # No further name spends occur in Trace 11, so both registration rows must stay identical.
+        assert tx == expected, "registration across snapshots"
+    h = tx["confirmed_height"]
+    assert 0 < h <= view["tip_height"] and not tx["in_mempool"]
+    assert all(tx[k] == expected[k] for k in ("block_hash", "confirmed_height", "block_time"))
+    assert view["blocks"][tx["block_hash"]] == h and view["block_times"][str(h)] == tx["block_time"]
+    assert tx["version"] == raw["version"]
+    assert len(tx["outputs"]) == len(raw["vout"])
+    for i, vout in enumerate(raw["vout"]):
+        output = tx["outputs"][str(i)]
+        assert (output["value_sat"], output["script_pubkey_hex"]) == (vout["value_sat"], vout["script_pubkey"].hex())
+    assert len(raw["vin"]) == (2 if key.endswith("/first") else 1)
+    if "inputs" not in tx:
+        # The cold observer stops at NAME_NEW. Its funding parents aren't part of the export.
+        assert key.endswith("/new") and raw["has_witness"]
+        sig, pub = raw["vin"][0]["witness"]
+        assert not raw["vin"][0]["script_sig"] and sig[-1:] == b"\x01" and len(pub) == 33
+        return
+    assert len(tx["inputs"]) == len(raw["vin"])
+    for source, vin in zip(tx["inputs"], raw["vin"], strict=True):
+        assert all(source[k] == vin[k] for k in ("prev_txid", "prev_vout", "sequence"))
+        assert source["script_sig_hex"] == vin["script_sig"].hex()
+        assert source["witness"] == [w.hex() for w in vin["witness"]]
+
+
+def _t11_check_registration(name: str, txs: dict[str, Any], view: dict[str, Any], final: dict[str, Any]) -> None:
+    """SPEC-02 §2. Check the Path A reveal against the committed name, exact prevout and active history."""
+    new, first = txs[name + "/new"], txs[name + "/first"]
+    assert new["version"] == first["version"] == NAMECOIN_TX_VERSION
+    opened, registered = (view["txs"][tx["txid"]] for tx in (new, first))
+    assert 12 <= registered["confirmed_height"] - opened["confirmed_height"] < 30, "firstupdate maturity"
+    assert 0 <= view["tip_height"] - registered["confirmed_height"] < 30, "registration lifetime"
+    history = view["names"][name]
+    assert history == final["names"][name] and view["name_registrations"][name] == [history]
+    row, = history["updates"]
+    assert row["op"] == "NAME_FIRSTUPDATE" and row["firstupdate_self_funded"]
+    assert all(row[k] == registered[k] for k in ("version", "confirmed_height", "block_hash", "block_time"))
+    assert row["txid"] == first["txid"] and history["registration"] == {"txid": row["txid"], "vout": row["vout"]}
+    link = row["prev_input"]
+    vin = first["vin"][0]
+    assert vin["prev_txid"] == link["txid"] == new["txid"] and vin["prev_vout"] == link["vout"], "registration outpoint"
+    assert 0 <= link["vout"] < len(new["vout"]) and 0 <= row["vout"] < len(first["vout"])
+    prev = new["vout"][link["vout"]]
+    output = first["vout"][row["vout"]]
+    assert prev["value_sat"] >= MIN_NAME_SAT and output["value_sat"] >= MIN_NAME_SAT
+    assert output["script_pubkey"].hex() == row["output_script_hex"]
+    commitment = sl.parse_name_output_raw(prev["script_pubkey"])
+    reveal = sl.parse_name_output_raw(output["script_pubkey"])
+    assert commitment and commitment["op"] == "NAME_NEW" and reveal and reveal["op"] == row["op"]
+    assert reveal["name_bytes"] == name.encode()
+    assert sl.hash160(reveal["rand_bytes"] + reveal["name_bytes"]).hex() == commitment["hash20"]
+    assert commitment["trailing_script_pubkey"] == reveal["trailing_script_pubkey"]
+    value = json.loads(reveal["value_bytes"])["link"]
+    assert value["v"] == 2 and value["c"] == "r"
+    if view is final:
+        # All views bind to these same bytes. Verify the owner's actual SIGHASH_ALL spend once.
+        sig, pub = vin["witness"]
+        assert link["witness_policy"] == row["owner_policy"] == {"kind": "key", "pk": pub.hex()}
+        assert link["sighash_bytes"] == [1] and commitment["trailing_script_pubkey"] == "0014" + sl.hash160(pub).hex()
+        script = b"\x76\xa9\x14" + sl.hash160(pub) + b"\x88\xac"
+        digest = sl.compute_bip143_sighash(first, 0, script, prev["value_sat"])
+        assert sl.secp256k1_ecdsa_verify_bip66(digest, pub.hex(), sig) == (True, 1)
+
+
 def _check_trace_11(t: dict[str, Any]) -> None:
     """Re-decode the chain evidence, validate proofs and reconstruct each journal, without RPC or secret keys."""
     assert t["target"] == _T11_TARGET == sl.artifact_target_id(_T11_PACKAGE)
@@ -7470,32 +7545,15 @@ def _check_trace_11(t: dict[str, Any]) -> None:
         chain = sv.ChainView(view)
         assert chain.network == "namecoin:regtest" and chain.genesis == final["genesis"]
         assert chain.name_expiry_blocks == 30 and final["blocks"][view["tip_hash"]] == view["tip_height"]
-        for name in names:
-            row, = chain.get_name(name)["updates"]
-            assert row["op"] == "NAME_FIRSTUPDATE" and row["firstupdate_self_funded"]
-            assert row["prev_input"]["txid"] == ids[name + "/new"] and row["txid"] == ids[name + "/first"]
-            assert 0 <= view["tip_height"] - row["confirmed_height"] < 30
-            script = txs[name + "/first"]["vout"][row["vout"]]["script_pubkey"]
-            assert script.hex() == row["output_script_hex"]
-            link = json.loads(sl.parse_name_output_raw(script)["value_bytes"])["link"]
-            assert link["v"] == 2 and link["c"] == "r"
-        for key in ["funding", *codes]:
-            txid, raw = ids[key], txs[key]
-            tx = final["txs"][txid]
-            if tx["confirmed_height"] > view["tip_height"]:
-                assert txid not in view["txs"]
-                continue
-            row = view["txs"][txid]
-            assert (row["block_hash"], row["confirmed_height"]) == (tx["block_hash"], tx["confirmed_height"])
-            assert view["blocks"][row["block_hash"]] == row["confirmed_height"]
-            assert len(row["inputs"]) == len(raw["vin"]) == 1
-            source, vin = row["inputs"][0], raw["vin"][0]
-            assert all(source[k] == vin[k] for k in ("prev_txid", "prev_vout", "sequence"))
-            assert source["script_sig_hex"] == vin["script_sig"].hex()
-            assert source["witness"] == [w.hex() for w in vin["witness"]]
-            for i, vout in enumerate(raw["vout"]):
-                output = row["outputs"][str(i)]
-                assert (output["value_sat"], output["script_pubkey_hex"]) == (vout["value_sat"], vout["script_pubkey"].hex())
+        assert view["blocks"][view["tip_hash"]] == view["tip_height"]
+        bracket = view["observation_bracket"]
+        assert bracket["consistent"] and all(
+            (tip_info["hash"], tip_info["height"]) == (view["tip_hash"], view["tip_height"])
+            for tip_info in (bracket["start"], bracket["end"], view["rebracket_tip"]))
+        for key, raw in txs.items():
+            _t11_check_tx(view, final, key, raw)
+        for name in sorted(names):
+            _t11_check_registration(name, txs, view, final)
 
     def height(label: str) -> int:
         return final["txs"][ids[label]]["confirmed_height"]
@@ -7591,6 +7649,38 @@ def _check_trace_11(t: dict[str, Any]) -> None:
                 assert south["log_ctx"]["head"]["checkpoint_txid"] == ids[selected]
         expected = _t11_observe(label, view, request, stores)
         assert all(sl.jcs_encode(step[k]) == sl.jcs_encode(v) for k, v in expected.items()), label
+
+
+def _t11_registration_controls(doc: dict[str, Any]) -> None:
+    """The public CLI must accept the untouched capture and distinguish both inconsistent-history controls."""
+    with tempfile.TemporaryDirectory(prefix="seallink-t11-check-") as tmp:
+        path = Path(tmp) / "capture.json"
+
+        def replay(candidate: dict[str, Any], failure: str = "") -> None:
+            path.write_text(json.dumps(candidate, separators=(",", ":")), encoding="utf-8")
+            run = subprocess.run([sys.executable, "-IB", str(Path(__file__).resolve()), "--replay-trace-11", str(path)],
+                                 capture_output=True, text=True, timeout=180)
+            if failure:
+                assert run.returncode == 1 and run.stderr.rstrip().endswith("AssertionError: " + failure), (
+                    failure, run.returncode, run.stderr[-400:])
+            else:
+                assert run.returncode == 0 and "PASS: Trace 11 producer capture" in run.stdout, run.stderr[-400:]
+
+        replay(doc)
+        for one_view, failure in ((True, "registration across snapshots"), (False, "firstupdate maturity")):
+            candidate = copy.deepcopy(doc)
+            trace = candidate[TRACE11]
+            ids = trace["txids"]
+            # Change only the confirmation of NAME_NEW. All raw bytes and every expected decision stay fixed.
+            for label, view in trace["views"].items():
+                if one_view and label != "direct":
+                    continue
+                new = view["txs"][ids["id/t11-north/new"]]
+                first = view["txs"][ids["id/t11-north/first"]]
+                for key in ("block_hash", "confirmed_height", "block_time"):
+                    new[key] = first[key]
+            replay(candidate, failure)
+    print("Trace 11 CLI: original accepted, inconsistent snapshots and immature registration rejected")
 
 
 def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
@@ -7938,6 +8028,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         assert obs_doc["live_0x0b_versions"] == ["0x01", "0x02"]
         _check_trace_10(obs_doc[TRACE10], prov_sc["0x0b"])
         _check_trace_11(obs_doc[TRACE11])
+        _t11_registration_controls(obs_doc)
         before = obs_doc[TRACE10]["product_anchors"]["observed_chain"]
         latest = obs_doc[TRACE11]["views"]["freeze"]
         assert latest["genesis"] == before["genesis"] == obs_doc["node_meta"]["regtest_genesis_hash"]

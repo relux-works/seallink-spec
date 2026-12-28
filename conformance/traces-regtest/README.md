@@ -67,6 +67,10 @@ The observer supplies bracketed ChainViews to `Tier1Verifier.build_curator_artif
 
 The capture key is `trace_11_draft29_v2_curator_artifact_live_mined`. It contains the 21 raw transactions (six registration transactions, funding and 14 anchors), signed envelopes, eight observer views and 15 ordered calls. For each step, attach `views[step.view]` as the chain to `step.request`, restore the corresponding journal from `step.before` and compare both `step.result` and `step.after`. The direct, counter and hardened paths have independent journal IDs. Offline replay rechecks transaction identifiers, commitments, witness signatures on anchor spends and the exact verifier outputs. It trusts the recorded observer boundary. It does not mine blocks or execute a Curator consumer.
 
+For each Path A name, replay checks both registration transactions in all eight views. It binds the revealed name and salt to the exact `NAME_NEW` output spent by `NAME_FIRSTUPDATE`, verifies the owner signature and compares the recorded heights, block hashes and times. Trace 11 requires a gap of 12–29 blocks and a first-update age below 30 at every observed tip. The observer does not include funding parents of `NAME_NEW`. The check establishes consistency of the recorded evidence, without claiming independent synchronization.
+
+The offline self-check exercises the public `--replay-trace-11` command with an unchanged capture and two private copies. Changing only one view's confirmation must fail the cross-view comparison. Moving `NAME_NEW` into the first-update block in every view must fail the maturity check.
+
 ## Reproduce
 
 Use Python 3.11+ with the locked CI requirements. Only the two mining commands need `NC28_BIN` pointing to official `nc28.0` binaries. Use a fresh absolute `TMPDIR` in an isolated checkout. The separate Trace 07 SPV example retains its prior bytes. A new run exports its own SPV side file to scratch.

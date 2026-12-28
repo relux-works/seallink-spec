@@ -79,6 +79,7 @@ Roll(p) == [p EXCEPT !.script = 3 - @, !.rolling = TRUE, !.available = TRUE]
 Advance(p, g, err) ==
     LET r == Roll(p)
     IN IF p.ended \/ g \in Queries THEN p
+       ELSE IF g = "proofGap" /\ Fault = "ForgetBreak" THEN [p EXCEPT !.available = FALSE, !.releaseB = 0]
        ELSE IF g = "proofGap" THEN [p EXCEPT !.available = FALSE]
        ELSE IF g = "reuse" THEN [p EXCEPT !.rolling = FALSE]
        ELSE IF g \in Retire /\ err = Ended THEN [r EXCEPT !.ended = TRUE, !.active = FALSE]
@@ -134,6 +135,13 @@ ManifestWatermarkMonotone ==
     /\ (s.epoch # prior.epoch \/ s.scope.manifest # prior.scope.manifest) => ~s.active
     /\ (s.active /\ ~prior.active) => s.pin > prior.watermark
     /\ (s.pin = prior.pin /\ s.pin # 0) => s.pinHash = prior.pinHash
+
+\* SPEC-03 §12. A missing proof can suspend reliance, never erase a
+\* confirmed break or replace the policy to which that break applies.
+ProofGapPreservesClosures ==
+    guard = "proofGap" =>
+       /\ s.releaseB = prior.releaseB /\ s.brokenRelease = prior.brokenRelease
+       /\ s.controlB = prior.controlB /\ s.closedKey = prior.closedKey
 
 \* Projected Python calls
 

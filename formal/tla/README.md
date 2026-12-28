@@ -14,8 +14,10 @@ SEALLINK_PQC_BACKEND=python python3 -I tools/verify_tla_replay.py
 Both commands accept `--tla2tools-jar /absolute/path/to/tla2tools.jar` for fully offline use. They check the same SHA-256 before starting TLC, whether they read a local file or download the [official 1.8.0 jar](https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar).
 
 ```text
-9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1
+660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8
 ```
+
+This pin identifies [upstream asset 949717512](https://api.github.com/repos/tlaplus/tlaplus/releases/assets/949717512), built from revision [52a6ba2d](https://github.com/tlaplus/tlaplus/commit/52a6ba2d8259ab43c365cc525d4f36e4da2986c9) and published on 27 December 2026 (4,515,185 bytes). The release URL is mutable. CI saves the verified jar as an artifact named `tla2tools-sha256-<digest>`. Retain the extracted file under `sha256/<digest>/tla2tools.jar` in release storage before CI retention expires. If the URL changes again, use the archived file with `--tla2tools-jar`. Both input paths reject any other digest. A change to the trusted bytes requires a new review.
 
 To compare the two signature backends, set `SEALLINK_OPENSSL_LIBCRYPTO` to the absolute path of the OpenSSL 3.5.5 shared library. Run both commands with the same JDK. The projection hashes and the reported checks must agree.
 
@@ -45,23 +47,32 @@ Each lane is a separate finite abstraction. The model does not enumerate every p
 
 ## Guard counterexamples
 
-Each run changes only the `Fault` selector in a temporary config. The unchanged invariants must fail with TLC exit 12 and a counterexample trace. A syntax error, an unreachable mutant, a timeout, a tool failure or an unexpected invariant fails the command.
+Each of the 21 negative runs changes only the `Fault` selector in a temporary config. The unchanged invariants must fail with TLC exit 12 and a counterexample trace. A syntax error, an unreachable mutant, a timeout, a tool failure or an unexpected invariant fails the command.
 
 | Model | Removed or weakened guard | Required invariant |
 | --- | --- | --- |
 | Controller | `RecoverEarly` | `RecoveryRequiresControlBreak` |
 | Controller | `RetireHot`, `ReplaceCold` | `RecoveryPolicyProtected` |
+| Controller | `ForgetBreak` | `ProofGapPreservesClosures` |
 | Journal | `ExtendExpired` | `SessionExtensionStrictTime` |
 | Journal | `CreditTwice` | `ReserveBeforeEffectAndConservation` |
 | Journal | `PublishLostCAS` | `MigrationFenceAndDualStoreSafety` |
 | Journal | `SkipModule` | `ModuleGateAppendOnly` |
 | Journal | `LeakProvisional` | `AuthorizedRefusalDeltaOnly` |
+| Journal | `LoseFence` | `SignedFenceRecoverable` |
+| Journal | `AcceptConflict` | `ActivationRetrySemantics` |
 | Logs | `MixFreezes`, `FirstMatch`, `FirstPublication` | `IndependentFreezeIDsAndLineageScope` |
 | Logs | `MaskVeto` | `IndependentVetoNoMasking` |
 | Logs | `FirstPacket` | `CrossPacketOrderInvariance` |
+| Logs | `IgnoreActRevocation` | `ActRevocationEnforced` |
 | Grants | `Reenroll` | `AffiliationNonRevival` |
 | Grants | `OneSided` | `BilateralAffiliationRequired` |
 | Grants | `ManagerUnion` | `ManagedByIntersectionOnly` |
+| Grants | `TerminalSpent` | `TerminalSingleUseReplay` |
+
+The driver checks the complete shortest counterexamples for five transition faults. A proof gap must preserve a prior release break at step 3. A source crash after the winning CAS must retain the signed fence at step 5. After the destination activates, a conflicting repeat must fail at step 7. An identical retry succeeds with the same two unchanged stores. An isolated act revocation must affect the verdict at step 1. A terminal single-use retry must yield `INVOKE_REPLAY` at step 3.
+
+These are assertions on the explored `Next` transitions. Indexed replay exercises the separate `Predict` operators. A change confined to the exploration transitions can leave the indexed results unchanged.
 
 ## Indexed Python replay
 

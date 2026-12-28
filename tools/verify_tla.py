@@ -18,14 +18,15 @@ ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "formal" / "tla"
 JDK = 21
 URL = "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
-SHA256 = "9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1"
+SHA256 = "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8"
 
-# A fault may only disable a transition guard. The unmodified safety property must catch it.
+# Each fault changes one transition. The unmodified safety property must catch it.
 MUTANTS = {
     "ControllerContinuity": {
         "RecoverEarly": "RecoveryRequiresControlBreak",
         "RetireHot": "RecoveryPolicyProtected",
         "ReplaceCold": "RecoveryPolicyProtected",
+        "ForgetBreak": "ProofGapPreservesClosures",
     },
     "FencedJournal": {
         "ExtendExpired": "SessionExtensionStrictTime",
@@ -33,6 +34,8 @@ MUTANTS = {
         "PublishLostCAS": "MigrationFenceAndDualStoreSafety",
         "SkipModule": "ModuleGateAppendOnly",
         "LeakProvisional": "AuthorizedRefusalDeltaOnly",
+        "LoseFence": "SignedFenceRecoverable",
+        "AcceptConflict": "ActivationRetrySemantics",
     },
     "LogHandover": {
         "MixFreezes": "IndependentFreezeIDsAndLineageScope",
@@ -40,12 +43,26 @@ MUTANTS = {
         "FirstPublication": "IndependentFreezeIDsAndLineageScope",
         "MaskVeto": "IndependentVetoNoMasking",
         "FirstPacket": "CrossPacketOrderInvariance",
+        "IgnoreActRevocation": "ActRevocationEnforced",
     },
     "GrantAffiliation": {
         "Reenroll": "AffiliationNonRevival",
         "OneSided": "BilateralAffiliationRequired",
         "ManagerUnion": "ManagedByIntersectionOnly",
+        "TerminalSpent": "TerminalSingleUseReplay",
     },
+}
+
+
+# The shortest regression traces must reach the intended action, including
+# activation after publication and retry after terminal settlement.
+REGRESSION_PATHS = {
+    "ForgetBreak": ("genesis", "roleBreak", "proofGap"),
+    "LoseFence": ("sourceReserve", "stageMigration", "retain", "winFence", "sourceCrash"),
+    "AcceptConflict": ("sourceReserve", "stageMigration", "retain", "winFence", "publish", "activate",
+                       "conflictingActivate"),
+    "IgnoreActRevocation": ("actRevoked",),
+    "TerminalSpent": ("matching", "settle", "matching"),
 }
 
 
@@ -55,17 +72,19 @@ WITNESSES = {
         "H115": {""}, "H125": {"", "CRED_ISSUER_CLOSED"}, "otherRole": {""},
         "recover": {"", "CONTROLLER_CONTINUITY_INVALID"}, "noConsent": {"CONTROLLER_PROOF_UNAVAILABLE"},
         "reuse": {"NAME_WRITER_UNVERIFIED"}, "renew": {""}, "hotRetire": {"WIRE_SIGNATURE"},
-        "pin1": {"", "MANIFEST_ROLLBACK"},
+        "pin1": {"", "MANIFEST_ROLLBACK"}, "proofGap": {"CONTROLLER_PROOF_UNAVAILABLE"},
     },
     "FencedJournal": {
         "finishWAL": {"", "JOURNAL_FENCED"}, "sameRetry": {"UNCERTAIN"}, "duplicateFinal": {""},
         "lastSecond": {""}, "atExpiry": {"SESSION_INVALID"}, "replayAtExpiry": {"JOURNAL_LOST"},
         "loserPublish": {"SERVICE_MIGRATION_INVALID"}, "duplicateActivate": {""}, "publish": {""},
+        "conflictingActivate": {"SERVICE_MIGRATION_INVALID"}, "sourceCrash": {""},
         "sourceBlocked": {"SERVICE_MIGRATION_INVALID"}, "disabled": {"ACTION_UNSUPPORTED"},
     },
     "LogHandover": {
         "past104": {""}, "after104": {"", "CRED_ISSUER_CLOSED"}, "past107": {"", "CRED_ISSUER_CLOSED"},
         "descendant": {"", "CRED_ISSUER_CLOSED"}, "otherLog": {""}, "targetVeto": {"ARTIFACT_POLICY_DENIED"},
+        "actRevoked": {"LOG_ENTRY_REVOKED"},
         "equivocate": {"LOG_COMPROMISED"}, "anchorMiss": {"CHAIN_FRAME_INVALID"},
         "reinstate": {"", "SEAL_SPENT"}, "union": {"CRED_ISSUER_CLOSED"},
     },
@@ -170,6 +189,10 @@ def check(jar: Path, name: str) -> None:
         (jar.parent / variant).write_text(config.replace('Fault = "none"', f'Fault = "{fault}"'))
         error, _ = tlc(jar, name, variant, invariant)
         states = re.findall(r"^State (\d+):", error, re.M)
+        if fault in REGRESSION_PATHS:
+            path = re.findall(r'^/\\ guard = "([^"]+)"$', error, re.M)
+            if tuple(path) != ("init", *REGRESSION_PATHS[fault]) or len(path) != len(states):
+                raise RuntimeError(f"{name}/{fault}: unexpected counterexample path {path}")
         print(f"  REJECT {fault} -> {invariant} at transition {int(states[-1]) - 1}", flush=True)
 
 
