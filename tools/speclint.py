@@ -2933,6 +2933,146 @@ def audit_d27_fix01_journal(
     return out_errs
 
 
+# The signed release and deploy workflows stage a fixed list of trusted scripts.
+# The fourth report and harness are data here. Never import or execute tagged code.
+QUALIFICATION_SHA256 = "b87d3b5c120d33738acfc0bbdd3aed6653d794f26f60d461b48157b4ea911707"
+
+
+def check_joint_qualification(root: Path) -> None:
+    """Verify the reviewed informative snapshot independently of the live program."""
+    import copy
+
+    def require(condition, reason):
+        if not condition:
+            raise ValueError(reason)
+
+    def unique(pairs):
+        obj = dict(pairs)
+        require(len(obj) == len(pairs), "duplicate JSON key")
+        return obj
+
+    def canonical(value):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+
+    def digest(raw):
+        return hashlib.sha256(raw).hexdigest()
+
+    def file_bytes(rel):
+        p = root / rel
+        require(p.is_file() and not p.is_symlink(), f"missing regular input {rel}")
+        return p.read_bytes()
+
+    raw = file_bytes("conformance/joint-interop-v2-qualification.json")
+    report = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    required = set("format status inputs scope decision subject_mapping_version coverage captures capture_sha256 families".split())
+    counts = {"P1": 92, "P2": 35, "F1": 11, "F2": 60, "F3": 88, "F4": 414, "F5": 28, "F6": 20, "F7": 98}
+    files = [root / "tools/run_joint_interop_qualification.py", *sorted((root / "tools").glob("joint_*"))]
+    hashes = {p.relative_to(root).as_posix(): digest(file_bytes(p.relative_to(root))) for p in files}
+    records = json.loads(file_bytes("conformance/joint-interop-v2-evidence.json"))["observations"]
+    suite = {"suite16/" + r["case_id"] + "/" + r["step_id"]: digest(canonical(r["result"])) for r in records}
+    traces = json.loads(file_bytes("conformance/traces-regtest/observed-traces.json"))
+    ordered = [("trace11/" + s["id"], digest(canonical(s["result"])))
+               for s in traces["trace_11_draft29_v2_curator_artifact_live_mined"]["steps"]]
+    prior = "4ca0e67c65b5df75052db061d96f003fcc83240e"
+    component = b"COMPSIG-MLDSA44-Ed25519-SHA512".hex()
+
+    def verify(doc):
+        require(set(doc) == required and doc["format"] == "seallink-joint-interop-v2-qualification/1",
+                "unknown qualification contract")
+        require(doc["subject_mapping_version"] == "seallink-payload-sha256", "wrong subject mapping")
+        pins = doc["inputs"]
+        require(pins["seallink"]["commit"] == "a51546424ccb0d9b9d6c476742d6df0501b51e75"
+                and pins["f7"]["commit"] == "e24802dc33a8ea5ca949970b7af77946a3a62b2e"
+                and pins["f7"]["binary_sha256"] == "8e54d4928c8e1a29a810fd0267247f21db461601d3d0bd89000493b63667a92f"
+                and pins["toolchain"]["tlc_sha256"] == "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8"
+                and pins["toolchain_sha256"] == digest(canonical(pins["toolchain"])), "input identity")
+        require(pins["harness_sha256"] == hashes, "stale harness")
+        require(doc["scope"]["independent"] == "F7 recovery only" and doc["scope"]["rc1_dual_impl"] is False
+                and doc["scope"]["fresh_mining"] is False, "invalid qualification scope")
+        require(doc["decision"]["option"] == 1 and doc["decision"]["prior_pin"]["commit"] == prior
+                and doc["decision"]["prior_matches"] == 17, "unresolved SSH decision")
+        groups = doc["families"]
+        require(set(groups) == set(counts) and doc["coverage"]["cases"] == counts, "missing qualification family")
+        observations, steps, identities = {}, [], {}
+        for family, cases in groups.items():
+            require(len(cases) == counts[family], "missing qualification case")
+            for item in cases:
+                require(set(item) == {"id", "expected", "measured", "evidence", "evidence_sha256"}, "open row")
+                key = family, item["id"]
+                require(key not in identities, "duplicate qualification case")
+                identities[key] = item
+                actual = item["measured"]
+                require(bool(actual) and set(actual) == set(item["expected"]), "missing paired outcome")
+                require(canonical(actual) == canonical(item["expected"]), "contradictory qualification outcome")
+                evidence = item["evidence"]
+                require(bool(evidence) and digest(canonical(evidence)) == item["evidence_sha256"], "stale evidence")
+                if item["id"].startswith("suite16/"):
+                    require(set(actual) == {"A", "B"}, "missing consumer")
+                    observations[item["id"]] = evidence["result_sha256"]
+                if item["id"].startswith("trace11/"):
+                    steps.append((item["id"], evidence["result_sha256"]))
+                if family == "F7" and "C" in actual:
+                    require(actual["C"]["allow_resubmit"] is False, "unapproved resubmission")
+                    start, end = evidence["before"], evidence["after"]
+                    changed = sorted(k for k in start.keys() | end.keys() if start.get(k) != end.get(k))
+                    require(changed == evidence["changed"] and "executor/effects.json" not in changed, "file delta")
+        require(len(suite) == 470 and suite == observations and len(ordered) == 15 and ordered == steps,
+                "missing or stale producer observation")
+        blobs = doc["captures"]
+        require(set(blobs) == {"grant", "invocation", "uncertain", "admit", "refuse"} and
+                {k: digest(canonical(v)) for k, v in blobs.items()} == doc["capture_sha256"], "signed capture digest")
+        goldens = [r["evidence"] for r in groups["P2"] if "curator_id" in r["evidence"]]
+        ssh = identities["P2", "D-ssh-mldsa44-ed25519-valid"]["evidence"]
+        original = pins["curator"]["commit"] == prior
+        matches = sum(row["seal"]["ctx_hex"] == row["curator"]["ctx_hex"] for row in goldens)
+        require(len(goldens) == 18 and matches == doc["coverage"]["context_matches"] == (17 if original else 18)
+                and ssh["seal"]["ctx_hex"] == component
+                and ssh["curator"]["ctx_hex"] == (b"seallink-v2:ssh-mldsa44-ed25519".hex() if original else component),
+                "raw SSH observations")
+        require(doc["status"] == ("provisional_pending_curator_ssh_context_repin" if original else
+                "draft29_python_and_f7_qualified_not_rc1_full_dual_impl"), "inconsistent qualification status")
+        for row in goldens:
+            for field in ("content_addr", "object_id", "role_policy_sha256", "signing_digest_hex", "profile"):
+                require(row["seal"][field] == row["curator"][field], "signed identity mismatch")
+
+    verify(report)
+    # Check complete bytes after the semantic checks. The linter does not enter
+    # the harness manifest, so pinning the handoff here introduces no hash cycle.
+    require(digest(raw) == QUALIFICATION_SHA256, "unreviewed qualification bytes")
+    for rel, expected in report["inputs"]["protected_sha256"].items():
+        require(digest(file_bytes(rel)) == expected, f"stale joint input {rel}")
+
+    def reject(reason, plant):
+        changed = copy.deepcopy(report)
+        plant(changed)
+        try:
+            verify(changed)
+        except ValueError as exc:
+            require(str(exc) == reason, "wrong rejection for " + reason)
+        else:
+            raise ValueError("accepted invalid report: " + reason)
+
+    # The checked-in bytes are the positive control. Every mutation must fail for the specified reason.
+    reject("unknown qualification contract", lambda d: d.update(candidate_commit="0" * 40))
+    reject("missing qualification family", lambda d: d["families"].pop("F7"))
+    reject("missing qualification case", lambda d: d["families"]["F4"].pop())
+    reject("duplicate qualification case", lambda d: d["families"]["P1"][1].update(id="A-name-98"))
+    reject("missing paired outcome", lambda d: d["families"]["P1"][0]["measured"].pop("B"))
+    reject("contradictory qualification outcome",
+           lambda d: d["families"]["P1"][0]["measured"]["A"].update(writes=1))
+    reject("stale harness", lambda d: d["inputs"]["harness_sha256"].clear())
+    reject("invalid qualification scope", lambda d: d["scope"].update(rc1_dual_impl=True))
+    reject("signed capture digest", lambda d: d["captures"]["admit"]["sigs"][0].update(sig="AA"))
+    reject("unresolved SSH decision", lambda d: d["decision"].update(option=2))
+    reject("raw SSH observations", lambda d: d["coverage"].update(context_matches=0))
+    reject("inconsistent qualification status", lambda d: d.update(status="pass"))
+    # A consistent provisional record can exercise the structural controls, but
+    # it can never satisfy either --strict or --check-qualification.
+    require(report["inputs"]["curator"]["commit"] != prior
+            and report["status"] == "draft29_python_and_f7_qualified_not_rc1_full_dual_impl",
+            "unresolved P2 or provisional status")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="SealLink specification consistency, schema, and executable verifier linter.")
     parser.add_argument("--strict", action="store_true", help="Treat all warnings (e.g., uncited refusal codes or object types) as errors.")
@@ -2940,10 +3080,25 @@ def main() -> int:
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
     parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
     parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 16 suites to PATH (vectors/RUNNERS.md §7).")
+    parser.add_argument("--check-qualification", action="store_true",
+                        help="Only validate the informative joint report and its offline rejection controls.")
     args = parser.parse_args()
+    if args.check_qualification and (args.vectors_only or args.emit_ndjson or args.strict or args.fail_fast):
+        parser.error("--check-qualification is a standalone structural check")
 
     errors: list[str] = []
     warnings: list[str] = []
+
+    # Keep portable scoring confined to the published suites and schemas.
+    if args.check_qualification or (args.strict and not args.vectors_only):
+        try:
+            check_joint_qualification(ROOT)
+        except (ValueError, OSError, KeyError, IndexError, TypeError, ImportError, AttributeError) as exc:
+            print(f"Joint qualification failed: {exc}", file=sys.stderr)
+            return 1
+        if args.check_qualification:
+            print("PASS: offline joint report structure and negative controls")
+            return 0
 
     # 0. Reference crypto, verifier, & cold RPC adapter self-tests (skipped under --vectors-only)
     if not args.vectors_only:
