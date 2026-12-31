@@ -430,8 +430,11 @@ jobs:
           - Conformance Requirements (Core and eight optional product modules), Open Questions (\`OQ-005\` closed), and SLIP Template
           - Machine-Readable Registries (\`registry/*.json\`: exact 11 normative SSOT registries + exploratory \`profiles/drafts/registry/payment-schemes.json\`)
           - Formal Draft 2020-12 Wire JSON Schemas (\`schemas/*.schema.json\`: 19 wire schemas + companion conformance harness \`runner-contract.schema.json\`, plus \`conformance/schemas/{chainview,independent-verification}.schema.json\` — 22 schemas across 47 normative files) — live at \`https://seallink.org/releases/${TAG}/schemas/\`
-          - Three guides, three informative joint handoffs, runner contract and sixteen deterministic conformance suites with three security shards of at most 55 MiB each
-          - Two-node Namecoin Core 28 regtest evidence for Traces 01–10 and the preserved P2A control
+          - Three guides, four informative joint handoffs, runner contract and sixteen deterministic conformance suites with three security shards of at most 55 MiB each
+          - Two-node Namecoin Core 28 regtest evidence for Traces 01–11 and the preserved P2A control
+          - Unchanged 7,401-row transcript, 69 object types, 95 refusal codes and 154 rule IDs
+          - [Joint reference checks](https://seallink.org/releases/${TAG}/conformance/joint-interop-v2-qualification.json) with 470 Suite 16 observations and 15 recorded Trace 11 steps. The SSH metadata correction in [Curator #238](https://github.com/relux-works/curator-spec/pull/238) brings raw signing-context equality from 17/18 to 18/18 on the original signed bytes.
+          - Independent Go coverage is limited to F7 recovery. The rc1 gate still requires full independent Go and Rust conformance and implementer attestations.
 
           **SHA-256 (\`seallink-spec-${TAG}.md\`):** \`${SHA_MD}\`  
           **SHA-256 (\`seallink-spec-${TAG}.html\`):** \`${SHA_HTML}\`

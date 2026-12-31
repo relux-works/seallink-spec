@@ -98,6 +98,9 @@ jobs:
           rm -rf "${RUNNER_TEMP}/seallink-site-smoke"
 
   formal_tla:
+    permissions:
+      contents: read
+      actions: read
     name: Formal TLA+ Model Check & Python Trace Replay
     runs-on: ubuntu-latest
     env:
@@ -116,14 +119,28 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install existing hash-pinned validator and fetch the pinned TLC release
+      - name: Install the existing pinned validator
+        shell: bash
+        run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+
+      - name: Download the approved Stream A toolchain
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          repository: relux-works/seallink-spec
+          run-id: '52796843520'
+          artifact-ids: '18260570344'
+          path: ${{ runner.temp }}/stream-a-tlc
+
+      - name: Verify the retained JAR before use
+        shell: bash
         run: |
           set -euo pipefail
-          python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
-          curl --fail --location --proto '=https' --retry 3 --max-time 90 \
-            https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar \
-            --output "$RUNNER_TEMP/tla2tools.jar"
-          echo "$TLC_SHA256  $RUNNER_TEMP/tla2tools.jar" | sha256sum --check --strict
+          src="$RUNNER_TEMP/stream-a-tlc/tla2tools.jar"
+          [[ -f "$src" && ! -L "$src" ]] || exit 1
+          install -m 0600 "$src" "$RUNNER_TEMP/tla2tools.jar"
+          printf '%s  %s\n' "$TLC_SHA256" "$RUNNER_TEMP/tla2tools.jar" | sha256sum --check --strict
+
       - name: Retain the verified bytes for the release handoff
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

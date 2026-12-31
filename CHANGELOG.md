@@ -4,11 +4,19 @@ All notable changes to the SealLink Protocol Specification are documented in thi
 
 ## [1.0.0-draft.29]
 
+### PR 5B — Joint qualification and release preparation
+
+- Add the [fourth informative handoff](conformance/joint-interop-v2-qualification.json) and its offline structural checks. Replay 191 Suite 16 histories, all 470 producer observations and 15 steps from the recorded two-node Trace 11 capture.
+- Exercise explicit v2 custody, scoped controller breaks, bilateral membership and a single local broker dispatch. Run independent Go recovery on both loss points and the separate missing acknowledgement. Compare the full durable images after settlement and retry.
+- Pin [Curator #238](https://github.com/relux-works/curator-spec/pull/238) at `ed0834c6`. Reporting the verified ML-DSA-44 component context for the SSH hybrid brings raw context equality from 17/18 to 18/18. Keep the signed bytes and pure-only signer policy unchanged.
+- Fetch the original verified TLC 1.8.0 artifact by run and artifact ID. Publish all four handoffs and the trace report at the root and under the versioned release.
+- Preserve 47 normative files, 22 schemas, 11 registries, 16 suites, 7,401 rows, 69 object types, 95 refusal codes and 154 rule IDs. Independent recovery does not satisfy the Go and Rust rc1 gate.
+
 ### PR 5A — Bounded checks and two-node producer evidence
 
 - Add [four TLA+ models](formal/tla/) and a pinned TLC job. Named counterexamples test the guards for recovery, fencing, log scope and affiliation.
 - Check ordered Python observations against independently computed model transitions. Refusal codes, journal writes and the terminal index are observable even when the store stays unchanged.
-- Add [Trace 11](conformance/traces-regtest/observed-traces.json) with signed release and review anchors, attributed withdrawal, separate checkpoint counters and three-log veto and freeze controls. The offline capture covers the SealLink producer. Joint qualification and release signing remain with PR 5B.
+- Add [Trace 11](conformance/traces-regtest/observed-traces.json) with signed release and review anchors, attributed withdrawal, separate checkpoint counters and three-log veto and freeze controls. The offline capture covers the SealLink producer.
 - Preserve the 47 normative files, 16 vector suites, 7,401 portable rows and three joint handoffs.
 
 ### PR 4C — Curator artifact evidence and protocol scenarios

@@ -2,7 +2,7 @@
 
 **Version:** `1.0.0-draft.29`
 
-**Status** — Draft.29 PR 5A, bounded verification and mined producer evidence
+**Status** — Draft.29 PR 5B, Python reference and independent F7 recovery
 
 **Evidence / Maturity:** `vectors` for SPEC-01 through SPEC-07 and the three decided profiles, including the opt-in Core wire, identity and execution paths in SPEC-01, SPEC-02, SPEC-03 and SPEC-06. SPEC-00 remains `prose`; broader v2 module and ledger qualification is deferred.
 
@@ -13,11 +13,19 @@
 
 ---
 
+## Draft.29 PR 5B joint reference checks
+
+The [fourth handoff](conformance/joint-interop-v2-qualification.json) pairs the Python reference with Curator 14B and the independent Go F7 reconciler. [GUIDE-03](guides/GUIDE-03-curator-v2-interop.md) explains the inputs. The offline run checks 470 producer results across 191 histories and all 15 ordered Trace 11 observations. It exercises local UDS submission, loss before effect, loss after effect and a lost acknowledgement after witnessed settlement. The original quota buckets and the signed executor binding survive recovery.
+
+Each Suite 16 request binds the release policy configured for its fixture. In F2 `issuer/policy-mismatch`, the adapter proposes three head updates and the host commits none. F3 varies local veto and quorum requirements over identical publication evidence. In F6, follow `executor-settlement` → `record_effect` → `settled`. The separate `settle-without-effect` control starts with the same durable executor effect before Curator records it. F7 checks both a term rental and a 60-second session that settles after rollover.
+
+[Curator #238](https://github.com/relux-works/curator-spec/pull/238) corrected the reported SSH component context. Raw `ctx_hex` equality went from 17/18 at `4ca0e67c` to 18/18 at `ed0834c6`. Both readers verified all 18 original signatures on the same canonical bytes. Only ML-DSA-65 and SLH-DSA-SHA2-192s are authorized to sign. These observations concern deterministic and recorded ChainViews and a local test broker. Go covers F7 only. [CONFORMANCE §4](CONFORMANCE.md) still requires 100.00% clean-room Go and Rust results and implementer attestations for rc1.
+
 ## Draft.29 PR 5A verification
 
 The [four TLA+ models](formal/tla/) explore finite controller, journal, log and grant transitions. A separate indexed replay calls the Python reference on the existing suites. Each scheduled call must advance the index, including a refusal that leaves storage unchanged. The checks cover the exercised projections and finite bounds only.
 
-[Trace 11](conformance/traces-regtest/README.md#trace-11) records the SealLink producer on two local Namecoin nodes. A signed withdrawal upgrades the cause on an existing spend. A three-log gate encounters a veto, its reinstatement and a separate freeze. Replay the [captured inputs and decisions](conformance/traces-regtest/observed-traces.json) offline. Cross-repository acceptance with Curator Wave 14B and the independent F7 reader belongs to PR 5B.
+[Trace 11](conformance/traces-regtest/README.md#trace-11) records the SealLink producer on two local Namecoin nodes. A signed withdrawal upgrades the cause on an existing spend. A three-log gate encounters a veto, its reinstatement and a separate freeze. Replay the [captured inputs and decisions](conformance/traces-regtest/observed-traces.json) offline.
 
 ## Draft.29 PR 4C scope
 
@@ -45,7 +53,7 @@ The portable transcript preserves all 7,401 rows from PR 4C, including 7,210 fro
 
 The [conformance corpus](CONFORMANCE.md) requires 47 normative files, 11 registries, 22 schemas (20 + 2), 33 normative JSON files, 11 maturity documents and 16 vector suites. It covers 69 registered types, 95 refusal codes and 154 rule IDs. Each [regtest](conformance/traces-regtest/) provenance map must cover five scripts and all 33 normative JSON files. Eleven traces cover 19 actions and two break layouts, including explicit v2 controller continuity with the 30-block regtest expiry interval.
 
-[ADR-039 §5](decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md) places the four [Curator 14B producer fields](guides/GUIDE-03-curator-v2-interop.md) and linked evidence in PR 4C. The [prerequisite](conformance/joint-interop-v2-prereq.json) and [signer](conformance/joint-interop-v2-signer.json) handoffs remain byte-exact. PR 5A covers the models and producer replay. PR 5B retains joint acceptance and release signing. Independent Go and Rust qualification remains mandatory for rc1.
+[ADR-039 §5](decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md) places the four [Curator 14B producer fields](guides/GUIDE-03-curator-v2-interop.md) and linked evidence in PR 4C. The [prerequisite](conformance/joint-interop-v2-prereq.json) and [signer](conformance/joint-interop-v2-signer.json) handoffs remain byte-exact. PR 5A covers the models and producer replay. PR 5B exercises joint acceptance. Owner review, signing and release are separate steps. Independent Go and Rust qualification remains mandatory for rc1.
 
 ## Design Rationale
 
@@ -181,7 +189,7 @@ The identifiers below map the draft.27 review inputs to the draft.28 changes. Th
 
 Run `python3 -m pip install --require-hashes -r tools/requirements-ci.txt` inside an isolated Python environment. Run `python3 -I tools/gen_vectors.py` to regenerate the sixteen JSON suites in `vectors/`. `gen_vectors.py` also writes the generated handoff `conformance/joint-interop-v2-prereq.json` from the two pinned suites `vectors/wire-jcs-and-hashes.json` and `vectors/constraints-and-schemas.json`. The generator calls `tools/build_draft28_suite.py` through the security suite builder. The identity, origin and journal batches live in `tools/build_draft28_identity.py`, `tools/build_draft28_origins.py` and `tools/build_draft28_journal.py`. The pre-merge closure controls live in `tools/build_draft28_closure.py`, `tools/build_draft28_closure_identity.py` and `tools/build_draft28_closure_logs.py`. The external audit regressions are the last group in `tools/build_draft28_suite.py`. They reuse the same runner and generate no additional suites. Run `python3 -I tools/verify_rc1_gate.py --self-test` to check the release gate with temporary signing identities. The self-tests for `tools/seallink_ref.py` and `tools/nc_rpc_adapter.py` run with `python3 <path> --self-test` and report on stdout. Run `python3 -I tools/build_site.py --version v1.0.0-draft.29 --archive-tags none --out site` for a local preview in `site/`. See [the trace instructions](conformance/traces-regtest/README.md) for node setup and artifact paths.
 
-`tools/speclint.py --strict` also checks the target module DAG and transitive independence, executes the paired Joint ADR prerequisite controls, and reconstructs the three Curator handoffs for byte comparison. Run `python3 -I tools/build_site.py --version v1.0.0-draft.29 --archive-tags none` to publish the three guides and JSON exports in `site/`. Running `python3 -I tools/build_bundle.py --check` checks deterministic bundle generation and the exact 11-registry set. The RC gate (`tools/verify_rc1_gate.py`) owns the exact 47-file normative inventory check.
+`tools/speclint.py --strict` also checks the target module DAG and transitive independence, executes the paired Joint ADR prerequisite controls, reconstructs the three generated Curator handoffs for byte comparison and validates the fourth report structurally without running either external project. Run `python3 -I tools/build_site.py --version v1.0.0-draft.29 --archive-tags none` to publish the three guides and JSON exports in `site/`. Running `python3 -I tools/build_bundle.py --check` checks deterministic bundle generation and the exact 11-registry set. The RC gate (`tools/verify_rc1_gate.py`) owns the exact 47-file normative inventory check.
 
 The PQ implementation uses only the Python standard library: no new dependency is required. `SEALLINK_PQC_BACKEND=python` is the default. OpenSSL 3.5+ is an independent optional check selected only by explicit `SEALLINK_PQC_BACKEND=openssl`; set `SEALLINK_OPENSSL_LIBCRYPTO=/absolute/path/to/libcrypto.so.3` when needed. Missing or unsupported explicitly selected backends fail closed without fallback. Backend selection does not turn the fixture signer into a production custody service.
 
@@ -192,17 +200,21 @@ The PQ implementation uses only the Python standard library: no new dependency i
 | Product suite | `python3 -P -s tools/build_product_modules_v2_suite.py` | Replay the expanded public proofs. Add `--write` to rebuild `vectors/product-modules-v2.json`. |
 | Core authority suite | `python3 -P -s tools/build_core_authority_v2_suite.py` | Replay verdicts and size on stdout. Add `--write` to regenerate `vectors/core-authority-v2.json`. |
 | Controller suite | `python3 -P -s tools/build_controller_continuity_v2_suite.py` | Replay verdicts on stdout. Add `--write` to regenerate `vectors/controller-continuity-v2.json` from public fixture seeds. |
-| Bounded model checks | `python3 -I tools/verify_tla.py` with JDK 21 | Bounds, reachable guards, state counts and named counterexamples on stdout |
-| Python trace replay | `python3 -I tools/verify_tla_replay.py` with JDK 21 | Per-model observations, negative controls and a deterministic digest on stdout. Both commands accept `--tla2tools-jar PATH` for offline use. |
+| Bounded model checks | `python3 -I tools/verify_tla.py --tla2tools-jar "$JAR"` with JDK 21 | Bounds, reachable guards, state counts and named counterexamples on stdout |
+| Python trace replay | `python3 -I tools/verify_tla_replay.py --tla2tools-jar "$JAR"` with JDK 21 | Per-model observations, negative controls and a deterministic digest on stdout. Both commands accept `--tla2tools-jar PATH` for offline use. |
 | Standalone Trace 11 | `python3 -I conformance/traces-regtest/run_traces_regtest.py --trace-11-only --bin-dir "$NC28_BIN" --output-json .temp/trace-11.json` | Fresh producer evidence. Use `--replay-trace-11 .temp/trace-11.json` for offline verification. |
 | Two-node evidence | `python3 -I conformance/traces-regtest/run_traces_regtest.py --bin-dir "$NC28_BIN" --output-json .temp/observed-traces.json` | Observations and the Trace 07 SPV fixture under `.temp/`. Verify committed evidence with `--self-check`. |
 | Signed-wire suite | `python3 -P -s tools/build_pqc_wire_v2_suite.py` | Verification verdicts on stdout; no fixture signing during ordinary scoring |
 | Signed fixture generator | `python3 -P -s tools/build_pqc_wire_v2_suite.py --write` | `vectors/pqc-wire-v2.json` and `conformance/joint-interop-v2-signer.json` |
 | Artifact evidence | `python3 -P -s tools/build_curator_interop_v2_suite.py` for offline replay. Add `--write` for deterministic fixture signing and regeneration. | `vectors/curator-interop-v2.json` and `conformance/joint-interop-v2-evidence.json` |
+| Joint replay | `python3 -I tools/run_joint_interop_qualification.py --curator-root "$CURATOR_ROOT" --f7-reader "$F7_READER"` | Compare the complete fourth handoff. Use `--output "$OUT/replay.json" --fresh-output "$OUT/fresh.json"` for separate replay and fresh signature bytes. |
+| Qualification structure | `python3 -I tools/speclint.py --check-qualification` | Offline input, coverage, outcome and negative controls on stdout |
 | Full vector generator | `PYTHONHASHSEED=1 python3 -P -s tools/gen_vectors.py`, repeated with `PYTHONHASHSEED=42` | Sixteen suites and three handoffs. Compare lowercase SHA-256 manifests byte for byte |
 | Portable transcript | `python3 -I tools/speclint.py --strict --require-jsonschema --vectors-only --emit-ndjson .temp/portable.ndjson` | Canonical NDJSON under `.temp/` |
 
-Run generators and tests from an isolated checkout with absolute scratch HOME, cwd, tmp and cache paths. `-P -s` preserves the explicit hash seed; `-I` ignores `PYTHONHASHSEED` and cannot prove dual-seed regeneration. CI retains its seed-effect probe, regenerates under seeds 1 and 42, compares all suite and both handoff hashes, and requires a clean generated diff. Added CI jobs run the Python 3.12 public KAT/signed suite and build pinned OpenSSL 3.5.5 for independent pure-suite KAT and complete canonical NDJSON parity. The delta mutation gate compares source sites to the landed PR 2 baseline and requires semantic detection at every new site, with no exception, timeout or survivor accepted.
+For the joint run, stage the pinned Python dependencies before going offline. Set `CURATOR_PYTHON` to the interpreter with Curator’s `requirements-dev.txt`. Supply a clean pinned Curator checkout and either the reviewed F7 executable or its clean Git checkout with the trusted SSH signers configured. The reviewed lane uses macOS arm64, Go 1.25.5, OpenSSL 3.5 or newer and a sandboxed local caller. Retained public envelopes reproduce the signed bytes. New disposable-key samples are checked separately. Use the reviewed TLC 1.8.0 JAR with SHA-256 `660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8` for the formal checks.
+
+Run generators and tests from an isolated checkout with absolute scratch HOME, cwd, tmp and cache paths. `-P -s` preserves the explicit hash seed; `-I` ignores `PYTHONHASHSEED` and cannot prove dual-seed regeneration. CI retains its seed-effect probe, regenerates under seeds 1 and 42, compares all suite and three generated handoff hashes, and requires a clean generated diff. Added CI jobs run the Python 3.12 public KAT/signed suite and build pinned OpenSSL 3.5.5 for independent pure-suite KAT and complete canonical NDJSON parity. The delta mutation gate compares source sites to the landed PR 2 baseline and requires semantic detection at every new site, with no exception, timeout or survivor accepted.
 
 The public test-only KAT inputs come from [NIST ACVP-Server revision `c719d09ba78c58c8a2083f0967c23fafb2e088bc`](https://github.com/usnistgov/ACVP-Server/tree/c719d09ba78c58c8a2083f0967c23fafb2e088bc), grounded in [FIPS 204](https://doi.org/10.6028/NIST.FIPS.204) and [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205). Suite provenance retains source paths, test IDs, public seeds, raw-file and projected-value lowercase SHA-256 hashes. Published secret-key-shaped KAT fields are public test material and MUST NOT be reused operationally. The source retains its third-party attribution and MIT notice. These checks do not claim FIPS module certification or side-channel security.
 

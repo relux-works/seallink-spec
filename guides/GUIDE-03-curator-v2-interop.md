@@ -5,15 +5,18 @@
 
 Start with [GUIDE-02, scenario 6](GUIDE-02-protocol-scenarios.md) to check a package from a messenger link. Scenarios 1 and 3 explain why a verified package still needs separate execution authority. [SPEC-00 §10](../spec/SPEC-00-architecture.md), [SPEC-05 §15](../spec/SPEC-05-contracts-and-credentials.md) and [RUNNERS §5.9](../vectors/RUNNERS.md) define the interface, decision rules and replay procedure.
 
-## Three independent handoffs
+## Four informative handoffs
 
 | Handoff | What a reader can check |
 |---|---|
 | [PR 1 prerequisites](../conformance/joint-interop-v2-prereq.json) | Historical [digest](../vectors/wire-jcs-and-hashes.json) and [shape](../vectors/constraints-and-schemas.json) inputs. The eight shape examples retain the illustrative spelling from Joint ADR 5. The synthetic signing example is inert. |
-| [PR 2 signer](../conformance/joint-interop-v2-signer.json) | Signed [wire examples](../vectors/pqc-wire-v2.json) for the proposed `custody-signer/1` boundary. Earlier notary and release examples omit the live lifecycle. A signer result confers no package trust. |
+| [PR 2 signer](../conformance/joint-interop-v2-signer.json) | Signed [wire examples](../vectors/pqc-wire-v2.json) for the `custody-signer/1` boundary. Earlier notary and release examples omit the live lifecycle. A signer result confers no package trust. |
 | [PR 4C evidence](../conformance/joint-interop-v2-evidence.json) | Use the exact [suite 16 bytes](../vectors/curator-interop-v2.json) named by the handoff. Follow the case and step links to their signed envelopes, policy, verified observations or diagnostics and journal deltas. Recompute each content address and payload ID before comparing its target. |
+| [PR 5B joint qualification](../conformance/joint-interop-v2-qualification.json) | Compare the two prerequisites and seven families with the original [Trace 11 capture](../conformance/traces-regtest/observed-traces.json). Each row binds expected decisions, measured results and state changes. The independent Go reader covers recovery only. |
 
-All three exports are informative. Strict lint reconstructs each one. For new observations the only mapping version is `seallink-payload-sha256`. A payload identifies an item across signer subsets. Its signed envelope identifies the exact subset that was anchored. The artifact tag identifies the package shared by the release and its reviews. A separately valid act about a different package contributes no claim here.
+Strict lint regenerates the first three exports and checks the fourth offline. Only an execution against the pinned Curator and F7 inputs can reproduce the joint observations. For new observations the only mapping version is `seallink-payload-sha256`. A payload identifies an item across signer subsets. Its signed envelope identifies the exact subset that was anchored. The artifact tag identifies the package shared by the release and its reviews. A separately valid act about a different package contributes no claim here.
+
+The web edition links to versioned copies above. The latest release also has root mirrors for the [prerequisites](https://seallink.org/conformance/joint-interop-v2-prereq.json), [signer](https://seallink.org/conformance/joint-interop-v2-signer.json), [artifact evidence](https://seallink.org/conformance/joint-interop-v2-evidence.json), [qualification](https://seallink.org/conformance/joint-interop-v2-qualification.json) and [regtest traces](https://seallink.org/conformance/traces-regtest/observed-traces.json). Use one version throughout a replay.
 
 ## What the reader can rely on
 
@@ -21,9 +24,13 @@ Select `seallink_v2` explicitly and enable the modules needed by the chosen oper
 
 Only a present `ADMIT` carries `evidence_mode`. Direct evidence omits `per_authority_status`. A tracked observation binds each authority to its exact checkpoint and status key. Check the completeness of required veto proofs separately from successful verification of any submitted review. On `REFUSE`, inspect `diagnostics` for independently established adverse facts and unresolved proofs. Never promote them to a present observation.
 
-The consumer boundary is [Curator's seallink-artifact-v1 profile](https://github.com/relux-works/curator-spec/blob/0dbc9194500911aea73e3424aee746e08a2b5371/profiles/PROFILE-seallink-artifact-v1.md) and `trust-verifier/1 verify-artifact`. Curator owns the provider schema, claim quorum, vetoes, consent and local closures. Draft.14A cannot encode the complete record. A 14B adapter needs an acknowledged revision, including the five transparency fields in SPEC-05 §15. The SealLink producer decision of 2026-12-19 covers only this side of the interface.
+The [Curator 14B consumer](https://github.com/relux-works/curator-spec/blob/ed0834c6c58d6f140b2baac771c4b03b79fa947f/profiles/PROFILE-seallink-artifact-v1.md) evaluates `trust-verifier/1 verify-artifact` under its own anchors, claim quorum, vetoes, consent and durable closures. A current request omits both consumer heights. A historical request supplies both, even when equal. Reopen the local store after applying its authorized delta. A repeated closure obligation can add zero new facts.
 
-[Trace 10](../conformance/traces-regtest/observed-traces.json) exercises live Namecoin controller transitions. The linked package and review cases here are deterministic fixtures. The [owner amendment](../decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md) reserves the seven joint families and both prerequisites for draft.29 PR 5 with Curator 14B. Independent Go and Rust qualification at 100.00% remains an rc1 requirement. Never use fixture keys for production custody.
+Read the [captured ledger observations](../conformance/traces-regtest/observed-traces.json) alongside the report. Trace 10 covers controller continuity. Trace 11 has three distinct starting journals for direct releases, counters and the hardened policy. They finish at positions 2, 2 and 5. The joint replay uses the saved ChainViews and the deterministic suite fixtures. It performs no mining.
+
+[Curator #238](https://github.com/relux-works/curator-spec/pull/238) aligned the SSH hybrid’s `ctx_hex` with the ML-DSA-44 component context, `COMPSIG-MLDSA44-Ed25519-SHA512`. The SSHSIG namespace remains `seallink-v2`. The initial pin `4ca0e67c` matched 17/18 raw contexts. At `ed0834c6`, all 18 match without normalization. The 5,833-byte SSH envelope, signature verification and three digests are unchanged. Both hybrids are verification-only. Custody signs only `ml-dsa-65` and `slh-dsa-sha2-192s`.
+
+For recovery, match every receipt line to its original account, meter and bucket. The local broker persists its dispatch decision before submission. A timeout permits reconciliation only. The independent reader checks the signed receipt against the original executor and preserves closures across restarts. The [owner amendment](../decisions/ADR-039-lean-core-pqc-first-and-controller-continuity.md) retains the 100.00% independent Go and Rust gate and implementer attestations for rc1. Never use fixture keys for production custody.
 
 ## Supplied ratified attachment (verbatim; informative copy)
 

@@ -2933,6 +2933,275 @@ def audit_d27_fix01_journal(
     return out_errs
 
 
+# The signed release and deploy workflows stage a fixed list of trusted scripts.
+# The fourth report and harness are data here. Never import or execute tagged code.
+QUALIFICATION_SHA256 = "a0fe863adf441637372c476203b145e38717b171e6ee7dd27659fe1d4fa96403"
+
+
+def check_joint_qualification(root: Path) -> None:
+    """Verify the reviewed informative snapshot independently of the live program."""
+    import copy
+
+    def require(condition, reason):
+        if not condition:
+            raise ValueError(reason)
+
+    def unique(pairs):
+        obj = dict(pairs)
+        require(len(obj) == len(pairs), "duplicate JSON key")
+        return obj
+
+    def canonical(value):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+
+    def digest(raw):
+        return hashlib.sha256(raw).hexdigest()
+
+    def file_bytes(rel):
+        p = root / rel
+        require(p.is_file() and not p.is_symlink(), f"missing regular input {rel}")
+        return p.read_bytes()
+
+    raw = file_bytes("conformance/joint-interop-v2-qualification.json")
+    report = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    required = set("format status inputs scope decision subject_mapping_version coverage captures capture_sha256 families".split())
+    counts = {"P1": 92, "P2": 35, "F1": 11, "F2": 61, "F3": 93, "F4": 414, "F5": 28, "F6": 23, "F7": 112}
+    files = [root / "tools/run_joint_interop_qualification.py", *sorted((root / "tools").glob("joint_*"))]
+    hashes = {p.relative_to(root).as_posix(): digest(file_bytes(p.relative_to(root))) for p in files}
+    records = json.loads(file_bytes("conformance/joint-interop-v2-evidence.json"))["observations"]
+    suite = {"suite16/" + r["case_id"] + "/" + r["step_id"]: digest(canonical(r["result"])) for r in records}
+    traces = json.loads(file_bytes("conformance/traces-regtest/observed-traces.json"))
+    ordered = [("trace11/" + s["id"], digest(canonical(s["result"])))
+               for s in traces["trace_11_draft29_v2_curator_artifact_live_mined"]["steps"]]
+    prior = "4ca0e67c65b5df75052db061d96f003fcc83240e"
+    approved = "ed0834c6c58d6f140b2baac771c4b03b79fa947f"
+    component = b"COMPSIG-MLDSA44-Ed25519-SHA512".hex()
+
+    # Independent digests of the three empty-store requests at the fixed Suite 16 clock.
+    bindings = {
+        "ml-dsa-65": "sha256:255a3162cdc508b347bdb7244c7a6db12e8aa273fd3d563cfd9ec006128a27b4",
+        "slh-dsa-sha2-192s": "sha256:d9e918f3657f56c95ba8ece403d35e1176745055319180a44aa7ca011f62e412",
+        "ml-dsa-65-2-of-3": "sha256:26f4dfc97f584e64a71c99aa1a8b34143aeaab1ce0913fbd25f907fe3ebfac5f",
+    }
+
+    def verify_trust(doc, rows):
+        policies = doc["inputs"]["release_issuer_policies"]
+        admitted = dict.fromkeys(bindings, 0)
+        for source in records:
+            case = source["case_id"]
+            kind = ("ml-dsa-65-2-of-3" if case.startswith("A3-") else
+                    "slh-dsa-sha2-192s" if case.startswith("A1-slh-dsa-sha2-192s-") else "ml-dsa-65")
+            data = rows["suite16/" + case + "/" + source["step_id"]]
+            require(data["context"]["request_digest"] == bindings[kind], "issuer request binding")
+            if source["result"]["verdict"] == "ADMIT":
+                issuer = source["result"]["evidence"]["issuer"]
+                require(policies[kind] == issuer["role_policy_sha256"], "issuer policy pin")
+                admitted[kind] += 1
+        require(admitted == doc["coverage"]["suite16_admitted_issuers"] ==
+                {"ml-dsa-65": 157, "slh-dsa-sha2-192s": 3, "ml-dsa-65-2-of-3": 6}, "issuer coverage")
+
+    def verify_controls(rows):
+        hard = rows["F3", "suite16/B1-hardened/three-heads"]["evidence"]
+        mismatch = rows["F2", "issuer/policy-mismatch"]["evidence"]
+        require(mismatch["context"]["request_digest"] == bindings["slh-dsa-sha2-192s"]
+                and mismatch["configured_policy_sha256"] != mismatch["issuer_policy_sha256"]
+                and mismatch["host_rejection"] == "release issuer policy mismatch"
+                and mismatch["response_sha256"] == hard["response_sha256"]
+                and mismatch["proposed_delta"] == hard["consumer_delta"] and len(mismatch["proposed_delta"]) == 3
+                and mismatch["consumer_before"] == mismatch["consumer_after"] == hard["consumer_before"]
+                and mismatch["consumer_delta"] == [], "issuer mismatch control")
+        single = rows["F3", "suite16/B1-batch-2-to-0/two"]["evidence"]
+        strict = rows["F3", "ordered/B1-hardened/three-heads"]["evidence"]["policy"]
+        extra = strict["veto_authorities"] + [digest(b"Independent review extra required notary")]
+        policies = {"publication": {}, "complete-veto": dict(require_complete_veto=True), "two-notaries": strict,
+                    "extra-veto": dict(strict, veto_authorities=extra), "quorum-three": dict(strict, notary_quorum=3)}
+        unavailable = "TRUST_VERIFICATION_UNAVAILABLE"
+        for name, original, code in (("publication", single, None), ("complete-veto", single, unavailable),
+                                     ("two-notaries", hard, None), ("extra-veto", hard, unavailable),
+                                     ("quorum-three", hard, "ARTIFACT_POLICY_DENIED")):
+            row = rows["F3", "local/" + name]
+            e, pair = row["evidence"], row["measured"]
+            require(e["policy"] == policies[name]
+                    and all(e[k] == original[k] for k in ("source", "result_sha256", "frame_sha256", "consumer_before"))
+                    and pair["A"]["verdict"] == "ADMIT" and pair["B"]["refusal_code"] == code
+                    and pair["B"]["verdict"] == ("refuse" if code else "admit")
+                    and pair["B"]["writes"] == len(e["consumer_delta"])
+                    and e["consumer_delta"] == ([] if code else original["consumer_delta"])
+                    and e["consumer_after"] == original["consumer_before" if code else "consumer_after"],
+                    "local veto controls")
+
+        # Every reported Curator write spans exactly one state change after the witnessed settlement.
+        steps = ("executor-settlement", "settle-without-effect", "record_effect", "settled")
+        require(tuple(name for family, name in rows if family == "F6" and name in steps) == steps,
+                "settlement order")
+        state = "curator/seallink-invocations.json"
+        executor = rows["F6", "executor-settlement"]
+        start = executor["evidence"]["before"]
+        previous = executor["evidence"]["after"]
+        require(start == rows["F7", "L2/inspect"]["evidence"]["before"]
+                and previous == rows["F7", "ack/inspect"]["evidence"]["before"]
+                and start[state] == previous[state] and executor["measured"] ==
+                {"A": dict(verdict="ADMIT", refusal_code=None, writes=1)}, "executor settlement")
+        denied = dict(verdict="refuse", refusal_code="DELEGATION_VERIFICATION_FAILED",
+                      reason="f7_recovery_incomplete", writes=0)
+        success = dict(verdict="admit", refusal_code=None, writes=1)
+        for name, decision, counters in (("settle-without-effect", denied, [1, 0, 0]),
+                                         ("record_effect", success, [1, 1, 0]), ("settled", success, [1, 1, 1])):
+            row = rows["F6", name]
+            e = row["evidence"]
+            op, = e["state"]["operations"]
+            current = e["after"]
+            delta = {k for k in previous.keys() | current.keys() if previous.get(k) != current.get(k)}
+            require(e["before"] == previous and digest(canonical(e["state"])) == current[state]
+                    and delta == ({state} if decision["writes"] else set()) and e["dispatch"] is False
+                    and e["phase"] == ("record_effect" if name == "record_effect" else "settle_invocation_v2")
+                    and e["reservation_sha256"] == digest(canonical(executor["evidence"]["hold"]))
+                    and canonical(row["measured"]) == canonical({"B": decision})
+                    and [op[k] for k in ("dispatch_count", "effect_count", "settlement_count")] == counters,
+                    "ordered Curator settlement")
+            previous = current
+        require(previous == rows["F7", "L2/settled-images"]["evidence"]["go"]
+                and previous == rows["F7", "ack/repair"]["evidence"]["after"], "settled image")
+
+        hold = rows["F7", "session-60s/reopened"]["evidence"]["hold"]
+        debit = hold["buckets"][1]
+        post = rows["F7", "session-60s/post-close"]
+        credit, = [x for x in post["measured"]["C"]["quota_buckets_delta"] if x["account"] == "session"]
+        retry = rows["F7", "session-60s/retry"]
+        images = rows["F7", "session-60s/post-close-images"]["evidence"]
+        require(rows["F7", "session-60s/signed-close"]["measured"]["A"]["writes"] == 1
+                and debit["account"] == "session" and debit["window"] == credit["window"] == "seconds:60"
+                and debit["bucket_id"] == credit["bucket_id"] == "sec:1765756800"
+                and debit["session_id"] == credit["session_id"] and credit["released"] == debit["amount"] == "1"
+                and post["evidence"]["now_unix"] == 1765756920
+                and post["evidence"]["after"] == images["python_and_curator"] == images["go"]
+                and post["evidence"]["after"] == retry["evidence"]["before"] == retry["evidence"]["after"]
+                and retry["measured"]["C"]["idempotent_replay"] is True
+                and retry["measured"]["C"]["quota_buckets_delta"] == [] and retry["measured"]["C"]["writes"] == 0,
+                "session rollover")
+
+    def verify(doc):
+        require(set(doc) == required and doc["format"] == "seallink-joint-interop-v2-qualification/1",
+                "unknown qualification contract")
+        require(doc["subject_mapping_version"] == "seallink-payload-sha256", "wrong subject mapping")
+        pins = doc["inputs"]
+        require(pins["seallink"]["commit"] == "a51546424ccb0d9b9d6c476742d6df0501b51e75"
+                and pins["f7"]["commit"] == "e24802dc33a8ea5ca949970b7af77946a3a62b2e"
+                and pins["f7"]["binary_sha256"] == "8e54d4928c8e1a29a810fd0267247f21db461601d3d0bd89000493b63667a92f"
+                and pins["toolchain"]["tlc_sha256"] == "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8"
+                and pins["toolchain_sha256"] == digest(canonical(pins["toolchain"])), "input identity")
+        require(pins["harness_sha256"] == hashes, "stale harness")
+        require(doc["scope"]["independent"] == "F7 recovery only" and doc["scope"]["rc1_dual_impl"] is False
+                and doc["scope"]["fresh_mining"] is False, "invalid qualification scope")
+        require(doc["decision"]["option"] == 1 and doc["decision"]["prior_pin"]["commit"] == prior
+                and doc["decision"]["prior_matches"] == 17, "unresolved SSH decision")
+        groups = doc["families"]
+        require(set(groups) == set(counts) and doc["coverage"]["cases"] == counts, "missing qualification family")
+        observations, steps, identities = {}, [], {}
+        for family, cases in groups.items():
+            require(len(cases) == counts[family], "missing qualification case")
+            for item in cases:
+                require(set(item) == {"id", "expected", "measured", "evidence", "evidence_sha256"}, "open row")
+                key = family, item["id"]
+                require(key not in identities, "duplicate qualification case")
+                identities[key] = item
+                actual = item["measured"]
+                require(bool(actual) and set(actual) == set(item["expected"]), "missing paired outcome")
+                require(canonical(actual) == canonical(item["expected"]), "contradictory qualification outcome")
+                evidence = item["evidence"]
+                require(bool(evidence) and digest(canonical(evidence)) == item["evidence_sha256"], "stale evidence")
+                if item["id"].startswith("suite16/"):
+                    require(set(actual) == {"A", "B"}, "missing consumer")
+                    observations[item["id"]] = evidence["result_sha256"]
+                if item["id"].startswith("trace11/"):
+                    steps.append((item["id"], evidence["result_sha256"]))
+                if family == "F7" and "C" in actual:
+                    require(actual["C"]["allow_resubmit"] is False, "unapproved resubmission")
+                    start, end = evidence["before"], evidence["after"]
+                    changed = sorted(k for k in start.keys() | end.keys() if start.get(k) != end.get(k))
+                    require(changed == evidence["changed"] and "executor/effects.json" not in changed, "file delta")
+        require(len(suite) == 470 and suite == observations and len(ordered) == 15 and ordered == steps,
+                "missing or stale producer observation")
+        verify_trust(doc, {name: item["evidence"] for (_, name), item in identities.items() if name in suite})
+        verify_controls(identities)
+        require(doc["coverage"]["go_recovery"] == sum("C" in row["measured"] for row in groups["F7"]) == 96
+                and doc["coverage"]["recovery_images"] ==
+                sum("comparison" in row["measured"] for row in groups["F7"]) == 9, "recovery coverage")
+        blobs = doc["captures"]
+        require(set(blobs) == {"grant", "invocation", "uncertain", "admit", "refuse"} and
+                {k: digest(canonical(v)) for k, v in blobs.items()} == doc["capture_sha256"], "signed capture digest")
+        goldens = [r["evidence"] for r in groups["P2"] if "curator_id" in r["evidence"]]
+        ssh = identities["P2", "D-ssh-mldsa44-ed25519-valid"]["evidence"]
+        require(pins["curator"]["commit"] == doc["decision"]["approved_successor"] == approved
+                and pins["curator"]["tree"] == "92a21a6fcd763cec5f422923f4d815d8de5c1072"
+                and pins["curator"]["ci"] == [52936484723, 52939551254], "unapproved Curator input")
+        require(len(goldens) == 18 and all(row["seal"]["ctx_hex"] == row["curator"]["ctx_hex"] for row in goldens)
+                and ssh["seal"]["ctx_hex"] == component and doc["coverage"]["context_matches"] == 18,
+                "raw SSH observations")
+        require(doc["status"] == "draft29_python_and_f7_qualified_not_rc1_full_dual_impl",
+                "unresolved P2 or provisional status")
+        for row in goldens:
+            for field in ("content_addr", "object_id", "role_policy_sha256", "signing_digest_hex", "profile"):
+                require(row["seal"][field] == row["curator"][field], "signed identity mismatch")
+
+    verify(report)
+    # Check complete bytes after the semantic checks. The linter does not enter
+    # the harness manifest, so pinning the handoff here introduces no hash cycle.
+    require(digest(raw) == QUALIFICATION_SHA256, "unreviewed qualification bytes")
+    for rel, expected in report["inputs"]["protected_sha256"].items():
+        require(digest(file_bytes(rel)) == expected, f"stale joint input {rel}")
+
+    def reject(reason, plant):
+        changed = copy.deepcopy(report)
+        plant(changed)
+        try:
+            verify(changed)
+        except ValueError as exc:
+            require(str(exc) == reason, "wrong rejection for " + reason)
+        else:
+            raise ValueError("accepted invalid report: " + reason)
+
+    def edit(family, name, mutate):
+        def plant(doc):
+            row = next(r for r in doc["families"][family] if r["id"] == name)
+            mutate(row["evidence"])
+            row["evidence_sha256"] = digest(canonical(row["evidence"]))
+        return plant
+
+    def reverse_settlement(doc):
+        rows = doc["families"]["F6"]
+        i = next(i for i, row in enumerate(rows) if row["id"] == "record_effect")
+        rows[i], rows[i + 1] = rows[i + 1], rows[i]
+
+    # The checked-in bytes are the positive control. Every mutation must fail for the specified reason.
+    reject("unknown qualification contract", lambda d: d.update(candidate_commit="0" * 40))
+    reject("missing qualification family", lambda d: d["families"].pop("F7"))
+    reject("missing qualification case", lambda d: d["families"]["F4"].pop())
+    reject("duplicate qualification case", lambda d: d["families"]["P1"][1].update(id="A-name-98"))
+    reject("missing paired outcome", lambda d: d["families"]["P1"][0]["measured"].pop("B"))
+    reject("contradictory qualification outcome",
+           lambda d: d["families"]["P1"][0]["measured"]["A"].update(writes=1))
+    reject("stale harness", lambda d: d["inputs"]["harness_sha256"].clear())
+    reject("invalid qualification scope", lambda d: d["scope"].update(rc1_dual_impl=True))
+    reject("signed capture digest", lambda d: d["captures"]["admit"]["sigs"][0].update(sig="AA"))
+    reject("unresolved SSH decision", lambda d: d["decision"].update(option=2))
+    reject("raw SSH observations", lambda d: d["coverage"].update(context_matches=0))
+    reject("unapproved Curator input", lambda d: d["inputs"]["curator"].update(commit=prior))
+    reject("unresolved P2 or provisional status",
+           lambda d: d.update(status="provisional_pending_curator_ssh_context_repin"))
+    # Rehash each changed row so only a semantic check can reject these regressions.
+    reject("issuer request binding", edit("F2", "suite16/A1-slh-dsa-sha2-192s-package/published",
+           lambda e: e["context"].update(request_digest=bindings["ml-dsa-65"])))
+    reject("issuer policy pin", lambda d: d["inputs"]["release_issuer_policies"].update({"ml-dsa-65-2-of-3": "0" * 64}))
+    reject("issuer mismatch control", edit("F2", "issuer/policy-mismatch",
+           lambda e: e.update(consumer_delta=e["proposed_delta"])))
+    reject("local veto controls", edit("F3", "local/extra-veto", lambda e: e.update(policy={})))
+    pending = next(r for r in report["families"]["F6"] if r["id"] == "record_effect")["evidence"]["before"]
+    reject("settlement order", reverse_settlement)
+    reject("ordered Curator settlement", edit("F6", "settled", lambda e: e.update(before=pending)))
+    reject("session rollover", edit("F7", "session-60s/post-close", lambda e: e.update(now_unix=1765756800)))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="SealLink specification consistency, schema, and executable verifier linter.")
     parser.add_argument("--strict", action="store_true", help="Treat all warnings (e.g., uncited refusal codes or object types) as errors.")
@@ -2940,10 +3209,25 @@ def main() -> int:
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
     parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
     parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 16 suites to PATH (vectors/RUNNERS.md §7).")
+    parser.add_argument("--check-qualification", action="store_true",
+                        help="Only validate the informative joint report and its offline rejection controls.")
     args = parser.parse_args()
+    if args.check_qualification and (args.vectors_only or args.emit_ndjson or args.strict or args.fail_fast):
+        parser.error("--check-qualification is a standalone structural check")
 
     errors: list[str] = []
     warnings: list[str] = []
+
+    # Keep portable scoring confined to the published suites and schemas.
+    if args.check_qualification or (args.strict and not args.vectors_only):
+        try:
+            check_joint_qualification(ROOT)
+        except (ValueError, OSError, KeyError, IndexError, TypeError, ImportError, AttributeError) as exc:
+            print(f"Joint qualification failed: {exc}", file=sys.stderr)
+            return 1
+        if args.check_qualification:
+            print("PASS: offline joint report structure and negative controls")
+            return 0
 
     # 0. Reference crypto, verifier, & cold RPC adapter self-tests (skipped under --vectors-only)
     if not args.vectors_only:
