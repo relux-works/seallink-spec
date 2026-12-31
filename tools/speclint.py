@@ -2935,7 +2935,7 @@ def audit_d27_fix01_journal(
 
 # The signed release and deploy workflows stage a fixed list of trusted scripts.
 # The fourth report and harness are data here. Never import or execute tagged code.
-QUALIFICATION_SHA256 = "94a13e1b17834aa62acf9e8ff39a745e19af470872b7f99832660c665e5fa6a5"
+QUALIFICATION_SHA256 = "a0fe863adf441637372c476203b145e38717b171e6ee7dd27659fe1d4fa96403"
 
 
 def check_joint_qualification(root: Path) -> None:
@@ -2965,7 +2965,7 @@ def check_joint_qualification(root: Path) -> None:
     raw = file_bytes("conformance/joint-interop-v2-qualification.json")
     report = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
     required = set("format status inputs scope decision subject_mapping_version coverage captures capture_sha256 families".split())
-    counts = {"P1": 92, "P2": 35, "F1": 11, "F2": 60, "F3": 88, "F4": 414, "F5": 28, "F6": 20, "F7": 98}
+    counts = {"P1": 92, "P2": 35, "F1": 11, "F2": 61, "F3": 93, "F4": 414, "F5": 28, "F6": 23, "F7": 112}
     files = [root / "tools/run_joint_interop_qualification.py", *sorted((root / "tools").glob("joint_*"))]
     hashes = {p.relative_to(root).as_posix(): digest(file_bytes(p.relative_to(root))) for p in files}
     records = json.loads(file_bytes("conformance/joint-interop-v2-evidence.json"))["observations"]
@@ -2976,6 +2976,109 @@ def check_joint_qualification(root: Path) -> None:
     prior = "4ca0e67c65b5df75052db061d96f003fcc83240e"
     approved = "ed0834c6c58d6f140b2baac771c4b03b79fa947f"
     component = b"COMPSIG-MLDSA44-Ed25519-SHA512".hex()
+
+    # Independent digests of the three empty-store requests at the fixed Suite 16 clock.
+    bindings = {
+        "ml-dsa-65": "sha256:255a3162cdc508b347bdb7244c7a6db12e8aa273fd3d563cfd9ec006128a27b4",
+        "slh-dsa-sha2-192s": "sha256:d9e918f3657f56c95ba8ece403d35e1176745055319180a44aa7ca011f62e412",
+        "ml-dsa-65-2-of-3": "sha256:26f4dfc97f584e64a71c99aa1a8b34143aeaab1ce0913fbd25f907fe3ebfac5f",
+    }
+
+    def verify_trust(doc, rows):
+        policies = doc["inputs"]["release_issuer_policies"]
+        admitted = dict.fromkeys(bindings, 0)
+        for source in records:
+            case = source["case_id"]
+            kind = ("ml-dsa-65-2-of-3" if case.startswith("A3-") else
+                    "slh-dsa-sha2-192s" if case.startswith("A1-slh-dsa-sha2-192s-") else "ml-dsa-65")
+            data = rows["suite16/" + case + "/" + source["step_id"]]
+            require(data["context"]["request_digest"] == bindings[kind], "issuer request binding")
+            if source["result"]["verdict"] == "ADMIT":
+                issuer = source["result"]["evidence"]["issuer"]
+                require(policies[kind] == issuer["role_policy_sha256"], "issuer policy pin")
+                admitted[kind] += 1
+        require(admitted == doc["coverage"]["suite16_admitted_issuers"] ==
+                {"ml-dsa-65": 157, "slh-dsa-sha2-192s": 3, "ml-dsa-65-2-of-3": 6}, "issuer coverage")
+
+    def verify_controls(rows):
+        hard = rows["F3", "suite16/B1-hardened/three-heads"]["evidence"]
+        mismatch = rows["F2", "issuer/policy-mismatch"]["evidence"]
+        require(mismatch["context"]["request_digest"] == bindings["slh-dsa-sha2-192s"]
+                and mismatch["configured_policy_sha256"] != mismatch["issuer_policy_sha256"]
+                and mismatch["host_rejection"] == "release issuer policy mismatch"
+                and mismatch["response_sha256"] == hard["response_sha256"]
+                and mismatch["proposed_delta"] == hard["consumer_delta"] and len(mismatch["proposed_delta"]) == 3
+                and mismatch["consumer_before"] == mismatch["consumer_after"] == hard["consumer_before"]
+                and mismatch["consumer_delta"] == [], "issuer mismatch control")
+        single = rows["F3", "suite16/B1-batch-2-to-0/two"]["evidence"]
+        strict = rows["F3", "ordered/B1-hardened/three-heads"]["evidence"]["policy"]
+        extra = strict["veto_authorities"] + [digest(b"Independent review extra required notary")]
+        policies = {"publication": {}, "complete-veto": dict(require_complete_veto=True), "two-notaries": strict,
+                    "extra-veto": dict(strict, veto_authorities=extra), "quorum-three": dict(strict, notary_quorum=3)}
+        unavailable = "TRUST_VERIFICATION_UNAVAILABLE"
+        for name, original, code in (("publication", single, None), ("complete-veto", single, unavailable),
+                                     ("two-notaries", hard, None), ("extra-veto", hard, unavailable),
+                                     ("quorum-three", hard, "ARTIFACT_POLICY_DENIED")):
+            row = rows["F3", "local/" + name]
+            e, pair = row["evidence"], row["measured"]
+            require(e["policy"] == policies[name]
+                    and all(e[k] == original[k] for k in ("source", "result_sha256", "frame_sha256", "consumer_before"))
+                    and pair["A"]["verdict"] == "ADMIT" and pair["B"]["refusal_code"] == code
+                    and pair["B"]["verdict"] == ("refuse" if code else "admit")
+                    and pair["B"]["writes"] == len(e["consumer_delta"])
+                    and e["consumer_delta"] == ([] if code else original["consumer_delta"])
+                    and e["consumer_after"] == original["consumer_before" if code else "consumer_after"],
+                    "local veto controls")
+
+        # Every reported Curator write spans exactly one state change after the witnessed settlement.
+        steps = ("executor-settlement", "settle-without-effect", "record_effect", "settled")
+        require(tuple(name for family, name in rows if family == "F6" and name in steps) == steps,
+                "settlement order")
+        state = "curator/seallink-invocations.json"
+        executor = rows["F6", "executor-settlement"]
+        start = executor["evidence"]["before"]
+        previous = executor["evidence"]["after"]
+        require(start == rows["F7", "L2/inspect"]["evidence"]["before"]
+                and previous == rows["F7", "ack/inspect"]["evidence"]["before"]
+                and start[state] == previous[state] and executor["measured"] ==
+                {"A": dict(verdict="ADMIT", refusal_code=None, writes=1)}, "executor settlement")
+        denied = dict(verdict="refuse", refusal_code="DELEGATION_VERIFICATION_FAILED",
+                      reason="f7_recovery_incomplete", writes=0)
+        success = dict(verdict="admit", refusal_code=None, writes=1)
+        for name, decision, counters in (("settle-without-effect", denied, [1, 0, 0]),
+                                         ("record_effect", success, [1, 1, 0]), ("settled", success, [1, 1, 1])):
+            row = rows["F6", name]
+            e = row["evidence"]
+            op, = e["state"]["operations"]
+            current = e["after"]
+            delta = {k for k in previous.keys() | current.keys() if previous.get(k) != current.get(k)}
+            require(e["before"] == previous and digest(canonical(e["state"])) == current[state]
+                    and delta == ({state} if decision["writes"] else set()) and e["dispatch"] is False
+                    and e["phase"] == ("record_effect" if name == "record_effect" else "settle_invocation_v2")
+                    and e["reservation_sha256"] == digest(canonical(executor["evidence"]["hold"]))
+                    and canonical(row["measured"]) == canonical({"B": decision})
+                    and [op[k] for k in ("dispatch_count", "effect_count", "settlement_count")] == counters,
+                    "ordered Curator settlement")
+            previous = current
+        require(previous == rows["F7", "L2/settled-images"]["evidence"]["go"]
+                and previous == rows["F7", "ack/repair"]["evidence"]["after"], "settled image")
+
+        hold = rows["F7", "session-60s/reopened"]["evidence"]["hold"]
+        debit = hold["buckets"][1]
+        post = rows["F7", "session-60s/post-close"]
+        credit, = [x for x in post["measured"]["C"]["quota_buckets_delta"] if x["account"] == "session"]
+        retry = rows["F7", "session-60s/retry"]
+        images = rows["F7", "session-60s/post-close-images"]["evidence"]
+        require(rows["F7", "session-60s/signed-close"]["measured"]["A"]["writes"] == 1
+                and debit["account"] == "session" and debit["window"] == credit["window"] == "seconds:60"
+                and debit["bucket_id"] == credit["bucket_id"] == "sec:1765756800"
+                and debit["session_id"] == credit["session_id"] and credit["released"] == debit["amount"] == "1"
+                and post["evidence"]["now_unix"] == 1765756920
+                and post["evidence"]["after"] == images["python_and_curator"] == images["go"]
+                and post["evidence"]["after"] == retry["evidence"]["before"] == retry["evidence"]["after"]
+                and retry["measured"]["C"]["idempotent_replay"] is True
+                and retry["measured"]["C"]["quota_buckets_delta"] == [] and retry["measured"]["C"]["writes"] == 0,
+                "session rollover")
 
     def verify(doc):
         require(set(doc) == required and doc["format"] == "seallink-joint-interop-v2-qualification/1",
@@ -3019,6 +3122,11 @@ def check_joint_qualification(root: Path) -> None:
                     require(changed == evidence["changed"] and "executor/effects.json" not in changed, "file delta")
         require(len(suite) == 470 and suite == observations and len(ordered) == 15 and ordered == steps,
                 "missing or stale producer observation")
+        verify_trust(doc, {name: item["evidence"] for (_, name), item in identities.items() if name in suite})
+        verify_controls(identities)
+        require(doc["coverage"]["go_recovery"] == sum("C" in row["measured"] for row in groups["F7"]) == 96
+                and doc["coverage"]["recovery_images"] ==
+                sum("comparison" in row["measured"] for row in groups["F7"]) == 9, "recovery coverage")
         blobs = doc["captures"]
         require(set(blobs) == {"grant", "invocation", "uncertain", "admit", "refuse"} and
                 {k: digest(canonical(v)) for k, v in blobs.items()} == doc["capture_sha256"], "signed capture digest")
@@ -3053,6 +3161,18 @@ def check_joint_qualification(root: Path) -> None:
         else:
             raise ValueError("accepted invalid report: " + reason)
 
+    def edit(family, name, mutate):
+        def plant(doc):
+            row = next(r for r in doc["families"][family] if r["id"] == name)
+            mutate(row["evidence"])
+            row["evidence_sha256"] = digest(canonical(row["evidence"]))
+        return plant
+
+    def reverse_settlement(doc):
+        rows = doc["families"]["F6"]
+        i = next(i for i, row in enumerate(rows) if row["id"] == "record_effect")
+        rows[i], rows[i + 1] = rows[i + 1], rows[i]
+
     # The checked-in bytes are the positive control. Every mutation must fail for the specified reason.
     reject("unknown qualification contract", lambda d: d.update(candidate_commit="0" * 40))
     reject("missing qualification family", lambda d: d["families"].pop("F7"))
@@ -3069,6 +3189,17 @@ def check_joint_qualification(root: Path) -> None:
     reject("unapproved Curator input", lambda d: d["inputs"]["curator"].update(commit=prior))
     reject("unresolved P2 or provisional status",
            lambda d: d.update(status="provisional_pending_curator_ssh_context_repin"))
+    # Rehash each changed row so only a semantic check can reject these regressions.
+    reject("issuer request binding", edit("F2", "suite16/A1-slh-dsa-sha2-192s-package/published",
+           lambda e: e["context"].update(request_digest=bindings["ml-dsa-65"])))
+    reject("issuer policy pin", lambda d: d["inputs"]["release_issuer_policies"].update({"ml-dsa-65-2-of-3": "0" * 64}))
+    reject("issuer mismatch control", edit("F2", "issuer/policy-mismatch",
+           lambda e: e.update(consumer_delta=e["proposed_delta"])))
+    reject("local veto controls", edit("F3", "local/extra-veto", lambda e: e.update(policy={})))
+    pending = next(r for r in report["families"]["F6"] if r["id"] == "record_effect")["evidence"]["before"]
+    reject("settlement order", reverse_settlement)
+    reject("ordered Curator settlement", edit("F6", "settled", lambda e: e.update(before=pending)))
+    reject("session rollover", edit("F7", "session-60s/post-close", lambda e: e.update(now_unix=1765756800)))
 
 
 def main() -> int:

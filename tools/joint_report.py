@@ -27,7 +27,7 @@ from joint_common import (
     sha,
     upstream,
 )
-from joint_pins import FIXED, INITIAL_B, B, inputs
+from joint_pins import FIXED, INITIAL_B, ISSUER_POLICIES, B, inputs, suite_issuer
 
 # Stable ID order from the frozen source suites, explicit host controls and the recovery plan.
 # Counts alone would allow an unrelated case to replace a required negative.
@@ -35,12 +35,12 @@ PLAN = {
     "P1": (92, "ffd78ffd86259ce82574811fb61ac28fac240f40b864f4a74f34714690925740"),
     "P2": (35, "935bd9169b6915df8bfa289f3a3f26ad12dd97cf015e0dfa3e210dbde0f5c6ae"),
     "F1": (11, "97aa148d2bd4ffa937ffbcdd8fc418517131636c2cd6b672f31d84e566997d5d"),
-    "F2": (60, "04c7a468f467a716b34a34a25049231b0c9f7aa156fdaf1059547392c0752c6c"),
-    "F3": (88, "10c625ffc0e722dcd0a8250445c6d3c43069048ed3ced47c193e01fb11b7ba54"),
+    "F2": (61, "8b02a41383b43c30cb3274b416e26636a257039154eab6142699e96e91234a79"),
+    "F3": (93, "51274e9ae8b560123ce72734b5691fd4791fe9565154110a11f1e57f2f1fe65f"),
     "F4": (414, "479c88b96e68cc4b5f43a41c9f91b29931c3bcb71dd3d693ea1a0cb4b0359a94"),
     "F5": (28, "0c80e74a7dc23fa3bf9eb5a3f9453261dd7a64aa9fd0091c650bb1ae9682aeeb"),
-    "F6": (20, "0411ded608fc0367d82cc34847986b8eedef5a55a0907d1c103ce6f1b8f139e0"),
-    "F7": (98, "afc2ea6137ce374e07d4f8085ed7494f0c0f1e72c99d07d4083730dd2a444299"),
+    "F6": (23, "ff5f2cfd3e6f77f6a2ff25aa896b0a8b44b4ca6399eee83308f2e1f018e45475"),
+    "F7": (112, "4f1d1cb3f8bf21bd1a67c82b04e52cffc17a8cad5f163be667f5c69b9eefcf74"),
 }
 SCOPE = dict(
     qualification="offline_reference_interoperability",
@@ -78,14 +78,41 @@ DECISION = dict(
 )
 
 
+def _suite_request(pin):
+    """Reconstruct the initial verify-artifact request without using adapter code or output."""
+    anchors = [dict(key_id="release-signing", roles=["release_issuer"], policy_sha256=pin)]
+    payload = dict(
+        artifact_identity=dict(
+            scheme="works.relux.curator/dir-tree-sha256",
+            digest="82b44c753ec04b7b5b190fe60e094e6ae2bdb8d2696c79e34f050d93d183aa4d",
+        ),
+        trust_anchors=anchors,
+        trust_state=dict(
+            type="curator-trust-state/2",
+            durable_closures=[],
+            log_high_water_marks=[],
+            anchor_set_digest="sha256:" + sha(b"curator-anchor-set-digest/2\0" + encoded(anchors)),
+        ),
+        crypto_policy={"min_suite": "pqc-only"},
+        now_utc=1765756800,
+    )
+    return "sha256:" + digest(dict(operation="verify-artifact", payload=payload))
+
+
 def coverage(rows):
     golden = [r["evidence"] for r in rows["P2"] if "curator_id" in r["evidence"]]
     suite = [x for f in FAMILIES for x in rows[f] if x["id"].startswith("suite16/")]
     refused = [x for x in suite if x["measured"]["A"]["verdict"] == "REFUSE"]
+    admitted = [
+        x["evidence"]["context"]["request_digest"] for x in suite if x["measured"]["A"]["verdict"] == "ADMIT"
+    ]
     return dict(
         cases={k: len(v) for k, v in rows.items()},
         suite16_histories=len({r["id"].split("/")[1] for r in suite}),
         suite16_observations=len(suite),
+        suite16_admitted_issuers={
+            k: admitted.count(_suite_request(v)) for k, v in ISSUER_POLICIES.items() if k != "trace11"
+        },
         suite16_refusals=len(refused),
         suite16_without_diagnostics=sum(r["evidence"]["observation_point"] is None for r in refused),
         suite16_durable_refusals=sum(bool(r["measured"]["A"]["writes"]) for r in refused),
@@ -95,6 +122,8 @@ def coverage(rows):
         context_matches=sum(x["seal"]["ctx_hex"] == x["curator"]["ctx_hex"] for x in golden),
         go_positive=sum("C" in r["measured"] and r["measured"]["C"]["verdict"] == "ADMIT" for r in rows["P2"]),
         go_negative=sum("C" in r["measured"] and r["measured"]["C"]["verdict"] == "REFUSE" for r in rows["P2"]),
+        go_recovery=sum("C" in r["measured"] for r in rows["F7"]),
+        recovery_images=sum("comparison" in r["measured"] for r in rows["F7"]),
     )
 
 
@@ -142,9 +171,9 @@ def _participants(family, name):
     if family == "F6":
         if name in ("trust-only", "authority-only"):
             return {"artifact", "invocation"}
-        if name == "reservation":
+        if name in ("reservation", "executor-settlement"):
             return {"A"}
-        return {"A", "B"} if name in ("settled", "reserved-executor") else {"B"}
+        return {"A", "B"} if name == "reserved-executor" else {"B"}
     if family == "F7":
         if name.endswith("images"):
             return {"comparison"}
@@ -375,6 +404,10 @@ def _artifacts(index, root):
         equal(info["source"], name, "unbound observation link")
         explicit = bool(set(policy) & {"eval_height", "horizon_height"})
         ctx = info["context"]
+        pin = suite_issuer(item["case_id"])
+        equal([ctx["now_utc"], ctx["request_digest"]], [1765756800, _suite_request(pin)], "issuer request binding")
+        if r["verdict"] == "ADMIT":
+            equal(r["evidence"]["issuer"]["role_policy_sha256"], pin, "untrusted release issuer")
         equal(["eval_height" in ctx, "horizon_height" in ctx], [explicit, explicit], "historical mode")
         verdict, code = oracle["consumer"], oracle["consumer_code"]
         b = local(
@@ -393,6 +426,10 @@ def _artifacts(index, root):
         if explicit:
             equal(info["consumer_before"], info["consumer_after"], "historical consumer write")
             equal(info["producer_before"], info["producer_after"], "historical producer write")
+    hard = next(
+        x for x in handoff["observations"] if (x["case_id"], x["step_id"]) == ("B1-hardened", "three-heads")
+    )
+    _local_trust(index, suite, hard["input_policy"]["required_veto_authorities"])
     trace = json.loads((root / "conformance/traces-regtest/observed-traces.json").read_bytes())
     ordered = [r for k, r in index["F4"].items() if k.startswith("trace11/")]
     for n, (step, row) in enumerate(
@@ -410,6 +447,145 @@ def _artifacts(index, root):
             "Trace 11 consumer clock",
         )
         equal(row["measured"]["B"]["writes"], len(step["result"]["journal_writes"]), "Trace 11 state")
+
+
+def _local_trust(index, suite, authorities):
+    hard = "B1-hardened/three-heads"
+    single = "B1-batch-2-to-0/two"
+    positive = suite[hard]["evidence"]
+    wrong = ISSUER_POLICIES["slh-dsa-sha2-192s"]
+    row = index["F2"]["issuer/policy-mismatch"]
+    mismatch = row["evidence"]
+    # Both providers admitted. The host must withhold all three proposed marks.
+    equal(row["measured"], suite[hard]["measured"], "issuer control provider verdict")
+    equal(
+        [mismatch[k] for k in ("source", "result_sha256", "response_sha256", "proposed_delta")],
+        [hard, positive["result_sha256"], positive["response_sha256"], positive["consumer_delta"]],
+        "issuer control changed provider outcome",
+    )
+    equal(
+        [mismatch["configured_policy_sha256"], mismatch["issuer_policy_sha256"], mismatch["context"]],
+        [wrong, suite_issuer(hard), dict(positive["context"], request_digest=_suite_request(wrong))],
+        "issuer control binding",
+    )
+    require(mismatch["frame_sha256"] != positive["frame_sha256"], "issuer control reused the original frame")
+    empty = digest(dict(heads=[], facts=[], closures=[]))
+    equal(
+        [mismatch[k] for k in ("host_rejection", "consumer_delta", "consumer_before", "consumer_after")],
+        ["release issuer policy mismatch", [], empty, empty],
+        "issuer mismatch committed trust",
+    )
+    pins = sorted(a["authority_actor_id"] for a in authorities)
+    strict = dict(
+        require_complete_veto=True,
+        notary_quorum=2,
+        claims=["reproducible", "audited"],
+        required_notaries=pins,
+        veto_authorities=pins,
+    )
+    extra = dict(strict, veto_authorities=pins + [sha(b"Independent review extra required notary")])
+    unavailable = "TRUST_VERIFICATION_UNAVAILABLE"
+    for name, source, policy, code in (
+        ("publication", single, {}, ""),
+        ("complete-veto", single, dict(require_complete_veto=True), unavailable),
+        ("two-notaries", hard, strict, ""),
+        ("extra-veto", hard, extra, unavailable),
+        ("quorum-three", hard, dict(strict, notary_quorum=3), "ARTIFACT_POLICY_DENIED"),
+    ):
+        row = index["F3"]["local/" + name]
+        data, original = row["evidence"], suite[source]["evidence"]
+        count = 1 if source == single else 3
+        equal(row["measured"], dict(A=upstream(writes=count), B=local(code, 0 if code else count)), "local verdict")
+        equal(data["policy"], policy, "local veto policy")
+        for key in ("source", "input_sha256", "result_sha256", "frame_sha256", "context", "producer_delta"):
+            equal(data[key], original[key], "changed local veto input")
+        equal(
+            [data["consumer_before"], data["consumer_after"], data["consumer_delta"]],
+            [empty, empty if code else original["consumer_after"], [] if code else original["consumer_delta"]],
+            "local veto state",
+        )
+
+
+def _settlement(index):
+    broker, recovery = index["F6"], index["F7"]
+    executor = broker["executor-settlement"]["evidence"]
+    state = "curator/seallink-invocations.json"
+    equal(broker["executor-settlement"]["measured"], dict(A=upstream(writes=1)), "executor settlement")
+    equal(executor["before"], recovery["L2/inspect"]["evidence"]["before"], "lost L2 cut")
+    equal(executor["after"], recovery["ack/inspect"]["evidence"]["before"], "lost acknowledgement cut")
+    equal(
+        changes(executor["before"], executor["after"]),
+        ["seallink/journal.ndjson", "seallink/witness.json"],
+        "executor settlement scope",
+    )
+    equal(executor["hold"], dict(broker["reservation"]["evidence"]["hold"], effect_count=1), "effect binding")
+    reserved = broker["admit_and_reserve_v2"]["evidence"]
+    equal(executor["after"][state], reserved["after"][state], "pending state changed")
+    pending = reserved["operation"]
+    recorded = dict(pending, effect_count=1)
+    receipt = executor["receipt_sha256"]
+    terminal = dict(
+        recorded, state="settled_admit", settlement_count=1, receipt_content_addr=receipt, receipt_verdict="ADMIT"
+    )
+    refusal = local("DELEGATION_VERIFICATION_FAILED", reason="f7_recovery_incomplete")
+    previous = executor["after"]
+    for name, phase, verdict, operation in (
+        ("settle-without-effect", "settle_invocation_v2", refusal, pending),
+        ("record_effect", "record_effect", local(writes=1), recorded),
+        ("settled", "settle_invocation_v2", local(writes=1), terminal),
+    ):
+        row = broker[name]
+        data = row["evidence"]
+        equal(row["measured"], dict(B=verdict), "Curator settlement verdict")
+        equal(data["before"], previous, "discontinuous Curator settlement")
+        equal(changes(previous, data["after"]), [state] if verdict["writes"] else [], "Curator settlement scope")
+        equal(data["after"][state], digest(data["state"]), "unbound Curator state")
+        equal(data["state"]["operations"], [operation], "Curator settlement counters")
+        equal(
+            [data["phase"], data["dispatch"], data["reservation_sha256"]],
+            [phase, False, digest(executor["hold"])],
+            "Curator settlement inputs",
+        )
+        if phase == "settle_invocation_v2":
+            equal(data["receipt_sha256"], receipt, "changed settlement receipt")
+        previous = data["after"]
+    equal(previous, recovery["L2/settled-images"]["evidence"]["go"], "settled image mismatch")
+    equal(previous["executor/effects.json"], digest(broker["settled"]["evidence"]["effects"]), "changed effects")
+
+
+def _session_rollover(recovery):
+    timed = recovery["session-60s/reopened"]["evidence"]["hold"]
+    own, debit = timed["buckets"]
+    equal(
+        [own["account"], own["window"], debit["account"], debit["window"], debit["bucket_id"], debit["amount"]],
+        ["own", "term", "session", "seconds:60", "sec:1765756800", "1"],
+        "session debit window",
+    )
+    close = recovery["session-60s/signed-close"]
+    equal(close["measured"], dict(A=upstream(writes=1), B=local()), "signed session close")
+    equal(
+        recovery["session-60s/authorized"]["evidence"]["selectors"],
+        ["--action", "session_close", "--grant-id", timed["grant_id"], "--session-id", debit["session_id"]],
+        "authenticated session selector",
+    )
+    post = recovery["session-60s/post-close"]
+    equal(post["evidence"]["now_unix"], 1765756920, "session settlement time")
+    refunds = []
+    for bucket in timed["buckets"]:
+        refund = dict(bucket, grant_id=timed["grant_id"])
+        refund["released"] = refund.pop("amount")
+        refunds.append(refund)
+    c = post["measured"]["C"]
+    equal(
+        [c["verdict"], c["writes"], c["counters"], c["quota_buckets_delta"]],
+        ["ADMIT", 1, [1, 0, 1], refunds],
+        "session rollover credit",
+    )
+    retry = recovery["session-60s/retry"]
+    equal(post["evidence"]["after"], recovery["session-60s/post-close-images"]["evidence"]["go"], "session images")
+    equal(retry["evidence"]["before"], post["evidence"]["after"], "session retry input")
+    equal(retry["evidence"]["receipt_sha256"], post["evidence"]["receipt_sha256"], "session retry receipt")
+    equal(retry["measured"]["C"]["writes"], 0, "session retry write")
 
 
 def _invariants(index):
@@ -475,7 +651,17 @@ def _invariants(index):
         row = index["F6"]["prepare/without-" + name]
         equal(row["measured"]["B"], local("MODULE_UNSUPPORTED", reason="module_disabled"), "module admission")
         equal(row["evidence"]["before"], row["evidence"]["after"], "disabled module wrote state")
-    for name in ("L1/held-retry", "L1/terminal-retry", "L2/retry", "ack/retry", "row/retry", "session/retry"):
+    _settlement(index)
+    _session_rollover(index["F7"])
+    for name in (
+        "L1/held-retry",
+        "L1/terminal-retry",
+        "L2/retry",
+        "ack/retry",
+        "row/retry",
+        "session/retry",
+        "session-60s/retry",
+    ):
         row = index["F7"][name]
         require(
             row["measured"]["C"]["idempotent_replay"] is True and not row["evidence"]["changed"], "retry effect"
@@ -509,6 +695,7 @@ def validate(report, root=ROOT, *, final=True):
             cases={k: n for k, (n, _) in PLAN.items()},
             suite16_histories=191,
             suite16_observations=470,
+            suite16_admitted_issuers={"ml-dsa-65": 157, "slh-dsa-sha2-192s": 3, "ml-dsa-65-2-of-3": 6},
             suite16_refusals=304,
             suite16_without_diagnostics=30,
             suite16_durable_refusals=66,
@@ -518,6 +705,8 @@ def validate(report, root=ROOT, *, final=True):
             context_matches=17 if initial else 18,
             go_positive=16,
             go_negative=4,
+            go_recovery=96,
+            recovery_images=9,
         ),
         "incomplete qualification",
     )
@@ -551,6 +740,19 @@ def controls(report, root=ROOT, *, final=True):
 
     def case(doc, family, name):
         return next(row for row in doc["families"][family] if row["id"] == name)
+
+    def tamper(family, name, edit):
+        def apply(doc):
+            row = case(doc, family, name)
+            edit(row["evidence"])
+            row["evidence_sha256"] = digest(row["evidence"])
+
+        return apply
+
+    def changed_reason(doc):
+        row = case(doc, "F6", "settle-without-effect")
+        for side in ("expected", "measured"):
+            row[side]["B"]["reason"] = "settlement_replay_or_orphan"
 
     def changed_context(doc):
         row = case(doc, "P2", SSH)
@@ -595,6 +797,43 @@ def controls(report, root=ROOT, *, final=True):
     reject("wrong interop pair", wrong_verdict)
     reject("false file delta", fake_repair)
     reject("one broker dispatch", second_dispatch)
+    # Restore the previous state span or substitute a different write-free refusal.
+    reject(
+        "discontinuous Curator settlement",
+        tamper(
+            "F6",
+            "settled",
+            lambda e: e.update(before=case(report, "F6", "executor-settlement")["evidence"]["before"]),
+        ),
+    )
+    reject("Curator settlement verdict", changed_reason)
+    # Replay the single-ML issuer pin against SLH and group requests, including a refused release.
+    for name in ("A1-slh-dsa-sha2-192s-package/published", "A3-subsets/signed-01", "A3-release-subset/unanchored"):
+        reject(
+            "issuer request binding",
+            tamper(
+                "F2",
+                "suite16/" + name,
+                lambda e: e["context"].update(request_digest=_suite_request(ISSUER_POLICIES["ml-dsa-65"])),
+            ),
+        )
+    reject(
+        "issuer mismatch committed trust",
+        tamper("F2", "issuer/policy-mismatch", lambda e: e.update(consumer_delta=e["proposed_delta"])),
+    )
+    # A missing veto must keep the producer bytes and trust file intact.
+    reject("changed local veto input", tamper("F3", "local/extra-veto", lambda e: e.update(result_sha256="0" * 64)))
+    reject("local veto state", tamper("F3", "local/complete-veto", lambda e: e.update(consumer_after="0" * 64)))
+    # A term debit or a settlement in the opening window does not demonstrate rollover.
+    reject(
+        "session debit window",
+        tamper(
+            "F7", "session-60s/reopened", lambda e: e["hold"]["buckets"][1].update(window="term", bucket_id="term")
+        ),
+    )
+    reject(
+        "session settlement time", tamper("F7", "session-60s/post-close", lambda e: e.update(now_unix=1765756800))
+    )
     reject("provider size includes wrapper", wrong_size)
     reject("resubmission", extra_send)
     reject("capture digest", lambda d: d["captures"]["admit"]["sigs"][0].update(sig="AA"))

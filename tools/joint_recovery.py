@@ -417,24 +417,28 @@ def _control(v, data, journal):
     return v.verify_session_open_v2(**dict(data, chain=sv.ChainView(data["chain"])), journal_v2=journal)
 
 
-def revoked(reader, kind):
+def revoked(reader, kind, *, seconds=None):
     """Use real product admission for both delegation-pool and rental-session meters."""
     session = kind == "session"
     f = core.Fixture()
-    q, limits = product.rental(f, affiliated=True) if session else product.delegated(affiliated=True)
+    if seconds is not None:
+        require(session and seconds > 0, "timed rental fixture")
+        kind = f"session-{seconds}s"
+        q, limits = product.rental(f, affiliated=True, quotas=[dict(core.QUOTA, window=f"seconds:{seconds}")])
+    else:
+        q, limits = product.rental(f, affiliated=True) if session else product.delegated(affiliated=True)
     modules = ("core", product.C, product.A) if session else ("core", product.P)
     v = verifier(modules)
     j = sv.FencedJournalV2(core.JOURNAL_ID, chain_scope=core.SCOPE, enabled_modules=modules)
     if session:
         opening = _control(v, product.control(f, q, limits), j)
         equal([opening.verdict, j.pos], ["ADMIT", 1], "session open")
-        prior = reader.host.work / "prior-session"
+        prior = reader.host.work / ("prior-" + kind)
+        prefix = "LOW-1/session-" if seconds is None else kind + "/prior-"
         new_bundle(prior, j, q["chain"])
         _stage(prior, "recovery", _recovery(110, core.NOW + 7201, 1), token=2)
-        reader.check(
-            "LOW-1/session-activity", prior, (0, 0, 0), apply=True, wal=True, files=[JOURNAL, WITNESS, WAL]
-        )
-        reader.check("LOW-1/session-restart", prior, (0, 0, 0))
+        reader.check(prefix + "activity", prior, (0, 0, 0), apply=True, wal=True, files=[JOURNAL, WITNESS, WAL])
+        reader.check(prefix + "restart", prior, (0, 0, 0))
     folder = reader.host.work / kind
     new_bundle(folder, j, q["chain"])
     op = sha(kind.encode())[:32]
@@ -446,10 +450,20 @@ def revoked(reader, kind):
     publish(folder, j)
     retain(folder, q["invocation"])
     hold = recovered(folder, args, modules)
-    equal([d["account"] for d in hold["buckets"]], ["own", kind], kind + " debit accounts")
+    equal(
+        [d["account"] for d in hold["buckets"]], ["own", "session" if session else "row"], kind + " debit accounts"
+    )
     secondary = hold["buckets"][1]
     if session:
         equal(secondary["session_id"], limits["session_id"], "session ID")
+        if seconds is not None:
+            start = core.NOW // seconds * seconds
+            equal(
+                [secondary["window"], secondary["bucket_id"], secondary["amount"]],
+                [f"seconds:{seconds}", f"sec:{start}", "1"],
+                "timed session reservation",
+            )
+            require(SETTLE_AT >= start + seconds, "session window did not roll over")
     else:
         parent = q["grant"]["payload"]["parent"]
         equal(
@@ -526,7 +540,7 @@ def revoked(reader, kind):
             limits["session_id"],
         ]
         reader.check(
-            "session/no-proof",
+            kind + "/no-proof",
             folder,
             (1, 0, 0),
             mode="check-post-revocation",
@@ -536,10 +550,10 @@ def revoked(reader, kind):
         closing = product.control(f, revoked_q, limits, "close", 2)
         retain(folder, closing["raw_or_env"])
         reader.check(
-            "session/authorized", folder, (1, 0, 0), mode="check-post-revocation", status=PENDING, extra=selectors
+            kind + "/authorized", folder, (1, 0, 0), mode="check-post-revocation", status=PENDING, extra=selectors
         )
         reader.check(
-            "session/wrong-selector",
+            kind + "/wrong-selector",
             folder,
             (1, 0, 0),
             mode="check-post-revocation",
@@ -554,7 +568,7 @@ def revoked(reader, kind):
         require(allowed["outputs"]["close_authorized"] is True, "Curator close")
         reader.results.add(
             "F7",
-            "session/signed-close",
+            kind + "/signed-close",
             dict(A=upstream(writes=1), B=local()),
             dict(A=decision(signed.verdict, signed.refusal_code, len(signed.journal_writes)), B=observed(allowed)),
             before=before,
@@ -562,10 +576,9 @@ def revoked(reader, kind):
             close_sha256=digest(closing["raw_or_env"]),
         )
         reader.check(
-            "session/closed", folder, (1, 0, 0), mode="check-post-revocation", status=PENDING, extra=selectors
+            kind + "/closed", folder, (1, 0, 0), mode="check-post-revocation", status=PENDING, extra=selectors
         )
-    # The executor refuses the work after revocation. Both accounts receive exactly
-    # their original units, even after two seconds windows have rolled over.
+    # The refusal releases both original debits. Only the row and timed rental cross a window.
     lines = [
         dict(core.without(d, "amount", "bucket_id"), reserved=d["amount"], settled="0", released=d["amount"])
         for d in reversed(hold["buckets"])
@@ -597,6 +610,7 @@ def run(host, results, exchange):
     waiting(reader, q["chain"])
     revoked(reader, "row")
     revoked(reader, "session")
+    revoked(reader, "session", seconds=60)
 
 
 def executor_rotation(reader, folder, q, args, approved):

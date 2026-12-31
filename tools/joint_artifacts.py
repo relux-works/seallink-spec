@@ -16,6 +16,7 @@ import seallink_verifier as sv
 from joint_common import (
     MAPPING,
     ROOT,
+    Invalid,
     J,
     Results,
     decision,
@@ -31,6 +32,7 @@ from joint_common import (
     write,
 )
 from joint_host import Host
+from joint_pins import ISSUER_POLICIES, suite_issuer
 
 PACKAGE = {
     "scheme": "works.relux.curator/dir-tree-sha256",
@@ -42,11 +44,6 @@ HARDENED = "B1-hardened/three-heads"
 PERMANENT = "TRUST_REVOKED_PERMANENT"
 DENIED = "ARTIFACT_POLICY_DENIED"
 STRICT = dict(require_complete_veto=True, notary_quorum=2, claims=["reproducible", "audited"])
-# Operator trust pins, selected before calling the producer.
-ANCHORS = {
-    "suite": "c3b9dc83f59568999778376e46496b44e3750688867350b47c45ada3e20aadee",
-    "trace": "442409bc3423a08327d8adbef2a2b3bebee89334006d6d227d628773007f962f",
-}
 ORACLE = Path(__file__).with_name("joint_suite16.tsv")
 
 
@@ -81,6 +78,11 @@ def plan():
         yield (row["case_id"], row["step_id"]), expected, ([] if kinds == "-" else kinds.split(","))
 
 
+# Bind all 470 case/step pairs from the pinned plan before any producer call.
+SUITE_PINS = {case + "/" + step: suite_issuer(case) for (case, step), _, _ in plan()}
+SUITE_PINS.update({"wire/" + code: SUITE_PINS[PUBLICATION] for code in ("WIRE_MEMBER", "WIRE_TYPE")})
+
+
 def _env(value):
     return json.loads(bytes.fromhex(value["raw_hex"])) if "raw_hex" in value else value
 
@@ -98,6 +100,10 @@ class Observation:
     before: J
     after: J
     source: str = "suite"
+
+    @property
+    def issuer_pin(self):
+        return ISSUER_POLICIES["trace11"] if self.source == "trace" else SUITE_PINS[self.name]
 
     @property
     def data(self):
@@ -241,6 +247,14 @@ def _fact_id(change: J):
     return (kind, *(change[k] for k in keys[kind]))
 
 
+class IssuerMismatch(Invalid):
+    """The adapter evaluated a valid publication outside the host's configured trust."""
+
+    def __init__(self, request, frame, answer):
+        super().__init__("release issuer policy mismatch")
+        self.request, self.frame, self.answer = request, frame, answer
+
+
 class Store:
     """One file per policy lane. Reopen and re-read under the same lock on every call."""
 
@@ -261,11 +275,13 @@ class Store:
         cli=False,
         identity=PACKAGE,
         header=None,
+        issuer_pin=None,
     ):
         with self.lock.open("a+b") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             before = read(self.path)
-            request, payload = provider_request(obs, before, policy or {}, explicit, identity, header)
+            configured = obs.issuer_pin if issuer_pin is None else issuer_pin
+            request, payload = provider_request(obs, before, policy or {}, explicit, identity, header, configured)
             require(
                 host.api("schema", dict(name="TrustVerifierVerifyArtifactRequest", value=payload)),
                 obs.name + " original request schema",
@@ -285,6 +301,17 @@ class Store:
                 equal(delta, [], obs.name + " read-only consumer")
             if answer["verdict"] != "admit":
                 require(all(e["kind"] != "log-head" for e in delta), "provisional head on refusal")
+            # Curator sees the request digest. Only the host can check its original trust anchor.
+            # Reject a mismatch while holding the lock, before applying even one proposed head.
+            if obs.result["verdict"] == "ADMIT":
+                env = _env(obs.q["raw_or_env"])
+                signed = sha(sl.jcs_encode(env["policy"]))
+                issued = frame["payload"]["issuer"]["role_policy_sha256"]
+                equal([issued, env["payload"]["role_policy_sha256"]], [signed, signed], "signed issuer policy")
+                (anchor,) = payload["trust_anchors"]
+                equal(anchor["roles"], ["release_issuer"], "release issuer role")
+                if anchor["policy_sha256"] != configured or issued != configured:
+                    raise IssuerMismatch(request, frame, answer)
             heads = {h["log_id"]: h for h in before["heads"]}
             facts = {_fact_id(f): f for f in before["facts"]}
             for change in delta:
@@ -301,10 +328,11 @@ class Store:
         return request, frame, answer, before, after
 
 
-def provider_request(obs, stored, policy, explicit, identity, header):
+def provider_request(obs, stored, policy, explicit, identity, header, issuer_pin=None):
     # Build the authenticated request exclusively from operator policy and input ChainView.
     # No issuer, request digest, time, or peer decision is copied from a provider response.
-    anchors = [dict(key_id="release-signing", roles=["release_issuer"], policy_sha256=ANCHORS[obs.source])]
+    pin = obs.issuer_pin if issuer_pin is None else issuer_pin
+    anchors = [dict(key_id="release-signing", roles=["release_issuer"], policy_sha256=pin)]
     state = dict(
         type="curator-trust-state/2",
         durable_closures=stored["closures"],
@@ -442,7 +470,9 @@ def baseline(host, results, observations):
                 ),
             )
             kinds = []
-        event = Store(host.work, f"independent-{i}").call(host, obs, expected["B"], explicit=obs.historical)
+        event = Store(host.work, f"independent-{i}").call(
+            host, obs, expected["B"], explicit=obs.historical, cli=True
+        )
         equal([e["kind"] for e in event[2]["outputs"].get("delta", [])], kinds, name + " projected delta")
         _record(
             results,
@@ -479,6 +509,65 @@ def _three_heads(obs):
         "complete target coverage",
     )
     equal(obs.data["veto_coverage"], "complete", "veto coverage")
+
+
+def _issuer_control(host, results, hard):
+    """The same three proposed heads must stay uncommitted under a different issuer pin."""
+    wrong = ISSUER_POLICIES["slh-dsa-sha2-192s"]
+    require(wrong != hard.issuer_pin, "ineffective issuer control")
+    expected = dict(A=upstream(writes=3), B=local(writes=3))
+    store = Store(host.work, "issuer-mismatch")
+    before = store.path.read_bytes()
+    try:
+        store.call(host, hard, expected["B"], issuer_pin=wrong, cli=True)
+    except IssuerMismatch as mismatch:
+        after = store.path.read_bytes()
+        require(before == after, "mismatched issuer advanced trust")
+        answer = mismatch.answer
+        results.add(
+            "F2",
+            "issuer/policy-mismatch",
+            expected,
+            dict(A=_producer(hard.result), B=observed(answer)),
+            source=hard.name,
+            result_sha256=digest(hard.result),
+            context=mismatch.request["context"],
+            frame_sha256=digest(mismatch.frame),
+            response_sha256=digest(answer),
+            configured_policy_sha256=wrong,
+            issuer_policy_sha256=mismatch.frame["payload"]["issuer"]["role_policy_sha256"],
+            proposed_delta=answer["outputs"]["delta"],
+            host_rejection=str(mismatch),
+            consumer_delta=[],
+            consumer_before=sha(before),
+            consumer_after=sha(after),
+        )
+    else:
+        raise Invalid("host accepted a mismatched issuer")
+
+
+def _local_policies(host, results, observations):
+    """Change only local reliance on identical admitted evidence with independent empty stores."""
+    single = observations["B1-batch-2-to-0/two"]
+    hard = observations[HARDENED]
+    policy = _ordered_policy(hard)
+    extra = sha(b"Independent review extra required notary")
+    require(extra not in policy["veto_authorities"], "veto authority already present")
+    missing = dict(policy, veto_authorities=policy["veto_authorities"] + [extra])
+    unavailable = "TRUST_VERIFICATION_UNAVAILABLE"
+    for name, obs, count, trust, code in (
+        ("publication", single, 1, {}, ""),
+        ("complete-veto", single, 1, dict(require_complete_veto=True), unavailable),
+        ("two-notaries", hard, 3, policy, ""),
+        ("extra-veto", hard, 3, missing, unavailable),
+        ("quorum-three", hard, 3, dict(policy, notary_quorum=3), DENIED),
+    ):
+        expected = dict(A=upstream(writes=count), B=local(code, 0 if code else count))
+        store = Store(host.work, "local-" + name)
+        before = store.path.read_bytes()
+        event = store.call(host, obs, expected["B"], policy=trust, cli=True)
+        equal(store.path.read_bytes() == before, bool(code), "local trust file change")
+        _record(results, "F3", "local/" + name, obs, expected, event)
 
 
 def ordered(host, results, observations):
@@ -739,6 +828,8 @@ def controls(host, results, observations):
         _record(results, "F2", obs.name, obs, expected, event)
     _frame_controls(host, results, pub, hard, bare)
     _equivocation(host, results, observations)
+    _issuer_control(host, results, hard)
+    _local_policies(host, results, observations)
 
 
 def _equivocation(host, results, observations):

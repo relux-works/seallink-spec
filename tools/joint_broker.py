@@ -424,13 +424,64 @@ def _cut_ack(folder, receipt, chain):
     require(proc.returncode == 73 and not proc.stdout, "expected acknowledgement loss after settlement")
 
 
-def complete(host, folder, args, receipt, q, *, modules=("core",), when=SETTLE_AT):
+def _pending_effect(host, results, folder, args, hold, receipt):
+    """A durable executor effect alone cannot authorize a Curator settlement."""
+    pending = image(folder)
+    retry = cut(folder, "settle-without-effect")
+    expected = blocked("f7_recovery_incomplete")
+    denied = transition(host, retry, args, "settle_invocation_v2", expected, reservation=hold, receipt=receipt)
+    equal(image(retry), pending, "direct settlement changed pending state")
+    results.add(
+        "F6",
+        "settle-without-effect",
+        dict(B=expected),
+        dict(B=observed(denied)),
+        phase="settle_invocation_v2",
+        before=pending,
+        after=image(retry),
+        state=snapshot(retry),
+        dispatch=denied["outputs"].get("dispatch", False),
+        reservation_sha256=digest(hold),
+        receipt_sha256=digest(receipt),
+    )
+
+
+def complete(host, folder, args, receipt, q, *, modules=("core",), when=SETTLE_AT, results=None):
     hold = recovered(folder, args, modules)
     expected, lines = credits(hold, receipt)
+    start = image(folder)
     result = settle(folder, receipt, q["chain"], modules=modules, when=when)
     equal([result.verdict, result.refusal_code, len(result.journal_writes)], ["ADMIT", None, 1], "A settlement")
+    if results is not None:
+        results.add(
+            "F6",
+            "executor-settlement",
+            dict(A=upstream(writes=1)),
+            dict(A=decision(result.verdict, result.refusal_code, len(result.journal_writes))),
+            before=start,
+            after=image(folder),
+            hold=hold,
+            receipt_sha256=digest(receipt),
+            recorded_at=when,
+        )
+        _pending_effect(host, results, folder, args, hold, receipt)
     if hold["effect_count"] and snapshot(folder)["operations"][0]["effect_count"] == 0:
-        transition(host, folder, args, "record_effect", local(writes=1), reservation=hold)
+        pending = image(folder)
+        recorded = transition(host, folder, args, "record_effect", local(writes=1), reservation=hold)
+        if results is not None:
+            results.add(
+                "F6",
+                "record_effect",
+                dict(B=local(writes=1)),
+                dict(B=observed(recorded)),
+                phase="record_effect",
+                before=pending,
+                after=image(folder),
+                state=snapshot(folder),
+                dispatch=recorded["outputs"].get("dispatch", False),
+                reservation_sha256=digest(hold),
+            )
+    before = image(folder)
     out = transition(host, folder, args, "settle_invocation_v2", local(writes=1), reservation=hold, receipt=receipt)
     applied = out["outputs"]
     equal(applied["settlements"], lines[::-1], "receipt order, complete meter keys and original buckets")
@@ -438,7 +489,7 @@ def complete(host, folder, args, receipt, q, *, modules=("core",), when=SETTLE_A
     (row,) = snapshot(folder)["operations"]
     equal(row["receipt_content_addr"], digest(receipt), "receipt content address")
     equal(row["recorded_at_unix"], args["now_utc"], "broker clock changed")
-    return result, out
+    return before, hold, out
 
 
 def run(host, results: Results, signer: Signer):
@@ -512,16 +563,18 @@ def run(host, results: Results, signer: Signer):
     l2 = cut(base, "L2")
     ack = cut(l2, "lost-ack")
     _cut_ack(ack, approved, q["chain"])
-    before = image(base)
-    a, b = complete(host, base, args, approved, q)
+    before, reservation, b = complete(host, base, args, approved, q, results=results)
     results.add(
         "F6",
         "settled",
-        dict(A=upstream(writes=1), B=local(writes=1)),
-        dict(A=decision(a.verdict, a.refusal_code, len(a.journal_writes)), B=observed(b)),
+        dict(B=local(writes=1)),
+        dict(B=observed(b)),
+        phase="settle_invocation_v2",
         before=before,
         after=image(base),
         state=snapshot(base),
+        dispatch=b["outputs"].get("dispatch", False),
+        reservation_sha256=digest(reservation),
         effects=read(base / EFFECTS),
         settlements=b["outputs"]["settlements"],
         receipt_sha256=digest(approved),

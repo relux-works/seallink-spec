@@ -17,6 +17,8 @@
 
 The [fourth handoff](conformance/joint-interop-v2-qualification.json) pairs the Python reference with Curator 14B and the independent Go F7 reconciler. [GUIDE-03](guides/GUIDE-03-curator-v2-interop.md) explains the inputs. The offline run checks 470 producer results across 191 histories and all 15 ordered Trace 11 observations. It exercises local UDS submission, loss before effect, loss after effect and a lost acknowledgement after witnessed settlement. The original quota buckets and the signed executor binding survive recovery.
 
+Each Suite 16 request binds the release policy configured for its fixture. In F2 `issuer/policy-mismatch`, the adapter proposes three head updates and the host commits none. F3 varies local veto and quorum requirements over identical publication evidence. In F6, follow `executor-settlement` → `record_effect` → `settled`. The separate `settle-without-effect` control starts with the same durable executor effect before Curator records it. F7 checks both a term rental and a 60-second session that settles after rollover.
+
 [Curator #238](https://github.com/relux-works/curator-spec/pull/238) corrected the reported SSH component context. Raw `ctx_hex` equality went from 17/18 at `4ca0e67c` to 18/18 at `ed0834c6`. Both readers verified all 18 original signatures on the same canonical bytes. Only ML-DSA-65 and SLH-DSA-SHA2-192s are authorized to sign. These observations concern deterministic and recorded ChainViews and a local test broker. Go covers F7 only. [CONFORMANCE §4](CONFORMANCE.md) still requires 100.00% clean-room Go and Rust results and implementer attestations for rc1.
 
 ## Draft.29 PR 5A verification

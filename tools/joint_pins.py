@@ -96,6 +96,22 @@ BRIEF = "7cac6ef7b3d4062216b10f7597f6dc7a943fb1607c10bc573942fd74840e4cf0"
 ACK = "08f9fea67157f732b2b21938c19303f8f3c64cba32d2aabac2d90f70f5620d77"
 ORACLE_SHA = "79a970e6f8654746b0fd02136fbaf8217a63cf4f20acf738ae1527f80fe4a018"
 
+# Operator configuration. The two single-key fixtures share an issuer name.
+ISSUER_POLICIES = {
+    "ml-dsa-65": "c3b9dc83f59568999778376e46496b44e3750688867350b47c45ada3e20aadee",
+    "slh-dsa-sha2-192s": "851ff75dd54de28a2d37dd961567908bc692558fc23f9936b48b4c249a486585",
+    "ml-dsa-65-2-of-3": "cb36d8774545bf98cf9dd8fbae9ecec6a92c66f8d4ad14cca2243ad045734ed0",
+    "trace11": "442409bc3423a08327d8adbef2a2b3bebee89334006d6d227d628773007f962f",
+}
+
+
+def suite_issuer(case):
+    if case.startswith("A1-slh-dsa-sha2-192s-"):
+        return ISSUER_POLICIES["slh-dsa-sha2-192s"]
+    if case.startswith("A3-"):
+        return ISSUER_POLICIES["ml-dsa-65-2-of-3"]
+    return ISSUER_POLICIES["ml-dsa-65"]
+
 
 def harness(root: Path = ROOT):
     sources = [root / "tools/run_joint_interop_qualification.py", *sorted((root / "tools").glob("joint_*"))]
@@ -114,6 +130,7 @@ def inputs(root: Path = ROOT):
         toolchain_sha256=digest(TOOLS),
         brief_sha256=BRIEF,
         curator_ack_sha256=ACK,
+        release_issuer_policies=ISSUER_POLICIES,
         harness_sha256=harness(root),
         protected_sha256=FIXED,
         joint_adrs_sha256=ATTACHMENT,
