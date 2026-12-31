@@ -8,7 +8,7 @@ All notable changes to the SealLink Protocol Specification are documented in thi
 
 - Add the [fourth informative handoff](conformance/joint-interop-v2-qualification.json) and its offline structural checks. Replay 191 Suite 16 histories, all 470 producer observations and 15 steps from the recorded two-node Trace 11 capture.
 - Exercise explicit v2 custody, scoped controller breaks, bilateral membership and a single local broker dispatch. Run independent Go recovery on both loss points and the separate missing acknowledgement. Compare the full durable images after settlement and retry.
-- Keep the original 17/18 raw SSH context comparison visible. The agreed correction applies only to verification metadata. The final 18/18 replay is pending the approved successor.
+- Pin [Curator #238](https://github.com/relux-works/curator-spec/pull/238) at `ed0834c6`. Reporting the verified ML-DSA-44 component context for the SSH hybrid brings raw context equality from 17/18 to 18/18. Keep the signed bytes and pure-only signer policy unchanged.
 - Fetch the original verified TLC 1.8.0 artifact by run and artifact ID. Publish all four handoffs and the trace report at the root and under the versioned release.
 - Preserve 47 normative files, 22 schemas, 11 registries, 16 suites, 7,401 rows, 69 object types, 95 refusal codes and 154 rule IDs. Independent recovery does not satisfy the Go and Rust rc1 gate.
 

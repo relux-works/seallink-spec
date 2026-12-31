@@ -2,7 +2,7 @@
 
 **Version:** `1.0.0-draft.29`
 
-**Status** — Draft.29 PR 5B, joint reference qualification in progress
+**Status** — Draft.29 PR 5B, Python reference and independent F7 recovery
 
 **Evidence / Maturity:** `vectors` for SPEC-01 through SPEC-07 and the three decided profiles, including the opt-in Core wire, identity and execution paths in SPEC-01, SPEC-02, SPEC-03 and SPEC-06. SPEC-00 remains `prose`; broader v2 module and ledger qualification is deferred.
 
@@ -17,7 +17,7 @@
 
 The [fourth handoff](conformance/joint-interop-v2-qualification.json) pairs the Python reference with Curator 14B and the independent Go F7 reconciler. [GUIDE-03](guides/GUIDE-03-curator-v2-interop.md) explains the inputs. The offline run checks 470 producer results across 191 histories and all 15 ordered Trace 11 observations. It exercises local UDS submission, loss before effect, loss after effect and a lost acknowledgement after witnessed settlement. The original quota buckets and the signed executor binding survive recovery.
 
-The first Curator pin verified 18/18 signatures and matched 17/18 raw contexts. The approved SSH metadata correction keeps signing limited to ML-DSA-65 and SLH-DSA-SHA2-192s. Final qualification awaits the approved successor and full replay. These observations concern deterministic and recorded ChainViews and a local test broker. Go covers F7 only. [CONFORMANCE §4](CONFORMANCE.md) still requires 100.00% clean-room Go and Rust results and implementer attestations for rc1.
+[Curator #238](https://github.com/relux-works/curator-spec/pull/238) corrected the reported SSH component context. Raw `ctx_hex` equality went from 17/18 at `4ca0e67c` to 18/18 at `ed0834c6`. Both readers verified all 18 original signatures on the same canonical bytes. Only ML-DSA-65 and SLH-DSA-SHA2-192s are authorized to sign. These observations concern deterministic and recorded ChainViews and a local test broker. Go covers F7 only. [CONFORMANCE §4](CONFORMANCE.md) still requires 100.00% clean-room Go and Rust results and implementer attestations for rc1.
 
 ## Draft.29 PR 5A verification
 

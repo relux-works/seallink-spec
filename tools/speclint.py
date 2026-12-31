@@ -2935,7 +2935,7 @@ def audit_d27_fix01_journal(
 
 # The signed release and deploy workflows stage a fixed list of trusted scripts.
 # The fourth report and harness are data here. Never import or execute tagged code.
-QUALIFICATION_SHA256 = "b87d3b5c120d33738acfc0bbdd3aed6653d794f26f60d461b48157b4ea911707"
+QUALIFICATION_SHA256 = "94a13e1b17834aa62acf9e8ff39a745e19af470872b7f99832660c665e5fa6a5"
 
 
 def check_joint_qualification(root: Path) -> None:
@@ -2974,6 +2974,7 @@ def check_joint_qualification(root: Path) -> None:
     ordered = [("trace11/" + s["id"], digest(canonical(s["result"])))
                for s in traces["trace_11_draft29_v2_curator_artifact_live_mined"]["steps"]]
     prior = "4ca0e67c65b5df75052db061d96f003fcc83240e"
+    approved = "ed0834c6c58d6f140b2baac771c4b03b79fa947f"
     component = b"COMPSIG-MLDSA44-Ed25519-SHA512".hex()
 
     def verify(doc):
@@ -3023,14 +3024,14 @@ def check_joint_qualification(root: Path) -> None:
                 {k: digest(canonical(v)) for k, v in blobs.items()} == doc["capture_sha256"], "signed capture digest")
         goldens = [r["evidence"] for r in groups["P2"] if "curator_id" in r["evidence"]]
         ssh = identities["P2", "D-ssh-mldsa44-ed25519-valid"]["evidence"]
-        original = pins["curator"]["commit"] == prior
-        matches = sum(row["seal"]["ctx_hex"] == row["curator"]["ctx_hex"] for row in goldens)
-        require(len(goldens) == 18 and matches == doc["coverage"]["context_matches"] == (17 if original else 18)
-                and ssh["seal"]["ctx_hex"] == component
-                and ssh["curator"]["ctx_hex"] == (b"seallink-v2:ssh-mldsa44-ed25519".hex() if original else component),
+        require(pins["curator"]["commit"] == doc["decision"]["approved_successor"] == approved
+                and pins["curator"]["tree"] == "92a21a6fcd763cec5f422923f4d815d8de5c1072"
+                and pins["curator"]["ci"] == [52936484723, 52939551254], "unapproved Curator input")
+        require(len(goldens) == 18 and all(row["seal"]["ctx_hex"] == row["curator"]["ctx_hex"] for row in goldens)
+                and ssh["seal"]["ctx_hex"] == component and doc["coverage"]["context_matches"] == 18,
                 "raw SSH observations")
-        require(doc["status"] == ("provisional_pending_curator_ssh_context_repin" if original else
-                "draft29_python_and_f7_qualified_not_rc1_full_dual_impl"), "inconsistent qualification status")
+        require(doc["status"] == "draft29_python_and_f7_qualified_not_rc1_full_dual_impl",
+                "unresolved P2 or provisional status")
         for row in goldens:
             for field in ("content_addr", "object_id", "role_policy_sha256", "signing_digest_hex", "profile"):
                 require(row["seal"][field] == row["curator"][field], "signed identity mismatch")
@@ -3065,12 +3066,9 @@ def check_joint_qualification(root: Path) -> None:
     reject("signed capture digest", lambda d: d["captures"]["admit"]["sigs"][0].update(sig="AA"))
     reject("unresolved SSH decision", lambda d: d["decision"].update(option=2))
     reject("raw SSH observations", lambda d: d["coverage"].update(context_matches=0))
-    reject("inconsistent qualification status", lambda d: d.update(status="pass"))
-    # A consistent provisional record can exercise the structural controls, but
-    # it can never satisfy either --strict or --check-qualification.
-    require(report["inputs"]["curator"]["commit"] != prior
-            and report["status"] == "draft29_python_and_f7_qualified_not_rc1_full_dual_impl",
-            "unresolved P2 or provisional status")
+    reject("unapproved Curator input", lambda d: d["inputs"]["curator"].update(commit=prior))
+    reject("unresolved P2 or provisional status",
+           lambda d: d.update(status="provisional_pending_curator_ssh_context_repin"))
 
 
 def main() -> int:

@@ -42,6 +42,9 @@ def checkout(repo, pin, *, candidate=False):
         "source root must be a Git checkout",
     )
     commit = pin["commit"]
+    if not candidate:
+        # An older checkout may not even contain the approved object.
+        equal(git(repo, "rev-parse", "HEAD"), commit, "unapproved input HEAD")
     equal(git(repo, "rev-parse", commit + "^{tree}"), pin["tree"], "wrong input tree")
     if candidate:
         git(repo, "merge-base", "--is-ancestor", commit, "HEAD")
@@ -53,7 +56,6 @@ def checkout(repo, pin, *, candidate=False):
             "unexpected candidate path",
         )
     else:
-        equal(git(repo, "rev-parse", "HEAD"), commit, "unapproved input HEAD")
         require(not git(repo, "status", "--porcelain", "--untracked-files=all"), "dirty qualification input")
 
 
@@ -189,9 +191,8 @@ def curator(source, python, work):
     target = work / "curator"
     export(source, B, target)
     trust = target / "maintainers.allowed_signers"
-    git(source, "merge-base", "--is-ancestor", INITIAL_B["commit"], B["commit"])
-    extra = git(source, "rev-list", "--count", INITIAL_B["commit"] + ".." + B["commit"])
-    verify(source, B, trust, 2 + int(extra))
+    equal(git(source, "rev-parse", B["commit"] + "^"), INITIAL_B["commit"], "unreviewed Curator ancestry")
+    verify(source, B, trust, 3)
     check = """
 import json, sys
 sys.path.insert(0, 'tools')

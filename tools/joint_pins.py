@@ -32,8 +32,27 @@ INITIAL_B = dict(
     pull_request=237,
     ci=[52748221805],
 )
-# A successor must be explicitly approved. Never discover a replacement from HEAD.
-B = INITIAL_B
+# Owner-approved option 1, Curator PR #238. Never choose a newer local HEAD.
+B = dict(
+    commit="ed0834c6c58d6f140b2baac771c4b03b79fa947f",
+    tree="92a21a6fcd763cec5f422923f4d815d8de5c1072",
+    trust_sha256=INITIAL_B["trust_sha256"],
+    normative_tree_sha256="6a7629441bd8c898ed8464ece2cf33122a46862fb2b871cc1c5534830e3126bf",
+    vectors_tree_sha256="a73b0b7b1fe9a48189a3481943a9c40b1ceffd3fb1f85329ac30718f731ac1ab",
+    transcripts={
+        "all": [7294, "5274c0a5266cded5cdd756fe65dd706f18fd2b95b464c6418c99266a13c06868"],
+        "core-store": [2742, "0319bd234ecf7012728f6b9398b06e49d54e1cd48b2db7cf21001cff6405ffeb"],
+        "core-launch": [3916, "ff498c117596959360b23a639834dc00b934cc03e5f0295b24fed826390a98aa"],
+    },
+    pull_request=238,
+    ci=[52936484723, 52939551254],
+    review=dict(
+        source="https://github.com/relux-works/curator-spec/pull/238/files",
+        scope="SealLink input review of the signed successor and its five-file diff",
+        result="Verified component projection, unchanged signature checks and pure signer allowlist",
+        changed_transcript_case="d14b-p2-d-ssh-mldsa44-ed25519-valid",
+    ),
+)
 
 C = dict(
     module="relux.works/f7-recovery-reconciler",

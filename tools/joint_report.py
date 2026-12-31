@@ -62,7 +62,10 @@ SCOPE = dict(
 )
 DECISION = dict(
     option=1,
-    reference="PR 5B v1.2.1 section 2.3, owner instruction 2026-12-31",
+    reference="PR 5B v1.2.1 section 2.3 option 1, owner-confirmed Curator PR #238 on 2026-12-31",
+    approved_successor=B["commit"],
+    signed_ssh_bytes=5833,
+    ssh_content_addr="613396782ad39e3d902b5a93b1418077782e523624e3799cf1d62507fb6d8fd5",
     field="verify-v2.ctx_hex",
     scope="SSH verification metadata and expected vector only",
     prior_pin=INITIAL_B,
